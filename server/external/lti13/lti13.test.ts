@@ -2,6 +2,7 @@ import { generateKeyPairSync, type KeyObject } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
 import {
+  assertRegistration,
   buildDeepLinkingResponse,
   createLocalSigner,
   createPlatformKeySource,
@@ -29,6 +30,7 @@ const REG: PlatformRegistration = {
   jwksUri: "https://moodle.example.invalid/mod/lti/certs.php",
   tokenEndpoint: "https://moodle.example.invalid/mod/lti/token.php",
   deploymentIds: ["dep-1"],
+  aaiIdentityClaim: "ext_user_username",
 };
 const LTI = "https://purl.imsglobal.org/spec/lti/claim/";
 const ROLE_LEARNER = "http://purl.imsglobal.org/vocab/lis/v2/membership#Learner";
@@ -186,6 +188,50 @@ describe("launch verification", () => {
       context: { id: "ctx-1" },
     });
     expect(Object.keys(launch)).not.toContain("session");
+  });
+
+  it("reads the AAI@EduHr identity only from the claim the registration names", async () => {
+    const identity = {
+      [`${LTI}ext`]: { user_username: "ana@fak-a.example" },
+      [`${LTI}lis`]: { person_sourcedid: "iva@fak-a.example" },
+    };
+    const run = async (registration: PlatformRegistration, extra: Record<string, unknown>) => {
+      const store = memoryStore();
+      const { state, nonce } = await begin(store);
+      const token = await signRs256(claims(nonce, extra), platform.signer);
+      return (
+        await finishLaunch({
+          idToken: token,
+          state,
+          binding: state,
+          registrations: [registration],
+          keysFor,
+          store,
+          nowSeconds: NOW,
+        })
+      ).platformAaiId;
+    };
+    expect(await run(REG, identity)).toBe("ana@fak-a.example");
+    expect(await run({ ...REG, aaiIdentityClaim: "lis_person_sourcedid" }, identity)).toBe(
+      "iva@fak-a.example",
+    );
+    // None, the wrong shape, or a control character: no identity, so no claim later.
+    expect(await run(REG, {})).toBeNull();
+    expect(await run(REG, { [`${LTI}ext`]: { user_username: 7 } })).toBeNull();
+    expect(await run(REG, { [`${LTI}ext`]: "ana@fak-a.example" })).toBeNull();
+    expect(
+      await run(REG, { [`${LTI}ext`]: { user_username: "ana\u0000@fak-a.example" } }),
+    ).toBeNull();
+  });
+
+  it("refuses a registration without a known identity claim", () => {
+    expect(() =>
+      assertRegistration({
+        ...REG,
+        aaiIdentityClaim: "email" as PlatformRegistration["aaiIdentityClaim"],
+      }),
+    ).toThrow(Lti13Error);
+    expect(assertRegistration(REG)).toBe(REG);
   });
 
   it("uses the state once (replay)", async () => {

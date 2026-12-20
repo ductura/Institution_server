@@ -1,6 +1,7 @@
 -- LTI13-SRV: the LTI 1.3 tool (20261226160000). A launch is kept in three steps without
 -- a session (the attempt, its single take, what the verified token said) and claimed once
--- by the account that signed in through AAI@EduHr (D-09): the launch itself opens nothing.
+-- by the account that signed in through AAI@EduHr (D-09), and only when the token names that
+-- account's own AAI@EduHr identity: the launch itself opens nothing.
 -- A teacher of the assignment links a resource link, answers a Deep Linking request once,
 -- sends a score of an open student of the course (the audit event keeps no score, PG-10)
 -- and reads the membership list; anyone else is refused, and the relation decides, never
@@ -28,10 +29,15 @@ LANGUAGE sql AS $$
     pg_temp.h(p_state)));
 $$;
 
-CREATE FUNCTION pg_temp.claims(p_type text, p_sub text, p_role text) RETURNS jsonb
-LANGUAGE sql IMMUTABLE AS $$
+-- The AAI@EduHr identity the token names: by default the fixture's own of the person whose
+-- sub-<name> it is (none for another sub); NULL names none.
+CREATE FUNCTION pg_temp.claims(p_type text, p_sub text, p_role text, p_aai text DEFAULT '-') RETURNS jsonb
+LANGUAGE sql STABLE AS $$
   SELECT jsonb_build_object(
-    'messageType', p_type, 'deploymentId', 'dep-1', 'platformUserId', p_sub, 'ltiRole', p_role,
+    'messageType', p_type, 'deploymentId', 'dep-1', 'platformUserId', p_sub,
+    'platformAaiId', CASE WHEN p_aai IS DISTINCT FROM '-' THEN p_aai
+                          ELSE (SELECT u.hr_edu_person_unique_id FROM identity.user_account u WHERE u.oidc_subject = p_sub) END,
+    'ltiRole', p_role,
     'contextId', 'ctx-1', 'contextTitle', 'Kolegij 1',
     'resourceLinkId', CASE WHEN p_type = 'resource_link' THEN 'rl-1' END,
     'deepLinkReturnUrl', CASE WHEN p_type = 'deep_linking' THEN 'https://lms.invalid/deep/return' END,
@@ -47,12 +53,13 @@ LANGUAGE sql AS $$
 $$;
 
 -- A launch from the attempt to the record, in one go.
-CREATE FUNCTION pg_temp.launch(p_n integer, p_type text, p_sub text, p_role text, p_target text DEFAULT 'https://tool.invalid/aplikacija/lti')
+CREATE FUNCTION pg_temp.launch(p_n integer, p_type text, p_sub text, p_role text,
+  p_target text DEFAULT 'https://tool.invalid/aplikacija/lti', p_aai text DEFAULT '-')
 RETURNS text
 LANGUAGE sql AS $$
   SELECT CASE WHEN pg_temp.put('anon', p_n, 'https://lms.invalid', p_target) !~ '^\d{4}-' THEN 'not kept'
               WHEN pg_temp.take(p_n) = 'none' THEN 'not taken'
-              ELSE nullif(pg_temp.rec(p_n, 1000 + p_n, pg_temp.claims(p_type, p_sub, p_role)), '') END;
+              ELSE nullif(pg_temp.rec(p_n, 1000 + p_n, pg_temp.claims(p_type, p_sub, p_role, p_aai)), '') END;
 $$;
 
 CREATE FUNCTION pg_temp.claim(p_actor text, p_handle integer) RETURNS text
@@ -183,19 +190,34 @@ SELECT is(pg_temp.rec(6, 1006, pg_temp.claims('resource_link', 'sub-x', 'student
 -- The claim: only with a session, at the own institution, by one account.
 SELECT matches(pg_temp.claim(actor, 1001), '^ZD401', actor || ' has no session')
   FROM (VALUES ('anon'), ('unknown'), ('expired'), ('closed')) AS a(actor);
+SELECT pg_temp.launch(9, 'resource_link', 'sub-tomo', 'student');
 SELECT is((SELECT r ->> 'institutionSlug' || '|' || (r ->> 'issuer') || '|' || (r ->> 'clientId')
-             FROM (SELECT pg_temp.ask('tomo', format($q$ SELECT app.lti_launch_claim(%s)::text $q$, pg_temp.h(1001)))::jsonb AS r) x),
+             FROM (SELECT pg_temp.ask('tomo', format($q$ SELECT app.lti_launch_claim(%s)::text $q$, pg_temp.h(1009)))::jsonb AS r) x),
   'fak-b|https://lms.invalid|client-1',
   'a claim names the registration and the claimer''s institution, for the server to hold them together');
 -- The server rolls such a claim back; here the claim of Tomo is undone by hand.
 ALTER TABLE institution.lti_launch DISABLE TRIGGER lti_launch_fixed;
 ALTER TABLE institution.lti_account_link DISABLE TRIGGER lti_account_link_fixed;
 UPDATE institution.lti_launch SET claimed_by = NULL, claimed_at = NULL, institution_id = NULL
- WHERE handle_sha256 = decode(lpad(to_hex(1001), 64, '0'), 'hex');
+ WHERE handle_sha256 = decode(lpad(to_hex(1009), 64, '0'), 'hex');
 DELETE FROM institution.lti_account_link WHERE user_id = pg_temp.id('tomo');
 ALTER TABLE institution.lti_account_link ENABLE TRIGGER lti_account_link_fixed;
 ALTER TABLE institution.lti_launch ENABLE TRIGGER lti_launch_fixed;
 SELECT is(pg_temp.claim('ana', 1999), 'ZD404: not found', 'an unknown handle finds nothing');
+-- The same person on both sides: a launch naming Boris is not Nina's to claim, and a token
+-- that names nobody is never claimed.
+SELECT pg_temp.launch(13, 'resource_link', 'sub-boris', 'student');
+SELECT is(pg_temp.claim('nina', 1013), 'ZD409: conflict', 'a launch that names another AAI@EduHr person is refused');
+SELECT is((SELECT count(*) FROM institution.lti_account_link WHERE platform_user_id = 'sub-boris' OR user_id = pg_temp.id('nina')),
+  0::bigint, 'and nothing is linked');
+SELECT is((SELECT claimed_by FROM institution.lti_launch WHERE handle_sha256 = decode(lpad(to_hex(1013), 64, '0'), 'hex')),
+  NULL, 'and nothing is claimed');
+SELECT pg_temp.launch(14, 'resource_link', 'sub-nina', 'student', 'https://tool.invalid/aplikacija/lti', NULL);
+SELECT is(pg_temp.claim('nina', 1014), 'ZD409: conflict', 'a launch that names no AAI@EduHr person is refused');
+SELECT pg_temp.launch(15, 'resource_link', 'sub-nina', 'student', 'https://tool.invalid/aplikacija/lti', 'NINA@Fak-A.Example');
+SELECT is((pg_temp.claim('nina', 1015)::jsonb) ->> 'launchId', pg_temp.launch_id(1015),
+  'the identity is compared without regard to letter case');
+SELECT is(pg_temp.claim('ana', 1015), 'ZD404: not found', 'and the claimed launch is the claimer''s alone');
 SELECT is((pg_temp.claim('ana', 1001)::jsonb) - 'launchId' - 'issuer' - 'clientId',
   '{"ltiRole": "student", "messageType": "resource_link", "contextTitle": "Kolegij 1", "assignmentId": null, "suggestedAssignmentId": null, "institutionSlug": "fak-a"}'::jsonb,
   'Ana claims the launch; the resource link is not linked yet');
@@ -205,9 +227,10 @@ SELECT is(pg_temp.claim('dora', 1001), 'ZD404: not found', 'a launch claimed by 
 SELECT is((SELECT count(*) FROM institution.lti_account_link WHERE platform_user_id = 'sub-ana'
             AND user_id = pg_temp.id('ana') AND issuer = 'https://lms.invalid'), 1::bigint,
   'the platform user id is linked to the account that claimed');
-SELECT is(pg_temp.launch(10, 'resource_link', 'sub-ana', 'student'), NULL, 'a second launch with the same platform user id');
+SELECT is(pg_temp.launch(10, 'resource_link', 'sub-ana', 'student', 'https://tool.invalid/aplikacija/lti', 'dora@fak-a.example'),
+  NULL, 'a second launch with the same platform user id, naming Dora');
 SELECT is(pg_temp.claim('dora', 1010), 'ZD409: conflict', 'a platform user id linked to another account is a conflict');
-SELECT pg_temp.launch(11, 'resource_link', 'sub-ana-2', 'student');
+SELECT pg_temp.launch(11, 'resource_link', 'sub-ana-2', 'student', 'https://tool.invalid/aplikacija/lti', 'ana@fak-a.example');
 SELECT is(pg_temp.claim('ana', 1011), 'ZD409: conflict', 'an account linked to another user id of the issuer is a conflict');
 INSERT INTO institution.lti_launch (state_sha256, nonce, issuer, client_id, target_link_uri, created_at,
   expires_at, taken_at, handle_sha256, verified_at, message_type, deployment_id, platform_user_id, lti_role, resource_link_id)

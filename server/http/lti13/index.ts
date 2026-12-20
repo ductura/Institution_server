@@ -330,6 +330,7 @@ export function createLti13RoutesFor(
           verified.messageType === MESSAGE_DEEP_LINKING ? "deep_linking" : "resource_link",
         deploymentId: verified.deploymentId,
         platformUserId: verified.platformUserId,
+        platformAaiId: verified.platformAaiId,
         ltiRole: verified.ltiRole,
         contextId: verified.context?.id ?? null,
         contextTitle: verified.context?.title ?? verified.context?.label ?? null,

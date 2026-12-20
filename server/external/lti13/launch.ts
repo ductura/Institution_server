@@ -13,7 +13,7 @@ import { randomBytes } from "node:crypto";
 
 import { Lti13Error } from "./errors.ts";
 import { verifyRs256, type Json, type PlatformKeySource } from "./jws.ts";
-import type { PlatformRegistration } from "./registration.ts";
+import type { AaiIdentityClaim, PlatformRegistration } from "./registration.ts";
 
 export const MESSAGE_RESOURCE_LINK = "LtiResourceLinkRequest";
 export const MESSAGE_DEEP_LINKING = "LtiDeepLinkingRequest";
@@ -138,6 +138,12 @@ export type VerifiedLaunch = {
   deploymentId: string;
   /** The platform's user id: opaque, scoped to `issuer`, never an account key. */
   platformUserId: string;
+  /**
+   * The AAI@EduHr identity (hrEduPersonUniqueID) the token names in the claim
+   * the registration names, or null. It opens nothing: it only lets the claim
+   * check that the account signing in is the same person.
+   */
+  platformAaiId: string | null;
   ltiRole: LtiRole;
   targetLinkUri: string;
   context: { id: string; label: string | null; title: string | null } | null;
@@ -188,6 +194,13 @@ export function roleOf(roles: unknown): LtiRole {
   const student = has("Learner");
   if (teacher && student) return "other";
   return teacher ? "teacher" : student ? "student" : "other";
+}
+
+function aaiIdOf(payload: Json, claim: AaiIdentityClaim): string | null {
+  const holder =
+    claim === "lis_person_sourcedid" ? obj(payload[`${CLAIM}lis`]) : obj(payload[`${CLAIM}ext`]);
+  const field = claim === "lis_person_sourcedid" ? "person_sourcedid" : "user_username";
+  return str(holder?.[field], 255) ?? null;
 }
 
 function audienceOk(payload: Json, clientId: string): boolean {
@@ -296,6 +309,7 @@ export async function finishLaunch(input: {
     clientId: registration.clientId,
     deploymentId,
     platformUserId: sub,
+    platformAaiId: aaiIdOf(payload, registration.aaiIdentityClaim),
     ltiRole: roleOf(payload[`${CLAIM}roles`]),
     targetLinkUri,
     context,

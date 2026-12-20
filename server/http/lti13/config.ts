@@ -5,8 +5,11 @@
 //   DUCTURA_LTI13_PLATFORMS  JSON array of the platform registrations, each
 //                            exactly {institution, issuer, clientId,
 //                            authorizationEndpoint, jwksUri, tokenEndpoint,
-//                            deploymentIds}: institution the slug of the
-//                            institution the platform belongs to
+//                            deploymentIds, aaiIdentityClaim}: institution the
+//                            slug of the institution the platform belongs to,
+//                            aaiIdentityClaim the claim of its id token that
+//                            carries the person's AAI@EduHr identity
+//                            (lis_person_sourcedid or ext_user_username)
 //   DUCTURA_LTI13_TOOL_KEY   the tool's RSA private key (PKCS#8 PEM, at least
 //                            2048 bits; "\n" may stand for a line break): a
 //                            secret, never in the repository
@@ -46,6 +49,7 @@ export const LTI13_MAX_REGISTRATIONS = 50;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/u;
 const KID = /^[A-Za-z0-9._-]{1,255}$/u;
 const KEYS = [
+  "aaiIdentityClaim",
   "authorizationEndpoint",
   "clientId",
   "deploymentIds",
@@ -78,6 +82,7 @@ function registrationOf(value: unknown): Lti13Registration {
     jwksUri: raw.jwksUri as string,
     tokenEndpoint: raw.tokenEndpoint as string,
     deploymentIds: deploymentIds as string[],
+    aaiIdentityClaim: raw.aaiIdentityClaim as PlatformRegistration["aaiIdentityClaim"],
   };
   try {
     assertRegistration(registration);

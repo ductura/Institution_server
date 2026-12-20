@@ -40,6 +40,7 @@ const REGISTRATION = {
   jwksUri: `${ISS}/jwks`,
   tokenEndpoint: `${ISS}/token`,
   deploymentIds: ["postava-1"],
+  aaiIdentityClaim: "ext_user_username" as const,
 };
 const CONFIG: Lti13Config = {
   registrations: [
@@ -288,6 +289,7 @@ function idToken(nonce: string, extra: Record<string, unknown> = {}): Promise<st
       [`${LTI}resource_link`]: { id: "veza-1" },
       [`${LTI}roles`]: [LEARNER],
       [`${LTI}context`]: { id: "kontekst-1", title: "Kolegij Alfa" },
+      [`${LTI}ext`]: { user_username: "ana@fak-a.example" },
       "https://purl.imsglobal.org/spec/lti-ags/claim/endpoint": {
         scope: ["https://purl.imsglobal.org/spec/lti-ags/scope/score"],
         lineitem: `${ISS}/lineitems/1`,
@@ -380,6 +382,7 @@ describe("login and launch", () => {
         messageType: "resource_link",
         deploymentId: "postava-1",
         platformUserId: "korisnik-1",
+        platformAaiId: "ana@fak-a.example",
         ltiRole: "student",
         contextId: "kontekst-1",
         contextTitle: "Kolegij Alfa",

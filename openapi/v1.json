@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.400.0",
+    "version": "1.400.1",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -90614,7 +90614,7 @@
     "/api/v1/lti/launch/claim": {
       "post": {
         "operationId": "lti.launch-claim.post",
-        "summary": "The account signed in through AAI@EduHr claims the launch behind the handle cookie, within ten minutes of the launch and only at its own institution, with no body. The platform's user id is linked to the account here, once. Answers {launchId, messageType, ltiRole, contextTitle, assignmentId, suggestedAssignmentId}: assignmentId the assignment the resource link is linked to, only when the caller has a relation to it; suggestedAssignmentId the assignment the target names, only when the caller teaches it. ltiRole is what the platform claims, for display only: it opens nothing (C-23). Claiming again as the same account answers the same. No cookie, an unknown, expired or another account's launch, or another institution is 404; a platform user id linked to another account, or an account linked to another user id of the platform, is 409.",
+        "summary": "The account signed in through AAI@EduHr claims the launch behind the handle cookie, within ten minutes of the launch and only at its own institution, with no body, and only when the launch names the account's own AAI@EduHr identity (hrEduPersonUniqueID, in the id token claim the registration names, letter case aside). The platform's user id is linked to the account here, once. Answers {launchId, messageType, ltiRole, contextTitle, assignmentId, suggestedAssignmentId}: assignmentId the assignment the resource link is linked to, only when the caller has a relation to it; suggestedAssignmentId the assignment the target names, only when the caller teaches it. ltiRole is what the platform claims, for display only: it opens nothing (C-23). Claiming again as the same account answers the same. No cookie, an unknown, expired or another account's launch, or another institution is 404; a launch that names another AAI@EduHr identity or none, a platform user id linked to another account, or an account linked to another user id of the platform, is 409: nothing is claimed or linked.",
         "x-access": "signed_in",
         "x-inventory": "app/api/lti/launch/claim/route.ts",
         "responses": {

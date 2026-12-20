@@ -10,7 +10,10 @@
 -- AAI@EduHr) and never grants access (C-23: access comes from the relation).
 -- A verified launch waits, for ten minutes, for the person to sign in through
 -- AAI@EduHr; only then is it claimed by that account, and only then is the
--- platform's user id linked to the account.
+-- platform's user id linked to the account. The link is made only when the id
+-- token names the same AAI@EduHr person as the account (its
+-- hrEduPersonUniqueID, sent by the platform in the claim its registration
+-- names).
 --
 --   institution.lti_launch          one row per launch: the attempt (the hash of
 --                                   its single-use state, the nonce, the
@@ -18,7 +21,8 @@
 --                                   then what the verified id token said (the
 --                                   hash of a single-use handle, the message
 --                                   type, the deployment, the platform's user
---                                   id, the role it claims, the context, the
+--                                   id, the AAI@EduHr identity it names, the
+--                                   role it claims, the context, the
 --                                   resource link and the service endpoints),
 --                                   then who claimed it after the AAI@EduHr
 --                                   login. Removed after one day.
@@ -55,8 +59,9 @@
 --
 -- Errors carry no input: ZD401 no session; ZD404 for every refusal (no relation,
 -- another's launch, an unknown, expired or used launch, an assignment of another
--- teacher); ZD409 a platform user id linked to another account, or a resource
--- link of another teacher's assignment; ZD422 invalid input.
+-- teacher); ZD409 a launch that names another AAI@EduHr person (or none), a
+-- platform user id linked to another account, or a resource link of another
+-- teacher's assignment; ZD422 invalid input.
 SET LOCAL ROLE ductus_migrator;
 -- Only while this migration runs; revoked at the end.
 GRANT CREATE ON SCHEMA institution, app, audit TO ductus_identity;
@@ -85,6 +90,11 @@ CREATE TABLE institution.lti_launch (
   deployment_id text CHECK (char_length(deployment_id) BETWEEN 1 AND 255 AND deployment_id !~ '[[:cntrl:]]'),
   platform_user_id text
     CHECK (char_length(platform_user_id) BETWEEN 1 AND 255 AND platform_user_id !~ '[[:cntrl:]]'),
+  -- The AAI@EduHr identity (hrEduPersonUniqueID) the id token names, from the
+  -- claim the registration names; null when the token names none, and then
+  -- the launch is never claimed.
+  platform_aai_id text
+    CHECK (char_length(platform_aai_id) BETWEEN 1 AND 255 AND platform_aai_id !~ '[[:cntrl:]]'),
   lti_role text CHECK (lti_role IN ('teacher', 'student', 'other')),
   context_id text CHECK (char_length(context_id) BETWEEN 1 AND 255 AND context_id !~ '[[:cntrl:]]'),
   context_title text CHECK (char_length(context_title) BETWEEN 1 AND 255 AND context_title !~ '[[:cntrl:]]'),
@@ -236,12 +246,12 @@ BEGIN
        AND (OLD.taken_at IS NULL OR NEW.taken_at IS NOT DISTINCT FROM OLD.taken_at)
        AND (OLD.verified_at IS NULL
             OR (NEW.handle_sha256, NEW.verified_at, NEW.message_type, NEW.deployment_id,
-                NEW.platform_user_id, NEW.lti_role, NEW.context_id, NEW.context_title,
+                NEW.platform_user_id, NEW.platform_aai_id, NEW.lti_role, NEW.context_id, NEW.context_title,
                 NEW.resource_link_id, NEW.deep_link_return_url, NEW.deep_link_data,
                 NEW.lineitem_url, NEW.memberships_url)
                IS NOT DISTINCT FROM
                (OLD.handle_sha256, OLD.verified_at, OLD.message_type, OLD.deployment_id,
-                OLD.platform_user_id, OLD.lti_role, OLD.context_id, OLD.context_title,
+                OLD.platform_user_id, OLD.platform_aai_id, OLD.lti_role, OLD.context_id, OLD.context_title,
                 OLD.resource_link_id, OLD.deep_link_return_url, OLD.deep_link_data,
                 OLD.lineitem_url, OLD.memberships_url))
        AND (OLD.claimed_at IS NULL
@@ -322,9 +332,9 @@ END
 $$;
 
 -- No session: what the verified id token of a taken attempt said, exactly
--- {messageType, deploymentId, platformUserId, ltiRole, contextId, contextTitle,
--- resourceLinkId, deepLinkReturnUrl, deepLinkData, lineitemUrl, membershipsUrl}
--- (the last eight may be null). Only once, and only within the attempt's life.
+-- {messageType, deploymentId, platformUserId, platformAaiId, ltiRole, contextId,
+-- contextTitle, resourceLinkId, deepLinkReturnUrl, deepLinkData, lineitemUrl,
+-- membershipsUrl} (platformAaiId and the last seven may be null). Only once, and only within the attempt's life.
 CREATE FUNCTION app.lti_launch_record(p_state_sha256 bytea, p_handle_sha256 bytea, p_claims jsonb)
 RETURNS void
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
@@ -339,7 +349,7 @@ BEGIN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
   SELECT string_agg(k, ',' ORDER BY k) INTO v_keys FROM jsonb_object_keys(p_claims) k;
-  IF v_keys IS DISTINCT FROM 'contextId,contextTitle,deepLinkData,deepLinkReturnUrl,deploymentId,lineitemUrl,ltiRole,membershipsUrl,messageType,platformUserId,resourceLinkId'
+  IF v_keys IS DISTINCT FROM 'contextId,contextTitle,deepLinkData,deepLinkReturnUrl,deploymentId,lineitemUrl,ltiRole,membershipsUrl,messageType,platformAaiId,platformUserId,resourceLinkId'
      OR EXISTS (SELECT 1 FROM jsonb_each(p_claims) e WHERE jsonb_typeof(e.value) NOT IN ('string', 'null')) THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
@@ -354,7 +364,8 @@ BEGIN
     UPDATE institution.lti_launch
        SET handle_sha256 = p_handle_sha256, verified_at = statement_timestamp(),
            message_type = p_claims->>'messageType', deployment_id = p_claims->>'deploymentId',
-           platform_user_id = p_claims->>'platformUserId', lti_role = p_claims->>'ltiRole',
+           platform_user_id = p_claims->>'platformUserId', platform_aai_id = p_claims->>'platformAaiId',
+           lti_role = p_claims->>'ltiRole',
            context_id = p_claims->>'contextId', context_title = p_claims->>'contextTitle',
            resource_link_id = p_claims->>'resourceLinkId',
            deep_link_return_url = p_claims->>'deepLinkReturnUrl', deep_link_data = p_claims->>'deepLinkData',
@@ -392,10 +403,12 @@ $$;
 -- minutes of its verification; the launch takes the account's institution. The
 -- answer names the registration (issuer, clientId) and the institution's slug,
 -- so the server keeps a registration to its own institution: it rolls the claim
--- back when they differ (U1: the institution is never a parameter). The platform's
--- user id is linked to the account here, once; a user id linked to another
--- account, or an account linked to another user id of the same issuer, is
--- ZD409. Claiming the same launch again as the same account answers the same.
+-- back when they differ (U1: the institution is never a parameter). The launch
+-- must name the account's own AAI@EduHr identity (hrEduPersonUniqueID, compared
+-- without regard to letter case), else ZD409 and nothing is claimed or linked.
+-- The platform's user id
+-- is linked to the account here, once; a user id linked to another account, or
+-- an account linked to another user id of the same issuer, is ZD409. Claiming the same launch again as the same account answers the same.
 -- The answer: {launchId, issuer, clientId, institutionSlug, messageType,
 -- ltiRole, contextTitle, assignmentId, suggestedAssignmentId}: assignmentId the assignment the
 -- resource link is linked to, only when the caller has a relation to it;
@@ -424,6 +437,13 @@ BEGIN
    FOR UPDATE;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
+  END IF;
+  -- The same person on both sides, before anything is claimed or linked.
+  IF v_launch.platform_aai_id IS NULL OR NOT EXISTS (
+       SELECT 1 FROM identity.user_account u
+        WHERE u.id = v_actor.user_id AND u.institution_id = v_actor.institution_id
+          AND lower(u.hr_edu_person_unique_id) = lower(v_launch.platform_aai_id)) THEN
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
   END IF;
 
   INSERT INTO institution.lti_account_link (institution_id, issuer, platform_user_id, user_id)

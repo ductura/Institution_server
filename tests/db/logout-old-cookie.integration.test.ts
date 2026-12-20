@@ -5986,6 +5986,7 @@ const LTI13_CONFIG = lti13ConfigFrom(
         jwksUri: "https://lms.example.invalid/jwks",
         tokenEndpoint: "https://lms.example.invalid/token",
         deploymentIds: ["postava-1"],
+        aaiIdentityClaim: "ext_user_username",
       },
     ]),
     DUCTURA_LTI13_TOOL_KEY: generateKeyPairSync("rsa", { modulusLength: 2048 })

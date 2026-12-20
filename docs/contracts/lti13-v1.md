@@ -1,6 +1,6 @@
 # Alat LTI 1.3 za Merlin i Moodle v1
 
-Zadatak: LTI13-SRV `lti13-srv` (Ductus#2077; Daniel 18. 12. 2026. „Može da”, analiza sličnih aplikacija, uzor Thesisfic i FeedbackFruits). Status: **aditivno, unatrag kompatibilno** (API 1.400.0, migracija `20261226160000`). Rizik: **kritično** (prijava, sesije, ovlasti).
+Zadatak: LTI13-SRV `lti13-srv` (Ductus#2077; Daniel 18. 12. 2026. „Može da”, analiza sličnih aplikacija, uzor Thesisfic i FeedbackFruits). Status: **aditivno, unatrag kompatibilno** (API 1.400.1, migracija `20261226160000`). Rizik: **kritično** (prijava, sesije, ovlasti).
 
 ## Zašto
 
@@ -24,7 +24,7 @@ Prije rada provjereno je što postoji: u kodu i redu nema LTI-ja; jedino `server
 
 1. Platforma pokreće prijavu: `GET` ili `POST /api/v1/lti/initiation` (`iss`, `login_hint`, `target_link_uri`, po želji `client_id`, `lti_deployment_id`, `lti_message_hint`). Registracija se traži u konfiguraciji, `target_link_uri` mora biti na izvoru alata. Sprema se jednokratni pokušaj (5 min) i postavlja kolačić vezanja `__Secure-ductura-lti-state` (`SameSite=None`, samo za `/api/v1/lti/launch`); odgovor je 303 na adresu autorizacije platforme.
 2. Platforma šalje `id_token` i `state` (`form_post`) na `POST /api/v1/lti/launch`. Stanje se uzima jednom i mora odgovarati kolačiću vezanja; token se provjerava (RS256 iz JWKS-a platforme, `iss`, `aud`/`azp`, vrijeme, `nonce`, verzija 1.3.0, postava, tip poruke, cilj). Deep Linking zahtjev mora prihvaćati `ltiResourceLink`. Ono što je token rekao sprema se iza jednokratne ručke (kolačić `__Host-ductura-lti-launch`, 10 min), a preglednik ide na `/aplikacija/lti`.
-3. Stranica `/aplikacija/lti` (WEB, zaseban zadatak) poziva `POST /api/v1/lti/launch/claim`. Bez sesije odgovor je 401 i stranica šalje osobu na prijavu AAI@EduHr (`returnTo=/aplikacija/lti`). Nakon prijave launch se preuzima: račun preuzima launch svoje ustanove; poslužitelj u istoj transakciji provjerava da registracija pripada ustanovi računa (inače 404 i povrat).
+3. Stranica `/aplikacija/lti` (WEB, zaseban zadatak) poziva `POST /api/v1/lti/launch/claim`. Bez sesije odgovor je 401 i stranica šalje osobu na prijavu AAI@EduHr (`returnTo=/aplikacija/lti`). Nakon prijave launch se preuzima: račun preuzima launch svoje ustanove; poslužitelj u istoj transakciji provjerava da registracija pripada ustanovi računa (inače 404 i povrat). Launch preuzima samo račun čiji je AAI@EduHr identitet (`hrEduPersonUniqueID`, bez obzira na velika i mala slova) jednak onome koji id token navodi u tvrdnji koju imenuje registracija (`aaiIdentityClaim`); inače, i kad token ne navodi nijedan, odgovor je 409 i ništa se ne preuzima ni ne veže.
 4. Nastavnik: `lti.resource-link.post` veže poveznicu resursa uz svoj zadatak; `lti.deep-link.post` daje potpisani `LtiDeepLinkingResponse` (jedna stavka `ltiResourceLink` s retkom ocjene, maksimum 100) koji stranica šalje platformi kao polje `JWT`; `lti.scores.post` šalje potvrđenu ocjenu; `lti.members.get` čita popis članova.
 
 Iznimka provjere izvora: platformine dvije objave (`POST /api/v1/lti/initiation`, `POST /api/v1/lti/launch`) dolaze s druge stranice po specifikaciji, pa ih korak provjere izvora propušta po imenu (`LTI_PLATFORM_ROUTES`, kao `ADDIN_ROUTES`). Nijedna ne čita kolačić sesije; dokaz su potpisani token, jednokratno stanje i kolačić vezanja (`mutation-request-lti.test.ts`).
@@ -48,7 +48,7 @@ Oblici zahtjeva i odgovora su u `server/contracts/routes/lti13.ts`; vektori u `s
 ## Baza (`20261226160000_lti13_tool.sql`)
 
 - `institution.lti_launch`: pokušaj, zatim provjereni token, zatim preuzimanje; samo naprijed, briše se nakon jednog dana. Ustanova se upisuje tek pri preuzimanju (U1: nijedna funkcija ne prima ustanovu od pozivatelja).
-- `institution.lti_account_link`: korisnik platforme (uz `iss`) ↔ račun, jedan prema jednom; nikad se ne mijenja.
+- `institution.lti_account_link`: korisnik platforme (uz `iss`) ↔ račun, jedan prema jednom; nastaje samo kad token navodi AAI@EduHr identitet tog računa; nikad se ne mijenja.
 - `institution.lti_resource_link`: poveznica resursa ↔ zadatak, s retkom ocjene i popisom; prepisuje je samo nastavnik i starog zadatka.
 - `audit.lti_score_event`: jedan redak po platformi, zapisan prije slanja; mijenja se samo jednom, ishod iz `pending` u konačni; nikad se ne briše; bez ocjene.
 
@@ -56,7 +56,7 @@ Sve tablice imaju prisilni RLS i samo vlasnikovu politiku; aplikacija samo kroz 
 
 ## Konfiguracija (tajne, §6)
 
-- `DUCTURA_LTI13_PLATFORMS`: JSON popis registracija, svaka točno `{institution, issuer, clientId, authorizationEndpoint, jwksUri, tokenEndpoint, deploymentIds}`; `institution` je slug ustanove.
+- `DUCTURA_LTI13_PLATFORMS`: JSON popis registracija, svaka točno `{institution, issuer, clientId, authorizationEndpoint, jwksUri, tokenEndpoint, deploymentIds, aaiIdentityClaim}`; `institution` je slug ustanove, `aaiIdentityClaim` tvrdnja id tokena koja nosi AAI@EduHr identitet osobe: `lis_person_sourcedid` (`…/claim/lis` → `person_sourcedid`) ili `ext_user_username` (`…/claim/ext` → `user_username`, korisničko ime Moodlea koji prijavljuje kroz AAI@EduHr).
 - `DUCTURA_LTI13_TOOL_KEY`: privatni RSA ključ alata (PKCS#8 PEM, barem 2048 bita).
 - `DUCTURA_LTI13_TOOL_KEY_ID`: `kid` u objavljenom skupu ključeva.
 

@@ -70,6 +70,7 @@ describe("the launch without a session", () => {
       messageType: "resource_link",
       deploymentId: "postava-1",
       platformUserId: "korisnik-1",
+      platformAaiId: "ana@fak-a.example",
       ltiRole: "student",
       contextId: null,
       contextTitle: null,

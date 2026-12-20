@@ -28,7 +28,13 @@ export {
   type ToolSigner,
 } from "./jws.ts";
 export { createPlatformKeySource, selectPlatformKey } from "./platform-keys.ts";
-export { assertRegistration, findRegistration, type PlatformRegistration } from "./registration.ts";
+export {
+  AAI_IDENTITY_CLAIMS,
+  assertRegistration,
+  findRegistration,
+  type AaiIdentityClaim,
+  type PlatformRegistration,
+} from "./registration.ts";
 export {
   listMembers,
   postScore,

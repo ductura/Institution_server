@@ -36,6 +36,8 @@ export type Lti13LaunchClaims = {
   readonly messageType: Lti13MessageKind;
   readonly deploymentId: string;
   readonly platformUserId: string;
+  /** The AAI@EduHr identity the token names; the claim needs the account's own. */
+  readonly platformAaiId: string | null;
   readonly ltiRole: Lti13Role;
   readonly contextId: string | null;
   readonly contextTitle: string | null;

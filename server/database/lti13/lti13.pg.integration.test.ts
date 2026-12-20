@@ -1,6 +1,8 @@
 // LTI13-SRV: the port of the LTI 1.3 tool over the migrated database
 // (20261226160000). A launch goes from the attempt to the record with no
-// session; Ana claims it after her (fixture) login; the server's check of the
+// session; Ana claims it after her (fixture) login, but never a launch that
+// names another AAI@EduHr person (Iva), which Iva then claims herself; the
+// server's check of the
 // registration's institution rolls a claim back; Vesna, teacher of Z1, links
 // the resource link, starts Ana's score (its pending event is written before
 // anything is sent), records the outcome once, and reads where the list is; Marko, a
@@ -22,16 +24,23 @@ const INSTITUTION_FIXTURE = new URL(
 // The tokens of the fixture: one letter per person, in the order of their ids.
 const VESNA = "A".repeat(43);
 const MARKO = "B".repeat(43);
+const IVA = "C".repeat(43);
 const ANA = "D".repeat(43);
 const Z1 = "00000000-0000-4000-8000-0000000000a1";
 const ANA_ID = "00000000-0000-4000-8000-000000000104";
 const ISS = "https://lms.example.invalid";
 
 const hash = (value: string) => createHash("sha256").update(value).digest();
-const claims = (sub: string, role: "teacher" | "student"): Lti13LaunchClaims => ({
+// The fixture's AAI@EduHr identity is name@fak-a.example.
+const claims = (
+  sub: string,
+  role: "teacher" | "student",
+  aai: string | null,
+): Lti13LaunchClaims => ({
   messageType: "resource_link",
   deploymentId: "postava-1",
   platformUserId: sub,
+  platformAaiId: aai,
   ltiRole: role,
   contextId: "kontekst-1",
   contextTitle: "Kolegij Alfa",
@@ -64,7 +73,12 @@ it("keeps, claims, links and sends through the RPCs only", async () => {
     };
     const port = createLti13Store(withActor);
 
-    async function launch(n: number, sub: string, role: "teacher" | "student") {
+    async function launch(
+      n: number,
+      sub: string,
+      role: "teacher" | "student",
+      aai: string | null = `${sub.replace("korisnik-", "")}@fak-a.example`,
+    ) {
       const state = hash(`stanje-${n}`);
       expect(
         await port.putAttempt({
@@ -81,11 +95,23 @@ it("keeps, claims, links and sends through the RPCs only", async () => {
         attempt: { issuer: ISS, clientId: "klijent-1" },
       });
       expect(await port.takeAttempt(state)).toEqual({ status: "not_found" });
-      expect(await port.recordLaunch(state, hash(`rucka-${n}`), claims(sub, role))).toEqual({
+      expect(await port.recordLaunch(state, hash(`rucka-${n}`), claims(sub, role, aai))).toEqual({
         status: "ok",
       });
       return hash(`rucka-${n}`);
     }
+
+    // A launch naming Iva: nothing is claimed or linked for Ana, and the
+    // launch is still Iva's to claim.
+    const ivaHandle = await launch(3, "korisnik-iva", "student");
+    expect(await port.claim(ANA, ivaHandle, () => true)).toEqual({ status: "conflict" });
+    const noIdentity = await launch(4, "korisnik-ana", "student", null);
+    expect(await port.claim(ANA, noIdentity, () => true)).toEqual({ status: "conflict" });
+    expect(
+      (await db.query("SELECT 1 FROM institution.lti_account_link WHERE user_id = $1", [ANA_ID]))
+        .rows,
+    ).toEqual([]);
+    expect(await port.claim(IVA, ivaHandle, () => true)).toMatchObject({ status: "ok" });
 
     const anaHandle = await launch(1, "korisnik-ana", "student");
     const anaClaim = await port.claim(ANA, anaHandle, (c) => c.institutionSlug === "fak-a");

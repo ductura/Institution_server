@@ -1,6 +1,18 @@
 import { Lti13Error } from "./errors.ts";
 
 /**
+ * Where a platform's id token carries the person's AAI@EduHr identity
+ * (hrEduPersonUniqueID): `lis_person_sourcedid` is
+ * `https://purl.imsglobal.org/spec/lti/claim/lis` → `person_sourcedid`,
+ * `ext_user_username` is `https://purl.imsglobal.org/spec/lti/claim/ext` →
+ * `user_username` (Moodle's user name, which on a site signing in through
+ * AAI@EduHr is that identity). A launch is linked to an account only when this
+ * value names the account's own AAI@EduHr identity.
+ */
+export const AAI_IDENTITY_CLAIMS = ["lis_person_sourcedid", "ext_user_username"] as const;
+export type AaiIdentityClaim = (typeof AAI_IDENTITY_CLAIMS)[number];
+
+/**
  * One platform registration (a Moodle or Merlin site) for one institution.
  * The data comes from the institution's settings; the tool's private key is
  * never part of it (it stays behind `ToolSigner`). A registration names the
@@ -16,6 +28,8 @@ export type PlatformRegistration = {
   /** Where the tool asks for access tokens (AGS, NRPS). */
   tokenEndpoint: string;
   deploymentIds: readonly string[];
+  /** The claim that carries the person's AAI@EduHr identity. */
+  aaiIdentityClaim: AaiIdentityClaim;
 };
 
 const MAX_FIELD_CHARS = 2048;
@@ -42,7 +56,8 @@ export function assertRegistration(value: PlatformRegistration): PlatformRegistr
     !httpsUrl(value.jwksUri) ||
     !httpsUrl(value.tokenEndpoint) ||
     value.deploymentIds.length === 0 ||
-    !value.deploymentIds.every(idOk)
+    !value.deploymentIds.every(idOk) ||
+    !(AAI_IDENTITY_CLAIMS as readonly unknown[]).includes(value.aaiIdentityClaim)
   )
     throw new Lti13Error("registration");
   return value;

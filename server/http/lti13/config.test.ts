@@ -24,6 +24,7 @@ const REGISTRATION = {
   jwksUri: "https://lms.example.invalid/jwks",
   tokenEndpoint: "https://lms.example.invalid/token",
   deploymentIds: ["postava-1"],
+  aaiIdentityClaim: "ext_user_username",
 };
 const ENV = {
   DUCTURA_LTI13_PLATFORMS: JSON.stringify([REGISTRATION]),
@@ -75,6 +76,8 @@ describe("parseLti13Platforms", () => {
     ["an institution that is no slug", [{ ...REGISTRATION, institution: "Fak A" }]],
     ["no deployment", [{ ...REGISTRATION, deploymentIds: [] }]],
     ["a deployment twice", [{ ...REGISTRATION, deploymentIds: ["d", "d"] }]],
+    ["no identity claim", [{ ...REGISTRATION, aaiIdentityClaim: undefined }]],
+    ["an unknown identity claim", [{ ...REGISTRATION, aaiIdentityClaim: "email" }]],
     ["the same issuer and client twice", [REGISTRATION, { ...REGISTRATION, institution: "fak-b" }]],
   ])("refuses %s", (_what, list) => {
     expect(() => parseLti13Platforms(JSON.stringify(list))).toThrow();

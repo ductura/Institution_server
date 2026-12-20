@@ -374,7 +374,9 @@ const LTI13_NAMES = [
   "client_assertion_type",
   "context_memberships_url",
   "deep_link_return_url",
+  "person_sourcedid",
   "user_id",
+  "user_username",
 ];
 // S-0.19 (DAN-732): names in server/external/storage, ported from Ductus
 // src/adapters/evidence at d52a92c3 with the same assertions. Only in that
