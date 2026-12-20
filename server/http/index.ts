@@ -100,6 +100,7 @@ export { createTeacherSecondFactorRoutesFor } from "./teacher-second-factor.ts";
 export { createAiLevelRoutesFor } from "./ai-levels.ts";
 export { createOriginCompositionRoutesFor } from "./origin-composition/index.ts";
 export { createAssistantMatchRoutesFor } from "./assistant-match/index.ts";
+export { createReportExclusionRoutesFor } from "./report-exclusions/index.ts";
 export { createAiTransferRoutesFor } from "./ai-transfer/index.ts";
 export { createInputRhythmRoutesFor } from "./input-rhythm/index.ts";
 export { createAutotyperFlagRouteFor } from "./autotyper-flag/index.ts";
@@ -745,6 +746,10 @@ export {
 export {
   createEvidenceExportRoute,
   createEvidenceExportRouteFor,
+} from "./portable-record/index.ts";
+export {
+  createProcessPortfolioRoute,
+  createProcessPortfolioRouteFor,
 } from "./portable-record/index.ts";
 export { createWorkVersionRouteFor } from "./time-machine/index.ts";
 export { createWorkCompareRoute, createWorkCompareRouteFor } from "./work-compare/index.ts";

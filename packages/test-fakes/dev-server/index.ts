@@ -63,6 +63,7 @@ import { PEER_REVIEW_HANDLERS } from "./peer-review-routes.ts";
 import { QUALITATIVE_CODES_HANDLERS } from "./qualitative-codes-routes.ts";
 import { AI_TRANSFER_HANDLERS } from "./ai-transfer-routes.ts";
 import { ASSISTANT_MATCH_HANDLERS } from "./assistant-match-routes.ts";
+import { REPORT_EXCLUSION_HANDLERS } from "./report-exclusion-routes.ts";
 import { INPUT_RHYTHM_HANDLERS } from "./input-rhythm-routes.ts";
 import { AUTOTYPER_FLAG_HANDLERS } from "./autotyper-flag-routes.ts";
 import { REVIEW_FLAGS_HANDLERS } from "./review-flags-routes.ts";
@@ -95,6 +96,7 @@ import { CONVERSATION_HANDLERS } from "./conversations-routes.ts";
 import { ASSESSMENT_OBJECTION_HANDLERS } from "./assessment-objection-routes.ts";
 import { RETENTION_WARNING_HANDLERS } from "./retention-warning-routes.ts";
 import { DEADLINE_REQUEST_NOTIFICATION_HANDLERS } from "./deadline-request-notification-routes.ts";
+import { RUBRIC_CHANGE_NOTIFICATION_HANDLERS } from "./rubric-change-notification-routes.ts";
 import { INSTITUTION_ANNOUNCEMENT_HANDLERS } from "./institution-announcement-routes.ts";
 import { NOTIFICATION_DIGEST_HANDLERS } from "./notification-digest-routes.ts";
 import { EVIDENCE_LOG_HANDLERS } from "./evidence-log-routes.ts";
@@ -282,6 +284,7 @@ export const DEV_HANDLERS: Handlers = {
   ...EVENT_EXPLANATION_HANDLERS,
   ...ORIGIN_HANDLERS,
   ...ASSISTANT_MATCH_HANDLERS,
+  ...REPORT_EXCLUSION_HANDLERS,
   ...AI_TRANSFER_HANDLERS,
   ...INPUT_RHYTHM_HANDLERS,
   ...AUTOTYPER_FLAG_HANDLERS,
@@ -315,6 +318,7 @@ export const DEV_HANDLERS: Handlers = {
   ...ASSESSMENT_OBJECTION_HANDLERS,
   ...RETENTION_WARNING_HANDLERS,
   ...DEADLINE_REQUEST_NOTIFICATION_HANDLERS,
+  ...RUBRIC_CHANGE_NOTIFICATION_HANDLERS,
   ...INSTITUTION_ANNOUNCEMENT_HANDLERS,
   ...NOTIFICATION_DIGEST_HANDLERS,
   ...EVIDENCE_LOG_HANDLERS,

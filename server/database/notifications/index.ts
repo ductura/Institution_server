@@ -217,6 +217,16 @@ type DeadlineRequestNotificationRow = {
   readAt: Date | null;
 };
 
+type RubricChangeNotificationRow = {
+  id: string;
+  kind: string;
+  targetId: string;
+  changeId: string;
+  toVersion: number;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
 type QuestionnaireRow = {
   id: string;
   kind: string;
@@ -513,6 +523,26 @@ export function createNotifications(withActor: WithActor) {
           result.rows.map(({ proposedAt, createdAt, readAt, ...row }) => ({
             ...row,
             proposedAt: proposedAt.toISOString(),
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
+      }),
+    // RUBRIKA-STATISTIKA-SRV: the caller's notifications that a rubric was changed after grading.
+    // Identifiers only; institution.list_rubric_change_notifications leaves a row out when the
+    // caller is no longer a student of the assignment. Up to 51 rows: one more than a page.
+    listRubricChanges: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const result = await tx.query<RubricChangeNotificationRow>(
+          `SELECT id, kind, target_id AS "targetId", change_id AS "changeId", to_version AS "toVersion",
+                  created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_rubric_change_notifications($1) ORDER BY created_at DESC, id DESC`,
+          [before],
+        );
+        return withStates(
+          tx,
+          result.rows.map(({ createdAt, readAt, ...row }) => ({
+            ...row,
             createdAt: createdAt.toISOString(),
             readAt: readAt === null ? null : readAt.toISOString(),
           })),

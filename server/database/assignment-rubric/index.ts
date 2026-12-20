@@ -75,7 +75,67 @@ export function createAssignmentRubric(withActor: WithActor) {
         return row;
       });
     },
+    /** RUBRIKA-STATISTIKA-SRV: counts per criterion of the caller's own marks; a teacher of the assignment only. */
+    stats(token: string, assignmentId: string) {
+      return withActor(token, async (tx) => {
+        const { rows } = await tx.query<{
+          version: number;
+          criterionId: string;
+          levelLow: number;
+          levelMiddle: number;
+          levelHigh: number;
+          works: number;
+        }>(
+          `SELECT rubric_version AS version, criterion_id AS "criterionId", level_low AS "levelLow",
+                  level_middle AS "levelMiddle", level_high AS "levelHigh", works
+             FROM app.assignment_rubric_stats($1::uuid)`,
+          [assignmentId],
+        );
+        const version = rows[0]?.version ?? 0;
+        if (rows.some((row) => row.version !== version))
+          throw new Error("invalid rubric statistics");
+        return {
+          version,
+          criteria: rows.map(({ version: _version, ...stat }) => stat),
+        };
+      });
+    },
+    /** The record of changes, newest first. The counts are null for a student of the assignment. */
+    changes(
+      token: string,
+      assignmentId: string,
+      side: "teacher" | "student",
+    ): Promise<RubricChange[]> {
+      return withActor(token, async (tx) => {
+        const { rows } = await tx.query<Omit<RubricChange, "changedAt"> & { changedAt: Date }>(
+          `SELECT id, from_version AS "fromVersion", to_version AS "toVersion", changed_at AS "changedAt",
+                  added, removed, reworded, carried AS "carriedMarks", dropped AS "droppedMarks"
+             FROM app.list_assignment_rubric_changes($1::uuid, $2::text)`,
+          [assignmentId, side],
+        );
+        return rows.map((row) => ({ ...row, changedAt: row.changedAt.toISOString() }));
+      });
+    },
   };
 }
+
+export type RubricCriterionStat = {
+  criterionId: string;
+  levelLow: number;
+  levelMiddle: number;
+  levelHigh: number;
+  works: number;
+};
+export type RubricChange = {
+  id: string;
+  fromVersion: number;
+  toVersion: number;
+  changedAt: string;
+  added: string[];
+  removed: string[];
+  reworded: string[];
+  carriedMarks: number | null;
+  droppedMarks: number | null;
+};
 
 export type AssignmentRubricStore = ReturnType<typeof createAssignmentRubric>;
