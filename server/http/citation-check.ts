@@ -9,7 +9,7 @@ import {
   isDoi,
   normalizeDoi,
 } from "../source-lookup/index.ts";
-import { CROSSREF_GATE } from "./crossref-gate.ts";
+import { CROSSREF_GATE, OPENALEX_GATE } from "./crossref-gate.ts";
 
 import type { Databases } from "./databases.ts";
 import { sendProblem } from "./problem.ts";
@@ -63,7 +63,11 @@ export function createCitationCheckRoutesFor(
     contact.length <= 254 &&
     CONTACT.test(contact);
   const check = enabled
-    ? createCitationCheck(contact, { fetcher, crossrefGate: CROSSREF_GATE })
+    ? createCitationCheck(contact, {
+        fetcher,
+        crossrefGate: CROSSREF_GATE,
+        openAlexGate: OPENALEX_GATE,
+      })
     : undefined;
   const readAccount = createMyAccountReader(main.withActor);
 

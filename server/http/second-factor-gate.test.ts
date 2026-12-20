@@ -501,8 +501,8 @@ describe("the gated routes", () => {
     expect(needsTeacherSecondFactorOwn(studentRoute.id)).toBe(false);
   });
 
-  it("teacher's routes: no signed_in route that names teaching, a course or a mentor, and no administrator's signed_in route, off both lists", () => {
-    const names = /teach|mentor|supervis|course|staff|holder/iu;
+  it("teacher's routes: no signed_in route that names teaching, a course, a mentor, a conversation or an inbox, and no administrator's signed_in route, off both lists", () => {
+    const names = /teach|mentor|supervis|course|staff|holder|conversation|inbox/iu;
     const unlisted = ROUTES.filter(
       (r) =>
         r.access === "signed_in" &&

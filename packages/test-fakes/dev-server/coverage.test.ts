@@ -2187,6 +2187,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: {},
     },
   },
+  // ADM-KOR-1-SRV: the administrator lists the users of the institution.
+  "institution.users.get": {
+    request: { path: "/api/v1/institution/users", as: "administrator" },
+  },
   // PRISTUP-ODLAZAK-SRV: the administrator offboards the second teacher.
   "institution.person-offboarding.post": {
     request: {

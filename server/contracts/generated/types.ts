@@ -1114,6 +1114,13 @@ export type Operations = {
     success: { status: 200; body: { "asOf": string; "minimumGroup": 5; "active": ({ "day": string; "byRole": ({ "role": "institution_admin" | "network_engineer" | "mentor" | "teacher" | "student" | "none"; "users": 0 | number | null })[] })[]; "flows": { "student": ({ "step": "signed_in" | "opened_assignment" | "writing" | "submitted"; "reached": 0 | number | null; "stoppedAfter": 0 | number | null })[]; "teacher": ({ "step": "submitted" | "reviewed" | "feedback" | "graded"; "reached": 0 | number | null; "stoppedAfter": 0 | number | null })[] } }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
+  "institution.users.get": {
+    params: undefined;
+    query: { "page"?: string; "role"?: "admin" | "network_engineer" | "teacher" | "student"; "state"?: "active" | "pending" | "left" };
+    body: undefined;
+    success: { status: 200; body: { "users": ({ "personId": string; "name": { "givenName": string; "familyName": string } | null; "roles": ("admin" | "network_engineer" | "teacher" | "student")[]; "state": "active" | "pending" | "left"; "lastSignInAt": string | null })[]; "page": number; "total": number }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "institution.work-access.get": {
     params: undefined;
     query: { "documentId"?: string; "personId"?: string; "since"?: string; "until"?: string; "page"?: string };

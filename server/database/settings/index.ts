@@ -1,4 +1,4 @@
-import { SETTINGS_CATALOGUE } from "../../domain/index.ts";
+import { personalReadHolds, SETTINGS_CATALOGUE } from "../../domain/index.ts";
 
 import type { WithActor } from "../index.ts";
 
@@ -73,9 +73,13 @@ export async function readSettingsValues(
     (entry) =>
       entry.levels.some((item) => item === level) && (!editorOnly || EDITOR_KEYS.has(entry.key)),
   );
-  // Every current key has one level. A shared key will need a scoped read
-  // of higher values and bounds before its inherited value can be returned.
-  if (definitions.some((entry) => entry.levels.length > 1)) {
+  // A key shared with a higher level needs a scoped read of that level's
+  // values and bounds before its inherited value can be returned. The one
+  // exception is a personal key the institution may also set
+  // (POST-SRV-USTANOVA-ZADANO): the institution holds it only as a lock on the
+  // catalogue's default (checkSettingWrite), so the default is what is
+  // inherited at either level (personalReadHolds).
+  if (!personalReadHolds(definitions)) {
     throw new Error("settings inheritance requires a read of higher levels");
   }
   const inherited = definitions.map(({ key, default: value }) => ({
