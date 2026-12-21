@@ -193,7 +193,7 @@ export {
   NOTIFICATION_SNOOZE_MAX_DAYS,
   notificationsRoutes,
 } from "./notifications.ts";
-export { commentsRoutes } from "./comments.ts";
+export { commentsRoutes, COURSE_NOT_TAUGHT, COURSE_NOT_TAUGHT_KEY } from "./comments.ts";
 // ED-CIJELI-SRV-PRIVATNE-BILJESKE: the mentor's own notes on a work (D-130).
 export { teacherNotesRoutes } from "./teacher-notes.ts";
 // SRV-PREDANO-2: the mentor's own questions for the defence of a work.

@@ -244470,6 +244470,7 @@
       "put": {
         "operationId": "teacher.comment-bank-entry.put",
         "summary": "Replaces text, kind and label of an entry of the caller's bank: {text, kind, label?} as when saving; a missing label or null leaves the entry without one. The creation time stays. Another teacher's entry and one that is not there answer 404 (an invalid body is refused first, as when saving); at most 4 KiB, sent as application/json.",
+        "description": "An absent sharedCourseId leaves the sharing as it is, null ends it, and a course shares the entry with it instead; a course the caller does not teach (any more), one of another institution and an unknown one are the same 422 invalid_input with the reason course_not_taught. Only the owner changes an entry: a shared one of a co-teacher answers 404.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/comment-bank/[entryId]/route.ts",
         "parameters": [
@@ -244549,6 +244550,17 @@
                             "type": "string"
                           }
                         ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "sharedCourseId": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -245027,6 +245039,16 @@
                     "requestId": {
                       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
                       "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only when sharedCourseId names a course the caller does not teach, one of another institution or an unknown one; absent for an invalid body and a full bank.",
+                      "const": "course_not_taught",
+                      "type": "string"
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "const": "errors.courseNotTaught",
+                      "type": "string"
                     }
                   }
                 }
@@ -245149,6 +245171,7 @@
       "delete": {
         "operationId": "teacher.comment-bank.delete",
         "summary": "Removes an entry of the caller's bank. Another teacher's entry and one that is not there answer 404.",
+        "description": "Only the owner removes an entry: a shared one of a co-teacher answers 404. A removed entry is gone for the co-teachers too.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/comment-bank/[entryId]/route.ts",
         "parameters": [
@@ -245642,6 +245665,7 @@
       "get": {
         "operationId": "teacher.comment-bank-usage.get",
         "summary": "How often each entry of the caller's comment bank was used, the most used first (then the latest use, then the oldest entry): {id, useCount, lastUsedAt}. Only the caller's own entries; an entry never used has 0 and null. No one else, a student included, reads it.",
+        "description": "The entries are the ones teacher.comment-bank.get lists for the same header: the caller's own alone, and with Prefer: include-shared-entries also the ones a co-teacher shares. Every count is the caller's own: what others used is never in it.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/comment-bank-usage/route.ts",
         "responses": {
@@ -245842,6 +245866,7 @@
       "post": {
         "operationId": "teacher.comment-bank-use.post",
         "summary": "Counts one use of an entry of the caller's comment bank, after a comment made from it was added; no body. Answers the new count and the minute of this use. Another teacher's entry and one that is not there answer 404.",
+        "description": "An entry a co-teacher shares with a course both teach can be used too. The use is counted for the caller alone and does not change the owner's count.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/comment-bank/[entryId]/uses/route.ts",
         "parameters": [
@@ -246366,6 +246391,7 @@
       "get": {
         "operationId": "teacher.comment-bank.get",
         "summary": "The caller's own comment bank (N-03): saved comments, oldest first, at most 200. It belongs to its author alone (D-130); no one else, a student included, reads or lists it, and it is not part of any view of a work.",
+        "description": "Without the header Prefer: include-shared-entries the answer has the caller's own entries alone, with neither sharedCourseId nor mine. With it an entry its owner shares with a course is also listed for the other open teachers of that course, for as long as both teach it; a student never sees one. mine is false on such an entry, and nothing says whose it is. sharedCourseId is the course, null for a private entry. The caller's own entries come first and are never left out; shared ones follow, oldest first, up to 200 entries together.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/comment-bank/route.ts",
         "responses": {
@@ -246451,6 +246477,20 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "sharedCourseId": {
+                            "anyOf": [
+                              {
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "mine": {
+                            "type": "boolean"
                           },
                           "createdAt": {
                             "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z(?![\\s\\S])",
@@ -246614,6 +246654,7 @@
       "post": {
         "operationId": "teacher.comment-bank.post",
         "summary": "Saves a comment in the caller's bank: {text, kind}, kind one of must, sugg, q, praise; the text is as a comment's; at most 4 KiB, sent as application/json. At most 200 entries (422). Only a teacher whose role is confirmed may; every other caller gets 404.",
+        "description": "sharedCourseId shares the entry with one course the caller is an open teacher of; absent or null keeps it private. A course the caller does not teach, one of another institution and an unknown one are the same 422 invalid_input with the reason course_not_taught. Only the caller's own entries count towards the 200.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/comment-bank/route.ts",
         "requestBody": {
@@ -246682,6 +246723,17 @@
                             "type": "string"
                           }
                         ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "sharedCourseId": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -247178,6 +247230,16 @@
                     },
                     "requestId": {
                       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only when sharedCourseId names a course the caller does not teach, one of another institution or an unknown one; absent for an invalid body and a full bank.",
+                      "const": "course_not_taught",
+                      "type": "string"
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "const": "errors.courseNotTaught",
                       "type": "string"
                     }
                   }
@@ -276597,6 +276659,7 @@
       "delete": {
         "operationId": "teacher.feedback-snippets.delete",
         "summary": "The owner removes an own snippet; co-teachers no longer see it. Answers 204. A snippet of another teacher (a shared one included), one already removed, an unknown and a malformed id are the same 404, as for anybody without a confirmed teacher role.",
+        "description": "Deprecated: use teacher.comment-bank.delete. The comment bank is the one bank of saved comments and can be shared with a course; this route still works as before.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/feedback-snippets/[snippetId]/route.ts",
         "parameters": [
@@ -277088,6 +277151,7 @@
       "put": {
         "operationId": "teacher.feedback-snippets.put",
         "summary": "The owner replaces the text and the sharing of an own snippet: the body of teacher.feedback-snippets.post, an absent sharedCourseId makes it private. Answers the changed snippet. A snippet of another teacher (a shared one included), an unknown and a malformed id are the same 404, as for anybody without a confirmed teacher role; a course the caller does not teach or a text outside the bounds is 422.",
+        "description": "Deprecated: use teacher.comment-bank-entry.put. The comment bank is the one bank of saved comments and can be shared with a course; this route still works as before.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/feedback-snippets/[snippetId]/route.ts",
         "parameters": [
@@ -277762,6 +277826,7 @@
       "get": {
         "operationId": "teacher.feedback-snippets.get",
         "summary": "The caller's feedback snippets and the ones co-teachers share with a course the caller teaches: {snippets}, own first, then by the latest change. A shared snippet is listed while both its owner and the caller are open teachers of that course. Only a teacher with a confirmed role; anyone else, a student included, is 403. A request from another site is 403.",
+        "description": "Deprecated: use teacher.comment-bank.get. The comment bank is the one bank of saved comments and can be shared with a course; this route still works as before.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/feedback-snippets/route.ts",
         "responses": {
@@ -277977,6 +278042,7 @@
       "post": {
         "operationId": "teacher.feedback-snippets.post",
         "summary": "Adds a feedback snippet: exactly {text, sharedCourseId?}, text 1 to 2000 characters, not only white space, no control character but tab and line feed; sharedCourseId a course the caller is an open teacher of, absent or null for a private snippet. Answers 201 with the snippet. A course the caller does not teach, of another institution or unknown is 422, as is any text outside the bounds. The 201st snippet of one teacher is 409 conflict. Only a teacher with a confirmed role; anyone else is 403.",
+        "description": "Deprecated: use teacher.comment-bank.post. The comment bank is the one bank of saved comments and can be shared with a course; this route still works as before.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/feedback-snippets/route.ts",
         "requestBody": {

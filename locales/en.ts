@@ -2018,6 +2018,7 @@ const en = {
     contentLengthInvalid: "The length of the request is not stated correctly.",
     contentLengthMismatch: "The request is not as long as stated.",
     counterNotIncreased: "The security key was not accepted. Contact your administrator.",
+    courseNotTaught: "You can share an entry only with a course you teach.",
     crossSite: "A request from another site is not allowed.",
     documentMismatch: "The text of the work does not match the changes sent. Load the work again.",
     draining: "The server is restarting. Please try again in a few seconds.",
