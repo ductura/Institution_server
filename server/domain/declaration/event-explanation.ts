@@ -1,5 +1,6 @@
 import { hasOnlyKeys, isPlainObject } from "../json/index.ts";
 
+import { isPasteSignEventId, pasteSignBlockOf, saysSomething } from "./paste-sign-note.ts";
 import { isCanonicalUuid, keySet } from "./shape.ts";
 import { isFormText } from "./text.ts";
 
@@ -69,7 +70,8 @@ export function isEventExplanationText(value: unknown): value is string {
 /**
  * The body of `work.event-explanations.post`: a closed object with eventId and
  * context, and optionally text and supersedes (absent or null: none). `other`
- * needs a text. Whether supersedes names the newest explanation of the event
+ * needs a text. A note beside a sign (paste-sign-note.ts) names a block and says
+ * something, whatever its context. Whether supersedes names the newest explanation of the event
  * is the database's check (409).
  */
 export function parseEventExplanationBody(
@@ -85,6 +87,9 @@ export function parseEventExplanationBody(
   }
   if (text !== null && !isEventExplanationText(text)) return { ok: false };
   if (context === "other" && text === null) return { ok: false };
+  if (isPasteSignEventId(eventId) && (pasteSignBlockOf(eventId) === null || !saysSomething(text))) {
+    return { ok: false };
+  }
   if (supersedes !== null && !isCanonicalUuid(supersedes)) return { ok: false };
   return { ok: true, input: { eventId, context, text, supersedes } };
 }

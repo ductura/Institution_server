@@ -2164,7 +2164,7 @@ export const hr = {
     times:
       "Vrijeme svakog odsječka zapisano je na minutu. Vrijeme na uređaju i vrijeme primitka na poslužitelju zapisani su odvojeno, pa ono što je napisano bez mreže ostaje tako označeno.",
     contents:
-      "U zapisu su odsječci promjena dokumenta s izvorom svake promjene (pisanje, lijepljenje, uvoz, prijenos iz AI pomoćnika), potvrde poslužitelja, ključevi potvrda i Vaša objašnjenja događaja. Vrijeme pojedine promjene i Vaša povijest rada nisu u zapisu.",
+      "U zapisu su odsječci promjena dokumenta s izvorom svake promjene (pisanje, lijepljenje, uvoz, prijenos iz AI pomoćnika), potvrde poslužitelja, ključevi potvrda, Vaša objašnjenja događaja i Vaše bilješke uz dijelove dodane odjednom. Vrijeme pojedine promjene i Vaša povijest rada nisu u zapisu.",
     check:
       "Zapis se provjerava bez mreže: raspakirajte datoteku i pokrenite provjeru lanca (evidence-verify --chain) nad mapom s datotekom paket.json i ključevima iz datoteke kljucevi-potvrda.json.",
     // NF-PORTFELJ: the words of the student's process portfolio across the whole study
