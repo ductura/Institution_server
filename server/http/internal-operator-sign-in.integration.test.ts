@@ -94,7 +94,7 @@ function send(
     req.end(body);
   });
 }
-const BODY = JSON.stringify({ kod: KOD, state: STATE });
+const BODY = JSON.stringify({ code: KOD, state: STATE });
 
 describe("internal.operator-sign-in.post", () => {
   it("200 with the operator, hashes only to the port, no Origin needed", async () => {
@@ -113,10 +113,10 @@ describe("internal.operator-sign-in.post", () => {
     expect(calls[0]?.stateHash.equals(sha256(STATE))).toBe(true);
   });
 
-  it("401 when the code is spent, expired, for another state or the operator is revoked", async () => {
+  it("410 when the code is unknown, spent, expired, for another state or the operator is revoked", async () => {
     const port = await start(async () => null);
     const reply = await send(port, BODY);
-    expect(reply.status).toBe(401);
+    expect(reply.status).toBe(410);
     expect(reply.body).toBe("");
   });
 
@@ -150,16 +150,17 @@ describe("internal.operator-sign-in.post", () => {
   });
 
   it.each([
-    ["not JSON", "kod=1", "application/json"],
+    ["not JSON", "code=1", "application/json"],
     ["another content type", BODY, "text/plain"],
-    ["an extra key", JSON.stringify({ kod: KOD, state: STATE, x: 1 }), "application/json"],
-    ["a missing state", JSON.stringify({ kod: KOD }), "application/json"],
-    ["a short code", JSON.stringify({ kod: "abc", state: STATE }), "application/json"],
-    ["a short state", JSON.stringify({ kod: KOD, state: "abc" }), "application/json"],
+    ["the old key kod", JSON.stringify({ kod: KOD, state: STATE }), "application/json"],
+    ["an extra key", JSON.stringify({ code: KOD, state: STATE, x: 1 }), "application/json"],
+    ["a missing state", JSON.stringify({ code: KOD }), "application/json"],
+    ["a short code", JSON.stringify({ code: "abc", state: STATE }), "application/json"],
+    ["a short state", JSON.stringify({ code: KOD, state: "abc" }), "application/json"],
     ["an array", JSON.stringify([KOD, STATE]), "application/json"],
     [
       "a body over the limit",
-      JSON.stringify({ kod: KOD, state: "a".repeat(2048) }),
+      JSON.stringify({ code: KOD, state: "a".repeat(2048) }),
       "application/json",
     ],
   ])("400 for %s, and the port is not asked", async (_case, body, type) => {
@@ -199,10 +200,10 @@ describe("operatorExchangeToken and checkExchangeBody", () => {
   });
 
   it("a getter is not a value", () => {
-    const body = { kod: KOD } as Record<string, unknown>;
+    const body = { code: KOD } as Record<string, unknown>;
     Object.defineProperty(body, "state", { enumerable: true, get: () => STATE });
     expect(checkExchangeBody(body)).toBeNull();
-    expect(checkExchangeBody({ kod: KOD, state: STATE })).toEqual({ kod: KOD, state: STATE });
+    expect(checkExchangeBody({ code: KOD, state: STATE })).toEqual({ code: KOD, state: STATE });
     expect(checkExchangeBody(null)).toBeNull();
   });
 });

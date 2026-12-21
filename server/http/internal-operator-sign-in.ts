@@ -2,10 +2,11 @@
 // redeems the one-time code of an operator's sign-in, server to server; the
 // browser never does (the edge proxy forwards only /api/v1/* here).
 //
-//   POST /internal/v1/operator-prijava/iskoristi   {kod, state}
+//   POST /internal/v1/operator-prijava/iskoristi   {code, state}
 //     200 {subjekt, uloga: "operator", fido2PotvrdenoU, istjece}
-//     401 a wrong token, or a code that is unknown, spent, expired, of
-//         another state or of an operator no longer allowed
+//     401 a missing or wrong token, and nothing else
+//     410 a code that is unknown, spent, expired, of another state, of an
+//         operator no longer allowed or of a confirmation older than 15 min
 //     400 {greska: "neispravan_unos"}, 503
 //
 // Authorization: Bearer DUCTURA_OPERATOR_EXCHANGE_TOKEN, a secret of its own
@@ -77,6 +78,7 @@ export const INTERNAL_OPERATOR_SIGN_IN_POST: RouteContract = {
       ),
     },
     bare(401, "unauthorized"),
+    bare(410, "gone"),
     bare(503, "unavailable"),
   ],
 };
@@ -101,18 +103,18 @@ function own(object: object, key: string): unknown {
   return descriptor !== undefined && "value" in descriptor ? descriptor.value : undefined;
 }
 
-/** `{kod, state}` and nothing else, both in their exact shape, else null. */
-export function checkExchangeBody(parsed: unknown): { kod: string; state: string } | null {
+/** `{code, state}` and nothing else, both in their exact shape, else null. */
+export function checkExchangeBody(parsed: unknown): { code: string; state: string } | null {
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return null;
   const keys = Reflect.ownKeys(parsed);
-  if (keys.length !== 2 || !keys.includes("kod") || !keys.includes("state")) return null;
-  const kod = own(parsed, "kod");
+  if (keys.length !== 2 || !keys.includes("code") || !keys.includes("state")) return null;
+  const code = own(parsed, "code");
   const state = own(parsed, "state");
-  return typeof kod === "string" &&
-    CODE_RE.test(kod) &&
+  return typeof code === "string" &&
+    CODE_RE.test(code) &&
     typeof state === "string" &&
     STATE_RE.test(state)
-    ? { kod, state }
+    ? { code, state }
     : null;
 }
 
@@ -159,8 +161,8 @@ export function createInternalOperatorSignInRoute(options: InternalOperatorSignI
       const checked = checkExchangeBody(parsed.value);
       if (checked === null) return invalid();
       try {
-        const found = await codes.redeem(sha256(checked.kod), sha256(checked.state));
-        if (found === null) return sendInternalRefusal(response, contract, 401);
+        const found = await codes.redeem(sha256(checked.code), sha256(checked.state));
+        if (found === null) return sendInternalRefusal(response, contract, 410);
         response.setHeader("Cache-Control", "no-store");
         return sendJson(response, 200, {
           subjekt: found.subject,
