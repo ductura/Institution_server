@@ -161,6 +161,49 @@ async function draftsOn(documentId: string): Promise<number> {
 }
 
 describe("returns for revision of several works", () => {
+  it("reads one ordered snapshot and rejects stale submissions before returning the selection", async () => {
+    const documentIds = ["doc-d", "doc-a"];
+    const url = `${base}/teacher/assignments/${Z1}/submission-ids`;
+    const snapshot = await fetch(url, {
+      method: "POST",
+      headers: {
+        cookie: `__Host-ductus_session=${await tokenOf("vesna")}`,
+        origin: ORIGIN,
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ documentIds }),
+    });
+    expect(snapshot.status).toBe(200);
+    const id = await ask(
+      "vesna",
+      "SELECT submission_id FROM app.submission_acceptance('doc-a', NULL)",
+    );
+    expect(await snapshot.json()).toEqual({
+      items: [
+        { documentId: "doc-d", submissionId: null, revision: null },
+        { documentId: "doc-a", submissionId: id, revision: 1 },
+      ],
+    });
+    // doc-a is locked first. A mismatch on doc-d must prevent the first write.
+    for (const expectedSubmissionIds of [
+      [NONE, id],
+      [null, NONE],
+      [null, null],
+    ]) {
+      const stale = await returns("vesna", Z1, { documentIds, expectedSubmissionIds });
+      expect(stale.status).toBe(409);
+      expect(await returnCount()).toBe(0);
+    }
+    const fresh = await returns("vesna", Z1, { documentIds, expectedSubmissionIds: [null, id] });
+    expect(fresh.status).toBe(200);
+    expect(fresh.body.items.map((item) => [item.documentId, item.outcome])).toEqual([
+      ["doc-d", "skipped"],
+      ["doc-a", "returned"],
+    ]);
+    expect(await returnCount()).toBe(1);
+  });
+
   it("returns the submitted work and skips the one without a submission, in the order sent", async () => {
     const made = await returns("vesna", Z1, { documentIds: ["doc-d", "doc-a"] });
     expect(made.status).toBe(200);
