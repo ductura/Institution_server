@@ -41,7 +41,7 @@ const GrantedAt = Type.String({
 /** Both names or none: an account without a released name has none. */
 const PersonName = Type.Union([closed({ givenName: Name, familyName: Name }), Type.Null()]);
 
-const AccessListEntry = closed({
+export const AccessListEntry = closed({
   personId: LowerUuid,
   name: PersonName,
   role: Type.Union(ACCESS_LIST_ROLES.map((role) => Type.Literal(role))),

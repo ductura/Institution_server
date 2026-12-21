@@ -210,6 +210,7 @@ import {
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
   createAccessListRoutesFor,
+  createInstitutionAppointmentRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -231,6 +232,7 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createInstitutionLegalAddendumRoutesFor,
   createStudentDataExportRoutesFor,
   createMyDataExportRoutesFor,
   createStudentDeadlineHistoryRouteFor,
@@ -4764,6 +4766,28 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // ARH-D1: the appointments of the own institution; the live actor is no administrator (403).
+  "institution.appointments.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/appointments",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.admin-appointment.post": {
+    path: `/api/v1/institution/admin/people/${randomUUID()}/admin-appointment`,
+    body: () => ({}),
+    live: 403,
+  },
+  "institution.network-engineer-appointment.post": {
+    path: `/api/v1/institution/admin/people/${randomUUID()}/network-engineer-appointment`,
+    body: () => ({}),
+    live: 403,
+  },
+  "institution.network-engineer-revocation.post": {
+    path: `/api/v1/institution/admin/people/${randomUUID()}/network-engineer-revocation`,
+    body: () => ({}),
+    live: 403,
+  },
   "institution.legal-holds.get": {
     method: "GET",
     path: "/api/v1/institution/legal-holds",
@@ -4782,6 +4806,28 @@ const SESSION_ROUTES = {
   "institution.legal-hold-release.post": {
     path: `/api/v1/institution/legal-holds/${randomUUID()}/release`,
     body: () => ({ reason: "Izmišljeni razlog." }),
+    live: 403,
+  },
+  // ARH-D3: a live session that is no admin of its institution may not read or propose the
+  // addendum (403), and one that is neither application admin nor operator may not decide (403).
+  "institution.legal-addendum.get": {
+    method: "GET",
+    path: "/api/v1/institution/legal-addendum",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.legal-addendum.post": {
+    path: "/api/v1/institution/legal-addendum",
+    body: () => ({
+      language: "hr",
+      content: "Izmišljeni dodatak uvjetima.",
+      effectiveAt: "2027-01-01T00:00:00.000Z",
+    }),
+    live: 403,
+  },
+  "institution.legal-addendum-decision.post": {
+    path: "/api/v1/institution/legal-addendum/1/decision",
+    body: () => ({ approve: true }),
     live: 403,
   },
   // SRV-1308: a live session that is no clerk of the registry office lists only its own
@@ -5989,6 +6035,7 @@ const FACTORIES = [
   "createAdminActionLogPageRouteFor",
   "createWorkAccessTrailRouteFor",
   "createAccessListRoutesFor",
+  "createInstitutionAppointmentRoutesFor",
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
   "createAppAdminRouteFor",
@@ -6022,6 +6069,7 @@ const FACTORIES = [
   "createDeadlineExtensionRoutesFor",
   "createAssessmentObjectionRoutesFor",
   "createLegalHoldRoutesFor",
+  "createInstitutionLegalAddendumRoutesFor",
   "createStudentDataExportRoutesFor",
   "createMyDataExportRoutesFor",
   "createStudentDeadlineHistoryRouteFor",
@@ -6332,6 +6380,7 @@ const MOUNTED = [
   createAdminActionLogPageRouteFor(databases.main),
   createWorkAccessTrailRouteFor(databases.main),
   ...createAccessListRoutesFor(databases.main),
+  ...createInstitutionAppointmentRoutesFor(databases.main),
   // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
@@ -6376,6 +6425,7 @@ const MOUNTED = [
   ...createDeadlineExtensionRoutesFor(databases.main),
   ...createAssessmentObjectionRoutesFor(databases.main),
   ...createLegalHoldRoutesFor(databases.main),
+  ...createInstitutionLegalAddendumRoutesFor(databases, operatorTrail),
   ...createStudentDataExportRoutesFor(databases.main, ENV, ROOT),
   ...createMyDataExportRoutesFor(databases.main),
   ...createSubmissionWithdrawalRoutesFor(databases.main, evidenceDeps),

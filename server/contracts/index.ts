@@ -13,6 +13,7 @@ import {
   mentorshipRoutes,
   mentorshipTransferRoutes,
   personOffboardingRoutes,
+  institutionAppointmentRoutes,
   roleExpiryRoutes,
   mentorSubstitutionRoutes,
   mentorshipStudentRoutes,
@@ -84,6 +85,7 @@ import {
   textCheckConfigRoutes,
   deadlineExtensionRoutes,
   legalHoldRoutes,
+  institutionLegalAddendumRoutes,
   studentDataExportRoutes,
   myDataExportRoutes,
   submissionsRoutes,
@@ -642,6 +644,8 @@ export {
 } from "./routes/index.ts";
 // PRISTUP-ODLAZAK-SRV: for server/http/person-offboarding.
 export { OffboardingReason, personOffboardingRoutes } from "./routes/index.ts";
+// ARH-D1: for server/http/institution-appointments.
+export { institutionAppointmentRoutes } from "./routes/index.ts";
 // PRISTUP-ROK-SRV: for server/http/role-expiry.
 export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./routes/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: for server/http/mentor-substitution.
@@ -1214,6 +1218,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...institutionUsersRoutes,
   ...deadlineExtensionRoutes,
   ...legalHoldRoutes,
+  ...institutionLegalAddendumRoutes,
   ...studentDataExportRoutes,
   // POST-SRV-MOJI-PODACI: the download of the caller's own data.
   ...myDataExportRoutes,
@@ -1246,6 +1251,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...mentorshipRoutes,
   ...mentorshipTransferRoutes,
   ...personOffboardingRoutes,
+  ...institutionAppointmentRoutes,
   ...roleExpiryRoutes,
   ...mentorSubstitutionRoutes,
   ...mentorshipStudentRoutes,

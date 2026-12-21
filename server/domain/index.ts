@@ -94,13 +94,8 @@ export {
   sheetRevisionZeroDocument,
   type SheetStep,
 } from "./sheet/index.ts";
-// SRV-33B-POTROSACI: the replay projections, for their tests outside the domain.
-export {
-  buildReplayPlayer,
-  buildReplayTimeline,
-  pasteAndDeletionCounts,
-  projectProcessSummary,
-} from "./projection/index.ts";
+// SRV-33B-POTROSACI: the process summary projections, for their tests outside the domain.
+export { pasteAndDeletionCounts, projectProcessSummary } from "./projection/index.ts";
 // SRV-MENTOR-OPTEREC: the shape of the mentor workload for an administrator.
 export * from "./mentor-workload/index.ts";
 // SRV-TEMPO-PISANJA: the scope and deadline as words a day, and the words by day from saved versions.

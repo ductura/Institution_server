@@ -206,6 +206,7 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createInstitutionLegalAddendumRoutesFor,
   createStudentDataExportRoutesFor,
   createMyDataExportRoutesFor,
   createSubmissionWithdrawalRoutesFor,
@@ -230,6 +231,7 @@ import {
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
   createPersonOffboardingRoutesFor,
+  createInstitutionAppointmentRoutesFor,
   createRoleExpiryRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
@@ -1035,6 +1037,10 @@ async function main(): Promise<void> {
       // PRISTUP-POPIS-SRV: the monthly access list of the institution and its
       // CSV extract; each read is recorded as log_read.
       ...createAccessListRoutesFor(databases.main, consoleLog),
+      // ARH-D1: the administrators and network engineers of the institution,
+      // their appointment and the revocation of a network engineer (D-297);
+      // each read of the list is recorded as log_read.
+      ...createInstitutionAppointmentRoutesFor(databases.main, consoleLog),
       // MI-ALATI-SRV: the network engineer's tools (connection check, cache
       // clear) and their trail; each run is recorded in the database and,
       // when the logs database is set, logged as operator.network_tool_run.
@@ -1129,6 +1135,8 @@ async function main(): Promise<void> {
       ...createAssessmentObjectionRoutesFor(databases.main),
       // SRV-1306 (plan M10.3): legal holds of the institution, for its administrators.
       ...createLegalHoldRoutesFor(databases.main),
+      // ARH-D3: the institution's legal addendum.
+      ...createInstitutionLegalAddendumRoutesFor(databases, operatorTrail),
       ...createStudentDataExportRoutesFor(databases.main, process.env, process.cwd()),
       // POST-SRV-MOJI-PODACI: the download of the caller's own data, for every role.
       ...createMyDataExportRoutesFor(databases.main),

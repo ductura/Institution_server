@@ -470,6 +470,16 @@ const SRV_27 = [
 // same way.
 export const DAN_843: readonly string[] = ["ops.events.get"];
 
+// ARH-A3 (ductura/.github docs/plan/ARHITEKTURA-ULOGA.md §4): the contracts
+// that tests/contracts/ops-events-step-8.test.ts found without a handler in
+// server/server.ts, frozen the same way.
+const ARH_A3: readonly string[] = [
+  "institution.users.get",
+  "student.work-profile.get",
+  "student.work-profile.patch",
+  "teacher.work-profile.get",
+];
+
 /** Every route a task has put on the list; nothing else may be there. */
 const FROZEN: readonly string[] = [
   ...[...DAN_803, ...DAN_806, ...DAN_840, ...DAN_903, ...DAN_904],
@@ -477,6 +487,7 @@ const FROZEN: readonly string[] = [
   ...SRV_9C,
   ...SRV_27,
   ...DAN_843,
+  ...ARH_A3,
 ];
 
 // Routes the entry point mounts itself, over a database the areas cannot be

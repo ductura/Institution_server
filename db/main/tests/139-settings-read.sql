@@ -107,7 +107,8 @@ FROM (VALUES
 -- 3. The levels read_values refuses are exactly the levels set_value
 -- refuses, for every persona and target of the fixture, except that the
 -- network engineer reads network_security and may not write it
--- (OP-PRAVA-POSTAVKE). The writes this makes come after section 1 and use a
+-- (OP-PRAVA-POSTAVKE), and since ARH-S5 (O2) neither may an institution
+-- administrator, who reads the application-wide bound it writes under. The writes this makes come after section 1 and use a
 -- key no read above names.
 CREATE TEMP TABLE outcome AS
 SELECT p.name AS actor, t.level, t.course,
@@ -123,8 +124,19 @@ SELECT ok((SELECT bool_or(read_refused) AND bool_or(NOT read_refused) FROM outco
 SELECT results_eq(
   $$ SELECT actor || ' ' || level || coalesce(' ' || course, '') || ' ' || read_refused || ' ' || write_refused
        FROM outcome WHERE read_refused <> write_refused ORDER BY 1 $$,
-  $$ VALUES ('boris network_security false true') $$,
-  'read_values refuses exactly where set_value refuses, but for the network engineer''s read of network_security');
+  $$ VALUES ('boris network_security false true'), ('iva network_security false true'), ('lea network_security false true') $$,
+  'read_values refuses exactly where set_value refuses, but for the network engineer''s and the administrators'' read of network_security');
+
+-- 3b. ARH-S5: the application administrator, the one writer of
+-- network_security, also reads it, and gains no institution or course by it.
+INSERT INTO identity.app_admin (user_id, institution_id)
+VALUES (pg_temp.id('petra'), pg_temp.id('fak_b'));
+SELECT ok(pg_temp.read('petra', 'network_security') LIKE '%network.idle=51%',
+  'the application administrator reads network_security');
+SELECT is(pg_temp.read('petra', 'institution'), 'ZD403',
+  'the application administrator reads no institution level by it');
+SELECT is(pg_temp.read('petra', 'course', 'k1'), 'ZD403',
+  'the application administrator reads no course of another institution by it');
 
 -- 4. Rights and form.
 SELECT bag_eq(

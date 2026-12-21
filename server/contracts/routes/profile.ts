@@ -93,7 +93,9 @@ export const meGet = defineRoute({
           slug: Type.String(),
           displayName: Type.Union([Type.String(), Type.Null()]),
         }),
-        roles: Type.Array(AccountRole, { minItems: 1 }),
+        // ARH-B1b (owner's decision O5): empty for a person with no role; the
+        // front shows the unconfirmed screen. No default student.
+        roles: Type.Array(AccountRole),
         displayName: Type.Union([Type.String(), Type.Null()]),
         journalScope: JournalScope,
         sessionTag: SessionTag,
@@ -125,6 +127,12 @@ export const meGet = defineRoute({
         // Only the boolean, never the level or the year. The server always
         // sends it; optional only because v1 adds no required response field.
         mentorshipEligible: Type.Optional(Type.Boolean()),
+        // ARH-B1b: whether the account is on the operator list, and whether it
+        // is the application administrator (app.my_app_admin()). Only what the
+        // front shows; every route still checks either itself. The server
+        // always sends both; optional only because v1 adds no required response field.
+        operator: Type.Optional(Type.Boolean()),
+        appAdmin: Type.Optional(Type.Boolean()),
       }),
     },
   ],
