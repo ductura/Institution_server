@@ -724,6 +724,10 @@ export {
   createTeacherDeadlineCalendarRoute,
   createTeacherDeadlineCalendarRouteFor,
 } from "./teacher-deadline-calendar.ts";
+export {
+  createTeacherPendingSummaryRoute,
+  createTeacherPendingSummaryRouteFor,
+} from "./teacher-pending-summary.ts";
 // STU-KALENDAR-VEZA: the student's calendar link and its public feed.
 export {
   CALENDAR_CONTENT_TYPE,

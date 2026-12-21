@@ -825,6 +825,7 @@ describe("route inventory", () => {
       "student.calendar-feed.delete: app/api/student/calendar-feed/route.ts is not in the inventory",
       "public.calendar-feed.get: app/api/public/calendar/[token]/route.ts is not in the inventory",
       "teacher.deadline-calendar.get: app/api/teacher/deadline-calendar/route.ts is not in the inventory",
+      "teacher.pending-summary.get: app/api/teacher/pending-summary/route.ts is not in the inventory",
       "evidence.log-inclusion.get: app/api/evidence/log/inclusion/route.ts is not in the inventory",
       "evidence.log-consistency.get: app/api/evidence/log/consistency/route.ts is not in the inventory",
       "evidence.log-keys.get: app/api/evidence/log/keys/route.ts is not in the inventory",

@@ -61,6 +61,7 @@ import {
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
+  createTeacherPendingSummaryRouteFor,
   createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
@@ -957,6 +958,7 @@ async function main(): Promise<void> {
       createUpcomingDeadlinesRouteFor(databases.main),
       // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor, one statement per read.
       createTeacherDeadlineCalendarRouteFor(databases.main),
+      createTeacherPendingSummaryRouteFor(databases.main),
       // STU-KALENDAR-VEZA: the student's calendar link and its public feed (no session, D-09).
       ...createCalendarFeedRoutesFor(databases.main),
       // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the

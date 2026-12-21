@@ -1092,6 +1092,15 @@ export {
   type DeadlineCalendarRead,
   type DeadlineCalendarReader,
 } from "./teacher-deadline-calendar.ts";
+// NTE-PLO-1-SRV: what waits for a teacher.
+export {
+  createPendingSummaryReader,
+  PENDING_SUMMARY_MAX_ITEMS,
+  PENDING_SUMMARY_SQL,
+  type PendingSummary,
+  type PendingSummaryRead,
+  type PendingSummaryReader,
+} from "./teacher-pending-summary.ts";
 export type {
   StudentAssignmentRow,
   StudentAssignmentsRead,

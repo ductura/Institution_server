@@ -2761,6 +2761,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/public/calendar/${CALENDAR_LINK}`,
     },
   },
+  "teacher.pending-summary.get": {
+    request: { path: "/api/v1/teacher/pending-summary", as: "nastavnik" },
+  },
   "teacher.deadline-calendar.get": {
     request: {
       path: "/api/v1/teacher/deadline-calendar?from=2026-01-01&to=2027-12-31",

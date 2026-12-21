@@ -138,6 +138,7 @@ import {
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
+  createTeacherPendingSummaryRouteFor,
   createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
@@ -2180,6 +2181,13 @@ const SESSION_ROUTES = {
     live: 200,
   },
   // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
+  "teacher.pending-summary.get": {
+    method: "GET",
+    path: "/api/v1/teacher/pending-summary",
+    body: () => undefined,
+    // The live actor of this test is no teacher, as for the calendar below.
+    live: 403,
+  },
   "teacher.deadline-calendar.get": {
     method: "GET",
     path: "/api/v1/teacher/deadline-calendar?from=2027-01-01&to=2027-01-31",
@@ -6002,6 +6010,7 @@ const FACTORIES = [
   "createStudentMentoredAssignmentsRouteFor",
   "createUpcomingDeadlinesRouteFor",
   "createTeacherDeadlineCalendarRouteFor",
+  "createTeacherPendingSummaryRouteFor",
   "createCalendarFeedRoutesFor",
   "createEvidenceLogRoutesFor",
   "createStudentAccessLogRouteFor",
@@ -6339,6 +6348,7 @@ const MOUNTED = [
   createStudentMentoredAssignmentsRouteFor(databases.main),
   createUpcomingDeadlinesRouteFor(databases.main),
   createTeacherDeadlineCalendarRouteFor(databases.main),
+  createTeacherPendingSummaryRouteFor(databases.main),
   ...createCalendarFeedRoutesFor(databases.main),
   ...createEvidenceLogRoutesFor(databases.main, evidenceDeps),
   createStudentAccessLogRouteFor(databases.main),

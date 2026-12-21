@@ -924,6 +924,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7584923330",
   },
+  // NTE-PLO-1-SRV (Ductus#2077): what waits for a teacher ("Što danas"); Ductus has no such route.
+  "app/api/teacher/pending-summary/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7927634492",
+  },
   // EVID-KLIJENT-PROVJERA-SRV (Ductus#2063 c.7426274361): inclusion and consistency proofs of the
   // evidence log (RFC 9162) and the public signing keys; Ductus has no such routes.
   "app/api/evidence/log/inclusion/route.ts": {
