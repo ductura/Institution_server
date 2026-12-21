@@ -2913,20 +2913,23 @@ SELECT is_empty(
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.read_work_versions(text,bigint)']) f
+     CROSS JOIN unnest(ARRAY['app.read_work_versions(text,bigint)', 'app.read_shown_versions(text,boolean,text)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
      UNION ALL
      SELECT r.rolname || ' may execute ' || f
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.work_version_rows(text,bigint)']) f
+     CROSS JOIN unnest(ARRAY['app.work_version_rows(text,bigint)', 'app.shown_checkpoint_matches(text,bigint,boolean,text)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-9A: only ductus_app and the owner execute the read; only the identity role and the owner the helper'
 );
 SELECT is(
-  substr(pg_temp.ask(c.actor, $$ SELECT string_agg(outcome, ',') FROM app.read_work_versions('doc-nema') $$), 1, 9),
-  c.outcome, format('SRV-9A: %s reads the versions of a missing work: %s', c.actor, c.outcome)
+  ARRAY[
+    substr(pg_temp.ask(c.actor, $$ SELECT string_agg(outcome, ',') FROM app.read_work_versions('doc-nema') $$), 1, 9),
+    substr(pg_temp.ask(c.actor, $$ SELECT string_agg(outcome, ',') FROM app.read_shown_versions('doc-nema', false, repeat('a',64)) $$), 1, 9)
+  ],
+  ARRAY[c.outcome, c.outcome], format('SRV-9A: %s reads the versions of a missing work: %s', c.actor, c.outcome)
 )
 FROM (VALUES
   ('ana', 'not_found'), ('dora', 'not_found'), ('vesna', 'not_found'), ('marko', 'not_found'),
@@ -5893,6 +5896,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.return_work_for_revision(text,text,timestamp with time zone)'),
   ('app.return_work_for_revision(text,text,timestamp with time zone,uuid)'),
   ('app.submission_acceptance(text,uuid)'),
+  ('app.assignment_submission_ids(uuid)'),
   -- POST-SRV-MOJI-PODACI: every actor, the link and the package are in 403-my-data-export.sql.
   ('app.request_my_data_export(bytea)'), ('app.consume_my_data_export(bytea)'),
   -- IDE-F3-SRV-PREDAJA-BLOK: every actor and case is in 387-submission-word-source.sql.

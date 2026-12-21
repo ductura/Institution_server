@@ -5024,6 +5024,11 @@ const SESSION_ROUTES = {
     }),
     live: 404,
   },
+  "teacher.assignment-submission-ids.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/submission-ids`,
+    body: () => ({ documentIds: [randomUUID()] }),
+    live: 404,
+  },
   "teacher.returns-for-revision.post": {
     path: `/api/v1/teacher/assignments/${randomUUID()}/returns-for-revision`,
     body: () => ({ requestKey: randomUUID(), documentIds: [randomUUID()], comment: "Doradi." }),

@@ -12,6 +12,7 @@ const BEFORE_REVISION = /^[1-9][0-9]{0,15}$/u;
 export type WorkVersionsAnswer =
   | {
       readonly status: 200;
+      readonly shownRevision?: number;
       readonly body: {
         readonly versions: readonly WorkVersionsItem[];
         readonly nextBeforeRevision: number | null;
@@ -46,14 +47,19 @@ export async function answerWorkVersions(
   token: string,
   documentId: string,
   query: URLSearchParams,
+  snapshot?: Parameters<WorkVersionsReader>[3],
 ): Promise<WorkVersionsAnswer> {
   const before = beforeRevisionOf(query);
   if (before === undefined) return INVALID;
-  const page = await read(token, documentId, before);
+  const page =
+    snapshot && before === null
+      ? await read(token, documentId, before, snapshot)
+      : await read(token, documentId, before);
   switch (page.status) {
     case "found":
       return {
         status: 200,
+        ...(page.shownRevision === undefined ? {} : { shownRevision: page.shownRevision }),
         body: { versions: page.versions, nextBeforeRevision: page.nextBeforeRevision },
       };
     case "not_found":

@@ -1524,6 +1524,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     // NF-N-SKUPNO-SRV: the return and the publishing of drafts on several works of one assignment.
     ids: [
       "work.return-for-revision.post",
+      "teacher.assignment-submission-ids.post",
       "teacher.returns-for-revision.post",
       "teacher.comments-publish.post",
     ],
@@ -2212,6 +2213,7 @@ describe("routes the entry point mounts itself", () => {
       "student.work-rules.get",
       "student.work-rules.put",
       "work.return-for-revision.post",
+      "teacher.assignment-submission-ids.post",
       "teacher.returns-for-revision.post",
       "teacher.comments-publish.post",
       "work.source-notes.get",
