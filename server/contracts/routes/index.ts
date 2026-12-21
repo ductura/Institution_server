@@ -856,6 +856,7 @@ export {
 export { mentorshipStudentRoutes } from "./mentorship-student.ts";
 // PRISTUP-ODLAZAK-SRV: a person leaves the institution.
 export { OffboardingReason, personOffboardingRoutes } from "./person-offboarding.ts";
+export { institutionAppointmentRoutes } from "./institution-appointments.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./role-expiry.ts";
 export {

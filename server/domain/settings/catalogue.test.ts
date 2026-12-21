@@ -22,6 +22,7 @@ import {
   SOUND_EVENTS,
   SOUND_SETS,
   PERSONAL_SETTINGS,
+  isInstitutionNetworkKey,
   personalReadHolds,
   personalSettingsOf,
   reminderDays,
@@ -146,10 +147,24 @@ describe("checkSettingWrite: level", () => {
       expect(codeOf({ level, key: "notifications.email", value: false, bound: null })).toBe(
         "SETTING_LEVEL_NOT_ALLOWED",
       );
-    for (const level of ["personal", "course", "institution", "system"])
+    for (const level of ["personal", "course", "system"])
       expect(codeOf({ level, key: "network.session_idle_minutes", value: 60, bound: null })).toBe(
         "SETTING_LEVEL_NOT_ALLOWED",
       );
+  });
+
+  // ARH-S5: the institution sets its own idle limit; the rate limits belong to
+  // the whole application.
+  it("lets the institution hold the idle limit, in range, and no rate limit", () => {
+    const atInstitution = (key: string, value: unknown): string | null =>
+      codeOf({ level: "institution", key, value, bound: null });
+    expect(atInstitution("network.session_idle_minutes", 45)).toBe(null);
+    expect(atInstitution("network.session_idle_minutes", 14)).toBe("SETTING_INVALID_VALUE");
+    expect(atInstitution("network.session_idle_minutes", 121)).toBe("SETTING_INVALID_VALUE");
+    const limits = SETTINGS_CATALOGUE.filter(({ key }) => key.startsWith("network.rate_limit_"));
+    expect(limits).toHaveLength(7);
+    for (const { key, default: value } of limits)
+      expect(atInstitution(key, value), key).toBe("SETTING_LEVEL_NOT_ALLOWED");
   });
 
   it.each([undefined, null, "", "Personal", "personal ", "global", "__proto__", 0])(
@@ -478,7 +493,13 @@ describe("institution thresholds", () => {
     const atInstitution = SETTINGS_CATALOGUE.filter(
       (d) => d.levels.includes("institution") && !d.levels.includes("personal"),
     );
-    expect(atInstitution.map((d) => d.key)).toEqual([...KEYS, "citation.style", "lekta.profile"]);
+    // The idle limit is shared with network_security (ARH-S5) and tested above.
+    expect(atInstitution.map((d) => d.key)).toEqual([
+      "network.session_idle_minutes",
+      ...KEYS,
+      "citation.style",
+      "lekta.profile",
+    ]);
   });
 
   it.each([
@@ -1396,7 +1417,11 @@ describe("institution locks of personal keys", () => {
   });
 
   it("lets the person's read show what holds only for keys shared with the institution", () => {
-    expect(personalReadHolds(SETTINGS_CATALOGUE)).toBe(true);
+    // Every other key of the catalogue is read with the row above it (ARH-S5).
+    const network = SETTINGS_CATALOGUE.filter(isInstitutionNetworkKey);
+    expect(network.map(({ key }) => key)).toEqual(["network.session_idle_minutes"]);
+    expect(personalReadHolds(SETTINGS_CATALOGUE)).toBe(false);
+    expect(personalReadHolds(SETTINGS_CATALOGUE.filter((d) => !network.includes(d)))).toBe(true);
     const shared = (levels: readonly string[]) =>
       personalReadHolds([{ key: "x.y", levels: levels as never, kind: "boolean", default: false }]);
     expect(shared(["personal"])).toBe(true);

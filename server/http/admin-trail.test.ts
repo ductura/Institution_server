@@ -155,6 +155,18 @@ describe("withAdminTrail", () => {
     expect(records()[0]).toMatchObject({ fields: { action: "assign_student_teacher_roles" } });
   });
 
+  it.each([
+    "institution.admin-appointment.post",
+    "institution.network-engineer-appointment.post",
+    "institution.network-engineer-revocation.post",
+  ])("records an appointment route as assign_admin_network_engineer_roles (%s)", async (id) => {
+    const { call, records } = await serve({ id, status: 200 });
+    expect((await call(COOKIE)).status).toBe(200);
+    expect(records()[0]).toMatchObject({
+      fields: { action: "assign_admin_network_engineer_roles" },
+    });
+  });
+
   it("names the application administrator for its route (ARH-S4)", async () => {
     const { call, records } = await serve({ id: "app-admin.lekta-editor-repair.put", status: 200 });
     expect((await call(COOKIE)).status).toBe(200);

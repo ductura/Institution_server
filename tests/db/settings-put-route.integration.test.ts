@@ -48,6 +48,7 @@ const user = {
   teacherC: randomUUID(),
   engineer: randomUUID(),
   adminA: randomUUID(),
+  appAdmin: randomUUID(),
 };
 const course = { a: randomUUID(), b: randomUUID(), c: randomUUID() };
 const token = Object.fromEntries(
@@ -109,7 +110,8 @@ async function seed(): Promise<void> {
   }
   // A revoked appointment, one that starts tomorrow and an open one that has
   // started: none may write network_security (OP-PRAVA-POSTAVKE: the network
-  // engineer only reads it). The confirmed administrator writes it.
+  // engineer only reads it), nor the institution administrator (ARH-S5). Only
+  // the application administrator writes it.
   await q(
     `INSERT INTO identity.network_engineer_appointment (institution_id, user_id, appointed_by, appointed_at, revoked_at)
      VALUES ($1, $2, $2, now() - interval '2 days', now() - interval '1 day'),
@@ -119,6 +121,10 @@ async function seed(): Promise<void> {
   );
   // The operator procedure, the only way an administrator comes into office.
   await q("SELECT institution.appoint_institution_admin($1, $2)", [user.adminA, "Zahtjev T/2026"]);
+  await q("INSERT INTO identity.app_admin (user_id, institution_id) VALUES ($1, $2)", [
+    user.appAdmin,
+    inst.a,
+  ]);
   // The higher level's value the answers must never carry. A row left by a
   // run that crashed is kept and read as it is.
   const made = await q(
@@ -186,6 +192,7 @@ afterAll(async () => {
       Object.values(inst),
     ]);
     await admin.query("DELETE FROM institution.institution_role WHERE user_id = ANY ($1)", [ids]);
+    await admin.query("DELETE FROM identity.app_admin WHERE user_id = ANY ($1)", [ids]);
     await admin.query("COMMIT");
     await admin.query("DELETE FROM identity.user_account WHERE id = ANY ($1)", [ids]);
     await admin.query("DELETE FROM identity.institution WHERE id = ANY ($1)", [
@@ -260,6 +267,7 @@ describe("PUT for another's level is 404 and never carries its value", () => {
     ["a revoked appointment", "revoked"],
     ["an appointment that has not started", "future"],
     ["an open network engineer appointment (reads only)", "engineer"],
+    ["the institution administrator (ARH-S5)", "adminA"],
   ] as const)("network_security by %s", async (_name, who) => {
     const before = await snapshot();
     const got = await put(token[who], idle(60));
@@ -276,7 +284,7 @@ describe("PUT for another's level is 404 and never carries its value", () => {
     expect(await snapshot()).toEqual(before);
   });
 
-  it("the institution administrator saves network_security (OP-PRAVA-POSTAVKE)", async () => {
+  it("the application administrator saves network_security (ARH-S5)", async () => {
     const before = await admin.query<{ value: unknown; bound: unknown; updated_at: Date }>(
       "SELECT value, bound, updated_at FROM settings.value WHERE level = 'network_security' AND key = $1",
       [IDLE],
@@ -284,7 +292,7 @@ describe("PUT for another's level is 404 and never carries its value", () => {
     const old = before.rows[0];
     const value = old?.value === 61 ? 62 : 61;
     try {
-      const got = await put(token.adminA, idle(value));
+      const got = await put(token.appAdmin, idle(value));
       expect([got.status, got.body]).toEqual([
         200,
         { key: IDLE, value, bound: null, changed: true },
@@ -292,7 +300,7 @@ describe("PUT for another's level is 404 and never carries its value", () => {
       const history = await admin.query(
         `SELECT level, key, new_value AS "newValue", changed_by_institution AS "institution"
          FROM settings.change WHERE changed_by = $1`,
-        [user.adminA],
+        [user.appAdmin],
       );
       expect(history.rows).toEqual([
         { level: "network_security", key: IDLE, newValue: value, institution: inst.a },
