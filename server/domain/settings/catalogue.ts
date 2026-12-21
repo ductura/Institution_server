@@ -66,6 +66,7 @@ const define = (definition: SettingDefinition): SettingDefinition =>
     ...(definition.kind === "enum" ? { values: Object.freeze([...definition.values]) } : {}),
   });
 
+// The application's own limits: read before a session, so never per institution.
 const rateLimit = (name: string, value: number): SettingDefinition =>
   define({
     key: `network.rate_limit_${name}`,
@@ -673,9 +674,12 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // server applies when no value is stored (DEFAULT_SESSION_IDLE_MINUTES,
   // server/identity/session/idle.ts; MAIN-FIX-ISTEK), so the settings show
   // what a session gets. The database keeps its own ceiling of two hours.
+  // ARH-S5: the application admin writes network_security, the institution
+  // admin the institution level, within the bound of network_security; the
+  // session reads its institution's value first (settings.session_idle_minutes).
   define({
     key: "network.session_idle_minutes",
-    levels: ["network_security"],
+    levels: ["institution", "network_security"],
     kind: "integer",
     default: 30,
     min: 15,
@@ -942,6 +946,17 @@ export function personalReadHolds(definitions: readonly SettingDefinition[]): bo
     ({ levels }) =>
       levels.length === 1 ||
       (levels.length === 2 && levels.includes("personal") && levels.includes("institution")),
+  );
+}
+
+/**
+ * A key of exactly the institution's level and network_security (ARH-S5). A
+ * read of the institution's level shows what holds only together with the
+ * network_security row.
+ */
+export function isInstitutionNetworkKey({ levels }: SettingDefinition): boolean {
+  return (
+    levels.length === 2 && levels.includes("institution") && levels.includes("network_security")
   );
 }
 

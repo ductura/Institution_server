@@ -1052,6 +1052,14 @@ const COMMENT_PLACE = {
   startHint: 10,
   endHint: 22,
 };
+/** ARH-D1: an appointment of the second teacher by the administrator. */
+const APPOINT = (action: string): Step => ({
+  path: `/api/v1/institution/admin/people/${IDS.teacher2}/${action}`,
+  as: "administrator",
+  method: "POST",
+  headers: ORIGIN,
+  body: {},
+});
 const SCENARIOS: Record<RouteId, Scenario> = {
   "mentorship.requests.post": { request: REQUEST_MENTORSHIP },
   // F4 wave 2 #3: a declined request carries the teacher's reason.
@@ -3224,6 +3232,19 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "institution.access-list-export.get": {
     request: { path: "/api/v1/institution/access-list/export?format=csv", as: "administrator" },
+  },
+  // ARH-D1: the administrator appoints the second teacher a network engineer and an
+  // administrator, and revokes the network engineer appointed first.
+  "institution.appointments.get": {
+    request: { path: "/api/v1/institution/admin/appointments", as: "administrator" },
+  },
+  "institution.admin-appointment.post": { request: APPOINT("admin-appointment") },
+  "institution.network-engineer-appointment.post": {
+    request: APPOINT("network-engineer-appointment"),
+  },
+  "institution.network-engineer-revocation.post": {
+    before: [APPOINT("network-engineer-appointment")],
+    request: APPOINT("network-engineer-revocation"),
   },
   // MI-ALATI-SRV: the administrator stands in for the network engineer.
   "support.network-tools.get": { request: { path: "/api/v1/network-tools", as: "administrator" } },
@@ -5946,6 +5967,43 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         subjectId: IDS.assignment,
         caseReference: "IZMISLJENI-SLUCAJ-2026-01",
       },
+    },
+  },
+  // ARH-D3: the administrator reads and proposes; the operator decides an open proposal.
+  "institution.legal-addendum.get": {
+    request: { path: "/api/v1/institution/legal-addendum", as: "administrator" },
+  },
+  "institution.legal-addendum.post": {
+    request: {
+      path: "/api/v1/institution/legal-addendum",
+      as: "administrator",
+      body: {
+        language: "hr",
+        content: "Izmišljeni dodatak uvjetima korištenja.",
+        effectiveAt: "2027-01-01T00:00:00.000Z",
+      },
+    },
+  },
+  "institution.legal-addendum-decision.post": {
+    prepare: (state) => {
+      state.legalAddenda.push({
+        id: "1",
+        language: "en",
+        version: 1,
+        contentSha256: "0".repeat(64),
+        effectiveAt: "2027-01-01T00:00:00.000Z",
+        proposedAt: "2026-12-20T08:00:00.000Z",
+        status: "proposed",
+        decidedByKind: null,
+        decidedAt: null,
+        inForceAt: null,
+        content: "An invented addendum to the terms.",
+      });
+    },
+    request: {
+      path: "/api/v1/institution/legal-addendum/1/decision",
+      as: "operater",
+      body: { approve: true },
     },
   },
   "institution.student-data-exports.get": {

@@ -2942,15 +2942,47 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074 (PRISTUP-ROK-SRV)",
   },
+  // ARH-D3 (D-301): the institution's legal addendum; no Ductus route.
+  "app/api/institution/legal-addendum/route.ts": {
+    methods: ["GET", "POST"],
+    source: "ductura/.github#232 (ARH-D3)",
+  },
+  "app/api/institution/legal-addendum/[id]/decision/route.ts": {
+    methods: ["POST"],
+    source: "ductura/.github#232 (ARH-D3)",
+  },
+  // ARH-D1: the administrator appoints administrators and network engineers (D-297); no Ductus route.
+  "app/api/institution/admin/appointments/route.ts": { methods: ["GET"], source: WEBAUTHN_SOURCE },
+  "app/api/institution/admin/people/[userId]/admin-appointment/route.ts": {
+    methods: ["POST"],
+    source: WEBAUTHN_SOURCE,
+  },
+  "app/api/institution/admin/people/[userId]/network-engineer-appointment/route.ts": {
+    methods: ["POST"],
+    source: WEBAUTHN_SOURCE,
+  },
+  "app/api/institution/admin/people/[userId]/network-engineer-revocation/route.ts": {
+    methods: ["POST"],
+    source: WEBAUTHN_SOURCE,
+  },
 };
 
 /**
  * Routes with a contract and no handler on this server yet ("ugovoreno, nije
  * implementirano"; DAN-803, c.6905207008 t. 0.1): clients build against the
  * fake server. This list may only shrink: an id leaves it when its handler is
- * mounted (tests/contracts/contract-only.test.ts).
+ * mounted (tests/contracts/contract-only.test.ts). Every contract route that
+ * server/server.ts does not mount must be here (tests/contracts/ops-events-step-8.test.ts).
  */
-export const CONTRACT_ONLY: readonly string[] = [];
+export const CONTRACT_ONLY: readonly string[] = [
+  // ADM-KOR-1-SRV: no SECURITY DEFINER read of the institution's users exists yet;
+  // a new read of the accounts is a new right, decided by the owner (routes/institution-users.ts).
+  "institution.users.get",
+  // RAD-PROFIL (ED-OGL-2): institution.work_profile is in the database, no handler reads it yet.
+  "student.work-profile.get",
+  "student.work-profile.patch",
+  "teacher.work-profile.get",
+];
 
 /**
  * Inventory files whose contracts follow in the next PR (DAN-736, part 2). This
