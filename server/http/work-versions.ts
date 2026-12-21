@@ -52,8 +52,22 @@ export function createWorkVersionsRoute(read: WorkVersionsReader): Route {
       }
       const query = new URLSearchParams((request.url ?? "").split("?").slice(1).join("?"));
       try {
-        const answer = await answerWorkVersions(read, token, documentId, query);
-        if (answer.status === 200) return sendJson(response, 200, answer.body);
+        // An optional first-page check, off the live channel. Never echo the
+        // hash or add fields to the versions body. A legacy server omits the header.
+        const fields = request.headersDistinct["ductus-shown-state"];
+        const match =
+          fields?.length === 1 && !query.has("beforeRevision")
+            ? /^(live|submitted):([0-9a-f]{64})$/.exec(fields[0]!)
+            : null;
+        const snapshot = match
+          ? { submitted: match[1] === "submitted", hash: match[2]! }
+          : undefined;
+        const answer = await answerWorkVersions(read, token, documentId, query, snapshot);
+        if (answer.status === 200) {
+          if (snapshot)
+            response.setHeader("ductus-shown-revision", String(answer.shownRevision ?? "unknown"));
+          return sendJson(response, 200, answer.body);
+        }
         if (answer.status === 503) unavailable(response, answer.reason);
         return sendProblem(response, answer.status, answer.code);
       } catch (error) {

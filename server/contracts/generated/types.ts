@@ -3522,6 +3522,13 @@ export type Operations = {
     success: { status: 200; body: Blob; headers: { "content-disposition"?: string; "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
+  "teacher.assignment-submission-ids.post": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: { "documentIds": (string)[] };
+    success: { status: 200; body: { "items": ({ "documentId": string; "submissionId": string; "revision": number } | { "documentId": string; "submissionId": null; "revision": null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable" | "forbidden";
+  };
   "teacher.assignment-submissions.post": {
     params: undefined;
     query: undefined;
@@ -4211,7 +4218,7 @@ export type Operations = {
   "teacher.returns-for-revision.post": {
     params: { "assignmentId": string };
     query: undefined;
-    body: { "requestKey": string; "documentIds": (string)[]; "comment": string; "revisionDueAt"?: string };
+    body: { "requestKey": string; "documentIds": (string)[]; "expectedSubmissionIds"?: (string | null)[]; "comment": string; "revisionDueAt"?: string };
     success: { status: 200; body: { "items": ({ "documentId": string; "outcome": "returned"; "return": { "id": string; "state": "returned_for_revision"; "round": number; "comment": string; "revisionDueAt": string | null; "returnedAt": string } } | { "documentId": string; "outcome": "skipped"; "reason": "not_submitted" })[] }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable" | "forbidden";
   };

@@ -118,6 +118,7 @@ describe("teacher.returns-for-revision.post", () => {
       ["doc-a", "doc-d"],
       "Dopuni uvod.",
       "2026-12-20T12:00:00+01:00",
+      undefined,
     );
     // KONZ-NASTAVA-SRV: one record for the returned work only, not for the skipped one.
     expect(recordedOf(recordTeaching)).toEqual([["submission_returned", "work", ["doc-a"]]]);
@@ -128,10 +129,42 @@ describe("teacher.returns-for-revision.post", () => {
     ["not_found", 404],
     ["invalid", 422],
     ["unauthorized", 401],
+    ["conflict", 409],
   ] as const)("the port's %s is %i for the whole request", async (status, code) => {
     const { post, recordTeaching } = await serve({ returns: async () => ({ status }) });
     expect((await post("returns-for-revision", RETURNS)).status).toBe(code);
     expect(recordTeaching).not.toHaveBeenCalled();
+  });
+
+  it("binds the replay key to the original document and submission pairs", async () => {
+    const { post, returnWorks, recordTeaching } = await serve({
+      returns: async () => ({
+        status: "returned",
+        items: [
+          { documentId: "doc-a", outcome: "returned", return: RETURN },
+          { documentId: "doc-d", outcome: "skipped", reason: "not_submitted" },
+        ],
+      }),
+    });
+    const body = { ...RETURNS, expectedSubmissionIds: [S1, null] };
+    const send = (payload: unknown) => post("returns-for-revision", payload);
+    for (const ids of [[S1], [S1, null, S2], [S1, "invalid"], null]) {
+      expect((await send({ ...RETURNS, expectedSubmissionIds: ids })).status).toBe(422);
+    }
+    expect(returnWorks).not.toHaveBeenCalled();
+    expect((await send(body)).status).toBe(200);
+    expect((await send(body)).status).toBe(200);
+    expect((await send({ ...body, expectedSubmissionIds: [S2, null] })).status).toBe(409);
+    expect((await send(RETURNS)).status).toBe(409);
+    expect(returnWorks).toHaveBeenCalledExactlyOnceWith(
+      TOKEN,
+      A,
+      RETURNS.documentIds,
+      RETURNS.comment,
+      undefined,
+      [S1, null],
+    );
+    expect(recordedOf(recordTeaching)).toEqual([["submission_returned", "work", ["doc-a"]]]);
   });
 
   it("the same requestKey and body ask the port once; another body is 409; another session asks again", async () => {
