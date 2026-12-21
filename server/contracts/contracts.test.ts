@@ -712,6 +712,7 @@ describe("route inventory", () => {
       "teacher.work-profile.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/work-profile/route.ts is not in the inventory",
       "work.return-for-revision.post: app/api/works/[documentId]/return-for-revision/route.ts is not in the inventory",
       "teacher.returns-for-revision.post: app/api/teacher/assignments/[assignmentId]/returns-for-revision/route.ts is not in the inventory",
+      "teacher.assignment-submission-ids.post: app/api/teacher/assignments/[assignmentId]/submission-ids/route.ts is not in the inventory",
       "work.submission-acceptance.get: app/api/works/[documentId]/submission-acceptance/route.ts is not in the inventory",
       "work.submission-acceptance.put: app/api/works/[documentId]/submission-acceptance/route.ts is not in the inventory",
       "institution.thesis-forms.get: app/api/institution/thesis-forms/route.ts is not in the inventory",

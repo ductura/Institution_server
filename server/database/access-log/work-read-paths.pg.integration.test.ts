@@ -124,6 +124,9 @@ describe("a read writes the row of the reader, not the owner's", () => {
     "app.read_process_summary_source": (doc) =>
       `SELECT outcome FROM app.read_process_summary_source('${doc}')`,
     "app.read_replay_source": (doc) => `SELECT outcome FROM app.read_replay_source('${doc}')`,
+    "app.read_work_versions": (doc) => `SELECT outcome FROM app.read_work_versions('${doc}', NULL)`,
+    "app.read_shown_versions": (doc) =>
+      `SELECT outcome FROM app.read_shown_versions('${doc}', false, repeat('0', 64))`,
   };
 
   it.each(Object.keys(reads))("%s", async (fn) => {
