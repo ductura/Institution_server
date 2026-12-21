@@ -2,12 +2,20 @@
 // and the global network_security settings. A valid setting applies; a
 // DUCTURA_RATE_LIMIT_* variable that is set stays the upper bound, so the
 // operator's limit can be tightened in the console but never loosened there.
+// A setting below the catalogue's minimum (minSettingOf) is not valid; only the
+// variable may set a lower limit.
 // Without a setting the variable applies, or the default. The limiters read
 // current() per request, which never waits: one background read every
 // RATE_LIMIT_REFRESH_MS replaces it. A failed read keeps the last known limits,
 // so the database can neither switch the limiter off nor fail a request.
 import { logEvent } from "../../log/index.ts";
-import { MAX_LIMIT, MIN_LIMIT, RATE_LIMIT_CLASSES, type RateLimits } from "../../traffic/index.ts";
+import {
+  DEFAULT_RATE_LIMITS,
+  MAX_LIMIT,
+  minSettingOf,
+  RATE_LIMIT_CLASSES,
+  type RateLimits,
+} from "../../traffic/index.ts";
 
 /** How often the settings are read again; a change applies within this time. */
 export const RATE_LIMIT_REFRESH_MS = 30_000;
@@ -26,8 +34,10 @@ export type LiveRateLimits = {
   readonly stop: () => void;
 };
 
-const isLimit = (value: unknown): value is number =>
-  Number.isInteger(value) && (value as number) >= MIN_LIMIT && (value as number) <= MAX_LIMIT;
+const isSetting = (value: unknown, defaultLimit: number): value is number =>
+  Number.isInteger(value) &&
+  (value as number) >= minSettingOf(defaultLimit) &&
+  (value as number) <= MAX_LIMIT;
 
 /** `limits` are those of readRateLimitConfig(env): the variable, or the default. */
 export function createLiveRateLimits(
@@ -44,11 +54,11 @@ export function createLiveRateLimits(
 
   function apply(stored: ReadonlyMap<string, unknown>): void {
     const invalid = new Set<string>();
-    const limitOf = (name: string, base: number): number => {
+    const limitOf = (name: string, base: number, defaultLimit: number): number => {
       const key = `network.rate_limit_${name}`;
       if (!stored.has(key)) return base;
       const value = stored.get(key);
-      if (!isLimit(value)) {
+      if (!isSetting(value, defaultLimit)) {
         invalid.add(key);
         return base;
       }
@@ -57,9 +67,13 @@ export function createLiveRateLimits(
     };
     const entries = RATE_LIMIT_CLASSES.map((name) => {
       const { perIp, perAccount } = limits[name];
+      const defaults = DEFAULT_RATE_LIMITS[name];
       const own = {
-        perIp: limitOf(`${name}_per_ip`, perIp),
-        perAccount: perAccount === null ? null : limitOf(`${name}_per_account`, perAccount),
+        perIp: limitOf(`${name}_per_ip`, perIp, defaults.perIp),
+        perAccount:
+          perAccount === null || defaults.perAccount === null
+            ? null
+            : limitOf(`${name}_per_account`, perAccount, defaults.perAccount),
       };
       return [name, Object.freeze(own)] as const;
     });

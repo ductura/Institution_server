@@ -2,7 +2,12 @@ import type { ServerResponse } from "node:http";
 
 import { TOO_MANY_REQUESTS } from "../../contracts/index.ts";
 import { type ActorReader, sessionPrincipal, sessionTokenFromCookie } from "../../session/index.ts";
-import { classOf, createRateLimiter, type RateLimits } from "../../traffic/index.ts";
+import {
+  classOf,
+  createRateLimiter,
+  type RateLimiter,
+  type RateLimits,
+} from "../../traffic/index.ts";
 import { createRateLimitLog, refuse, type Route } from "../index.ts";
 import { needsIdleCheck } from "../security/index.ts";
 
@@ -11,6 +16,7 @@ import {
   createInstitutionPolicy,
   type EgressPolicy,
   type InstitutionPolicy,
+  pathOf,
   type PolicyRefusal,
 } from "./institution-policy.ts";
 
@@ -37,13 +43,26 @@ export function createAddressRateLimiter(limits: RateLimitSource, now = Date.now
   return createRateLimiter({ limits, now, sessionTokenOf: () => undefined });
 }
 
-/** The early check with the institution egress policy (SRV-NAT-POLITIKA) around the base one. */
+/** The path of platform.health.get, which the hosting platform asks. */
+export const HEALTH_PATH = "/api/v1/health";
+
+/**
+ * The early check with the institution egress policy (SRV-NAT-POLITIKA) around
+ * the base one. The health check counts on its own, against `healthLimits`: the
+ * operator's limits, so that no stored setting decides whether it answers.
+ */
 export function createEgressRateLimiter(
   limits: RateLimitSource,
   egress: EgressPolicy,
   now = Date.now,
+  healthLimits: RateLimits = typeof limits === "function" ? limits() : limits,
 ): InstitutionPolicy {
-  return createInstitutionPolicy(egress, createAddressRateLimiter(limits, now), { now });
+  const settled = createAddressRateLimiter(limits, now);
+  const health = createAddressRateLimiter(healthLimits, now);
+  const base: RateLimiter = {
+    check: (request) => (pathOf(request.url) === HEALTH_PATH ? health : settled).check(request),
+  };
+  return createInstitutionPolicy(egress, base, { now });
 }
 
 type AccountWindow = { readonly expiresAt: number; count: number };

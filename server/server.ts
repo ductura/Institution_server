@@ -406,7 +406,12 @@ const rateLimitConfig = readRateLimitConfig(process.env);
 const rateLimits = createLiveRateLimits(process.env, rateLimitConfig.limits);
 // SRV-NAT-POLITIKA: one policy for the early check and the route check; no
 // DUCTURA_RATE_LIMIT_EGRESS_POLICY is the base limiter alone.
-const egressLimiter = createEgressRateLimiter(rateLimits.current, rateLimitConfig.egress);
+const egressLimiter = createEgressRateLimiter(
+  rateLimits.current,
+  rateLimitConfig.egress,
+  undefined,
+  rateLimitConfig.limits,
+);
 const problems = [
   ...environmentProblems(process.env),
   ...listenProblems(process.env),
@@ -1215,7 +1220,7 @@ async function main(): Promise<void> {
   });
   metrics.start();
   // ARH-S5g: without a main database there is no setting to read, only the variables.
-  if ((process.env.APP_DATABASE_URL ?? "").trim() !== "") {
+  if (rateLimitConfig.readsSettings && (process.env.APP_DATABASE_URL ?? "").trim() !== "") {
     rateLimits.start(databases.rateLimitSettings);
   }
 

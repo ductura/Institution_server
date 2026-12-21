@@ -1728,12 +1728,21 @@ export const legalQuery: LegalQuery = async (text, values) =>
   registry.pool("legal").query(text, values);
 
 /**
+ * How long one read of the stored limits may take. Short: the next refresh
+ * repeats a failed read, and shutdown waits for one still running.
+ */
+const RATE_LIMIT_READ_TIMEOUT_MS = 2_500;
+
+/**
  * The stored request limits (ARH-S5g): settings.rate_limits() as ductus_app,
  * without a session. Without APP_DATABASE_URL, or after closePools, it rejects.
  */
 export const rateLimitSettings: RateLimitSettingsReader = createRateLimitSettingsReader(
   // async, so a missing variable or a closed registry rejects, never throws.
-  async (text) => registry.pool("main").query(text),
+  async (text) => {
+    const read = { text, query_timeout: RATE_LIMIT_READ_TIMEOUT_MS };
+    return registry.pool("main").query(read);
+  },
 );
 
 /**

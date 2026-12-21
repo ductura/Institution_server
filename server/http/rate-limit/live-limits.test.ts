@@ -29,10 +29,12 @@ const stored = (value: unknown) => async () => new Map([[KEY, value]]);
 
 describe("precedence", () => {
   it.each([
-    ["the setting alone", undefined, 7, 7],
+    ["the setting alone", undefined, 1000, 1000],
+    ["the lowest setting", undefined, 750, 750],
     ["a setting above the default", undefined, DEFAULT + 1, DEFAULT + 1],
-    ["a setting below the variable", "50", 7, 7],
-    ["a setting above the variable", "50", 700, 50],
+    ["a setting below the variable", "2000", 1000, 1000],
+    ["a setting above the variable", "2000", 2500, 2000],
+    ["a variable below every setting", "1", 1000, 1],
   ])("%s", async (_name, variable, value, expected) => {
     const { live, read, settle, perIp } = setup(
       variable === undefined ? {} : { [VARIABLE]: variable },
@@ -47,6 +49,7 @@ describe("precedence", () => {
     for (const [env, expected] of [
       [{}, DEFAULT],
       [{ [VARIABLE]: "50" }, 50],
+      [{ [VARIABLE]: "1" }, 1],
     ] as const) {
       const { live, read, settle, perIp } = setup(env);
       live.start(read);
@@ -57,18 +60,18 @@ describe("precedence", () => {
 
   it("returns to the default when the setting is removed, within one refresh", async () => {
     const { live, read, settle, next, perIp } = setup();
-    read.mockImplementation(stored(7));
+    read.mockImplementation(stored(1000));
     live.start(read);
     await settle();
     read.mockImplementation(async () => new Map());
-    expect(perIp()).toBe(7);
+    expect(perIp()).toBe(1000);
     await next();
     expect(perIp()).toBe(DEFAULT);
   });
 });
 
 describe("invalid settings", () => {
-  it.each([0, -1, 100_001, 1.5, "7", null, true, {}])("ignores %j", async (value) => {
+  it.each([0, -1, 1, 749, 100_001, 1.5, "7", null, true, {}])("ignores %j", async (value) => {
     const { live, read, log, settle, next, perIp } = setup();
     read.mockImplementation(stored(value));
     live.start(read);
@@ -85,40 +88,40 @@ describe("invalid settings", () => {
       async () =>
         new Map<string, unknown>([
           [KEY, 0],
-          ["network.rate_limit_login_per_ip", 3],
+          ["network.rate_limit_login_per_ip", 12],
           // Login counts no accounts, so this is not a key of the limiter.
-          ["network.rate_limit_login_per_account", 3],
+          ["network.rate_limit_login_per_account", 12],
         ]),
     );
     live.start(read);
     await settle();
-    expect(live.current().login).toEqual({ perIp: 3, perAccount: null });
+    expect(live.current().login).toEqual({ perIp: 12, perAccount: null });
   });
 });
 
 describe("a database that fails or does not answer", () => {
   it("retries a single failed read without a line in the log", async () => {
     const { live, read, log, settle, next, perIp } = setup();
-    read.mockRejectedValueOnce(new Error("synthetic")).mockImplementation(stored(7));
+    read.mockRejectedValueOnce(new Error("synthetic")).mockImplementation(stored(1000));
     live.start(read);
     await settle();
     await next();
-    expect(perIp()).toBe(7);
+    expect(perIp()).toBe(1000);
     expect(log).not.toHaveBeenCalled();
   });
 
   it("keeps the last known limits and logs the failure and the recovery once", async () => {
     const { live, read, log, settle, next, perIp } = setup();
-    read.mockImplementation(stored(7));
+    read.mockImplementation(stored(1000));
     live.start(read);
     await settle();
     read.mockRejectedValue(new Error("postgres://invented-canary@db.invalid"));
     await next();
     await next();
-    expect(perIp()).toBe(7);
-    read.mockImplementation(stored(8));
+    expect(perIp()).toBe(1000);
+    read.mockImplementation(stored(1001));
     await next();
-    expect(perIp()).toBe(8);
+    expect(perIp()).toBe(1001);
     expect(log.mock.calls).toEqual([
       ["warn", "rate_limit.settings_unavailable"],
       ["info", "rate_limit.settings_restored"],
@@ -144,7 +147,7 @@ describe("a database that fails or does not answer", () => {
     expect(read).toHaveBeenCalledTimes(1);
     expect(perIp()).toBe(DEFAULT);
     live.stop();
-    answer(new Map([[KEY, 7]]));
+    answer(new Map([[KEY, 1000]]));
     await next();
     expect(perIp()).toBe(DEFAULT);
     expect(read).toHaveBeenCalledTimes(1);
@@ -153,7 +156,7 @@ describe("a database that fails or does not answer", () => {
 
 it("reads in the background only, and gives the same object until a limit changes", async () => {
   const { live, read, settle, next } = setup();
-  read.mockImplementation(stored(7));
+  read.mockImplementation(stored(1000));
   live.start(read);
   await settle();
   const first = live.current();

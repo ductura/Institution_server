@@ -36,6 +36,14 @@ export const DEFAULT_RATE_LIMITS: RateLimits = Object.freeze({
 /** A limit is a whole number of requests per minute in these bounds. */
 export const MIN_LIMIT = 1;
 export const MAX_LIMIT = 100_000;
+
+/**
+ * The lowest value a stored setting may give a limit: a quarter of its default,
+ * at least ten. The minimum of the settings catalogue, held equal to it in
+ * tests/contracts/rate-limit-catalogue.test.ts. A variable may go down to MIN_LIMIT.
+ */
+export const minSettingOf = (defaultLimit: number): number =>
+  Math.max(10, Math.ceil(defaultLimit / 4));
 /** Buckets kept in all; past it the least recently used goes (N5). */
 export const DEFAULT_MAX_BUCKETS = 50_000;
 

@@ -37,6 +37,7 @@ describe("server/traffic public interface", () => {
       "createTrafficTally",
       "edgeIpMessage",
       "isOpsPath",
+      "minSettingOf",
       "networkAllows",
       "operatorIpOf",
       "parseAllowedNetworks",

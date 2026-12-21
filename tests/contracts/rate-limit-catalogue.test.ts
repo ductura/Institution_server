@@ -9,6 +9,7 @@ import { createLiveRateLimits } from "../../server/http/index.ts";
 import {
   checkRateLimits,
   DEFAULT_RATE_LIMITS,
+  minSettingOf,
   RATE_LIMIT_CLASSES,
 } from "../../server/traffic/index.ts";
 
@@ -35,7 +36,7 @@ describe("rate limit and settings catalogue", () => {
           levels: ["network_security"],
           kind: "integer",
           default: value,
-          min: 1,
+          min: minSettingOf(value),
           max: 100_000,
         });
       }
@@ -52,12 +53,12 @@ describe("rate limit and settings catalogue", () => {
     expect(keys).toHaveLength(7);
     for (const key of keys) {
       const live = createLiveRateLimits({}, DEFAULT_RATE_LIMITS);
-      live.start(async () => new Map([[key, 77]]));
+      live.start(async () => new Map([[key, 777]]));
       await new Promise((resolve) => setImmediate(resolve));
       live.stop();
       const changed = RATE_LIMIT_CLASSES.flatMap((name) => [
-        ...(live.current()[name].perIp === 77 ? [`network.rate_limit_${name}_per_ip`] : []),
-        ...(live.current()[name].perAccount === 77
+        ...(live.current()[name].perIp === 777 ? [`network.rate_limit_${name}_per_ip`] : []),
+        ...(live.current()[name].perAccount === 777
           ? [`network.rate_limit_${name}_per_account`]
           : []),
       ]);
