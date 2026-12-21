@@ -184,6 +184,11 @@ SELECT is((SELECT relrowsecurity::text || relforcerowsecurity::text || ':' || pg
 SELECT is((SELECT string_agg(policyname || ':' || cmd || ':' || roles::text, ',') FROM pg_policies
             WHERE schemaname = 'collaboration' AND tablename = 'comment_template_use'),
   'comment_template_use_owner:ALL:{ductus_identity}', 'one policy, for the owner role');
+SELECT is((SELECT string_agg(r.rolname || ':' || p.privilege, ',' ORDER BY r.rolname, p.privilege)
+             FROM pg_roles r CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) AS p (privilege)
+            WHERE NOT r.rolsuper AND r.rolname !~ '^pg_' AND r.rolname <> 'ductus_identity'
+              AND has_table_privilege(r.oid, 'collaboration.comment_template_use', p.privilege)),
+  NULL, 'no other role holds a privilege on the table of uses');
 SELECT is(substr(pg_temp.ask('marko', q), 1, 5), '42501', 'no direct access: ' || q)
   FROM (VALUES ('SELECT count(*)::text FROM collaboration.comment_template_use'),
                ('INSERT INTO collaboration.comment_template_use DEFAULT VALUES RETURNING ''x'''),
