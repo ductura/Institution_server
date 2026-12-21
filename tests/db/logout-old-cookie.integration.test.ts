@@ -210,6 +210,7 @@ import {
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
   createAccessListRoutesFor,
+  createInstitutionAppointmentRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -4764,6 +4765,28 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // ARH-D1: the appointments of the own institution; the live actor is no administrator (403).
+  "institution.appointments.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/appointments",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.admin-appointment.post": {
+    path: `/api/v1/institution/admin/people/${randomUUID()}/admin-appointment`,
+    body: () => ({}),
+    live: 403,
+  },
+  "institution.network-engineer-appointment.post": {
+    path: `/api/v1/institution/admin/people/${randomUUID()}/network-engineer-appointment`,
+    body: () => ({}),
+    live: 403,
+  },
+  "institution.network-engineer-revocation.post": {
+    path: `/api/v1/institution/admin/people/${randomUUID()}/network-engineer-revocation`,
+    body: () => ({}),
+    live: 403,
+  },
   "institution.legal-holds.get": {
     method: "GET",
     path: "/api/v1/institution/legal-holds",
@@ -5989,6 +6012,7 @@ const FACTORIES = [
   "createAdminActionLogPageRouteFor",
   "createWorkAccessTrailRouteFor",
   "createAccessListRoutesFor",
+  "createInstitutionAppointmentRoutesFor",
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
   "createAppAdminRouteFor",
@@ -6332,6 +6356,7 @@ const MOUNTED = [
   createAdminActionLogPageRouteFor(databases.main),
   createWorkAccessTrailRouteFor(databases.main),
   ...createAccessListRoutesFor(databases.main),
+  ...createInstitutionAppointmentRoutesFor(databases.main),
   // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.

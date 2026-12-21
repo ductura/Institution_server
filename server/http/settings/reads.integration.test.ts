@@ -183,6 +183,42 @@ it("returns only editor defaults when an institution has no saved editor setting
   });
 });
 
+// ARH-S5: the administrator's institution level inherits the idle limit from network_security.
+it.each([
+  ["a stored value and bound", 60, { max: 90 }, 60, "network_security"],
+  ["a bound without a value", null, { max: 90 }, 30, "default"],
+  ["a stored value that no longer fits", 5, null, 30, "default"],
+])("shows an administrator what the institution inherits: %s", async (_name, ...row) => {
+  const [value, bound, inheritedValue, source] = row;
+  query.mockResolvedValueOnce({
+    rows: [
+      {
+        editorOnly: false,
+        key: "network.session_idle_minutes",
+        value: 45,
+        bound: null,
+        updated_at: new Date(DATE),
+      },
+    ],
+  });
+  query.mockResolvedValueOnce({
+    rows: [{ key: "network.session_idle_minutes", value, bound, updated_at: new Date(DATE) }],
+  });
+  const response = await get(`${VALUES}?level=institution`);
+  expect(response.status).toBe(200);
+  const body = (await response.json()) as { values: unknown; inherited: { key: string }[] };
+  expect(body.values).toEqual([
+    { key: "network.session_idle_minutes", value: 45, bound: null, updatedAt: DATE },
+  ]);
+  expect(body.inherited.filter(({ key }) => key.startsWith("network."))).toEqual([
+    { key: "network.session_idle_minutes", value: inheritedValue, source, bound },
+  ]);
+  expect(query).toHaveBeenLastCalledWith(expect.stringContaining("settings.read_values"), [
+    "network_security",
+    null,
+  ]);
+});
+
 it.each([
   "",
   "level=",
