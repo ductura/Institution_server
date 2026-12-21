@@ -75,6 +75,7 @@ import {
   SHARED_ERRORS,
   settingsRoutes,
   sourceLookupPost,
+  sourceLookupUrlPost,
   sourceSearchPost,
   citationCheckRoutes,
   studentRoutes,
@@ -1028,7 +1029,13 @@ export {
   OwnProblemReport,
   problemReportEscalationsPost,
 } from "./routes/index.ts";
-export { publicVerificationCodePost, publicVerificationPost, sourceLookupPost, sourceSearchPost };
+export {
+  publicVerificationCodePost,
+  publicVerificationPost,
+  sourceLookupPost,
+  sourceLookupUrlPost,
+  sourceSearchPost,
+};
 export { citationEnrichGet, citationVerifyExistenceGet } from "./routes/index.ts";
 export {
   workAttachmentGet,
@@ -1273,6 +1280,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...receiptPdfRoutes,
   ...workExportRoutes,
   sourceLookupPost,
+  sourceLookupUrlPost,
   sourceSearchPost,
   ...citationCheckRoutes,
   ...publicVerificationRoutes,

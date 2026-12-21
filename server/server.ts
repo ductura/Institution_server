@@ -138,7 +138,7 @@ import {
   createThesisTopicRoutesFor,
   createThesisCommitteeRoutesFor,
   createThesisOverviewRoutesFor,
-  createSourceLookupRouteFor,
+  createSourceLookupRoutesFor,
   createSourceSearchRouteFor,
   createCitationCheckRoutesFor,
   createPublicVerificationRoutesFor,
@@ -693,7 +693,7 @@ async function main(): Promise<void> {
       ...createWorkRevisionDueRoutesFor(databases.main),
       // The mentor's closing review of a submitted work, published to the student (SRV-PREDANO-4).
       ...createWorkConclusionRoutesFor(databases.main),
-      createSourceLookupRouteFor(databases.main, process.env),
+      ...createSourceLookupRoutesFor(databases.main, process.env),
       createSourceSearchRouteFor(databases.main, process.env),
       // Crossref existence check and enrichment of one reference (SRV-CITAT-PROVJERA).
       ...createCitationCheckRoutesFor(databases.main, process.env),

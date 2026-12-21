@@ -408,7 +408,7 @@ export {
   adminActionsGet,
   adminActionsPageGet,
 } from "./admin-action-log.ts";
-export { sourceLookupPost, sourceSearchPost } from "./source-lookup.ts";
+export { sourceLookupPost, sourceLookupUrlPost, sourceSearchPost } from "./source-lookup.ts";
 export {
   citationCheckRoutes,
   citationEnrichGet,

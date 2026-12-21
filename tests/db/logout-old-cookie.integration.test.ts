@@ -161,7 +161,7 @@ import {
   createSettingsReadRoutes,
   createPersonalSettingsRoutesFor,
   createSettingsValuesPutRouteFor,
-  createSourceLookupRouteFor,
+  createSourceLookupRoutesFor,
   createSourceSearchRouteFor,
   createCitationCheckRoutesFor,
   createPublicVerificationRoutesFor,
@@ -5433,6 +5433,11 @@ const SESSION_ROUTES = {
     body: () => ({ kind: "doi", identifier: "10.99999/izmisljeni" }),
     live: 503,
   },
+  "sources.lookup-url.post": {
+    path: "/api/v1/sources/lookup-url",
+    body: () => ({ url: "https://doi.org/10.99999/izmisljeni" }),
+    live: 503,
+  },
   "sources.search.post": {
     path: "/api/v1/sources/search",
     body: () => ({ query: "izmisljeni rad" }),
@@ -5856,7 +5861,7 @@ const FACTORIES = [
   "createTeacherConsultationMinutesRoutesFor",
   "createWorkRevisionDueRoutesFor",
   "createWorkConclusionRoutesFor",
-  "createSourceLookupRouteFor",
+  "createSourceLookupRoutesFor",
   "createSourceSearchRouteFor",
   "createCitationCheckRoutesFor",
   "createPublicVerificationRoutesFor",
@@ -6171,7 +6176,7 @@ const MOUNTED = [
   ...createTeacherConsultationMinutesRoutesFor(databases.main),
   ...createWorkRevisionDueRoutesFor(databases.main),
   ...createWorkConclusionRoutesFor(databases.main),
-  createSourceLookupRouteFor(databases.main, ENV),
+  ...createSourceLookupRoutesFor(databases.main, ENV),
   createSourceSearchRouteFor(databases.main, ENV),
   ...createCitationCheckRoutesFor(databases.main, ENV),
   ...createPublicVerificationRoutesFor(databases.main),
@@ -6734,6 +6739,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "platform.service-notices.get" ||
         id === "infrastructure.metrics.get" ||
         id === "sources.lookup.post" ||
+        id === "sources.lookup-url.post" ||
         id === "sources.search.post" ||
         id.startsWith("citations.") ||
         id === "course.aggregate.get" ||

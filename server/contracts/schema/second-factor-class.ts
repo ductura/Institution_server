@@ -160,6 +160,7 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["settings.personal.get", "none"],
   ["settings.personal.patch", "none"],
   ["sources.lookup.post", "none"],
+  ["sources.lookup-url.post", "none"],
   ["sources.search.post", "none"],
   ["student.action-log.get", "none"],
   ["student.archive.get", "none"],
