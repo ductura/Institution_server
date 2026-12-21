@@ -14,7 +14,7 @@ Samo čita; dnevnik pristupa piše postojeći RPC. Nema migracije.
 
 ## Što izvozi
 
-`createTeacherSubmittedVersion` i tipove ishoda. Tuđi rad, nepredan rad, druga revizija i bez odnosa su isti `not_found` (C-23).
+`createTeacherSubmittedVersion` i tipove ishoda. Tuđi rad, nepostojeći rad i bez odnosa su isti `not_found` bez razloga (C-23). Pozivatelj koji smije čitati rad za nepredan ili povučen rad i za drugu reviziju dobiva `not_found` s razlogom `revision_not_submitted`.
 
 ## Što ne smije uvoziti
 
