@@ -522,6 +522,68 @@ export const studentWorkGradeGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+// SRV-OCJENE-KOLEGIJ-POPIS (Ductus#2077): the working grades already written in one course, for the
+// teacher's ISVU screen and its download, without one call per work. Only a list of what
+// teacher.work-grade.put stored: the latest entry of each work, never a grade the server works out,
+// and no sum, average, distribution or order by grade. A row is a grade next to a name, so an
+// assignment graded anonymously is left out until its names are revealed, and is named in
+// anonymousAssignmentIds so that a client never shows an incomplete list as a complete one.
+const CourseUuid = Type.String({ pattern: UUID });
+const StudentName = Type.String({ minLength: 1, maxLength: 255 });
+export const CourseWorkGrade = Type.Union(
+  (
+    [
+      { givenName: StudentName, familyName: StudentName },
+      { givenName: Type.Null(), familyName: Type.Null() },
+    ] as const
+  ).map((names) =>
+    closed({
+      assignmentId: CourseUuid,
+      /** The current title; null for a seminar group teacher, who may not read the assignment. */
+      assignmentTitle: Type.Union([Type.String({ minLength: 1 }), Type.Null()]),
+      documentId: WorkId,
+      studentId: CourseUuid,
+      ...names,
+      groupName: Type.Union([Type.String({ minLength: 1 }), Type.Null()]),
+      /** The latest entry, published or not, as current of teacher.work-grade.get. */
+      grade: GradeValue,
+      points: Type.Union([WorkPoints, Type.Null()]),
+      /** Whether that latest entry is the one the student sees. */
+      published: Type.Boolean(),
+      recordedAt: ExercisePublishedAt,
+    }),
+  ),
+);
+export type CourseWorkGrade = Static<typeof CourseWorkGrade>;
+
+export const CourseWorkGrades = closed({
+  official: NotOfficial,
+  grades: Type.Array(CourseWorkGrade),
+  /** The assignments left out because their names are hidden (teacher.anonymous-grading.get). */
+  anonymousAssignmentIds: Type.Array(CourseUuid),
+});
+export type CourseWorkGrades = Static<typeof CourseWorkGrades>;
+
+export const teacherCourseWorkGradesGet = defineRoute({
+  id: "teacher.course-work-grades.get",
+  method: "GET",
+  path: "/api/v1/teacher/courses/{courseId}/work-grades",
+  inventory: "app/api/teacher/courses/[courseId]/work-grades/route.ts",
+  access: "course_teacher",
+  summary:
+    "The working grades already written in one course, for its teacher: {official: false, grades, anonymousAssignmentIds}. Not the official grades, which are entered in ISVU, and nothing is sent there by this read. One row per graded work, {assignmentId, assignmentTitle, documentId, studentId, givenName, familyName, groupName, grade, points, published, recordedAt}, with the latest entry of teacher.work-grade.get; a work without a grade has no row. published false is a grade the student does not see. Ordered by the family name, the given name (Croatian collation), the student and the assignment, never by grade; no sum, average or distribution. A course teacher reads the course and a seminar group teacher the own groups, with assignmentTitle null; a work the teacher may not open and a student who left the course have no row. An assignment graded anonymously has no row until its names are revealed and is listed in anonymousAssignmentIds. The teacher of another course, a student, an administrator, another institution, an unknown and a malformed course id all read the same 404. No query parameter is read.",
+  request: { params: closed({ courseId: Type.String({ minLength: 1 }) }) },
+  responses: [
+    {
+      status: 200,
+      description: "the working grades of the course, possibly none",
+      body: CourseWorkGrades,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
 export const workRubricRoutes = [
   teacherWorkRubricGet,
   teacherWorkRubricMarkPut,
@@ -534,4 +596,5 @@ export const workRubricRoutes = [
   teacherWorkGradeGet,
   teacherWorkGradePut,
   studentWorkGradeGet,
+  teacherCourseWorkGradesGet,
 ] as const;
