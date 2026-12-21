@@ -26,6 +26,7 @@ export {
   type AssessmentPublicationRecord,
   type AssessmentRefusal,
 } from "./assessment.ts";
+export { createCourseWorkGrades } from "./course-grades.ts";
 export {
   createWorkGrade,
   type StudentWorkGrade,

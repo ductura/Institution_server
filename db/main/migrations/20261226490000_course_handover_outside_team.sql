@@ -16,6 +16,8 @@
 --       A teacher's own earlier work as a student is closed to them there too.
 --   work_language, set_work_language   get the boundary, as 20261113090000
 --       announced for P04c.
+--   assign_group_teacher, assign_group_student   check the caller again after the
+--       course's group lock.
 --   hand_over_course   takes the holder the caller was shown and refuses
 --       another one (ZD409); names any teacher in force of the institution;
 --       tells the previous and the new holder as well as the open students,
@@ -45,7 +47,7 @@ ALTER TABLE institution.course_member VALIDATE CONSTRAINT course_member_handover
 -- As 20261113090000, but a membership that names its handover is not narrowed by
 -- its start, and no teacher of the course is ever the teacher of their own work:
 -- one they wrote as a student of the course before, alone or in the team whose
--- shared document it is. A handover may name such a person; their own work then
+-- shared document it is, whether they are in that team now or were once. A handover may name such a person; their own work then
 -- stays without them.
 CREATE OR REPLACE FUNCTION institution.actor_course_work(p_assignment_id uuid, p_student_id uuid) RETURNS boolean
 LANGUAGE sql STABLE SET search_path = ''
@@ -57,14 +59,16 @@ AS $$
       JOIN institution.course_member m ON m.course_id = s.course_id AND m.institution_id = s.institution_id
        AND m.user_id = a.user_id AND m.role = 'teacher' AND m.member_to IS NULL
      WHERE p_student_id = a.user_id
-        OR app.team_document_team(s.id, p_student_id) IN (
-             SELECT t.team_id FROM institution.work_team_members_now(s.id) t WHERE t.student_id = a.user_id)
+        OR EXISTS (SELECT 1 FROM institution.work_team_member_event e
+                    WHERE e.assignment_id = s.id AND e.student_id = a.user_id
+                      AND e.team_id = app.team_document_team(s.id, p_student_id))
         OR (m.handover_id IS NULL
             AND coalesce(collaboration.work_started_at(s.institution_id, s.id, p_student_id) < m.member_from, false))
   )
 $$;
 
--- As 20261223600000, with the same exception.
+-- As 20261223600000, with the same exception, and nobody is told as a teacher of
+-- the shared document of a team they are or were in.
 CREATE OR REPLACE FUNCTION institution.work_teachers(p_assignment_id uuid, p_student_id uuid, p_except uuid)
 RETURNS TABLE (user_id uuid)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
@@ -88,6 +92,9 @@ AS $$
   WHERE s.id = p_assignment_id
     AND t.user_id IS DISTINCT FROM p_except
     AND t.user_id <> p_student_id
+    AND NOT EXISTS (SELECT 1 FROM institution.work_team_member_event e
+                     WHERE e.assignment_id = s.id AND e.student_id = t.user_id
+                       AND e.team_id = app.team_document_team(s.id, p_student_id))
     AND institution.work_relation(t.user_id, s.id) = 'teacher'
 $$;
 
@@ -161,6 +168,94 @@ BEGIN
       SET work_language = EXCLUDED.work_language, set_by = EXCLUDED.set_by, set_at = statement_timestamp();
   END IF;
   RETURN institution.work_language(p_assignment_id, p_student_id);
+END
+$$;
+
+-- As 20261119170000, asking who the caller is once more after the course's group
+-- lock (as lock_teaching_team does): the answer is that of the committed state.
+CREATE OR REPLACE FUNCTION institution.assign_group_teacher(p_group_id uuid, p_teacher_id uuid) RETURNS boolean
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  v_course uuid;
+  v_students uuid[];
+  v_last timestamptz;
+  v_from timestamptz;
+BEGIN
+  SELECT g.course_id INTO v_course FROM institution.seminar_group g WHERE g.id = p_group_id;
+  SELECT * INTO actor FROM institution.require_group_manager(v_course, false);
+  IF NOT institution.is_confirmed_teacher(p_teacher_id, v_course) THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended('institution.seminar_group:' || v_course, 0));
+  -- Again as it is now: a handover holds this lock until it commits.
+  SELECT * INTO actor FROM institution.require_group_manager(v_course, false);
+  PERFORM 1 FROM institution.seminar_group g WHERE g.id = p_group_id FOR NO KEY UPDATE;
+  PERFORM 1
+     FROM (SELECT m.id
+             FROM institution.course_member m
+             JOIN institution.seminar_group_member s ON s.course_id = m.course_id AND s.user_id = m.user_id
+            WHERE s.group_id = p_group_id AND s.valid_to IS NULL
+              AND m.course_id = v_course AND m.role = 'student' AND m.member_to IS NULL
+            ORDER BY m.id
+              FOR UPDATE OF m) l;
+  -- The boundary covers every open place of the group, also of a student
+  -- removed from the course after this transaction began: a work started
+  -- before that removal stays theirs when they return (Codex, #1372).
+  v_students := ARRAY(SELECT s.user_id FROM institution.seminar_group_member s
+                       WHERE s.group_id = p_group_id AND s.valid_to IS NULL);
+  v_last := collaboration.works_started_last(
+              actor.institution_id,
+              ARRAY(SELECT a.id FROM institution.assignment a
+                     WHERE a.course_id = v_course AND a.institution_id = actor.institution_id),
+              v_students);
+  v_from := CASE WHEN v_last > now() THEN v_last + interval '1 microsecond' ELSE now() END;
+  INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by, valid_from)
+  VALUES (p_group_id, v_course, actor.institution_id, p_teacher_id, actor.user_id, v_from)
+  ON CONFLICT (group_id, user_id) WHERE valid_to IS NULL DO NOTHING;
+  -- The course's group lock above makes this the answer for the committed state.
+  RETURN FOUND;
+END
+$$;
+
+-- As 20261104100000, with the same second check.
+CREATE OR REPLACE FUNCTION institution.assign_group_student(p_group_id uuid, p_student_id uuid) RETURNS void
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  v_course uuid;
+  v_last timestamptz;
+  v_from timestamptz;
+BEGIN
+  SELECT g.course_id INTO v_course FROM institution.seminar_group g WHERE g.id = p_group_id;
+  SELECT * INTO actor FROM institution.require_course_teacher(v_course);
+  PERFORM pg_advisory_xact_lock(hashtextextended('institution.seminar_group:' || v_course, 0));
+  -- Again as it is now: a handover holds this lock until it commits.
+  SELECT * INTO actor FROM institution.require_course_teacher(v_course);
+  PERFORM 1 FROM institution.seminar_group g WHERE g.id = p_group_id FOR NO KEY UPDATE;
+  PERFORM 1 FROM institution.course_member m
+   WHERE m.course_id = v_course AND m.user_id = p_student_id AND m.role = 'student' AND m.member_to IS NULL
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  v_last := collaboration.works_started_last(
+              actor.institution_id,
+              ARRAY(SELECT s.id FROM institution.assignment s
+                     WHERE s.course_id = v_course AND s.institution_id = actor.institution_id),
+              ARRAY[p_student_id]);
+  v_from := CASE WHEN v_last > now() THEN v_last + interval '1 microsecond' ELSE now() END;
+  INSERT INTO institution.seminar_group_member (group_id, course_id, institution_id, user_id, assigned_by, valid_from)
+  VALUES (p_group_id, v_course, actor.institution_id, p_student_id, actor.user_id, v_from)
+  ON CONFLICT (course_id, user_id) WHERE valid_to IS NULL DO NOTHING;
+  IF NOT FOUND AND NOT EXISTS (
+       SELECT 1 FROM institution.seminar_group_member s
+       WHERE s.group_id = p_group_id AND s.user_id = p_student_id AND s.valid_to IS NULL
+     ) THEN
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+  END IF;
 END
 $$;
 
@@ -284,7 +379,8 @@ REVOKE CREATE ON SCHEMA institution, audit FROM ductus_identity;
 
 -- migrate:down
 -- Local only; staging and production only go forward. The bodies of
--- 20261226370000, 20261108120000, 20261223600000 and 20261113090000.
+-- 20261226370000, 20261108120000, 20261223600000, 20261113090000,
+-- 20261119170000 and 20261104100000.
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA institution, audit TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
@@ -465,6 +561,87 @@ AS $$
        AND m.user_id = a.user_id AND m.role = 'teacher' AND m.member_to IS NULL
      WHERE coalesce(collaboration.work_started_at(s.institution_id, s.id, p_student_id) < m.member_from, false)
   )
+$$;
+
+CREATE OR REPLACE FUNCTION institution.assign_group_teacher(p_group_id uuid, p_teacher_id uuid) RETURNS boolean
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  v_course uuid;
+  v_students uuid[];
+  v_last timestamptz;
+  v_from timestamptz;
+BEGIN
+  SELECT g.course_id INTO v_course FROM institution.seminar_group g WHERE g.id = p_group_id;
+  SELECT * INTO actor FROM institution.require_group_manager(v_course, false);
+  IF NOT institution.is_confirmed_teacher(p_teacher_id, v_course) THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended('institution.seminar_group:' || v_course, 0));
+  PERFORM 1 FROM institution.seminar_group g WHERE g.id = p_group_id FOR NO KEY UPDATE;
+  PERFORM 1
+     FROM (SELECT m.id
+             FROM institution.course_member m
+             JOIN institution.seminar_group_member s ON s.course_id = m.course_id AND s.user_id = m.user_id
+            WHERE s.group_id = p_group_id AND s.valid_to IS NULL
+              AND m.course_id = v_course AND m.role = 'student' AND m.member_to IS NULL
+            ORDER BY m.id
+              FOR UPDATE OF m) l;
+  -- The boundary covers every open place of the group, also of a student
+  -- removed from the course after this transaction began: a work started
+  -- before that removal stays theirs when they return (Codex, #1372).
+  v_students := ARRAY(SELECT s.user_id FROM institution.seminar_group_member s
+                       WHERE s.group_id = p_group_id AND s.valid_to IS NULL);
+  v_last := collaboration.works_started_last(
+              actor.institution_id,
+              ARRAY(SELECT a.id FROM institution.assignment a
+                     WHERE a.course_id = v_course AND a.institution_id = actor.institution_id),
+              v_students);
+  v_from := CASE WHEN v_last > now() THEN v_last + interval '1 microsecond' ELSE now() END;
+  INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by, valid_from)
+  VALUES (p_group_id, v_course, actor.institution_id, p_teacher_id, actor.user_id, v_from)
+  ON CONFLICT (group_id, user_id) WHERE valid_to IS NULL DO NOTHING;
+  -- The course's group lock above makes this the answer for the committed state.
+  RETURN FOUND;
+END
+$$;
+
+CREATE OR REPLACE FUNCTION institution.assign_group_student(p_group_id uuid, p_student_id uuid) RETURNS void
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  v_course uuid;
+  v_last timestamptz;
+  v_from timestamptz;
+BEGIN
+  SELECT g.course_id INTO v_course FROM institution.seminar_group g WHERE g.id = p_group_id;
+  SELECT * INTO actor FROM institution.require_course_teacher(v_course);
+  PERFORM pg_advisory_xact_lock(hashtextextended('institution.seminar_group:' || v_course, 0));
+  PERFORM 1 FROM institution.seminar_group g WHERE g.id = p_group_id FOR NO KEY UPDATE;
+  PERFORM 1 FROM institution.course_member m
+   WHERE m.course_id = v_course AND m.user_id = p_student_id AND m.role = 'student' AND m.member_to IS NULL
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  v_last := collaboration.works_started_last(
+              actor.institution_id,
+              ARRAY(SELECT s.id FROM institution.assignment s
+                     WHERE s.course_id = v_course AND s.institution_id = actor.institution_id),
+              ARRAY[p_student_id]);
+  v_from := CASE WHEN v_last > now() THEN v_last + interval '1 microsecond' ELSE now() END;
+  INSERT INTO institution.seminar_group_member (group_id, course_id, institution_id, user_id, assigned_by, valid_from)
+  VALUES (p_group_id, v_course, actor.institution_id, p_student_id, actor.user_id, v_from)
+  ON CONFLICT (course_id, user_id) WHERE valid_to IS NULL DO NOTHING;
+  IF NOT FOUND AND NOT EXISTS (
+       SELECT 1 FROM institution.seminar_group_member s
+       WHERE s.group_id = p_group_id AND s.user_id = p_student_id AND s.valid_to IS NULL
+     ) THEN
+    RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+  END IF;
+END
 $$;
 
 ALTER TABLE institution.course_member DROP CONSTRAINT course_member_handover_fkey;
