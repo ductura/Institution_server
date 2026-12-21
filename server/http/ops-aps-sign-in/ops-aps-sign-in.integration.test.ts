@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { OperatorApsCodeIssue } from "../../database/index.ts";
 import { parseAllowedNetworks } from "../../traffic/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
-import { apsOperatorLoginUrl, createOpsApsSignInRoute } from "./index.ts";
+import { apsOperatorLoginUrl, apsSignInRefusedLine, createOpsApsSignInRoute } from "./index.ts";
 
 // ARH-S7c: GET /api/v1/ops/aps-prijava behind the real steps 3 and 8 of the
 // pipeline, over a fake port. Every token, address and value is invented.
@@ -264,5 +264,34 @@ describe("apsOperatorLoginUrl", () => {
     expect(apsOperatorLoginUrl({ DUCTURA_APS_OPERATOR_LOGIN_URL: value })?.href ?? null).toBe(
       expected,
     );
+  });
+});
+
+describe("apsSignInRefusedLine", () => {
+  const TOKEN = "izmisljeni-token-za-razmjenu-operatera-0123456789";
+  const line = (variables: string[]) =>
+    JSON.stringify({ event: "server.aps_sign_in_refused", variables });
+  it.each([
+    [{}, null],
+    [{ DUCTURA_APS_OPERATOR_LOGIN_URL: "", DUCTURA_OPERATOR_EXCHANGE_TOKEN: "" }, null],
+    [{ DUCTURA_APS_OPERATOR_LOGIN_URL: TARGET, DUCTURA_OPERATOR_EXCHANGE_TOKEN: TOKEN }, null],
+    [
+      { DUCTURA_APS_OPERATOR_LOGIN_URL: "http://aps.example.invalid/tajna-putanja" },
+      line(["DUCTURA_APS_OPERATOR_LOGIN_URL"]),
+    ],
+    [
+      { DUCTURA_OPERATOR_EXCHANGE_TOKEN: "prekratka-tajna" },
+      line(["DUCTURA_OPERATOR_EXCHANGE_TOKEN"]),
+    ],
+    [
+      { DUCTURA_OPERATOR_EXCHANGE_TOKEN: TOKEN, DUCTURA_PROVISIONING_TOKEN: TOKEN },
+      line(["DUCTURA_OPERATOR_EXCHANGE_TOKEN"]),
+    ],
+    [
+      { DUCTURA_APS_OPERATOR_LOGIN_URL: "nije-adresa", DUCTURA_OPERATOR_EXCHANGE_TOKEN: "x" },
+      line(["DUCTURA_APS_OPERATOR_LOGIN_URL", "DUCTURA_OPERATOR_EXCHANGE_TOKEN"]),
+    ],
+  ])("names only a set and refused variable, never its value (%#)", (env, expected) => {
+    expect(apsSignInRefusedLine(env)).toBe(expected);
   });
 });

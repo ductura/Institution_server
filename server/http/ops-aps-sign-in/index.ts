@@ -22,7 +22,14 @@ import {
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
-import { reportServerError, requestIdOf, sendProblem, type Route } from "../index.ts";
+import {
+  OPERATOR_EXCHANGE_TOKEN_VARIABLE,
+  operatorExchangeToken,
+  reportServerError,
+  requestIdOf,
+  sendProblem,
+  type Route,
+} from "../index.ts";
 
 export const APS_OPERATOR_LOGIN_URL_VARIABLE = "DUCTURA_APS_OPERATOR_LOGIN_URL";
 const STATE_RE = new RegExp(APS_SIGN_IN_STATE_PATTERN, "u");
@@ -42,6 +49,28 @@ export function apsOperatorLoginUrl(env: Readonly<Record<string, string | undefi
   if (!secure || url.username !== "" || url.password !== "" || url.hash !== "") return null;
   if (url.searchParams.has("code") || url.searchParams.has("state")) return null;
   return url;
+}
+
+/**
+ * One line for the start when either variable of the sign-in is set but
+ * refused, so its route stays 404: only the names, never a value. Null when
+ * both are accepted or unset; unset is a supported setup.
+ */
+export function apsSignInRefusedLine(
+  env: Readonly<Record<string, string | undefined>>,
+): string | null {
+  const set = (name: string): boolean => (env[name] ?? "").trim() !== "";
+  const variables = [
+    ...(set(APS_OPERATOR_LOGIN_URL_VARIABLE) && apsOperatorLoginUrl(env) === null
+      ? [APS_OPERATOR_LOGIN_URL_VARIABLE]
+      : []),
+    ...(set(OPERATOR_EXCHANGE_TOKEN_VARIABLE) && operatorExchangeToken(env) === null
+      ? [OPERATOR_EXCHANGE_TOKEN_VARIABLE]
+      : []),
+  ];
+  return variables.length === 0
+    ? null
+    : JSON.stringify({ event: "server.aps_sign_in_refused", variables });
 }
 
 /** The state of a query that holds it exactly once and nothing else, else null. */

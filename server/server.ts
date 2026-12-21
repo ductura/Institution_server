@@ -177,6 +177,7 @@ import {
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
+  apsSignInRefusedLine,
   createOpsApsSignInRoute,
   createOpsStatusRouteFor,
   analysisEnabledFor,
@@ -522,6 +523,9 @@ async function main(): Promise<void> {
   // stderr stays empty on a normal start (server-shutdown.integration.test.ts).
   const typedBoundUnset = originTypedBoundUnsetLine(process.env);
   if (typedBoundUnset !== null) console.log(typedBoundUnset);
+  // ARH-S7c: one line, names only, when a variable of the APS sign-in is set but refused.
+  const apsSignInRefused = apsSignInRefusedLine(process.env);
+  if (apsSignInRefused !== null) console.warn(apsSignInRefused);
   const { host, port } = listenAddress(process.env);
   const databases = createDatabases();
   // SRV-USTANOVA-ZNAK: the log service of the institution.branding_updated record, as step 5's.

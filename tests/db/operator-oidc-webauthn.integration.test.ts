@@ -2,7 +2,7 @@
 // production auth/app database roles and a real privileged PostgreSQL write.
 // Identities, keys and networks are synthetic. No authority port is a stub.
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { createServer, type Server } from "node:http";
+import { createServer, request as httpRequest, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
 import pg from "pg";
@@ -18,9 +18,11 @@ import {
   createAuthRoutes,
   createDatabases,
   createInfrastructurePermissionRoutesFor,
+  createInternalOperatorSignInRoute,
   createLayers,
   createMeRouteFor,
   createOperatorPolicyFor,
+  createOpsApsSignInRoute,
   createWebAuthnRoutesFor,
   type Route,
   type Running,
@@ -44,6 +46,13 @@ const databases = createDatabases();
 const env: Record<string, string | undefined> = {
   NODE_ENV: "test",
   OPERATOR_ALLOWED_NETWORKS: "127.0.0.1/32",
+};
+// ARH-S7c: the sign-in to Aplication_server, its address and token invented.
+const APS_RETURN = "http://localhost:3120/administracija/api/v1/prijava/srv/povratak";
+const APS_TOKEN = randomBytes(32).toString("hex");
+const apsEnv = {
+  DUCTURA_APS_OPERATOR_LOGIN_URL: APS_RETURN,
+  DUCTURA_OPERATOR_EXCHANGE_TOKEN: APS_TOKEN,
 };
 const deviceHashes = new Set<string>();
 let server: Running;
@@ -207,6 +216,8 @@ beforeAll(async () => {
       ...lateRoutes,
       ...createInfrastructurePermissionRoutesFor(databases.main),
       createMeRouteFor(databases.main),
+      createOpsApsSignInRoute({ env: apsEnv }),
+      createInternalOperatorSignInRoute({ env: apsEnv }),
     ],
   });
   origin = `http://localhost:${server.port}`;
@@ -294,7 +305,9 @@ afterAll(async () => {
       "DELETE FROM identity.session_webauthn_confirmation WHERE session_id IN (SELECT id FROM identity.session WHERE institution_id=$1)",
       [institution],
     );
+    await cleaner.query("DELETE FROM audit.operator_action_log WHERE operator_id=$1", [operator]);
     for (const table of [
+      "identity.operator_aps_code",
       "audit.infrastructure_permission_event",
       "audit.teacher_role_event",
       "identity.infrastructure_permission",
@@ -512,6 +525,119 @@ describe("OIDC, WebAuthn and the real production operator policy", () => {
       } finally {
         await closed.close();
       }
+    },
+  );
+});
+
+// ARH-S7c: the one-time code over HTTP on both sides, with the production
+// ports: issued over the application login, redeemed over the ductus_auth one.
+describe("the operator's one-time code for Aplication_server", () => {
+  /** A browser navigation; fetch() would overwrite Sec-Fetch-Mode with "cors". */
+  const navigate = (token: string, state: string) =>
+    new Promise<{ status: number | undefined; location: string | undefined }>((done, fail) => {
+      httpRequest(
+        `${origin}/api/v1/ops/aps-prijava?state=${state}`,
+        {
+          headers: { cookie: `${SESSION_COOKIE_NAME}=${token}`, "sec-fetch-mode": "navigate" },
+          agent: false,
+        },
+        (res) => {
+          res.resume();
+          res.on("end", () => done({ status: res.statusCode, location: res.headers.location }));
+        },
+      )
+        .on("error", fail)
+        .end();
+    });
+  /** A state and its code, issued to the session `token`. */
+  async function issue(token: string) {
+    const state = randomBytes(32).toString("base64url");
+    const answer = await navigate(token, state);
+    expect(answer.status).toBe(303);
+    const target = new URL(answer.location!);
+    expect(target.origin + target.pathname).toBe(APS_RETURN);
+    expect(target.searchParams.get("state")).toBe(state);
+    const code = target.searchParams.get("code")!;
+    expect(code).toMatch(/^[A-Za-z0-9_-]{43}$/u);
+    return { code, state };
+  }
+  // As Aplication_server sends it: no cookie and no Origin, only the token.
+  const redeem = (body: { code: string; state: string }, bearer = APS_TOKEN) =>
+    fetch(`${origin}/internal/v1/operator-prijava/iskoristi`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${bearer}`, "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  const outcomes = async () =>
+    (
+      await admin.query<{ outcome: string }>(
+        "SELECT outcome FROM audit.operator_action_log WHERE operator_id=$1 AND action='sign_in' ORDER BY occurred_at,id",
+        [operator],
+      )
+    ).rows.map((row) => row.outcome);
+
+  it("is issued to a confirmed operator and redeemed once over the ductus_auth login", async () => {
+    const before = (await outcomes()).length;
+    const pair = await issue(await confirmed());
+    expect((await redeem(pair, "x".repeat(64))).status).toBe(401);
+    const answer = await redeem(pair);
+    expect(answer.status).toBe(200);
+    const body = (await answer.json()) as Record<string, string>;
+    expect(Object.keys(body).sort()).toEqual(["fido2PotvrdenoU", "istjece", "subjekt", "uloga"]);
+    expect(body).toMatchObject({ subjekt: operator, uloga: "operator" });
+    const confirmedAt = Date.parse(body.fido2PotvrdenoU!);
+    expect(Date.now() - confirmedAt).toBeLessThan(60_000);
+    expect(Date.parse(body.istjece!)).toBeGreaterThan(Date.now());
+    expect((await redeem(pair)).status).toBe(410);
+    expect((await outcomes()).slice(before)).toEqual(["succeeded", "succeeded", "refused"]);
+    // The redemption ran over the login this file made, a plain ductus_auth member.
+    const { rows } = await admin.query<{ n: number }>(
+      `SELECT count(*)::integer AS n FROM pg_stat_activity
+        WHERE usename=$1 AND query LIKE '%identity.operator_aps_code_redeem%'`,
+      [authLogin],
+    );
+    expect(rows[0]?.n).toBeGreaterThan(0);
+  });
+
+  it("a session without the security key gets no code", async () => {
+    const token = await signIn("operator");
+    expect(await navigate(token, "s".repeat(43))).toEqual({ status: 403, location: undefined });
+  });
+
+  it("concurrent redemptions: one 200, every other 410", async () => {
+    const pair = await issue(await confirmed());
+    const answers = await Promise.all(Array.from({ length: 8 }, () => redeem(pair)));
+    expect(answers.map((answer) => answer.status).sort()).toEqual([200, ...Array(7).fill(410)]);
+  });
+
+  it("another state spends the code", async () => {
+    const pair = await issue(await confirmed());
+    expect((await redeem({ ...pair, state: "s".repeat(43) })).status).toBe(410);
+    expect((await redeem(pair)).status).toBe(410);
+  });
+
+  it.each(["membership", "credential", "logout"] as const)(
+    "%s withdrawn between issue and redemption: 410, and the code stays spent",
+    async (kind) => {
+      const token = await confirmed();
+      const pair = await issue(token);
+      const set = async (value: string) => {
+        if (kind === "membership")
+          await admin.query(
+            `UPDATE identity.platform_operator SET revoked_at=${value} WHERE user_id=$1`,
+            [operator],
+          );
+        else
+          await admin.query(
+            `UPDATE identity.webauthn_credential SET revoked_at=${value} WHERE credential_id=$1`,
+            [key.credentialId],
+          );
+      };
+      if (kind === "logout") expect((await api("auth/logout", token, {})).status).toBe(303);
+      else await set("clock_timestamp()");
+      expect((await redeem(pair)).status).toBe(410);
+      if (kind !== "logout") await set("NULL");
+      expect((await redeem(pair)).status).toBe(410);
     },
   );
 });

@@ -180,7 +180,7 @@ export { createOpsEventsRouteFor } from "./ops-events/index.ts";
 export { createActionLogRoutes, createActionLogRoutesFor } from "./action-log/index.ts";
 export { createOpsBackupsRoute, createOpsBackupsRouteFor } from "./ops-backups/index.ts";
 export { createOpsStatusRouteFor } from "./ops-status/index.ts";
-export { createOpsApsSignInRoute } from "./ops-aps-sign-in/index.ts";
+export { apsSignInRefusedLine, createOpsApsSignInRoute } from "./ops-aps-sign-in/index.ts";
 export {
   checkExchangeBody,
   createInternalOperatorSignInRoute,

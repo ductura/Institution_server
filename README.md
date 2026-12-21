@@ -147,7 +147,7 @@ Ulaz `server/server.ts` montira rute ugovora `/api/v1` (health, ready, prijava, 
 
 Stare rute kostura `/api/documents` uklonjene su (DAN-1537) i odgovaraju 404.
 
-Unutarnje rute poslužitelj–poslužitelj (Aplication_server → Institution_server, ugovor Ductus#2028 c.6993786629 §2) montira `server/server.ts`: `POST /internal/v1/institutions` i `GET /internal/v1/institutions/{slug}` (`server/http/internal-institutions.ts`). Traže `Authorization: Bearer` jednak varijabli `DUCTURA_PROVISIONING_TOKEN` (najmanje 32 znaka, samo iz okoline); bez nje obje vraćaju 404. Nisu dio javnog ugovora `/api/v1`. Prijavljeni račun čita `GET /api/v1/me` (§3.3).
+Unutarnje rute poslužitelj–poslužitelj (Aplication_server → Institution_server, ugovor Ductus#2028 c.6993786629 §2) montira `server/server.ts`: `POST /internal/v1/institutions` i `GET /internal/v1/institutions/{slug}` (`server/http/internal-institutions.ts`). Traže `Authorization: Bearer` jednak varijabli `DUCTURA_PROVISIONING_TOKEN` (najmanje 32 znaka, samo iz okoline); bez nje obje vraćaju 404. Uz njih je `POST /internal/v1/operator-prijava/iskoristi` (`server/http/internal-operator-sign-in.ts`, ARH-S7c): razmjena jednokratnog koda prijave operatora uz `DUCTURA_OPERATOR_EXCHANGE_TOKEN`; kod izdaje `GET /api/v1/ops/aps-prijava` kad je postavljen `DUCTURA_APS_OPERATOR_LOGIN_URL`. Nisu dio javnog ugovora `/api/v1`. Prijavljeni račun čita `GET /api/v1/me` (§3.3).
 
 ## Ugovor API-ja (`server/contracts/`)
 
