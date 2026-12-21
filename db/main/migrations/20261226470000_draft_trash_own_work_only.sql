@@ -12,7 +12,9 @@
 --                      a team's document, leaves the trash in the same
 --                      transaction, so it does not stay marked for deletion.
 --
--- Locks: the document, then its trash row, in every path. No new table and no
+-- Locks: the document, then its trash row or its deletion request, in every
+-- path; a link to a team and a submission request hold the document FOR KEY
+-- SHARE, so each of them and these calls wait for one another. No new table, no
 -- new RPC; the grants of the replaced functions stay. Nothing is erased here.
 
 SET LOCAL ROLE ductus_migrator;
@@ -219,6 +221,8 @@ $$;
 
 -- As in 20261226380000; a request over a team's document reads as not_found,
 -- for the approval and for the rejection, and is not in the pending list.
+-- The document is locked before the team is looked up, so a link that another
+-- transaction has not committed yet is waited for and then seen.
 CREATE OR REPLACE FUNCTION app.work_deletion_decide(p_request_id uuid, p_approve boolean)
 RETURNS text
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
@@ -229,6 +233,11 @@ DECLARE
   v_state text := CASE WHEN p_approve THEN 'approved' ELSE 'rejected' END;
 BEGIN
   SELECT * INTO v_actor FROM app.current_actor();
+  PERFORM 1 FROM evidence.document d
+   WHERE d.institution_id = v_actor.institution_id
+     AND d.id = (SELECT q.document_id FROM evidence.work_deletion_request q
+                  WHERE q.id = p_request_id AND q.institution_id = v_actor.institution_id)
+     FOR UPDATE;
   SELECT q.id, q.document_id, q.state INTO v_request FROM evidence.work_deletion_request q
    WHERE q.id = p_request_id AND q.institution_id = v_actor.institution_id
      FOR UPDATE;
