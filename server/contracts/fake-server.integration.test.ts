@@ -343,7 +343,8 @@ describe("fake server over HTTP", () => {
     // GLASOVNI-KOMENTAR-SRV: work.voice-comments.post and work.voice-comment.delete five each.
     // PASTE-IZVOR-SRV: evidence.commit-paste.post three, as evidence.commit-four.post.
     // The submission identity lookup adds five framing vectors.
-    expect(VECTORS.length - overHttp.length).toBe(1940);
+    // ARH-D1: the three appointment POSTs five each.
+    expect(VECTORS.length - overHttp.length).toBe(1955);
     expect(
       VECTORS.filter(
         (v) =>

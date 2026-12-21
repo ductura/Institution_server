@@ -131,6 +131,11 @@ export {
   createPersonOffboardingRoutes,
   createPersonOffboardingRoutesFor,
 } from "./person-offboarding/index.ts";
+// ARH-D1: the administrator appoints administrators and network engineers.
+export {
+  createInstitutionAppointmentRoutes,
+  createInstitutionAppointmentRoutesFor,
+} from "./institution-appointments/index.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { createRoleExpiryRoutes, createRoleExpiryRoutesFor } from "./role-expiry/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
