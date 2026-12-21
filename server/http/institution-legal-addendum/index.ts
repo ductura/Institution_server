@@ -111,14 +111,42 @@ export type InstitutionLegalAddendumRouteOptions = {
   readonly timeoutMs?: number;
 };
 
-/** The rows a list leaves out or cannot show, for whoever repairs them: only how many. */
-function reportSkipped(count: number, response: ServerResponse, contractId: string): void {
+/** The rows a list leaves out or cannot show, for whoever repairs them. */
+type RowsLeftOutRecord = {
+  readonly event: "legal_addendum_rows_left_out";
+  readonly route: string;
+  readonly requestId: string;
+  readonly count: number;
+  /** The version ids that could be read, never the content or the institution. */
+  readonly ids: readonly string[];
+};
+
+/** The server error, and one JSON line with how many rows and which; never throws. */
+function reportSkipped(
+  count: number,
+  ids: readonly string[],
+  response: ServerResponse,
+  contractId: string,
+): void {
+  const requestId = requestIdOf(response);
   reportServerError(
     "route",
     new Error(`${count} legal addendum rows left out or unreadable`),
-    requestIdOf(response),
+    requestId,
     contractId,
   );
+  const record: RowsLeftOutRecord = {
+    event: "legal_addendum_rows_left_out",
+    route: contractId,
+    requestId,
+    count,
+    ids: ids.filter((id) => VERSION_ID.test(id)),
+  };
+  try {
+    console.error(JSON.stringify(record));
+  } catch {
+    // A broken stderr must not turn the list into a 503.
+  }
 }
 
 function readRoute(options: InstitutionLegalAddendumRouteOptions): Route {
@@ -143,7 +171,7 @@ function readRoute(options: InstitutionLegalAddendumRouteOptions): Route {
           const [status, code] = refusalOf(result.status);
           return sendProblem(response, status, code);
         }
-        if (result.skipped > 0) reportSkipped(result.skipped, response, contract.id);
+        if (result.skipped > 0) reportSkipped(result.skipped, [], response, contract.id);
         const answer = { current: result.current, versions: result.versions };
         if (Value.Check(body, answer)) return sendJson(response, 200, answer);
         reportServerError(
@@ -293,7 +321,10 @@ function proposalsRoute(options: InstitutionLegalAddendumRouteOptions): Route {
           else unreadable.push(proposal);
         }
         const bad = result.skipped + unreadable.length;
-        if (bad > 0) reportSkipped(bad, response, contract.id);
+        if (bad > 0) {
+          const ids = unreadable.map((row) => row.id);
+          reportSkipped(bad, ids, response, contract.id);
+        }
         const answer = {
           proposals,
           unreadable: unreadable.map(({ id, institutionId, ownProposal }) => {

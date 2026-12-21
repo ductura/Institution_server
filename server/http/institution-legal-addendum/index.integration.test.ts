@@ -448,6 +448,37 @@ describe("institution.legal-addendum-proposals.get", () => {
     },
   );
 
+  it("logs which proposals it cannot show, by id alone", async () => {
+    const rows = rowsOf(OPEN[0]!);
+    const content = "a".repeat(100001);
+    store.openProposals = async () => ({
+      ...rows,
+      proposals: rows.proposals.map((p, i) => (i === 0 ? { ...p, content } : p)),
+      unreadable: [
+        { id: "43", institutionId: null, ownProposal: null },
+        { id: "not an id", institutionId: null, ownProposal: null },
+      ],
+      skipped: 1,
+    });
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      await read();
+      const lines = log.mock.calls.map(([line]) => JSON.parse(String(line)) as { event: string });
+      expect(lines.filter((line) => line.event === "legal_addendum_rows_left_out")).toEqual([
+        {
+          event: "legal_addendum_rows_left_out",
+          route: "institution.legal-addendum-proposals.get",
+          requestId: expect.any(String),
+          count: 4,
+          ids: ["43", "41"],
+        },
+      ]);
+      expect(JSON.stringify(log.mock.calls)).not.toContain("aaaa");
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it("rejects an unreadable proposal by the id the list gives", async () => {
     store.decide = async () => ({ status: "ok", id: "43", decision: "rejected", inForceAt: null });
     const { unreadable } = OPEN[1]!.response.body as { unreadable: { id: string }[] };
