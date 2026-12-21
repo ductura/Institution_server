@@ -26,12 +26,13 @@ export function needsIdleCheck(contract: Pick<RouteContract, "id" | "access">): 
   );
 }
 
-function guarded(handle: Handler, tracker: IdleTracker): Handler {
+function guarded({ handle, refusalRedirect }: Route, tracker: IdleTracker): Handler {
   return async (request, response, params) => {
     // No live session cookie: nothing to check, the route answers 401 itself.
     const token = liveSessionTokenFromCookie(request.headers.cookie);
     if (token === undefined) return handle(request, response, params);
     if ((await tracker.check(token)) === "expired") {
+      if (refusalRedirect?.(request, response, "login_required") === true) return;
       // refuse closes the connection, so an unread body is never read.
       const { status, code } = SESSION_IDLE_EXPIRED.error;
       return refuse(response, status, code);
@@ -45,8 +46,6 @@ function guarded(handle: Handler, tracker: IdleTracker): Handler {
 /** The routes with the idle check on each route that needs it; the rest unchanged. */
 export function guardIdleSessions(routes: readonly Route[], tracker: IdleTracker): Route[] {
   return routes.map((route) =>
-    needsIdleCheck(route.contract)
-      ? { contract: route.contract, handle: guarded(route.handle, tracker) }
-      : route,
+    needsIdleCheck(route.contract) ? { ...route, handle: guarded(route, tracker) } : route,
   );
 }

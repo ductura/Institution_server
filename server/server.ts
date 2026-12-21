@@ -177,6 +177,7 @@ import {
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
+  apsSignInRefusalRedirect,
   apsSignInRefusedLine,
   createOpsApsSignInRoute,
   createOpsStatusRouteFor,
@@ -472,6 +473,7 @@ const layersFor = (databases: ReturnType<typeof createDatabases>) =>
     trustedProxies: TRUSTED_PROXIES ?? [],
     edgeIpKeys: EDGE_IP_KEYS ?? [],
     rateLimiter: egressLimiter.limiter,
+    operatorRefusalRedirect: apsSignInRefusalRedirect(process.env),
     ...(logsConfigured(process.env) ? { trafficLog: trafficLogFor(databases.metricSamples) } : {}),
   });
 

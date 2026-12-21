@@ -4,9 +4,15 @@ import { request as httpRequest } from "node:http";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { OperatorApsCodeIssue } from "../../database/index.ts";
+import type { IdleTracker } from "../../identity/index.ts";
 import { parseAllowedNetworks } from "../../traffic/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
-import { apsOperatorLoginUrl, apsSignInRefusedLine, createOpsApsSignInRoute } from "./index.ts";
+import {
+  apsOperatorLoginUrl,
+  apsSignInRefusalRedirect,
+  apsSignInRefusedLine,
+  createOpsApsSignInRoute,
+} from "./index.ts";
 
 // ARH-S7c: GET /api/v1/ops/aps-prijava behind the real steps 3 and 8 of the
 // pipeline, over a fake port. Every token, address and value is invented.
@@ -53,6 +59,7 @@ const nets = (text: string) => {
   return () => parsed;
 };
 
+const denied: string[] = [];
 const servers: Running[] = [];
 let open: Running;
 let elsewhere: Running;
@@ -60,7 +67,11 @@ let off: Running;
 async function start(
   networks: string,
   env: Record<string, string> = ENV,
-  layers: { operators?: typeof operators; secondFactor?: typeof secondFactor } = {},
+  layers: {
+    operators?: typeof operators;
+    secondFactor?: typeof secondFactor;
+    idle?: IdleTracker;
+  } = {},
 ): Promise<Running> {
   const running = await startServer({
     host: "127.0.0.1",
@@ -70,9 +81,11 @@ async function start(
       allowedNetworks: nets(networks),
       operators: layers.operators ?? operators,
       secondFactor: layers.secondFactor ?? secondFactor,
-      operatorDenialLog: () => undefined,
+      operatorDenialLog: ({ reason }) => denied.push(reason),
+      operatorRefusalRedirect: apsSignInRefusalRedirect(env),
     }),
     databases: createDatabases(),
+    ...(layers.idle === undefined ? {} : { idle: layers.idle }),
     routes: [createOpsApsSignInRoute({ env, codes, actorReader })],
   });
   servers.push(running);
@@ -120,6 +133,7 @@ const header = (reply: Reply, name: string) => {
 };
 const reset = () => {
   issued.length = 0;
+  denied.length = 0;
   liveUser = "izmisljeni-korisnik";
   answer = async () => ({ status: "issued", expiresAt: new Date("2026-12-21T10:01:00Z") });
 };
@@ -155,7 +169,6 @@ describe("ops.aps-sign-in.get", () => {
     ["teacher", TOKENS.teacher],
     ["institution administrator", TOKENS.institutionAdmin],
     ["app administrator", TOKENS.appAdmin],
-    ["operator without a fresh second factor", TOKENS.unconfirmed],
   ])("403 for the %s, and no code is issued (step 8)", async (_who, token) => {
     reset();
     const response = await get(token);
@@ -171,10 +184,14 @@ describe("ops.aps-sign-in.get", () => {
       secondFactor: async () => "confirmed",
     });
     answer = async () => ({ status: "forbidden" });
-    const response = await get(TOKENS.appAdmin, `?state=${STATE}`, everyone);
+    const response = await get(TOKENS.appAdmin, `?state=${STATE}`, everyone, {});
     expect(response.status).toBe(403);
     expect(issued.map((call) => call.token)).toEqual([TOKENS.appAdmin]);
     expect(header(response, "location")).toBeNull();
+    // A navigation learns no more: an error at the configured address, never a code.
+    const navigated = await get(TOKENS.appAdmin, `?state=${STATE}`, everyone);
+    expect(navigated.status).toBe(303);
+    expect(header(navigated, "location")).toBe(`${TARGET}?error=second_factor_required`);
   });
 
   it("403 from a network outside OPERATOR_ALLOWED_NETWORKS, and no code is issued (step 3)", async () => {
@@ -194,11 +211,56 @@ describe("ops.aps-sign-in.get", () => {
     expect(issued).toEqual([]);
   });
 
-  it("401 without a session, and when the database finds none", async () => {
+  it("401 and 403 without a session, a live one and a security key, when it is no navigation", async () => {
     reset();
-    expect((await get(null)).status).toBe(401);
+    const plain = (token: string | null) => get(token, `?state=${STATE}`, open, {});
+    expect((await plain(null)).status).toBe(401);
+    expect((await plain(TOKENS.unconfirmed)).status).toBe(403);
+    expect(issued).toEqual([]);
     answer = async () => ({ status: "unauthenticated" });
-    expect((await get()).status).toBe(401);
+    expect((await plain(TOKENS.operator)).status).toBe(401);
+  });
+
+  it("a navigation that lacks only the session or the key goes back to the configured address with a reason", async () => {
+    reset();
+    const back = async (token: string | null, reason: string, query = `?state=${STATE}`) => {
+      const response = await get(token, query);
+      expect(response.status).toBe(303);
+      expect(header(response, "location")).toBe(`${TARGET}?error=${reason}`);
+      expect(header(response, "cache-control")).toBe("no-store");
+      expect(header(response, "referrer-policy")).toBe("no-referrer");
+      expect(header(response, "x-content-type-options")).toBe("nosniff");
+      expect(response.body).toBe("");
+    };
+    await back(null, "login_required");
+    await back(TOKENS.unconfirmed, "second_factor_required");
+    // Nothing of the request reaches the address.
+    await back(null, "login_required", "?redirect_uri=https://drugdje.example.invalid&error=x");
+    expect(issued).toEqual([]);
+    expect(denied).toEqual(["not_signed_in", "second_factor_required", "not_signed_in"]);
+    answer = async () => ({ status: "unauthenticated" });
+    await back(TOKENS.operator, "login_required");
+    answer = async () => ({ status: "forbidden" });
+    await back(TOKENS.operator, "second_factor_required");
+  });
+
+  it("an idle session goes the same way, and only on a navigation", async () => {
+    reset();
+    const idle = await start("127.0.0.0/8", ENV, {
+      idle: { check: async () => "expired", touch: () => undefined, size: () => 0 },
+    });
+    const navigated = await get(TOKENS.operator, `?state=${STATE}`, idle);
+    expect(navigated.status).toBe(303);
+    expect(header(navigated, "location")).toBe(`${TARGET}?error=login_required`);
+    expect((await get(TOKENS.operator, `?state=${STATE}`, idle, {})).status).toBe(401);
+    expect(issued).toEqual([]);
+  });
+
+  it("no other operator path is redirected", async () => {
+    reset();
+    const response = await send(open.port, "/api/v1/ops/status", { "sec-fetch-mode": "navigate" });
+    expect(response.status).toBe(401);
+    expect(header(response, "location")).toBeNull();
   });
 
   it.each([

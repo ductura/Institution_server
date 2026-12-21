@@ -43,6 +43,19 @@ export type OperatorList = (
 /** Until a list is configured, nobody is on it: operator paths stay closed. */
 export const NO_OPERATORS: OperatorList = async () => "not_listed";
 
+/**
+ * What an operator path may answer instead of a bare 401 or 403 when the
+ * browser itself navigates there: true when it has answered. It decides only
+ * the form of a refusal; the request never goes on to the application.
+ */
+export type RefusalRedirect = (
+  request: IncomingMessage,
+  response: ServerResponse,
+  reason: "login_required" | "second_factor_required",
+) => boolean;
+
+const NO_REDIRECT: RefusalRedirect = () => false;
+
 const defaultDenialLog: OperatorDenialLog = createOperatorDenialLog();
 
 /**
@@ -68,11 +81,17 @@ export function operatorPolicyLayer(
   report: ServerErrorReporter = reportServerError,
   log: OperatorDenialLog = defaultDenialLog,
   operators: OperatorList = NO_OPERATORS,
+  redirect: RefusalRedirect = NO_REDIRECT,
 ) {
   return async (request: IncomingMessage, response: ServerResponse): Promise<"next" | "done"> => {
     if (!isOpsPath(request.url)) return "next";
     const deny = (status: number, code: string, reason: OperatorDenialReason): "done" => {
-      refuse(response, status, code);
+      const redirected =
+        status === 401
+          ? redirect(request, response, "login_required")
+          : reason === "second_factor_required" &&
+            redirect(request, response, "second_factor_required");
+      if (!redirected) refuse(response, status, code);
       recordDenial(log, request, response, reason);
       return "done";
     };

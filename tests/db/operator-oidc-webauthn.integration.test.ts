@@ -15,6 +15,7 @@ import {
 import { createFakeOidc, simulatedAccountId } from "../../packages/test-fakes/oidc/index.ts";
 import type { WithActor } from "../../server/database/index.ts";
 import {
+  apsSignInRefusalRedirect,
   createAuthRoutes,
   createDatabases,
   createInfrastructurePermissionRoutesFor,
@@ -191,6 +192,7 @@ beforeAll(async () => {
   const baseLayers = createLayers({
     expectedOrigin: null,
     ...createOperatorPolicyFor({ withActor: policyWithActor }, env),
+    operatorRefusalRedirect: apsSignInRefusalRedirect(apsEnv),
     rateLimiter: createRateLimiter({
       limits: { ...DEFAULT_RATE_LIMITS, login: { perIp: 120, perAccount: null } },
       sessionTokenOf: (request) => sessionTokenFromCookie(request.headers.cookie),
@@ -603,7 +605,24 @@ describe("the operator's one-time code for Aplication_server", () => {
 
   it("a session without the security key gets no code", async () => {
     const token = await signIn("operator");
-    expect(await navigate(token, "s".repeat(43))).toEqual({ status: 403, location: undefined });
+    expect(await navigate(token, "s".repeat(43))).toEqual({
+      status: 303,
+      location: `${APS_RETURN}?error=second_factor_required`,
+    });
+  });
+
+  it("a key used more than 15 minutes ago gets no code but the reason", async () => {
+    const token = await confirmed();
+    await admin.query(
+      `UPDATE identity.session_webauthn_confirmation SET confirmed_at=clock_timestamp()-interval '16 minutes',
+              expires_at=clock_timestamp()-interval '2 minutes'
+        WHERE session_id IN (SELECT id FROM identity.session WHERE token_hash=sha256(convert_to($1,'UTF8')))`,
+      [token],
+    );
+    expect(await navigate(token, "s".repeat(43))).toEqual({
+      status: 303,
+      location: `${APS_RETURN}?error=second_factor_required`,
+    });
   });
 
   it("concurrent redemptions: one 200, every other 410", async () => {

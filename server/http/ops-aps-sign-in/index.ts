@@ -12,6 +12,7 @@
 // The session cookie is SameSite=Lax, so the route is reached by a top-level
 // navigation from Aplication_server; anything but a navigation is refused.
 import { createHash, randomBytes } from "node:crypto";
+import type { IncomingMessage } from "node:http";
 
 import { APS_SIGN_IN_STATE_PATTERN, opsApsSignInGet } from "../../contracts/index.ts";
 import {
@@ -27,6 +28,7 @@ import {
   operatorExchangeToken,
   reportServerError,
   requestIdOf,
+  type RefusalRedirect,
   sendProblem,
   type Route,
 } from "../index.ts";
@@ -49,6 +51,39 @@ export function apsOperatorLoginUrl(env: Readonly<Record<string, string | undefi
   if (!secure || url.username !== "" || url.password !== "" || url.hash !== "") return null;
   if (url.searchParams.has("code") || url.searchParams.has("state")) return null;
   return url;
+}
+
+const isNavigation = (request: IncomingMessage): boolean => {
+  const mode = request.headersDistinct["sec-fetch-mode"];
+  return mode?.length === 1 && mode[0] === "navigate";
+};
+
+/**
+ * An operator whose browser navigates here without a live session, or without
+ * a recent use of the security key, is sent back to the configured address
+ * with `error` and no code, so that the page there says what to do next. The
+ * target is the environment's alone; nothing of the request is echoed. Any
+ * other request and path, and an unconfigured server, keep the bare refusal.
+ */
+export function apsSignInRefusalRedirect(
+  env: Readonly<Record<string, string | undefined>>,
+): RefusalRedirect {
+  const target = apsOperatorLoginUrl(env);
+  return (request, response, reason) => {
+    const path = (request.url ?? "").split("?", 1)[0];
+    if (target === null || request.method !== "GET" || path !== opsApsSignInGet.path) return false;
+    if (!isNavigation(request) || response.headersSent) return false;
+    const location = new URL(target);
+    location.searchParams.set("error", reason);
+    response.writeHead(303, {
+      location: location.href,
+      "cache-control": "no-store",
+      "referrer-policy": "no-referrer",
+      "content-length": "0",
+    });
+    response.end();
+    return true;
+  };
 }
 
 /**
@@ -98,13 +133,18 @@ export function createOpsApsSignInRoute(options: OpsApsSignInOptions): Route {
   const target = apsOperatorLoginUrl(options.env);
   const codes = options.codes ?? operatorApsCodes;
   const actors = options.actorReader ?? databaseActorReader;
+  const redirect = apsSignInRefusalRedirect(options.env);
   return {
     contract: opsApsSignInGet,
+    refusalRedirect: redirect,
     async handle(request, response) {
       // The session comes first: a caller without a live one learns nothing
       // about whether the route is configured (401 before 404).
       const token = liveSessionTokenFromCookie(request.headers.cookie);
-      if (token === undefined) return sendProblem(response, 401, "unauthenticated");
+      if (token === undefined) {
+        if (redirect(request, response, "login_required")) return;
+        return sendProblem(response, 401, "unauthenticated");
+      }
       if (target === null) {
         try {
           const { userId } = await actors.currentActor(token);
@@ -126,8 +166,12 @@ export function createOpsApsSignInRoute(options: OpsApsSignInOptions): Route {
         const issued = await codes.issue(token, sha256(code), sha256(state));
         switch (issued.status) {
           case "unauthenticated":
+            if (redirect(request, response, "login_required")) return;
             return sendProblem(response, 401, "unauthenticated");
+          // The pipeline let the account through as a listed operator, so what
+          // the database misses is a security key used in the last 15 minutes.
           case "forbidden":
+            if (redirect(request, response, "second_factor_required")) return;
             return sendProblem(response, 403, "forbidden");
           case "invalid":
             return sendProblem(response, 422, "invalid_input");
