@@ -2742,21 +2742,28 @@ export type Operations = {
     params: { "assignmentId": string; "requestId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "request": { "id": string; "kind"?: "extension" | "late_exception"; "reasonId": "justified" | "technical" | "agreement" | null; "note": string; "proposedAt": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "createdAt": string; "decidedAt": string | null } }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "request": { "id": string; "reasonId": "justified" | "technical" | "agreement" | null; "note": string; "proposedAt": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "createdAt": string; "decidedAt": string | null; "kind": "extension" | "late_exception" } }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "conflict" | "unavailable";
   };
   "student.extension-request.post": {
     params: { "assignmentId": string };
     query: undefined;
     body: { "reasonId": "justified" | "technical" | "agreement"; "note": string; "proposedAt": string; "kind"?: "extension" | "late_exception"; "requestKey"?: string };
-    success: { status: 201; body: { "request": { "id": string; "kind"?: "extension" | "late_exception"; "reasonId": "justified" | "technical" | "agreement" | null; "note": string; "proposedAt": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "createdAt": string; "decidedAt": string | null } }; headers: { "cache-control"?: string } };
+    success: { status: 201; body: { "request": { "id": string; "reasonId": "justified" | "technical" | "agreement" | null; "note": string; "proposedAt": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "createdAt": string; "decidedAt": string | null; "kind"?: "extension" | "late_exception" } }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "not_open" | "unavailable";
+  };
+  "student.extension-requests-second.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "requests": ({ "id": string; "reasonId": "justified" | "technical" | "agreement" | null; "note": string; "proposedAt": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "createdAt": string; "decidedAt": string | null; "kind": "extension" | "late_exception" })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "student.extension-requests.get": {
     params: { "assignmentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "requests": ({ "id": string; "kind"?: "extension" | "late_exception"; "reasonId": "justified" | "technical" | "agreement" | null; "note": string; "proposedAt": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "createdAt": string; "decidedAt": string | null })[] }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "requests": ({ "id": string; "reasonId": "justified" | "technical" | "agreement" | null; "note": string; "proposedAt": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "createdAt": string; "decidedAt": string | null })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "student.group-guide-step.post": {
@@ -3945,15 +3952,22 @@ export type Operations = {
   "teacher.extension-request-decision.post": {
     params: { "assignmentId": string; "requestId": string };
     query: undefined;
-    body: { "decision": "approve"; "reasonId"?: "justified" | "technical" | "agreement"; "response"?: string } | { "decision": "decline"; "response"?: string };
-    success: { status: 200; body: { "request": { "id": string; "studentId": string; "kind"?: "extension" | "late_exception"; "reasonId": "justified" | "technical" | "agreement" | null; "note": string; "proposedAt": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "decidedBy": string | null; "createdAt": string; "decidedAt": string | null; "extensionId": string | null; "exceptionId"?: string | null } }; headers: { "cache-control"?: string } };
+    body: { "decision": "approve"; "reasonId"?: "justified" | "technical" | "agreement"; "response"?: string; "kind"?: "extension" | "late_exception" } | { "decision": "decline"; "response"?: string; "kind"?: "extension" | "late_exception" };
+    success: { status: 200; body: { "request": { "id": string; "studentId": string; "reasonId": "justified" | "technical" | "agreement" | null; "note": string; "proposedAt": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "decidedBy": string | null; "createdAt": string; "decidedAt": string | null; "extensionId": string | null; "kind"?: "extension" | "late_exception"; "exceptionId"?: string | null } }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable" | "forbidden";
+  };
+  "teacher.extension-requests-second.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "requests": ({ "id": string; "studentId": string; "reasonId": "justified" | "technical" | "agreement" | null; "note": string; "proposedAt": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "decidedBy": string | null; "createdAt": string; "decidedAt": string | null; "extensionId": string | null; "kind": "extension" | "late_exception"; "exceptionId": string | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "teacher.extension-requests.get": {
     params: { "assignmentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "requests": ({ "id": string; "studentId": string; "kind"?: "extension" | "late_exception"; "reasonId": "justified" | "technical" | "agreement" | null; "note": string; "proposedAt": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "decidedBy": string | null; "createdAt": string; "decidedAt": string | null; "extensionId": string | null; "exceptionId"?: string | null })[] }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "requests": ({ "id": string; "studentId": string; "reasonId": "justified" | "technical" | "agreement" | null; "note": string; "proposedAt": string; "state": "pending" | "approved" | "declined" | "withdrawn"; "response": string | null; "decidedBy": string | null; "createdAt": string; "decidedAt": string | null; "extensionId": string | null })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "teacher.fast-path.post": {

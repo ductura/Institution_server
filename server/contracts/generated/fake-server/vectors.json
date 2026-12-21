@@ -136832,8 +136832,7 @@
           "state": "pending",
           "response": null,
           "createdAt": "2026-12-10T09:15:00.000Z",
-          "decidedAt": null,
-          "kind": "extension"
+          "decidedAt": null
         }
       }
     }
@@ -137492,6 +137491,139 @@
         "messageKey": "errors.notFound",
         "status": 404,
         "requestId": "00000000-0000-4000-8000-00000000e51a"
+      }
+    }
+  },
+  {
+    "route": "student.extension-requests-second.get",
+    "name": "list",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "requests": [
+          {
+            "id": "00000000-0000-4000-8000-0000000000b1",
+            "reasonId": "justified",
+            "note": "Bolest u obitelji.",
+            "proposedAt": "2027-01-15T23:00:00.000Z",
+            "state": "pending",
+            "response": null,
+            "createdAt": "2026-12-10T09:15:00.000Z",
+            "decidedAt": null,
+            "kind": "extension"
+          },
+          {
+            "id": "00000000-0000-4000-8000-0000000000b3",
+            "reasonId": "technical",
+            "note": "Sustav nije radio.",
+            "proposedAt": "2027-01-15T23:00:00.000Z",
+            "state": "pending",
+            "response": null,
+            "createdAt": "2026-12-10T09:15:00.000Z",
+            "decidedAt": null,
+            "kind": "late_exception"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "student.extension-requests-second.get",
+    "name": "empty",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "requests": []
+      }
+    }
+  },
+  {
+    "route": "student.extension-requests-second.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000e53b"
+      }
+    }
+  },
+  {
+    "route": "student.extension-requests-second.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "nije-uuid"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000e53c"
+      }
+    }
+  },
+  {
+    "route": "student.extension-requests-second.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000e53d"
       }
     }
   },
@@ -200469,6 +200601,50 @@
   },
   {
     "route": "teacher.extension-request-decision.post",
+    "name": "approve-late-exception",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1",
+        "requestId": "00000000-0000-4000-8000-0000000000b3"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "decision": "approve",
+        "kind": "late_exception"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "request": {
+          "id": "00000000-0000-4000-8000-0000000000b3",
+          "studentId": "00000000-0000-4000-8000-0000000000e1",
+          "reasonId": "technical",
+          "note": "Sustav nije radio.",
+          "proposedAt": "2027-01-15T23:00:00.000Z",
+          "state": "approved",
+          "response": null,
+          "decidedBy": "00000000-0000-4000-8000-0000000000c1",
+          "createdAt": "2026-12-10T09:15:00.000Z",
+          "decidedAt": "2026-12-10T11:00:00.000Z",
+          "extensionId": null,
+          "kind": "late_exception",
+          "exceptionId": "00000000-0000-4000-8000-0000000000f3"
+        }
+      }
+    }
+  },
+  {
+    "route": "teacher.extension-request-decision.post",
     "name": "reason-all-refused",
     "request": {
       "params": {
@@ -201064,6 +201240,172 @@
         "messageKey": "errors.forbidden",
         "status": 403,
         "requestId": "00000000-0000-4000-8000-0000009f306b",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
+    "route": "teacher.extension-requests-second.get",
+    "name": "list",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "requests": [
+          {
+            "id": "00000000-0000-4000-8000-0000000000b1",
+            "studentId": "00000000-0000-4000-8000-0000000000e1",
+            "reasonId": "justified",
+            "note": "Bolest u obitelji.",
+            "proposedAt": "2027-01-15T23:00:00.000Z",
+            "state": "pending",
+            "response": null,
+            "decidedBy": null,
+            "createdAt": "2026-12-10T09:15:00.000Z",
+            "decidedAt": null,
+            "extensionId": null,
+            "kind": "extension",
+            "exceptionId": null
+          },
+          {
+            "id": "00000000-0000-4000-8000-0000000000b3",
+            "studentId": "00000000-0000-4000-8000-0000000000e2",
+            "reasonId": "technical",
+            "note": "Sustav nije radio.",
+            "proposedAt": "2027-01-15T23:00:00.000Z",
+            "state": "approved",
+            "response": null,
+            "decidedBy": "00000000-0000-4000-8000-0000000000c1",
+            "createdAt": "2026-12-10T09:15:00.000Z",
+            "decidedAt": "2026-12-10T10:00:00.000Z",
+            "extensionId": null,
+            "kind": "late_exception",
+            "exceptionId": "00000000-0000-4000-8000-0000000000f3"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.extension-requests-second.get",
+    "name": "empty",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "requests": []
+      }
+    }
+  },
+  {
+    "route": "teacher.extension-requests-second.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000e53e"
+      }
+    }
+  },
+  {
+    "route": "teacher.extension-requests-second.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "assignmentId": "nije-uuid"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000e53f"
+      }
+    }
+  },
+  {
+    "route": "teacher.extension-requests-second.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000e540"
+      }
+    }
+  },
+  {
+    "route": "teacher.extension-requests-second.get",
+    "name": "second-factor-required",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000009f306a",
         "reason": "second_factor_required",
         "reasonKey": "adminSettings.secondFactorRequired"
       }

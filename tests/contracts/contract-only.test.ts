@@ -985,9 +985,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "teacher.deadline-extension-some.post",
       // STU-PRODUZENJE-ZAHTJEV: the requests for a longer deadline with a reason of N-13.
       "student.extension-requests.get",
+      "student.extension-requests-second.get",
       "student.extension-request.post",
       "student.extension-request.delete",
       "teacher.extension-requests.get",
+      "teacher.extension-requests-second.get",
       "teacher.extension-request-decision.post",
       // TIM-ROK-IZNIMKA-SRV: a work team's extension or late exception over the same database.
       "teacher.team-deadline-grants.get",
@@ -2019,9 +2021,11 @@ describe("routes the entry point mounts itself", () => {
       "teacher.deadline-request-decision.post",
       "teacher.deadline-extension-some.post",
       "student.extension-requests.get",
+      "student.extension-requests-second.get",
       "student.extension-request.post",
       "student.extension-request.delete",
       "teacher.extension-requests.get",
+      "teacher.extension-requests-second.get",
       "teacher.extension-request-decision.post",
       "teacher.team-deadline-grants.get",
       "teacher.team-deadline-grant.post",

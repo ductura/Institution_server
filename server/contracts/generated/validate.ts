@@ -4720,6 +4720,14 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "student.extension-requests-second.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "student.extension-requests.get:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -7238,10 +7246,18 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   const local1 = /^[^\u0000-\u0008\u000b-\u001f\u007f]*(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
     return (
-      (((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['decision'] === 'approve') && (value['reasonId'] !== undefined ? ((((value['reasonId'] === 'justified')) || ((value['reasonId'] === 'technical')) || ((value['reasonId'] === 'agreement')))) : true) && (value['response'] !== undefined ? ((typeof value['response'] === 'string') && value['response'].length <= 500 && value['response'].length >= 1 && local0.test(value['response'])) : true) && Object.getOwnPropertyNames(value).every(key => ['decision', 'reasonId', 'response'].includes(key))) || ((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['decision'] === 'decline') && (value['response'] !== undefined ? ((typeof value['response'] === 'string') && value['response'].length <= 500 && value['response'].length >= 1 && local1.test(value['response'])) : true) && Object.getOwnPropertyNames(value).every(key => ['decision', 'response'].includes(key))))
+      (((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['decision'] === 'approve') && (value['reasonId'] !== undefined ? ((((value['reasonId'] === 'justified')) || ((value['reasonId'] === 'technical')) || ((value['reasonId'] === 'agreement')))) : true) && (value['response'] !== undefined ? ((typeof value['response'] === 'string') && value['response'].length <= 500 && value['response'].length >= 1 && local0.test(value['response'])) : true) && (value['kind'] !== undefined ? ((((value['kind'] === 'extension')) || ((value['kind'] === 'late_exception')))) : true) && Object.getOwnPropertyNames(value).every(key => ['decision', 'reasonId', 'response', 'kind'].includes(key))) || ((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['decision'] === 'decline') && (value['response'] !== undefined ? ((typeof value['response'] === 'string') && value['response'].length <= 500 && value['response'].length >= 1 && local1.test(value['response'])) : true) && (value['kind'] !== undefined ? ((((value['kind'] === 'extension')) || ((value['kind'] === 'late_exception')))) : true) && Object.getOwnPropertyNames(value).every(key => ['decision', 'response', 'kind'].includes(key))))
     )
   }
   })(),
+  "teacher.extension-requests-second.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "teacher.extension-requests.get:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

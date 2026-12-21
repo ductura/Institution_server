@@ -14,12 +14,16 @@
 --                                            now, the deadline that holds and any exception already
 --                                            granted, as institution.request_deadline_change.
 --                                            The four-argument form stays as it was.
---   institution.student_deadline_extension_requests  both kinds, with the kind
---   institution.deadline_extension_requests          both kinds, with the kind and the exception
---   institution.decide_deadline_extension_request    both kinds; the record is the extension or
---                                                    the late-submission exception
---   institution.withdraw_deadline_extension_request  the student withdraws an own pending request
---                                                    (institution.withdraw_deadline_request)
+--   institution.student_deadline_extension_requests_v2  both kinds, with the kind
+--   institution.deadline_extension_requests_v2          both kinds, with the kind and the exception
+--   institution.decide_deadline_extension_request_v2    a request of the named kind; the record is
+--                                                       the extension or the late-submission exception
+--   institution.withdraw_deadline_extension_request     the student withdraws an own pending request
+--                                                       (institution.withdraw_deadline_request)
+--
+-- The three functions of 20261223010000 without _v2 stay as they were, of the kind extension only:
+-- a client that does not ask for both kinds, and a server from before this migration, read the
+-- same answer as before.
 --
 -- Who may ask, read, withdraw or decide still comes only from the relation to the work
 -- (institution.deadline_request_student, institution.work_relation and the teacher's boundary),
@@ -143,10 +147,7 @@ END
 $$;
 
 -- The caller's own requests on an assignment, of both kinds, oldest first.
--- The return shape gains columns, so it is dropped and recreated with its grant.
--- squawk-ignore ban-drop-function
-DROP FUNCTION institution.student_deadline_extension_requests(uuid);
-CREATE FUNCTION institution.student_deadline_extension_requests(p_assignment_id uuid)
+CREATE FUNCTION institution.student_deadline_extension_requests_v2(p_assignment_id uuid)
 RETURNS TABLE (id uuid, kind text, reason_id text, note text, proposed_at timestamptz, state text,
                response text, created_at timestamptz, decided_at timestamptz)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
@@ -183,10 +184,7 @@ $$;
 
 -- The requests of an assignment, of both kinds, oldest first, for its teacher: only those of
 -- students inside the teacher's boundary, as 20261223010000.
--- The return shape gains columns, so it is dropped and recreated with its grant.
--- squawk-ignore ban-drop-function
-DROP FUNCTION institution.deadline_extension_requests(uuid);
-CREATE FUNCTION institution.deadline_extension_requests(p_assignment_id uuid)
+CREATE FUNCTION institution.deadline_extension_requests_v2(p_assignment_id uuid)
 RETURNS TABLE (id uuid, student_id uuid, kind text, reason_id text, note text, proposed_at timestamptz,
                state text, response text, decided_by uuid, created_at timestamptz, decided_at timestamptz,
                extension_id uuid, exception_id uuid)
@@ -211,114 +209,15 @@ BEGIN
 END
 $$;
 
--- The teacher decides a pending request of either kind through decide_deadline_request: approve
--- with p_reason_id or else the student's reason (none: ZD422), decline with no reason.
--- The return shape gains columns, so it is dropped and recreated with its grant.
--- squawk-ignore ban-drop-function
-DROP FUNCTION institution.decide_deadline_extension_request(uuid, uuid, text, text, text);
-CREATE FUNCTION institution.decide_deadline_extension_request(p_assignment_id uuid, p_request_id uuid,
-                                                              p_decision text, p_reason_id text, p_response text)
+-- The teacher decides a pending request of the kind it names (a request of the other kind is
+-- ZD403, as an unknown one) through decide_deadline_request: approve with p_reason_id or else the
+-- student's reason (none: ZD422), decline with no reason.
+CREATE FUNCTION institution.decide_deadline_extension_request_v2(p_assignment_id uuid, p_request_id uuid,
+                                                                 p_kind text, p_decision text,
+                                                                 p_reason_id text, p_response text)
 RETURNS TABLE (id uuid, student_id uuid, kind text, reason_id text, note text, proposed_at timestamptz,
                state text, response text, decided_by uuid, created_at timestamptz, decided_at timestamptz,
                extension_id uuid, exception_id uuid)
-LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
-AS $$
-#variable_conflict use_column
-DECLARE
-  v_user uuid;
-  v_institution uuid;
-  v_reason text;
-BEGIN
-  SELECT r.user_id, r.institution_id INTO v_user, v_institution FROM institution.require_actor() r;
-  IF institution.work_relation(v_user, p_assignment_id) IS DISTINCT FROM 'teacher' THEN
-    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
-  END IF;
-  SELECT r.reason_id INTO v_reason FROM institution.deadline_request r
-   WHERE r.id = p_request_id AND r.institution_id = v_institution AND r.assignment_id = p_assignment_id;
-  -- The boundary, the input, the state and the record itself are decide_deadline_request's.
-  PERFORM 1 FROM institution.decide_deadline_request(
-    p_assignment_id, p_request_id, p_decision,
-    CASE WHEN p_decision = 'approve' THEN coalesce(p_reason_id, v_reason) ELSE p_reason_id END,
-    p_response);
-  RETURN QUERY
-    SELECT r.id, r.student_id, r.kind, r.reason_id, r.reason, r.proposed_at, r.state, r.response, r.decided_by,
-           r.created_at, r.decided_at, r.extension_id, r.exception_id
-      FROM institution.deadline_request r WHERE r.id = p_request_id;
-END
-$$;
-
-REVOKE ALL ON FUNCTION institution.request_deadline_extension(uuid, text, text, text, timestamptz, uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION institution.student_deadline_extension_requests(uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION institution.withdraw_deadline_extension_request(uuid, uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION institution.deadline_extension_requests(uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION institution.decide_deadline_extension_request(uuid, uuid, text, text, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION institution.request_deadline_extension(uuid, text, text, text, timestamptz, uuid)
-  TO ductus_app;
-GRANT EXECUTE ON FUNCTION institution.student_deadline_extension_requests(uuid) TO ductus_app;
-GRANT EXECUTE ON FUNCTION institution.withdraw_deadline_extension_request(uuid, uuid) TO ductus_app;
-GRANT EXECUTE ON FUNCTION institution.deadline_extension_requests(uuid) TO ductus_app;
-GRANT EXECUTE ON FUNCTION institution.decide_deadline_extension_request(uuid, uuid, text, text, text) TO ductus_app;
-
-RESET ROLE;
-SET LOCAL ROLE ductus_migrator;
-REVOKE CREATE ON SCHEMA institution, app, audit FROM ductus_identity;
-
--- migrate:down
--- Local only; staging and production only go forward (docs/BACKEND.md §6).
-SET LOCAL ROLE ductus_migrator;
-GRANT CREATE ON SCHEMA institution, app, audit TO ductus_identity;
-SET LOCAL ROLE ductus_identity;
-DROP FUNCTION institution.decide_deadline_extension_request(uuid, uuid, text, text, text);
-DROP FUNCTION institution.deadline_extension_requests(uuid);
-DROP FUNCTION institution.withdraw_deadline_extension_request(uuid, uuid);
-DROP FUNCTION institution.student_deadline_extension_requests(uuid);
-DROP FUNCTION institution.request_deadline_extension(uuid, text, text, text, timestamptz, uuid);
-CREATE FUNCTION institution.student_deadline_extension_requests(p_assignment_id uuid)
-RETURNS TABLE (id uuid, reason_id text, note text, proposed_at timestamptz, state text, response text,
-               created_at timestamptz, decided_at timestamptz)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
-AS $$
-DECLARE
-  v_user uuid;
-  v_institution uuid;
-BEGIN
-  SELECT s.user_id, s.institution_id INTO v_user, v_institution
-    FROM institution.deadline_request_student(p_assignment_id) s;
-  RETURN QUERY
-    SELECT r.id, r.reason_id, r.reason, r.proposed_at, r.state, r.response, r.created_at, r.decided_at
-      FROM institution.deadline_request r
-     WHERE r.institution_id = v_institution AND r.assignment_id = p_assignment_id AND r.student_id = v_user
-       AND r.kind = 'extension'
-     ORDER BY r.seq;
-END
-$$;
-CREATE FUNCTION institution.deadline_extension_requests(p_assignment_id uuid)
-RETURNS TABLE (id uuid, student_id uuid, reason_id text, note text, proposed_at timestamptz, state text,
-               response text, decided_by uuid, created_at timestamptz, decided_at timestamptz, extension_id uuid)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
-AS $$
-DECLARE
-  v_user uuid;
-  v_institution uuid;
-BEGIN
-  SELECT r.user_id, r.institution_id INTO v_user, v_institution FROM institution.require_actor() r;
-  IF institution.work_relation(v_user, p_assignment_id) IS DISTINCT FROM 'teacher' THEN
-    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
-  END IF;
-  RETURN QUERY
-    SELECT r.id, r.student_id, r.reason_id, r.reason, r.proposed_at, r.state, r.response, r.decided_by,
-           r.created_at, r.decided_at, r.extension_id
-      FROM institution.deadline_request r
-     WHERE r.institution_id = v_institution AND r.assignment_id = p_assignment_id AND r.kind = 'extension'
-       AND (institution.actor_course_work(p_assignment_id, r.student_id)
-            OR institution.actor_group_work(p_assignment_id, r.student_id))
-     ORDER BY r.seq;
-END
-$$;
-CREATE FUNCTION institution.decide_deadline_extension_request(p_assignment_id uuid, p_request_id uuid,
-                                                              p_decision text, p_reason_id text, p_response text)
-RETURNS TABLE (id uuid, student_id uuid, reason_id text, note text, proposed_at timestamptz, state text,
-               response text, decided_by uuid, created_at timestamptz, decided_at timestamptz, extension_id uuid)
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
 #variable_conflict use_column
@@ -334,25 +233,48 @@ BEGIN
   END IF;
   SELECT r.kind, r.reason_id INTO v_kind, v_reason FROM institution.deadline_request r
    WHERE r.id = p_request_id AND r.institution_id = v_institution AND r.assignment_id = p_assignment_id;
-  IF v_kind IS DISTINCT FROM 'extension' THEN
+  IF NOT coalesce(v_kind = p_kind, false) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
+  -- The boundary, the input, the state and the record itself are decide_deadline_request's.
   PERFORM 1 FROM institution.decide_deadline_request(
     p_assignment_id, p_request_id, p_decision,
     CASE WHEN p_decision = 'approve' THEN coalesce(p_reason_id, v_reason) ELSE p_reason_id END,
     p_response);
   RETURN QUERY
-    SELECT r.id, r.student_id, r.reason_id, r.reason, r.proposed_at, r.state, r.response, r.decided_by,
-           r.created_at, r.decided_at, r.extension_id
+    SELECT r.id, r.student_id, r.kind, r.reason_id, r.reason, r.proposed_at, r.state, r.response, r.decided_by,
+           r.created_at, r.decided_at, r.extension_id, r.exception_id
       FROM institution.deadline_request r WHERE r.id = p_request_id;
 END
 $$;
-REVOKE ALL ON FUNCTION institution.student_deadline_extension_requests(uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION institution.deadline_extension_requests(uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION institution.decide_deadline_extension_request(uuid, uuid, text, text, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION institution.student_deadline_extension_requests(uuid) TO ductus_app;
-GRANT EXECUTE ON FUNCTION institution.deadline_extension_requests(uuid) TO ductus_app;
-GRANT EXECUTE ON FUNCTION institution.decide_deadline_extension_request(uuid, uuid, text, text, text) TO ductus_app;
+
+REVOKE ALL ON FUNCTION institution.request_deadline_extension(uuid, text, text, text, timestamptz, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION institution.student_deadline_extension_requests_v2(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION institution.withdraw_deadline_extension_request(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION institution.deadline_extension_requests_v2(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION institution.decide_deadline_extension_request_v2(uuid, uuid, text, text, text, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION institution.request_deadline_extension(uuid, text, text, text, timestamptz, uuid)
+  TO ductus_app;
+GRANT EXECUTE ON FUNCTION institution.student_deadline_extension_requests_v2(uuid) TO ductus_app;
+GRANT EXECUTE ON FUNCTION institution.withdraw_deadline_extension_request(uuid, uuid) TO ductus_app;
+GRANT EXECUTE ON FUNCTION institution.deadline_extension_requests_v2(uuid) TO ductus_app;
+GRANT EXECUTE ON FUNCTION institution.decide_deadline_extension_request_v2(uuid, uuid, text, text, text, text)
+  TO ductus_app;
+
+RESET ROLE;
+SET LOCAL ROLE ductus_migrator;
+REVOKE CREATE ON SCHEMA institution, app, audit FROM ductus_identity;
+
+-- migrate:down
+-- Local only; staging and production only go forward (docs/BACKEND.md §6).
+SET LOCAL ROLE ductus_migrator;
+GRANT CREATE ON SCHEMA institution, app, audit TO ductus_identity;
+SET LOCAL ROLE ductus_identity;
+DROP FUNCTION institution.decide_deadline_extension_request_v2(uuid, uuid, text, text, text, text);
+DROP FUNCTION institution.deadline_extension_requests_v2(uuid);
+DROP FUNCTION institution.withdraw_deadline_extension_request(uuid, uuid);
+DROP FUNCTION institution.student_deadline_extension_requests_v2(uuid);
+DROP FUNCTION institution.request_deadline_extension(uuid, text, text, text, timestamptz, uuid);
 CREATE OR REPLACE FUNCTION institution.deadline_request_guard() RETURNS trigger
 LANGUAGE plpgsql SET search_path = ''
 AS $$

@@ -35,8 +35,7 @@
             "state": "pending",
             "response": null,
             "createdAt": "2026-12-10T09:15:00.000Z",
-            "decidedAt": null,
-            "kind": "extension"
+            "decidedAt": null
           }
         }
       }

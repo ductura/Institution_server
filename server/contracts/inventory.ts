@@ -2546,6 +2546,15 @@ export const SERVER_SOURCES: Readonly<
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
   },
   // ARH-E1b: the student withdraws an own open request of either kind; Ductus has no such route.
+  // ARH-E1b: both kinds with the kind; the published lists keep their shape.
+  "app/api/student/assignments/[assignmentId]/extension-requests-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
+  },
+  "app/api/teacher/assignments/[assignmentId]/extension-requests-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
+  },
   "app/api/student/assignments/[assignmentId]/extension-requests/[requestId]/route.ts": {
     methods: ["DELETE"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",

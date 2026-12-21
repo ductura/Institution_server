@@ -529,10 +529,9 @@ export const teacherDeadlineExtensionSomePost = defineRoute({
 /** The reasons a student may give: N-13 without "all", which is the teacher's scope, not a reason. */
 export const EXTENSION_REQUEST_REASONS = LATE_EXCEPTION_REASONS;
 
-const OwnExtensionRequest = closed({
+/** The student's view of a request, as every client reads it. */
+const ownExtensionRequest = {
   id: Uuid,
-  /** extension or late_exception (ARH-E1b); always sent, optional only for older clients. */
-  kind: Type.Optional(RequestKind),
   /** Null on a request made without one (student.deadline-request.post). */
   reasonId: Type.Union([ExceptionReasonId, Type.Null()]),
   note: Type.String(),
@@ -542,13 +541,12 @@ const OwnExtensionRequest = closed({
   response: Type.Union([Type.String(), Type.Null()]),
   createdAt: Instant,
   decidedAt: Type.Union([Instant, Type.Null()]),
-});
+};
 
-const ExtensionRequest = closed({
+/** The teacher's view of a request, as every client reads it. */
+const extensionRequest = {
   id: Uuid,
   studentId: Uuid,
-  /** extension or late_exception (ARH-E1b); always sent, optional only for older clients. */
-  kind: Type.Optional(RequestKind),
   reasonId: Type.Union([ExceptionReasonId, Type.Null()]),
   note: Type.String(),
   proposedAt: Instant,
@@ -559,8 +557,31 @@ const ExtensionRequest = closed({
   decidedAt: Type.Union([Instant, Type.Null()]),
   /** The extension an approval of an extension request made; null otherwise. */
   extensionId: Type.Union([Uuid, Type.Null()]),
-  /** The exception an approval of a late_exception request made; null otherwise (ARH-E1b). */
-  exceptionId: Type.Optional(Type.Union([Uuid, Type.Null()])),
+};
+/** The exception an approval of a late_exception request made; null otherwise (ARH-E1b). */
+const ExceptionId = Type.Union([Uuid, Type.Null()]);
+
+// ARH-E1b: a published client refuses a field it does not know and joins the lists below with
+// those of student.deadline-requests.get and teacher.deadline-requests.get. So the lists stay of the
+// kind extension without the kind, both kinds are read from the -second lists, and an answer to a
+// change carries the new fields only when its body named the kind.
+const OwnExtensionRequest = closed(ownExtensionRequest);
+const ExtensionRequest = closed(extensionRequest);
+const OwnExtensionRequestV2 = closed({ ...ownExtensionRequest, kind: RequestKind });
+const ExtensionRequestV2 = closed({
+  ...extensionRequest,
+  kind: RequestKind,
+  exceptionId: ExceptionId,
+});
+/** The answer of a change: kind (and exceptionId) are there exactly when the body named the kind. */
+const AskedExtensionRequest = closed({
+  ...ownExtensionRequest,
+  kind: Type.Optional(RequestKind),
+});
+const DecidedExtensionRequest = closed({
+  ...extensionRequest,
+  kind: Type.Optional(RequestKind),
+  exceptionId: Type.Optional(ExceptionId),
 });
 
 export const studentExtensionRequestsGet = defineRoute({
@@ -581,7 +602,26 @@ export const studentExtensionRequestsGet = defineRoute({
   ],
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
   description:
-    "Both kinds (ARH-E1b): kind tells a longer deadline (extension) from a late submission (late_exception). A request made through the deprecated student.deadline-request.post has reasonId null.",
+    "The kind extension only. Both kinds, with the kind, are read from student.extension-requests-second.get (ARH-E1b).",
+});
+
+export const studentExtensionRequestsV2Get = defineRoute({
+  id: "student.extension-requests-second.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/extension-requests-v2",
+  inventory: "app/api/student/assignments/[assignmentId]/extension-requests-v2/route.ts",
+  access: "student_enrolled",
+  summary: `The caller's own requests of both kinds on the assignment (ARH-E1b), oldest first: student.extension-requests.get with the late submissions and the kind, a longer deadline (extension) or a late submission (late_exception). A request made through the deprecated student.deadline-request.post has reasonId null. Nothing of another student. ${C23_REQUEST}`,
+  request: { params: AssignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the student's requests, possibly none",
+      body: closed({ requests: Type.Array(OwnExtensionRequestV2) }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
 export const studentExtensionRequestPost = defineRoute({
@@ -606,12 +646,12 @@ export const studentExtensionRequestPost = defineRoute({
     }),
   },
   description:
-    "kind (ARH-E1b, default extension): extension asks for a longer deadline as the summary says; late_exception asks for a late submission until proposedAt, which must be later than now, than the deadline that holds for the student and than the student's latest exception (422), and is open also after the deadline (no 409 not_open). The reason of N-13 is kept for both kinds. requestKey: the same requestKey with the same body (kind, reasonId, note, proposedAt) answers the same request again with 201; with another body it is 409 conflict.",
+    "kind (ARH-E1b, default extension): extension asks for a longer deadline as the summary says; late_exception asks for a late submission until proposedAt, which must be later than now, than the deadline that holds for the student and than the student's latest exception (422), and is open also after the deadline (no 409 not_open). The reason of N-13 is kept for both kinds. requestKey: the same requestKey with the same body (kind, reasonId, note, proposedAt) answers the same request again with 201; with another body it is 409 conflict. The answer carries kind exactly when the body did.",
   responses: [
     {
       status: 201,
       description: "the pending request",
-      body: closed({ request: OwnExtensionRequest }),
+      body: closed({ request: AskedExtensionRequest }),
       headers: ["cache-control"],
     },
   ],
@@ -640,7 +680,7 @@ export const studentExtensionRequestDelete = defineRoute({
     {
       status: 200,
       description: "the withdrawn request",
-      body: closed({ request: OwnExtensionRequest }),
+      body: closed({ request: OwnExtensionRequestV2 }),
       headers: ["cache-control"],
     },
   ],
@@ -671,7 +711,26 @@ export const teacherExtensionRequestsGet = defineRoute({
   ],
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
   description:
-    "Both kinds (ARH-E1b): kind tells a longer deadline from a late submission; exceptionId is the exception an approval of a late_exception request made.",
+    "The kind extension only. Both kinds, with the kind, are read from teacher.extension-requests-second.get (ARH-E1b).",
+});
+
+export const teacherExtensionRequestsV2Get = defineRoute({
+  id: "teacher.extension-requests-second.get",
+  method: "GET",
+  path: "/api/v1/teacher/assignments/{assignmentId}/extension-requests-v2",
+  inventory: "app/api/teacher/assignments/[assignmentId]/extension-requests-v2/route.ts",
+  access: "course_teacher",
+  summary: `The requests of both kinds of the assignment's students inside the teacher's boundary (ARH-E1b), oldest first: teacher.extension-requests.get with the late submissions, the kind and exceptionId, the exception an approval of a late_exception request made. ${C23_REQUEST}`,
+  request: { params: AssignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the requests, possibly none",
+      body: closed({ requests: Type.Array(ExtensionRequestV2) }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
 export const teacherExtensionRequestDecisionPost = defineRoute({
@@ -691,20 +750,26 @@ export const teacherExtensionRequestDecisionPost = defineRoute({
         decision: Type.Literal("approve"),
         reasonId: Type.Optional(ExceptionReasonId),
         response: Type.Optional(RequestText),
+        /** The kind of the request (ARH-E1b); without it only an extension is decided. */
+        kind: Type.Optional(RequestKind),
       }),
-      closed({ decision: Type.Literal("decline"), response: Type.Optional(RequestText) }),
+      closed({
+        decision: Type.Literal("decline"),
+        response: Type.Optional(RequestText),
+        kind: Type.Optional(RequestKind),
+      }),
     ]),
   },
   responses: [
     {
       status: 200,
       description: "the decided request",
-      body: closed({ request: ExtensionRequest }),
+      body: closed({ request: DecidedExtensionRequest }),
       headers: ["cache-control"],
     },
   ],
   description:
-    "Both kinds (ARH-E1b): approving a late_exception request makes the exception of a late submission (teacher.late-exception.post) until proposedAt in the same transaction, under the same rules as above; exceptionId names it.",
+    "kind (ARH-E1b) names the kind of the request: without it only an extension is decided and a late_exception request is 404; with it a request of the other kind is 404. Approving a late_exception request makes the exception of a late submission (teacher.late-exception.post) until proposedAt in the same transaction, under the same rules as above; exceptionId names it. The answer carries kind and exceptionId exactly when the body carried kind.",
   errors: [
     ...MUTATION_GUARD,
     error(401, "unauthorized"),
@@ -814,8 +879,10 @@ export const deadlineExtensionRoutes = [
   teacherDeadlineRequestDecisionPost,
   teacherDeadlineExtensionSomePost,
   studentExtensionRequestsGet,
+  studentExtensionRequestsV2Get,
   studentExtensionRequestPost,
   studentExtensionRequestDelete,
   teacherExtensionRequestsGet,
+  teacherExtensionRequestsV2Get,
   teacherExtensionRequestDecisionPost,
 ] as const;
