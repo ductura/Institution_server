@@ -2942,6 +2942,20 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074 (PRISTUP-ROK-SRV)",
   },
+  // ARH-D1: the administrator appoints administrators and network engineers (D-297); no Ductus route.
+  "app/api/institution/admin/appointments/route.ts": { methods: ["GET"], source: WEBAUTHN_SOURCE },
+  "app/api/institution/admin/people/[userId]/admin-appointment/route.ts": {
+    methods: ["POST"],
+    source: WEBAUTHN_SOURCE,
+  },
+  "app/api/institution/admin/people/[userId]/network-engineer-appointment/route.ts": {
+    methods: ["POST"],
+    source: WEBAUTHN_SOURCE,
+  },
+  "app/api/institution/admin/people/[userId]/network-engineer-revocation/route.ts": {
+    methods: ["POST"],
+    source: WEBAUTHN_SOURCE,
+  },
 };
 
 /**

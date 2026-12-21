@@ -56,6 +56,10 @@ export const ADMIN_TRAIL_ACTIONS: ReadonlyMap<string, string> = new Map([
   // Roles.
   ["institution.role-confirmation.post", "assign_student_teacher_roles"],
   ["institution.role-revocation.post", "assign_student_teacher_roles"],
+  // ARH-D1: administrators and network engineers.
+  ["institution.admin-appointment.post", "assign_admin_network_engineer_roles"],
+  ["institution.network-engineer-appointment.post", "assign_admin_network_engineer_roles"],
+  ["institution.network-engineer-revocation.post", "assign_admin_network_engineer_roles"],
   // Legal holds and the export of a student's data.
   ["institution.legal-holds.post", "place_legal_hold"],
   ["institution.legal-hold-release.post", "release_legal_hold"],
