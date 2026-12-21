@@ -273,6 +273,8 @@ describe("course handover", () => {
     const { courseId } = (await open()).json as Opened;
     await resolveAs(courseId, { resolution: "merged", targetCourseId: IDS.course });
     expect((await hand(IDS.teacher2, null, courseId)).status).toBe(404);
+    expect((await hand(IDS.teacher2, IDS.teacher, courseId)).status).toBe(409);
+    expect((await hand(NOBODY, null, courseId)).status).toBe(422);
     expect((await hand(IDS.teacher2, IDS.teacher, IDS.course, teacher)).status).toBe(403);
   });
 });

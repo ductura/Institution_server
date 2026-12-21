@@ -225,7 +225,7 @@ export const COURSE_OPENINGS_HANDLERS: Handlers = {
     const holderId = body.holderId.toLowerCase();
     if (holderId === account.id) return { error: "invalid_input" };
     const index = state.courses.findIndex((c) => c.id === courseId);
-    if (index < 0 || isMergedAway(state, courseId)) return { error: "not_found" };
+    if (index < 0) return { error: "not_found" };
     const course = state.courses[index]!;
     // A course without a holder has an empty holderId here.
     if ((course.holderId || null) !== (body.expectedHolderId?.toLowerCase() ?? null))
@@ -233,6 +233,8 @@ export const COURSE_OPENINGS_HANDLERS: Handlers = {
     const holder = state.accounts.find((a) => a.id === holderId);
     if (!holder?.roles.includes("teacher") || course.studentIds.includes(holderId))
       return { error: "invalid_input" };
+    // A course merged away has no holder and takes no member, which the database finds last.
+    if (isMergedAway(state, courseId)) return { error: "not_found" };
     if (course.holderId === holderId)
       return { status: 200, body: { courseId, holderId, handedOver: false } };
     // As institution.hand_over_course: the previous holder's teaching of the course and of its
