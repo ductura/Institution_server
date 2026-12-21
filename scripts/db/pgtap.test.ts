@@ -37,7 +37,10 @@ test("every database has a pgTAP directory with at least one test file, which pg
       "db/logs/tests/070-action-record-teaching.sql",
       "db/logs/tests/080-action-record-scoped-read.sql",
     ],
-    legal: ["db/legal/tests/010-legal-text-version.sql"],
+    legal: [
+      "db/legal/tests/010-legal-text-version.sql",
+      "db/legal/tests/020-institution-addendum.sql",
+    ],
   };
   for (const name of ["logs", "legal"]) {
     assert.deepEqual(testFiles(databaseNamed(name).testsDir), [
