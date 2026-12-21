@@ -63,15 +63,38 @@ const headingText = (b: Heading) =>
     .map((r) => r.text)
     .join("")
     .trim();
-const isContents = (b: Heading) =>
+const isContents = (text: string) =>
   /^(?:sadrzaj|table of contents|contents)\s*[:.]?$/iu.test(
-    headingText(b).normalize("NFD").replace(/\p{M}/gu, ""),
+    text.normalize("NFD").replace(/\p{M}/gu, ""),
   );
+
+/** One sequence for the printed headings, the contents and inline references. */
+export function printHeadingNumberer(numberStart: Layout["numberStart"]) {
+  const counters: number[] = [];
+  let beforeIntro = numberStart === "intro";
+  return (level: Heading["level"], text: string) => {
+    if (level <= 2 && isIntroduction(text)) beforeIntro = false;
+    const listed = !beforeIntro && !isContents(text) && !!text;
+    if (!listed) return { listed, number: "", reference: text || "[?]" };
+    counters.length = level;
+    counters[level - 1] = (counters[level - 1] ?? 0) + 1;
+    const prefix = /^(\d+(?:\.\d+)*|[ivxlcdm]+)([.)])?\s+/iu.exec(text);
+    const explicit = prefix?.[1];
+    const number = explicit ? "" : counters.filter(Boolean).join(".");
+    // A bare Roman letter can be part of the title ("I što dalje", "C programski jezik").
+    // Keep the heading layout as before, but do not abbreviate its reference to that letter.
+    const ambiguous =
+      explicit !== undefined && prefix?.[2] === undefined && /^[ivxlcdm]$/iu.test(explicit);
+    return { listed, number, reference: ambiguous ? text : (explicit ?? number) };
+  };
+}
 
 /** Only an empty contents heading requests generated entries. Never supplement a manual list,
  * even one on a separate page. */
 function contentsTitle(blocks: readonly ExportBlock[]) {
-  const index = blocks.findIndex((b) => b.kind === "heading" && b.level <= 2 && isContents(b));
+  const index = blocks.findIndex(
+    (b) => b.kind === "heading" && b.level <= 2 && isContents(headingText(b)),
+  );
   if (index < 0) return null;
   for (let i = index + 1; i < blocks.length; i++) {
     const b = blocks[i]!;
@@ -90,25 +113,14 @@ function printHeadings(blocks: readonly ExportBlock[], layout: Layout, page: Pag
   const headings = new Map<ExportBlock, Heading>();
   const targets = new Map<ExportBlock, number>();
   const entries: string[] = [];
-  let beforeIntro = layout.numberStart === "intro";
   const width = page.widthTwips - layout.margins.left - layout.margins.right;
-  const counters: number[] = [];
+  const numberOf = printHeadingNumberer(layout.numberStart);
   for (const b of blocks) {
     if (b.kind !== "heading") continue;
     const text = headingText(b);
-    if (b.level <= 2 && isIntroduction(text)) beforeIntro = false;
-    const contents = isContents(b);
-    let number = "";
-    if (!beforeIntro && !contents && text) {
-      counters.length = b.level;
-      const level = b.level - 1;
-      counters[level] = (counters[level] ?? 0) + 1;
-      if (!/^(?:\d+(?:\.\d+)*|[ivxlcdm]+)[.)]?\s+/iu.test(text)) {
-        number = counters.filter(Boolean).join(".");
-      }
-    }
+    const { number, listed } = numberOf(b.level, text);
     headings.set(b, { ...b, number });
-    if (!title || beforeIntro || contents || !text) continue;
+    if (!title || !listed) continue;
     const id = targets.size + 1;
     targets.set(b, id);
     const label = number ? `${number} ${text}` : text;
