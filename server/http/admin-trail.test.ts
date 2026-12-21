@@ -9,7 +9,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ROUTES } from "../contracts/index.ts";
 import { checkEvent } from "../log/index.ts";
 
-import { ADMIN_TRAIL_ACTIONS, withAdminTrail } from "./admin-trail.ts";
+import {
+  ADMIN_TRAIL_ACCOUNT_KINDS,
+  ADMIN_TRAIL_ACTIONS,
+  ADMIN_TRAIL_EXEMPT,
+  withAdminTrail,
+} from "./admin-trail.ts";
 import { createOperatorTrail } from "./operator-trail.ts";
 import type { Route } from "./router.ts";
 
@@ -78,16 +83,35 @@ describe("ADMIN_TRAIL_ACTIONS", () => {
     for (const id of ADMIN_TRAIL_ACTIONS.keys()) expect(contractOf(id).method).not.toBe("GET");
   });
 
-  it("names for every route an action the catalog takes from an institution administrator", () => {
-    for (const action of ADMIN_TRAIL_ACTIONS.values()) {
+  it("names for every route an action the catalog takes from the account kind it names", () => {
+    for (const [id, action] of ADMIN_TRAIL_ACTIONS) {
+      const accountKind = ADMIN_TRAIL_ACCOUNT_KINDS.get(id) ?? "institution_admin";
       const record = {
         time: AT.toISOString(),
         event: "admin.action",
         requestId: "0f1e2d3c-4b5a-4697-8877-665544332211",
-        accountKind: "institution_admin",
+        accountKind,
         fields: { action, outcome: "succeeded", institutionId: INSTITUTION, userId: USER },
       };
-      expect(checkEvent(record).ok, action).toBe(true);
+      expect(checkEvent(record).ok, id).toBe(true);
+    }
+  });
+
+  it("names another account kind only for routes of the table", () => {
+    for (const id of ADMIN_TRAIL_ACCOUNT_KINDS.keys())
+      expect(ADMIN_TRAIL_ACTIONS.has(id), id).toBe(true);
+  });
+
+  it("ARH-S4: holds or exempts every administrator's route that changes state", () => {
+    const changing = ROUTES.filter(
+      (route) => route.access === "institution_admin" && route.method !== "GET",
+    ).map((route) => route.id);
+    for (const id of changing) {
+      expect(ADMIN_TRAIL_ACTIONS.has(id) || ADMIN_TRAIL_EXEMPT.has(id), id).toBe(true);
+    }
+    for (const id of ADMIN_TRAIL_EXEMPT.keys()) {
+      expect(contractOf(id).method, id).not.toBe("GET");
+      expect(ADMIN_TRAIL_ACTIONS.has(id), id).toBe(false);
     }
   });
 
@@ -140,6 +164,16 @@ describe("withAdminTrail", () => {
     expect((await call(COOKIE)).status).toBe(200);
     expect(records()[0]).toMatchObject({
       fields: { action: "assign_admin_network_engineer_roles" },
+    });
+  });
+
+  it("names the application administrator for its route (ARH-S4)", async () => {
+    const { call, records } = await serve({ id: "app-admin.lekta-editor-repair.put", status: 200 });
+    expect((await call(COOKIE)).status).toBe(200);
+    expect(records()).toHaveLength(1);
+    expect(records()[0]).toMatchObject({
+      accountKind: "app_admin",
+      fields: { action: "change_institution_settings" },
     });
   });
 

@@ -83,5 +83,19 @@ SELECT throws_ok($$ INSERT INTO identity.session_webauthn_confirmation
                       FROM identity.session s WHERE s.user_id = pg_temp.id('vesna') $$,
   '23514', NULL, 'only the two known kinds are stored');
 
+-- ARH-S2: a network engineer in force needs a factor, as an administrator does (PRODUCT §3).
+SELECT is(pg_temp.ask('dora', $$ SELECT app.my_second_factor()->>'admin_required' $$), 'false',
+  'before the appointment Dora needs no administrator factor');
+INSERT INTO identity.network_engineer_appointment (institution_id, user_id, appointed_by)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('dora'), pg_temp.id('iva'));
+SELECT is(pg_temp.ask('dora', $$ SELECT (app.my_second_factor()->>'admin_required') || '|' || (app.my_second_factor()->>'required') $$),
+  'true|true', 'a network engineer in force needs a factor');
+UPDATE identity.network_engineer_appointment SET revoked_at = now()
+ WHERE user_id = pg_temp.id('dora') AND institution_id = pg_temp.id('fak_a');
+SELECT is(pg_temp.ask('dora', $$ SELECT app.my_second_factor()->>'admin_required' $$), 'false',
+  'a revoked appointment needs none');
+SELECT is(pg_temp.ask('lea', $$ SELECT app.my_second_factor()->>'admin_required' $$), 'true',
+  'the administrator of another institution is unchanged');
+
 SELECT * FROM finish();
 ROLLBACK;
