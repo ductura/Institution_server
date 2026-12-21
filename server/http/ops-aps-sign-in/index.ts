@@ -14,7 +14,12 @@
 import { createHash, randomBytes } from "node:crypto";
 
 import { APS_SIGN_IN_STATE_PATTERN, opsApsSignInGet } from "../../contracts/index.ts";
-import { operatorApsCodes, type OperatorApsCodes } from "../../database/index.ts";
+import {
+  actorReader as databaseActorReader,
+  operatorApsCodes,
+  type ActorReader,
+  type OperatorApsCodes,
+} from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import { reportServerError, requestIdOf, sendProblem, type Route } from "../index.ts";
@@ -56,23 +61,37 @@ export type OpsApsSignInOptions = {
   readonly env: Readonly<Record<string, string | undefined>>;
   /** For tests: a port of their own. Default: the application database. */
   readonly codes?: Pick<OperatorApsCodes, "issue">;
+  /** For tests: a reader of their own. Default: the application database. */
+  readonly actorReader?: Pick<ActorReader, "currentActor">;
 };
 
 export function createOpsApsSignInRoute(options: OpsApsSignInOptions): Route {
   const target = apsOperatorLoginUrl(options.env);
   const codes = options.codes ?? operatorApsCodes;
+  const actors = options.actorReader ?? databaseActorReader;
   return {
     contract: opsApsSignInGet,
     async handle(request, response) {
-      if (target === null) return sendProblem(response, 404, "not_found");
+      // The session comes first: a caller without a live one learns nothing
+      // about whether the route is configured (401 before 404).
+      const token = liveSessionTokenFromCookie(request.headers.cookie);
+      if (token === undefined) return sendProblem(response, 401, "unauthenticated");
+      if (target === null) {
+        try {
+          const { userId } = await actors.currentActor(token);
+          if (userId === null) return sendProblem(response, 401, "unauthenticated");
+        } catch (error) {
+          reportServerError("route", error, requestIdOf(response), opsApsSignInGet.id);
+          return sendProblem(response, 503, "unavailable");
+        }
+        return sendProblem(response, 404, "not_found");
+      }
       const mode = request.headersDistinct["sec-fetch-mode"];
       if (mode !== undefined && (mode.length !== 1 || mode[0] !== "navigate")) {
         return sendProblem(response, 403, "forbidden");
       }
       const state = stateOf(request.url);
       if (state === null) return sendProblem(response, 422, "invalid_input");
-      const token = liveSessionTokenFromCookie(request.headers.cookie);
-      if (token === undefined) return sendProblem(response, 401, "unauthenticated");
       const code = randomBytes(32).toString("base64url");
       try {
         const issued = await codes.issue(token, sha256(code), sha256(state));

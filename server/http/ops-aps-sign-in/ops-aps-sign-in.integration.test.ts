@@ -34,6 +34,11 @@ const codes = {
     return answer(token);
   },
 };
+// The session as the database reads it; null once the session has ended.
+let liveUser: string | null = "izmisljeni-korisnik";
+const actorReader = {
+  currentActor: async () => ({ userId: liveUser, institutionId: null }),
+};
 // Step 8 as the policy source reads app.operator_session_state: only the
 // operator is listed; the app administrator is not an operator.
 const operators = async (token: string) =>
@@ -68,7 +73,7 @@ async function start(
       operatorDenialLog: () => undefined,
     }),
     databases: createDatabases(),
-    routes: [createOpsApsSignInRoute({ env, codes })],
+    routes: [createOpsApsSignInRoute({ env, codes, actorReader })],
   });
   servers.push(running);
   return running;
@@ -115,6 +120,7 @@ const header = (reply: Reply, name: string) => {
 };
 const reset = () => {
   issued.length = 0;
+  liveUser = "izmisljeni-korisnik";
   answer = async () => ({ status: "issued", expiresAt: new Date("2026-12-21T10:01:00Z") });
 };
 
@@ -217,6 +223,14 @@ describe("ops.aps-sign-in.get", () => {
   it("404 while DUCTURA_APS_OPERATOR_LOGIN_URL is not set", async () => {
     reset();
     expect((await get(TOKENS.operator, `?state=${STATE}`, off)).status).toBe(404);
+    expect(issued).toEqual([]);
+  });
+
+  it("401 before 404: without a session the configuration is not revealed", async () => {
+    reset();
+    expect((await get(null, `?state=${STATE}`, off)).status).toBe(401);
+    liveUser = null;
+    expect((await get(TOKENS.operator, `?state=${STATE}`, off)).status).toBe(401);
     expect(issued).toEqual([]);
   });
 
