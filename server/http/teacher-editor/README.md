@@ -2,8 +2,8 @@
 
 Postavlja pet ruta stanja nastavničkog editora (SRV-ED-1, Ductus#2071; LAB-EDITOR §3), koje je paket prototipa držao u pregledniku:
 
-- `GET /api/v1/teacher/comment-bank-usage` vraća `200 {entries}`: koliko je puta upotrijebljen svaki vlastiti predložak iz banke komentara („Moji komentari”), najkorišteniji prvi;
-- `POST /api/v1/teacher/comment-bank/{entryId}/uses` bez tijela broji jednu uporabu vlastitog predloška i vraća `200 {id, useCount, lastUsedAt}`;
+- `GET /api/v1/teacher/comment-bank-usage` vraća `200 {entries}`: koliko je puta upotrijebljen svaki predložak iz banke komentara („Moji komentari”) koji pozivatelj vidi, vlastiti ili dijeljen s njegovim kolegijem, najkorišteniji prvi;
+- `POST /api/v1/teacher/comment-bank/{entryId}/uses` bez tijela broji jednu pozivateljevu uporabu vlastitog ili dijeljenog predloška (svatko ima svoj broj, ARH-E7) i vraća `200 {id, useCount, lastUsedAt}`;
 - `GET /api/v1/works/{documentId}/revision-plans` vraća `200 {plans}`: planove dorade rada (NAST-4) sa stavkama i koracima;
 - `POST` na isti put prima `{revision, items}` (1 do 30 stavki `{text, nodeId?}`); plan potvrđuje samo nastavnik rada i dobiva `201` plan;
 - `POST .../revision-plans/{planId}/items/{itemId}/steps` prima `{kind, state, text?}` i vraća `201` korak: odgovor studenta vlasnika (`revised`, `kept`) ili odluku nastavnika (`accepted`, `returned` s razlogom). Drugi redoslijed je 409.
