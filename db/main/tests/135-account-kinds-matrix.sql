@@ -18,7 +18,7 @@
 -- fails the row. Every person below is invented
 -- (fixtures/institution.inc).
 BEGIN;
-\ir fixtures/institution.inc
+\ir fixtures/evidence-acceptance.inc
 SET LOCAL lc_messages TO 'C';
 SELECT no_plan();
 
@@ -29,15 +29,35 @@ INSERT INTO kind_person VALUES
   ('student', 'ana'), ('teacher', 'vesna'), ('institution_admin', 'iva'), ('network_engineer', 'boris');
 SELECT is(pg_temp.ask('iva', 'SELECT identity.appoint_network_engineer({boris})::text'), 'true', 'Boris is a network engineer');
 -- Nina may be confirmed as a teacher; Dora's work in Z1 is the work of
--- another student (fak-a has its evidence domain).
+-- another student (fak-a has its evidence domain, fixtures/evidence-acceptance.inc).
 INSERT INTO identity.teacher_eligibility (user_id, institution_id) VALUES (pg_temp.id('nina'), pg_temp.id('fak_a'));
-INSERT INTO evidence.domain (id, institution_id, region)
-VALUES ('00000000-0000-4000-8000-0000000000d1', pg_temp.id('fak_a'), 'eu-central-1');
 SELECT ok(pg_temp.ask('dora', 'SELECT institution.acknowledge_notice({z1}, 2, 1)::text') ~ '^[0-9]{4}-',
   'Dora acknowledges the current notice of Z1');
 SELECT is(pg_temp.ask('dora', 'SELECT outcome FROM app.open_student_work({z1}, true)'), 'opened', 'Dora opens her work in Z1');
 INSERT INTO ref SELECT 'dora_work', d.id FROM evidence.document d JOIN evidence.project p ON p.id = d.project_id
 WHERE p.principal_id = pg_temp.id('dora') AND p.assignment_id = pg_temp.id('z1');
+-- D-299: Ana submits doc-a; doc-a-draft is a draft of hers. Dora's deletion
+-- request, pending before Iva, is written directly on a second document of
+-- hers, so her work above stays as the other probes read it; 427 walks the
+-- request through its RPCs.
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+VALUES ('doc-a-draft', pg_temp.id('fak_a'), 'project-a', pg_temp.id('ana'), pg_temp.h('a'));
+INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+SELECT 'doc-d-old', d.institution_id, d.project_id, d.principal_id, d.current_content_hash
+  FROM evidence.document d WHERE d.id = (SELECT val FROM ref WHERE name = 'dora_work');
+INSERT INTO evidence.work_deletion_request (institution_id, document_id, requester_id, reason)
+VALUES (pg_temp.id('fak_a'), 'doc-d-old', pg_temp.id('dora'), 'Pogrešan rad');
+RESET ROLE;
+SELECT is(pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a', 64), repeat('d', 64), repeat('b', 64)),
+  'reserved', 'Ana commits revision 1');
+SELECT is(pg_temp.ask('ana', 'SELECT outcome FROM app.request_submission(''doc-a'', 1)'), 'requested',
+  'Ana requests the submission');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+    (SELECT r.id FROM evidence.submission_request r WHERE r.document_id = 'doc-a'), pg_temp.h('d'))),
+  'recorded', 'Ana''s submission is recorded');
+INSERT INTO ref VALUES ('ana_draft', 'doc-a-draft'), ('ana_submitted', 'doc-a');
+INSERT INTO ref SELECT 'pending_deletion', id FROM evidence.work_deletion_request WHERE document_id = 'doc-d-old';
 
 -- Each person holds exactly the kind it stands for, read where 130 places it.
 SELECT bag_eq(
@@ -79,6 +99,9 @@ INSERT INTO probe VALUES
   ('change_course_settings', 1, $$ SELECT settings.set_value('course', {k1}, 'ui.size', '16')::text $$, '[1-9][0-9]*'),
   ('change_institution_settings', 1, $$ SELECT settings.set_value('institution', NULL, 'ui.size', '16')::text $$, '[1-9][0-9]*'),
   ('change_system_settings', 1, $$ SELECT settings.set_value('system', NULL, 'ui.size', '16')::text $$, '[1-9][0-9]*'),
+  ('delete_draft', 1, 'SELECT outcome FROM app.trash_draft({ana_draft})', 'trashed'),
+  ('request_submitted_work_deletion', 1, $$ SELECT outcome FROM app.request_work_deletion({ana_submitted}, 'Pogrešan rad') $$, 'requested'),
+  ('approve_submitted_work_deletion', 1, 'SELECT outcome FROM app.approve_work_deletion({pending_deletion}::uuid)', 'approved'),
   ('change_network_security_settings', 1,
    $$ SELECT settings.set_value('network_security', NULL, 'network.size', '16')::text $$, '[1-9][0-9]*');
 
@@ -109,9 +132,9 @@ INSERT INTO matrix VALUES
   ('student', 'backup_and_restore', 'not_built', 'no RPC in the main database yet'),
   ('student', 'edit_general_legal_texts', 'not_built', 'no RPC: legal texts are in the legal database (S-1N)'),
   ('student', 'edit_institution_legal_addendum', 'not_built', 'no RPC: legal texts are in the legal database (S-1N)'),
-  ('student', 'delete_draft', 'not_built', 'no RPC yet (D-299)'),
-  ('student', 'request_submitted_work_deletion', 'not_built', 'no RPC yet (D-299)'),
-  ('student', 'approve_submitted_work_deletion', 'not_built', 'no RPC yet (D-299)'),
+  ('student', 'delete_draft', 'allowed', NULL),
+  ('student', 'request_submitted_work_deletion', 'allowed', NULL),
+  ('student', 'approve_submitted_work_deletion', 'refused', NULL),
   ('student', 'request_personal_data_erasure', 'not_built', 'no RPC yet (D-299)'),
   ('student', 'execute_personal_data_erasure', 'not_built', 'no RPC yet (D-299)'),
   ('student', 'archive_course', 'not_built', 'no RPC yet (D-299)'),
@@ -132,9 +155,9 @@ INSERT INTO matrix VALUES
   ('teacher', 'backup_and_restore', 'not_built', 'no RPC in the main database yet'),
   ('teacher', 'edit_general_legal_texts', 'not_built', 'no RPC: legal texts are in the legal database (S-1N)'),
   ('teacher', 'edit_institution_legal_addendum', 'not_built', 'no RPC: legal texts are in the legal database (S-1N)'),
-  ('teacher', 'delete_draft', 'not_built', 'no RPC yet (D-299)'),
-  ('teacher', 'request_submitted_work_deletion', 'not_built', 'no RPC yet (D-299)'),
-  ('teacher', 'approve_submitted_work_deletion', 'not_built', 'no RPC yet (D-299)'),
+  ('teacher', 'delete_draft', 'refused', NULL),
+  ('teacher', 'request_submitted_work_deletion', 'refused', NULL),
+  ('teacher', 'approve_submitted_work_deletion', 'refused', NULL),
   ('teacher', 'request_personal_data_erasure', 'not_built', 'no RPC yet (D-299)'),
   ('teacher', 'execute_personal_data_erasure', 'not_built', 'no RPC yet (D-299)'),
   ('teacher', 'archive_course', 'not_built', 'no RPC yet (D-299)'),
@@ -155,9 +178,9 @@ INSERT INTO matrix VALUES
   ('institution_admin', 'backup_and_restore', 'not_built', 'no RPC in the main database yet'),
   ('institution_admin', 'edit_general_legal_texts', 'not_built', 'no RPC: legal texts are in the legal database (S-1N)'),
   ('institution_admin', 'edit_institution_legal_addendum', 'not_built', 'no RPC: legal texts are in the legal database (S-1N)'),
-  ('institution_admin', 'delete_draft', 'not_built', 'no RPC yet (D-299)'),
-  ('institution_admin', 'request_submitted_work_deletion', 'not_built', 'no RPC yet (D-299)'),
-  ('institution_admin', 'approve_submitted_work_deletion', 'not_built', 'no RPC yet (D-299)'),
+  ('institution_admin', 'delete_draft', 'refused', NULL),
+  ('institution_admin', 'request_submitted_work_deletion', 'refused', NULL),
+  ('institution_admin', 'approve_submitted_work_deletion', 'allowed', NULL),
   ('institution_admin', 'request_personal_data_erasure', 'not_built', 'no RPC yet (D-299)'),
   ('institution_admin', 'execute_personal_data_erasure', 'not_built', 'no RPC yet (D-299)'),
   ('institution_admin', 'archive_course', 'not_built', 'no RPC yet (D-299)'),
@@ -178,9 +201,9 @@ INSERT INTO matrix VALUES
   ('app_admin', 'backup_and_restore', 'not_built', 'no RPC in the main database yet'),
   ('app_admin', 'edit_general_legal_texts', 'not_built', 'no RPC: legal texts are in the legal database (S-1N)'),
   ('app_admin', 'edit_institution_legal_addendum', 'not_built', 'no RPC: legal texts are in the legal database (S-1N)'),
-  ('app_admin', 'delete_draft', 'not_built', 'no RPC yet (D-299)'),
-  ('app_admin', 'request_submitted_work_deletion', 'not_built', 'no RPC yet (D-299)'),
-  ('app_admin', 'approve_submitted_work_deletion', 'not_built', 'no RPC yet (D-299)'),
+  ('app_admin', 'delete_draft', 'not_built', 'probed in 350-app-admin-login'),
+  ('app_admin', 'request_submitted_work_deletion', 'not_built', 'probed in 350-app-admin-login'),
+  ('app_admin', 'approve_submitted_work_deletion', 'not_built', 'probed in 350-app-admin-login'),
   ('app_admin', 'request_personal_data_erasure', 'not_built', 'no RPC yet (D-299)'),
   ('app_admin', 'execute_personal_data_erasure', 'not_built', 'no RPC yet (D-299)'),
   ('app_admin', 'archive_course', 'not_built', 'no RPC yet (D-299)'),
@@ -201,9 +224,9 @@ INSERT INTO matrix VALUES
   ('network_engineer', 'backup_and_restore', 'not_built', 'no RPC in the main database yet'),
   ('network_engineer', 'edit_general_legal_texts', 'not_built', 'no RPC: legal texts are in the legal database (S-1N)'),
   ('network_engineer', 'edit_institution_legal_addendum', 'not_built', 'no RPC: legal texts are in the legal database (S-1N)'),
-  ('network_engineer', 'delete_draft', 'not_built', 'no RPC yet (D-299)'),
-  ('network_engineer', 'request_submitted_work_deletion', 'not_built', 'no RPC yet (D-299)'),
-  ('network_engineer', 'approve_submitted_work_deletion', 'not_built', 'no RPC yet (D-299)'),
+  ('network_engineer', 'delete_draft', 'refused', NULL),
+  ('network_engineer', 'request_submitted_work_deletion', 'refused', NULL),
+  ('network_engineer', 'approve_submitted_work_deletion', 'refused', NULL),
   ('network_engineer', 'request_personal_data_erasure', 'not_built', 'no RPC yet (D-299)'),
   ('network_engineer', 'execute_personal_data_erasure', 'not_built', 'no RPC yet (D-299)'),
   ('network_engineer', 'archive_course', 'not_built', 'no RPC yet (D-299)')
