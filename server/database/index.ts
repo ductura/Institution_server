@@ -904,6 +904,7 @@ export {
 } from "./assignment-code-tests/index.ts";
 export {
   createAssessmentPublication,
+  createCourseWorkGrades,
   createExerciseRubricPublication,
   createWorkGrade,
   createWorkRubric,
