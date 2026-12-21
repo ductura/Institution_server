@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,9 +10,8 @@ import { SERVER_NODE_FLAGS } from "../../scripts/build/index.ts";
 import { baseDocument, gitShow, type Git } from "../../scripts/index.ts";
 
 const SCRIPT = fileURLToPath(new URL("../../scripts/check-breaking.ts", import.meta.url));
-// The tsx CLI run by this node, not node_modules/.bin/tsx: on Windows the .bin entry is a
-// shell script spawnSync cannot run without a shell.
-const TSX_CLI = fileURLToPath(new URL("../../node_modules/tsx/dist/cli.mjs", import.meta.url));
+// Load TypeScript in the same Node process, without a platform-specific bin wrapper or IPC.
+const TSX_LOADER = new URL("../../node_modules/tsx/dist/loader.mjs", import.meta.url).href;
 const DEFAULT_EXEC_BUFFER = 1024 * 1024;
 
 describe("base document for the CI check", () => {
@@ -115,7 +114,7 @@ describe("gitShow and the CLI against a real repository", { timeout: 30_000 }, (
     return git("rev-parse", "HEAD");
   };
   const check = (revision: string) =>
-    spawnSync(process.execPath, [...SERVER_NODE_FLAGS, TSX_CLI, SCRIPT, revision], {
+    spawnSync(process.execPath, [...SERVER_NODE_FLAGS, "--import", TSX_LOADER, SCRIPT, revision], {
       cwd: dir,
       encoding: "utf8",
     });
@@ -181,6 +180,61 @@ describe("gitShow and the CLI against a real repository", { timeout: 30_000 }, (
     expect(result.stdout).not.toContain("has no published OpenAPI document");
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("openapi/v1.json");
+  });
+
+  it("compares the tested merge with its own base, not a branch that advanced later", () => {
+    const current = JSON.parse(
+      readFileSync(new URL("../../openapi/v1.json", import.meta.url), "utf8"),
+    );
+    const extra = "/api/v1/only-on-newer-base";
+    const advanced = {
+      ...current,
+      paths: { ...current.paths, [extra]: current.paths["/api/v1/me"] },
+    };
+    const write = (value: unknown) =>
+      writeFileSync(join(dir, "openapi", "v1.json"), JSON.stringify(value));
+    write(current);
+    const fork = commit("the PR branch point");
+    git("checkout", "-q", "--detach", fork);
+    const pr = commit("unrelated PR work");
+    git("checkout", "-q", "--detach", fork);
+    const base = commit("newer target commit included in the tested merge");
+    git("merge", "--no-ff", "-m", "synthetic PR merge", pr);
+    const merge = git("rev-parse", "HEAD");
+
+    git("checkout", "-q", "-b", "advanced-base", base);
+    write(advanced);
+    const advancedBase = commit("a route added after the tested merge");
+    git("checkout", "-q", "--detach", merge);
+    const stable = check("--merge-parent");
+    expect(stable.stderr).toBe("");
+    expect(stable.status).toBe(0);
+    expect(stable.stdout).toContain(`no breaking change against ${base}`);
+    const moving = check(advancedBase);
+    expect(moving.status).toBe(1);
+    expect(moving.stderr).toContain(extra);
+
+    git("checkout", "-q", "--detach", advancedBase);
+    write(current);
+    const removal = commit("PR actually removes a route from its base");
+    git("checkout", "-q", "--detach", advancedBase);
+    git("merge", "--no-ff", "-m", "synthetic merge of real removal", removal);
+    const broken = check("--merge-parent");
+    expect(broken.status).toBe(1);
+    expect(broken.stderr).toContain(`${extra}: route removed`);
+    expect(broken.stderr).toContain(advancedBase);
+  });
+
+  it("rejects merge-parent mode outside a two-parent merge", () => {
+    const first = git("rev-parse", "HEAD");
+    commit("ordinary commit");
+    try {
+      const result = check("--merge-parent");
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("expected a two-parent PR merge commit");
+    } finally {
+      git("checkout", "-q", "--detach", first);
+    }
   });
 
   it("the CLI fails with a non-zero exit when the base document is JSON null", () => {
