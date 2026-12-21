@@ -538,7 +538,7 @@ export type State = {
     dueOn: string | null;
     marks: { done: boolean; at: string }[];
   }[];
-  /** SRV-ED-1: how often each own comment-bank entry was used, by entry id; none is unused. */
+  /** SRV-ED-1: how often each comment-bank entry was used, by account and entry id; none is unused. */
   commentBankUses: Map<string, { useCount: number; lastUsedAt: string }>;
   /** SRV-ED-1 (NAST-4): the revision plans, oldest first; plans, items and steps are only added. */
   revisionPlans: FakeRevisionPlan[];

@@ -27,6 +27,58 @@
       }
     },
     {
+      "name": "shared",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
+        },
+        "body": {
+          "text": "Navedite izvor.",
+          "kind": "must",
+          "sharedCourseId": "7c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "name": "sharing-removed",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
+        },
+        "body": {
+          "text": "Navedite izvor.",
+          "kind": "must",
+          "sharedCourseId": null
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
       "name": "replaced-with-label",
       "kind": "success",
       "request": {
@@ -528,6 +580,40 @@
           "messageKey": "errors.invalidInput",
           "status": 422,
           "requestId": "00000000-0000-4000-8000-000218000013"
+        }
+      }
+    },
+    {
+      "name": "course-not-taught",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "params": {
+          "entryId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11"
+        },
+        "body": {
+          "text": "Navedite izvor.",
+          "kind": "must",
+          "sharedCourseId": "7c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4ff"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "reason": "course_not_taught",
+          "reasonKey": "errors.courseNotTaught",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000450000b"
         }
       }
     },

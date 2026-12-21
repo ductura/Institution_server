@@ -13,7 +13,11 @@
 // by the database. Refusals are outcomes, never thrown: ZD401 unauthorized,
 // ZD403 not_found (one answer for every refusal, C-23), ZD409 conflict (the
 // trail moved on), ZD422 invalid_input. Anything else is thrown.
-import { parseEventExplanationBody } from "../../domain/index.ts";
+//
+// ZNAK-BILJESKA-IZVOZ-SRV: the notes beside a sign (event ids paste-sign/...)
+// are the student's alone until the work is submitted; a reader gets the trail
+// without them, and nothing tells them that one was left out.
+import { isPasteSignEventId, parseEventExplanationBody } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
 
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
@@ -54,6 +58,10 @@ export type EventExplanationList =
 
 const FIELDS = 'id, event_id AS "eventId", context, text, supersedes, created_at AS "createdAt"';
 const ADD_SQL = `SELECT ${FIELDS} FROM app.add_work_event_explanation($1::text, $2::text, $3::text, $4::text, $5::uuid)`;
+// The caller's own work under RLS, and the submission state as a reader of the
+// work sees it: no row (null) for anyone app.teacher_work_get does not know.
+const AUDIENCE_SQL = `SELECT EXISTS (SELECT 1 FROM evidence.document d WHERE d.id = $1::text) AS own, (SELECT w.state FROM app.teacher_work_get($1::text) w) AS state`;
+const NOT_SUBMITTED = "nije_predano";
 const LIST_SQL = `SELECT ${FIELDS} FROM app.work_event_explanations($1::text) ORDER BY created_at, id`;
 
 type Row = {
@@ -64,6 +72,8 @@ type Row = {
   supersedes: unknown;
   createdAt: unknown;
 };
+
+type Audience = { own: unknown; state: unknown };
 
 const isId = (value: unknown): value is string =>
   typeof value === "string" && LOWER_UUID.test(value);
@@ -162,12 +172,28 @@ export function createEventExplanations(withActor: WithActor) {
         throw error;
       }
     },
-    /** The whole trail of a work for its owner or a reader of it, oldest first. */
+    /**
+     * The whole trail of a work for its owner or a reader of it, oldest first;
+     * for a reader, without the notes beside a sign until the work is submitted.
+     */
     async listForWork(token: string, documentId: string): Promise<EventExplanationList> {
       try {
         return await withActor(token, async (tx): Promise<EventExplanationList> => {
           const { rows } = await tx.query<Row>(LIST_SQL, [documentId]);
-          return { status: "read", records: rows.map(recordOf) };
+          const records = rows.map(recordOf);
+          if (!records.some((record) => isPasteSignEventId(record.eventId))) {
+            return { status: "read", records };
+          }
+          // Asked after the list: a submission withdrawn in between leaves the notes out.
+          const audience = (await tx.query<Audience>(AUDIENCE_SQL, [documentId])).rows[0];
+          const submitted = typeof audience?.state === "string" && audience.state !== NOT_SUBMITTED;
+          return {
+            status: "read",
+            records:
+              audience?.own === true || submitted
+                ? records
+                : records.filter((record) => !isPasteSignEventId(record.eventId)),
+          };
         });
       } catch (error) {
         const refusal = refusalOf(codeOf(error));

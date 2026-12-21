@@ -68,3 +68,8 @@ export {
   type EventExplanationContext,
   type EventExplanationInput,
 } from "./event-explanation.ts";
+export {
+  PASTE_SIGN_EVENT_PREFIX,
+  isPasteSignEventId,
+  pasteSignBlockOf,
+} from "./paste-sign-note.ts";
