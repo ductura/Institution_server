@@ -234,6 +234,75 @@ SELECT is(
 SELECT is(pg_temp.lists('marko'), pg_temp.all_lists('ana,dora', 'doc-ana-z1,doc-dora-z1'), 'both paths together list each student and work once');
 SELECT is(pg_temp.whole('marko', 'ana', 'z1'), pg_temp.all_of_it(), 'Marko reaches Ana''s work');
 
+-- The assistant place of the previous holder ends with the rest (O8). Marko has one
+-- from before he held the course; Vesna's stays.
+INSERT INTO institution.course_assistant (course_id, institution_id, user_id)
+SELECT pg_temp.id(c), pg_temp.id('fak_a'), pg_temp.id(n)
+FROM (VALUES ('k1', 'marko'), ('k4', 'marko'), ('k1', 'vesna')) AS x (c, n);
+
+-- A former student of the course may become its holder, but is never the teacher
+-- of their own work. Boris returns to K1 as a student, starts a work, submits a
+-- milestone of it, shares Dora's document in one team, and is removed.
+SELECT pg_temp.tick();
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('boris'), 'student');
+DO $$ BEGIN PERFORM pg_temp.add_work('boris', 'z1'); END $$;
+INSERT INTO institution.work_milestone (id, institution_id, assignment_id, position, title)
+VALUES ('00000000-0000-4000-8000-000000000401', pg_temp.id('fak_a'), pg_temp.id('z1'), 1, 'Nacrt');
+INSERT INTO institution.work_team (id, institution_id, assignment_id, created_by)
+VALUES ('00000000-0000-4000-8000-000000000411', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('nina'));
+CREATE FUNCTION pg_temp.milestone(p_actor text, p_doc text, p_step text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format(CASE p_step
+    WHEN 'submit' THEN 'SELECT state FROM app.submit_work_milestone(%L, ''00000000-0000-4000-8000-000000000401'')'
+    WHEN 'revise' THEN 'SELECT state FROM app.request_work_milestone_revision(%L, ''00000000-0000-4000-8000-000000000401'', ''Doradi.'', NULL)'
+    WHEN 'approve' THEN 'SELECT state FROM app.approve_work_milestone(%L, ''00000000-0000-4000-8000-000000000401'', NULL)' END, p_doc))
+$$;
+CREATE FUNCTION pg_temp.grade(p_actor text, p_doc text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT CASE WHEN r ~ '^[0-9A-Z]{5}: ' THEN r ELSE 'graded' END
+  FROM pg_temp.ask(p_actor, format('SELECT collaboration.put_work_grade(%L, ''5'', NULL, false)::text', p_doc)) r
+$$;
+SELECT is(pg_temp.milestone('boris', 'doc-boris-z1', 'submit'), 'submitted', 'Boris, a student, submits a milestone of his work');
+SELECT is(pg_temp.milestone('dora', 'doc-dora-z1', 'submit'), 'submitted', 'Dora one of hers');
+SELECT is(pg_temp.ask('marko', $$ SELECT institution.remove_student({k1}, {boris})::text $$), 'true', 'Marko removes Boris from K1');
+SELECT pg_temp.tick();
+SELECT is(pg_temp.hand('iva', '{k1}', '{boris}', '{marko}'), 'id', 'the handover to Boris, a teacher who was a student of K1, is not refused');
+SELECT is(
+  (SELECT string_agg(p.name, ' ' ORDER BY p.name) FROM institution.course_assistant x JOIN person p ON p.id = x.user_id
+    WHERE x.course_id = pg_temp.id('k1') AND x.revoked_at IS NULL),
+  'vesna', 'Marko''s place as an assistant of K1 ended with his holding');
+SELECT is(
+  (SELECT count(*) FROM institution.course_assistant x
+    WHERE x.course_id = pg_temp.id('k4') AND x.user_id = pg_temp.id('marko') AND x.revoked_at IS NULL),
+  1::bigint, 'and his place in another course did not');
+SELECT is(pg_temp.whole('boris', 'ana', 'z1'), pg_temp.all_of_it(), 'Boris reaches the earlier work of another student');
+SELECT is(pg_temp.whole('boris', 'boris', 'z1'), pg_temp.nothing(), 'and nothing of his own: no surface, no comment, no action');
+SELECT isnt(pg_temp.milestone('boris', 'doc-boris-z1', 'approve'), 'approved', 'he does not approve his own milestone');
+SELECT is(pg_temp.milestone('boris', 'doc-boris-z1', c.step), 'ZD404: not found', 'his own milestone: ' || c.step || ' is refused')
+FROM (VALUES ('approve'), ('revise')) AS c (step);
+SELECT is(pg_temp.grade('boris', 'doc-boris-z1'), 'ZD403: forbidden', 'nor grades his own work');
+SELECT is(pg_temp.grade('boris', 'doc-ana-z1'), 'ZD409: not submitted', 'on the work of another he passes that check and is told it is not submitted');
+SELECT is(pg_temp.ask('boris', $$ SELECT institution.set_work_language({z1}, {boris}, 'en') $$), 'ZD403: forbidden',
+  'nor sets the language of his own');
+SELECT is(
+  (SELECT string_agg(state, ',') FROM institution.work_milestone_progress WHERE document_id = 'doc-boris-z1'),
+  'submitted', 'the milestone of his work is as he left it');
+-- The shared document of the team he was in is his own work as well, though Dora holds it.
+SELECT is(pg_temp.whole('boris', 'dora', 'z1'), pg_temp.all_of_it(), 'before the team, Dora''s document is another student''s');
+INSERT INTO institution.work_team_member_event (institution_id, assignment_id, team_id, student_id, action, actor_id, actor_role)
+SELECT pg_temp.id('fak_a'), pg_temp.id('z1'), '00000000-0000-4000-8000-000000000411', pg_temp.id(n), 'join', pg_temp.id('nina'), 'teacher'
+FROM unnest(ARRAY['dora', 'boris']) AS n;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.team_document (document_id, institution_id, assignment_id, team_id, holder_id)
+VALUES ('doc-dora-z1', pg_temp.id('fak_a'), pg_temp.id('z1'), '00000000-0000-4000-8000-000000000411', pg_temp.id('dora'));
+RESET ROLE;
+SELECT is(pg_temp.whole('boris', 'dora', 'z1'), pg_temp.nothing(), 'the shared document of his own team is closed to him');
+SELECT is(pg_temp.milestone('boris', 'doc-dora-z1', 'approve'), 'ZD404: not found', 'nor does he approve its milestone');
+SELECT is(pg_temp.whole('nina', 'dora', 'z1'), pg_temp.nothing(), 'Nina, no longer of K1, reads none of it');
+SELECT is(pg_temp.hand('iva', '{k1}', '{marko}', '{boris}'), 'id', 'Iva hands K1 to Marko again');
+SELECT is(pg_temp.milestone('marko', 'doc-boris-z1', 'approve'), 'approved', 'another holder approves Boris''s milestone');
+
 -- The access is the relation, not the role: with the role revoked it is gone.
 SELECT is(pg_temp.ask('iva', $$ SELECT institution.revoke_teacher_role({marko})::text $$), 'true', 'Iva revokes Marko''s teacher role');
 SELECT is(pg_temp.whole('marko', 'ana', 'z1'), pg_temp.nothing(), 'a holder without the teacher role reaches nothing');

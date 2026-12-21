@@ -13,13 +13,15 @@
 --       narrowed by member_from. Every other later member of the team is, as
 --       before. The five places of 20261113090000 and the later ones all read
 --       the boundary through actor_course_work; work_teachers has its own copy.
+--       A teacher's own earlier work as a student is closed to them there too.
 --   work_language, set_work_language   get the boundary, as 20261113090000
 --       announced for P04c.
 --   hand_over_course   takes the holder the caller was shown and refuses
 --       another one (ZD409); names any teacher in force of the institution;
 --       tells the previous and the new holder as well as the open students,
 --       with the existing kind course_handover. O8 stays: the previous holder's
---       membership and group teaching end in the same transaction. The two
+--       membership, group teaching and assistant place end in the same
+--       transaction. The two
 --       argument form is dropped: no route called it.
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA institution, audit TO ductus_identity;
@@ -40,7 +42,11 @@ ALTER TABLE institution.course_member VALIDATE CONSTRAINT course_member_handover
 -- squawk-ignore constraint-missing-not-valid
 ALTER TABLE institution.course_member VALIDATE CONSTRAINT course_member_handover_fkey;
 
--- As 20261113090000, but a membership that names its handover is not narrowed.
+-- As 20261113090000, but a membership that names its handover is not narrowed by
+-- its start, and no teacher of the course is ever the teacher of their own work:
+-- one they wrote as a student of the course before, alone or in the team whose
+-- shared document it is. A handover may name such a person; their own work then
+-- stays without them.
 CREATE OR REPLACE FUNCTION institution.actor_course_work(p_assignment_id uuid, p_student_id uuid) RETURNS boolean
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
@@ -50,8 +56,11 @@ AS $$
       JOIN institution.assignment s ON s.id = p_assignment_id AND s.institution_id = a.institution_id
       JOIN institution.course_member m ON m.course_id = s.course_id AND m.institution_id = s.institution_id
        AND m.user_id = a.user_id AND m.role = 'teacher' AND m.member_to IS NULL
-       AND m.handover_id IS NULL
-     WHERE coalesce(collaboration.work_started_at(s.institution_id, s.id, p_student_id) < m.member_from, false)
+     WHERE p_student_id = a.user_id
+        OR app.team_document_team(s.id, p_student_id) IN (
+             SELECT t.team_id FROM institution.work_team_members_now(s.id) t WHERE t.student_id = a.user_id)
+        OR (m.handover_id IS NULL
+            AND coalesce(collaboration.work_started_at(s.institution_id, s.id, p_student_id) < m.member_from, false))
   )
 $$;
 
@@ -239,14 +248,18 @@ BEGIN
     END IF;
   END IF;
   -- O8 (ARHITEKTURA-ULOGA): the previous holder leaves the course in the same
-  -- transaction. Their open teacher membership and their open group teaching
-  -- end; audit.course_handover above keeps who, to whom and when. Other
-  -- relations (mentorship, work grants) are not touched. The group lock is the
+  -- transaction. Their open teacher membership, their open group teaching and
+  -- their place as an assistant end; audit.course_handover above keeps who, to
+  -- whom and when. Mentorships and work grants are not written, but a grant the
+  -- previous holder gave on a work of the course ends with the membership it was
+  -- given from (institution.grant_can). The group lock is the
   -- one the group routines take, after the course row, as they do.
   IF v_from IS NOT NULL THEN
     PERFORM pg_advisory_xact_lock(hashtextextended('institution.seminar_group:' || p_course_id, 0));
     UPDATE institution.seminar_group_teacher t SET valid_to = greatest(now(), t.valid_from)
      WHERE t.course_id = p_course_id AND t.user_id = v_from AND t.valid_to IS NULL;
+    UPDATE institution.course_assistant x SET revoked_at = now()
+     WHERE x.course_id = p_course_id AND x.user_id = v_from AND x.revoked_at IS NULL;
     UPDATE institution.course_member m SET member_to = greatest(now(), m.member_from)
      WHERE m.course_id = p_course_id AND m.user_id = v_from AND m.role = 'teacher' AND m.member_to IS NULL;
   END IF;
