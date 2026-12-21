@@ -5778,6 +5778,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.operator_institutions(integer)'), ('app.operator_institution_onboarding(integer)'),
   -- Operator session state and every role are covered by 381-operator-session-factor.sql.
   ('app.operator_session_state()'),
+  -- ARH-S7c: the code for Aplication_server, every account, the session states and the
+  -- trail are in 427-operator-aps-code.sql.
+  ('app.operator_aps_code_issue(bytea,bytea)'),
   -- IDE-2FA-SRV: the session status and every state are covered by 390-totp-second-factor.sql.
   ('app.my_second_factor()'),
   -- IDE-2FA-SRV-NASTAVNIK: the administrator, every refused account, the session
