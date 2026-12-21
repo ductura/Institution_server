@@ -14,6 +14,7 @@
 --       before. The five places of 20261113090000 and the later ones all read
 --       the boundary through actor_course_work; work_teachers has its own copy.
 --       A teacher's own earlier work as a student is closed to them there too.
+--   actor_group_work   the team's shared document is closed through a group too.
 --   work_language, set_work_language   get the boundary, as 20261113090000
 --       announced for P04c.
 --   assign_group_teacher, assign_group_student   check the caller again after the
@@ -64,6 +65,28 @@ AS $$
                       AND e.team_id = app.team_document_team(s.id, p_student_id))
         OR (m.handover_id IS NULL
             AND coalesce(collaboration.work_started_at(s.institution_id, s.id, p_student_id) < m.member_from, false))
+  )
+$$;
+
+-- As 20261104100000, with the same rule for the shared document of a team on the
+-- way through a seminar group.
+CREATE OR REPLACE FUNCTION institution.actor_group_work(p_assignment_id uuid, p_student_id uuid) RETURNS boolean
+LANGUAGE sql STABLE SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+      FROM app.current_actor() a
+      JOIN institution.assignment s ON s.id = p_assignment_id AND s.institution_id = a.institution_id
+      JOIN institution.seminar_group_teacher t ON t.user_id = a.user_id AND t.institution_id = a.institution_id
+       AND t.course_id = s.course_id AND t.valid_to IS NULL
+      JOIN institution.seminar_group_member g ON g.group_id = t.group_id AND g.institution_id = t.institution_id
+       AND g.user_id = p_student_id AND g.valid_to IS NULL
+     WHERE institution.actor_group_student(s.course_id, p_student_id)
+       AND NOT coalesce(collaboration.work_started_at(s.institution_id, s.id, p_student_id)
+                          < greatest(g.valid_from, t.valid_from), false)
+       AND NOT EXISTS (SELECT 1 FROM institution.work_team_member_event e
+                        WHERE e.assignment_id = s.id AND e.student_id = a.user_id
+                          AND e.team_id = app.team_document_team(s.id, p_student_id))
   )
 $$;
 
@@ -642,6 +665,23 @@ BEGIN
     RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
   END IF;
 END
+$$;
+
+CREATE OR REPLACE FUNCTION institution.actor_group_work(p_assignment_id uuid, p_student_id uuid) RETURNS boolean
+LANGUAGE sql STABLE SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+      FROM app.current_actor() a
+      JOIN institution.assignment s ON s.id = p_assignment_id AND s.institution_id = a.institution_id
+      JOIN institution.seminar_group_teacher t ON t.user_id = a.user_id AND t.institution_id = a.institution_id
+       AND t.course_id = s.course_id AND t.valid_to IS NULL
+      JOIN institution.seminar_group_member g ON g.group_id = t.group_id AND g.institution_id = t.institution_id
+       AND g.user_id = p_student_id AND g.valid_to IS NULL
+     WHERE institution.actor_group_student(s.course_id, p_student_id)
+       AND NOT coalesce(collaboration.work_started_at(s.institution_id, s.id, p_student_id)
+                          < greatest(g.valid_from, t.valid_from), false)
+  )
 $$;
 
 ALTER TABLE institution.course_member DROP CONSTRAINT course_member_handover_fkey;

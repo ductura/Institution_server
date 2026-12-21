@@ -332,6 +332,23 @@ SELECT is(pg_temp.grade('vesna', 'doc-dora-z1'), 'graded', 'Vesna, who was never
 SELECT is(pg_temp.told('dora'), 'vesna', 'and is told of messages on it');
 SELECT is(pg_temp.hand('iva', '{k1}', '{boris}', '{vesna}'), 'id', 'and back to Boris, now off the team');
 SELECT team_document_closed FROM pg_temp.team_document_closed('off the team before the handover');
+-- The same through a seminar group, for a document started after both places in it:
+-- as the holder who teaches the group, and as a teacher of the group only.
+INSERT INTO ref VALUES ('gt', pg_temp.ask('boris', $$ SELECT institution.create_seminar_group({k1}, 'Grupa T') $$));
+SELECT is(pg_temp.ask('boris', $$ SELECT institution.assign_group_teacher({gt}, {boris})::text $$), 'true', 'Boris teaches a group of K1');
+SELECT is(pg_temp.ask('boris', $$ SELECT 'ok' FROM institution.assign_group_student({gt}, {dora}) $$), 'ok', 'Dora is in it');
+UPDATE evidence.project SET created_at = now() WHERE id = 'project-doc-dora-z1';
+SELECT team_document_closed FROM pg_temp.team_document_closed('the holder who teaches her group');
+SELECT is(pg_temp.hand('iva', '{k1}', '{vesna}', '{boris}'), 'id', 'Iva hands K1 to Vesna again');
+SELECT is(pg_temp.ask('vesna', format('SELECT institution.assign_group_teacher({gt}, {%s})::text', n)), 'true', n || ' becomes a teacher of the group only')
+FROM (VALUES ('boris'), ('nina')) AS v (n);
+SELECT is(pg_temp.can('nina', 'doc-dora-z1'), 'read,comment,open_fast_path,propose', 'Nina, never on the team, reaches the document through the group');
+SELECT is(pg_temp.whole('boris', 'dora', 'z1'), pg_temp.nothing(), 'a teacher of the group only: the document of his team is closed to him');
+SELECT is(pg_temp.milestone('boris', 'doc-dora-z1', 'approve'), 'ZD404: not found', 'a teacher of the group only: nor does he approve its milestone');
+SELECT is(pg_temp.grade('boris', 'doc-dora-z1'), 'ZD403: forbidden', 'a teacher of the group only: nor grades it');
+SELECT is(pg_temp.ask('vesna', format('SELECT ''ok'' FROM institution.end_group_assignment({gt}, {%s})', n)), 'ok', n || ' leaves the group')
+FROM (VALUES ('boris'), ('nina')) AS v (n);
+SELECT is(pg_temp.hand('iva', '{k1}', '{boris}', '{vesna}'), 'id', 'and Boris holds K1 once more');
 SELECT is(pg_temp.whole('nina', 'dora', 'z1'), pg_temp.nothing(), 'Nina, no longer of K1, reads none of it');
 SELECT is(pg_temp.hand('iva', '{k1}', '{marko}', '{boris}'), 'id', 'Iva hands K1 to Marko again');
 SELECT is(pg_temp.milestone('marko', 'doc-boris-z1', 'approve'), 'approved', 'another holder approves Boris''s milestone');
