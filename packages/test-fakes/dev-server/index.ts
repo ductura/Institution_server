@@ -138,6 +138,7 @@ import { PROBLEM_REPORT_OPERATOR_HANDLERS } from "./problem-report-operator-rout
 import { SUPPORT_INBOX_HANDLERS } from "./support-inbox-routes.ts";
 import { RETENTION_HANDLERS } from "./retention-routes.ts";
 import { LEGAL_HOLD_HANDLERS } from "./legal-hold-routes.ts";
+import { LEGAL_ADDENDUM_HANDLERS } from "./legal-addendum-routes.ts";
 import { STUDENT_DATA_EXPORT_HANDLERS } from "./student-data-export-routes.ts";
 import { MY_DATA_EXPORT_HANDLERS } from "./my-data-export-routes.ts";
 import { COURSE_ROLLOUT_HANDLERS } from "./course-rollout-routes.ts";
@@ -369,6 +370,7 @@ export const DEV_HANDLERS: Handlers = {
   ...INFRASTRUCTURE_METRICS_HANDLERS,
   ...RETENTION_HANDLERS,
   ...LEGAL_HOLD_HANDLERS,
+  ...LEGAL_ADDENDUM_HANDLERS,
   ...STUDENT_DATA_EXPORT_HANDLERS,
   ...MY_DATA_EXPORT_HANDLERS,
   ...FACULTY_RULE_HANDLERS,

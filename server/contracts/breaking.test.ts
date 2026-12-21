@@ -1051,3 +1051,79 @@ describe("the approved widening of evidence.open.post workSchemaVersion", () => 
     ]);
   });
 });
+
+// APPROVED_RELAXATIONS (ARH-B1b, owner's decision O5 of 21 December 2026): GET
+// /api/v1/me roles may be empty, and nothing else about that schema or route changes.
+describe("the approved relaxation of profile.me.get roles", () => {
+  const ME = "/api/v1/me";
+  const roles = (d: Obj, field = "roles") =>
+    node(responses(d, ME, "get"), "200", "content", JSON_TYPE, "schema", "properties", field);
+  // The published document as it was before the relaxation: at least one role.
+  const before = (): Obj => {
+    const doc = structuredClone(openapiDocument()) as Obj;
+    roles(doc).minItems = 1;
+    return doc;
+  };
+  const after = (edit: (doc: Obj) => void = () => {}): Obj => {
+    const doc = before();
+    node(doc, "info").version = MINOR_UP;
+    edit(doc);
+    return doc;
+  };
+  const where = `GET ${ME} ${OK}/properties/roles`;
+
+  it("the published roles have no lower bound", () => {
+    expect(roles(openapiDocument() as Obj)).not.toHaveProperty("minItems");
+  });
+
+  it("minItems 1 removed from roles is not breaking", () => {
+    expect(
+      breakingChanges(
+        before(),
+        after((d) => delete roles(d).minItems),
+      ),
+    ).toEqual([]);
+  });
+
+  it("another bound removed with it, or a raised bound, is still breaking", () => {
+    const withMax = (d: Obj) => (roles(d).maxItems = 5);
+    const both = (() => {
+      const a = before();
+      withMax(a);
+      return [a, after((d) => delete roles(d).minItems)] as const;
+    })();
+    // Not the approved change alone, so neither removal is let through.
+    expect(breakingChanges(...both)).toEqual([
+      `${where}/maxItems: removed`,
+      `${where}/minItems: removed`,
+    ]);
+    expect(
+      breakingChanges(
+        before(),
+        after((d) => (roles(d).minItems = 2)),
+      ),
+    ).toEqual([`${where}/minItems: changed`]);
+  });
+
+  it("a lower bound other than 1 removed is still breaking", () => {
+    const two = before();
+    roles(two).minItems = 2;
+    expect(
+      breakingChanges(
+        two,
+        after((d) => delete roles(d).minItems),
+      ),
+    ).toEqual([`${where}/minItems: removed`]);
+  });
+
+  it("the same relaxation on another route is still breaking", () => {
+    const doc = structuredClone(openapiDocument()) as Obj;
+    const paths = Object.keys(node(doc, "paths"));
+    const other = paths.find((p) => p !== ME && node(doc, "paths", p).get !== undefined)!;
+    const a = structuredClone(doc);
+    node(responses(a, other, "get"), "200", "content", JSON_TYPE, "schema").minItems = 1;
+    const b = structuredClone(doc);
+    node(b, "info").version = MINOR_UP;
+    expect(breakingChanges(a, b)).toEqual([`GET ${other} ${OK}/minItems: removed`]);
+  });
+});

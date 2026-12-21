@@ -2942,6 +2942,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074 (PRISTUP-ROK-SRV)",
   },
+  // ARH-D3 (D-301): the institution's legal addendum; no Ductus route.
+  "app/api/institution/legal-addendum/route.ts": {
+    methods: ["GET", "POST"],
+    source: "ductura/.github#232 (ARH-D3)",
+  },
+  "app/api/institution/legal-addendum/[id]/decision/route.ts": {
+    methods: ["POST"],
+    source: "ductura/.github#232 (ARH-D3)",
+  },
   // ARH-D1: the administrator appoints administrators and network engineers (D-297); no Ductus route.
   "app/api/institution/admin/appointments/route.ts": { methods: ["GET"], source: WEBAUTHN_SOURCE },
   "app/api/institution/admin/people/[userId]/admin-appointment/route.ts": {

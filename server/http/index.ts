@@ -622,7 +622,13 @@ export {
   INTERFACE_LOCALE_TIMEOUT_MS,
   type InterfaceLocaleRouteOptions,
 } from "./profile-interface-locale.ts";
-export { createMeRoute, createMeRouteFor } from "./profile-me.ts";
+export {
+  createMeRoute,
+  createMeRouteFor,
+  createMeStandingReader,
+  type MeStanding,
+  type MeStandingReader,
+} from "./profile-me.ts";
 export {
   createStaffAffiliationRoute,
   createStaffAffiliationRouteFor,
@@ -675,6 +681,10 @@ export {
   createIsvuSourceRoutesFor,
 } from "./isvu-source/index.ts";
 export { createLegalHoldRoutes, createLegalHoldRoutesFor } from "./legal-hold/index.ts";
+export {
+  createInstitutionLegalAddendumRoutes,
+  createInstitutionLegalAddendumRoutesFor,
+} from "./institution-legal-addendum/index.ts";
 export {
   createInstitutionGroupRoutes,
   createInstitutionGroupRoutesFor,
