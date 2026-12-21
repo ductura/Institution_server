@@ -5,7 +5,8 @@
 // thrown on, and the route answers it as 503. The internal ids of the person
 // and the institution come from app.current_actor() in the same statement, so
 // the route can make the journal scope (SRV-JS); they are kept apart from the
-// account and never sent.
+// account and never sent. ARH-B1b (owner's decision O5): roles may be empty;
+// a person with no role no longer reads the default student.
 //
 // SRV-PRAVILA-FAKULTETA: the unit (sastavnica) of the person is the faculty of
 // the Lekta package of the profile the institution has set (lekta.profile,
@@ -90,7 +91,6 @@ function resultOf(rows: readonly Row[]): MyAccountResult & { ok: true } {
     !isTextOrNull(row.institutionDisplayName) ||
     !isTextOrNull(row.displayName) ||
     !Array.isArray(row.roles) ||
-    row.roles.length === 0 ||
     !row.roles.every(isRole)
   ) {
     throw new Error("myAccount: malformed row");

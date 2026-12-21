@@ -139685,7 +139685,6 @@
                       }
                     },
                     "roles": {
-                      "minItems": 1,
                       "type": "array",
                       "items": {
                         "anyOf": [
@@ -139757,6 +139756,12 @@
                       ]
                     },
                     "mentorshipEligible": {
+                      "type": "boolean"
+                    },
+                    "operator": {
+                      "type": "boolean"
+                    },
+                    "appAdmin": {
                       "type": "boolean"
                     }
                   }
