@@ -31,11 +31,16 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA institution, app, audit TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
+-- The old check held reason_id null for every late_exception request; the new one only keeps it
+-- in the catalogue. The table is small, so the scan of the new check is short.
 ALTER TABLE institution.deadline_request
+  -- squawk-ignore ban-drop-constraint
   DROP CONSTRAINT deadline_request_check5,
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT deadline_request_reason_id_check
     CHECK (reason_id IS NULL OR reason_id IN ('justified', 'technical', 'agreement')),
   ADD COLUMN request_key uuid;
+-- squawk-ignore require-concurrent-index-creation
 CREATE UNIQUE INDEX deadline_request_key ON institution.deadline_request (student_id, assignment_id, request_key)
   WHERE request_key IS NOT NULL;
 
@@ -138,6 +143,8 @@ END
 $$;
 
 -- The caller's own requests on an assignment, of both kinds, oldest first.
+-- The return shape gains columns, so it is dropped and recreated with its grant.
+-- squawk-ignore ban-drop-function
 DROP FUNCTION institution.student_deadline_extension_requests(uuid);
 CREATE FUNCTION institution.student_deadline_extension_requests(p_assignment_id uuid)
 RETURNS TABLE (id uuid, kind text, reason_id text, note text, proposed_at timestamptz, state text,
@@ -176,6 +183,8 @@ $$;
 
 -- The requests of an assignment, of both kinds, oldest first, for its teacher: only those of
 -- students inside the teacher's boundary, as 20261223010000.
+-- The return shape gains columns, so it is dropped and recreated with its grant.
+-- squawk-ignore ban-drop-function
 DROP FUNCTION institution.deadline_extension_requests(uuid);
 CREATE FUNCTION institution.deadline_extension_requests(p_assignment_id uuid)
 RETURNS TABLE (id uuid, student_id uuid, kind text, reason_id text, note text, proposed_at timestamptz,
@@ -204,6 +213,8 @@ $$;
 
 -- The teacher decides a pending request of either kind through decide_deadline_request: approve
 -- with p_reason_id or else the student's reason (none: ZD422), decline with no reason.
+-- The return shape gains columns, so it is dropped and recreated with its grant.
+-- squawk-ignore ban-drop-function
 DROP FUNCTION institution.decide_deadline_extension_request(uuid, uuid, text, text, text);
 CREATE FUNCTION institution.decide_deadline_extension_request(p_assignment_id uuid, p_request_id uuid,
                                                               p_decision text, p_reason_id text, p_response text)
