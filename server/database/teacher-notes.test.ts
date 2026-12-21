@@ -10,6 +10,17 @@ import type { WithActor } from "./with-actor.ts";
 const NOTE = "4b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d01";
 const TEMPLATE = "4b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d02";
 const AT = new Date("2026-11-21T09:00:00.000Z");
+const COURSE = "c0000000-0000-4000-8000-000000000001";
+const ROW = {
+  templateId: TEMPLATE,
+  kind: "q",
+  body: "x",
+  label: null,
+  category: null,
+  sharedCourseId: null,
+  mine: true,
+  createdAt: AT,
+};
 const ANCHOR = {
   nodeId: "0f0e0d0c-0b0a-4000-8000-000000000001",
   quote: "prvi odlomak",
@@ -159,9 +170,11 @@ describe("createTeacherNotes: templates", () => {
         body: "Dobro.",
         label: "Pohvala",
         category: "language",
+        sharedCourseId: COURSE,
+        mine: false,
         createdAt: AT,
       },
-      { templateId: NOTE, kind: "q", body: "Zašto?", label: null, category: null, createdAt: AT },
+      { ...ROW, templateId: NOTE, kind: "q", body: "Zašto?" },
     ]);
     expect(await list.port.listTemplates("t")).toEqual({
       status: "ok",
@@ -172,6 +185,8 @@ describe("createTeacherNotes: templates", () => {
           body: "Dobro.",
           label: "Pohvala",
           category: "language",
+          sharedCourseId: COURSE,
+          mine: false,
           createdAt: "2026-11-21T09:00:00.000Z",
         },
         {
@@ -180,6 +195,8 @@ describe("createTeacherNotes: templates", () => {
           body: "Zašto?",
           label: null,
           category: null,
+          sharedCourseId: null,
+          mine: true,
           createdAt: "2026-11-21T09:00:00.000Z",
         },
       ],
@@ -206,16 +223,7 @@ describe("createTeacherNotes: editing a template", () => {
   });
 
   it("refuses a listed category outside the four as unavailable", async () => {
-    const run = scripted([
-      {
-        templateId: TEMPLATE,
-        kind: "q",
-        body: "x",
-        label: null,
-        category: "grammar",
-        createdAt: AT,
-      },
-    ]);
+    const run = scripted([{ ...ROW, category: "grammar" }]);
     expect(await run.port.listTemplates("t")).toEqual({ status: "unavailable" });
   });
 
@@ -229,6 +237,40 @@ describe("createTeacherNotes: editing a template", () => {
     expect(await run.port.updateTemplate("t", TEMPLATE, "x", "q", "Oznaka", null)).toEqual({
       status,
     });
+  });
+});
+
+describe("createTeacherNotes: sharing a template with a course", () => {
+  it("passes the course of a new entry, and nothing for a private one", async () => {
+    const shared = scripted([{ id: TEMPLATE, createdAt: AT }]);
+    await shared.port.createTemplate("t", "Navedite izvor.", "must", null, null, COURSE);
+    expect(shared.calls[0]!.text).toContain("create_comment_template($1, $2, $3, $4, $5::uuid)");
+    expect(shared.calls[0]!.values).toEqual(["Navedite izvor.", "must", null, null, COURSE]);
+
+    const own = scripted([{ id: TEMPLATE, createdAt: AT }]);
+    await own.port.createTemplate("t", "Navedite izvor.", "must", null, null, null);
+    expect(own.calls[0]!.text).toContain("create_comment_template($1, $2, $3, $4)");
+  });
+
+  it.each([
+    ["a course", COURSE],
+    ["null, which removes the sharing", null],
+  ])("replaces the sharing for %s", async (_what, course) => {
+    const run = scripted([{}]);
+    await run.port.updateTemplate("t", TEMPLATE, "x", "q", null, null, course);
+    expect(run.calls[0]!.text).toBe(
+      "SELECT collaboration.update_comment_template($1::uuid, $2, $3, $4, $5, $6::uuid)",
+    );
+    expect(run.calls[0]!.values).toEqual([TEMPLATE, "x", "q", null, null, course]);
+  });
+
+  it.each([
+    ["no mark of whose it is", { ...ROW, mine: undefined }],
+    ["a mark that is not a boolean", { ...ROW, mine: "true" }],
+    ["no course field", { ...ROW, sharedCourseId: undefined }],
+    ["a course that is not text", { ...ROW, sharedCourseId: 7 }],
+  ])("is unavailable for a listed row with %s", async (_why, row) => {
+    expect(await scripted([row]).port.listTemplates("t")).toEqual({ status: "unavailable" });
   });
 });
 
@@ -287,11 +329,9 @@ describe("createTeacherNotes: refusals", () => {
       { noteId: NOTE, body: "x", anchor: null, paragraphId: 7, threadId: null, createdAt: AT },
     ]);
     expect(await place.port.listNotes("t", "doc-a")).toEqual({ status: "unavailable" });
-    const template = scripted([
-      { templateId: TEMPLATE, kind: "ocjena", body: "x", label: null, createdAt: AT },
-    ]);
+    const template = scripted([{ ...ROW, kind: "ocjena" }]);
     expect(await template.port.listTemplates("t")).toEqual({ status: "unavailable" });
-    const unlabelled = scripted([{ templateId: TEMPLATE, kind: "q", body: "x", createdAt: AT }]);
+    const unlabelled = scripted([{ ...ROW, label: undefined }]);
     expect(await unlabelled.port.listTemplates("t")).toEqual({ status: "unavailable" });
   });
 });

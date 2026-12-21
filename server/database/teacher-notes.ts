@@ -3,7 +3,7 @@
 // (20261121120000). Each call is one withActor transaction over one RPC of
 // schema collaboration; the RPCs decide who may (the teacher of the work for
 // notes, a confirmed teacher for a new template) and only ever return the
-// caller's own rows. A note is never part of a view of the work: nothing here
+// caller's own rows, but for the shared entries below. A note is never part of a view of the work: nothing here
 // reads or writes the document, and the student has no call that reaches a
 // note. The answer is a closed status, never a database message or SQLSTATE:
 // ZD401 is unauthenticated, ZD403 not_found (one answer for "not yours",
@@ -14,6 +14,12 @@
 // comment thread of the work; notes are written and listed through the _v2
 // RPCs, which keep every rule above and decide whether the thread is one of
 // the work the caller can see (one answer, invalid, for every other thread).
+//
+// ARH-E7 (20261226450000): an entry of the comment bank may be shared with one
+// course. The list then also holds the entries that other teachers share with
+// a course the caller teaches now (mine false, never whose they are); only the
+// owner changes or removes an entry. A course the caller does not teach is
+// invalid, the same as one that is not there.
 import type { ActorTransaction, WithActor } from "./with-actor.ts";
 
 export const TEMPLATE_KINDS = ["must", "sugg", "q", "praise"] as const;
@@ -45,6 +51,10 @@ export type CommentTemplate = {
   /** A short label of the teacher's (SRV-V17-BANK-EDIT); null for none. */
   readonly label: string | null;
   readonly category: TemplateCategory | null;
+  /** The course the entry is shared with; null for a private one. */
+  readonly sharedCourseId: string | null;
+  /** False for an entry another teacher shares with the caller. */
+  readonly mine: boolean;
   readonly createdAt: string;
 };
 
@@ -76,8 +86,13 @@ export type TeacherNotes = {
     kind: TemplateKind,
     label?: string | null,
     category?: TemplateCategory | null,
+    sharedCourseId?: string | null,
   ): Promise<Created | Refusal>;
-  /** Replaces text, kind, label and category of the caller's own entry; another's and a missing one are not_found. */
+  /**
+   * Replaces text, kind, label and category of the caller's own entry;
+   * another's and a missing one are not_found. Without sharedCourseId the
+   * sharing stays as it is; null removes it.
+   */
   updateTemplate(
     token: string,
     templateId: string,
@@ -85,6 +100,7 @@ export type TeacherNotes = {
     kind: TemplateKind,
     label: string | null,
     category: TemplateCategory | null,
+    sharedCourseId?: string | null,
   ): Promise<Updated | Refusal>;
   listTemplates(token: string): Promise<Listed<CommentTemplate> | Refusal>;
   deleteTemplate(token: string, templateId: string): Promise<Deleted | Refusal>;
@@ -98,9 +114,13 @@ const SQL = {
   deleteNote: "SELECT collaboration.delete_teacher_note($1::uuid)",
   createTemplate:
     'SELECT template_id AS id, created_at AS "createdAt" FROM collaboration.create_comment_template($1, $2, $3, $4)',
+  createSharedTemplate:
+    'SELECT template_id AS id, created_at AS "createdAt" FROM collaboration.create_comment_template($1, $2, $3, $4, $5::uuid)',
   updateTemplate: "SELECT collaboration.update_comment_template($1::uuid, $2, $3, $4, $5)",
+  updateTemplateSharing:
+    "SELECT collaboration.update_comment_template($1::uuid, $2, $3, $4, $5, $6::uuid)",
   listTemplates:
-    'SELECT template_id AS "templateId", kind, body, label, category, created_at AS "createdAt" FROM collaboration.list_comment_templates()',
+    'SELECT template_id AS "templateId", kind, body, label, category, shared_course_id AS "sharedCourseId", mine, created_at AS "createdAt" FROM collaboration.list_comment_templates()',
   deleteTemplate: "SELECT collaboration.delete_comment_template($1::uuid)",
 } as const;
 
@@ -161,13 +181,15 @@ function toCategory(value: unknown): TemplateCategory | null {
   return value as TemplateCategory;
 }
 function toTemplate(row: Record<string, unknown>): CommentTemplate {
-  if (!isKind(row.kind)) throw new Malformed();
+  if (!isKind(row.kind) || typeof row.mine !== "boolean") throw new Malformed();
   return {
     templateId: text(row.templateId),
     kind: row.kind,
     body: text(row.body),
     label: row.label === null ? null : text(row.label),
     category: toCategory(row.category),
+    sharedCourseId: row.sharedCourseId === null ? null : text(row.sharedCourseId),
+    mine: row.mine,
     createdAt: iso(row.createdAt),
   };
 }
@@ -209,13 +231,21 @@ export function createTeacherNotes(withActor: WithActor): TeacherNotes {
         await rowsOf(tx, SQL.deleteNote, [noteId]);
         return { status: "deleted" as const };
       }),
-    createTemplate: (token, body, kind, label = null, category = null) =>
-      run(token, async (tx) =>
-        created(await rowsOf(tx, SQL.createTemplate, [body, kind, label, category])),
-      ),
-    updateTemplate: (token, templateId, body, kind, label, category) =>
+    createTemplate: (token, body, kind, label = null, category = null, sharedCourseId = null) =>
       run(token, async (tx) => {
-        await rowsOf(tx, SQL.updateTemplate, [templateId, body, kind, label, category]);
+        const values = [body, kind, label, category];
+        return created(
+          sharedCourseId === null
+            ? await rowsOf(tx, SQL.createTemplate, values)
+            : await rowsOf(tx, SQL.createSharedTemplate, [...values, sharedCourseId]),
+        );
+      }),
+    updateTemplate: (token, templateId, body, kind, label, category, sharedCourseId) =>
+      run(token, async (tx) => {
+        const values = [templateId, body, kind, label, category];
+        await (sharedCourseId === undefined
+          ? rowsOf(tx, SQL.updateTemplate, values)
+          : rowsOf(tx, SQL.updateTemplateSharing, [...values, sharedCourseId]));
         return { status: "updated" as const };
       }),
     listTemplates: (token) =>
