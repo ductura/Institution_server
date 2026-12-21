@@ -103359,7 +103359,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.410.0",
+        "apiVersion": "1.411.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -103375,7 +103375,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.410.0",
+        "apiVersion": "1.411.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -193937,6 +193937,191 @@
     }
   },
   {
+    "route": "teacher.course-work-grades.get",
+    "name": "no-grades",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000421c01"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "official": false,
+        "grades": [],
+        "anonymousAssignmentIds": []
+      }
+    }
+  },
+  {
+    "route": "teacher.course-work-grades.get",
+    "name": "grades",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000421c01"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "official": false,
+        "grades": [
+          {
+            "assignmentId": "00000000-0000-4000-8000-000000421a01",
+            "assignmentTitle": "Esej o gradu",
+            "documentId": "izmisljeni-rad-0002",
+            "studentId": "00000000-0000-4000-8000-000000421b02",
+            "givenName": "Dora",
+            "familyName": "Uzorak",
+            "groupName": "Seminar 1",
+            "grade": "5",
+            "points": {
+              "value": 17.5,
+              "max": 20
+            },
+            "published": true,
+            "recordedAt": "2026-12-03T10:00:00.000Z"
+          },
+          {
+            "assignmentId": "00000000-0000-4000-8000-000000421a01",
+            "assignmentTitle": "Esej o gradu",
+            "documentId": "izmisljeni-rad-0001",
+            "studentId": "00000000-0000-4000-8000-000000421b01",
+            "givenName": "Ana",
+            "familyName": "Primjer",
+            "groupName": null,
+            "grade": "3",
+            "points": null,
+            "published": false,
+            "recordedAt": "2026-12-02T10:00:00.000Z"
+          },
+          {
+            "assignmentId": "00000000-0000-4000-8000-000000421a02",
+            "assignmentTitle": null,
+            "documentId": "izmisljeni-rad-0003",
+            "studentId": "00000000-0000-4000-8000-000000421b03",
+            "givenName": null,
+            "familyName": null,
+            "groupName": null,
+            "grade": "pass",
+            "points": null,
+            "published": false,
+            "recordedAt": "2026-12-04T10:00:00.000Z"
+          }
+        ],
+        "anonymousAssignmentIds": [
+          "00000000-0000-4000-8000-000000421a03"
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.course-work-grades.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {},
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000421c01"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000004210001"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-work-grades.get",
+    "name": "not-found",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000421c01"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000004210002"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-work-grades.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000421c01"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000004210003"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-work-grades.get",
+    "name": "second-factor-required",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000421c01"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000004210004",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
     "route": "teacher.courses.get",
     "name": "courses",
     "request": {
@@ -237837,6 +238022,31 @@
         "messageKey": "errors.notFound",
         "status": 404,
         "requestId": "00000000-0000-4000-8000-000000002011"
+      }
+    }
+  },
+  {
+    "route": "teacher.work.submitted-version.get",
+    "name": "revision-not-submitted",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001",
+        "revision": "1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000002013",
+        "reason": "revision_not_submitted"
       }
     }
   },
