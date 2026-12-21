@@ -51,8 +51,16 @@ export const NO_OPERATORS: OperatorList = async () => "not_listed";
 export type RefusalRedirect = (
   request: IncomingMessage,
   response: ServerResponse,
-  reason: "login_required" | "second_factor_required",
+  reason: "login_required" | "second_factor_required" | "access_denied",
 ) => boolean;
+
+/** Answers of a RefusalRedirect: a 303 by status, a refusal by meaning. */
+const refusedByRedirect = new WeakSet<ServerResponse>();
+export const markRefused = (response: ServerResponse): void => {
+  refusedByRedirect.add(response);
+};
+/** True for a redirect that refused the request, so nobody counts it as accepted. */
+export const isRefused = (response: ServerResponse): boolean => refusedByRedirect.has(response);
 
 const NO_REDIRECT: RefusalRedirect = () => false;
 

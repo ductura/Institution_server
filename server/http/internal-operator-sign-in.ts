@@ -85,13 +85,15 @@ export const INTERNAL_OPERATOR_SIGN_IN_POST: RouteContract = {
 
 /**
  * The token of the environment, or null while the exchange is off: unset,
- * shorter than 32 characters, or equal to the provisioning token.
+ * shorter than 32 characters, not printable ASCII without spaces, or equal to the provisioning token.
  */
 export function operatorExchangeToken(
   env: Readonly<Record<string, string | undefined>>,
 ): string | null {
   const value = env[OPERATOR_EXCHANGE_TOKEN_VARIABLE];
   if (value === undefined || value.length < OPERATOR_EXCHANGE_TOKEN_MIN_LENGTH) return null;
+  // Aplication_server accepts only printable ASCII without spaces; the same rule here.
+  if (!/^[!-~]+$/u.test(value)) return null;
   return value === provisioningToken(env) ? null : value;
 }
 

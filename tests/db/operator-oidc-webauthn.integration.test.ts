@@ -628,7 +628,38 @@ describe("the operator's one-time code for Aplication_server", () => {
   it("concurrent redemptions: one 200, every other 410", async () => {
     const before = (await outcomes()).length;
     const pair = await issue(await confirmed());
-    const answers = await Promise.all(Array.from({ length: 8 }, () => redeem(pair)));
+    // The row is held until every connection of the auth pool waits for it, so
+    // the redemptions truly meet on the row: a function that read first and
+    // wrote later would let more than one through.
+    const AUTH_POOL = 2;
+    const holder = await admin.connect();
+    let answers: Response[];
+    try {
+      await holder.query("BEGIN");
+      const held = await holder.query(
+        "SELECT 1 FROM identity.operator_aps_code WHERE code_hash=sha256(convert_to($1,'UTF8')) FOR UPDATE",
+        [pair.code],
+      );
+      expect(held.rowCount).toBe(1);
+      const sent = Array.from({ length: 8 }, () => redeem(pair));
+      await vi.waitFor(
+        async () => {
+          const { rows } = await admin.query<{ n: number }>(
+            `SELECT count(*)::integer AS n FROM pg_stat_activity
+              WHERE usename=$1 AND state='active' AND wait_event_type='Lock'
+                AND query LIKE '%identity.operator_aps_code_redeem%'`,
+            [authLogin],
+          );
+          expect(rows[0]?.n).toBe(AUTH_POOL);
+        },
+        { timeout: 5_000, interval: 20 },
+      );
+      await holder.query("COMMIT");
+      answers = await Promise.all(sent);
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
     expect(answers.map((answer) => answer.status).sort()).toEqual([200, ...Array(7).fill(410)]);
     expect((await outcomes()).slice(before).sort()).toEqual([
       ...Array(7).fill("refused"),

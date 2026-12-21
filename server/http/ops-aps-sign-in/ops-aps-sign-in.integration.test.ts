@@ -106,14 +106,17 @@ type Reply = {
   body: string;
 };
 // node:http, not fetch: fetch adds Sec-Fetch-Mode: cors on its own.
-const send = (port: number, path: string, headers: Record<string, string>) =>
+const send = (port: number, path: string, headers: Record<string, string>, method = "GET") =>
   new Promise<Reply>((resolve, reject) => {
-    const req = httpRequest({ host: "127.0.0.1", port, path, headers, agent: false }, (res) => {
-      let body = "";
-      res.setEncoding("utf8");
-      res.on("data", (chunk: string) => (body += chunk));
-      res.on("end", () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body }));
-    });
+    const req = httpRequest(
+      { host: "127.0.0.1", port, path, method, headers, agent: false },
+      (res) => {
+        let body = "";
+        res.setEncoding("utf8");
+        res.on("data", (chunk: string) => (body += chunk));
+        res.on("end", () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body }));
+      },
+    );
     req.on("error", reject);
     req.end();
   });
@@ -191,7 +194,7 @@ describe("ops.aps-sign-in.get", () => {
     // A navigation learns no more: an error at the configured address, never a code.
     const navigated = await get(TOKENS.appAdmin, `?state=${STATE}`, everyone);
     expect(navigated.status).toBe(303);
-    expect(header(navigated, "location")).toBe(`${TARGET}?error=second_factor_required`);
+    expect(header(navigated, "location")).toBe(`${TARGET}?error=access_denied`);
   });
 
   it("403 from a network outside OPERATOR_ALLOWED_NETWORKS, and no code is issued (step 3)", async () => {
@@ -230,6 +233,8 @@ describe("ops.aps-sign-in.get", () => {
       expect(header(response, "cache-control")).toBe("no-store");
       expect(header(response, "referrer-policy")).toBe("no-referrer");
       expect(header(response, "x-content-type-options")).toBe("nosniff");
+      expect(header(response, "x-request-id")).toMatch(/^[0-9a-f-]{36}$/u);
+      expect(header(response, "connection")).toBe("close");
       expect(response.body).toBe("");
     };
     await back(null, "login_required");
@@ -241,7 +246,44 @@ describe("ops.aps-sign-in.get", () => {
     answer = async () => ({ status: "unauthenticated" });
     await back(TOKENS.operator, "login_required");
     answer = async () => ({ status: "forbidden" });
-    await back(TOKENS.operator, "second_factor_required");
+    await back(TOKENS.operator, "access_denied");
+  });
+
+  it("only a GET navigation is redirected", async () => {
+    reset();
+    const navigation = { "sec-fetch-mode": "navigate", "sec-fetch-site": "cross-site" };
+    for (const [method, extra] of [
+      ["HEAD", navigation],
+      ["POST", navigation],
+      ["GET", { "sec-fetch-mode": "cors" }],
+      ["HEAD", {}],
+    ] as const) {
+      const response = await send(open.port, `${PATH}?state=${STATE}`, extra, method);
+      expect(response.status, method).toBeGreaterThanOrEqual(400);
+      expect(header(response, "location"), method).toBeNull();
+    }
+    expect(issued).toEqual([]);
+  });
+
+  it("a redirected refusal does not extend the session, an issued code does", async () => {
+    reset();
+    const touched: string[] = [];
+    const tracked = await start("127.0.0.0/8", ENV, {
+      idle: {
+        check: async () => "active",
+        touch: (token) => void touched.push(token),
+        size: () => touched.length,
+      },
+    });
+    const navigate = () => get(TOKENS.operator, `?state=${STATE}`, tracked);
+    for (const status of ["forbidden", "unauthenticated"] as const) {
+      answer = async () => ({ status });
+      expect((await navigate()).status, status).toBe(303);
+      expect(touched, status).toEqual([]);
+    }
+    reset();
+    expect((await navigate()).status).toBe(303);
+    expect(touched).toEqual([TOKENS.operator]);
   });
 
   it("an idle session goes the same way, and only on a navigation", async () => {
@@ -288,7 +330,7 @@ describe("ops.aps-sign-in.get", () => {
     expect(issued).toEqual([]);
   });
 
-  it("401 before 404: without a session the configuration is not revealed", async () => {
+  it("without a session and an address it is 401, never 404", async () => {
     reset();
     expect((await get(null, `?state=${STATE}`, off)).status).toBe(401);
     liveUser = null;
@@ -343,6 +385,10 @@ describe("apsSignInRefusedLine", () => {
     ],
     [
       { DUCTURA_OPERATOR_EXCHANGE_TOKEN: "prekratka-tajna" },
+      line(["DUCTURA_OPERATOR_EXCHANGE_TOKEN"]),
+    ],
+    [
+      { DUCTURA_OPERATOR_EXCHANGE_TOKEN: `${TOKEN} s razmakom` },
       line(["DUCTURA_OPERATOR_EXCHANGE_TOKEN"]),
     ],
     [

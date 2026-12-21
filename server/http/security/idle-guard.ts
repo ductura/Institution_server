@@ -6,7 +6,7 @@ import { SESSION_IDLE_EXPIRED, type RouteContract } from "../../contracts/index.
 import type { IdleTracker } from "../../identity/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
-import { refuse, type Handler, type Route } from "../index.ts";
+import { isRefused, refuse, type Handler, type Route } from "../index.ts";
 
 /**
  * Routes a session reaches without the idle check: signing out must still end
@@ -38,8 +38,9 @@ function guarded({ handle, refusalRedirect }: Route, tracker: IdleTracker): Hand
       return refuse(response, status, code);
     }
     await handle(request, response, params);
-    // Only an accepted answer counts: a token the database refuses gets no entry.
-    if (response.statusCode < 400) tracker.touch(token);
+    // Only an accepted answer counts: a token the database refuses gets no entry,
+    // also when the refusal is a redirect.
+    if (response.statusCode < 400 && !isRefused(response)) tracker.touch(token);
   };
 }
 

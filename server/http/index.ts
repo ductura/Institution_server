@@ -190,7 +190,7 @@ export {
   apsSignInRefusedLine,
   createOpsApsSignInRoute,
 } from "./ops-aps-sign-in/index.ts";
-export type { RefusalRedirect } from "./operator-policy-layer.ts";
+export { isRefused, markRefused, type RefusalRedirect } from "./operator-policy-layer.ts";
 export {
   checkExchangeBody,
   createInternalOperatorSignInRoute,

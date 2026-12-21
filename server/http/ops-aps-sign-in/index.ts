@@ -24,6 +24,7 @@ import {
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
+  markRefused,
   OPERATOR_EXCHANGE_TOKEN_VARIABLE,
   operatorExchangeToken,
   reportServerError,
@@ -59,9 +60,11 @@ const isNavigation = (request: IncomingMessage): boolean => {
 };
 
 /**
- * An operator whose browser navigates here without a live session, or without
- * a recent use of the security key, is sent back to the configured address
- * with `error` and no code, so that the page there says what to do next. The
+ * An operator whose browser navigates here without a live session or a recent
+ * use of the security key, or whom the database refuses, is sent back to the
+ * configured address with `error` and no code, so that the page there says what
+ * to do next. It is a refusal like the bare one: it carries the request id,
+ * closes the connection and does not extend the session. The
  * target is the environment's alone; nothing of the request is echoed. Any
  * other request and path, and an unconfigured server, keep the bare refusal.
  */
@@ -75,7 +78,10 @@ export function apsSignInRefusalRedirect(
     if (!isNavigation(request) || response.headersSent) return false;
     const location = new URL(target);
     location.searchParams.set("error", reason);
+    markRefused(response);
+    requestIdOf(response);
     response.writeHead(303, {
+      connection: "close",
       location: location.href,
       "cache-control": "no-store",
       "referrer-policy": "no-referrer",
@@ -138,8 +144,9 @@ export function createOpsApsSignInRoute(options: OpsApsSignInOptions): Route {
     contract: opsApsSignInGet,
     refusalRedirect: redirect,
     async handle(request, response) {
-      // The session comes first: a caller without a live one learns nothing
-      // about whether the route is configured (401 before 404).
+      // The session comes before the configuration: without a live one the
+      // answer is 401, never 404. A navigation is redirected instead where an
+      // address is configured, so there the two cases do differ.
       const token = liveSessionTokenFromCookie(request.headers.cookie);
       if (token === undefined) {
         if (redirect(request, response, "login_required")) return;
@@ -168,10 +175,10 @@ export function createOpsApsSignInRoute(options: OpsApsSignInOptions): Route {
           case "unauthenticated":
             if (redirect(request, response, "login_required")) return;
             return sendProblem(response, 401, "unauthenticated");
-          // The pipeline let the account through as a listed operator, so what
-          // the database misses is a security key used in the last 15 minutes.
+          // The database refuses without a reason: usually an operator who is an
+          // application administrator too, whom a new confirmation cannot help.
           case "forbidden":
-            if (redirect(request, response, "second_factor_required")) return;
+            if (redirect(request, response, "access_denied")) return;
             return sendProblem(response, 403, "forbidden");
           case "invalid":
             return sendProblem(response, 422, "invalid_input");
