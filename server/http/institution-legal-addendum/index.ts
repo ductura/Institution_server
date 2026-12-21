@@ -6,7 +6,7 @@
 // institution.legal-addendum-decision.post) over the legal database's RPCs of
 // migrations 20261118170000_institution_addendum.sql and
 // 20261118180000_open_addendum_proposals.sql, and the institutions' names from
-// the main database (20261226410000_addendum_institution_labels.sql).
+// the main database (20261226530000_addendum_institution_labels.sql).
 //
 // Those RPCs trust the server for the institution, the actor and the decider's
 // kind, so this edge decides them, never the request: the reading and the

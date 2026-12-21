@@ -16,7 +16,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // 20261118180000) and approves or rejects them, except the caller's own
 // (403 forbidden; migration 20261118190000; `ownProposal` in the list says
 // which). The decision is final, so the list names each institution, from the
-// main database (app.addendum_institution_labels; migration 20261226410000).
+// main database (app.addendum_institution_labels; migration 20261226530000).
 // The text of a version is stored whole, with its SHA-256.
 
 /** The most open proposals one answer carries, those that cannot be shown among them. */

@@ -7,7 +7,7 @@
 // open proposals (migration 20261118180000_open_addendum_proposals.sql) are of
 // every institution, so their route lets in only who may decide them; what
 // those institutions are called is in the main database again (migration
-// 20261226410000_addendum_institution_labels.sql).
+// 20261226530000_addendum_institution_labels.sql).
 import type { WithActor } from "../index.ts";
 
 export type AddendumLanguage = "hr" | "en";
