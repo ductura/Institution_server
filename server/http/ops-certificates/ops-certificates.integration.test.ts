@@ -112,6 +112,44 @@ describe("ops.certificates.get", () => {
     });
   });
 
+  it("asks only the names of the server's configuration, whatever the request says", async () => {
+    const evil = "evil.example.invalid";
+    const asked: string[] = [];
+    const base = fakeNetwork();
+    const seen =
+      <T>(read: (name: string) => T) =>
+      (name: string): T => {
+        asked.push(name);
+        return read(name);
+      };
+    const server = await start({
+      addresses: seen(base.addresses),
+      mail: seen(base.mail),
+      nameservers: seen(base.nameservers),
+      txt: seen(base.txt),
+      handshake: seen(base.handshake),
+    });
+    const response = await get(server, PATH, {
+      cookie: `${COOKIE}; host=${evil}`,
+      forwarded: `host=${evil};proto=https`,
+      origin: `https://${evil}`,
+      referer: `https://${evil}/`,
+      "x-forwarded-host": evil,
+      "x-original-host": evil,
+    });
+    expect(response.status).toBe(200);
+    expect(new Set(asked)).toEqual(
+      new Set([
+        "ductura.org",
+        "www.ductura.org",
+        "app.example.invalid",
+        "_dmarc.ductura.org",
+        "zmail._domainkey.ductura.org",
+      ]),
+    );
+    expect(JSON.stringify(await response.json())).not.toContain(evil);
+  });
+
   it("keeps one answer for a minute, then asks again", async () => {
     let time = NOW.getTime();
     const handshake = vi.fn(fakeNetwork().handshake);

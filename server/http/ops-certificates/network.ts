@@ -6,10 +6,25 @@
 import { Resolver } from "node:dns/promises";
 import { connect } from "node:tls";
 
-import { failedHandshake, lookupOf, type Handshake, type Network } from "./rules.ts";
+import { failedHandshake, lookupOf, type Handshake, type Lookup, type Network } from "./rules.ts";
 
 /** How long one lookup try or one handshake may take. */
 const NETWORK_TIMEOUT_MS = 4000;
+/** How long one lookup may take with every try and every name server. */
+const LOOKUP_DEADLINE_MS = 10_000;
+
+/** The answer of one lookup, or no answer at the deadline. */
+async function lookup<T>(query: Promise<readonly T[]>): Promise<Lookup<T>> {
+  let timer: NodeJS.Timeout | undefined;
+  const deadline = new Promise<Lookup<T>>((resolve) => {
+    timer = setTimeout(() => resolve({ ok: false }), LOOKUP_DEADLINE_MS);
+  });
+  try {
+    return await Promise.race([lookupOf(query), deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function handshake(host: string): Promise<Handshake> {
   return new Promise((resolve) => {
@@ -34,16 +49,16 @@ export function createNetwork(): Network {
   return {
     async addresses(name) {
       const [four, six] = await Promise.all([
-        lookupOf(resolver.resolve4(name)),
-        lookupOf(resolver.resolve6(name)),
+        lookup(resolver.resolve4(name)),
+        lookup(resolver.resolve6(name)),
       ]);
       if (!four.ok || !six.ok) return { ok: false };
       return { ok: true, records: [...four.records, ...six.records] };
     },
-    mail: (name) => lookupOf(resolver.resolveMx(name)),
-    nameservers: (name) => lookupOf(resolver.resolveNs(name)),
+    mail: (name) => lookup(resolver.resolveMx(name)),
+    nameservers: (name) => lookup(resolver.resolveNs(name)),
     async txt(name) {
-      const found = await lookupOf(resolver.resolveTxt(name));
+      const found = await lookup(resolver.resolveTxt(name));
       return found.ok ? { ok: true, records: found.records.map((r) => r.join("")) } : found;
     },
     handshake,

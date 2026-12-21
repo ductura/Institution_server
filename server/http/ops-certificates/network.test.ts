@@ -14,12 +14,14 @@ const dns = vi.hoisted(() => ({
   resolveTxt: vi.fn(),
 }));
 const connect = vi.hoisted(() => vi.fn());
+const resolverOptions = vi.hoisted(() => vi.fn());
 // The names node gives are not camelCase, so they are passed as strings.
 vi.mock("node:dns/promises", () =>
   Object.fromEntries([
     [
       "Resolver",
-      vi.fn(function resolver() {
+      vi.fn(function resolver(options: unknown) {
+        resolverOptions(options);
         return dns;
       }),
     ],
@@ -93,5 +95,33 @@ describe("the lookups", () => {
     const network = createNetwork();
     expect(await network.addresses(HOST)).toEqual({ ok: false });
     expect(await network.txt(HOST)).toEqual({ ok: false });
+  });
+
+  it("limits every try, and every lookup that never answers", async () => {
+    vi.useFakeTimers();
+    const network = createNetwork();
+    expect(resolverOptions).toHaveBeenCalledWith({ timeout: 4000, tries: 2 });
+    for (const query of Object.values(dns)) query.mockReturnValueOnce(new Promise(() => {}));
+    const answers = Promise.all([
+      network.addresses(HOST),
+      network.mail(HOST),
+      network.nameservers(HOST),
+      network.txt(HOST),
+    ]);
+    const settled = vi.fn();
+    void answers.then(settled);
+    await vi.advanceTimersByTimeAsync(9_999);
+    expect(settled).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(settled).toHaveBeenCalledWith(Array.from({ length: 4 }, () => ({ ok: false })));
+  });
+
+  it("leaves no timer behind an answer", async () => {
+    vi.useFakeTimers();
+    dns.resolveMx.mockResolvedValueOnce([]);
+    dns.resolveNs.mockRejectedValueOnce(failure("ESERVFAIL"));
+    const network = createNetwork();
+    await Promise.all([network.mail(HOST), network.nameservers(HOST)]);
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
