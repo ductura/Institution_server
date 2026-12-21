@@ -32,9 +32,11 @@ GRANT CREATE ON SCHEMA identity, app TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
 -- No UPDATE runs: the default fills the existing rows as the column is added,
--- so the append-only trigger stays as it is.
+-- so the append-only trigger stays as it is. The table holds a few rows per
+-- institution, so the scan for the checks below is short.
 ALTER TABLE audit.institution_onboarding_event
   ADD COLUMN source text NOT NULL DEFAULT 'ops' CHECK (source IN ('ops', 'aps')),
+  -- squawk-ignore constraint-missing-not-valid
   ADD CONSTRAINT institution_onboarding_event_aps_creates
     CHECK (source = 'ops' OR kind = 'created');
 
