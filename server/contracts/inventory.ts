@@ -2559,6 +2559,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7598043037",
   },
+  "app/api/teacher/assignments/[assignmentId]/submission-ids/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/return-for-revision.ts",
+  },
   "app/api/teacher/assignments/[assignmentId]/returns-for-revision/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7598043037",

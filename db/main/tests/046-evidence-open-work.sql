@@ -152,6 +152,7 @@ SELECT bag_eq(
             ('app.return_work_for_revision(text,text,timestamp with time zone)'),
             ('app.return_work_for_revision(text,text,timestamp with time zone,uuid)'),
             ('app.submission_acceptance(text,uuid)'),
+            ('app.assignment_submission_ids(uuid)'),
             -- F4-NAS-R16-SRV: the revision due date of the open return of a work.
             ('app.read_work_revision_due(text)'),
             -- NF-S-TIM-DOK-SRV-2: the keys the evidence read policies compare with (a team's shared document).
