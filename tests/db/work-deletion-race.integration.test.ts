@@ -163,7 +163,7 @@ const stored = async (name: Student) =>
               (SELECT count(*)::int FROM evidence.team_document WHERE document_id = $1) AS links,
               (SELECT count(*)::int FROM evidence.submission_request WHERE document_id = $1) AS submissions,
               (SELECT count(*)::int FROM evidence.draft_trash
-                WHERE document_id = $1 AND restored_at IS NULL) AS live_trash,
+                WHERE document_id = $1 AND restored_at IS NULL) AS "liveTrash",
               ARRAY(SELECT kind FROM evidence.work_deletion_event
                      WHERE document_id = $1 ORDER BY kind) AS trail`,
       [documentOf(name)],
@@ -351,7 +351,7 @@ describe("the submission of a draft and its trash", () => {
     expect([submission, outcome]).toEqual(["requested", "submitted"]);
     expect(await stored("submitTrash")).toMatchObject({
       submissions: 1,
-      live_trash: 0,
+      liveTrash: 0,
       trail: [],
     });
   });
@@ -365,7 +365,7 @@ describe("the submission of a draft and its trash", () => {
     expect([outcome, submission]).toEqual(["trashed", "requested"]);
     expect(await stored("trashSubmit")).toMatchObject({
       submissions: 1,
-      live_trash: 0,
+      liveTrash: 0,
       trail: ["draft_restored", "draft_trashed"],
     });
   });
