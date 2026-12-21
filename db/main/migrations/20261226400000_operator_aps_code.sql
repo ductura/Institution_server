@@ -58,6 +58,8 @@ REVOKE ALL ON identity.operator_aps_code FROM PUBLIC, ductus_app, ductus_auth;
 
 -- The confirmation in force for a session, as app.operator_session_state()
 -- reads it: this session, its institution, the account's own unrevoked key.
+-- Only a security key counts, and only for 15 minutes after it was used,
+-- whatever expiry the row carries.
 CREATE FUNCTION identity.operator_aps_confirmation(p_session identity.session, p_now timestamptz)
 RETURNS TABLE (confirmed_at timestamptz, expires_at timestamptz)
 LANGUAGE sql STABLE SET search_path = ''
@@ -65,7 +67,9 @@ AS $$
   SELECT f.confirmed_at, f.expires_at
     FROM identity.session_webauthn_confirmation f
     JOIN identity.webauthn_credential c ON c.id = f.credential_id
-   WHERE f.session_id = p_session.id AND f.confirmed_at <= p_now AND f.expires_at > p_now
+   WHERE f.session_id = p_session.id AND f.factor_kind = 'webauthn'
+     AND f.confirmed_at <= p_now AND f.confirmed_at > p_now - interval '15 minutes'
+     AND f.expires_at > p_now
      AND f.institution_id = p_session.institution_id
      AND c.user_id = p_session.user_id AND c.institution_id = p_session.institution_id
      AND c.revoked_at IS NULL
