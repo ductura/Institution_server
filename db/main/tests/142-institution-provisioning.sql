@@ -9,7 +9,7 @@ SET LOCAL lc_messages TO 'C';
 GRANT USAGE ON SCHEMA public TO ductus_app, ductus_worker, ductus_retention, ductus_auth, ductus_migrator;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO ductus_app, ductus_worker, ductus_retention, ductus_auth, ductus_migrator;
 
-SELECT plan(43);
+SELECT plan(45);
 
 -- The answer of p_sql run as p_role (with p_token as the session, if any):
 -- its text, or the SQLSTATE and message of the refusal.
@@ -142,7 +142,21 @@ SELECT is(pg_temp.as_role('ductus_app', 'SELECT institution_slug FROM app.my_acc
 SELECT is(pg_temp.as_role('ductus_app',
   'SELECT concat_ws(''|'', institution_slug, institution_display_name, display_name, array_to_string(roles, '',''))
      FROM app.my_account()', 'prprprprprprprprprprprprprprprprprprprprpr1'),
-  'pr-a|Fakultet A (test)|Ana Primjer|student', 'a fresh account reads its institution, name and the student role');
+  'pr-a|Fakultet A (test)|Ana Primjer|', 'a fresh account reads its institution and name, and no role (ARH-B1b: no default student)');
+SELECT is(pg_temp.as_role('ductus_app', 'SELECT cardinality(roles)::text FROM app.my_account()',
+                          'prprprprprprprprprprprprprprprprprprprprpr1'),
+          '0', 'a person with no role reads an empty list, not NULL');
+INSERT INTO institution.course (institution_id, name, academic_year, ai_policy, created_by)
+SELECT u.institution_id, 'Kolegij (test)', '2026/2027', 'prohibited', u.id FROM identity.user_account u WHERE u.oidc_subject = 'sub-pr-ana';
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+SELECT c.id, u.institution_id, u.id, 'student' FROM identity.user_account u
+  JOIN institution.course c ON c.institution_id = u.institution_id AND c.name = 'Kolegij (test)'
+ WHERE u.oidc_subject = 'sub-pr-ana';
+SELECT is(pg_temp.as_role('ductus_app', 'SELECT array_to_string(roles, '','') FROM app.my_account()',
+                          'prprprprprprprprprprprprprprprprprprprprpr1'),
+          'student', 'an open student membership of a course reads the student role');
+UPDATE institution.course_member SET member_to = member_from WHERE role = 'student'
+   AND user_id = (SELECT id FROM identity.user_account WHERE oidc_subject = 'sub-pr-ana');
 INSERT INTO institution.institution_role (institution_id, user_id, role, confirmed_by, confirmed_at)
 SELECT u.institution_id, u.id, 'teacher', u.id, now() FROM identity.user_account u WHERE u.oidc_subject = 'sub-pr-ana';
 INSERT INTO institution.institution_role (institution_id, user_id, role, confirmed_by, confirmed_at, revoked_at)

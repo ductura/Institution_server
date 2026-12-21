@@ -21,7 +21,10 @@
 //     "Može iznimka."). Nothing else about that status is let through;
 //   - a widening in APPROVED_WIDENINGS: exactly one named const appended to
 //     one named anyOf of one route's response, and nothing else there
-//     (contracts:major of @ductura/contracts 6.0.0, Ductus#2074 c.7859574659).
+//     (contracts:major of @ductura/contracts 6.0.0, Ductus#2074 c.7859574659);
+//   - a relaxation in APPROVED_RELAXATIONS: exactly one named bound removed
+//     from one named schema of one route's response, and nothing else there
+//     (ARH-B1b, owner's decision O5: GET /api/v1/me roles may be empty).
 // Nothing is inferred about anyOf, format or bounds: any change there is reported.
 type Obj = Record<string, unknown>;
 type Direction = "request" | "response";
@@ -404,6 +407,51 @@ function withApprovedWidening(at: string, a: unknown, b: unknown): unknown {
   return result;
 }
 
+/**
+ * Response bounds the owner let go: the route, the path of the schema in the
+ * operation, and the one keyword with its old value that `after` drops.
+ * ARH-B1b (plan ARHITEKTURA-ULOGA, ductura/.github#232; owner's decision O5 of
+ * 21 December 2026): a person with no role reads an empty roles list, not the
+ * default student, so roles loses minItems 1. The front (ARH-B1a) shows the
+ * unconfirmed screen for it.
+ */
+const APPROVED_RELAXATIONS: readonly {
+  at: string;
+  path: readonly string[];
+  keyword: string;
+  was: unknown;
+}[] = [
+  {
+    at: "GET /api/v1/me",
+    path: ["responses", "200", "content", "application/json", "schema", "properties", "roles"],
+    keyword: "minItems",
+    was: 1,
+  },
+];
+
+/**
+ * An operation of `before` with each APPROVED_RELAXATIONS entry of route `at`
+ * applied: only where the schema in `after` is the schema in `before` without
+ * that one keyword, and nothing else at that path differs.
+ */
+function withApprovedRelaxation(at: string, a: unknown, b: unknown): unknown {
+  let result = a;
+  for (const entry of APPROVED_RELAXATIONS) {
+    if (entry.at !== at) continue;
+    const sa = entry.path.reduce<unknown>((v, k) => own(obj(v), k), result);
+    const sb = entry.path.reduce<unknown>((v, k) => own(obj(v), k), b);
+    if (!isObj(sa) || !isObj(sb) || canonical(own(sa, entry.keyword)) !== canonical(entry.was))
+      continue;
+    const relaxed = Object.fromEntries(Object.entries(sa).filter(([k]) => k !== entry.keyword));
+    if (canonical(relaxed) !== canonical(sb)) continue;
+    const copy = structuredClone(result) as Obj;
+    const parent = entry.path.slice(0, -1).reduce<Obj>((v, k) => obj(own(v, k)), copy);
+    parent[entry.path.at(-1)!] = relaxed;
+    result = copy;
+  }
+  return result;
+}
+
 /** Two OpenAPI objects (operation, response, media type ...); annotations are skipped. */
 function node(
   r: Report,
@@ -450,9 +498,9 @@ function paths(r: Report, a: Obj, b: Obj): void {
       const at = `${method.toUpperCase()} ${path}`;
       if (!has(ib, method)) r.add(at, [], "route removed");
       else {
-        const base = withApprovedWidening(
+        const base = withApprovedRelaxation(
           at,
-          withSecondFactorRefusal(ia[method], ib[method]),
+          withApprovedWidening(at, withSecondFactorRefusal(ia[method], ib[method]), ib[method]),
           ib[method],
         );
         node(r, at, [], base, ib[method], "request");
