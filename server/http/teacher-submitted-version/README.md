@@ -4,6 +4,8 @@
 
 `GET /api/v1/teacher/works/{documentId}/submitted-versions/{revision}` (`teacher.work.submitted-version.get`): nastavnik kolegija čita predanu reviziju rada studenta. Ruta `work.version.get` ostaje nepromijenjena.
 
+Revizija koja nije živa predaja je 404 `not_found` s poljem `reason: "revision_not_submitted"`, ali samo za pozivatelja koji smije čitati rad. Bez prava, za nepostojeći rad i za neispravan ID odgovor je 404 bez polja `reason`, pa ne otkriva postoji li rad (C-23). Novi kod ili status lomio bi v1 (`pnpm contracts:breaking`), kao kod `mentorship.requests.post`.
+
 ## Tko ga zove
 
 `server/server.ts` montira rutu; poziva je stranica „Što je student predao”.
