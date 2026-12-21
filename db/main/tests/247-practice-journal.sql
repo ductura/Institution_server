@@ -176,6 +176,17 @@ UPDATE institution.mentorship SET ended_at = now() WHERE id = pg_temp.id('ms1');
 SELECT is(pg_temp.add('ana', pg_temp.pl(), -2, '2', 'Nakon kraja.'), 'ZD409: placement closed', 'an ended mentorship closes the practice');
 SELECT is(pg_temp.ask('ana', format('SELECT count(*) FROM app.practice_entries(%L::uuid)', pg_temp.pl())), '4', 'the student still reads the journal');
 
+-- 7a. ARH-S1 (decision O6): a former mentor keeps no part, as in institution.work_relation.
+-- Marko's teacher role is in force again, so only the ended mentorship refuses him.
+UPDATE institution.institution_role SET revoked_at = NULL
+ WHERE user_id = pg_temp.id('marko') AND role = 'teacher';
+SELECT is(pg_temp.ask('marko', 'SELECT count(*) FROM app.practice_placements()'), '1', 'a former mentor lists only the practice of his open mentorship (ms5)');
+SELECT is(pg_temp.ask('marko', format('SELECT count(*) FROM app.practice_placements() WHERE placement_id = %L::uuid', pg_temp.pl())), '0', 'not the practice of the ended mentorship');
+SELECT is(pg_temp.ask('marko', format('SELECT count(*) FROM app.practice_entries(%L::uuid)', pg_temp.pl())), 'ZD404: not found', 'a former mentor reads no entries');
+SELECT is(pg_temp.ask('marko', format('SELECT count(*) FROM app.practice_signoffs(%L::uuid)', pg_temp.pl())), 'ZD404: not found', 'a former mentor reads no signatures');
+SELECT is(pg_temp.sign('marko', pg_temp.pl(), -1), 'ZD404: not found', 'a former mentor signs nothing');
+SELECT is(pg_temp.ask('ana', format('SELECT count(*) FROM app.practice_signoffs(%L::uuid)', pg_temp.pl())) <> 'ZD404: not found', true, 'the student still reads the signatures');
+
 SELECT is(pg_temp.ask_as('ductus_identity', 'anon', 'UPDATE institution.practice_entry SET hours = 1'), 'ZD409: conflict', 'UPDATE of an entry is refused');
 SELECT is(pg_temp.ask_as('ductus_identity', 'anon', 'DELETE FROM institution.practice_entry'), 'ZD409: conflict', 'DELETE of an entry is refused');
 SELECT is(pg_temp.ask_as('ductus_identity', 'anon', 'TRUNCATE institution.practice_entry'), 'ZD409: conflict', 'TRUNCATE of the entries is refused');
