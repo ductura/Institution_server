@@ -1,6 +1,7 @@
 -- ARH-D4: a teacher of the course who was a student of it before reads and
 -- decides the peer reviews of the course as any teacher of it, but not those of
--- their own work, nor of the shared document of a team they are or were in.
+-- their own work, nor of the shared document of a team they are or were in; a
+-- review they wrote themselves they read, and another teacher decides it.
 -- Invented data only (fixtures/peer-review.inc). "x" is the student who becomes a
 -- teacher, "t" the holder of the document of the team x was in, "o" another author.
 BEGIN;
@@ -39,6 +40,10 @@ BEGIN
 END
 $$;
 SELECT is(pg_temp.review_of(role), 'ok', 'the review of the work of ' || role || ' is submitted') FROM (VALUES ('x'), ('t'), ('o')) AS v (role);
+
+-- x reviews as well, a work of someone else: {rown}.
+SELECT is(pg_temp.review(pg_temp.who('x'), pg_temp.task(pg_temp.who('x')), pg_temp.good_review(), 'Moj osvrt'), 'ok', 'x submits a review');
+INSERT INTO ref SELECT 'rown', a.id::text FROM institution.peer_review_attempt a WHERE a.task_id = pg_temp.task(pg_temp.who('x'));
 
 -- x was in the team whose shared document t holds, left it, left the course and now teaches it.
 INSERT INTO institution.work_team (id, institution_id, assignment_id, created_by)
@@ -92,6 +97,14 @@ SELECT is(pg_temp.msg(pg_temp.who('x'), format('SELECT app.withdraw_peer_review(
   'x does not withdraw the review of ' || r) FROM (VALUES ('x'), ('t')) AS v (r);
 SELECT is(pg_temp.msg(pg_temp.who('x'), $$ SELECT app.withdraw_peer_review({z1}, {ro}, 'Razlog') $$), 'ok', 'x withdraws the review of another work');
 SELECT is(pg_temp.msg('vesna', $$ SELECT app.withdraw_peer_review({z1}, {rx}, 'Razlog') $$), 'ok', 'Vesna withdraws the one of x');
+
+-- The review x wrote: read, never decided.
+SELECT is(pg_temp.ask(pg_temp.who('x'), 'SELECT general FROM app.peer_review_detail({z1}, {rown})'), 'Moj osvrt', 'x reads the review they wrote');
+SELECT is(pg_temp.msg(pg_temp.who('x'), format('SELECT app.moderate_peer_review({z1}, {rown}, %L, %L)', a, w)), 'ZD404: not found',
+  'x does not ' || a || ' it') FROM (VALUES ('approve', NULL), ('return', 'Dopuni')) AS d (a, w);
+SELECT is(pg_temp.msg('vesna', $$ SELECT app.moderate_peer_review({z1}, {rown}, 'approve', NULL) $$), 'ok', 'Vesna approves it');
+SELECT is(pg_temp.msg(pg_temp.who('x'), $$ SELECT app.withdraw_peer_review({z1}, {rown}, 'Razlog') $$), 'ZD404: not found', 'x does not withdraw it');
+SELECT is(pg_temp.msg('vesna', $$ SELECT app.withdraw_peer_review({z1}, {rown}, 'Razlog') $$), 'ok', 'Vesna does');
 
 SELECT * FROM finish();
 ROLLBACK;

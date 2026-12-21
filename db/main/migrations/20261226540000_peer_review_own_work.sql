@@ -1,14 +1,16 @@
 -- migrate:up
 -- ARH-D4: a teacher of a course who was a student of it before is a teacher of
 -- its peer reviews like any other, except those of their own work: one they
--- wrote themselves, or the shared document of a team they are or were in. An
--- author never learns who reviewed them, also after becoming a teacher.
+-- wrote themselves, or the shared document of a team they are or were in. Those
+-- are not shown to them and are left to the other teachers.
 --
 --   institution.actor_own_work   is the work of this student the actor's own?
 --   peer_review_overview (and _v2, which reads it), peer_review_detail,
 --   moderate_peer_review, withdraw_peer_review and the usefulness rows of
 --   peer_review_calibration_overview
 --   leave the reviews of such a work out; a review named by its id is not found.
+-- A review the teacher wrote as a student is read as any other, but approved,
+-- returned and withdrawn only by another teacher (not found, as above).
 -- Signatures, owners and grants are unchanged.
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA institution, app TO ductus_identity;
@@ -66,6 +68,7 @@ BEGIN
        SELECT 1 FROM institution.peer_review r
          JOIN institution.peer_review_allocation a ON a.id = r.task_id
         WHERE r.id = p_review_id AND r.assignment_id = p_assignment_id AND r.institution_id = v_ctx.o_institution_id
+          AND a.reviewer_id <> v_ctx.o_user_id
           AND NOT institution.actor_own_work(p_assignment_id, a.author_id)) THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
@@ -123,7 +126,7 @@ BEGIN
    WHERE x.id = p_review_id AND x.assignment_id = p_assignment_id AND x.institution_id = v_ctx.o_institution_id;
   SELECT r.due_at INTO v_due FROM institution.peer_review_round r
     JOIN institution.peer_review_allocation a ON a.round_id = r.id
-   WHERE a.id = v_attempt.task_id AND r.moderated
+   WHERE a.id = v_attempt.task_id AND r.moderated AND a.reviewer_id <> v_ctx.o_user_id
      AND NOT institution.actor_own_work(p_assignment_id, a.author_id)
      AND EXISTS (SELECT 1 FROM app.peer_review_submitted(p_assignment_id) w WHERE w.submission_id = a.author_work_ref);
   IF v_due IS NULL THEN RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404'; END IF;
