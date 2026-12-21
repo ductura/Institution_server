@@ -5103,6 +5103,12 @@ const SESSION_ROUTES = {
     body: () => ({ resolution: "kept", targetCourseId: null }),
     live: 403,
   },
+  // ARH-D4: a live session without a confirmed administrator role gets 403.
+  "institution.admin-course-handover.post": {
+    path: `/api/v1/institution/admin/courses/${randomUUID()}/handover`,
+    body: () => ({ holderId: randomUUID() }),
+    live: 403,
+  },
   // NF-A-NOVA-GODINA-SRV: a live session without a confirmed administrator role gets 403.
   "institution.admin-year-opening-preview.post": {
     path: "/api/v1/institution/admin/year-openings/preview",

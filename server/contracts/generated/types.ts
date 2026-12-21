@@ -449,6 +449,13 @@ export type Operations = {
     success: { status: 200; body: { "entries": ({ "at": string; "actorRole": "institution_admin" | "registry_clerk" | "operator"; "action": "role_confirmed" | "role_revoked" | "rule_published" | "threshold_changed" | "hold_placed" | "hold_released" | "export_requested" | "export_approved"; "subjectRole": "teacher" | "institution_admin" | "network_engineer" | "registry_clerk" | null; "outcome": "completed"; "actorName": string | null })[]; "page": number; "pageSize": 50; "total": number }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
+  "institution.admin-course-handover.post": {
+    params: { "courseId": string };
+    query: undefined;
+    body: { "holderId": string };
+    success: { status: 200; body: { "courseId": string; "holderId": string; "handedOver": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "unavailable";
+  };
   "institution.admin-course-opening-resolution.post": {
     params: { "courseId": string };
     query: undefined;

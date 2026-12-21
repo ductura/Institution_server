@@ -247,6 +247,7 @@ export {
 } from "./assignment-copy/index.ts";
 export { createCourseCopyRoute, createCourseCopyRouteFor } from "./course-copy/index.ts";
 export {
+  createAdminCourseHandoverRoute,
   createAdminCourseOpeningResolutionRoute,
   createAdminCourseOpeningsRoute,
   createCourseOpeningRoutes,

@@ -329,10 +329,52 @@ export const adminYearOpeningsPost = defineRoute({
   ],
 });
 
+// ARH-D4 (plan ARHITEKTURA-ULOGA, decision O8): the institution's administrator hands a course of
+// their institution over to another of its teachers. The old holder's teacher membership of the
+// course and of its groups ends in the same transaction. Database: institution.hand_over_course
+// (20261224320000, 20261226370000).
+
+export const CourseHandoverInput = closed({ holderId: AnyCaseUuid });
+
+export const adminCourseHandoverPost = defineRoute({
+  id: "institution.admin-course-handover.post",
+  method: "POST",
+  path: "/api/v1/institution/admin/courses/{courseId}/handover",
+  inventory: "app/api/institution/admin/courses/[courseId]/handover/route.ts",
+  access: "institution_admin",
+  summary:
+    "A confirmed administrator hands a course of their institution over to another teacher of it, exactly {holderId}, at most 1 KiB. The new holder must be a confirmed teacher of the institution and an open teacher member of the course, and not the administrator themself (422). In one transaction the open holder is closed, the new one opened, the old holder's teacher membership of the course and of its groups ends and the handover is in the audit trail. The holder already holding the course answers handedOver false and writes nothing. A course of another institution, an unknown and a malformed id are the same 404. Anyone who is not a confirmed administrator is 403. Success follows the database commit.",
+  request: {
+    params: closed({ courseId: Type.String({ minLength: 1 }) }),
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: CourseHandoverInput,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the course, its holder and whether it changed hands",
+      body: closed({ courseId: LowerUuid, holderId: LowerUuid, handedOver: Type.Boolean() }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const courseOpeningRoutes = [
   teacherCourseOpeningsPost,
   adminCourseOpeningsGet,
   adminCourseOpeningResolutionPost,
   adminYearOpeningPreviewPost,
   adminYearOpeningsPost,
+  adminCourseHandoverPost,
 ] as const;

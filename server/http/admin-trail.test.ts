@@ -131,6 +131,17 @@ describe("withAdminTrail", () => {
     expect(records()[0]).toMatchObject({ fields: { action: "assign_student_teacher_roles" } });
   });
 
+  it("ARH-D4: records a course handover as manage_courses_and_members", async () => {
+    const { call, records } = await serve({
+      id: "institution.admin-course-handover.post",
+      status: 200,
+    });
+    expect((await call(COOKIE)).status).toBe(200);
+    expect(records()[0]).toMatchObject({
+      fields: { action: "manage_courses_and_members", outcome: "succeeded" },
+    });
+  });
+
   it.each([403, 404, 409, 422])("writes no record for a refused attempt (%i)", async (status) => {
     const { call, handler, records } = await serve({ status });
     expect((await call(COOKIE)).status).toBe(status);

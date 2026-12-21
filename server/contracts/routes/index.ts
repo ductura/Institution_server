@@ -775,9 +775,11 @@ export {
 export { AssignmentCopyInput, assignmentCopyRoutes } from "./assignment-copy.ts";
 export { CourseAssignmentsCopyInput, courseCopyRoutes } from "./course-copy.ts";
 export {
+  adminCourseHandoverPost,
   adminCourseOpeningResolutionPost,
   adminCourseOpeningsGet,
   COURSE_OPENINGS_PAGE,
+  CourseHandoverInput,
   CourseOpeningInput,
   CourseOpeningResolutionInput,
   courseOpeningRoutes,
