@@ -74,6 +74,8 @@ export const teacherCommentBankUsageGet = defineRoute({
   access: "teacher",
   summary:
     "How often each entry of the caller's comment bank was used, the most used first (then the latest use, then the oldest entry): {id, useCount, lastUsedAt}. Only the caller's own entries; an entry never used has 0 and null. No one else, a student included, reads it.",
+  description:
+    "The entries are the ones teacher.comment-bank.get lists, so an entry a co-teacher shares is among them. Every count is the caller's own: what others used is never in it.",
   request: {},
   responses: [
     {
@@ -93,6 +95,8 @@ export const teacherCommentBankUsePost = defineRoute({
   access: "teacher",
   summary:
     "Counts one use of an entry of the caller's comment bank, after a comment made from it was added; no body. Answers the new count and the minute of this use. Another teacher's entry and one that is not there answer 404.",
+  description:
+    "An entry a co-teacher shares with a course both teach can be used too. The use is counted for the caller alone and does not change the owner's count.",
   request: { params: closed({ entryId: Uuid }) },
   responses: [{ status: 200, description: "the entry's count", body: TemplateUsage }],
   errors: [...MUTATION_GUARD, ...READ_ERRORS],

@@ -48,6 +48,53 @@ describe("teacher editor state on the dev fake server", () => {
     expect((await send(state, unknown, { method: "POST", headers: write })).status).toBe(404);
   });
 
+  it("shares a bank entry with the co-teachers of one course, and keeps each person's own count", async () => {
+    const state = createState();
+    const owner = { ...(await signIn(state, "nastavnik")), ...ORIGIN };
+    const other = { ...(await signIn(state, "nastavnik-2")), ...ORIGIN };
+    const entry = { text: "Izmišljeno: navedite izvor.", kind: "sugg" };
+    const add = (body: object) =>
+      send(state, BANK, { method: "POST", headers: owner, body: { ...entry, ...body } });
+    const bankOf = async (headers: Record<string, string>) => {
+      const answer = await send(state, BANK, { headers });
+      expect(contractProblems("teacher.comment-bank.get", answer)).toEqual([]);
+      return (
+        answer.json as { entries: { id: string; mine: boolean; sharedCourseId: string | null }[] }
+      ).entries.map((e) => [e.id, e.mine, e.sharedCourseId]);
+    };
+    const priv = ((await add({})).json as { id: string }).id;
+    const shared = ((await add({ sharedCourseId: IDS.course })).json as { id: string }).id;
+    const put = (headers: Record<string, string>, body: object) =>
+      send(state, `${BANK}/${shared}`, { method: "PUT", headers, body: { ...entry, ...body } });
+
+    expect(await bankOf(owner)).toEqual([
+      [priv, true, null],
+      [shared, true, IDS.course],
+    ]);
+    expect(await bankOf(other)).toEqual([[shared, false, IDS.course]]);
+    expect((await put(other, {})).status).toBe(404);
+    expect(
+      (await send(state, `${BANK}/${shared}`, { method: "DELETE", headers: other })).status,
+    ).toBe(404);
+
+    const use = async (headers: Record<string, string>, id: string) =>
+      send(state, `${BANK}/${id}/uses`, { method: "POST", headers });
+    expect((await use(other, shared)).json).toMatchObject({ useCount: 1 });
+    expect((await use(other, shared)).json).toMatchObject({ useCount: 2 });
+    expect((await use(owner, shared)).json).toMatchObject({ useCount: 1 });
+    expect((await use(other, priv)).status).toBe(404);
+
+    expect((await put(owner, {})).status).toBe(204);
+    expect(await bankOf(other)).toEqual([[shared, false, IDS.course]]);
+    expect((await put(owner, { sharedCourseId: null })).status).toBe(204);
+    expect(await bankOf(other)).toEqual([]);
+    expect((await use(other, shared)).status).toBe(404);
+
+    const unknown = "c1700000-0000-4000-8000-0000000000ff";
+    expect((await put(owner, { sharedCourseId: unknown })).status).toBe(422);
+    expect((await add({ sharedCourseId: unknown })).status).toBe(422);
+  });
+
   it("follows a plan item from response to decision to response, and refuses another order", async () => {
     const state = createState();
     const student = await signIn(state, "student");

@@ -15,6 +15,7 @@ const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "A".repeat(43);
 const ID = "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e01";
 const ID2 = "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e02";
+const COURSE = "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e0c";
 const AT = new Date("2026-11-21T09:00:00.000Z");
 const ANCHOR = { nodeId: ID, quote: "odlomak", prefix: "", suffix: "", startHint: 0, endHint: 7 };
 
@@ -259,9 +260,20 @@ it("serves the comment bank: list, save, delete; the text rules apply", async ()
         body: "Navedite izvor.",
         label: "Izvor",
         category: "citation",
+        sharedCourseId: null,
+        mine: true,
         createdAt: AT,
       },
-      { templateId: ID2, kind: "q", body: "Zašto?", label: null, category: null, createdAt: AT },
+      {
+        templateId: ID2,
+        kind: "q",
+        body: "Zašto?",
+        label: null,
+        category: null,
+        sharedCourseId: COURSE,
+        mine: false,
+        createdAt: AT,
+      },
     ),
   );
   const listed = await fetch(`${base()}/teacher/comment-bank`, { headers: cookie });
@@ -273,6 +285,8 @@ it("serves the comment bank: list, save, delete; the text rules apply", async ()
         text: "Navedite izvor.",
         label: "Izvor",
         category: "citation",
+        sharedCourseId: null,
+        mine: true,
         createdAt: AT.toISOString(),
       },
       {
@@ -281,6 +295,8 @@ it("serves the comment bank: list, save, delete; the text rules apply", async ()
         text: "Zašto?",
         label: null,
         category: null,
+        sharedCourseId: COURSE,
+        mine: false,
         createdAt: AT.toISOString(),
       },
     ],
@@ -358,6 +374,36 @@ it("replaces a bank entry: the body goes to the database, the answer is 204, ano
   expect(
     (await send("PUT", `/teacher/comment-bank/${ID}`, { text: "T.", kind: "q", label: "" })).status,
   ).toBe(422);
+  expect(query.mock.calls.length).toBe(before);
+});
+
+it("shares a bank entry with a course, ends the sharing on null, and leaves it alone when omitted", async () => {
+  const entry = { text: "T.", kind: "q" };
+  const put = (extra: object) => send("PUT", `/teacher/comment-bank/${ID}`, { ...entry, ...extra });
+  query.mockResolvedValueOnce(rows({ id: ID, createdAt: AT }));
+  expect(
+    (await send("POST", "/teacher/comment-bank", { ...entry, sharedCourseId: COURSE })).status,
+  ).toBe(201);
+  expect(query.mock.calls.at(-1)![1]).toEqual(["T.", "q", null, null, COURSE]);
+  for (const sharedCourseId of [COURSE, null]) {
+    query.mockResolvedValueOnce(rows({}));
+    expect((await put({ sharedCourseId })).status).toBe(204);
+    expect(query.mock.calls.at(-1)![1]).toEqual([ID, "T.", "q", null, null, sharedCourseId]);
+  }
+  // Without the field the call has no course argument at all, so an older client changes nothing.
+  query.mockResolvedValueOnce(rows({}));
+  expect((await put({})).status).toBe(204);
+  expect(query.mock.calls.at(-1)![1]).toEqual([ID, "T.", "q", null, null]);
+  // The database refuses a course the caller does not teach.
+  query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD422" }));
+  expect((await put({ sharedCourseId: COURSE })).status).toBe(422);
+  const before = query.mock.calls.length;
+  for (const sharedCourseId of ["nije-id", "", 7]) {
+    expect((await put({ sharedCourseId })).status).toBe(422);
+    expect((await send("POST", "/teacher/comment-bank", { ...entry, sharedCourseId })).status).toBe(
+      422,
+    );
+  }
   expect(query.mock.calls.length).toBe(before);
 });
 

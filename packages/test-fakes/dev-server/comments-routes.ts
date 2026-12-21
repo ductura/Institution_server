@@ -3,8 +3,9 @@
 // teacher's saved comments and the revision a teacher last reviewed. The real
 // rules, the 500 and 200 bounds and the refusals are collaboration.*_draft,
 // publish_comments, the comment templates and mark_work_reviewed in PostgreSQL.
-// This fake keeps the same separation (a draft and a bank entry are their
-// author's alone, a student has no route to either). The structured route
+// This fake keeps the same separation (a draft is its author's alone, a bank entry
+// too unless its author shares it with the co-teachers of a course; a student has
+// no route to either). The structured route
 // uses the two submitted snapshots the fake stores instead of replaying evidence.
 import {
   blocksOf,
@@ -14,7 +15,7 @@ import {
 } from "../../../server/evidence/index.ts";
 
 import type { Handlers } from "./server.ts";
-import { readerOf, type State } from "./state.ts";
+import { readerOf, teachesCourse, type Account, type State } from "./state.ts";
 
 type Draft = {
   readonly threadId: string;
@@ -33,6 +34,9 @@ export type BankEntry = {
   readonly kind: "must" | "sugg" | "q" | "praise";
   readonly text: string;
   readonly label: string | null;
+  readonly category: "structure" | "citation" | "language" | "content" | null;
+  /** ARH-E7-SRV: the course whose other teachers see the entry too; null for a private one. */
+  readonly sharedCourseId: string | null;
   readonly createdAt: string;
 };
 
@@ -73,6 +77,31 @@ export const bankOf = (state: State, accountId: string) => {
   if (one === undefined) all.set(accountId, (one = []));
   return one;
 };
+const teaches = (state: State, account: Account | undefined, courseId: string) =>
+  account !== undefined &&
+  state.courses.some((course) => course.id === courseId && teachesCourse(course, account));
+/**
+ * ARH-E7-SRV: the entries an account sees: its own first, then those a co-teacher shares with a
+ * course both still teach, oldest first, up to 200 together.
+ */
+export function visibleBankOf(
+  state: State,
+  account: Account,
+): (BankEntry & { readonly mine: boolean })[] {
+  const own = bankOf(state, account.id).map((entry) => ({ ...entry, mine: true }));
+  const shared = [...(BANKS.get(state) ?? [])]
+    .filter(([ownerId]) => ownerId !== account.id)
+    .flatMap(([ownerId, entries]) => {
+      const owner = state.accounts.find((a) => a.id === ownerId);
+      return entries.filter(
+        ({ sharedCourseId: course }) =>
+          course !== null && teaches(state, account, course) && teaches(state, owner, course),
+      );
+    })
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
+    .map((entry) => ({ ...entry, mine: false }));
+  return [...own, ...shared].slice(0, 200);
+}
 const reviewsOf = (state: State) => {
   let all = REVIEWS.get(state);
   if (all === undefined) REVIEWS.set(state, (all = new Map()));
@@ -223,18 +252,23 @@ export const COMMENTS_HANDLERS: Handlers = {
   },
   "teacher.comment-bank.get": ({ state, account }) => {
     if (account === null) return { error: "unauthorized" };
-    return { status: 200, body: { entries: [...bankOf(state, account.id)] } };
+    return { status: 200, body: { entries: visibleBankOf(state, account) } };
   },
   "teacher.comment-bank.post": ({ state, account, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (!account.roles.includes("teacher")) return { error: "not_found" };
     const bank = bankOf(state, account.id);
     if (body.text.trim() === "" || bank.length >= 200) return { error: "invalid_input" };
+    const sharedCourseId = body.sharedCourseId ?? null;
+    if (sharedCourseId !== null && !teaches(state, account, sharedCourseId))
+      return { error: "invalid_input" };
     const entry: BankEntry = {
       id: nextId(state),
       kind: body.kind,
       text: body.text,
       label: body.label ?? null,
+      category: body.category ?? null,
+      sharedCourseId,
       createdAt: now.toISOString(),
     };
     bank.push(entry);
@@ -247,7 +281,18 @@ export const COMMENTS_HANDLERS: Handlers = {
     if (at === -1) return { error: "not_found" };
     if (body.text.trim() === "" || (body.label ?? "x").trim() === "")
       return { error: "invalid_input" };
-    bank[at] = { ...bank[at]!, kind: body.kind, text: body.text, label: body.label ?? null };
+    const { sharedCourseId } = body;
+    if (sharedCourseId && !teaches(state, account, sharedCourseId))
+      return { error: "invalid_input" };
+    bank[at] = {
+      ...bank[at]!,
+      kind: body.kind,
+      text: body.text,
+      label: body.label ?? null,
+      category: body.category ?? null,
+      // An absent field leaves the sharing as it is.
+      ...(sharedCourseId === undefined ? {} : { sharedCourseId }),
+    };
     return { status: 204 };
   },
   "teacher.comment-bank.delete": ({ state, account, params }) => {

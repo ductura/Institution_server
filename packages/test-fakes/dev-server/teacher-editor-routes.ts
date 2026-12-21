@@ -9,9 +9,12 @@ import {
   REVISION_PLAN_STEPS_MAX,
 } from "../../../server/contracts/index.ts";
 
-import { bankOf } from "./comments-routes.ts";
+import { visibleBankOf } from "./comments-routes.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, type FakeRevisionPlan, type State } from "./state.ts";
+
+/** A use is counted for the one who made it: a co-teacher's never moves the owner's count. */
+const useKey = (accountId: string, entryId: string) => `${accountId}:${entryId}`;
 
 const minuteOf = (date: Date): string => `${date.toISOString().slice(0, 16)}:00.000Z`;
 
@@ -36,12 +39,15 @@ const shown = (plan: FakeRevisionPlan, linked = true) => ({
 export const TEACHER_EDITOR_HANDLERS: Handlers = {
   "teacher.comment-bank-usage.get": ({ state, account }) => {
     if (account === null) return { error: "unauthorized" };
-    const entries = bankOf(state, account.id).map((entry) => ({
-      id: entry.id,
-      useCount: state.commentBankUses.get(entry.id)?.useCount ?? 0,
-      lastUsedAt: state.commentBankUses.get(entry.id)?.lastUsedAt ?? null,
-      createdAt: entry.createdAt,
-    }));
+    const entries = visibleBankOf(state, account).map((entry) => {
+      const uses = state.commentBankUses.get(useKey(account.id, entry.id));
+      return {
+        id: entry.id,
+        useCount: uses?.useCount ?? 0,
+        lastUsedAt: uses?.lastUsedAt ?? null,
+        createdAt: entry.createdAt,
+      };
+    });
     entries.sort(
       (a, b) =>
         b.useCount - a.useCount ||
@@ -55,12 +61,13 @@ export const TEACHER_EDITOR_HANDLERS: Handlers = {
   },
   "teacher.comment-bank-use.post": ({ state, account, params, now }) => {
     if (account === null) return { error: "unauthorized" };
-    if (!bankOf(state, account.id).some((e) => e.id === params.entryId)) {
+    if (!visibleBankOf(state, account).some((e) => e.id === params.entryId)) {
       return { error: "not_found" };
     }
-    const useCount = (state.commentBankUses.get(params.entryId)?.useCount ?? 0) + 1;
+    const key = useKey(account.id, params.entryId);
+    const useCount = (state.commentBankUses.get(key)?.useCount ?? 0) + 1;
     const lastUsedAt = minuteOf(now);
-    state.commentBankUses.set(params.entryId, { useCount, lastUsedAt });
+    state.commentBankUses.set(key, { useCount, lastUsedAt });
     return { status: 200, body: { id: params.entryId, useCount, lastUsedAt } };
   },
   "work.revision-plans.get": ({ state, account, params, header }) => {
