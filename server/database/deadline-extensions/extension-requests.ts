@@ -2,7 +2,7 @@
 // 20261223010000): a student of an assignment asks its teacher for a longer deadline with a
 // reason from the closed list of N-13 and a short note, and reads the own requests; the teacher of
 // the assignment lists them and approves (the extension is made in the same transaction) or
-// declines. Since ARH-E1b (migration 20261226420000) a request is of either kind, extension or
+// declines. Since ARH-E1b (migration 20261226480000) a request is of either kind, extension or
 // late_exception (an approval makes the late-submission exception), may carry a request key that
 // answers a repeated request with the same row, and the student withdraws an own pending request.
 // A caller that names no kind reads and decides extensions only, in the shape without kind and

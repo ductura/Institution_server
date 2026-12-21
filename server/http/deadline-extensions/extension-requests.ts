@@ -5,7 +5,7 @@
 // teacher.extension-request-decision.post). The lists that are not -second, and a change whose body
 // names no kind, answer as before ARH-E1b: extensions only, no kind and no exceptionId. The HTTP
 // edge only; the rules are the database's (server/database/deadline-extensions/extension-requests,
-// migrations 20261223010000 and 20261226420000). The origin layer checks a state-changing request
+// migrations 20261223010000 and 20261226480000). The origin layer checks a state-changing request
 // before it gets here. A malformed, refused or unknown id is the same 404 (C-23); a body the
 // contract does not accept is 422; an open request, or a request that is no longer pending, is 409
 // conflict; a deadline that has passed or none is 409 not_open; an answer outside the contract, or

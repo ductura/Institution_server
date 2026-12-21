@@ -5928,6 +5928,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.lti_launch_record(bytea,bytea,jsonb)'), ('app.lti_launch_claim(bytea)'),
   ('app.lti_link_resource(uuid,uuid)'), ('app.lti_deep_link_target(uuid,uuid)'),
   ('app.lti_score_begin(uuid,uuid)'), ('app.lti_score_outcome(uuid,text)'), ('app.lti_members_target(uuid)'),
+  -- ARH-D2 (D-299): every actor and case is in 427-draft-trash-work-deletion.sql.
+  ('app.trash_draft(text)'), ('app.restore_draft(text)'), ('app.trashed_drafts()'),
+  ('app.request_work_deletion(text,text)'), ('app.my_work_deletion_requests()'),
+  ('app.approve_work_deletion(uuid)'), ('app.reject_work_deletion(uuid)'), ('app.pending_work_deletions()'),
   ('app.set_peer_review_round(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb)'),
   ('app.set_questionnaire_state(uuid,text)'), ('app.set_thesis_setting(boolean)'),
   ('app.set_work_mentor_consent(text,boolean,text)'),

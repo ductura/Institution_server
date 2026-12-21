@@ -520,7 +520,7 @@ export const teacherDeadlineExtensionSomePost = defineRoute({
 // that holds for the student lasts; the teacher of the assignment lists the requests and approves
 // (the extension of SRV-1108 is made, so the deadline in force of SRV-1509 moves) or declines with
 // a note. The same requests as NF-S-PRODULJ-SRV above (one table, institution.deadline_request).
-// ARH-E1b (20261226420000): both kinds, the reason of N-13 kept for both, an optional requestKey
+// ARH-E1b (20261226480000): both kinds, the reason of N-13 kept for both, an optional requestKey
 // and the withdrawal here; the NF-S-PRODULJ-SRV student routes are deprecated. At most one
 // open request per student and assignment, of either kind. Every request, decision and withdrawal
 // is appended to the request's event trail in the same transaction. Nothing approves or declines
