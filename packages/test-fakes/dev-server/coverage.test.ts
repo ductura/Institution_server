@@ -6232,6 +6232,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  "teacher.assignment-submission-ids.post": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/submission-ids`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { documentIds: [IDS.document] },
+    },
+  },
   "teacher.returns-for-revision.post": {
     before: SUBMIT_STEPS,
     request: {
@@ -6842,6 +6851,49 @@ describe("student submission on the dev fake server", () => {
       (await run(state, { ...read, path: read.path.replace(IDS.assignment, randomUUID()) })).status,
     ).toBe(404);
   });
+});
+
+it("pins individual and batch returns to the submission even when its revision repeats", async () => {
+  const state = createState();
+  const read = SCENARIOS["teacher.assignment-submission-ids.post"].request;
+  const single = SCENARIOS["work.return-for-revision.post"].request;
+  const bulk = SCENARIOS["teacher.returns-for-revision.post"].request;
+  for (const step of SUBMIT_STEPS) expect((await run(state, step)).status).toBe(200);
+  pinPortableSubmission(state);
+  const documentId = IDS.document;
+  const original = { documentId, submissionId: PORTABLE_SUBMISSION, revision: 1 };
+  expect((await run(state, read)).json).toEqual({ items: [original] });
+  expect((await run(state, { ...read, as: "student" })).status).toBe(404);
+  const duplicate = { ...read, body: { documentIds: [documentId, documentId] } };
+  expect((await run(state, duplicate)).status).toBe(422);
+  const comment = "Doradi uvod.";
+  const pinned = { ...single, body: { comment, expectedSubmissionId: PORTABLE_SUBMISSION } };
+  expect((await run(state, pinned)).status).toBe(200);
+  expect((await run(state, read)).json).toEqual({
+    items: [{ documentId, submissionId: null, revision: null }],
+  });
+  expect((await run(state, SUBMIT)).status).toBe(200);
+  const current = state.works.find((w) => w.documentId === documentId)!.submissionReceipt!.payload;
+  expect(current.submissionId).not.toBe(PORTABLE_SUBMISSION);
+  expect((await run(state, read)).json).toEqual({
+    items: [{ ...original, submissionId: current.submissionId }],
+  });
+  expect((await run(state, pinned)).status).toBe(409);
+  const requestKey = randomUUID();
+  const batch = (expectedSubmissionIds: (string | null)[]) =>
+    run(state, {
+      ...bulk,
+      body: { requestKey, comment, documentIds: [documentId], expectedSubmissionIds },
+    });
+  expect((await batch([current.submissionId, null])).status).toBe(422);
+  expect((await batch([PORTABLE_SUBMISSION])).status).toBe(409);
+  expect((await batch([null])).status).toBe(409);
+  expect(state.workReturns).toHaveLength(1);
+  const sent = await batch([current.submissionId]);
+  expect(sent.status).toBe(200);
+  expect((await batch([current.submissionId])).json).toEqual(sent.json);
+  expect((await batch([PORTABLE_SUBMISSION])).status).toBe(409);
+  expect(state.workReturns).toHaveLength(2);
 });
 
 it("returns a submitted work for revision and lets the student submit anew (SRV-1606)", async () => {
