@@ -102,7 +102,7 @@ export const PERMISSION_ROWS = [
   ["change_course_settings", ["none", "relation", "own_institution", "none", "none"]],
   ["change_institution_settings", ["none", "none", "own_institution", "none", "none"]],
   ["change_system_settings", ["none", "none", "none", "all", "none"]],
-  ["change_network_security_settings", ["none", "none", "all", "all", "none"]],
+  ["change_network_security_settings", ["none", "none", "none", "all", "none"]],
   ["view_access_logs", ["none", "none", "own_institution_summary", "all", "all"]],
   ["view_system_metrics", ["none", "none", "none", "all", "all"]],
   ["manage_ip_rules", ["none", "none", "all", "all", "none"]],

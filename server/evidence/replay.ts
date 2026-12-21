@@ -69,7 +69,6 @@ import {
   REVISION_ZERO_V3_SHA256,
   sha256WebCrypto,
   verifyCanonicalEvidencePayloadV2,
-  type VerifiedEvidencePayloadV2,
 } from "../domain/index.ts";
 import type { InstitutionEvidencePayloadReader } from "../external/storage/index.ts";
 
@@ -84,6 +83,11 @@ export const MAX_REPLAY_PAGE_BYTES = 8 * 1024 * 1024;
 export const MAX_REPLAY_CHECKPOINT_BYTES = 2 * 1024 * 1024;
 /** Segments per page, which also bounds the checkpoint hashes one page asks for. */
 export const MAX_REPLAY_PAGE_SEGMENTS = 256;
+/**
+ * ARH-R2: segment payloads read from storage at once for one page. Small and
+ * fixed: a page reads ahead of the segment it is at, never more than this.
+ */
+export const REPLAY_PAYLOAD_READ_LIMIT = 4;
 const DOCUMENT_ID_MAX = 256;
 // C0, DEL and C1 (Ductus src/domain/collaboration isDocumentId).
 const CONTROL = /\p{Cc}/u;
@@ -99,6 +103,16 @@ const REVISION_ZEROS: ReadonlyMap<string, string> = new Map([
   [REVISION_ZERO_V2_SHA256, REVISION_ZERO_V2_JCS],
   [REVISION_ZERO_V3_SHA256, REVISION_ZERO_V3_JCS],
 ]);
+
+/** What a page takes from one verified segment, derived once when it is read (ARH-R2). */
+type ReplayRecord = {
+  hash: string;
+  text: string;
+  byteLength: number;
+  initial: string;
+  final: string;
+  restoreShaped: boolean;
+};
 
 export type ReplayReaderDeps = {
   /** Already bound to the requesting session; decides access and lists the record. */
@@ -333,15 +347,18 @@ export async function readReplayPage(
   if (from >= hashes.length) return { status: "not_found" };
 
   const { institutionId, evidencePackageId } = source;
-  // The segment at `index`, held to the listing: its hash, its predecessor and its document.
-  type Read = { verified: VerifiedEvidencePayloadV2; bytes: Uint8Array };
-  async function read(index: number): Promise<Read | ReplayUnavailableReason> {
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  // The segment at `index`, held to the listing: its hash, its predecessor and
+  // its document. Everything the page takes from a segment is derived here,
+  // once per segment (ARH-R2).
+  async function read(index: number): Promise<ReplayRecord | ReplayUnavailableReason> {
+    const hash = hashes[index] as string;
     let stored;
     try {
       stored = await deps.payloads.readImmutable({
         institutionId,
         evidencePackageId,
-        segmentHash: hashes[index] as string,
+        segmentHash: hash,
       });
     } catch {
       return "payload_unavailable";
@@ -353,49 +370,75 @@ export async function readReplayPage(
     const verified = await verifyCanonicalEvidencePayloadV2(bytes);
     if (!verified.ok) return "invalid_segment";
     if (
-      verified.sha256 !== hashes[index] ||
+      verified.sha256 !== hash ||
       verified.segment.predecessorSegmentHash !== (index === 0 ? null : hashes[index - 1]) ||
       verified.segment.documentId !== documentId
     ) {
       return "segment_mismatch";
     }
-    return { verified, bytes };
+    return {
+      hash,
+      // Verified canonical, so the bytes are valid UTF-8 and this text encodes back to them.
+      text: decoder.decode(bytes),
+      byteLength: verified.byteLength,
+      initial: verified.segment.initialDocumentHash,
+      final: verified.segment.finalDocumentHash,
+      restoreShaped: restoreShaped(verified.segment),
+    };
   }
 
-  let previous: VerifiedEvidencePayloadV2 | null = null;
+  // ARH-R2: up to REPLAY_PAYLOAD_READ_LIMIT reads run at once, ahead of the
+  // segment the page is at, and never past the last segment a page can hold.
+  // Each is taken in chain order, so a failure counts exactly where it would
+  // when read one by one: a read past the end of the page is never awaited.
+  const first = from > 0 ? from - 1 : from;
+  const last = Math.min(hashes.length, from + MAX_REPLAY_PAGE_SEGMENTS);
+  const reads = new Map<number, Promise<ReplayRecord | ReplayUnavailableReason>>();
+  let started = first;
+  function take(index: number): Promise<ReplayRecord | ReplayUnavailableReason> {
+    while (started < last && started < index + REPLAY_PAYLOAD_READ_LIMIT) {
+      const pending = read(started);
+      // A read left behind by a failure or the end of the page rejects unseen.
+      pending.catch(() => undefined);
+      reads.set(started, pending);
+      started++;
+    }
+    const pending = reads.get(index) as Promise<ReplayRecord | ReplayUnavailableReason>;
+    reads.delete(index);
+    return pending;
+  }
+
+  let previous: ReplayRecord | null = null;
   if (from > 0) {
     // Only to see whether the page starts at a break; its bytes are not sent.
-    const before = await read(from - 1);
+    const before = await take(from - 1);
     if (typeof before === "string") return unavailable(before);
-    previous = before.verified;
+    previous = before;
   }
   const resumeHashes = new Set<string>();
   // The segments on this page whose last change is a restore's (restoreShaped).
   const restoreShapedHashes = new Set<string>();
   let pageBytes = 0;
   let index = from;
-  const decoder = new TextDecoder("utf-8", { fatal: true });
   const encoder = new TextEncoder();
   // The document the first change applies to, asked for only on the first page.
   let start: string | null = null;
-  while (index < hashes.length && page.segments.length < MAX_REPLAY_PAGE_SEGMENTS) {
-    const current = await read(index);
+  while (index < last) {
+    const current = await take(index);
     if (typeof current === "string") return unavailable(current);
-    const { verified } = current;
-    const initial = verified.segment.initialDocumentHash;
-    const resumes = previous !== null && initial !== previous.segment.finalDocumentHash;
+    const { initial } = current;
+    const resumes = previous !== null && initial !== previous.final;
     // A checkpoint text this segment adds to the page; revision 0 is a fixed short text.
     const asks =
       !REVISION_ZEROS.has(initial) && (index === 0 || (resumes && !resumeHashes.has(initial)));
-    const cost = verified.byteLength + (asks ? MAX_REPLAY_CHECKPOINT_BYTES : 0);
+    const cost = current.byteLength + (asks ? MAX_REPLAY_CHECKPOINT_BYTES : 0);
     if (page.segments.length > 0 && pageBytes + cost > MAX_REPLAY_PAGE_BYTES) break;
-    // Verified canonical, so the bytes are valid UTF-8 and this text encodes back to them.
-    page.segments.push(decoder.decode(current.bytes));
-    if (restoreShaped(verified.segment)) restoreShapedHashes.add(hashes[index] as string);
+    page.segments.push(current.text);
+    if (current.restoreShaped) restoreShapedHashes.add(current.hash);
     pageBytes += cost;
     if (resumes) resumeHashes.add(initial);
     if (index === 0) start = initial;
-    previous = verified;
+    previous = current;
     index++;
   }
   page.next = index < hashes.length ? index : null;

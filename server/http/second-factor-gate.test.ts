@@ -13,8 +13,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ADMIN_FORBIDDEN,
   ROUTES,
+  SECOND_FACTOR_CLASSES,
   SIGNED_IN_ADMIN_EXEMPT,
   SIGNED_IN_ADMIN_ROUTE_IDS,
+  SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES,
   SIGNED_IN_TEACHER_EXEMPT,
   SIGNED_IN_TEACHER_ROUTE_IDS,
   TEACHER_ROUTE_IDS_OWN_REFUSAL,
@@ -373,6 +375,79 @@ describe("withSecondFactorGate", () => {
   });
 });
 
+/** The signed_in route ids missing from the class catalogue, and the catalogue ids of no signed_in route. */
+function catalogueGaps(routes: readonly { readonly id: string; readonly access: string }[]) {
+  const classified = new Set(SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES.map(([id]) => id));
+  const signedIn = new Set(routes.filter((r) => r.access === "signed_in").map((r) => r.id));
+  return {
+    unclassified: [...signedIn].filter((id) => !classified.has(id)).sort(),
+    extra: [...classified].filter((id) => !signedIn.has(id)).sort(),
+  };
+}
+
+describe("the second-factor class of every signed_in route (ARH-S3)", () => {
+  it("is declared exactly once for every signed_in route and for no other", () => {
+    const ids = SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES.map(([id]) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(catalogueGaps(ROUTES)).toEqual({ unclassified: [], extra: [] });
+    for (const [id, cls] of SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES)
+      expect(SECOND_FACTOR_CLASSES, id).toContain(cls);
+  });
+
+  it("finds a new signed_in route whatever its summary says", () => {
+    const added = {
+      ...contractOf("profile.me.get"),
+      id: "example.new-route.get",
+      summary: "Neutral wording",
+      description: undefined,
+    };
+    expect(catalogueGaps([...ROUTES, added]).unclassified).toEqual(["example.new-route.get"]);
+  });
+
+  // The lists as they stood by hand before the catalogue: this change moves
+  // them, it does not change which routes the gate covers.
+  it("derives the two lists the gate read before the catalogue, unchanged", () => {
+    expect([...SIGNED_IN_ADMIN_ROUTE_IDS].sort()).toEqual([
+      "app-admin.lekta-editor-repair.put",
+      "infrastructure.metrics.get",
+      "infrastructure.permission.get",
+      "institution.action-log-export.get",
+      "institution.action-log.get",
+      // ARH-D3: new with the route; the platform's decision on a proposed addendum.
+      "institution.legal-addendum-decision.post",
+      "institution.student-data-export-students.get",
+      "institution.student-data-exports.get",
+      "institution.thesis-forms.get",
+      "mentorship.substitution-end.post",
+      "mentorship.substitutions.get",
+      "settings.values.get",
+      "settings.values.put",
+      "support.network-tool-runs.post",
+      "support.network-tools.get",
+      "support.problem-report-status.post",
+      "support.problem-reports.get",
+    ]);
+    expect([...SIGNED_IN_TEACHER_ROUTE_IDS].sort()).toEqual([
+      "course.weekly-plan-material.get",
+      "mentorship.substitution-end.post",
+      "mentorship.substitutions.get",
+      "notifications.assessment-objections.list.get",
+      "notifications.deadline-requests.list.get",
+      "notifications.messages-and-slots.list.get",
+      "notifications.work-events.list.get",
+      "practice.entries.get",
+      "practice.placements.get",
+      "practice.signoffs.get",
+      "settings.values.get",
+      "settings.values.put",
+      "support.problem-report-status.post",
+      "support.problem-reports.get",
+      "teacher.course-action-log.get",
+      "work.export-pdf.get",
+    ]);
+  });
+});
+
 describe("the gated routes", () => {
   const gated = ROUTES.filter((route) => needsSecondFactor(route.id));
 
@@ -414,16 +489,7 @@ describe("the gated routes", () => {
     }
   });
 
-  it("leave no signed_in route that names an administrator off both lists", () => {
-    const names = /\badmin(istrator)?s?\b/iu;
-    const unlisted = ROUTES.filter(
-      (r) =>
-        r.access === "signed_in" &&
-        names.test(`${r.summary} ${r.description ?? ""}`) &&
-        !SIGNED_IN_ADMIN_ROUTE_IDS.has(r.id) &&
-        !SIGNED_IN_ADMIN_EXEMPT.has(r.id),
-    ).map((r) => r.id);
-    expect(unlisted).toEqual([]);
+  it("administrator's exemptions: each a signed_in route off the list, with a reason", () => {
     for (const [id, reason] of SIGNED_IN_ADMIN_EXEMPT) {
       expect(ROUTES.find((r) => r.id === id)?.access, id).toBe("signed_in");
       expect(SIGNED_IN_ADMIN_ROUTE_IDS.has(id), id).toBe(false);
@@ -501,16 +567,10 @@ describe("the gated routes", () => {
     expect(needsTeacherSecondFactorOwn(studentRoute.id)).toBe(false);
   });
 
-  it("teacher's routes: no signed_in route that names teaching, a course, a mentor, a conversation or an inbox, and no administrator's signed_in route, off both lists", () => {
-    const names = /teach|mentor|supervis|course|staff|holder|conversation|inbox/iu;
-    const unlisted = ROUTES.filter(
-      (r) =>
-        r.access === "signed_in" &&
-        (names.test(`${r.summary} ${r.description ?? ""}`) ||
-          SIGNED_IN_ADMIN_ROUTE_IDS.has(r.id)) &&
-        !SIGNED_IN_TEACHER_ROUTE_IDS.has(r.id) &&
-        !SIGNED_IN_TEACHER_EXEMPT.has(r.id),
-    ).map((r) => r.id);
+  it("teacher's routes: no administrator's signed_in route off both teacher lists, each exemption with a reason", () => {
+    const unlisted = [...SIGNED_IN_ADMIN_ROUTE_IDS].filter(
+      (id) => !SIGNED_IN_TEACHER_ROUTE_IDS.has(id) && !SIGNED_IN_TEACHER_EXEMPT.has(id),
+    );
     expect(unlisted).toEqual([]);
     for (const id of SIGNED_IN_TEACHER_ROUTE_IDS) {
       expect(ROUTES.find((r) => r.id === id)?.access, id).toBe("signed_in");

@@ -14,12 +14,15 @@ import {
   createInternalInstitutionRoutes,
   createLayers,
   createMeRoute,
+  createMeStandingReader,
   type Running,
   startServer,
 } from "../../server/http/index.ts";
 import {
+  createAppAdminReader,
   createMentorshipEligibilityReader,
   createMyAccountReader,
+  createOperatorSessionReader,
 } from "../../server/database/index.ts";
 
 // Contract Ductus#2028 c.6993786629 §2 and §3.3 on real PostgreSQL: POST and
@@ -87,6 +90,10 @@ beforeAll(async () => {
       createMeRoute(
         createMyAccountReader(createWithActor(app)),
         createMentorshipEligibilityReader(createWithActor(app)),
+        createMeStandingReader(
+          createOperatorSessionReader(createWithActor(app)),
+          createAppAdminReader(createWithActor(app)),
+        ),
       ),
     ],
   });
@@ -226,7 +233,8 @@ describe("provisioning of an institution instance on PostgreSQL", () => {
       200,
       {
         institution: { slug: BODY.slug, displayName: BODY.displayName },
-        roles: ["student"],
+        // ARH-B1b (owner's decision O5): no role yet, so an empty list.
+        roles: [],
         displayName: "Ana Primjer",
         // SRV-PRAVILA-FAKULTETA: a new institution has set no Lekta profile, so no unit.
         unit: null,
@@ -234,6 +242,9 @@ describe("provisioning of an institution instance on PostgreSQL", () => {
         sessionTag: expect.stringMatching(/^[0-9a-f]{64}$/),
         // SRV-MENTOR-PRAVO: no study data from either source, so not eligible.
         mentorshipEligible: false,
+        // ARH-B1b: neither on the operator list nor the application administrator.
+        operator: false,
+        appAdmin: false,
       },
     ]);
 

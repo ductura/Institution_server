@@ -79,6 +79,15 @@ beforeAll(async () => {
      VALUES ($1, $2, 'https://issuer.example.invalid', $3, $4)`,
     [user, institution, `sub-${suffix}`, `profile-${suffix}@example.invalid`],
   );
+  // ARH-B1b: the student role comes from an open course membership only.
+  await admin.query(
+    `WITH c AS (
+       INSERT INTO institution.course (institution_id,name,academic_year,ai_policy,created_by)
+       VALUES ($1,'Kolegij (test)','2026/2027','prohibited',$2) RETURNING id)
+     INSERT INTO institution.course_member (course_id,institution_id,user_id,role)
+     SELECT id,$1,$2,'student' FROM c`,
+    [institution, user],
+  );
   server = await startServer({
     host: "127.0.0.1",
     port: 0,
@@ -102,6 +111,10 @@ afterAll(async () => {
   await app.end();
   try {
     await admin.query("DELETE FROM identity.session WHERE user_id = $1", [user]);
+    await admin.query("DELETE FROM institution.course_member WHERE institution_id = $1", [
+      institution,
+    ]);
+    await admin.query("DELETE FROM institution.course WHERE institution_id = $1", [institution]);
     await admin.query("DELETE FROM identity.user_account WHERE id = $1", [user]);
     await admin.query("DELETE FROM identity.institution WHERE id = $1", [institution]);
   } finally {
@@ -116,10 +129,13 @@ describe("GET /api/v1/me across the two database reads", () => {
     expect(response.body).toMatchObject({
       institution: { slug: `it-me-${suffix}` },
       roles: ["student"],
+      operator: false,
+      appAdmin: false,
       mentorshipEligible: false,
       sessionTag: expect.stringMatching(/^[0-9a-f]{64}$/),
     });
-    expect(attempts).toBe(2);
+    // Account, eligibility, then the operator and app-admin standing reads.
+    expect(attempts).toBe(4);
   });
 
   it("keeps a database connection lost during eligibility at 503", async () => {
@@ -169,6 +185,8 @@ describe("GET /api/v1/me across the two database reads", () => {
         "journalScope",
         "sessionTag",
         "mentorshipEligible",
+        "operator",
+        "appAdmin",
       ])
         expect(response.body).not.toHaveProperty(field);
       expect(attempts).toBe(2);

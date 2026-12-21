@@ -131,6 +131,11 @@ export {
   createPersonOffboardingRoutes,
   createPersonOffboardingRoutesFor,
 } from "./person-offboarding/index.ts";
+// ARH-D1: the administrator appoints administrators and network engineers.
+export {
+  createInstitutionAppointmentRoutes,
+  createInstitutionAppointmentRoutesFor,
+} from "./institution-appointments/index.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { createRoleExpiryRoutes, createRoleExpiryRoutesFor } from "./role-expiry/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
@@ -625,7 +630,13 @@ export {
   INTERFACE_LOCALE_TIMEOUT_MS,
   type InterfaceLocaleRouteOptions,
 } from "./profile-interface-locale.ts";
-export { createMeRoute, createMeRouteFor } from "./profile-me.ts";
+export {
+  createMeRoute,
+  createMeRouteFor,
+  createMeStandingReader,
+  type MeStanding,
+  type MeStandingReader,
+} from "./profile-me.ts";
 export {
   createStaffAffiliationRoute,
   createStaffAffiliationRouteFor,
@@ -678,6 +689,10 @@ export {
   createIsvuSourceRoutesFor,
 } from "./isvu-source/index.ts";
 export { createLegalHoldRoutes, createLegalHoldRoutesFor } from "./legal-hold/index.ts";
+export {
+  createInstitutionLegalAddendumRoutes,
+  createInstitutionLegalAddendumRoutesFor,
+} from "./institution-legal-addendum/index.ts";
 export {
   createInstitutionGroupRoutes,
   createInstitutionGroupRoutesFor,

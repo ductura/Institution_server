@@ -579,6 +579,7 @@ describe("the operator's one-time code for Aplication_server", () => {
   it("is issued to a confirmed operator and redeemed once over the ductus_auth login", async () => {
     const before = (await outcomes()).length;
     const pair = await issue(await confirmed());
+    expect((await outcomes()).length).toBe(before);
     expect((await redeem(pair, "x".repeat(64))).status).toBe(401);
     const answer = await redeem(pair);
     expect(answer.status).toBe(200);
@@ -589,7 +590,8 @@ describe("the operator's one-time code for Aplication_server", () => {
     expect(Date.now() - confirmedAt).toBeLessThan(60_000);
     expect(Date.parse(body.istjece!)).toBeGreaterThan(Date.now());
     expect((await redeem(pair)).status).toBe(410);
-    expect((await outcomes()).slice(before)).toEqual(["succeeded", "succeeded", "refused"]);
+    // Only the redemption is recorded, its success and its refusal; the issue is not.
+    expect((await outcomes()).slice(before)).toEqual(["succeeded", "refused"]);
     // The redemption ran over the login this file made, a plain ductus_auth member.
     const { rows } = await admin.query<{ n: number }>(
       `SELECT count(*)::integer AS n FROM pg_stat_activity
@@ -605,9 +607,14 @@ describe("the operator's one-time code for Aplication_server", () => {
   });
 
   it("concurrent redemptions: one 200, every other 410", async () => {
+    const before = (await outcomes()).length;
     const pair = await issue(await confirmed());
     const answers = await Promise.all(Array.from({ length: 8 }, () => redeem(pair)));
     expect(answers.map((answer) => answer.status).sort()).toEqual([200, ...Array(7).fill(410)]);
+    expect((await outcomes()).slice(before).sort()).toEqual([
+      ...Array(7).fill("refused"),
+      "succeeded",
+    ]);
   });
 
   it("another state spends the code", async () => {
