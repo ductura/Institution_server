@@ -6516,16 +6516,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { resolution: "kept", targetCourseId: null },
     },
   },
-  // ARH-D4: the administrator names another teacher of the course its holder.
+  // ARH-D4: the administrator names another teacher of the institution the holder.
   "institution.admin-course-handover.post": {
-    prepare: (state) => {
-      const course = state.courses.find((c) => c.id === IDS.course)!;
-      (course.teacherIds ??= []).push(IDS.teacher2);
-    },
     request: {
       path: `/api/v1/institution/admin/courses/${IDS.course}/handover`,
       as: "administrator",
-      body: { holderId: IDS.teacher2 },
+      body: { holderId: IDS.teacher2, expectedHolderId: IDS.teacher },
     },
   },
   "institution.admin-year-opening-preview.post": {

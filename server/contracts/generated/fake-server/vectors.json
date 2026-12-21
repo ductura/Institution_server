@@ -22280,7 +22280,8 @@
         "content-type": "application/json"
       },
       "body": {
-        "holderId": "00000000-0000-4000-8000-0000003d4002"
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003"
       }
     },
     "response": {
@@ -22310,7 +22311,8 @@
         "content-type": "application/json"
       },
       "body": {
-        "holderId": "00000000-0000-4000-8000-0000003D4002"
+        "holderId": "00000000-0000-4000-8000-0000003D4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003D4002"
       }
     },
     "response": {
@@ -22328,6 +22330,37 @@
   },
   {
     "route": "institution.admin-course-handover.post",
+    "name": "course-without-a-holder",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-0000003d4001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": null
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "courseId": "00000000-0000-4000-8000-0000003d4001",
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "handedOver": true
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-handover.post",
     "name": "origin-missing",
     "request": {
       "params": {
@@ -22339,7 +22372,8 @@
         "content-type": "application/json"
       },
       "body": {
-        "holderId": "00000000-0000-4000-8000-0000003d4002"
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003"
       }
     },
     "response": {
@@ -22368,7 +22402,8 @@
         "content-type": "application/json"
       },
       "body": {
-        "holderId": "00000000-0000-4000-8000-0000003d4002"
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003"
       }
     },
     "response": {
@@ -22397,7 +22432,8 @@
         "content-type": "application/json"
       },
       "body": {
-        "holderId": "00000000-0000-4000-8000-0000003d4002"
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003"
       }
     },
     "response": {
@@ -22483,7 +22519,8 @@
         "content-length": "-1"
       },
       "body": {
-        "holderId": "00000000-0000-4000-8000-0000003d4002"
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003"
       }
     },
     "response": {
@@ -22513,7 +22550,8 @@
         "content-length": "1"
       },
       "body": {
-        "holderId": "00000000-0000-4000-8000-0000003d4002"
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003"
       }
     },
     "response": {
@@ -22623,7 +22661,8 @@
         "content-type": "application/json"
       },
       "body": {
-        "holderId": "00000000-0000-4000-8000-0000003d4002"
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003"
       }
     },
     "response": {
@@ -22652,7 +22691,8 @@
         "content-type": "application/json"
       },
       "body": {
-        "holderId": "00000000-0000-4000-8000-0000003d4002"
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003"
       }
     },
     "response": {
@@ -22681,7 +22721,8 @@
         "content-type": "application/json"
       },
       "body": {
-        "holderId": "00000000-0000-4000-8000-0000003d4002"
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003"
       }
     },
     "response": {
@@ -22710,7 +22751,8 @@
         "content-type": "application/json"
       },
       "body": {
-        "holderId": "00000000-0000-4000-8000-0000003d4002"
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003"
       }
     },
     "response": {
@@ -22739,7 +22781,8 @@
         "content-type": "application/json"
       },
       "body": {
-        "holderId": "00000000-0000-4000-8000-0000003d4002"
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003"
       }
     },
     "response": {
@@ -22768,7 +22811,8 @@
         "content-type": "application/json"
       },
       "body": {
-        "holderId": "nije-uuid"
+        "holderId": "nije-uuid",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003"
       }
     },
     "response": {
@@ -22780,6 +22824,65 @@
         "messageKey": "errors.invalidInput",
         "status": 422,
         "requestId": "00000000-0000-4000-8000-0000003d4210"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-handover.post",
+    "name": "expected-holder-missing",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-0000003d4001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "holderId": "00000000-0000-4000-8000-0000003d4002"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000003d4221"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-handover.post",
+    "name": "expected-holder-not-a-uuid",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-0000003d4001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "nije-uuid"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000003d4222"
       }
     }
   },
@@ -22798,6 +22901,7 @@
       },
       "body": {
         "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003",
         "note": "x"
       }
     },
@@ -22827,7 +22931,8 @@
         "content-type": "application/json"
       },
       "body": {
-        "holderId": "00000000-0000-4000-8000-0000003d4002"
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003"
       }
     },
     "response": {
@@ -22856,7 +22961,8 @@
         "content-type": "application/json"
       },
       "body": {
-        "holderId": "00000000-0000-4000-8000-0000003d4002"
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003"
       }
     },
     "response": {
@@ -22885,7 +22991,8 @@
         "content-type": "application/json"
       },
       "body": {
-        "holderId": "00000000-0000-4000-8000-0000003d4002"
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003"
       }
     },
     "response": {
@@ -22897,6 +23004,36 @@
         "messageKey": "errors.notFound",
         "status": 404,
         "requestId": "00000000-0000-4000-8000-0000003d4214"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-handover.post",
+    "name": "another-holder-now",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-0000003d4001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "holderId": "00000000-0000-4000-8000-0000003d4002",
+        "expectedHolderId": "00000000-0000-4000-8000-0000003d4003"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-0000003d4223"
       }
     }
   },

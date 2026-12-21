@@ -237,11 +237,17 @@ export function createAdminCourseHandoverRoute(port: CourseOpenings): Route {
     async handle(request, response, params) {
       const input = await readJsonBody(request, response, contract);
       if (input === undefined) return;
-      const holderId = (input.value as { holderId: string }).holderId.toLowerCase();
+      const sent = input.value as { holderId: string; expectedHolderId: string | null };
+      const holderId = sent.holderId.toLowerCase();
       const courseId = params?.courseId ?? "";
       if (!UUID.test(courseId)) return sendProblem(response, 404, "not_found");
       try {
-        const result = await port.handOver(input.token, courseId.toLowerCase(), holderId);
+        const result = await port.handOver(
+          input.token,
+          courseId.toLowerCase(),
+          holderId,
+          sent.expectedHolderId?.toLowerCase() ?? null,
+        );
         if (result.status === "handed_over" || result.status === "already_holder") {
           const answer = {
             courseId: courseId.toLowerCase(),
@@ -251,11 +257,8 @@ export function createAdminCourseHandoverRoute(port: CourseOpenings): Route {
           if (sendChecked(response, contract, 200, answer)) return;
           return unavailable(response, contract, outside());
         }
-        // ZD409 is not this function's; anything else is a fault.
         const refused = REFUSED.get(result.status);
-        if (refused !== undefined && result.status !== "conflict") {
-          return sendProblem(response, refused[0], refused[1]);
-        }
+        if (refused !== undefined) return sendProblem(response, refused[0], refused[1]);
         return unavailable(response, contract, new Error(`unexpected ${result.status}`));
       } catch (error) {
         return unavailable(response, contract, error);

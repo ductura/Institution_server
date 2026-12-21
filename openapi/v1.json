@@ -31344,7 +31344,7 @@
     "/api/v1/institution/admin/courses/{courseId}/handover": {
       "post": {
         "operationId": "institution.admin-course-handover.post",
-        "summary": "A confirmed administrator hands a course of their institution over to another teacher of it, exactly {holderId}, at most 1 KiB. The new holder must be a confirmed teacher of the institution and an open teacher member of the course, and not the administrator themself (422). In one transaction the open holder is closed, the new one opened, the old holder's teacher membership of the course and of its groups ends and the handover is in the audit trail. The holder already holding the course answers handedOver false and writes nothing. A course of another institution, an unknown and a malformed id are the same 404. Anyone who is not a confirmed administrator is 403. Success follows the database commit.",
+        "summary": "A confirmed administrator hands a course of their institution over to any teacher of the institution, exactly {holderId, expectedHolderId}, at most 1 KiB. expectedHolderId is the holder the administrator was shown, null when the course had none; when the course has another holder now, nothing is changed and the answer is 409, whatever holderId is. The new holder need not be on the course team, but must hold a teacher role in force and not be enrolled in the course as a student, nor be the administrator themself; a person of another institution, an unknown one and one without that role are the same 422. In one transaction the new holder becomes a teacher of the course and reaches its works, also those already started; the old holder's teacher membership of the course and of its groups ends; the handover is in the audit trail; the open students and both holders are notified (course_handover). When holderId already holds the course and is the expected holder, the answer is handedOver false and nothing is changed. A course of another institution, an unknown and a malformed id are the same 404. Anyone who is not a confirmed administrator is 403. Success follows the database commit.",
         "x-access": "institution_admin",
         "x-inventory": "app/api/institution/admin/courses/[courseId]/handover/route.ts",
         "parameters": [
@@ -31365,11 +31365,22 @@
               "schema": {
                 "additionalProperties": false,
                 "type": "object",
-                "required": ["holderId"],
+                "required": ["holderId", "expectedHolderId"],
                 "properties": {
                   "holderId": {
                     "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
                     "type": "string"
+                  },
+                  "expectedHolderId": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 }
               }
@@ -31776,6 +31787,40 @@
               }
             }
           },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "conflict",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "conflict",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.conflict",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 409,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "413": {
             "description": "body_too_large",
             "content": {
@@ -31983,6 +32028,11 @@
             "status": 404,
             "code": "not_found",
             "key": "errors.not_found"
+          },
+          {
+            "status": 409,
+            "code": "conflict",
+            "key": "errors.conflict"
           },
           {
             "status": 503,

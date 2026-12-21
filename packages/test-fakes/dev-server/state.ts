@@ -1078,10 +1078,13 @@ export function accountByKey(state: State, key: AccountKey): Account {
 /** Teachers of a course: its holder and the teachers of its groups. */
 export function courseTeachers(course: Course): string[] {
   const groupTeachers = course.groups.flatMap((g) => g.teacherIds);
+  // Once each: a holder or a teacher of the course may also teach one of its groups.
   return [
-    course.holderId,
-    ...(course.teacherIds ?? []),
-    ...groupTeachers.filter((id) => course.teachingAssistants?.get(id) !== false),
+    ...new Set([
+      course.holderId,
+      ...(course.teacherIds ?? []),
+      ...groupTeachers.filter((id) => course.teachingAssistants?.get(id) !== false),
+    ]),
   ];
 }
 

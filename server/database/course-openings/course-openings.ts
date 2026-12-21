@@ -92,7 +92,8 @@ const HANDOVER_ACTOR_SQL = `SELECT a.user_id IS NOT NULL AS authenticated,
        institution.actor_has_role('admin') AS admin,
        a.user_id = $1::uuid AS self
   FROM app.current_actor() a`;
-const HANDOVER_SQL = "SELECT institution.hand_over_course($1::uuid, $2::uuid) AS handover";
+const HANDOVER_SQL =
+  "SELECT institution.hand_over_course($1::uuid, $2::uuid, $3::uuid) AS handover";
 
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const CODE = /^[0-9A-F]{4}(?:-[0-9A-F]{4}){3}$/u;
@@ -270,10 +271,21 @@ export function createCourseOpenings(withActor: WithActor) {
       );
     },
 
-    /** ARH-D4 (O8): the administrator hands the course over to holderId, a teacher of it. */
-    handOver(token: string, courseId: string, holderId: string): Promise<HandoverResult> {
+    /**
+     * ARH-D4 (O8): the administrator hands the course over to holderId, any teacher of the
+     * institution. expectedHolderId is the holder they were shown (null: none); another one now is
+     * a conflict.
+     */
+    handOver(
+      token: string,
+      courseId: string,
+      holderId: string,
+      expectedHolderId: string | null,
+    ): Promise<HandoverResult> {
       if (!isId(courseId)) return Promise.resolve({ status: "not_found" });
-      if (!isId(holderId)) return Promise.resolve({ status: "invalid_input" });
+      if (!isId(holderId) || (expectedHolderId !== null && !isId(expectedHolderId))) {
+        return Promise.resolve({ status: "invalid_input" });
+      }
       const work = withActor(token, async (tx) => {
         const actor = await tx.query<{ authenticated: unknown; admin: unknown; self: unknown }>(
           HANDOVER_ACTOR_SQL,
@@ -291,7 +303,11 @@ export function createCourseOpenings(withActor: WithActor) {
         if (!who!.authenticated) return { status: "unauthorized" } as const;
         if (!who!.admin) return { status: "forbidden" } as const;
         if (who!.self === true) return { status: "invalid_input" } as const;
-        const { rows } = await tx.query<{ handover: unknown }>(HANDOVER_SQL, [courseId, holderId]);
+        const { rows } = await tx.query<{ handover: unknown }>(HANDOVER_SQL, [
+          courseId,
+          holderId,
+          expectedHolderId,
+        ]);
         const handover = rows[0]?.handover;
         if (rows.length !== 1 || (handover !== null && !isId(handover))) {
           throw malformed("course handover");

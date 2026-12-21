@@ -48,6 +48,7 @@ const FRAMING = new Set([
 const ORIGIN = "https://ductura.example.invalid";
 const C1 = "00000000-0000-4000-8000-000000281001";
 const C2 = "00000000-0000-4000-8000-000000281002";
+const H0 = "00000000-0000-4000-8000-0000003d4003";
 
 let running: Running | undefined;
 const calls: { fn: string; args: unknown[] }[] = [];
@@ -268,6 +269,8 @@ describe("institution.admin-course-opening-resolution.post", () => {
 describe("institution.admin-course-handover.post", () => {
   const BEFORE_PORT = [
     "holder-not-a-uuid",
+    "expected-holder-missing",
+    "expected-holder-not-a-uuid",
     "extra-field",
     "invalid-json",
     "unsupported-media-type",
@@ -279,7 +282,7 @@ describe("institution.admin-course-handover.post", () => {
     `${base}/institution/admin/courses/${courseId}/handover`;
 
   it("covers every vector but the framing ones", () => {
-    expect(SHAPED).toHaveLength(14);
+    expect(SHAPED).toHaveLength(18);
   });
 
   it.each(SHAPED.map((v) => [v.name, v] as const))("vector %s", async (name, v) => {
@@ -297,14 +300,23 @@ describe("institution.admin-course-handover.post", () => {
     const base = await start();
     const got = await send(url(base, C1.toUpperCase()), v, "POST", {
       holderId: C2.toUpperCase(),
+      expectedHolderId: H0.toUpperCase(),
     });
     expect(await got.json()).toEqual({ courseId: C1, holderId: C2, handedOver: true });
-    expect(calls).toEqual([{ fn: "handOver", args: [expect.any(String), C1, C2] }]);
+    expect(calls).toEqual([{ fn: "handOver", args: [expect.any(String), C1, C2, H0] }]);
   });
 
-  it("a refusal the function never gives, or an unknown answer, is 503", async () => {
+  it("sends a course without a holder as null", async () => {
+    const v = HANDOVER.find((x) => x.name === "course-without-a-holder")!;
+    answer = async () => ({ status: "handed_over" });
+    const base = await start();
+    expect((await send(url(base, C1), v, "POST")).status).toBe(200);
+    expect(calls[0]!.args[3]).toBeNull();
+  });
+
+  it("an answer that is not the port's is 503", async () => {
     const v = HANDOVER.find((x) => x.name === "handed-over")!;
-    for (const result of [{ status: "conflict" }, { status: "resolved" }]) {
+    for (const result of [{ status: "kept" }, { status: "resolved" }]) {
       answer = async () => result;
       const base = await start();
       expect((await send(url(base, C1), v, "POST")).status).toBe(503);

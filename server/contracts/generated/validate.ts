@@ -789,12 +789,14 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   }),
   "institution.admin-course-handover.post:body": (() => {
   const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  const local1 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['holderId'] === 'string') &&
       local0.test(value['holderId']) &&
-      Object.getOwnPropertyNames(value).length === 1
+      (((typeof value['expectedHolderId'] === 'string') && local1.test(value['expectedHolderId'])) || ((value['expectedHolderId'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 2
     )
   }
   })(),
