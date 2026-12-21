@@ -3,6 +3,7 @@
 import type { ExportBlock } from "./model.ts";
 import { verifyImage, type ExportImages, type VerifiedImage } from "./image.ts";
 import { xmlEscape } from "./xml.ts";
+import { numberedText, type Sequence } from "./docx-fields.ts";
 
 type TableBlock = Extract<ExportBlock, { kind: "table" }>;
 type ImageBlock = Extract<ExportBlock, { kind: "image" }>;
@@ -13,8 +14,8 @@ const EMU_PER_TWIP = 635;
 const cellPara = (text: string, bold: boolean): string =>
   `<w:p><w:r>${bold ? "<w:rPr><w:b/></w:rPr>" : ""}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
 
-export const captionPara = (text: string): string =>
-  `<w:p><w:pPr><w:pStyle w:val="Caption"/><w:keepNext/></w:pPr><w:r><w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
+export const captionPara = (text: string, seq?: Sequence, anchor?: string): string =>
+  `<w:p><w:pPr><w:pStyle w:val="Caption"/><w:keepNext/></w:pPr>${seq ? numberedText(text, seq, anchor) : `<w:r><w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r>`}</w:p>`;
 
 const sourcePara = (text: string): string =>
   `<w:p><w:pPr><w:pStyle w:val="Caption"/></w:pPr><w:r><w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
@@ -65,7 +66,7 @@ export function tableXml(b: TableBlock, textWidthTwips: number): string {
     `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="808080"/>`;
   const borders = ["top", "left", "bottom", "right", "insideH", "insideV"].map(border).join("");
   return (
-    captionPara(b.caption) +
+    captionPara(b.caption, b.seq, b.anchor) +
     `<w:tbl><w:tblPr><w:tblW w:w="${width * columns}" w:type="dxa"/><w:tblBorders>${borders}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${grid}</w:tblGrid>${rows}</w:tbl>` +
     (b.source ? sourcePara(b.source) : "<w:p></w:p>")
   );
@@ -91,7 +92,7 @@ export function imageXml(
   cache: ImageCache,
   n: number,
 ): string {
-  const head = captionPara(b.caption);
+  const head = captionPara(b.caption, b.seq, b.anchor);
   const tail = b.source ? sourcePara(b.source) : "";
   const key = b.attachmentId + ":" + b.attachmentSha256;
   const prior = cache.get(key);
