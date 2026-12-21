@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { request as httpRequest } from "node:http";
+import { Agent, request as httpRequest } from "node:http";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -97,6 +97,7 @@ beforeAll(async () => {
   off = await start("127.0.0.0/8", {});
 });
 afterAll(async () => {
+  agent.destroy();
   await Promise.all(servers.map(async (running) => running.close()));
 });
 
@@ -105,18 +106,17 @@ type Reply = {
   headers: Record<string, string | string[] | undefined>;
   body: string;
 };
-// node:http, not fetch: fetch adds Sec-Fetch-Mode: cors on its own.
+// node:http, not fetch: fetch adds Sec-Fetch-Mode: cors on its own. The agent
+// asks to keep the connection, so "connection: close" is the server's own word.
+const agent = new Agent({ keepAlive: true });
 const send = (port: number, path: string, headers: Record<string, string>, method = "GET") =>
   new Promise<Reply>((resolve, reject) => {
-    const req = httpRequest(
-      { host: "127.0.0.1", port, path, method, headers, agent: false },
-      (res) => {
-        let body = "";
-        res.setEncoding("utf8");
-        res.on("data", (chunk: string) => (body += chunk));
-        res.on("end", () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body }));
-      },
-    );
+    const req = httpRequest({ host: "127.0.0.1", port, path, method, headers, agent }, (res) => {
+      let body = "";
+      res.setEncoding("utf8");
+      res.on("data", (chunk: string) => (body += chunk));
+      res.on("end", () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body }));
+    });
     req.on("error", reject);
     req.end();
   });
@@ -146,6 +146,7 @@ describe("ops.aps-sign-in.get", () => {
     reset();
     const response = await get();
     expect(response.status).toBe(303);
+    expect(header(response, "connection")).toBe("keep-alive");
     expect(header(response, "cache-control")).toBe("no-store");
     expect(header(response, "referrer-policy")).toBe("no-referrer");
     const location = new URL(header(response, "location") ?? "");
