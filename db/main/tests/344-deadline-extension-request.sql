@@ -11,7 +11,7 @@
 BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
-SELECT plan(244);
+SELECT plan(251);
 
 CREATE TEMP TABLE req (name text PRIMARY KEY, id text);
 GRANT SELECT ON req TO PUBLIC;
@@ -496,7 +496,45 @@ SELECT is(pg_temp.ask('vesna', $$ SELECT kind || '|' || (exception_id IS NOT NUL
   'late_exception|true', 'the teacher''s list names the exception');
 SELECT is(pg_temp.ask6('dora', 'late_exception', 'technical', 'Još.', 44, NULL), 'ZD422',
   'a new late-submission time must be later than the exception that holds');
-SELECT ok(pg_temp.ask6('dora', 'late_exception', 'technical', 'Još.', 50, NULL) ~ '^[0-9a-f-]{36}$', 'a later one is accepted');
+INSERT INTO req SELECT 'n3', pg_temp.ask6('dora', 'late_exception', 'technical', 'Još.', 50, NULL);
+SELECT ok((SELECT id FROM req WHERE name = 'n3') ~ '^[0-9a-f-]{36}$', 'a later one is accepted');
+
+-- A key belongs to its student and names one request of one kind (nothing of Dora's is open here).
+SELECT is(pg_temp.wd('dora', 'n3'), 'late_exception|withdrawn', 'Dora withdraws it');
+SELECT is(pg_temp.ask6('dora', 'extension', 'technical', 'Sustav nije radio.', 40, '00000000-0000-4000-8000-0000000000c1'),
+  'ZD409', 'the same key with only the kind changed is a conflict');
+INSERT INTO req SELECT 'k_ana', pg_temp.ask6('ana', 'late_exception', 'technical', 'Isti tekst.', 75, '00000000-0000-4000-8000-0000000000c9');
+INSERT INTO req SELECT 'k_dora', pg_temp.ask6('dora', 'late_exception', 'technical', 'Isti tekst.', 75, '00000000-0000-4000-8000-0000000000c9');
+SELECT is((SELECT string_agg(q.name || ':' || p.name || ':' || r.state, ',' ORDER BY q.name)
+             FROM req q JOIN institution.deadline_request r ON r.id::text = q.id JOIN person p ON p.id = r.student_id
+            WHERE q.name IN ('k_ana', 'k_dora')),
+  'k_ana:ana:pending,k_dora:dora:pending', 'Ana''s key with the same body makes Dora a request of her own, never Ana''s');
+
+-- 11. The teacher's boundary in the v2 list and decision: Dora started her work on Z1 before Vesna
+-- became a teacher of K1, so her request is closed to Vesna; Ana has no work yet and stays.
+SELECT is(pg_temp.ask('vesna', $$ SELECT string_agg(note || ':' || (student_id = {ana}::uuid)::text, ',' ORDER BY (student_id = {ana}::uuid) DESC)
+                                    FROM institution.deadline_extension_requests_v2({z1}) WHERE state = 'pending' $$),
+  'Isti tekst.:true,Isti tekst.:false', 'before that Vesna reads both open requests');
+\ir fixtures/work-reach.inc
+SET CONSTRAINTS ALL DEFERRED;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
+VALUES ('project-doc-dora-z1', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora'));
+INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+VALUES ('doc-dora-z1', pg_temp.id('fak_a'), 'project-doc-dora-z1', pg_temp.id('dora'), pg_temp.text_hash());
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
+VALUES ('doc-dora-z1', pg_temp.id('fak_a'), 0, pg_temp.id('dora'), pg_temp.text_hash());
+INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision, body, content_hash, created_at)
+VALUES ('doc-dora-z1', pg_temp.id('fak_a'), 0, 'Prvi odlomak.', pg_temp.text_hash(), now());
+SET CONSTRAINTS ALL IMMEDIATE;
+RESET ROLE;
+UPDATE institution.course_member SET member_from = now() + interval '1 second'
+ WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('vesna') AND member_to IS NULL;
+SELECT is(pg_temp.ask('vesna', $$ SELECT string_agg(DISTINCT (student_id = {ana}::uuid)::text, ',')
+                                    FROM institution.deadline_extension_requests_v2({z1}) $$),
+  'true', 'outside the boundary: the v2 list has Ana''s request and none of Dora''s');
+SELECT is(pg_temp.dec2('vesna', 'k_dora', 'late_exception', 'decline', NULL), 'ZD403', 'nor can Vesna decide on Dora''s request');
+SELECT is(pg_temp.dec2('vesna', 'k_ana', 'late_exception', 'decline', NULL), 'late_exception|declined', 'while Ana''s is hers to decide');
 
 SELECT * FROM finish();
 ROLLBACK;
