@@ -10,8 +10,11 @@
 // record names the account kind the level is for (institution_admin,
 // app_admin): the database lets only that kind write it, so a refused write
 // of another account is a failed record with that account's id. The
-// network_security level has two writers (institution administrator and, since
-// APP-ADMIN-PRIJAVA, application administrator), so its record names the kind
+// network_security level had two writers (institution administrator and, since
+// APP-ADMIN-PRIJAVA, application administrator); since ARH-S5 (O2) the database
+// lets only the application administrator write it, so an institution
+// administrator's attempt is refused and recordWhen keeps no record of it. The
+// record still names the kind
 // the caller holds: app_admin when app.my_app_admin() says so before the
 // write, institution_admin otherwise (the database then lets only that kind
 // write it, and recordWhen keeps the record only for a write it proved).
