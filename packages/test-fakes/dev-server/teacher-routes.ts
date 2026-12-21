@@ -513,7 +513,7 @@ export const TEACHER_HANDLERS: Handlers = {
         .map((m) => mentorshipWork(state, m)),
     },
   }),
-  // F4-NAS-R20-SRV: the submitted revision of a work, for a teacher who may read the work; any other revision or an unsubmitted work is 404.
+  // F4-NAS-R20-SRV: the submitted revision of a work, for a teacher who may read the work; any other revision or an unsubmitted work is 404 with reason revision_not_submitted.
   "teacher.work.submitted-version.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     const revision = Number(params.revision);
@@ -525,7 +525,16 @@ export const TEACHER_HANDLERS: Handlers = {
       work.submittedDocument === null ||
       revision !== work.revision
     ) {
-      return { error: "not_found" };
+      return {
+        error: "not_found",
+        body: {
+          error: "not_found",
+          code: "not_found",
+          messageKey: "errors.notFound",
+          status: 404,
+          reason: "revision_not_submitted",
+        },
+      };
     }
     return { status: 200, body: { revision, document: work.submittedDocument } };
   },

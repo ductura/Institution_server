@@ -176,6 +176,25 @@ describe("buildEvidenceExport", () => {
     ]);
   });
 
+  // ZNAK-BILJESKA-IZVOZ-SRV: the note beside a sign, with its place and every replaced version.
+  it("carries the notes beside a sign, whole, also for a record with no segment yet", async () => {
+    const eventId = "paste-sign/0a000000-0000-4000-8000-000000000001";
+    const text = "Izmišljena bilješka: „iz predavanja”.\nDrugi redak.";
+    const replaced = { ...NOTE, id: "00000000-0000-4000-8000-0000000e0002", eventId };
+    const note = { ...NOTE, eventId, text, supersedes: replaced.id };
+    for (const empty of [false, true]) {
+      const files = await built({
+        ...(empty ? { segments: [], receipts: [] } : {}),
+        notes: [replaced, note],
+      });
+      expect(await verifyEvidenceExport(files)).toMatchObject({ ok: true });
+      expect(json(files.get(FILES.notes))).toMatchObject([
+        { id: replaced.id, eventId, text: NOTE.text, supersedes: null },
+        { id: note.id, eventId, text, supersedes: replaced.id },
+      ]);
+    }
+  });
+
   it("exports an empty record: no segments, a null head, still checked", async () => {
     const files = await built({ segments: [], receipts: [], initialDocument: null, notes: [] });
     expect(await verifyEvidenceExport(files)).toMatchObject({ ok: true, head: null, segments: 0 });
