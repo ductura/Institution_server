@@ -20,6 +20,8 @@
             {
               "id": "41",
               "institutionId": "00000000-0000-4000-8000-00000000d3a1",
+              "institutionSlug": "fakultet-a",
+              "institutionName": "Fakultet A",
               "language": "hr",
               "version": 2,
               "content": "Dodatak uvjetima za probu, druga verzija.",
@@ -31,6 +33,8 @@
             {
               "id": "42",
               "institutionId": "00000000-0000-4000-8000-00000000d3b1",
+              "institutionSlug": "fakultet-b",
+              "institutionName": null,
               "language": "en",
               "version": 1,
               "content": "An invented addendum to the terms.",
@@ -39,7 +43,8 @@
               "effectiveAt": "2027-02-01T00:00:00.000Z",
               "ownProposal": true
             }
-          ]
+          ],
+          "truncated": false
         }
       }
     },
@@ -58,7 +63,8 @@
           "cache-control": "no-store"
         },
         "body": {
-          "proposals": []
+          "proposals": [],
+          "truncated": false
         }
       }
     },

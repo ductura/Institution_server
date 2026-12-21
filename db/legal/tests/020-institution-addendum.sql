@@ -13,7 +13,7 @@ SET LOCAL search_path TO pg_catalog, pg_temp, public;
 CREATE EXTENSION IF NOT EXISTS pgtap SCHEMA public;
 SET LOCAL lc_messages TO 'C';
 
-SELECT plan(101);
+SELECT plan(102);
 
 -- Runs `sql` as `who` (NULL: the session's superuser), with
 -- session_replication_role = replica when asked; gives back the SQLSTATE it
@@ -186,7 +186,7 @@ SELECT is((SELECT array_agg(column_name::text ORDER BY ordinal_position) FROM in
         'decided_at', 'in_force_at'], 'the list gives no text and no account of an author or a decider');
 
 -- The lawyer's list: every open proposal of every institution, with its text.
-CREATE TEMP TABLE open_list AS SELECT row_number() OVER () AS place, p.* FROM legal.open_institution_addendum_proposals('b0000000-0000-4000-8000-0000000000b1') p;
+CREATE TEMP TABLE open_list AS SELECT row_number() OVER () AS place, p.* FROM legal.open_institution_addendum_proposals('b0000000-0000-4000-8000-0000000000b1', 1000) p;
 SELECT set_eq(
   'SELECT id, institution_id, language, version, content, content_sha256, proposed_at, effective_at FROM pg_temp.open_list',
   $$ SELECT id, institution_id, language, version, content, content_sha256, proposed_at, effective_at
@@ -204,8 +204,11 @@ SELECT is((SELECT array_agg(column_name::text ORDER BY ordinal_position) FROM in
 SELECT ok((SELECT bool_and(own_proposal) FROM pg_temp.open_list WHERE institution_id = 'b0000000-0000-4000-8000-00000000000b'),
   'to their author every open proposal of B is marked as their own');
 SELECT ok((SELECT count(*) > 0 AND bool_and(own_proposal IS FALSE)
-           FROM legal.open_institution_addendum_proposals('c0000000-0000-4000-8000-0000000000c1')),
+           FROM legal.open_institution_addendum_proposals('c0000000-0000-4000-8000-0000000000c1', 1000)),
   'to the lawyer none is');
+SELECT is((SELECT array_agg(l.id) FROM legal.open_institution_addendum_proposals('c0000000-0000-4000-8000-0000000000c1', 1) l),
+  (SELECT array_agg(o.id) FROM pg_temp.open_list o WHERE o.place = 1 AND (SELECT count(*) > 1 FROM pg_temp.open_list)),
+  'a limit keeps the oldest');
 
 -- 4. Nobody changes or removes a version outside its one decision.
 CREATE TABLE pg_temp.before AS SELECT * FROM legal.institution_addendum;

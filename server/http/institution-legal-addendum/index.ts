@@ -5,7 +5,8 @@
 // institution.legal-addendum-proposals.get and
 // institution.legal-addendum-decision.post) over the legal database's RPCs of
 // migrations 20261118170000_institution_addendum.sql and
-// 20261118180000_open_addendum_proposals.sql.
+// 20261118180000_open_addendum_proposals.sql, and the institutions' names from
+// the main database (20261226410000_addendum_institution_labels.sql).
 //
 // Those RPCs trust the server for the institution, the actor and the decider's
 // kind, so this edge decides them, never the request: the reading and the
@@ -15,18 +16,25 @@
 // an application administrator or a confirmed operator; the decision leaves one
 // admin.action record through the operator trail. The proposal's record is the
 // administrator's trail (ADMIN_TRAIL_ACTIONS). A body the contract does not
-// accept is 422, a path id that is no version id 404; an answer outside the
-// contract, or a throw, is 503 and the throw is reported.
+// accept is 422, and so is an effective instant that is not the one it spells
+// or is too far; a path id that is no version id 404; an answer outside the
+// contract, or a throw, is 503 and the throw is reported. A stored version or
+// proposal outside its class is left out and reported, so it does not take the
+// rest of the list down.
+import type { ServerResponse } from "node:http";
+
 import { Value } from "@sinclair/typebox/value";
 
-import { ROUTES } from "../../contracts/index.ts";
+import { LEGAL_ADDENDUM_PROPOSALS_PAGE, ROUTES } from "../../contracts/index.ts";
 import {
   createActorReader,
+  createAddendumInstitutionLabels,
   createAppAdminReader,
   createInstitutionAdminCheck,
   createOperatorSessionReader,
   type ActorReader,
   type AddendumDeciderKind,
+  type AddendumInstitutionLabels,
   type AddendumLanguage,
   type AppAdminReader,
   type InstitutionAddendumStore,
@@ -49,6 +57,17 @@ import {
 } from "../index.ts";
 
 const VERSION_ID = /^[1-9][0-9]{0,18}$/u;
+/** No addendum is meant to start later; the instant is a typing error. */
+const EFFECTIVE_BEFORE = "2100-01-01T00:00:00.000Z";
+
+/**
+ * The contract's pattern also passes 24:00, a 60th second and the 31st of
+ * February: PostgreSQL moves those to another instant, even to the year 10000.
+ */
+function isEffectiveInstant(value: string): boolean {
+  const date = new Date(value);
+  return !Number.isNaN(date.getTime()) && date.toISOString() === value && value < EFFECTIVE_BEFORE;
+}
 
 function contractOf(id: string) {
   const contract = ROUTES.find((route) => route.id === id);
@@ -75,6 +94,8 @@ export type InstitutionLegalAddendumRouteOptions = {
   readonly admins: InstitutionAdminCheck;
   /** The addendum in the legal database. */
   readonly store: InstitutionAddendumStore;
+  /** What the institutions of the open proposals are called (main database). */
+  readonly institutions: AddendumInstitutionLabels;
   /** Whether the session's account is the application administrator. */
   readonly appAdmin: AppAdminReader;
   /** Whether the session is a confirmed operator's. */
@@ -88,6 +109,16 @@ export type InstitutionLegalAddendumRouteOptions = {
   /** For tests: a shorter body deadline. */
   readonly timeoutMs?: number;
 };
+
+/** The rows a list leaves out, for whoever repairs them: only how many. */
+function reportSkipped(count: number, response: ServerResponse, contractId: string): void {
+  reportServerError(
+    "route",
+    new Error(`${count} legal addendum rows left out`),
+    requestIdOf(response),
+    contractId,
+  );
+}
 
 function readRoute(options: InstitutionLegalAddendumRouteOptions): Route {
   const { contract, body } = contractOf("institution.legal-addendum.get");
@@ -111,6 +142,7 @@ function readRoute(options: InstitutionLegalAddendumRouteOptions): Route {
           const [status, code] = refusalOf(result.status);
           return sendProblem(response, status, code);
         }
+        if (result.skipped > 0) reportSkipped(result.skipped, response, contract.id);
         const answer = { current: result.current, versions: result.versions };
         if (Value.Check(body, answer)) return sendJson(response, 200, answer);
         reportServerError(
@@ -148,6 +180,9 @@ function proposeRoute(options: InstitutionLegalAddendumRouteOptions): Route {
         content: string;
         effectiveAt: string;
       };
+      if (!isEffectiveInstant(sent.effectiveAt)) {
+        return sendProblem(response, 422, "invalid_input");
+      }
       try {
         const admin = await options.admins(read.token);
         if (admin.status !== "ok") {
@@ -225,12 +260,31 @@ function proposalsRoute(options: InstitutionLegalAddendumRouteOptions): Route {
         // The caller marks their own proposals, which they may not decide.
         const caller = await options.actors.currentActor(token);
         if (caller.userId === null) return sendProblem(response, 401, "unauthorized");
-        const result = await options.store.openProposals(caller.userId);
+        const result = await options.store.openProposals(
+          caller.userId,
+          LEGAL_ADDENDUM_PROPOSALS_PAGE,
+        );
         if (result.status !== "ok") {
           const [status, code] = refusalOf(result.status);
           return sendProblem(response, status, code);
         }
-        const answer = { proposals: result.proposals };
+        const institutions = await options.institutions(
+          token,
+          result.proposals.map((proposal) => proposal.institutionId),
+        );
+        if (institutions.status !== "ok") {
+          const [status, code] = refusalOf(institutions.status);
+          return sendProblem(response, status, code);
+        }
+        // A proposal whose institution is unknown could not be decided knowingly.
+        const proposals = result.proposals.flatMap((proposal) => {
+          const label = institutions.labels.get(proposal.institutionId);
+          if (label === undefined) return [];
+          return [{ ...proposal, institutionSlug: label.slug, institutionName: label.name }];
+        });
+        const skipped = result.skipped + result.proposals.length - proposals.length;
+        if (skipped > 0) reportSkipped(skipped, response, contract.id);
+        const answer = { proposals, truncated: result.truncated };
         if (Value.Check(body, answer)) return sendJson(response, 200, answer);
         reportServerError(
           "route",
@@ -340,6 +394,7 @@ export function createInstitutionLegalAddendumRoutesFor(
   return createInstitutionLegalAddendumRoutes({
     admins: createInstitutionAdminCheck(withActor),
     store: databases.legal.addendum,
+    institutions: createAddendumInstitutionLabels(withActor),
     appAdmin: createAppAdminReader(withActor),
     operatorSession: createOperatorSessionReader(withActor),
     actors: createActorReader(withActor),

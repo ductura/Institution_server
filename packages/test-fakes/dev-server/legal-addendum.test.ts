@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createState } from "./index.ts";
+import { INSTITUTION } from "./state.ts";
 import { contractProblems, send, signIn } from "./testing.ts";
 
 const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin" };
@@ -41,9 +42,10 @@ describe("legal addendum proposals", () => {
     expect(contractProblems("institution.legal-addendum-proposals.get", listed)).toEqual([]);
     expect(listed.json).toMatchObject({
       proposals: [
-        { id: "1", ownProposal: true },
-        { id: "2", ownProposal: false },
+        { id: "1", ownProposal: true, institutionSlug: INSTITUTION.slug },
+        { id: "2", ownProposal: false, institutionName: INSTITUTION.displayName },
       ],
+      truncated: false,
     });
     expect(JSON.stringify(listed.json)).not.toContain("proposedBy");
 
@@ -55,4 +57,34 @@ describe("legal addendum proposals", () => {
     expect((await decide("2", true)).status).toBe(200);
     expect(state.legalAddenda.map((v) => v.status)).toEqual(["proposed", "approved"]);
   });
+  it("stops the list at the limit and says there are more", async () => {
+    const state = createState();
+    for (let i = 0; i < 101; i += 1) {
+      state.legalAddenda.push({
+        ...proposal(String(i + 1), i + 1, "administrator"),
+        proposedAt: "2026-12-20T08:00:00.000Z",
+      });
+    }
+    const headers = { ...(await signIn(state, "operater")), ...ORIGIN };
+    const listed = await send(state, LIST, { headers });
+    expect(contractProblems("institution.legal-addendum-proposals.get", listed)).toEqual([]);
+    const body = listed.json as { proposals: unknown[]; truncated: boolean };
+    expect([body.proposals.length, body.truncated]).toEqual([100, true]);
+  });
+
+  it.each(["9999-12-31T24:00:00.000Z", "2027-01-01T00:00:60.000Z", "2100-01-01T00:00:00.000Z"])(
+    "refuses the effective instant %s and stores nothing",
+    async (effectiveAt) => {
+      const state = createState();
+      const headers = { ...(await signIn(state, "administrator")), ...ORIGIN };
+      const refused = await send(state, "/api/v1/institution/legal-addendum", {
+        method: "POST",
+        headers,
+        body: { language: "hr", content: "Dodatak za probu.", effectiveAt },
+      });
+      expect(refused.status).toBe(422);
+      expect(refused.json).toMatchObject({ code: "invalid_input" });
+      expect(state.legalAddenda).toEqual([]);
+    },
+  );
 });

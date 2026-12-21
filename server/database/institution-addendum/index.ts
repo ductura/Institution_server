@@ -5,7 +5,9 @@
 // institution, the actor and the decider's kind. So this module never takes an
 // institution from a request: the routes pass the one the session gives. The
 // open proposals (migration 20261118180000_open_addendum_proposals.sql) are of
-// every institution, so their route lets in only who may decide them.
+// every institution, so their route lets in only who may decide them; what
+// those institutions are called is in the main database again (migration
+// 20261226410000_addendum_institution_labels.sql).
 import type { WithActor } from "../index.ts";
 
 export type AddendumLanguage = "hr" | "en";
@@ -53,6 +55,8 @@ export type InstitutionAddendumStore = {
         status: "ok";
         current: { hr: AddendumInForce | null; en: AddendumInForce | null };
         versions: AddendumVersion[];
+        /** Stored versions outside their class, left out of `versions`. */
+        skipped: number;
       }
     | Refusal
   >;
@@ -61,10 +65,18 @@ export type InstitutionAddendumStore = {
     actorId: string,
     proposal: { language: AddendumLanguage; content: string; effectiveAt: string },
   ): Promise<{ status: "ok"; id: string; version: number; contentSha256: string } | Refusal>;
-  /** Every institution's: only for a caller who may decide them. */
+  /**
+   * Every institution's, the oldest `limit` of them: only for a caller who may
+   * decide them. `truncated`: there are more. `skipped`: rows outside their
+   * class, left out of `proposals`, so one of them does not hide the rest.
+   */
   openProposals(
     callerId: string,
-  ): Promise<{ status: "ok"; proposals: OpenAddendumProposal[] } | Refusal>;
+    limit: number,
+  ): Promise<
+    | { status: "ok"; proposals: OpenAddendumProposal[]; truncated: boolean; skipped: number }
+    | Refusal
+  >;
   decide(
     id: string,
     actorId: string,
@@ -87,6 +99,18 @@ export type InstitutionAdminAnswer =
   | { status: "unauthenticated" | "forbidden" };
 
 export type InstitutionAdminCheck = (token: string) => Promise<InstitutionAdminAnswer>;
+
+/** `name` is null while the institution has no settings yet. */
+export type AddendumInstitutionLabel = { slug: string; name: string | null };
+
+/** An id the main database does not know has no entry. */
+export type AddendumInstitutionLabels = (
+  token: string,
+  institutionIds: readonly string[],
+) => Promise<
+  | { status: "ok"; labels: ReadonlyMap<string, AddendumInstitutionLabel> }
+  | { status: "unauthenticated" | "forbidden" }
+>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const BIGINT_MAX = 9223372036854775807n;
@@ -136,6 +160,48 @@ export function createInstitutionAdminCheck(withActor: WithActor): InstitutionAd
   };
 }
 
+const SLUG = /^[a-z0-9-]{2,32}$/;
+
+/**
+ * What the institutions of the open proposals are called, by
+ * app.addendum_institution_labels(). ZD401 is unauthenticated, ZD403 forbidden;
+ * any other error is thrown, so the route answers 503.
+ */
+export function createAddendumInstitutionLabels(withActor: WithActor): AddendumInstitutionLabels {
+  return async (token, institutionIds) => {
+    const labels = new Map<string, AddendumInstitutionLabel>();
+    const ids = [...new Set(institutionIds)];
+    if (ids.length === 0) return { status: "ok", labels };
+    let rows: readonly Record<string, unknown>[];
+    try {
+      ({ rows } = await withActor(token, (tx) =>
+        tx.query<Record<string, unknown>>(
+          `SELECT institution_id::text AS "institutionId", slug, display_name AS "name"
+             FROM app.addendum_institution_labels($1::uuid[])`,
+          [ids],
+        ),
+      ));
+    } catch (error) {
+      if (codeOf(error) === "ZD401") return { status: "unauthenticated" };
+      if (codeOf(error) === "ZD403") return { status: "forbidden" };
+      throw error;
+    }
+    for (const { institutionId, slug, name } of rows) {
+      if (
+        typeof institutionId !== "string" ||
+        !ids.includes(institutionId) ||
+        typeof slug !== "string" ||
+        !SLUG.test(slug) ||
+        (name !== null && (typeof name !== "string" || name === "" || [...name].length > 200))
+      ) {
+        throw new Error("app.addendum_institution_labels() answered outside its class");
+      }
+      labels.set(institutionId, { slug, name });
+    }
+    return { status: "ok", labels };
+  };
+}
+
 const REFUSALS = new Map<unknown, Refusal["status"]>([
   ["23505", "conflict"],
   ["23514", "invalid"],
@@ -152,7 +218,11 @@ function refusal(error: unknown): Refusal {
 }
 
 function instant(value: unknown): string | undefined {
-  return value instanceof Date && !Number.isNaN(value.getTime()) ? value.toISOString() : undefined;
+  if (!(value instanceof Date) || Number.isNaN(value.getTime())) return undefined;
+  const text = value.toISOString();
+  // From the year 10000 on, toISOString() writes a sign and six digits, which
+  // no contract accepts.
+  return text.length === 24 ? text : undefined;
 }
 
 function digest(value: unknown): string | undefined {
@@ -286,10 +356,10 @@ export function createInstitutionAddendumStore(query: LegalQuery): InstitutionAd
       const versions: AddendumVersion[] = [];
       for (const row of rows[2]!) {
         const version = versionOf(row);
-        if (!version) return { status: "unavailable" };
-        versions.push(version);
+        if (version) versions.push(version);
       }
-      return { status: "ok", current: { hr, en }, versions };
+      const skipped = rows[2]!.length - versions.length;
+      return { status: "ok", current: { hr, en }, versions, skipped };
     },
 
     async propose(institutionId, actorId, { language, content, effectiveAt }) {
@@ -311,25 +381,26 @@ export function createInstitutionAddendumStore(query: LegalQuery): InstitutionAd
       return { status: "ok", id: row.id, version: row.version, contentSha256 };
     },
 
-    async openProposals(callerId) {
+    async openProposals(callerId, limit) {
       let rows: readonly Record<string, unknown>[];
       try {
         ({ rows } = await query(
           `SELECT id::text AS id, institution_id::text AS institution_id, language, version,
                   content, content_sha256, proposed_at, effective_at, own_proposal
-             FROM legal.open_institution_addendum_proposals($1::uuid)`,
-          [callerId],
+             FROM legal.open_institution_addendum_proposals($1::uuid, $2::integer)`,
+          [callerId, limit + 1],
         ));
       } catch (error) {
         return refusal(error);
       }
       const proposals: OpenAddendumProposal[] = [];
-      for (const row of rows) {
+      const page = rows.slice(0, limit);
+      for (const row of page) {
         const proposal = openProposalOf(row);
-        if (!proposal) return { status: "unavailable" };
-        proposals.push(proposal);
+        if (proposal) proposals.push(proposal);
       }
-      return { status: "ok", proposals };
+      const skipped = page.length - proposals.length;
+      return { status: "ok", proposals, truncated: rows.length > limit, skipped };
     },
 
     async decide(id, actorId, kind, approve) {

@@ -4,12 +4,15 @@
 // server a language with an open proposal refuses a second one (409), a version
 // that is not proposed is 404, whoever proposed a version may not decide it
 // (403; the list marks it), and an approved version is in force from the later of
-// its effective instant and its decision. All texts are invented.
+// its effective instant and its decision. An effective instant that is not the
+// one it spells, or is from 2100 on, is 422; the list names the one institution
+// of the fake and stops at the contract's limit. All texts are invented.
 import { createHash } from "node:crypto";
 
+import { LEGAL_ADDENDUM_PROPOSALS_PAGE } from "../../../server/contracts/index.ts";
 import type { Operations } from "../../contracts/index.ts";
 import type { Handlers } from "./server.ts";
-import type { State } from "./state.ts";
+import { INSTITUTION, type State } from "./state.ts";
 
 type Version = Operations["institution.legal-addendum.get"]["success"]["body"]["versions"][number];
 type Current = Operations["institution.legal-addendum.get"]["success"]["body"]["current"];
@@ -18,6 +21,15 @@ const FAKE_INSTITUTION = "00000000-0000-4000-8000-5e5500000001";
 
 /** One version of the fake's addendum, with its text and the account key of who proposed it. */
 export type FakeAddendumVersion = Version & { content: string; proposedBy: string };
+
+function isEffectiveInstant(value: string): boolean {
+  const date = new Date(value);
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString() === value &&
+    value < "2100-01-01T00:00:00.000Z"
+  );
+}
 
 const later = (a: string, b: string) => (a > b ? a : b);
 
@@ -52,6 +64,7 @@ export const LEGAL_ADDENDUM_HANDLERS: Handlers = {
   "institution.legal-addendum.post": ({ state, account, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (!isEffectiveInstant(body.effectiveAt)) return { error: "invalid_input" };
     const same = state.legalAddenda.filter((v) => v.language === body.language);
     if (same.some((v) => v.status === "proposed")) return { error: "conflict" };
     const version: FakeAddendumVersion = {
@@ -77,22 +90,24 @@ export const LEGAL_ADDENDUM_HANDLERS: Handlers = {
   "institution.legal-addendum-proposals.get": ({ state, account }) => {
     if (account === null) return { error: "unauthorized" };
     if (account.key !== "operater") return { error: "forbidden" };
+    const open = state.legalAddenda.filter((v) => v.status === "proposed");
     return {
       status: 200,
       body: {
-        proposals: state.legalAddenda
-          .filter((v) => v.status === "proposed")
-          .map((v) => ({
-            id: v.id,
-            institutionId: FAKE_INSTITUTION,
-            language: v.language,
-            version: v.version,
-            content: v.content,
-            contentSha256: v.contentSha256,
-            proposedAt: v.proposedAt,
-            effectiveAt: v.effectiveAt,
-            ownProposal: v.proposedBy === account.key,
-          })),
+        proposals: open.slice(0, LEGAL_ADDENDUM_PROPOSALS_PAGE).map((v) => ({
+          id: v.id,
+          institutionId: FAKE_INSTITUTION,
+          institutionSlug: INSTITUTION.slug,
+          institutionName: INSTITUTION.displayName,
+          language: v.language,
+          version: v.version,
+          content: v.content,
+          contentSha256: v.contentSha256,
+          proposedAt: v.proposedAt,
+          effectiveAt: v.effectiveAt,
+          ownProposal: v.proposedBy === account.key,
+        })),
+        truncated: open.length > LEGAL_ADDENDUM_PROPOSALS_PAGE,
       },
     };
   },

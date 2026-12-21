@@ -18,8 +18,9 @@ $$;
 -- Every proposal still waiting for its decision, the oldest first. The
 -- author's account is left out, as in legal.institution_addendum_versions;
 -- own_proposal says only whether it is the caller's. Without a caller it is
--- NULL, never false.
-CREATE FUNCTION legal.open_institution_addendum_proposals(p_caller uuid)
+-- NULL, never false. At most p_limit of them: the server asks for one more
+-- than it answers with, so it knows whether there are others.
+CREATE FUNCTION legal.open_institution_addendum_proposals(p_caller uuid, p_limit integer)
   RETURNS TABLE (id bigint, institution_id uuid, language text, version integer, content text,
                  content_sha256 bytea, proposed_at timestamptz, effective_at timestamptz,
                  own_proposal boolean)
@@ -28,10 +29,11 @@ CREATE FUNCTION legal.open_institution_addendum_proposals(p_caller uuid)
          a.proposed_by = p_caller
   FROM legal.institution_addendum a WHERE a.status = 'proposed'
   ORDER BY a.proposed_at, a.id
+  LIMIT p_limit
 $$;
 
-REVOKE ALL ON FUNCTION legal.open_institution_addendum_proposals(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION legal.open_institution_addendum_proposals(uuid) TO ductus_legal_app;
+REVOKE ALL ON FUNCTION legal.open_institution_addendum_proposals(uuid, integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION legal.open_institution_addendum_proposals(uuid, integer) TO ductus_legal_app;
 
 -- migrate:down
-DROP FUNCTION legal.open_institution_addendum_proposals(uuid);
+DROP FUNCTION legal.open_institution_addendum_proposals(uuid, integer);

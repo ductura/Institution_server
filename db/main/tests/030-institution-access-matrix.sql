@@ -5781,6 +5781,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- ARH-S7c: the code for Aplication_server, every account, the session states and the
   -- trail are in 427-operator-aps-code.sql.
   ('app.operator_aps_code_issue(bytea,bytea)'),
+  -- ARH-D3: the names beside the open proposals of the legal addendum, every account and the
+  -- session states are in 428-addendum-institution-labels.sql.
+  ('app.addendum_institution_labels(uuid[])'),
   -- IDE-2FA-SRV: the session status and every state are covered by 390-totp-second-factor.sql.
   ('app.my_second_factor()'),
   -- IDE-2FA-SRV-NASTAVNIK: the administrator, every refused account, the session

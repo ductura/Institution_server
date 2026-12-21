@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { InstitutionSlug } from "./institution-onboarding.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // ARH-D3 (D-301): the HTTP layer over the institution's legal addendum in the
@@ -13,9 +14,13 @@ import { MUTATION_GUARD } from "./shared.ts";
 // application administrator or a confirmed operator, reads the open proposals
 // of every institution (legal.open_institution_addendum_proposals; migration
 // 20261118180000) and approves or rejects them, except the caller's own
-// (403 forbidden; migration 20261118190000; `ownProposal` in the
-// list says which). The text of a version is
-// stored whole, with its SHA-256.
+// (403 forbidden; migration 20261118190000; `ownProposal` in the list says
+// which). The decision is final, so the list names each institution, from the
+// main database (app.addendum_institution_labels; migration 20261226410000).
+// The text of a version is stored whole, with its SHA-256.
+
+/** The most open proposals one answer carries. */
+export const LEGAL_ADDENDUM_PROPOSALS_PAGE = 100;
 
 /** A version's id in the legal database: a positive bigint, as decimal digits. */
 const VersionId = Type.String({ pattern: "^[1-9][0-9]{0,18}$" });
@@ -118,17 +123,23 @@ export const institutionLegalAddendumProposalsGet = defineRoute({
   inventory: "app/api/institution/legal-addendum/proposals/route.ts",
   access: "signed_in",
   summary:
-    "The open proposals of a legal addendum in every institution, with their text, the earliest proposal first, for the platform's lawyer: an application administrator or an operator confirmed with a security key. The id is the one the decision takes; ownProposal marks the caller's own proposal, which the caller may not decide. Any other account, an institution's administrator too, is 403.",
+    "The open proposals of a legal addendum in every institution, with their text and the institution's slug and name (null while it has no settings), the earliest proposal first, at most 100 (truncated says there are more), for the platform's lawyer: an application administrator or an operator confirmed with a security key. The id is the one the decision takes; ownProposal marks the caller's own proposal, which the caller may not decide. Any other account, an institution's administrator too, is 403.",
   request: {},
   responses: [
     {
       status: 200,
-      description: "the open proposals, possibly none",
+      description: "the open proposals, possibly none, and whether there are more",
       body: closed({
         proposals: Type.Array(
           closed({
             id: VersionId,
             institutionId: InstitutionId,
+            institutionSlug: InstitutionSlug,
+            /** At most 200 code points, so at most 400 UTF-16 units. */
+            institutionName: Type.Union([
+              Type.String({ minLength: 1, maxLength: 400 }),
+              Type.Null(),
+            ]),
             language: Language,
             version: VersionNumber,
             content: Content,
@@ -138,7 +149,9 @@ export const institutionLegalAddendumProposalsGet = defineRoute({
             /** The caller proposed it, so another person must decide it. */
             ownProposal: Type.Boolean(),
           }),
+          { maxItems: LEGAL_ADDENDUM_PROPOSALS_PAGE },
         ),
+        truncated: Type.Boolean(),
       }),
       headers: ["cache-control"],
     },
