@@ -1723,6 +1723,13 @@ export type Operations = {
     success: { status: 200; body: { "change": { "changeId": number; "state": "running" | "stopped"; "message": string | null; "reason": string; "changedAt": string; "actorId": string; "actorInstitutionId": string } }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "forbidden" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "conflict" | "unavailable";
   };
+  "ops.aps-sign-in.get": {
+    params: undefined;
+    query: { "state": string };
+    body: undefined;
+    success: { status: 303; body: undefined; headers: { "location"?: string } };
+    errorCode: "unauthenticated" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
+  };
   "ops.backups.get": {
     params: undefined;
     query: undefined;

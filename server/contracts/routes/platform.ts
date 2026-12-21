@@ -165,6 +165,32 @@ export const opsBackupsGet = defineRoute({
   ],
 });
 
+/** The state Aplication_server sends along, echoed back unchanged. */
+export const APS_SIGN_IN_STATE_PATTERN = "^[A-Za-z0-9_-]{32,128}$";
+
+export const opsApsSignInGet = defineRoute({
+  id: "ops.aps-sign-in.get",
+  method: "GET",
+  path: "/api/v1/ops/aps-prijava",
+  inventory: "app/api/ops/aps-prijava/route.ts",
+  // Who passes is decided before the route, by the pipeline: the network
+  // (step 3), then a live session, the operator list and a confirmed second
+  // factor (step 8); the database refuses an account that is an application
+  // administrator.
+  access: "signed_in",
+  summary:
+    "ARH-S7c: the operator's sign-in to Aplication_server. A browser navigation: the server issues a one-time code (60 seconds at most, never longer than the confirmation of the second factor, bound to the state) and answers 303 to the sign-in address of Aplication_server from its own configuration, with the code and the state in the query. Aplication_server redeems the code server to server. A missing or malformed state or another query parameter is 422; a network outside the list, an account that is not an operator, an application administrator or a second factor not confirmed in this session is 403; no live session is 401; 404 when this server has no Aplication_server configured; 503 when the code cannot be kept.",
+  request: { query: closed({ state: Type.String({ pattern: APS_SIGN_IN_STATE_PATTERN }) }) },
+  responses: [{ status: 303, description: "to Aplication_server", headers: ["location"] }],
+  errors: [
+    error(401, "unauthenticated"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const ready = defineRoute({
   id: "platform.ready.get",
   method: "GET",
@@ -287,4 +313,11 @@ export const SHARED_ERROR_HEADERS: Readonly<Record<string, readonly string[]>> =
   "429 too_many_requests": TOO_MANY_REQUESTS.headers,
 };
 
-export const platformRoutes = [health, ready, status, opsStatus, opsBackupsGet] as const;
+export const platformRoutes = [
+  health,
+  ready,
+  status,
+  opsStatus,
+  opsBackupsGet,
+  opsApsSignInGet,
+] as const;

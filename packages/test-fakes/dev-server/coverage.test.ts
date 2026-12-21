@@ -5312,6 +5312,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "ops.status.get": { request: { path: "/api/v1/ops/status", as: "administrator" } },
   "ops.backups.get": { request: { path: "/api/v1/ops/backups", as: "administrator" } },
+  "ops.aps-sign-in.get": {
+    request: {
+      path: "/api/v1/ops/aps-prijava?state=lazno-stanje-aps-0000000000000000000000001",
+      as: "administrator",
+    },
+  },
   "ops.sessions-live.get": { request: { path: "/api/v1/ops/sessions/live", as: "administrator" } },
   "institution.sessions-live.get": {
     request: { path: "/api/v1/institution/sessions/live", as: "administrator" },

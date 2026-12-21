@@ -60,6 +60,7 @@ import {
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
+  createOpsApsSignInRoute,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createRetentionRouteFor,
@@ -933,6 +934,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createOpsBackupsRouteFor(databases.main, process.env)",
     ids: ["ops.backups.get"],
     routes: () => [createOpsBackupsRouteFor({ actorReader: NO_READER }, {}).contract.id],
+  },
+  {
+    call: "createOpsApsSignInRoute({ env: process.env })",
+    ids: ["ops.aps-sign-in.get"],
+    routes: () => [createOpsApsSignInRoute({ env: {} }).contract.id],
   },
   {
     call: "createRetentionRouteFor(databases.main)",
@@ -1991,6 +1997,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.action-log-export.get",
       "ops.status.get",
       "ops.backups.get",
+      "ops.aps-sign-in.get",
       "institution.retention.get",
       "work.access.get",
       ...TEACHER_ROSTER_ROUTES,

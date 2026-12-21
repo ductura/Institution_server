@@ -1543,6 +1543,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7628079958",
   },
+  // ARH-S7c (plan ARHITEKTURA-ULOGA): the operator's sign-in to
+  // Aplication_server; no Ductus route.
+  "app/api/ops/aps-prijava/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github#232",
+  },
   // SRV-1406: the versioned rules of the institution; no Ductus route.
   "app/api/institution/config/route.ts": {
     methods: ["GET"],

@@ -110,6 +110,7 @@ import {
   createInstitutionReadRoutesFor,
   createInterfaceLocaleRoutesFor,
   createInternalInstitutionRoutes,
+  createInternalOperatorSignInRoute,
   createKeyDatesRoutesFor,
   createLayers,
   createLegalHoldRoutesFor,
@@ -161,6 +162,7 @@ import {
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
+  createOpsApsSignInRoute,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createPortableRecordRouteFor,
@@ -297,6 +299,7 @@ import {
   createWorkVersionRouteFor,
   createWorkVersionsRouteFor,
   INTERNAL_INSTITUTION_GET,
+  INTERNAL_OPERATOR_SIGN_IN_POST,
   INTERNAL_INSTITUTIONS_POST,
   type OperatorList,
   operatorPolicyLayer,
@@ -984,6 +987,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     ],
   ],
   ["createOpsBackupsRouteFor", () => [createOpsBackupsRouteFor(STAND_IN, {})]],
+  ["createOpsApsSignInRoute", () => [createOpsApsSignInRoute({ env: {} })]],
   ["createAnalysisRoutesFor", () => createAnalysisRoutesFor(STAND_IN)],
   ["createProblemReportInboxRoutesFor", () => createProblemReportInboxRoutesFor(STAND_IN)],
   ["createOperatorProblemReportRoutesFor", () => createOperatorProblemReportRoutesFor(STAND_IN)],
@@ -1076,6 +1080,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ],
   ["createWorkAccommodationRoutesFor", () => createWorkAccommodationRoutesFor(STAND_IN)],
   ["createInternalInstitutionRoutes", () => createInternalInstitutionRoutes({ env: {} })],
+  ["createInternalOperatorSignInRoute", () => [createInternalOperatorSignInRoute({ env: {} })]],
   ["createAuthRoutes", () => createAuthRoutes({})],
   ["routesOf", () => routesOf(AREA_NAMES)],
 ];
@@ -1340,8 +1345,14 @@ describe("answerable, for every route of the inventory", () => {
     expect(entryTable(held).rest).not.toMatch(/^[\s,.]*$/u);
     expect(new Set(ENTRY_IDS).size).toBe(ENTRY_IDS.length);
     // The provisioning routes are server to server and stay out of the public
-    // contract (server/http/internal-institutions.ts); every other one is in it.
-    const internal = [INTERNAL_INSTITUTIONS_POST.id, INTERNAL_INSTITUTION_GET.id];
+    // contract (server/http/internal-institutions.ts), as does the operator's
+    // code exchange (server/http/internal-operator-sign-in.ts); every other
+    // one is in it.
+    const internal = [
+      INTERNAL_INSTITUTIONS_POST.id,
+      INTERNAL_INSTITUTION_GET.id,
+      INTERNAL_OPERATOR_SIGN_IN_POST.id,
+    ];
     for (const id of internal) expect(ENTRY_IDS).toContain(id);
     for (const id of ENTRY_IDS)
       expect(

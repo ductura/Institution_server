@@ -180,6 +180,14 @@ export { createOpsEventsRouteFor } from "./ops-events/index.ts";
 export { createActionLogRoutes, createActionLogRoutesFor } from "./action-log/index.ts";
 export { createOpsBackupsRoute, createOpsBackupsRouteFor } from "./ops-backups/index.ts";
 export { createOpsStatusRouteFor } from "./ops-status/index.ts";
+export { createOpsApsSignInRoute } from "./ops-aps-sign-in/index.ts";
+export {
+  checkExchangeBody,
+  createInternalOperatorSignInRoute,
+  INTERNAL_OPERATOR_SIGN_IN_POST,
+  OPERATOR_EXCHANGE_TOKEN_VARIABLE,
+  operatorExchangeToken,
+} from "./internal-operator-sign-in.ts";
 export {
   ANALYSIS_ENABLED,
   ANALYSIS_LOCAL_VARIABLE,

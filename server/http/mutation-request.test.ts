@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 import { ROUTES } from "../contracts/index.ts";
 
 import { createInternalInstitutionRoutes } from "./internal-institutions.ts";
+import { createInternalOperatorSignInRoute } from "./internal-operator-sign-in.ts";
 import {
   checkMutationRequest,
   declaredLengthRefusal,
@@ -467,6 +468,7 @@ describe("originLayer under /internal/v1/ (F4S-15)", () => {
   it("lets only the named server-to-server route through without Origin", async () => {
     expect(await withoutOrigin("POST", "/internal/v1/institutions")).toBe("next");
     expect(await withoutOrigin("POST", "/internal/v1/institutions?x=1")).toBe("next");
+    expect(await withoutOrigin("POST", "/internal/v1/operator-prijava/iskoristi")).toBe("next");
   });
 
   it.each([
@@ -477,12 +479,18 @@ describe("originLayer under /internal/v1/ (F4S-15)", () => {
     ["POST", "/internal/v1/sessions"],
     ["POST", "/internal/v1/"],
     ["POST", "/INTERNAL/v1/institutions"],
+    ["POST", "/internal/v1/operator-prijava/iskoristi/"],
+    ["POST", "/internal/v1/operator-prijava"],
+    ["PUT", "/internal/v1/operator-prijava/iskoristi"],
   ])("refuses %s %s without Origin, as any other route", async (method, url) => {
     expect(await withoutOrigin(method, url)).toBe(403);
   });
 
   it("names exactly the state-changing internal routes that are mounted", () => {
-    const mounted = createInternalInstitutionRoutes({ env: {} })
+    const mounted = [
+      ...createInternalInstitutionRoutes({ env: {} }),
+      createInternalOperatorSignInRoute({ env: {} }),
+    ]
       .map((route) => route.contract)
       .filter((contract) => contract.path.startsWith(INTERNAL_PATH_PREFIX))
       .filter((contract) => !SAFE_METHODS.has(contract.method))
@@ -492,12 +500,15 @@ describe("originLayer under /internal/v1/ (F4S-15)", () => {
     for (const entry of SERVER_TO_SERVER_ROUTES) expect(entry).not.toMatch(/[{}]/u);
   });
 
-  it("keeps the module of the exempt routes free of cookies and sessions", () => {
-    const code = readFileSync(new URL("./internal-institutions.ts", import.meta.url), "utf8")
-      .split("\n")
-      .filter((line) => !line.trimStart().startsWith("//") && !line.trimStart().startsWith("*"))
-      .join("\n");
-    expect(code).not.toMatch(/cookie/iu);
-    expect(code).not.toMatch(/\.\.\/session\//u);
-  });
+  it.each(["./internal-institutions.ts", "./internal-operator-sign-in.ts"])(
+    "keeps the module %s of the exempt routes free of cookies and sessions",
+    (file) => {
+      const code = readFileSync(new URL(file, import.meta.url), "utf8")
+        .split("\n")
+        .filter((line) => !line.trimStart().startsWith("//") && !line.trimStart().startsWith("*"))
+        .join("\n");
+      expect(code).not.toMatch(/cookie/iu);
+      expect(code).not.toMatch(/\.\.\/session\//u);
+    },
+  );
 });

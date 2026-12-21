@@ -442,7 +442,12 @@ export {
   opsRoutes,
   serviceNoticesGet,
 } from "./ops.ts";
-export { opsBackupsGet, opsStatus } from "./platform.ts";
+export {
+  APS_SIGN_IN_STATE_PATTERN,
+  opsApsSignInGet,
+  opsBackupsGet,
+  opsStatus,
+} from "./platform.ts";
 export { webauthnRoutes } from "./webauthn.ts";
 export { totpRoutes } from "./totp.ts";
 export { textCheckConfigRoutes } from "./text-check-config.ts";

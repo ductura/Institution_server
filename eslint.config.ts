@@ -132,6 +132,9 @@ const ENV_NAMES = [
   "APP_ORIGIN",
   // The shared secret of the provisioning routes (Ductus#2028 c.6993786629 §2).
   "DUCTURA_PROVISIONING_TOKEN",
+  // The operator sign-in for APS (ARH-S7c): the exchange token and the APS address.
+  "DUCTURA_OPERATOR_EXCHANGE_TOKEN",
+  "DUCTURA_APS_OPERATOR_LOGIN_URL",
   // Login configuration (S-0.18, server/external/srce-auth/config.ts), names from Ductus.
   "OIDC_ISSUER",
   "OIDC_CLIENT_ID",

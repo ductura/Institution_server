@@ -36,6 +36,7 @@ import {
   createEvidenceCommitRouteFor,
   createInstitutionCourseRoutesFor,
   createInternalInstitutionRoutes,
+  createInternalOperatorSignInRoute,
   createMeRouteFor,
   createStaffAffiliationRouteFor,
   createIsvuSyncRouteFor,
@@ -176,6 +177,7 @@ import {
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
+  createOpsApsSignInRoute,
   createOpsStatusRouteFor,
   analysisEnabledFor,
   createAnalysisRoutesFor,
@@ -1019,6 +1021,9 @@ async function main(): Promise<void> {
       // last failure, last restore proof), from the journal file named by
       // DUCTURA_BACKUP_STATUS_FILE; 404 where none is named.
       createOpsBackupsRouteFor(databases.main, process.env),
+      // ARH-S7c: an operator's one-time code for Aplication_server sign-in;
+      // 404 unless DUCTURA_APS_OPERATOR_LOGIN_URL is set.
+      createOpsApsSignInRoute({ env: process.env }),
       // SRV-V15-HTTP (val 15): the stateless statistical analysis, behind a switch that is off.
       ...createAnalysisRoutesFor(databases.main, { enabled: ANALYSIS_LOCAL }),
       // SRV-ADMIN-1 (NF-7 OA-7, OA-3): problem reports routed by kind and their
@@ -1169,6 +1174,9 @@ async function main(): Promise<void> {
       // Provisioning of an institution instance by Aplication_server, server
       // to server (§2): 404 unless DUCTURA_PROVISIONING_TOKEN is set.
       ...createInternalInstitutionRoutes({ env: process.env }),
+      // ARH-S7c: Aplication_server redeems that code, server to server: 404
+      // unless DUCTURA_OPERATOR_EXCHANGE_TOKEN is set.
+      createInternalOperatorSignInRoute({ env: process.env }),
       // Login over AAI@EduHr (S-1E-a; D-09: the fake provider only in development and test).
       ...createAuthRoutes(process.env),
       ...routesOf(AREAS),

@@ -1,0 +1,105 @@
+// ARH-S7c (plan ARHITEKTURA-ULOGA, ductura/.github#232): the operator's
+// sign-in to Aplication_server.
+//   GET /api/v1/ops/aps-prijava?state=…   ops.aps-sign-in.get
+// An operator path: steps 3 and 8 of the pipeline let only a listed operator
+// with a confirmed second factor, from an allowed network, reach this handler;
+// app.operator_aps_code_issue checks the same again and refuses the app
+// administrator. The handler issues a one-time code bound to the state and
+// sends the browser to the address of DUCTURA_APS_OPERATOR_LOGIN_URL, never to
+// one taken from the request. Aplication_server redeems the code server to
+// server (server/http/internal-operator-sign-in.ts).
+//
+// The session cookie is SameSite=Lax, so the route is reached by a top-level
+// navigation from Aplication_server; anything but a navigation is refused.
+import { createHash, randomBytes } from "node:crypto";
+
+import { APS_SIGN_IN_STATE_PATTERN, opsApsSignInGet } from "../../contracts/index.ts";
+import { operatorApsCodes, type OperatorApsCodes } from "../../database/index.ts";
+import { liveSessionTokenFromCookie } from "../../session/index.ts";
+
+import { reportServerError, requestIdOf, sendProblem, type Route } from "../index.ts";
+
+export const APS_OPERATOR_LOGIN_URL_VARIABLE = "DUCTURA_APS_OPERATOR_LOGIN_URL";
+const STATE_RE = new RegExp(APS_SIGN_IN_STATE_PATTERN, "u");
+const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/**
+ * The redirect target of the environment, or null while the route is off:
+ * unset, not an absolute https address (http only on a loopback host), or
+ * carrying credentials or a fragment.
+ */
+export function apsOperatorLoginUrl(env: Readonly<Record<string, string | undefined>>): URL | null {
+  const value = env[APS_OPERATOR_LOGIN_URL_VARIABLE]?.trim();
+  if (value === undefined || value === "" || !URL.canParse(value)) return null;
+  const url = new URL(value);
+  const secure =
+    url.protocol === "https:" || (url.protocol === "http:" && LOOPBACK.has(url.hostname));
+  if (!secure || url.username !== "" || url.password !== "" || url.hash !== "") return null;
+  if (url.searchParams.has("code") || url.searchParams.has("state")) return null;
+  return url;
+}
+
+/** The state of a query that holds it exactly once and nothing else, else null. */
+function stateOf(rawUrl: string | undefined): string | null {
+  const query = (rawUrl ?? "").split("?").slice(1).join("?");
+  const params = new URLSearchParams(query);
+  const keys = [...params.keys()];
+  const state = params.get("state");
+  return keys.length === 1 && keys[0] === "state" && state !== null && STATE_RE.test(state)
+    ? state
+    : null;
+}
+
+const sha256 = (text: string): Buffer => createHash("sha256").update(text, "utf8").digest();
+
+export type OpsApsSignInOptions = {
+  readonly env: Readonly<Record<string, string | undefined>>;
+  /** For tests: a port of their own. Default: the application database. */
+  readonly codes?: Pick<OperatorApsCodes, "issue">;
+};
+
+export function createOpsApsSignInRoute(options: OpsApsSignInOptions): Route {
+  const target = apsOperatorLoginUrl(options.env);
+  const codes = options.codes ?? operatorApsCodes;
+  return {
+    contract: opsApsSignInGet,
+    async handle(request, response) {
+      if (target === null) return sendProblem(response, 404, "not_found");
+      const mode = request.headersDistinct["sec-fetch-mode"];
+      if (mode !== undefined && (mode.length !== 1 || mode[0] !== "navigate")) {
+        return sendProblem(response, 403, "forbidden");
+      }
+      const state = stateOf(request.url);
+      if (state === null) return sendProblem(response, 422, "invalid_input");
+      const token = liveSessionTokenFromCookie(request.headers.cookie);
+      if (token === undefined) return sendProblem(response, 401, "unauthenticated");
+      const code = randomBytes(32).toString("base64url");
+      try {
+        const issued = await codes.issue(token, sha256(code), sha256(state));
+        switch (issued.status) {
+          case "unauthenticated":
+            return sendProblem(response, 401, "unauthenticated");
+          case "forbidden":
+            return sendProblem(response, 403, "forbidden");
+          case "invalid":
+            return sendProblem(response, 422, "invalid_input");
+          case "issued":
+            break;
+        }
+      } catch (error) {
+        reportServerError("route", error, requestIdOf(response), opsApsSignInGet.id);
+        return sendProblem(response, 503, "unavailable");
+      }
+      const location = new URL(target);
+      location.searchParams.set("code", code);
+      location.searchParams.set("state", state);
+      response.writeHead(303, {
+        location: location.href,
+        "cache-control": "no-store",
+        "referrer-policy": "no-referrer",
+        "content-length": "0",
+      });
+      response.end();
+    },
+  };
+}
