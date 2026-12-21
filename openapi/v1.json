@@ -184395,7 +184395,7 @@
         "x-max-body-bytes": 4096,
         "responses": {
           "201": {
-            "description": "the pending request",
+            "description": "the pending request; for a repeated requestKey the earlier request in its present state, which may be approved, declined or withdrawn",
             "headers": {
               "cache-control": {
                 "schema": {

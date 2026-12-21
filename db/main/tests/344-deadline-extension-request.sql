@@ -11,7 +11,7 @@
 BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
-SELECT plan(251);
+SELECT plan(255);
 
 CREATE TEMP TABLE req (name text PRIMARY KEY, id text);
 GRANT SELECT ON req TO PUBLIC;
@@ -509,6 +509,21 @@ SELECT is((SELECT string_agg(q.name || ':' || p.name || ':' || r.state, ',' ORDE
              FROM req q JOIN institution.deadline_request r ON r.id::text = q.id JOIN person p ON p.id = r.student_id
             WHERE q.name IN ('k_ana', 'k_dora')),
   'k_ana:ana:pending,k_dora:dora:pending', 'Ana''s key with the same body makes Dora a request of her own, never Ana''s');
+
+-- After the deadline: Z4 was due yesterday. A late submission is asked for by the new route, an
+-- extension is not; the proposed time must be later than now, not only than the deadline.
+CREATE FUNCTION pg_temp.ask_z4(p_kind text, p_after interval) RETURNS text
+LANGUAGE sql AS $$
+  SELECT CASE WHEN r ~ '^[0-9A-Z]{5}: ' THEN substr(r, 1, 5) ELSE r END
+    FROM (SELECT pg_temp.ask('ana', format(
+      'SELECT kind || ''|'' || reason_id || ''|'' || state FROM institution.request_deadline_extension({z4}, %L, %L, %L, now() + %L::interval, NULL)',
+      p_kind, 'technical', 'Rok je prošao.', p_after)) AS r) x
+$$;
+SELECT is(pg_temp.ask_z4('extension', '5 days'), 'ZD410', 'after the deadline the new form refuses an extension');
+SELECT is(pg_temp.ask_z4('late_exception', '-12 hours'), 'ZD422', 'a late-submission time after the deadline but already past is refused');
+SELECT is(pg_temp.ask_z4('late_exception', '5 days'), 'late_exception|technical|pending', 'after the deadline Ana asks for a late submission');
+SELECT is((SELECT count(*)::int FROM institution.deadline_request WHERE assignment_id = pg_temp.id('z4') AND student_id = pg_temp.id('ana')), 1,
+  'and only that request of hers is written');
 
 -- 11. The teacher's boundary in the v2 list and decision: Dora started her work on Z1 before Vesna
 -- became a teacher of K1, so her request is closed to Vesna; Ana has no work yet and stays.

@@ -650,7 +650,8 @@ export const studentExtensionRequestPost = defineRoute({
   responses: [
     {
       status: 201,
-      description: "the pending request",
+      description:
+        "the pending request; for a repeated requestKey the earlier request in its present state, which may be approved, declined or withdrawn",
       body: closed({ request: AskedExtensionRequest }),
       headers: ["cache-control"],
     },
