@@ -302,6 +302,10 @@ ALTER TABLE evidence.event_dispute DISABLE TRIGGER event_dispute_no_truncate;
 ALTER TABLE evidence.event_explanation DISABLE TRIGGER event_explanation_no_truncate;
 -- The kind of origin of a change (SRV-0910) references the assignment and is append-only.
 ALTER TABLE evidence.origin_change DISABLE TRIGGER origin_change_no_truncate;
+-- The trash of a draft and the deletion requests of a work and their trail (D-299) reference the document and are append-only.
+ALTER TABLE evidence.draft_trash DISABLE TRIGGER draft_trash_no_truncate;
+ALTER TABLE evidence.work_deletion_request DISABLE TRIGGER work_deletion_request_no_truncate;
+ALTER TABLE evidence.work_deletion_event DISABLE TRIGGER work_deletion_event_no_truncate;
 -- The findings of the match with the assistant (SRV-1230) reference the assignment and are append-only.
 ALTER TABLE evidence.assistant_match_finding DISABLE TRIGGER assistant_match_finding_no_truncate;
 ALTER TABLE evidence.assistant_match_attachment DISABLE TRIGGER assistant_match_attachment_no_truncate;
@@ -490,6 +494,9 @@ ALTER TABLE evidence.submission_reconstruction ENABLE TRIGGER submission_reconst
 ALTER TABLE evidence.event_dispute ENABLE TRIGGER event_dispute_no_truncate;
 ALTER TABLE evidence.event_explanation ENABLE TRIGGER event_explanation_no_truncate;
 ALTER TABLE evidence.origin_change ENABLE TRIGGER origin_change_no_truncate;
+ALTER TABLE evidence.draft_trash ENABLE TRIGGER draft_trash_no_truncate;
+ALTER TABLE evidence.work_deletion_request ENABLE TRIGGER work_deletion_request_no_truncate;
+ALTER TABLE evidence.work_deletion_event ENABLE TRIGGER work_deletion_event_no_truncate;
 ALTER TABLE evidence.assistant_match_finding ENABLE TRIGGER assistant_match_finding_no_truncate;
 ALTER TABLE evidence.assistant_match_attachment ENABLE TRIGGER assistant_match_attachment_no_truncate;
 ALTER TABLE evidence.assistant_match_explanation ENABLE TRIGGER assistant_match_explanation_no_truncate;
