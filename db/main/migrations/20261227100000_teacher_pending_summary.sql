@@ -169,6 +169,9 @@ AS $$
    WHERE collaboration.actor_role(w.institution_id, w.assignment_id, w.owner_id) = 'teacher'
 $$;
 
+-- For the questions of an assignment. The table is small and dbmate runs in a transaction,
+-- so the index is not built concurrently.
+-- squawk-ignore require-concurrent-index-creation
 CREATE INDEX work_message_assignment_idx
   ON collaboration.work_message (assignment_id, institution_id, seq);
 
