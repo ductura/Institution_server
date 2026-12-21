@@ -53,11 +53,14 @@ export function referencesOf(doc: CanonicalDocumentV5, labels: ExportLabels) {
     else if (n.type === "formula") targets.set(n.id, `(${++formulas})`);
     else if (n.type === "codeBlock") targets.set(n.id, `${labels.listing} ${++listings}`);
   }
+  const anchors = new Map([...targets.keys()].map((id, i) => [id, `_Ref${i + 1}`]));
   const sources = new Map(doc.sources.map((s) => [s.id, s]));
   const cited = new Map<string, number>();
   const entries: string[] = [];
   return {
     target: (id: string) => targets.get(id) ?? "[?]",
+    /** The bookmark of a target in the DOCX; none for a missing target. */
+    anchor: (id: string) => anchors.get(id),
     entries: () => entries,
     citation(c: CitationNodeV3): string {
       const s = sources.get(c.sourceId);

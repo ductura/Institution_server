@@ -1,0 +1,88 @@
+// Word fields of a v5 work (ED-FAK-01): caption numbers are SEQ fields and cross
+// references are REF fields to a bookmark, so Word can renumber them after an
+// edit. The cached result of every field is the number the model derived.
+import { xmlEscape } from "./xml.ts";
+
+/** The number of a caption or a box label, counted per label. */
+export type Sequence = { readonly label: string; readonly number: number };
+
+const textRun = (text: string, bold = false): string =>
+  text === ""
+    ? ""
+    : `<w:r>${bold ? "<w:rPr><w:b/></w:rPr>" : ""}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r>`;
+
+/** A SEQ identifier is one word: letters, digits and underscores. */
+export function seqField({ label, number }: Sequence, bold = false): string {
+  const name = label.replace(/[^\p{L}\p{N}]+/gu, "_");
+  return `<w:fldSimple w:instr="SEQ ${name} \\* ARABIC">${textRun(String(number), bold)}</w:fldSimple>`;
+}
+
+/** `anchor` is "_Ref<n>" (hidden in Word). Ids start high so they never meet those of the contents. */
+export function bookmark(anchor: string | undefined, inner: string): string {
+  if (anchor === undefined) return inner;
+  const id = 100000 + Number(anchor.slice("_Ref".length));
+  return `<w:bookmarkStart w:id="${id}" w:name="${anchor}"/>${inner}<w:bookmarkEnd w:id="${id}"/>`;
+}
+
+/** "Label n" (bookmarked, with its SEQ field) followed by the rest of `text`. */
+export function numberedText(
+  text: string,
+  seq: Sequence,
+  anchor: string | undefined,
+  bold = false,
+): string {
+  const head = `${seq.label} ${seq.number}`;
+  return (
+    bookmark(anchor, textRun(`${seq.label} `, bold) + seqField(seq, bold)) +
+    textRun(text.slice(head.length), bold)
+  );
+}
+
+export function refField(anchor: string, run: string): string {
+  return `<w:fldSimple w:instr="REF ${anchor} \\h">${run}</w:fldSimple>`;
+}
+
+/**
+ * A reference to a target that got no bookmark (a heading printed without a
+ * number) stays plain text: a REF field there would turn into Word's error text
+ * on the next field update.
+ */
+export function withoutDanglingRefs(parts: readonly string[]): (xml: string) => string {
+  const anchored = new Set(
+    parts.flatMap((xml) => [...xml.matchAll(/w:name="(_Ref\d+)"/g)].map((m) => m[1]!)),
+  );
+  return (xml) =>
+    xml.replace(
+      /<w:fldSimple w:instr="REF (_Ref\d+) \\h">(.*?)<\/w:fldSimple>/g,
+      (field: string, anchor: string, run: string) => (anchored.has(anchor) ? field : run),
+    );
+}
+
+const style = (id: string, name: string, props: string, type = "paragraph"): string =>
+  `<w:style w:type="${type}" w:styleId="${id}"><w:name w:val="${name}"/>${props}</w:style>`;
+
+/** The named styles only a v5 work gets; older exports keep their bytes. */
+export function v5Styles(hasNotes: boolean): string {
+  const based = '<w:basedOn w:val="Normal"/>';
+  return (
+    `<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>` +
+    style(
+      "Quote",
+      "Quote",
+      `${based}<w:qFormat/><w:pPr><w:ind w:left="709" w:right="709"/></w:pPr>`,
+    ) +
+    style(
+      "Code",
+      "Code",
+      `${based}<w:pPr><w:shd w:val="clear" w:color="auto" w:fill="f2f2f2"/></w:pPr><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/></w:rPr>`,
+    ) +
+    (hasNotes
+      ? style(
+          "FootnoteReference",
+          "footnote reference",
+          '<w:rPr><w:vertAlign w:val="superscript"/></w:rPr>',
+          "character",
+        )
+      : "")
+  );
+}
