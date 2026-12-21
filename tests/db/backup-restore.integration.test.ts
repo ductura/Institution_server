@@ -214,8 +214,8 @@ afterAll(async () => {
       await admin(target.url, `DROP DATABASE IF EXISTS "${database}" WITH (FORCE)`).catch(() => {});
     }
   }
-  rmSync(directory, { recursive: true, force: true });
-});
+  rmSync(directory, { recursive: true, force: true }, 120_000);
+}, 120_000);
 
 describe("database backup and restore (POG-BACKUP)", () => {
   it("backs up every database of scripts/db/databases.ts, encrypted, with a manifest", async () => {
