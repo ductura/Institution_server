@@ -86,12 +86,20 @@ type Listed = {
   institutionSlug: string;
   institutionName: string | null;
 };
-const listedOf = (v: Vector) => v.response.body as { proposals: Listed[]; truncated: boolean };
+type Unreadable = { id: string; institutionId: string | null; ownProposal: boolean | null };
+type ListedBody = { proposals: Listed[]; unreadable: Unreadable[]; truncated: boolean };
+const listedOfBody = (body: unknown) => body as ListedBody;
+const listedOf = (v: Vector) => listedOfBody(v.response.body);
 const rowsOf = (v: Vector) => ({
   status: "ok",
   proposals: listedOf(v).proposals.map(
     ({ institutionSlug: _slug, institutionName: _name, ...row }) => row,
   ),
+  unreadable: listedOf(v).unreadable.map(({ id, institutionId, ownProposal }) => ({
+    id,
+    institutionId,
+    ownProposal,
+  })),
   truncated: listedOf(v).truncated,
   skipped: 0,
 });
@@ -265,6 +273,9 @@ describe("institution.legal-addendum.post", () => {
   // Each fits the contract's Instant; none is the instant it spells, or is too far.
   it.each([
     "9999-12-31T24:00:00.000Z",
+    "9999-12-31T23:59:60.000Z",
+    "2026-01-01T24:00:00.000Z",
+    "2026-12-31T23:59:60.000Z",
     "2027-01-01T24:00:00.000Z",
     "2027-01-01T00:00:60.000Z",
     "2027-02-30T00:00:00.000Z",
@@ -369,7 +380,7 @@ describe("institution.legal-addendum-proposals.get", () => {
     expect(await (await read()).json()).toEqual({ ...OPEN[0]!.response.body, truncated: true });
   });
 
-  it("answers the rest and reports it when a stored proposal is left out", async () => {
+  it("answers the rest and reports it when a stored proposal has not even an id", async () => {
     store.openProposals = async () => ({ ...rowsOf(OPEN[0]!), skipped: 1 });
     const log = await logged(async () => {
       const got = await read();
@@ -379,7 +390,7 @@ describe("institution.legal-addendum-proposals.get", () => {
     expect(log).toContain("institution.legal-addendum-proposals.get");
   });
 
-  it("leaves out and reports a proposal of an institution no one can name", async () => {
+  it("names a proposal of an institution no one can name as unreadable and reports it", async () => {
     open();
     const [first, second] = ids;
     institutions = async () => ({
@@ -387,10 +398,66 @@ describe("institution.legal-addendum-proposals.get", () => {
       labels: new Map([...LABELS].filter(([id]) => id !== first)),
     });
     const log = await logged(async () => {
-      const { proposals } = (await (await read()).json()) as { proposals: Listed[] };
-      expect(proposals.map((p) => p.institutionId)).toEqual([second]);
+      const body = listedOfBody(await (await read()).json());
+      expect(body.proposals.map((p) => p.institutionId)).toEqual([second]);
+      expect(body.unreadable).toEqual([
+        {
+          id: "41",
+          institutionId: first,
+          institutionSlug: null,
+          institutionName: null,
+          ownProposal: false,
+        },
+      ]);
     });
     expect(log).toContain("institution.legal-addendum-proposals.get");
+  });
+
+  // What the store lets through and the contract does not.
+  it.each([
+    ["blank", " \n\t"],
+    ["empty", ""],
+    ["too long", "a".repeat(100001)],
+  ])(
+    "a proposal with %s content is unreadable, reported, and the rest stays",
+    async (_n, content) => {
+      const rows = rowsOf(OPEN[0]!);
+      store.openProposals = async () => ({
+        ...rows,
+        proposals: rows.proposals.map((p, i) => (i === 0 ? { ...p, content } : p)),
+      });
+      const [bad, good] = listedOf(OPEN[0]!).proposals;
+      const log = await logged(async () => {
+        const got = await read();
+        expect(got.status).toBe(200);
+        expect(await got.json()).toEqual({
+          proposals: [good],
+          unreadable: [
+            {
+              id: "41",
+              institutionId: bad!.institutionId,
+              institutionSlug: bad!.institutionSlug,
+              institutionName: bad!.institutionName,
+              ownProposal: false,
+            },
+          ],
+          truncated: false,
+        });
+      });
+      expect(log).toContain("institution.legal-addendum-proposals.get");
+    },
+  );
+
+  it("rejects an unreadable proposal by the id the list gives", async () => {
+    store.decide = async () => ({ status: "ok", id: "43", decision: "rejected", inForceAt: null });
+    const { unreadable } = OPEN[1]!.response.body as { unreadable: { id: string }[] };
+    const got = await fetch(`${await start()}/${unreadable[1]!.id}/decision`, {
+      method: "POST",
+      headers: DECIDE[0]!.request.headers!,
+      body: JSON.stringify({ approve: false }),
+    });
+    expect(got.status).toBe(200);
+    expect(calls).toContainEqual(["decide", "43", DECIDER, "operator", false]);
   });
 
   it.each([
@@ -408,10 +475,10 @@ describe("institution.legal-addendum-proposals.get", () => {
     expect((await read()).status).toBe(503);
   });
 
-  it("an answer outside the contract is 503", async () => {
+  it("an answer outside the contract, as an id that is no id, is 503", async () => {
     store.openProposals = async () => ({
       ...rowsOf(OPEN[0]!),
-      proposals: [{ id: "1", institutionId: ids[0] }],
+      proposals: [{ id: "nije-id", institutionId: ids[0] }],
     });
     expect((await read()).status).toBe(503);
   });

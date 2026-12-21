@@ -44,6 +44,13 @@ export type OpenAddendumProposal = Pick<
   ownProposal: boolean;
 };
 
+/** An open proposal outside its class: what is left of it, enough to reject it. */
+export type UnreadableAddendumProposal = {
+  id: string;
+  institutionId: string | null;
+  ownProposal: boolean | null;
+};
+
 type Refusal = {
   /** own_proposal: the decider is the proposal's author (migration 20261118190000). */
   status: "not_found" | "conflict" | "invalid" | "own_proposal" | "unavailable";
@@ -67,14 +74,21 @@ export type InstitutionAddendumStore = {
   ): Promise<{ status: "ok"; id: string; version: number; contentSha256: string } | Refusal>;
   /**
    * Every institution's, the oldest `limit` of them: only for a caller who may
-   * decide them. `truncated`: there are more. `skipped`: rows outside their
-   * class, left out of `proposals`, so one of them does not hide the rest.
+   * decide them. `truncated`: there are more. `unreadable`: rows outside their
+   * class, so one of them does not hide the rest. `skipped`: how many of those
+   * have not even an id, so they are in neither list.
    */
   openProposals(
     callerId: string,
     limit: number,
   ): Promise<
-    | { status: "ok"; proposals: OpenAddendumProposal[]; truncated: boolean; skipped: number }
+    | {
+        status: "ok";
+        proposals: OpenAddendumProposal[];
+        unreadable: UnreadableAddendumProposal[];
+        truncated: boolean;
+        skipped: number;
+      }
     | Refusal
   >;
   decide(
@@ -323,6 +337,19 @@ function openProposalOf(row: Record<string, unknown>): OpenAddendumProposal | un
   };
 }
 
+function unreadableProposalOf(
+  row: Record<string, unknown>,
+): UnreadableAddendumProposal | undefined {
+  const { id, institution_id: institutionId, own_proposal: ownProposal } = row;
+  if (!isId(id)) return undefined;
+  return {
+    id,
+    institutionId:
+      typeof institutionId === "string" && UUID.test(institutionId) ? institutionId : null,
+    ownProposal: typeof ownProposal === "boolean" ? ownProposal : null,
+  };
+}
+
 export function createInstitutionAddendumStore(query: LegalQuery): InstitutionAddendumStore {
   const current = (institutionId: string, language: AddendumLanguage) =>
     query(
@@ -394,13 +421,19 @@ export function createInstitutionAddendumStore(query: LegalQuery): InstitutionAd
         return refusal(error);
       }
       const proposals: OpenAddendumProposal[] = [];
+      const unreadable: UnreadableAddendumProposal[] = [];
       const page = rows.slice(0, limit);
       for (const row of page) {
         const proposal = openProposalOf(row);
-        if (proposal) proposals.push(proposal);
+        if (proposal) {
+          proposals.push(proposal);
+          continue;
+        }
+        const rest = unreadableProposalOf(row);
+        if (rest) unreadable.push(rest);
       }
-      const skipped = page.length - proposals.length;
-      return { status: "ok", proposals, truncated: rows.length > limit, skipped };
+      const skipped = page.length - proposals.length - unreadable.length;
+      return { status: "ok", proposals, unreadable, truncated: rows.length > limit, skipped };
     },
 
     async decide(id, actorId, kind, approve) {

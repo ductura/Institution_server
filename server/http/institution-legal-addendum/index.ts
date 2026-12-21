@@ -18,9 +18,10 @@
 // administrator's trail (ADMIN_TRAIL_ACTIONS). A body the contract does not
 // accept is 422, and so is an effective instant that is not the one it spells
 // or is too far; a path id that is no version id 404; an answer outside the
-// contract, or a throw, is 503 and the throw is reported. A stored version or
-// proposal outside its class is left out and reported, so it does not take the
-// rest of the list down.
+// contract, or a throw, is 503 and the throw is reported. A stored version
+// outside its class is left out and reported, so it does not take the rest of
+// the list down; an open proposal the contract cannot show is answered in
+// `unreadable`, with its id, and reported, so the lawyer can still reject it.
 import type { ServerResponse } from "node:http";
 
 import { Value } from "@sinclair/typebox/value";
@@ -110,11 +111,11 @@ export type InstitutionLegalAddendumRouteOptions = {
   readonly timeoutMs?: number;
 };
 
-/** The rows a list leaves out, for whoever repairs them: only how many. */
+/** The rows a list leaves out or cannot show, for whoever repairs them: only how many. */
 function reportSkipped(count: number, response: ServerResponse, contractId: string): void {
   reportServerError(
     "route",
-    new Error(`${count} legal addendum rows left out`),
+    new Error(`${count} legal addendum rows left out or unreadable`),
     requestIdOf(response),
     contractId,
   );
@@ -270,21 +271,44 @@ function proposalsRoute(options: InstitutionLegalAddendumRouteOptions): Route {
         }
         const institutions = await options.institutions(
           token,
-          result.proposals.map((proposal) => proposal.institutionId),
+          [...result.proposals, ...result.unreadable].flatMap((row) => row.institutionId ?? []),
         );
         if (institutions.status !== "ok") {
           const [status, code] = refusalOf(institutions.status);
           return sendProblem(response, status, code);
         }
-        // A proposal whose institution is unknown could not be decided knowingly.
-        const proposals = result.proposals.flatMap((proposal) => {
+        // Row by row: one the contract cannot show, or whose institution is
+        // unknown so it could not be approved knowingly, is only named.
+        const proposals: unknown[] = [];
+        const unreadable = [...result.unreadable];
+        for (const proposal of result.proposals) {
           const label = institutions.labels.get(proposal.institutionId);
-          if (label === undefined) return [];
-          return [{ ...proposal, institutionSlug: label.slug, institutionName: label.name }];
-        });
-        const skipped = result.skipped + result.proposals.length - proposals.length;
-        if (skipped > 0) reportSkipped(skipped, response, contract.id);
-        const answer = { proposals, truncated: result.truncated };
+          const shown = {
+            ...proposal,
+            institutionSlug: label?.slug,
+            institutionName: label?.name,
+          };
+          const alone = { proposals: [shown], unreadable: [], truncated: false };
+          if (Value.Check(body, alone)) proposals.push(shown);
+          else unreadable.push(proposal);
+        }
+        const bad = result.skipped + unreadable.length;
+        if (bad > 0) reportSkipped(bad, response, contract.id);
+        const answer = {
+          proposals,
+          unreadable: unreadable.map(({ id, institutionId, ownProposal }) => {
+            const label =
+              institutionId === null ? undefined : institutions.labels.get(institutionId);
+            return {
+              id,
+              institutionId,
+              institutionSlug: label?.slug ?? null,
+              institutionName: label?.name ?? null,
+              ownProposal,
+            };
+          }),
+          truncated: result.truncated,
+        };
         if (Value.Check(body, answer)) return sendJson(response, 200, answer);
         reportServerError(
           "route",

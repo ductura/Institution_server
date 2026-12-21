@@ -6,7 +6,8 @@
 // (403; the list marks it), and an approved version is in force from the later of
 // its effective instant and its decision. An effective instant that is not the
 // one it spells, or is from 2100 on, is 422; the list names the one institution
-// of the fake and stops at the contract's limit. All texts are invented.
+// of the fake and stops at the contract's limit; no
+// proposal of the fake is unreadable. All texts are invented.
 import { createHash } from "node:crypto";
 
 import { LEGAL_ADDENDUM_PROPOSALS_PAGE } from "../../../server/contracts/index.ts";
@@ -107,6 +108,7 @@ export const LEGAL_ADDENDUM_HANDLERS: Handlers = {
           effectiveAt: v.effectiveAt,
           ownProposal: v.proposedBy === account.key,
         })),
+        unreadable: [],
         truncated: open.length > LEGAL_ADDENDUM_PROPOSALS_PAGE,
       },
     };

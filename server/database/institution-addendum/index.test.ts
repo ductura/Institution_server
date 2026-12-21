@@ -1,6 +1,6 @@
 // The open proposals of every institution (ARH-D3) as the store reads them
 // from the legal database's RPC, over a fake query: the shape, the limit,
-// a malformed row left out of the rest and the refusal of a failed query; the
+// a malformed row told apart from the rest and the refusal of a failed query; the
 // same for the stored versions of one institution, and what the institutions
 // are called (main database). All values and texts are invented.
 import { describe, expect, it } from "vitest";
@@ -48,6 +48,7 @@ describe("openProposals", () => {
           ownProposal: true,
         },
       ],
+      unreadable: [],
       truncated: false,
       skipped: 0,
     });
@@ -59,12 +60,18 @@ describe("openProposals", () => {
   });
 
   it("no open proposal is an empty list", async () => {
-    expect(await read([])).toEqual({ status: "ok", proposals: [], truncated: false, skipped: 0 });
+    expect(await read([])).toEqual({
+      status: "ok",
+      proposals: [],
+      unreadable: [],
+      truncated: false,
+      skipped: 0,
+    });
   });
 
   it.each([
-    ["id", "0"],
     ["institution_id", null],
+    ["institution_id", "nije-uuid"],
     ["language", "de"],
     ["version", 0],
     ["content", null],
@@ -73,11 +80,27 @@ describe("openProposals", () => {
     ["effective_at", null],
     ["effective_at", new Date("+010000-01-01T00:00:00.000Z")],
     ["own_proposal", null],
-  ])("a malformed %s is left out and counted, the rest stays", async (column, value) => {
-    expect(await read([{ ...ROW, [column]: value }, ROW])).toMatchObject({
+  ])("a malformed %s is unreadable, with its id, and the rest stays", async (column, value) => {
+    expect(await read([{ ...ROW, id: "40", [column]: value }, ROW])).toMatchObject({
       status: "ok",
       proposals: [{ id: "41" }],
+      unreadable: [
+        {
+          id: "40",
+          institutionId: column === "institution_id" ? null : INSTITUTION,
+          ownProposal: column === "own_proposal" ? null : true,
+        },
+      ],
       truncated: false,
+      skipped: 0,
+    });
+  });
+
+  it("a row without a usable id is only counted, the rest stays", async () => {
+    expect(await read([{ ...ROW, id: "0" }, ROW])).toMatchObject({
+      status: "ok",
+      proposals: [{ id: "41" }],
+      unreadable: [],
       skipped: 1,
     });
   });

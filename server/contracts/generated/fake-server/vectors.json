@@ -43098,6 +43098,57 @@
             "ownProposal": true
           }
         ],
+        "unreadable": [],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "route": "institution.legal-addendum-proposals.get",
+    "name": "unreadable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "proposals": [
+          {
+            "id": "42",
+            "institutionId": "00000000-0000-4000-8000-00000000d3b1",
+            "institutionSlug": "fakultet-b",
+            "institutionName": null,
+            "language": "en",
+            "version": 1,
+            "content": "An invented addendum to the terms.",
+            "contentSha256": "b7c5cd4368d1db546f36f547b355967f132bfdd91c0905aaa12d7d6430b128cb",
+            "proposedAt": "2026-12-02T10:30:00.000Z",
+            "effectiveAt": "2027-02-01T00:00:00.000Z",
+            "ownProposal": true
+          }
+        ],
+        "unreadable": [
+          {
+            "id": "41",
+            "institutionId": "00000000-0000-4000-8000-00000000d3a1",
+            "institutionSlug": "fakultet-a",
+            "institutionName": "Fakultet A",
+            "ownProposal": false
+          },
+          {
+            "id": "43",
+            "institutionId": null,
+            "institutionSlug": null,
+            "institutionName": null,
+            "ownProposal": null
+          }
+        ],
         "truncated": false
       }
     }
@@ -43118,6 +43169,7 @@
       },
       "body": {
         "proposals": [],
+        "unreadable": [],
         "truncated": false
       }
     }

@@ -45,6 +45,7 @@ describe("legal addendum proposals", () => {
         { id: "1", ownProposal: true, institutionSlug: INSTITUTION.slug },
         { id: "2", ownProposal: false, institutionName: INSTITUTION.displayName },
       ],
+      unreadable: [],
       truncated: false,
     });
     expect(JSON.stringify(listed.json)).not.toContain("proposedBy");

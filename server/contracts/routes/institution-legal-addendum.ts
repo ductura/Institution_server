@@ -19,7 +19,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // main database (app.addendum_institution_labels; migration 20261226410000).
 // The text of a version is stored whole, with its SHA-256.
 
-/** The most open proposals one answer carries. */
+/** The most open proposals one answer carries, those that cannot be shown among them. */
 export const LEGAL_ADDENDUM_PROPOSALS_PAGE = 100;
 
 /** A version's id in the legal database: a positive bigint, as decimal digits. */
@@ -38,6 +38,8 @@ const Content = Type.String({ minLength: 1, maxLength: 100000, pattern: "\\S" })
 const InstitutionId = Type.String({
   pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
 });
+/** At most 200 code points, so at most 400 UTF-16 units. */
+const InstitutionName = Type.Union([Type.String({ minLength: 1, maxLength: 400 }), Type.Null()]);
 const VersionNumber = Type.Integer({ minimum: 1 });
 
 const InForce = Type.Union([
@@ -123,23 +125,20 @@ export const institutionLegalAddendumProposalsGet = defineRoute({
   inventory: "app/api/institution/legal-addendum/proposals/route.ts",
   access: "signed_in",
   summary:
-    "The open proposals of a legal addendum in every institution, with their text and the institution's slug and name (null while it has no settings), the earliest proposal first, at most 100 (truncated says there are more), for the platform's lawyer: an application administrator or an operator confirmed with a security key. The id is the one the decision takes; ownProposal marks the caller's own proposal, which the caller may not decide. Any other account, an institution's administrator too, is 403.",
+    "The open proposals of a legal addendum in every institution, with their text and the institution's slug and name (null while it has no settings), the earliest proposal first, at most 100 (truncated says there are more), for the platform's lawyer: an application administrator or an operator confirmed with a security key. The id is the one the decision takes; ownProposal marks the caller's own proposal, which the caller may not decide. An open proposal whose stored data cannot be shown is in unreadable instead, with its id, so it can still be rejected, and with what is known of its institution and author. Any other account, an institution's administrator too, is 403.",
   request: {},
   responses: [
     {
       status: 200,
-      description: "the open proposals, possibly none, and whether there are more",
+      description:
+        "the open proposals, possibly none, those that cannot be shown, and whether there are more",
       body: closed({
         proposals: Type.Array(
           closed({
             id: VersionId,
             institutionId: InstitutionId,
             institutionSlug: InstitutionSlug,
-            /** At most 200 code points, so at most 400 UTF-16 units. */
-            institutionName: Type.Union([
-              Type.String({ minLength: 1, maxLength: 400 }),
-              Type.Null(),
-            ]),
+            institutionName: InstitutionName,
             language: Language,
             version: VersionNumber,
             content: Content,
@@ -148,6 +147,17 @@ export const institutionLegalAddendumProposalsGet = defineRoute({
             effectiveAt: Instant,
             /** The caller proposed it, so another person must decide it. */
             ownProposal: Type.Boolean(),
+          }),
+          { maxItems: LEGAL_ADDENDUM_PROPOSALS_PAGE },
+        ),
+        /** Outside the shape above, or of an institution without a name here; null is unknown. */
+        unreadable: Type.Array(
+          closed({
+            id: VersionId,
+            institutionId: Type.Union([InstitutionId, Type.Null()]),
+            institutionSlug: Type.Union([InstitutionSlug, Type.Null()]),
+            institutionName: InstitutionName,
+            ownProposal: Type.Union([Type.Boolean(), Type.Null()]),
           }),
           { maxItems: LEGAL_ADDENDUM_PROPOSALS_PAGE },
         ),
