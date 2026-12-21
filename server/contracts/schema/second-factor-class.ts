@@ -30,8 +30,9 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["infrastructure.metrics.get", "admin"],
   ["infrastructure.permission.get", "admin"],
   ["institution.action-log-export.get", "admin"],
-  // ARH-D3: the platform's lawyer decides an institution's legal addendum.
+  // ARH-D3: the platform's lawyer reads and decides legal addendum proposals.
   ["institution.legal-addendum-decision.post", "admin"],
+  ["institution.legal-addendum-proposals.get", "admin"],
   ["institution.action-log.get", "admin"],
   ["institution.student-data-export-students.get", "admin"],
   ["institution.student-data-exports.get", "admin"],

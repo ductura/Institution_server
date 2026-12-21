@@ -1,4 +1,5 @@
-// GET and POST /api/v1/institution/legal-addendum and POST
+// GET and POST /api/v1/institution/legal-addendum, GET
+// /api/v1/institution/legal-addendum/proposals and POST
 // /api/v1/institution/legal-addendum/{id}/decision (ARH-D3) on a real server
 // with the real pipeline (origin layer, JSON reader), over fake ports: the
 // vectors of the contract, the institution and actor taken from the session
@@ -44,6 +45,7 @@ const vectorsOf = (id: string): Vector[] =>
   ).vectors;
 const READ = vectorsOf("institution.legal-addendum.get");
 const PROPOSE = vectorsOf("institution.legal-addendum.post");
+const OPEN = vectorsOf("institution.legal-addendum-proposals.get");
 const DECIDE = vectorsOf("institution.legal-addendum-decision.post");
 const ORIGIN = "https://ductura.example.invalid";
 const BASE = "/api/v1/institution/legal-addendum";
@@ -71,6 +73,7 @@ let operator: () => Promise<OperatorSessionState>;
 let store: {
   read: () => Promise<unknown>;
   propose: () => Promise<unknown>;
+  openProposals: () => Promise<unknown>;
   decide: () => Promise<unknown>;
 };
 const reset = () => {
@@ -80,6 +83,7 @@ const reset = () => {
   store = {
     read: async () => ({ status: "unavailable" }),
     propose: async () => ({ status: "unavailable" }),
+    openProposals: async () => ({ status: "unavailable" }),
     decide: async () => ({ status: "unavailable" }),
   };
 };
@@ -94,6 +98,10 @@ async function start(trail: OperatorTrail = TRAIL): Promise<string> {
   const fake = {
     read: (...args: unknown[]) => (calls.push(["read", ...args]), store.read()),
     propose: (...args: unknown[]) => (calls.push(["propose", ...args]), store.propose()),
+    openProposals: (...args: unknown[]) => (
+      calls.push(["openProposals", ...args]),
+      store.openProposals()
+    ),
     decide: (...args: unknown[]) => (calls.push(["decide", ...args]), store.decide()),
   } as unknown as InstitutionAddendumStore;
   running = await startServer({
@@ -191,6 +199,73 @@ describe("institution.legal-addendum.post", () => {
     store.propose = async () => ({ status: "ok", ...v.response.body });
     await post(await start(), v);
     expect(calls).toEqual([["propose", INSTITUTION, ADMIN, v.request.body]]);
+  });
+});
+
+describe("institution.legal-addendum-proposals.get", () => {
+  const headers = OPEN[0]!.request.headers!;
+  const read = async (extra: Record<string, string> = {}) =>
+    fetch(`${await start()}/proposals`, { headers: { ...headers, ...extra } });
+  const open = () => {
+    store.openProposals = async () => ({ status: "ok", ...OPEN[0]!.response.body });
+  };
+
+  it.each(OPEN.map((v) => [v.name, v] as const))("vector %s", async (_name, v) => {
+    if (v.code === "forbidden") operator = async () => "not_listed";
+    if (v.code === "unauthorized") operator = async () => "unauthenticated";
+    store.openProposals = async () =>
+      v.response.status === 200
+        ? { status: "ok", ...v.response.body }
+        : Promise.reject(new Error("izmisljena greska"));
+    const got = await fetch(`${await start()}/proposals`, { headers: v.request.headers ?? {} });
+    await expectAnswer(got, v);
+  });
+
+  it("an application administrator reads them without an operator session", async () => {
+    appAdmin = async () => ({ ok: true });
+    operator = async () => "not_listed";
+    open();
+    const got = await read();
+    expect(got.status).toBe(200);
+    expect(got.headers.get("cache-control")).toBe("no-store");
+    expect(await got.json()).toEqual(OPEN[0]!.response.body);
+    expect(calls).toEqual([["openProposals"]]);
+  });
+
+  // The fake admin port says "ok": administering an institution opens nothing here.
+  it.each(["not_listed", "unconfirmed"] as const)(
+    "an institution's administrator whose operator session is %s is 403 and nothing is read",
+    async (state) => {
+      operator = async () => state as OperatorSessionState;
+      open();
+      expect((await read()).status).toBe(403);
+      expect(calls).toEqual([]);
+    },
+  );
+
+  it("a dead session is 401 before anything is read", async () => {
+    appAdmin = async () => ({ ok: false, reason: "unauthenticated" });
+    open();
+    expect((await read()).status).toBe(401);
+    expect(calls).toEqual([]);
+  });
+
+  it("a request from another site is 403 and nothing is read", async () => {
+    open();
+    expect((await read({ "sec-fetch-site": "cross-site" })).status).toBe(403);
+    expect(calls).toEqual([]);
+  });
+
+  it("an unreadable operator session is 503 and nothing is read", async () => {
+    operator = async () => "unavailable";
+    open();
+    expect((await read()).status).toBe(503);
+    expect(calls).toEqual([]);
+  });
+
+  it("an answer outside the contract is 503", async () => {
+    store.openProposals = async () => ({ status: "ok", proposals: [{ id: "1" }] });
+    expect((await read()).status).toBe(503);
   });
 });
 

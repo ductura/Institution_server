@@ -1,14 +1,18 @@
-// GET and POST /api/v1/institution/legal-addendum and POST
+// GET and POST /api/v1/institution/legal-addendum, GET
+// /api/v1/institution/legal-addendum/proposals and POST
 // /api/v1/institution/legal-addendum/{id}/decision (ARH-D3, D-301; contracts
-// institution.legal-addendum.get, institution.legal-addendum.post and
+// institution.legal-addendum.get, institution.legal-addendum.post,
+// institution.legal-addendum-proposals.get and
 // institution.legal-addendum-decision.post) over the legal database's RPCs of
-// migration 20261118170000_institution_addendum.sql.
+// migrations 20261118170000_institution_addendum.sql and
+// 20261118180000_open_addendum_proposals.sql.
 //
 // Those RPCs trust the server for the institution, the actor and the decider's
 // kind, so this edge decides them, never the request: the reading and the
 // proposal go to the institution of the caller's own session, and only when
-// the main database says the caller administers it; the decision is taken only
-// by an application administrator or a confirmed operator, and leaves one
+// the main database says the caller administers it; the open
+// proposals of every institution are read, and the decision is taken, only by
+// an application administrator or a confirmed operator; the decision leaves one
 // admin.action record through the operator trail. The proposal's record is the
 // administrator's trail (ADMIN_TRAIL_ACTIONS). A body the contract does not
 // accept is 422, a path id that is no version id 404; an answer outside the
@@ -198,6 +202,45 @@ async function deciderOf(
   return { refused: 403 };
 }
 
+function proposalsRoute(options: InstitutionLegalAddendumRouteOptions): Route {
+  const { contract, body } = contractOf("institution.legal-addendum-proposals.get");
+  return {
+    contract,
+    async handle(request, response) {
+      const site = request.headersDistinct["sec-fetch-site"];
+      if (site !== undefined && (site.length !== 1 || site[0] !== "same-origin")) {
+        return sendProblem(response, 403, "forbidden");
+      }
+      const token = liveSessionTokenFromCookie(request.headers.cookie);
+      if (token === undefined) return sendProblem(response, 401, "unauthorized");
+      try {
+        const decider = await deciderOf(options, token);
+        if ("refused" in decider) {
+          return decider.refused === 401
+            ? sendProblem(response, 401, "unauthorized")
+            : sendProblem(response, 403, "forbidden");
+        }
+        const result = await options.store.openProposals();
+        if (result.status !== "ok") {
+          const [status, code] = refusalOf(result.status);
+          return sendProblem(response, status, code);
+        }
+        const answer = { proposals: result.proposals };
+        if (Value.Check(body, answer)) return sendJson(response, 200, answer);
+        reportServerError(
+          "route",
+          new Error("answer outside the contract"),
+          requestIdOf(response),
+          contract.id,
+        );
+      } catch (error) {
+        reportServerError("route", error, requestIdOf(response), contract.id);
+      }
+      return sendProblem(response, 503, "unavailable");
+    },
+  };
+}
+
 function decideRoute(options: InstitutionLegalAddendumRouteOptions): Route {
   const { contract, body } = contractOf("institution.legal-addendum-decision.post");
   const input = contract.request.body!;
@@ -276,11 +319,11 @@ function decideRoute(options: InstitutionLegalAddendumRouteOptions): Route {
   };
 }
 
-/** The three routes: the reading, the proposal, the decision. */
+/** The four routes: the reading, the proposal, the open proposals, the decision. */
 export function createInstitutionLegalAddendumRoutes(
   options: InstitutionLegalAddendumRouteOptions,
 ): Route[] {
-  return [readRoute(options), proposeRoute(options), decideRoute(options)];
+  return [readRoute(options), proposeRoute(options), proposalsRoute(options), decideRoute(options)];
 }
 
 /** The routes over main's withActor and the legal store; server/server.ts mounts them. */

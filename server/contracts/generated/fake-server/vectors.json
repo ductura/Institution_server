@@ -43056,6 +43056,123 @@
     }
   },
   {
+    "route": "institution.legal-addendum-proposals.get",
+    "name": "open",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "proposals": [
+          {
+            "id": "41",
+            "institutionId": "00000000-0000-4000-8000-00000000d3a1",
+            "language": "hr",
+            "version": 2,
+            "content": "Dodatak uvjetima za probu, druga verzija.",
+            "contentSha256": "29c41f6eb0bcfbc7bea071a018eebc89d2918efe54144b9e0c0a801ed725440c",
+            "proposedAt": "2026-12-01T09:00:00.000Z",
+            "effectiveAt": "2027-01-01T00:00:00.000Z"
+          },
+          {
+            "id": "42",
+            "institutionId": "00000000-0000-4000-8000-00000000d3b1",
+            "language": "en",
+            "version": 1,
+            "content": "An invented addendum to the terms.",
+            "contentSha256": "b7c5cd4368d1db546f36f547b355967f132bfdd91c0905aaa12d7d6430b128cb",
+            "proposedAt": "2026-12-02T10:30:00.000Z",
+            "effectiveAt": "2027-02-01T00:00:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "institution.legal-addendum-proposals.get",
+    "name": "none",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "proposals": []
+      }
+    }
+  },
+  {
+    "route": "institution.legal-addendum-proposals.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000000d3a01"
+      }
+    }
+  },
+  {
+    "route": "institution.legal-addendum-proposals.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000d3a02"
+      }
+    }
+  },
+  {
+    "route": "institution.legal-addendum-proposals.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000000d3a03"
+      }
+    }
+  },
+  {
     "route": "institution.legal-addendum.get",
     "name": "in-force",
     "request": {
@@ -103359,7 +103476,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.410.0",
+        "apiVersion": "1.411.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -103375,7 +103492,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.410.0",
+        "apiVersion": "1.411.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

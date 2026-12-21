@@ -2947,6 +2947,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "POST"],
     source: "ductura/.github#232 (ARH-D3)",
   },
+  "app/api/institution/legal-addendum/proposals/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github#232 (ARH-D3)",
+  },
   "app/api/institution/legal-addendum/[id]/decision/route.ts": {
     methods: ["POST"],
     source: "ductura/.github#232 (ARH-D3)",

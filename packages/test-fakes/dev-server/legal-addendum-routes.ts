@@ -1,6 +1,6 @@
 // Legal-addendum routes of the dev fake server (ARH-D3, D-301): the
 // institution's administrator reads the addendum and proposes a version; the
-// operator approves or rejects it. As on the real server a language with an
+// operator reads the open proposals and approves or rejects them. As on the real server a language with an
 // open proposal refuses a second one (409), a version that is not proposed is
 // 404, and an approved version is in force from the later of its effective
 // instant and its decision. All texts are invented.
@@ -12,6 +12,8 @@ import type { State } from "./state.ts";
 
 type Version = Operations["institution.legal-addendum.get"]["success"]["body"]["versions"][number];
 type Current = Operations["institution.legal-addendum.get"]["success"]["body"]["current"];
+
+const FAKE_INSTITUTION = "00000000-0000-4000-8000-5e5500000001";
 
 /** One version of the fake's addendum, with its text. */
 export type FakeAddendumVersion = Version & { content: string };
@@ -66,6 +68,27 @@ export const LEGAL_ADDENDUM_HANDLERS: Handlers = {
     return {
       status: 201,
       body: { id: version.id, version: version.version, contentSha256: version.contentSha256 },
+    };
+  },
+  "institution.legal-addendum-proposals.get": ({ state, account }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (account.key !== "operater") return { error: "forbidden" };
+    return {
+      status: 200,
+      body: {
+        proposals: state.legalAddenda
+          .filter((v) => v.status === "proposed")
+          .map((v) => ({
+            id: v.id,
+            institutionId: FAKE_INSTITUTION,
+            language: v.language,
+            version: v.version,
+            content: v.content,
+            contentSha256: v.contentSha256,
+            proposedAt: v.proposedAt,
+            effectiveAt: v.effectiveAt,
+          })),
+      },
     };
   },
   "institution.legal-addendum-decision.post": ({ state, account, params, body, now }) => {

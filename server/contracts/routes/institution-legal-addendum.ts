@@ -10,8 +10,10 @@ import { MUTATION_GUARD } from "./shared.ts";
 // legal.institution_addendum_versions; migration 20261118170000). The
 // institution's administrator reads and proposes for the caller's own
 // institution only, which comes from the session; the platform's lawyer, an
-// application administrator or a confirmed operator, approves or rejects. The
-// text of a version is stored whole, with its SHA-256.
+// application administrator or a confirmed operator, reads the open proposals
+// of every institution (legal.open_institution_addendum_proposals; migration
+// 20261118180000) and approves or rejects them. The text of a version is
+// stored whole, with its SHA-256.
 
 /** A version's id in the legal database: a positive bigint, as decimal digits. */
 const VersionId = Type.String({ pattern: "^[1-9][0-9]{0,18}$" });
@@ -26,6 +28,9 @@ const Status = Type.Union([
 ]);
 /** institution_addendum.content: 1 to 100000 characters, not only whitespace. */
 const Content = Type.String({ minLength: 1, maxLength: 100000, pattern: "\\S" });
+const InstitutionId = Type.String({
+  pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+});
 const VersionNumber = Type.Integer({ minimum: 1 });
 
 const InForce = Type.Union([
@@ -104,6 +109,39 @@ export const institutionLegalAddendumPost = defineRoute({
   ],
 });
 
+export const institutionLegalAddendumProposalsGet = defineRoute({
+  id: "institution.legal-addendum-proposals.get",
+  method: "GET",
+  path: "/api/v1/institution/legal-addendum/proposals",
+  inventory: "app/api/institution/legal-addendum/proposals/route.ts",
+  access: "signed_in",
+  summary:
+    "The open proposals of a legal addendum in every institution, with their text, the earliest proposal first, for the platform's lawyer: an application administrator or an operator confirmed with a security key. The id is the one the decision takes. Any other account, an institution's administrator too, is 403.",
+  request: {},
+  responses: [
+    {
+      status: 200,
+      description: "the open proposals, possibly none",
+      body: closed({
+        proposals: Type.Array(
+          closed({
+            id: VersionId,
+            institutionId: InstitutionId,
+            language: Language,
+            version: VersionNumber,
+            content: Content,
+            contentSha256: Sha256,
+            proposedAt: Instant,
+            effectiveAt: Instant,
+          }),
+        ),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(403, "forbidden"), error(503, "unavailable")],
+});
+
 export const institutionLegalAddendumDecisionPost = defineRoute({
   id: "institution.legal-addendum-decision.post",
   method: "POST",
@@ -145,5 +183,6 @@ export const institutionLegalAddendumDecisionPost = defineRoute({
 export const institutionLegalAddendumRoutes = [
   institutionLegalAddendumGet,
   institutionLegalAddendumPost,
+  institutionLegalAddendumProposalsGet,
   institutionLegalAddendumDecisionPost,
 ] as const;

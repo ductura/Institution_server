@@ -3,7 +3,9 @@
 // token); the addendum itself is in the legal database, whose RPCs
 // (migration 20261118170000_institution_addendum.sql) trust the server for the
 // institution, the actor and the decider's kind. So this module never takes an
-// institution from a request: the routes pass the one the session gives.
+// institution from a request: the routes pass the one the session gives. The
+// open proposals (migration 20261118180000_open_addendum_proposals.sql) are of
+// every institution, so their route lets in only who may decide them.
 import type { WithActor } from "../index.ts";
 
 export type AddendumLanguage = "hr" | "en";
@@ -29,6 +31,12 @@ export type AddendumVersion = {
   inForceAt: string | null;
 };
 
+/** A proposal that waits for a decision, with its institution and its text. */
+export type OpenAddendumProposal = Pick<
+  AddendumVersion,
+  "id" | "language" | "version" | "contentSha256" | "proposedAt" | "effectiveAt"
+> & { institutionId: string; content: string };
+
 type Refusal = { status: "not_found" | "conflict" | "invalid" | "unavailable" };
 
 export type InstitutionAddendumStore = {
@@ -45,6 +53,8 @@ export type InstitutionAddendumStore = {
     actorId: string,
     proposal: { language: AddendumLanguage; content: string; effectiveAt: string },
   ): Promise<{ status: "ok"; id: string; version: number; contentSha256: string } | Refusal>;
+  /** Every institution's: only for a caller who may decide them. */
+  openProposals(): Promise<{ status: "ok"; proposals: OpenAddendumProposal[] } | Refusal>;
   decide(
     id: string,
     actorId: string,
@@ -200,6 +210,35 @@ function versionOf(row: Record<string, unknown>): AddendumVersion | undefined {
   };
 }
 
+function openProposalOf(row: Record<string, unknown>): OpenAddendumProposal | undefined {
+  const contentSha256 = digest(row.content_sha256);
+  const proposedAt = instant(row.proposed_at);
+  const effectiveAt = instant(row.effective_at);
+  if (
+    !isId(row.id) ||
+    typeof row.institution_id !== "string" ||
+    !UUID.test(row.institution_id) ||
+    !isLanguage(row.language) ||
+    !isVersionNumber(row.version) ||
+    typeof row.content !== "string" ||
+    contentSha256 === undefined ||
+    proposedAt === undefined ||
+    effectiveAt === undefined
+  ) {
+    return undefined;
+  }
+  return {
+    id: row.id,
+    institutionId: row.institution_id,
+    language: row.language,
+    version: row.version,
+    content: row.content,
+    contentSha256,
+    proposedAt,
+    effectiveAt,
+  };
+}
+
 export function createInstitutionAddendumStore(query: LegalQuery): InstitutionAddendumStore {
   const current = (institutionId: string, language: AddendumLanguage) =>
     query(
@@ -256,6 +295,27 @@ export function createInstitutionAddendumStore(query: LegalQuery): InstitutionAd
         return { status: "unavailable" };
       }
       return { status: "ok", id: row.id, version: row.version, contentSha256 };
+    },
+
+    async openProposals() {
+      let rows: readonly Record<string, unknown>[];
+      try {
+        ({ rows } = await query(
+          `SELECT id::text AS id, institution_id::text AS institution_id, language, version,
+                  content, content_sha256, proposed_at, effective_at
+             FROM legal.open_institution_addendum_proposals()`,
+          [],
+        ));
+      } catch (error) {
+        return refusal(error);
+      }
+      const proposals: OpenAddendumProposal[] = [];
+      for (const row of rows) {
+        const proposal = openProposalOf(row);
+        if (!proposal) return { status: "unavailable" };
+        proposals.push(proposal);
+      }
+      return { status: "ok", proposals };
     },
 
     async decide(id, actorId, kind, approve) {
