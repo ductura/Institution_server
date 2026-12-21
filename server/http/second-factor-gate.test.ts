@@ -413,6 +413,8 @@ describe("the second-factor class of every signed_in route (ARH-S3)", () => {
       "infrastructure.permission.get",
       "institution.action-log-export.get",
       "institution.action-log.get",
+      // ARH-D3: new with the route; the platform's decision on a proposed addendum.
+      "institution.legal-addendum-decision.post",
       "institution.student-data-export-students.get",
       "institution.student-data-exports.get",
       "institution.thesis-forms.get",

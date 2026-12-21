@@ -93,6 +93,8 @@ export const OPERATOR_LOG_ACTIONS = Object.freeze([
   "create_institution",
   "appoint_institution_admin",
   "set_institution_branding",
+  // ARH-D3: the platform lawyer's decision on an institution's legal addendum.
+  "decide_institution_addendum",
 ] as const);
 
 /**

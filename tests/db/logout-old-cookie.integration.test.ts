@@ -233,6 +233,7 @@ import {
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
   createWorkDeletionRoutesFor,
+  createInstitutionLegalAddendumRoutesFor,
   createStudentDataExportRoutesFor,
   createMyDataExportRoutesFor,
   createStudentDeadlineHistoryRouteFor,
@@ -4853,6 +4854,28 @@ const SESSION_ROUTES = {
     body: () => ({}),
     live: 403,
   },
+  // ARH-D3: a live session that is no admin of its institution may not read or propose the
+  // addendum (403), and one that is neither application admin nor operator may not decide (403).
+  "institution.legal-addendum.get": {
+    method: "GET",
+    path: "/api/v1/institution/legal-addendum",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.legal-addendum.post": {
+    path: "/api/v1/institution/legal-addendum",
+    body: () => ({
+      language: "hr",
+      content: "Izmišljeni dodatak uvjetima.",
+      effectiveAt: "2027-01-01T00:00:00.000Z",
+    }),
+    live: 403,
+  },
+  "institution.legal-addendum-decision.post": {
+    path: "/api/v1/institution/legal-addendum/1/decision",
+    body: () => ({ approve: true }),
+    live: 403,
+  },
   // SRV-1308: a live session that is no clerk of the registry office lists only its own
   // exports (200, none) and may neither request (403) nor approve (403, ZD403 before the lookup).
   "institution.student-data-exports.get": {
@@ -6087,6 +6110,7 @@ const FACTORIES = [
   "createAssessmentObjectionRoutesFor",
   "createLegalHoldRoutesFor",
   "createWorkDeletionRoutesFor",
+  "createInstitutionLegalAddendumRoutesFor",
   "createStudentDataExportRoutesFor",
   "createMyDataExportRoutesFor",
   "createStudentDeadlineHistoryRouteFor",
@@ -6443,6 +6467,7 @@ const MOUNTED = [
   ...createAssessmentObjectionRoutesFor(databases.main),
   ...createLegalHoldRoutesFor(databases.main),
   ...createWorkDeletionRoutesFor(databases.main),
+  ...createInstitutionLegalAddendumRoutesFor(databases, operatorTrail),
   ...createStudentDataExportRoutesFor(databases.main, ENV, ROOT),
   ...createMyDataExportRoutesFor(databases.main),
   ...createSubmissionWithdrawalRoutesFor(databases.main, evidenceDeps),

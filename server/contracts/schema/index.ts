@@ -275,6 +275,10 @@ export const SIGNED_IN_TEACHER_EXEMPT: ReadonlyMap<string, string> = new Map([
     "app-admin.lekta-editor-repair.put",
     "the application administrator's change; the administrator's gate covers it",
   ],
+  [
+    "institution.legal-addendum-decision.post",
+    "the platform lawyer's decision on a legal addendum; the administrator's gate covers it",
+  ],
   // Private finding 135: a member's own conversations and inbox, the same for
   // every role; whether a teacher's conversations join the teacher setting is
   // the owner's decision, and until then they stay open, named here.

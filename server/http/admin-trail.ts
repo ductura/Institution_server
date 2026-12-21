@@ -73,6 +73,8 @@ export const ADMIN_TRAIL_ACTIONS: ReadonlyMap<string, string> = new Map([
   // Legal holds and the export of a student's data.
   ["institution.legal-holds.post", "place_legal_hold"],
   ["institution.legal-hold-release.post", "release_legal_hold"],
+  // ARH-D3: the institution's legal addendum.
+  ["institution.legal-addendum.post", "edit_institution_legal_addendum"],
   ["institution.student-data-exports-approve.post", "approve_student_data_export"],
   // The decision on a student's request to delete a submitted work.
   ["institution.deletion-request-approve.post", "approve_work_deletion"],

@@ -1,7 +1,7 @@
 // The databases the server reaches, by name. Only server/database opens a
 // connection, through its registry (S-1F-a, DAN-783), and only on first use,
-// so building this object opens nothing. The legal database has no caller yet;
-// its state is already in health().
+// so building this object opens nothing. The legal database serves the
+// institution's legal addendum (ARH-D3); its state is in health() too.
 import {
   actionLogQuery,
   type ActionLogQuery,
@@ -9,11 +9,14 @@ import {
   type ActorReader,
   closePools,
   confirmWebAuthnSession,
+  createInstitutionAddendumStore,
   createSecondFactorStatusReader,
   createSettingsWriter,
   createWebAuthnCredentials,
   databaseHealth,
   type HealthReport,
+  type InstitutionAddendumStore,
+  legalQuery,
   metricSampleStore,
   operatorLogReader,
   type OperatorLogReader,
@@ -55,6 +58,8 @@ export type Databases = {
     /** KONZ-CITANJE-SRV: the scoped reads of the action record, on the same login. */
     readonly actionLog: ActionLogQuery;
   };
+  /** ARH-D3: the legal database (LEGAL_DATABASE_URL); it opens on first use. */
+  readonly legal: { readonly addendum: InstitutionAddendumStore };
   /** Ends every open pool, on shutdown; each database of the registry closes here too. */
   close(): Promise<void>;
 };
@@ -75,6 +80,7 @@ export function createDatabases(): Databases {
     health: databaseHealth,
     metricSamples: metricSampleStore,
     logsReader: { operatorLog: operatorLogReader, actionLog: actionLogQuery },
+    legal: { addendum: createInstitutionAddendumStore(legalQuery) },
     close: closePools,
   };
 }

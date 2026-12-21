@@ -813,6 +813,27 @@ export type Operations = {
     success: { status: 200; body: { "importId": string; "source": "isvu"; "expiresAt": string; "counts": { "new": number; "alreadyEnrolled": number; "unsuitable": number }; "rows": ({ "line": number; "identifier": string; "givenName": string; "familyName": string; "status": "new"; "reason": null } | { "line": number; "identifier": string; "givenName": string; "familyName": string; "status": "already_enrolled"; "reason": null } | { "line": number; "identifier": string; "givenName": string; "familyName": string; "status": "unsuitable"; "reason": "invalid_identifier" | "missing_name" | "duplicate" | "unknown_account" | "ineligible_account" | "name_mismatch" | "removed" | "course_teacher" })[] }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "invalid_input" | "unsupported_media_type" | "invalid_json" | "forbidden" | "not_found" | "unavailable";
   };
+  "institution.legal-addendum-decision.post": {
+    params: { "id": string };
+    query: undefined;
+    body: { "approve": boolean };
+    success: { status: 200; body: { "id": string; "status": "approved" | "rejected"; "inForceAt": string | null }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "unavailable";
+  };
+  "institution.legal-addendum.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "current": { "hr": { "version": number; "content": string; "contentSha256": string; "inForceAt": string } | null; "en": { "version": number; "content": string; "contentSha256": string; "inForceAt": string } | null }; "versions": ({ "id": string; "language": "hr" | "en"; "version": number; "contentSha256": string; "effectiveAt": string; "proposedAt": string; "status": "proposed" | "approved" | "rejected"; "decidedByKind": "app_admin" | "operator" | null; "decidedAt": string | null; "inForceAt": string | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "unavailable";
+  };
+  "institution.legal-addendum.post": {
+    params: undefined;
+    query: undefined;
+    body: { "language": "hr" | "en"; "content": string; "effectiveAt": string };
+    success: { status: 201; body: { "id": string; "version": number; "contentSha256": string }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "conflict" | "unavailable";
+  };
   "institution.legal-hold-release.post": {
     params: { "holdId": string };
     query: undefined;

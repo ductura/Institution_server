@@ -86,6 +86,7 @@ import {
   deadlineExtensionRoutes,
   legalHoldRoutes,
   workDeletionRoutes,
+  institutionLegalAddendumRoutes,
   studentDataExportRoutes,
   myDataExportRoutes,
   submissionsRoutes,
@@ -1217,6 +1218,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...deadlineExtensionRoutes,
   ...legalHoldRoutes,
   ...workDeletionRoutes,
+  ...institutionLegalAddendumRoutes,
   ...studentDataExportRoutes,
   // POST-SRV-MOJI-PODACI: the download of the caller's own data.
   ...myDataExportRoutes,

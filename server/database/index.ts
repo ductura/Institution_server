@@ -11,6 +11,7 @@ import {
 } from "./institution-provisioning.ts";
 import { createOpenSession, type OpenSession } from "./open-session.ts";
 import { createConfirmWebAuthnSession, type ConfirmWebAuthnSession } from "./operator-session.ts";
+import type { LegalQuery } from "./institution-addendum/index.ts";
 import { createTotpAuth, type TotpAuth } from "./totp.ts";
 import { createRecordLoginStudyStatus, type RecordLoginStudyStatus } from "./study-status.ts";
 import { createMyAccessLogReader, type MyAccessLogReader } from "./my-access-log.ts";
@@ -1004,6 +1005,18 @@ export {
   type TeacherDeclarationReader,
 } from "./teacher-declaration/index.ts";
 export {
+  createInstitutionAddendumStore,
+  createInstitutionAdminCheck,
+  type AddendumDeciderKind,
+  type AddendumInForce,
+  type AddendumLanguage,
+  type AddendumVersion,
+  type InstitutionAddendumStore,
+  type InstitutionAdminAnswer,
+  type InstitutionAdminCheck,
+  type LegalQuery,
+} from "./institution-addendum/index.ts";
+export {
   createLegalHolds,
   type LegalHold,
   type LegalHolds,
@@ -1710,6 +1723,14 @@ export const metricSampleStore = Object.freeze({
   query: async (text: string, values: unknown[]): Promise<unknown> =>
     registry.pool("logs").query(text, values),
 });
+
+/**
+ * ARH-D3: the legal database (LEGAL_DATABASE_URL), for the institution's legal
+ * addendum. The pool opens on first use; without the variable, or after
+ * closePools, the query rejects and the route answers 503.
+ */
+export const legalQuery: LegalQuery = async (text, values) =>
+  registry.pool("legal").query(text, values);
 
 /**
  * The operator's read of the logs database (DAN-843-2): public.operator_log

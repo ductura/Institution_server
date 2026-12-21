@@ -683,6 +683,10 @@ export {
 export { createLegalHoldRoutes, createLegalHoldRoutesFor } from "./legal-hold/index.ts";
 export { createWorkDeletionRoutes, createWorkDeletionRoutesFor } from "./work-deletion/index.ts";
 export {
+  createInstitutionLegalAddendumRoutes,
+  createInstitutionLegalAddendumRoutesFor,
+} from "./institution-legal-addendum/index.ts";
+export {
   createInstitutionGroupRoutes,
   createInstitutionGroupRoutesFor,
 } from "./institution-groups.ts";

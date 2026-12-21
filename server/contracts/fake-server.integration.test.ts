@@ -346,7 +346,8 @@ describe("fake server over HTTP", () => {
     // ARH-D1: the three appointment POSTs five each.
     // ARH-D2: student.work-trash.post, .work-restore.post, .work-deletion-request.post,
     // institution.deletion-request-approve.post and .deletion-request-reject.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(1980);
+    // ARH-D3: institution.legal-addendum.post and institution.legal-addendum-decision.post five each.
+    expect(VECTORS.length - overHttp.length).toBe(1990);
     expect(
       VECTORS.filter(
         (v) =>
