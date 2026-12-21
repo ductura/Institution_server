@@ -15,13 +15,14 @@ Rečenice i oblici riječi hrvatskog teksta (RAZ-2-RECENICE-SRV), prvi korak pla
   - Ulaz je samo tekst: korijeni riječi i parovi korijena, brojevi, navod, duljina, mjesto u bloku i uloga prethodne rečenice. Podaci o nastanku rada nikad ne ulaze (plan §3.2).
   - Težine su verzionirana datoteka `model/weights-v1.json`. Piše ju `scripts/raz-model/train.ts` iz javnog korpusa RAZ-1, a uzorak od 500 rečenica u učenje ne ulazi. Isti korpus daje iste bajtove, a isti tekst iste uloge.
   - Izlaz je uloga po rečenici i verzija modela, nikad broj, udio ni vjerojatnost.
-  - Model nije pušten. Puštanje traži ispitni skup (slijepe oznake neovisnog agenta, odluka vlasnika 18. 12. 2026.) i prag iz plana §6.5. Izvještaj je u `scripts/raz-model/izvjestaj-v1.md`.
+  - Model v1 nije pušten (kappa 0,35, izvještaj u `scripts/raz-model/izvjestaj-v1.md`). `roleModelReleased` (`model/release.ts`) o tome odlučuje iz mjerenja: vrijedi samo mjerenje iste verzije modela prema usklađenom ispitnom skupu `ispitni-500.jsonl` (ductura/.github), na svih 500 rečenica, s kappa barem 0,7 i F1 barem 0,75 za četiri glavne uloge (plan §6.5). Sve drugo znači da nije.
+- **Uloge rada** (`model/roles.ts`, RAZ-4-ULOGE-SRV): `sentenceRolesOf` svakoj rečenici blokova koje preda pozivatelj daje blok, raspon i ulogu. Naslov se modelu ne daje: njegove rečenice su `other`. Na žici su engleske šifre (`ROLE_CODES`, istim redom kao `labels.json`).
 
 Nema procjene, broja ni zaključka o studentu ili nastanku rada (Ductus `docs/PRODUCT.md` §5). Ništa ne uvozi izvan mape.
 
 ## Tko ga zove
 
-Još nitko. RAZ-4 (ruta) čitat će rečenice preko `server/text-analysis/index.ts`, a uloge preko `server/text-analysis/model/index.ts`.
+U kodu još nitko. Ruta `work.sentence-roles.get` (RAZ-4) čeka ugovor; uloge će čitati preko `server/text-analysis/model/index.ts`, a prije čitanja teksta provjeriti `ROLE_MODEL_V1_RELEASED`.
 
 ## Otvoreno
 
