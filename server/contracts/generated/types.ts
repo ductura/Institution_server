@@ -2063,7 +2063,7 @@ export type Operations = {
     params: undefined;
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "institution": { "slug": string; "displayName": string | null }; "roles": ("student" | "teacher" | "network_engineer" | "institution_admin")[]; "displayName": string | null; "journalScope": string; "sessionTag": string; "unit"?: { "slug": string; "displayName": string | null } | null; "mentorshipEligible"?: boolean }; headers: {  } };
+    success: { status: 200; body: { "institution": { "slug": string; "displayName": string | null }; "roles": ("student" | "teacher" | "network_engineer" | "institution_admin")[]; "displayName": string | null; "journalScope": string; "sessionTag": string; "unit"?: { "slug": string; "displayName": string | null } | null; "mentorshipEligible"?: boolean; "operator"?: boolean; "appAdmin"?: boolean }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "unavailable";
   };
   "profile.my-data-export.get": {

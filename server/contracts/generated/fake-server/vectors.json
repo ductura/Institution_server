@@ -102143,7 +102143,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.408.0",
+        "apiVersion": "1.409.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -102159,7 +102159,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.408.0",
+        "apiVersion": "1.409.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -105927,7 +105927,9 @@
         },
         "journalScope": "4e84fd38a2f8f663661b8e1b2fc52bad9b9da56f8accead18bfd24ca20b96d12",
         "sessionTag": "c87c2b8c6e066e9f0b3ddbb338a2188630c0364f769518a616173518dc6c603f",
-        "mentorshipEligible": true
+        "mentorshipEligible": true,
+        "operator": false,
+        "appAdmin": false
       }
     }
   },
@@ -105957,7 +105959,9 @@
         },
         "journalScope": "4e84fd38a2f8f663661b8e1b2fc52bad9b9da56f8accead18bfd24ca20b96d12",
         "sessionTag": "c87c2b8c6e066e9f0b3ddbb338a2188630c0364f769518a616173518dc6c603f",
-        "mentorshipEligible": false
+        "mentorshipEligible": false,
+        "operator": false,
+        "appAdmin": false
       }
     }
   },
@@ -105985,7 +105989,36 @@
         "unit": null,
         "journalScope": "c3c10a7bd4a52fae73329070fefa320aa45810a01f113936745f05b769698a45",
         "sessionTag": "20b16d54e309bb495b4d7e1b3a4a15de55a95f76ec4646500be44fac8111dc1b",
-        "mentorshipEligible": false
+        "mentorshipEligible": false,
+        "operator": false,
+        "appAdmin": true
+      }
+    }
+  },
+  {
+    "route": "profile.me.get",
+    "name": "unconfirmed-without-role",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni_token-racuna_bez_uloge_000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "institution": {
+          "slug": "demo-fakultet",
+          "displayName": "Demo fakultet (test)"
+        },
+        "roles": [],
+        "displayName": "Iva Primjer",
+        "unit": null,
+        "journalScope": "9975213c776fd85347e736c47f6def29bfbe649d0d026e1fbe9a31b91ff854e8",
+        "sessionTag": "76db4a61de0a1195a520d515cd09f7bfb54545d641c9fc1a79414bae88fdacd2",
+        "mentorshipEligible": false,
+        "operator": true,
+        "appAdmin": false
       }
     }
   },
