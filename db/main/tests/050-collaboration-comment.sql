@@ -109,6 +109,8 @@ SELECT bag_eq(
             -- NTE-BAN-1-SRV: a category on an entry of the bank.
             ('collaboration.create_comment_template(text,text,text,text)'),
             ('collaboration.create_comment_template(text,text,text,text,uuid)'),
+            ('collaboration.list_comment_bank()'),
+            ('collaboration.list_comment_bank_usage()'),
             ('collaboration.update_comment_template(uuid,text,text,text,text)'),
             ('collaboration.update_comment_template(uuid,text,text,text,text,uuid)'),
             ('collaboration.create_work_message(text,text)'),

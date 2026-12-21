@@ -37,6 +37,7 @@ const PLAN_BODY = {
 };
 const OK: Record<keyof TeacherEditorStore, Answer> = {
   usage: { status: "ok", entries: [USAGE] },
+  bankUsage: { status: "ok", entries: [USAGE] },
   recordUse: { status: "ok", entry: USAGE },
   plans: {
     status: "ok",
@@ -58,6 +59,7 @@ async function serve(answer: Answer | Error | null = null) {
     };
   const store = {
     usage: make("usage"),
+    bankUsage: make("bankUsage"),
     recordUse: make("recordUse"),
     plans: make("plans"),
     createPlan: make("createPlan"),
@@ -110,6 +112,16 @@ describe("teacher.comment-bank-usage.get", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ entries: [USAGE] });
     expect(calls).toEqual([{ method: "usage", args: [TOKEN] }]);
+  });
+
+  it("counts shared entries only for a client that asks with Prefer", async () => {
+    const { api, calls } = await serve();
+    const response = await fetch(`${api}/teacher/comment-bank-usage`, {
+      headers: { cookie: COOKIE, prefer: "include-shared-entries" },
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ entries: [USAGE] });
+    expect(calls).toEqual([{ method: "bankUsage", args: [TOKEN] }]);
   });
 
   it("is 401 without a session and asks the store nothing", async () => {

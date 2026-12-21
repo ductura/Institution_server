@@ -118,6 +118,11 @@ export function visibleBankOf(
     .map((entry) => ({ ...entry, mine: false }));
   return [...own, ...shared].slice(0, 200);
 }
+/** The entries for a request: the shared ones only for a client that asks for them, as on the server. */
+export const bankFor = (state: State, account: Account, prefer: string | null | undefined) =>
+  visibleBankOf(state, account).filter(
+    (entry) => entry.mine || prefer === "include-shared-entries",
+  );
 const reviewsOf = (state: State) => {
   let all = REVIEWS.get(state);
   if (all === undefined) REVIEWS.set(state, (all = new Map()));
@@ -266,9 +271,14 @@ export const COMMENTS_HANDLERS: Handlers = {
     );
     return { status: 200, body: { published: own.size } };
   },
-  "teacher.comment-bank.get": ({ state, account }) => {
+  "teacher.comment-bank.get": ({ state, account, header }) => {
     if (account === null) return { error: "unauthorized" };
-    return { status: 200, body: { entries: visibleBankOf(state, account) } };
+    const prefer = header("prefer");
+    const entries = bankFor(state, account, prefer);
+    if (prefer === "include-shared-entries") return { status: 200, body: { entries } };
+    // Older clients reject unknown response fields.
+    const own = entries.map(({ sharedCourseId: _course, mine: _mine, ...entry }) => entry);
+    return { status: 200, body: { entries: own } };
   },
   "teacher.comment-bank.post": ({ state, account, body, now }) => {
     if (account === null) return { error: "unauthorized" };

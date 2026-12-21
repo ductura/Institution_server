@@ -76,7 +76,7 @@ export const teacherCommentBankUsageGet = defineRoute({
   summary:
     "How often each entry of the caller's comment bank was used, the most used first (then the latest use, then the oldest entry): {id, useCount, lastUsedAt}. Only the caller's own entries; an entry never used has 0 and null. No one else, a student included, reads it.",
   description:
-    "The entries are the ones teacher.comment-bank.get lists, so an entry a co-teacher shares is among them. Every count is the caller's own: what others used is never in it.",
+    "The entries are the ones teacher.comment-bank.get lists for the same header: the caller's own alone, and with Prefer: include-shared-entries also the ones a co-teacher shares. Every count is the caller's own: what others used is never in it.",
   request: {},
   responses: [
     {

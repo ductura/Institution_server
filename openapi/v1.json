@@ -241800,7 +241800,7 @@
       "get": {
         "operationId": "teacher.comment-bank-usage.get",
         "summary": "How often each entry of the caller's comment bank was used, the most used first (then the latest use, then the oldest entry): {id, useCount, lastUsedAt}. Only the caller's own entries; an entry never used has 0 and null. No one else, a student included, reads it.",
-        "description": "The entries are the ones teacher.comment-bank.get lists, so an entry a co-teacher shares is among them. Every count is the caller's own: what others used is never in it.",
+        "description": "The entries are the ones teacher.comment-bank.get lists for the same header: the caller's own alone, and with Prefer: include-shared-entries also the ones a co-teacher shares. Every count is the caller's own: what others used is never in it.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/comment-bank-usage/route.ts",
         "responses": {
@@ -242526,7 +242526,7 @@
       "get": {
         "operationId": "teacher.comment-bank.get",
         "summary": "The caller's own comment bank (N-03): saved comments, oldest first, at most 200. It belongs to its author alone (D-130); no one else, a student included, reads or lists it, and it is not part of any view of a work.",
-        "description": "An entry its owner shares with a course is also listed for the other open teachers of that course, for as long as both teach it; a student never sees one. mine is false on such an entry, and nothing says whose it is. sharedCourseId is the course, null for a private entry. The caller's own entries come first and are never left out; shared ones follow, oldest first, up to 200 entries together.",
+        "description": "Without the header Prefer: include-shared-entries the answer has the caller's own entries alone, with neither sharedCourseId nor mine. With it an entry its owner shares with a course is also listed for the other open teachers of that course, for as long as both teach it; a student never sees one. mine is false on such an entry, and nothing says whose it is. sharedCourseId is the course, null for a private entry. The caller's own entries come first and are never left out; shared ones follow, oldest first, up to 200 entries together.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/comment-bank/route.ts",
         "responses": {

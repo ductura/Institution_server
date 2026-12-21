@@ -9,7 +9,7 @@ import {
   REVISION_PLAN_STEPS_MAX,
 } from "../../../server/contracts/index.ts";
 
-import { visibleBankOf } from "./comments-routes.ts";
+import { bankFor, visibleBankOf } from "./comments-routes.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, type FakeRevisionPlan, type State } from "./state.ts";
 
@@ -37,9 +37,9 @@ const shown = (plan: FakeRevisionPlan, linked = true) => ({
 });
 
 export const TEACHER_EDITOR_HANDLERS: Handlers = {
-  "teacher.comment-bank-usage.get": ({ state, account }) => {
+  "teacher.comment-bank-usage.get": ({ state, account, header }) => {
     if (account === null) return { error: "unauthorized" };
-    const entries = visibleBankOf(state, account).map((entry) => {
+    const entries = bankFor(state, account, header("prefer")).map((entry) => {
       const uses = state.commentBankUses.get(useKey(account.id, entry.id));
       return {
         id: entry.id,

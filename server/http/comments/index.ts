@@ -27,6 +27,7 @@ import {
   type CommentDelay,
   type CommentKind,
   type CommentDelayRefusal,
+  type CommentTemplate,
   type TeacherNotes,
   type WithActor,
 } from "../../database/index.ts";
@@ -338,6 +339,15 @@ async function readBankBody(
   return body;
 }
 
+const bankEntryOf = (entry: CommentTemplate) => ({
+  id: entry.templateId,
+  kind: entry.kind,
+  text: entry.body,
+  label: entry.label,
+  category: entry.category,
+  createdAt: entry.createdAt,
+});
+
 export function createCommentBankRoutes(notes: TeacherNotes): Route[] {
   return [
     {
@@ -346,20 +356,21 @@ export function createCommentBankRoutes(notes: TeacherNotes): Route[] {
         const token = liveSessionTokenFromCookie(request.headers.cookie);
         if (token === undefined) return sendProblem(response, 401, "unauthorized");
         try {
+          if (request.headers.prefer === "include-shared-entries") {
+            const bank = await notes.listBank(token);
+            if (bank.status !== "ok") return refusalOf(response, bank.status);
+            return sendJson(response, 200, {
+              entries: bank.items.map((entry) => ({
+                ...bankEntryOf(entry),
+                sharedCourseId: entry.sharedCourseId,
+                mine: entry.mine,
+              })),
+            });
+          }
+          // Older clients reject unknown response fields and take every entry for the caller's own.
           const answer = await notes.listTemplates(token);
           if (answer.status !== "ok") return refusalOf(response, answer.status);
-          return sendJson(response, 200, {
-            entries: answer.items.map((entry) => ({
-              id: entry.templateId,
-              kind: entry.kind,
-              text: entry.body,
-              label: entry.label,
-              category: entry.category,
-              sharedCourseId: entry.sharedCourseId,
-              mine: entry.mine,
-              createdAt: entry.createdAt,
-            })),
-          });
+          return sendJson(response, 200, { entries: answer.items.map(bankEntryOf) });
         } catch (error) {
           return unavailable(response, BANK_GET.id, error);
         }

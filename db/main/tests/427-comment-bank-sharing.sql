@@ -13,13 +13,18 @@ SELECT no_plan();
 CREATE FUNCTION pg_temp.list(p_actor text) RETURNS text
 LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, $q$ SELECT coalesce(string_agg(body || ':' || mine::text, ',' ORDER BY body), '-')
-                                     FROM collaboration.list_comment_templates() $q$)
+                                     FROM collaboration.list_comment_bank() $q$)
 $$;
 CREATE FUNCTION pg_temp.usage(p_actor text) RETURNS text
 LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, $q$ SELECT coalesce(string_agg(l.body || ':' || u.uses::text, ',' ORDER BY l.body), '-')
-                                     FROM collaboration.list_comment_template_usage() u
-                                     JOIN collaboration.list_comment_templates() l USING (template_id) $q$)
+                                     FROM collaboration.list_comment_bank_usage() u
+                                     JOIN collaboration.list_comment_bank() l USING (template_id) $q$)
+$$;
+CREATE FUNCTION pg_temp.own(p_actor text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, $q$ SELECT (SELECT count(*) FROM collaboration.list_comment_templates()) || '|'
+                                      || (SELECT count(*) FROM collaboration.list_comment_template_usage()) $q$)
 $$;
 CREATE FUNCTION pg_temp.use(p_actor text) RETURNS text
 LANGUAGE sql AS $$
@@ -55,19 +60,26 @@ SELECT is((SELECT string_agg(coalesce(shared_course_id::text, '-'), ',' ORDER BY
 SELECT is(pg_temp.list('vesna'), 'Privatni 2.:true,Privatni.:true,Zajednički.:true', 'the owner sees every own entry');
 SELECT is(pg_temp.list('marko'), 'Zajednički.:false', 'the co-teacher sees the shared entry alone');
 SELECT is(pg_temp.ask('marko', $$ SELECT concat_ws('|', kind, body, label, category, shared_course_id::text, mine::text)
-                                    FROM collaboration.list_comment_templates() $$),
+                                    FROM collaboration.list_comment_bank() $$),
   'sugg|Zajednički.|Oznaka|content|' || pg_temp.id('k1')::text || '|false', 'with its type, label, category and course');
-SELECT is((SELECT pg_get_function_result('collaboration.list_comment_templates()'::regprocedure)),
+SELECT is((SELECT pg_get_function_result('collaboration.list_comment_bank()'::regprocedure)),
   'TABLE(template_id uuid, kind text, body text, created_at timestamp with time zone, label text, category text, '
   || 'shared_course_id uuid, mine boolean)', 'the list has no column that says whose an entry is');
 SELECT is(pg_temp.list(a.actor), '-', format('%s sees nothing', a.actor))
   FROM (VALUES ('petra'), ('ana'), ('dora'), ('boris'), ('tomo'), ('iva'), ('lea'), ('nina')) AS a (actor);
 SELECT is(pg_temp.list('anon'), 'ZD401: not authenticated', 'an anonymous caller is refused');
 
+-- The forms a client without sharing reads stay as they were: own entries, no new column.
+SELECT is((SELECT pg_get_function_result('collaboration.list_comment_templates()'::regprocedure)),
+  'TABLE(template_id uuid, kind text, body text, created_at timestamp with time zone, label text, category text)',
+  'the earlier list has no new column');
+SELECT is(pg_temp.own(a.actor), a.expected, format('the earlier list and counts, %s: own entries alone', a.actor))
+  FROM (VALUES ('vesna', '3|3'), ('marko', '0|0'), ('petra', '0|0'), ('ana', '0|0')) AS a (actor, expected);
+
 -- Own entries come first.
 SELECT ok(pg_temp.ask('marko', $$ SELECT template_id::text
   FROM collaboration.create_comment_template('Markov.', 'q', NULL, NULL) $$) ~ '^[0-9a-f-]{36}$', 'marko adds an entry');
-SELECT is(pg_temp.ask('marko', $$ SELECT string_agg(body, ',') FROM collaboration.list_comment_templates() $$),
+SELECT is(pg_temp.ask('marko', $$ SELECT string_agg(body, ',') FROM collaboration.list_comment_bank() $$),
   'Markov.,Zajednički.', 'own entries before the shared ones');
 SELECT is(pg_temp.list('vesna'), 'Privatni 2.:true,Privatni.:true,Zajednički.:true',
   'a private entry of a co-teacher stays private');
@@ -114,6 +126,7 @@ SELECT is(pg_temp.use('marko'), '1', 'the co-teacher starts from one');
 SELECT is(pg_temp.use('marko'), '2', 'and counts on');
 SELECT is(pg_temp.usage('vesna'), 'Privatni 2.:0,Privatni.:0,Zajednički.:1', 'the owner''s count did not move');
 SELECT is(pg_temp.usage('marko'), 'Markov.:0,Zajednički.:2', 'the co-teacher sees the own count');
+SELECT is(pg_temp.own('marko'), '1|1', 'a use of a shared entry does not bring it into the earlier list or counts');
 SELECT is(pg_temp.ask('marko', $$ SELECT (last_used_minute = date_trunc('minute', last_used_minute, 'UTC'))::text
     FROM collaboration.record_comment_template_use({shared}) $$), 'true', 'the time is cut to the minute');
 SELECT is((SELECT string_agg(user_id::text || ':' || use_count, ',') FROM collaboration.comment_template_use),
@@ -136,7 +149,7 @@ SELECT is(pg_temp.ask('vesna', $$ SELECT template_id::text
 SELECT ok(pg_temp.ask('marko', $$ SELECT template_id::text
   FROM collaboration.create_comment_template('Markov 2.', 'q', NULL, NULL, {k1}) $$) ~ '^[0-9a-f-]{36}$',
   'a co-teacher who sees 198 shared entries still adds own ones');
-SELECT is(pg_temp.ask('marko', $$ SELECT count(*)::text FROM collaboration.list_comment_templates() $$), '200',
+SELECT is(pg_temp.ask('marko', $$ SELECT count(*)::text FROM collaboration.list_comment_bank() $$), '200',
   'and the list has them all');
 DELETE FROM collaboration.comment_template WHERE body LIKE 'Puno %' OR body = 'Markov 2.';
 
@@ -165,14 +178,14 @@ SELECT is(pg_temp.share('vesna', '{k1}'), '', 'shared again');
 INSERT INTO collaboration.comment_template (institution_id, author_id, kind, body, created_at)
 SELECT pg_temp.id('fak_a'), pg_temp.id('marko'), 'q', 'M' || n, now() + interval '1 day' FROM generate_series(1, 198) AS n;
 SELECT is(pg_temp.ask('marko', $$ SELECT count(*) || ':' || count(*) FILTER (WHERE mine)
-                                    FROM collaboration.list_comment_templates() $$), '200:199', 'room for one shared entry');
+                                    FROM collaboration.list_comment_bank() $$), '200:199', 'room for one shared entry');
 INSERT INTO collaboration.comment_template (institution_id, author_id, kind, body)
 VALUES (pg_temp.id('fak_a'), pg_temp.id('marko'), 'q', 'M199');
 SELECT is(pg_temp.ask('marko', $$ SELECT count(*) || ':' || count(*) FILTER (WHERE mine)
-                                    FROM collaboration.list_comment_templates() $$), '200:200', 'no own entry is left out');
+                                    FROM collaboration.list_comment_bank() $$), '200:200', 'no own entry is left out');
 SELECT is(pg_temp.ask('marko', $$ SELECT count(*) || ':' || count(l.template_id)
-                                    FROM collaboration.list_comment_template_usage() u
-                                    LEFT JOIN collaboration.list_comment_templates() l USING (template_id) $$),
+                                    FROM collaboration.list_comment_bank_usage() u
+                                    LEFT JOIN collaboration.list_comment_bank() l USING (template_id) $$),
   '200:200', 'the counts are of the same entries');
 SELECT is(pg_temp.use('marko'), '4', 'a shared entry left out can still be used by its id');
 ROLLBACK TO SAVEPOINT full_bank;
@@ -195,6 +208,7 @@ SELECT is(substr(pg_temp.ask('marko', q), 1, 5), '42501', 'no direct access: ' |
                ('UPDATE collaboration.comment_template_use SET use_count = 9 RETURNING ''x'''),
                ('DELETE FROM collaboration.comment_template_use RETURNING ''x'''),
                ('SELECT collaboration.comment_template_is_shared({vesna}, {k1})::text'),
+               ('SELECT count(*)::text FROM collaboration.visible_comment_templates({vesna}, {fak_a})'),
                ('SELECT collaboration.check_comment_template_course({k1})::text')) AS t (q);
 SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.delete_comment_template({shared})::text $$), '', 'the owner removes it');
 SELECT is((SELECT count(*)::int FROM collaboration.comment_template_use), 0, 'and the counts go with it');

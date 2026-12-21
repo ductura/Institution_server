@@ -15,8 +15,11 @@
 --                                               as the four-argument form, with the course
 --   collaboration.update_comment_template(uuid, text, text, text, text, uuid)
 --                                               as the five-argument form, and sets or clears the course
---   collaboration.list_comment_templates()      now also the entries shared with the caller, the course and mine
---   collaboration.record_comment_template_use(uuid), collaboration.list_comment_template_usage()
+--   collaboration.visible_comment_templates(uuid, uuid)
+--                                               the caller's own entries and those shared with them
+--   collaboration.list_comment_bank()           those entries, with the course and mine
+--   collaboration.list_comment_bank_usage()     the caller's own counts for those entries
+--   collaboration.record_comment_template_use(uuid)
 --                                               now also for the entries shared with the caller
 --   collaboration.delete_comment_template(uuid) also removes the co-teachers' counts
 --
@@ -30,7 +33,10 @@
 --
 -- The earlier forms stay: the four-argument create makes a private entry, and
 -- the five-argument update leaves the sharing alone, so a client that does not
--- know the field never undoes it. The limit of 200 counts own entries only.
+-- know the field never undoes it. list_comment_templates() and
+-- list_comment_template_usage() are not touched either: they give the caller's
+-- own entries alone, in the shape a client that does not know about sharing
+-- accepts. The limit of 200 counts own entries only.
 --
 -- The count of uses stays personal. The owner's count is on the entry, as
 -- before, and a co-teacher's use never touches it: it goes to
@@ -131,15 +137,46 @@ BEGIN
 END
 $$;
 
--- The caller's own entries first, oldest first, then the shared ones the same way.
+-- What the caller (p_user_id) sees: the own entries first, oldest first, then
+-- the shared ones the same way. Internal; the callers pass the actor.
 -- At most 200 together, the bound the published contract gives the list: an own
 -- entry is never left out (the limit on own entries is the same 200), and the
 -- newest shared ones are when there is no room for all.
--- Recreated at once below with two more columns and the same grant; a return
--- type cannot change in place. The web reads it through server/database alone.
--- squawk-ignore ban-drop-function
-DROP FUNCTION collaboration.list_comment_templates();
-CREATE FUNCTION collaboration.list_comment_templates()
+-- The courses the caller teaches now are read once and pick the shared entries
+-- by index; the full rule is then asked once per owner and course, not per
+-- entry, so the entries of other courses cost nothing. MATERIALIZED keeps the
+-- planner from moving that rule back to every row.
+CREATE FUNCTION collaboration.visible_comment_templates(p_user_id uuid, p_institution_id uuid)
+RETURNS TABLE (template_id uuid, mine boolean)
+LANGUAGE sql STABLE SET search_path = ''
+AS $$
+  WITH taught AS MATERIALIZED (
+    SELECT m.course_id FROM institution.course_member m
+     WHERE m.user_id = p_user_id AND m.institution_id = p_institution_id
+       AND m.role = 'teacher' AND m.member_to IS NULL
+  ), candidate AS MATERIALIZED (
+    SELECT DISTINCT t.author_id, t.shared_course_id
+      FROM collaboration.comment_template t
+     WHERE t.shared_course_id = ANY (ARRAY(SELECT taught.course_id FROM taught))
+       AND t.institution_id = p_institution_id AND t.author_id <> p_user_id
+  ), sharing AS MATERIALIZED (
+    SELECT c.author_id, c.shared_course_id FROM candidate c
+     WHERE collaboration.comment_template_is_shared(c.author_id, c.shared_course_id)
+  )
+  SELECT seen.id, seen.mine
+    FROM (SELECT t.id, t.created_at, true AS mine
+            FROM collaboration.comment_template t
+           WHERE t.author_id = p_user_id AND t.institution_id = p_institution_id
+          UNION ALL
+          SELECT t.id, t.created_at, false
+            FROM collaboration.comment_template t
+            JOIN sharing s ON s.author_id = t.author_id AND s.shared_course_id = t.shared_course_id
+           WHERE t.institution_id = p_institution_id) seen
+   ORDER BY seen.mine DESC, seen.created_at, seen.id
+   LIMIT 200
+$$;
+
+CREATE FUNCTION collaboration.list_comment_bank()
 RETURNS TABLE (template_id uuid, kind text, body text, created_at timestamptz, label text, category text,
                shared_course_id uuid, mine boolean)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
@@ -149,14 +186,10 @@ DECLARE
 BEGIN
   SELECT * INTO actor FROM institution.require_actor();
   RETURN QUERY
-    SELECT t.id, t.kind, t.body, t.created_at, t.label, t.category, t.shared_course_id, t.author_id = actor.user_id
-      FROM collaboration.comment_template t
-     WHERE t.institution_id = actor.institution_id
-       AND (t.author_id = actor.user_id
-            OR (t.shared_course_id IS NOT NULL
-                AND collaboration.comment_template_is_shared(t.author_id, t.shared_course_id)))
-     ORDER BY t.author_id = actor.user_id DESC, t.created_at, t.id
-     LIMIT 200;
+    SELECT t.id, t.kind, t.body, t.created_at, t.label, t.category, t.shared_course_id, seen.mine
+      FROM collaboration.visible_comment_templates(actor.user_id, actor.institution_id) seen
+      JOIN collaboration.comment_template t ON t.id = seen.template_id
+     ORDER BY seen.mine DESC, t.created_at, t.id;
 END
 $$;
 
@@ -217,8 +250,8 @@ BEGIN
 END
 $$;
 
--- The caller's own count for each entry list_comment_templates gives, most used first.
-CREATE OR REPLACE FUNCTION collaboration.list_comment_template_usage()
+-- The caller's own count for each entry list_comment_bank gives, most used first.
+CREATE FUNCTION collaboration.list_comment_bank_usage()
 RETURNS TABLE (template_id uuid, uses integer, last_used_minute timestamptz)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -227,19 +260,15 @@ DECLARE
 BEGIN
   SELECT * INTO actor FROM institution.require_actor();
   RETURN QUERY
-    SELECT seen.id, seen.uses, pg_catalog.date_trunc('minute', seen.used_at, 'UTC')
+    SELECT used.id, used.uses, pg_catalog.date_trunc('minute', used.used_at, 'UTC')
       FROM (SELECT t.id, t.created_at,
-                   CASE WHEN t.author_id = actor.user_id THEN t.use_count ELSE coalesce(u.use_count, 0) END AS uses,
-                   CASE WHEN t.author_id = actor.user_id THEN t.last_used_at ELSE u.last_used_at END AS used_at
-              FROM collaboration.comment_template t
-              LEFT JOIN collaboration.comment_template_use u ON u.template_id = t.id AND u.user_id = actor.user_id
-             WHERE t.institution_id = actor.institution_id
-               AND (t.author_id = actor.user_id
-                    OR (t.shared_course_id IS NOT NULL
-                        AND collaboration.comment_template_is_shared(t.author_id, t.shared_course_id)))
-             ORDER BY t.author_id = actor.user_id DESC, t.created_at, t.id
-             LIMIT 200) seen
-     ORDER BY seen.uses DESC, seen.used_at DESC NULLS LAST, seen.created_at, seen.id;
+                   CASE WHEN seen.mine THEN t.use_count ELSE coalesce(u.use_count, 0) END AS uses,
+                   CASE WHEN seen.mine THEN t.last_used_at ELSE u.last_used_at END AS used_at
+              FROM collaboration.visible_comment_templates(actor.user_id, actor.institution_id) seen
+              JOIN collaboration.comment_template t ON t.id = seen.template_id
+              LEFT JOIN collaboration.comment_template_use u
+                ON u.template_id = t.id AND u.user_id = actor.user_id) used
+     ORDER BY used.uses DESC, used.used_at DESC NULLS LAST, used.created_at, used.id;
 END
 $$;
 
@@ -248,12 +277,15 @@ REVOKE ALL ON FUNCTION
   collaboration.check_comment_template_course(uuid),
   collaboration.create_comment_template(text, text, text, text, uuid),
   collaboration.update_comment_template(uuid, text, text, text, text, uuid),
-  collaboration.list_comment_templates()
+  collaboration.visible_comment_templates(uuid, uuid),
+  collaboration.list_comment_bank(),
+  collaboration.list_comment_bank_usage()
 FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION
   collaboration.create_comment_template(text, text, text, text, uuid),
   collaboration.update_comment_template(uuid, text, text, text, text, uuid),
-  collaboration.list_comment_templates()
+  collaboration.list_comment_bank(),
+  collaboration.list_comment_bank_usage()
 TO ductus_app;
 
 RESET ROLE;
@@ -265,21 +297,9 @@ REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA collaboration TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
-CREATE OR REPLACE FUNCTION collaboration.list_comment_template_usage()
-RETURNS TABLE (template_id uuid, uses integer, last_used_minute timestamptz)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
-AS $$
-DECLARE
-  actor record;
-BEGIN
-  SELECT * INTO actor FROM institution.require_actor();
-  RETURN QUERY
-    SELECT t.id, t.use_count, pg_catalog.date_trunc('minute', t.last_used_at, 'UTC')
-      FROM collaboration.comment_template t
-     WHERE t.author_id = actor.user_id AND t.institution_id = actor.institution_id
-     ORDER BY t.use_count DESC, t.last_used_at DESC NULLS LAST, t.created_at, t.id;
-END
-$$;
+DROP FUNCTION collaboration.list_comment_bank_usage();
+DROP FUNCTION collaboration.list_comment_bank();
+DROP FUNCTION collaboration.visible_comment_templates(uuid, uuid);
 CREATE OR REPLACE FUNCTION collaboration.record_comment_template_use(p_template_id uuid)
 RETURNS TABLE (uses integer, last_used_minute timestamptz)
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
@@ -301,24 +321,6 @@ BEGIN
   RETURN QUERY SELECT v_uses, v_at;
 END
 $$;
-DROP FUNCTION collaboration.list_comment_templates();
-CREATE FUNCTION collaboration.list_comment_templates()
-RETURNS TABLE (template_id uuid, kind text, body text, created_at timestamptz, label text, category text)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
-AS $$
-DECLARE
-  actor record;
-BEGIN
-  SELECT * INTO actor FROM institution.require_actor();
-  RETURN QUERY
-    SELECT t.id, t.kind, t.body, t.created_at, t.label, t.category
-      FROM collaboration.comment_template t
-     WHERE t.author_id = actor.user_id AND t.institution_id = actor.institution_id
-     ORDER BY t.created_at, t.id;
-END
-$$;
-REVOKE ALL ON FUNCTION collaboration.list_comment_templates() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION collaboration.list_comment_templates() TO ductus_app;
 CREATE OR REPLACE FUNCTION collaboration.delete_comment_template(p_template_id uuid) RETURNS void
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$

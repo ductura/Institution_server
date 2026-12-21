@@ -251,7 +251,7 @@ it("discards a draft with 204 and answers 404 for one that is not the caller's",
   expect((await send("DELETE", "/comment-drafts/nije-id")).status).toBe(404);
 });
 
-it("serves the comment bank: list, save, delete; the text rules apply", async () => {
+it("adds shared entries to the bank only for a client that asks with Prefer", async () => {
   query.mockResolvedValueOnce(
     rows(
       {
@@ -276,7 +276,9 @@ it("serves the comment bank: list, save, delete; the text rules apply", async ()
       },
     ),
   );
-  const listed = await fetch(`${base()}/teacher/comment-bank`, { headers: cookie });
+  const listed = await fetch(`${base()}/teacher/comment-bank`, {
+    headers: { ...cookie, prefer: "include-shared-entries" },
+  });
   expect(await listed.json()).toEqual({
     entries: [
       {
@@ -301,6 +303,44 @@ it("serves the comment bank: list, save, delete; the text rules apply", async ()
       },
     ],
   });
+  expect(String(query.mock.lastCall?.[0])).toContain("collaboration.list_comment_bank()");
+});
+
+it.each([undefined, "return=minimal"])(
+  "serves the bank in its first shape without the preference (Prefer: %s)",
+  async (prefer) => {
+    // The deployed web client refuses unknown fields and shows every entry as the caller's own.
+    query.mockResolvedValueOnce(
+      rows({
+        templateId: ID,
+        kind: "must",
+        body: "Navedite izvor.",
+        label: "Izvor",
+        category: "citation",
+        createdAt: AT,
+      }),
+    );
+    const listed = await fetch(`${base()}/teacher/comment-bank`, {
+      headers: { ...cookie, ...(prefer === undefined ? {} : { prefer }) },
+    });
+    expect(listed.status).toBe(200);
+    expect(await listed.json()).toStrictEqual({
+      entries: [
+        {
+          id: ID,
+          kind: "must",
+          text: "Navedite izvor.",
+          label: "Izvor",
+          category: "citation",
+          createdAt: AT.toISOString(),
+        },
+      ],
+    });
+    expect(String(query.mock.lastCall?.[0])).toContain("collaboration.list_comment_templates()");
+  },
+);
+
+it("saves, edits and deletes bank entries; the text rules apply", async () => {
   query.mockResolvedValueOnce(rows({ id: ID, createdAt: AT }));
   const saved = await send("POST", "/teacher/comment-bank", {
     text: "Navedite izvor.",

@@ -10,6 +10,7 @@ const ORIGIN = { origin: "http://localhost:3000" };
 const BANK = "/api/v1/teacher/comment-bank";
 const PLANS = `/api/v1/works/${IDS.document}/revision-plans`;
 
+const SHARED = { prefer: "include-shared-entries" };
 type Usage = { entries: { id: string; useCount: number; lastUsedAt: string | null }[] };
 type Plan = { id: string; items: { id: string; steps: { seq: number; state: string }[] }[] };
 
@@ -56,7 +57,7 @@ describe("teacher editor state on the dev fake server", () => {
     const add = (body: object) =>
       send(state, BANK, { method: "POST", headers: owner, body: { ...entry, ...body } });
     const bankOf = async (headers: Record<string, string>) => {
-      const answer = await send(state, BANK, { headers });
+      const answer = await send(state, BANK, { headers: { ...headers, ...SHARED } });
       expect(contractProblems("teacher.comment-bank.get", answer)).toEqual([]);
       return (
         answer.json as { entries: { id: string; mine: boolean; sharedCourseId: string | null }[] }
@@ -72,6 +73,19 @@ describe("teacher editor state on the dev fake server", () => {
       [shared, true, IDS.course],
     ]);
     expect(await bankOf(other)).toEqual([[shared, false, IDS.course]]);
+    // Without the preference the answer keeps its first shape and holds only the caller's own.
+    const plain = async (headers: Record<string, string>) =>
+      ((await send(state, BANK, { headers })).json as { entries: object[] }).entries;
+    expect(await plain(other)).toEqual([]);
+    expect((await plain(owner)).map((e) => Object.keys(e).sort())).toEqual(
+      [priv, shared].map(() => ["category", "createdAt", "id", "kind", "label", "text"]),
+    );
+    const counted = async (headers: Record<string, string>) =>
+      (
+        (await send(state, `${BANK}-usage`, { headers })).json as { entries: { id: string }[] }
+      ).entries.map((e) => e.id);
+    expect(await counted(other)).toEqual([]);
+    expect(await counted({ ...other, ...SHARED })).toEqual([shared]);
     expect((await put(other, {})).status).toBe(404);
     expect(
       (await send(state, `${BANK}/${shared}`, { method: "DELETE", headers: other })).status,

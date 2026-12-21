@@ -305,7 +305,7 @@ const BankEntry = closed({
   label: Type.Optional(Type.Union([Label, Type.Null()])),
   // Optional for the same reason; the server always sends it.
   category: Type.Optional(TEMPLATE_CATEGORY),
-  // Optional for the same reason; the server always sends both.
+  // Sent only on Prefer: include-shared-entries; older clients reject an unknown field.
   sharedCourseId: Type.Optional(SharedCourseId),
   /** True for the caller's own entry, false for one a co-teacher shares. */
   mine: Type.Optional(Type.Boolean()),
@@ -321,7 +321,7 @@ export const teacherCommentBankGet = defineRoute({
   summary:
     "The caller's own comment bank (N-03): saved comments, oldest first, at most 200. It belongs to its author alone (D-130); no one else, a student included, reads or lists it, and it is not part of any view of a work.",
   description:
-    "An entry its owner shares with a course is also listed for the other open teachers of that course, for as long as both teach it; a student never sees one. mine is false on such an entry, and nothing says whose it is. sharedCourseId is the course, null for a private entry. The caller's own entries come first and are never left out; shared ones follow, oldest first, up to 200 entries together.",
+    "Without the header Prefer: include-shared-entries the answer has the caller's own entries alone, with neither sharedCourseId nor mine. With it an entry its owner shares with a course is also listed for the other open teachers of that course, for as long as both teach it; a student never sees one. mine is false on such an entry, and nothing says whose it is. sharedCourseId is the course, null for a private entry. The caller's own entries come first and are never left out; shared ones follow, oldest first, up to 200 entries together.",
   request: {},
   responses: [
     {

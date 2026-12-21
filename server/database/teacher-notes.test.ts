@@ -170,13 +170,57 @@ describe("createTeacherNotes: templates", () => {
         body: "Dobro.",
         label: "Pohvala",
         category: "language",
+        createdAt: AT,
+      },
+      { ...ROW, templateId: NOTE, kind: "q", body: "Zašto?" },
+    ]);
+    expect(await list.port.listTemplates("t")).toEqual({
+      status: "ok",
+      items: [
+        {
+          templateId: TEMPLATE,
+          kind: "praise",
+          body: "Dobro.",
+          label: "Pohvala",
+          category: "language",
+          createdAt: "2026-11-21T09:00:00.000Z",
+        },
+        {
+          templateId: NOTE,
+          kind: "q",
+          body: "Zašto?",
+          label: null,
+          category: null,
+          createdAt: "2026-11-21T09:00:00.000Z",
+        },
+      ],
+    });
+    expect(list.calls[0]!.text).toContain("FROM collaboration.list_comment_templates()");
+    expect(list.calls[0]!.text).not.toMatch(/shared|mine/i);
+    expect(list.calls[0]!.values).toEqual([]);
+
+    const remove = scripted([{}]);
+    expect(await remove.port.deleteTemplate("t", TEMPLATE)).toEqual({ status: "deleted" });
+    expect(remove.calls[0]!.text).toBe("SELECT collaboration.delete_comment_template($1::uuid)");
+  });
+});
+
+describe("createTeacherNotes: the bank with shared entries", () => {
+  it("lists the caller's and the shared entries with their course and ownership", async () => {
+    const list = scripted([
+      {
+        templateId: TEMPLATE,
+        kind: "praise",
+        body: "Dobro.",
+        label: "Pohvala",
+        category: "language",
         sharedCourseId: COURSE,
         mine: false,
         createdAt: AT,
       },
       { ...ROW, templateId: NOTE, kind: "q", body: "Zašto?" },
     ]);
-    expect(await list.port.listTemplates("t")).toEqual({
+    expect(await list.port.listBank("t")).toEqual({
       status: "ok",
       items: [
         {
@@ -201,11 +245,18 @@ describe("createTeacherNotes: templates", () => {
         },
       ],
     });
+    expect(list.calls[0]!.text).toContain("FROM collaboration.list_comment_bank()");
     expect(list.calls[0]!.values).toEqual([]);
+  });
 
-    const remove = scripted([{}]);
-    expect(await remove.port.deleteTemplate("t", TEMPLATE)).toEqual({ status: "deleted" });
-    expect(remove.calls[0]!.text).toBe("SELECT collaboration.delete_comment_template($1::uuid)");
+  it.each([
+    { mine: undefined },
+    { mine: "da" },
+    { sharedCourseId: undefined },
+    { category: "grammar" },
+  ])("refuses a malformed row %j as unavailable", async (bad) => {
+    const run = scripted([{ ...ROW, ...bad }]);
+    expect(await run.port.listBank("t")).toEqual({ status: "unavailable" });
   });
 });
 
@@ -278,7 +329,7 @@ describe("createTeacherNotes: sharing a template with a course", () => {
     ["no course field", { ...ROW, sharedCourseId: undefined }],
     ["a course that is not text", { ...ROW, sharedCourseId: 7 }],
   ])("is unavailable for a listed row with %s", async (_why, row) => {
-    expect(await scripted([row]).port.listTemplates("t")).toEqual({ status: "unavailable" });
+    expect(await scripted([row]).port.listBank("t")).toEqual({ status: "unavailable" });
   });
 });
 

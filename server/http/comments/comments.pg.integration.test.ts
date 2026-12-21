@@ -188,15 +188,17 @@ it("keeps a draft from the student until it is published, keeps the bank private
       status: "ok",
       items: [{ templateId: entryId, body: "Dijeljeno.", sharedCourseId: COURSE, mine: false }],
     };
-    expect(await notes.listTemplates(OTHER_TEACHER)).toMatchObject(seenByOther);
-    expect(await notes.listTemplates(TEACHER)).toMatchObject({
+    expect(await notes.listBank(OTHER_TEACHER)).toMatchObject(seenByOther);
+    // The list older clients read stays the caller's own.
+    expect(await notes.listTemplates(OTHER_TEACHER)).toEqual({ status: "ok", items: [] });
+    expect(await notes.listBank(TEACHER)).toMatchObject({
       items: [
         { templateId: entryId, sharedCourseId: COURSE, mine: true },
         { body: "Privatno.", sharedCourseId: null, mine: true },
       ],
     });
     for (const other of [STUDENT, OTHER_STUDENT, OTHER_TENANT]) {
-      expect(await notes.listTemplates(other)).toEqual({ status: "ok", items: [] });
+      expect(await notes.listBank(other)).toEqual({ status: "ok", items: [] });
     }
     for (const other of [OTHER_TEACHER, STUDENT, OTHER_STUDENT, OTHER_TENANT]) {
       expect(await edit(other, null)).toEqual({ status: "not_found" });
@@ -204,9 +206,9 @@ it("keeps a draft from the student until it is published, keeps the bank private
     }
     // A client that does not know the field leaves the sharing as it is; null ends it.
     expect(await edit(TEACHER)).toEqual({ status: "updated" });
-    expect(await notes.listTemplates(OTHER_TEACHER)).toMatchObject(seenByOther);
+    expect(await notes.listBank(OTHER_TEACHER)).toMatchObject(seenByOther);
     expect(await edit(TEACHER, null)).toEqual({ status: "updated" });
-    expect(await notes.listTemplates(OTHER_TEACHER)).toEqual({ status: "ok", items: [] });
+    expect(await notes.listBank(OTHER_TEACHER)).toEqual({ status: "ok", items: [] });
     // A course the caller does not teach is refused, and the entry stays private.
     expect(await edit(TEACHER, "00000000-0000-4000-8000-0000000000ff")).toEqual({
       status: "course_not_taught",
@@ -214,7 +216,7 @@ it("keeps a draft from the student until it is published, keeps the bank private
     expect(await notes.createTemplate(OTHER_TENANT, "Tuđe.", "q", null, null, COURSE)).toEqual({
       status: "course_not_taught",
     });
-    expect(await notes.listTemplates(OTHER_TEACHER)).toEqual({ status: "ok", items: [] });
+    expect(await notes.listBank(OTHER_TEACHER)).toEqual({ status: "ok", items: [] });
 
     // N-05: the reviewed revision is the teacher's own.
     expect(await delay.markReviewed(TEACHER, WORK)).toEqual({ status: "conflict" });

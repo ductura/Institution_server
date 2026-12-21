@@ -5979,6 +5979,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.create_comment_template(text,text,text)'),
   ('collaboration.create_comment_template(text,text,text,text)'),
   ('collaboration.create_comment_template(text,text,text,text,uuid)'),
+  ('collaboration.list_comment_bank()'), ('collaboration.list_comment_bank_usage()'),
   ('collaboration.create_consultation_record(text,date,bigint,text,text)'),
   ('collaboration.create_consultation_record_v2(text,date,bigint,text,text,timestamp with time zone)'),
   ('collaboration.create_general_comment(text,text)'),

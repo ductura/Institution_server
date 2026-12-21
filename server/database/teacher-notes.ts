@@ -51,11 +51,14 @@ export type CommentTemplate = {
   /** A short label of the teacher's (SRV-V17-BANK-EDIT); null for none. */
   readonly label: string | null;
   readonly category: TemplateCategory | null;
+  readonly createdAt: string;
+};
+/** An entry of the bank read with the shared ones (ARH-E7-SRV). */
+export type BankTemplate = CommentTemplate & {
   /** The course the entry is shared with; null for a private one. */
   readonly sharedCourseId: string | null;
   /** False for an entry another teacher shares with the caller. */
   readonly mine: boolean;
-  readonly createdAt: string;
 };
 
 export type Refusal = {
@@ -104,7 +107,10 @@ export type TeacherNotes = {
     category: TemplateCategory | null,
     sharedCourseId?: string | null,
   ): Promise<Updated | TemplateRefusal>;
+  /** The caller's own entries alone. */
   listTemplates(token: string): Promise<Listed<CommentTemplate> | Refusal>;
+  /** The own entries and the ones co-teachers share with a course the caller teaches. */
+  listBank(token: string): Promise<Listed<BankTemplate> | Refusal>;
   deleteTemplate(token: string, templateId: string): Promise<Deleted | Refusal>;
 };
 
@@ -122,7 +128,9 @@ const SQL = {
   updateTemplateSharing:
     "SELECT collaboration.update_comment_template($1::uuid, $2, $3, $4, $5, $6::uuid)",
   listTemplates:
-    'SELECT template_id AS "templateId", kind, body, label, category, shared_course_id AS "sharedCourseId", mine, created_at AS "createdAt" FROM collaboration.list_comment_templates()',
+    'SELECT template_id AS "templateId", kind, body, label, category, created_at AS "createdAt" FROM collaboration.list_comment_templates()',
+  listBank:
+    'SELECT template_id AS "templateId", kind, body, label, category, shared_course_id AS "sharedCourseId", mine, created_at AS "createdAt" FROM collaboration.list_comment_bank()',
   deleteTemplate: "SELECT collaboration.delete_comment_template($1::uuid)",
 } as const;
 
@@ -187,16 +195,22 @@ function toCategory(value: unknown): TemplateCategory | null {
   return value as TemplateCategory;
 }
 function toTemplate(row: Record<string, unknown>): CommentTemplate {
-  if (!isKind(row.kind) || typeof row.mine !== "boolean") throw new Malformed();
+  if (!isKind(row.kind)) throw new Malformed();
   return {
     templateId: text(row.templateId),
     kind: row.kind,
     body: text(row.body),
     label: row.label === null ? null : text(row.label),
     category: toCategory(row.category),
+    createdAt: iso(row.createdAt),
+  };
+}
+function toBankTemplate(row: Record<string, unknown>): BankTemplate {
+  if (typeof row.mine !== "boolean") throw new Malformed();
+  return {
+    ...toTemplate(row),
     sharedCourseId: row.sharedCourseId === null ? null : text(row.sharedCourseId),
     mine: row.mine,
-    createdAt: iso(row.createdAt),
   };
 }
 
@@ -263,6 +277,11 @@ export function createTeacherNotes(withActor: WithActor): TeacherNotes {
       run(token, async (tx) => ({
         status: "ok" as const,
         items: (await rowsOf(tx, SQL.listTemplates, [])).map(toTemplate),
+      })),
+    listBank: (token) =>
+      run(token, async (tx) => ({
+        status: "ok" as const,
+        items: (await rowsOf(tx, SQL.listBank, [])).map(toBankTemplate),
       })),
     deleteTemplate: (token, templateId) =>
       run(token, async (tx) => {
