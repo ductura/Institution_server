@@ -80,7 +80,6 @@ const event = (over: Record<string, unknown> = {}) => ({
   requestRef: REF,
   userId: null,
   at: AT,
-  source: "ops",
   ...over,
 });
 const own = (over: Record<string, unknown> = {}) => {
@@ -331,12 +330,13 @@ describe("list", () => {
     },
   );
 
-  it("keeps the source of a creation Aplication_server named the operator of", async () => {
+  it("leaves the source of a row out of the event", async () => {
     const { store } = fake(answerBy([], [event({ source: "aps" })]));
-    expect(await store.list(TOKEN, 5)).toMatchObject({
-      status: "ok",
-      events: [{ action: "created", operatorId: OPERATOR, source: "aps" }],
-    });
+    const listed = await store.list(TOKEN, 5);
+    if (listed.status !== "ok") throw new Error(listed.status);
+    expect(listed.events.map((e) => Object.keys(e).sort())).toEqual([
+      ["action", "at", "eventId", "operatorId", "requestRef", "slug", "userId"],
+    ]);
   });
 
   it("accepts the limits 1 and 1000", async () => {
@@ -370,12 +370,6 @@ describe("list", () => {
     ["an event with a bad slug", { events: [event({ slug: "x" })] }],
     ["an event with a bad operator", { events: [event({ operatorId: null })] }],
     ["an event with no time", { events: [event({ at: undefined })] }],
-    ["an event without a source", { events: [event({ source: undefined })] }],
-    ["an event of another source", { events: [event({ source: "web" })] }],
-    [
-      "an appointment over the server-to-server path",
-      { events: [event({ action: "admin_appointed", userId: USER, source: "aps" })] },
-    ],
   ] as const)("is unavailable for %s", async (_, rows) => {
     const base = { institutions: [institution()], events: [event()] };
     const { institutions, events } = { ...base, ...rows };

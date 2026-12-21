@@ -400,9 +400,9 @@ SELECT is((SELECT count(*) FROM identity.institution WHERE slug IN ('demo-aps-2'
 SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.operator_institution_onboarding(100) o
                                  WHERE o.request_ref = 'DEMO-APS-1' $$),
   '1', 'the operator reads the internal creation in the same log');
-SELECT is(pg_temp.ask('lea', $$ SELECT string_agg(DISTINCT o.slug || ' ' || o.source, ',') FROM app.operator_institution_onboarding(100) o
-                                 WHERE o.slug IN ('demo-aps', 'demo-nova') $$),
-  'demo-aps aps,demo-nova ops', 'and sees which rows came from the internal route');
+SELECT is(pg_get_function_result('app.operator_institution_onboarding(integer)'::regprocedure),
+  'TABLE(event_id uuid, kind text, slug text, operator_id uuid, request_ref text, user_id uuid, occurred_at timestamp with time zone)',
+  'and the log returns the fields it had: the source stays in the audit table');
 SELECT ok(NOT has_function_privilege('ductus_auth',
             'identity.provision_institution(text,text,text,text,integer,integer,integer,integer)', 'EXECUTE')
           AND NOT has_function_privilege('ductus_auth',

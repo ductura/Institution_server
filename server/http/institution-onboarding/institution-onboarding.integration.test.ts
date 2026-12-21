@@ -116,7 +116,6 @@ const eventRow = (over: Record<string, unknown> = {}) => ({
   requestRef: REF,
   userId: null,
   at: AT,
-  source: "ops",
   ...over,
 });
 
@@ -336,6 +335,22 @@ describe("ops.institutions.get", () => {
     expect(statements.every((s) => s.token === TOKEN)).toBe(true);
   });
 
+  // The web client refuses a whole answer that carries a field it does not know.
+  it("answers a log entry with exactly the published fields, never the source", async () => {
+    database({ institutions: [], events: [eventRow({ source: "aps" })] });
+    const res = await get(OPS);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { events: Record<string, unknown>[] };
+    expect(body.events.map((e) => Object.keys(e).sort())).toEqual([
+      ["action", "at", "eventId", "operatorId", "requestRef", "slug", "userId"],
+    ]);
+    expect(
+      called("app.operator_institution_onboarding")
+        .map((s) => s.text)
+        .join(),
+    ).not.toContain("source");
+  });
+
   it("says truncated when one more than a page came back, and gives a page", async () => {
     const many = Array.from({ length: 1001 }, (_, i) =>
       institutionRow({ slug: `demo-${String(i).padStart(4, "0")}` }),
@@ -393,7 +408,6 @@ describe("ops.institutions.get", () => {
     ["a malformed institution", { institutions: [institutionRow({ studentSeats: -1 })] }],
     ["a log entry with a user on a creation", { events: [eventRow({ userId: ADMIN_USER })] }],
     ["a log entry of another action word", { events: [eventRow({ action: "deleted" })] }],
-    ["a log entry of another source", { events: [eventRow({ source: "web" })] }],
   ])("answers 503 for %s", async (_, rows) => {
     database(rows);
     expect((await get(OPS)).status).toBe(503);

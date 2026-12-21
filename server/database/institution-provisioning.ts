@@ -222,11 +222,9 @@ export type OperatorOnboardingEvent = {
   readonly requestRef: string;
   readonly userId: string | null;
   readonly at: string;
-  /** 'ops': the operator's own session; 'aps': Aplication_server named the operator. */
-  readonly source: "ops" | "aps";
 };
 
-export type OwnOnboardingEvent = Omit<OperatorOnboardingEvent, "slug" | "operatorId" | "source">;
+export type OwnOnboardingEvent = Omit<OperatorOnboardingEvent, "slug" | "operatorId">;
 
 export type OperatorInstitutionInput = {
   readonly slug: string;
@@ -359,7 +357,7 @@ const ONBOARDING_SQL = {
       administrators, branded, created_at AS "createdAt"
     FROM app.operator_institutions($1::integer)`,
   events: `SELECT event_id AS "eventId", kind AS action, slug, operator_id AS "operatorId",
-      request_ref AS "requestRef", user_id AS "userId", occurred_at AS at, source
+      request_ref AS "requestRef", user_id AS "userId", occurred_at AS at
     FROM app.operator_institution_onboarding($1::integer)`,
   mine: `SELECT event_id AS "eventId", kind AS action, request_ref AS "requestRef",
       user_id AS "userId", occurred_at AS at
@@ -428,10 +426,7 @@ function ownEventOf(row: Record<string, unknown>): OwnOnboardingEvent | undefine
 function operatorEventOf(row: Record<string, unknown>): OperatorOnboardingEvent | undefined {
   const own = ownEventOf(row);
   if (own === undefined || !isSlug(row.slug) || !isUuid(row.operatorId)) return undefined;
-  // The server-to-server path only creates (the table's own CHECK).
-  const { source } = row;
-  if (source !== "ops" && !(source === "aps" && own.action === "created")) return undefined;
-  return { ...own, slug: row.slug, operatorId: row.operatorId, source };
+  return { ...own, slug: row.slug, operatorId: row.operatorId };
 }
 
 export function createInstitutionOnboarding(withActor: WithActor): InstitutionOnboarding {
