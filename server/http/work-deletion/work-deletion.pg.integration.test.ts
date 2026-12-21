@@ -1,5 +1,5 @@
-// ARH-D2 on a real database: the eight routes over the RPCs of migration
-// 20261226380000. Ana (doc-a) and Dora are students of fak-a, Tomo (doc-b) of
+// ARH-D2 on a real database: the eight routes over the RPCs of migrations
+// 20261226380000 and 20261226470000. Ana (doc-a) and Dora are students of fak-a, Tomo (doc-b) of
 // fak-b; Vesna is a teacher and Iva the administrator of fak-a, Lea of fak-b
 // (fixtures institution.inc and evidence-acceptance.inc). Nothing is erased by
 // any of it. All persons, works and reasons are invented.
@@ -105,6 +105,29 @@ async function world(run: (world: World) => Promise<void>) {
   }
 }
 
+/** Ana writes in doc-a. */
+const write = ({ value }: Pick<World, "value">) =>
+  value(`SELECT pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0,
+    repeat('a', 64), repeat('d', 64), repeat('b', 64)) AS v`);
+
+/** `actor` submits the written doc-a; answers with the submission request. */
+async function record({ value, ask }: Pick<World, "value" | "ask">, actor: string) {
+  expect(await ask(actor, "SELECT outcome FROM app.request_submission('doc-a', 1)")).toBe(
+    "requested",
+  );
+  const submission = await value(
+    "SELECT id::text AS v FROM evidence.submission_request WHERE document_id = 'doc-a'",
+  );
+  const artifact = await value("SELECT pg_temp.h('d') AS v");
+  expect(
+    await ask(
+      actor,
+      `SELECT outcome FROM app.record_submission('${submission}'::uuid, '${artifact}')`,
+    ),
+  ).toBe("recorded");
+  return submission;
+}
+
 it("trashes and restores the student's own draft, and nobody else's", async () => {
   await world(async ({ call, value }) => {
     const trash = (actor: string, id: string) =>
@@ -153,21 +176,8 @@ it("trashes and restores the student's own draft, and nobody else's", async () =
 
 it("requests, decides once and lists the deletion of a submitted work, erasing nothing", async () => {
   await world(async ({ call, value, ask }) => {
-    await value(`SELECT pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0,
-      repeat('a', 64), repeat('d', 64), repeat('b', 64)) AS v`);
-    expect(await ask("ana", "SELECT outcome FROM app.request_submission('doc-a', 1)")).toBe(
-      "requested",
-    );
-    const submission = await value(
-      "SELECT id::text AS v FROM evidence.submission_request WHERE document_id = 'doc-a'",
-    );
-    const artifact = await value("SELECT pg_temp.h('d') AS v");
-    expect(
-      await ask(
-        "ana",
-        `SELECT outcome FROM app.record_submission('${submission}'::uuid, '${artifact}')`,
-      ),
-    ).toBe("recorded");
+    await write({ value });
+    const submission = await record({ value, ask }, "ana");
 
     const works = `${STUDENT}/works/doc-a`;
     const request = (actor: string, reason = "Predala sam pogrešan rad") =>
@@ -254,5 +264,77 @@ it("requests, decides once and lists the deletion of a submitted work, erasing n
         `SELECT count(*)::text AS v FROM evidence.submission_request WHERE id = '${submission}'`,
       ),
     ).toBe("1");
+  });
+}, 120_000);
+
+it("takes a draft out of the trash when it is submitted", async () => {
+  await world(async ({ call, value, ask }) => {
+    const works = `${STUDENT}/works/doc-a`;
+    expect((await call(ANA, "POST", `${works}/trash`)).status).toBe(200);
+    await write({ value });
+    await record({ value, ask }, "ana");
+
+    expect((await call(ANA, "GET", `${STUDENT}/trash`)).body.drafts).toEqual([]);
+    expect((await call(ANA, "POST", `${works}/restore`)).status).toBe(409);
+    expect((await call(ANA, "POST", `${works}/trash`)).status).toBe(409);
+    expect(
+      await value("SELECT count(*)::text AS v FROM evidence.draft_trash WHERE restored_at IS NULL"),
+    ).toBe("0");
+  });
+}, 120_000);
+
+it("answers for a team's work as for a missing one, also to who opened it first and left", async () => {
+  await world(async ({ call, value, ask }) => {
+    const reason = { reason: "Pogrešan rad" };
+    const every = async (actor: string, id: string) => [
+      await call(actor, "POST", `${STUDENT}/works/${id}/trash`),
+      await call(actor, "POST", `${STUDENT}/works/${id}/restore`),
+      await call(actor, "POST", `${STUDENT}/works/${id}/deletion-requests`, reason),
+    ];
+    const missing = await every(ANA, "doc-x");
+    expect(missing.map(({ status }) => status)).toEqual([404, 404, 404]);
+
+    await value(`INSERT INTO institution.notice_acknowledgment
+        (assignment_id, version_no, student_id, institution_id)
+      VALUES (pg_temp.id('z1'), 2, pg_temp.id('dora'), pg_temp.id('fak_a')) RETURNING '' AS v`);
+    await value(`INSERT INTO institution.assignment_team_setting
+        (institution_id, assignment_id, enabled, min_size, max_size, formation, document_mode, set_by)
+      VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), true, 2, 3, 'student_choice', 'shared_document',
+        pg_temp.id('vesna')) RETURNING '' AS v`);
+    const z1 = await value("SELECT pg_temp.id('z1')::text AS v");
+    const team = (actor: string, action: string, id = "NULL") =>
+      ask(actor, `SELECT 1 FROM app.team_action('${z1}', '${action}', ${id})`);
+    expect(await team("ana", "create")).toBe("1");
+    const id =
+      await value(`SELECT team_id::text AS v FROM institution.work_team_members_now('${z1}')
+      WHERE student_id = pg_temp.id('ana')`);
+    expect(await team("dora", "join", `'${id}'`)).toBe("1");
+    expect(await ask("ana", `SELECT outcome FROM app.open_student_work('${z1}', false)`)).toBe(
+      "opened",
+    );
+    for (const actor of [ANA, DORA]) expect(await every(actor, "doc-a")).toEqual(missing);
+
+    await write({ value });
+    expect(await team("ana", "leave")).toBe("1");
+    await record({ value, ask }, "dora");
+    for (const actor of [ANA, DORA]) expect(await every(actor, "doc-a")).toEqual(missing);
+
+    // A request made before this rule is shown to nobody and decided by nobody.
+    const old = await value(`INSERT INTO evidence.work_deletion_request
+        (institution_id, document_id, requester_id, reason)
+      VALUES (pg_temp.id('fak_a'), 'doc-a', pg_temp.id('ana'), 'Izmišljen razlog')
+      RETURNING id::text AS v`);
+    expect((await call(ANA, "GET", `${STUDENT}/deletion-requests`)).body.requests).toEqual([]);
+    expect((await call(IVA, "GET", ADMIN)).body.requests).toEqual([]);
+    for (const what of ["approve", "reject"]) {
+      const unknown = await call(
+        IVA,
+        "POST",
+        `${ADMIN}/00000000-0000-4000-8000-0000000000ff/${what}`,
+      );
+      expect(unknown.status).toBe(404);
+      expect(await call(IVA, "POST", `${ADMIN}/${old}/${what}`)).toEqual(unknown);
+    }
+    expect(await value("SELECT state AS v FROM evidence.work_deletion_request")).toBe("pending");
   });
 }, 120_000);
