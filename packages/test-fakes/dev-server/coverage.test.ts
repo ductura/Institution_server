@@ -1062,6 +1062,14 @@ const COMMENT_PLACE = {
   startHint: 10,
   endHint: 22,
 };
+/** ARH-D1: an appointment of the second teacher by the administrator. */
+const APPOINT = (action: string): Step => ({
+  path: `/api/v1/institution/admin/people/${IDS.teacher2}/${action}`,
+  as: "administrator",
+  method: "POST",
+  headers: ORIGIN,
+  body: {},
+});
 const SCENARIOS: Record<RouteId, Scenario> = {
   "mentorship.requests.post": { request: REQUEST_MENTORSHIP },
   // F4 wave 2 #3: a declined request carries the teacher's reason.
@@ -3234,6 +3242,19 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "institution.access-list-export.get": {
     request: { path: "/api/v1/institution/access-list/export?format=csv", as: "administrator" },
+  },
+  // ARH-D1: the administrator appoints the second teacher a network engineer and an
+  // administrator, and revokes the network engineer appointed first.
+  "institution.appointments.get": {
+    request: { path: "/api/v1/institution/admin/appointments", as: "administrator" },
+  },
+  "institution.admin-appointment.post": { request: APPOINT("admin-appointment") },
+  "institution.network-engineer-appointment.post": {
+    request: APPOINT("network-engineer-appointment"),
+  },
+  "institution.network-engineer-revocation.post": {
+    before: [APPOINT("network-engineer-appointment")],
+    request: APPOINT("network-engineer-revocation"),
   },
   // MI-ALATI-SRV: the administrator stands in for the network engineer.
   "support.network-tools.get": { request: { path: "/api/v1/network-tools", as: "administrator" } },

@@ -65,6 +65,35 @@ FROM (VALUES ('nina', 'teacher'), ('iva', 'teacher'), ('boris', 'student')) AS m
 SELECT is(pg_temp.ask('vesna', $$ SELECT institution.remove_student({k1}, {boris})::text $$), 'true',
   'Boris leaves K1');
 
+-- ARH-D4 (decision O8): Ana's and Dora's works on Z1, as the evidence role
+-- writes them, started at now(), the instant every membership below begins.
+-- Vesna also holds a co-mentor grant from Iva on Dora's work, a relation of its own.
+SET CONSTRAINTS ALL DEFERRED;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
+SELECT 'project-doc-' || o || '-z1', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id(o) FROM unnest('{ana,dora}'::text[]) o;
+INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+SELECT 'doc-' || o || '-z1', pg_temp.id('fak_a'), 'project-doc-' || o || '-z1', pg_temp.id(o), repeat('a', 64)
+FROM unnest('{ana,dora}'::text[]) o;
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
+SELECT 'doc-' || o || '-z1', pg_temp.id('fak_a'), 0, pg_temp.id(o), repeat('a', 64) FROM unnest('{ana,dora}'::text[]) o;
+SET CONSTRAINTS ALL IMMEDIATE;
+RESET ROLE;
+SELECT matches(pg_temp.ask('iva', $$ SELECT institution.grant_work_access({z1}, {dora}, {vesna}, 'co_mentor', '{read_text}', NULL, now() + interval '30 days') $$),
+  '^[0-9a-f-]{36}$', 'Iva, a teacher of K1, grants Vesna co-mentor reading of Dora''s work');
+-- What p_actor reads of K1: the course, Z1, Ana's work and Dora's work
+-- (through the course, or for Dora's also through a grant).
+CREATE FUNCTION pg_temp.reads(p_actor text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, $q$ SELECT concat_ws(' ',
+    'course:' || (SELECT count(*) FROM institution.course WHERE id = {k1}),
+    'z1:' || (SELECT count(*) FROM institution.assignment WHERE id = {z1}),
+    'ana:' || institution.can('read', 'doc-ana-z1'),
+    'dora:' || (institution.can('read', 'doc-dora-z1') OR institution.grant_can('read_text', 'doc-dora-z1'))) $q$)
+$$;
+SELECT is(pg_temp.reads('vesna'), 'course:1 z1:1 ana:true dora:true', 'before any handover Vesna reads K1, Z1 and both works');
+SELECT is(pg_temp.reads('marko'), 'course:0 z1:0 ana:false dora:false', 'Marko, only a group teacher of K1, reads none of it');
+
 -- The fixture's foreign keys leave KEY SHARE on the row; nothing holds it FOR SHARE yet.
 SELECT isnt(pg_temp.admin_lock(), 'share', 'before any handover nothing holds Iva''s administrator row FOR SHARE');
 
@@ -99,6 +128,28 @@ SELECT is(pg_temp.notified(), 0::bigint, 'no refused call notified anyone');
 -- The handover. Marko joins the course team first.
 INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
 VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), 'teacher');
+
+-- A handover that fails at its last write leaves nothing half done: Vesna
+-- stays holder and on the team, Marko keeps his group place, no trail row,
+-- no notification (O8).
+CREATE FUNCTION public.arh_d4_fail() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN RAISE EXCEPTION 'injected failure' USING ERRCODE = 'XX000'; END $$;
+CREATE TRIGGER arh_d4_fail BEFORE INSERT ON audit.course_handover FOR EACH ROW EXECUTE FUNCTION public.arh_d4_fail();
+SELECT is(pg_temp.hand('iva', '{k1}', '{marko}'), 'XX000: injected failure', 'a handover failing at the trail row is refused');
+DROP TRIGGER arh_d4_fail ON audit.course_handover;
+DROP FUNCTION public.arh_d4_fail();
+SELECT is(pg_temp.holders('k1'), 'vesna', 'the failed handover left Vesna the one holder');
+SELECT is(
+  (SELECT string_agg(p.name, ' ' ORDER BY p.name) FROM institution.course_member m JOIN person p ON p.id = m.user_id
+   WHERE m.course_id = pg_temp.id('k1') AND m.role = 'teacher' AND m.member_to IS NULL),
+  'iva marko nina vesna', 'the failed handover ended no membership');
+SELECT is(
+  (SELECT count(*) FROM institution.seminar_group_teacher t
+   WHERE t.course_id = pg_temp.id('k1') AND t.valid_to IS NULL),
+  1::bigint, 'the failed handover ended no group place');
+SELECT is(pg_temp.trail(), 0::bigint, 'the failed handover left no trail row');
+SELECT is(pg_temp.notified(), 0::bigint, 'the failed handover notified nobody');
+SELECT is(pg_temp.reads('vesna'), 'course:1 z1:1 ana:true dora:true', 'after the failed handover Vesna reads as before');
 INSERT INTO ref VALUES ('h1', pg_temp.ask('iva', $$ SELECT institution.hand_over_course({k1}, {marko}) $$));
 SELECT is((SELECT val FROM ref WHERE name = 'h1'), (SELECT id::text FROM audit.course_handover),
   'Iva hands K1 over to Marko and gets the trail row back');
@@ -130,11 +181,25 @@ SELECT is(
      AND n.target_id = pg_temp.id('k1') AND n.institution_id = pg_temp.id('fak_a') AND n.read_at IS NULL),
   2::bigint, 'each notification holds only the handover key and the course, unread');
 
+-- O8: the same transaction ended Vesna's membership of K1; her row stays as
+-- the record. She no longer reads K1, Z1 or Ana's work; Dora's work she
+-- still reads through her own grant. Marko, the new holder, reads them.
+SELECT is(
+  (SELECT string_agg(p.name || CASE WHEN m.member_to IS NULL THEN '' ELSE '(ended)' END, ' ' ORDER BY p.name)
+   FROM institution.course_member m JOIN person p ON p.id = m.user_id
+   WHERE m.course_id = pg_temp.id('k1') AND m.role = 'teacher' AND p.name IN ('vesna', 'marko')),
+  'marko vesna(ended)', 'O8: the handover ended Vesna''s membership of K1 and kept the row');
+SELECT is(pg_temp.reads('vesna'), 'course:0 z1:0 ana:false dora:true',
+  'O8: Vesna no longer reads K1, Z1 or Ana''s work; Dora''s work only through her grant');
+SELECT is(pg_temp.reads('marko'), 'course:1 z1:1 ana:true dora:true', 'O8: Marko, the new holder, reads K1, Z1 and both works');
+
 -- After a handover the course teacher cannot change the holder; the same
 -- holder again is still a no-op for her.
 SELECT is(pg_temp.ask('vesna', $$ SELECT 'ok' FROM institution.set_course_holder({k1}, {vesna}) $$),
   'ZD403: forbidden', 'the course teacher cannot take the course back');
-SELECT is(pg_temp.ask('vesna', $$ SELECT 'ok' FROM institution.set_course_holder({k1}, {marko}) $$), 'ok',
+SELECT is(pg_temp.ask('vesna', $$ SELECT 'ok' FROM institution.set_course_holder({k1}, {marko}) $$),
+  'ZD403: forbidden', 'O8: off the course team, she cannot name even the present holder');
+SELECT is(pg_temp.ask('marko', $$ SELECT 'ok' FROM institution.set_course_holder({k1}, {marko}) $$), 'ok',
   'naming the present holder again changes nothing');
 SELECT is(pg_temp.holders('k1'), 'vesna(ended) marko', 'the holders of K1 are as the handover left them');
 

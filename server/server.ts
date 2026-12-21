@@ -231,6 +231,7 @@ import {
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
   createPersonOffboardingRoutesFor,
+  createInstitutionAppointmentRoutesFor,
   createRoleExpiryRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
@@ -1036,6 +1037,10 @@ async function main(): Promise<void> {
       // PRISTUP-POPIS-SRV: the monthly access list of the institution and its
       // CSV extract; each read is recorded as log_read.
       ...createAccessListRoutesFor(databases.main, consoleLog),
+      // ARH-D1: the administrators and network engineers of the institution,
+      // their appointment and the revocation of a network engineer (D-297);
+      // each read of the list is recorded as log_read.
+      ...createInstitutionAppointmentRoutesFor(databases.main, consoleLog),
       // MI-ALATI-SRV: the network engineer's tools (connection check, cache
       // clear) and their trail; each run is recorded in the database and,
       // when the logs database is set, logged as operator.network_tool_run.
