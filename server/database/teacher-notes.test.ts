@@ -231,6 +231,7 @@ describe("createTeacherNotes: editing a template", () => {
     ["ZD401", "unauthenticated"],
     ["ZD403", "not_found"],
     ["ZD422", "invalid"],
+    ["ZD404", "course_not_taught"],
     ["XX000", "unavailable"],
   ])("maps %s to %s", async (code, status) => {
     const run = scripted([], dbError(code));
@@ -250,6 +251,13 @@ describe("createTeacherNotes: sharing a template with a course", () => {
     const own = scripted([{ id: TEMPLATE, createdAt: AT }]);
     await own.port.createTemplate("t", "Navedite izvor.", "must", null, null, null);
     expect(own.calls[0]!.text).toContain("create_comment_template($1, $2, $3, $4)");
+  });
+
+  it("tells a course the caller does not teach apart from invalid input", async () => {
+    const run = scripted([], dbError("ZD404"));
+    expect(await run.port.createTemplate("t", "x", "q", null, null, COURSE)).toEqual({
+      status: "course_not_taught",
+    });
   });
 
   it.each([

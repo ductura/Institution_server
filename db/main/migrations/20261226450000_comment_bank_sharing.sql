@@ -1,5 +1,5 @@
 -- migrate:up
--- ARH-E7 (owner decision 21. 12. 2026, amends D-130): an entry of the comment
+-- ARH-E7 (owner decision 12. 12. 2026, Ductus#2071): an entry of the comment
 -- bank can be shared with one course. Off until the owner turns it on. The
 -- rules are those of the feedback snippets (20261223310000), whose routes are
 -- now deprecated in favour of this one bank.
@@ -10,7 +10,7 @@
 --   collaboration.comment_template_is_shared(uuid, uuid)
 --                                               does the caller see this owner's entry through that course
 --   collaboration.check_comment_template_course(uuid)
---                                               ZD422 unless null or a course the caller teaches now
+--                                               ZD404 unless null or a course the caller teaches now
 --   collaboration.create_comment_template(text, text, text, text, uuid)
 --                                               as the four-argument form, with the course
 --   collaboration.update_comment_template(uuid, text, text, text, text, uuid)
@@ -37,7 +37,8 @@
 -- comment_template_use, one row per entry and person. Neither sees the other's
 -- count. A co-teacher's count is kept while the entry is not shared and goes
 -- with the entry when the owner deletes it.
--- ZD401 no session, ZD403 not there or not allowed, ZD422 invalid input.
+-- ZD401 no session, ZD403 not there or not allowed, ZD404 a course the caller
+-- does not teach now, ZD422 invalid input or a full bank.
 -- Errors carry no input.
 SET LOCAL ROLE ductus_migrator;
 -- Only while this migration runs; revoked at the end.
@@ -87,14 +88,14 @@ AS $$
                     AND m.role = 'teacher' AND m.member_to IS NULL)
 $$;
 
--- A course the caller does not teach and one that is not there are the same ZD422. Internal.
+-- A course the caller does not teach and one that is not there are the same ZD404. Internal.
 CREATE FUNCTION collaboration.check_comment_template_course(p_course_id uuid)
 RETURNS void
 LANGUAGE plpgsql STABLE SET search_path = ''
 AS $$
 BEGIN
   IF p_course_id IS NOT NULL AND institution.actor_course_role(p_course_id) IS DISTINCT FROM 'teacher' THEN
-    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+    RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
 END
 $$;

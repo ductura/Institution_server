@@ -2000,6 +2000,7 @@ export const hr = {
     contentLengthInvalid: "Duljina zahtjeva nije ispravno navedena.",
     contentLengthMismatch: "Zahtjev nije jednake duljine kao što je navedeno.",
     counterNotIncreased: "Sigurnosni ključ nije prihvaćen. Obratite se administratoru.",
+    courseNotTaught: "Unos možete podijeliti samo s kolegijem koji predajete.",
     crossSite: "Zahtjev s druge stranice nije dopušten.",
     documentMismatch: "Tekst rada ne odgovara poslanim izmjenama. Učitajte rad ponovno.",
     draining: "Poslužitelj se ponovno pokreće. Pokušajte za nekoliko sekundi.",

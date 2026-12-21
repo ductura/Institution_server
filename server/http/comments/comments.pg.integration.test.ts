@@ -209,10 +209,10 @@ it("keeps a draft from the student until it is published, keeps the bank private
     expect(await notes.listTemplates(OTHER_TEACHER)).toEqual({ status: "ok", items: [] });
     // A course the caller does not teach is refused, and the entry stays private.
     expect(await edit(TEACHER, "00000000-0000-4000-8000-0000000000ff")).toEqual({
-      status: "invalid",
+      status: "course_not_taught",
     });
     expect(await notes.createTemplate(OTHER_TENANT, "Tuđe.", "q", null, null, COURSE)).toEqual({
-      status: "invalid",
+      status: "course_not_taught",
     });
     expect(await notes.listTemplates(OTHER_TEACHER)).toEqual({ status: "ok", items: [] });
 

@@ -394,9 +394,23 @@ it("shares a bank entry with a course, ends the sharing on null, and leaves it a
   query.mockResolvedValueOnce(rows({}));
   expect((await put({})).status).toBe(204);
   expect(query.mock.calls.at(-1)![1]).toEqual([ID, "T.", "q", null, null]);
-  // The database refuses a course the caller does not teach.
-  query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD422" }));
-  expect((await put({ sharedCourseId: COURSE })).status).toBe(422);
+  // A course the caller does not teach has a reason of its own, apart from invalid input and a full bank.
+  for (const [sqlstate, reason, reasonKey] of [
+    ["ZD404", "course_not_taught", "errors.courseNotTaught"],
+    ["ZD422", undefined, undefined],
+  ]) {
+    for (const [method, path] of [
+      ["POST", "/teacher/comment-bank"],
+      ["PUT", `/teacher/comment-bank/${ID}`],
+    ] as const) {
+      query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: sqlstate }));
+      const answer = await send(method, path, { ...entry, sharedCourseId: COURSE });
+      expect(answer.status).toBe(422);
+      const problem = (await answer.json()) as Record<string, unknown>;
+      expect(problem).toMatchObject({ error: "invalid_input", code: "invalid_input" });
+      expect([problem.reason, problem.reasonKey]).toEqual([reason, reasonKey]);
+    }
+  }
   const before = query.mock.calls.length;
   for (const sharedCourseId of ["nije-id", "", 7]) {
     expect((await put({ sharedCourseId })).status).toBe(422);

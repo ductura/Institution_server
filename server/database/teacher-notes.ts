@@ -19,7 +19,7 @@
 // course. The list then also holds the entries that other teachers share with
 // a course the caller teaches now (mine false, never whose they are); only the
 // owner changes or removes an entry. A course the caller does not teach is
-// invalid, the same as one that is not there.
+// course_not_taught (ZD404), the same as one that is not there.
 import type { ActorTransaction, WithActor } from "./with-actor.ts";
 
 export const TEMPLATE_KINDS = ["must", "sugg", "q", "praise"] as const;
@@ -61,6 +61,8 @@ export type CommentTemplate = {
 export type Refusal = {
   readonly status: "unauthenticated" | "not_found" | "invalid" | "unavailable";
 };
+/** A template can also name a course the caller does not teach, or one that is not there. */
+export type TemplateRefusal = Refusal | { readonly status: "course_not_taught" };
 export type Created = {
   readonly status: "created";
   readonly id: string;
@@ -87,7 +89,7 @@ export type TeacherNotes = {
     label?: string | null,
     category?: TemplateCategory | null,
     sharedCourseId?: string | null,
-  ): Promise<Created | Refusal>;
+  ): Promise<Created | TemplateRefusal>;
   /**
    * Replaces text, kind, label and category of the caller's own entry;
    * another's and a missing one are not_found. Without sharedCourseId the
@@ -101,7 +103,7 @@ export type TeacherNotes = {
     label: string | null,
     category: TemplateCategory | null,
     sharedCourseId?: string | null,
-  ): Promise<Updated | Refusal>;
+  ): Promise<Updated | TemplateRefusal>;
   listTemplates(token: string): Promise<Listed<CommentTemplate> | Refusal>;
   deleteTemplate(token: string, templateId: string): Promise<Deleted | Refusal>;
 };
@@ -142,6 +144,10 @@ function refusal(thrown: unknown): Refusal {
   if (code === "ZD403") return { status: "not_found" };
   if (code === "ZD422") return { status: "invalid" };
   return { status: "unavailable" };
+}
+
+function templateRefusal(thrown: unknown): TemplateRefusal {
+  return codeOf(thrown) === "ZD404" ? { status: "course_not_taught" } : refusal(thrown);
 }
 
 function iso(value: unknown): string {
@@ -195,16 +201,21 @@ function toTemplate(row: Record<string, unknown>): CommentTemplate {
 }
 
 export function createTeacherNotes(withActor: WithActor): TeacherNotes {
-  async function run<T>(
+  async function attempt<T, R>(
     token: string,
     fn: (tx: ActorTransaction) => Promise<T>,
-  ): Promise<T | Refusal> {
+    refuse: (thrown: unknown) => R,
+  ): Promise<T | R | Refusal> {
     try {
       return await withActor(token, fn);
     } catch (thrown) {
-      return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
+      return thrown instanceof Malformed ? { status: "unavailable" } : refuse(thrown);
     }
   }
+  const run = <T>(token: string, fn: (tx: ActorTransaction) => Promise<T>) =>
+    attempt(token, fn, refusal);
+  const runTemplate = <T>(token: string, fn: (tx: ActorTransaction) => Promise<T>) =>
+    attempt(token, fn, templateRefusal);
   const rowsOf = async (tx: ActorTransaction, sql: string, params: unknown[]) =>
     (await tx.query<Record<string, unknown>>(sql, params)).rows;
 
@@ -232,7 +243,7 @@ export function createTeacherNotes(withActor: WithActor): TeacherNotes {
         return { status: "deleted" as const };
       }),
     createTemplate: (token, body, kind, label = null, category = null, sharedCourseId = null) =>
-      run(token, async (tx) => {
+      runTemplate(token, async (tx) => {
         const values = [body, kind, label, category];
         return created(
           sharedCourseId === null
@@ -241,7 +252,7 @@ export function createTeacherNotes(withActor: WithActor): TeacherNotes {
         );
       }),
     updateTemplate: (token, templateId, body, kind, label, category, sharedCourseId) =>
-      run(token, async (tx) => {
+      runTemplate(token, async (tx) => {
         const values = [templateId, body, kind, label, category];
         await (sharedCourseId === undefined
           ? rowsOf(tx, SQL.updateTemplate, values)

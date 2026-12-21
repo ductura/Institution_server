@@ -75,15 +75,15 @@ SELECT is(pg_temp.list('vesna'), 'Privatni 2.:true,Privatni.:true,Zajednički.:t
 -- 3. Only a course the caller teaches now.
 SELECT is(pg_temp.ask('vesna', format($$ SELECT template_id::text
     FROM collaboration.create_comment_template('Tuđi.', 'q', NULL, NULL, %s) $$, c.course)),
-  'ZD422: invalid input', format('create refuses the course %s', c.course))
+  'ZD404: not found', format('create refuses the course %s', c.course))
   FROM (VALUES ('{k2}'), ('{k3}'), ('{nobody}')) AS c (course);
-SELECT is(pg_temp.share('vesna', c.course), 'ZD422: invalid input', format('update refuses the course %s', c.course))
+SELECT is(pg_temp.share('vesna', c.course), 'ZD404: not found', format('update refuses the course %s', c.course))
   FROM (VALUES ('{k2}'), ('{k3}'), ('{nobody}')) AS c (course);
 SELECT is((SELECT count(*)::int FROM collaboration.comment_template WHERE body = 'Tuđi.'), 0, 'a refused create leaves no row');
 SELECT is(pg_temp.ask(a.actor, $$ SELECT template_id::text
     FROM collaboration.create_comment_template('Tuđi.', 'q', NULL, NULL, {k1}) $$),
   a.expected, format('create with a course, %s', a.actor))
-  FROM (VALUES ('ana', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'), ('petra', 'ZD422: invalid input'),
+  FROM (VALUES ('ana', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'), ('petra', 'ZD404: not found'),
                ('anon', 'ZD401: not authenticated')) AS a (actor, expected);
 
 -- 4. Only the owner changes, shares or removes; anyone else gets the refusal of an entry that is not there.
@@ -154,7 +154,7 @@ UPDATE institution.course_member SET member_to = now()
  WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('vesna');
 SELECT is(pg_temp.list('marko'), 'Markov.:true', 'once the owner leaves the course nobody else sees it');
 SELECT is(pg_temp.use('marko'), 'ZD403: forbidden', 'nor uses it');
-SELECT is(pg_temp.share('vesna', '{k1}'), 'ZD422: invalid input', 'the owner cannot share with a course left behind');
+SELECT is(pg_temp.share('vesna', '{k1}'), 'ZD404: not found', 'the owner cannot share with a course left behind');
 SELECT is(pg_temp.share('vesna', 'NULL'), '', 'but can still clear it');
 UPDATE institution.course_member SET member_to = NULL
  WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('vesna');

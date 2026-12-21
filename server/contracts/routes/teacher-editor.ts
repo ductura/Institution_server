@@ -2,12 +2,13 @@
 // c.7666424185 §3): what the teacher editor kept only in the browser.
 //
 //   teacher.comment-bank-usage.get     how often each own template was used ("Moji komentari")
-//   teacher.comment-bank-use.post      count one use of an own template
+//   teacher.comment-bank-use.post      count one use of an own or a shared template
 //   work.revision-plans.get            the revision plans of a work with their steps (NAST-4)
 //   work.revision-plans.post           the teacher of the work confirms a plan
 //   work.revision-plan-steps.post      the next step of an item: response or decision
 //
-// The templates are the caller's own (D-130); a plan is read by the teacher of
+// The templates are the caller's own and those a co-teacher shares with a course
+// the caller teaches; a student sees none (D-130). A plan is read by the teacher of
 // the work and the student who owns it alike (C-23). Another's, an unknown or a
 // malformed work, plan, item or template is 404. Identity and author are never
 // in a body; times are whole UTC minutes (D-24). A plan, an item and a step are

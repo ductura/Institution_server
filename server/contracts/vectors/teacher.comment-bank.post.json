@@ -465,6 +465,37 @@
       }
     },
     {
+      "name": "course-not-taught",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "text": "Navedite izvor.",
+          "kind": "must",
+          "sharedCourseId": "7c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4ff"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "reason": "course_not_taught",
+          "reasonKey": "errors.courseNotTaught",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000450000a"
+        }
+      }
+    },
+    {
       "name": "second-factor-required",
       "kind": "error",
       "code": "forbidden",

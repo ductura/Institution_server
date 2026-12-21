@@ -91,8 +91,17 @@ describe("teacher editor state on the dev fake server", () => {
     expect((await use(other, shared)).status).toBe(404);
 
     const unknown = "c1700000-0000-4000-8000-0000000000ff";
-    expect((await put(owner, { sharedCourseId: unknown })).status).toBe(422);
-    expect((await add({ sharedCourseId: unknown })).status).toBe(422);
+    for (const answer of [
+      await put(owner, { sharedCourseId: unknown }),
+      await add({ sharedCourseId: unknown }),
+    ]) {
+      expect(answer.status).toBe(422);
+      expect(answer.json).toMatchObject({
+        code: "invalid_input",
+        reason: "course_not_taught",
+        reasonKey: "errors.courseNotTaught",
+      });
+    }
   });
 
   it("follows a plan item from response to decision to response, and refuses another order", async () => {

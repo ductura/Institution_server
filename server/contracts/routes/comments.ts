@@ -1,6 +1,13 @@
 import { Type } from "@sinclair/typebox";
 
-import { closed, defineRoute, error } from "../schema/index.ts";
+import {
+  closed,
+  defineRoute,
+  error,
+  messageKeyOf,
+  problemFields,
+  type ErrorSpec,
+} from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
 
@@ -13,7 +20,8 @@ import { MUTATION_GUARD } from "./shared.ts";
 //   a draft         a comment only its author reads until published; the
 //                   student never gets it from any route (pgTAP 201)
 //   the bank        the teacher's saved comment templates (SRV-8B), private to
-//                   their author; the student has no route to them
+//                   their author unless shared with one course (ARH-E7); the
+//                   student has no route to them
 //   the review mark the revision of a work the teacher last reviewed, the
 //                   teacher's own record
 //   the round       changes-since-review compares two submitted revisions
@@ -261,6 +269,34 @@ const TEMPLATE_CATEGORY = Type.Union([
 ]);
 /** The course an entry is shared with; null for a private one. */
 const SharedCourseId = Type.Union([Id, Type.Null()]);
+
+/** The reason of the 422 for a course the caller does not teach, and the key of its text. */
+export const COURSE_NOT_TAUGHT = "course_not_taught";
+export const COURSE_NOT_TAUGHT_KEY = "errors.courseNotTaught";
+/** 422 of saving and replacing a bank entry; one answer for every course the caller may not share with. */
+const BANK_INVALID_INPUT: ErrorSpec = {
+  status: 422,
+  code: "invalid_input",
+  key: messageKeyOf("invalid_input"),
+  body: Type.Object(
+    {
+      error: Type.Literal("invalid_input"),
+      ...problemFields("invalid_input", 422),
+      reason: Type.Optional(
+        Type.Literal(COURSE_NOT_TAUGHT, {
+          description:
+            "Only when sharedCourseId names a course the caller does not teach, one of another institution or an unknown one; absent for an invalid body and a full bank.",
+        }),
+      ),
+      reasonKey: Type.Optional(
+        Type.Literal(COURSE_NOT_TAUGHT_KEY, {
+          description: "The key of the reason's text in the server's catalogue (locales).",
+        }),
+      ),
+    },
+    { additionalProperties: false },
+  ),
+};
 const BankEntry = closed({
   id: Id,
   kind: TEMPLATE_KIND,
@@ -306,7 +342,7 @@ export const teacherCommentBankPost = defineRoute({
   summary:
     "Saves a comment in the caller's bank: {text, kind}, kind one of must, sugg, q, praise; the text is as a comment's; at most 4 KiB, sent as application/json. At most 200 entries (422). Only a teacher whose role is confirmed may; every other caller gets 404.",
   description:
-    "sharedCourseId shares the entry with one course the caller is an open teacher of; absent or null keeps it private. A course the caller does not teach, one of another institution and an unknown one are the same 422. Only the caller's own entries count towards the 200.",
+    "sharedCourseId shares the entry with one course the caller is an open teacher of; absent or null keeps it private. A course the caller does not teach, one of another institution and an unknown one are the same 422 invalid_input with the reason course_not_taught. Only the caller's own entries count towards the 200.",
   request: {
     contentType: "application/json",
     maxBodyBytes: 4 * 1024,
@@ -330,7 +366,7 @@ export const teacherCommentBankPost = defineRoute({
     error(401, "unauthorized"),
     error(415, "unsupported_media_type"),
     error(400, "invalid_json"),
-    error(422, "invalid_input"),
+    BANK_INVALID_INPUT,
     error(404, "not_found"),
     error(503, "unavailable"),
   ],
@@ -345,7 +381,7 @@ export const teacherCommentBankPut = defineRoute({
   summary:
     "Replaces text, kind and label of an entry of the caller's bank: {text, kind, label?} as when saving; a missing label or null leaves the entry without one. The creation time stays. Another teacher's entry and one that is not there answer 404 (an invalid body is refused first, as when saving); at most 4 KiB, sent as application/json.",
   description:
-    "An absent sharedCourseId leaves the sharing as it is, null ends it, and a course shares the entry with it instead; a course the caller does not teach (any more), one of another institution and an unknown one are the same 422. Only the owner changes an entry: a shared one of a co-teacher answers 404.",
+    "An absent sharedCourseId leaves the sharing as it is, null ends it, and a course shares the entry with it instead; a course the caller does not teach (any more), one of another institution and an unknown one are the same 422 invalid_input with the reason course_not_taught. Only the owner changes an entry: a shared one of a co-teacher answers 404.",
   request: {
     params: closed({ entryId: Id }),
     contentType: "application/json",
@@ -364,7 +400,7 @@ export const teacherCommentBankPut = defineRoute({
     error(401, "unauthorized"),
     error(415, "unsupported_media_type"),
     error(400, "invalid_json"),
-    error(422, "invalid_input"),
+    BANK_INVALID_INPUT,
     error(404, "not_found"),
     error(503, "unavailable"),
   ],

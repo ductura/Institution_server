@@ -13,7 +13,13 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { Value } from "@sinclair/typebox/value";
 import type { TSchema } from "@sinclair/typebox";
 
-import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
+import {
+  COURSE_NOT_TAUGHT,
+  COURSE_NOT_TAUGHT_KEY,
+  isWorkId,
+  ROUTES,
+  workIdFromPath,
+} from "../../contracts/index.ts";
 import {
   createCommentDelay,
   createReplaySource,
@@ -43,6 +49,7 @@ import {
   requestIdOf,
   sendJson,
   sendProblem,
+  sendProblemWith,
   type Route,
 } from "../index.ts";
 
@@ -71,6 +78,16 @@ const BIDI = /[‪-‮⁦-⁩]/u;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
 type Status = CommentDelayRefusal["status"];
+
+/** One spec for saving and replacing: the routes share it. */
+const BANK_INVALID_INPUT = BANK_POST.errors.find((e) => e.status === 422)!;
+
+/** 422 for a course the caller does not teach, whether it exists, is foreign or is unknown. */
+const courseNotTaught = (response: ServerResponse) =>
+  sendProblemWith(response, BANK_INVALID_INPUT, {
+    reason: COURSE_NOT_TAUGHT,
+    reasonKey: COURSE_NOT_TAUGHT_KEY,
+  });
 
 /** Answers a closed refusal of a port with its status and problem code. */
 function refusalOf(response: ServerResponse, status: Status): void {
@@ -367,6 +384,7 @@ export function createCommentBankRoutes(notes: TeacherNotes): Route[] {
           if (answer.status === "created") {
             return sendJson(response, 201, { id: answer.id, createdAt: answer.createdAt });
           }
+          if (answer.status === "course_not_taught") return courseNotTaught(response);
           return refusalOf(response, answer.status);
         } catch (error) {
           return unavailable(response, BANK_POST.id, error);
@@ -395,6 +413,7 @@ export function createCommentBankRoutes(notes: TeacherNotes): Route[] {
             body.sharedCourseId,
           );
           if (answer.status === "updated") return noContent(response);
+          if (answer.status === "course_not_taught") return courseNotTaught(response);
           return refusalOf(response, answer.status);
         } catch (error) {
           return unavailable(response, BANK_PUT.id, error);

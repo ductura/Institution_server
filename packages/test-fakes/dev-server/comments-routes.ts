@@ -7,6 +7,8 @@
 // too unless its author shares it with the co-teachers of a course; a student has
 // no route to either). The structured route
 // uses the two submitted snapshots the fake stores instead of replaying evidence.
+import { randomUUID } from "node:crypto";
+
 import {
   blocksOf,
   compareStructuredSnapshots,
@@ -77,6 +79,20 @@ export const bankOf = (state: State, accountId: string) => {
   if (one === undefined) all.set(accountId, (one = []));
   return one;
 };
+/** The 422 for a course the caller does not teach, with the reason the server gives. */
+const courseNotTaught = () => ({
+  error: "invalid_input" as const,
+  // `body` replaces the vector's, so it is the whole problem.
+  body: {
+    error: "invalid_input",
+    code: "invalid_input",
+    messageKey: "errors.invalidInput",
+    status: 422,
+    requestId: randomUUID(),
+    reason: "course_not_taught",
+    reasonKey: "errors.courseNotTaught",
+  },
+});
 const teaches = (state: State, account: Account | undefined, courseId: string) =>
   account !== undefined &&
   state.courses.some((course) => course.id === courseId && teachesCourse(course, account));
@@ -261,7 +277,7 @@ export const COMMENTS_HANDLERS: Handlers = {
     if (body.text.trim() === "" || bank.length >= 200) return { error: "invalid_input" };
     const sharedCourseId = body.sharedCourseId ?? null;
     if (sharedCourseId !== null && !teaches(state, account, sharedCourseId))
-      return { error: "invalid_input" };
+      return courseNotTaught();
     const entry: BankEntry = {
       id: nextId(state),
       kind: body.kind,
@@ -282,8 +298,7 @@ export const COMMENTS_HANDLERS: Handlers = {
     if (body.text.trim() === "" || (body.label ?? "x").trim() === "")
       return { error: "invalid_input" };
     const { sharedCourseId } = body;
-    if (sharedCourseId && !teaches(state, account, sharedCourseId))
-      return { error: "invalid_input" };
+    if (sharedCourseId && !teaches(state, account, sharedCourseId)) return courseNotTaught();
     bank[at] = {
       ...bank[at]!,
       kind: body.kind,
