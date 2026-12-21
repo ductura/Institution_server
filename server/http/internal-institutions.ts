@@ -8,7 +8,8 @@
 // the institution is made by the same domain function as on /api/v1/ops
 // (identity.create_institution): the same validation, the same log row in
 // audit.institution_onboarding_event, with source 'aps'. An operatorSubject
-// without an operator row in force is 403 {greska: "nije_operater"}.
+// that has no account, is no operator in force or is an application
+// administrator is 403 {greska: "nije_operater"}.
 //
 // Aplication_server asserts who the operator is; this server sees no session
 // of theirs. operatorSubject must come from that operator's own sign-in and

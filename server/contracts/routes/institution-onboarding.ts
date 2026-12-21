@@ -21,7 +21,8 @@ import { MUTATION_GUARD } from "./shared.ts";
 // names an operator in force and a request reference, and a creation writes
 // the same log row with source 'aps'. On such a row Aplication_server asserts
 // who the operator is: this server saw no session of theirs, it only checked
-// that the account is an operator in force. operatorSubject therefore comes
+// that the account exists, is an operator in force and no application
+// administrator (as for the sign-in code). operatorSubject therefore comes
 // from that operator's own sign-in and is never a fixed value from
 // configuration. The source stays in the audit table and is not in the
 // response yet: the web client refuses a field it does not know. The

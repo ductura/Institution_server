@@ -392,6 +392,14 @@ SELECT is((SELECT count(*) FROM identity.platform_operator o
   'the operator row of the deleted account is still in force');
 SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution('00000000-0000-4000-8000-00000000d345'::uuid, 'demo-aps-3', 'Demo APS ustanova', 'demo-aps-3.invalid', 'https://idp.demo-aps-3.invalid', 3, 3, 1, 1, 'DEMO-APS-3') a$$),
   'ZD403: forbidden', 'nor does an operator whose account was deleted');
+-- The predicate of the sign-in code (427): never an application administrator.
+INSERT INTO identity.app_admin (user_id, institution_id)
+SELECT u.id, u.institution_id FROM identity.user_account u WHERE u.id = pg_temp.id('lea');
+SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution({lea}::uuid, 'demo-aps-3', 'Demo APS ustanova', 'demo-aps-3.invalid', 'https://idp.demo-aps-3.invalid', 3, 3, 1, 1, 'DEMO-APS-3') a$$),
+  'ZD403: forbidden', 'nor does an operator who is also an application administrator');
+UPDATE identity.app_admin SET revoked_at = now() WHERE user_id = pg_temp.id('lea');
+SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution({lea}::uuid, 'demo-aps', 'Demo APS ustanova', 'demo-aps.invalid', 'https://idp.demo-aps.invalid', 3, 3, 1, 1, 'DEMO-APS-3') a$$),
+  'existing', 'once that role is revoked the operator is accepted again');
 SELECT is((SELECT e.source || ' ' || e.request_ref || ' ' || (e.operator_id = pg_temp.id('lea'))::text
              FROM audit.institution_onboarding_event e WHERE e.institution_id = pg_temp.inst('demo-aps')),
   'aps DEMO-APS-1 true', 'one log row of the internal creation, with its source, request and operator');

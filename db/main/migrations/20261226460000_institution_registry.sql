@@ -4,20 +4,21 @@
 -- was created become one:
 --
 --   identity.create_institution(operator, ..., request, source)
---                       the one domain function: the operator must hold a
---                       platform_operator row in force (ZD403), the request
---                       reference is the operator log's (ZD422), the
+--                       the one domain function: the entry has checked the
+--                       operator, the request reference is the operator
+--                       log's (ZD422), the
 --                       institution goes through identity.provision_institution
 --                       and a created one writes one row to
 --                       audit.institution_onboarding_event, with its source.
 --                       No role holds it; only the two entries below call it.
 --   app.operator_create_institution(...)  (ductus_app, unchanged signature)
---                       the operator in a session over /api/v1/ops; source
---                       'ops'.
+--                       the operator in a session over /api/v1/ops, checked
+--                       by identity.infrastructure_operator(); source 'ops'.
 --   identity.aps_create_institution(operator_subject, ..., request)
 --                       (ductus_auth) the internal server-to-server route,
 --                       POST /internal/v1/institutions, on behalf of the
---                       operator Aplication_server names; source 'aps'. The
+--                       operator Aplication_server names, checked by
+--                       identity.institution_operator(); source 'aps'. The
 --                       outcomes stay those of provision_institution, so the
 --                       route keeps 201, 200 and both 409s; an invalid request
 --                       reference is the outcome invalid_request.
@@ -47,18 +48,23 @@ ALTER TABLE audit.institution_onboarding_event
   ADD CONSTRAINT institution_onboarding_event_aps_creates
     CHECK (source = 'ops' OR kind = 'created');
 
--- The operator named by an account id: ZD403 unless a platform_operator row of
--- that account is in force and the account still exists (platform_operator has
--- no foreign key, so its row outlives a deleted account).
+-- The operator Aplication_server names by an account id: ZD403 unless the
+-- account exists (platform_operator has no foreign key, so its row outlives a
+-- deleted account) and may sign in to Aplication_server now, by the same
+-- predicate as the sign-in code (20261226400000): an operator in force who is
+-- not an application administrator. The predicate reads only the account and
+-- the institution of the session it is given; there is no session here, so
+-- the row carries those two alone.
 CREATE FUNCTION identity.institution_operator(p_subject uuid) RETURNS uuid
 LANGUAGE plpgsql STABLE SET search_path = ''
 AS $$
+DECLARE
+  v_account identity.session;
 BEGIN
-  IF p_subject IS NULL OR NOT EXISTS (
-       SELECT 1 FROM identity.platform_operator o
-         JOIN identity.user_account u ON u.id = o.user_id AND u.institution_id = o.institution_id
-        WHERE o.user_id = p_subject
-          AND o.revoked_at IS NULL AND o.created_at <= pg_catalog.now()) THEN
+  SELECT u.id, u.institution_id INTO v_account.user_id, v_account.institution_id
+    FROM identity.user_account u WHERE u.id = p_subject;
+  IF NOT FOUND
+     OR identity.operator_aps_allowed(v_account, pg_catalog.now()) IS NOT TRUE THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
   RETURN p_subject;
@@ -73,7 +79,6 @@ RETURNS TABLE (outcome text, institution_id uuid, created_at timestamptz)
 LANGUAGE plpgsql VOLATILE SET search_path = ''
 AS $$
 DECLARE
-  v_operator uuid := identity.institution_operator(p_operator);
   v_request text := identity.onboarding_request(p_request_ref);
   v_result record;
   v_at timestamptz;
@@ -88,7 +93,7 @@ BEGIN
   IF v_result.outcome = 'created' THEN
     INSERT INTO audit.institution_onboarding_event
            (institution_id, kind, operator_id, request_ref, source)
-    VALUES (v_result.institution_id, 'created', v_operator, v_request, p_source)
+    VALUES (v_result.institution_id, 'created', p_operator, v_request, p_source)
     RETURNING occurred_at INTO v_at;
   ELSIF v_result.outcome = 'existing' THEN
     SELECT i.created_at INTO v_at FROM identity.institution i WHERE i.id = v_result.institution_id;

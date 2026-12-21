@@ -35,8 +35,8 @@ export type InstitutionProvisionInput = {
  * `created` 201 and `existing` 200 (the same data again) carry the id;
  * `slug_taken` and `domain_taken` are 409, `invalid` input the database
  * refuses (ZD422) and `invalid_request` a request reference it refuses, both
- * 400; `forbidden` an operatorSubject without an operator row in force
- * (ZD403), 403.
+ * 400; `forbidden` an operatorSubject that is no operator in force, has no
+ * account or is an application administrator (ZD403), 403.
  */
 export type InstitutionProvisionOutcome =
   | { readonly outcome: "created" | "existing"; readonly institutionId: string }
