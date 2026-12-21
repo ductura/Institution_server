@@ -6,6 +6,9 @@
 -- engineer of fak-a and Dora with a revoked appointment; every person is
 -- invented. OP-PRAVA-POSTAVKE: the network_security level is written by an
 -- institution administrator; the network engineer only reads it (139).
+-- ARH-S5 (O2): the network_security level is application-wide, so its one
+-- writer is the application administrator (here Petra, a teacher of fak-b);
+-- an institution administrator sets network keys at the institution level.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/institution.inc
@@ -14,6 +17,9 @@ SELECT no_plan();
 INSERT INTO identity.network_engineer_appointment (institution_id, user_id, appointed_by, appointed_at, revoked_at)
 VALUES (pg_temp.id('fak_a'), pg_temp.id('boris'), pg_temp.id('iva'), now() - interval '1 day', NULL),
        (pg_temp.id('fak_a'), pg_temp.id('dora'), pg_temp.id('iva'), now() - interval '2 days', now() - interval '1 day');
+
+INSERT INTO identity.app_admin (user_id, institution_id)
+SELECT u.id, u.institution_id FROM identity.user_account u WHERE u.id = pg_temp.id('petra');
 
 -- set_value as p_actor; 'ok' for any successful call, else "SQLSTATE: message".
 CREATE FUNCTION pg_temp.put(p_actor text, p_level text, p_course text, p_key text, p_value text, p_bound text DEFAULT NULL)
@@ -156,19 +162,20 @@ FROM (VALUES
   (13, 'iva', 'personal', NULL, 'ok'), (14, 'iva', 'course', 'k1', 'ok'), (15, 'iva', 'course', 'k2', 'ok'),
   (16, 'iva', 'course', 'k3', 'ZD403: not allowed'), (17, 'iva', 'course', 'nobody', 'ZD403: not allowed'),
   (18, 'iva', 'institution', NULL, 'ok'), (19, 'iva', 'system', NULL, 'ZD403: not allowed'),
-  (20, 'iva', 'network_security', NULL, 'ok'),
+  (20, 'iva', 'network_security', NULL, 'ZD403: not allowed'),
   (21, 'boris', 'personal', NULL, 'ok'), (22, 'boris', 'course', 'k1', 'ZD403: not allowed'),
   (23, 'boris', 'institution', NULL, 'ZD403: not allowed'), (24, 'boris', 'system', NULL, 'ZD403: not allowed'),
   (25, 'boris', 'network_security', NULL, 'ZD403: not allowed'),
   (26, 'lea', 'course', 'k1', 'ZD403: not allowed'), (27, 'lea', 'course', 'k3', 'ok'), (28, 'lea', 'institution', NULL, 'ok'),
   (29, 'nina', 'course', 'k1', 'ZD403: not allowed'), (30, 'dora', 'network_security', NULL, 'ZD403: not allowed'),
   (31, 'petra', 'course', 'k1', 'ZD403: not allowed'), (32, 'marko', 'course', 'k1', 'ZD403: not allowed'),
-  (33, 'lea', 'network_security', NULL, 'ok'), (34, 'nina', 'network_security', NULL, 'ZD403: not allowed')
+  (33, 'lea', 'network_security', NULL, 'ZD403: not allowed'), (34, 'nina', 'network_security', NULL, 'ZD403: not allowed'),
+  (35, 'petra', 'network_security', NULL, 'ok')
 ) AS m (n, actor, level, course, expect);
 SELECT is(pg_temp.stored('institution', 'm.k28'), '-=1', 'Lea''s institution row is fak-b''s own');
 SELECT is((SELECT institution_id FROM settings.value WHERE key = 'm.k28'), pg_temp.id('fak_b'),
   'the institution comes from the session, not from an argument');
-SELECT is((SELECT institution_id FROM settings.value WHERE key = 'network.k20'), NULL,
+SELECT is((SELECT institution_id FROM settings.value WHERE key = 'network.k35'), NULL,
   'network_security is application-wide');
 
 -- A revoked admin role and a revoked teacher membership lose the level.
@@ -255,7 +262,9 @@ SELECT is(pg_temp.stored('course', 'network.limit'), 'K1=5, K3=99', 'only the va
 
 -- The application-wide level bounds the institution too, and a lower bound
 -- may not widen a higher one.
-SELECT is(pg_temp.put('iva', 'network_security', NULL, 'network.limit', NULL, '{"max": 50}'), 'ok', 'Iva bounds network.limit to 50 everywhere');
+SELECT is(pg_temp.put('iva', 'network_security', NULL, 'network.limit', NULL, '{"max": 50}'), 'ZD403: not allowed',
+  'ARH-S5: an institution administrator does not bound every institution');
+SELECT is(pg_temp.put('petra', 'network_security', NULL, 'network.limit', NULL, '{"max": 50}'), 'ok', 'Petra bounds network.limit to 50 everywhere');
 SELECT is(pg_temp.stored('course', 'network.limit'), 'K1=5', 'the fak-b course value of 99 is gone');
 SELECT is(pg_temp.stored('personal', 'network.limit'), 'ana=3', 'and so is Tomo''s 99');
 SELECT is(pg_temp.put('lea', 'institution', NULL, 'network.limit', NULL, '{"max": 60}'), 'ZD409: crosses a higher bound',
@@ -280,9 +289,11 @@ SELECT bag_eq(
      JOIN person a ON a.id = h.changed_by
      WHERE h.key = 'network.limit' AND h.cause = 'bound' AND h.new_value IS NULL AND h.new_bound IS NULL
        AND h.changed_by_institution = a.institution_id $$,
-  ARRAY['K3 99 by iva', 'tomo 99 by iva', 'K1 9 by iva', 'dora 8 by iva'],
+  ARRAY['K3 99 by petra', 'tomo 99 by petra', 'K1 9 by iva', 'dora 8 by iva'],
   'every deleted lower row has its own history row naming who set the bound');
-SELECT is(pg_temp.put('iva', 'network_security', NULL, 'network.limit', NULL, '{"locked": true}'), 'ok', 'Iva locks network.limit');
+SELECT is(pg_temp.put('iva', 'network_security', NULL, 'network.limit', NULL, '{"locked": true}'), 'ZD403: not allowed',
+  'ARH-S5: nor does it lock a key for every institution');
+SELECT is(pg_temp.put('petra', 'network_security', NULL, 'network.limit', NULL, '{"locked": true}'), 'ok', 'Petra locks network.limit');
 SELECT is((SELECT count(*)::int FROM settings.value WHERE key = 'network.limit'), 1, 'only the locking row is left');
 SELECT is(pg_temp.put('iva', 'institution', NULL, 'network.limit', '3'), 'ZD409: crosses a higher bound', 'the institution is locked out too');
 SELECT is(pg_temp.put('ana', 'personal', NULL, 'network.limit', NULL), 'ok', 'removing what is not there changes nothing');
