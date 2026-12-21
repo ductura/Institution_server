@@ -13,7 +13,7 @@ import { accountSessionTag, principalScope, sessionTag } from "../session/index.
 
 import { createDatabases } from "./databases.ts";
 import { createLayers } from "./pipeline.ts";
-import { createMeRoute } from "./profile-me.ts";
+import { createMeRoute, createMeStandingReader, type MeStanding } from "./profile-me.ts";
 import { type Running, startServer } from "./start.ts";
 
 type Vector = {
@@ -36,12 +36,20 @@ const PERSON: Record<string, string> = {
   "teacher-without-name": "00000000-0000-4000-8000-0000000000b2",
   // SRV-MENTOR-PRAVO: the same student, not in a last year.
   "student-not-eligible": "00000000-0000-4000-8000-0000000000a1",
+  // ARH-B1b: a person with no role reads an empty list, not the default student.
+  "unconfirmed-without-role": "00000000-0000-4000-8000-0000000000d4",
 };
+const SUCCESS = Object.keys(PERSON);
+const DERIVED = new Set([
+  "journalScope",
+  "sessionTag",
+  "mentorshipEligible",
+  "operator",
+  "appAdmin",
+]);
 const signedIn = (v: Vector, userId: string, institutionId = INSTITUTION): MyAccountResult => {
   const account = Object.fromEntries(
-    Object.entries(v.response.body).filter(
-      ([key]) => key !== "journalScope" && key !== "sessionTag" && key !== "mentorshipEligible",
-    ),
+    Object.entries(v.response.body).filter(([key]) => !DERIVED.has(key)),
   );
   return { ok: true, value: account as MyAccount, userId, institutionId };
 };
@@ -52,6 +60,9 @@ let answer: () => Promise<MyAccountResult>;
 // SRV-MENTOR-PRAVO: app.actor_mentorship_eligible() of the session, true unless a test says otherwise.
 const eligibleReads: string[] = [];
 let eligible: () => Promise<boolean> = async () => true;
+// ARH-B1b: the operator list and app.my_app_admin() of the session, neither unless a test says otherwise.
+const standingReads: string[] = [];
+let standing: () => Promise<MeStanding> = async () => ({ operator: false, appAdmin: false });
 
 async function start(next: () => Promise<MyAccountResult>) {
   answer = next;
@@ -70,6 +81,10 @@ async function start(next: () => Promise<MyAccountResult>) {
           eligibleReads.push(token);
           return eligible();
         },
+        async (token) => {
+          standingReads.push(token);
+          return standing();
+        },
       ),
     ],
   });
@@ -78,6 +93,8 @@ afterEach(async () => {
   reads.length = 0;
   eligibleReads.length = 0;
   eligible = async () => true;
+  standingReads.length = 0;
+  standing = async () => ({ operator: false, appAdmin: false });
   vi.restoreAllMocks();
   await server?.close();
   server = undefined;
@@ -105,20 +122,30 @@ const withoutRequestId = (body: unknown) =>
   );
 
 describe("GET /api/v1/me", () => {
-  it.each(["student", "student-not-eligible", "teacher-without-name"])(
-    "answers the %s vector",
-    async (name) => {
-      const v = vector(name);
-      eligible = async () => v.response.body.mentorshipEligible as boolean;
-      await start(async () => signedIn(v, PERSON[name]!));
-      const got = await get(v.request.headers);
-      expect(got).toEqual({ status: 200, body: v.response.body });
-      expect(eligibleReads).toEqual([tokenOf(v)]);
-      expect(v.response.body.journalScope).toBe(principalScope(PERSON[name]!, INSTITUTION));
-      expect(v.response.body.sessionTag).toBe(accountSessionTag(tokenOf(v)));
-      expect(reads).toEqual([tokenOf(v)]);
-    },
-  );
+  it("every success vector is answered here", () => {
+    expect(
+      VECTORS.filter((v) => v.response.status === 200)
+        .map((v) => v.name)
+        .sort(),
+    ).toEqual([...SUCCESS].sort());
+  });
+
+  it.each(SUCCESS)("answers the %s vector", async (name) => {
+    const v = vector(name);
+    eligible = async () => v.response.body.mentorshipEligible as boolean;
+    standing = async () => ({
+      operator: v.response.body.operator as boolean,
+      appAdmin: v.response.body.appAdmin as boolean,
+    });
+    await start(async () => signedIn(v, PERSON[name]!));
+    const got = await get(v.request.headers);
+    expect(got).toEqual({ status: 200, body: v.response.body });
+    expect(eligibleReads).toEqual([tokenOf(v)]);
+    expect(standingReads).toEqual([tokenOf(v)]);
+    expect(v.response.body.journalScope).toBe(principalScope(PERSON[name]!, INSTITUTION));
+    expect(v.response.body.sessionTag).toBe(accountSessionTag(tokenOf(v)));
+    expect(reads).toEqual([tokenOf(v)]);
+  });
 
   it("SRV-MENTOR-PRAVO: no eligibility read without a session, and a failed one is 503", async () => {
     const v = vector("student");
@@ -154,6 +181,35 @@ describe("GET /api/v1/me", () => {
     expect(reads).toEqual([tokenOf(v)]);
     expect(eligibleReads).toEqual([tokenOf(v)]);
     expect(logged).toHaveBeenCalledTimes(status === 401 ? 0 : 1);
+  });
+
+  it("ARH-B1b: the vector without a role reads an empty list, not the default student", () => {
+    expect(vector("unconfirmed-without-role").response.body.roles).toEqual([]);
+  });
+
+  it.each([
+    ["ZD401", "unauthorized", 401],
+    ["08006", "unavailable", 503],
+  ] as const)("ARH-B1b: maps standing failure %s to %s", async (code, problem, status) => {
+    const v = vector("student");
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    standing = async () => {
+      throw Object.assign(new Error("synthetic database failure"), { code });
+    };
+    await start(async () => signedIn(v, PERSON.student!));
+    const got = await get(v.request.headers);
+    expect([got.status, withoutRequestId(got.body)]).toEqual([
+      status,
+      vector(problem).response.body,
+    ]);
+    expect(standingReads).toEqual([tokenOf(v)]);
+    expect(logged).toHaveBeenCalledTimes(status === 401 ? 0 : 1);
+  });
+
+  it("ARH-B1b: no standing read without a session", async () => {
+    await start(async () => ({ ok: false, reason: "unauthenticated" }));
+    expect((await get(vector("student").request.headers)).status).toBe(401);
+    expect(standingReads).toEqual([]);
   });
 
   it("journalScope is 64 lowercase hex and names no internal id", async () => {
@@ -285,5 +341,47 @@ describe("GET /api/v1/me", () => {
     });
     const got = await get(v.request.headers);
     expect([got.status, withoutRequestId(got.body)]).toEqual([503, v.response.body]);
+  });
+});
+
+describe("createMeStandingReader", () => {
+  const since = "2026-12-01T00:00:00.000Z";
+  const read = (operator: string, admin: { ok: boolean; reason?: string; since?: string }) =>
+    createMeStandingReader(
+      async () => operator,
+      async () => admin,
+    )("t");
+
+  it.each([
+    ["confirmed", true],
+    ["unconfirmed", true],
+    ["not_listed", false],
+  ] as const)("operator list state %s reads operator %s", async (state, operator) => {
+    expect(await read(state, { ok: false, reason: "forbidden" })).toEqual({
+      operator,
+      appAdmin: false,
+    });
+  });
+
+  it("app.my_app_admin() reads appAdmin", async () => {
+    expect(await read("not_listed", { ok: true, since })).toEqual({
+      operator: false,
+      appAdmin: true,
+    });
+  });
+
+  it("an ended session is ZD401 from either reader", async () => {
+    await expect(read("unauthenticated", { ok: true, since })).rejects.toMatchObject({
+      code: "ZD401",
+    });
+    await expect(read("confirmed", { ok: false, reason: "unauthenticated" })).rejects.toMatchObject(
+      { code: "ZD401" },
+    );
+  });
+
+  it("an unavailable operator list is a failure, never false", async () => {
+    const got = read("unavailable", { ok: true, since });
+    await expect(got).rejects.toThrow();
+    await expect(got).rejects.not.toMatchObject({ code: "ZD401" });
   });
 });

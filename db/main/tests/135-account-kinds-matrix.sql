@@ -170,7 +170,7 @@ INSERT INTO matrix VALUES
   ('institution_admin', 'change_course_settings', 'allowed', NULL),
   ('institution_admin', 'change_institution_settings', 'allowed', NULL),
   ('institution_admin', 'change_system_settings', 'refused', NULL),
-  ('institution_admin', 'change_network_security_settings', 'allowed', NULL),
+  ('institution_admin', 'change_network_security_settings', 'refused', NULL),
   ('institution_admin', 'view_access_logs', 'not_built', 'no RPC: the logs are in the logs database (S-1K)'),
   ('institution_admin', 'view_system_metrics', 'not_built', 'no RPC in the main database yet'),
   ('institution_admin', 'manage_ip_rules', 'not_built', 'no RPC in the main database yet'),

@@ -6,13 +6,13 @@
 // (replay.test.ts). This file locks what the server's projections make of
 // such a change, on a real record of document v2 whose hashes are the real
 // ones: one change, no typing steps, no paste, the text of the earlier
-// revision. Every id and text is invented.
+// revision. ARH-R3: the replay is the server's own (verifyEvidenceChainV2 and
+// readDocumentAtRevision with the v1-on-v2 replayer), not a copy of the
+// browser's player. Every id and text is invented.
 import { describe, expect, it } from "vitest";
 
-import { buildV2Work, createReplayStepsV1OnV2 } from "../../test-support/v2-work/index.ts";
+import { buildV2Work } from "../../test-support/v2-work/index.ts";
 import {
-  buildReplayPlayer,
-  buildReplayTimeline,
   canonicalEvidenceSegmentV2,
   EDIT_STEP_FORMAT_V1,
   EVIDENCE_CANONICALIZATION_V2,
@@ -25,9 +25,11 @@ import {
   type JcsJsonValue,
   sha256WebCrypto,
   verifyCanonicalEvidencePayloadV2,
+  verifyEvidenceChainV2,
 } from "../domain/index.ts";
 import { createEditStepsV1OnV2Replayer } from "../external/storage/index.ts";
 
+import { readDocumentAtRevision } from "./reconstruction/index.ts";
 import { restoreShaped } from "./replay.ts";
 
 const TEXTS = ["Prva izmisljena recenica. ", "Druga izmisljena recenica, ", "i treca."];
@@ -93,40 +95,56 @@ async function recordWithRestore() {
     work,
     segments,
     head: { segmentHash: hash, segmentCount: segments.length },
-    record: {
-      startDocument: REVISION_ZERO_V2_JCS,
-      segments,
-      head: { segmentHash: hash, segmentCount: segments.length },
-      resumeDocuments: {},
-    },
   };
 }
 
 describe("a restore of an earlier version in the record (SRV-VRACANJE-VERZIJE-DNEVNIK)", () => {
   it("replays as one change of the source unattributed, never as typing steps or a paste", async () => {
-    const { record, work } = await recordWithRestore();
-    const timeline = await buildReplayTimeline(
-      { ...record, sessionBreakAboveMinutes: 30 },
-      createReplayStepsV1OnV2(),
+    const { segments, head, work } = await recordWithRestore();
+    // The restore chains onto the typed record: no break, the head it names.
+    expect(await verifyEvidenceChainV2(segments, head)).toStrictEqual({
+      ok: true,
+      head,
+      discontinuities: [],
+    });
+    const verified = await Promise.all(
+      segments.map(async (segment) => {
+        const result = await verifyCanonicalEvidencePayloadV2(segment);
+        if (!result.ok) throw new Error("invalid segment");
+        return { segmentHash: result.sha256, segment: result.segment };
+      }),
     );
-    if (!timeline.ok) throw new Error(timeline.reason);
-    expect(timeline.end).toBe("complete");
-    // The three typed revisions are three insert changes of the editor; the
-    // restore adds exactly one more change, not one per character or word.
-    expect(timeline.changes.map((change) => [change.kind, change.source])).toStrictEqual([
+    // The three typed revisions are three insert steps of the editor; the
+    // restore adds exactly one more step, not one per character or word.
+    expect(
+      verified.flatMap(({ segment }) =>
+        segment.events.flatMap((event) =>
+          event.steps.map((step) => [
+            (step as { to: number }).to > (step as { from: number }).from ? "replace" : "insert",
+            event.source,
+          ]),
+        ),
+      ),
+    ).toStrictEqual([
       ["insert", "editor"],
       ["insert", "editor"],
       ["insert", "editor"],
       ["replace", "unattributed"],
     ]);
     // After it the document is exactly revision 1, the version restored.
-    const last = timeline.changes.at(-1)!.index;
-    expect(JSON.stringify(timeline.documentAt(last))).toBe(JSON.stringify(timeline.documentAt(1)));
+    const restored = await readDocumentAtRevision({
+      initialDocument: JSON.parse(REVISION_ZERO_V2_JCS) as JcsJsonValue,
+      segments: verified,
+      revision: segments.length,
+      replayer: createEditStepsV1OnV2Replayer(),
+      checkpoint: null,
+    });
+    expect(restored).toMatchObject({
+      ok: true,
+      canonicalDocument: work.documents[1],
+      documentSha256: await sha256WebCrypto(work.documents[1]!),
+    });
     expect(work.documents).toHaveLength(TEXTS.length + 1);
-
-    const player = await buildReplayPlayer(record, createReplayStepsV1OnV2());
-    if (!player.ok) throw new Error(player.reason);
-    expect(player.total).toBe(TEXTS.length + 1);
   });
 
   it("is no paste in the process summary nor in the largest paste, whatever the threshold", async () => {
