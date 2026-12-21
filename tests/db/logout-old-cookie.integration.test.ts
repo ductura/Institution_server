@@ -3951,6 +3951,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // SRV-OCJENE-KOLEGIJ-POPIS: a course the live session does not teach reads as unknown.
+  "teacher.course-work-grades.get": {
+    method: "GET",
+    path: "/api/v1/teacher/courses/00000000-0000-4000-8000-0000000c5501/work-grades",
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-7C: a live session that is no student of the work gets 404 on each source route.
   "student.work-sources.get": {
     method: "GET",
