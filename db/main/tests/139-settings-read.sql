@@ -127,6 +127,17 @@ SELECT results_eq(
   $$ VALUES ('boris network_security false true'), ('iva network_security false true'), ('lea network_security false true') $$,
   'read_values refuses exactly where set_value refuses, but for the network engineer''s and the administrators'' read of network_security');
 
+-- 3b. ARH-S5: the application administrator, the one writer of
+-- network_security, also reads it, and gains no institution or course by it.
+INSERT INTO identity.app_admin (user_id, institution_id)
+VALUES (pg_temp.id('petra'), pg_temp.id('fak_b'));
+SELECT ok(pg_temp.read('petra', 'network_security') LIKE '%network.idle=51%',
+  'the application administrator reads network_security');
+SELECT is(pg_temp.read('petra', 'institution'), 'ZD403',
+  'the application administrator reads no institution level by it');
+SELECT is(pg_temp.read('petra', 'course', 'k1'), 'ZD403',
+  'the application administrator reads no course of another institution by it');
+
 -- 4. Rights and form.
 SELECT bag_eq(
   $$ SELECT r.rolname FROM (SELECT rolname::text FROM pg_roles WHERE NOT rolsuper AND rolname NOT LIKE 'pg\_%'
