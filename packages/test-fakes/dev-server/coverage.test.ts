@@ -769,6 +769,13 @@ const SUBMIT: Step = {
   body: { documentId: IDS.document, revision: 1 },
 };
 const SUBMIT_STEPS = [commit("izmisljena-transakcija-1", 0), SUBMIT];
+const GRADE_WORK: Step = {
+  path: `/api/v1/teacher/works/${IDS.document}/grade`,
+  as: "nastavnik",
+  method: "PUT",
+  headers: ORIGIN,
+  body: { grade: "4", reason: null, publish: false },
+};
 const PORTABLE_SUBMISSION = "c1312000-0000-4000-8000-000000000001";
 // NF-S-PRODULJ-SRV: a pending request of the fake student, for the withdrawal and the decision.
 const PENDING_REQUEST = {
@@ -5894,6 +5901,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "teacher.work-grade.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/grade`, as: "nastavnik" },
   },
+  "teacher.course-work-grades.get": {
+    before: [...SUBMIT_STEPS, GRADE_WORK],
+    request: { path: `/api/v1/teacher/courses/${IDS.course}/work-grades`, as: "nastavnik" },
+  },
   "teacher.work-grade.put": {
     prepare(state) {
       state.works.find((work) => work.documentId === IDS.document)!.state = "submitted";
@@ -6759,6 +6770,31 @@ describe("dev fake server covers the whole contract", () => {
       });
       expect(contractProblems(route, answer, code), code).toEqual([]);
     }
+  });
+});
+
+it("lists the grades of a course, without an assignment graded anonymously", async () => {
+  const state = createState();
+  const path = `/api/v1/teacher/courses/${IDS.course}/work-grades`;
+  for (const step of [...SUBMIT_STEPS, GRADE_WORK]) await run(state, step);
+  const list = (as: "nastavnik" | "student") => run(state, { path, as });
+  expect((await list("nastavnik")).json).toMatchObject({
+    official: false,
+    grades: [{ documentId: IDS.document, studentId: IDS.student, grade: "4", published: false }],
+    anonymousAssignmentIds: [],
+  });
+  expect((await list("student")).json).toMatchObject({ code: "not_found" });
+  await run(state, {
+    path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading`,
+    as: "nastavnik",
+    method: "PUT",
+    headers: ORIGIN,
+    body: { enabled: true },
+  });
+  expect((await list("nastavnik")).json).toEqual({
+    official: false,
+    grades: [],
+    anonymousAssignmentIds: [IDS.assignment],
   });
 });
 

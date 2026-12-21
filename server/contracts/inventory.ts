@@ -2275,6 +2275,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "NF-N-OCJENA-SRV",
   },
+  // SRV-OCJENE-KOLEGIJ-POPIS: the working grades of one course for its teacher; Ductus has no such route.
+  "app/api/teacher/courses/[courseId]/work-grades/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7926353977",
+  },
   // SRV-1521 (Ductus#2052, N-15 etape): the template of milestones and the plan of one work; Ductus has no such route.
   "app/api/institution/milestone-template/route.ts": {
     methods: ["GET", "PUT"],
