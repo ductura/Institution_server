@@ -171,14 +171,17 @@ describe("POST /internal/v1/institutions", () => {
     ]);
   });
 
-  it("403 nije_operater when the subject is no operator in force, with a security record", async () => {
-    await start();
-    const lines = stderrLines();
-    outcome = async () => ({ outcome: "forbidden" });
-    const answer = await post(BODY);
-    expect([answer.status, json(answer)]).toEqual([403, { greska: "nije_operater" }]);
-    expect(lines()).toEqual([refusalRecord(403, "nije_operater")]);
-  });
+  it.each(["not_operator", "no_account", "application_admin", null] as const)(
+    "403 nije_operater without its cause, which only the security record names: %s",
+    async (cause) => {
+      await start();
+      const lines = stderrLines();
+      outcome = async () => ({ outcome: "forbidden", cause });
+      const answer = await post(BODY);
+      expect([answer.status, json(answer)]).toEqual([403, { greska: "nije_operater" }]);
+      expect(lines()).toEqual([{ ...refusalRecord(403, "nije_operater"), cause }]);
+    },
+  );
 
   it("401 leaves a security record without the token that was sent", async () => {
     await start();
@@ -235,6 +238,8 @@ describe("POST /internal/v1/institutions", () => {
       { ...BODY, requestRef: " ZAHTJEV-1" },
       "requestRef",
     ],
+    ["a request reference with U+0000", { ...BODY, requestRef: "ZAHTJEV\u00001" }, "requestRef"],
+    ["a request reference with a control", { ...BODY, requestRef: "ZAHTJEV\u00851" }, "requestRef"],
     ["a too long request reference", { ...BODY, requestRef: "a".repeat(201) }, "requestRef"],
     ["a missing slug", { ...BODY, slug: undefined }, "slug"],
     ["an upper-case slug", { ...BODY, slug: "FPZG" }, "slug"],

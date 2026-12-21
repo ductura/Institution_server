@@ -54,7 +54,9 @@ ALTER TABLE audit.institution_onboarding_event
 -- predicate as the sign-in code (20261226400000): an operator in force who is
 -- not an application administrator. The predicate reads only the account and
 -- the institution of the session it is given; there is no session here, so
--- the row carries those two alone.
+-- the row carries those two alone. DETAIL names the cause for this server's
+-- own record of the refusal: no_account, not_operator or application_admin. The caller
+-- is never told it.
 CREATE FUNCTION identity.institution_operator(p_subject uuid) RETURNS uuid
 LANGUAGE plpgsql STABLE SET search_path = ''
 AS $$
@@ -63,9 +65,16 @@ DECLARE
 BEGIN
   SELECT u.id, u.institution_id INTO v_account.user_id, v_account.institution_id
     FROM identity.user_account u WHERE u.id = p_subject;
-  IF NOT FOUND
-     OR identity.operator_aps_allowed(v_account, pg_catalog.now()) IS NOT TRUE THEN
-    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403', DETAIL = 'no_account';
+  END IF;
+  IF identity.operator_aps_allowed(v_account, pg_catalog.now()) IS NOT TRUE THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403', DETAIL =
+      CASE WHEN EXISTS (SELECT 1 FROM identity.platform_operator o
+                         WHERE o.user_id = v_account.user_id
+                           AND o.institution_id = v_account.institution_id
+                           AND o.revoked_at IS NULL AND o.created_at <= pg_catalog.now())
+           THEN 'application_admin' ELSE 'not_operator' END;
   END IF;
   RETURN p_subject;
 END

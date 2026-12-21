@@ -31,18 +31,25 @@ export type InstitutionProvisionInput = {
   readonly requestRef: string;
 };
 
+/** Why identity.institution_operator refuses an operatorSubject: the DETAIL of its ZD403. */
+export const OPERATOR_REFUSAL_CAUSES = ["no_account", "not_operator", "application_admin"] as const;
+export type OperatorRefusalCause = (typeof OPERATOR_REFUSAL_CAUSES)[number];
+
 /**
  * `created` 201 and `existing` 200 (the same data again) carry the id;
  * `slug_taken` and `domain_taken` are 409, `invalid` input the database
  * refuses (ZD422) and `invalid_request` a request reference it refuses, both
  * 400; `forbidden` an operatorSubject that is no operator in force, has no
- * account or is an application administrator (ZD403), 403.
+ * account or is an application administrator (ZD403), 403. Its cause is for
+ * this server's own record, never for the caller; null when the database names
+ * none of the known ones.
  */
 export type InstitutionProvisionOutcome =
   | { readonly outcome: "created" | "existing"; readonly institutionId: string }
   | {
-      readonly outcome: "slug_taken" | "domain_taken" | "invalid" | "invalid_request" | "forbidden";
-    };
+      readonly outcome: "slug_taken" | "domain_taken" | "invalid" | "invalid_request";
+    }
+  | { readonly outcome: "forbidden"; readonly cause: OperatorRefusalCause | null };
 
 export type ProvisionedInstitution = {
   readonly institutionId: string;
@@ -164,10 +171,13 @@ export function createInstitutionProvisioning(pool: Pick<Pool, "query">): Instit
         }
         return { outcome: outcome as "slug_taken" | "domain_taken" | "invalid_request" };
       } catch (error) {
-        // Only the code is read: the message carries no input either way.
-        const code = (error as { code?: unknown } | null)?.code;
+        // Only the code and, of ZD403, the closed cause are read, never the message.
+        const { code, detail } = (error ?? {}) as { code?: unknown; detail?: unknown };
         if (code === "ZD422") return { outcome: "invalid" };
-        if (code === "ZD403") return { outcome: "forbidden" };
+        if (code === "ZD403") {
+          const cause = OPERATOR_REFUSAL_CAUSES.find((known) => known === detail) ?? null;
+          return { outcome: "forbidden", cause };
+        }
         throw error;
       }
     },

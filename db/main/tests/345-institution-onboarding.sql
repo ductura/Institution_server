@@ -370,13 +370,34 @@ SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity
   'existing', 'the same call again: existing');
 SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution({lea}::uuid, 'demo-aps-2', 'Demo APS ustanova', 'demo-aps-2.invalid', 'https://idp.demo-aps-2.invalid', 3, 3, 1, 1, E'DEMO\u202eAPS') a$$),
   'invalid_request', 'a request reference the log refuses is the outcome invalid_request');
+-- The cause of a refusal travels in DETAIL, for the server's record only.
+CREATE FUNCTION pg_temp.refusal_cause(p_subject uuid) RETURNS text
+LANGUAGE plpgsql AS $$
+DECLARE
+  v_detail text;
+BEGIN
+  SET LOCAL ROLE ductus_auth;
+  BEGIN
+    PERFORM identity.aps_create_institution(p_subject, 'demo-aps-3', 'Demo APS ustanova',
+      'demo-aps-3.invalid', 'https://idp.demo-aps-3.invalid', 3, 3, 1, 1, 'DEMO-APS-3');
+    v_detail := 'accepted';
+  EXCEPTION WHEN SQLSTATE 'ZD403' THEN
+    GET STACKED DIAGNOSTICS v_detail = PG_EXCEPTION_DETAIL;
+  END;
+  RESET ROLE;
+  RETURN v_detail;
+END
+$$;
 SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution({iva}::uuid, 'demo-aps-3', 'Demo APS ustanova', 'demo-aps-3.invalid', 'https://idp.demo-aps-3.invalid', 3, 3, 1, 1, 'DEMO-APS-3') a$$),
   'ZD403: forbidden', 'a person who is no operator creates nothing');
+SELECT is(pg_temp.refusal_cause(pg_temp.id('iva')), 'not_operator', 'the cause: no operator');
 SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution(NULL::uuid, 'demo-aps-3', 'Demo APS ustanova', 'demo-aps-3.invalid', 'https://idp.demo-aps-3.invalid', 3, 3, 1, 1, 'DEMO-APS-3') a$$),
   'ZD403: forbidden', 'nor does a missing operator');
+SELECT is(pg_temp.refusal_cause(NULL), 'no_account', 'the cause: no account');
 UPDATE identity.platform_operator SET revoked_at = now() WHERE user_id = pg_temp.id('lea');
 SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution({lea}::uuid, 'demo-aps-3', 'Demo APS ustanova', 'demo-aps-3.invalid', 'https://idp.demo-aps-3.invalid', 3, 3, 1, 1, 'DEMO-APS-3') a$$),
   'ZD403: forbidden', 'nor does a revoked operator');
+SELECT is(pg_temp.refusal_cause(pg_temp.id('lea')), 'not_operator', 'the cause: no operator in force');
 UPDATE identity.platform_operator SET revoked_at = NULL WHERE user_id = pg_temp.id('lea');
 -- platform_operator has no foreign key: the row in force outlives the account.
 INSERT INTO identity.user_account (id, institution_id, oidc_issuer, oidc_subject, hr_edu_person_unique_id)
@@ -392,11 +413,13 @@ SELECT is((SELECT count(*) FROM identity.platform_operator o
   'the operator row of the deleted account is still in force');
 SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution('00000000-0000-4000-8000-00000000d345'::uuid, 'demo-aps-3', 'Demo APS ustanova', 'demo-aps-3.invalid', 'https://idp.demo-aps-3.invalid', 3, 3, 1, 1, 'DEMO-APS-3') a$$),
   'ZD403: forbidden', 'nor does an operator whose account was deleted');
+SELECT is(pg_temp.refusal_cause('00000000-0000-4000-8000-00000000d345'), 'no_account', 'the cause: the account is gone');
 -- The predicate of the sign-in code (427): never an application administrator.
 INSERT INTO identity.app_admin (user_id, institution_id)
 SELECT u.id, u.institution_id FROM identity.user_account u WHERE u.id = pg_temp.id('lea');
 SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution({lea}::uuid, 'demo-aps-3', 'Demo APS ustanova', 'demo-aps-3.invalid', 'https://idp.demo-aps-3.invalid', 3, 3, 1, 1, 'DEMO-APS-3') a$$),
   'ZD403: forbidden', 'nor does an operator who is also an application administrator');
+SELECT is(pg_temp.refusal_cause(pg_temp.id('lea')), 'application_admin', 'the cause: also an application administrator');
 UPDATE identity.app_admin SET revoked_at = now() WHERE user_id = pg_temp.id('lea');
 SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution({lea}::uuid, 'demo-aps', 'Demo APS ustanova', 'demo-aps.invalid', 'https://idp.demo-aps.invalid', 3, 3, 1, 1, 'DEMO-APS-3') a$$),
   'existing', 'once that role is revoked the operator is accepted again');

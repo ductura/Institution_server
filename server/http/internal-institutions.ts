@@ -56,6 +56,7 @@ import {
   type InstitutionProvisioning,
   type InstitutionProvisionInput,
   type InstitutionSeats,
+  type OperatorRefusalCause,
   type ProvisionedInstitution,
 } from "../database/index.ts";
 import { accountIssuer } from "../external/srce-auth/index.ts";
@@ -262,9 +263,15 @@ export function checkProvisionBody(parsed: unknown): Checked {
   if (typeof operatorSubject !== "string" || !SUBJECT_RE.test(operatorSubject)) {
     return { ok: false, polje: "operatorSubject" };
   }
-  // The validator of /api/v1/ops; the database's is_plain_label is the rest.
+  // The validator of /api/v1/ops and no control: PostgreSQL text holds no
+  // U+0000, so the database could not refuse it by field. Its is_plain_label
+  // is the rest.
   const requestRef = own(parsed, "requestRef");
-  if (typeof requestRef !== "string" || !Value.Check(RequestRef, requestRef)) {
+  if (
+    typeof requestRef !== "string" ||
+    !Value.Check(RequestRef, requestRef) ||
+    hasControl(requestRef)
+  ) {
     return { ok: false, polje: "requestRef" };
   }
   return {
@@ -297,6 +304,8 @@ export type InternalRefusalRecord = {
   readonly route: string;
   readonly status: number;
   readonly code: "unauthorized" | "nije_operater" | "body_version_1";
+  /** Only on nije_operater: why, null when the database named no known cause. */
+  readonly cause?: OperatorRefusalCause | null;
   readonly requestId: string;
 };
 
@@ -310,12 +319,14 @@ function reportInternalRefusal(
   contract: RouteContract,
   status: number,
   code: InternalRefusalRecord["code"],
+  cause?: OperatorRefusalCause | null,
 ): void {
   const record: InternalRefusalRecord = {
     event: "internal_refusal",
     route: contract.id,
     status,
     code,
+    ...(cause === undefined ? {} : { cause }),
     requestId: requestIdOf(response),
   };
   try {
@@ -415,7 +426,7 @@ export function createInternalInstitutionRoutes(options: InternalInstitutionRout
             // request reference has its own outcome).
             return invalid("displayName");
           case "forbidden":
-            reportInternalRefusal(response, contract, 403, "nije_operater");
+            reportInternalRefusal(response, contract, 403, "nije_operater", result.cause);
             return sendInternalRefusal(response, contract, 403, { greska: "nije_operater" });
         }
       } catch (error) {

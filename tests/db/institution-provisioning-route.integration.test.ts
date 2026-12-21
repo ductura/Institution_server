@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { request as httpRequest } from "node:http";
 
 import pg from "pg";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   createInstitutionProvisioning,
@@ -138,6 +138,7 @@ afterAll(async () => {
       [ids],
     );
     await cleaner.query("DELETE FROM identity.platform_operator WHERE user_id = $1", [OPERATOR]);
+    await cleaner.query("DELETE FROM identity.app_admin WHERE user_id = $1", [OPERATOR]);
     for (const table of [
       "identity.session",
       "identity.person_name",
@@ -273,29 +274,51 @@ describe("provisioning of an institution instance on PostgreSQL", () => {
     });
   });
 
-  it("403 nije_operater for a subject that is no operator in force, with nothing written", async () => {
+  it("403 nije_operater for a subject that is no operator in force, with nothing written and the cause only in the record", async () => {
     const other = { ...BODY, slug: `${BODY.slug}-b`, aaiHomeOrg: `b-${BODY.aaiHomeOrg}` };
-    await expectNothingWritten(other.slug, async () => {
-      let answer = await provision({ ...other, operatorSubject: randomUUID() });
+    const stderr = vi.spyOn(console, "error").mockImplementation(() => {});
+    const expectRefused = async (body: typeof BODY, cause: string) => {
+      stderr.mockClear();
+      const answer = await provision(body);
       expect([answer.status, json(answer)]).toEqual([403, { greska: "nije_operater" }]);
+      expect(stderr.mock.calls.map(([line]) => JSON.parse(String(line)) as unknown)).toEqual([
+        expect.objectContaining({ event: "internal_refusal", status: 403, cause }),
+      ]);
+    };
+    await expectNothingWritten(other.slug, async () => {
+      await expectRefused({ ...other, operatorSubject: randomUUID() }, "no_account");
       await admin.query(
         "UPDATE identity.platform_operator SET revoked_at = clock_timestamp() WHERE user_id = $1",
         [OPERATOR],
       );
       try {
-        answer = await provision(other);
-        expect([answer.status, json(answer)]).toEqual([403, { greska: "nije_operater" }]);
+        await expectRefused(other, "not_operator");
       } finally {
         await admin.query(
           "UPDATE identity.platform_operator SET revoked_at = NULL WHERE user_id = $1",
           [OPERATOR],
         );
       }
+      await admin.query(
+        `INSERT INTO identity.app_admin (user_id, institution_id)
+         SELECT id, institution_id FROM identity.user_account WHERE id = $1`,
+        [OPERATOR],
+      );
+      try {
+        await expectRefused(other, "application_admin");
+      } finally {
+        await admin.query(
+          "UPDATE identity.app_admin SET revoked_at = clock_timestamp() WHERE user_id = $1",
+          [OPERATOR],
+        );
+        stderr.mockRestore();
+      }
     });
   });
 
   it.each([
     ["request reference", "requestRef", "ZAHTJEV\u202e1"],
+    ["request reference with U+0000", "requestRef", "ZAHTJEV\u00001"],
     ["display name", "displayName", "a\u202eb"],
   ])(
     "400 for a %s the database refuses (is_plain_label), with nothing written",
