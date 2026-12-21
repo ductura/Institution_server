@@ -133,20 +133,30 @@ describe("permissions table v2", () => {
     }
   });
 
-  it("lets the institution admin, not the network engineer, change network settings and IP rules (OP-PRAVA-POSTAVKE)", () => {
-    // The network_security level is application-wide, so the admin's cell is
-    // `all`; the network engineer keeps only reading it (settings.read_values).
-    for (const action of ["change_network_security_settings", "manage_ip_rules"] as const) {
-      // Columns in the order of ACCOUNT_KINDS: student, teacher,
-      // institution_admin, app_admin, network_engineer.
-      expect(ACCOUNT_KINDS.map((kind) => scopeOf(kind, action))).toEqual([
-        "none",
-        "none",
-        "all",
-        "all",
-        "none",
-      ]);
-    }
+  it("lets the institution admin, not the network engineer, change IP rules (OP-PRAVA-POSTAVKE)", () => {
+    // Columns in the order of ACCOUNT_KINDS: student, teacher,
+    // institution_admin, app_admin, network_engineer.
+    expect(ACCOUNT_KINDS.map((kind) => scopeOf(kind, "manage_ip_rules"))).toEqual([
+      "none",
+      "none",
+      "all",
+      "all",
+      "none",
+    ]);
+  });
+
+  it("lets only the application admin change the application-wide network settings (ARH-S5, O2)", () => {
+    // The institution admin sets network keys of its own institution at the
+    // institution level (change_institution_settings); the network engineer
+    // keeps only reading them (settings.read_values).
+    expect(ACCOUNT_KINDS.map((kind) => scopeOf(kind, "change_network_security_settings"))).toEqual([
+      "none",
+      "none",
+      "none",
+      "all",
+      "none",
+    ]);
+    expect(scopeOf("institution_admin", "change_institution_settings")).toBe("own_institution");
   });
 
   it("returns none for an unknown kind or action", () => {
