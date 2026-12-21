@@ -426,6 +426,39 @@ describe("stored DOCX v5", () => {
       expect(lines).toContain(`${chapter} Rezultati pokusa`);
     },
   );
+  it.each([
+    { title: "I što dalje", reference: "I što dalje" },
+    { title: "C programski jezik", reference: "C programski jezik" },
+    { title: "I. Dodatak", reference: "I" },
+    { title: "V) Dopuna", reference: "V" },
+    { title: "IV. Dodatak", reference: "IV" },
+    { title: "IV Dodatak", reference: "IV" },
+    { title: "9 Dodatak", reference: "9" },
+  ])(
+    "keeps the complete title only for ambiguous heading prefixes: $title",
+    ({ title, reference }) => {
+      const work = input([
+        { ...paragraph, children: [t("Poglavlje: "), { type: "crossReference", targetId: id(2) }] },
+        { type: "heading", id: id(2), level: 1, children: [t(title)] },
+      ]);
+      const result = renderWorkDocx({
+        ...work,
+        pageSetup: {
+          ...A4_PAGE,
+          layout: { numberStart: "body", numberPosition: "right", romanFront: false },
+        },
+      });
+      if (result.status !== "rendered") throw new Error(result.reason);
+      const xml = entries(result.bytes).get("word/document.xml")!;
+      const flatten = (fragment: string) =>
+        Array.from(fragment.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/gu), (match) => match[1]).join(
+          "",
+        );
+      const lines = xml.split("</w:p>").map(flatten);
+      expect(lines).toContain(title);
+      expect(lines.find((line) => line.startsWith("Poglavlje: "))).toBe(`Poglavlje: ${reference}`);
+    },
+  );
   it("rejects invalid v5 values and v5-only fields in v4", () => {
     for (const work of [
       input([{ ...paragraph, indent: 6 }]),

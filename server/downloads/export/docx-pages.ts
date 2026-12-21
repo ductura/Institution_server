@@ -78,9 +78,14 @@ export function printHeadingNumberer(numberStart: Layout["numberStart"]) {
     if (!listed) return { listed, number: "", reference: text || "[?]" };
     counters.length = level;
     counters[level - 1] = (counters[level - 1] ?? 0) + 1;
-    const explicit = /^(\d+(?:\.\d+)*|[ivxlcdm]+)[.)]?\s+/iu.exec(text)?.[1];
+    const prefix = /^(\d+(?:\.\d+)*|[ivxlcdm]+)([.)])?\s+/iu.exec(text);
+    const explicit = prefix?.[1];
     const number = explicit ? "" : counters.filter(Boolean).join(".");
-    return { listed, number, reference: explicit ?? number };
+    // A bare Roman letter can be part of the title ("I što dalje", "C programski jezik").
+    // Keep the heading layout as before, but do not abbreviate its reference to that letter.
+    const ambiguous =
+      explicit !== undefined && prefix?.[2] === undefined && /^[ivxlcdm]$/iu.test(explicit);
+    return { listed, number, reference: ambiguous ? text : (explicit ?? number) };
   };
 }
 
