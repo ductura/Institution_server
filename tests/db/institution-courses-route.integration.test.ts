@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createWithActor } from "../../server/database/index.ts";
 import {
+  createCourseAggregateRouteFor,
   createDatabases,
   createInstitutionCourseRoutesFor,
   createLayers,
@@ -94,12 +95,16 @@ beforeAll(async () => {
   url.username = APP_LOGIN;
   url.password = password;
   app = new pg.Pool({ connectionString: url.href, max: 2 });
+  const withActor = createWithActor(app);
   server = await startServer({
     host: "127.0.0.1",
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: createInstitutionCourseRoutesFor({ withActor: createWithActor(app) }),
+    routes: [
+      ...createInstitutionCourseRoutesFor({ withActor }),
+      createCourseAggregateRouteFor({ withActor }),
+    ],
   });
 });
 
@@ -233,6 +238,40 @@ describe("K2: a course only in the teacher's own institution, over real PostgreS
     const other = await create(token.a1, course("Ponovljeni kolegij", "prohibited"));
     expect(codeOf(other)).toEqual([409, "conflict"]);
     expect((await named("Ponovljeni kolegij")).rows).toHaveLength(2);
+  });
+
+  it("reads a course aggregate through the actual withActor statement guard", async () => {
+    const mine = await create(token.a1, course("Izmišljeni pregled"));
+    expect(mine.status).toBe(200);
+    const id = mine.body.id as string;
+    const aggregate = (cookie: string) =>
+      fetch(`http://127.0.0.1:${server.port}/api/v1/courses/${id}/aggregate`, {
+        headers: { cookie: `__Host-ductus_session=${cookie}` },
+      });
+    const empty = await aggregate(token.a1);
+    expect(empty.status).toBe(200);
+    expect(await empty.json()).toEqual({ status: "suppressed" });
+    await admin.query(
+      `WITH students AS (
+         INSERT INTO identity.user_account (institution_id, oidc_issuer, oidc_subject, hr_edu_person_unique_id)
+         SELECT $1, $2, 'aggregate-' || n, 'aggregate-' || n || '@it-course.example'
+           FROM generate_series(1, 5) n RETURNING id, institution_id
+       )
+       INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+       SELECT $3, institution_id, id, 'student' FROM students`,
+      [inst.a, `https://issuer-${suffix}.test`, id],
+    );
+    const result = await aggregate(token.a1);
+    expect(result.status).toBe(200);
+    expect(await result.json()).toEqual({
+      status: "available",
+      started: 0,
+      submitted: 0,
+      stages: { notStarted: 5, inProgress: 0, submitted: 0 },
+      insights: { milestones: [], timeDistribution: { status: "suppressed" } },
+    });
+    expect((await aggregate(token.a2)).status).toBe(404);
+    expect((await aggregate(token.b1)).status).toBe(404);
   });
 
   it("two identical requests at once make one course and one membership", async () => {
