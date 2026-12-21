@@ -83,6 +83,46 @@ describe("createEventExplanations", () => {
   });
 });
 
+// ZNAK-BILJESKA-IZVOZ-SRV: who gets the notes beside a sign with the list.
+describe("the notes beside a sign", () => {
+  const SIGN = "paste-sign/0a000000-0000-4000-8000-000000000001";
+  const rows = [
+    row({ supersedes: null }),
+    row({ id: PREVIOUS, eventId: SIGN, text: "Izmišljena bilješka.", supersedes: null }),
+  ];
+  function reading(listed: object[], audience: object[]) {
+    const seen: string[] = [];
+    const withActor = (async (_token, fn) =>
+      fn({
+        async query(text) {
+          seen.push(text);
+          const given = text.includes("app.work_event_explanations") ? listed : audience;
+          return { rows: given as never[], rowCount: given.length };
+        },
+      })) as WithActor;
+    return { port: createEventExplanations(withActor), seen };
+  }
+
+  it.each([
+    ["the owner of a draft", { own: true, state: null }, 2],
+    ["a reader of a draft", { own: false, state: "nije_predano" }, 1],
+    ["a reader of a submitted work", { own: false, state: "predano" }, 2],
+    ["a reader of a work submitted late", { own: false, state: "nakon_roka" }, 2],
+    ["a reader the state is not known for", { own: false, state: null }, 1],
+  ])("%s", async (_label, audience, count) => {
+    const answer = await reading(rows, [audience]).port.listForWork(TOKEN, "r");
+    expect(answer.status === "read" ? answer.records : null).toHaveLength(count);
+  });
+
+  it("are left out when the audience is not answered, and nothing is asked without them", async () => {
+    const none = await reading(rows, []).port.listForWork(TOKEN, "r");
+    expect(none).toMatchObject({ status: "read", records: [{ eventId: "pastes/0" }] });
+    const plain = reading(rows.slice(0, 1), []);
+    await plain.port.listForWork(TOKEN, "r");
+    expect(plain.seen).toHaveLength(1);
+  });
+});
+
 describe("parseBody", () => {
   it("takes the body the declaration domain takes, else null", () => {
     const { port: p, seen } = port([]);

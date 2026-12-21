@@ -121,7 +121,7 @@ function tenthsOf(value: unknown): number | null {
 }
 
 /** Two numeric columns as points: both null for none; anything else malformed. */
-function pointsOf(value: unknown, max: unknown): WorkPointsValue | null {
+export function pointsOf(value: unknown, max: unknown): WorkPointsValue | null {
   if (value === null && max === null) return null;
   const v = tenthsOf(value);
   const m = tenthsOf(max);

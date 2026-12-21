@@ -3602,7 +3602,7 @@ export type Operations = {
   "teacher.comment-bank-entry.put": {
     params: { "entryId": string };
     query: undefined;
-    body: { "text": string; "kind": "must" | "sugg" | "q" | "praise"; "label"?: string | null; "category"?: "structure" | "citation" | "language" | "content" | null };
+    body: { "text": string; "kind": "must" | "sugg" | "q" | "praise"; "label"?: string | null; "category"?: "structure" | "citation" | "language" | "content" | null; "sharedCourseId"?: string | null };
     success: { status: 204; body: undefined; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable" | "forbidden";
   };
@@ -3631,13 +3631,13 @@ export type Operations = {
     params: undefined;
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "entries": ({ "id": string; "kind": "must" | "sugg" | "q" | "praise"; "text": string; "label"?: string | null; "category"?: "structure" | "citation" | "language" | "content" | null; "createdAt": string })[] }; headers: {  } };
+    success: { status: 200; body: { "entries": ({ "id": string; "kind": "must" | "sugg" | "q" | "praise"; "text": string; "label"?: string | null; "category"?: "structure" | "citation" | "language" | "content" | null; "sharedCourseId"?: string | null; "mine"?: boolean; "createdAt": string })[] }; headers: {  } };
     errorCode: "unauthorized" | "unavailable" | "forbidden";
   };
   "teacher.comment-bank.post": {
     params: undefined;
     query: undefined;
-    body: { "text": string; "kind": "must" | "sugg" | "q" | "praise"; "label"?: string | null; "category"?: "structure" | "citation" | "language" | "content" | null };
+    body: { "text": string; "kind": "must" | "sugg" | "q" | "praise"; "label"?: string | null; "category"?: "structure" | "citation" | "language" | "content" | null; "sharedCourseId"?: string | null };
     success: { status: 201; body: { "id": string; "createdAt": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable" | "forbidden";
   };
@@ -3822,6 +3822,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: { "courseId": string; "weeks": ({ "weekNumber": number; "title": string | null; "startsOn": string | null; "note": string | null; "materials": ({ "materialId": string; "kind": "presentation" | "literature"; "title": string; "fileName": string | null; "mediaType": "application/pdf" | "application/vnd.openxmlformats-officedocument.presentationml.presentation" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document" | null; "byteSize": number | null; "url": string | null; "addedAt": string })[]; "assignments": ({ "assignmentId": string; "title": string; "dueAt": string })[] })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
+  };
+  "teacher.course-work-grades.get": {
+    params: { "courseId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "official": false; "grades": ({ "assignmentId": string; "assignmentTitle": string | null; "documentId": string; "studentId": string; "givenName": string; "familyName": string; "groupName": string | null; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "points": { "value": number; "max": number } | null; "published": boolean; "recordedAt": string } | { "assignmentId": string; "assignmentTitle": string | null; "documentId": string; "studentId": string; "givenName": null; "familyName": null; "groupName": string | null; "grade": "1" | "2" | "3" | "4" | "5" | "pass" | "fail"; "points": { "value": number; "max": number } | null; "published": boolean; "recordedAt": string })[]; "anonymousAssignmentIds": (string)[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "teacher.courses.get": {
     params: undefined;

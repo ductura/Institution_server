@@ -5778,6 +5778,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.operator_institutions(integer)'), ('app.operator_institution_onboarding(integer)'),
   -- Operator session state and every role are covered by 381-operator-session-factor.sql.
   ('app.operator_session_state()'),
+  -- ARH-S7c: the code for Aplication_server, every account, the session states and the
+  -- trail are in 427-operator-aps-code.sql.
+  ('app.operator_aps_code_issue(bytea,bytea)'),
   -- IDE-2FA-SRV: the session status and every state are covered by 390-totp-second-factor.sql.
   ('app.my_second_factor()'),
   -- IDE-2FA-SRV-NASTAVNIK: the administrator, every refused account, the session
@@ -5978,6 +5981,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.create_comment_draft(text,text,jsonb)'), ('collaboration.create_comment_template(text,text)'),
   ('collaboration.create_comment_template(text,text,text)'),
   ('collaboration.create_comment_template(text,text,text,text)'),
+  ('collaboration.create_comment_template(text,text,text,text,uuid)'),
+  ('collaboration.list_comment_bank()'), ('collaboration.list_comment_bank_usage()'),
   ('collaboration.create_consultation_record(text,date,bigint,text,text)'),
   ('collaboration.create_consultation_record_v2(text,date,bigint,text,text,timestamp with time zone)'),
   ('collaboration.create_general_comment(text,text)'),
@@ -6090,6 +6095,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.set_work_sealed_self_note(text,uuid,bytea,bytea)'),
   ('collaboration.update_comment_template(uuid,text,text,text)'),
   ('collaboration.update_comment_template(uuid,text,text,text,text)'),
+  ('collaboration.update_comment_template(uuid,text,text,text,text,uuid)'),
   ('collaboration.withdraw_revision_request(uuid,bigint)'), ('declaration.list_conversations(uuid)'),
   ('declaration.read_statement(uuid)'), ('declaration.save_statement(uuid,jsonb,text)'),
   ('declaration.save_statement_answer(uuid,jsonb,text,jsonb)'),
