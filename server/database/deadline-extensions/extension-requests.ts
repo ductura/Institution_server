@@ -2,24 +2,31 @@
 // 20261223010000): a student of an assignment asks its teacher for a longer deadline with a
 // reason from the closed list of N-13 and a short note, and reads the own requests; the teacher of
 // the assignment lists them and approves (the extension is made in the same transaction) or
-// declines. Every write goes through an RPC, never the table, and the student, the teacher and
-// the institution come only from the session.
+// declines. Since ARH-E1b (migration 20261226420000) a request is of either kind, extension or
+// late_exception (an approval makes the late-submission exception), may carry a request key that
+// answers a repeated request with the same row, and the student withdraws an own pending request.
+// Every write goes through an RPC, never the table, and the student, the teacher and the
+// institution come only from the session.
 //
 // The input is checked here before the database checks it again. Refusals are outcomes, never
 // thrown: ZD401 unauthorized, ZD403 not_found (one answer for every refusal, C-23), ZD409
-// conflict (an open request exists, or the request is no longer pending), ZD410 not_open (the
+// conflict (an open request exists, the request key was used with another body, or the request
+// is no longer pending), ZD410 not_open (the
 // deadline that holds has passed or there is none), ZD422 invalid_input. Anything else is thrown.
 import type { WithActor } from "../index.ts";
 import { isRequestText } from "../deadline-requests/index.ts";
 
+const KINDS = ["extension", "late_exception"] as const;
 const STATES = ["pending", "approved", "declined", "withdrawn"] as const;
 const REASONS = ["justified", "technical", "agreement"] as const;
 
 export type ExtensionRequestState = (typeof STATES)[number];
+export type ExtensionRequestKind = (typeof KINDS)[number];
 
 /** What the student sees of an own request. */
 export type OwnExtensionRequest = {
   readonly id: string;
+  readonly kind: ExtensionRequestKind;
   readonly reasonId: string | null;
   readonly note: string;
   readonly proposedAt: string;
@@ -34,6 +41,7 @@ export type ExtensionRequest = OwnExtensionRequest & {
   readonly studentId: string;
   readonly decidedBy: string | null;
   readonly extensionId: string | null;
+  readonly exceptionId: string | null;
 };
 
 export type ExtensionRequestInput = {
@@ -42,6 +50,10 @@ export type ExtensionRequestInput = {
   readonly note: string;
   /** An instant as Date.toISOString writes it. */
   readonly proposedAt: string;
+  /** extension when absent. */
+  readonly kind?: string | undefined;
+  /** A UUID in any case; the same key with the same body answers the same request again. */
+  readonly requestKey?: string | undefined;
 };
 
 export type ExtensionRequestDecisionInput = {
@@ -63,6 +75,8 @@ export type ExtensionRequestCreate =
   | Conflict
   | NotOpen
   | Invalid;
+export type ExtensionRequestWithdraw =
+  { readonly status: "withdrawn"; readonly request: OwnExtensionRequest } | Refusal | Conflict;
 export type ExtensionRequestDecision =
   { readonly status: "decided"; readonly request: ExtensionRequest } | Refusal | Conflict | Invalid;
 export type OwnExtensionRequestList =
@@ -73,20 +87,23 @@ export type ExtensionRequestList =
 export type ExtensionRequests = ReturnType<typeof createExtensionRequests>;
 
 const OWN_FIELDS =
-  'id, reason_id AS "reasonId", note, proposed_at AS "proposedAt", state, response, ' +
+  'id, kind, reason_id AS "reasonId", note, proposed_at AS "proposedAt", state, response, ' +
   'created_at AS "createdAt", decided_at AS "decidedAt"';
 const FIELDS =
-  'id, student_id AS "studentId", reason_id AS "reasonId", note, proposed_at AS "proposedAt", state, ' +
+  'id, student_id AS "studentId", kind, reason_id AS "reasonId", note, proposed_at AS "proposedAt", state, ' +
   'response, decided_by AS "decidedBy", created_at AS "createdAt", decided_at AS "decidedAt", ' +
-  'extension_id AS "extensionId"';
+  'extension_id AS "extensionId", exception_id AS "exceptionId"';
 const ASK_SQL = `SELECT ${OWN_FIELDS}
-  FROM institution.request_deadline_extension($1::uuid, $2::text, $3::text, $4::timestamptz)`;
+  FROM institution.request_deadline_extension($1::uuid, $2::text, $3::text, $4::text, $5::timestamptz, $6::uuid)`;
 const OWN_SQL = `SELECT ${OWN_FIELDS} FROM institution.student_deadline_extension_requests($1::uuid)`;
+const WITHDRAW_SQL = `SELECT ${OWN_FIELDS}
+  FROM institution.withdraw_deadline_extension_request($1::uuid, $2::uuid)`;
 const LIST_SQL = `SELECT ${FIELDS} FROM institution.deadline_extension_requests($1::uuid)`;
 const DECIDE_SQL = `SELECT ${FIELDS}
   FROM institution.decide_deadline_extension_request($1::uuid, $2::uuid, $3::text, $4::text, $5::text)`;
 
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+const ANY_CASE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u;
 
 type Row = Record<string, unknown>;
@@ -97,6 +114,7 @@ const oneOf =
   <T extends string>(values: readonly T[]) =>
   (value: unknown): value is T =>
     (values as readonly unknown[]).includes(value);
+const isKind = oneOf(KINDS);
 const isState = oneOf(STATES);
 const isReason = oneOf(REASONS);
 
@@ -122,6 +140,7 @@ const textOrNull = (value: unknown): string | null => {
 function ownOf(row: Row): OwnExtensionRequest {
   if (
     !isId(row.id) ||
+    !isKind(row.kind) ||
     !isState(row.state) ||
     typeof row.note !== "string" ||
     (row.reasonId !== null && !isReason(row.reasonId))
@@ -130,6 +149,7 @@ function ownOf(row: Row): OwnExtensionRequest {
   }
   return {
     id: row.id,
+    kind: row.kind,
     reasonId: row.reasonId,
     note: row.note,
     proposedAt: instantOf(row.proposedAt),
@@ -145,7 +165,8 @@ function teacherOf(row: Row): ExtensionRequest {
   if (
     !isId(row.studentId) ||
     (row.decidedBy !== null && !isId(row.decidedBy)) ||
-    (row.extensionId !== null && !isId(row.extensionId))
+    (row.extensionId !== null && !isId(row.extensionId)) ||
+    (row.exceptionId !== null && !isId(row.exceptionId))
   ) {
     throw new Error("invalid extension request row");
   }
@@ -154,6 +175,7 @@ function teacherOf(row: Row): ExtensionRequest {
     studentId: row.studentId,
     decidedBy: row.decidedBy,
     extensionId: row.extensionId,
+    exceptionId: row.exceptionId,
   };
 }
 
@@ -201,25 +223,41 @@ export function createExtensionRequests(withActor: WithActor) {
   };
 
   return {
-    /** The student asks for a longer deadline. */
+    /** The student asks for a longer deadline or a late submission. */
     async ask(token: string, input: ExtensionRequestInput): Promise<ExtensionRequestCreate> {
       const proposedAt = instantInput(input.proposedAt);
+      const kind = input.kind ?? "extension";
+      const key = input.requestKey;
       if (!isId(input.assignmentId)) return { status: "not_found" };
-      if (!isReason(input.reasonId) || proposedAt === undefined || !isRequestText(input.note)) {
+      if (
+        !isReason(input.reasonId) ||
+        !isKind(kind) ||
+        proposedAt === undefined ||
+        !isRequestText(input.note) ||
+        (key !== undefined && (typeof key !== "string" || !ANY_CASE_UUID.test(key)))
+      ) {
         return { status: "invalid_input" };
       }
       const reasonId = input.reasonId;
+      const requestKey = key === undefined ? null : key.toLowerCase();
       return attempt<ExtensionRequestCreate, ExtensionRequestCreate>(
         () =>
           withActor(token, async (tx) => {
             const { rows } = await tx.query<Row>(ASK_SQL, [
               input.assignmentId,
+              kind,
               reasonId,
               input.note,
               proposedAt,
+              requestKey,
             ]);
             const request = one(rows, ownOf);
-            if (request.state !== "pending" || request.reasonId !== reasonId) {
+            // A repeated key answers the earlier request in whatever state it is now.
+            if (
+              (requestKey === null && request.state !== "pending") ||
+              request.kind !== kind ||
+              request.reasonId !== reasonId
+            ) {
               throw new Error("unconfirmed extension request");
             }
             return { status: "created", request };
@@ -237,6 +275,26 @@ export function createExtensionRequests(withActor: WithActor) {
             return { status: "read", requests: rows.map(ownOf) };
           }),
         READ,
+      );
+    },
+    /** The student withdraws an own pending request. */
+    async withdraw(
+      token: string,
+      assignmentId: string,
+      requestId: string,
+    ): Promise<ExtensionRequestWithdraw> {
+      if (!isId(assignmentId) || !isId(requestId)) return { status: "not_found" };
+      return attempt<ExtensionRequestWithdraw, ExtensionRequestWithdraw>(
+        () =>
+          withActor(token, async (tx) => {
+            const { rows } = await tx.query<Row>(WITHDRAW_SQL, [assignmentId, requestId]);
+            const request = one(rows, ownOf);
+            if (request.id !== requestId || request.state !== "withdrawn") {
+              throw new Error("unconfirmed extension request");
+            }
+            return { status: "withdrawn", request };
+          }),
+        [...READ, "conflict"],
       );
     },
     /** The requests of an assignment, oldest first, for its teacher. */
@@ -280,7 +338,10 @@ export function createExtensionRequests(withActor: WithActor) {
             if (
               request.id !== input.requestId ||
               request.state !== state ||
-              (state === "approved") !== (request.extensionId !== null)
+              (state === "approved" && request.kind === "extension") !==
+                (request.extensionId !== null) ||
+              (state === "approved" && request.kind === "late_exception") !==
+                (request.exceptionId !== null)
             ) {
               throw new Error("unconfirmed extension request decision");
             }

@@ -360,6 +360,7 @@ describe("route inventory", () => {
       "teacher.deadline-extension-some.post: app/api/teacher/assignments/[assignmentId]/deadline-extensions/some/route.ts is not in the inventory",
       "student.extension-requests.get: app/api/student/assignments/[assignmentId]/extension-requests/route.ts is not in the inventory",
       "student.extension-request.post: app/api/student/assignments/[assignmentId]/extension-requests/route.ts is not in the inventory",
+      "student.extension-request.delete: app/api/student/assignments/[assignmentId]/extension-requests/[requestId]/route.ts is not in the inventory",
       "teacher.extension-requests.get: app/api/teacher/assignments/[assignmentId]/extension-requests/route.ts is not in the inventory",
       "teacher.extension-request-decision.post: app/api/teacher/assignments/[assignmentId]/extension-requests/[requestId]/decision/route.ts is not in the inventory",
       "institution.legal-holds.get: app/api/institution/legal-holds/route.ts is not in the inventory",

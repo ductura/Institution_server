@@ -19,6 +19,7 @@ const AT = new Date("2026-12-10T09:15:00.000Z");
 
 const ownRow = (over: Record<string, unknown> = {}) => ({
   id: R,
+  kind: "extension",
   reasonId: "justified",
   note: "Izmišljena napomena.",
   proposedAt: new Date(PROPOSED),
@@ -33,6 +34,7 @@ const teacherRow = (over: Record<string, unknown> = {}) => ({
   studentId: S,
   decidedBy: null,
   extensionId: null,
+  exceptionId: null,
   ...over,
 });
 
@@ -88,6 +90,7 @@ describe("ask", () => {
       status: "created",
       request: {
         id: R,
+        kind: "extension",
         reasonId: "justified",
         note: "Izmišljena napomena.",
         proposedAt: PROPOSED,
@@ -98,7 +101,39 @@ describe("ask", () => {
       },
     });
     expect(seen[0]?.text).toContain("institution.request_deadline_extension(");
-    expect(seen[0]?.values).toEqual([A, "justified", "Napomena.", PROPOSED]);
+    expect(seen[0]?.values).toEqual([A, "extension", "justified", "Napomena.", PROPOSED, null]);
+  });
+
+  it("sends the kind and the request key in lower case; a replayed key may answer any state", async () => {
+    const KEY = "0000000A-0000-4000-8000-0000000000D1";
+    const late = { ...ask, kind: "late_exception", requestKey: KEY };
+    const { port: p, seen } = port([ownRow({ kind: "late_exception", state: "approved" })]);
+    expect(await p.ask(TOKEN, late)).toMatchObject({
+      status: "created",
+      request: { kind: "late_exception", state: "approved" },
+    });
+    expect(seen[0]?.values).toEqual([
+      A,
+      "late_exception",
+      "justified",
+      "Napomena.",
+      PROPOSED,
+      KEY.toLowerCase(),
+    ]);
+    for (const bad of [
+      { ...ask, kind: "sve" },
+      { ...ask, requestKey: "nije-kljuc" },
+      { ...ask, requestKey: 7 as never },
+    ]) {
+      const refused = port([ownRow()]);
+      expect(await refused.port.ask(TOKEN, bad)).toEqual({ status: "invalid_input" });
+      expect(refused.seen).toEqual([]);
+    }
+    // Without a key only a pending row of the asked kind confirms the request.
+    await expect(port([ownRow({ kind: "late_exception" })]).port.ask(TOKEN, ask)).rejects.toThrow(
+      "unconfirmed",
+    );
+    await expect(port([ownRow({ kind: "sve" })]).port.ask(TOKEN, late)).rejects.toThrow();
   });
 
   it("maps the refusals and throws anything else, or a row that is not the request", async () => {
@@ -146,6 +181,40 @@ describe("the lists", () => {
     expect(await port(sqlError("ZD401")).port.list(TOKEN, A)).toEqual({ status: "unauthorized" });
     await expect(port([teacherRow({ studentId: "x" })]).port.list(TOKEN, A)).rejects.toThrow();
     await expect(port([teacherRow({ extensionId: "x" })]).port.list(TOKEN, A)).rejects.toThrow();
+  });
+});
+
+describe("withdraw", () => {
+  it("withdraws an own pending request and maps the refusals", async () => {
+    const { port: p, seen } = port([ownRow({ state: "withdrawn" })]);
+    expect(await p.withdraw(TOKEN, A, R)).toMatchObject({
+      status: "withdrawn",
+      request: { id: R, state: "withdrawn" },
+    });
+    expect(seen[0]?.text).toContain("institution.withdraw_deadline_extension_request(");
+    expect(seen[0]?.values).toEqual([A, R]);
+    for (const [a, r] of [
+      ["NIJE", R],
+      [A, "NIJE"],
+    ]) {
+      const refused = port([]);
+      expect(await refused.port.withdraw(TOKEN, a as string, r as string)).toEqual({
+        status: "not_found",
+      });
+      expect(refused.seen).toEqual([]);
+    }
+    for (const [code, status] of [
+      ["ZD401", "unauthorized"],
+      ["ZD403", "not_found"],
+      ["ZD409", "conflict"],
+    ] as const) {
+      expect(await port(sqlError(code)).port.withdraw(TOKEN, A, R)).toEqual({ status });
+    }
+    await expect(port(sqlError("ZD410")).port.withdraw(TOKEN, A, R)).rejects.toThrow();
+    await expect(port([ownRow()]).port.withdraw(TOKEN, A, R)).rejects.toThrow("unconfirmed");
+    await expect(
+      port([ownRow({ id: X, state: "withdrawn" })]).port.withdraw(TOKEN, A, R),
+    ).rejects.toThrow("unconfirmed");
   });
 });
 
@@ -197,6 +266,23 @@ describe("decide", () => {
     expect(await port(sqlError("ZD403")).port.decide(TOKEN, approve)).toEqual({
       status: "not_found",
     });
+    // An approved late_exception names its exception and never an extension.
+    const lateApproved = teacherRow({
+      kind: "late_exception",
+      state: "approved",
+      decidedBy: T,
+      decidedAt: AT,
+      exceptionId: X,
+    });
+    expect(await port([lateApproved]).port.decide(TOKEN, approve)).toMatchObject({
+      request: { kind: "late_exception", exceptionId: X, extensionId: null },
+    });
+    await expect(
+      port([{ ...lateApproved, extensionId: X }]).port.decide(TOKEN, approve),
+    ).rejects.toThrow("unconfirmed");
+    await expect(
+      port([{ ...lateApproved, exceptionId: null }]).port.decide(TOKEN, approve),
+    ).rejects.toThrow("unconfirmed");
     // not_open is the student's ask, never a decision.
     await expect(port(sqlError("ZD410")).port.decide(TOKEN, approve)).rejects.toThrow();
   });

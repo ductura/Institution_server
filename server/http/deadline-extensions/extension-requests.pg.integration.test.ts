@@ -33,6 +33,7 @@ const NONE = "00000000-0000-4000-8000-00000000ffff";
 
 type Request = {
   id: string;
+  kind?: string;
   reasonId: string | null;
   note: string;
   proposedAt: string;
@@ -42,6 +43,7 @@ type Request = {
   studentId?: string;
   decidedBy?: string | null;
   extensionId?: string | null;
+  exceptionId?: string | null;
 };
 type Body = { request: Request; requests: Request[]; error?: string };
 
@@ -131,6 +133,8 @@ const decide = (person: string, assignment: string, id: string, body: unknown) =
     `/teacher/assignments/${assignment}/extension-requests/${id}/decision`,
     body,
   );
+const withdraw = (person: string, assignment: string, id: string) =>
+  call(person, "DELETE", `/student/assignments/${assignment}/extension-requests/${id}`);
 const sent = (over: Record<string, unknown> = {}) => ({
   reasonId: "technical",
   note: "  Bolest u obitelji.  ",
@@ -317,18 +321,80 @@ describe("extension requests over the real database", () => {
     expect(recordTeaching).not.toHaveBeenCalled();
   });
 
-  it("a request of the other kind is not an extension request: 404 to the teacher", async () => {
+  it("a request made on the deprecated route is the same row: listed with its kind, no reason", async () => {
     const other = await call("ana", "POST", `/student/assignments/${Z1}/deadline-requests`, {
       kind: "late_exception",
       proposedAt: inDays(50),
       reason: "Tehnički problem.",
     });
     expect(other.status).toBe(201);
-    expect((await decide("vesna", Z1, other.body.request.id, { decision: "decline" })).status).toBe(
-      404,
-    );
-    expect((await list("vesna", Z1)).body.requests).toEqual([]);
-    expect((await own("ana", Z1)).body.requests).toEqual([]);
+    const id = other.body.request.id;
+    expect((await own("ana", Z1)).body.requests).toMatchObject([
+      { id, kind: "late_exception", reasonId: null, state: "pending" },
+    ]);
+    expect((await list("vesna", Z1)).body.requests).toMatchObject([
+      { id, kind: "late_exception", reasonId: null },
+    ]);
+    // N-13: without the student's reason an approval needs the teacher's own.
+    expect((await decide("vesna", Z1, id, { decision: "approve" })).status).toBe(422);
+    expect((await decide("vesna", Z1, id, { decision: "decline" })).status).toBe(200);
+  });
+
+  it("a late exception keeps its N-13 reason and an approval makes the exception", async () => {
+    const before = await dueOf("ana");
+    const made = await ask("ana", Z1, sent({ kind: "late_exception", proposedAt: inDays(50) }));
+    expect(made).toMatchObject({
+      status: 201,
+      body: { request: { kind: "late_exception", reasonId: "technical", state: "pending" } },
+    });
+    const decided = await decide("vesna", Z1, made.body.request.id, { decision: "approve" });
+    expect(decided.status).toBe(200);
+    expect(decided.body.request).toMatchObject({
+      kind: "late_exception",
+      state: "approved",
+      extensionId: null,
+    });
+    expect(decided.body.request.exceptionId).toMatch(/^[0-9a-f-]{36}$/u);
+    // A late exception allows a late submission; the deadline itself does not move.
+    expect(await dueOf("ana")).toBe(before);
+    expect(await counts()).toEqual({ requests: 1, extensions: 0 });
+    expect((await ask("ana", Z1, sent({ kind: "sve" }))).status).toBe(422);
+  });
+
+  it("a repeated request key answers the same row; the key with another body is 409", async () => {
+    const KEY = "0000000A-0000-4000-8000-0000000000D1";
+    const body = sent({ requestKey: KEY, proposedAt: inDays(45) });
+    const first = await ask("ana", Z1, body);
+    const again = await ask("ana", Z1, { ...body, requestKey: KEY.toLowerCase() });
+    expect(first.status).toBe(201);
+    expect(again.status).toBe(201);
+    expect(again.body.request).toEqual(first.body.request);
+    expect((await ask("ana", Z1, { ...body, note: "Druga napomena." })).status).toBe(409);
+    expect((await ask("ana", Z1, sent({ requestKey: "nije-kljuc" }))).status).toBe(422);
+    // The answer follows the request: after the decision the key reads the decided row.
+    await decide("vesna", Z1, first.body.request.id, { decision: "decline" });
+    expect((await ask("ana", Z1, body)).body.request.state).toBe("declined");
+    expect(await counts()).toEqual({ requests: 1, extensions: 0 });
+  });
+
+  it("Ana withdraws her pending request once; nobody else can", async () => {
+    const made = await ask("ana", Z1, sent());
+    const id = made.body.request.id;
+    for (const who of ["marko", "vesna", "iva"]) {
+      expect((await withdraw(who, Z1, id)).status, who).toBe(404);
+    }
+    expect((await withdraw("ana", Z3, id)).status).toBe(404);
+    expect((await withdraw("ana", Z1, NONE)).status).toBe(404);
+    expect(
+      await call(undefined, "DELETE", `/student/assignments/${Z1}/extension-requests/${id}`),
+    ).toMatchObject({ status: 401 });
+    const gone = await withdraw("ana", Z1, id);
+    expect(gone).toMatchObject({ status: 200, body: { request: { id, state: "withdrawn" } } });
+    expect((await withdraw("ana", Z1, id)).status).toBe(409);
+    expect((await decide("vesna", Z1, id, { decision: "decline" })).status).toBe(409);
+    // A withdrawn request no longer blocks a new one.
+    expect((await ask("ana", Z1, sent())).status).toBe(201);
+    expect(recordTeaching).not.toHaveBeenCalled();
   });
 
   it("bad input is 422 and writes nothing", async () => {
