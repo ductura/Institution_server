@@ -19,7 +19,12 @@ import { MUTATION_GUARD } from "./shared.ts";
 // /internal/v1/institutions) is a thin entry into the same domain function
 // (identity.create_institution, migration ..._institution_registry.sql): it
 // names an operator in force and a request reference, and a creation writes
-// the same log row with source 'aps'. The institutions file stays.
+// the same log row with source 'aps'. On such a row Aplication_server asserts
+// who the operator is: this server saw no session of theirs, it only checked
+// that the account is an operator in force. operatorSubject therefore comes
+// from that operator's own sign-in and is never a fixed value from
+// configuration. The operator's log shows the source of every row. The
+// institutions file stays.
 
 /** The most institutions and log entries one answer carries. */
 export const INSTITUTION_ONBOARDING_PAGE = 1000;
@@ -83,6 +88,17 @@ export const OpsOnboardingEvent = closed({
   /** The appointed administrator's internal id; null for the other actions. */
   userId: Type.Union([Uuid, Type.Null()]),
   at: Instant,
+  /**
+   * ops: the operator's own session; aps: Aplication_server named the operator (ARH-B5).
+   * Optional only because a field added to a published response must be
+   * (scripts/check-breaking.ts); this server always sends it.
+   */
+  source: Type.Optional(
+    Type.Union([Type.Literal("ops"), Type.Literal("aps")], {
+      description:
+        "ops: created from the operator's own session; aps: Aplication_server named the operator. The server always sends it.",
+    }),
+  ),
 });
 
 export const InstitutionOnboardingEvent = closed({

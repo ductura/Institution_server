@@ -378,6 +378,20 @@ UPDATE identity.platform_operator SET revoked_at = now() WHERE user_id = pg_temp
 SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution({lea}::uuid, 'demo-aps-3', 'Demo APS ustanova', 'demo-aps-3.invalid', 'https://idp.demo-aps-3.invalid', 3, 3, 1, 1, 'DEMO-APS-3') a$$),
   'ZD403: forbidden', 'nor does a revoked operator');
 UPDATE identity.platform_operator SET revoked_at = NULL WHERE user_id = pg_temp.id('lea');
+-- platform_operator has no foreign key: the row in force outlives the account.
+INSERT INTO identity.user_account (id, institution_id, oidc_issuer, oidc_subject, hr_edu_person_unique_id)
+SELECT '00000000-0000-4000-8000-00000000d345', u.institution_id, u.oidc_issuer, 'demo-deleted-operator', 'demo-deleted-operator'
+  FROM identity.user_account u WHERE u.id = pg_temp.id('lea');
+INSERT INTO identity.platform_operator (user_id, institution_id)
+SELECT u.id, u.institution_id FROM identity.user_account u WHERE u.id = '00000000-0000-4000-8000-00000000d345';
+SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution('00000000-0000-4000-8000-00000000d345'::uuid, 'demo-aps', 'Demo APS ustanova', 'demo-aps.invalid', 'https://idp.demo-aps.invalid', 3, 3, 1, 1, 'DEMO-APS-3') a$$),
+  'existing', 'an operator whose account exists is accepted');
+DELETE FROM identity.user_account WHERE id = '00000000-0000-4000-8000-00000000d345';
+SELECT is((SELECT count(*) FROM identity.platform_operator o
+            WHERE o.user_id = '00000000-0000-4000-8000-00000000d345' AND o.revoked_at IS NULL), 1::bigint,
+  'the operator row of the deleted account is still in force');
+SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution('00000000-0000-4000-8000-00000000d345'::uuid, 'demo-aps-3', 'Demo APS ustanova', 'demo-aps-3.invalid', 'https://idp.demo-aps-3.invalid', 3, 3, 1, 1, 'DEMO-APS-3') a$$),
+  'ZD403: forbidden', 'nor does an operator whose account was deleted');
 SELECT is((SELECT e.source || ' ' || e.request_ref || ' ' || (e.operator_id = pg_temp.id('lea'))::text
              FROM audit.institution_onboarding_event e WHERE e.institution_id = pg_temp.inst('demo-aps')),
   'aps DEMO-APS-1 true', 'one log row of the internal creation, with its source, request and operator');
@@ -386,6 +400,9 @@ SELECT is((SELECT count(*) FROM identity.institution WHERE slug IN ('demo-aps-2'
 SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.operator_institution_onboarding(100) o
                                  WHERE o.request_ref = 'DEMO-APS-1' $$),
   '1', 'the operator reads the internal creation in the same log');
+SELECT is(pg_temp.ask('lea', $$ SELECT string_agg(DISTINCT o.slug || ' ' || o.source, ',') FROM app.operator_institution_onboarding(100) o
+                                 WHERE o.slug IN ('demo-aps', 'demo-nova') $$),
+  'demo-aps aps,demo-nova ops', 'and sees which rows came from the internal route');
 SELECT ok(NOT has_function_privilege('ductus_auth',
             'identity.provision_institution(text,text,text,text,integer,integer,integer,integer)', 'EXECUTE')
           AND NOT has_function_privilege('ductus_auth',

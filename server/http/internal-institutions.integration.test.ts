@@ -31,6 +31,14 @@ const BODY = {
   seats: { student: 200, teacher: 50, network_engineer: 3, institution_admin: 1 },
   requestRef: "TEST-ZAHTJEV-1",
 };
+/** Exactly what version 1 of the contract sent. */
+const BODY_V1 = {
+  slug: "fpzg-test",
+  displayName: "Fakultet (test)",
+  aaiHomeOrg: "fpzg-test.example",
+  oidcIssuer: "http://localhost:8090",
+  seats: { student: 200, teacher: 50, network_engineer: 3, institution_admin: 1 },
+};
 const ID = "00000000-0000-4000-8000-00000000a001";
 const INSTANCE: ProvisionedInstitution = {
   institutionId: ID,
@@ -75,6 +83,20 @@ afterEach(async () => {
   vi.restoreAllMocks();
   await server?.close();
   server = undefined;
+});
+
+/** Captures stderr; the result reads its lines, each one JSON record. */
+function stderrLines() {
+  const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+  return () => spy.mock.calls.map(([line]) => JSON.parse(String(line)) as unknown);
+}
+/** The whole record: toEqual fails on any further key, so no value of the body fits in. */
+const refusalRecord = (status: number, code: string) => ({
+  event: "internal_refusal",
+  route: "internal.institutions.post",
+  status,
+  code,
+  requestId: expect.stringMatching(/^[\w-]{8,}$/u) as unknown,
 });
 
 type Answer = { status: number; type: string | undefined; body: string };
@@ -149,11 +171,42 @@ describe("POST /internal/v1/institutions", () => {
     ]);
   });
 
-  it("403 nije_operater when the subject is no operator in force (ARH-B5)", async () => {
+  it("403 nije_operater when the subject is no operator in force, with a security record", async () => {
     await start();
+    const lines = stderrLines();
     outcome = async () => ({ outcome: "forbidden" });
     const answer = await post(BODY);
     expect([answer.status, json(answer)]).toEqual([403, { greska: "nije_operater" }]);
+    expect(lines()).toEqual([refusalRecord(403, "nije_operater")]);
+  });
+
+  it("401 leaves a security record without the token that was sent", async () => {
+    await start();
+    const lines = stderrLines();
+    expect((await post(BODY, { authorization: "Bearer krivi-token" })).status).toBe(401);
+    expect(lines()).toEqual([refusalRecord(401, "unauthorized")]);
+  });
+
+  it("503 with no body for a version 1 body, so that its sender tries again", async () => {
+    await start();
+    const lines = stderrLines();
+    const answer = await post(BODY_V1);
+    expect([answer.status, answer.body]).toEqual([503, ""]);
+    expect(calls.provision).toEqual([]);
+    expect(lines()).toEqual([refusalRecord(503, "body_version_1")]);
+  });
+
+  it.each([
+    ["an invalid version 1 body", { ...BODY_V1, slug: "A" }, "slug"],
+    ["a version 1 body with an unknown field", { ...BODY_V1, extra: 1 }, "extra"],
+    ["an operator without a reference", { ...BODY_V1, operatorSubject: OPERATOR }, "requestRef"],
+    ["a reference without an operator", { ...BODY_V1, requestRef: "Z-1" }, "operatorSubject"],
+    ["an empty operator alone", { ...BODY_V1, operatorSubject: null }, "operatorSubject"],
+  ])("400 stays for %s", async (_, body, polje) => {
+    await start();
+    const answer = await post(body);
+    expect([answer.status, json(answer)]).toEqual([400, { greska: "neispravan_unos", polje }]);
+    expect(calls.provision).toEqual([]);
   });
 
   it("400 requestRef for a request reference only the database refuses", async () => {

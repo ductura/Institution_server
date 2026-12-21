@@ -6,7 +6,7 @@ import type { WithActor } from "./with-actor.ts";
 // identity.provisioned_institution. aps_create_institution is the internal
 // entry into identity.create_institution, the one domain function the
 // operator's /api/v1/ops path also goes through (migration
-// 20261226320000_institution_registry.sql): the same validation and the same
+// ..._institution_registry.sql): the same validation and the same
 // log row, with source 'aps'. Only the internal routes call it, over the
 // ductus_auth login (the server-to-server pool, as the back-channel logout);
 // the web process login (ductus_app) never holds either function.
@@ -222,9 +222,11 @@ export type OperatorOnboardingEvent = {
   readonly requestRef: string;
   readonly userId: string | null;
   readonly at: string;
+  /** 'ops': the operator's own session; 'aps': Aplication_server named the operator. */
+  readonly source: "ops" | "aps";
 };
 
-export type OwnOnboardingEvent = Omit<OperatorOnboardingEvent, "slug" | "operatorId">;
+export type OwnOnboardingEvent = Omit<OperatorOnboardingEvent, "slug" | "operatorId" | "source">;
 
 export type OperatorInstitutionInput = {
   readonly slug: string;
@@ -357,7 +359,7 @@ const ONBOARDING_SQL = {
       administrators, branded, created_at AS "createdAt"
     FROM app.operator_institutions($1::integer)`,
   events: `SELECT event_id AS "eventId", kind AS action, slug, operator_id AS "operatorId",
-      request_ref AS "requestRef", user_id AS "userId", occurred_at AS at
+      request_ref AS "requestRef", user_id AS "userId", occurred_at AS at, source
     FROM app.operator_institution_onboarding($1::integer)`,
   mine: `SELECT event_id AS "eventId", kind AS action, request_ref AS "requestRef",
       user_id AS "userId", occurred_at AS at
@@ -426,7 +428,10 @@ function ownEventOf(row: Record<string, unknown>): OwnOnboardingEvent | undefine
 function operatorEventOf(row: Record<string, unknown>): OperatorOnboardingEvent | undefined {
   const own = ownEventOf(row);
   if (own === undefined || !isSlug(row.slug) || !isUuid(row.operatorId)) return undefined;
-  return { ...own, slug: row.slug, operatorId: row.operatorId };
+  // The server-to-server path only creates (the table's own CHECK).
+  const { source } = row;
+  if (source !== "ops" && !(source === "aps" && own.action === "created")) return undefined;
+  return { ...own, slug: row.slug, operatorId: row.operatorId, source };
 }
 
 export function createInstitutionOnboarding(withActor: WithActor): InstitutionOnboarding {

@@ -10,10 +10,27 @@
 // audit.institution_onboarding_event, with source 'aps'. An operatorSubject
 // without an operator row in force is 403 {greska: "nije_operater"}.
 //
+// Aplication_server asserts who the operator is; this server sees no session
+// of theirs. operatorSubject must come from that operator's own sign-in and
+// must never be a fixed value from configuration.
+//
+// A valid version 1 body (both new fields left out) is answered 503 without a
+// body and writes nothing: version 1 clients take 400 as final, and 503 is the
+// status of this route that means "send it again later". A body that lacks
+// only one of the two fields is 400, as any other invalid body.
+//
+// A request is the same request when the slug and the data are the same;
+// requestRef and operatorSubject do not take part. The same data under
+// another reference is 200, and the log keeps the reference of the creation.
+//
+// A refusal of the caller (401, 403) and a version 1 body leave one
+// structured line on stderr (event internal_refusal) with the request id and
+// no value of the request.
+//
 //   POST /internal/v1/institutions          201 created, 200 the same data again,
 //                                           409 {greska}, 400 {greska, polje},
-//                                           403 {greska}, 401
-//   GET  /internal/v1/institutions/{slug}   200 the instance, 404, 401
+//                                           403 {greska}, 401, 503
+//   GET  /internal/v1/institutions/{slug}   200 the instance, 404, 401, 503
 //
 // Authorization: Bearer DUCTURA_PROVISIONING_TOKEN, a shared secret of at
 // least 32 characters from the environment, never from the repository. Both
@@ -263,6 +280,50 @@ export function checkProvisionBody(parsed: unknown): Checked {
   };
 }
 
+/** True for a body whose only fault is that it leaves out both fields of version 2. */
+function isVersion1(parsed: unknown, polje: Field): boolean {
+  // operatorSubject is checked after every field of version 1.
+  return (
+    polje === "operatorSubject" &&
+    isObject(parsed) &&
+    !Object.hasOwn(parsed, "operatorSubject") &&
+    !Object.hasOwn(parsed, "requestRef")
+  );
+}
+
+export type InternalRefusalRecord = {
+  readonly event: "internal_refusal";
+  readonly route: string;
+  readonly status: number;
+  readonly code: "unauthorized" | "nije_operater" | "body_version_1";
+  readonly requestId: string;
+};
+
+/**
+ * Records a refused server-to-server call as one JSON line on stderr: a
+ * closed code, the route's contract id and the request id. Never a header or
+ * a value of the body. Never throws.
+ */
+function reportInternalRefusal(
+  response: ServerResponse,
+  contract: RouteContract,
+  status: number,
+  code: InternalRefusalRecord["code"],
+): void {
+  const record: InternalRefusalRecord = {
+    event: "internal_refusal",
+    route: contract.id,
+    status,
+    code,
+    requestId: requestIdOf(response),
+  };
+  try {
+    console.error(JSON.stringify(record));
+  } catch {
+    // A broken stderr must not change the answer.
+  }
+}
+
 /** Content-Type exactly once, media type application/json. */
 function isJson(values: readonly string[] | undefined): boolean {
   return (
@@ -300,6 +361,7 @@ export function createInternalInstitutionRoutes(options: InternalInstitutionRout
       return false;
     }
     if (!bearerMatches(request, expected)) {
+      reportInternalRefusal(response, contract, 401, "unauthorized");
       sendInternalRefusal(response, contract, 401);
       return false;
     }
@@ -325,7 +387,11 @@ export function createInternalInstitutionRoutes(options: InternalInstitutionRout
       const parsed = parseJson(body.bytes);
       if (!parsed.ok) return invalid("tijelo");
       const checked = checkProvisionBody(parsed.value);
-      if (!checked.ok) return invalid(checked.polje);
+      if (!checked.ok) {
+        if (!isVersion1(parsed.value, checked.polje)) return invalid(checked.polje);
+        reportInternalRefusal(response, contract, 503, "body_version_1");
+        return sendInternalRefusal(response, contract, 503);
+      }
       try {
         const result = await port.provision(checked.value);
         switch (result.outcome) {
@@ -348,6 +414,7 @@ export function createInternalInstitutionRoutes(options: InternalInstitutionRout
             // request reference has its own outcome).
             return invalid("displayName");
           case "forbidden":
+            reportInternalRefusal(response, contract, 403, "nije_operater");
             return sendInternalRefusal(response, contract, 403, { greska: "nije_operater" });
         }
       } catch (error) {

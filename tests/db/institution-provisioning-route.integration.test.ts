@@ -26,7 +26,7 @@ import {
 } from "../../server/database/index.ts";
 
 // Contract Ductus#2028 c.6993786629 §2 and §3.3 on real PostgreSQL: POST and
-// GET /internal/v1/institutions over identity.provision_institution and a
+// GET /internal/v1/institutions over identity.aps_create_institution and a
 // ductus_auth login, every answer of §2, then a login of the new home
 // organisation through open_session with no restart, and GET /api/v1/me over
 // a ductus_app login. Every institution, person and token is random and
@@ -126,7 +126,7 @@ afterAll(async () => {
     await cleaner.query("BEGIN");
     // The trail and the operator registry refuse deletes; replica skips those triggers.
     await cleaner.query("SET LOCAL session_replication_role=replica");
-    const slugs = [BODY.slug, `${BODY.slug}-b`, `it-prov-ops-${suffix}`];
+    const slugs = [BODY.slug, `${BODY.slug}-b`, `${BODY.slug}-c`, `it-prov-ops-${suffix}`];
     const ids = (
       await cleaner.query<{ id: string }>(
         "SELECT id FROM identity.institution WHERE slug = ANY ($1)",
@@ -184,6 +184,22 @@ const provision = (body: unknown) =>
   );
 const json = (answer: Answer) => JSON.parse(answer.body) as Record<string, unknown>;
 
+/** Runs the requests and proves that they made no institution on the slug and no trail row. */
+async function expectNothingWritten(slug: string, requests: () => Promise<void>): Promise<void> {
+  const read = async () => {
+    const found = await admin.query<{ institutions: number; events: number }>(
+      `SELECT (SELECT count(*)::int FROM identity.institution WHERE slug = $1) AS institutions,
+              (SELECT count(*)::int FROM audit.institution_onboarding_event
+                WHERE operator_id = $2) AS events`,
+      [slug, OPERATOR],
+    );
+    return found.rows[0]!;
+  };
+  const before = await read();
+  await requests();
+  expect(await read()).toEqual({ institutions: 0, events: before.events });
+}
+
 describe("provisioning of an institution instance on PostgreSQL", () => {
   let institutionId: string;
 
@@ -220,65 +236,82 @@ describe("provisioning of an institution instance on PostgreSQL", () => {
     }
   });
 
+  it("one 201, one institution and one trail row when a new slug is sent at the same time", async () => {
+    const body = {
+      ...BODY,
+      slug: `${BODY.slug}-c`,
+      aaiHomeOrg: `c-${BODY.aaiHomeOrg}`,
+      requestRef: `${BODY.requestRef}-C`,
+    };
+    const answers = await Promise.all([provision(body), provision(body), provision(body)]);
+    expect(answers.map((answer) => answer.status).sort()).toEqual([200, 200, 201]);
+    const ids = new Set(answers.map((answer) => json(answer).institutionId));
+    expect(ids.size).toBe(1);
+    const trail = await admin.query(
+      `SELECT e.kind, e.source, e.institution_id AS id
+         FROM audit.institution_onboarding_event e
+         JOIN identity.institution i ON i.id = e.institution_id WHERE i.slug = $1`,
+      [body.slug],
+    );
+    expect(trail.rows).toEqual([{ kind: "created", source: "aps", id: [...ids][0] }]);
+  });
+
+  it("503 for a version 1 body, with nothing written", async () => {
+    const slug = `${BODY.slug}-b`;
+    await expectNothingWritten(slug, async () => {
+      const answer = await provision({ ...STORED, slug, aaiHomeOrg: `b-${BODY.aaiHomeOrg}` });
+      expect([answer.status, answer.body]).toEqual([503, ""]);
+    });
+  });
+
   it("409 slug_zauzet for other data on the slug, domena_zauzeta for a taken home organisation", async () => {
-    let answer = await provision({ ...BODY, seats: { ...BODY.seats, student: 201 } });
-    expect([answer.status, json(answer)]).toEqual([409, { greska: "slug_zauzet" }]);
-    answer = await provision({ ...BODY, slug: `${BODY.slug}-b` });
-    expect([answer.status, json(answer)]).toEqual([409, { greska: "domena_zauzeta" }]);
-    const left = await admin.query("SELECT 1 FROM identity.institution WHERE slug = $1", [
-      `${BODY.slug}-b`,
-    ]);
-    expect(left.rowCount).toBe(0);
+    await expectNothingWritten(`${BODY.slug}-b`, async () => {
+      let answer = await provision({ ...BODY, seats: { ...BODY.seats, student: 201 } });
+      expect([answer.status, json(answer)]).toEqual([409, { greska: "slug_zauzet" }]);
+      answer = await provision({ ...BODY, slug: `${BODY.slug}-b` });
+      expect([answer.status, json(answer)]).toEqual([409, { greska: "domena_zauzeta" }]);
+    });
   });
 
   it("403 nije_operater for a subject that is no operator in force, with nothing written", async () => {
     const other = { ...BODY, slug: `${BODY.slug}-b`, aaiHomeOrg: `b-${BODY.aaiHomeOrg}` };
-    let answer = await provision({ ...other, operatorSubject: randomUUID() });
-    expect([answer.status, json(answer)]).toEqual([403, { greska: "nije_operater" }]);
-    await admin.query(
-      "UPDATE identity.platform_operator SET revoked_at = clock_timestamp() WHERE user_id = $1",
-      [OPERATOR],
-    );
-    try {
-      answer = await provision(other);
+    await expectNothingWritten(other.slug, async () => {
+      let answer = await provision({ ...other, operatorSubject: randomUUID() });
       expect([answer.status, json(answer)]).toEqual([403, { greska: "nije_operater" }]);
-    } finally {
       await admin.query(
-        "UPDATE identity.platform_operator SET revoked_at = NULL WHERE user_id = $1",
+        "UPDATE identity.platform_operator SET revoked_at = clock_timestamp() WHERE user_id = $1",
         [OPERATOR],
       );
-    }
-    const left = await admin.query("SELECT 1 FROM identity.institution WHERE slug = $1", [
-      other.slug,
-    ]);
-    expect(left.rowCount).toBe(0);
+      try {
+        answer = await provision(other);
+        expect([answer.status, json(answer)]).toEqual([403, { greska: "nije_operater" }]);
+      } finally {
+        await admin.query(
+          "UPDATE identity.platform_operator SET revoked_at = NULL WHERE user_id = $1",
+          [OPERATOR],
+        );
+      }
+    });
   });
 
-  it("400 for a request reference the database refuses (is_plain_label), with nothing written", async () => {
-    const answer = await provision({
-      ...BODY,
-      slug: `${BODY.slug}-b`,
-      aaiHomeOrg: `b-${BODY.aaiHomeOrg}`,
-      requestRef: "ZAHTJEV‮1",
-    });
-    expect([answer.status, json(answer)]).toEqual([
-      400,
-      { greska: "neispravan_unos", polje: "requestRef" },
-    ]);
-  });
-
-  it("400 for a display name the database refuses (is_plain_label), with nothing written", async () => {
-    const answer = await provision({
-      ...BODY,
-      slug: `${BODY.slug}-b`,
-      aaiHomeOrg: `b-${BODY.aaiHomeOrg}`,
-      displayName: "a‮b",
-    });
-    expect([answer.status, json(answer)]).toEqual([
-      400,
-      { greska: "neispravan_unos", polje: "displayName" },
-    ]);
-  });
+  it.each([
+    ["request reference", "requestRef", "ZAHTJEV\u202e1"],
+    ["display name", "displayName", "a\u202eb"],
+  ])(
+    "400 for a %s the database refuses (is_plain_label), with nothing written",
+    async (_, polje, value) => {
+      const slug = `${BODY.slug}-b`;
+      await expectNothingWritten(slug, async () => {
+        const answer = await provision({
+          ...BODY,
+          slug,
+          aaiHomeOrg: `b-${BODY.aaiHomeOrg}`,
+          [polje]: value,
+        });
+        expect([answer.status, json(answer)]).toEqual([400, { greska: "neispravan_unos", polje }]);
+      });
+    },
+  );
 
   it("GET returns the instance, 404 for an unknown slug, 401 without the token", async () => {
     let answer = await send("GET", `/internal/v1/institutions/${BODY.slug}`, bearer);

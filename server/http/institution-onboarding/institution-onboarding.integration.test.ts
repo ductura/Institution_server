@@ -116,6 +116,7 @@ const eventRow = (over: Record<string, unknown> = {}) => ({
   requestRef: REF,
   userId: null,
   at: AT,
+  source: "ops",
   ...over,
 });
 
@@ -392,6 +393,7 @@ describe("ops.institutions.get", () => {
     ["a malformed institution", { institutions: [institutionRow({ studentSeats: -1 })] }],
     ["a log entry with a user on a creation", { events: [eventRow({ userId: ADMIN_USER })] }],
     ["a log entry of another action word", { events: [eventRow({ action: "deleted" })] }],
+    ["a log entry of another source", { events: [eventRow({ source: "web" })] }],
   ])("answers 503 for %s", async (_, rows) => {
     database(rows);
     expect((await get(OPS)).status).toBe(503);

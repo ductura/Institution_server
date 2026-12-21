@@ -27,6 +27,12 @@
 --
 -- audit.institution_onboarding_event gains source ('ops' or 'aps'); every
 -- earlier row came from /api/v1/ops. Only a creation can come from 'aps'.
+-- app.operator_institution_onboarding returns it: on an 'aps' row the operator
+-- is the one Aplication_server named, not one this server saw in a session.
+--
+-- A creation is repeatable by the slug and the data of the institution, not by
+-- the request reference: the same data under another reference is 'existing'
+-- and writes no second row.
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA identity, app TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
@@ -41,13 +47,15 @@ ALTER TABLE audit.institution_onboarding_event
     CHECK (source = 'ops' OR kind = 'created');
 
 -- The operator named by an account id: ZD403 unless a platform_operator row of
--- that account is in force.
+-- that account is in force and the account still exists (platform_operator has
+-- no foreign key, so its row outlives a deleted account).
 CREATE FUNCTION identity.institution_operator(p_subject uuid) RETURNS uuid
 LANGUAGE plpgsql STABLE SET search_path = ''
 AS $$
 BEGIN
   IF p_subject IS NULL OR NOT EXISTS (
        SELECT 1 FROM identity.platform_operator o
+         JOIN identity.user_account u ON u.id = o.user_id AND u.institution_id = o.institution_id
         WHERE o.user_id = p_subject
           AND o.revoked_at IS NULL AND o.created_at <= pg_catalog.now()) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
@@ -139,6 +147,32 @@ BEGIN
 END
 $$;
 
+-- The operator's log with the source of each row, last in the row. A new return
+-- type needs a new function.
+-- squawk-ignore ban-drop-function
+DROP FUNCTION app.operator_institution_onboarding(integer);
+CREATE FUNCTION app.operator_institution_onboarding(p_limit integer)
+RETURNS TABLE (event_id uuid, kind text, slug text, operator_id uuid, request_ref text,
+               user_id uuid, occurred_at timestamptz, source text)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+BEGIN
+  PERFORM identity.infrastructure_operator();
+  IF p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 1001 THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  RETURN QUERY
+  SELECT e.id, e.kind, i.slug, e.operator_id, e.request_ref, e.user_id,
+         pg_catalog.date_trunc('milliseconds', e.occurred_at), e.source
+    FROM audit.institution_onboarding_event e
+    JOIN identity.institution i ON i.id = e.institution_id
+   ORDER BY e.occurred_at DESC, e.id
+   LIMIT p_limit;
+END
+$$;
+REVOKE ALL ON FUNCTION app.operator_institution_onboarding(integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.operator_institution_onboarding(integer) TO ductus_app;
+
 REVOKE ALL ON FUNCTION
   identity.institution_operator(uuid),
   identity.create_institution(uuid, text, text, text, text, integer, integer, integer, integer, text, text),
@@ -195,6 +229,29 @@ BEGIN
   RETURN QUERY SELECT v_result.outcome, p_slug, v_operator, pg_catalog.date_trunc('milliseconds', v_at);
 END
 $$;
+
+DROP FUNCTION app.operator_institution_onboarding(integer);
+CREATE FUNCTION app.operator_institution_onboarding(p_limit integer)
+RETURNS TABLE (event_id uuid, kind text, slug text, operator_id uuid, request_ref text,
+               user_id uuid, occurred_at timestamptz)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+BEGIN
+  PERFORM identity.infrastructure_operator();
+  IF p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 1001 THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  RETURN QUERY
+  SELECT e.id, e.kind, i.slug, e.operator_id, e.request_ref, e.user_id,
+         pg_catalog.date_trunc('milliseconds', e.occurred_at)
+    FROM audit.institution_onboarding_event e
+    JOIN identity.institution i ON i.id = e.institution_id
+   ORDER BY e.occurred_at DESC, e.id
+   LIMIT p_limit;
+END
+$$;
+REVOKE ALL ON FUNCTION app.operator_institution_onboarding(integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.operator_institution_onboarding(integer) TO ductus_app;
 
 DROP FUNCTION identity.create_institution(uuid, text, text, text, text, integer, integer, integer, integer, text, text);
 DROP FUNCTION identity.institution_operator(uuid);
