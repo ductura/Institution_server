@@ -18,6 +18,7 @@
 --   collaboration.list_comment_templates()      now also the entries shared with the caller, the course and mine
 --   collaboration.record_comment_template_use(uuid), collaboration.list_comment_template_usage()
 --                                               now also for the entries shared with the caller
+--   collaboration.delete_comment_template(uuid) also removes the co-teachers' counts
 --
 -- Who sees what: the owner sees every own entry. Another teacher sees an entry
 -- only while it is shared with a course that both of them teach at this
@@ -52,13 +53,18 @@ ALTER TABLE collaboration.comment_template ADD CONSTRAINT comment_template_share
 CREATE INDEX comment_template_shared_course_idx ON collaboration.comment_template (shared_course_id)
   WHERE shared_course_id IS NOT NULL;
 
+-- The key a use refers to, so that it stays in the entry's institution.
+-- squawk-ignore disallowed-unique-constraint
+ALTER TABLE collaboration.comment_template
+  ADD CONSTRAINT comment_template_id_institution_key UNIQUE (id, institution_id);
 CREATE TABLE collaboration.comment_template_use (
-  template_id uuid NOT NULL REFERENCES collaboration.comment_template (id) ON DELETE CASCADE,
+  template_id uuid NOT NULL,
   institution_id uuid NOT NULL,
   user_id uuid NOT NULL,
   use_count integer NOT NULL CHECK (use_count > 0),
   last_used_at timestamptz NOT NULL,
   PRIMARY KEY (template_id, user_id),
+  FOREIGN KEY (template_id, institution_id) REFERENCES collaboration.comment_template (id, institution_id),
   FOREIGN KEY (user_id, institution_id) REFERENCES identity.user_account (id, institution_id)
 );
 CREATE INDEX comment_template_use_user_idx ON collaboration.comment_template_use (user_id, institution_id);
@@ -186,6 +192,26 @@ BEGIN
 END
 $$;
 
+-- The owner removes an entry with the co-teachers' counts. The entry is locked
+-- first, so that no use can be written between the two deletions.
+CREATE OR REPLACE FUNCTION collaboration.delete_comment_template(p_template_id uuid) RETURNS void
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  PERFORM 1 FROM collaboration.comment_template t
+   WHERE t.id = p_template_id AND t.author_id = actor.user_id AND t.institution_id = actor.institution_id
+     FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  DELETE FROM collaboration.comment_template_use u WHERE u.template_id = p_template_id;
+  DELETE FROM collaboration.comment_template t WHERE t.id = p_template_id;
+END
+$$;
+
 -- The caller's own count for each entry the caller sees, most used first.
 CREATE OR REPLACE FUNCTION collaboration.list_comment_template_usage()
 RETURNS TABLE (template_id uuid, uses integer, last_used_minute timestamptz)
@@ -287,11 +313,26 @@ END
 $$;
 REVOKE ALL ON FUNCTION collaboration.list_comment_templates() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION collaboration.list_comment_templates() TO ductus_app;
+CREATE OR REPLACE FUNCTION collaboration.delete_comment_template(p_template_id uuid) RETURNS void
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  DELETE FROM collaboration.comment_template t
+   WHERE t.id = p_template_id AND t.author_id = actor.user_id AND t.institution_id = actor.institution_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+END
+$$;
 DROP FUNCTION collaboration.update_comment_template(uuid, text, text, text, text, uuid);
 DROP FUNCTION collaboration.create_comment_template(text, text, text, text, uuid);
 DROP FUNCTION collaboration.check_comment_template_course(uuid);
 DROP FUNCTION collaboration.comment_template_is_shared(uuid, uuid);
 DROP TABLE collaboration.comment_template_use;
+ALTER TABLE collaboration.comment_template DROP CONSTRAINT comment_template_id_institution_key;
 ALTER TABLE collaboration.comment_template DROP COLUMN shared_course_id;
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
