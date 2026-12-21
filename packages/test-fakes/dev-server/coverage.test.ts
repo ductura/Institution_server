@@ -5948,6 +5948,43 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  // ARH-D3: the administrator reads and proposes; the operator decides an open proposal.
+  "institution.legal-addendum.get": {
+    request: { path: "/api/v1/institution/legal-addendum", as: "administrator" },
+  },
+  "institution.legal-addendum.post": {
+    request: {
+      path: "/api/v1/institution/legal-addendum",
+      as: "administrator",
+      body: {
+        language: "hr",
+        content: "Izmišljeni dodatak uvjetima korištenja.",
+        effectiveAt: "2027-01-01T00:00:00.000Z",
+      },
+    },
+  },
+  "institution.legal-addendum-decision.post": {
+    prepare: (state) => {
+      state.legalAddenda.push({
+        id: "1",
+        language: "en",
+        version: 1,
+        contentSha256: "0".repeat(64),
+        effectiveAt: "2027-01-01T00:00:00.000Z",
+        proposedAt: "2026-12-20T08:00:00.000Z",
+        status: "proposed",
+        decidedByKind: null,
+        decidedAt: null,
+        inForceAt: null,
+        content: "An invented addendum to the terms.",
+      });
+    },
+    request: {
+      path: "/api/v1/institution/legal-addendum/1/decision",
+      as: "operater",
+      body: { approve: true },
+    },
+  },
   "institution.student-data-exports.get": {
     request: { path: "/api/v1/institution/student-data-exports", as: "bez-uloge" },
   },

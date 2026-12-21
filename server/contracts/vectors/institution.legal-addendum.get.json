@@ -1,0 +1,154 @@
+{
+  "route": "institution.legal-addendum.get",
+  "vectors": [
+    {
+      "name": "in-force",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "current": {
+            "hr": {
+              "version": 2,
+              "content": "Izmišljeni dodatak: ustanova obrađuje podatke prema izmišljenom pravilniku, članak 1.",
+              "contentSha256": "3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f",
+              "inForceAt": "2026-12-01T00:00:00.000Z"
+            },
+            "en": null
+          },
+          "versions": [
+            {
+              "id": "3",
+              "language": "hr",
+              "version": 3,
+              "contentSha256": "5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c",
+              "effectiveAt": "2027-01-01T00:00:00.000Z",
+              "proposedAt": "2026-12-15T09:00:00.000Z",
+              "status": "proposed",
+              "decidedByKind": null,
+              "decidedAt": null,
+              "inForceAt": null
+            },
+            {
+              "id": "2",
+              "language": "hr",
+              "version": 2,
+              "contentSha256": "3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f",
+              "effectiveAt": "2026-12-01T00:00:00.000Z",
+              "proposedAt": "2026-11-20T09:00:00.000Z",
+              "status": "approved",
+              "decidedByKind": "operator",
+              "decidedAt": "2026-11-25T10:00:00.000Z",
+              "inForceAt": "2026-12-01T00:00:00.000Z"
+            },
+            {
+              "id": "1",
+              "language": "hr",
+              "version": 1,
+              "contentSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+              "effectiveAt": "2026-11-15T00:00:00.000Z",
+              "proposedAt": "2026-11-10T09:00:00.000Z",
+              "status": "rejected",
+              "decidedByKind": "app_admin",
+              "decidedAt": "2026-11-12T10:00:00.000Z",
+              "inForceAt": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "none",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "current": {
+            "hr": null,
+            "en": null
+          },
+          "versions": []
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000000d3a01"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000d3a02"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000000d3a03"
+        }
+      }
+    }
+  ]
+}

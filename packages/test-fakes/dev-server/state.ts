@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 import type { Operations } from "../../contracts/index.ts";
 import { REVISION_ZERO_V3_JCS } from "../../../server/domain/index.ts";
+import type { FakeAddendumVersion } from "./legal-addendum-routes.ts";
 import { createReceiptSigner, type ReceiptSigner, type SignedReceipt } from "./receipt-signer.ts";
 
 // The in-memory state of the dev fake server and its invented starting data.
@@ -448,6 +449,8 @@ export type State = {
   })[];
   /** SRV-1306: the institution's legal holds, oldest first. */
   legalHolds: Operations["institution.legal-holds.get"]["success"]["body"]["holds"];
+  /** ARH-D3: the institution's legal addendum, every version with its text, oldest first. */
+  legalAddenda: FakeAddendumVersion[];
   /** SRV-1308: the clerks of the registry office (account ids); the fake's clerk is the account without a role. */
   registryClerks: string[];
   /** SRV-1308: the student data exports; the link token is kept only as its SHA-256 (hex). */
@@ -866,6 +869,7 @@ export function createState(
     deadlineExtensions: [],
     lateExceptions: [],
     legalHolds: [],
+    legalAddenda: [],
     registryClerks: [IDS.noRole],
     studentDataExports: [],
     myDataExports: [],

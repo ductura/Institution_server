@@ -69,6 +69,8 @@ export const ADMIN_TRAIL_ACTIONS: ReadonlyMap<string, string> = new Map([
   // Legal holds and the export of a student's data.
   ["institution.legal-holds.post", "place_legal_hold"],
   ["institution.legal-hold-release.post", "release_legal_hold"],
+  // ARH-D3: the institution's legal addendum.
+  ["institution.legal-addendum.post", "edit_institution_legal_addendum"],
   ["institution.student-data-exports-approve.post", "approve_student_data_export"],
   // ARH-S4: the application administrator changes a faculty's setting.
   ["app-admin.lekta-editor-repair.put", "change_institution_settings"],
