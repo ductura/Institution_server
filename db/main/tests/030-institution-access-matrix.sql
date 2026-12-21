@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11308);
+SELECT plan(11313);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -5076,7 +5076,8 @@ SELECT ok((SELECT prosecdef AND proowner = 'ductus_identity'::regrole AND provol
 -- MAIN-FIX-ISTEK (Ductus#2063 c.7256306678): every live session reads the
 -- idle limit network.session_idle_minutes, only that one value, and nothing
 -- without a session. The stored row is the network_security one (no
--- institution, user or course); a row of the key at another level is not it.
+-- institution, user or course); since ARH-S5 (O2) the session's own
+-- institution row of the key comes first, and no other institution's.
 SELECT is(pg_temp.ask(m.actor, $$ SELECT coalesce(settings.session_idle_minutes()::text, 'null') $$),
           m.expected, format('MAIN-FIX-ISTEK: no stored idle limit, %s', m.actor))
 FROM (VALUES ('iva', 'null'), ('ana', 'null'), ('vesna', 'null'), ('nina', 'null'), ('boris', 'null'),
@@ -5086,16 +5087,22 @@ FROM (VALUES ('iva', 'null'), ('ana', 'null'), ('vesna', 'null'), ('nina', 'null
 
 INSERT INTO settings.value (level, institution_id, key, value) VALUES
   ('institution', pg_temp.id('fak_a'), 'network.session_idle_minutes', '45');
-SELECT is(pg_temp.ask('iva', $$ SELECT coalesce(settings.session_idle_minutes()::text, 'null') $$), 'null',
-          'MAIN-FIX-ISTEK: a row of the key at the institution level is not the limit');
+SELECT is(pg_temp.ask(m.actor, $$ SELECT coalesce(settings.session_idle_minutes()::text, 'null') $$),
+          m.expected, format('ARH-S5: fak-a''s institution row alone, %s', m.actor))
+FROM (VALUES ('iva', '45'), ('ana', '45'), ('boris', '45'), ('lea', 'null'), ('tomo', 'null')) AS m(actor, expected);
 INSERT INTO settings.value (level, key, value, bound) VALUES
   ('network_security', 'network.session_idle_minutes', '60', '{"min": 15, "max": 120}');
 SELECT is(pg_temp.ask(m.actor, $$ SELECT coalesce(settings.session_idle_minutes()::text, 'null') $$),
           m.expected, format('MAIN-FIX-ISTEK: stored idle limit 60, %s', m.actor))
-FROM (VALUES ('iva', '60'), ('ana', '60'), ('vesna', '60'), ('nina', '60'), ('boris', '60'),
+FROM (VALUES ('iva', '45'), ('ana', '45'), ('vesna', '45'), ('nina', '45'), ('boris', '45'),
              ('lea', '60'), ('tomo', '60'), ('closed', 'ZD401: not authenticated'),
              ('expired', 'ZD401: not authenticated'), ('unknown', 'ZD401: not authenticated'),
              ('anon', 'ZD401: not authenticated')) AS m(actor, expected);
+
+-- ARH-S5: without fak-a's own row its sessions read the application-wide one.
+DELETE FROM settings.value WHERE level = 'institution' AND key = 'network.session_idle_minutes';
+SELECT is(pg_temp.ask('iva', $$ SELECT coalesce(settings.session_idle_minutes()::text, 'null') $$), '60',
+          'ARH-S5: fak-a without its own row reads the application-wide limit');
 
 -- A value that is not an integer is NULL (the server then applies 30).
 CREATE TEMP TABLE idle_value_case (n int, value jsonb, expected text);
