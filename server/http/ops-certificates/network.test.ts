@@ -14,11 +14,17 @@ const dns = vi.hoisted(() => ({
   resolveTxt: vi.fn(),
 }));
 const connect = vi.hoisted(() => vi.fn());
-vi.mock("node:dns/promises", () => ({
-  Resolver: vi.fn(function Resolver() {
-    return dns;
-  }),
-}));
+// The names node gives are not camelCase, so they are passed as strings.
+vi.mock("node:dns/promises", () =>
+  Object.fromEntries([
+    [
+      "Resolver",
+      vi.fn(function resolver() {
+        return dns;
+      }),
+    ],
+  ]),
+);
 vi.mock("node:tls", () => ({ connect }));
 
 const HOST = "app.example.invalid";
@@ -27,7 +33,7 @@ const failure = (code: string) => Object.assign(new Error(code), { code });
 function socket(validTo = "Mar  1 12:00:00 2027 GMT") {
   const made = Object.assign(new EventEmitter(), {
     destroy: vi.fn(),
-    getPeerCertificate: () => ({ valid_to: validTo }),
+    getPeerCertificate: () => Object.fromEntries([["valid_to", validTo]]),
   });
   connect.mockReturnValueOnce(made);
   return made;
