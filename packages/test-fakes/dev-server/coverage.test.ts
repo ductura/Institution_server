@@ -53,6 +53,7 @@ import { FAKE_AAI_IDENTIFIERS, plantRosterImport } from "./roster-import-routes.
 import { plantTeacherImport } from "./teacher-import-routes.ts";
 import { seedQualMaterial } from "./qualitative-materials-routes.ts";
 import { seedDeadlineRequest } from "./deadline-request-routes.ts";
+import { seedDeletionRequest, seedTrashedDraft } from "./work-deletion-routes.ts";
 import { seedAssessmentObjection } from "./assessment-objection-routes.ts";
 import { seedSubstitution } from "./mentor-substitution-routes.ts";
 import { seedVoiceComment } from "./voice-comment-routes.ts";
@@ -769,6 +770,15 @@ const SUBMIT: Step = {
   body: { documentId: IDS.document, revision: 1 },
 };
 const SUBMIT_STEPS = [commit("izmisljena-transakcija-1", 0), SUBMIT];
+
+const DELETION_REQUEST_ID = "00000000-0000-4000-8000-0000000000c1";
+function seedPendingDeletion(state: State): void {
+  seedDeletionRequest(state, {
+    requestId: DELETION_REQUEST_ID,
+    documentId: IDS.document,
+    requesterId: IDS.student,
+  });
+}
 const PORTABLE_SUBMISSION = "c1312000-0000-4000-8000-000000000001";
 // NF-S-PRODULJ-SRV: a pending request of the fake student, for the withdrawal and the decision.
 const PENDING_REQUEST = {
@@ -5932,6 +5942,61 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/submission/confirmation-code`,
       as: "nastavnik",
+    },
+  },
+  "student.work-trash.post": {
+    request: { path: `/api/v1/student/works/${IDS.document}/trash`, as: "student", body: {} },
+  },
+  "student.work-restore.post": {
+    prepare: (state) => {
+      seedTrashedDraft(state, IDS.student, {
+        documentId: IDS.document,
+        trashedAt: "2026-12-10T09:00:00.000Z",
+        purgeAfter: "9999-01-01T00:00:00.000Z",
+      });
+    },
+    request: { path: `/api/v1/student/works/${IDS.document}/restore`, as: "student", body: {} },
+  },
+  "student.trash.get": {
+    prepare: (state) => {
+      seedTrashedDraft(state, IDS.student, {
+        documentId: IDS.document,
+        trashedAt: "2026-12-10T09:00:00.000Z",
+        purgeAfter: "9999-01-01T00:00:00.000Z",
+      });
+    },
+    request: { path: "/api/v1/student/trash", as: "student" },
+  },
+  "student.work-deletion-request.post": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/student/works/${IDS.document}/deletion-requests`,
+      as: "student",
+      body: { reason: "Testni razlog." },
+    },
+  },
+  "student.deletion-requests.get": {
+    prepare: seedPendingDeletion,
+    request: { path: "/api/v1/student/deletion-requests", as: "student" },
+  },
+  "institution.deletion-requests.get": {
+    prepare: seedPendingDeletion,
+    request: { path: "/api/v1/institution/deletion-requests", as: "administrator" },
+  },
+  "institution.deletion-request-approve.post": {
+    prepare: seedPendingDeletion,
+    request: {
+      path: `/api/v1/institution/deletion-requests/${DELETION_REQUEST_ID}/approve`,
+      as: "administrator",
+      body: {},
+    },
+  },
+  "institution.deletion-request-reject.post": {
+    prepare: seedPendingDeletion,
+    request: {
+      path: `/api/v1/institution/deletion-requests/${DELETION_REQUEST_ID}/reject`,
+      as: "administrator",
+      body: {},
     },
   },
   "institution.legal-holds.get": {

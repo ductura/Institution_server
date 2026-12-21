@@ -60,6 +60,9 @@ export const ADMIN_TRAIL_ACTIONS: ReadonlyMap<string, string> = new Map([
   ["institution.legal-holds.post", "place_legal_hold"],
   ["institution.legal-hold-release.post", "release_legal_hold"],
   ["institution.student-data-exports-approve.post", "approve_student_data_export"],
+  // The decision on a student's request to delete a submitted work.
+  ["institution.deletion-request-approve.post", "approve_work_deletion"],
+  ["institution.deletion-request-reject.post", "reject_work_deletion"],
 ]);
 
 const KNOWN: ReadonlySet<string> = new Set(ROUTES.map((route) => route.id));

@@ -113,6 +113,7 @@ import {
   createKeyDatesRoutesFor,
   createLayers,
   createLegalHoldRoutesFor,
+  createWorkDeletionRoutesFor,
   createLiveRoutesFor,
   createMentorNotesRoutesFor,
   createMentorWorkingStyleRoutesFor,
@@ -1042,6 +1043,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createDeadlineExtensionRoutesFor", () => createDeadlineExtensionRoutesFor(STAND_IN)],
   ["createAssessmentObjectionRoutesFor", () => createAssessmentObjectionRoutesFor(STAND_IN)],
   ["createLegalHoldRoutesFor", () => createLegalHoldRoutesFor(STAND_IN)],
+  ["createWorkDeletionRoutesFor", () => createWorkDeletionRoutesFor(STAND_IN)],
   [
     "createStudentDataExportRoutesFor",
     () => createStudentDataExportRoutesFor(STAND_IN, {}, process.cwd()),

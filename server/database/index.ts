@@ -1010,6 +1010,14 @@ export {
   type LegalHoldSubjectType,
 } from "./legal-hold/index.ts";
 export {
+  createWorkDeletion,
+  type OwnDeletionRequest,
+  type PendingDeletionRequest,
+  type TrashedDraft,
+  type WorkDeletion,
+  type WorkDeletionRefusal,
+} from "./work-deletion/index.ts";
+export {
   createOwnStudentDataExportWorker,
   createStudentDataExports,
   createStudentDataExportWorker,

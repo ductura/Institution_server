@@ -231,6 +231,7 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createWorkDeletionRoutesFor,
   createStudentDataExportRoutesFor,
   createMyDataExportRoutesFor,
   createStudentDeadlineHistoryRouteFor,
@@ -4784,6 +4785,51 @@ const SESSION_ROUTES = {
     body: () => ({ reason: "Izmišljeni razlog." }),
     live: 403,
   },
+  // ARH-D2: a live session has no such work (404) and reads its own empty lists (200); it is no
+  // administrator of the institution, so the decisions are 403 (ZD403 before the lookup).
+  "student.work-trash.post": {
+    path: `/api/v1/student/works/${randomUUID()}/trash`,
+    body: () => ({}),
+    live: 404,
+  },
+  "student.work-restore.post": {
+    path: `/api/v1/student/works/${randomUUID()}/restore`,
+    body: () => ({}),
+    live: 404,
+  },
+  "student.trash.get": {
+    method: "GET",
+    path: "/api/v1/student/trash",
+    body: () => undefined,
+    live: 200,
+  },
+  "student.work-deletion-request.post": {
+    path: `/api/v1/student/works/${randomUUID()}/deletion-requests`,
+    body: () => ({ reason: "Izmišljeni razlog." }),
+    live: 404,
+  },
+  "student.deletion-requests.get": {
+    method: "GET",
+    path: "/api/v1/student/deletion-requests",
+    body: () => undefined,
+    live: 200,
+  },
+  "institution.deletion-requests.get": {
+    method: "GET",
+    path: "/api/v1/institution/deletion-requests",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.deletion-request-approve.post": {
+    path: `/api/v1/institution/deletion-requests/${randomUUID()}/approve`,
+    body: () => ({}),
+    live: 403,
+  },
+  "institution.deletion-request-reject.post": {
+    path: `/api/v1/institution/deletion-requests/${randomUUID()}/reject`,
+    body: () => ({}),
+    live: 403,
+  },
   // SRV-1308: a live session that is no clerk of the registry office lists only its own
   // exports (200, none) and may neither request (403) nor approve (403, ZD403 before the lookup).
   "institution.student-data-exports.get": {
@@ -6016,6 +6062,7 @@ const FACTORIES = [
   "createDeadlineExtensionRoutesFor",
   "createAssessmentObjectionRoutesFor",
   "createLegalHoldRoutesFor",
+  "createWorkDeletionRoutesFor",
   "createStudentDataExportRoutesFor",
   "createMyDataExportRoutesFor",
   "createStudentDeadlineHistoryRouteFor",
@@ -6370,6 +6417,7 @@ const MOUNTED = [
   ...createDeadlineExtensionRoutesFor(databases.main),
   ...createAssessmentObjectionRoutesFor(databases.main),
   ...createLegalHoldRoutesFor(databases.main),
+  ...createWorkDeletionRoutesFor(databases.main),
   ...createStudentDataExportRoutesFor(databases.main, ENV, ROOT),
   ...createMyDataExportRoutesFor(databases.main),
   ...createSubmissionWithdrawalRoutesFor(databases.main, evidenceDeps),

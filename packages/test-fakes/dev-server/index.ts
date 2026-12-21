@@ -170,6 +170,7 @@ import { SUBMISSIONS_BULK_HANDLERS } from "./submissions-bulk-routes.ts";
 import { VOICE_COMMENT_HANDLERS } from "./voice-comment-routes.ts";
 import type { Handlers } from "./server.ts";
 import { WORK_CONCLUSION_HANDLERS } from "./work-conclusion-routes.ts";
+import { WORK_DELETION_HANDLERS } from "./work-deletion-routes.ts";
 
 type SourceLookupBody = Operations["sources.lookup.post"]["success"]["body"];
 type SourceSearchBody = Operations["sources.search.post"]["success"]["body"];
@@ -367,6 +368,7 @@ export const DEV_HANDLERS: Handlers = {
   ...INFRASTRUCTURE_METRICS_HANDLERS,
   ...RETENTION_HANDLERS,
   ...LEGAL_HOLD_HANDLERS,
+  ...WORK_DELETION_HANDLERS,
   ...STUDENT_DATA_EXPORT_HANDLERS,
   ...MY_DATA_EXPORT_HANDLERS,
   ...FACULTY_RULE_HANDLERS,
