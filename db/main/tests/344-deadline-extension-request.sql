@@ -11,7 +11,7 @@
 BEGIN;
 \ir fixtures/institution.inc
 SET LOCAL lc_messages TO 'C';
-SELECT plan(151);
+SELECT plan(173);
 
 CREATE TEMP TABLE req (name text PRIMARY KEY, id text);
 GRANT SELECT ON req TO PUBLIC;
@@ -73,7 +73,7 @@ INSERT INTO institution.assignment_version (
           now() - interval '10 days', now() - interval '1 day', 'partially_allowed', '{proofreading}', 'extended',
           true, pg_temp.id('vesna'), pg_temp.id('fak_a'), 'hr');
 
--- 1. Catalogue: forced RLS, owner only, the four RPCs for the web role only.
+-- 1. Catalogue: forced RLS, owner only, the six RPCs for the web role only.
 SELECT is((SELECT format('%s|%s|%s', c.relrowsecurity, c.relforcerowsecurity, c.relowner::regrole)
              FROM pg_class c WHERE c.oid = 'audit.deadline_request_event'::regclass),
   't|t|ductus_identity', 'the trail belongs to the identity role, with RLS forced');
@@ -90,6 +90,8 @@ SELECT is(
   (SELECT string_agg(r || ' ' || f, ', ' ORDER BY r, f)
      FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_evidence', 'ductus_auth', 'public']) r
      CROSS JOIN unnest(ARRAY['institution.request_deadline_extension(uuid,text,text,timestamptz)',
+                             'institution.request_deadline_extension(uuid,text,text,text,timestamptz,uuid)',
+                             'institution.withdraw_deadline_extension_request(uuid,uuid)',
                              'institution.student_deadline_extension_requests(uuid)',
                              'institution.deadline_extension_requests(uuid)',
                              'institution.decide_deadline_extension_request(uuid,uuid,text,text,text)',
@@ -98,9 +100,11 @@ SELECT is(
     WHERE has_function_privilege(r, f, 'EXECUTE')),
   'ductus_app institution.deadline_extension_requests(uuid), '
     || 'ductus_app institution.decide_deadline_extension_request(uuid,uuid,text,text,text), '
+    || 'ductus_app institution.request_deadline_extension(uuid,text,text,text,timestamptz,uuid), '
     || 'ductus_app institution.request_deadline_extension(uuid,text,text,timestamptz), '
-    || 'ductus_app institution.student_deadline_extension_requests(uuid)',
-  'the four RPCs are for the web role only; the trigger functions for nobody');
+    || 'ductus_app institution.student_deadline_extension_requests(uuid), '
+    || 'ductus_app institution.withdraw_deadline_extension_request(uuid,uuid)',
+  'the six RPCs are for the web role only; the trigger functions for nobody');
 SELECT is((SELECT data_type FROM information_schema.columns
             WHERE table_schema = 'institution' AND table_name = 'deadline_request' AND column_name = 'reason_id'),
   'text', 'the request has a reason id column');
@@ -167,7 +171,7 @@ SELECT is(pg_temp.ask('ana', 'SELECT count(*)::text FROM institution.student_dea
 SELECT is(pg_temp.ask('ana', $$ SELECT reason_id || '|' || note || '|' || state FROM institution.student_deadline_extension_requests({z1}) $$),
   'justified|Bolest u obitelji.|pending', 'with its reason id, note and state');
 SELECT is(pg_temp.ask('dora', $$ SELECT string_agg(note || ':' || state, ',' ORDER BY created_at) FROM institution.student_deadline_extension_requests({z1}) $$),
-  'Kvar računala.:declined', 'Dora reads only her own, and not her late-submission request');
+  'Kvar računala.:declined,Tehnički problem.:pending', 'Dora reads only her own, of either kind');
 SELECT is(pg_temp.ask('dora', $$ SELECT count(*)::text FROM institution.student_deadline_extension_requests({z1}) WHERE note LIKE 'Bolest%' $$), '0',
   'Ana''s note never reaches Dora');
 SELECT is(pg_temp.ask(a.name, 'SELECT count(*)::text FROM institution.student_deadline_extension_requests({z1})'), 'ZD403: forbidden',
@@ -175,11 +179,12 @@ SELECT is(pg_temp.ask(a.name, 'SELECT count(*)::text FROM institution.student_de
 FROM (VALUES ('vesna'), ('marko'), ('iva'), ('boris'), ('petra'), ('tomo')) AS a (name);
 SELECT is(pg_temp.ask('anon', 'SELECT count(*)::text FROM institution.student_deadline_extension_requests({z1})'),
   'ZD401: not authenticated', 'no session, no list');
-SELECT is(pg_temp.ask('vesna', 'SELECT count(*)::text FROM institution.deadline_extension_requests({z1})'), '2',
-  'Vesna, the teacher of Z1, reads the two requests of the extension kind and not the late-submission one');
-SELECT is(pg_temp.ask('vesna', $$ SELECT string_agg(reason_id || '|' || note || '|' || state, ',' ORDER BY created_at)
+SELECT is(pg_temp.ask('vesna', 'SELECT count(*)::text FROM institution.deadline_extension_requests({z1})'), '3',
+  'Vesna, the teacher of Z1, reads the three requests of either kind');
+SELECT is(pg_temp.ask('vesna', $$ SELECT string_agg(kind || '|' || coalesce(reason_id, '-') || '|' || note || '|' || state, ',' ORDER BY created_at)
                                     FROM institution.deadline_extension_requests({z1}) $$),
-  'justified|Bolest u obitelji.|pending,technical|Kvar računala.|declined', 'with their reason ids, notes and states');
+  'extension|justified|Bolest u obitelji.|pending,extension|technical|Kvar računala.|declined,late_exception|-|Tehnički problem.|pending',
+  'with their kinds, reason ids, notes and states');
 SELECT is(pg_temp.ask(a.name, 'SELECT count(*)::text FROM institution.deadline_extension_requests({z1})'), 'ZD403: forbidden',
   a.name || ' is not the teacher of Z1 and reads nothing')
 FROM (VALUES ('marko'), ('iva'), ('ana'), ('dora'), ('nina'), ('petra'), ('lea'), ('tomo')) AS a (name);
@@ -188,15 +193,15 @@ SELECT is(pg_temp.ask('anon', 'SELECT count(*)::text FROM institution.deadline_e
 SELECT is(pg_temp.ask('vesna', 'SELECT count(*)::text FROM institution.deadline_extension_requests({z3})'), 'ZD403: forbidden',
   'Vesna reads nothing of another institution''s assignment');
 
--- 4. Deciding: only the teacher of the assignment, only an extension request; a refusal changes nothing.
+-- 4. Deciding: only the teacher of the assignment; a refusal changes nothing.
 SELECT is(pg_temp.dec(a.name, 'a1', 'approve', 'justified', NULL), 'ZD403', a.name || ' cannot decide on Z1')
 FROM (VALUES ('marko'), ('iva'), ('ana'), ('dora'), ('nina'), ('petra'), ('lea'), ('tomo')) AS a (name);
 SELECT is(pg_temp.dec('anon', 'a1', 'approve', 'justified', NULL), 'ZD401', 'no session, no decision');
 SELECT is(pg_temp.ask('vesna', $$ SELECT state FROM institution.decide_deadline_extension_request({z1}, '00000000-0000-4000-8000-00000000ffff', 'decline', NULL, NULL) $$),
   'ZD403: forbidden', 'an unknown request is the same refusal');
-SELECT is(pg_temp.dec('vesna', 'd_late', 'approve', 'justified', NULL), 'ZD403',
-  'a late-submission request is not one of these: Vesna cannot decide on it here');
-SELECT is(pg_temp.dec('vesna', 'd_late', 'decline', NULL, NULL), 'ZD403', 'nor decline it here');
+SELECT is(pg_temp.dec('vesna', 'd_late', 'approve', NULL, NULL), 'ZD422',
+  'a late-submission request of the old route has no reason id: approving it without one is refused');
+SELECT is(pg_temp.dec('vesna', 'd_late', 'approve', 'all', NULL), 'ZD422', 'nor with the reason all');
 SELECT is((SELECT state FROM institution.deadline_request WHERE id = (SELECT id::uuid FROM req WHERE name = 'd_late')),
   'pending', 'it stays pending');
 SELECT is(pg_temp.dec('vesna', 'a1', d.decision, d.reason_id, d.response), 'ZD422', d.what)
@@ -313,9 +318,15 @@ SELECT throws_ok(format($$ UPDATE institution.deadline_request SET state = 'decl
   (SELECT id FROM req WHERE name = 'g1')), 'ZD403', NULL, 'nor taken away');
 SELECT throws_ok(format($$ UPDATE institution.deadline_request SET reason_id = 'technical' WHERE id = %L $$, (SELECT id FROM req WHERE name = 'a2')),
   'ZD403', NULL, 'nor changed on a decided request');
+SELECT throws_ok(format($$ DO $do$ BEGIN
+    INSERT INTO institution.deadline_request (institution_id, assignment_id, student_id, kind, proposed_at, reason, reason_id)
+    VALUES (%L, %L, %L, 'late_exception', now() + interval '99 days', 'Razlog.', 'justified');
+    RAISE EXCEPTION 'inserted' USING ERRCODE = 'ZX001';
+  END $do$ $$, pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('ana')), 'ZX001', NULL,
+  'a late-submission request may carry a reason id: the check passes (the probe row is rolled back)');
 SELECT throws_ok(format($$ INSERT INTO institution.deadline_request (institution_id, assignment_id, student_id, kind, proposed_at, reason, reason_id)
-  VALUES (%L, %L, %L, 'late_exception', now() + interval '99 days', 'Razlog.', 'justified') $$,
-  pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora')), '23514', NULL, 'a late-submission request cannot carry a reason id');
+  VALUES (%L, %L, %L, 'late_exception', now() + interval '99 days', 'Razlog.', 'other') $$,
+  pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora')), '23514', NULL, 'not an unknown reason id');
 SELECT throws_ok(format($$ INSERT INTO institution.deadline_request (institution_id, assignment_id, student_id, kind, proposed_at, reason, reason_id)
   VALUES (%L, %L, %L, 'extension', now() + interval '99 days', 'Razlog.', 'all') $$,
   pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora')), '23514', NULL, 'nor the reason all');
@@ -360,6 +371,63 @@ SELECT ok(pg_temp.old_ask('dora', '{z4}', 'late_exception', 5, 'Kasnim.') ~ '^[0
 SELECT is(pg_temp.ask_locked('z4', 'dora'), true, 'the old route took the lock of the new one');
 SELECT is(pg_temp.old_ask('dora', '{z4}', 'extension', 6, 'Još.'), 'ZD409',
   'and the old route itself now holds one open request of either kind');
+
+-- 10. ARH-E1b: either kind with a reason of N-13 and an optional key, and the withdrawal of the new
+-- route. Z1 has no request left; Dora's deadline on Z1 is in 30 days.
+CREATE FUNCTION pg_temp.ask6(p_actor text, p_kind text, p_reason_id text, p_note text, p_days integer, p_key text)
+RETURNS text LANGUAGE sql AS $$
+  SELECT CASE WHEN r ~ '^[0-9A-Z]{5}: ' THEN substr(r, 1, 5) ELSE r END
+    FROM (SELECT pg_temp.ask(p_actor, format(
+      'SELECT id::text FROM institution.request_deadline_extension({z1}, %L, %L, %L, now() + interval %L, %L)',
+      p_kind, p_reason_id, p_note, p_days || ' days', p_key)) AS r) x
+$$;
+CREATE FUNCTION pg_temp.wd(p_actor text, p_request text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT CASE WHEN r ~ '^[0-9A-Z]{5}: ' THEN substr(r, 1, 5) ELSE r END
+    FROM (SELECT pg_temp.ask(p_actor, format(
+      'SELECT kind || ''|'' || state FROM institution.withdraw_deadline_extension_request({z1}, %L)',
+      (SELECT id FROM req WHERE name = p_request))) AS r) x
+$$;
+SELECT is(pg_temp.ask6('dora', 'other', 'technical', 'Razlog.', 40, NULL), 'ZD422', 'an unknown kind is refused');
+SELECT is(pg_temp.ask6('dora', 'late_exception', NULL, 'Razlog.', 40, NULL), 'ZD422', 'a late-submission request needs a reason too');
+SELECT is(pg_temp.ask6('dora', 'late_exception', 'technical', 'Razlog.', 20, NULL), 'ZD422',
+  'a late-submission time before the deadline in force is refused');
+SELECT is(pg_temp.ask6('nina', 'late_exception', 'technical', 'Razlog.', 40, NULL), 'ZD403', 'Nina is no student of Z1');
+INSERT INTO req SELECT 'n1', pg_temp.ask6('dora', 'late_exception', 'technical', '  Sustav nije radio. ', 40,
+  '00000000-0000-4000-8000-0000000000c1');
+SELECT is((SELECT format('%s|%s|%s|%s|%s', kind, reason_id, reason, state, request_key)
+             FROM institution.deadline_request WHERE id = (SELECT id::uuid FROM req WHERE name = 'n1')),
+  'late_exception|technical|Sustav nije radio.|pending|00000000-0000-4000-8000-0000000000c1',
+  'Dora asks for a late submission with a reason of N-13 and a key');
+SELECT is(pg_temp.ask6('dora', 'late_exception', 'technical', 'Sustav nije radio.', 40, '00000000-0000-4000-8000-0000000000C1'),
+  (SELECT id FROM req WHERE name = 'n1'), 'the same key with the same body answers the same request');
+SELECT is(pg_temp.ask6('dora', 'late_exception', 'technical', 'Drugačije.', 40, '00000000-0000-4000-8000-0000000000c1'),
+  'ZD409', 'the same key with another body is a conflict');
+SELECT is(pg_temp.ask6('dora', 'extension', 'justified', 'Razlog.', 40, '00000000-0000-4000-8000-0000000000c2'),
+  'ZD409', 'another key while a request is open is a conflict');
+SELECT is((SELECT count(*)::int FROM institution.deadline_request WHERE assignment_id = pg_temp.id('z1')), 1,
+  'the repeat wrote no second request');
+SELECT throws_ok(format($$ UPDATE institution.deadline_request SET request_key = gen_random_uuid() WHERE id = %L $$,
+  (SELECT id FROM req WHERE name = 'n1')), 'ZD403', NULL, 'the key cannot be changed');
+SELECT is(pg_temp.wd('ana', 'n1'), 'ZD403', 'Ana cannot withdraw Dora''s request');
+SELECT is(pg_temp.wd('vesna', 'n1'), 'ZD403', 'nor can the teacher');
+SELECT is(pg_temp.wd('dora', 'n1'), 'late_exception|withdrawn', 'Dora withdraws it by the new route');
+SELECT is(pg_temp.wd('dora', 'n1'), 'ZD409', 'a withdrawn request cannot be withdrawn again');
+SELECT is(pg_temp.trail('n1'), 'requested:dora,withdrawn:dora', 'the withdrawal is in the trail');
+SELECT is(pg_temp.ask6('dora', 'late_exception', 'technical', 'Sustav nije radio.', 40, '00000000-0000-4000-8000-0000000000c1'),
+  (SELECT id FROM req WHERE name = 'n1'), 'the key still names the withdrawn request');
+INSERT INTO req SELECT 'n2', pg_temp.ask6('dora', 'late_exception', 'agreement', 'Dogovor.', 45, NULL);
+SELECT is(pg_temp.dec('vesna', 'n2', 'approve', NULL, NULL), 'approved', 'Vesna approves the late submission with the student''s reason');
+SELECT is((SELECT format('%s|%s|%s|%s', r.extension_id IS NULL, e.reason_id, e.until_at = r.proposed_at, e.created_by = pg_temp.id('vesna'))
+             FROM institution.deadline_request r JOIN institution.late_submission_exception e ON e.id = r.exception_id
+            WHERE r.id = (SELECT id::uuid FROM req WHERE name = 'n2')),
+  't|agreement|t|t', 'a late-submission exception is made, named by the request');
+SELECT is(pg_temp.ask('vesna', $$ SELECT kind || '|' || (exception_id IS NOT NULL)::text
+                                    FROM institution.deadline_extension_requests({z1}) WHERE state = 'approved' $$),
+  'late_exception|true', 'the teacher''s list names the exception');
+SELECT is(pg_temp.ask6('dora', 'late_exception', 'technical', 'Još.', 44, NULL), 'ZD422',
+  'a new late-submission time must be later than the exception that holds');
+SELECT ok(pg_temp.ask6('dora', 'late_exception', 'technical', 'Još.', 50, NULL) ~ '^[0-9a-f-]{36}$', 'a later one is accepted');
 
 SELECT * FROM finish();
 ROLLBACK;
