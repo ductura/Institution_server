@@ -259283,6 +259283,470 @@
         ]
       }
     },
+    "/api/v1/teacher/courses/{courseId}/work-grades": {
+      "get": {
+        "operationId": "teacher.course-work-grades.get",
+        "summary": "The working grades already written in one course, for its teacher: {official: false, grades, anonymousAssignmentIds}. Not the official grades, which are entered in ISVU, and nothing is sent there by this read. One row per graded work, {assignmentId, assignmentTitle, documentId, studentId, givenName, familyName, groupName, grade, points, published, recordedAt}, with the latest entry of teacher.work-grade.get; a work without a grade has no row. published false is a grade the student does not see. Ordered by the family name, the given name (Croatian collation), the student and the assignment, never by grade; no sum, average or distribution. A course teacher reads the course and a seminar group teacher the own groups, with assignmentTitle null; a work the teacher may not open and a student who left the course have no row. An assignment graded anonymously has no row until its names are revealed and is listed in anonymousAssignmentIds. The teacher of another course, a student, an administrator, another institution, an unknown and a malformed course id all read the same 404. No query parameter is read.",
+        "x-access": "course_teacher",
+        "x-inventory": "app/api/teacher/courses/[courseId]/work-grades/route.ts",
+        "parameters": [
+          {
+            "name": "courseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the working grades of the course, possibly none",
+            "headers": {
+              "cache-control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["official", "grades", "anonymousAssignmentIds"],
+                  "properties": {
+                    "official": {
+                      "const": false,
+                      "type": "boolean"
+                    },
+                    "grades": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["assignmentId", "assignmentTitle", "documentId", "studentId", "givenName", "familyName", "groupName", "grade", "points", "published", "recordedAt"],
+                            "properties": {
+                              "assignmentId": {
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                "type": "string"
+                              },
+                              "assignmentTitle": {
+                                "anyOf": [
+                                  {
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "documentId": {
+                                "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              "studentId": {
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                "type": "string"
+                              },
+                              "givenName": {
+                                "minLength": 1,
+                                "maxLength": 255,
+                                "type": "string"
+                              },
+                              "familyName": {
+                                "minLength": 1,
+                                "maxLength": 255,
+                                "type": "string"
+                              },
+                              "groupName": {
+                                "anyOf": [
+                                  {
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "grade": {
+                                "anyOf": [
+                                  {
+                                    "const": "1",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "2",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "3",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "4",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "5",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "pass",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "fail",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "points": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": ["value", "max"],
+                                    "properties": {
+                                      "value": {
+                                        "description": "0 to 1000, at most one decimal, never above max",
+                                        "type": "number"
+                                      },
+                                      "max": {
+                                        "description": "above 0 to 1000, at most one decimal",
+                                        "type": "number"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "published": {
+                                "type": "boolean"
+                              },
+                              "recordedAt": {
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["assignmentId", "assignmentTitle", "documentId", "studentId", "givenName", "familyName", "groupName", "grade", "points", "published", "recordedAt"],
+                            "properties": {
+                              "assignmentId": {
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                "type": "string"
+                              },
+                              "assignmentTitle": {
+                                "anyOf": [
+                                  {
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "documentId": {
+                                "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              "studentId": {
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                "type": "string"
+                              },
+                              "givenName": {
+                                "type": "null"
+                              },
+                              "familyName": {
+                                "type": "null"
+                              },
+                              "groupName": {
+                                "anyOf": [
+                                  {
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "grade": {
+                                "anyOf": [
+                                  {
+                                    "const": "1",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "2",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "3",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "4",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "5",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "pass",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "fail",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "points": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": ["value", "max"],
+                                    "properties": {
+                                      "value": {
+                                        "description": "0 to 1000, at most one decimal, never above max",
+                                        "type": "number"
+                                      },
+                                      "max": {
+                                        "description": "above 0 to 1000, at most one decimal",
+                                        "type": "number"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "published": {
+                                "type": "boolean"
+                              },
+                              "recordedAt": {
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                                "type": "string"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "anonymousAssignmentIds": {
+                      "type": "array",
+                      "items": {
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unauthorized",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 401,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.forbidden",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 403,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                      "anyOf": [
+                        {
+                          "const": "second_factor_required",
+                          "type": "string"
+                        },
+                        {
+                          "const": "second_factor_enrolment_required",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "anyOf": [
+                        {
+                          "const": "adminSettings.secondFactorRequired",
+                          "type": "string"
+                        },
+                        {
+                          "const": "adminSettings.secondFactorEnrolmentRequired",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.notFound",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 404,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unavailable",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 503,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          {
+            "status": 401,
+            "code": "unauthorized",
+            "key": "errors.unauthorized"
+          },
+          {
+            "status": 404,
+            "code": "not_found",
+            "key": "errors.not_found"
+          },
+          {
+            "status": 503,
+            "code": "unavailable",
+            "key": "errors.unavailable"
+          },
+          {
+            "status": 403,
+            "code": "forbidden",
+            "key": "errors.forbidden"
+          }
+        ]
+      }
+    },
     "/api/v1/teacher/courses": {
       "get": {
         "operationId": "teacher.courses.get",

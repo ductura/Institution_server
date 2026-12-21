@@ -444,7 +444,7 @@ describe("ci.yml", () => {
       "pnpm test:property": `matrix.leg == '${PROPERTY_LEG}'`,
       "pnpm test:equality": onStatic,
       "pnpm release:check": onStatic,
-      "pnpm contracts:breaking FETCH_HEAD": `github.event_name == 'pull_request' && ${onStatic}`,
+      "pnpm contracts:breaking --merge-parent": `github.event_name == 'pull_request' && ${onStatic}`,
       "docker build -f infra/web/Dockerfile -t ductura-web:ci .": onStatic,
       "docker build -f infra/web/Dockerfile --target test-server": onStatic,
       'pnpm test:unit "${FILES': `matrix.leg != '${STATIC_LEG}' && matrix.leg != '${PROPERTY_LEG}' && matrix.leg != '${DOCS_LEG}'`,
