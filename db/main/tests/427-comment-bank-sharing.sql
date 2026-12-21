@@ -159,7 +159,25 @@ SELECT is(pg_temp.share('vesna', 'NULL'), '', 'but can still clear it');
 UPDATE institution.course_member SET member_to = NULL
  WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('vesna');
 
--- 9. The table and the helpers are closed; removing the entry removes the counts.
+-- 9. Own and shared entries together are at most 200, own ones first.
+SAVEPOINT full_bank;
+SELECT is(pg_temp.share('vesna', '{k1}'), '', 'shared again');
+INSERT INTO collaboration.comment_template (institution_id, author_id, kind, body, created_at)
+SELECT pg_temp.id('fak_a'), pg_temp.id('marko'), 'q', 'M' || n, now() + interval '1 day' FROM generate_series(1, 198) AS n;
+SELECT is(pg_temp.ask('marko', $$ SELECT count(*) || ':' || count(*) FILTER (WHERE mine)
+                                    FROM collaboration.list_comment_templates() $$), '200:199', 'room for one shared entry');
+INSERT INTO collaboration.comment_template (institution_id, author_id, kind, body)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('marko'), 'q', 'M199');
+SELECT is(pg_temp.ask('marko', $$ SELECT count(*) || ':' || count(*) FILTER (WHERE mine)
+                                    FROM collaboration.list_comment_templates() $$), '200:200', 'no own entry is left out');
+SELECT is(pg_temp.ask('marko', $$ SELECT count(*) || ':' || count(l.template_id)
+                                    FROM collaboration.list_comment_template_usage() u
+                                    LEFT JOIN collaboration.list_comment_templates() l USING (template_id) $$),
+  '200:200', 'the counts are of the same entries');
+SELECT is(pg_temp.use('marko'), '4', 'a shared entry left out can still be used by its id');
+ROLLBACK TO SAVEPOINT full_bank;
+
+-- 10. The table and the helpers are closed; removing the entry removes the counts.
 SELECT is((SELECT relrowsecurity::text || relforcerowsecurity::text || ':' || pg_get_userbyid(relowner)
              FROM pg_class WHERE oid = 'collaboration.comment_template_use'::regclass),
   'truetrue:ductus_identity', 'forced RLS on the table of uses');

@@ -54,9 +54,9 @@ CREATE INDEX comment_template_shared_course_idx ON collaboration.comment_templat
   WHERE shared_course_id IS NOT NULL;
 
 -- The key a use refers to, so that it stays in the entry's institution.
--- squawk-ignore disallowed-unique-constraint
-ALTER TABLE collaboration.comment_template
-  ADD CONSTRAINT comment_template_id_institution_key UNIQUE (id, institution_id);
+-- The table is small (at most 200 rows per teacher), so the scan is short.
+-- squawk-ignore constraint-missing-not-valid, disallowed-unique-constraint
+ALTER TABLE collaboration.comment_template ADD CONSTRAINT comment_template_id_institution_key UNIQUE (id, institution_id);
 CREATE TABLE collaboration.comment_template_use (
   template_id uuid NOT NULL,
   institution_id uuid NOT NULL,
@@ -131,6 +131,9 @@ END
 $$;
 
 -- The caller's own entries first, oldest first, then the shared ones the same way.
+-- At most 200 together, the bound the published contract gives the list: an own
+-- entry is never left out (the limit on own entries is the same 200), and the
+-- newest shared ones are when there is no room for all.
 -- Recreated at once below with two more columns and the same grant; a return
 -- type cannot change in place. The web reads it through server/database alone.
 -- squawk-ignore ban-drop-function
@@ -151,7 +154,8 @@ BEGIN
        AND (t.author_id = actor.user_id
             OR (t.shared_course_id IS NOT NULL
                 AND collaboration.comment_template_is_shared(t.author_id, t.shared_course_id)))
-     ORDER BY t.author_id = actor.user_id DESC, t.created_at, t.id;
+     ORDER BY t.author_id = actor.user_id DESC, t.created_at, t.id
+     LIMIT 200;
 END
 $$;
 
@@ -212,7 +216,7 @@ BEGIN
 END
 $$;
 
--- The caller's own count for each entry the caller sees, most used first.
+-- The caller's own count for each entry list_comment_templates gives, most used first.
 CREATE OR REPLACE FUNCTION collaboration.list_comment_template_usage()
 RETURNS TABLE (template_id uuid, uses integer, last_used_minute timestamptz)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
@@ -223,16 +227,17 @@ BEGIN
   SELECT * INTO actor FROM institution.require_actor();
   RETURN QUERY
     SELECT seen.id, seen.uses, pg_catalog.date_trunc('minute', seen.used_at, 'UTC')
-      FROM (SELECT t.id, t.created_at, t.use_count AS uses, t.last_used_at AS used_at
-              FROM collaboration.comment_template t
-             WHERE t.author_id = actor.user_id AND t.institution_id = actor.institution_id
-            UNION ALL
-            SELECT t.id, t.created_at, coalesce(u.use_count, 0), u.last_used_at
+      FROM (SELECT t.id, t.created_at,
+                   CASE WHEN t.author_id = actor.user_id THEN t.use_count ELSE coalesce(u.use_count, 0) END AS uses,
+                   CASE WHEN t.author_id = actor.user_id THEN t.last_used_at ELSE u.last_used_at END AS used_at
               FROM collaboration.comment_template t
               LEFT JOIN collaboration.comment_template_use u ON u.template_id = t.id AND u.user_id = actor.user_id
-             WHERE t.author_id <> actor.user_id AND t.institution_id = actor.institution_id
-               AND t.shared_course_id IS NOT NULL
-               AND collaboration.comment_template_is_shared(t.author_id, t.shared_course_id)) seen
+             WHERE t.institution_id = actor.institution_id
+               AND (t.author_id = actor.user_id
+                    OR (t.shared_course_id IS NOT NULL
+                        AND collaboration.comment_template_is_shared(t.author_id, t.shared_course_id)))
+             ORDER BY t.author_id = actor.user_id DESC, t.created_at, t.id
+             LIMIT 200) seen
      ORDER BY seen.uses DESC, seen.used_at DESC NULLS LAST, seen.created_at, seen.id;
 END
 $$;
