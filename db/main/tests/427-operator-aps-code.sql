@@ -138,7 +138,7 @@ SELECT is(pg_temp.issue('ana', 'c0', 's0'), 'ZD403: not allowed', 'no code witho
 SELECT is(pg_temp.confirm('ana', '\x01', 2), 'true', 'Ana confirms again');
 
 -- 8b. Only a security key counts, and only for 15 minutes after it was used.
--- A TOTP row of the same session, with a later expiry, does not stand in.
+-- A fresh TOTP row of the same session, with a later expiry, does not stand in.
 SELECT ok(pg_temp.issue('ana', 'c9', 's9') ~ '^[0-9]{4}-', 'a code while the key confirmation is fresh');
 CREATE TEMP TABLE ana_session AS
   SELECT session_id FROM identity.operator_aps_code WHERE code_hash = sha256(convert_to('c9', 'UTF8'));
@@ -146,7 +146,7 @@ UPDATE identity.session_webauthn_confirmation SET confirmed_at = clock_timestamp
   expires_at = clock_timestamp() - interval '2 minutes'
  WHERE session_id = (SELECT session_id FROM ana_session) AND factor_kind = 'webauthn';
 INSERT INTO identity.session_webauthn_confirmation (session_id, institution_id, credential_id, factor_kind, confirmed_at, expires_at)
-SELECT a.session_id, pg_temp.id('fak_a'), c.id, 'totp', clock_timestamp() - interval '20 minutes', clock_timestamp() + interval '1 hour'
+SELECT a.session_id, pg_temp.id('fak_a'), c.id, 'totp', clock_timestamp() - interval '1 minute', clock_timestamp() + interval '1 hour'
   FROM ana_session a, identity.webauthn_credential c WHERE c.credential_id = '\x01';
 SELECT is(pg_temp.issue('ana', 'c0', 's0'), 'ZD403: not allowed', 'a TOTP confirmation issues no code');
 SELECT is(pg_temp.redeem('c9', 's9'), 'none', 'nor does it keep a code alive after the key confirmation ended');
@@ -166,9 +166,33 @@ UPDATE identity.session_webauthn_confirmation SET confirmed_at = clock_timestamp
   expires_at = clock_timestamp() + interval '50 seconds'
  WHERE session_id = (SELECT session_id FROM ana_session) AND factor_kind = 'webauthn';
 SELECT ok(pg_temp.issue('ana', 'c11', 's11') ~ '^[0-9]{4}-', 'a key confirmation of 14 minutes still issues a code');
+SELECT ok(c.expires_at = f.expires_at AND c.expires_at < c.issued_at + interval '60 seconds',
+  'a code issued in the last minute of the confirmation ends with it')
+  FROM identity.operator_aps_code c JOIN identity.session_webauthn_confirmation f ON f.session_id = c.session_id
+ WHERE c.code_hash = sha256(convert_to('c11', 'UTF8'));
 SELECT is(pg_temp.redeem('c11', 's11'), pg_temp.id('ana')::text, 'and the code is redeemed');
 ALTER TABLE identity.session_webauthn_confirmation ADD CONSTRAINT session_webauthn_confirmation_check CHECK (
   expires_at > confirmed_at AND (factor_kind = 'totp' OR expires_at <= confirmed_at + interval '15 minutes'));
+
+-- 8c. A security key revoked after the confirmation.
+SELECT ok(pg_temp.issue('ana', 'c12', 's12') ~ '^[0-9]{4}-', 'a code before the key is revoked');
+UPDATE identity.webauthn_credential SET revoked_at = clock_timestamp() WHERE credential_id = '\x01';
+SELECT is(pg_temp.redeem('c12', 's12'), 'none', 'the code of a revoked key is refused');
+SELECT is(pg_temp.issue('ana', 'c0', 's0'), 'ZD403: not allowed', 'a revoked key issues no code');
+UPDATE identity.webauthn_credential SET revoked_at = NULL WHERE credential_id = '\x01';
+
+-- 8d. A session that goes idle or expires between issue and redemption.
+CREATE TEMP TABLE ana_times AS
+  SELECT s.id, s.created_at, s.last_seen_at, s.expires_at FROM identity.session s JOIN ana_session a ON a.session_id = s.id;
+SELECT ok(pg_temp.issue('ana', 'c13', 's13') ~ '^[0-9]{4}-', 'a code before the session goes idle');
+UPDATE identity.session SET created_at = clock_timestamp() - interval '3 hours', last_seen_at = clock_timestamp() - interval '2 hours'
+ WHERE id = (SELECT id FROM ana_times);
+SELECT is(pg_temp.redeem('c13', 's13'), 'none', 'the code of an idle session is refused');
+UPDATE identity.session s SET created_at = t.created_at, last_seen_at = t.last_seen_at FROM ana_times t WHERE s.id = t.id;
+SELECT ok(pg_temp.issue('ana', 'c14', 's14') ~ '^[0-9]{4}-', 'a code before the session expires');
+UPDATE identity.session SET expires_at = clock_timestamp() WHERE id = (SELECT id FROM ana_times);
+SELECT is(pg_temp.redeem('c14', 's14'), 'none', 'the code of an expired session is refused');
+UPDATE identity.session s SET expires_at = t.expires_at FROM ana_times t WHERE s.id = t.id;
 
 -- 9. A revoked operator.
 SELECT ok(pg_temp.issue('ana', 'c5', 's5') ~ '^[0-9]{4}-', 'a fifth code');
@@ -192,9 +216,9 @@ SELECT is(pg_temp.redeem('c7', 's7'), 'none', 'the code of a closed session is r
 -- 12. Another institution's operator, and the trail.
 SELECT ok(pg_temp.issue('tomo', 'c8', 's8') ~ '^[0-9]{4}-', 'the operator of fak-b gets a code');
 SELECT is(pg_temp.redeem('c8', 's8'), pg_temp.id('tomo')::text, 'and redeems it');
-SELECT is(pg_temp.signins('ana', 'succeeded'), 12, 'ten issues and two redemptions of Ana succeeded');
-SELECT is(pg_temp.signins('ana', 'refused'), 10, 'Ana''s refused redemptions: spent twice, state, expiry, confirmation, TOTP, 15 minutes, revoked, administrator, logout');
-SELECT is(pg_temp.signins('tomo', 'succeeded'), 2, 'Tomo: one issue, one redemption');
+SELECT is(pg_temp.signins('ana', 'succeeded'), 2, 'Ana: two redemptions succeeded, an issued code alone is no sign-in');
+SELECT is(pg_temp.signins('ana', 'refused'), 13, 'Ana''s refused redemptions: spent twice, state, expiry, confirmation, TOTP, 15 minutes, revoked key, idle and expired session, revoked operator, administrator, logout');
+SELECT is(pg_temp.signins('tomo', 'succeeded'), 1, 'Tomo: one redemption');
 SELECT is((SELECT count(*)::integer FROM audit.operator_action_log
             WHERE action = 'sign_in' AND institution_id IS NULL AND operator_id NOT IN (pg_temp.id('ana'), pg_temp.id('tomo'))), 0,
   'refused issues and unknown codes leave no row');

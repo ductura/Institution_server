@@ -15,8 +15,8 @@
 --                       listed operator of that account and institution,
 --                       never an application administrator (ZD403), and a
 --                       WebAuthn confirmation of this exact session in force
---                       (ZD403). Returns the code's expiry and records one
---                       operator action (sign_in, succeeded).
+--                       (ZD403). Returns the code's expiry. Records nothing:
+--                       a code is no sign-in until it is redeemed.
 --   identity.operator_aps_code_redeem(code_hash, state_hash)  the
 --                       authentication pool, for the server-to-server
 --                       exchange. One statement marks the code used; the
@@ -125,8 +125,7 @@ BEGIN
     (code_hash, state_hash, user_id, institution_id, session_id, issued_at, expires_at)
   VALUES (p_code_hash, p_state_hash, v_session.user_id, v_session.institution_id, v_session.id,
           v_now, v_expires);
-  INSERT INTO audit.operator_action_log (operator_id, action, institution_id, outcome)
-  VALUES (v_session.user_id, 'sign_in', NULL, 'succeeded');
+  -- No trail row here: a code is no sign-in until the application redeems it.
   RETURN pg_catalog.date_trunc('milliseconds', v_expires);
 END
 $$;
