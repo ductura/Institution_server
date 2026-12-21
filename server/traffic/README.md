@@ -38,6 +38,7 @@ Ograničenje broja zahtjeva (`rate-limit.ts`, ugovor Ductus#1836 c.6908215789, p
 - Token bucket po IP-u (iz `clientIpOf`; bez adrese jedan zajednički bucket) i po korisniku (SHA-256 tokena sesije; sesija se ne razrješava). Token čita funkcija `sessionTokenOf` koju daje `http` (`sessionTokenFromCookie` iz `session`), pa limiter i sesija uvijek čitaju isti kolačić. Bez tokena (ili kad funkcija baci) samo bucket po IP-u.
 - Razredi: `login` (`GET`/`HEAD` `/api/v1/auth/login` i `/api/v1/auth/callback`; samo po IP-u), `enroll` (`POST /api/v1/institution/enrollments` i `POST /api/v1/student/enrollments`, staze iz ugovora ruta `institution.enrollments.post` i `student.enrollments.post`; DAN-853-1a, SRV-ENROLL-KLASA), `save` (`POST /api/v1/evidence/commit`) i `default`. Razred je iz metode i točne staze bez upita; svaki drugi oblik staze je `default`.
 - Granica je broj zahtjeva u minuti: bucket ih drži toliko i dopunjuje ih kroz minutu. Zadano (`DEFAULT_RATE_LIMITS`, katalog postavki S-1J-f): login 30 po IP-u; upis 300 po IP-u (zaštita od poplave, dovoljna za učionicu iza istog NAT-a) i 10 po korisniku (zaštita od pogađanja koda); spremanje 1200 i 120; ostalo 3000 i 300. Granica izvan 1 do 100 000 zaustavlja pokretanje.
+- `limits` može biti i funkcija (ARH-S5g): limiter je pita pri svakom zahtjevu, pa nova granica vrijedi odmah i za već brojenu adresu. Kad funkcija baci ili vrati nevaljanu granicu, ostaju zadnje valjane. Granice iz postavki daje `http` (`server/http/rate-limit/live-limits.ts`).
 - Zahtjev prolazi samo kad svaki bucket koji dira ima token, i tek tada se tokeni uzimaju: odbijen zahtjev ne troši ništa. `retryAfter` su cijele sekunde (1 do 60) do trenutka kad svi kratki bucketi imaju token, pa ponovljeni zahtjev nakon njega prolazi.
 - Sat se ubrizgava; sat koji ide unatrag ne dodaje tokene. Najviše 50 000 bucketa ukupno; preko toga odlazi najdulje nekorišten (i odbijen zahtjev računa se kao korištenje).
 - Odluka nosi samo razred, vrstu bucketa i `retryAfter`, nikad IP, kolačić ni hash. 429 i zapis `traffic.rate_limited` piše `http` (DAN-814 b).
@@ -84,7 +85,7 @@ Brojači ograničenja, brojači metrike prometa i zbrojevi prometa po minuti u m
 - `createTrafficTally` i tipovi `TrafficTally`, `TrafficSample`, `TrafficMetric`: izvor metrike iz zapisa prometa (`traffic-tally.ts`);
 - `createTrafficSummary`, `MAX_WINDOW_MINUTES`, `MAX_ENTRIES`, `TRAFFIC_SUMMARY_ERROR_CODES` i tipovi: zbrojevi prometa po ruti, statusu i prozoru (`traffic-summary.ts`);
 - `parseAllowedNetworks`, `networkAllows`, `isOpsPath`, `NO_ALLOWED_NETWORKS`, `MAX_ALLOWED_NETWORKS`, `MAX_ALLOWED_NETWORKS_LENGTH`, `AllowedNetworks`: IP prava, korak 3 (`ip-rules.ts`);
-- `createRateLimiter`, `checkRateLimits`, `DEFAULT_RATE_LIMITS`, `RATE_LIMIT_CLASSES` i tipovi: ograničenje broja zahtjeva, korak 4 (`rate-limit.ts`).
+- `createRateLimiter`, `checkRateLimits`, `DEFAULT_RATE_LIMITS`, `MIN_LIMIT`, `MAX_LIMIT`, `RATE_LIMIT_CLASSES` i tipovi: ograničenje broja zahtjeva, korak 4 (`rate-limit.ts`).
 
 ## Što ne smije uvoziti
 

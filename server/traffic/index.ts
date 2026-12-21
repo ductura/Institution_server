@@ -34,6 +34,8 @@ export {
   classOf,
   createRateLimiter,
   DEFAULT_RATE_LIMITS,
+  MAX_LIMIT,
+  MIN_LIMIT,
   RATE_LIMIT_CLASSES,
   type ClassLimits,
   type RateLimitClass,

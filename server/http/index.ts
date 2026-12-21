@@ -554,6 +554,7 @@ export {
   createAccountRateLimiter,
   createAddressRateLimiter,
   createEgressRateLimiter,
+  createLiveRateLimits,
   readRateLimitConfig,
 } from "./rate-limit/index.ts";
 export {

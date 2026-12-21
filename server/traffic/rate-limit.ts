@@ -141,7 +141,12 @@ function createStore(maxBuckets: number) {
 }
 
 export type RateLimiterOptions = {
-  readonly limits?: RateLimits;
+  /**
+   * Fixed limits, or a function read on every check (ARH-S5g: limits that
+   * change while the server runs). Limits outside the bounds refuse to start;
+   * a later answer outside them, or a throw, leaves the last valid ones.
+   */
+  readonly limits?: RateLimits | (() => RateLimits);
   /** Milliseconds; Date.now unless a test moves the clock. */
   readonly now?: () => number;
   /**
@@ -159,8 +164,24 @@ export function createRateLimiter(options: RateLimiterOptions): RateLimiter & {
   /** Buckets held, for the bound test (N5). */
   readonly size: () => number;
 } {
-  const limits = checkRateLimits(options.limits ?? DEFAULT_RATE_LIMITS);
-  if (limits === null) throw new Error("rate limits outside their bounds");
+  const source = options.limits ?? DEFAULT_RATE_LIMITS;
+  let seen = typeof source === "function" ? source() : source;
+  const initial = checkRateLimits(seen);
+  if (initial === null) throw new Error("rate limits outside their bounds");
+  let limits = initial;
+  const limitsNow = (): RateLimits => {
+    if (typeof source !== "function") return limits;
+    try {
+      const next = source();
+      if (next !== seen) {
+        limits = checkRateLimits(next) ?? limits;
+        seen = next;
+      }
+    } catch {
+      // The last valid limits stay in force.
+    }
+    return limits;
+  };
   const maxBuckets = options.maxBuckets ?? DEFAULT_MAX_BUCKETS;
   if (!Number.isInteger(maxBuckets) || maxBuckets < 1) throw new Error("maxBuckets must be >= 1");
   const now = options.now ?? Date.now;
@@ -192,7 +213,7 @@ export function createRateLimiter(options: RateLimiterOptions): RateLimiter & {
       const at = Number.isFinite(t) ? t : 0;
 
       const limitClass = classOf(request.method, request.url);
-      const own = limits[limitClass];
+      const own = limitsNow()[limitClass];
       const keys: Key[] = [
         {
           kind: "per_address",

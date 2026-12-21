@@ -15,6 +15,7 @@ import {
 } from "./institution-policy.ts";
 
 export { readRateLimitConfig } from "./config.ts";
+export { createLiveRateLimits } from "./live-limits.ts";
 export {
   createInstitutionPolicy,
   EGRESS_POLICY_VARIABLE,
@@ -28,14 +29,17 @@ export {
 const WINDOW_MS = 60_000;
 const MAX_WINDOWS = 50_000;
 
+/** Fixed limits, or the limits in force at the time of a request (ARH-S5g). */
+type RateLimitSource = RateLimits | (() => RateLimits);
+
 /** The existing early IP check, with account limits enforced on matched routes. */
-export function createAddressRateLimiter(limits: RateLimits, now = Date.now) {
+export function createAddressRateLimiter(limits: RateLimitSource, now = Date.now) {
   return createRateLimiter({ limits, now, sessionTokenOf: () => undefined });
 }
 
 /** The early check with the institution egress policy (SRV-NAT-POLITIKA) around the base one. */
 export function createEgressRateLimiter(
-  limits: RateLimits,
+  limits: RateLimitSource,
   egress: EgressPolicy,
   now = Date.now,
 ): InstitutionPolicy {
@@ -46,7 +50,7 @@ type AccountWindow = { readonly expiresAt: number; count: number };
 
 /** Uses the router's operation ID so path parameters and query strings share a quota. */
 export function createAccountRateLimiter(
-  limits: RateLimits,
+  limits: RateLimitSource,
   actors: ActorReader,
   now = () => performance.now(),
   policy?: InstitutionPolicy,
@@ -94,8 +98,11 @@ export function createAccountRateLimiter(
 
   function limitRoute(route: Route): Route {
     const { contract, handle } = route;
-    const limit = limits[classOf(contract.method, contract.path)].perAccount;
-    const checksSession = needsIdleCheck(contract) && limit !== null;
+    const limitClass = classOf(contract.method, contract.path);
+    const limitNow = () =>
+      (typeof limits === "function" ? limits() : limits)[limitClass].perAccount;
+    // Whether a class counts accounts never changes, only how many requests it allows.
+    const checksSession = needsIdleCheck(contract) && limitNow() !== null;
     if (!checksSession && policy?.enabled !== true) return route;
     const submissionLimit = accountSubmissionLimit(contract.id);
     return {
@@ -115,7 +122,9 @@ export function createAccountRateLimiter(
           // Synchronous after identity lookup, including under concurrent requests:
           // every account quota is checked, then the profile, and only then is
           // anything taken, so a refusal costs the account nothing.
-          const quotas: (readonly [string, number])[] = [[`${contract.id} ${actor.scope}`, limit]];
+          const limit = limitNow();
+          const quotas: (readonly [string, number])[] = [];
+          if (limit !== null) quotas.push([`${contract.id} ${actor.scope}`, limit]);
           // v1 and v2 of the submission share one policy quota per account.
           if (deferred && submissionLimit !== null)
             quotas.push([`policy ${submissionLimit.kind} ${actor.scope}`, submissionLimit.limit]);
