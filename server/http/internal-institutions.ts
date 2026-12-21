@@ -1,10 +1,18 @@
 // Provisioning of an institution instance (contract Ductus#2028 c.6993786629
-// §2, slot w1111a): Aplication_server sends an institution to this server,
-// server to server; the browser never does (the edge proxy forwards only
-// /api/v1/* here).
+// §2, slot w1111a; version 2 of ARH-B5): Aplication_server sends an
+// institution to this server, server to server, on behalf of an operator; the
+// browser never does (the edge proxy forwards only /api/v1/* here).
+//
+// Version 2: the body names the operator (operatorSubject, the account id of
+// an operator in force) and the operator's request reference (requestRef), and
+// the institution is made by the same domain function as on /api/v1/ops
+// (identity.create_institution): the same validation, the same log row in
+// audit.institution_onboarding_event, with source 'aps'. An operatorSubject
+// without an operator row in force is 403 {greska: "nije_operater"}.
 //
 //   POST /internal/v1/institutions          201 created, 200 the same data again,
-//                                           409 {greska}, 400 {greska, polje}, 401
+//                                           409 {greska}, 400 {greska, polje},
+//                                           403 {greska}, 401
 //   GET  /internal/v1/institutions/{slug}   200 the instance, 404, 401
 //
 // Authorization: Bearer DUCTURA_PROVISIONING_TOKEN, a shared secret of at
@@ -22,8 +30,9 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { Type } from "@sinclair/typebox";
+import { Value } from "@sinclair/typebox/value";
 
-import { FALLBACK, type ErrorSpec, type RouteContract } from "../contracts/index.ts";
+import { FALLBACK, RequestRef, type ErrorSpec, type RouteContract } from "../contracts/index.ts";
 import {
   institutionProvisioning,
   type InstitutionProvisioning,
@@ -50,7 +59,17 @@ export const PROVISIONING_BODY_TIMEOUT_MS = 5_000;
 export const MAX_SEATS = 1_000_000;
 
 const SEAT_ROLES = ["student", "teacher", "network_engineer", "institution_admin"] as const;
-const FIELDS = ["slug", "displayName", "aaiHomeOrg", "oidcIssuer", "seats"] as const;
+const FIELDS = [
+  "slug",
+  "displayName",
+  "aaiHomeOrg",
+  "oidcIssuer",
+  "seats",
+  "operatorSubject",
+  "requestRef",
+] as const;
+/** An account id as the database writes it: a lower-case uuid. */
+const SUBJECT_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 /** The `identity.institution.slug` CHECK, matched exactly. */
 const SLUG_RE = /^[a-z0-9-]{2,32}$/u;
 /** The `identity.institution.aai_home_org` CHECK: a lower-case DNS name with a dot. */
@@ -90,7 +109,7 @@ export const INTERNAL_INSTITUTIONS_POST: RouteContract = {
   id: "internal.institutions.post",
   method: "POST",
   path: "/internal/v1/institutions",
-  inventory: "Ductus#2028 c.6993786629 §2",
+  inventory: "Ductus#2028 c.6993786629 §2 v2 (ARH-B5)",
   access: "anyone",
   summary: "Aplication_server provisions an institution instance (bearer token, server to server).",
   request: { contentType: "application/json", maxBodyBytes: PROVISIONING_MAX_BODY_BYTES },
@@ -101,6 +120,7 @@ export const INTERNAL_INSTITUTIONS_POST: RouteContract = {
   errors: [
     refusal(400, "neispravan_unos", true),
     bare(401, "unauthorized"),
+    refusal(403, "nije_operater"),
     refusal(409, "slug_zauzet"),
     refusal(409, "domena_zauzeta"),
     bare(503, "unavailable"),
@@ -220,9 +240,26 @@ export function checkProvisionBody(parsed: unknown): Checked {
     }
     counts[role] = count as number;
   }
+  const operatorSubject = own(parsed, "operatorSubject");
+  if (typeof operatorSubject !== "string" || !SUBJECT_RE.test(operatorSubject)) {
+    return { ok: false, polje: "operatorSubject" };
+  }
+  // The validator of /api/v1/ops; the database's is_plain_label is the rest.
+  const requestRef = own(parsed, "requestRef");
+  if (typeof requestRef !== "string" || !Value.Check(RequestRef, requestRef)) {
+    return { ok: false, polje: "requestRef" };
+  }
   return {
     ok: true,
-    value: { slug, displayName, aaiHomeOrg, oidcIssuer, seats: counts as InstitutionSeats },
+    value: {
+      operatorSubject,
+      slug,
+      displayName,
+      aaiHomeOrg,
+      oidcIssuer,
+      seats: counts as InstitutionSeats,
+      requestRef,
+    },
   };
 }
 
@@ -303,10 +340,15 @@ export function createInternalInstitutionRoutes(options: InternalInstitutionRout
             return sendInternalRefusal(response, contract, 409, { greska: "slug_zauzet" });
           case "domain_taken":
             return sendInternalRefusal(response, contract, 409, { greska: "domena_zauzeta" });
+          case "invalid_request":
+            return invalid("requestRef");
           case "invalid":
             // Every field but the display name passed the column rules above;
-            // is_plain_label is the one rule only the database holds.
+            // is_plain_label is the one rule only the database holds (the
+            // request reference has its own outcome).
             return invalid("displayName");
+          case "forbidden":
+            return sendInternalRefusal(response, contract, 403, { greska: "nije_operater" });
         }
       } catch (error) {
         reportServerError("route", error, requestIdOf(response), contract.id);

@@ -353,5 +353,46 @@ SELECT throws_ok($$ INSERT INTO audit.institution_onboarding_event (institution_
                     VALUES (pg_temp.id('fak_a'), 'created', pg_temp.id('lea'), 'DEMO-A-3', pg_temp.id('iva')) $$,
   '23514', NULL, 'nor another kind with one');
 
+-- 11. ARH-B5: one domain function, two entries. The session route writes
+-- source 'ops', the internal route (ductus_auth, on behalf of a named
+-- operator) 'aps'; only a creation may come from 'aps'.
+SELECT is((SELECT string_agg(DISTINCT e.source, ',') FROM audit.institution_onboarding_event e),
+  'ops', 'every row written through /api/v1/ops has source ops');
+SELECT throws_ok($$ INSERT INTO audit.institution_onboarding_event (institution_id, kind, operator_id, request_ref, source)
+                    VALUES (pg_temp.id('fak_a'), 'created', pg_temp.id('lea'), 'DEMO-A-4', 'srv') $$,
+  '23514', NULL, 'a source outside ops and aps never reaches the log');
+SELECT throws_ok($$ INSERT INTO audit.institution_onboarding_event (institution_id, kind, operator_id, request_ref, user_id, source)
+                    VALUES (pg_temp.id('fak_a'), 'admin_appointed', pg_temp.id('lea'), 'DEMO-A-4', pg_temp.id('iva'), 'aps') $$,
+  '23514', NULL, 'the internal route only creates');
+SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution({lea}::uuid, 'demo-aps', 'Demo APS ustanova', 'demo-aps.invalid', 'https://idp.demo-aps.invalid', 3, 3, 1, 1, 'DEMO-APS-1') a$$),
+  'created', 'the internal route creates for the operator in force');
+SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution({lea}::uuid, 'demo-aps', 'Demo APS ustanova', 'demo-aps.invalid', 'https://idp.demo-aps.invalid', 3, 3, 1, 1, 'DEMO-APS-2') a$$),
+  'existing', 'the same call again: existing');
+SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution({lea}::uuid, 'demo-aps-2', 'Demo APS ustanova', 'demo-aps-2.invalid', 'https://idp.demo-aps-2.invalid', 3, 3, 1, 1, E'DEMO\u202eAPS') a$$),
+  'invalid_request', 'a request reference the log refuses is the outcome invalid_request');
+SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution({iva}::uuid, 'demo-aps-3', 'Demo APS ustanova', 'demo-aps-3.invalid', 'https://idp.demo-aps-3.invalid', 3, 3, 1, 1, 'DEMO-APS-3') a$$),
+  'ZD403: forbidden', 'a person who is no operator creates nothing');
+SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution(NULL::uuid, 'demo-aps-3', 'Demo APS ustanova', 'demo-aps-3.invalid', 'https://idp.demo-aps-3.invalid', 3, 3, 1, 1, 'DEMO-APS-3') a$$),
+  'ZD403: forbidden', 'nor does a missing operator');
+UPDATE identity.platform_operator SET revoked_at = now() WHERE user_id = pg_temp.id('lea');
+SELECT is(pg_temp.ask_as('ductus_auth', 'anon', $$SELECT a.outcome FROM identity.aps_create_institution({lea}::uuid, 'demo-aps-3', 'Demo APS ustanova', 'demo-aps-3.invalid', 'https://idp.demo-aps-3.invalid', 3, 3, 1, 1, 'DEMO-APS-3') a$$),
+  'ZD403: forbidden', 'nor does a revoked operator');
+UPDATE identity.platform_operator SET revoked_at = NULL WHERE user_id = pg_temp.id('lea');
+SELECT is((SELECT e.source || ' ' || e.request_ref || ' ' || (e.operator_id = pg_temp.id('lea'))::text
+             FROM audit.institution_onboarding_event e WHERE e.institution_id = pg_temp.inst('demo-aps')),
+  'aps DEMO-APS-1 true', 'one log row of the internal creation, with its source, request and operator');
+SELECT is((SELECT count(*) FROM identity.institution WHERE slug IN ('demo-aps-2', 'demo-aps-3')), 0::bigint,
+  'the refused internal calls created nothing');
+SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.operator_institution_onboarding(100) o
+                                 WHERE o.request_ref = 'DEMO-APS-1' $$),
+  '1', 'the operator reads the internal creation in the same log');
+SELECT ok(NOT has_function_privilege('ductus_auth',
+            'identity.provision_institution(text,text,text,text,integer,integer,integer,integer)', 'EXECUTE')
+          AND NOT has_function_privilege('ductus_auth',
+            'identity.create_institution(uuid,text,text,text,text,integer,integer,integer,integer,text,text)', 'EXECUTE')
+          AND has_function_privilege('ductus_auth',
+            'identity.aps_create_institution(uuid,text,text,text,text,integer,integer,integer,integer,text)', 'EXECUTE'),
+  'ductus_auth reaches the register only through the internal entry');
+
 SELECT * FROM finish();
 ROLLBACK;

@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { request as httpRequest } from "node:http";
 
 import pg from "pg";
@@ -37,13 +37,18 @@ const TOKEN = randomBytes(32).toString("base64url");
 const password = randomBytes(24).toString("hex");
 const suffix = randomBytes(4).toString("hex");
 const ISSUER = `http://idp-${suffix}.example.invalid:8090`;
+const OPERATOR = randomUUID();
+const OPERATOR_HOME = randomUUID();
 const BODY = {
+  operatorSubject: OPERATOR,
   slug: `it-prov-${suffix}`,
   displayName: "Fakultet za provjeru (test)",
   aaiHomeOrg: `prov-${suffix}.example`,
   oidcIssuer: ISSUER,
   seats: { student: 200, teacher: 50, network_engineer: 3, institution_admin: 1 },
+  requestRef: "SINTETICKI-ZAHTJEV-1",
 };
+const STORED = (({ operatorSubject: _o, requestRef: _r, ...rest }) => rest)(BODY);
 const SESSION = randomBytes(32).toString("base64url");
 
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 1 });
@@ -70,6 +75,20 @@ async function makeLogin(login: string, group: string): Promise<void> {
 }
 
 beforeAll(async () => {
+  // A synthetic infrastructure operator in force, in its own home institution.
+  await admin.query("INSERT INTO identity.institution (id,slug,aai_home_org) VALUES ($1,$2,$3)", [
+    OPERATOR_HOME,
+    `it-prov-ops-${suffix}`,
+    `prov-ops-${suffix}.example`,
+  ]);
+  await admin.query(
+    "INSERT INTO identity.user_account (id,institution_id,oidc_issuer,oidc_subject,hr_edu_person_unique_id) VALUES ($1,$2,$3,$4,$5)",
+    [OPERATOR, OPERATOR_HOME, `${ISSUER}/ops`, `ops-${suffix}`, `ops@prov-ops-${suffix}.example`],
+  );
+  await admin.query(
+    "INSERT INTO identity.platform_operator (user_id,institution_id) VALUES ($1,$2)",
+    [OPERATOR, OPERATOR_HOME],
+  );
   await makeLogin(AUTH_LOGIN, "ductus_auth");
   await makeLogin(APP_LOGIN, "ductus_app");
   auth = loginPool(AUTH_LOGIN);
@@ -95,14 +114,23 @@ beforeAll(async () => {
 afterAll(async () => {
   await server?.close();
   for (const pool of pools) await pool.end();
+  const cleaner = await admin.connect();
   try {
-    const slugs = [BODY.slug, `${BODY.slug}-b`];
+    await cleaner.query("BEGIN");
+    // The trail and the operator registry refuse deletes; replica skips those triggers.
+    await cleaner.query("SET LOCAL session_replication_role=replica");
+    const slugs = [BODY.slug, `${BODY.slug}-b`, `it-prov-ops-${suffix}`];
     const ids = (
-      await admin.query<{ id: string }>(
+      await cleaner.query<{ id: string }>(
         "SELECT id FROM identity.institution WHERE slug = ANY ($1)",
         [slugs],
       )
     ).rows.map((row) => row.id);
+    await cleaner.query(
+      "DELETE FROM audit.institution_onboarding_event WHERE institution_id = ANY ($1)",
+      [ids],
+    );
+    await cleaner.query("DELETE FROM identity.platform_operator WHERE user_id = $1", [OPERATOR]);
     for (const table of [
       "identity.session",
       "identity.person_name",
@@ -111,10 +139,12 @@ afterAll(async () => {
       "identity.institution_issuer",
       "institution.institution_settings",
     ]) {
-      await admin.query(`DELETE FROM ${table} WHERE institution_id = ANY ($1)`, [ids]);
+      await cleaner.query(`DELETE FROM ${table} WHERE institution_id = ANY ($1)`, [ids]);
     }
-    await admin.query("DELETE FROM identity.institution WHERE id = ANY ($1)", [ids]);
+    await cleaner.query("DELETE FROM identity.institution WHERE id = ANY ($1)", [ids]);
+    await cleaner.query("COMMIT");
   } finally {
+    cleaner.release();
     await admin.query(`DROP ROLE IF EXISTS ${AUTH_LOGIN}`);
     await admin.query(`DROP ROLE IF EXISTS ${APP_LOGIN}`);
     await admin.end();
@@ -165,6 +195,16 @@ describe("provisioning of an institution instance on PostgreSQL", () => {
     ).toEqual(BODY.seats);
   });
 
+  it("one trail row names the operator, the request and source aps (ARH-B5)", async () => {
+    const trail = await admin.query(
+      `SELECT kind, operator_id AS "operatorId", request_ref AS "requestRef", source FROM audit.institution_onboarding_event WHERE institution_id = $1`,
+      [institutionId],
+    );
+    expect(trail.rows).toEqual([
+      { kind: "created", operatorId: OPERATOR, requestRef: BODY.requestRef, source: "aps" },
+    ]);
+  });
+
   it("200 with the same id for the same data, also when sent at the same time", async () => {
     const answers = await Promise.all([provision(BODY), provision(BODY), provision(BODY)]);
     for (const answer of answers) {
@@ -184,6 +224,42 @@ describe("provisioning of an institution instance on PostgreSQL", () => {
     expect(left.rowCount).toBe(0);
   });
 
+  it("403 nije_operater for a subject that is no operator in force, with nothing written", async () => {
+    const other = { ...BODY, slug: `${BODY.slug}-b`, aaiHomeOrg: `b-${BODY.aaiHomeOrg}` };
+    let answer = await provision({ ...other, operatorSubject: randomUUID() });
+    expect([answer.status, json(answer)]).toEqual([403, { greska: "nije_operater" }]);
+    await admin.query(
+      "UPDATE identity.platform_operator SET revoked_at = clock_timestamp() WHERE user_id = $1",
+      [OPERATOR],
+    );
+    try {
+      answer = await provision(other);
+      expect([answer.status, json(answer)]).toEqual([403, { greska: "nije_operater" }]);
+    } finally {
+      await admin.query(
+        "UPDATE identity.platform_operator SET revoked_at = NULL WHERE user_id = $1",
+        [OPERATOR],
+      );
+    }
+    const left = await admin.query("SELECT 1 FROM identity.institution WHERE slug = $1", [
+      other.slug,
+    ]);
+    expect(left.rowCount).toBe(0);
+  });
+
+  it("400 for a request reference the database refuses (is_plain_label), with nothing written", async () => {
+    const answer = await provision({
+      ...BODY,
+      slug: `${BODY.slug}-b`,
+      aaiHomeOrg: `b-${BODY.aaiHomeOrg}`,
+      requestRef: "ZAHTJEV‮1",
+    });
+    expect([answer.status, json(answer)]).toEqual([
+      400,
+      { greska: "neispravan_unos", polje: "requestRef" },
+    ]);
+  });
+
   it("400 for a display name the database refuses (is_plain_label), with nothing written", async () => {
     const answer = await provision({
       ...BODY,
@@ -201,7 +277,7 @@ describe("provisioning of an institution instance on PostgreSQL", () => {
     let answer = await send("GET", `/internal/v1/institutions/${BODY.slug}`, bearer);
     expect([answer.status, json(answer)]).toEqual([
       200,
-      { institutionId, ...BODY, status: "aktivna" },
+      { institutionId, ...STORED, status: "aktivna" },
     ]);
     answer = await send("GET", `/internal/v1/institutions/${BODY.slug}-nema`, bearer);
     expect(answer.status).toBe(404);

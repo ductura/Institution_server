@@ -21,12 +21,15 @@ import { type Running, startServer } from "./start.ts";
 const TOKEN = "izmisljeni-token-za-provisioning-0123456789abcdef";
 const ORIGIN = "https://ductura.example.invalid";
 const PATH = "/internal/v1/institutions";
+const OPERATOR = "00000000-0000-4000-8000-00000000b001";
 const BODY = {
+  operatorSubject: OPERATOR,
   slug: "fpzg-test",
   displayName: "Fakultet (test)",
   aaiHomeOrg: "fpzg-test.example",
   oidcIssuer: "http://localhost:8090",
   seats: { student: 200, teacher: 50, network_engineer: 3, institution_admin: 1 },
+  requestRef: "TEST-ZAHTJEV-1",
 };
 const ID = "00000000-0000-4000-8000-00000000a001";
 const INSTANCE: ProvisionedInstitution = {
@@ -146,8 +149,40 @@ describe("POST /internal/v1/institutions", () => {
     ]);
   });
 
+  it("403 nije_operater when the subject is no operator in force (ARH-B5)", async () => {
+    await start();
+    outcome = async () => ({ outcome: "forbidden" });
+    const answer = await post(BODY);
+    expect([answer.status, json(answer)]).toEqual([403, { greska: "nije_operater" }]);
+  });
+
+  it("400 requestRef for a request reference only the database refuses", async () => {
+    await start();
+    outcome = async () => ({ outcome: "invalid_request" });
+    const answer = await post(BODY);
+    expect([answer.status, json(answer)]).toEqual([
+      400,
+      { greska: "neispravan_unos", polje: "requestRef" },
+    ]);
+  });
+
   it.each([
     ["an unknown field", { ...BODY, extra: 1 }, "extra"],
+    ["a missing operator", { ...BODY, operatorSubject: undefined }, "operatorSubject"],
+    ["an operator that is no uuid", { ...BODY, operatorSubject: "lea" }, "operatorSubject"],
+    [
+      "an upper-case operator uuid",
+      { ...BODY, operatorSubject: OPERATOR.replace("b001", "B001") },
+      "operatorSubject",
+    ],
+    ["a missing request reference", { ...BODY, requestRef: undefined }, "requestRef"],
+    ["an empty request reference", { ...BODY, requestRef: "" }, "requestRef"],
+    [
+      "a request reference with an outer space",
+      { ...BODY, requestRef: " ZAHTJEV-1" },
+      "requestRef",
+    ],
+    ["a too long request reference", { ...BODY, requestRef: "a".repeat(201) }, "requestRef"],
     ["a missing slug", { ...BODY, slug: undefined }, "slug"],
     ["an upper-case slug", { ...BODY, slug: "FPZG" }, "slug"],
     ["a too long slug", { ...BODY, slug: "a".repeat(33) }, "slug"],
