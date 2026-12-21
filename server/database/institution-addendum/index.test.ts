@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { createInstitutionAddendumStore } from "./index.ts";
 
 const INSTITUTION = "00000000-0000-4000-8000-00000000d3a1";
+const CALLER = "00000000-0000-4000-8000-00000000d3a2";
 const CONTENT = "Dodatak uvjetima za probu.";
 // The database answers snake_case keys; built from pairs (naming-convention).
 const ROW: Record<string, unknown> = Object.fromEntries([
@@ -17,19 +18,20 @@ const ROW: Record<string, unknown> = Object.fromEntries([
   ["content_sha256", Buffer.alloc(32, 0xab)],
   ["proposed_at", new Date("2026-12-01T09:00:00.000Z")],
   ["effective_at", new Date("2027-01-01T00:00:00.000Z")],
+  ["own_proposal", true],
 ]);
 
 const read = (rows: Record<string, unknown>[]) =>
-  createInstitutionAddendumStore(async () => ({ rows })).openProposals();
+  createInstitutionAddendumStore(async () => ({ rows })).openProposals(CALLER);
 
 describe("openProposals", () => {
-  it("maps each row and asks for no institution", async () => {
+  it("maps each row and gives the caller, but no institution", async () => {
     const calls: [string, unknown[]][] = [];
     const store = createInstitutionAddendumStore(async (text, values) => {
       calls.push([text, values]);
       return { rows: [ROW] };
     });
-    expect(await store.openProposals()).toEqual({
+    expect(await store.openProposals(CALLER)).toEqual({
       status: "ok",
       proposals: [
         {
@@ -41,12 +43,13 @@ describe("openProposals", () => {
           contentSha256: "ab".repeat(32),
           proposedAt: "2026-12-01T09:00:00.000Z",
           effectiveAt: "2027-01-01T00:00:00.000Z",
+          ownProposal: true,
         },
       ],
     });
     expect(calls).toHaveLength(1);
-    expect(calls[0]![0]).toContain("legal.open_institution_addendum_proposals()");
-    expect(calls[0]![1]).toEqual([]);
+    expect(calls[0]![0]).toContain("legal.open_institution_addendum_proposals($1::uuid)");
+    expect(calls[0]![1]).toEqual([CALLER]);
   });
 
   it("no open proposal is an empty list", async () => {
@@ -62,12 +65,30 @@ describe("openProposals", () => {
     ["content_sha256", Buffer.alloc(31)],
     ["proposed_at", new Date(Number.NaN)],
     ["effective_at", null],
+    ["own_proposal", null],
   ])("a malformed %s makes the whole answer unavailable", async (column, value) => {
     expect(await read([ROW, { ...ROW, [column]: value }])).toEqual({ status: "unavailable" });
   });
 
   it("a failed query is unavailable", async () => {
     const store = createInstitutionAddendumStore(() => Promise.reject(new Error("izmisljena")));
-    expect(await store.openProposals()).toEqual({ status: "unavailable" });
+    expect(await store.openProposals(CALLER)).toEqual({ status: "unavailable" });
+  });
+});
+
+describe("decide", () => {
+  const decide = (error: Error) =>
+    createInstitutionAddendumStore(() => Promise.reject(error)).decide(
+      "41",
+      CALLER,
+      "operator",
+      true,
+    );
+
+  it("the author's own proposal is its own refusal, not an outage or a missing one", async () => {
+    const own = Object.assign(new Error("izmisljena"), { code: "ZD403" });
+    expect(await decide(own)).toEqual({ status: "own_proposal" });
+    const missing = Object.assign(new Error("izmisljena"), { code: "P0002" });
+    expect(await decide(missing)).toEqual({ status: "not_found" });
   });
 });

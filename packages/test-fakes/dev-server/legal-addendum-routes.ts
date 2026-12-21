@@ -1,9 +1,10 @@
 // Legal-addendum routes of the dev fake server (ARH-D3, D-301): the
 // institution's administrator reads the addendum and proposes a version; the
-// operator reads the open proposals and approves or rejects them. As on the real server a language with an
-// open proposal refuses a second one (409), a version that is not proposed is
-// 404, and an approved version is in force from the later of its effective
-// instant and its decision. All texts are invented.
+// operator reads the open proposals and approves or rejects them. As on the real
+// server a language with an open proposal refuses a second one (409), a version
+// that is not proposed is 404, whoever proposed a version may not decide it
+// (403; the list marks it), and an approved version is in force from the later of
+// its effective instant and its decision. All texts are invented.
 import { createHash } from "node:crypto";
 
 import type { Operations } from "../../contracts/index.ts";
@@ -15,8 +16,8 @@ type Current = Operations["institution.legal-addendum.get"]["success"]["body"]["
 
 const FAKE_INSTITUTION = "00000000-0000-4000-8000-5e5500000001";
 
-/** One version of the fake's addendum, with its text. */
-export type FakeAddendumVersion = Version & { content: string };
+/** One version of the fake's addendum, with its text and the account key of who proposed it. */
+export type FakeAddendumVersion = Version & { content: string; proposedBy: string };
 
 const later = (a: string, b: string) => (a > b ? a : b);
 
@@ -42,7 +43,9 @@ export const LEGAL_ADDENDUM_HANDLERS: Handlers = {
       status: 200,
       body: {
         current: { hr: inForce(state, "hr", at), en: inForce(state, "en", at) },
-        versions: state.legalAddenda.map(({ content: _content, ...version }) => version),
+        versions: state.legalAddenda.map(
+          ({ content: _content, proposedBy: _by, ...version }) => version,
+        ),
       },
     };
   },
@@ -63,6 +66,7 @@ export const LEGAL_ADDENDUM_HANDLERS: Handlers = {
       decidedAt: null,
       inForceAt: null,
       content: body.content,
+      proposedBy: account.key,
     };
     state.legalAddenda.push(version);
     return {
@@ -87,6 +91,7 @@ export const LEGAL_ADDENDUM_HANDLERS: Handlers = {
             contentSha256: v.contentSha256,
             proposedAt: v.proposedAt,
             effectiveAt: v.effectiveAt,
+            ownProposal: v.proposedBy === account.key,
           })),
       },
     };
@@ -96,6 +101,7 @@ export const LEGAL_ADDENDUM_HANDLERS: Handlers = {
     if (account.key !== "operater") return { error: "forbidden" };
     const version = state.legalAddenda.find((v) => v.id === params.id);
     if (version === undefined || version.status !== "proposed") return { error: "not_found" };
+    if (version.proposedBy === account.key) return { error: "forbidden" };
     const at = now.toISOString();
     version.status = body.approve ? "approved" : "rejected";
     version.decidedByKind = "operator";

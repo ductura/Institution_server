@@ -25,7 +25,8 @@
               "content": "Dodatak uvjetima za probu, druga verzija.",
               "contentSha256": "29c41f6eb0bcfbc7bea071a018eebc89d2918efe54144b9e0c0a801ed725440c",
               "proposedAt": "2026-12-01T09:00:00.000Z",
-              "effectiveAt": "2027-01-01T00:00:00.000Z"
+              "effectiveAt": "2027-01-01T00:00:00.000Z",
+              "ownProposal": false
             },
             {
               "id": "42",
@@ -35,7 +36,8 @@
               "content": "An invented addendum to the terms.",
               "contentSha256": "b7c5cd4368d1db546f36f547b355967f132bfdd91c0905aaa12d7d6430b128cb",
               "proposedAt": "2026-12-02T10:30:00.000Z",
-              "effectiveAt": "2027-02-01T00:00:00.000Z"
+              "effectiveAt": "2027-02-01T00:00:00.000Z",
+              "ownProposal": true
             }
           ]
         }

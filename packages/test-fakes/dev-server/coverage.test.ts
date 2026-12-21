@@ -5998,6 +5998,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         decidedAt: null,
         inForceAt: null,
         content: "An invented addendum to the terms.",
+        proposedBy: "administrator",
       });
     },
     request: { path: "/api/v1/institution/legal-addendum/proposals", as: "operater" },
@@ -6016,6 +6017,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         decidedAt: null,
         inForceAt: null,
         content: "An invented addendum to the terms.",
+        proposedBy: "administrator",
       });
     },
     request: {

@@ -35,9 +35,17 @@ export type AddendumVersion = {
 export type OpenAddendumProposal = Pick<
   AddendumVersion,
   "id" | "language" | "version" | "contentSha256" | "proposedAt" | "effectiveAt"
-> & { institutionId: string; content: string };
+> & {
+  institutionId: string;
+  content: string;
+  /** The caller's own, so someone else must decide it. */
+  ownProposal: boolean;
+};
 
-type Refusal = { status: "not_found" | "conflict" | "invalid" | "unavailable" };
+type Refusal = {
+  /** own_proposal: the decider is the proposal's author (migration 20261118190000). */
+  status: "not_found" | "conflict" | "invalid" | "own_proposal" | "unavailable";
+};
 
 export type InstitutionAddendumStore = {
   read(institutionId: string): Promise<
@@ -54,7 +62,9 @@ export type InstitutionAddendumStore = {
     proposal: { language: AddendumLanguage; content: string; effectiveAt: string },
   ): Promise<{ status: "ok"; id: string; version: number; contentSha256: string } | Refusal>;
   /** Every institution's: only for a caller who may decide them. */
-  openProposals(): Promise<{ status: "ok"; proposals: OpenAddendumProposal[] } | Refusal>;
+  openProposals(
+    callerId: string,
+  ): Promise<{ status: "ok"; proposals: OpenAddendumProposal[] } | Refusal>;
   decide(
     id: string,
     actorId: string,
@@ -133,6 +143,8 @@ const REFUSALS = new Map<unknown, Refusal["status"]>([
   ["22007", "invalid"],
   ["22008", "invalid"],
   ["P0002", "not_found"],
+  // The author of a proposal may not decide it (migration 20261118190000).
+  ["ZD403", "own_proposal"],
 ]);
 
 function refusal(error: unknown): Refusal {
@@ -223,7 +235,8 @@ function openProposalOf(row: Record<string, unknown>): OpenAddendumProposal | un
     typeof row.content !== "string" ||
     contentSha256 === undefined ||
     proposedAt === undefined ||
-    effectiveAt === undefined
+    effectiveAt === undefined ||
+    typeof row.own_proposal !== "boolean"
   ) {
     return undefined;
   }
@@ -236,6 +249,7 @@ function openProposalOf(row: Record<string, unknown>): OpenAddendumProposal | un
     contentSha256,
     proposedAt,
     effectiveAt,
+    ownProposal: row.own_proposal,
   };
 }
 
@@ -297,14 +311,14 @@ export function createInstitutionAddendumStore(query: LegalQuery): InstitutionAd
       return { status: "ok", id: row.id, version: row.version, contentSha256 };
     },
 
-    async openProposals() {
+    async openProposals(callerId) {
       let rows: readonly Record<string, unknown>[];
       try {
         ({ rows } = await query(
           `SELECT id::text AS id, institution_id::text AS institution_id, language, version,
-                  content, content_sha256, proposed_at, effective_at
-             FROM legal.open_institution_addendum_proposals()`,
-          [],
+                  content, content_sha256, proposed_at, effective_at, own_proposal
+             FROM legal.open_institution_addendum_proposals($1::uuid)`,
+          [callerId],
         ));
       } catch (error) {
         return refusal(error);

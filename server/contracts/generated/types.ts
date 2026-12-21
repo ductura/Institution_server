@@ -803,7 +803,7 @@ export type Operations = {
     params: undefined;
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "proposals": ({ "id": string; "institutionId": string; "language": "hr" | "en"; "version": number; "content": string; "contentSha256": string; "proposedAt": string; "effectiveAt": string })[] }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "proposals": ({ "id": string; "institutionId": string; "language": "hr" | "en"; "version": number; "content": string; "contentSha256": string; "proposedAt": string; "effectiveAt": string; "ownProposal": boolean })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "unavailable";
   };
   "institution.legal-addendum.get": {

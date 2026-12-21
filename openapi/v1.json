@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.411.0",
+    "version": "1.412.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -56803,7 +56803,7 @@
     "/api/v1/institution/legal-addendum/proposals": {
       "get": {
         "operationId": "institution.legal-addendum-proposals.get",
-        "summary": "The open proposals of a legal addendum in every institution, with their text, the earliest proposal first, for the platform's lawyer: an application administrator or an operator confirmed with a security key. The id is the one the decision takes. Any other account, an institution's administrator too, is 403.",
+        "summary": "The open proposals of a legal addendum in every institution, with their text, the earliest proposal first, for the platform's lawyer: an application administrator or an operator confirmed with a security key. The id is the one the decision takes; ownProposal marks the caller's own proposal, which the caller may not decide. Any other account, an institution's administrator too, is 403.",
         "x-access": "signed_in",
         "x-inventory": "app/api/institution/legal-addendum/proposals/route.ts",
         "responses": {
@@ -56828,7 +56828,7 @@
                       "items": {
                         "additionalProperties": false,
                         "type": "object",
-                        "required": ["id", "institutionId", "language", "version", "content", "contentSha256", "proposedAt", "effectiveAt"],
+                        "required": ["id", "institutionId", "language", "version", "content", "contentSha256", "proposedAt", "effectiveAt", "ownProposal"],
                         "properties": {
                           "id": {
                             "pattern": "^[1-9][0-9]{0,18}$",
@@ -56871,6 +56871,9 @@
                           "effectiveAt": {
                             "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
                             "type": "string"
+                          },
+                          "ownProposal": {
+                            "type": "boolean"
                           }
                         }
                       }

@@ -69,6 +69,7 @@ let running: Running | undefined;
 const calls: unknown[][] = [];
 let admin: () => Promise<InstitutionAdminAnswer>;
 let appAdmin: () => Promise<{ ok: true } | { ok: false; reason: string }>;
+let caller: () => Promise<{ userId: string | null }>;
 let operator: () => Promise<OperatorSessionState>;
 let store: {
   read: () => Promise<unknown>;
@@ -80,6 +81,7 @@ const reset = () => {
   admin = async () => ({ status: "ok", userId: ADMIN, institutionId: INSTITUTION });
   appAdmin = async () => ({ ok: false, reason: "forbidden" });
   operator = async () => "confirmed";
+  caller = async () => ({ userId: DECIDER });
   store = {
     read: async () => ({ status: "unavailable" }),
     propose: async () => ({ status: "unavailable" }),
@@ -114,7 +116,7 @@ async function start(trail: OperatorTrail = TRAIL): Promise<string> {
       store: fake,
       appAdmin: (() => appAdmin()) as never,
       operatorSession: () => operator(),
-      actors: { currentActor: async () => ({ userId: DECIDER }) } as never,
+      actors: { currentActor: () => caller() } as never,
       trail,
       recordActivity: async () => undefined,
       timeoutMs: 300,
@@ -229,7 +231,25 @@ describe("institution.legal-addendum-proposals.get", () => {
     expect(got.status).toBe(200);
     expect(got.headers.get("cache-control")).toBe("no-store");
     expect(await got.json()).toEqual(OPEN[0]!.response.body);
-    expect(calls).toEqual([["openProposals"]]);
+    expect(calls).toEqual([["openProposals", DECIDER]]);
+  });
+
+  it("marks the caller's own proposal, which they may not decide, and names no one", async () => {
+    open();
+    const { proposals } = (await (await read()).json()) as { proposals: object[] };
+    expect(proposals).toMatchObject([
+      { id: "41", ownProposal: false },
+      { id: "42", ownProposal: true },
+    ]);
+    expect(JSON.stringify(proposals)).not.toMatch(/proposedBy|userId/u);
+    expect(calls).toEqual([["openProposals", DECIDER]]);
+  });
+
+  it("a session that ends before the caller is known is 401 and nothing is read", async () => {
+    caller = async () => ({ userId: null });
+    open();
+    expect((await read()).status).toBe(401);
+    expect(calls).toEqual([]);
   });
 
   // The fake admin port says "ok": administering an institution opens nothing here.
@@ -315,6 +335,17 @@ describe("institution.legal-addendum-decision.post", () => {
       ["decide", "3", DECIDER, "app_admin", true],
     ]);
   });
+
+  it.each(["app_admin", "operator"] as const)(
+    "whoever proposed it may not decide it as %s either: 403",
+    async (kind) => {
+      if (kind === "app_admin") appAdmin = async () => ({ ok: true });
+      store.decide = async () => ({ status: "own_proposal" });
+      const got = await post(`${await start()}/3/decision`, approved);
+      expect(got.status).toBe(403);
+      expect(await got.json()).toMatchObject({ code: "forbidden" });
+    },
+  );
 
   it("a caller who may not decide is 403 even for a malformed id, and nothing runs", async () => {
     operator = async () => "unconfirmed";

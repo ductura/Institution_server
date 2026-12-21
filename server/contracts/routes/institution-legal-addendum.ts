@@ -12,7 +12,9 @@ import { MUTATION_GUARD } from "./shared.ts";
 // institution only, which comes from the session; the platform's lawyer, an
 // application administrator or a confirmed operator, reads the open proposals
 // of every institution (legal.open_institution_addendum_proposals; migration
-// 20261118180000) and approves or rejects them. The text of a version is
+// 20261118180000) and approves or rejects them, except the caller's own
+// (403 forbidden; migration 20261118190000; `ownProposal` in the
+// list says which). The text of a version is
 // stored whole, with its SHA-256.
 
 /** A version's id in the legal database: a positive bigint, as decimal digits. */
@@ -116,7 +118,7 @@ export const institutionLegalAddendumProposalsGet = defineRoute({
   inventory: "app/api/institution/legal-addendum/proposals/route.ts",
   access: "signed_in",
   summary:
-    "The open proposals of a legal addendum in every institution, with their text, the earliest proposal first, for the platform's lawyer: an application administrator or an operator confirmed with a security key. The id is the one the decision takes. Any other account, an institution's administrator too, is 403.",
+    "The open proposals of a legal addendum in every institution, with their text, the earliest proposal first, for the platform's lawyer: an application administrator or an operator confirmed with a security key. The id is the one the decision takes; ownProposal marks the caller's own proposal, which the caller may not decide. Any other account, an institution's administrator too, is 403.",
   request: {},
   responses: [
     {
@@ -133,6 +135,8 @@ export const institutionLegalAddendumProposalsGet = defineRoute({
             contentSha256: Sha256,
             proposedAt: Instant,
             effectiveAt: Instant,
+            /** The caller proposed it, so another person must decide it. */
+            ownProposal: Type.Boolean(),
           }),
         ),
       }),

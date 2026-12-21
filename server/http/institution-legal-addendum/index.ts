@@ -62,6 +62,8 @@ const REFUSALS: ReadonlyMap<string, readonly [number, string]> = new Map([
   ["forbidden", [403, "forbidden"]],
   ["not_found", [404, "not_found"]],
   ["conflict", [409, "conflict"]],
+  // The published decision route has no code of its own for this; the list says why.
+  ["own_proposal", [403, "forbidden"]],
   ["invalid", [422, "invalid_input"]],
 ] as const);
 
@@ -220,7 +222,10 @@ function proposalsRoute(options: InstitutionLegalAddendumRouteOptions): Route {
             ? sendProblem(response, 401, "unauthorized")
             : sendProblem(response, 403, "forbidden");
         }
-        const result = await options.store.openProposals();
+        // The caller marks their own proposals, which they may not decide.
+        const caller = await options.actors.currentActor(token);
+        if (caller.userId === null) return sendProblem(response, 401, "unauthorized");
+        const result = await options.store.openProposals(caller.userId);
         if (result.status !== "ok") {
           const [status, code] = refusalOf(result.status);
           return sendProblem(response, status, code);
