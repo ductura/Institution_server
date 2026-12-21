@@ -1,6 +1,7 @@
 // Fails when the contracts break a client of the OpenAPI document on a base
 // revision. CI runs it on every pull request against the target branch.
 // Usage: pnpm contracts:breaking [base revision, default origin/main]
+//        pnpm contracts:breaking --merge-parent (CI's tested PR merge)
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -58,8 +59,18 @@ export function baseDocument(
   return null;
 }
 
+/** The base included in the tested merge, never the moving target branch. */
+function testedMergeParent(): string {
+  const parents = git(["show", "-s", "--format=%P", "HEAD"]).trim().split(/\s+/u);
+  if (parents.length !== 2) throw new Error("contracts: expected a two-parent PR merge commit");
+  // Resolve the parent itself, not just its hash in the merge commit header:
+  // a shallow checkout without the base object must fail closed.
+  return git(["rev-parse", "--verify", "HEAD^1^{commit}"]).trim();
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const base = process.argv[2] ?? "origin/main";
+  const argument = process.argv[2] ?? "origin/main";
+  const base = argument === "--merge-parent" ? testedMergeParent() : argument;
   execFileSync("git", ["rev-parse", "--verify", `${base}^{commit}`], { stdio: "inherit" });
   const before = baseDocument(base);
   if (before === null) {
