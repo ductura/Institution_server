@@ -13,6 +13,7 @@ import type {
   InlineNodeV5,
   ListLevelV5,
   MarkV5,
+  PageSetup,
   TableCellFill,
   TableMerge,
 } from "../../domain/index.ts";
@@ -254,7 +255,11 @@ function layoutOf(node: ParagraphNodeV5): Layout {
   };
 }
 
-export function buildExportModel(doc: RichDocument, labels: ExportLabels): ExportModel {
+export function buildExportModel(
+  doc: RichDocument,
+  labels: ExportLabels,
+  layout?: PageSetup["layout"],
+): ExportModel {
   const v5 = doc.schemaVersion === 5;
   const counters = [0, 0, 0];
   const boxCounts = new Map<BoxKind, number>();
@@ -265,7 +270,7 @@ export function buildExportModel(doc: RichDocument, labels: ExportLabels): Expor
   // Positions in the current run of consecutive numbered-list items, one per
   // level (v4 §2.2, §2.3): an item resets the levels deeper than its own.
   const orderedRun = new Array<number>(LIST_LEVELS).fill(0);
-  const notes: Notes = { count: 0, references: v5 ? referencesOf(doc, labels) : undefined };
+  const notes: Notes = { count: 0, references: v5 ? referencesOf(doc, labels, layout) : undefined };
   let title = "";
   let titleSeen = false;
   const blocks: ExportBlock[] = [];

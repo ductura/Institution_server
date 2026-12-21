@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { crc32 } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
-import { xmlEscape } from "./docx.ts";
+import { A4_PAGE, xmlEscape } from "./docx.ts";
 import { pageSetupOf } from "./faculty-page.ts";
 import type { FacultyFormat, FacultyRule } from "../../domain/index.ts";
 import { buildExportModel, renderDocx, type ExportCover, type ExportLabels } from "./index.ts";
@@ -382,6 +382,50 @@ describe("stored DOCX v5", () => {
     expect(xml.match(/Novak, Iva \(2025\). A &lt; B. Grad: Knjiga/g)).toHaveLength(1);
     expect(xml).not.toContain(id(40));
   });
+  it.each([
+    { mode: "intro", summary: "Sažetak", chapter: "2" },
+    { mode: "body", summary: "1", chapter: "3" },
+    { mode: "all", summary: "1", chapter: "3" },
+  ] as const)(
+    "uses the printed chapter label in references with $mode page numbering",
+    ({ mode, summary, chapter }) => {
+      const heading = (number: number, title: string) => ({
+        type: "heading",
+        id: id(number),
+        level: 1,
+        children: [t(title)],
+      });
+      const ref = (number: number) => ({ type: "crossReference", targetId: id(number) });
+      const work = input([
+        heading(2, "Sažetak"),
+        heading(3, "Sadržaj"),
+        heading(4, "Uvod"),
+        {
+          ...paragraph,
+          children: [t("Sažetak: "), ref(2), t("; Poglavlje: "), ref(5), t("; Dodatak: "), ref(6)],
+        },
+        heading(5, "Rezultati pokusa"),
+        heading(6, "9. Dodatak"),
+      ]);
+      const result = renderWorkDocx({
+        ...work,
+        pageSetup: {
+          ...A4_PAGE,
+          layout: { numberStart: mode, numberPosition: "right", romanFront: false },
+        },
+      });
+      if (result.status !== "rendered") throw new Error(result.reason);
+      const xml = entries(result.bytes).get("word/document.xml")!;
+      expect(xml).toContain(`>${chapter} Rezultati pokusa</w:t>`);
+      const flatten = (fragment: string) =>
+        Array.from(fragment.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/gu), (match) => match[1]).join(
+          "",
+        );
+      const lines = xml.split("</w:p>").map(flatten);
+      expect(lines).toContain(`Sažetak: ${summary}; Poglavlje: ${chapter}; Dodatak: 9`);
+      expect(lines).toContain(`${chapter} Rezultati pokusa`);
+    },
+  );
   it("rejects invalid v5 values and v5-only fields in v4", () => {
     for (const work of [
       input([{ ...paragraph, indent: 6 }]),
