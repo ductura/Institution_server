@@ -382,6 +382,54 @@ it("keeps a working grade with its history and shows the student only what was p
         .rows[0]?.n,
     ).toBe(4);
     expect(await submissions()).toBe(submissionsBefore);
+
+    // ARH-C1: a grade bound to the submission the teacher saw, and one retry per requestKey.
+    const seen = (
+      await db.query<{ id: string }>(
+        "SELECT id FROM evidence.submission WHERE submission_request_id = '00000000-0000-4000-8000-000000337e01'",
+      )
+    ).rows[0]!.id;
+    const older = "00000000-0000-4000-8000-000000337e99";
+    const entries = async () => ((await (await history(TEACHER)).json()) as TeacherBody).history;
+    const bound = { grade: "4", reason: "Izmišljena ispravka.", publish: false };
+    const outdated = await put(TEACHER, { ...bound, expectedSubmissionId: older });
+    expect(outdated.status).toBe(409);
+    expect(await outdated.json()).toMatchObject({ code: "conflict" });
+    expect(await entries()).toHaveLength(4);
+    // Without a relation the answer is the same 403 for the right and for the wrong submission.
+    for (const token of [OTHER_TEACHER, ADMIN, OWNER, CO_MENTOR, OTHER_INSTITUTION]) {
+      const answers = [];
+      for (const expectedSubmissionId of [seen, older]) {
+        const refused = await put(token, { ...bound, expectedSubmissionId });
+        const { code, messageKey } = (await refused.json()) as Record<string, unknown>;
+        answers.push({ status: refused.status, code, messageKey });
+      }
+      expect(answers[0]).toMatchObject({ status: 403, code: "forbidden" });
+      expect(answers[1]).toEqual(answers[0]);
+    }
+
+    const keyed = {
+      ...bound,
+      expectedSubmissionId: seen,
+      requestKey: "00000000-0000-4000-8000-00000000a002",
+    };
+    const accepted = await put(TEACHER, keyed);
+    expect(accepted.status).toBe(200);
+    const acceptedBody = (await accepted.json()) as TeacherBody;
+    expect(acceptedBody.current).toMatchObject({ grade: "4", previousGrade: "5" });
+    // Another grade, then the late retry of the first request: the kept answer, nothing written.
+    expect((await put(TEACHER, { ...bound, grade: "5", expectedSubmissionId: seen })).status).toBe(
+      200,
+    );
+    const beforeRetry = gradeQueries;
+    const retried = await put(TEACHER, keyed);
+    expect(retried.status).toBe(200);
+    expect(await retried.json()).toEqual(acceptedBody);
+    expect((await put(TEACHER, { ...keyed, grade: "3" })).status).toBe(409);
+    expect(gradeQueries).toBe(beforeRetry);
+    expect((await entries()).map((entry) => entry.grade)).toEqual(["4", "3", "5", "5", "4", "5"]);
+    // The key belongs to the session: another teacher never gets the kept answer.
+    expect((await put(OTHER_TEACHER, keyed)).status).toBe(403);
   } finally {
     await running?.close();
     await settled(db);
