@@ -18,7 +18,9 @@ import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
 // must wait, and both then commit without a deadlock. (c) Two administrators
 // hand the course over from the same screen: the second waits for the first and
 // is refused with ZD409. (d) The new holder enrols as a student of the course
-// at the same time: the handover waits and is refused with ZD422.
+// at the same time: the handover waits and is refused with ZD422. (e) A
+// change of a group of the course that waited for a handover is answered from
+// what the handover left.
 // Loopback only; random synthetic rows, removed afterwards. Every person,
 // course and faculty here is invented.
 const SAFE_ADMIN_URL: string =
@@ -200,6 +202,8 @@ afterAll(async () => {
     cleaner.release();
   }
   await admin.query("DELETE FROM institution.notification WHERE institution_id = $1", [faculty]);
+  for (const table of ["seminar_group_teacher", "seminar_group_member", "seminar_group"])
+    await admin.query(`DELETE FROM institution.${table} WHERE institution_id = $1`, [faculty]);
   await admin.query("DELETE FROM institution.course_holder WHERE institution_id = $1", [faculty]);
   await admin.query("DELETE FROM institution.course_member WHERE institution_id = $1", [faculty]);
   await admin.query("DELETE FROM institution.course WHERE institution_id = $1", [faculty]);
@@ -359,4 +363,47 @@ describe("course handover racing a teacher role revocation, two real connections
     expect(after.handovers).toEqual(before.handovers);
     expect(after.notified).toBe(before.notified);
   });
+
+  it.each([
+    { change: "assign_group_teacher", from: "outsiderA", to: "holder", person: "outsiderA" },
+    { change: "assign_group_student", from: "holder", to: "outsiderA", person: "student" },
+  ] as const)(
+    "answers $change that waited for a handover from the state after it",
+    async ({ change, from, to, person }) => {
+      const group = (
+        await withActor(people[from].token, (tx) =>
+          tx.query<{ id: string }>("SELECT institution.create_seminar_group($1, $2) AS id", [
+            course,
+            `Grupa ${change}`,
+          ]),
+        )
+      ).rows[0]!.id;
+      const handover = held<{ id: string }>(
+        people.adminA.token,
+        "SELECT institution.hand_over_course($1, $2, $3) AS id",
+        [course, people[to].id, people[from].id],
+      );
+      await handover.started;
+      const outcome = withActor(people[from].token, (tx) =>
+        tx.query(`SELECT institution.${change}($1, $2)`, [group, people[person].id]),
+      ).then(
+        () => "committed",
+        (error: { code?: string; message?: string }) => `${error.code} ${error.message}`,
+      );
+      try {
+        await waitForBlocked(`%${change}%`);
+      } finally {
+        handover.release();
+      }
+      expect((await handover.done)[0]!.id).toMatch(/^[0-9a-f-]{36}$/);
+      expect(await outcome).toBe("ZD403 forbidden");
+      const open = await admin.query(
+        `SELECT user_id FROM institution.seminar_group_teacher WHERE group_id = $1 AND valid_to IS NULL
+         UNION ALL
+         SELECT user_id FROM institution.seminar_group_member WHERE group_id = $1 AND valid_to IS NULL`,
+        [group],
+      );
+      expect(open.rows).toEqual([]);
+    },
+  );
 });

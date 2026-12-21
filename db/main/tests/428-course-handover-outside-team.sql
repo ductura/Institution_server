@@ -297,8 +297,41 @@ SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.team_document (document_id, institution_id, assignment_id, team_id, holder_id)
 VALUES ('doc-dora-z1', pg_temp.id('fak_a'), pg_temp.id('z1'), '00000000-0000-4000-8000-000000000411', pg_temp.id('dora'));
 RESET ROLE;
-SELECT is(pg_temp.whole('boris', 'dora', 'z1'), pg_temp.nothing(), 'the shared document of his own team is closed to him');
-SELECT is(pg_temp.milestone('boris', 'doc-dora-z1', 'approve'), 'ZD404: not found', 'nor does he approve its milestone');
+-- Every surface of the team's document stays closed to him: while he is on the
+-- team, after he left it, and when he left it before he became the holder.
+CREATE FUNCTION pg_temp.team_document_closed(p_when text) RETURNS SETOF text
+LANGUAGE sql AS $$
+  SELECT is(pg_temp.whole('boris', 'dora', 'z1'), pg_temp.nothing(), p_when || ': the shared document of his team is closed to him')
+  UNION ALL SELECT is(pg_temp.milestone('boris', 'doc-dora-z1', 'approve'), 'ZD404: not found', p_when || ': nor does he approve its milestone')
+  UNION ALL SELECT is(pg_temp.grade('boris', 'doc-dora-z1'), 'ZD403: forbidden', p_when || ': nor grades it, though it is submitted')
+  UNION ALL SELECT is(pg_temp.told('dora'), '-', p_when || ': nor is he told of messages on it')
+$$;
+-- The document is submitted, so that only the relation refuses a grade.
+SET CONSTRAINTS ALL DEFERRED;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
+VALUES ('doc-dora-z1', pg_temp.id('fak_a'), 1, 0, pg_temp.id('dora'), pg_temp.text_hash());
+INSERT INTO evidence.submission_request (id, institution_id, assignment_id, assignment_version, project_id, document_id,
+  principal_id, revision, content_hash, requested_at)
+VALUES ('00000000-0000-4000-8000-000000428e01', pg_temp.id('fak_a'), pg_temp.id('z1'), 2, 'project-doc-dora-z1',
+        'doc-dora-z1', pg_temp.id('dora'), 1, pg_temp.text_hash(), now());
+INSERT INTO evidence.submission (submission_request_id, institution_id, principal_id, assignment_id, assignment_version,
+  revision, artifact_hash, requested_at, due_at, recorded_at)
+SELECT q.id, q.institution_id, q.principal_id, q.assignment_id, q.assignment_version, q.revision, q.content_hash,
+       q.requested_at, now() + interval '30 days',
+       q.requested_at + interval '2 seconds'
+  FROM evidence.submission_request q WHERE q.id = '00000000-0000-4000-8000-000000428e01';
+SET CONSTRAINTS ALL IMMEDIATE;
+RESET ROLE;
+SELECT team_document_closed FROM pg_temp.team_document_closed('on the team');
+INSERT INTO institution.work_team_member_event (institution_id, assignment_id, team_id, student_id, action, actor_id, actor_role)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), '00000000-0000-4000-8000-000000000411', pg_temp.id('boris'), 'leave', pg_temp.id('boris'), 'teacher');
+SELECT team_document_closed FROM pg_temp.team_document_closed('off the team as the holder');
+SELECT is(pg_temp.hand('iva', '{k1}', '{vesna}', '{boris}'), 'id', 'Iva hands K1 to Vesna');
+SELECT is(pg_temp.grade('vesna', 'doc-dora-z1'), 'graded', 'Vesna, who was never on the team, grades the document');
+SELECT is(pg_temp.told('dora'), 'vesna', 'and is told of messages on it');
+SELECT is(pg_temp.hand('iva', '{k1}', '{boris}', '{vesna}'), 'id', 'and back to Boris, now off the team');
+SELECT team_document_closed FROM pg_temp.team_document_closed('off the team before the handover');
 SELECT is(pg_temp.whole('nina', 'dora', 'z1'), pg_temp.nothing(), 'Nina, no longer of K1, reads none of it');
 SELECT is(pg_temp.hand('iva', '{k1}', '{marko}', '{boris}'), 'id', 'Iva hands K1 to Marko again');
 SELECT is(pg_temp.milestone('marko', 'doc-boris-z1', 'approve'), 'approved', 'another holder approves Boris''s milestone');
