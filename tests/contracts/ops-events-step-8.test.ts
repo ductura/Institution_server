@@ -1481,6 +1481,72 @@ async function pageProblem(rows: readonly Row[]): Promise<string | undefined> {
   return undefined;
 }
 
+/**
+ * ARH-A3 (ductura/.github docs/plan/ARHITEKTURA-ULOGA.md §4, Faza 1): every
+ * problem of a CONTRACT_ONLY list against all contract routes and the ids the
+ * entry point mounts. tests/contracts/contract-only.test.ts checks only the
+ * frozen task lists; this checks every contract.
+ */
+export function handlerProblems(
+  list: readonly string[],
+  routeIds: readonly string[],
+  mountedIds: readonly string[],
+): string[] {
+  const problems: string[] = [];
+  if (new Set(list).size !== list.length) problems.push("duplicate id in CONTRACT_ONLY");
+  for (const id of list) {
+    if (!routeIds.includes(id)) problems.push(`${id}: in CONTRACT_ONLY without a contract`);
+    if (mountedIds.includes(id)) problems.push(`${id}: in CONTRACT_ONLY with a handler`);
+  }
+  for (const id of routeIds)
+    if (!mountedIds.includes(id) && !list.includes(id))
+      problems.push(`${id}: contract without a handler, not in CONTRACT_ONLY`);
+  return problems;
+}
+
+// The table of the entry point is ENTRY_ROUTES, held equal to server.ts above
+// ("the table is the entry point's"), factory by factory.
+describe("every contract route has a handler in the entry table or is in CONTRACT_ONLY", () => {
+  it("the entry table and CONTRACT_ONLY agree", () => {
+    expect(
+      handlerProblems(
+        CONTRACT_ONLY,
+        ROUTES.map((r) => r.id),
+        ENTRY_IDS,
+      ),
+    ).toEqual([]);
+  });
+
+  // Fixed inputs, not the live ROUTES, so these stay true as contracts change.
+  const routeIds = ["auth.login.get", "institution.users.get", "teacher.courses.get"];
+  const mounted = ["auth.login.get", "teacher.courses.get"];
+
+  it("refuses a contract route with no handler that is not listed", () => {
+    expect(handlerProblems([], routeIds, mounted)).toEqual([
+      "institution.users.get: contract without a handler, not in CONTRACT_ONLY",
+    ]);
+  });
+
+  it("refuses a listed route with a handler, a listed id without a contract and a duplicate", () => {
+    const list = [
+      "institution.users.get",
+      "teacher.courses.get",
+      "live.document.get",
+      "teacher.courses.get",
+    ];
+    expect(handlerProblems(list, routeIds, mounted)).toEqual([
+      "duplicate id in CONTRACT_ONLY",
+      "teacher.courses.get: in CONTRACT_ONLY with a handler",
+      "live.document.get: in CONTRACT_ONLY without a contract",
+      "teacher.courses.get: in CONTRACT_ONLY with a handler",
+    ]);
+  });
+
+  it("accepts a list that is exactly the routes without a handler", () => {
+    expect(handlerProblems(["institution.users.get"], routeIds, mounted)).toEqual([]);
+  });
+});
+
 describe("the page vector is what the log flow writes and operator_log returns", () => {
   const page = vector("page");
   const rows = (page.response.body as { events: Row[] }).events;
