@@ -1,0 +1,298 @@
+-- migrate:up
+-- ARH-E7 (owner decision 21. 12. 2026, amends D-130): an entry of the comment
+-- bank can be shared with one course. Off until the owner turns it on. The
+-- rules are those of the feedback snippets (20261223310000), whose routes are
+-- now deprecated in favour of this one bank.
+--
+--   collaboration.comment_template.shared_course_id
+--                                               null = private; else the one course it is shared with
+--   collaboration.comment_template_use          how often a co-teacher used a shared entry (below)
+--   collaboration.comment_template_is_shared(uuid, uuid)
+--                                               does the caller see this owner's entry through that course
+--   collaboration.check_comment_template_course(uuid)
+--                                               ZD422 unless null or a course the caller teaches now
+--   collaboration.create_comment_template(text, text, text, text, uuid)
+--                                               as the four-argument form, with the course
+--   collaboration.update_comment_template(uuid, text, text, text, text, uuid)
+--                                               as the five-argument form, and sets or clears the course
+--   collaboration.list_comment_templates()      now also the entries shared with the caller, the course and mine
+--   collaboration.record_comment_template_use(uuid), collaboration.list_comment_template_usage()
+--                                               now also for the entries shared with the caller
+--
+-- Who sees what: the owner sees every own entry. Another teacher sees an entry
+-- only while it is shared with a course that both of them teach at this
+-- moment; once either stops teaching it, the entry is gone for the reader and
+-- comes back if they return. A student never sees one. Only the owner changes,
+-- shares or deletes an entry; for anyone else it is ZD403, the same as one that
+-- is not there (C-23), asked before the input is. The list says only whether
+-- an entry is the caller's own (mine), never whose it is.
+--
+-- The earlier forms stay: the four-argument create makes a private entry, and
+-- the five-argument update leaves the sharing alone, so a client that does not
+-- know the field never undoes it. The limit of 200 counts own entries only.
+--
+-- The count of uses stays personal. The owner's count is on the entry, as
+-- before, and a co-teacher's use never touches it: it goes to
+-- comment_template_use, one row per entry and person. Neither sees the other's
+-- count. A co-teacher's count is kept while the entry is not shared and goes
+-- with the entry when the owner deletes it.
+-- ZD401 no session, ZD403 not there or not allowed, ZD422 invalid input.
+-- Errors carry no input.
+SET LOCAL ROLE ductus_migrator;
+-- Only while this migration runs; revoked at the end.
+GRANT CREATE ON SCHEMA collaboration TO ductus_identity;
+SET LOCAL ROLE ductus_identity;
+
+ALTER TABLE collaboration.comment_template ADD COLUMN shared_course_id uuid;
+-- The new column is null in every row, so there is nothing to scan for.
+-- squawk-ignore constraint-missing-not-valid, adding-foreign-key-constraint
+ALTER TABLE collaboration.comment_template ADD CONSTRAINT comment_template_shared_course_fk
+  FOREIGN KEY (shared_course_id, institution_id) REFERENCES institution.course (id, institution_id);
+-- squawk-ignore require-concurrent-index-creation
+CREATE INDEX comment_template_shared_course_idx ON collaboration.comment_template (shared_course_id)
+  WHERE shared_course_id IS NOT NULL;
+
+CREATE TABLE collaboration.comment_template_use (
+  template_id uuid NOT NULL REFERENCES collaboration.comment_template (id) ON DELETE CASCADE,
+  institution_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  use_count integer NOT NULL CHECK (use_count > 0),
+  last_used_at timestamptz NOT NULL,
+  PRIMARY KEY (template_id, user_id),
+  FOREIGN KEY (user_id, institution_id) REFERENCES identity.user_account (id, institution_id)
+);
+CREATE INDEX comment_template_use_user_idx ON collaboration.comment_template_use (user_id, institution_id);
+ALTER TABLE collaboration.comment_template_use ENABLE ROW LEVEL SECURITY;
+ALTER TABLE collaboration.comment_template_use FORCE ROW LEVEL SECURITY;
+CREATE POLICY comment_template_use_owner ON collaboration.comment_template_use
+  TO ductus_identity USING (true) WITH CHECK (true);
+REVOKE ALL ON collaboration.comment_template_use FROM PUBLIC, ductus_app;
+
+-- Both the caller and the owner teach the course now. Internal.
+CREATE FUNCTION collaboration.comment_template_is_shared(p_owner_id uuid, p_course_id uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SET search_path = ''
+AS $$
+  SELECT p_course_id IS NOT NULL
+     AND coalesce(institution.actor_course_role(p_course_id) = 'teacher', false)
+     AND coalesce(institution.is_confirmed_teacher(p_owner_id, p_course_id), false)
+     AND EXISTS (SELECT 1 FROM institution.course_member m
+                  WHERE m.course_id = p_course_id AND m.user_id = p_owner_id
+                    AND m.role = 'teacher' AND m.member_to IS NULL)
+$$;
+
+-- A course the caller does not teach and one that is not there are the same ZD422. Internal.
+CREATE FUNCTION collaboration.check_comment_template_course(p_course_id uuid)
+RETURNS void
+LANGUAGE plpgsql STABLE SET search_path = ''
+AS $$
+BEGIN
+  IF p_course_id IS NOT NULL AND institution.actor_course_role(p_course_id) IS DISTINCT FROM 'teacher' THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+END
+$$;
+
+-- As the four-argument form, which refuses and validates first; then the course.
+CREATE FUNCTION collaboration.create_comment_template(
+  p_body text, p_kind text, p_label text, p_category text, p_shared_course_id uuid)
+RETURNS TABLE (template_id uuid, created_at timestamptz)
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+#variable_conflict use_column
+DECLARE
+  made record;
+BEGIN
+  SELECT * INTO made FROM collaboration.create_comment_template(p_body, p_kind, p_label, p_category);
+  PERFORM collaboration.check_comment_template_course(p_shared_course_id);
+  UPDATE collaboration.comment_template t SET shared_course_id = p_shared_course_id WHERE t.id = made.template_id;
+  RETURN QUERY SELECT made.template_id, made.created_at;
+END
+$$;
+
+-- As the five-argument form, which refuses anyone but the owner first and
+-- keeps the row locked; then sets the course, or clears it with null.
+CREATE FUNCTION collaboration.update_comment_template(
+  p_template_id uuid, p_body text, p_kind text, p_label text, p_category text, p_shared_course_id uuid)
+RETURNS void
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+BEGIN
+  PERFORM collaboration.update_comment_template(p_template_id, p_body, p_kind, p_label, p_category);
+  PERFORM collaboration.check_comment_template_course(p_shared_course_id);
+  UPDATE collaboration.comment_template t SET shared_course_id = p_shared_course_id WHERE t.id = p_template_id;
+END
+$$;
+
+-- The caller's own entries first, oldest first, then the shared ones the same way.
+-- Recreated at once below with two more columns and the same grant; a return
+-- type cannot change in place. The web reads it through server/database alone.
+-- squawk-ignore ban-drop-function
+DROP FUNCTION collaboration.list_comment_templates();
+CREATE FUNCTION collaboration.list_comment_templates()
+RETURNS TABLE (template_id uuid, kind text, body text, created_at timestamptz, label text, category text,
+               shared_course_id uuid, mine boolean)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  RETURN QUERY
+    SELECT t.id, t.kind, t.body, t.created_at, t.label, t.category, t.shared_course_id, t.author_id = actor.user_id
+      FROM collaboration.comment_template t
+     WHERE t.institution_id = actor.institution_id
+       AND (t.author_id = actor.user_id
+            OR (t.shared_course_id IS NOT NULL
+                AND collaboration.comment_template_is_shared(t.author_id, t.shared_course_id)))
+     ORDER BY t.author_id = actor.user_id DESC, t.created_at, t.id;
+END
+$$;
+
+-- One use of an entry. The owner's count is on the entry; a co-teacher's is
+-- their own row. The shared entry is locked for the co-teacher, so that a use
+-- and the owner's change or deletion come one after the other.
+CREATE OR REPLACE FUNCTION collaboration.record_comment_template_use(p_template_id uuid)
+RETURNS TABLE (uses integer, last_used_minute timestamptz)
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  v_uses integer;
+  v_at timestamptz;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  UPDATE collaboration.comment_template t
+     SET use_count = CASE WHEN t.use_count < 2147483647 THEN t.use_count + 1 ELSE t.use_count END,
+         last_used_at = clock_timestamp()
+   WHERE t.id = p_template_id AND t.author_id = actor.user_id AND t.institution_id = actor.institution_id
+  RETURNING t.use_count, pg_catalog.date_trunc('minute', t.last_used_at, 'UTC') INTO v_uses, v_at;
+  IF v_uses IS NULL THEN
+    PERFORM 1 FROM collaboration.comment_template t
+     WHERE t.id = p_template_id AND t.institution_id = actor.institution_id AND t.shared_course_id IS NOT NULL
+       AND collaboration.comment_template_is_shared(t.author_id, t.shared_course_id)
+       FOR SHARE OF t;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+    END IF;
+    INSERT INTO collaboration.comment_template_use AS u (template_id, institution_id, user_id, use_count, last_used_at)
+    VALUES (p_template_id, actor.institution_id, actor.user_id, 1, clock_timestamp())
+    ON CONFLICT (template_id, user_id) DO UPDATE
+      SET use_count = CASE WHEN u.use_count < 2147483647 THEN u.use_count + 1 ELSE u.use_count END,
+          last_used_at = clock_timestamp()
+    RETURNING u.use_count, pg_catalog.date_trunc('minute', u.last_used_at, 'UTC') INTO v_uses, v_at;
+  END IF;
+  RETURN QUERY SELECT v_uses, v_at;
+END
+$$;
+
+-- The caller's own count for each entry the caller sees, most used first.
+CREATE OR REPLACE FUNCTION collaboration.list_comment_template_usage()
+RETURNS TABLE (template_id uuid, uses integer, last_used_minute timestamptz)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  RETURN QUERY
+    SELECT seen.id, seen.uses, pg_catalog.date_trunc('minute', seen.used_at, 'UTC')
+      FROM (SELECT t.id, t.created_at, t.use_count AS uses, t.last_used_at AS used_at
+              FROM collaboration.comment_template t
+             WHERE t.author_id = actor.user_id AND t.institution_id = actor.institution_id
+            UNION ALL
+            SELECT t.id, t.created_at, coalesce(u.use_count, 0), u.last_used_at
+              FROM collaboration.comment_template t
+              LEFT JOIN collaboration.comment_template_use u ON u.template_id = t.id AND u.user_id = actor.user_id
+             WHERE t.author_id <> actor.user_id AND t.institution_id = actor.institution_id
+               AND t.shared_course_id IS NOT NULL
+               AND collaboration.comment_template_is_shared(t.author_id, t.shared_course_id)) seen
+     ORDER BY seen.uses DESC, seen.used_at DESC NULLS LAST, seen.created_at, seen.id;
+END
+$$;
+
+REVOKE ALL ON FUNCTION
+  collaboration.comment_template_is_shared(uuid, uuid),
+  collaboration.check_comment_template_course(uuid),
+  collaboration.create_comment_template(text, text, text, text, uuid),
+  collaboration.update_comment_template(uuid, text, text, text, text, uuid),
+  collaboration.list_comment_templates()
+FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION
+  collaboration.create_comment_template(text, text, text, text, uuid),
+  collaboration.update_comment_template(uuid, text, text, text, text, uuid),
+  collaboration.list_comment_templates()
+TO ductus_app;
+
+RESET ROLE;
+SET LOCAL ROLE ductus_migrator;
+REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
+
+-- migrate:down
+-- Local only; staging and production only go forward (docs/BACKEND.md §6).
+SET LOCAL ROLE ductus_migrator;
+GRANT CREATE ON SCHEMA collaboration TO ductus_identity;
+SET LOCAL ROLE ductus_identity;
+CREATE OR REPLACE FUNCTION collaboration.list_comment_template_usage()
+RETURNS TABLE (template_id uuid, uses integer, last_used_minute timestamptz)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  RETURN QUERY
+    SELECT t.id, t.use_count, pg_catalog.date_trunc('minute', t.last_used_at, 'UTC')
+      FROM collaboration.comment_template t
+     WHERE t.author_id = actor.user_id AND t.institution_id = actor.institution_id
+     ORDER BY t.use_count DESC, t.last_used_at DESC NULLS LAST, t.created_at, t.id;
+END
+$$;
+CREATE OR REPLACE FUNCTION collaboration.record_comment_template_use(p_template_id uuid)
+RETURNS TABLE (uses integer, last_used_minute timestamptz)
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  v_uses integer;
+  v_at timestamptz;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  UPDATE collaboration.comment_template t
+     SET use_count = CASE WHEN t.use_count < 2147483647 THEN t.use_count + 1 ELSE t.use_count END,
+         last_used_at = clock_timestamp()
+   WHERE t.id = p_template_id AND t.author_id = actor.user_id AND t.institution_id = actor.institution_id
+  RETURNING t.use_count, pg_catalog.date_trunc('minute', t.last_used_at, 'UTC') INTO v_uses, v_at;
+  IF v_uses IS NULL THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  RETURN QUERY SELECT v_uses, v_at;
+END
+$$;
+DROP FUNCTION collaboration.list_comment_templates();
+CREATE FUNCTION collaboration.list_comment_templates()
+RETURNS TABLE (template_id uuid, kind text, body text, created_at timestamptz, label text, category text)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  RETURN QUERY
+    SELECT t.id, t.kind, t.body, t.created_at, t.label, t.category
+      FROM collaboration.comment_template t
+     WHERE t.author_id = actor.user_id AND t.institution_id = actor.institution_id
+     ORDER BY t.created_at, t.id;
+END
+$$;
+REVOKE ALL ON FUNCTION collaboration.list_comment_templates() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION collaboration.list_comment_templates() TO ductus_app;
+DROP FUNCTION collaboration.update_comment_template(uuid, text, text, text, text, uuid);
+DROP FUNCTION collaboration.create_comment_template(text, text, text, text, uuid);
+DROP FUNCTION collaboration.check_comment_template_course(uuid);
+DROP FUNCTION collaboration.comment_template_is_shared(uuid, uuid);
+DROP TABLE collaboration.comment_template_use;
+ALTER TABLE collaboration.comment_template DROP COLUMN shared_course_id;
+RESET ROLE;
+SET LOCAL ROLE ductus_migrator;
+REVOKE CREATE ON SCHEMA collaboration FROM ductus_identity;
