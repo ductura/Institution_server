@@ -366,7 +366,13 @@ describe("ci.yml", () => {
       'node scripts/db/migrate-locked.ts --url "$DATABASE_URL?sslmode=disable&role=ductus_migrator"',
     );
     const count = database.indexOf('[ "$applied" -eq "$files" ]');
+    // ARH-S7: the function ledger is compared once every migration is applied.
+    const functions = database.indexOf(
+      'run: node scripts/db/functions-ledger.ts --url "$DATABASE_URL"',
+    );
     const tests = database.search(DATABASE_TESTS);
+    expect(functions).toBeGreaterThan(count);
+    expect(tests).toBeGreaterThan(functions);
     expect(migrator).toBeGreaterThan(database.indexOf("pg_prove"));
     expect(migrate).toBeGreaterThan(migrator);
     expect(count).toBeGreaterThan(migrate);

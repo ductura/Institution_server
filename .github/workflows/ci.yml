@@ -379,6 +379,12 @@ jobs:
           files="$(find db/main/migrations -maxdepth 1 -name '*.sql' | wc -l)"
           echo "Primijenjeno $applied od $files migracija."
           [ "$applied" -eq "$files" ]
+      # ARH-S7: db/main/functions.sum against the functions of the migrated
+      # database, so a migration cannot put an older body back unnoticed.
+      - name: Knjiga funkcija (db/main/functions.sum)
+        env:
+          DATABASE_URL: postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura
+        run: node scripts/db/functions-ledger.ts --url "$DATABASE_URL"
       # S-1F-c a2 (DAN-779): the legal texts database next to the main one, in
       # the cluster above, as `pnpm db:migrate:legal` makes it: created once,
       # provisioned by db/legal/local/migrator.sql, migrated by `migrate-locked

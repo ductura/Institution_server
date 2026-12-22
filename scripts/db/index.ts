@@ -38,6 +38,19 @@ export {
   unlistedMigrationDirs,
   versionOf,
 } from "./migrations-ledger.ts";
+export {
+  checkApplied,
+  checkConflict,
+  checkFunctions,
+  compareFunctions,
+  FUNCTIONS_LEDGER,
+  migrationsNaming,
+  parseFunctions,
+  readConflict,
+  readFunctions,
+  renderFunctions,
+} from "./functions-ledger.ts";
+export type { FunctionRows } from "./functions-ledger.ts";
 export { newMigration, nextVersion, openPrVersions, refVersions } from "./new-migration.ts";
 export type { Runner } from "./new-migration.ts";
 export { planMoves, renumber } from "./renumber-migrations.ts";
