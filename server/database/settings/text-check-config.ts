@@ -12,6 +12,10 @@ import type { WithActor } from "../index.ts";
 const IN_WORKSPACE = `SELECT 1 FROM app.student_workspace() WHERE assignment_id = $1::uuid
   UNION ALL SELECT 1 FROM app.student_mentored_workspace() WHERE assignment_id = $1::uuid`;
 const SETTINGS = "SELECT key, value FROM settings.read_institution_values()";
+// LEKTA-SAVJETI-POPIS-SRV: the faculty's rules of the version the assignment
+// was created under (no row without one: nothing is switched off).
+const DISABLED = `SELECT rules -> 'disabledTextChecks' AS "disabledTextChecks"
+  FROM app.assignment_institution_config($1::uuid)`;
 
 export type TextCheckConfig = {
   enabledCheckIds: string[];
@@ -43,6 +47,8 @@ export async function readTextCheckConfig(
     // No stored profile row: null. The catalogue default is not the institution's choice.
     const lektaProfileId = lektaProfileOf(rows.find((row) => row.key === "lekta.profile")?.value);
     const citationStyle = citationStyleOf(rows.find((row) => row.key === "citation.style")?.value);
-    return { enabledCheckIds: enabledCheckIdsFor(lektaProfileId), lektaProfileId, citationStyle };
+    const faculty = await tx.query<{ disabledTextChecks?: unknown }>(DISABLED, [assignmentId]);
+    const enabledCheckIds = enabledCheckIdsFor(lektaProfileId, faculty.rows[0]?.disabledTextChecks);
+    return { enabledCheckIds, lektaProfileId, citationStyle };
   });
 }

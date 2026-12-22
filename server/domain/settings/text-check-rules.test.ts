@@ -20,6 +20,9 @@ describe("text check ids", () => {
         "short",
         "term",
         "trans",
+        "lang",
+        "numcons",
+        "cite",
       ].sort(),
     );
     expect(new Set(TEXT_CHECK_IDS).size).toBe(TEXT_CHECK_IDS.length);
@@ -28,7 +31,17 @@ describe("text check ids", () => {
 
 describe("enabledCheckIdsFor", () => {
   it("gives the prototype defaults without a profile", () => {
-    expect(enabledCheckIdsFor(null)).toEqual(["paste", "claim", "long", "term", "abbr", "hole"]);
+    expect(enabledCheckIdsFor(null)).toEqual([
+      "paste",
+      "claim",
+      "long",
+      "term",
+      "abbr",
+      "hole",
+      "lang",
+      "numcons",
+      "cite",
+    ]);
   });
 
   it("adds the register checks for an institution with a profile, in list order", () => {
@@ -42,7 +55,18 @@ describe("enabledCheckIdsFor", () => {
       "term",
       "abbr",
       "hole",
+      "lang",
+      "numcons",
+      "cite",
     ]);
+  });
+
+  it("drops only the advice the faculty switched off", () => {
+    expect(enabledCheckIdsFor(null, ["numcons", "hole", "nepoznato"])).toEqual(
+      enabledCheckIdsFor(null).filter((id) => id !== "numcons"),
+    );
+    for (const stored of [undefined, null, "lang", {}, []])
+      expect(enabledCheckIdsFor(null, stored)).toEqual(enabledCheckIdsFor(null));
   });
 
   it("differs between two institutions that differ in the profile", () => {
