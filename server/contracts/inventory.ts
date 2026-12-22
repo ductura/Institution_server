@@ -1085,6 +1085,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7817858162",
   },
+  // SRV-OCJENE-KOLEGIJ-POPIS (orchestrator order, Ductus#2074 c.7865232707; proposal
+  // c.7672441555): the working grades of a course for the ISVU screen; Ductus has no such route.
+  "app/api/teacher/courses/[courseId]/work-grades/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2074:issuecomment-7865232707",
+  },
   // SRV-1107 (Ductus#2051 c.7048423903, wave 11, B-9): the teacher's private working criteria; Ductus has no such route.
   "app/api/teacher/works/[documentId]/working-criteria/route.ts": {
     methods: ["GET"],

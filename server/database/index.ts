@@ -892,6 +892,7 @@ export {
 export {
   createAssessmentPublication,
   createExerciseRubricPublication,
+  createCourseWorkGrades,
   createWorkGrade,
   createWorkRubric,
   createWorkRubricAid,

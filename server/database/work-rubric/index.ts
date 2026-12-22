@@ -33,6 +33,12 @@ export {
   type WorkGradeInput,
   type WorkGradeRefusal,
 } from "./grade.ts";
+export {
+  createCourseWorkGrades,
+  type CourseWorkGradeRow,
+  type CourseWorkGrades,
+  type CourseWorkGradesRefusal,
+} from "./course-grades.ts";
 
 export type WorkRubricLevel = 0 | 1 | 2;
 

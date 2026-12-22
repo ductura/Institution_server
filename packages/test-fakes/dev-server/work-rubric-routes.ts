@@ -555,4 +555,40 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     );
     return { status: 200, body: { official: false, grade: history.at(-1) ?? null, history } };
   },
+  // SRV-OCJENE-KOLEGIJ-POPIS: the latest working grade of each graded work of a course the account
+  // teaches, ordered by assignment, student and work, never by grade. The real rules are
+  // 20261225480000_course_work_grades.sql.
+  "teacher.course-work-grades.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const course = state.courses.find((c) => c.id === params.courseId.toLowerCase());
+    if (course === undefined) return { error: "not_found" };
+    if (!teachesCourse(course, account)) return { error: "forbidden" };
+    const rows = grades.get(state.assignments);
+    const key = (row: { assignmentId: string; studentId: string; documentId: string }) =>
+      `${row.assignmentId} ${row.studentId} ${row.documentId}`;
+    const list = state.works
+      .flatMap((work) => {
+        const assignment = state.assignments.find(({ id }) => id === work.assignmentId);
+        const latest = rows?.get(work.documentId)?.at(-1);
+        if (
+          assignment?.courseId !== course.id ||
+          latest === undefined ||
+          gradedWork(state, account, work.documentId) === undefined
+        ) {
+          return [];
+        }
+        return [
+          {
+            assignmentId: assignment.id,
+            documentId: work.documentId,
+            studentId: work.studentId,
+            grade: latest.grade,
+            published: latest.published,
+            recordedAt: latest.recordedAt,
+          },
+        ];
+      })
+      .sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+    return { status: 200, body: { official: false, grades: list } };
+  },
 };

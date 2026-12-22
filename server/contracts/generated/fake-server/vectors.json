@@ -91987,7 +91987,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.385.0",
+        "apiVersion": "1.386.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -92003,7 +92003,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.385.0",
+        "apiVersion": "1.386.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -176108,6 +176108,167 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-001881000005"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-work-grades.get",
+    "name": "grades",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000411c01"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "official": false,
+        "grades": [
+          {
+            "assignmentId": "00000000-0000-4000-8000-000000411a01",
+            "documentId": "izmisljeni-rad-0001",
+            "studentId": "00000000-0000-4000-8000-000000411e01",
+            "grade": "3",
+            "published": true,
+            "recordedAt": "2026-12-02T10:00:00.000Z"
+          },
+          {
+            "assignmentId": "00000000-0000-4000-8000-000000411a01",
+            "documentId": "izmisljeni-rad-0002",
+            "studentId": "00000000-0000-4000-8000-000000411e02",
+            "grade": "5",
+            "published": false,
+            "recordedAt": "2026-12-03T10:00:00.000Z"
+          },
+          {
+            "assignmentId": "00000000-0000-4000-8000-000000411a02",
+            "documentId": "izmisljeni-rad-0003",
+            "studentId": "00000000-0000-4000-8000-000000411e01",
+            "grade": "pass",
+            "published": false,
+            "recordedAt": "2026-12-04T10:00:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.course-work-grades.get",
+    "name": "no-grades",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000411c01"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "official": false,
+        "grades": []
+      }
+    }
+  },
+  {
+    "route": "teacher.course-work-grades.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {},
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000411c01"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000004111001"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-work-grades.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000411c01"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000004111002"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-work-grades.get",
+    "name": "not-found",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000411c01"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000004111003"
+      }
+    }
+  },
+  {
+    "route": "teacher.course-work-grades.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+      },
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000411c01"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000004111004"
       }
     }
   },

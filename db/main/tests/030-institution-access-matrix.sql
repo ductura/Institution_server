@@ -5892,6 +5892,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.teacher_work_conclusion_package(text)'), ('collaboration.save_work_conclusion_draft_rev(text,text,bigint)'),
   ('collaboration.publish_work_conclusion_package(text,bigint)'), ('collaboration.student_work_conclusion_package(text)'),
   ('collaboration.read_work_grade(text)'), ('collaboration.read_work_grade_history(text)'),
+  -- SRV-OCJENE-KOLEGIJ-POPIS: actor-level cases are in 411-course-work-grades.sql.
+  ('collaboration.read_course_work_grades(uuid)'),
   ('collaboration.read_direct_edit(text)'), ('collaboration.read_exercise_rubric(text)'),
   ('collaboration.read_exercise_rubric_definition(text)'),
   ('collaboration.read_live_state(text,text)'),

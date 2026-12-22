@@ -5569,6 +5569,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.work-grade.get": {
     request: { path: `/api/v1/works/${IDS.document}/grade`, as: "student" },
   },
+  "teacher.course-work-grades.get": {
+    request: { path: `/api/v1/teacher/courses/${IDS.course}/work-grades`, as: "nastavnik" },
+  },
   "teacher.mentorship.get": {
     request: { path: `/api/v1/teacher/mentorships/${IDS.mentorship}`, as: "nastavnik" },
   },

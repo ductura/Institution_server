@@ -522,6 +522,57 @@ export const studentWorkGradeGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+// SRV-OCJENE-KOLEGIJ-POPIS (Ductus#2074 c.7865232707; proposal c.7672441555): the working grades
+// already written for the works of a course, for the ISVU screen (teacher.isvu-grades-preview.post)
+// to start from. Read only. One row per graded work, its latest entry, never ordered by grade
+// (docs/contracts/isvu-v1.md §3): no sum, average, distribution, rank, reason or name.
+
+/** At most this many works in one answer; a course with more is 503 unavailable. */
+export const COURSE_WORK_GRADES_MAX = 10_000;
+
+export const CourseWorkGrade = closed({
+  assignmentId: Type.String({ pattern: UUID }),
+  documentId: WorkId,
+  studentId: Type.String({ pattern: UUID }),
+  /** The latest entry of the work, as teacher.work-grade.get calls it current. */
+  grade: GradeValue,
+  /** Whether that entry is the one the student sees. */
+  published: Type.Boolean(),
+  recordedAt: ExercisePublishedAt,
+});
+export type CourseWorkGrade = Static<typeof CourseWorkGrade>;
+
+export const TeacherCourseWorkGrades = closed({
+  official: NotOfficial,
+  grades: Type.Array(CourseWorkGrade, { maxItems: COURSE_WORK_GRADES_MAX }),
+});
+export type TeacherCourseWorkGrades = Static<typeof TeacherCourseWorkGrades>;
+
+export const teacherCourseWorkGradesGet = defineRoute({
+  id: "teacher.course-work-grades.get",
+  method: "GET",
+  path: "/api/v1/teacher/courses/{courseId}/work-grades",
+  inventory: "app/api/teacher/courses/[courseId]/work-grades/route.ts",
+  access: "course_teacher",
+  summary:
+    "The working grades already written for the graded works of a course, for the ISVU screen: {official: false, grades}, one {assignmentId, documentId, studentId, grade, published, recordedAt} per work that has a grade, its latest entry as teacher.work-grade.get calls it current, published or not. Not the official grade, which is entered in ISVU; nothing is sent there or written. Ordered by assignment, student and work, never by grade; no sum, average, rank, reason or name. Only a teacher of the course (holder or teaching team), and only the works the caller may read one by one: a work started before the caller joined the course is left out. A practice assignment is left out. An administrator, a student and a teacher of another course are 403; a course of another institution, an unknown and a malformed id are 404. The read writes nothing in the access log.",
+  request: { params: closed({ courseId: Type.String({ minLength: 1 }) }) },
+  responses: [
+    {
+      status: 200,
+      description: "the latest working grade of each graded work, possibly none",
+      body: TeacherCourseWorkGrades,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const workRubricRoutes = [
   teacherWorkRubricGet,
   teacherWorkRubricMarkPut,
@@ -534,4 +585,5 @@ export const workRubricRoutes = [
   teacherWorkGradeGet,
   teacherWorkGradePut,
   studentWorkGradeGet,
+  teacherCourseWorkGradesGet,
 ] as const;

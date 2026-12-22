@@ -9,6 +9,7 @@ import { Value } from "@sinclair/typebox/value";
 import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
   createAssessmentPublication,
+  createCourseWorkGrades,
   createExerciseRubricPublication,
   createWorkGrade,
   createWorkRubric,
@@ -62,10 +63,13 @@ const READ_ASSESSMENT_BODY = bodyOf(READ_ASSESSMENT);
 const GRADE_HISTORY = ROUTES.find((route) => route.id === "teacher.work-grade.get")!;
 const PUT_GRADE = ROUTES.find((route) => route.id === "teacher.work-grade.put")!;
 const READ_GRADE = ROUTES.find((route) => route.id === "student.work-grade.get")!;
+const COURSE_GRADES = ROUTES.find((route) => route.id === "teacher.course-work-grades.get")!;
+const COURSE_GRADES_BODY = bodyOf(COURSE_GRADES);
 const GRADE_HISTORY_BODY = bodyOf(GRADE_HISTORY);
 const PUT_GRADE_BODY = bodyOf(PUT_GRADE);
 const READ_GRADE_BODY = bodyOf(READ_GRADE);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+const ANY_CASE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 const LIST_BODY = LIST.responses.find((response) => response.status === 200)!.body!;
 const SAVE_BODY = SAVE.responses.find((response) => response.status === 200)!.body!;
 const PUBLISH_EXERCISE_BODY = PUBLISH_EXERCISE.responses.find(
@@ -144,6 +148,7 @@ export function createWorkRubricRoutesFor(
   const publication = createExerciseRubricPublication(withActor);
   const assessment = createAssessmentPublication(withActor);
   const grade = createWorkGrade(withActor);
+  const courseGrades = createCourseWorkGrades(withActor);
   return [
     ...createWorkRubricAidRoutesFor({ withActor }),
     {
@@ -454,6 +459,29 @@ export function createWorkRubricRoutesFor(
         if (result.kind === "forbidden") return sendProblem(response, 404, "not_found");
         if (result.kind !== "ok" || !Value.Check(READ_GRADE_BODY, result.value)) {
           return unavailable(response, READ_GRADE.id, new Error("work grade unavailable"));
+        }
+        sendJson(response, 200, result.value);
+      },
+    },
+    // SRV-OCJENE-KOLEGIJ-POPIS: the working grades of a course for the ISVU screen. Read only;
+    // no grade, student or course id reaches a log.
+    {
+      contract: COURSE_GRADES,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        const raw = params?.courseId ?? "";
+        if (!ANY_CASE_UUID.test(raw)) return sendProblem(response, 404, "not_found");
+        const result = await courseGrades.list(token, raw.toLowerCase());
+        if (result.kind === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+        if (result.kind === "forbidden") return sendProblem(response, 403, "forbidden");
+        if (result.kind === "not_found") return sendProblem(response, 404, "not_found");
+        if (result.kind !== "ok" || !Value.Check(COURSE_GRADES_BODY, result.value)) {
+          return unavailable(
+            response,
+            COURSE_GRADES.id,
+            new Error("course work grades unavailable"),
+          );
         }
         sendJson(response, 200, result.value);
       },
