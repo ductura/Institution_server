@@ -28,6 +28,8 @@ export type WorkGradeInput = {
   readonly points?: WorkPointsValue | null;
   /** ARH-C1: the submission the teacher was shown; compared under the lock of the document. */
   readonly expectedSubmissionId?: string;
+  /** ARH-C1: the key of the request, lowercase; a repeated one writes no second entry. */
+  readonly requestKey?: string;
 };
 
 export type WorkGradeEntry = {
@@ -254,12 +256,13 @@ export function createWorkGrade(withActor: WithActor) {
       }
       return run(token, async (tx) => {
         const { rows } =
-          input.expectedSubmissionId !== undefined
+          input.requestKey !== undefined
             ? await tx.query<Row>(
-                "SELECT collaboration.put_work_grade_for_submission($1, $2::uuid, $3, $4, $5, $6, $7::numeric, $8::numeric) AS created",
+                "SELECT collaboration.put_work_grade_with_key($1, $2::uuid, $3::uuid, $4, $5, $6, $7, $8::numeric, $9::numeric) AS created",
                 [
                   documentId,
-                  input.expectedSubmissionId,
+                  input.requestKey,
+                  input.expectedSubmissionId ?? null,
                   input.grade,
                   input.reason,
                   input.publish,
@@ -268,22 +271,36 @@ export function createWorkGrade(withActor: WithActor) {
                   points?.max ?? null,
                 ],
               )
-            : points === undefined
+            : input.expectedSubmissionId !== undefined
               ? await tx.query<Row>(
-                  "SELECT collaboration.put_work_grade($1, $2, $3, $4) AS created",
-                  [documentId, input.grade, input.reason, input.publish],
-                )
-              : await tx.query<Row>(
-                  "SELECT collaboration.put_work_grade($1, $2, $3, $4, $5::numeric, $6::numeric) AS created",
+                  "SELECT collaboration.put_work_grade_for_submission($1, $2::uuid, $3, $4, $5, $6, $7::numeric, $8::numeric) AS created",
                   [
                     documentId,
+                    input.expectedSubmissionId,
                     input.grade,
                     input.reason,
                     input.publish,
+                    points === undefined,
                     points?.value ?? null,
                     points?.max ?? null,
                   ],
-                );
+                )
+              : points === undefined
+                ? await tx.query<Row>(
+                    "SELECT collaboration.put_work_grade($1, $2, $3, $4) AS created",
+                    [documentId, input.grade, input.reason, input.publish],
+                  )
+                : await tx.query<Row>(
+                    "SELECT collaboration.put_work_grade($1, $2, $3, $4, $5::numeric, $6::numeric) AS created",
+                    [
+                      documentId,
+                      input.grade,
+                      input.reason,
+                      input.publish,
+                      points?.value ?? null,
+                      points?.max ?? null,
+                    ],
+                  );
         if (rows.length !== 1 || typeof rows[0]?.created !== "boolean") throw new Malformed();
         return readHistory(tx, documentId);
       });

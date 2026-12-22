@@ -1754,6 +1754,7 @@ export {
   type ProblemReportRetentionCode,
   type RetentionPool,
 } from "./problem-report-retention.ts";
+export { createRequestKeyRetention, PURGE_REQUEST_KEYS_SQL } from "./request-key-retention.ts";
 
 /**
  * The metric_sample port of the metrics collector over the logs database

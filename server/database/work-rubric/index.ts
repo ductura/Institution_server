@@ -66,12 +66,16 @@ export type WorkRubricStore = {
     note: string | null,
     /** ARH-C1: the submission the teacher was shown; compared under the lock of the document. */
     expectedSubmissionId?: string,
+    /** ARH-C1: the key of a request that may be repeated; only with expectedSubmissionId. */
+    requestKey?: string,
   ): Promise<
     | {
         readonly status: "saved";
         readonly mark: WorkRubricMark;
         /** KONZ-NASTAVA-SRV: the author's level of the criterion just before, in the same transaction. */
         readonly previousLevel: WorkRubricLevel | null;
+        /** ARH-C1: true when the key was already used for this content and nothing was saved. */
+        readonly replayed: boolean;
       }
     | WorkRubricRefusal
   >;
@@ -87,6 +91,8 @@ const SQL = {
   save: "SELECT rubric_version AS version, criterion_id AS id, level, note FROM collaboration.save_work_rubric_mark($1, $2, $3::smallint, $4)",
   saveForSubmission:
     "SELECT rubric_version AS version, criterion_id AS id, level, note FROM collaboration.save_work_rubric_mark_for_submission($1, $2::uuid, $3, $4::smallint, $5)",
+  saveWithKey:
+    "SELECT collaboration.save_work_rubric_mark_with_key($1, $2::uuid, $3::uuid, $4, $5::smallint, $6) AS replayed",
 } as const;
 
 const CRITERION_ID = /^[a-z0-9][a-z0-9_-]{0,31}$/u;
@@ -154,7 +160,7 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
           marks: rows.map((row) => row.mark),
         };
       }),
-    save: (token, documentId, criterionId, level, note, expectedSubmissionId) =>
+    save: (token, documentId, criterionId, level, note, expectedSubmissionId, requestKey) =>
       run(token, async (tx) => {
         // The level before this save, for the action record: a first level is a grade given,
         // a later change or removal a grade changed (http/work-rubric).
@@ -162,6 +168,24 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
         const before = (await rowsOf(tx, SQL.previous, [documentId, criterionId])).map(toRow);
         if (before.length > 1) throw new Malformed();
         const previousLevel = before[0]?.mark.level ?? null;
+        if (requestKey !== undefined) {
+          const kept = await rowsOf(tx, SQL.saveWithKey, [
+            documentId,
+            requestKey,
+            expectedSubmissionId ?? null,
+            criterionId,
+            level,
+            note,
+          ]);
+          const replayed = kept[0]?.replayed;
+          if (kept.length !== 1 || typeof replayed !== "boolean") throw new Malformed();
+          return {
+            status: "saved" as const,
+            mark: { criterionId, level, note },
+            previousLevel,
+            replayed,
+          };
+        }
         const rows =
           expectedSubmissionId === undefined
             ? await rowsOf(tx, SQL.save, [documentId, criterionId, level, note])
@@ -175,7 +199,7 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
         if (rows.length !== 1) throw new Malformed();
         const { mark } = toRow(rows[0]!);
         if (mark.criterionId !== criterionId) throw new Malformed();
-        return { status: "saved" as const, mark, previousLevel };
+        return { status: "saved" as const, mark, previousLevel, replayed: false };
       }),
   };
 }

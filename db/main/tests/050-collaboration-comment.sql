@@ -152,6 +152,8 @@ SELECT bag_eq(
             ('collaboration.put_work_grade(text,text,text,boolean,numeric,numeric)'),
             ('collaboration.put_work_grade_for_submission(text,uuid,text,text,boolean,boolean,numeric,numeric)'),
             ('collaboration.save_work_rubric_mark_for_submission(text,uuid,text,smallint,text)'),
+            ('collaboration.put_work_grade_with_key(text,uuid,uuid,text,text,boolean,boolean,numeric,numeric)'),
+            ('collaboration.save_work_rubric_mark_with_key(text,uuid,uuid,text,smallint,text)'),
             ('collaboration.read_work_grade_history(text)'),
             ('collaboration.read_work_grade(text)'),
             ('collaboration.list_consultation_confirmations(text)'),

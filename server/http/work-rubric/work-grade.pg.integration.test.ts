@@ -415,6 +415,38 @@ it("keeps a working grade with its history and shows the student only what was p
       previousGrade: "5",
     });
     expect((await entries()).map((entry) => entry.grade)).toEqual(["4", "3", "5", "5", "4"]);
+
+    // One request key: the same request again answers the same and adds nothing.
+    const requestKey = "6f1f7c1e-0000-4000-8000-000000337e01";
+    const keyed = { grade: "2", reason: "Izmišljena ispravka.", publish: false, requestKey };
+    const keptOnce = await put(TEACHER, keyed);
+    expect(keptOnce.status).toBe(200);
+    const keptBody = await keptOnce.json();
+    const again = await put(TEACHER, { ...keyed, requestKey: requestKey.toUpperCase() });
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual(keptBody);
+    expect(await entries()).toHaveLength(6);
+    // Also after a newer grade, which stays the current one.
+    expect((await put(TEACHER, { ...bound, grade: "3" })).status).toBe(200);
+    const late = await put(TEACHER, keyed);
+    expect(late.status).toBe(200);
+    expect(((await late.json()) as TeacherBody).current).toMatchObject({ grade: "3" });
+    expect(await entries()).toHaveLength(7);
+    const reused = await put(TEACHER, { ...keyed, grade: "1" });
+    expect(reused.status).toBe(409);
+    expect(await reused.json()).toMatchObject({ code: "conflict" });
+    // Without a relation a used key and a new one get the same 403.
+    for (const token of [OTHER_TEACHER, ADMIN, OWNER, CO_MENTOR, OTHER_INSTITUTION]) {
+      const answers = [];
+      for (const key of [requestKey, "6f1f7c1e-0000-4000-8000-000000337e02"]) {
+        const refused = await put(token, { ...keyed, requestKey: key });
+        const { code, messageKey } = (await refused.json()) as Record<string, unknown>;
+        answers.push({ status: refused.status, code, messageKey });
+      }
+      expect(answers[0]).toMatchObject({ status: 403, code: "forbidden" });
+      expect(answers[1]).toEqual(answers[0]);
+    }
+    expect(await entries()).toHaveLength(7);
   } finally {
     await running?.close();
     await settled(db);

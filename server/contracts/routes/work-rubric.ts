@@ -74,6 +74,14 @@ const ExpectedSubmissionId = Type.Optional(
   }),
 );
 
+const RequestKey = Type.Optional(
+  Type.String({
+    pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+    description:
+      "ARH-C1: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers as the first time, from what is stored now; with other content it is 409 conflict. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+  }),
+);
+
 export const teacherWorkRubricMarkPut = defineRoute({
   id: "teacher.work-rubric-mark.put",
   method: "PUT",
@@ -114,7 +122,7 @@ export const teacherWorkRubricMarkForSubmissionPut = defineRoute({
   inventory: "app/api/teacher/works/[documentId]/rubric/[criterionId]/submission/route.ts",
   access: "course_teacher",
   summary:
-    "ARH-C1: teacher.work-rubric-mark.put for the submission the teacher was shown: {level, note, expectedSubmissionId}, at most 8 KiB, sent as application/json. The mark is saved only while expectedSubmissionId is the live submission of the work; another one, or none, is 409 conflict and nothing is written. level, note, the answer and every other refusal are those of teacher.work-rubric-mark.put; whoever is not the teacher of the work reads the same 404 whatever the id. The author comes from the session, never from the body.",
+    "ARH-C1: teacher.work-rubric-mark.put for the submission the teacher was shown: {level, note, expectedSubmissionId, requestKey?}, at most 8 KiB, sent as application/json. The mark is saved only while expectedSubmissionId is the live submission of the work; another one, or none, is 409 conflict and nothing is written. requestKey makes a repeated request safe: the same key and content saves nothing more, also after a newer mark, and answers the mark of the request; the same key with other content is 409 conflict. level, note, the answer and every other refusal are those of teacher.work-rubric-mark.put; whoever is not the teacher of the work reads the same 404 whatever the id. The author comes from the session, never from the body.",
   request: {
     params: closed({ documentId: WorkId, criterionId: Type.String({ minLength: 1 }) }),
     contentType: "application/json",
@@ -123,6 +131,7 @@ export const teacherWorkRubricMarkForSubmissionPut = defineRoute({
       level: Level,
       note: Note,
       expectedSubmissionId: Type.String({ pattern: UUID }),
+      requestKey: RequestKey,
     }),
   },
   responses: [
@@ -450,6 +459,7 @@ export const WorkGradeInput = closed({
     }),
   ),
   expectedSubmissionId: ExpectedSubmissionId,
+  requestKey: RequestKey,
 });
 export type WorkGradeInput = Static<typeof WorkGradeInput>;
 
@@ -531,7 +541,7 @@ export const teacherWorkGradePut = defineRoute({
   inventory: "app/api/teacher/works/[documentId]/grade/route.ts",
   access: "course_teacher",
   summary:
-    'A teacher of a submitted graded work sets its working grade and, if asked, publishes it: exactly {grade, reason, publish}, at most 8 KiB, application/json. grade is one grade of the course\'s grade scale ("1" to "5", or "pass" and "fail"), or "1" to "5" while the course states none; another value is 422. reason is the teacher\'s own text of 1 to 2000 characters or null, and is needed (422 without it) for a change of the value and for publishing a grade other than the one the student sees. publish true shows the grade to the student and needs a published justification of the work (409 conflict without one). The same grade again, without a publication or with one already made, adds nothing. Every change is a new history entry; none is ever changed. Answers the grade and its history as teacher.work-grade.get, with official: false: the official grade is entered in ISVU. A work not yet submitted is 409. Another teacher, a co-mentor, an administrator, a student and an unknown or practice work are the same 403. The grade is never computed from the rubric or the evidence, and neither is changed.',
+    'A teacher of a submitted graded work sets its working grade and, if asked, publishes it: exactly {grade, reason, publish}, at most 8 KiB, application/json. grade is one grade of the course\'s grade scale ("1" to "5", or "pass" and "fail"), or "1" to "5" while the course states none; another value is 422. reason is the teacher\'s own text of 1 to 2000 characters or null, and is needed (422 without it) for a change of the value and for publishing a grade other than the one the student sees. publish true shows the grade to the student and needs a published justification of the work (409 conflict without one). The same grade again, without a publication or with one already made, adds nothing. Every change is a new history entry; none is ever changed. requestKey (optional) makes a repeated request safe: the same key and content adds nothing more, also after a newer grade, and answers the grade and history as they are now; the same key with other content is 409 conflict. Answers the grade and its history as teacher.work-grade.get, with official: false: the official grade is entered in ISVU. A work not yet submitted is 409. Another teacher, a co-mentor, an administrator, a student and an unknown or practice work are the same 403. The grade is never computed from the rubric or the evidence, and neither is changed.',
   request: {
     params: closed({ documentId: WorkId }),
     contentType: "application/json",

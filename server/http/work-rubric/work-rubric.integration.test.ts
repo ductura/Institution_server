@@ -351,3 +351,46 @@ it("keeps the old route as it was and refuses a bound mark without the relation 
   expect((await put(url, { ...BOUND, expectedSubmissionId: "nije-uuid" })).status).toBe(422);
   expect(spy.mock.calls.length).toBe(before);
 });
+
+// ARH-C1: the request key of a mark. That a taken key is never written again is in
+// db/main/tests/436-request-key.sql and in the race test on two connections.
+const KEY = "00000000-0000-4000-8000-00000000AB01";
+
+it("answers a repeated mark as the first one and records the teaching action once", async () => {
+  let taken = false;
+  const { one, spy, recordTeaching } = await fixture(async (sql, values) => {
+    if (!sql.includes("save_work_rubric_mark_with_key(")) return boundAnswers(sql, values);
+    const replayed = taken;
+    taken = true;
+    return [{ replayed }];
+  });
+  const url = `${one("ton")}/submission`;
+  const first = await put(url, { ...BOUND, requestKey: KEY });
+  const again = await put(url, { ...BOUND, requestKey: KEY.toLowerCase() });
+  expect([first.status, again.status]).toEqual([200, 200]);
+  const answer = await first.json();
+  expect(answer).toEqual({ criterionId: "ton", level: 2, note: null });
+  expect(await again.json()).toEqual(answer);
+  const call = [
+    expect.stringContaining("save_work_rubric_mark_with_key("),
+    [DOCUMENT, KEY.toLowerCase(), SEEN, "ton", 2, null],
+  ];
+  expect(saves(spy)).toEqual([call, call]);
+  expect(recordTeaching).toHaveBeenCalledTimes(1);
+});
+
+it("refuses a key taken for other content with 409, a bad key and a key on the old route", async () => {
+  const { one, spy, recordTeaching } = await fixture(async (sql, values) => {
+    if (sql.includes("save_work_rubric_mark")) throw refusal("ZD409");
+    return boundAnswers(sql, values);
+  });
+  const url = `${one("ton")}/submission`;
+  const other = await put(url, { ...BOUND, requestKey: KEY });
+  expect(other.status).toBe(409);
+  expect(await other.json()).toMatchObject({ code: "conflict" });
+  const before = spy.mock.calls.length;
+  expect((await put(url, { ...BOUND, requestKey: "nije-uuid" })).status).toBe(422);
+  expect((await put(one("ton"), { level: 2, note: null, requestKey: KEY })).status).toBe(422);
+  expect(spy.mock.calls.length).toBe(before);
+  expect(recordTeaching).not.toHaveBeenCalled();
+});

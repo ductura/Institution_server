@@ -67,11 +67,19 @@ function deletedOf(rows: readonly Record<string, unknown>[]): number {
 }
 
 export function createProblemReportRetention(pool: RetentionPool): ProblemReportRetention {
+  return createRetentionPort(pool, PURGE_PROBLEM_REPORTS_SQL);
+}
+
+/**
+ * The port over one purge function of the database: `sql` takes the cut as $1 and answers one
+ * integer column `deleted`. The purge of request keys (request-key-retention.ts) uses it too.
+ */
+export function createRetentionPort(pool: RetentionPool, sql: string): ProblemReportRetention {
   return {
     async purge(before) {
       const cut = cutOf(before);
       try {
-        const { rows } = await pool.query(PURGE_PROBLEM_REPORTS_SQL, [cut]);
+        const { rows } = await pool.query(sql, [cut]);
         return deletedOf(rows);
       } catch (thrown) {
         throw refusal(thrown);
@@ -88,7 +96,7 @@ export function createProblemReportRetention(pool: RetentionPool): ProblemReport
       let broken = false;
       try {
         await client.query("BEGIN");
-        const { rows } = await client.query(PURGE_PROBLEM_REPORTS_SQL, [cut]);
+        const { rows } = await client.query(sql, [cut]);
         return deletedOf(rows);
       } catch (thrown) {
         throw refusal(thrown);

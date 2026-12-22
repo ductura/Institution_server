@@ -206,10 +206,11 @@ export function createWorkRubricRoutesFor(
         if (!Value.Check(contract.request.body!, json.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const { level, note, expectedSubmissionId } = json.value as {
+        const { level, note, expectedSubmissionId, requestKey } = json.value as {
           level: WorkRubricLevel | null;
           note: string | null;
           expectedSubmissionId?: string;
+          requestKey?: string;
         };
         if (!validNoteText(note)) {
           return sendProblem(response, 422, "invalid_input");
@@ -221,6 +222,7 @@ export function createWorkRubricRoutesFor(
           level,
           note,
           expectedSubmissionId,
+          requestKey?.toLowerCase(),
         );
         if (result.status !== "saved") {
           if (result.status === "unauthenticated") {
@@ -239,8 +241,9 @@ export function createWorkRubricRoutesFor(
         sendJson(response, 200, body);
         void recordActivity(token, withActor).catch(() => undefined);
         // KONZ-NASTAVA-SRV: the first level of a criterion is a grade given; any later
-        // change or removal of it a grade changed; a note alone is no grade.
-        const gradeAction = gradeActionOf(result.previousLevel, saved);
+        // change or removal of it a grade changed; a note alone is no grade. A repeated request
+        // (ARH-C1) saved nothing, so it is no second action.
+        const gradeAction = result.replayed ? null : gradeActionOf(result.previousLevel, saved);
         if (gradeAction !== null) recordTeaching(token, response, gradeAction, "work", documentId);
       },
     })),
@@ -448,6 +451,7 @@ export function createWorkRubricRoutesFor(
           publish,
           points,
           expectedSubmissionId,
+          requestKey,
         } = body.value as WorkGradeInput;
         if (!validNoteText(reason)) return sendProblem(response, 422, "invalid_input");
         // OCJ-BODOVI-SRV: points only when sent; without the field the latest points stay.
@@ -457,6 +461,7 @@ export function createWorkRubricRoutesFor(
           publish,
           ...(points === undefined ? {} : { points }),
           ...(expectedSubmissionId === undefined ? {} : { expectedSubmissionId }),
+          ...(requestKey === undefined ? {} : { requestKey: requestKey.toLowerCase() }),
         };
         const result = await grade.put(token, documentId, input);
         if (result.kind !== "ok") return refusedPublication(response, PUT_GRADE.id, result.kind);

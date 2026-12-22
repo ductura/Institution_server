@@ -307,6 +307,24 @@ describe("work grade port", () => {
     for (const { text } of writes)
       expect(text).toContain("put_work_grade_for_submission($1, $2::uuid");
 
+    // A request key comes first in the statement, with or without a submission.
+    calls.length = 0;
+    await port.put("t", "doc", {
+      grade: "4",
+      reason: null,
+      publish: true,
+      points: { value: 1, max: 2 },
+      requestKey: ID(8),
+    });
+    await port.put("t", "doc", { ...bound, requestKey: ID(8) });
+    const keyed = calls.filter(({ text }) => text.includes("put_work_grade"));
+    expect(keyed.map(({ values }) => values)).toEqual([
+      ["doc", ID(8), null, "4", null, true, false, "1.0", "2.0"],
+      ["doc", ID(8), ID(7), "4", null, false, true, null, null],
+    ]);
+    for (const { text } of keyed)
+      expect(text).toContain("put_work_grade_with_key($1, $2::uuid, $3::uuid");
+
     calls.length = 0;
     for (const points of [
       { value: 12.55, max: 20 },
