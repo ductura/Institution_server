@@ -12,6 +12,8 @@ import { createDatabases, createDictationRouteFor, createLayers, startServer } f
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
 const ORIGIN = "https://ductura.example.invalid";
 const WORK = "doc-a";
+// The SHA-256 of the empty text a v1 work starts from; the fixture has an invented one.
+const REVISION_ZERO = "a102ced8a59b446a86c135c8d87d3ddf9f889e4ac93bcbc1857cd7c2c73ad14b";
 const STUDENT = "D".repeat(43);
 const TEACHER = "A".repeat(43);
 const OTHER_STUDENT = "E".repeat(43);
@@ -39,10 +41,9 @@ it("lets only the student of the work dictate, and only while the work takes cha
   try {
     await db.exec(readFileSync(new URL("institution.inc", FIXTURES), "utf8"));
     await db.exec(
-      readFileSync(new URL("evidence-acceptance.inc", FIXTURES), "utf8").replace(
-        /^\\ir institution\.inc\r?\n/mu,
-        "",
-      ),
+      readFileSync(new URL("evidence-acceptance.inc", FIXTURES), "utf8")
+        .replace(/^\\ir institution\.inc\r?\n/mu, "")
+        .replaceAll("pg_temp.h('a')", `'${REVISION_ZERO}'`),
     );
     server = await startServer({
       host: "127.0.0.1",
