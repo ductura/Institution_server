@@ -15,6 +15,8 @@ export type AssessmentPublicationInput = {
   readonly selectedLevels: readonly Selection[];
   readonly feedback: string | null;
 };
+/** ARH-C1: the submission the teacher was shown (null: none), compared when it is given. */
+type Shown = { readonly expectedSubmissionId?: string | null };
 
 export type AssessmentPublicationRecord = AssessmentPublicationInput & {
   readonly id: string;
@@ -122,12 +124,19 @@ export function createAssessmentPublication(withActor: WithActor) {
 
   return {
     /** One work: the latest publication after this call. */
-    publish(token: string, documentId: string, input: AssessmentPublicationInput) {
+    publish(token: string, documentId: string, input: AssessmentPublicationInput & Shown) {
       return run(token, async (tx) => {
-        const { rows } = await tx.query<Row>(
-          `SELECT ${COLUMNS} FROM collaboration.publish_assessment($1, $2, $3::jsonb, $4)`,
-          [documentId, input.rubricVersion, JSON.stringify(input.selectedLevels), input.feedback],
-        );
+        const content = [input.rubricVersion, JSON.stringify(input.selectedLevels), input.feedback];
+        const { rows } =
+          input.expectedSubmissionId === undefined
+            ? await tx.query<Row>(
+                `SELECT ${COLUMNS} FROM collaboration.publish_assessment($1, $2, $3::jsonb, $4)`,
+                [documentId, ...content],
+              )
+            : await tx.query<Row>(
+                `SELECT ${COLUMNS} FROM collaboration.publish_assessment_for_submission($1, $2::uuid, $3, $4::jsonb, $5)`,
+                [documentId, input.expectedSubmissionId, ...content],
+              );
         if (rows.length !== 1 || rows[0] === undefined) throw new Malformed();
         return publicationOf(rows[0]);
       });
@@ -138,12 +147,21 @@ export function createAssessmentPublication(withActor: WithActor) {
       assignmentId: string,
       rubricVersion: number,
       works: readonly AssessmentDraftItem[],
+      /** ARH-C1: one for each work in the same order; compared when given. */
+      expectedSubmissionIds?: readonly (string | null)[],
     ) {
       return run(token, async (tx) => {
-        const { rows } = await tx.query<Row>(
-          `SELECT document_id AS document, created, ${COLUMNS} FROM collaboration.publish_assessment_drafts($1::uuid, $2, $3::jsonb)`,
-          [assignmentId, rubricVersion, JSON.stringify(works)],
-        );
+        const drafts = [assignmentId, rubricVersion, JSON.stringify(works)];
+        const { rows } =
+          expectedSubmissionIds === undefined
+            ? await tx.query<Row>(
+                `SELECT document_id AS document, created, ${COLUMNS} FROM collaboration.publish_assessment_drafts($1::uuid, $2, $3::jsonb)`,
+                drafts,
+              )
+            : await tx.query<Row>(
+                `SELECT document_id AS document, created, ${COLUMNS} FROM collaboration.publish_assessment_drafts_for_submissions($1::uuid, $2, $3::jsonb, $4::uuid[])`,
+                [...drafts, expectedSubmissionIds],
+              );
         if (rows.length !== works.length) throw new Malformed();
         return rows.map((row, index) => {
           const { document, created } = row;

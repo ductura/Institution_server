@@ -8,3 +8,5 @@ Rute `GET /api/v1/teacher/works/{documentId}/working-criteria` i `PUT .../workin
 - `GET /api/v1/student/works/{documentId}/working-criteria` (SRV-ED35, Danielova odluka od 26. 11. 2026., Ductus#2058 c.7192734757, zamjenjuje B-9) daje studentu vlasniku rada kriterije svakog nastavnika zasebno, nikad spojene: `{teachers: [{teacherId, teacherName, criteria}]}`, s istih šest kriterija kao `GET` za nastavnika. Nastavnici bez ijednog upisa se ne prikazuju. `teacherName` je `null` kad ustanova nema ime. Svi ostali dobivaju isti 404. Student ništa ne piše.
 - Osim te rute, kriterija nema ni u jednom studentskom odgovoru ni izvozu. To čuvaju pgTAP i test `teacher-working-criteria.integration.test.ts`.
 - Čitanje i pisanje ne dira dokument, hash lanac ni dnevnik pristupa.
+
+ARH-C1: `PUT .../working-criteria/{criterionId}/submission` (`teacher.working-criterion-for-submission.put`) prima `{assessment, note, expectedSubmissionId}`; id je obavezan, `null` znači rad bez predaje. Druga predaja daje 409 i ništa se ne upisuje. Stara ruta nema 409 i radi kao prije.

@@ -214,7 +214,7 @@ const PRIVACY = [
   "sound.event.deadline_reminder=true default",
   "sound.event.operator_alarm=true default",
   // POST-SRV-PORUKE-POSTAVKE: the personal keys of messages.
-  "messages.allow_from=institution default",
+  "messages.allow_from=courses_and_mentors default",
   "messages.read_receipts=false default",
   "messages.notify=svaka default",
   "messages.enter_sends=true default",
