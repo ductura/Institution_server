@@ -12,19 +12,20 @@ Kod:
 
 ## Rute
 
-| Ruta                                          | Operacija               | Tijelo     | Odgovor |
-| --------------------------------------------- | ----------------------- | ---------- | ------- |
-| `POST /api/v1/works/{documentId}/checkpoints` | `work.checkpoints.post` | `{ name }` | 200     |
-| `GET /api/v1/works/{documentId}/versions`     | `work.versions.get`     | —          | 200     |
+| Ruta                                          | Operacija               | Tijelo                  | Odgovor |
+| --------------------------------------------- | ----------------------- | ----------------------- | ------- |
+| `POST /api/v1/works/{documentId}/checkpoints` | `work.checkpoints.post` | `{ name, requestKey? }` | 200     |
+| `GET /api/v1/works/{documentId}/versions`     | `work.versions.get`     | —                       | 200     |
 
 `work.checkpoints.post`:
 
 - Imenuje reviziju na kojoj je rad sada. Klijent šalje samo naziv; reviziju uzima poslužitelj (`evidence.document.current_revision`, red zaključan `FOR SHARE`), nikad iz klijenta, kao `work.restore.post`.
-- Tijelo je točno `{ name }`: 1 do 80 kodnih točaka u obliku NFC, bez kontrolnih znakova (C0, DEL, C1), bez bidi kontrola i izolata (U+202A–U+202E, U+2066–U+2069) i bez razmaka na rubovima, uključujući Unicode razmake (NBSP, U+2000–U+200A, U+3000 i ostale koje skida JavaScript `trim`); tijelo najviše 1024 B. Isto pravilo, znak za znak, provjeravaju ugovor (osim NFC-a, koji uzorak ne može izraziti), `isPointName`, CHECK tablice i `app.record_revision_point`, kao kod `work_plan`. Čitač popisa verzija odbacuje redak koji pravilo ne prima, pa ga tablica nikad ne prima.
+- Tijelo je `{ name, requestKey? }`, a naziv ima 1 do 80 kodnih točaka u obliku NFC, bez kontrolnih znakova (C0, DEL, C1), bez bidi kontrola i izolata (U+202A–U+202E, U+2066–U+2069) i bez razmaka na rubovima, uključujući Unicode razmake (NBSP, U+2000–U+200A, U+3000 i ostale koje skida JavaScript `trim`); tijelo najviše 1024 B. Isto pravilo, znak za znak, provjeravaju ugovor (osim NFC-a, koji uzorak ne može izraziti), `isPointName`, CHECK tablice i `app.record_revision_point`, kao kod `work_plan`. Čitač popisa verzija odbacuje redak koji pravilo ne prima, pa ga tablica nikad ne prima.
 - Odgovori 200:
   - `{ outcome: "saved", revision }`: naziv je spremljen uz tu reviziju;
-  - `{ outcome: "already_saved", revision }`: revizija već ima naziv i prvi ostaje (ponovni pokušaj nakon izgubljenog odgovora ne piše dvaput);
+  - `{ outcome: "already_saved", revision }`: revizija već ima naziv i prvi ostaje (ponovni pokušaj bez ključa nakon izgubljenog odgovora ne piše dvaput dok rad ostaje na istoj reviziji);
   - `{ outcome: "no_saved_revision" }`: rad još nema spremljene revizije, ništa se ne zapisuje.
+- `requestKey` (ARH-S9b, neobavezan UUID): isti ključ s istim nazivom vraća prvi odgovor, s revizijom koju je tada imenovao, i kad je rad u međuvremenu dobio novu reviziju, pa kasno ponavljanje ne imenuje još jednu. Isti ključ s drugim nazivom je 422. Odgovor `no_saved_revision` ključ ne troši. Čuva se 24 sata, samo za taj račun i ovu radnju (`app.record_revision_point_with_key`, migracija `20261227399600`, pgTAP `491`).
 - Odbijanja: bez žive sesije 401; tuđi, nepostojeći i neispravan rad 404 (jedan odgovor za svako odbijanje, C-23); tijelo koje nije točno to 422; čuvari mutacije i tijela (400, 403, 408, 413, 415) kao na ostalim rutama; neočekivana pogreška 503.
 - Imenuje samo student vlasnik rada. Nastavnik i svi ostali dobivaju 404.
 

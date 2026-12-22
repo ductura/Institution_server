@@ -75,6 +75,10 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["work.consultation-tasks.post", "422"],
   ["work.consultation-slots.post", "422"],
   ["work.consultation-slot-requests.post", "422"],
+  ["work.checkpoints.post", "422"],
+  ["work.revision-plan-steps.post", "409"],
+  ["teacher.work-conclusion-publish-for-submission.post", "409"],
+  ["teacher.assessment-publication.post", "409"],
 ] as const);
 
 /**
@@ -91,14 +95,11 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "lti.deep-link.post",
   // A repeat replaces the first link: a calendar that already took it stops being updated.
   "student.calendar-feed.post",
-  "teacher.assessment-publication.post",
   // The old route has no body, so it cannot take a key, and a late repeat publishes a newer draft.
   // None of the clients we checked calls it. The first caller must use
   // teacher.work-conclusion-publish-for-submission.post. This one is removed in the next major
   // version of the contract, after a check of the real traffic.
   "teacher.work-conclusion-publish.post",
-  "work.checkpoints.post",
-  "work.revision-plan-steps.post",
 ]);
 
 /** Without the key on purpose, by the reason a repeat makes no second record or a harmless one. */
@@ -284,7 +285,6 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "teacher.mentorship-request-decision.post",
       "teacher.questionnaire-state.post",
       "teacher.submission-withdrawal.post",
-      "teacher.work-conclusion-publish-for-submission.post",
       "teacher.work-team-member.post",
       "work.assistant-match-explanation.post",
       "work.comments.publish-selected.post",

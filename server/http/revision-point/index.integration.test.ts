@@ -117,8 +117,19 @@ describe("work.checkpoints.post", () => {
     });
     expect(await got.json()).toEqual({ outcome: "saved", revision: 4 });
     expect(calls).toEqual([
-      ["izmisljeni-token-rada-000000000000000000001", "izmisljeni-rad-0001", NAME],
+      ["izmisljeni-token-rada-000000000000000000001", "izmisljeni-rad-0001", NAME, undefined],
     ]);
+  });
+
+  it("ARH-S9b: passes the request key lower-cased", async () => {
+    reply = async () => ({ status: "ok", outcome: "saved", revision: 4 });
+    const base = await start();
+    const got = await post(base, "izmisljeni-rad-0001", {
+      headers: STUDENT,
+      body: JSON.stringify({ name: NAME, requestKey: "0F0F0F0F-0000-4000-8000-0000000000AB" }),
+    });
+    expect(got.status).toBe(200);
+    expect(calls[0]!.slice(2)).toEqual([NAME, "0f0f0f0f-0000-4000-8000-0000000000ab"]);
   });
 
   it.each([
@@ -129,6 +140,7 @@ describe("work.checkpoints.post", () => {
     ["a control character", { name: "Uvod\u0000" }],
     ["81 code points", { name: "a".repeat(81) }],
     ["a name that is a number", { name: 7 }],
+    ["a malformed request key", { name: NAME, requestKey: "nije-uuid" }],
   ])("a body with %s is 422 and the port is not asked", async (_name, body) => {
     const base = await start();
     const got = await post(base, "izmisljeni-rad-0001", {

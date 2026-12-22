@@ -349,11 +349,18 @@ export function createWorkRubricRoutesFor(
         if (!Value.Check(PUBLISH_ASSESSMENT.request.body!, body.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const input = body.value as AssessmentPublicationInput & {
+        const { requestKey, ...input } = body.value as AssessmentPublicationInput & {
           expectedSubmissionId?: string | null;
+          expectedPublicationId?: string | null;
+          requestKey?: string;
         };
         if (!validNoteText(input.feedback)) return sendProblem(response, 422, "invalid_input");
-        const result = await assessment.publish(token, documentId, input);
+        const result = await assessment.publish(
+          token,
+          documentId,
+          input,
+          requestKey?.toLowerCase(),
+        );
         if (result.kind !== "ok") {
           return refusedPublication(response, PUBLISH_ASSESSMENT.id, result.kind);
         }

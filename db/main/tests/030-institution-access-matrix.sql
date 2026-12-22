@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11440);
+SELECT plan(11495);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -3202,7 +3202,8 @@ SELECT is_empty(
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.record_revision_point(text,text)', 'app.read_work_version_points(text,bigint[])']) f
+     CROSS JOIN unnest(ARRAY['app.record_revision_point(text,text)', 'app.record_revision_point_with_key(text,uuid,text)',
+                               'app.read_work_version_points(text,bigint[])']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
      UNION ALL
      SELECT r.rolname || ' may execute ' || f
@@ -3216,6 +3217,17 @@ SELECT is_empty(
 SELECT is(
   substr(pg_temp.ask(c.actor, $$ SELECT string_agg(outcome, ',') FROM app.record_revision_point('doc-nema', 'Točka') $$), 1, 9),
   c.outcome, format('SRV-ED-VERZIJA-TOCKA: %s names a point of a missing work: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', 'not_found'), ('dora', 'not_found'), ('vesna', 'not_found'), ('marko', 'not_found'),
+  ('iva', 'not_found'), ('boris', 'not_found'), ('nina', 'not_found'), ('tomo', 'not_found'),
+  ('lea', 'not_found'), ('petra', 'not_found'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
+-- ARH-S9b: the same with a request key; the works and the repeats are in 491-request-key-revision-point.sql.
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT string_agg(outcome, ',')
+    FROM app.record_revision_point_with_key('doc-nema', '00000000-0000-4000-8000-000000049100', 'Točka') $$), 1, 9),
+  c.outcome, format('ARH-S9b: %s names a point of a missing work with a key: %s', c.actor, c.outcome)
 )
 FROM (VALUES
   ('ana', 'not_found'), ('dora', 'not_found'), ('vesna', 'not_found'), ('marko', 'not_found'),
@@ -5950,6 +5962,42 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT step_seq::text FROM collaboration.add_revision_plan_step_with_key('doc-ana-z1', '00000000-0000-4000-8000-000000049200',
+         'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeef', 'note', 'revised', NULL) $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD422: invalid input'
+    WHEN 'ana' THEN 'ZD422: invalid input' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.add_revision_plan_step_with_key, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT published_body FROM collaboration.publish_work_conclusion_for_submission_with_key('doc-ana-z1',
+         '00000000-0000-4000-8000-000000049000', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee')  $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD409: conflict'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.publish_work_conclusion_for_submission_with_key, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT id::text FROM collaboration.publish_assessment_expecting('doc-ana-z1', true,
+         'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', false, NULL, 0, '[]', 'Izmišljeno.')  $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD409: conflict'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.publish_assessment_expecting, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT id::text FROM collaboration.publish_assessment_with_key('doc-ana-z1',
+         '00000000-0000-4000-8000-000000049001', true, 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', false, NULL, 0, '[]', 'Izmišljeno.')  $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD409: conflict'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.publish_assessment_with_key, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
     $$ SELECT collaboration.add_consultation_task_v2('doc-ana-z1', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
          'Izmišljeni zadatak.', 'agreement', NULL)::text $$), 1, 40), '-'),
   CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
@@ -6391,10 +6439,13 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.prepare_milestone_version_once(text,uuid,uuid,text,integer,text,text)'),
   ('collaboration.prepare_cloud_milestone_version_once(text,uuid,uuid,text,integer,text,text,text,timestamp with time zone,uuid)'),
   ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
+  ('collaboration.publish_assessment_expecting(text,boolean,uuid,boolean,uuid,integer,jsonb,text)'),
+  ('collaboration.publish_assessment_with_key(text,uuid,boolean,uuid,boolean,uuid,integer,jsonb,text)'),
   ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])'),
   ('collaboration.publish_assessment_drafts_with_key(uuid,uuid,integer,jsonb,uuid[])'),
   ('collaboration.hold_shown_submission(text,uuid)'),
   ('collaboration.publish_work_conclusion_for_submission(text,uuid)'),
+  ('collaboration.publish_work_conclusion_for_submission_with_key(text,uuid,uuid)'),
   ('collaboration.publish_work_conclusion_package_for_submission(text,uuid,bigint)'),
   ('app.approve_work_milestone_for_revision(text,uuid,bigint,text)'),
   ('app.request_work_milestone_revision_for_revision(text,uuid,bigint,text,timestamp with time zone)'),
@@ -6616,6 +6667,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.record_comment_template_use(uuid)'),
   ('collaboration.create_revision_plan(text,bigint,jsonb)'),
   ('collaboration.add_revision_plan_step(text,uuid,uuid,text,text,text)'),
+  ('collaboration.add_revision_plan_step_with_key(text,uuid,uuid,uuid,text,text,text)'),
   ('collaboration.add_consultation_task_v2(text,uuid,text,text,date)'),
   -- SRV-PREDANO-2: every role, relation, input and institution cell is in 357-teacher-defence-question.sql.
   ('collaboration.create_defence_question(text,text,jsonb)'), ('collaboration.list_defence_questions(text)'),

@@ -333,8 +333,26 @@ describe("work.revision-plan-steps.post", () => {
     expect(calls).toEqual([
       {
         method: "addStep",
-        args: [TOKEN, DOCUMENT, PLAN, ITEM, { kind: "response", state: "revised", text: null }],
+        args: [
+          TOKEN,
+          DOCUMENT,
+          PLAN,
+          ITEM,
+          { kind: "response", state: "revised", text: null },
+          undefined,
+        ],
       },
+    ]);
+  });
+
+  it("ARH-S9b: passes the request key lower-cased, beside the step", async () => {
+    const { api, calls } = await serve();
+    const requestKey = "0F0F0F0F-0000-4000-8000-0000000000AB";
+    const response = await post(at(api), { kind: "response", state: "revised", requestKey });
+    expect(response.status).toBe(201);
+    expect(calls[0]?.args.slice(4)).toEqual([
+      { kind: "response", state: "revised", text: null },
+      requestKey.toLowerCase(),
     ]);
   });
 
@@ -377,6 +395,7 @@ describe("work.revision-plan-steps.post", () => {
       { kind: "other", state: "revised" },
       { kind: "response", state: "revised", extra: 1 },
       { kind: "response", state: "revised", text: null },
+      { kind: "response", state: "revised", requestKey: "nije-uuid" },
       { kind: "response", state: "revised", text: "  " },
       { kind: "response", state: "revised", text: "x".repeat(2001) },
       // Agree with the contract, not with each other.
