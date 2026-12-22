@@ -62,6 +62,10 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "teacher.group-guides.post",
   "teacher.questionnaire-manual-responses.post",
   "teacher.questionnaires.post",
+  // The old route has no body, so it cannot take a key, and a late repeat publishes a newer draft.
+  // None of the clients we checked calls it. The first caller must use
+  // teacher.work-conclusion-publish-for-submission.post. This one is removed in the next major
+  // version of the contract, after a check of the real traffic.
   "teacher.work-conclusion-publish.post",
   "teacher.work-teams.post",
   "work.ai-transfer.post",
