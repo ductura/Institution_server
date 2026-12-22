@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -23,8 +24,10 @@ const PROPERTY_LEG = "svojstveni";
 const TEST_LEGS = ["1/4", "2/4", "3/4", "4/4"];
 // DOCS-CI-BRZO: the docs profile runs one leg, dokumenti; any other profile every leg.
 const DOCS_LEG = "dokumenti";
+// CI-NACRT-BRZO: a draft pull request runs one leg, provjere, and its ci-ok is always red.
+const DRAFT_LEGS = [STATIC_LEG];
 const FULL_LEGS = [STATIC_LEG, PROPERTY_LEG, ...TEST_LEGS];
-const CHECKS_MATRIX = `\n      fail-fast: false\n      matrix:\n        leg: \${{ fromJSON(needs.scope.outputs.profile == 'docs' && '${JSON.stringify([DOCS_LEG])}' || '${JSON.stringify(FULL_LEGS).replaceAll(",", ", ")}') }}\n`;
+const CHECKS_MATRIX = `\n      fail-fast: false\n      matrix:\n        leg: \${{ fromJSON(needs.scope.outputs.profile == 'docs' && '${JSON.stringify([DOCS_LEG])}' || github.event.pull_request.draft && '${JSON.stringify(DRAFT_LEGS)}' || '${JSON.stringify(FULL_LEGS).replaceAll(",", ", ")}') }}\n`;
 const CHECKS_SHARD_ENV = "\n          SHARD: ${{ matrix.leg }}\n";
 const CHECKS_LEG_NAME = /^ {4}name: Provjere i testovi \(\$\{\{ matrix\.leg \}\}\)$/;
 // pnpm test:database as its two vitest runs, each with the files the time-based plan
@@ -258,10 +261,93 @@ describe("ci.yml", () => {
     }
   });
 
-  it("skips the database job only on the docs profile", () => {
+  // CI-NACRT-BRZO (Daniel 22. 12. 2026): a draft runs only the quick checks and is
+  // never green. The full run starts when it leaves draft, also on the same head.
+  it("starts a run on every change of the draft state", () => {
+    const on = (parse(CI) as { on: Record<string, unknown> }).on;
+    expect(on["pull_request"]).toEqual({
+      types: ["opened", "synchronize", "reopened", "ready_for_review", "converted_to_draft"],
+    });
+  });
+
+  describe("the step of ci-ok, run as GitHub runs it", () => {
+    type Step = { name?: string; run?: string; env?: Record<string, string> };
+    const step = (parse(CI) as { jobs: Record<string, { steps: Step[] }> }).jobs[
+      "ci-ok"
+    ]!.steps.find((entry) => entry.name === "Zbirna provjera")!;
+    const DRAFT_ERROR = "::error::nacrt: puni CI nije pokrenut";
+    const needs = (database: string) =>
+      JSON.stringify({
+        scope: { result: "success", outputs: { profile: "full" } },
+        checks: { result: "success", outputs: {} },
+        database: { result: database, outputs: {} },
+      });
+    // An undefined event or draft state is a variable GitHub did not set.
+    const run = (event: string | undefined, draft: string | undefined, database = "success") => {
+      const env = Object.fromEntries([
+        ...Object.entries(process.env),
+        ["PROFILE", "full"],
+        ["NEEDS", needs(database)],
+        ["EVENT", event],
+        ["DRAFT", draft],
+      ]) as NodeJS.ProcessEnv;
+      const args = ["--noprofile", "--norc", "-eo", "pipefail", "-c", step.run!];
+      const result = spawnSync("bash", args, { cwd: ROOT, encoding: "utf8", env });
+      expect(result.error).toBeUndefined();
+      return { code: result.status, out: result.stdout + result.stderr };
+    };
+
+    it("takes the event and the draft state from GitHub", () => {
+      expect(step.env?.["EVENT"]).toBe("${{ github.event_name }}");
+      expect(step.env?.["DRAFT"]).toBe("${{ github.event.pull_request.draft }}");
+    });
+
+    it("is red on a draft, also when every job succeeded", () => {
+      for (const database of ["success", "skipped"]) {
+        const { code, out } = run("pull_request", "true", database);
+        expect(code, database).toBe(1);
+        expect(out, database).toContain(DRAFT_ERROR);
+      }
+    });
+
+    it("is red when the draft state or the event is unknown", () => {
+      for (const [event, draft] of [
+        ["pull_request", ""],
+        ["pull_request", "False"],
+        ["pull_request", "false "],
+        ["pull_request", undefined],
+        ["", ""],
+        [undefined, undefined],
+      ] as const) {
+        const { code, out } = run(event, draft);
+        const label = `${event} ${draft}`;
+        expect(code, label).toBe(1);
+        expect(out, label).toContain(DRAFT_ERROR);
+      }
+    });
+
+    it("outside draft and on a push still decides by the jobs alone", () => {
+      for (const [event, draft] of [
+        ["pull_request", "false"],
+        ["push", ""],
+      ] as const) {
+        const green = run(event, draft);
+        expect(green.code, green.out).toBe(0);
+        for (const database of ["skipped", "failure", "cancelled"]) {
+          const red = run(event, draft, database);
+          expect(red.code, database).not.toBe(0);
+          expect(red.out, database).not.toContain(DRAFT_ERROR);
+        }
+      }
+    });
+  });
+
+  it("skips the database job only outside the full profile and on a draft", () => {
     const database = job("database");
     expect(database).toContain("needs: scope");
-    expect(database).toMatch(/\n {4}if: needs\.scope\.outputs\.profile == 'full'\n/);
+    expect(database).toMatch(
+      /\n {4}if: needs\.scope\.outputs\.profile == 'full' && !github\.event\.pull_request\.draft\n/,
+    );
     // checks always runs (ci-ok needs it as success); scope picks only its legs.
     expect(job("checks")).not.toMatch(/\n {4}if:/);
     expect([...job("checks").matchAll(/\n {4}needs:.*/g)].map((m) => m[0])).toEqual([
@@ -512,22 +598,29 @@ describe("ci.yml", () => {
   });
 
   // The matrix picks the docs leg only for the exact output docs: GitHub's
-  // `a && b || c` gives c for any other output, empty or unknown included.
-  it("only the docs profile output gives the docs leg", () => {
+  // `a && b || c` gives c for any other output, empty or unknown included. The
+  // draft leg (CI-NACRT-BRZO) needs a true draft state; a push has none (null).
+  it("only the docs profile gives the docs leg, only a draft the quick leg", () => {
     const expression = /\n {8}leg: \$\{\{ fromJSON\((.+)\) \}\}\n/.exec(job("checks"))?.[1];
     expect(expression).toBeDefined();
-    const [, docsArray, fullArray] =
-      /^needs\.scope\.outputs\.profile == 'docs' && '(\[[^']*\])' \|\| '(\[[^']*\])'$/.exec(
+    const [, docsArray, draftArray, fullArray] =
+      /^needs\.scope\.outputs\.profile == 'docs' && '(\[[^']*\])' \|\| github\.event\.pull_request\.draft && '(\[[^']*\])' \|\| '(\[[^']*\])'$/.exec(
         expression!,
       ) ?? [];
     expect(JSON.parse(docsArray!)).toEqual([DOCS_LEG]);
+    expect(JSON.parse(draftArray!)).toEqual(DRAFT_LEGS);
     expect(JSON.parse(fullArray!)).toEqual(FULL_LEGS);
-    const legs = (profile: string) =>
-      JSON.parse(profile === "docs" ? docsArray! : fullArray!) as string[];
+    const legs = (profile: string, draft: boolean | null = false) =>
+      JSON.parse(
+        (profile === "docs" && docsArray) || (draft && draftArray) || fullArray!,
+      ) as string[];
     for (const profile of ["full", "", "Docs", "docs ", "unknown"]) {
       expect(legs(profile), profile).toEqual(FULL_LEGS);
+      expect(legs(profile, null), profile).toEqual(FULL_LEGS);
+      expect(legs(profile, true), profile).toEqual(DRAFT_LEGS);
     }
     expect(legs("docs")).toEqual([DOCS_LEG]);
+    expect(legs("docs", true)).toEqual([DOCS_LEG]);
   });
 
   // Both test jobs run as legs (checks four test legs and a static one, database three). Each leg runs its

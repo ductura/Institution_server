@@ -90,7 +90,8 @@ export const MAX_REPLAY_PAGE_SEGMENTS = 256;
 export const REPLAY_PAYLOAD_READ_LIMIT = 4;
 const DOCUMENT_ID_MAX = 256;
 // C0, DEL and C1 (Ductus src/domain/collaboration isDocumentId).
-const CONTROL = /\p{Cc}/u;
+// Half of a surrogate pair is no PostgreSQL text either, so no such document exists.
+const CONTROL = /[\p{Cc}\p{Cs}]/u;
 
 /**
  * Revision 0 of each document version, by its hash (SRV-33C): fixed bytes the

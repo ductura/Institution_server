@@ -81,6 +81,8 @@ describe("shard plan of the checks job", () => {
 // each leg starting with the measured time of its pgTAP files.
 describe("shard plan of the database job", () => {
   const ROOT = resolve(import.meta.dirname, "../..");
+  // Run by node itself: on Windows pnpm is a .cmd file, which execFileSync cannot start.
+  const VITEST = resolve(ROOT, "node_modules/vitest/vitest.mjs");
   const TABLE = JSON.parse(
     readFileSync(resolve(ROOT, ".github/workflows/shard-timings.json"), "utf8"),
   ) as Record<string, Record<string, number>>;
@@ -119,8 +121,8 @@ describe("shard plan of the database job", () => {
       const listed = (
         JSON.parse(
           execFileSync(
-            "pnpm",
-            ["exec", "vitest", "list", "--filesOnly", "--json", "--project", project],
+            process.execPath,
+            [VITEST, "list", "--filesOnly", "--json", "--project", project],
             { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
           ),
         ) as { file: string }[]

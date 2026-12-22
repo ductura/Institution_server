@@ -96,6 +96,7 @@ import {
   createFormReader,
   DECLARATION_FORMS_ROOT,
 } from "./statement/index.ts";
+import { storableText } from "./storable-body.ts";
 
 export const SUBMISSION_MAX_BYTES = 1024;
 /** ED-OGL-6-SRV: the body of the fourth major, with the message (2000 code points escaped). */
@@ -251,6 +252,7 @@ export function createSubmissionRoute(options: SubmissionRouteOptions): Route {
         message?.ok === false ||
         typeof documentId !== "string" ||
         documentId === "" ||
+        !storableText(documentId) ||
         typeof revision !== "number" ||
         !Number.isSafeInteger(revision) ||
         // Revision 0 is a work with nothing saved: the database answers `no_evidence`.
