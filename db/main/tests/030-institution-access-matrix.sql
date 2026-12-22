@@ -6115,6 +6115,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.put_work_grade(text,text,text,boolean)'),
   -- OCJ-BODOVI-SRV: actor-level cases are in 343-work-grade-points.sql.
   ('collaboration.put_work_grade(text,text,text,boolean,numeric,numeric)'),
+  -- ARH-C1: actor-level cases are in 428-assessment-expected-submission.sql.
+  ('collaboration.put_work_grade_for_submission(text,uuid,text,text,boolean,boolean,numeric,numeric)'),
+  ('collaboration.save_work_rubric_mark_for_submission(text,uuid,text,smallint,text)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
   ('collaboration.read_assessment_publication(text)'),
   -- SRV-PREDANO-4: actor-level cases are in 356-work-conclusion.sql.

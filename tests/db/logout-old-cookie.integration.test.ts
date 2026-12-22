@@ -3907,6 +3907,16 @@ const SESSION_ROUTES = {
     body: () => ({ level: 1, note: null }),
     live: 404,
   },
+  "teacher.work-rubric-mark-for-submission.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/submission",
+    body: () => ({
+      level: 1,
+      note: null,
+      expectedSubmissionId: "00000000-0000-4000-8000-00000000c101",
+    }),
+    live: 404,
+  },
   "teacher.work-rubric-aids.get": {
     method: "GET",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric-aids",
