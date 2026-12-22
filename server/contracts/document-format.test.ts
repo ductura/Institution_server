@@ -19,6 +19,10 @@ describe("document/format-v5.json", () => {
       paragraphAlignments: ["left", "center", "right", "justify"],
       maxParagraphIndent: 5,
       listLevels: 9,
+      maxImageAltCodePoints: 500,
+      columnWidthUnit: 100,
+      minColumnWidth: 10,
+      chartKinds: ["bar", "line"],
       markOrder: [
         "bold",
         "italic",
@@ -53,6 +57,11 @@ describe("document/format-v5.json", () => {
     ["an indent that is not whole", (d) => (d.maxParagraphIndent = 1.5)],
     ["no list level", (d) => (d.listLevels = 0)],
     ["list levels as text", (d) => (d.listLevels = "9")],
+    ["no alt length", (d) => (d.maxImageAltCodePoints = 0)],
+    ["a missing alt length", (d) => delete d.maxImageAltCodePoints],
+    ["a column width unit that is not whole", (d) => (d.columnWidthUnit = 0.5)],
+    ["no least column width", (d) => (d.minColumnWidth = 0)],
+    ["a chart kind twice", (d) => (d.chartKinds = ["bar", "bar"])],
     ["a mark twice", (d) => (d.markOrder = ["bold", "bold"])],
     ["a mark that is not text", (d) => (d.markOrder = ["bold", 1])],
   ])("refuses %s", (_name, edit) => {

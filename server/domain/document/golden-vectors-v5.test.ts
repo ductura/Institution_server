@@ -65,7 +65,7 @@ describe("golden vectors of document v5", () => {
     expect(zero.sha256).toBe(REVISION_ZERO_V5_SHA256);
   });
 
-  it("covers align, indent, every list level and strike", () => {
+  it("covers align, indent, every list level, strike and the table and image fields", () => {
     const text = JSON.stringify(VECTORS.documentsV5.map((vector) => vector.value));
     for (const align of ["left", "center", "right", "justify"]) {
       expect(text).toContain(`"align":"${align}"`);
@@ -73,5 +73,8 @@ describe("golden vectors of document v5", () => {
     for (const indent of [0, 5]) expect(text).toContain(`"indent":${indent}`);
     for (let level = 0; level <= 8; level += 1) expect(text).toContain(`"level":${level}`);
     expect(text).toContain('"strike"');
+    for (const field of ["alt", "columnWidths", "wrap", "chartSource"]) {
+      expect(text).toContain(`"${field}":`);
+    }
   });
 });
