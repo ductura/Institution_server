@@ -179,6 +179,7 @@ SELECT bag_eq(
             ('collaboration.save_work_rubric_mark_for_submission(text,uuid,text,smallint,text)'),
             ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
             ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])'),
+            ('collaboration.hold_shown_submission(text,uuid)'),
             ('collaboration.publish_work_conclusion_for_submission(text,uuid)'),
             ('collaboration.publish_work_conclusion_package_for_submission(text,uuid,bigint)'),
             ('collaboration.read_work_grade_history(text)'),

@@ -4,6 +4,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createWithActor, type ActorTransaction } from "../../server/database/index.ts";
+import { createWorkConclusions } from "../../server/database/work-conclusion/index.ts";
 
 import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 
@@ -30,17 +31,19 @@ const app = new pg.Pool({
   application_name: applicationName,
 });
 const withActor = createWithActor(app);
+const conclusions = createWorkConclusions(withActor);
 
 const institutionId = randomUUID();
 const courseId = randomUUID();
 const assignmentId = randomUUID();
-const names = ["vesna", "ana", "dora", "iva", "luka", "petra", "nika"] as const;
+const names = ["vesna", "ana", "dora", "iva", "luka", "petra", "nika", "marta", "tena"] as const;
 const teachers: readonly string[] = ["vesna"];
 type Name = (typeof names)[number];
 const people = Object.fromEntries(
   names.map((name) => [name, { id: randomUUID(), token: randomBytes(32).toString("base64url") }]),
 ) as Record<Name, { id: string; token: string }>;
-// One work for each publication, Petra's for the mark and Nika's for the milestones.
+// One work for each publication, Petra's for the mark, Nika's for the milestones,
+// Marta's and Tena's for the guard of the other actions (hold_shown_submission).
 const documents = {
   ana: `doc-ana-${suffix}`,
   dora: `doc-dora-${suffix}`,
@@ -48,6 +51,8 @@ const documents = {
   luka: `doc-luka-${suffix}`,
   petra: `doc-petra-${suffix}`,
   nika: `doc-nika-${suffix}`,
+  marta: `doc-marta-${suffix}`,
+  tena: `doc-tena-${suffix}`,
 } as const;
 type Student = keyof typeof documents;
 const TEXT = `{"nodes":[{"children":[{"text":"Izmisljeni tekst ${suffix}.","type":"text"}],"id":"00000000-0000-4000-8000-000000000001","type":"paragraph"}],"schemaVersion":1}`;
@@ -389,6 +394,85 @@ describe("a publication against a new submission, over two real connections", ()
         )
       ).rows,
     ).toEqual([{ level: 1 }]);
+  });
+
+  // The draft of the closing review stands for every action behind the guard: the guard runs first
+  // in the transaction of each (server/database/shown-submission).
+  const draftText = async (document: string) =>
+    (
+      await admin.query<{ body: string }>(
+        "SELECT body FROM collaboration.work_conclusion_draft WHERE document_id = $1",
+        [document],
+      )
+    ).rows.map(({ body }) => body);
+  const saveDraft = (document: string, text: string, shown: string | null) =>
+    conclusions.saveDraft(people.vesna.token, document, text, shown);
+
+  it("new submission first: a guarded action waits, then conflicts and writes nothing", async () => {
+    const document = documents.marta;
+    const shown = await firstSubmission("marta");
+    expect(await saveDraft(document, "Izmišljeno prvo.", shown)).toMatchObject({ status: "ok" });
+    const change = hold(people.vesna.token, returnAndResubmit("marta", shown));
+    let saving: ReturnType<typeof saveDraft>;
+    try {
+      expect(await change.answered).toEqual(["returned", "requested", "recorded"]);
+      saving = saveDraft(document, "Izmišljeno drugo.", shown);
+      await waitForBlocked("hold_shown_submission");
+    } finally {
+      change.release();
+    }
+    await change.done;
+    expect(await saving).toEqual({ status: "conflict" });
+    expect(await draftText(document)).toEqual(["Izmišljeno prvo."]);
+    const [, current] = await submissions(document);
+    expect(await saveDraft(document, "Izmišljeno drugo.", current!)).toMatchObject({
+      status: "ok",
+    });
+    expect(await draftText(document)).toEqual(["Izmišljeno drugo."]);
+  });
+
+  it("no submission shown: a first one waits for the action, and the next action conflicts", async () => {
+    const document = documents.tena;
+    const acting = hold(people.vesna.token, (tx) =>
+      createWorkConclusions((_token, run) => run(tx)).saveDraft(
+        people.vesna.token,
+        document,
+        "Izmišljeno prvo.",
+        null,
+      ),
+    );
+    let submitting: ReturnType<typeof firstSubmission>;
+    try {
+      expect(await acting.answered).toMatchObject({ status: "ok" });
+      submitting = firstSubmission("tena");
+      await waitForBlocked("app.request_submission");
+      expect(await submissions(document)).toEqual([]);
+    } finally {
+      acting.release();
+    }
+    await acting.done;
+    await submitting;
+    expect(await saveDraft(document, "Izmišljeno drugo.", null)).toEqual({ status: "conflict" });
+    expect(await draftText(document)).toEqual(["Izmišljeno prvo."]);
+  });
+
+  it("first submission arriving: an action for no submission waits, then conflicts", async () => {
+    const document = documents.luka;
+    const [, live] = await submissions(document);
+    await withActor(people.vesna.token, returnWork(document, live!));
+    const before = await draftText(document);
+    const submitting = hold(people.luka.token, submit(document));
+    let saving: ReturnType<typeof saveDraft>;
+    try {
+      expect(await submitting.answered).toEqual(["requested", "recorded"]);
+      saving = saveDraft(document, "Izmišljeno za nepredano.", null);
+      await waitForBlocked("hold_shown_submission");
+    } finally {
+      submitting.release();
+    }
+    await submitting.done;
+    expect(await saving).toEqual({ status: "conflict" });
+    expect(await draftText(document)).toEqual(before);
   });
 
   it.each([

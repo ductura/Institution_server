@@ -1,5 +1,6 @@
 -- ARH-C1: a grade or a rubric mark bound to the submission the teacher saw
--- (collaboration.put_work_grade_for_submission, save_work_rubric_mark_for_submission). Only the id
+-- (collaboration.put_work_grade_for_submission, save_work_rubric_mark_for_submission), and the guard
+-- the server calls before the other actions of a teacher (hold_shown_submission). Only the id
 -- of the live submission of the work writes; no submission, another id, an earlier attempt, a
 -- withdrawn or a returned one is ZD409 and writes nothing. Whoever is not the teacher of the work
 -- gets ZD403 whatever id they send, so the refusal never says whether a submission exists. That the
@@ -86,6 +87,12 @@ CREATE FUNCTION pg_temp.mark(p_actor text, p_sub text, p_level integer) RETURNS 
        FROM collaboration.save_work_rubric_mark_for_submission(''doc-a'', %L::uuid, ''topic'', %L::smallint, ''Izmišljeno.'')',
     (SELECT val FROM ref WHERE name = p_sub), p_level))
 $$;
+-- The guard before every other action of a teacher on a work.
+CREATE FUNCTION pg_temp.held(p_actor text, p_sub text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format(
+    'SELECT ''held'' FROM (SELECT collaboration.hold_shown_submission(''doc-a'', %L::uuid)) h',
+    (SELECT val FROM ref WHERE name = p_sub)))
+$$;
 -- What the teacher publishes, each for the id p_sub: the assessment, the drafts of one work, the
 -- closing review and its package. One answer when all four agree: 'ok' or the code of the refusal.
 CREATE FUNCTION pg_temp.published(p_actor text, p_sub text) RETURNS text LANGUAGE sql AS $$
@@ -153,21 +160,21 @@ SELECT is_empty($$
 SELECT results_eq($$
   SELECT p.oid::regprocedure::text COLLATE "default", pg_get_userbyid(p.proowner)::text COLLATE "default", has_function_privilege('ductus_app', p.oid, 'EXECUTE')
     FROM pg_proc p
-   WHERE p.proname ~ '^(publish_.*_for_submissions?|(approve|request)_work_milestone.*_for_revision|require_work_conclusion_submission|document_submission_asked)$'
+   WHERE p.proname ~ '^(publish_.*_for_submissions?|(approve|request)_work_milestone.*_for_revision|hold_shown_submission|document_submission_asked)$'
    ORDER BY p.proname $$,
   $$ VALUES ('app.approve_work_milestone_for_revision(text,uuid,bigint,text)', 'ductus_identity', true),
             ('collaboration.document_submission_asked(text)', 'ductus_evidence', false),
+            ('collaboration.hold_shown_submission(text,uuid)', 'ductus_identity', true),
             ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])', 'ductus_identity', true),
             ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)', 'ductus_identity', true),
             ('collaboration.publish_work_conclusion_for_submission(text,uuid)', 'ductus_identity', true),
             ('collaboration.publish_work_conclusion_package_for_submission(text,uuid,bigint)', 'ductus_identity', true),
-            ('app.request_work_milestone_revision_for_revision(text,uuid,bigint,text,timestamp with time zone)', 'ductus_identity', true),
-            ('collaboration.require_work_conclusion_submission(text,uuid)', 'ductus_identity', false) $$,
-  'so are those of the publications and the milestones');
+            ('app.request_work_milestone_revision_for_revision(text,uuid,bigint,text,timestamp with time zone)', 'ductus_identity', true) $$,
+  'so are those of the publications and the milestones, and the guard of the other actions');
 SELECT is_empty($$
   SELECT p.proname FROM pg_proc p, aclexplode(p.proacl) a
    WHERE a.grantee = 0
-     AND p.proname ~ '^(publish_.*_for_submissions?|(approve|request)_work_milestone.*_for_revision|require_work_conclusion_submission|document_submission_asked)$' $$,
+     AND p.proname ~ '^(publish_.*_for_submissions?|(approve|request)_work_milestone.*_for_revision|hold_shown_submission|document_submission_asked)$' $$,
   'and none of them is open to PUBLIC');
 
 -- 2. Not submitted yet.
@@ -175,18 +182,24 @@ SELECT is(pg_temp.ask('vesna', $$ SELECT 'saved' FROM collaboration.save_work_co
 SELECT is(pg_temp.published('vesna', s), 'ZD409', 'nothing is published before a submission, id ' || coalesce(s, 'none')) FROM unnest(ARRAY['other', NULL]) s;
 SELECT is(pg_temp.mark('vesna', NULL, 1), 'topic 1 Izmišljeno.', 'a mark for no submission is saved while there is none');
 SELECT is(pg_temp.grade('vesna', 'other', '4'), 'ZD409: conflict', 'a work with no submission takes no bound grade');
+SELECT is(pg_temp.grade('vesna', NULL, '4'), 'ZD409: not submitted', 'not even one bound to no submission: a grade needs a submission');
+SELECT is(pg_temp.held('vesna', NULL), 'held', 'the guard passes for no submission while there is none');
+SELECT is(pg_temp.held('vesna', 'other'), 'ZD409: conflict', 'and not for an id');
 SELECT is(pg_temp.mark('vesna', 'other', 2), 'ZD409: conflict', 'nor a bound mark');
 SELECT pg_temp.requested(1);
 SELECT is(pg_temp.grade('vesna', 'other', '4'), 'ZD409: conflict', 'an attempt that is not recorded is no submission');
 SELECT is(pg_temp.mark('vesna', NULL, 2), 'ZD409: conflict', 'but it is not none either: the mark for no submission is refused');
 SELECT is(pg_temp.published('vesna', NULL), 'ZD409', 'and so are the publications');
+SELECT is(pg_temp.held('vesna', NULL), 'ZD409: conflict', 'and so is every action behind the guard');
 
 -- 3. The live submission.
 SELECT pg_temp.recorded(1);
 SELECT is(pg_temp.grade('vesna', 'other', '4'), 'ZD409: conflict', 'another id is refused for the grade');
 SELECT is(pg_temp.mark('vesna', 'other', 2), 'ZD409: conflict', 'and for the mark');
 SELECT is(pg_temp.grade('vesna', 'q1', '4'), 'ZD409: conflict', 'the id of the request is not the id of the submission');
-SELECT is(pg_temp.grade('vesna', NULL, '4'), 'ZD422: invalid input', 'a bound grade needs an id');
+SELECT is(pg_temp.grade('vesna', NULL, '4'), 'ZD409: conflict', 'a grade for no submission is refused once there is one');
+SELECT is(pg_temp.held('vesna', 's1'), 'held', 'the guard passes for the live submission');
+SELECT is(pg_temp.held('vesna', s), 'ZD409: conflict', 'and refuses id ' || coalesce(s, 'none')) FROM unnest(ARRAY['other', 'q1', NULL]) s;
 SELECT is(pg_temp.mark('vesna', NULL, 2), 'ZD409: conflict', 'and a mark for no submission is refused once there is one');
 SELECT is(pg_temp.published('vesna', s), 'ZD409', 'nor is anything published for id ' || coalesce(s, 'none')) FROM unnest(ARRAY['other', 'q1', NULL]) s;
 SELECT is(pg_temp.written(), '/ 1', 'no refusal wrote anything');
@@ -208,6 +221,8 @@ SELECT is(pg_temp.mark(a, s, 1), 'ZD403: forbidden', format('mark: %s with id %s
   FROM unnest(ARRAY['marko', 'iva', 'ana', 'dora', 'boris', 'petra']) a, unnest(ARRAY['s1', 'other', NULL]) s;
 SELECT is(pg_temp.published(a, s), 'ZD403', format('publications: %s with id %s', a, coalesce(s, 'none')))
   FROM unnest(ARRAY['marko', 'iva', 'ana', 'dora', 'boris', 'petra']) a, unnest(ARRAY['s1', 'other', NULL]) s;
+SELECT is(pg_temp.held(a, s), 'ZD403: forbidden', format('guard: %s with id %s', a, coalesce(s, 'none')))
+  FROM unnest(ARRAY['marko', 'iva', 'ana', 'dora', 'boris', 'petra']) a, unnest(ARRAY['s1', 'other', NULL]) s;
 SELECT is(pg_temp.written(), '4 / 2', 'and none of them wrote');
 
 -- 5. Withdrawn, then a second attempt.
@@ -216,12 +231,16 @@ SELECT is(pg_temp.grade('vesna', 's1', '5', 'Izmišljeni razlog.'), 'ZD409: conf
 SELECT is(pg_temp.mark('vesna', 's1', 1), 'ZD409: conflict', 'nor a bound mark');
 SELECT is(pg_temp.published('vesna', 's1'), 'ZD409', 'nor a publication, the same content as before either');
 SELECT is(pg_temp.mark('vesna', NULL, 2), 'topic 2 Izmišljeno.', 'a withdrawn submission is none');
+SELECT is(pg_temp.held('vesna', 's1'), 'ZD409: conflict', 'for the guard too: its id is refused');
+SELECT is(pg_temp.held('vesna', NULL), 'held', 'and no submission passes');
 SELECT pg_temp.requested(2);
 SELECT is(pg_temp.grade('vesna', 's1', '5', 'Izmišljeni razlog.'), 'ZD409: conflict', 'nor while the next attempt waits');
 SELECT pg_temp.recorded(2);
 SELECT is(pg_temp.grade('vesna', 's1', '5', 'Izmišljeni razlog.'), 'ZD409: conflict', 'the first submission is not the second');
 SELECT is(pg_temp.mark('vesna', 's1', 1), 'ZD409: conflict', 'for the mark either');
 SELECT is(pg_temp.published('vesna', 's1'), 'ZD409', 'for the publications either');
+SELECT is(pg_temp.held('vesna', 's1'), 'ZD409: conflict', 'nor for the guard');
+SELECT is(pg_temp.held('vesna', 's2'), 'held', 'which passes for the second');
 SELECT is(pg_temp.written(), '4 / 2', 'nothing was written for the old submission');
 SELECT is(pg_temp.published('vesna', 's2'), 'ok', 'the second submission takes the publications');
 SELECT is(pg_temp.grade('vesna', 's2', '5', 'Izmišljeni razlog.'), 'true', 'the second submission takes the grade');
@@ -239,6 +258,7 @@ SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.return_work_for_revisi
 SELECT is(pg_temp.grade('vesna', 's2', '3', 'Izmišljeni razlog.'), 'ZD409: conflict', 'a returned submission takes no bound grade');
 SELECT is(pg_temp.mark('vesna', 's2', 2), 'ZD409: conflict', 'nor a bound mark');
 SELECT is(pg_temp.published('vesna', 's2'), 'ZD409', 'nor a publication');
+SELECT is(pg_temp.held('vesna', 's2'), 'ZD409: conflict', 'nor anything behind the guard');
 SELECT is(pg_temp.written(), '4,5,3 / 1', 'nothing was written after the return');
 
 SELECT * FROM finish();

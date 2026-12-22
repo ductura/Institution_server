@@ -5,6 +5,7 @@
 -- document and refuse another one with ZD409 before anything stays written. The existing entry
 -- points are untouched and do the writing; clients that send no id keep using them.
 --
+--   collaboration.hold_shown_submission                       the check alone, see below
 --   collaboration.publish_assessment_for_submission
 --   collaboration.publish_assessment_drafts_for_submissions   all works or none
 --   collaboration.publish_work_conclusion_for_submission
@@ -12,8 +13,14 @@
 --   app.approve_work_milestone_for_revision                   by the version the milestone was sent with
 --   app.request_work_milestone_revision_for_revision
 --
+-- hold_shown_submission checks and holds until the end of the transaction. The server calls it
+-- before the existing entry point, in the same transaction, for the writes that have no entry
+-- point of their own: the exercise rubric, comments, passages, examples, the working criterion,
+-- the defence and the draft of the closing review.
+--
 -- NULL for the id says that the teacher was shown no submission: any submission is ZD409, one
--- asked for and not recorded yet as well. The mark takes it too; a grade needs a submission.
+-- asked for and not recorded yet as well. The mark and the grade take it too; a grade needs a
+-- submission anyway, so with NULL it is always ZD409 and never lands on one that just arrived.
 --
 -- The relation comes first (C-23): whoever may not publish gets the refusal of the existing
 -- entry point whatever id they send. Order of locks: the assignment, the caller's rows, the
@@ -144,18 +151,25 @@ END
 $$;
 
 -- The teacher of the work, with the assignment and then the document held, and the submission
--- they were shown. For the two publications of the closing review.
-CREATE FUNCTION collaboration.require_work_conclusion_submission(p_document_id text, p_expected uuid)
+-- they were shown.
+CREATE FUNCTION collaboration.hold_shown_submission(p_document_id text, p_expected uuid)
 RETURNS void
-LANGUAGE plpgsql VOLATILE SET search_path = ''
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
   v_scope record;
 BEGIN
   SELECT * INTO v_scope FROM collaboration.work_conclusion_teacher_scope(p_document_id);
+  -- publish_exercise_rubric locks a practice assignment for update later in the transaction;
+  -- two teachers who both held it shared would wait for each other.
   PERFORM 1 FROM institution.assignment a
-    WHERE a.id = v_scope.assignment_id AND a.institution_id = v_scope.institution_id
-    FOR SHARE OF a;
+    WHERE a.id = v_scope.assignment_id AND a.institution_id = v_scope.institution_id AND a.is_practice
+    FOR UPDATE OF a;
+  IF NOT FOUND THEN
+    PERFORM 1 FROM institution.assignment a
+      WHERE a.id = v_scope.assignment_id AND a.institution_id = v_scope.institution_id
+      FOR SHARE OF a;
+  END IF;
   PERFORM collaboration.lock_document_for_write(p_document_id);
   -- A relation that ended while this waited must not learn from the comparison.
   PERFORM collaboration.work_conclusion_teacher_scope(p_document_id);
@@ -163,6 +177,24 @@ BEGIN
 END
 $$;
 
+-- As in 20261226520000, but NULL is a comparison and no longer invalid input.
+CREATE OR REPLACE FUNCTION collaboration.put_work_grade_for_submission(
+  p_document_id text, p_expected_submission_id uuid, p_grade text, p_reason text, p_publish boolean,
+  p_keep_points boolean, p_points numeric, p_max_points numeric
+) RETURNS boolean
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+BEGIN
+  -- The teacher of the work, with the assignment and the relation held.
+  PERFORM collaboration.work_grade_teacher(p_document_id);
+  IF p_keep_points IS NULL THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  PERFORM collaboration.require_live_submission(p_document_id, p_expected_submission_id);
+  RETURN collaboration.write_work_grade(
+    p_document_id, p_grade, p_reason, p_publish, p_keep_points, p_points, p_max_points);
+END
+$$;
 -- As publish_work_conclusion.
 CREATE FUNCTION collaboration.publish_work_conclusion_for_submission(
   p_document_id text, p_expected_submission_id uuid
@@ -172,7 +204,7 @@ CREATE FUNCTION collaboration.publish_work_conclusion_for_submission(
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
 BEGIN
-  PERFORM collaboration.require_work_conclusion_submission(p_document_id, p_expected_submission_id);
+  PERFORM collaboration.hold_shown_submission(p_document_id, p_expected_submission_id);
   RETURN QUERY SELECT * FROM collaboration.publish_work_conclusion(p_document_id);
 END
 $$;
@@ -189,7 +221,7 @@ CREATE FUNCTION collaboration.publish_work_conclusion_package_for_submission(
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
 BEGIN
-  PERFORM collaboration.require_work_conclusion_submission(p_document_id, p_expected_submission_id);
+  PERFORM collaboration.hold_shown_submission(p_document_id, p_expected_submission_id);
   RETURN QUERY SELECT * FROM collaboration.publish_work_conclusion_package(p_document_id, p_rev);
 END
 $$;
@@ -245,7 +277,7 @@ END
 $$;
 
 REVOKE ALL ON FUNCTION
-  collaboration.require_work_conclusion_submission(text, uuid),
+  collaboration.hold_shown_submission(text, uuid),
   collaboration.publish_assessment_for_submission(text, uuid, integer, jsonb, text),
   collaboration.publish_assessment_drafts_for_submissions(uuid, integer, jsonb, uuid[]),
   collaboration.publish_work_conclusion_for_submission(text, uuid),
@@ -254,6 +286,7 @@ REVOKE ALL ON FUNCTION
   app.request_work_milestone_revision_for_revision(text, uuid, bigint, text, timestamptz)
 FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION
+  collaboration.hold_shown_submission(text, uuid),
   collaboration.publish_assessment_for_submission(text, uuid, integer, jsonb, text),
   collaboration.publish_assessment_drafts_for_submissions(uuid, integer, jsonb, uuid[]),
   collaboration.publish_work_conclusion_for_submission(text, uuid),
@@ -281,7 +314,7 @@ DROP FUNCTION collaboration.publish_work_conclusion_for_submission(text, uuid);
 DROP FUNCTION collaboration.publish_work_conclusion_package_for_submission(text, uuid, bigint);
 DROP FUNCTION app.approve_work_milestone_for_revision(text, uuid, bigint, text);
 DROP FUNCTION app.request_work_milestone_revision_for_revision(text, uuid, bigint, text, timestamptz);
-DROP FUNCTION collaboration.require_work_conclusion_submission(text, uuid);
+DROP FUNCTION collaboration.hold_shown_submission(text, uuid);
 CREATE OR REPLACE FUNCTION collaboration.require_live_submission(p_document_id text, p_expected uuid) RETURNS void
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -290,6 +323,24 @@ BEGIN
   IF collaboration.document_live_submission(p_document_id) IS DISTINCT FROM p_expected THEN
     RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
   END IF;
+END
+$$;
+
+CREATE OR REPLACE FUNCTION collaboration.put_work_grade_for_submission(
+  p_document_id text, p_expected_submission_id uuid, p_grade text, p_reason text, p_publish boolean,
+  p_keep_points boolean, p_points numeric, p_max_points numeric
+) RETURNS boolean
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+BEGIN
+  -- The teacher of the work, with the assignment and the relation held.
+  PERFORM collaboration.work_grade_teacher(p_document_id);
+  IF p_expected_submission_id IS NULL OR p_keep_points IS NULL THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  PERFORM collaboration.require_live_submission(p_document_id, p_expected_submission_id);
+  RETURN collaboration.write_work_grade(
+    p_document_id, p_grade, p_reason, p_publish, p_keep_points, p_points, p_max_points);
 END
 $$;
 
