@@ -38,6 +38,7 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["teacher.work-teams-second.post", "409"],
   ["work.studio-exchange.post", "409"],
   ["work.studio-assessments.post", "409"],
+  ["lti.scores.post", "409"],
   ["work.event-disputes.post", "422"],
 ] as const);
 
@@ -62,7 +63,6 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "institution.student-data-exports.post",
   "institution.thesis-forms.post",
   "lti.deep-link.post",
-  "lti.scores.post",
   "mentorship.notes.post",
   "mentorship.open.post",
   "mentorship.requests.post",

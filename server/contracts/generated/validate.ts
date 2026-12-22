@@ -2600,6 +2600,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   }),
   "lti.scores.post:body": (() => {
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const local1 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -2612,8 +2613,9 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['scoreMaximum'] <= 1000 &&
       value['scoreMaximum'] >= 1 &&
       (value['comment'] !== undefined ? ((typeof value['comment'] === 'string') && value['comment'].length <= 1000 && value['comment'].length >= 1) : true) &&
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local1.test(value['requestKey'])) : true) &&
       (value['confirmed'] === true) &&
-      Object.getOwnPropertyNames(value).every(key => ['studentId', 'scoreGiven', 'scoreMaximum', 'comment', 'confirmed'].includes(key))
+      Object.getOwnPropertyNames(value).every(key => ['studentId', 'scoreGiven', 'scoreMaximum', 'comment', 'requestKey', 'confirmed'].includes(key))
     )
   }
   })(),

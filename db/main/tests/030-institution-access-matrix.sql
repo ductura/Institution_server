@@ -6297,6 +6297,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.write_studio_exchange_with_key(text,text,text,uuid)'),
   ('collaboration.write_studio_assessment_with_key(text,text,uuid)'),
   ('app.add_work_event_dispute_with_key(text,uuid,text,text,text)'),
+  ('app.lti_score_begin_with_key(uuid,uuid,uuid,integer,integer,text)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
   ('collaboration.read_assessment_publication(text)'),
   -- SRV-PREDANO-4: actor-level cases are in 356-work-conclusion.sql.

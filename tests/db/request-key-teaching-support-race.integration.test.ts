@@ -316,6 +316,9 @@ async function cleanUp() {
       "evidence.document_revision",
       "evidence.document",
       "evidence.project",
+      "audit.lti_score_event",
+      "institution.lti_resource_link",
+      "institution.lti_account_link",
       "institution.assignment",
       "institution.course_member",
       "institution.course",
@@ -432,6 +435,123 @@ describe.each(STUDIO)("$call over two real connections", (write) => {
     const { outcome } = await race(write, second, how);
     expect(outcome.code).toBe(code);
     expect(await written(write)).toHaveLength(before.length + 1);
+  });
+});
+
+describe("lti_score_begin_with_key over two real connections", () => {
+  type Begun =
+    | { repeated: false; targets: { eventId: string }[] }
+    | { repeated: true; sent: number; confirmed: boolean };
+  const begin = (key: string, given: number) => async (tx: ActorTransaction) =>
+    (
+      await tx.query<{ begun: Begun }>(
+        "SELECT app.lti_score_begin_with_key($1, $2, $3, $4, 10, NULL) AS begun",
+        [assignmentId, people.ana.id, key, given],
+      )
+    ).rows[0]!.begun;
+  const { token } = people.vesna;
+  const events = (begun: Begun) => {
+    if (begun.repeated) throw new Error("Expected a new sending.");
+    return begun.targets.map(({ eventId }) => eventId);
+  };
+  /** The recorded sendings: attempt_id and the ids of its records. */
+  const attempts = async () =>
+    new Map(
+      (
+        await admin.query<{ attempt: string; ids: string[] }>(
+          `SELECT attempt_id AS attempt, array_agg(id::text ORDER BY id) AS ids
+             FROM audit.lti_score_event WHERE institution_id = $1 GROUP BY attempt_id`,
+          [institutionId],
+        )
+      ).rows.map(({ attempt, ids }) => [attempt, ids]),
+    );
+  const NOT_CONFIRMED = { repeated: true, sent: 2, confirmed: false };
+
+  beforeAll(async () => {
+    for (const platform of ["a", "b"]) {
+      const issuer = `https://${platform}-${suffix}.example.invalid`;
+      await admin.query(
+        `INSERT INTO institution.lti_resource_link (institution_id, issuer, client_id, deployment_id,
+           resource_link_id, assignment_id, lineitem_url, linked_by, linked_at)
+         VALUES ($1, $2, 'client', 'd-1', 'r-1', $3, $4, $5, now())`,
+        [institutionId, issuer, assignmentId, `${issuer}/lineitems/1`, people.vesna.id],
+      );
+      await admin.query(
+        `INSERT INTO institution.lti_account_link (institution_id, issuer, platform_user_id, user_id)
+         VALUES ($1, $2, 'sub-ana', $3)`,
+        [institutionId, issuer, people.ana.id],
+      );
+    }
+  });
+
+  it("answers a repeat sent while the first is open or still sending as not confirmed", async () => {
+    const before = (await attempts()).size;
+    const key = randomUUID();
+    const first = hold(token, begin(key, 7));
+    let repeating: Promise<Begun>;
+    try {
+      await first.answered;
+      repeating = withActor(token, begin(key, 7));
+      void repeating.catch(() => undefined);
+      await waitForBlocked("lti_score_begin_with_key");
+    } finally {
+      first.end("commit");
+    }
+    const ids = events(await first.done);
+    expect(ids).toHaveLength(2);
+    expect(await repeating).toEqual(NOT_CONFIRMED);
+    // The pending records are committed, and the first request is now calling the platforms.
+    expect(await withActor(token, begin(key, 7))).toEqual(NOT_CONFIRMED);
+    const record = (id: string) =>
+      withActor(token, (tx) => tx.query("SELECT app.lti_score_outcome($1, 'sent')", [id]));
+    await record(ids[0]!);
+    expect(await withActor(token, begin(key, 7))).toEqual(NOT_CONFIRMED);
+    await record(ids[1]!);
+    expect(await withActor(token, begin(key, 7))).toEqual({ ...NOT_CONFIRMED, confirmed: true });
+    expect((await attempts()).size).toBe(before + 1);
+  });
+
+  it("keeps two sendings for one student with different keys apart", async () => {
+    const keys = [randomUUID(), randomUUID()] as const;
+    // Both are open at once: neither the student nor the assignment tells their records apart.
+    const first = hold(token, begin(keys[0], 7));
+    const second = hold(token, begin(keys[1], 8));
+    try {
+      await Promise.all([first.answered, second.answered]);
+    } finally {
+      first.end("commit");
+      second.end("commit");
+    }
+    const sent = [events(await first.done), events(await second.done)] as const;
+    const kept = await attempts();
+    for (const ids of sent) expect(kept.get(ids[0]!)).toEqual([...ids].sort());
+    // The outcome of one sending says nothing about the other.
+    for (const id of sent[0]) {
+      await withActor(token, (tx) => tx.query("SELECT app.lti_score_outcome($1, 'sent')", [id]));
+    }
+    expect(await withActor(token, begin(keys[0], 7))).toEqual({
+      ...NOT_CONFIRMED,
+      confirmed: true,
+    });
+    expect(await withActor(token, begin(keys[1], 8))).toEqual(NOT_CONFIRMED);
+  });
+
+  it("sends for the second request when the first one is rolled back", async () => {
+    const before = (await attempts()).size;
+    const key = randomUUID();
+    const first = hold(token, begin(key, 7));
+    let next: Promise<Begun>;
+    try {
+      await first.answered;
+      next = withActor(token, begin(key, 7));
+      void next.catch(() => undefined);
+      await waitForBlocked("lti_score_begin_with_key");
+    } finally {
+      first.end("rollback");
+    }
+    await expect(first.done).rejects.toBe(ROLLED_BACK);
+    expect(events(await next)).toHaveLength(2);
+    expect((await attempts()).size).toBe(before + 1);
   });
 });
 

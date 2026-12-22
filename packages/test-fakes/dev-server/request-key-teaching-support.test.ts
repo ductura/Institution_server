@@ -199,6 +199,35 @@ describe("the request key of a teacher's writes and of reports", () => {
     expect((await teams(randomUUID(), requestKey)).status).toBe(404);
   });
 
+  it("lti.scores.post answers a repeat as the first time and refuses other content", async () => {
+    const state = createState();
+    const headers = { ...(await signIn(state, "nastavnik")), ...ORIGIN };
+    const link = "/api/v1/lti/launches/000000c1-0000-4000-8000-000000000001/resource-link";
+    const linked = { method: "POST", headers, body: { assignmentId: IDS.assignment } };
+    expect((await send(state, link, linked)).status).toBe(200);
+    const studentId = state.courses.find((c) =>
+      state.assignments.some((a) => a.id === IDS.assignment && a.courseId === c.id),
+    )!.studentIds[0]!;
+    const content = { studentId, scoreGiven: 7, scoreMaximum: 10, confirmed: true };
+    const post = (body: object) =>
+      send(state, `/api/v1/lti/assignments/${IDS.assignment}/scores`, {
+        method: "POST",
+        headers,
+        body,
+      });
+    const requestKey = randomUUID();
+
+    const first = await post({ ...content, requestKey });
+    expect(contractProblems("lti.scores.post", first)).toEqual([]);
+    expect(first.status).toBe(200);
+    const again = await post({ ...content, requestKey: requestKey.toUpperCase() });
+    expect([again.status, again.json]).toEqual([200, first.json]);
+    for (const other of [{ scoreGiven: 8 }, { scoreMaximum: 11 }, { comment: "Napomena" }]) {
+      expect((await post({ ...content, ...other, requestKey })).status).toBe(409);
+    }
+    expect((await post(content)).status).toBe(200);
+  });
+
   it("lekta.faculty-requests.post answers 204 to every repeat and keeps the first names", async () => {
     const state = createState();
     const headers = { ...(await signIn(state, "student")), ...ORIGIN };

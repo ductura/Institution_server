@@ -46,3 +46,15 @@ export const RequestKeyOfAnonymousRequest = Type.Optional(
       "ARH-S9b: one key per press of the button, repeated when the same request is sent again. A key already used stores nothing more and answers as the first time, also with other content, because the server does not link the content to the caller: a changed request needs a new key. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
   }),
 );
+
+/**
+ * ARH-S9b: the shared request key on sending a score to other systems. What was sent cannot be taken
+ * back, so a repeat never sends again, and an outcome that is not known stays a 503.
+ */
+export const RequestKeyOfScoreSending = Type.Optional(
+  Type.String({
+    pattern: KEY_PATTERN,
+    description:
+      "ARH-S9b: one key per press of the button, repeated only when no answer arrived. The same key with the same content never sends again: it is 200 with the same number when every platform took the score. Otherwise it is 503, also while the first request is still sending. With a key, 503 means that the outcome is not confirmed: some platforms may already hold the score. The client says so to the teacher before a new attempt, and a new attempt needs a new key. With other content it is 409 conflict. Kept for 24 hours, for the caller and this action only. Without the field every request is a new sending.",
+  }),
+);

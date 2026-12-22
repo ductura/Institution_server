@@ -1397,7 +1397,7 @@ export type Operations = {
   "lti.scores.post": {
     params: { "assignmentId": string };
     query: undefined;
-    body: { "studentId": string; "scoreGiven": number; "scoreMaximum": number; "comment"?: string; "confirmed": true };
+    body: { "studentId": string; "scoreGiven": number; "scoreMaximum": number; "comment"?: string; "requestKey"?: string; "confirmed": true };
     success: { status: 200; body: { "sent": number }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable" | "forbidden";
   };
