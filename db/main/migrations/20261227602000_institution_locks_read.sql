@@ -40,3 +40,4 @@ REVOKE CREATE ON SCHEMA settings FROM ductus_identity;
 -- migrate:down
 SET LOCAL ROLE ductus_identity;
 DROP FUNCTION settings.read_institution_locks();
+SET LOCAL ROLE ductus_migrator;
