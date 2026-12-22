@@ -415,6 +415,84 @@ it("keeps a working grade with its history and shows the student only what was p
       previousGrade: "5",
     });
     expect((await entries()).map((entry) => entry.grade)).toEqual(["4", "3", "5", "5", "4"]);
+
+    const requestKey = "6f1f7c1e-0000-4000-8000-000000337e01";
+    const keyed = { grade: "2", reason: "Izmišljena ispravka.", publish: false, requestKey };
+    // A key does not replace the check of the submission: shown none, or another one, is refused.
+    for (const shown of [{ expectedNoSubmission: true }, { expectedSubmissionId: older }]) {
+      const refused = await put(TEACHER, { ...keyed, ...shown });
+      expect(refused.status).toBe(409);
+      expect(await refused.json()).toMatchObject({ code: "conflict" });
+    }
+    expect(await entries()).toHaveLength(5);
+
+    // The refused key is still free. The same request again answers the same and adds nothing.
+    const keptOnce = await put(TEACHER, keyed);
+    expect(keptOnce.status).toBe(200);
+    const keptBody = await keptOnce.json();
+    const again = await put(TEACHER, { ...keyed, requestKey: requestKey.toUpperCase() });
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual(keptBody);
+    expect(await entries()).toHaveLength(6);
+    // Also after a newer grade, which stays the current one.
+    expect((await put(TEACHER, { ...bound, grade: "3" })).status).toBe(200);
+    const late = await put(TEACHER, keyed);
+    expect(late.status).toBe(200);
+    expect(((await late.json()) as TeacherBody).current).toMatchObject({ grade: "3" });
+    expect(await entries()).toHaveLength(7);
+    // A used key does not hide that the teacher now says there was no submission.
+    expect((await put(TEACHER, { ...keyed, expectedNoSubmission: true })).status).toBe(409);
+    const reused = await put(TEACHER, { ...keyed, grade: "1" });
+    expect(reused.status).toBe(409);
+    expect(await reused.json()).toMatchObject({ code: "conflict" });
+    // Without a relation a used key and a new one get the same 403.
+    for (const token of [OTHER_TEACHER, ADMIN, OWNER, CO_MENTOR, OTHER_INSTITUTION]) {
+      const answers = [];
+      for (const key of [requestKey, "6f1f7c1e-0000-4000-8000-000000337e02"]) {
+        const refused = await put(token, { ...keyed, requestKey: key });
+        const { code, messageKey } = (await refused.json()) as Record<string, unknown>;
+        answers.push({ status: refused.status, code, messageKey });
+      }
+      expect(answers[0]).toMatchObject({ status: 403, code: "forbidden" });
+      expect(answers[1]).toEqual(answers[0]);
+    }
+    expect(await entries()).toHaveLength(7);
+
+    // The same key rules for a rubric mark: a repeat writes nothing and answers with what is stored.
+    const markKey = "6f1f7c1e-0000-4000-8000-000000337e03";
+    const newerKey = "6f1f7c1e-0000-4000-8000-000000337e04";
+    const putMark = (token: string, body: object) =>
+      send("PUT", "/teacher/works/doc-a/rubric/topic/submission", token, {
+        level: 2,
+        note: "Izmišljena bilješka.",
+        expectedSubmissionId: seen,
+        requestKey: markKey,
+        ...body,
+      });
+    const markedOnce = await putMark(TEACHER, {});
+    expect(markedOnce.status).toBe(200);
+    const markBody = await markedOnce.json();
+    expect(markBody).toEqual({ criterionId: "topic", level: 2, note: "Izmišljena bilješka." });
+    const markedAgain = await putMark(TEACHER, { requestKey: markKey.toUpperCase() });
+    expect(markedAgain.status).toBe(200);
+    expect(await markedAgain.json()).toEqual(markBody);
+    // After a newer mark the repeat of the older one leaves it and answers with it.
+    expect((await putMark(TEACHER, { level: 1, note: null, requestKey: newerKey })).status).toBe(
+      200,
+    );
+    const lateMark = await putMark(TEACHER, {});
+    expect(lateMark.status).toBe(200);
+    expect(await lateMark.json()).toEqual({ criterionId: "topic", level: 1, note: null });
+    const reusedMark = await putMark(TEACHER, { level: 0 });
+    expect(reusedMark.status).toBe(409);
+    expect(await reusedMark.json()).toMatchObject({ code: "conflict" });
+    for (const token of [OTHER_TEACHER, ADMIN, OWNER, CO_MENTOR, OTHER_INSTITUTION]) {
+      for (const key of [markKey, "6f1f7c1e-0000-4000-8000-000000337e05"]) {
+        const refused = await putMark(token, { requestKey: key });
+        expect(refused.status).toBe(404);
+        expect(await refused.json()).toMatchObject({ code: "not_found" });
+      }
+    }
   } finally {
     await running?.close();
     await settled(db);

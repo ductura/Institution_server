@@ -3,10 +3,10 @@
 //
 //   k6 run -e SCENARIJ=rok -e PODACI=<abs path>/.local/load/r1.json scripts/load/scenarij.ts
 //
-// SCENARIJ: nastava (saves spread over minutes), rok (everyone saves fast and
-// submits), sinkronizacija (everyone reconnects at once, sends the queued saves
-// back to back and repeats the last one). The number of users is the number of
-// students priprema.ts prepared. Thresholds make any failed request or check
+// SCENARIJ: nastava (saves spread over minutes), rok (everyone saves fast,
+// confirms the declaration and submits), sinkronizacija (everyone reconnects
+// at once, sends the queued saves back to back and repeats the last one). The
+// number of users is the number of students priprema.ts prepared. Thresholds make any failed request or check
 // end k6 with a non-zero code, so a stopped server is never a silent pass.
 
 import { check, sleep } from "k6";
@@ -14,12 +14,14 @@ import { SharedArray } from "k6/data";
 import execution from "k6/execution";
 import http from "k6/http";
 
+import { type DeclarationState, declarationToConfirm } from "./izjava.ts";
+
 // k6 puts the -e variables on the global object, under the name __ENV.
 const env =
   (globalThis as unknown as Record<string, Record<string, string | undefined>>)["__ENV"] ?? {};
 
 type Commit = { clientTransactionId: string; baseRevision: number };
-type Student = { cookie: string; documentId: string; commits: Commit[] };
+type Student = { cookie: string; assignmentId: string; documentId: string; commits: Commit[] };
 
 const scenario = env.SCENARIJ ?? "";
 if (!["nastava", "rok", "sinkronizacija"].includes(scenario))
@@ -42,10 +44,12 @@ const pacing = PACING[scenario] ?? { start: 0, gap: [0, 0] };
 const REQUEST_TIMEOUT_S = 30;
 // The run may last as long as the slowest student could: the longest start,
 // every pause at its longest and every request (the saves plus the closing
-// submission or repeat) at its timeout, plus a minute.
+// requests) at its timeout, plus a minute.
+// Closing requests: read and confirm the declaration and submit, or one repeat.
+const closing = scenario === "rok" ? 3 : 1;
 const longestChain = Math.max(...Array.from(students, (student) => student.commits.length));
 const maxDurationS = Math.ceil(
-  pacing.start + longestChain * pacing.gap[1] + (longestChain + 1) * REQUEST_TIMEOUT_S + 60,
+  pacing.start + longestChain * pacing.gap[1] + (longestChain + closing) * REQUEST_TIMEOUT_S + 60,
 );
 
 // k6 metric name: any failed request fails the run.
@@ -66,18 +70,20 @@ export const options = {
 
 const between = (low: number, high: number): number => low + Math.random() * (high - low);
 
+const params = (student: Student, name: string) => ({
+  headers: {
+    cookie: student.cookie,
+    origin,
+    "sec-fetch-site": "same-origin",
+    "content-type": "application/json",
+    "ductus-protocol": "1",
+  },
+  tags: { name },
+  timeout: `${REQUEST_TIMEOUT_S}s`,
+});
+
 function post(student: Student, path: string, body: unknown, name: string) {
-  return http.post(`${origin}/api/v1/${path}`, JSON.stringify(body), {
-    headers: {
-      cookie: student.cookie,
-      origin,
-      "sec-fetch-site": "same-origin",
-      "content-type": "application/json",
-      "ductus-protocol": "1",
-    },
-    tags: { name },
-    timeout: `${REQUEST_TIMEOUT_S}s`,
-  });
+  return http.post(`${origin}/api/v1/${path}`, JSON.stringify(body), params(student, name));
 }
 
 /** Sends one save; false stops this student, as a later save cannot follow a lost one. */
@@ -89,6 +95,20 @@ function save(student: Student, commit: Commit, expected: "committed" | "duplica
       r.status === 200 && (r.json() as { status?: string }).status === expected,
   });
   return ok;
+}
+
+/** Confirms the declaration for the revision to submit; false stops this student. */
+function declare(student: Student, revision: number): boolean {
+  const url = `${origin}/api/v1/student/assignments/${student.assignmentId}/declaration-v2`;
+  const read = http.get(url, params(student, "declaration-get"));
+  if (!check(read, { "izjava 200": (r) => r.status === 200 })) return false;
+  const body = declarationToConfirm(read.json() as DeclarationState, revision);
+  if (body === null) return true;
+  const response = http.put(url, JSON.stringify(body), params(student, "declaration-put"));
+  return check(response, {
+    "izjava confirmed": (r) =>
+      r.status === 200 && (r.json() as { state?: string }).state === "confirmed",
+  });
 }
 
 export default function (): void {
@@ -103,10 +123,13 @@ export default function (): void {
   if (scenario === "sinkronizacija" && last !== undefined && !save(student, last, "duplicate"))
     return;
   if (scenario === "rok" && last !== undefined) {
+    const revision = last.baseRevision + 1;
+    if (!declare(student, revision)) return;
+    // The major today's web submits with; the first one has no answer for a missing declaration.
     const response = post(
       student,
-      "submission",
-      { documentId: student.documentId, revision: last.baseRevision + 1 },
+      "submission/v3",
+      { documentId: student.documentId, revision },
       "submission",
     );
     check(response, {

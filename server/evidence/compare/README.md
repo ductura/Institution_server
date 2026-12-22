@@ -19,7 +19,7 @@ Usporedba dviju verzija jednog rada (SRV-9E, Ductus#2028), dio područja `eviden
 
 Granice veličine ulaza: kasnija revizija najviše `MAX_COMPARE_SEGMENTS` (10 000), pročitano najviše `MAX_COMPARE_READ_BYTES` (128 MiB), svaka verzija najviše `MAX_COMPARE_BLOCKS` (5000) blokova; iznad toga `too_large`. Kad tablica sredine prelazi `MAX_COMPARE_DIFF_CELLS`, sredina se daje cijela kao uklonjena pa dodana (točan, dulji odgovor).
 
-Ishodi su vrijednosti: `ok`, `invalid_input` (prije čitanja), `not_found` (tuđi, nepostojeći ili neispravan rad i revizija izvan zapisa, C-23), `unauthenticated`, `too_large`, `unavailable` sa zatvorenim razlogom za zapis servera.
+Ishodi su vrijednosti: `ok`, `invalid_input` (prije čitanja; za slajdove i tablice nakon provjere pristupa i prvog segmenta, jer nemaju blokove teksta), `not_found` (tuđi, nepostojeći ili neispravan rad i revizija izvan zapisa, C-23), `unauthenticated`, `too_large`, `unavailable` sa zatvorenim razlogom za zapis servera.
 
 Poznate granice: promjena koja ne dodaje znak (oznaka, navod u v2 i v3, fusnota) nije razlika; rad dokumenta v2 bilježi `ductus-edit-steps-v1` (v4 §9 t. 9) i čita se tim formatom nad dokumentom v2; potvrde segmenata ovdje se ne provjeravaju (provjerava ih predaja). Koje revizije ruta smije primiti otvoreno je pitanje (Ductus#2028, c.7041794229; `docs/PRODUCT.md` §5 pravilo 7).
 

@@ -544,6 +544,36 @@ export const assignmentGet = defineRoute({
   errors: [...READ_ERRORS],
 });
 
+// ARH-S9a (Ductus#2077 c.7949094351): the assignment of a mentorship has no course, so
+// assignmentGet does not answer it. A route of its own keeps courseId required there.
+export const mentorshipAssignmentGet = defineRoute({
+  id: "mentorship.assignment.get",
+  method: "GET",
+  path: "/api/v1/mentorship-assignments/{assignmentId}",
+  inventory: "app/api/mentorship-assignments/[assignmentId]/route.ts",
+  access: "mentor_teacher",
+  summary:
+    "The current version of a mentorship's assignment, for the mentor of that open mentorship (a substitute while the substitution lasts): its number and whole content, as institution.assignment.get gives them for a course, without a course and groups. Sec-Fetch-Site, when sent, other than same-origin is 403; a malformed id is 422; a course's assignment, an ended mentorship's one, an unknown one and any caller who is not the mentor, the student included, are the same 404 (C-23). A row the read cannot vouch for makes the whole answer 503.",
+  request: { params: closed({ assignmentId: Type.String({ minLength: 1 }) }) },
+  responses: [
+    {
+      status: 200,
+      description: "the current version",
+      body: closed({
+        assignmentId: LowerUuid,
+        versionNo: Type.Integer({ minimum: 1, maximum: MAX_VERSION }),
+        ...ASSIGNMENT_CONTENT,
+        opensAt: IsoInstant,
+        dueAt: IsoInstant,
+        externalToolsAllowed: Type.Optional(Type.Boolean()),
+        aiSummaryOnly: Type.Optional(Type.Boolean()),
+        isPractice: Type.Optional(Type.Boolean()),
+      }),
+    },
+  ],
+  errors: [...READ_ERRORS],
+});
+
 // UGOVORI-API (Ductus#2028 c.7019844365, wweb18): whether the course has a
 // code after the page is reloaded. The code is shown once, when issued (A-8),
 // and only its hash is stored, so this read never carries it. A route of its
@@ -826,6 +856,7 @@ export const institutionRoutes = [
   courseGroupTeachersPost,
   courseAssignmentsPost,
   assignmentGet,
+  mentorshipAssignmentGet,
   assignmentGradeGet,
   enrollmentCodeStateGet,
   adminCoursesGet,

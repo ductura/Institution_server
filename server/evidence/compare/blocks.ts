@@ -5,7 +5,11 @@
 // text), so a change that adds no character (a mark, a citation of v2 and v3,
 // a footnote) is not a difference here. Pure: no I/O and no identity.
 
-import { canonicalizeJcs, type TableNode, validateVersionedDocument } from "../../domain/index.ts";
+import {
+  canonicalizeJcs,
+  type TableNodeV5,
+  validateVersionedDocument,
+} from "../../domain/index.ts";
 
 /** The most blocks one version may have; a longer document is too large to compare. */
 export const MAX_COMPARE_BLOCKS = 5_000;
@@ -21,7 +25,7 @@ export type CompareEntry = CompareBlock & { readonly change: CompareChange };
 
 export type StructuredCompareBlock =
   | CompareBlock
-  | ({ readonly kind: "table" } & Readonly<Omit<TableNode, "type" | "id">>)
+  | ({ readonly kind: "table" } & Readonly<Omit<TableNodeV5, "type" | "id">>)
   | {
       readonly kind: "codeBlock";
       readonly text: string;
