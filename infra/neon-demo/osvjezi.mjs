@@ -233,7 +233,8 @@ export async function main(argv, env, io = {}, options = {}) {
 
   // The Free service and the databases may be asleep.
   write("Budim probni server i čekam /api/v1/ready (do 4 minute)...");
-  if (!(await waitReady(new URL(readyUrl), READY_TIMEOUT_S)))
+  // A run that already migrated the main database is not held up by the old server.
+  if (!(await waitReady(new URL(readyUrl), READY_TIMEOUT_S)) && states[0].plan.pending.length > 0)
     return refuse("server ne odgovara 200 na /api/v1/ready");
 
   write("");
@@ -293,7 +294,11 @@ export async function main(argv, env, io = {}, options = {}) {
         launch,
       );
     }
-    if (code !== 0) {
+    // release:migrate also ends with 1 when only /ready failed after a whole migration.
+    const after = code === 0 ? null : await stateOf(target, launch, bin);
+    if (after?.plan?.pending.length === 0)
+      write(`${database}: sve su migracije ipak primijenjene, nastavljam.`);
+    else if (code !== 0) {
       write(
         `STOP: ${database} nije dovršena. Ne objavljuj na Renderu i pošalji ispis orkestratoru.`,
       );
