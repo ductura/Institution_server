@@ -262,7 +262,7 @@ export function createWorkConclusionRoutesFor({ withActor }: { withActor: WithAc
       async handle(request, response, params) {
         const scope = scopeOf(request, response, params, true);
         if (scope === null) return;
-        // No body: the layers bound and refuse what is sent.
+        // No body (as work.review.post): the layers bound and refuse what is sent.
         const result = await conclusions.publish(scope.token, scope.documentId);
         if (result.status !== "ok") return refusalOf(response, PUBLISH.id, result);
         if (sendView(response, PUBLISH, result.view)) {

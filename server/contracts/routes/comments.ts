@@ -434,8 +434,6 @@ export const workReviewPost = defineRoute({
   access: "course_teacher",
   summary:
     "Records the current revision of the work as the one the caller has just reviewed (N-05); a later review moves it on. The revision comes from the record, never from the body (there is none). The mark is the teacher's own and the student never reads it. A work with no revision yet is 409. Only a teacher of the work may; every other caller gets 404.",
-  description:
-    'Optional JSON body (Content-Type: application/json) of the form {"reviewedRevision": n}, an object with that one field: the integer revision the teacher has seen, which is then marked instead of the current one. It must hold 1 <= n <= current revision. An invalid body is 409 conflict and marks nothing: any other value (null and a string included), an unknown field, a body that is not a JSON object, or any non-empty body, {} included, sent without Content-Type: application/json. The mark never goes back: when n is older than the mark, the answer is the mark that stands, with its instant. Without a body, or with {}, the current revision is marked, as the summary says.',
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {
@@ -447,6 +445,41 @@ export const workReviewPost = defineRoute({
   errors: [
     ...MUTATION_GUARD,
     error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
+// ARH-C1 (Ductus#2077): the seen revision has a route of its own, because a body
+// on work.review.post, which has none, would break its clients.
+export const workReviewSecondPost = defineRoute({
+  id: "work.review-second.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/review/v2",
+  inventory: "app/api/works/[documentId]/review/v2/route.ts",
+  access: "course_teacher",
+  summary:
+    "Records the revision the caller has seen as reviewed, as work.review.post does for the current one. A seen revision newer than the current one, and a work with no revision yet, are 409. The mark never goes back: for a revision older than the mark the answer is the mark that stands, with its instant. The mark is the teacher's own and the student never reads it. Only a teacher of the work may; every other caller gets 404.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: closed({ reviewedRevision: Revision }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the revision now marked reviewed and when",
+      body: closed({ reviewedRevision: Revision, reviewedAt: Instant }),
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
     error(404, "not_found"),
     error(409, "conflict"),
     error(503, "unavailable"),
@@ -655,6 +688,7 @@ export const commentsRoutes = [
   teacherCommentBankPut,
   teacherCommentBankDelete,
   workReviewPost,
+  workReviewSecondPost,
   workChangesSinceReviewGet,
   workChangesSinceReviewStructuredGet,
   workSubmittedRoundGet,

@@ -515,7 +515,7 @@ it("answers 503 for a stored category outside the four, never a value the contra
   expect((await fetch(`${base()}/teacher/comment-bank`, { headers: cookie })).status).toBe(503);
 });
 
-it("marks a work reviewed with the revision the database gives when no body names a seen one", async () => {
+it("marks a work reviewed with the revision the database gives, never one from the body", async () => {
   query.mockResolvedValueOnce(rows({ reviewedRevision: "4", reviewedAt: AT }));
   const response = await send("POST", "/works/izmisljeni-rad/review");
   expect(response.status).toBe(200);
@@ -524,29 +524,38 @@ it("marks a work reviewed with the revision the database gives when no body name
   expect((await send("POST", "/works/izmisljeni-rad/review")).status).toBe(409);
 });
 
-it("marks the revision the teacher has seen; a client without one is served as before", async () => {
-  const review = "/works/izmisljeni-rad/review";
-  const answer = () => query.mockResolvedValueOnce(rows({ reviewedRevision: "4", reviewedAt: AT }));
-  for (const body of [undefined, "", {}]) {
-    answer();
-    expect((await send("POST", review, body)).status).toBe(200);
+it("ignores a body on the review without one: the current revision is marked, as before", async () => {
+  for (const body of ["", {}, { reviewedRevision: 2 }, "{"]) {
+    query.mockResolvedValueOnce(rows({ reviewedRevision: "4", reviewedAt: AT }));
+    expect((await send("POST", "/works/izmisljeni-rad/review", body)).status).toBe(200);
     expect(query.mock.calls.at(-1)![0]).toContain("collaboration.mark_work_reviewed($1)");
     expect(query.mock.calls.at(-1)![1]).toEqual(["izmisljeni-rad"]);
   }
-  answer();
+});
+
+it("marks the revision the teacher has seen and answers the mark that stands", async () => {
+  const review = "/works/izmisljeni-rad/review/v2";
+  query.mockResolvedValueOnce(rows({ reviewedRevision: "4", reviewedAt: AT }));
   const seen = await send("POST", review, { reviewedRevision: 2 });
   expect(seen.status).toBe(200);
-  // The mark that stands is answered, which may be newer than the seen one.
+  // The mark that stands may be newer than the seen revision.
   expect(await seen.json()).toEqual({ reviewedRevision: 4, reviewedAt: AT.toISOString() });
   expect(query.mock.calls.at(-1)![0]).toContain("collaboration.mark_work_reviewed_v2(");
   expect(query.mock.calls.at(-1)![1]).toEqual(["izmisljeni-rad", 2]);
-  query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD409" }));
-  expect((await send("POST", review, { reviewedRevision: 99 })).status).toBe(409);
+  for (const [code, status] of [
+    ["ZD409", 409],
+    ["ZD403", 404],
+  ] as const) {
+    query.mockRejectedValueOnce(Object.assign(new Error("x"), { code }));
+    expect((await send("POST", review, { reviewedRevision: 99 })).status, code).toBe(status);
+  }
 });
 
-it("answers 409 for a body that names no usable seen revision, before the mark is written", async () => {
+it("refuses a body that names no usable seen revision, before the mark is written", async () => {
+  const review = "/works/izmisljeni-rad/review/v2";
   const before = query.mock.calls.length;
   for (const body of [
+    {},
     { reviewedRevision: 0 },
     { reviewedRevision: -1 },
     { reviewedRevision: 1.5 },
@@ -554,25 +563,17 @@ it("answers 409 for a body that names no usable seen revision, before the mark i
     { reviewedRevision: null },
     { reviewedRevision: 2, other: true },
     [],
-    "{",
   ])
-    expect((await send("POST", "/works/izmisljeni-rad/review", body)).status).toBe(409);
-  expect(
-    (
-      await send("POST", "/works/izmisljeni-rad/review", "reviewedRevision=2", {
-        "content-type": "text/plain",
-      })
-    ).status,
-  ).toBe(409);
-  // {} marks the current revision only as JSON; under another type or none it is refused too.
+    expect((await send("POST", review, body)).status, JSON.stringify(body)).toBe(422);
+  expect((await send("POST", review, "{")).status).toBe(400);
   // Bytes and not a string: fetch adds a type of its own to a string.
   for (const type of [{ "content-type": "text/plain" }, {}]) {
-    const response = await fetch(`${base()}/works/izmisljeni-rad/review`, {
+    const response = await fetch(`${base()}${review}`, {
       method: "POST",
       headers: { origin: ORIGIN, ...cookie, ...type },
-      body: new TextEncoder().encode("{}"),
+      body: new TextEncoder().encode('{"reviewedRevision":2}'),
     });
-    expect(response.status).toBe(409);
+    expect(response.status).toBe(415);
   }
   expect(query.mock.calls.length).toBe(before);
 });

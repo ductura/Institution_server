@@ -11,7 +11,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { Value } from "@sinclair/typebox/value";
-import { Type, type TSchema } from "@sinclair/typebox";
+import type { TSchema } from "@sinclair/typebox";
 
 import {
   COURSE_NOT_TAUGHT,
@@ -70,6 +70,7 @@ const BANK_POST = find("teacher.comment-bank.post");
 const BANK_PUT = find("teacher.comment-bank-entry.put");
 const BANK_DELETE = find("teacher.comment-bank.delete");
 const REVIEW = find("work.review.post");
+const REVIEW_SECOND = find("work.review-second.post");
 const CHANGES = find("work.changes-since-review.get");
 const STRUCTURED_CHANGES = find("work.changes-since-review-structured.get");
 const SUBMITTED_ROUND = find("work.submitted-round.get");
@@ -530,41 +531,6 @@ function submittedChangesRoute(
   };
 }
 
-// ARH-C1: the optional body of work.review.post names the revision the teacher
-// has seen. The contract only describes it (the route's description): a body on
-// a route that had none is a breaking change there, and so is a new 400, 415 or
-// 422. Hence no body and {} are the call as it was, and a body that is anything
-// else than this shape is the route's 409, never a mark of the current revision.
-const REVIEW_MAX_BODY_BYTES = 16_384;
-const SeenRevision = Type.Object(
-  {
-    reviewedRevision: Type.Optional(Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER })),
-  },
-  { additionalProperties: false },
-);
-
-/** The seen revision, undefined when the call names none, or null after the answer is sent. */
-async function readSeenRevision(
-  request: IncomingMessage,
-  response: ServerResponse,
-): Promise<{ seenRevision: number | undefined } | null> {
-  const raw = await readBodyWithLimit(request, REVIEW_MAX_BODY_BYTES, BODY_TIMEOUT_MS);
-  if (!raw.ok) {
-    refuse(response, raw.status, raw.reason);
-    return null;
-  }
-  if (raw.bytes.length === 0) return { seenRevision: undefined };
-  const types = request.headersDistinct["content-type"];
-  const isJson =
-    types?.length === 1 && types[0]?.split(";")[0]?.trim().toLowerCase() === "application/json";
-  const json = isJson ? parseJson(raw.bytes) : null;
-  if (json === null || !json.ok || !Value.Check(SeenRevision, json.value)) {
-    sendProblem(response, 409, "conflict");
-    return null;
-  }
-  return { seenRevision: json.value.reviewedRevision };
-}
-
 export function createWorkReviewRoutes(
   delay: CommentDelay,
   compareFor: (token: string) => { compare: CompareSubmitted; compareStructured: CompareSubmitted },
@@ -575,10 +541,8 @@ export function createWorkReviewRoutes(
       async handle(request, response, params) {
         const scope = sessionAndWork(request, response, params, true);
         if (scope === null) return;
-        const body = await readSeenRevision(request, response);
-        if (body === null) return;
         try {
-          const answer = await delay.markReviewed(scope.token, scope.documentId, body.seenRevision);
+          const answer = await delay.markReviewed(scope.token, scope.documentId);
           if (answer.status === "ok") {
             return sendJson(response, 200, {
               reviewedRevision: answer.reviewedRevision,
@@ -588,6 +552,31 @@ export function createWorkReviewRoutes(
           return refusalOf(response, answer.status);
         } catch (error) {
           return unavailable(response, REVIEW.id, error);
+        }
+      },
+    },
+    {
+      contract: REVIEW_SECOND,
+      async handle(request, response, params) {
+        const scope = sessionAndWork(request, response, params, true);
+        if (scope === null) return;
+        const body = await readJson<{ reviewedRevision: number }>(request, response, REVIEW_SECOND);
+        if (body === null) return;
+        try {
+          const answer = await delay.markReviewed(
+            scope.token,
+            scope.documentId,
+            body.reviewedRevision,
+          );
+          if (answer.status === "ok") {
+            return sendJson(response, 200, {
+              reviewedRevision: answer.reviewedRevision,
+              reviewedAt: answer.reviewedAt,
+            });
+          }
+          return refusalOf(response, answer.status);
+        } catch (error) {
+          return unavailable(response, REVIEW_SECOND.id, error);
         }
       },
     },

@@ -6,9 +6,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createWithActor } from "../index.ts";
 
 // ARH-C1: one teacher marks two seen revisions of a work at once, from two
-// devices. pgTAP (433-reviewed-revision-seen.sql) runs in one transaction and
-// cannot hold two open, so here two real connections race, in both orders. The
-// second call waits for the first; the mark that stays is the newer revision.
+// devices; the same with the mark that names no revision (mark_work_reviewed);
+// and two teachers of the work, whose marks are their own. pgTAP
+// (433-reviewed-revision-seen.sql) runs in one transaction and cannot hold two
+// open, so here two real connections race, in both orders. The second call of
+// one teacher waits for the first; the mark that stays is the newer revision.
 // Loopback only; random synthetic rows, removed afterwards. Every person,
 // course and faculty here is invented.
 const SAFE_ADMIN_URL: string =
@@ -32,14 +34,24 @@ const course = randomUUID();
 const assignment = randomUUID();
 const work = `doc-${suffix}`;
 const person = () => ({ id: randomUUID(), token: randomBytes(32).toString("base64url") });
-const people = { teacher: person(), student: person() };
+const people = { teacher: person(), student: person(), second: person() };
 
+const MARK_CURRENT = `SELECT reviewed_revision::int AS revision
+  FROM collaboration.mark_work_reviewed($1)`;
 const MARK = `SELECT reviewed_revision::int AS revision
   FROM collaboration.mark_work_reviewed_v2($1, $2::bigint)`;
 
-const mark = (seen: number, afterMark: () => Promise<void> = async () => {}) =>
-  withActor(people.teacher.token, async (tx) => {
-    const { rows } = await tx.query(MARK, [work, seen]);
+/** Marks the seen revision, or the current one ("current": the call that names none). */
+const mark = (
+  seen: number | "current",
+  afterMark: () => Promise<void> = async () => {},
+  { token } = people.teacher,
+) =>
+  withActor(token, async (tx) => {
+    const { rows } =
+      seen === "current"
+        ? await tx.query(MARK_CURRENT, [work])
+        : await tx.query(MARK, [work, seen]);
     await afterMark();
     return (rows[0] as { revision: number }).revision;
   });
@@ -51,7 +63,7 @@ async function waitForBlocked(timeoutMs = 5_000) {
       `SELECT EXISTS (
          SELECT 1 FROM pg_stat_activity a
           WHERE a.application_name = $1 AND a.state = 'active'
-            AND a.query ILIKE '%mark_work_reviewed_v2%'
+            AND a.query ILIKE '%mark_work_reviewed%'
             AND cardinality(pg_catalog.pg_blocking_pids(a.pid)) > 0
        ) AS blocked`,
       [login],
@@ -62,13 +74,31 @@ async function waitForBlocked(timeoutMs = 5_000) {
   throw new Error("The second mark did not wait on the open transaction of the first.");
 }
 
-const stored = async () =>
+const stored = async ({ id } = people.teacher) =>
   (
     await admin.query(
-      "SELECT reviewed_revision::int AS revision FROM collaboration.work_review WHERE document_id = $1",
-      [work],
+      "SELECT reviewed_revision::int AS revision FROM collaboration.work_review WHERE document_id = $1 AND teacher_id = $2",
+      [work, id],
     )
   ).rows;
+
+/** Holds a mark open after its write, until `release`. */
+async function holdOpen(seen: number | "current") {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let ran!: () => void;
+  const started = new Promise<void>((resolve) => {
+    ran = resolve;
+  });
+  const holding = mark(seen, () => {
+    ran();
+    return gate;
+  });
+  await Promise.race([started, holding]);
+  return { holding, release };
+}
 
 beforeAll(async () => {
   await admin.query(`CREATE ROLE ${login} LOGIN PASSWORD '${password}' IN ROLE ductus_app`);
@@ -87,19 +117,20 @@ beforeAll(async () => {
       [token, id, faculty],
     );
   }
-  await admin.query(
-    "INSERT INTO institution.institution_role (institution_id, user_id, role, confirmed_at) VALUES ($1, $2, 'teacher', now())",
-    [faculty, people.teacher.id],
-  );
+  for (const { id } of [people.teacher, people.second])
+    await admin.query(
+      "INSERT INTO institution.institution_role (institution_id, user_id, role, confirmed_at) VALUES ($1, $2, 'teacher', now())",
+      [faculty, id],
+    );
   await admin.query(
     `INSERT INTO institution.course (id, institution_id, name, academic_year, ai_policy, created_by)
      VALUES ($1, $2, 'Izmisljeni kolegij', '2026/2027', 'partially_allowed', $3)`,
     [course, faculty, people.teacher.id],
   );
-  for (const [role, { id }] of Object.entries(people))
+  for (const [name, { id }] of Object.entries(people))
     await admin.query(
       "INSERT INTO institution.course_member (course_id, institution_id, user_id, role) VALUES ($1, $2, $3, $4)",
-      [course, faculty, id, role],
+      [course, faculty, id, name === "student" ? "student" : "teacher"],
     );
   // One statement: an assignment and its current version refer to each other.
   await admin.query(
@@ -156,24 +187,15 @@ afterAll(async () => {
   await admin.end();
 });
 
-describe("two marks of seen revisions at once, two real connections", () => {
+describe("two marks of a work at once, two real connections", () => {
   it.each([
-    { order: "the older first", first: 1, second: 2 },
-    { order: "the newer first", first: 2, second: 1 },
-  ])("keeps the newer revision, $order", async ({ first, second }) => {
-    let release!: () => void;
-    const gate = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    let ran!: () => void;
-    const started = new Promise<void>((resolve) => {
-      ran = resolve;
-    });
-    const holding = mark(first, () => {
-      ran();
-      return gate;
-    });
-    await Promise.race([started, holding]);
+    { order: "the older first", first: 1, second: 2, kept: 2 },
+    { order: "the newer first", first: 2, second: 1, kept: 2 },
+    // Revision 3 is the current one, which the call without a revision marks.
+    { order: "the call without a revision first", first: "current", second: 1, kept: 3 },
+    { order: "the call without a revision second", first: 1, second: "current", kept: 3 },
+  ] as const)("keeps the newer revision, $order", async ({ first, second, kept }) => {
+    const { holding, release } = await holdOpen(first);
     const waiting = mark(second);
     try {
       await waitForBlocked();
@@ -181,9 +203,27 @@ describe("two marks of seen revisions at once, two real connections", () => {
       release();
       await Promise.allSettled([holding, waiting]);
     }
+    expect(await holding).toBe(first === "current" ? 3 : first);
+    expect(await waiting).toBe(kept);
+    expect(await stored()).toEqual([{ revision: kept }]);
+  });
+
+  it.each([
+    { order: "the older first", first: 1, second: 2 },
+    { order: "the newer first", first: 2, second: 1 },
+  ])("keeps the marks of two teachers apart, $order", async ({ first, second }) => {
+    const { holding, release } = await holdOpen(first);
+    try {
+      // Answers while the first is still open: the marks are two rows, neither waits.
+      expect(await mark(second, undefined, people.second)).toBe(second);
+      expect(await stored()).toEqual([]);
+    } finally {
+      release();
+      await Promise.allSettled([holding]);
+    }
     expect(await holding).toBe(first);
-    expect(await waiting).toBe(2);
-    expect(await stored()).toEqual([{ revision: 2 }]);
+    expect(await stored()).toEqual([{ revision: first }]);
+    expect(await stored(people.second)).toEqual([{ revision: second }]);
   });
 
   it("refuses a revision that is not yet committed and marks it once it is", async () => {

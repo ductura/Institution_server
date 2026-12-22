@@ -635,6 +635,7 @@ describe("route inventory", () => {
       "teacher.comment-bank-entry.put: app/api/teacher/comment-bank/[entryId]/route.ts is not in the inventory",
       "teacher.comment-bank.delete: app/api/teacher/comment-bank/[entryId]/route.ts is not in the inventory",
       "work.review.post: app/api/works/[documentId]/review/route.ts is not in the inventory",
+      "work.review-second.post: app/api/works/[documentId]/review/v2/route.ts is not in the inventory",
       "work.changes-since-review.get: app/api/works/[documentId]/changes-since-review/route.ts is not in the inventory",
       "work.changes-since-review-structured.get: app/api/works/[documentId]/changes-since-review/structured/route.ts is not in the inventory",
       "work.submitted-round.get: app/api/works/[documentId]/submitted-round/route.ts is not in the inventory",

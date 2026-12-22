@@ -5142,6 +5142,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
     },
   },
+  "work.review-second.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/review/v2`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { reviewedRevision: 1 },
+    },
+  },
   "work.changes-since-review.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/changes-since-review`, as: "nastavnik" },

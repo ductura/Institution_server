@@ -2024,6 +2024,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7060877557",
   },
+  // ARH-C1: the review that names the seen revision; Ductus has no such route.
+  "app/api/works/[documentId]/review/v2/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7948626939",
+  },
   "app/api/works/[documentId]/changes-since-review/structured/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7318020170",
