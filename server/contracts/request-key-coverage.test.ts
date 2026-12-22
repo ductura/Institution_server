@@ -61,7 +61,7 @@ describe("ARH-S9b: every POST route has a decision about the request key", () =>
 
   it("keeps the key optional on the routes that got it later", () => {
     const later = [...REQUEST_KEY_ROUTES].filter(([, answer]) => answer === "422");
-    expect(later).toHaveLength(9);
+    expect(later).toHaveLength(10);
     for (const [id] of later)
       for (const form of formsOf(bodyOf(id)!)) {
         expect(form.properties, id).toHaveProperty("requestKey");
@@ -78,6 +78,17 @@ describe("ARH-S9b: every POST route has a decision about the request key", () =>
       const forms = keyedForms(id);
       expect(forms, id).toHaveLength(1);
       expect(forms[0]!.required ?? [], id).not.toContain("requestKey");
+    }
+  });
+
+  it("offers the key only on the studio forms that create something", () => {
+    for (const [id, count] of [
+      ["work.studio-exchange.post", 4],
+      ["work.studio-assessments.post", 1],
+    ] as const) {
+      const forms = keyedForms(id);
+      expect(forms, id).toHaveLength(count);
+      for (const form of forms) expect(form.required ?? [], id).not.toContain("requestKey");
     }
   });
 });

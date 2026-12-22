@@ -104,6 +104,33 @@ it("confirms each accepted command without echoing any content", async () => {
   }
 });
 
+it("passes the request key beside the command; only a new entry takes one", async () => {
+  const { url, operation } = await fixture(async () => [{ saved: true }]);
+  const requestKey = randomUUID();
+  const command = OPEN;
+  expect((await post(url, { ...command, requestKey })).status).toBe(200);
+  expect(operation).toHaveBeenLastCalledWith(
+    expect.stringContaining("write_studio_assessment_with_key("),
+    [WORK, JSON.stringify(command), requestKey],
+  );
+  const calls = operation.mock.calls.length;
+  for (const refused of [
+    { ...command, requestKey: "nije-uuid" },
+    { ...ANSWER, requestKey },
+  ]) {
+    expect((await post(url, refused)).status).toBe(422);
+  }
+  expect(operation).toHaveBeenCalledTimes(calls);
+});
+
+it("a key used for other content is a 409", async () => {
+  const { url } = await fixture(async () => {
+    throw Object.assign(new Error("izmišljeno"), { code: "ZD409" });
+  });
+  const answer = await post(url, { ...OPEN, requestKey: randomUUID() });
+  expect(answer.status).toBe(409);
+});
+
 it("returns the sealed feed unchanged and never caches it", async () => {
   const feed = {
     items: [

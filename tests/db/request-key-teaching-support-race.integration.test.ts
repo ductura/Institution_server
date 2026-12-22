@@ -94,6 +94,13 @@ const WRITES: Write[] = [
     table: "identity.problem_report",
     column: "reference",
   },
+  {
+    from: "ana",
+    call: "add_work_event_dispute_with_key",
+    sql: "SELECT id FROM app.add_work_event_dispute_with_key($3, $1, 'dispute', 'pastes/0', $2)",
+    values: [documentId],
+    table: "evidence.event_dispute",
+  },
 ];
 /** Anonymous: it answers nothing, and its table names neither a person nor an institution. */
 const LEKTA: Write = {
@@ -293,6 +300,9 @@ async function cleanUp() {
       "institution.work_team",
       "institution.assignment_team_setting",
       "collaboration.work_agreement",
+      "collaboration.studio_exchange",
+      "collaboration.studio_assessment",
+      "evidence.event_dispute",
       "collaboration.group_guide",
       "institution.course_week_material",
       "institution.course_week",
@@ -390,6 +400,38 @@ describe("teacher_create_team_with_key over two real connections", () => {
     const { outcome } = await race(TEAM, "Izmisljeni tekst.", "rollback");
     expect(outcome.code).toBeNull();
     expect((await written(TEAM)).filter((id) => !before.includes(id))).toEqual([outcome.id]);
+  });
+});
+
+/** The studio answers only that the change is stored: the rows tell what was written. */
+const STUDIO: Write[] = [
+  {
+    from: "ana",
+    call: "write_studio_exchange_with_key",
+    sql: `SELECT NULL AS id FROM collaboration.write_studio_exchange_with_key($3, 'portfolio',
+      jsonb_build_object('op', 'create', 'lane', 'portfolio', 'period', 'Listopad', 'skill', 'Izvori', 'text', $2::text)::text, $1)`,
+    values: [documentId],
+    table: "collaboration.studio_exchange",
+  },
+  {
+    from: "vesna",
+    call: "write_studio_assessment_with_key",
+    sql: `SELECT NULL AS id FROM collaboration.write_studio_assessment_with_key($3,
+      jsonb_build_object('op', 'open', 'kind', 'rubric', 'nodeId', 'p1', 'topic', $2::text)::text, $1)`,
+    values: [documentId],
+    table: "collaboration.studio_assessment",
+  },
+];
+describe.each(STUDIO)("$call over two real connections", (write) => {
+  it.each([
+    ["the same request sent twice at once", "Izmisljeni tekst.", "commit", null],
+    ["another text under the key", "Drugi tekst.", "commit", "ZD409"],
+    ["the second request after a rollback", "Drugi tekst.", "rollback", null],
+  ] as const)("writes once: %s", async (_name, second, how, code) => {
+    const before = await written(write);
+    const { outcome } = await race(write, second, how);
+    expect(outcome.code).toBe(code);
+    expect(await written(write)).toHaveLength(before.length + 1);
   });
 });
 

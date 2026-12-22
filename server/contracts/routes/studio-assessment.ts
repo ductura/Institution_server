@@ -1,6 +1,7 @@
 import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 import { Id, WorkId } from "./comments.ts";
+import { RequestKeyWithConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // STUDIO-09-SRV (Ductura Studio 60, functions 23, 37 and 38): a sealed
@@ -29,7 +30,13 @@ const feed = closed({
   ),
 });
 const command = Type.Union([
-  closed({ op: Type.Literal("open"), kind, nodeId: WorkId, topic: text }),
+  closed({
+    op: Type.Literal("open"),
+    kind,
+    nodeId: WorkId,
+    topic: text,
+    requestKey: RequestKeyWithConflict,
+  }),
   closed({ op: Type.Literal("answer"), id: Id, level: Type.Optional(level), note: text }),
   closed({ op: Type.Literal("withdraw"), id: Id }),
 ]);

@@ -200,6 +200,8 @@ SELECT is(pg_temp.team(who, '{key6}'), 'ZD404: not found', who || ' does not tea
   FROM unnest(ARRAY['ana', 'boris', 'marko', 'petra', 'iva']) who;
 SELECT is(pg_temp.team('vesna', '{key6}', 'z3'), 'ZD404: not found', 'nor does the teacher another faculty''s');
 SELECT is(pg_temp.team('anon', '{key6}'), 'ZD401: not authenticated', 'nobody signed in');
+-- The assignment and its version name each other.
+SET CONSTRAINTS ALL DEFERRED;
 INSERT INTO ref VALUES ('z1b', '00000000-0000-4000-8000-0000000004b1');
 INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
   SELECT pg_temp.id('z1b'), course_id, institution_id, current_version, created_by
@@ -207,6 +209,7 @@ INSERT INTO institution.assignment (id, course_id, institution_id, current_versi
 INSERT INTO institution.assignment_version
   SELECT (jsonb_populate_record(v, jsonb_build_object('assignment_id', pg_temp.id('z1b')))).*
     FROM institution.assignment_version v WHERE v.assignment_id = pg_temp.id('z1');
+SET CONSTRAINTS ALL IMMEDIATE;
 SELECT is(pg_temp.team('vesna', '{key6}', 'z1b'), 'ZD409: conflict', 'the key belongs to its assignment');
 
 -- 7. A report to support, by both routes. The two do not share keys.

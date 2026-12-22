@@ -38,6 +38,15 @@ const LINK = {
   url: "https://izmisljeno.example.invalid/clanak",
 };
 const QUESTIONNAIRE = { title: "Upitnik", questions: [{ kind: "text", text: "Primjedba?" }] };
+const DISPUTE = { kind: "dispute", eventId: "pastes/0", text: "Izmišljena primjedba." };
+const ENTRY = {
+  op: "create",
+  lane: "portfolio",
+  period: "Listopad",
+  skill: "Izvori",
+  text: "Izmišljeni zapis.",
+};
+const ROUND = { op: "open", kind: "rubric", nodeId: "p1", topic: "Jasnoća" };
 const REPORT = { appVersion: "1.4.0", category: "technical", description: "Izmišljeni opis." };
 
 const CASES = [
@@ -95,6 +104,32 @@ const CASES = [
     other: { ...REPORT, description: "Drugi opis." },
     refused: 422,
   },
+  {
+    id: "work.event-disputes.post",
+    as: "student",
+    path: `/api/v1/works/${IDS.document}/event-disputes`,
+    body: DISPUTE,
+    other: { ...DISPUTE, text: "Drugi tekst." },
+    refused: 422,
+  },
+] as const;
+
+/** The studio answers only that the change is stored; the feed tells what was written. */
+const STUDIO = [
+  {
+    id: "work.studio-exchange.post",
+    as: "student",
+    path: `/api/v1/works/${IDS.document}/studio-exchange/portfolio`,
+    body: ENTRY,
+    other: { ...ENTRY, text: "Drugi tekst." },
+  },
+  {
+    id: "work.studio-assessments.post",
+    as: "nastavnik",
+    path: `/api/v1/works/${IDS.document}/studio-assessments`,
+    body: ROUND,
+    other: { ...ROUND, topic: "Druga tema" },
+  },
 ] as const;
 
 describe("the request key of a teacher's writes and of reports", () => {
@@ -114,6 +149,25 @@ describe("the request key of a teacher's writes and of reports", () => {
     const unkeyed = await post(body);
     expect(unkeyed.status).toBe(first.status);
     expect(unkeyed.json).not.toEqual(first.json);
+  });
+
+  it.each(STUDIO)("$id", async ({ id, as, path, body, other }) => {
+    const state = createState();
+    const headers = { ...(await signIn(state, as)), ...ORIGIN };
+    const post = (content: object) => send(state, path, { method: "POST", headers, body: content });
+    const count = async () =>
+      ((await send(state, path, { headers })).json as { items: unknown[] }).items.length;
+    const requestKey = randomUUID();
+    const before = await count();
+
+    const first = await post({ ...body, requestKey });
+    expect(contractProblems(id, first)).toEqual([]);
+    expect(first.status).toBe(200);
+    expect((await post({ ...body, requestKey: requestKey.toUpperCase() })).status).toBe(200);
+    expect((await post({ ...other, requestKey })).status).toBe(409);
+    expect(await count()).toBe(before + 1);
+    expect((await post(body)).status).toBe(200);
+    expect(await count()).toBe(before + 2);
   });
 
   it("teacher.work-teams-second.post creates one team and answers with it after teams are off", async () => {

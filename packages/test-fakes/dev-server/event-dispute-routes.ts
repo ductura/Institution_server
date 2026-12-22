@@ -4,6 +4,7 @@
 // list, a reader who is not the owner is refused with 403 and anyone else with
 // 404. Records are only added; the process summary is not touched. The real
 // rules are app.add_work_event_dispute and app.work_event_disputes.
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf } from "./state.ts";
 
@@ -29,6 +30,19 @@ export const EVENT_DISPUTE_HANDLERS: Handlers = {
     if (work === undefined || reader === null) return { error: "not_found" };
     if (reader !== "owner") return { error: "forbidden" };
     if (body.text.trim() === "") return { error: "invalid_input" };
+    const key = requestKeyOf(state, account.id, "work.event-disputes.post", body.requestKey, [
+      work.documentId,
+      body.kind,
+      body.eventId,
+      body.text,
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
+    if (key.use === "repeat") {
+      const written = state.eventDisputes.find((record) => record.disputeId === key.outcomeId);
+      if (written === undefined) return { error: "invalid_input" };
+      const { disputeId, createdAt } = written;
+      return { status: 201, body: { disputeId, createdAt } };
+    }
     const record = {
       disputeId: idOf(state.eventDisputes.length + 1),
       kind: body.kind,
@@ -37,6 +51,7 @@ export const EVENT_DISPUTE_HANDLERS: Handlers = {
       createdAt: now.toISOString(),
     };
     state.eventDisputes.push({ documentId: work.documentId, ...record });
+    key.remember(record.disputeId);
     return { status: 201, body: { disputeId: record.disputeId, createdAt: record.createdAt } };
   },
 };

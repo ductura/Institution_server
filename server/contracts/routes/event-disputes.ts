@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-1315 (Ductus#2052; plan M7.8, R-08): the HTTP layer over SRV-1314. The
@@ -71,7 +72,12 @@ export const eventDisputesPost = defineRoute({
     params: closed({ documentId: WorkId }),
     contentType: "application/json",
     maxBodyBytes: 4 * 1024,
-    body: closed({ kind: Kind, eventId: EventId, text: Text }),
+    body: closed({
+      kind: Kind,
+      eventId: EventId,
+      text: Text,
+      requestKey: RequestKeyWithoutConflict,
+    }),
   },
   responses: [
     {

@@ -96,16 +96,22 @@ export function createEventDisputeRoutes(disputes: EventDisputes): Route[] {
         if (!Value.Check(ADD.request.body!, json.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const { kind, eventId, text } = json.value as {
+        const { kind, eventId, text, requestKey } = json.value as {
           kind: string;
           eventId: string;
           text: string;
+          requestKey?: string;
         };
         if (!isCleanText(text)) return sendProblem(response, 422, "invalid_input");
         const documentId = workOf(params?.documentId);
         if (documentId === null) return sendProblem(response, 404, "not_found");
         try {
-          const answer = await disputes.addToWork(token, documentId, { kind, eventId, text });
+          const answer = await disputes.addToWork(token, documentId, {
+            kind,
+            eventId,
+            text,
+            ...(requestKey === undefined ? {} : { requestKey }),
+          });
           if (answer.status === "added") {
             return sendJson(response, 201, {
               disputeId: answer.record.id,

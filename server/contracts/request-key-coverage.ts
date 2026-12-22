@@ -36,6 +36,9 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["support.problem-reports.post", "422"],
   ["lekta.faculty-requests.post", "first"],
   ["teacher.work-teams-second.post", "409"],
+  ["work.studio-exchange.post", "409"],
+  ["work.studio-assessments.post", "409"],
+  ["work.event-disputes.post", "422"],
 ] as const);
 
 /** Not decided yet: the next part of ARH-S9b gives each one the key or a reason. Only shrinks. */
@@ -129,7 +132,6 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "work.consultation-slot-requests.post",
   "work.consultation-slots.post",
   "work.consultation-tasks.post",
-  "work.event-disputes.post",
   "work.event-explanations.post",
   "work.gdocs-export.post",
   "work.imports.post",
@@ -152,8 +154,6 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "work.revision-plans.post",
   "work.source-annotations.post",
   "work.source-notes.post",
-  "work.studio-assessments.post",
-  "work.studio-exchange.post",
   "work.teacher-notes.post",
   "work.voice-comments.post",
 ]);
