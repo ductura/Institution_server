@@ -4,6 +4,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { ProfileTools } from "./assignments.ts";
 import { SignedSubmissionReceipt } from "./evidence.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { ConfirmationCode, DocumentKind, WorkKind, MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END, Name, StudentSubmissionState } from "./teacher.ts";
 
@@ -684,7 +685,11 @@ export const studentSubmissionNotesPost = defineRoute({
     contentType: "application/json",
     // Fits 600 supplementary characters even when sent as escaped surrogate pairs.
     maxBodyBytes: 8192,
-    body: closed({ assignmentId: LowerUuid, text: NoteText }),
+    body: closed({
+      assignmentId: LowerUuid,
+      text: NoteText,
+      requestKey: RequestKeyWithoutConflict,
+    }),
   },
   responses: [{ status: 201, description: "added note", body: SubmissionNote }],
   errors: [

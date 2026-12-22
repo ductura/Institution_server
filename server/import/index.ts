@@ -19,6 +19,8 @@ export {
 export { importFormatOf, type ImportReaderFormat } from "./format.ts";
 export { hasOdtSignature, readOdt, type OdtRead } from "./odt/index.ts";
 export { hasPdfHeader, preparePdfImport } from "./pdf/index.ts";
+// ARH-S9b: the ids of an import read from the request key of the press that sent it.
+export { requestIds, seededUuid, type RequestIds } from "./request-ids/index.ts";
 // PROC-META-SRV: the technical facts the file states about itself, apart from the manifest.
 export { NO_FILE_FACTS, readFileFacts } from "./file-facts/index.ts";
 // SLIKA-SVG-SRV: an uploaded SVG written again from an allow-list, nothing that runs or fetches.

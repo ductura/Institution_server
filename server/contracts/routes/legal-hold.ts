@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-1306 (plan M10.3): the HTTP layer over the legal holds of SRV-1305
@@ -77,6 +78,7 @@ export const legalHoldsPost = defineRoute({
       subjectType: SubjectType,
       subjectId: SubjectId,
       caseReference: CaseReference,
+      requestKey: RequestKeyWithoutConflict,
     }),
   },
   responses: [

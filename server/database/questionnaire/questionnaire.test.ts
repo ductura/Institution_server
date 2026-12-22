@@ -111,4 +111,18 @@ describe("questionnaire store", () => {
     expect(result.export.rows.map((row) => row.n)).toEqual([1, 2, 3, 4, 5]);
     expect(Object.keys(result.export.rows[0] ?? {}).sort()).toEqual(["n", "values"]);
   });
+
+  it("enters a paper sheet by hand; ARH-S9b: with a request key asks the function with the key", async () => {
+    const key = "00000000-0000-4000-8000-0000000000d1";
+    const answers = [{ questionId: ID, value: 4 }];
+    seen.length = 0;
+    const store = createQuestionnaireStore(fake(() => []));
+    await store.enterByHand(TOKEN, ID, answers);
+    await store.enterByHand(TOKEN, ID, answers, key);
+    expect(seen).toHaveLength(2);
+    expect(seen[0]!.text).not.toContain("_with_key(");
+    expect(seen[0]!.values).toEqual([ID, JSON.stringify(answers)]);
+    expect(seen[1]!.text).toContain("app.manual_questionnaire_response_with_key(");
+    expect(seen[1]!.values).toEqual([ID, key, JSON.stringify(answers)]);
+  });
 });

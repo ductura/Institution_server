@@ -159,6 +159,16 @@ describe("answers", () => {
     expect(Value.Check(schema, { notices: Array.from({ length: 51 }, () => notice) })).toBe(false);
   });
 
+  it("ARH-S9b: both incident routes say a repeated requestKey answers with the present incident", () => {
+    for (const id of ["ops.incidents.post", "ops.incident-updates.post"]) {
+      const { requestKey } = bodyOf(id).properties as Record<string, { description?: string }>;
+      for (const text of [routeOf(id).responses[0]!.description, requestKey?.description]) {
+        expect(text).toContain("requestKey");
+        expect(text).toContain("as it stands now, not as the first request left it");
+      }
+    }
+  });
+
   it("the operator routes are operator paths, the notices are not", () => {
     for (const id of [
       "ops.alarms.get",

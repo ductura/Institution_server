@@ -7,3 +7,5 @@
 - PATCH mijenja samo nacrt; otvoren ili zatvoren upitnik je 409 `conflict`. Stanje ide jednosmjerno `draft` → `open` → `closed`; svaki drugi korak je 409.
 - Brisanja nema. Listići odgovora se ovdje ne čitaju i ne nose osobu; `responseCount` je samo broj.
 - Port baze: `server/database/questionnaire`.
+
+`teacher.questionnaire-manual-responses.post` (`server/http/questionnaire-responses.ts`) prima neobvezni `requestKey` (UUID): jedan po pritisku gumba, isti pri ponovnom slanju istog zahtjeva. Isti ključ s istim sadržajem ne upisuje ništa novo, isti ključ s drugim sadržajem je 409; pravo se provjerava prije ključa i ponovno pri ponavljanju. Vrijedi 24 sata, za taj račun i tu radnju.

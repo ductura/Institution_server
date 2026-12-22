@@ -49,7 +49,7 @@ import {
   type CloudRefusal,
   type InstitutionImportSources,
 } from "../../external/cloud-drive/index.ts";
-import { prepareDocxImport } from "../../import/index.ts";
+import { prepareDocxImport, requestIds, seededUuid } from "../../import/index.ts";
 import { hashSessionToken, liveSessionTokenFromCookie } from "../../session/index.ts";
 import {
   parseJson,
@@ -427,7 +427,7 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
       const scope = workScope(request, response, params);
       if (scope === undefined) return;
       const body = (await jsonBody(request, response, READ_CONTRACT)) as
-        { fileRef: string; versionId: string } | undefined;
+        { fileRef: string; versionId: string; requestKey?: string } | undefined;
       if (body === undefined) return;
       try {
         if (!(await gate(response, scope.token, scope.documentId))) return;
@@ -447,7 +447,17 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
           if (version.reason === "invalid") return sendProblem(response, 422, "invalid_document");
           return answerRefusal(response, version.reason, sessionKey, scope.provider);
         }
+        // ARH-S9b: under a request key the import and its nodes get ids read from the key, so the
+        // same version read again gives the manifest the first request stored.
+        const ids =
+          body.requestKey === undefined
+            ? undefined
+            : requestIds(
+                [READ_CONTRACT.id, scope.documentId, scope.provider],
+                body.requestKey.toLowerCase(),
+              );
         const prepared = prepareDocxImport({
+          ...(ids === undefined ? {} : { importId: ids.id, uuid: seededUuid(ids.idSeed) }),
           bytes: version.value.bytes,
           documentId: scope.documentId,
           fileName: null,
@@ -468,6 +478,7 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
           manifest: preview.manifestText,
           manifestSha256: preview.manifestSha256,
           fileName: null,
+          once: ids !== undefined,
         });
         if (stored.status === "not_allowed")
           return sendProblem(response, 403, "import_not_allowed");
@@ -547,7 +558,7 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
       const milestoneId = params?.milestoneId ?? "";
       if (!MILESTONE_ID.test(milestoneId)) return refuse(response, 404, "not_found");
       const body = (await jsonBody(request, response, MILESTONE_IMPORT_CONTRACT)) as
-        { fileRef: string; versionIds: string[] } | undefined;
+        { fileRef: string; versionIds: string[]; requestKey?: string } | undefined;
       if (body === undefined) return;
       if (new Set(body.versionIds).size !== body.versionIds.length) {
         return refuse(response, 422, "invalid_input");
@@ -555,6 +566,16 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
       const milestones = deps.milestones;
       if (milestones === undefined) return sendProblem(response, 503, "unavailable");
       const { provider } = scope;
+      const lowerMilestoneId = milestoneId.toLowerCase();
+      // ARH-S9b: under a request key every version gets ids read from the key and its position.
+      const requestKey = body.requestKey?.toLowerCase();
+      const idsAt = (position: number) =>
+        requestKey === undefined
+          ? undefined
+          : requestIds(
+              [MILESTONE_IMPORT_CONTRACT.id, scope.documentId, lowerMilestoneId, String(position)],
+              requestKey,
+            );
       let accessToken: string | undefined;
       try {
         // Only the student owner passes the gate's scope, so another's work costs no call
@@ -573,7 +594,7 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
         deps.store.dropToken(sessionKey, provider);
         const kept: CloudMilestoneVersionInput[] = [];
         const contents: unknown[] = [];
-        for (const versionId of body.versionIds) {
+        for (const [position, versionId] of body.versionIds.entries()) {
           const version = await deps.drive.readVersion(
             provider,
             accessToken,
@@ -585,14 +606,15 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
             if (version.reason === "invalid") return sendProblem(response, 422, "invalid_document");
             return answerRefusal(response, version.reason, sessionKey, provider);
           }
-          const read = readVersion(version.value.bytes);
+          const ids = idsAt(position);
+          const read = readVersion(version.value.bytes, ids && seededUuid(ids.idSeed));
           if (!read.ok) {
             return read.tooLarge
               ? sendProblem(response, 413, "body_too_large")
               : sendProblem(response, 422, "invalid_document");
           }
           kept.push({
-            versionId: randomUUID(),
+            versionId: ids?.id ?? randomUUID(),
             fileFormat: read.format,
             rawByteLength: version.value.bytes.length,
             content: read.canonical,
@@ -601,12 +623,13 @@ export function createCloudImportRoutes(deps: CloudImportDeps): Route[] {
           });
           contents.push(read.content);
         }
-        const lowerMilestoneId = milestoneId.toLowerCase();
+        const next = idsAt(kept.length);
         const stored = await milestones.prepareAll(scope.token, {
           documentId: scope.documentId,
           milestoneId: lowerMilestoneId,
           provider,
           versions: kept,
+          ...(next === undefined ? {} : { once: { nextVersionId: next.id } }),
         });
         if (stored.status === "not_allowed")
           return sendProblem(response, 403, "import_not_allowed");

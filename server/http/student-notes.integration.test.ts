@@ -102,3 +102,20 @@ it("refuses bad origin, oversized bodies, bad JSON and invalid note input before
   ).toBe(404);
   expect(query).not.toHaveBeenCalled();
 });
+
+it("ARH-S9b: passes the request key lower-cased; other content under it is 422", async () => {
+  const { post, query } = await fixture();
+  const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+  const send = (requestKey: string) =>
+    fetch(post, {
+      method: "POST",
+      headers: POST_HEADERS,
+      body: JSON.stringify({ assignmentId: ASSIGNMENT, text: "Napomena", requestKey }),
+    });
+  query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD409" }));
+  expect((await send(KEY)).status).toBe(422);
+  expect(query.mock.calls[0]![0]).toContain("app.add_submission_note_with_key(");
+  expect(query.mock.calls[0]![1]).toEqual([ASSIGNMENT, KEY.toLowerCase(), "Napomena"]);
+  expect((await send("nije-uuid")).status).toBe(422);
+  expect(query).toHaveBeenCalledTimes(1);
+});

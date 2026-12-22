@@ -69,6 +69,27 @@ describe("prepareAll", () => {
     ]);
   });
 
+  const NEXT = "0b6f3c4d-1e2a-4b5c-8d9e-0f1a2b3c4d59";
+  const once = (count: number) => ({ ...input(count), once: { nextVersionId: NEXT } });
+  const answer = (replayed: boolean) => [{ outcome: "prepared", preparedAt: AT, replayed }];
+
+  it("ARH-S9b: with a request key asks for a replay, and the last version names the next id", async () => {
+    for (const replayed of [false, true]) {
+      const { query, ends, port } = scripted([answer(replayed), answer(replayed)]);
+      expect(await port.prepareAll("t", once(2))).toMatchObject({ status: "prepared" });
+      expect(ends).toEqual(["commit"]);
+      for (const [sql] of query.mock.calls)
+        expect(sql).toContain("prepare_cloud_milestone_version_once(");
+      expect(query.mock.calls.map(([, values]) => values![9])).toEqual([null, NEXT]);
+    }
+  });
+
+  it("ARH-S9b: a list kept only in part under the key is other content and keeps nothing", async () => {
+    const { ends, port } = scripted([answer(true), answer(false)]);
+    expect(await port.prepareAll("t", once(2))).toEqual({ status: "invalid" });
+    expect(ends).toEqual(["rollback"]);
+  });
+
   it("rolls back the versions already prepared when a later one is not allowed", async () => {
     const { ends, port } = scripted([
       [{ outcome: "prepared", preparedAt: AT }],
@@ -84,6 +105,7 @@ describe("prepareAll", () => {
       ["ZD401", "unauthenticated"],
       ["ZD403", "not_found"],
       ["ZD422", "invalid"],
+      ["ZD409", "invalid"],
       ["XX000", "unavailable"],
     ] as const) {
       const { ends, port } = scripted([[{ outcome: "prepared", preparedAt: AT }], zd(code)]);

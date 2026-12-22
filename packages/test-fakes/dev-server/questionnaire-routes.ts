@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { IDS, teachesCourse, type Account, type Course, type State } from "./state.ts";
 
@@ -268,8 +269,18 @@ export const QUESTIONNAIRE_HANDLERS: Handlers = {
     const course = state.courses.find((c) => c.id === IDS.course);
     if (course === undefined || !teachesCourse(course, account)) return { error: "not_found" };
     if (params.id.toLowerCase() !== FILL_QUESTIONNAIRE_ID) return { error: "not_found" };
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "teacher.questionnaire-manual-responses.post",
+      body.requestKey,
+      [FILL_QUESTIONNAIRE_ID, body.answers],
+    );
+    if (key.use === "other") return { error: "conflict" };
+    if (key.use === "repeat") return { status: 204 };
     if (!validSheet(body.answers)) return { error: "invalid_input" };
     fillStoreOf(state).sheets.push(body.answers);
+    key.remember();
     return { status: 204 };
   },
   "teacher.questionnaire-export.get": ({ state, account, params, query }) => {

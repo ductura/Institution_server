@@ -3,6 +3,7 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { WorkId } from "./collaboration.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // PIL-P1-RITAM-SRV (Ductus#2052; P-1 rule 4, Ustav v1.7/v1.8): the rhythm of
@@ -106,7 +107,7 @@ export const inputRhythmPost = defineRoute({
     params: WorkParams,
     contentType: "application/json",
     maxBodyBytes: 4 * 1024,
-    body: closed({ gapsMs: Gaps }),
+    body: closed({ gapsMs: Gaps, requestKey: RequestKeyWithoutConflict }),
   },
   responses: [
     {

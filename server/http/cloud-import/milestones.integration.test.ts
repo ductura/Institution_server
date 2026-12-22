@@ -221,6 +221,47 @@ describe("a cloud import against a milestone", () => {
     expect(await again.json()).toMatchObject({ error: "cloud_not_connected" });
   });
 
+  it("ARH-S9b: the same request key prepares the same versions again after a new consent", async () => {
+    const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+    const send = async (requestKey: string, versionIds: string[]) => {
+      await connect();
+      allowed();
+      const from = query.mock.calls.length + 1;
+      for (let n = 0; n < versionIds.length; n += 1)
+        query.mockResolvedValueOnce(
+          rows([{ outcome: "prepared", preparedAt: AT, replayed: false }]),
+        );
+      const answer = await post(importPath(), { fileRef: FILE, versionIds, requestKey });
+      expect(answer.status).toBe(201);
+      const kept = query.mock.calls.slice(from);
+      for (const [sql] of kept)
+        expect(sql).toContain("collaboration.prepare_cloud_milestone_version_once($1");
+      return { body: (await answer.json()) as unknown, sent: kept.map(([, values]) => values!) };
+    };
+    const both = ["izmisljena-2", "izmisljena-1"];
+    const first = await send(KEY, both);
+    expect(await send(KEY.toLowerCase(), both)).toEqual(first);
+    // The id that would follow: a longer list stored under the key is found by it.
+    expect(first.sent[0]![9]).toBeNull();
+    expect(first.sent[1]![9]).toMatch(VERSION_ID);
+    const shorter = await send(KEY, both.slice(0, 1));
+    expect(shorter.sent[0]![9]).toBe(first.sent[1]![2]);
+    const other = await send("0f0f0f0f-0000-4000-8000-0000000000ac", both);
+    expect(other.sent[0]![2]).not.toBe(first.sent[0]![2]);
+  });
+
+  it("ARH-S9b: other versions under a used key are 422, a malformed key asks no one", async () => {
+    await connect();
+    allowed();
+    query.mockRejectedValueOnce(Object.assign(new Error("izmisljeno"), { code: "ZD409" }));
+    const body = { fileRef: FILE, versionIds: ["izmisljena-1"] };
+    const requestKey = "0f0f0f0f-0000-4000-8000-0000000000ab";
+    expect((await post(importPath(), { ...body, requestKey })).status).toBe(422);
+    query.mockClear();
+    expect((await post(importPath(), { ...body, requestKey: "nije-uuid" })).status).toBe(422);
+    expect(query).not.toHaveBeenCalled();
+  });
+
   it("revokes the token and keeps nothing when the provider does not show a version", async () => {
     await connect();
     allowed();

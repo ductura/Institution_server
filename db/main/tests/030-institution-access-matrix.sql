@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11439);
+SELECT plan(11440);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -111,6 +111,7 @@ SELECT ok(p.prosecdef AND 'search_path=""' = ANY(p.proconfig) AND p.proowner = '
                ('assistant.begin_tool_step(uuid,integer,text,text,text,boolean,text[])'),
                ('assistant.finish_tool_step(uuid,integer,text,text,integer,boolean)'),
                ('assistant.create_ai_transfer(text,uuid,text)'),
+               ('assistant.create_ai_transfer_with_key(text,uuid,uuid,text)'),
                -- PROC-RAZGOVOR-SRV (326).
                ('assistant.begin_interview_suggestion(text,text)'),
                ('assistant.finish_interview_suggestion(uuid,boolean,bigint)')) f(signature)
@@ -1386,7 +1387,15 @@ SELECT bag_eq(
     'start_conversation_with_key(p_request_key uuid, p_participants uuid[], p_title text, p_body text, p_course_id uuid, p_work_id text) definer app',
     'post_conversation_message_with_key(p_conversation_id uuid, p_request_key uuid, p_body text) definer app',
     'post_institution_announcement_with_key(p_request_key uuid, p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app',
-    'record_institution_announcement_emails(p_request_key uuid, p_sent integer) definer app'
+    'record_institution_announcement_emails(p_request_key uuid, p_sent integer) definer app',
+    -- ARH-S9b: the records of an institution with the request key (451-request-key-records.sql).
+    'require_open_mentorship(p_mentorship_id uuid)',
+    'require_practice_student(p_placement_id uuid)',
+    'ops_incident_of_key(p_incident_id uuid, p_operator_id uuid)',
+    -- ARH-S9b: the records of a student's work with the request key (450-request-key-work-evidence.sql).
+    'require_source_proof_author(p_assignment_id uuid, p_source_id uuid)',
+    'addin_record_key_id(p_link_id uuid, p_request_key uuid)',
+    'add_source_proof_with_key(p_assignment_id uuid, p_request_key uuid, p_source_id uuid, p_page text, p_note text, p_image bytea) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -6335,6 +6344,26 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.post_conversation_message_with_key(uuid,uuid,text)'),
   ('institution.post_institution_announcement_with_key(uuid,text,integer,uuid,text,text)'),
   ('institution.record_institution_announcement_emails(uuid,integer)'),
+  -- ARH-S9b: actor-level cases are in 451-request-key-records.sql.
+  ('app.place_legal_hold_with_key(uuid,text,text,text)'),
+  ('app.publish_thesis_form_with_key(uuid,text,text,text[],boolean)'),
+  ('app.open_practice_placement_with_key(uuid,uuid,text,date,date)'),
+  ('app.add_practice_entry_with_key(uuid,uuid,date,numeric,text,uuid)'),
+  ('app.manual_questionnaire_response_with_key(uuid,uuid,jsonb)'),
+  ('app.add_peer_review_calibration_sample_with_key(uuid,uuid,text,text,jsonb)'),
+  ('app.operator_ops_incident_open_with_key(uuid,uuid,uuid,text,text,text)'),
+  ('app.operator_ops_incident_update_with_key(uuid,uuid,text,text,text)'),
+  -- ARH-S9b: actor-level cases are in 450-request-key-work-evidence.sql.
+  ('app.add_submission_note_with_key(uuid,uuid,text)'),
+  ('institution.add_source_proof_with_key(uuid,uuid,uuid,text,text,bytea)'),
+  ('app.work_origin_record_with_key(text,uuid,text,integer)'),
+  ('app.input_rhythm_record_with_key(text,uuid,integer[])'),
+  ('assistant.create_ai_transfer_with_key(text,uuid,uuid,text)'),
+  ('app.add_work_milestone_with_key(text,uuid,text,timestamp with time zone,text)'),
+  ('app.addin_record_add_with_key(text,uuid,text,text,text,integer)'),
+  ('collaboration.prepare_import_once(text,uuid,text,text,text)'),
+  ('collaboration.prepare_milestone_version_once(text,uuid,uuid,text,integer,text,text)'),
+  ('collaboration.prepare_cloud_milestone_version_once(text,uuid,uuid,text,integer,text,text,text,timestamp with time zone,uuid)'),
   ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
   ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])'),
   ('collaboration.hold_shown_submission(text,uuid)'),

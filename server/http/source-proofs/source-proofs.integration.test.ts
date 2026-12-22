@@ -118,6 +118,27 @@ const post = (url: string, body: FormData | string, token = ANA, headers = {}) =
   });
 
 describe("student.source-proofs", () => {
+  it("ARH-S9b: passes the request key lower-cased; a malformed or doubled one is 422", async () => {
+    const { proofs, spy } = await fixture();
+    const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+    await post(proofs(), form({ page: "14", requestKey: KEY, image: JPEG }));
+    expect(spy.mock.calls[0]![0]).toContain("institution.add_source_proof_with_key(");
+    expect(spy.mock.calls[0]![1]).toEqual([
+      ASSIGNMENT,
+      KEY.toLowerCase(),
+      SOURCE,
+      "14",
+      null,
+      JPEG,
+    ]);
+    const twice = form({ page: "14", requestKey: KEY, image: JPEG });
+    twice.append("requestKey", KEY);
+    expect((await post(proofs(), twice)).status).toBe(422);
+    const malformed = form({ page: "14", requestKey: "nije-uuid", image: JPEG });
+    expect((await post(proofs(), malformed)).status).toBe(422);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
   it("attaches an excerpt and reads it back bound to the same source and page", async () => {
     const { base, proofs } = await fixture();
     const created = await post(
