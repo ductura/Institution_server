@@ -1,4 +1,4 @@
-// The key of an anonymous grading period, given by migration 20261227220000 to periods that began
+// The key of an anonymous grading period, given by migration 20261227400000 to periods that began
 // before it: each `enabled` event gets its own key, a `disabled` event gets none, and a period that
 // begins after the migration gets its key from the trigger. Every person and id is invented.
 import { readFileSync } from "node:fs";
@@ -9,7 +9,7 @@ import { createTestDatabase } from "../../../test-support/database/index.ts";
 
 const DB = new URL("../../../db/main/", import.meta.url);
 const [UP = "", DOWN = ""] = readFileSync(
-  new URL("migrations/20261227220000_anonymous_grading_label.sql", DB),
+  new URL("migrations/20261227400000_anonymous_grading_label.sql", DB),
   "utf8",
 ).split(/^-- migrate:down$/mu);
 const PEOPLE = readFileSync(new URL("tests/fixtures/institution.inc", DB), "utf8").replace(

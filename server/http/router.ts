@@ -7,6 +7,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { FALLBACK, METHOD_NOT_ALLOWED, type RouteContract } from "../contracts/index.ts";
 
+import type { RefusalRedirect } from "./operator-policy-layer.ts";
 import { reportServerError, type ServerErrorReporter } from "./error-catalog.ts";
 import { isProblemAnswer, sendProblem } from "./problem.ts";
 import { requestIdOf } from "./request-id.ts";
@@ -24,7 +25,12 @@ export type Handler = (
   response: ServerResponse,
   params?: PathParams,
 ) => Promise<void>;
-export type Route = { readonly contract: RouteContract; readonly handle: Handler };
+export type Route = {
+  readonly contract: RouteContract;
+  readonly handle: Handler;
+  /** Where the guard of idle sessions sends a refused navigation instead of the bare 401. */
+  readonly refusalRedirect?: RefusalRedirect;
+};
 export type Router = (request: IncomingMessage, response: ServerResponse) => Promise<void>;
 
 export { errorName } from "./error-catalog.ts";

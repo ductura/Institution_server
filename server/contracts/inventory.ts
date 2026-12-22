@@ -937,6 +937,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7584923330",
   },
+  // NTE-PLO-1-SRV (Ductus#2077): what waits for a teacher ("Što danas"); Ductus has no such route.
+  "app/api/teacher/pending-summary/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7927634492",
+  },
   // EVID-KLIJENT-PROVJERA-SRV (Ductus#2063 c.7426274361): inclusion and consistency proofs of the
   // evidence log (RFC 9162) and the public signing keys; Ductus has no such routes.
   "app/api/evidence/log/inclusion/route.ts": {
@@ -1312,6 +1317,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7592497954",
   },
+  // PRAVO-IZVOZ-USTANOVA (Daniel 12. 12. 2026.): the operator's exit of an
+  // institution, M10.6-P02; no Ductus route.
+  "app/api/ops/institution-exits/route.ts": {
+    methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641121757",
+  },
+  "app/api/ops/institution-exits/runs/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7641121757",
+  },
   // APP-ADMIN-PRIJAVA (Daniel 10. and 12. 12. 2026.): the application
   // administrator's own check; no Ductus route.
   "app/api/app-admin/route.ts": {
@@ -1560,6 +1575,12 @@ export const SERVER_SOURCES: Readonly<
   "app/api/ops/backups/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7628079958",
+  },
+  // ARH-S7c (plan ARHITEKTURA-ULOGA): the operator's sign-in to
+  // Aplication_server; no Ductus route.
+  "app/api/ops/aps-prijava/route.ts": {
+    methods: ["GET"],
+    source: "ductura/.github#232",
   },
   // OPR-CER-1-SRV (Ductus#2077): the operator's read of certificates and mail
   // records; no Ductus route.

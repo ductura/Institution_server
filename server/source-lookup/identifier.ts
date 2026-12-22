@@ -35,8 +35,21 @@ function isbnFrom(input: string): string | null {
   return sum % (ten ? 11 : 10) === 0 ? value : null;
 }
 
-// The page part a publisher adds after the DOI in its own addresses.
-const DOI_PAGE_SUFFIX = /(?:\/(?:full|abstract|pdf|epub|summary|meta|html)|\.pdf)?\/?$/iu;
+// The page parts a publisher adds after the DOI in its own addresses, possibly several
+// (/full/html). The lookbehind keeps the first segment after the DOI prefix.
+const DOI_PAGE_SUFFIX =
+  /(?<!^10\.\d{4,9})(?:(?:\/(?:full|abstract|pdf|epub|summary|meta|html)|\.pdf)+\/?|\/)$/iu;
+
+function firstValid(
+  candidates: ReadonlyArray<string | null | undefined>,
+  read: (candidate: string) => string | null,
+): string | null {
+  for (const candidate of candidates) {
+    const value = typeof candidate === "string" ? read(candidate) : null;
+    if (value !== null) return value;
+  }
+  return null;
+}
 
 /**
  * The DOI or ISBN written in a web address. The address itself is only read as
@@ -56,19 +69,25 @@ function identifierFromUrl(input: string): SourceIdentifier | null {
   }
   if (url.username !== "" || url.password !== "") return null;
 
+  // A parameter that holds no DOI or ISBN (?id=7) does not hide the one in the path.
   const written = /^(?:dx\.|www\.)?doi\.org$/u.test(url.hostname)
-    ? path.slice(1)
-    : (url.searchParams.get("doi") ??
-      url.searchParams.get("id") ??
-      /\/(10\.\d{4,9}\/.+)$/u.exec(path)?.[1]?.replace(DOI_PAGE_SUFFIX, ""));
-  const doi = written === undefined ? null : doiFrom(written);
+    ? [path.slice(1)]
+    : [
+        url.searchParams.get("doi"),
+        url.searchParams.get("id"),
+        /\/(10\.\d{4,9}\/.+)$/u.exec(path)?.[1]?.replace(DOI_PAGE_SUFFIX, ""),
+      ];
+  const doi = firstValid(written, doiFrom);
   if (doi !== null) return { kind: "doi", value: doi };
 
-  const book =
-    url.searchParams.get("isbn") ??
-    /^ISBN:?([0-9Xx-]+)$/u.exec(url.searchParams.get("vid") ?? "")?.[1] ??
-    /\/isbn\/([0-9Xx-]+)(?:\/|$)/iu.exec(path)?.[1];
-  const isbn = book === undefined ? null : isbnFrom(book);
+  const isbn = firstValid(
+    [
+      url.searchParams.get("isbn"),
+      /^ISBN:?([0-9Xx-]+)$/u.exec(url.searchParams.get("vid") ?? "")?.[1],
+      /\/isbn\/([0-9Xx-]+)(?:\/|$)/iu.exec(path)?.[1],
+    ],
+    isbnFrom,
+  );
   return isbn === null ? null : { kind: "isbn", value: isbn };
 }
 

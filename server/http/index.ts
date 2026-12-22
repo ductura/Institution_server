@@ -170,6 +170,10 @@ export {
   createInfrastructurePermissionRoutesFor,
 } from "./infrastructure-permission/index.ts";
 export {
+  createInstitutionExitRoutes,
+  createInstitutionExitRoutesFor,
+} from "./institution-exit/index.ts";
+export {
   createOpsAlarmBoardRoutes,
   createOpsAlarmBoardRoutesFor,
 } from "./ops-alarm-board/index.ts";
@@ -188,6 +192,19 @@ export { createActionLogRoutes, createActionLogRoutesFor } from "./action-log/in
 export { createOpsBackupsRoute, createOpsBackupsRouteFor } from "./ops-backups/index.ts";
 export { createOpsCertificatesRouteFor } from "./ops-certificates/index.ts";
 export { createOpsStatusRouteFor } from "./ops-status/index.ts";
+export {
+  apsSignInRefusalRedirect,
+  apsSignInRefusedLine,
+  createOpsApsSignInRoute,
+} from "./ops-aps-sign-in/index.ts";
+export { isRefused, markRefused, type RefusalRedirect } from "./operator-policy-layer.ts";
+export {
+  checkExchangeBody,
+  createInternalOperatorSignInRoute,
+  INTERNAL_OPERATOR_SIGN_IN_POST,
+  OPERATOR_EXCHANGE_TOKEN_VARIABLE,
+  operatorExchangeToken,
+} from "./internal-operator-sign-in.ts";
 export {
   ANALYSIS_ENABLED,
   ANALYSIS_LOCAL_VARIABLE,
@@ -730,6 +747,10 @@ export {
   createTeacherDeadlineCalendarRoute,
   createTeacherDeadlineCalendarRouteFor,
 } from "./teacher-deadline-calendar.ts";
+export {
+  createTeacherPendingSummaryRoute,
+  createTeacherPendingSummaryRouteFor,
+} from "./teacher-pending-summary.ts";
 // STU-KALENDAR-VEZA: the student's calendar link and its public feed.
 export {
   CALENDAR_CONTENT_TYPE,
