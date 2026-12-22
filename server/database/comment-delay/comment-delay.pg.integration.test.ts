@@ -104,9 +104,15 @@ it("names the submitted revisions to the teacher and not the text written after 
       submittedRevisions: [1],
     });
 
+    // ARH-C1: the seen revision is marked, never a newer one, and the mark never goes back.
+    expect(await delay.markReviewed("vesna", "doc-a", 2)).toMatchObject({ reviewedRevision: 2 });
+    expect(await delay.markReviewed("vesna", "doc-a", 1)).toMatchObject({ reviewedRevision: 2 });
+    expect(await delay.markReviewed("vesna", "doc-a", 4)).toEqual({ status: "conflict" });
+
     // Nobody but a teacher of the work learns anything (one not_found, C-23).
     for (const actor of ["ana", "marko", "petra", "tomo"]) {
       expect(await delay.reviewState(actor, "doc-a")).toEqual({ status: "not_found" });
+      expect(await delay.markReviewed(actor, "doc-a", 1)).toEqual({ status: "not_found" });
     }
     expect(await delay.reviewState("vesna", "doc-nepostojeci")).toEqual({ status: "not_found" });
     expect(await delay.reviewState("anon", "doc-a")).toEqual({ status: "unauthenticated" });
