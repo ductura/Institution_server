@@ -341,11 +341,12 @@ describe("fake server over HTTP", () => {
     // lti.initiation.post and lti.launch.post one each.
     // The Studio POST adds five framing vectors.
     // GLASOVNI-KOMENTAR-SRV: work.voice-comments.post and work.voice-comment.delete five each.
+    // DIKTAT-GOVOR-SRV: work.dictation.post five.
     // PASTE-IZVOR-SRV: evidence.commit-paste.post three, as evidence.commit-four.post.
     // The submission identity lookup adds five framing vectors.
     // ARH-D1: the three appointment POSTs five each.
     // ARH-D3: institution.legal-addendum.post and institution.legal-addendum-decision.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(1965);
+    expect(VECTORS.length - overHttp.length).toBe(1970);
     expect(
       VECTORS.filter(
         (v) =>

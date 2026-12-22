@@ -169,6 +169,7 @@ import { WORK_EXPORT_HANDLERS } from "./work-export-routes.ts";
 import { PORTABLE_RECORD_HANDLERS } from "./portable-record-routes.ts";
 import { SUBMISSION_PACKAGE_HANDLERS } from "./submission-package-routes.ts";
 import { SUBMISSIONS_BULK_HANDLERS } from "./submissions-bulk-routes.ts";
+import { DICTATION_HANDLERS } from "./dictation-routes.ts";
 import { VOICE_COMMENT_HANDLERS } from "./voice-comment-routes.ts";
 import type { Handlers } from "./server.ts";
 import { WORK_CONCLUSION_HANDLERS } from "./work-conclusion-routes.ts";
@@ -264,6 +265,7 @@ export const DEV_HANDLERS: Handlers = {
   ...SUBMISSION_PACKAGE_HANDLERS,
   ...SUBMISSIONS_BULK_HANDLERS,
   ...MESSAGES_HANDLERS,
+  ...DICTATION_HANDLERS,
   ...VOICE_COMMENT_HANDLERS,
   ...MENTORSHIP_FOLLOW_HANDLERS,
   ...WORK_PLAN_HANDLERS,

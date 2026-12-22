@@ -255,7 +255,9 @@ import {
   createTeacherDefenceQuestionsRoutesFor,
   createWorkDefenceRoutesFor,
   createStudioMentoringRoutesFor,
+  createDictationRouteFor,
   createVoiceCommentsRoutesFor,
+  dictationProblems,
   createWorkMessagesRoutesFor,
   createMentorshipFollowRoutesFor,
   createWorkPlanRoutesFor,
@@ -416,6 +418,7 @@ const problems = [
     edgeIpKey: process.env.DUCTURA_EDGE_IP_KEY,
   }),
   ...cloudImportProblems(process.env),
+  ...dictationProblems(process.env),
   ...metricsIntervalProblems(process.env),
   ...originTypedBoundProblems(process.env),
   ...errorReportProblems(process.env),
@@ -752,6 +755,8 @@ async function main(): Promise<void> {
       createRevisionSendRouteFor(databases.main),
       // SRV-1106: the short messages next to a work, one conversation for its student and teachers.
       ...createWorkMessagesRoutesFor(databases.main),
+      // DIKTAT-GOVOR-SRV: speech to text in our own network; off (503) unless DUCTURA_DICTATION_ENABLED is 1.
+      createDictationRouteFor(databases.main, process.env),
       ...createVoiceCommentsRoutesFor(databases.main),
       // SRV-MENTOR-3: note to self and reading place (MK-9), seen marks (MK-11), the mentor's overview (MK-8).
       ...createMentorshipFollowRoutesFor(databases.main),

@@ -55,6 +55,7 @@ import { seedQualMaterial } from "./qualitative-materials-routes.ts";
 import { seedDeadlineRequest } from "./deadline-request-routes.ts";
 import { seedAssessmentObjection } from "./assessment-objection-routes.ts";
 import { seedSubstitution } from "./mentor-substitution-routes.ts";
+import { silentWav } from "./dictation-routes.ts";
 import { seedVoiceComment } from "./voice-comment-routes.ts";
 import { seedAssessmentPublication } from "./work-rubric-routes.ts";
 import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./testing.ts";
@@ -4882,6 +4883,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/works/${IDS.document}/messages`,
       as: "student",
       body: { text: "Poruka." },
+    },
+  },
+  // DIKTAT-GOVOR-SRV: a piece of silence of the student who owns the work.
+  "work.dictation.post": {
+    request: {
+      path: `/api/v1/works/${IDS.document}/dictation`,
+      as: "student",
+      headers: ORIGIN,
+      body: { audioBase64: silentWav(100).toString("base64") },
     },
   },
   // GLASOVNI-KOMENTAR-SRV: a teacher's spoken comment on a paragraph of a work.

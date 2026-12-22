@@ -86,6 +86,7 @@ import {
   createTeacherFastPathRouteFor,
   createCommentRoutesFor,
   createWorkMessagesRoutesFor,
+  createDictationRouteFor,
   createVoiceCommentsRoutesFor,
   createMentorshipFollowRoutesFor,
   createWorkPlanRoutesFor,
@@ -560,6 +561,12 @@ const SESSION_ROUTES = {
   "work.messages.post": {
     path: `/api/v1/works/${randomUUID()}/messages`,
     body: () => ({ text: "Izmišljena poruka." }),
+    live: 404,
+  },
+  // DIKTAT-GOVOR-SRV: a work it may not write in is 404 before the audio is read.
+  "work.dictation.post": {
+    path: `/api/v1/works/${randomUUID()}/dictation`,
+    body: () => ({ audioBase64: "UklGRg==" }),
     live: 404,
   },
   // GLASOVNI-KOMENTAR-SRV: a work it may not read is 404 for the list, the audio, a recording and a deletion.
@@ -5896,6 +5903,7 @@ const FACTORIES = [
   "createRevisionRequestsRouteFor",
   "createRevisionSendRouteFor",
   "createWorkMessagesRoutesFor",
+  "createDictationRouteFor",
   "createVoiceCommentsRoutesFor",
   "createMentorshipFollowRoutesFor",
   "createWorkPlanRoutesFor",
@@ -6211,6 +6219,13 @@ const MOUNTED = [
   createRevisionRequestsRouteFor(databases.main),
   createRevisionSendRouteFor(databases.main),
   ...createWorkMessagesRoutesFor(databases.main),
+  // DIKTAT-GOVOR-SRV: turned on, so the session and the work are asked of the real
+  // database; no request here reaches the recognition.
+  createDictationRouteFor(
+    databases.main,
+    { DUCTURA_DICTATION_ENABLED: "1", DUCTURA_DICTATION_ORIGIN: "http://127.0.0.1:9" },
+    () => Promise.reject(new Error("no recognition in this test")),
+  ),
   ...createVoiceCommentsRoutesFor(databases.main),
   ...createMentorshipFollowRoutesFor(databases.main),
   ...createWorkPlanRoutesFor(databases.main),

@@ -173,6 +173,7 @@ import {
   teacherSubmissionsBulkRoutes,
   workVersionGet,
   workMessagesRoutes,
+  workDictationPost,
   workVoiceCommentsRoutes,
   mentorshipFollowRoutes,
   workPlanRoutes,
@@ -246,6 +247,20 @@ export {
   profilePhotoGet,
   profilePhotoImageGet,
   profilePhotoPut,
+} from "./routes/index.ts";
+// DIKTAT-GOVOR-SRV: dictation into a work, for server/dictation and server/http/dictation.
+export {
+  DICTATION_AT_ONCE,
+  DICTATION_MAX_BODY_BYTES,
+  DICTATION_MAX_BYTES,
+  DICTATION_MAX_MS,
+  DICTATION_MAX_TEXT,
+  DICTATION_MIN_BYTES,
+  DICTATION_MIN_MS,
+  DICTATION_PER_MINUTE,
+  DICTATION_SAMPLE_RATE,
+  DICTATION_WAV_HEADER_BYTES,
+  workDictationPost,
 } from "./routes/index.ts";
 // GLASOVNI-KOMENTAR-SRV: a teacher's spoken comment on a paragraph, for server/http/voice-comments.
 export {
@@ -1289,6 +1304,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherSubmissionsBulkRoutes,
   workVersionGet,
   ...workMessagesRoutes,
+  workDictationPost,
   ...workVoiceCommentsRoutes,
   ...mentorshipFollowRoutes,
   ...workPlanRoutes,
