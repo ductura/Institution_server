@@ -749,6 +749,24 @@ describe("personal settings", () => {
     expect(personalSettingsOf([]).every((setting) => setting.source === "default")).toBe(true);
   });
 
+  it("shows the institution's messages.allow_from where the caller has no fitting row", () => {
+    const at = "2026-12-12T10:00:00.000Z";
+    const shown = (own: unknown, institution: string | null) => {
+      const rows = own === null ? [] : [{ key: "messages.allow_from", value: own, updatedAt: at }];
+      const values = personalSettingsOf(rows, institution);
+      // No other key takes the value.
+      expect(values.filter(({ source }) => source === "institution").length).toBeLessThan(2);
+      const { value, source, updatedAt } =
+        values.find(({ key }) => key === "messages.allow_from") ?? {};
+      return [value, source, updatedAt];
+    };
+    expect(shown(null, "institution")).toEqual(["institution", "institution", null]);
+    expect(shown("staff", "institution")).toEqual(["staff", "personal", at]);
+    expect(shown("everyone", "institution")).toEqual(["institution", "institution", null]);
+    expect(shown(null, "everyone")).toEqual(["courses_and_mentors", "default", null]);
+    expect(shown(null, null)).toEqual(["courses_and_mentors", "default", null]);
+  });
+
   // POST-SRV-ZADANI-PRIKAZI-KLJUCEVI: the personal defaults of the views.
   it.each([
     ["view.start_page", ["pocetna", "radovi", "obavijesti", "kalendar", "poruke"]],
@@ -1395,9 +1413,9 @@ describe("message keys", () => {
       ),
       "utf8",
     );
-    // Once for the person's value and once for the institution's.
+    // The person's value, the institution's, and the institution's as shown to the person.
     const read = [...migration.matchAll(/v\.value #>> '\{\}' IN \(([^)]*)\)/gu)];
-    expect(read).toHaveLength(2);
+    expect(read).toHaveLength(3);
     for (const [, list] of read)
       expect(list?.split(",").map((value) => value.trim().replaceAll("'", ""))).toEqual([
         ...MESSAGE_ALLOW_FROM,

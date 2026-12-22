@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11399);
+SELECT plan(11416);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -5150,6 +5150,32 @@ SELECT ok((SELECT prosecdef AND proowner = 'ductus_identity'::regrole AND provol
                   AND proconfig = ARRAY['search_path=""']::text[]
            FROM pg_proc WHERE oid = 'settings.read_institution_values()'::regprocedure),
           'SRV-7E: settings RPC is a confined STABLE definer');
+
+-- ARH-SRV-10: every live session reads messages.allow_from of its own institution, whatever the
+-- role, and nothing without a session.
+SELECT is(pg_temp.ask(m.actor, $$ SELECT coalesce(settings.read_institution_allow_from(), 'null') $$),
+          m.expected, format('ARH-SRV-10: no stored allow_from, %s', m.actor))
+FROM (VALUES ('iva', 'null'), ('ana', 'null'), ('closed', 'ZD401: not authenticated'),
+             ('anon', 'ZD401: not authenticated')) AS m(actor, expected);
+INSERT INTO settings.value (level, institution_id, key, value, bound) VALUES
+  ('institution', pg_temp.id('fak_a'), 'messages.allow_from', '"institution"', '{"locked": true}');
+SELECT is(pg_temp.ask(m.actor, $$ SELECT coalesce(settings.read_institution_allow_from(), 'null') $$),
+          m.expected, format('ARH-SRV-10: allow_from stored by fak-a alone, %s', m.actor))
+FROM (VALUES ('iva', 'institution'), ('ana', 'institution'), ('vesna', 'institution'),
+             ('nina', 'institution'), ('boris', 'institution'), ('lea', 'null'), ('tomo', 'null'),
+             ('closed', 'ZD401: not authenticated'), ('expired', 'ZD401: not authenticated'),
+             ('unknown', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')) AS m(actor, expected);
+-- A value that is not one of the three does not count, so it is not shown either.
+UPDATE settings.value SET value = '"everyone"'
+ WHERE level = 'institution' AND institution_id = pg_temp.id('fak_a') AND key = 'messages.allow_from';
+SELECT is(pg_temp.ask('ana', $$ SELECT coalesce(settings.read_institution_allow_from(), 'null') $$),
+          'null', 'ARH-SRV-10: an unknown stored allow_from is not shown');
+DELETE FROM settings.value
+ WHERE level = 'institution' AND institution_id = pg_temp.id('fak_a') AND key = 'messages.allow_from';
+SELECT ok((SELECT prosecdef AND proowner = 'ductus_identity'::regrole AND provolatile = 's'
+                  AND proconfig = ARRAY['search_path=""']::text[]
+           FROM pg_proc WHERE oid = 'settings.read_institution_allow_from()'::regprocedure),
+          'ARH-SRV-10: the allow_from reader is a confined STABLE definer');
 
 -- MAIN-FIX-ISTEK (Ductus#2063 c.7256306678): every live session reads the
 -- idle limit network.session_idle_minutes, only that one value, and nothing

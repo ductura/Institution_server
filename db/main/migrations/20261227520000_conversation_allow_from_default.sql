@@ -23,6 +23,11 @@
 -- the setting, every relation and now both levels are read for every call, and a refusal is false
 -- for start_conversation, which answers it as an unknown account (ZD404). A direct conversation
 -- that already exists takes messages as before.
+--
+-- settings.read_institution_allow_from() lets a person see the rule that holds for them: the value
+-- of the caller's own institution for this one key, or NULL when there is none that counts.
+-- settings.personal.get shows it with source institution. It takes no parameter and returns
+-- nothing else of the institution's level, which stays closed to a person.
 SET LOCAL ROLE ductus_migrator;
 -- Only while this migration runs; revoked at the end.
 GRANT CREATE ON SCHEMA institution TO ductus_identity;
@@ -117,6 +122,29 @@ REVOKE ALL ON FUNCTION institution.conversation_opening_allowed(uuid, uuid) FROM
 
 SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA institution FROM ductus_identity;
+GRANT CREATE ON SCHEMA settings TO ductus_identity;
+SET LOCAL ROLE ductus_identity;
+
+CREATE FUNCTION settings.read_institution_allow_from()
+RETURNS text
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_actor record;
+BEGIN
+  SELECT * INTO v_actor FROM institution.require_actor();
+  -- The same three values, read the same way, as in institution.conversation_opening_allowed.
+  RETURN (SELECT v.value #>> '{}' FROM settings.value v
+           WHERE v.level = 'institution' AND v.institution_id = v_actor.institution_id
+             AND v.key = 'messages.allow_from' AND jsonb_typeof(v.value) = 'string'
+             AND v.value #>> '{}' IN ('institution', 'courses_and_mentors', 'staff'));
+END
+$$;
+REVOKE ALL ON FUNCTION settings.read_institution_allow_from() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION settings.read_institution_allow_from() TO ductus_app;
+
+SET LOCAL ROLE ductus_migrator;
+REVOKE CREATE ON SCHEMA settings FROM ductus_identity;
 
 -- migrate:down
 -- Forward only, as 20261225310000, which this one replaces a function of.

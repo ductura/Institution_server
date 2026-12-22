@@ -889,7 +889,9 @@ export function checkWriteOf(definition: SettingDefinition, write: SettingWrite)
  * and is refused (SETTING_PRESET_NOT_DEFAULT); removing the institution's
  * row (value and bound null) is always allowed. Another default of the
  * institution needs a read of the institution's value scoped to the person,
- * which the person does not have.
+ * which the person has for messages.allow_from alone (ARH-SRV-10,
+ * settings.read_institution_allow_from), to see a value locked before the
+ * default changed.
  */
 function checkPresetOf(definition: SettingDefinition, write: SettingWrite): Result<null> {
   if (write.value === null && write.bound === null) return { ok: true, value: null };
@@ -1014,29 +1016,48 @@ export function isInstitutionNetworkKey({ levels }: SettingDefinition): boolean 
  * lock on the default, and the lock removes every personal row it breaks, so
  * the own row or the default is still the value the caller gets; a key
  * shared with any other level refuses (personalReadHolds), so nothing shows a
- * value the caller does not get.
+ * value the caller does not get. messages.allow_from alone may hold another
+ * value there, locked before its default changed (ARH-SRV-10): the caller
+ * passes the institution's value of it, or null, and without an own row it is
+ * shown with source institution, in the order the database applies.
  */
-export function personalSettingsOf(rows: readonly PersonalRow[]): readonly PersonalSetting[] {
+export function personalSettingsOf(
+  rows: readonly PersonalRow[],
+  institutionAllowFrom: string | null = null,
+): readonly PersonalSetting[] {
   if (!personalReadHolds(PERSONAL_SETTINGS))
     throw new Error("a shared personal key requires a read of the higher levels");
   const own = new Map(rows.map((row) => [row.key, row]));
   return PERSONAL_SETTINGS.map((definition) => {
-    const row = own.get(definition.key);
-    return row !== undefined && fitsDefinition(definition, row.value)
-      ? {
-          key: definition.key,
-          value: row.value as boolean | number | string,
-          source: "personal" as const,
-          bound: null,
-          updatedAt: row.updatedAt,
-        }
-      : {
-          key: definition.key,
-          value: definition.default,
-          source: "default" as const,
-          bound: null,
-          updatedAt: null,
-        };
+    const { key } = definition;
+    const row = own.get(key);
+    if (row !== undefined && fitsDefinition(definition, row.value))
+      return {
+        key,
+        value: row.value as boolean | number | string,
+        source: "personal" as const,
+        bound: null,
+        updatedAt: row.updatedAt,
+      };
+    if (
+      key === "messages.allow_from" &&
+      institutionAllowFrom !== null &&
+      fitsDefinition(definition, institutionAllowFrom)
+    )
+      return {
+        key,
+        value: institutionAllowFrom,
+        source: "institution" as const,
+        bound: null,
+        updatedAt: null,
+      };
+    return {
+      key,
+      value: definition.default,
+      source: "default" as const,
+      bound: null,
+      updatedAt: null,
+    };
   });
 }
 
