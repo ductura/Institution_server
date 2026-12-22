@@ -75,8 +75,6 @@ export const COPIED_LINT_TRANSITIONAL: Readonly<Record<string, readonly string[]
   "server/domain/privacy/access-log-days.ts": [I],
   "server/domain/projection/process-summary.test.ts": [I],
   "server/domain/projection/process-summary.ts": [I],
-  "server/evidence/assignment-names.test.ts": [A, I],
-  "server/evidence/assignment-names.ts": [A, I],
   "server/evidence/assignment-submissions.test.ts": [N, A, I],
   "server/evidence/assignment-submissions.ts": [A, I],
   "server/evidence/assignment-works.test.ts": [N, A, I],
