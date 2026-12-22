@@ -181,5 +181,58 @@ SELECT isnt(split_part((SELECT val FROM ref WHERE name = 'e2'), ' ', 1), split_p
 SELECT unalike(pg_temp.work('ana', '{key3}', 'Izmišljeno pitanje.'), 'ZD%', 'a key used for a conversation is free for a work');
 SELECT is(pg_temp.keys(), 14::bigint, 'one key is kept for each thing written');
 
+-- 8. Every field of the content counts: the same key with only that field changed is a conflict. Each
+-- changed value is one the caller has the relation to, so the refusal is the key's.
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+VALUES (pg_temp.id('k2'), pg_temp.id('fak_a'), pg_temp.id('vesna'), 'teacher');
+SET CONSTRAINTS ALL DEFERRED;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
+VALUES ('project-d', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora'));
+INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+VALUES ('doc-d', pg_temp.id('fak_a'), 'project-d', pg_temp.id('dora'), pg_temp.h('d'));
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
+VALUES ('doc-d', pg_temp.id('fak_a'), 0, pg_temp.id('dora'), pg_temp.h('d'));
+RESET ROLE;
+SET CONSTRAINTS ALL IMMEDIATE;
+INSERT INTO ref SELECT name, split_part(pg_temp.start('dora', key, '{vesna}', 'Izmišljeni razgovor.'), ' ', 1)
+  FROM (VALUES ('c2', '{key12}'), ('c3', '{key13}')) AS t(name, key);
+
+CREATE FUNCTION pg_temp.with_field(p_actor text, p_call text, p_base jsonb, p_field text, p_value text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format(p_call, VARIADIC ARRAY(
+    SELECT CASE WHEN b.value->>0 = p_field THEN p_value ELSE b.value->>1 END
+      FROM jsonb_array_elements(p_base) WITH ORDINALITY AS b (value, n) ORDER BY b.n)))
+$$;
+CREATE TEMP TABLE call (what text, actor text, statement text, base jsonb);
+INSERT INTO call VALUES
+  ('course', 'vesna', 'SELECT institution.post_course_announcement_with_key(%L, {key20}, %L, %L, %L, %L)::text',
+   jsonb_build_array(jsonb_build_array('course', pg_temp.id('k1')), '["group", null]'::jsonb, '["title", "Naslov"]'::jsonb,
+     '["body", "Tekst."]'::jsonb, '["corrects", null]'::jsonb)),
+  ('start', 'vesna', 'SELECT (institution.start_conversation_with_key({key20}, %L::uuid[], %L, %L, %L, %L)).message_id::text',
+   jsonb_build_array(jsonb_build_array('participants', format('{%s}', pg_temp.id('dora'))), '["title", "Naslov"]'::jsonb,
+     '["body", "Tekst."]'::jsonb, '["course", null]'::jsonb, '["work", null]'::jsonb)),
+  ('reply', 'vesna', 'SELECT institution.post_conversation_message_with_key(%L, {key20}, %L)::text',
+   jsonb_build_array(jsonb_build_array('conversation', pg_temp.id('c2')), '["body", "Tekst."]'::jsonb)),
+  ('work', 'vesna', 'SELECT (collaboration.create_work_message_with_key(%L, {key20}, %L)).message_id::text',
+   jsonb_build_array('["document", "doc-a"]'::jsonb, '["body", "Tekst."]'::jsonb)),
+  ('everyone', 'lea', 'SELECT (institution.post_institution_announcement_with_key({key20}, %L, %L, %L, %L, %L)).id::text',
+   jsonb_build_array('["audience", "students"]'::jsonb, '["year", null]'::jsonb, '["course", null]'::jsonb,
+     '["title", "Naslov"]'::jsonb, '["body", "Tekst."]'::jsonb));
+CREATE TEMP TABLE written AS SELECT what, pg_temp.with_field(actor, statement, base, NULL, NULL) AS answer FROM call;
+SELECT matches(answer, '^[0-9a-f-]{36}$', what || ': the first request writes') FROM written;
+SELECT is(pg_temp.with_field(c.actor, c.statement, c.base, f.field, f.value), 'ZD409: conflict', format('%s: another %s under the key', c.what, f.field))
+  FROM call c JOIN (VALUES
+    ('course', 'course', pg_temp.id('k2')::text), ('course', 'group', pg_temp.id('g1')::text), ('course', 'title', 'Drugi naslov'),
+    ('course', 'body', 'Drugi tekst.'), ('course', 'corrects', pg_temp.id('a1')::text),
+    ('start', 'participants', format('{%s,%s}', pg_temp.id('dora'), pg_temp.id('ana'))), ('start', 'title', 'Drugi naslov'),
+    ('start', 'body', 'Drugi tekst.'), ('start', 'course', pg_temp.id('k1')::text), ('start', 'work', 'doc-d'),
+    ('reply', 'conversation', pg_temp.id('c3')::text), ('reply', 'body', 'Drugi tekst.'),
+    ('work', 'document', 'doc-d'), ('work', 'body', 'Drugi tekst.'),
+    ('everyone', 'audience', 'teachers'), ('everyone', 'year', '2'), ('everyone', 'course', pg_temp.id('k3')::text),
+    ('everyone', 'title', 'Drugi naslov'), ('everyone', 'body', 'Drugi tekst.')) f (what, field, value) USING (what);
+SELECT is(pg_temp.with_field(c.actor, c.statement, c.base, NULL, NULL), w.answer, c.what || ': the first content is still its repeat')
+  FROM call c JOIN written w USING (what);
+
 SELECT * FROM finish();
 ROLLBACK;
