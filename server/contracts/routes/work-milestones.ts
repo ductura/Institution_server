@@ -53,12 +53,22 @@ export const WorkMilestoneChangeInput = closed({
   dueAt: Type.Optional(Instant),
   title: Type.Optional(Type.String({ minLength: 1, maxLength: 200 })),
 });
+const ExpectedSubmittedRevisionId = Type.Optional(
+  Type.Integer({
+    minimum: 0,
+    maximum: Number.MAX_SAFE_INTEGER,
+    description:
+      "ARH-C1: submittedRevisionId of the milestone as the teacher was shown it. When the milestone was sent with another version, the answer is 409 conflict and nothing is written. Without the field nothing is compared.",
+  }),
+);
 export const WorkMilestoneRevisionInput = closed({
   comment: Type.String({ minLength: 1, maxLength: 2000 }),
   revisionDueAt: Type.Optional(Instant),
+  expectedSubmittedRevisionId: ExpectedSubmittedRevisionId,
 });
 export const WorkMilestoneApprovalInput = closed({
   message: Type.Optional(Type.String({ minLength: 1, maxLength: 1000 })),
+  expectedSubmittedRevisionId: ExpectedSubmittedRevisionId,
 });
 
 const readErrors = [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")];

@@ -100,7 +100,7 @@ it("answers the first page with who acted, and asks the database for exactly tha
   // No kind the published contract lacks reaches the page (SRV-ADMIN-2B, OP-PRAVA-ALATI,
   // NF-A-MENTOR-PRIJENOS-SRV, NF-A-UVOZ-NASTAVNIKA-SRV, NF-A-OBAVIJEST-SRV, PRISTUP-ODLAZAK-SRV).
   expect(sql).toMatch(
-    /action NOT IN \('roster_import_confirmed', 'tool_repair_completed', 'mentorship_transferred', 'teacher_import_confirmed', 'institution_announcement_sent', 'person_offboarded', 'role_expiry_set', 'role_expiry_cleared'\)/u,
+    /action NOT IN \('roster_import_confirmed', 'tool_repair_completed', 'mentorship_transferred', 'teacher_import_confirmed', 'institution_announcement_sent', 'person_offboarded', 'role_expiry_set', 'role_expiry_cleared', 'thesis_stage_changed', 'thesis_form_changed', 'problem_report_status_changed', 'institution_setting_changed', 'course_group_created', 'course_group_teacher_assigned', 'mentor_substitution_ended', 'course_setting_changed'\)/u,
   );
   expect(params).toEqual([null, null, null, 50, 0]);
 });

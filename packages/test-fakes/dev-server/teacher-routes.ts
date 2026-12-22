@@ -20,6 +20,7 @@ import {
   type State,
 } from "./state.ts";
 import { fakeConfirmationCode, processSummary, textBlocks } from "./work.ts";
+import { submissionChanged } from "./work-rubric-routes.ts";
 
 type FastPathStudent = Operations["teacher.fast-path.post"]["success"]["body"]["students"][number];
 
@@ -328,6 +329,26 @@ export function taughtWork(state: State, account: Account | null, documentId: st
 function criterionKey(state: State, account: Account, documentId: string, id: string): string {
   if (!WORKING_CRITERIA.has(state)) WORKING_CRITERIA.set(state, new Map());
   return `${account.id}:${documentId}:${id}`;
+}
+
+function saveWorkingCriterion(
+  state: State,
+  account: Account | null,
+  params: { documentId: string; criterionId: string },
+  body: Operations["teacher.working-criterion.put"]["body"],
+) {
+  if (account === null) return { error: "unauthorized" as const };
+  const known = CRITERIA.find(([id]) => id === params.criterionId);
+  if (known === undefined || !taughtWork(state, account, params.documentId)) {
+    return { error: "not_found" as const };
+  }
+  const key = criterionKey(state, account, params.documentId, known[0]);
+  if (body.assessment === null && body.note === null) WORKING_CRITERIA.get(state)!.delete(key);
+  else WORKING_CRITERIA.get(state)!.set(key, { assessment: body.assessment, note: body.note });
+  return {
+    status: 200 as const,
+    body: { id: known[0], label: known[1], assessment: body.assessment, note: body.note },
+  };
 }
 
 export const TEACHER_HANDLERS: Handlers = {
@@ -643,19 +664,19 @@ export const TEACHER_HANDLERS: Handlers = {
       },
     };
   },
-  "teacher.working-criterion.put": ({ state, account, params, body }) => {
+  "teacher.working-criterion.put": ({ state, account, params, body }) =>
+    saveWorkingCriterion(state, account, params, body),
+  "teacher.working-criterion-for-submission.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
-    const known = CRITERIA.find(([id]) => id === params.criterionId);
-    if (known === undefined || !taughtWork(state, account, params.documentId)) {
+    if (
+      !taughtWork(state, account, params.documentId) ||
+      !CRITERIA.some(([id]) => id === params.criterionId)
+    )
       return { error: "not_found" };
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId)) {
+      return { error: "conflict" };
     }
-    const key = criterionKey(state, account, params.documentId, known[0]);
-    if (body.assessment === null && body.note === null) WORKING_CRITERIA.get(state)!.delete(key);
-    else WORKING_CRITERIA.get(state)!.set(key, { assessment: body.assessment, note: body.note });
-    return {
-      status: 200,
-      body: { id: known[0], label: known[1], assessment: body.assessment, note: body.note },
-    };
+    return saveWorkingCriterion(state, account, params, body);
   },
   "teacher.reading-progress.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
