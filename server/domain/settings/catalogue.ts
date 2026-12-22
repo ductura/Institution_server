@@ -129,10 +129,11 @@ export const SOUND_EVENTS = [
  * start a conversation with a person (messages.allow_from): the whole
  * institution, people of my courses and my mentor or mentee, or staff only.
  * The database applies it when a conversation starts
- * (institution.conversation_opening_allowed, migration 20261225310000), and
- * no value closes the mandatory paths: a mentor and the own student, a teacher
- * and a student of the same course, and an official message of the
- * administrator or the registry office.
+ * (institution.conversation_opening_allowed, migration 20261227375000): the
+ * person's own value, else the institution's, else courses_and_mentors, and
+ * no value closes the mandatory paths: a mentor (or the mentor's live
+ * substitute) and the own student, a teacher and a student of the same course,
+ * and an official message of the administrator or the registry office.
  */
 export const MESSAGE_ALLOW_FROM = ["institution", "courses_and_mentors", "staff"] as const;
 
@@ -653,17 +654,18 @@ const ENTRIES: readonly CatalogueEntry[] = Object.freeze([
   // POST-SRV-PORUKE-POSTAVKE (Daniel 12. 12. 2026., settings and sounds): the
   // personal keys of messages, inside what PORUKE-SRV allows. allow_from is
   // applied by the database when a conversation starts (see MESSAGE_ALLOW_FROM);
-  // its default keeps PORUKE-SRV as it was. notify is stored only until the
+  // its default is courses_and_mentors by the owner's decision O7 (ARH-SRV-10),
+  // and the SQL function repeats it. notify is stored only until the
   // message notification reads it: "bez" needs POST-SRV-PORUKE-UTISAJ (it
   // changes the writer of the message's notification) and "sazetak" the digest
   // of POST-SRV-SAZETAK. read_receipts is stored only: nothing shows another
   // member's read mark yet, and off keeps that. enter_sends is the interface's.
   define({
     key: "messages.allow_from",
-    reader: readBy("db/main/migrations/20261225310000_conversation_allow_from.sql"),
+    reader: readBy("db/main/migrations/20261227375000_conversation_allow_from_default.sql"),
     levels: INSTITUTION_PRESET_LEVELS,
     kind: "enum",
-    default: "institution",
+    default: "courses_and_mentors",
     values: MESSAGE_ALLOW_FROM,
     group: "messages",
   }),
@@ -984,7 +986,9 @@ export function checkWriteOf(definition: SettingDefinition, write: SettingWrite)
  * and is refused (SETTING_PRESET_NOT_DEFAULT); removing the institution's
  * row (value and bound null) is always allowed. Another default of the
  * institution needs a read of the institution's value scoped to the person,
- * which the person does not have.
+ * which the person has for messages.allow_from alone (ARH-SRV-10,
+ * settings.read_institution_allow_from), to see a value locked before the
+ * default changed.
  */
 function checkPresetOf(definition: SettingDefinition, write: SettingWrite): Result<null> {
   if (write.value === null && write.bound === null) return { ok: true, value: null };
@@ -1109,29 +1113,48 @@ export function isInstitutionNetworkKey({ levels }: SettingDefinition): boolean 
  * lock on the default, and the lock removes every personal row it breaks, so
  * the own row or the default is still the value the caller gets; a key
  * shared with any other level refuses (personalReadHolds), so nothing shows a
- * value the caller does not get.
+ * value the caller does not get. messages.allow_from alone may hold another
+ * value there, locked before its default changed (ARH-SRV-10): the caller
+ * passes the institution's value of it, or null, and without an own row it is
+ * shown with source institution, in the order the database applies.
  */
-export function personalSettingsOf(rows: readonly PersonalRow[]): readonly PersonalSetting[] {
+export function personalSettingsOf(
+  rows: readonly PersonalRow[],
+  institutionAllowFrom: string | null = null,
+): readonly PersonalSetting[] {
   if (!personalReadHolds(PERSONAL_SETTINGS))
     throw new Error("a shared personal key requires a read of the higher levels");
   const own = new Map(rows.map((row) => [row.key, row]));
   return PERSONAL_SETTINGS.map((definition) => {
-    const row = own.get(definition.key);
-    return row !== undefined && fitsDefinition(definition, row.value)
-      ? {
-          key: definition.key,
-          value: row.value as boolean | number | string,
-          source: "personal" as const,
-          bound: null,
-          updatedAt: row.updatedAt,
-        }
-      : {
-          key: definition.key,
-          value: definition.default,
-          source: "default" as const,
-          bound: null,
-          updatedAt: null,
-        };
+    const { key } = definition;
+    const row = own.get(key);
+    if (row !== undefined && fitsDefinition(definition, row.value))
+      return {
+        key,
+        value: row.value as boolean | number | string,
+        source: "personal" as const,
+        bound: null,
+        updatedAt: row.updatedAt,
+      };
+    if (
+      key === "messages.allow_from" &&
+      institutionAllowFrom !== null &&
+      fitsDefinition(definition, institutionAllowFrom)
+    )
+      return {
+        key,
+        value: institutionAllowFrom,
+        source: "institution" as const,
+        bound: null,
+        updatedAt: null,
+      };
+    return {
+      key,
+      value: definition.default,
+      source: "default" as const,
+      bound: null,
+      updatedAt: null,
+    };
   });
 }
 

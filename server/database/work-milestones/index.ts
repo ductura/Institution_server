@@ -110,7 +110,18 @@ export function createWorkMilestones(withActor: WithActor) {
       milestoneId: string,
       comment: string,
       revisionDueAt: string | undefined,
+      /** ARH-C1: the version the teacher was shown; compared when given. */
+      expectedRevision?: number,
     ) {
+      if (expectedRevision !== undefined) {
+        return one(token, "app.request_work_milestone_revision_for_revision($1, $2, $3, $4, $5)", [
+          documentId,
+          milestoneId,
+          expectedRevision,
+          comment,
+          revisionDueAt ?? null,
+        ]);
+      }
       return one(token, "app.request_work_milestone_revision($1, $2, $3, $4)", [
         documentId,
         milestoneId,
@@ -118,7 +129,22 @@ export function createWorkMilestones(withActor: WithActor) {
         revisionDueAt ?? null,
       ]);
     },
-    approve(token: string, documentId: string, milestoneId: string, message: string | undefined) {
+    approve(
+      token: string,
+      documentId: string,
+      milestoneId: string,
+      message: string | undefined,
+      /** ARH-C1: the version the teacher was shown; compared when given. */
+      expectedRevision?: number,
+    ) {
+      if (expectedRevision !== undefined) {
+        return one(token, "app.approve_work_milestone_for_revision($1, $2, $3, $4)", [
+          documentId,
+          milestoneId,
+          expectedRevision,
+          message ?? null,
+        ]);
+      }
       return one(token, "app.approve_work_milestone($1, $2, $3)", [
         documentId,
         milestoneId,

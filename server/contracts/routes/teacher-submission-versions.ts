@@ -2,7 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { MUTATION_GUARD } from "./shared.ts";
+import { DocumentKind, MUTATION_GUARD, WorkKind } from "./shared.ts";
 import { READING_PROGRESS_MAX_CHAPTERS, ReadingProgress } from "./teacher-reading-progress.ts";
 import { WorkId } from "./versions.ts";
 
@@ -57,6 +57,8 @@ export const teacherWorkSubmissionVersionGet = defineRoute({
           maxLength: 2_097_152,
           description: "Canonical JSON of the document.",
         }),
+        documentKind: Type.Optional(DocumentKind),
+        workKind: Type.Optional(WorkKind),
       }),
     },
   ],

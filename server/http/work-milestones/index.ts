@@ -78,21 +78,35 @@ export function createWorkMilestonesRoutesFor(main: { withActor: WithActor }): R
           if (!Value.Check(WorkMilestoneRevisionInput, json.value)) {
             return sendProblem(response, 422, "invalid_input");
           }
-          const { comment, revisionDueAt } = json.value;
+          const { comment, revisionDueAt, expectedSubmittedRevisionId } = json.value;
           return sendJson(
             response,
             200,
-            await store.requestRevision(token, documentId, milestoneId, comment, revisionDueAt),
+            await store.requestRevision(
+              token,
+              documentId,
+              milestoneId,
+              comment,
+              revisionDueAt,
+              expectedSubmittedRevisionId,
+            ),
           );
         }
         if (contract.id === "work.milestones.approve.post") {
           if (!Value.Check(WorkMilestoneApprovalInput, json.value)) {
             return sendProblem(response, 422, "invalid_input");
           }
+          const { message, expectedSubmittedRevisionId } = json.value;
           return sendJson(
             response,
             200,
-            await store.approve(token, documentId, milestoneId, json.value.message),
+            await store.approve(
+              token,
+              documentId,
+              milestoneId,
+              message,
+              expectedSubmittedRevisionId,
+            ),
           );
         }
         if (contract.id === "work.milestones.details.patch") {

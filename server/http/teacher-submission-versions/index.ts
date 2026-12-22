@@ -7,7 +7,7 @@ import {
   type ReadChapter,
   type WithActor,
 } from "../../database/index.ts";
-import { verifyVersionedDocumentSnapshot } from "../../evidence/index.ts";
+import { verifyWorkSnapshot, workKindFields } from "../../evidence/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
@@ -29,8 +29,8 @@ import {
 // The edge only: a live session cookie (401), a path id decoded once (an id that
 // is not one is the same 404 as another's work, C-23), a revision number (422),
 // then the database decides the relation and whether the revision is a version
-// (submitted and not withdrawn). The text is checked to be a canonical document
-// before it is released.
+// (submitted and not withdrawn). The version is checked to be a canonical document
+// of its kind (text, slides, spreadsheet) before it is released.
 const TEXT = ROUTES.find((route) => route.id === "teacher.work.submission-version.get")!;
 const GET = ROUTES.find((route) => route.id === "teacher.version-reading-progress.get")!;
 const PUT = ROUTES.find((route) => route.id === "teacher.version-reading-progress.put")!;
@@ -87,7 +87,7 @@ export function createTeacherSubmissionVersionRoutesFor({
           if (result.status !== "ok") {
             return unavailable(response, TEXT.id, new Error("submission version unavailable"));
           }
-          const checked = await verifyVersionedDocumentSnapshot(Buffer.from(result.body, "utf8"));
+          const checked = await verifyWorkSnapshot(Buffer.from(result.body, "utf8"));
           if (!checked.ok) {
             return unavailable(response, TEXT.id, new Error("submission version not canonical"));
           }
@@ -96,6 +96,7 @@ export function createTeacherSubmissionVersionRoutesFor({
             round: result.round,
             current: result.current,
             document: checked.text,
+            ...workKindFields(checked.kind),
           };
           if (!Value.Check(TEXT_BODY, body)) {
             return unavailable(response, TEXT.id, new Error("invalid submission version"));

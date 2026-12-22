@@ -248,6 +248,25 @@ describe("teacher.comments-publish.post", () => {
     expect(await response.json()).toEqual({ items });
   });
 
+  it("passes the submission shown of each work, null for none, and nothing when not sent", async () => {
+    const { post, publishOnWorks } = await serve({
+      publish: async () => ({ status: "published", items: [] }),
+    });
+    const documentIds = ["doc-a", "doc-d"];
+    const send = (requestKey: string, expectedSubmissionIds?: unknown[]) =>
+      post("comments-publish", { requestKey, documentIds, expectedSubmissionIds });
+    const key = (last: string) => `${KEY.slice(0, -1)}${last}`;
+    await send(key("1"), [S1, null]);
+    await send(key("2"));
+    expect(publishOnWorks.mock.calls.map((call) => call.slice(2))).toEqual([
+      [documentIds, [S1, null]],
+      [documentIds, undefined],
+    ]);
+    expect((await send(key("3"), [S1])).status).toBe(422);
+    expect((await send(key("4"), [S1, "nije-uuid"])).status).toBe(422);
+    expect(publishOnWorks).toHaveBeenCalledTimes(2);
+  });
+
   it("the port's conflict is 409", async () => {
     const { post } = await serve({ publish: async () => ({ status: "conflict" }) });
     expect(

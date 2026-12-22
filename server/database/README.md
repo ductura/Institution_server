@@ -96,10 +96,11 @@ Jedan obrazac za cijeli poslužitelj (migracija `20261227380000`): ponovljen zah
 - Isti ključ s drugim sadržajem je 409 samo na ruti koja 409 već ima u ugovoru. Ruta koja ga nema vraća svoj postojeći 422 (`invalid_input`): nov status bio bi lomljiva promjena ugovora, a riječ je o grešci klijenta. Preslikava je port, i to samo kad na toj radnji ZD409 ne znači ništa drugo; inače ta greška ostaje kakva jest.
 - Koje su rute zaštićene, i kojim statusom, koje su izuzete i zašto, a koje još čekaju odluku, piše u `server/contracts/request-key-coverage.ts`. Njegov test ruši svaku novu POST rutu koja nije na popisu.
 - Postojeća radnja dobiva ključ omotačem `*_with_key` (migracija `20261227390000`): on provjeri odnos, uzme ključ i pozove nepromijenjenu funkciju. Poziv bez ključa ide izravno na nju, kao prije.
-- Ponovljena objava ustanove vraća isti broj primatelja, ali prazan popis računa, pa se e-pošta ne šalje drugi put i `emailSentCount` je 0.
+- Ponovljena objava ustanove vraća isti broj primatelja, ali prazan popis računa, pa se e-pošta ne šalje drugi put. Broj poslanih e-poruka prvi poziv nakon slanja zapiše uz ključ (`institution.record_institution_announcement_emails`, samo jednom), pa ga ponovljeni zahtjev vraća kao `emailSentCount`. Dok broj nije zapisan (prvo slanje još traje ili je prekinuto), odgovor uz `emailSentCount` 0 nosi `emailCountUnknown: true`; ništa se ne šalje ponovno.
 - Čuva se 24 sata (`institution.request_key_retention()`). Istekao ključ je nov i dok je njegov redak još u tablici. Posao `purge_request_keys` zasad radi kao `dry-run`: samo broji istekle retke, a stvarno brisanje čeka vlasnikovu odluku o roku.
 - U retku nema teksta, ocjene ni oznake, samo SHA-256 sažetak i id nastalog zapisa. Kratak sadržaj, kao što je ocjena, iz sažetka se može pogoditi, pa tablicu ne čita nijedna uloga osim vlasnika funkcija. Iz izvoza ustanove je izuzeta kao tehnički zapis kratkog roka.
-- Nova radnja traži redak u pgTAP testu i test s dvije veze kao `tests/db/request-key-race.integration.test.ts`.
+- Funkcija upisa s ključem koja vraća `boolean` vraća `true` kad je ovaj poziv upisao, a `false` kad je zahtjev ponovljen i ništa nije upisano.
+- Nova radnja traži redak u pgTAP testu i test s dvije veze kao `tests/db/request-key-race.integration.test.ts`. Svako polje sažetka ima svoj redak: isti ključ, promijenjeno samo to polje, ZD409 (primjer je zadnji odjeljak u `db/main/tests/436-request-key.sql`).
 
 ## Što izvozi
 

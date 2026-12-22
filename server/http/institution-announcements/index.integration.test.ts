@@ -30,6 +30,7 @@ type Answer = { emailSentCount?: number; code?: string };
 const STUDENTS = { audience: "students", title: "Upisi", body: "Upisi počinju.\nVidimo se." };
 
 const postPort = vi.fn<(token: string, draft: unknown) => Promise<InstitutionAnnouncementPosted>>();
+const recordPort = vi.fn<(token: string, requestKey: string, sent: number) => Promise<void>>();
 const activity: string[] = [];
 let server: Running | undefined;
 
@@ -47,6 +48,7 @@ async function start(
     databases: createDatabases(),
     routes: createInstitutionAnnouncementRoutes({
       post: postPort,
+      recordEmails: recordPort,
       email: createEmailService(transport),
       addressBook: options.addressBook ?? null,
       recordActivity: async (token) => activity.push(token),
@@ -57,6 +59,7 @@ async function start(
 }
 afterEach(async () => {
   postPort.mockReset();
+  recordPort.mockReset();
   activity.length = 0;
   await server?.close();
   server = undefined;
@@ -128,13 +131,56 @@ describe("notifications.institution-announcements.post", () => {
     expect(postPort).not.toHaveBeenCalled();
   });
 
-  it("ARH-S9b: a repeated request sends no e-mail and asks no address", async () => {
-    postPort.mockResolvedValue({ ...SENT, recipientIds: [] });
+  it.each([
+    ["the number of the first one", 1, { emailSentCount: 1 }],
+    ["a known 0", 0, { emailSentCount: 0 }],
+    [
+      "that it is not known, never a silent 0",
+      null,
+      { emailSentCount: 0, emailCountUnknown: true },
+    ],
+  ])("ARH-S9b: a repeated request sends nothing and answers %s", async (_, known, answer) => {
+    postPort.mockResolvedValue({ ...SENT, recipientIds: [], repeated: { emailSentCount: known } });
     const addressBook = vi.fn<AddressBook>();
     const url = await start({ transport: createFakeEmailTransport(), addressBook });
     const response = await send(url, JSON.stringify({ ...STUDENTS, requestKey: KEY }));
-    expect(await response.json()).toMatchObject({ recipientCount: 2, emailSentCount: 0 });
+    expect(await response.json()).toEqual({
+      announcementId: ANNOUNCEMENT,
+      recipientCount: 2,
+      createdAt: AT,
+      ...answer,
+    });
     expect(addressBook).not.toHaveBeenCalled();
+    expect(recordPort).not.toHaveBeenCalled();
+  });
+
+  it("ARH-S9b: records the number sent under the key, 0 too, and only with a key", async () => {
+    postPort.mockResolvedValue(SENT);
+    let url = await start({
+      transport: createFakeEmailTransport(),
+      addressBook: async () => ["ana@fak-a.example.invalid"],
+    });
+    await send(url, JSON.stringify({ ...STUDENTS, requestKey: KEY }));
+    expect(recordPort.mock.calls).toEqual([["A".repeat(43), KEY.toLowerCase(), 1]]);
+    recordPort.mockClear();
+    await send(url, JSON.stringify(STUDENTS));
+    expect(recordPort).not.toHaveBeenCalled();
+    await server?.close();
+    url = await start();
+    await send(url, JSON.stringify({ ...STUDENTS, requestKey: KEY }));
+    expect(recordPort.mock.calls).toEqual([["A".repeat(43), KEY.toLowerCase(), 0]]);
+  });
+
+  it("ARH-S9b: a failed recording never changes the answer", async () => {
+    postPort.mockResolvedValue(SENT);
+    recordPort.mockRejectedValue(new Error("database down"));
+    const url = await start({
+      transport: createFakeEmailTransport(),
+      addressBook: async () => ["ana@fak-a.example.invalid"],
+    });
+    const response = await send(url, JSON.stringify({ ...STUDENTS, requestKey: KEY }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ recipientCount: 2, emailSentCount: 1 });
   });
 
   it("e-mails each address the address book has, through the fake transport", async () => {
