@@ -217,6 +217,7 @@ import {
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
   createAccessListRoutesFor,
+  createInstitutionUsersRoutesFor,
   createInstitutionAppointmentRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
@@ -4876,6 +4877,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // ADM-KOR-1-SRV: the users of the own institution; the live actor is no administrator (403).
+  "institution.users.get": {
+    method: "GET",
+    path: "/api/v1/institution/users",
+    body: () => undefined,
+    live: 403,
+  },
   // ARH-D1: the appointments of the own institution; the live actor is no administrator (403).
   "institution.appointments.get": {
     method: "GET",
@@ -6251,6 +6259,7 @@ const FACTORIES = [
   "createAdminActionLogPageRouteFor",
   "createWorkAccessTrailRouteFor",
   "createAccessListRoutesFor",
+  "createInstitutionUsersRoutesFor",
   "createInstitutionAppointmentRoutesFor",
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
@@ -6612,6 +6621,7 @@ const MOUNTED = [
   createAdminActionLogPageRouteFor(databases.main),
   createWorkAccessTrailRouteFor(databases.main),
   ...createAccessListRoutesFor(databases.main),
+  ...createInstitutionUsersRoutesFor(databases.main),
   ...createInstitutionAppointmentRoutesFor(databases.main),
   // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),

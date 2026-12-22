@@ -4,8 +4,10 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createWithActor, type WithActor } from "../../../server/database/with-actor.ts";
-import { readAssignmentStudentNames } from "../../../server/evidence/assignment-names.ts";
-import { readCourseStudents } from "../../../server/institution/course-students.ts";
+import {
+  readCourseStudents,
+  readNamedStudents,
+} from "../../../server/institution/course-students.ts";
 
 import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
 
@@ -167,6 +169,16 @@ afterAll(async () => {
   await admin.query(`DROP ROLE IF EXISTS ${LOGIN}`);
   await admin.end();
 });
+
+/** The assignment's names (app.teacher_assignment_names) over the same reader as the course list. */
+const readAssignmentStudentNames = (token: string, actor: WithActor, id: string) =>
+  readNamedStudents(
+    token,
+    actor,
+    id,
+    "SELECT student_id::text AS student_id, given_name, family_name FROM app.teacher_assignment_names($1::uuid)",
+    "assignment names read failed",
+  );
 
 const byId = (a: { studentId: string }, b: { studentId: string }) =>
   a.studentId < b.studentId ? -1 : 1;
