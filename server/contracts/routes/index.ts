@@ -111,6 +111,35 @@ export { submissionPackageRoutes } from "./submission-package.ts";
 export { teacherSubmissionsBulkRoutes } from "./teacher-submissions-bulk.ts";
 export { workVersionGet } from "./time-machine.ts";
 export { workMessagesRoutes } from "./work-messages.ts";
+// DIKTAT-GOVOR-SRV: dictation into a work, recognised on our own servers.
+export {
+  DICTATION_AT_ONCE,
+  DICTATION_MAX_BODY_BYTES,
+  DICTATION_MAX_BYTES,
+  DICTATION_MAX_MS,
+  DICTATION_MAX_TEXT,
+  DICTATION_MIN_BYTES,
+  DICTATION_MIN_MS,
+  DICTATION_PER_MINUTE,
+  DICTATION_SAMPLE_RATE,
+  DICTATION_WAV_HEADER_BYTES,
+  workDictationPost,
+} from "./dictation.ts";
+// GLASOVNI-KOMENTAR-SRV: a teacher's spoken comment on a paragraph of a work.
+export {
+  VOICE_COMMENT_MAX_BASE64,
+  VOICE_COMMENT_MAX_BODY_BYTES,
+  VOICE_COMMENT_MAX_BYTES,
+  VOICE_COMMENT_MAX_MS,
+  VOICE_COMMENT_MAX_PER_WORK,
+  VOICE_COMMENT_MEDIA_TYPES,
+  VoiceComment,
+  workVoiceCommentAudioGet,
+  workVoiceCommentDelete,
+  workVoiceCommentsGet,
+  workVoiceCommentsPost,
+  workVoiceCommentsRoutes,
+} from "./voice-comments.ts";
 export {
   WORK_PLAN_DEFINITION_MAX,
   WORK_PLAN_MAX_ITEMS,
@@ -178,7 +207,7 @@ export {
   NOTIFICATION_SNOOZE_MAX_DAYS,
   notificationsRoutes,
 } from "./notifications.ts";
-export { commentsRoutes } from "./comments.ts";
+export { commentsRoutes, COURSE_NOT_TAUGHT, COURSE_NOT_TAUGHT_KEY } from "./comments.ts";
 // ED-CIJELI-SRV-PRIVATNE-BILJESKE: the mentor's own notes on a work (D-130).
 export { teacherNotesRoutes } from "./teacher-notes.ts";
 // SRV-PREDANO-2: the mentor's own questions for the defence of a work.
@@ -393,7 +422,7 @@ export {
   adminActionsGet,
   adminActionsPageGet,
 } from "./admin-action-log.ts";
-export { sourceLookupPost, sourceSearchPost } from "./source-lookup.ts";
+export { sourceLookupPost, sourceLookupUrlPost, sourceSearchPost } from "./source-lookup.ts";
 export {
   citationCheckRoutes,
   citationEnrichGet,
@@ -427,7 +456,7 @@ export {
   opsRoutes,
   serviceNoticesGet,
 } from "./ops.ts";
-export { opsBackupsGet, opsStatus } from "./platform.ts";
+export { opsBackupsGet, opsCertificatesGet, opsStatus } from "./platform.ts";
 export { webauthnRoutes } from "./webauthn.ts";
 export { totpRoutes } from "./totp.ts";
 export { textCheckConfigRoutes } from "./text-check-config.ts";
@@ -753,6 +782,7 @@ export {
 export { RetentionClassReport, RetentionReport, retentionGet } from "./retention.ts";
 export { DEADLINE_EXTENSION_REASONS, deadlineExtensionRoutes } from "./deadline-extensions.ts";
 export { legalHoldRoutes } from "./legal-hold.ts";
+export { institutionLegalAddendumRoutes } from "./institution-legal-addendum.ts";
 export {
   SignedWithdrawalReceipt,
   submissionsRoutes,
@@ -806,6 +836,7 @@ export {
   OpsInstitutionInput,
   OpsFirstAdminInput,
   OpsOnboardingEvent,
+  RequestRef,
   institutionOnboardingGet,
   institutionOnboardingRoutes,
   opsInstitutionAdministratorsPost,
@@ -841,6 +872,7 @@ export {
 export { mentorshipStudentRoutes } from "./mentorship-student.ts";
 // PRISTUP-ODLAZAK-SRV: a person leaves the institution.
 export { OffboardingReason, personOffboardingRoutes } from "./person-offboarding.ts";
+export { institutionAppointmentRoutes } from "./institution-appointments.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./role-expiry.ts";
 export {
@@ -1207,3 +1239,22 @@ export {
   reportExclusionsGet,
   reportExclusionsPost,
 } from "./report-exclusions.ts";
+export {
+  LTI_COMMENT_MAX,
+  LTI_FORM_MAX_BYTES,
+  LTI_LAUNCH_PAGE,
+  LTI_MAX_BODY_BYTES,
+  LTI_MEMBERS_MAX,
+  LTI_SCORE_MAX,
+  LtiClaim,
+  lti13Routes,
+  ltiDeepLinkPost,
+  ltiJwksGet,
+  ltiLaunchClaimPost,
+  ltiLaunchPost,
+  ltiInitiationGet,
+  ltiInitiationPost,
+  ltiMembersGet,
+  ltiResourceLinkPost,
+  ltiScoresPost,
+} from "./lti13.ts";

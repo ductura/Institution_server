@@ -15,7 +15,7 @@ type TeacherRequest =
   Operations["teacher.deadline-requests.get"]["success"]["body"]["requests"][number];
 /** STU-PRODUZENJE-ZAHTJEV: the student's reason of N-13, on requests made through extension-requests. */
 type ReasonId = Operations["student.extension-request.post"]["body"]["reasonId"];
-type Stored = TeacherRequest & { assignmentId: string; reasonId?: ReasonId };
+type Stored = TeacherRequest & { assignmentId: string; reasonId?: ReasonId; requestKey?: string };
 
 const REQUESTS = new WeakMap<State, Stored[]>();
 
@@ -72,9 +72,21 @@ function ownExtension(stored: Stored) {
   };
 }
 function teacherExtension(stored: Stored) {
-  const { studentId, decidedBy, recordId } = stored;
-  return { ...ownExtension(stored), studentId, decidedBy, extensionId: recordId };
+  const { studentId, decidedBy, recordId, kind } = stored;
+  return {
+    ...ownExtension(stored),
+    studentId,
+    decidedBy,
+    extensionId: kind === "extension" ? recordId : null,
+  };
 }
+// ARH-E1b: the kind and the exception only for a client that asked for them.
+const ownExtensionV2 = (stored: Stored) => ({ ...ownExtension(stored), kind: stored.kind });
+const teacherExtensionV2 = (stored: Stored) => ({
+  ...teacherExtension(stored),
+  kind: stored.kind,
+  exceptionId: stored.kind === "late_exception" ? stored.recordId : null,
+});
 
 function studied(state: State, account: Account | null, id: string) {
   if (account === null) return undefined;
@@ -231,8 +243,9 @@ export const DEADLINE_REQUEST_HANDLERS: Handlers = {
     if (refused !== undefined) return { error: refused };
     return { status: 200, body: { request: teacherView(stored) } };
   },
-  // STU-PRODUZENJE-ZAHTJEV: the same requests, kind extension, with the reason of N-13 and a note;
-  // only while the deadline that holds lasts, at most one open request of either kind.
+  // STU-PRODUZENJE-ZAHTJEV, ARH-E1: the same requests of both kinds, with the reason of N-13 and a
+  // note; an extension only while the deadline that holds lasts, at most one open request of either
+  // kind; a repeated request key answers the same request.
   "student.extension-requests.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     const assignment = studied(state, account, params.assignmentId);
@@ -245,16 +258,44 @@ export const DEADLINE_REQUEST_HANDLERS: Handlers = {
       .map(ownExtension);
     return { status: 200, body: { requests } };
   },
+  "student.extension-requests-second.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = studied(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    const requests = requestsOf(state)
+      .filter((r) => r.assignmentId === assignment.id && r.studentId === account.id)
+      .map(ownExtensionV2);
+    return { status: 200, body: { requests } };
+  },
   "student.extension-request.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     const assignment = studied(state, account, params.assignmentId);
     if (assignment === undefined) return { error: "not_found" };
     const note = body.note.trim();
     if (note.length === 0) return { error: "invalid_input" };
-    const due = dueFor(state, assignment.id, assignment.content.dueAt, account.id);
-    if (now.toISOString() > due) return { error: "not_open" };
-    if (body.proposedAt <= due) return { error: "invalid_input" };
+    const kind = body.kind ?? "extension";
+    const view = body.kind === undefined ? ownExtension : ownExtensionV2;
+    const requestKey = body.requestKey?.toLowerCase();
     const list = requestsOf(state);
+    const same = list.find(
+      (r) =>
+        requestKey !== undefined &&
+        r.assignmentId === assignment.id &&
+        r.studentId === account.id &&
+        r.requestKey === requestKey,
+    );
+    if (same !== undefined) {
+      const sameBody =
+        same.kind === kind &&
+        same.reasonId === body.reasonId &&
+        same.reason === note &&
+        new Date(same.proposedAt).getTime() === new Date(body.proposedAt).getTime();
+      return sameBody ? { status: 201, body: { request: view(same) } } : { error: "conflict" };
+    }
+    const due = dueFor(state, assignment.id, assignment.content.dueAt, account.id);
+    if (kind === "extension" && now.toISOString() > due) return { error: "not_open" };
+    const floor = kind === "extension" || now.toISOString() < due ? due : now.toISOString();
+    if (body.proposedAt <= floor) return { error: "invalid_input" };
     if (
       list.some(
         (r) =>
@@ -267,10 +308,11 @@ export const DEADLINE_REQUEST_HANDLERS: Handlers = {
       id: randomUUID(),
       assignmentId: assignment.id,
       studentId: account.id,
-      kind: "extension",
+      kind,
       proposedAt: body.proposedAt,
       reason: note,
       reasonId: body.reasonId,
+      ...(requestKey === undefined ? {} : { requestKey }),
       state: "pending",
       response: null,
       decidedBy: null,
@@ -279,7 +321,22 @@ export const DEADLINE_REQUEST_HANDLERS: Handlers = {
       recordId: null,
     };
     list.push(stored);
-    return { status: 201, body: { request: ownExtension(stored) } };
+    return { status: 201, body: { request: view(stored) } };
+  },
+  "student.extension-request.delete": ({ state, account, params, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const assignment = studied(state, account, params.assignmentId);
+    const stored = requestsOf(state).find(
+      (r) =>
+        r.assignmentId === assignment?.id &&
+        r.studentId === account.id &&
+        r.id === params.requestId.toLowerCase(),
+    );
+    if (stored === undefined) return { error: "not_found" };
+    if (stored.state !== "pending") return { error: "conflict" };
+    stored.state = "withdrawn";
+    stored.decidedAt = now.toISOString();
+    return { status: 200, body: { request: ownExtensionV2(stored) } };
   },
   "teacher.extension-requests.get": ({ state, account, params }) => {
     const assignment = taught(state, account, params.assignmentId);
@@ -289,13 +346,21 @@ export const DEADLINE_REQUEST_HANDLERS: Handlers = {
       .map(teacherExtension);
     return { status: 200, body: { requests } };
   },
+  "teacher.extension-requests-second.get": ({ state, account, params }) => {
+    const assignment = taught(state, account, params.assignmentId);
+    if (assignment === undefined) return { error: "not_found" };
+    const requests = requestsOf(state)
+      .filter((r) => r.assignmentId === assignment.id)
+      .map(teacherExtensionV2);
+    return { status: 200, body: { requests } };
+  },
   "teacher.extension-request-decision.post": ({ state, account, params, body, now }) => {
     const assignment = taught(state, account, params.assignmentId);
     const stored = requestsOf(state).find(
       (r) =>
         r.assignmentId === assignment?.id &&
         r.id === params.requestId.toLowerCase() &&
-        r.kind === "extension",
+        r.kind === (body.kind ?? "extension"),
     );
     if (assignment === undefined || account === null || stored === undefined) {
       return { error: "not_found" };
@@ -310,6 +375,7 @@ export const DEADLINE_REQUEST_HANDLERS: Handlers = {
       now,
     );
     if (refused !== undefined) return { error: refused };
-    return { status: 200, body: { request: teacherExtension(stored) } };
+    const view = body.kind === undefined ? teacherExtension : teacherExtensionV2;
+    return { status: 200, body: { request: view(stored) } };
   },
 };

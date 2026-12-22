@@ -143,7 +143,13 @@ const DATA_STATEMENTS = new Set([
   "TABLE",
   "CALL",
 ]);
-type Script = { commit: unknown[]; keys?: unknown[]; attach?: unknown[]; bind?: unknown[] };
+type Script = {
+  studio?: unknown[];
+  commit: unknown[];
+  keys?: unknown[];
+  attach?: unknown[];
+  bind?: unknown[];
+};
 
 /** A withActor whose transaction answers by statement and records what ran and how it ended. */
 function database(script: Script, failAt?: "commit" | "bind") {
@@ -158,15 +164,17 @@ function database(script: Script, failAt?: "commit" | "bind") {
         if (!DATA_STATEMENTS.has(leadingKeyword(text))) {
           throw new Error(`withActor: ${leadingKeyword(text)} statement is not allowed`);
         }
-        const kind = text.includes("commit_evidence_segment")
-          ? "commit"
-          : text.includes("attach_receipt_signature")
-            ? "attach"
-            : text.includes("signing_key")
-              ? "keys"
-              : text.includes("bind_suggestion_application")
-                ? "bind"
-                : "context";
+        const kind = text.includes("studio_receipt_matches")
+          ? "studio"
+          : text.includes("commit_evidence_segment")
+            ? "commit"
+            : text.includes("attach_receipt_signature")
+              ? "attach"
+              : text.includes("signing_key")
+                ? "keys"
+                : text.includes("bind_suggestion_application")
+                  ? "bind"
+                  : "context";
         ran.push(kind);
         if (kind === "bind") bound.push(values);
         if (failAt === kind) throw new Error("connection reset: secret detail");
@@ -219,6 +227,49 @@ describe("readContext", () => {
 });
 
 describe("commit", () => {
+  const evidenceSchema = "ductus-evidence-segment-v4" as const;
+  const studioInput = {
+    ...INPUT,
+    descriptor: { ...DESCRIPTOR, evidenceSchema },
+    aiTransferLinks: [],
+    studioLinks: [
+      {
+        importId: "68bc2905-0d15-47ab-aae3-741f35976b85",
+        packageHash: "a".repeat(64),
+        blockIds: ["blk_" + "a".repeat(32)],
+        exportedAt: "2026-12-19T15:00:00.000Z",
+        projectionHashes: ["b".repeat(64)],
+      },
+    ],
+  };
+  it.each(["deferred", "inline"] as const)(
+    "refuses an unmatched Studio receipt before %s reservation",
+    async (mode) => {
+      const db = database({ studio: [{ matched: false }], commit: [reserved()] });
+      const s = signer();
+      expect(
+        await createEvidenceCommitter(db.withActor, s.provider).commit("t", studioInput, mode),
+      ).toEqual({ status: "invalid" });
+      expect(s.calls).toHaveLength(0);
+      expect(db.ran).toEqual(["studio"]);
+    },
+  );
+  it("verifies Studio projections before signing the segment digest", async () => {
+    const payload = { ...PAYLOAD, evidenceSchema };
+    const db = database({
+      studio: [{ matched: true }],
+      commit: [reserved({ receipt_payload: canonicalizeJcs(payload) })],
+      keys: [KEY_ROW],
+      attach: [{ outcome: "signed" }],
+    });
+    const s = signer();
+    expect(
+      await createEvidenceCommitter(db.withActor, s.provider).commit("t", studioInput),
+    ).toMatchObject({ status: "committed", signedReceipt: { payload } });
+    expect(s.calls).toHaveLength(1);
+    expect(db.ran).toEqual(["studio", "commit", "keys", "attach", "bind"]);
+  });
+
   it("signs the reserved receipt, verifies it under the registry key and attaches it in the same transaction", async () => {
     const db = database({ commit: [reserved()], keys: [KEY_ROW], attach: [{ outcome: "signed" }] });
     const s = signer();

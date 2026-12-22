@@ -302,6 +302,10 @@ ALTER TABLE evidence.event_dispute DISABLE TRIGGER event_dispute_no_truncate;
 ALTER TABLE evidence.event_explanation DISABLE TRIGGER event_explanation_no_truncate;
 -- The kind of origin of a change (SRV-0910) references the assignment and is append-only.
 ALTER TABLE evidence.origin_change DISABLE TRIGGER origin_change_no_truncate;
+-- The trash of a draft and the deletion requests of a work and their trail (D-299) reference the document and are append-only.
+ALTER TABLE evidence.draft_trash DISABLE TRIGGER draft_trash_no_truncate;
+ALTER TABLE evidence.work_deletion_request DISABLE TRIGGER work_deletion_request_no_truncate;
+ALTER TABLE evidence.work_deletion_event DISABLE TRIGGER work_deletion_event_no_truncate;
 -- The findings of the match with the assistant (SRV-1230) reference the assignment and are append-only.
 ALTER TABLE evidence.assistant_match_finding DISABLE TRIGGER assistant_match_finding_no_truncate;
 ALTER TABLE evidence.assistant_match_attachment DISABLE TRIGGER assistant_match_attachment_no_truncate;
@@ -362,6 +366,8 @@ ALTER TABLE evidence.submission_acceptance DISABLE TRIGGER evidence_submission_a
 -- The record of an import (SRV-1803) references the assignment; it is append only.
 ALTER TABLE collaboration.import_event DISABLE TRIGGER import_event_no_truncate;
 ALTER TABLE collaboration.import_confirmation DISABLE TRIGGER import_confirmation_no_truncate;
+ALTER TABLE collaboration.studio_import DISABLE TRIGGER studio_import_immutable;
+ALTER TABLE collaboration.studio_import_block DISABLE TRIGGER studio_import_block_immutable;
 -- The versions of a milestone (PROC-KT-SRV) reference the assignment and its milestones; append only.
 ALTER TABLE collaboration.milestone_version DISABLE TRIGGER milestone_version_no_truncate;
 ALTER TABLE collaboration.milestone_version_confirmation DISABLE TRIGGER milestone_version_confirmation_no_truncate;
@@ -445,6 +451,10 @@ ALTER TABLE audit.status_export_event DISABLE TRIGGER status_export_event_no_tru
 -- The teacher's grade export to the trial ISVU source (NF-N-ISVU-OCJ-SRV) may name the assignment; it and its trail are fixed.
 ALTER TABLE institution.isvu_grade_export DISABLE TRIGGER isvu_grade_export_no_truncate;
 ALTER TABLE audit.isvu_grade_export_event DISABLE TRIGGER isvu_grade_export_event_no_truncate;
+-- The LTI 1.3 tool (LTI13-SRV) names the assignment and the accounts; its launches, links and trail are fixed.
+ALTER TABLE institution.lti_launch DISABLE TRIGGER lti_launch_no_truncate;
+ALTER TABLE institution.lti_account_link DISABLE TRIGGER lti_account_link_no_truncate;
+ALTER TABLE audit.lti_score_event DISABLE TRIGGER lti_score_event_no_truncate;
 -- The task details and the revision plans of SRV-ED-1 and the teacher confirmations of SRV-PREDANO-8 are reached by the cascade; they are append only.
 ALTER TABLE collaboration.consultation_task_detail DISABLE TRIGGER consultation_task_detail_no_truncate;
 ALTER TABLE collaboration.consultation_teacher_confirmation DISABLE TRIGGER consultation_teacher_confirmation_no_truncate;
@@ -484,6 +494,9 @@ ALTER TABLE evidence.submission_reconstruction ENABLE TRIGGER submission_reconst
 ALTER TABLE evidence.event_dispute ENABLE TRIGGER event_dispute_no_truncate;
 ALTER TABLE evidence.event_explanation ENABLE TRIGGER event_explanation_no_truncate;
 ALTER TABLE evidence.origin_change ENABLE TRIGGER origin_change_no_truncate;
+ALTER TABLE evidence.draft_trash ENABLE TRIGGER draft_trash_no_truncate;
+ALTER TABLE evidence.work_deletion_request ENABLE TRIGGER work_deletion_request_no_truncate;
+ALTER TABLE evidence.work_deletion_event ENABLE TRIGGER work_deletion_event_no_truncate;
 ALTER TABLE evidence.assistant_match_finding ENABLE TRIGGER assistant_match_finding_no_truncate;
 ALTER TABLE evidence.assistant_match_attachment ENABLE TRIGGER assistant_match_attachment_no_truncate;
 ALTER TABLE evidence.assistant_match_explanation ENABLE TRIGGER assistant_match_explanation_no_truncate;
@@ -511,6 +524,8 @@ ALTER TABLE declaration.external_attachment ENABLE TRIGGER attachment_no_truncat
 ALTER TABLE declaration.conversation_attachment ENABLE TRIGGER conversation_attachment_no_truncate;
 ALTER TABLE collaboration.import_event ENABLE TRIGGER import_event_no_truncate;
 ALTER TABLE collaboration.import_confirmation ENABLE TRIGGER import_confirmation_no_truncate;
+ALTER TABLE collaboration.studio_import ENABLE TRIGGER studio_import_immutable;
+ALTER TABLE collaboration.studio_import_block ENABLE TRIGGER studio_import_block_immutable;
 ALTER TABLE collaboration.milestone_version ENABLE TRIGGER milestone_version_no_truncate;
 ALTER TABLE collaboration.milestone_version_confirmation ENABLE TRIGGER milestone_version_confirmation_no_truncate;
 ALTER TABLE collaboration.milestone_version_share ENABLE TRIGGER milestone_version_share_no_truncate;

@@ -37,6 +37,7 @@ const REQUIRED_AREAS = [
   "external/isvu",
   // F4-PM2-R21-SRV (M8.11, D-198 t. 1): the port of saved versions in OneDrive, SharePoint and Google Drive.
   "external/cloud-drive",
+  "external/lti13",
   // ISTR-2 steps 1-2 (M3.9a, D-72, D-209): the RFC 3161 time-stamp port.
   "external/tsa",
   // EVID-JAVNO-SIDRO: the publication of the daily checkpoint outside our infrastructure and its witnesses.
@@ -60,6 +61,8 @@ const REQUIRED_AREAS = [
   // PLAN.md §3 area (old rev. fd0002ef), made by DAN-851-2b (S-M-2, problem report).
   "support",
   "source-lookup",
+  // DIKTAT-GOVOR-SRV (Ductus#2077): dictation recognised on our own servers.
+  "dictation",
   // SRV-9B (Ductus#2028 c.7041664094, ✓ C-6): the public check of a receipt.
   "public-verification",
   // SRV-1205 (Ductus ai-request-v1 step 5): the worker's sweep of assistant requests.

@@ -35,6 +35,8 @@ const PORT_REFUSAL: ReadonlyMap<string, string> = new Map([
   ["conflict", "conflict"],
   ["unavailable", "unavailable"],
   ["unauthorized", "unauthenticated"],
+  // AI-RAZINE-KOLEGIJ-SRV: an unusable level or another policy is the RPC's ZD422.
+  ["invalid_input", "invalid"],
 ]);
 const ORIGIN = VECTORS[0]!.request.headers.origin!;
 const PATH = "/api/v1/institution/admin/courses";
@@ -135,6 +137,17 @@ describe("POST /api/v1/institution/admin/courses", () => {
     expect(calls).toEqual([]);
   });
 
+  it("AI-RAZINE-KOLEGIJ-SRV: the level reaches the port; one of the wrong form is 422 before it", async () => {
+    const v = VECTORS.find((x) => x.name === "created-with-level")!;
+    answer = () => created(v);
+    await start();
+    expect((await send(v)).status).toBe(200);
+    expect(calls).toEqual([[expect.any(String), v.request.body]]);
+    const got = await send(v, { ...(v.request.body as object), aiLevelKey: "Razina" });
+    expect([got.status, got.body.code]).toEqual([422, "invalid_input"]);
+    expect(calls).toHaveLength(1);
+  });
+
   it("a name the database refuses is 422", async () => {
     const v = VECTORS.find((x) => x.name === "created")!;
     answer = () => ({ status: "invalid" });
@@ -156,6 +169,12 @@ describe("parseAdminCourseBody", () => {
   it("takes exactly the five keys, groups empty", () => {
     expect(parseAdminCourseBody(good)).toEqual(good);
   });
+  it("takes an AI level as a sixth key", () => {
+    expect(parseAdminCourseBody({ ...good, aiLevelKey: "razina" })).toEqual({
+      ...good,
+      aiLevelKey: "razina",
+    });
+  });
   it("takes up to 20 distinct group names of 1 to 80 units", () => {
     const groups = Array.from(
       { length: 20 },
@@ -166,6 +185,9 @@ describe("parseAdminCourseBody", () => {
   it.each([
     ["no groups key", { ...good, groups: undefined }],
     ["an extra key", { ...good, courseId: "x" }],
+    ["an AI level and an extra key", { ...good, aiLevelKey: "razina", courseId: "x" }],
+    ["an AI level of the wrong form", { ...good, aiLevelKey: "Razina" }],
+    ["an AI level that is not a string", { ...good, aiLevelKey: 1 }],
     ["a holder that is not a UUID", { ...good, holderId: "x" }],
     ["a year that is not consecutive", { ...good, academicYear: "2026/2028" }],
     ["a name with an edge space", { ...good, name: " X" }],

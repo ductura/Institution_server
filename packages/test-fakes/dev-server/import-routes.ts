@@ -13,6 +13,7 @@ import {
   MAX_IMPORT_RAW_BYTES,
 } from "../../../server/contracts/index.ts";
 import {
+  inspectStudio,
   importFormatOf,
   prepareDocxImport,
   prepareDocxImportV4,
@@ -105,7 +106,67 @@ export function fakeTakesImport(state: State, work: Work): boolean {
   return takesImport(state, work);
 }
 
+type StudioDetail = Operations["work.imports.studio.get"]["success"]["body"];
+type StudioReceipt = Operations["work.imports.studio.post"]["success"]["body"];
+const studioWorks = new WeakMap<
+  Work,
+  { receipts: Map<string, StudioReceipt>; blocks: Map<string, StudioDetail> }
+>();
+
 export const IMPORT_HANDLERS: Handlers = {
+  "work.imports.studio.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (!work || readerOf(state, work, account) !== "owner") return { error: "not_found" };
+    if (!takesImport(state, work)) return { error: "import_not_allowed" };
+    const bytes = Buffer.from(body.fileBase64, "base64");
+    if (bytes.toString("base64") !== body.fileBase64) return { error: "invalid_input" };
+    if (bytes.length > MAX_IMPORT_RAW_BYTES) return { error: "body_too_large" };
+    // The fake returns receipt IDs only. It never signs the image projection.
+    const parsed = inspectStudio(bytes, body.packageHash, (png) => png);
+    if (!parsed) return { error: "invalid_document" };
+    const store = studioWorks.get(work) ?? {
+      receipts: new Map<string, StudioReceipt>(),
+      blocks: new Map<string, StudioDetail>(),
+    };
+    const repeat = store.receipts.get(parsed.packageHash);
+    if (repeat) return { status: 200, body: { ...repeat, repeated: true } };
+    const receipt: StudioReceipt = {
+      importId: randomUUID(),
+      packageHash: parsed.packageHash,
+      acceptedIds: [],
+      skippedIds: [],
+      repeated: false,
+    };
+    for (const block of parsed.blocks) {
+      if (store.blocks.has(block.blockId)) {
+        receipt.skippedIds.push(block.blockId);
+        continue;
+      }
+      receipt.acceptedIds.push(block.blockId);
+      store.blocks.set(block.blockId, {
+        blockId: block.blockId,
+        kind: block.kind,
+        hash: block.hash,
+        history: block.history,
+        exportedAt: parsed.exportedAt,
+        importedAt: now.toISOString(),
+        importId: receipt.importId,
+        packageHash: receipt.packageHash,
+      });
+    }
+    store.receipts.set(parsed.packageHash, receipt);
+    studioWorks.set(work, store);
+    return { status: 200, body: receipt };
+  },
+  "work.imports.studio.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (!work || readerOf(state, work, account) !== "owner") return { error: "not_found" };
+    const detail = studioWorks.get(work)?.blocks.get(params.blockId);
+    if (!detail) return { error: "not_found" };
+    return { status: 200, body: detail };
+  },
   // The student owner and a teacher of the assignment read the metadata only.
   "work.imports.get": ({ state, account, params, now }) => {
     if (account === null) return { error: "unauthorized" };

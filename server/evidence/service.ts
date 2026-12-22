@@ -44,6 +44,8 @@ import { workKindOfContext } from "./ingest/index.ts";
 import { sheetStepReplayer, verifySheetCommit } from "./sheet/index.ts";
 import { slidesStepReplayer, verifySlidesCommit } from "./slides/index.ts";
 
+import { studioLinksOf } from "./studio-links.ts";
+
 export type EvidenceCommitRequest = {
   documentId: string;
   clientTransactionId: string;
@@ -90,10 +92,17 @@ export type EvidenceCommitDependencies = {
   stepCheckBudget?: CommitStepCheckBudget;
   /**
    * ED-D-AITRANSFER-SRV: true only for evidence.commit-four.post, which accepts
-   * a v4 segment (AI transfer only). Absent or false refuses every v4 segment
+   * a v4 segment (AI transfer or verified Studio import). Absent or false refuses every v4 segment
    * before storage, as evidence.commit.post always has.
    */
   acceptV4?: boolean;
+  /**
+   * PASTE-IZVOR-SRV: true only for evidence.commit-paste.post, which with
+   * acceptV4 also accepts the source of a paste (docs/contracts/paste-source-v1.md):
+   * a `pasteOrigin` of kind `ductura-document` and a `pasteExternal`. Absent
+   * or false refuses both, as evidence.commit-four.post always has.
+   */
+  acceptPasteSource?: boolean;
 };
 
 /** A bound of the step check: a limit in milliseconds and the clock it is read on. */
@@ -250,11 +259,24 @@ export function aiTransferLinksOf(segment: EvidenceSegment): EvidenceAiTransferL
   );
 }
 
-/** Whether every v4 feature of the segment is an AI transfer, the one v4 opens. */
-function isOpenV4(segment: EvidenceSegment): boolean {
-  return segment.events.every(
-    (event) => event.source !== "import" && !Object.hasOwn(event, "pasteOrigin"),
-  );
+/**
+ * Whether every v4 feature of the segment is one the path opens: an AI
+ * transfer and an explicit Studio import (checked by studioLinksOf) on both v4
+ * paths; on evidence.commit-paste.post also the source of a paste
+ * (PASTE-IZVOR-SRV), a Ductura document or the outside. An import, an AI
+ * response or notebook item as a paste origin stay refused everywhere: they
+ * have no binding check or verdict at acceptance yet.
+ */
+function isOpenV4(segment: EvidenceSegment, pasteSource: boolean): boolean {
+  return segment.events.every((event) => {
+    const origin = Object.hasOwn(event, "pasteOrigin");
+    const external = Object.hasOwn(event, "pasteExternal");
+    if (event.source !== "paste") return !origin && !external;
+    if (external) return pasteSource;
+    if (!origin) return true;
+    const value = (event as { pasteOrigin?: { kind?: unknown } }).pasteOrigin;
+    return pasteSource && value?.kind === "ductura-document";
+  });
 }
 
 async function prepareAndCommit(
@@ -363,10 +385,22 @@ async function prepareAndCommit(
   };
   if (!isEvidenceSegmentDescriptorV2(descriptor)) return { status: "invalid" };
   // ED-D-AITRANSFER-SRV (contract evidence-segment-v4, binding rules): v4 is
-  // open on evidence.commit-four.post only (acceptV4), and for AI transfer only, whose link the commit RPC checks against its
-  // record (20261220490000). An import link and pasteOrigin have no binding
-  // check or verdict at acceptance yet, so they stay refused before storage.
-  if (s.evidenceSchema === EVIDENCE_SEGMENT_SCHEMA_V4 && (deps.acceptV4 !== true || !isOpenV4(s))) {
+  // open where acceptV4 is set (both v4 paths), for AI transfer, whose
+  // link the commit RPC checks against its record (20261220490000), and for an
+  // explicit Studio import, which needs both a replayable event and an
+  // immutable owner receipt (studioLinksOf). A generic import and an import or
+  // AI origin of a paste stay refused before storage.
+  // PASTE-IZVOR-SRV: evidence.commit-paste.post opens the source of a paste
+  // as well. Its claim is shape only here; whether a Ductura document held the
+  // text is decided later from the work's immutable revisions (contract
+  // paste-source-v1, "Presuda"), never by refusing the segment (D2, D3).
+  const pasteSource = deps.acceptPasteSource === true;
+  const studioLinks = studioLinksOf(s);
+  if (
+    studioLinks === null ||
+    (s.evidenceSchema === EVIDENCE_SEGMENT_SCHEMA_V4 &&
+      (deps.acceptV4 !== true || !isOpenV4(s, pasteSource)))
+  ) {
     return { status: "invalid" };
   }
   // F4S-07: no segment observed after the server's clock plus the bound.
@@ -408,6 +442,7 @@ async function prepareAndCommit(
     }
     // F4S-08, F4S-V4-REPLAY: a segment of any kind is signed only when its
     // steps reproduce its document from the current revision.
+    if (studioLinks.length && history === undefined) return { status: "invalid" };
     if (history !== undefined) {
       const budget = deps.stepCheckBudget ?? DEFAULT_STEP_CHECK_BUDGET;
       const check = async (
@@ -416,12 +451,14 @@ async function prepareAndCommit(
         const body =
           (await history.documentAt(token, documentId, state.documentHash)) ??
           revisionZeroOf(kind, context.documentSchemaVersion);
-        return body !== null && (await run(body)) === "refused";
+        const verdict = body === null ? "not_checked" : await run(body);
+        return verdict === "refused" || (studioLinks.length > 0 && verdict !== "ok");
       };
       const textReplayer =
         kind === "text" && deps.textReplayerOf !== undefined
           ? deps.textReplayerOf(context.documentSchemaVersion)
           : null;
+      if (studioLinks.length && textReplayer === null) return { status: "invalid" };
       let refused = false;
       if (kind === "slides") {
         refused = await check((body) =>
@@ -489,6 +526,7 @@ async function prepareAndCommit(
       storageRef,
       snapshot: snapshotText,
       aiTransferLinks: aiTransferLinksOf(s),
+      ...(studioLinks.length ? { studioLinks } : {}),
       // F4-EDI-R05-SRV (B3): the client's resolution, checked in t. 3.1.
       resolution:
         resolution === null

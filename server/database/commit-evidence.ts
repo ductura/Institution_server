@@ -69,6 +69,14 @@ export type EvidenceCommitInput = {
    * and v3. The RPC checks each against its record and binds it to the segment.
    */
   aiTransferLinks: readonly EvidenceAiTransferLink[] | null;
+  /** Extracted only from verified v4 bytes covered by the signed segmentHash. */
+  studioLinks?: readonly {
+    importId: string;
+    packageHash: string;
+    blockIds: readonly string[];
+    exportedAt: string;
+    projectionHashes: readonly string[];
+  }[];
   /**
    * F4-EDI-R05-SRV: how the revision resolved a conflict with an earlier base,
    * or null. The RPC stores it with an accepted revision only, and a retry
@@ -313,6 +321,23 @@ async function runCommit(
   input: EvidenceCommitInput,
   signing: EvidenceCommitSigning,
 ): Promise<EvidenceCommitOutcome> {
+  // Same actor transaction, before reserving either an inline or deferred
+  // signature. A retry must match the immutable receipt too.
+  for (const link of input.studioLinks ?? []) {
+    const checked = await tx.query<{ matched: boolean }>(
+      "SELECT collaboration.studio_receipt_matches($1::text,$2::uuid,$3::text,$4::text[],$5::timestamptz,$6::text[]) AS matched",
+      [
+        input.documentId,
+        link.importId,
+        link.packageHash,
+        link.blockIds,
+        link.exportedAt,
+        link.projectionHashes,
+      ],
+    );
+    if (checked.rows.length !== 1 || checked.rows[0]?.matched !== true)
+      return { status: "invalid" };
+  }
   const { rows } = await tx.query<Row>(COMMIT_SQL, [
     input.context.evidencePackageId,
     input.clientTransactionId,

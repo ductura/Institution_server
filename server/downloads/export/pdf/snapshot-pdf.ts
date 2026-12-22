@@ -4,12 +4,19 @@ import {
   freezeExportSnapshot,
   validateVersionedDocument,
   verifyVersionedDocumentSnapshot,
-  type CanonicalDocumentV4,
+  type FacultyFormat,
+  type RichDocument,
   type ExportCover,
   type ExportSnapshot,
 } from "../../../domain/index.ts";
 
-import { A4_PAGE, buildExportModel, renderDocx, type ExportLabels } from "../index.ts";
+import {
+  A4_PAGE,
+  pageSetupOf,
+  renderSnapshotDocx,
+  type ExportLabels,
+  type WorkImageLoader,
+} from "../index.ts";
 
 export type ConvertDocx = (docx: Buffer, mode: "plain" | "archive") => Promise<Buffer>;
 export type VerifyPdfA = (pdf: Buffer) => Promise<{ outputSha256: string; xml: string }>;
@@ -26,9 +33,10 @@ export async function freezePdfSource(source: {
   readonly hash?: string;
   readonly kind: "saved" | "submitted";
   readonly cover: ExportCover;
+  readonly faculty?: FacultyFormat | null;
   readonly expiresAt: string;
 }): Promise<ExportSnapshot | null> {
-  let document: CanonicalDocumentV4;
+  let document: RichDocument;
   let versionId: string;
   if (source.hash === undefined) {
     // The text of a stored version straight from the database, as renderWorkDocx reads it.
@@ -39,16 +47,15 @@ export async function freezePdfSource(source: {
       return null;
     }
     const checked = validateVersionedDocument(stored);
-    // The export does not write v5 yet (document-schema-v5.md §10): refused, never cut down.
-    if (!checked.ok || checked.doc.schemaVersion === 5) return null;
-    document = checked.doc as CanonicalDocumentV4;
+    if (!checked.ok) return null;
+    // Older versions use the subset already handled by the shared DOCX projection.
+    document = checked.doc as RichDocument;
     versionId = sha256(source.body);
   } else {
     const verified = await verifyVersionedDocumentSnapshot(Buffer.from(source.body, "utf8"));
     if (!verified.ok || verified.sha256 !== source.hash) return null;
-    if (verified.document.schemaVersion === 5) return null;
     // Older work has the same exportable blocks (as in the Merlin writer).
-    document = verified.document as CanonicalDocumentV4;
+    document = verified.document as RichDocument;
     versionId = source.hash;
   }
   return freezeExportSnapshot({
@@ -56,7 +63,7 @@ export async function freezePdfSource(source: {
     versionId,
     kind: source.kind,
     cover: { ...source.cover, ...document.cover },
-    pageSetup: A4_PAGE,
+    pageSetup: source.faculty === undefined ? A4_PAGE : pageSetupOf(source.faculty, "preview"),
     expiresAt: source.expiresAt,
   });
 }
@@ -92,9 +99,10 @@ export async function createSnapshotPdf(
   labels: ExportLabels,
   convert: ConvertDocx,
   verify?: VerifyPdfA,
+  load?: WorkImageLoader,
 ) {
-  const model = buildExportModel(snapshot.document as CanonicalDocumentV4, labels);
-  const docx = Buffer.from(renderDocx(model, snapshot.cover, snapshot.pageSetup));
+  const { bytes } = await renderSnapshotDocx(snapshot, labels, load);
+  const docx = Buffer.from(bytes);
   if (verify !== undefined) {
     try {
       const pdf = candidate2u(await convert(docx, "archive"));

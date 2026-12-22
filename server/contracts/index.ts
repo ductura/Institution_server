@@ -13,6 +13,7 @@ import {
   mentorshipRoutes,
   mentorshipTransferRoutes,
   personOffboardingRoutes,
+  institutionAppointmentRoutes,
   roleExpiryRoutes,
   mentorSubstitutionRoutes,
   mentorshipStudentRoutes,
@@ -74,6 +75,7 @@ import {
   SHARED_ERRORS,
   settingsRoutes,
   sourceLookupPost,
+  sourceLookupUrlPost,
   sourceSearchPost,
   citationCheckRoutes,
   studentRoutes,
@@ -84,6 +86,7 @@ import {
   textCheckConfigRoutes,
   deadlineExtensionRoutes,
   legalHoldRoutes,
+  institutionLegalAddendumRoutes,
   studentDataExportRoutes,
   myDataExportRoutes,
   submissionsRoutes,
@@ -172,6 +175,8 @@ import {
   teacherSubmissionsBulkRoutes,
   workVersionGet,
   workMessagesRoutes,
+  workDictationPost,
+  workVoiceCommentsRoutes,
   mentorshipFollowRoutes,
   workPlanRoutes,
   selfNoteSealedRoutes,
@@ -229,6 +234,7 @@ import {
   webauthnRoutes,
   totpRoutes,
   reportExclusionRoutes,
+  lti13Routes,
 } from "./routes/index.ts";
 import type { ErrorSpec, RouteContract } from "./schema/index.ts";
 
@@ -243,6 +249,31 @@ export {
   profilePhotoGet,
   profilePhotoImageGet,
   profilePhotoPut,
+} from "./routes/index.ts";
+// DIKTAT-GOVOR-SRV: dictation into a work, for server/dictation and server/http/dictation.
+export {
+  DICTATION_AT_ONCE,
+  DICTATION_MAX_BODY_BYTES,
+  DICTATION_MAX_BYTES,
+  DICTATION_MAX_MS,
+  DICTATION_MAX_TEXT,
+  DICTATION_MIN_BYTES,
+  DICTATION_MIN_MS,
+  DICTATION_PER_MINUTE,
+  DICTATION_SAMPLE_RATE,
+  DICTATION_WAV_HEADER_BYTES,
+  workDictationPost,
+} from "./routes/index.ts";
+// GLASOVNI-KOMENTAR-SRV: a teacher's spoken comment on a paragraph, for server/http/voice-comments.
+export {
+  VOICE_COMMENT_MAX_BYTES,
+  VOICE_COMMENT_MAX_MS,
+  VOICE_COMMENT_MEDIA_TYPES,
+  VoiceComment,
+  workVoiceCommentAudioGet,
+  workVoiceCommentDelete,
+  workVoiceCommentsGet,
+  workVoiceCommentsPost,
 } from "./routes/index.ts";
 // MI-ALATI-SRV: the network engineer's tools, for server/http/network-tools.
 export {
@@ -378,6 +409,25 @@ export {
   reportExclusionRestorePost,
   reportExclusionsGet,
   reportExclusionsPost,
+} from "./routes/index.ts";
+// LTI13-SRV: the LTI 1.3 tool, for server/http/lti13.
+export {
+  LTI_COMMENT_MAX,
+  LTI_FORM_MAX_BYTES,
+  LTI_LAUNCH_PAGE,
+  LTI_MAX_BODY_BYTES,
+  LTI_MEMBERS_MAX,
+  LTI_SCORE_MAX,
+  LtiClaim,
+  ltiDeepLinkPost,
+  ltiJwksGet,
+  ltiLaunchClaimPost,
+  ltiLaunchPost,
+  ltiInitiationGet,
+  ltiInitiationPost,
+  ltiMembersGet,
+  ltiResourceLinkPost,
+  ltiScoresPost,
 } from "./routes/index.ts";
 // LM-POPRAVI-SRV: Lekta's repair in the editor, for server/http/lekta-editor-repair.
 export {
@@ -589,6 +639,7 @@ export {
   OPS_INSTITUTION_BRANDING_MAX_BODY_BYTES,
   opsInstitutionBrandingPut,
   INSTITUTION_ONBOARDING_PAGE,
+  RequestRef,
   institutionOnboardingGet,
   opsInstitutionAdministratorsPost,
   opsInstitutionsGet,
@@ -602,7 +653,7 @@ export {
   SessionsLive,
   SessionsLiveCursor,
 } from "./routes/index.ts";
-export { opsBackupsGet, opsEventsGet, opsStatus } from "./routes/index.ts";
+export { opsBackupsGet, opsCertificatesGet, opsEventsGet, opsStatus } from "./routes/index.ts";
 // NF-A-MENTOR-PRIJENOS-SRV: for server/http/mentorship-transfer and the role revocation.
 export {
   mentorshipTransferRoutes,
@@ -612,6 +663,8 @@ export {
 } from "./routes/index.ts";
 // PRISTUP-ODLAZAK-SRV: for server/http/person-offboarding.
 export { OffboardingReason, personOffboardingRoutes } from "./routes/index.ts";
+// ARH-D1: for server/http/institution-appointments.
+export { institutionAppointmentRoutes } from "./routes/index.ts";
 // PRISTUP-ROK-SRV: for server/http/role-expiry.
 export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./routes/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: for server/http/mentor-substitution.
@@ -680,6 +733,8 @@ export {
   OWN_EXPORT_DAILY_LIMIT_KEY,
 } from "./routes/index.ts";
 export {
+  COURSE_NOT_TAUGHT,
+  COURSE_NOT_TAUGHT_KEY,
   MY_DATA_EXPORT_ALREADY_OPEN,
   MY_DATA_EXPORT_ALREADY_OPEN_KEY,
   MY_DATA_EXPORT_DAILY_LIMIT,
@@ -994,7 +1049,13 @@ export {
   OwnProblemReport,
   problemReportEscalationsPost,
 } from "./routes/index.ts";
-export { publicVerificationCodePost, publicVerificationPost, sourceLookupPost, sourceSearchPost };
+export {
+  publicVerificationCodePost,
+  publicVerificationPost,
+  sourceLookupPost,
+  sourceLookupUrlPost,
+  sourceSearchPost,
+};
 export { citationEnrichGet, citationVerifyExistenceGet } from "./routes/index.ts";
 export {
   workAttachmentGet,
@@ -1183,6 +1244,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...institutionUsersRoutes,
   ...deadlineExtensionRoutes,
   ...legalHoldRoutes,
+  ...institutionLegalAddendumRoutes,
   ...studentDataExportRoutes,
   // POST-SRV-MOJI-PODACI: the download of the caller's own data.
   ...myDataExportRoutes,
@@ -1215,6 +1277,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...mentorshipRoutes,
   ...mentorshipTransferRoutes,
   ...personOffboardingRoutes,
+  ...institutionAppointmentRoutes,
   ...roleExpiryRoutes,
   ...mentorSubstitutionRoutes,
   ...mentorshipStudentRoutes,
@@ -1238,6 +1301,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...receiptPdfRoutes,
   ...workExportRoutes,
   sourceLookupPost,
+  sourceLookupUrlPost,
   sourceSearchPost,
   ...citationCheckRoutes,
   ...publicVerificationRoutes,
@@ -1252,6 +1316,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherSubmissionsBulkRoutes,
   workVersionGet,
   ...workMessagesRoutes,
+  workDictationPost,
+  ...workVoiceCommentsRoutes,
   ...mentorshipFollowRoutes,
   ...workPlanRoutes,
   ...selfNoteSealedRoutes,
@@ -1327,6 +1393,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherSubmissionVersionRoutes,
   ...teacherConsultationMinutesRoutes,
   ...reportExclusionRoutes,
+  ...lti13Routes,
 ];
 
 /**

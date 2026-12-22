@@ -102,6 +102,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'declaration_question_event', '232-declaration-question.sql'),
     ('audit', 'declaration_required_event', '228-declaration-required.sql'),
     ('audit', 'isvu_grade_export_event', '345-isvu-grade-export.sql'),
+    ('audit', 'lti_score_event', '422-lti13-tool.sql'),
     ('audit', 'enrollment_code_event', '082-audit-enrollment-code-event.sql'),
     ('audit', 'faculty_rule_event', '105-faculty-rule-version.sql'),
     ('audit', 'infrastructure_permission_event', '334-infrastructure-permission.sql'),
@@ -128,6 +129,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('audit', 'work_interview_event', '222-work-interview-access.sql'),
     ('collaboration', 'comment', '050-collaboration-comment.sql'),
     ('collaboration', 'comment_template', '158-teacher-notes-access.sql'),
+    ('collaboration', 'comment_template_use', '427-comment-bank-sharing.sql'),
     ('collaboration', 'anonymous_grading_event', '420-anonymous-grading.sql'),
     ('collaboration', 'assessment_publication', '336-assessment-publication.sql'),
     ('collaboration', 'assessment_objection', '345-assessment-objection.sql'),
@@ -146,6 +148,8 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'direct_edit_setting_change', '200-teacher-direct-edit.sql'),
     ('collaboration', 'exercise_rubric_publication', '307-exercise-rubric-publication.sql'),
     ('collaboration', 'import_confirmation', '208-import-event.sql'),
+    ('collaboration', 'studio_import', '422-studio-import.sql'),
+    ('collaboration', 'studio_import_block', '422-studio-import.sql'),
     ('collaboration', 'import_event', '208-import-event.sql'),
     ('collaboration', 'import_file_facts_setting', '332-milestone-file-facts.sql'),
     ('collaboration', 'live_state', '051-collaboration-live-state.sql'),
@@ -187,6 +191,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'teacher_working_criterion', '165-teacher-working-criterion-access.sql'),
     ('collaboration', 'work_item_seen', '237-mentorship-self-note-overview.sql'),
     ('collaboration', 'work_message', '164-work-message-access.sql'),
+    ('collaboration', 'voice_comment', '419-voice-comment.sql'),
     ('collaboration', 'work_conclusion_draft', '356-work-conclusion.sql'),
     ('collaboration', 'work_conclusion_publication', '356-work-conclusion.sql'),
     ('collaboration', 'work_review', '201-comment-delay-bank.sql'),
@@ -210,6 +215,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'docx_v4_import_revision_link', '310-docx-v4-import-revision-link.sql'),
     ('evidence', 'chain_check', '319-evidence-owner-separation.sql'),
     ('evidence', 'document', '040-evidence-schema.sql'),
+    ('evidence', 'draft_trash', '427-draft-trash-work-deletion.sql'),
     ('evidence', 'document_checkpoint', '046-evidence-open-work.sql'),
     ('evidence', 'document_revision', '040-evidence-schema.sql'),
     ('evidence', 'domain', '040-evidence-schema.sql'),
@@ -266,6 +272,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('identity', 'ops_alarm', '128-ops-alarm.sql'),
     ('identity', 'ops_alarm_fault', '128-ops-alarm.sql'),
     ('identity', 'ops_incident', '336-ops-alarm-board.sql'),
+    ('identity', 'operator_aps_code', '427-operator-aps-code.sql'),
     ('identity', 'operator_problem_report', '360-operator-problem-report-inbox.sql'),
     ('identity', 'network_tool_run', '328-network-tools.sql'),
     ('identity', 'person_name', '084-person-name.sql'),
@@ -374,6 +381,9 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'peer_review_calibration_rating', '030-institution-access-matrix.sql'),
     ('institution', 'peer_review_usefulness', '030-institution-access-matrix.sql'),
     ('institution', 'isvu_grade_export', '345-isvu-grade-export.sql'),
+    ('institution', 'lti_launch', '422-lti13-tool.sql'),
+    ('institution', 'lti_account_link', '422-lti13-tool.sql'),
+    ('institution', 'lti_resource_link', '422-lti13-tool.sql'),
     ('institution', 'practice_entry', '030-institution-access-matrix.sql'),
     ('institution', 'practice_placement', '030-institution-access-matrix.sql'),
     ('institution', 'practice_signoff', '030-institution-access-matrix.sql'),
@@ -414,6 +424,8 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'research_attachment_version', '030-institution-access-matrix.sql'),
     ('institution', 'work_drawing', '030-institution-access-matrix.sql'),
     ('institution', 'work_drawing_version', '030-institution-access-matrix.sql'),
+    ('evidence', 'work_deletion_event', '427-draft-trash-work-deletion.sql'),
+    ('evidence', 'work_deletion_request', '427-draft-trash-work-deletion.sql'),
     ('evidence', 'work_drawing_record', '408-work-drawing.sql'),
     ('institution', 'work_grant', '030-institution-access-matrix.sql'),
     ('institution', 'work_interview', '030-institution-access-matrix.sql'),
@@ -474,7 +486,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 378, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 390, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

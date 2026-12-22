@@ -9,6 +9,7 @@ import { Value } from "@sinclair/typebox/value";
 import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
   createAssessmentPublication,
+  createCourseWorkGrades,
   createExerciseRubricPublication,
   createWorkGrade,
   createWorkRubric,
@@ -62,6 +63,8 @@ const READ_ASSESSMENT_BODY = bodyOf(READ_ASSESSMENT);
 const GRADE_HISTORY = ROUTES.find((route) => route.id === "teacher.work-grade.get")!;
 const PUT_GRADE = ROUTES.find((route) => route.id === "teacher.work-grade.put")!;
 const READ_GRADE = ROUTES.find((route) => route.id === "student.work-grade.get")!;
+const COURSE_GRADES = ROUTES.find((route) => route.id === "teacher.course-work-grades.get")!;
+const COURSE_GRADES_BODY = bodyOf(COURSE_GRADES);
 const GRADE_HISTORY_BODY = bodyOf(GRADE_HISTORY);
 const PUT_GRADE_BODY = bodyOf(PUT_GRADE);
 const READ_GRADE_BODY = bodyOf(READ_GRADE);
@@ -144,6 +147,7 @@ export function createWorkRubricRoutesFor(
   const publication = createExerciseRubricPublication(withActor);
   const assessment = createAssessmentPublication(withActor);
   const grade = createWorkGrade(withActor);
+  const courseGrades = createCourseWorkGrades(withActor);
   return [
     ...createWorkRubricAidRoutesFor({ withActor }),
     {
@@ -454,6 +458,21 @@ export function createWorkRubricRoutesFor(
         if (result.kind === "forbidden") return sendProblem(response, 404, "not_found");
         if (result.kind !== "ok" || !Value.Check(READ_GRADE_BODY, result.value)) {
           return unavailable(response, READ_GRADE.id, new Error("work grade unavailable"));
+        }
+        sendJson(response, 200, result.value);
+      },
+    },
+    // SRV-OCJENE-KOLEGIJ-POPIS: the working grades already written in one course; read only.
+    {
+      contract: COURSE_GRADES,
+      async handle(request, response, params) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        const result = await courseGrades(token, params?.courseId ?? "");
+        if (result.kind === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+        if (result.kind === "not_found") return sendProblem(response, 404, "not_found");
+        if (result.kind !== "ok" || !Value.Check(COURSE_GRADES_BODY, result.value)) {
+          return unavailable(response, COURSE_GRADES.id, new Error("course grades unavailable"));
         }
         sendJson(response, 200, result.value);
       },

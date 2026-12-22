@@ -16,3 +16,4 @@ export {
   type ImportSizeContext,
   type ImportSizeContextReader,
 } from "./size-context.ts";
+export { createStudioImports } from "./studio.ts";

@@ -25,6 +25,8 @@ export type AdminCourseInput = {
   readonly name: string;
   readonly academicYear: string;
   readonly aiPolicy: string;
+  /** One of the institution's AI levels (AI-RAZINE-KOLEGIJ-SRV); absent is NULL. */
+  readonly aiLevelKey?: string;
   readonly holderId: string;
   /** The course's first groups, distinct names as the route checked them; may be empty. */
   readonly groups: readonly string[];
@@ -84,7 +86,7 @@ export type AdminYearOpenings = {
 };
 
 const CREATE_SQL =
-  "SELECT institution.admin_create_course($1::text, $2::text, $3::text, $4::uuid) AS id";
+  "SELECT institution.admin_create_course($1::text, $2::text, $3::text, $4::uuid, $5::text) AS id";
 // The course's groups as they stand, then each group made (create_seminar_group
 // answers the same id for a name the course already has). Both allow the
 // administrator of the course's institution (require_group_manager,
@@ -215,7 +217,9 @@ async function confirmYear(
       continue;
     }
     const id = single(
-      (await tx.query(CREATE_SQL, [row.name, academicYear, row.aiPolicy, row.holderId])).rows,
+      // A course of the new year takes no level (AI-RAZINE-KOLEGIJ-SRV): it reads as the
+      // template level of its policy, as the preview shows only the policy.
+      (await tx.query(CREATE_SQL, [row.name, academicYear, row.aiPolicy, row.holderId, null])).rows,
       "id",
     );
     if (typeof id !== "string" || !UUID.test(id)) throw YEAR_MALFORMED;
@@ -227,7 +231,7 @@ async function confirmYear(
 
 export function createAdminCourses(withActor: WithActor): AdminCourses & AdminYearOpenings {
   return {
-    async createCourse(token, { name, academicYear, aiPolicy, holderId, groups }) {
+    async createCourse(token, { name, academicYear, aiPolicy, aiLevelKey, holderId, groups }) {
       const made: Group[] = [];
       const readId = (rows: unknown) => {
         const id = single(rows, "id");
@@ -237,7 +241,7 @@ export function createAdminCourses(withActor: WithActor): AdminCourses & AdminYe
         withActor,
         token,
         CREATE_SQL,
-        [name, academicYear, aiPolicy, holderId],
+        [name, academicYear, aiPolicy, holderId, aiLevelKey ?? null],
         readId,
         REFUSED,
         "admin_course_malformed",

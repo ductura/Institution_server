@@ -15,6 +15,9 @@ export function renderWorkOdt(input: WorkDocxInput): WorkOdt {
   const frozen = freezeWorkSnapshot(input);
   if (frozen.status === "unreadable") return frozen;
   const { snapshot } = frozen;
+  // Do not lose v5 formatting in a writer that currently supports at most v4.
+  if (snapshot.document.schemaVersion === 5)
+    return { status: "unreadable", reason: "body_invalid" };
   const model = buildExportModel(snapshot.document as CanonicalDocumentV4, input.labels);
   return {
     status: "rendered",

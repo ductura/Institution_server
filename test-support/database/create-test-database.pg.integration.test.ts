@@ -130,7 +130,21 @@ describe("a test that ends its own transaction", () => {
     const db = track(await openTestDatabase("probe", "postgres", {}, [probe]));
     await expect(db.exec(`SELECT 1; ${end}`)).rejects.toThrow(/ended its own transaction/u);
     await expect(openTestDatabase("probe", "postgres", {}, [probe])).rejects.toThrow(
-      /committed to it/u,
+      `test-support/database/create-test-database.pg.integration.test.ts: a test that ends its own transaction > fails (${end}), and the database is refused from then on`,
+    );
+  });
+
+  it("still refuses a legacy empty marker whose test is unknown", async () => {
+    await fresh();
+    const legacy = new pg.Client({ connectionString: url });
+    await legacy.connect();
+    try {
+      await legacy.query("CREATE TABLE public.ductura_test_committed ()");
+    } finally {
+      await legacy.end();
+    }
+    await expect(openTestDatabase("probe", "postgres", {}, [probe])).rejects.toThrow(
+      "probe: an earlier test committed to it; migrate a fresh database",
     );
   });
 

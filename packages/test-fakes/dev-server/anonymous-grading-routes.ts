@@ -2,8 +2,9 @@
 // (teacher.anonymous-grading.get, .put and .reveal.post). Off by default; the course teacher
 // (the holder or a teacher of the whole course) turns it on or off and reveals, a teacher of one
 // of its groups reads. The fake keeps no submissions or grades for this, so a change is always
-// allowed before a reveal and ungradedCount is 0; it does not mask the other fake reads. The
-// real rules are 20261226150000_anonymous_grading.sql.
+// allowed before a reveal and ungradedCount is 0; of the other fake reads only
+// teacher.course-work-grades.get leaves a hidden assignment out (hidesNames). The real rules are
+// 20261226150000_anonymous_grading.sql.
 import type { Handlers } from "./server.ts";
 import type { Account, Course, State } from "./state.ts";
 
@@ -38,6 +39,11 @@ function relationOf(state: State, account: Account, assignmentId: string) {
 }
 
 const OFF: Entry = { state: "off", changedAt: null, changedByName: null };
+
+/** Whether the names of an assignment are hidden now, for the reads that leave it out. */
+export function hidesNames(state: State, assignmentId: string): boolean {
+  return entriesOf(state).get(assignmentId)?.state === "hidden";
+}
 
 export const ANONYMOUS_GRADING_HANDLERS: Handlers = {
   "teacher.anonymous-grading.get": ({ state, account, params, query }) => {

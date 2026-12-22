@@ -11,6 +11,7 @@ import {
 } from "./institution-provisioning.ts";
 import { createOpenSession, type OpenSession } from "./open-session.ts";
 import { createConfirmWebAuthnSession, type ConfirmWebAuthnSession } from "./operator-session.ts";
+import type { LegalQuery } from "./institution-addendum/index.ts";
 import { createTotpAuth, type TotpAuth } from "./totp.ts";
 import { createRecordLoginStudyStatus, type RecordLoginStudyStatus } from "./study-status.ts";
 import { createMyAccessLogReader, type MyAccessLogReader } from "./my-access-log.ts";
@@ -158,6 +159,7 @@ export type {
   InstitutionProvisionInput,
   InstitutionProvisionOutcome,
   InstitutionSeats,
+  OperatorRefusalCause,
   ProvisionedInstitution,
   InstitutionOnboarding,
   OnboardingAction,
@@ -902,6 +904,7 @@ export {
 } from "./assignment-code-tests/index.ts";
 export {
   createAssessmentPublication,
+  createCourseWorkGrades,
   createExerciseRubricPublication,
   createWorkGrade,
   createWorkRubric,
@@ -1003,6 +1006,18 @@ export {
   type TeacherDeclaration,
   type TeacherDeclarationReader,
 } from "./teacher-declaration/index.ts";
+export {
+  createInstitutionAddendumStore,
+  createInstitutionAdminCheck,
+  type AddendumDeciderKind,
+  type AddendumInForce,
+  type AddendumLanguage,
+  type AddendumVersion,
+  type InstitutionAddendumStore,
+  type InstitutionAdminAnswer,
+  type InstitutionAdminCheck,
+  type LegalQuery,
+} from "./institution-addendum/index.ts";
 export {
   createLegalHolds,
   type LegalHold,
@@ -1327,6 +1342,19 @@ export {
   type ReportExclusionRecord,
   type ReportExclusions,
 } from "./report-exclusions/index.ts";
+// LTI13-SRV: the LTI 1.3 tool: launches, account and resource links, scores, members.
+export {
+  createLti13Store,
+  type Lti13Attempt,
+  type Lti13Claim,
+  type Lti13DeepLinkTarget,
+  type Lti13LaunchClaims,
+  type Lti13Link,
+  type Lti13MembersTarget,
+  type Lti13ScoreOutcome,
+  type Lti13ScoreTarget,
+  type Lti13Store,
+} from "./lti13/index.ts";
 export {
   createAiTransfers,
   type AiTransferCreated,
@@ -1691,6 +1719,14 @@ export const metricSampleStore = Object.freeze({
 });
 
 /**
+ * ARH-D3: the legal database (LEGAL_DATABASE_URL), for the institution's legal
+ * addendum. The pool opens on first use; without the variable, or after
+ * closePools, the query rejects and the route answers 503.
+ */
+export const legalQuery: LegalQuery = async (text, values) =>
+  registry.pool("legal").query(text, values);
+
+/**
  * The operator's read of the logs database (DAN-843-2): public.operator_log
  * over LOGS_READER_DATABASE_URL, a login of ductus_logs_reader, never over the
  * writer's LOGS_DATABASE_URL. Without the variable, or after closePools, the
@@ -1752,6 +1788,15 @@ export {
   createCommentsPublishOnWorks,
   type CommentsPublishOnWorks,
 } from "./comment-delay/index.ts";
+export {
+  createVoiceComments,
+  type VoiceCommentAudio,
+  type VoiceCommentList,
+  type VoiceCommentRecord,
+  type VoiceCommentRecording,
+  type VoiceCommentRefusal,
+  type VoiceComments,
+} from "./voice-comments/index.ts";
 export {
   createWorkMessages,
   type WorkMessage,
@@ -2080,3 +2125,4 @@ export {
 } from "../domain/index.ts";
 // IDE-F3-SRV-PREDAJA-BLOK: the pure word-range rule, for the HTTP adapter (http may not import domain).
 export { unmetWordRange, type UnmetWordRule } from "../domain/index.ts";
+export { createStudioImports } from "./import/index.ts";

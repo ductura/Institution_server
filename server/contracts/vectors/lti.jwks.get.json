@@ -1,0 +1,43 @@
+{
+  "route": "lti.jwks.get",
+  "vectors": [
+    {
+      "name": "keys",
+      "kind": "success",
+      "request": {},
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "keys": [
+            {
+              "kty": "RSA",
+              "n": "izmisljeni-modul-kljuca-0001",
+              "e": "AQAB",
+              "kid": "izmisljeni-kljuc-0001",
+              "alg": "RS256",
+              "use": "sig"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {},
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000422001"
+        }
+      }
+    }
+  ]
+}

@@ -64,7 +64,7 @@ describe("the production build", () => {
   it("reaches no test-only package or workspace link through the lockfile", () => {
     const closure = productionClosure(LOCK);
     expect(closure).toContain("pg@8.23.1");
-    expect(closure).toContain("@smithy/types@4.20.0"); // through @aws-sdk/client-kms
+    expect(closure).toContain("@smithy/types@4.21.0"); // through @aws-sdk/client-kms
     expect(closure.length).toBeGreaterThan(Object.keys(MANIFEST.dependencies ?? {}).length);
     expect(forbidden(closure)).toEqual([]);
   });

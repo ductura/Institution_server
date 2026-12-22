@@ -30,3 +30,4 @@ export { readTex, type TexRead } from "./tex/index.ts";
 export type { BuildOptions, TextImportRead } from "./text/index.ts";
 // UVOZ-VECI-PROJEKTNI-SRV: size limits per faculty and work type.
 export * from "./size-limits/index.ts";
+export { inspectStudio } from "./studio.ts";
