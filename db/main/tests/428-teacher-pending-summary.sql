@@ -6,6 +6,9 @@
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
+SET CONSTRAINTS institution.assignment_current_version_institution_fkey DEFERRED;
+\ir fixtures/mentorship.inc
+SET CONSTRAINTS institution.assignment_current_version_institution_fkey IMMEDIATE;
 SELECT no_plan();
 
 -- 1. Catalogue: definers; the helpers are not the web role's, the three reads are.
@@ -47,7 +50,7 @@ SELECT is(pg_temp.ask('ana', $$ SELECT sender_role FROM collaboration.create_wor
 SELECT is(pg_temp.ask('vesna', $$ SELECT count(*) FROM app.teacher_pending_questions() $$), '1',
   'it waits again');
 
--- 4. A submitted work waits until its grade is published.
+-- 4. A submitted work waits, also with a grade the student does not see yet.
 CREATE TEMP TABLE due AS
 SELECT due_at AS z1_due FROM institution.assignment_version
  WHERE assignment_id = pg_temp.id('z1') AND version_no = 2;
@@ -99,6 +102,134 @@ SELECT is(pg_temp.names(), 'Ana,Ana,Ana', 'the names are there while grading is 
 INSERT INTO collaboration.anonymous_grading_event (institution_id, assignment_id, kind, actor_id)
 VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), 'enabled', pg_temp.id('vesna'));
 SELECT is(pg_temp.names(), '-,-,-', 'and are gone while it is');
+
+-- 7. One submission of a student's work: requested an hour ago, against the deadline of the
+-- current version of the assignment. A first attempt also makes the document.
+CREATE FUNCTION pg_temp.submit(p_document text, p_assignment text, p_student text, p_attempt integer DEFAULT 1)
+RETURNS void LANGUAGE plpgsql AS $$
+DECLARE
+  v_version integer;
+  v_due timestamptz;
+  v_request uuid := gen_random_uuid();
+BEGIN
+  SELECT v.version_no, v.due_at INTO STRICT v_version, v_due
+    FROM institution.assignment a
+    JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version
+   WHERE a.id = pg_temp.id(p_assignment);
+  SET CONSTRAINTS ALL DEFERRED;
+  IF p_attempt = 1 THEN
+    INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
+    VALUES ('project-' || p_document, pg_temp.id('fak_a'), pg_temp.id(p_assignment), pg_temp.id(p_student));
+    INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+    VALUES (p_document, pg_temp.id('fak_a'), 'project-' || p_document, pg_temp.id(p_student), pg_temp.h('d'));
+    INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
+    VALUES (p_document, pg_temp.id('fak_a'), 0, NULL, pg_temp.id(p_student), pg_temp.h('d')),
+           (p_document, pg_temp.id('fak_a'), 1, 0, pg_temp.id(p_student), pg_temp.h('e'));
+  END IF;
+  INSERT INTO evidence.submission_request (
+    id, institution_id, assignment_id, assignment_version, project_id, document_id, principal_id,
+    revision, content_hash, requested_at, attempt)
+  VALUES (v_request, pg_temp.id('fak_a'), pg_temp.id(p_assignment), v_version, 'project-' || p_document,
+          p_document, pg_temp.id(p_student), 1, pg_temp.h('e'), now() - interval '1 hour', p_attempt);
+  INSERT INTO evidence.submission (
+    submission_request_id, institution_id, principal_id, assignment_id, assignment_version, revision,
+    artifact_hash, requested_at, due_at, recorded_at)
+  VALUES (v_request, pg_temp.id('fak_a'), pg_temp.id(p_student), pg_temp.id(p_assignment), v_version, 1,
+          pg_temp.h('e'), now() - interval '1 hour', v_due, now() - interval '59 minutes');
+  SET CONSTRAINTS ALL IMMEDIATE;
+END
+$$;
+CREATE FUNCTION pg_temp.works(p_actor text) RETURNS text LANGUAGE sql AS $f$
+  SELECT pg_temp.ask(p_actor, $$ SELECT coalesce(string_agg(document_id, ',' ORDER BY document_id), '-')
+    FROM app.teacher_pending_works() $$)
+$f$;
+CREATE FUNCTION pg_temp.questions(p_actor text) RETURNS text LANGUAGE sql AS $f$
+  SELECT pg_temp.ask(p_actor, $$ SELECT coalesce(string_agg(document_id, ',' ORDER BY document_id), '-')
+    FROM app.teacher_pending_questions() $$)
+$f$;
+
+-- 8. A leader of a seminar group reads the works and questions of the group only: Marko leads the
+-- group of Ana; Dora studies in the same course outside it.
+SELECT pg_temp.submit('doc-dora', 'z1', 'dora');
+SELECT is(pg_temp.ask('dora', $$ SELECT sender_role FROM collaboration.create_work_message('doc-dora', 'Izmišljeno pitanje izvan grupe?') $$),
+  'student', 'Dora asks');
+INSERT INTO ref VALUES ('ga', pg_temp.ask('vesna', $$ SELECT institution.create_seminar_group({k1}, 'Grupa A') $$));
+SELECT is(pg_temp.ask('vesna', $$ SELECT count(*) FROM institution.assign_group_student({ga}, {ana}) $$), '1',
+  'fixture: Ana is in the group');
+SELECT is(pg_temp.works('marko') || ' ' || pg_temp.questions('marko'), '- -', 'before he leads it, Marko reads nothing');
+SELECT is(pg_temp.ask('vesna', $$ SELECT count(*) FROM institution.assign_group_teacher({ga}, {marko}) $$), '1',
+  'fixture: Marko leads the group');
+SELECT is(pg_temp.works('marko'), 'doc-a', 'the group leader reads the work of the group, not of Dora');
+SELECT is(pg_temp.questions('marko'), 'doc-a', 'and the question of the group, not of Dora');
+SELECT is(pg_temp.ask('marko', $$ SELECT count(*) FROM institution.teacher_pending_deadline_requests() $$), '0',
+  'the deadline requests stay with the teacher of the course');
+SELECT is(pg_temp.works('vesna') || ' ' || pg_temp.questions('vesna'), 'doc-a,doc-dora doc-a,doc-dora',
+  'the teacher of the course reads both');
+
+-- 9. A published grade takes the work off the list; the other work still waits.
+WITH shown AS (
+  INSERT INTO collaboration.assessment_publication (institution_id, document_id, assignment_id, owner_id, author_id, rubric_version, selected_levels, feedback)
+  VALUES (pg_temp.id('fak_a'), 'doc-a', pg_temp.id('z1'), pg_temp.id('ana'), pg_temp.id('vesna'), 1, '[]', 'Izmišljeno obrazloženje.')
+  RETURNING id)
+INSERT INTO collaboration.work_grade (institution_id, document_id, assignment_id, owner_id, author_id, grade, published, assessment_publication_id)
+SELECT pg_temp.id('fak_a'), 'doc-a', pg_temp.id('z1'), pg_temp.id('ana'), pg_temp.id('vesna'), '4', true, id FROM shown;
+SELECT is(pg_temp.works('vesna'), 'doc-dora', 'a work with a published grade no longer waits');
+SELECT is(pg_temp.works('marko'), '-', 'nor for the group leader');
+
+-- 10. A withdrawn submission does not wait, the next one does, and a returned one does not.
+INSERT INTO evidence.signing_key
+  (key_id, key_version, evidence_domain_id, institution_id, purpose, algorithm, key_base64url, valid_from)
+VALUES ('key-a', '1', '00000000-0000-4000-8000-0000000000d1', pg_temp.id('fak_a'), 'receipt', 'Ed25519',
+  'MCowBQYDK2VwAyEA' || translate(rtrim(encode(decode(repeat('11', 32), 'hex'), 'base64'), '='), '+/', '-_'),
+  date_trunc('minute', now()) - interval '1 day');
+INSERT INTO evidence.submission_withdrawal (
+  id, submission_id, institution_id, principal_id, assignment_id, withdrawn_at, due_at, key_id, key_version,
+  signed_at, receipt_payload, payload_digest_sha256)
+SELECT gen_random_uuid(), s.id, s.institution_id, s.principal_id, s.assignment_id, now(), s.due_at, 'key-a', '1',
+       now(), '{}', pg_temp.sha('{}')
+  FROM evidence.submission s WHERE s.principal_id = pg_temp.id('dora');
+SELECT is(pg_temp.works('vesna'), '-', 'a withdrawn work does not wait');
+SELECT pg_temp.submit('doc-dora', 'z1', 'dora', 2);
+SELECT is(pg_temp.works('vesna'), 'doc-dora', 'submitted again, it waits once');
+INSERT INTO evidence.submission_return (submission_id, institution_id, principal_id, assignment_id, document_id, returned_by, comment)
+SELECT s.id, s.institution_id, s.principal_id, s.assignment_id, 'doc-dora', pg_temp.id('vesna'), 'Izmišljena napomena.'
+  FROM evidence.submission s JOIN evidence.submission_request q ON q.id = s.submission_request_id
+ WHERE s.principal_id = pg_temp.id('dora') AND q.attempt = 2;
+SELECT is(pg_temp.works('vesna'), '-', 'a work returned for revision does not wait');
+
+-- 11. A practice is not graded, so its submitted work does not wait; a graded assignment beside it does.
+SET CONSTRAINTS institution.assignment_current_version_institution_fkey DEFERRED;
+INSERT INTO ref VALUES ('zp', '00000000-0000-4000-8000-000000428a01'), ('zg', '00000000-0000-4000-8000-000000428a02');
+INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by, is_practice)
+SELECT pg_temp.id(a.name), pg_temp.id('k1'), pg_temp.id('fak_a'), 1, pg_temp.id('vesna'), a.practice
+  FROM (VALUES ('zp', true), ('zg', false)) AS a (name, practice);
+INSERT INTO institution.assignment_version (
+  assignment_id, version_no, title, instructions, work_type, opens_at, due_at, ai_policy, ai_purposes,
+  evidence_profile, import_allowed, created_by)
+SELECT pg_temp.id(n), 1, upper(n), 'Upute za izmišljeni zadatak.', 'essay', now(), now() + interval '30 days',
+       'prohibited', '{}', 'basic', false, pg_temp.id('vesna')
+  FROM unnest(ARRAY['zp', 'zg']) AS n;
+SET CONSTRAINTS institution.assignment_current_version_institution_fkey IMMEDIATE;
+SELECT pg_temp.submit('doc-practice', 'zp', 'dora');
+SELECT pg_temp.submit('doc-graded', 'zg', 'dora');
+SELECT is(pg_temp.works('vesna'), 'doc-graded', 'the practice does not wait, the graded work does');
+
+-- 12. A mentor reads the work and question of the own mentorship; submitted after the deadline it is late.
+INSERT INTO institution.assignment_version (
+  assignment_id, version_no, title, instructions, work_type, opens_at, due_at, ai_policy, ai_purposes,
+  evidence_profile, import_allowed, created_by)
+VALUES (pg_temp.id('zm1'), 2, 'ZM1', 'Upute za izmišljeni mentorski rad.', 'master_thesis', now() - interval '2 days',
+        now() - interval '1 day', 'partially_allowed', '{proofreading}', 'extended', false, pg_temp.id('marko'));
+UPDATE institution.assignment SET current_version = 2 WHERE id = pg_temp.id('zm1');
+SELECT pg_temp.submit('doc-thesis', 'zm1', 'ana');
+SELECT is(pg_temp.ask('ana', $$ SELECT sender_role FROM collaboration.create_work_message('doc-thesis', 'Izmišljeno pitanje mentoru?') $$),
+  'student', 'Ana asks her mentor');
+SELECT is(pg_temp.ask('marko', $$ SELECT string_agg(document_id || ':' || after_deadline, ',') FROM app.teacher_pending_works() $$),
+  'doc-thesis:true', 'the mentor reads the thesis, submitted after its deadline');
+SELECT is(pg_temp.questions('marko'), 'doc-a,doc-thesis', 'and its question, beside the one of the group');
+SELECT is(pg_temp.works('vesna'), 'doc-graded', 'a teacher who does not mentor it reads no thesis');
+UPDATE institution.mentorship SET ended_at = now() WHERE id = pg_temp.id('ms1');
+SELECT is(pg_temp.works('marko'), '-', 'an ended mentorship gives nothing');
 
 SELECT * FROM finish();
 ROLLBACK;

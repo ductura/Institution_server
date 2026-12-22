@@ -2199,7 +2199,7 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
-  // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
+  // NTE-PLO-1-SRV: what waits for a teacher and mentor.
   "teacher.pending-summary.get": {
     method: "GET",
     path: "/api/v1/teacher/pending-summary",
@@ -2207,6 +2207,7 @@ const SESSION_ROUTES = {
     // The live actor of this test is no teacher, as for the calendar below.
     live: 403,
   },
+  // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
   "teacher.deadline-calendar.get": {
     method: "GET",
     path: "/api/v1/teacher/deadline-calendar?from=2027-01-01&to=2027-01-31",
