@@ -366,7 +366,17 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     fn: "collaboration.guard_shown_comment",
     why: "no_content",
     note: "locks and checks the revision and hash before a comment write; returns true or refuses, never content",
-    callers: ["server/http/collaboration-comments/store.ts"],
+    callers: [
+      "server/http/collaboration-comments/placed.ts",
+      "server/http/collaboration-comments/store.ts",
+    ],
+  },
+  // ED-OGL-18-MJESTO-SRV: a comment on the title or a whole node (20261227280000).
+  {
+    fn: "collaboration.create_placed_comment",
+    why: "no_content",
+    note: "publishes the teacher's comment on the work title or a whole node; returns only the new thread id, never the text",
+    callers: ["server/http/collaboration-comments/placed.ts"],
   },
   {
     fn: "collaboration.create_typed_comment",
