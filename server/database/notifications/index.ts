@@ -254,13 +254,18 @@ export type InstitutionAnnouncementAudience =
 export type InstitutionAnnouncementDraft = InstitutionAnnouncementAudience & {
   readonly title: string;
   readonly body: string;
+  /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+  readonly requestKey?: string;
 };
 export type InstitutionAnnouncementPosted =
   | {
       readonly status: "sent";
       readonly announcementId: string;
       readonly recipientCount: number;
-      /** The accounts told, for the server's e-mail only; never sent to the client. */
+      /**
+       * The accounts told, for the server's e-mail only; never sent to the client. Empty for a
+       * repeated request (requestKey): those accounts had their e-mail the first time.
+       */
       readonly recipientIds: readonly string[];
       readonly createdAt: string;
     }
@@ -274,6 +279,8 @@ const POST_REFUSALS = new Map<
   ["ZD403", "forbidden"],
   ["ZD404", "not_found"],
   ["ZD422", "invalid_input"],
+  // Only the request key with other content; the route declares no 409.
+  ["ZD409", "invalid_input"],
 ]);
 
 type PostedRow = {
@@ -284,7 +291,7 @@ type PostedRow = {
 };
 
 /** The one row of post_institution_announcement, checked; anything else is thrown. */
-function postedOf(rows: readonly PostedRow[]): InstitutionAnnouncementPosted {
+function postedOf(rows: readonly PostedRow[], keyed: boolean): InstitutionAnnouncementPosted {
   const row = rows.length === 1 ? rows[0] : undefined;
   if (
     row === undefined ||
@@ -292,7 +299,7 @@ function postedOf(rows: readonly PostedRow[]): InstitutionAnnouncementPosted {
     !Number.isSafeInteger(row.recipientCount) ||
     (row.recipientCount as number) < 1 ||
     !Array.isArray(row.recipientIds) ||
-    row.recipientIds.length !== row.recipientCount ||
+    !(row.recipientIds.length === row.recipientCount || (keyed && row.recipientIds.length === 0)) ||
     !row.recipientIds.every((id) => typeof id === "string") ||
     !(row.createdAt instanceof Date) ||
     !Number.isFinite(row.createdAt.getTime())
@@ -618,20 +625,26 @@ export function createNotifications(withActor: WithActor) {
     ): Promise<InstitutionAnnouncementPosted> => {
       try {
         const rows = await withActor(token, async (tx) => {
+          const keyed = draft.requestKey !== undefined;
           const result = await tx.query<PostedRow>(
             `SELECT id, recipient_count AS "recipientCount", recipient_ids AS "recipientIds",
                     created_at AS "createdAt"
-               FROM institution.post_institution_announcement($1, $2, $3::uuid, $4, $5)`,
+               FROM institution.${
+                 keyed
+                   ? "post_institution_announcement_with_key($6::uuid, $1, $2, $3::uuid, $4, $5)"
+                   : "post_institution_announcement($1, $2, $3::uuid, $4, $5)"
+               }`,
             [
               draft.audience,
               draft.audience === "study_year" ? draft.studyYear : null,
               draft.audience === "course" ? draft.courseId : null,
               draft.title,
               draft.body,
+              ...(keyed ? [draft.requestKey] : []),
             ],
           );
           // Checked inside the transaction: an answer outside the shape rolls the post back.
-          return postedOf(result.rows);
+          return postedOf(result.rows, keyed);
         });
         return rows;
       } catch (error) {

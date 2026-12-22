@@ -4,6 +4,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
 import { WorkId } from "./versions.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 
 export const NOTIFICATIONS_PAGE_SIZE = 50;
 export const NotificationId = Type.String({
@@ -316,6 +317,7 @@ const AnnouncementText = (maxLength: number) =>
 const announcementText = {
   title: AnnouncementText(INSTITUTION_ANNOUNCEMENT_TITLE_MAX),
   body: AnnouncementText(INSTITUTION_ANNOUNCEMENT_BODY_MAX),
+  requestKey: RequestKeyWithoutConflict,
 };
 /** Who is told: every teacher, every student, the students of one year or of one course. */
 export const InstitutionAnnouncementInput = Type.Union([

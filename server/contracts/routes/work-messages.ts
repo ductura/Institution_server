@@ -3,6 +3,7 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 
 // SRV-1106 (Val 11, Ductus#2051; INVENTAR-editor E§3.5 mentor2 "Poruke", PO-22):
 // the short messages next to a work. One conversation per work: its student and
@@ -73,7 +74,7 @@ export const workMessagesPost = defineRoute({
     params: closed({ documentId: WorkId }),
     contentType: "application/json",
     maxBodyBytes: 4 * 1024,
-    body: closed({ text: MessageText }),
+    body: closed({ text: MessageText, requestKey: RequestKeyWithoutConflict }),
   },
   responses: [{ status: 201, description: "the stored message", body: Message }],
   errors: [

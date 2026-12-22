@@ -47,14 +47,19 @@ const REFUSALS = new Map<string, readonly [number, string]>([
   ["invalid_input", [422, "invalid_input"]],
 ]);
 
-type Input =
+type Input = { requestKey?: string } & (
   | { audience: "teachers" | "students"; title: string; body: string }
   | { audience: "study_year"; studyYear: number; title: string; body: string }
-  | { audience: "course"; courseId: string; title: string; body: string };
+  | { audience: "course"; courseId: string; title: string; body: string }
+);
 
 /** The draft, built from named fields of a body the contract accepted. */
 function draftOf(input: Input): InstitutionAnnouncementDraft {
-  const text = { title: input.title, body: input.body };
+  const text = {
+    title: input.title,
+    body: input.body,
+    ...(input.requestKey === undefined ? {} : { requestKey: input.requestKey.toLowerCase() }),
+  };
   switch (input.audience) {
     case "study_year":
       return { audience: "study_year", studyYear: input.studyYear, ...text };
@@ -90,7 +95,8 @@ export function createInstitutionAnnouncementRoutes(
     draft: InstitutionAnnouncementDraft,
     requestId: string,
   ) {
-    if (options.addressBook === null) return 0;
+    // Nobody to tell: a repeated request, whose e-mail went out the first time.
+    if (options.addressBook === null || recipientIds.length === 0) return 0;
     try {
       const addresses = await options.addressBook(recipientIds);
       return await sendAnnouncementEmail(options.email, addresses, {

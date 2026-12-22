@@ -15,6 +15,7 @@ const ORIGIN = "https://ductura.example.invalid";
 const COOKIE = `__Host-ductus_session=${"A".repeat(43)}`;
 const COURSE = "00000000-0000-4000-8000-0000000357C1";
 const ANNOUNCEMENT = "00000000-0000-4000-8000-000003574101";
+const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
 const ANA = "00000000-0000-4000-8000-000000000104";
 const DORA = "00000000-0000-4000-8000-000000000105";
 const AT = "2026-12-13T09:30:00.000Z";
@@ -111,6 +112,29 @@ describe("notifications.institution-announcements.post", () => {
       { audience: "study_year", studyYear: 2, title: "G", body: "T" },
       { audience: "course", courseId: COURSE.toLowerCase(), title: "K", body: "T" },
     ]);
+  });
+
+  it("ARH-S9b: passes the request key lowercased; a malformed one is 422 before the port", async () => {
+    postPort.mockResolvedValue(SENT);
+    const url = await start();
+    await send(url, JSON.stringify({ ...STUDENTS, requestKey: KEY }));
+    expect(postPort).toHaveBeenCalledWith("A".repeat(43), {
+      ...STUDENTS,
+      requestKey: KEY.toLowerCase(),
+    });
+    postPort.mockClear();
+    const bad = await send(url, JSON.stringify({ ...STUDENTS, requestKey: "nije-uuid" }));
+    expect(bad.status).toBe(422);
+    expect(postPort).not.toHaveBeenCalled();
+  });
+
+  it("ARH-S9b: a repeated request sends no e-mail and asks no address", async () => {
+    postPort.mockResolvedValue({ ...SENT, recipientIds: [] });
+    const addressBook = vi.fn<AddressBook>();
+    const url = await start({ transport: createFakeEmailTransport(), addressBook });
+    const response = await send(url, JSON.stringify({ ...STUDENTS, requestKey: KEY }));
+    expect(await response.json()).toMatchObject({ recipientCount: 2, emailSentCount: 0 });
+    expect(addressBook).not.toHaveBeenCalled();
   });
 
   it("e-mails each address the address book has, through the fake transport", async () => {
