@@ -19,7 +19,7 @@ ADM-KOR-1-SRV: popis korisnika ustanove za potvrđenog administratora te ustanov
 - `name` je obavezan: do 100 znakova, bez kontrolnih znakova, s barem dva znaka osim razmaka i dijakritičkih oznaka. Svaka upisana riječ mora biti dio imena ili prezimena, bilo kojim redom. Tekst je doslovan (`%` i `_` nisu zamjenski znakovi), a velika slova i dijakritici se ne razlikuju.
 - `role` i `state` sužavaju kao kod popisa. `appointable=true` izostavlja one koje bi imenovanje svakako odbilo: osobu koja je otišla i administratora koji pita.
 - Odgovor je jedna lista od najviše 100 osoba, a `more` kaže da ih odgovara još. Stranica nema: tko traži, dopuni ime.
-- `sameName` označuje osobu čije puno ime nosi još netko u ustanovi, a `sameNameAndRoles` da ih ne razlikuju ni uloge i stanje. Oznake gledaju cijelu ustanovu, i kad je imenjak izvan filtra ili popisa.
+- `sameName` označuje osobu čije puno ime nosi još netko koga je našla ista pretraga, a `sameNameAndRoles` da taj imenjak ima i iste uloge. Broje se samo osobe koje odgovaraju istom imenu i istim filtrima, i one izvan prvih 100; imenjaka kojeg je filtar izostavio oznaka ne pokazuje.
 - Osoba bez poznatog imena ne može se naći pretragom; vidi se samo u popisu.
 
 Tvornica `createInstitutionUsersRoutesFor(main, options)` vraća obje rute; `server/server.ts` ih montira.

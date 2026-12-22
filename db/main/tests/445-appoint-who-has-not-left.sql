@@ -48,8 +48,8 @@ $$;
 -- 1. The helper is nobody's to call but its owner's.
 SELECT ok(NOT p.prosecdef AND 'search_path=""' = ANY(p.proconfig) AND pg_get_userbyid(p.proowner) = 'ductus_identity',
           'has_left: invoker, empty path, owned by the identity owner')
-  FROM pg_proc p WHERE p.oid = 'institution.has_left(uuid,uuid)'::regprocedure;
-SELECT ok(NOT has_function_privilege(r, 'institution.has_left(uuid,uuid)', 'EXECUTE'), r || ' cannot call has_left')
+  FROM pg_proc p WHERE p.oid = 'institution.has_left(uuid)'::regprocedure;
+SELECT ok(NOT has_function_privilege(r, 'institution.has_left(uuid)', 'EXECUTE'), r || ' cannot call has_left')
   FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_evidence', 'public']) r;
 
 -- 2. Nobody has left yet: all are appointed as before.

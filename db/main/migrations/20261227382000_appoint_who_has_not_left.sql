@@ -2,7 +2,9 @@
 -- Someone who left the institution is not appointed again by these two functions until they hold
 -- a role again.
 --
---   institution.has_left(institution, user)    an offboarding is recorded and since then there is
+--   institution.has_left(user)                 in the caller's own institution, which comes from the
+--                                              session and is never a parameter (test 033, check
+--                                              18): an offboarding is recorded and since then there is
 --                                              no role in force, no role request waiting, no
 --                                              network engineer appointment and no open student
 --                                              membership
@@ -21,25 +23,26 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA institution, identity TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
-CREATE FUNCTION institution.has_left(p_institution_id uuid, p_user_id uuid) RETURNS boolean
+CREATE FUNCTION institution.has_left(p_user_id uuid) RETURNS boolean
 LANGUAGE sql STABLE SECURITY INVOKER SET search_path = '' AS $$
+  WITH own AS MATERIALIZED (SELECT actor.institution_id FROM institution.require_actor() AS actor)
   SELECT EXISTS (
       SELECT 1 FROM institution.person_offboarding o
-       WHERE o.institution_id = p_institution_id AND o.user_id = p_user_id)
+       WHERE o.institution_id = (SELECT own.institution_id FROM own) AND o.user_id = p_user_id)
     AND NOT EXISTS (
       SELECT 1 FROM institution.institution_role r
-       WHERE r.institution_id = p_institution_id AND r.user_id = p_user_id
+       WHERE r.institution_id = (SELECT own.institution_id FROM own) AND r.user_id = p_user_id
          AND (institution.role_in_force(r)
               OR (r.confirmed_at IS NULL AND r.revoked_at IS NULL)))
     AND NOT EXISTS (
       SELECT 1 FROM identity.network_engineer_appointment e
-       WHERE e.institution_id = p_institution_id AND e.user_id = p_user_id AND e.revoked_at IS NULL)
+       WHERE e.institution_id = (SELECT own.institution_id FROM own) AND e.user_id = p_user_id AND e.revoked_at IS NULL)
     AND NOT EXISTS (
       SELECT 1 FROM institution.course_member m
-       WHERE m.institution_id = p_institution_id AND m.user_id = p_user_id
+       WHERE m.institution_id = (SELECT own.institution_id FROM own) AND m.user_id = p_user_id
          AND m.role = 'student' AND m.member_to IS NULL)
 $$;
-REVOKE ALL ON FUNCTION institution.has_left(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION institution.has_left(uuid) FROM PUBLIC;
 
 CREATE OR REPLACE FUNCTION institution.admin_appoint_admin(p_user_id uuid)
  RETURNS boolean
@@ -76,7 +79,7 @@ BEGIN
        WHERE u.id = p_user_id AND u.institution_id = actor.institution_id
        FOR SHARE
      )
-     OR institution.has_left(actor.institution_id, p_user_id) THEN
+     OR institution.has_left(p_user_id) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
   UPDATE institution.institution_role r SET revoked_at = now()
@@ -136,7 +139,7 @@ BEGIN
        WHERE u.id = p_user_id AND u.institution_id = actor.institution_id
        FOR SHARE
      )
-     OR institution.has_left(actor.institution_id, p_user_id) THEN
+     OR institution.has_left(p_user_id) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
   WITH appointed AS (
@@ -256,7 +259,7 @@ BEGIN
 END
 $function$;
 
-DROP FUNCTION institution.has_left(uuid, uuid);
+DROP FUNCTION institution.has_left(uuid);
 
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;

@@ -807,7 +807,7 @@ SELECT bag_eq(
     'refuse_acknowledgment_change()',
     'notice_acknowledgment_binding_fill()',
     'has_acknowledged_current(p_assignment_id uuid) definer app',
-    'has_left(p_institution_id uuid, p_user_id uuid)',
+    'has_left(p_user_id uuid)',
     'folded_name(p_value text)',
     'list_teacher_courses() app',
     'actor_mentorship_role(p_mentorship_id uuid) definer app',

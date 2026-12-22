@@ -124,7 +124,7 @@ BEGIN
        AND NOT EXISTS (SELECT 1 FROM unnest(v_words) AS w (word) WHERE strpos(n.folded, w.word) = 0)
        -- Asked only about a person in the state left with a recorded departure; nobody else can have left.
        AND NOT (p_appointable AND (n.id = v_actor.user_id
-                OR (n.state = 'left' AND n.offboarded AND institution.has_left(v_actor.institution_id, n.id))))
+                OR (n.state = 'left' AND n.offboarded AND institution.has_left(n.id))))
   )
   SELECT m.id, m.given_name, m.family_name, m.roles, m.state,
          count(*) OVER (PARTITION BY m.folded) > 1,
