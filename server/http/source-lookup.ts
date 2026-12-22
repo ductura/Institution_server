@@ -1,9 +1,14 @@
+import type { TSchema } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 
-import { sourceLookupPost } from "../contracts/index.ts";
+import { sourceLookupPost, sourceLookupUrlPost } from "../contracts/index.ts";
 import { createMyAccountReader } from "../database/index.ts";
 import { liveSessionTokenFromCookie } from "../session/index.ts";
-import { createSourceLookup, parseSourceIdentifier } from "../source-lookup/index.ts";
+import {
+  createSourceLookup,
+  parseSourceIdentifier,
+  type SourceIdentifier,
+} from "../source-lookup/index.ts";
 import { CROSSREF_GATE } from "./crossref-gate.ts";
 
 import type { Databases } from "./databases.ts";
@@ -16,11 +21,12 @@ import { refuse } from "./security-headers.ts";
 const BODY_TIMEOUT_MS = 5000;
 const CONTACT = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/u;
 
-export function createSourceLookupRouteFor(
+/** The lookup by DOI or ISBN and the lookup by web address; they share one catalogue client. */
+export function createSourceLookupRoutesFor(
   main: Pick<Databases["main"], "withActor">,
   env: NodeJS.ProcessEnv,
   fetcher: typeof fetch = fetch,
-): Route {
+): Route[] {
   // D-201, D-232: only the local fake identity can use these catalogues until DPIA.
   const contact = env.SOURCE_LOOKUP_CONTACT;
   const enabled =
@@ -33,8 +39,12 @@ export function createSourceLookupRouteFor(
     ? createSourceLookup(contact, { fetcher, crossrefGate: CROSSREF_GATE })
     : undefined;
   const readAccount = createMyAccountReader(main.withActor);
-  return {
-    contract: sourceLookupPost,
+  const route = <T>(
+    contract: Route["contract"],
+    schema: TSchema,
+    identify: (body: T) => SourceIdentifier | null,
+  ): Route => ({
+    contract,
     async handle(request, response) {
       const token = liveSessionTokenFromCookie(request.headers.cookie);
       if (token === undefined) return refuse(response, 401, "unauthorized");
@@ -45,13 +55,13 @@ export function createSourceLookupRouteFor(
       ) {
         return refuse(response, 415, "unsupported_media_type");
       }
-      const { body, maxBodyBytes } = sourceLookupPost.request;
+      const { maxBodyBytes } = sourceLookupPost.request;
       const raw = await readBodyWithLimit(request, maxBodyBytes, BODY_TIMEOUT_MS);
       if (!raw.ok) return refuse(response, raw.status, raw.reason);
       const parsed = parseJson(raw.bytes);
       if (!parsed.ok) return sendProblem(response, 400, "invalid_json");
-      if (!Value.Check(body, parsed.value)) return sendProblem(response, 422, "invalid_input");
-      const identifier = parseSourceIdentifier(parsed.value.kind, parsed.value.identifier);
+      if (!Value.Check(schema, parsed.value)) return sendProblem(response, 422, "invalid_input");
+      const identifier = identify(parsed.value as T);
       if (identifier === null) return sendProblem(response, 422, "invalid_input");
 
       const account = await readAccount(token).catch(() => null);
@@ -80,5 +90,15 @@ export function createSourceLookupRouteFor(
           return sendProblem(response, 503, "unavailable");
       }
     },
-  };
+  });
+  return [
+    route<{ kind: "doi" | "isbn"; identifier: string }>(
+      sourceLookupPost,
+      sourceLookupPost.request.body,
+      ({ kind, identifier }) => parseSourceIdentifier(kind, identifier),
+    ),
+    route<{ url: string }>(sourceLookupUrlPost, sourceLookupUrlPost.request.body, ({ url }) =>
+      parseSourceIdentifier("url", url),
+    ),
+  ];
 }

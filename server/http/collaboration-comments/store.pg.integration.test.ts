@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
@@ -313,3 +314,50 @@ it.each([
 function literal(text: string): string {
   return `'${text.replaceAll("'", "''")}'`;
 }
+
+it("checks the live checkpoint before writing a thread and rejects later mismatches", async () => {
+  const db = await createTestDatabase("main", { authority: true });
+  try {
+    const withActor = await open(db);
+    const hash = createHash("sha256").update(SNAPSHOT).digest("hex");
+    const { rows } = await db.query(
+      "SELECT pg_temp.call('ana','pkg-a','request-1',pg_temp.descriptor(),0,repeat('a',64),$1,repeat('b',64)) AS result",
+      [SNAPSHOT],
+    );
+    expect(rows).toEqual([{ result: "reserved" }]);
+    const publish = (previous: unknown, body: string) =>
+      withActor(STUDENT, (tx) =>
+        tx.query("SELECT * FROM collaboration.publish_live_state($1, $2, $3)", [
+          WORK.documentId,
+          previous,
+          body,
+        ]),
+      );
+    const live = await publish(null, SNAPSHOT);
+    const create = (revision: number, submitted: boolean) =>
+      withActor(TEACHER, (tx) =>
+        execute(
+          tx,
+          "create",
+          { ...WORK, body: "Dopuni izvor.", anchor: null, revision, kind: "must" },
+          { hash, submitted },
+        ),
+      );
+    expect((await create(1, false)).status).toBe(200);
+    await expect(create(2, false)).rejects.toMatchObject({ code: "ZD409" });
+    await expect(create(1, true)).rejects.toMatchObject({ code: "ZD409" });
+    expect(
+      (await publish(live.rows[0]?.write_token, SNAPSHOT.replace("tekst", "rad"))).rows,
+    ).toMatchObject([{ outcome: "accepted" }]);
+    await expect(create(1, false)).rejects.toMatchObject({ code: "ZD409" });
+    expect(
+      (
+        await db.query(
+          "SELECT revision::int FROM collaboration.comment_thread WHERE document_id = 'doc-a'",
+        )
+      ).rows,
+    ).toEqual([{ revision: 1 }]);
+  } finally {
+    await db.close();
+  }
+});

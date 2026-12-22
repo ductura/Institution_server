@@ -67,13 +67,15 @@ const define = (definition: SettingDefinition): SettingDefinition =>
   });
 
 // The application's own limits: read before a session, so never per institution.
+// The minimum is a quarter of the default, at least ten: minSettingOf of
+// server/traffic, which this area may not import (rate-limit-catalogue.test.ts).
 const rateLimit = (name: string, value: number): SettingDefinition =>
   define({
     key: `network.rate_limit_${name}`,
     levels: ["network_security"],
     kind: "integer",
     default: value,
-    min: 1,
+    min: Math.max(10, Math.ceil(value / 4)),
     max: 100_000,
   });
 
