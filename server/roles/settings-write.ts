@@ -7,11 +7,16 @@
 // (POST-SRV-NASTAVNIK-ZADANO) is written only by a caller with the confirmed
 // teacher role at the own institution (institution.actor_has_role('teacher')):
 // for anyone else the write is refused with SETTING_TEACHER_ROLE_REQUIRED
-// before the port, and nothing is written.
+// before the port, and nothing is written. A key of the operator.* prefix
+// (POST-SRV-OPERATER-OSOBNO) is written only by a caller whose network
+// engineer appointment is in force at the own institution (app.my_account());
+// for anyone else, an institution administrator among them, the write is
+// refused with SETTING_OPERATOR_ROLE_REQUIRED, also before the port.
 import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES } from "../contracts/index.ts";
 import type {
+  MyAccountReader,
   SettingsWriteOutcome,
   SettingsWriter,
   SettingWriteInput,
@@ -22,6 +27,7 @@ import {
   boundOfFields,
   checkPersonalWrites,
   checkSettingWrite,
+  isOperatorSettingKey,
   isTeacherSettingKey,
   type PersonalWrite,
   type Result,
@@ -83,9 +89,35 @@ export async function teacherKeysCheck(
   return access.access === "allowed" ? "allowed" : refuse("SETTING_TEACHER_ROLE_REQUIRED");
 }
 
+/** The code of a write of an operator.* key by a caller without the role. */
+export const OPERATOR_ROLE_REQUIRED = "SETTING_OPERATOR_ROLE_REQUIRED";
+
+/** The answer of operatorKeysCheck: the keys may be written, or why not. */
+export type OperatorKeysCheck = "allowed" | "unauthenticated" | { ok: false; error: AppError };
+
+/**
+ * May the caller write these keys? Keys outside the operator.* prefix always
+ * may, without a read; any operator.* key needs the network engineer role in
+ * force, read from the session alone. A session that is no longer open is
+ * `unauthenticated`, anyone else SETTING_OPERATOR_ROLE_REQUIRED.
+ */
+export async function operatorKeysCheck(
+  token: string,
+  keys: readonly string[],
+  readAccount: MyAccountReader,
+): Promise<OperatorKeysCheck> {
+  if (!keys.some(isOperatorSettingKey)) return "allowed";
+  const account = await readAccount(token);
+  if (!account.ok) return "unauthenticated";
+  return account.value.roles.includes("network_engineer")
+    ? "allowed"
+    : { ok: false, error: { code: OPERATOR_ROLE_REQUIRED, messageKey: "errors.forbidden" } };
+}
+
 export function createSettingsService(
   writer: SettingsWriter,
   teacherAccess: TeacherAccessReader,
+  readAccount: MyAccountReader,
 ): SettingsService {
   return {
     async put(token, body) {
@@ -94,6 +126,9 @@ export function createSettingsService(
       const role = await teacherKeysCheck(token, [write.value.key], teacherAccess);
       if (role === "unauthenticated") return { ok: true, value: { status: "unauthenticated" } };
       if (role !== "allowed") return role;
+      const operator = await operatorKeysCheck(token, [write.value.key], readAccount);
+      if (operator === "unauthenticated") return { ok: true, value: { status: "unauthenticated" } };
+      if (operator !== "allowed") return operator;
       return { ok: true, value: await writer.setValue(token, write.value) };
     },
   };
@@ -103,7 +138,8 @@ export function createSettingsService(
 // against the route's contract and the personal catalogue before the port is
 // called, so a set with any key the catalogue refuses reaches the database
 // with none of its keys. The route then asks teacherKeysCheck for the whole
-// set, so one teacher.* key of a caller without the role refuses all of it.
+// set, so one teacher.* key of a caller without the role refuses all of it,
+// and operatorKeysCheck the same way for operator.* keys.
 const PATCH_ID = "settings.personal.patch";
 const patchSchema = ROUTES.find((route) => route.id === PATCH_ID)?.request.body;
 if (patchSchema === undefined) throw new Error(`no contract body ${PATCH_ID}`);

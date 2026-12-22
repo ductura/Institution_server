@@ -158,6 +158,9 @@ it("returns stored rows and the default that applies without them", async () => 
       { key: "teacher.default_late", value: "ne_prima", source: "default", bound: null },
       { key: "teacher.review_start", value: "prvi_neprocitani", source: "default", bound: null },
       { key: "teacher.submission_notify", value: "svaka", source: "default", bound: null },
+      { key: "operator.alert_levels", value: "sve", source: "default", bound: null },
+      { key: "operator.refresh_seconds", value: 15, source: "default", bound: null },
+      { key: "operator.default_view", value: "stanje", source: "default", bound: null },
     ],
   });
   expect(query).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("settings.read_values"), [
