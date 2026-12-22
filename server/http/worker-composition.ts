@@ -479,7 +479,7 @@ export function createWorkerProcess(
       (job) => retentionJobs.push(job),
       createProblemReportRetention(retentionPool),
     );
-    // ARH-C1: the request keys older than 24 hours.
+    // ARH-C1: the request keys older than 24 hours, a dry run until the owner decides.
     retentionJobs.push(purgeRequestKeysJob(createRequestKeyRetention(retentionPool)));
   }
   const retention = createRetentionWorker({

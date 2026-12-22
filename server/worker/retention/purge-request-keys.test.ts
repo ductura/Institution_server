@@ -8,9 +8,9 @@ const SLOT = new Date("2026-12-22T10:00:00.000Z");
 const SIGNAL = new AbortController().signal;
 
 describe("purge_request_keys", () => {
-  it("runs once an hour under its own name and asks to execute", () => {
+  it("runs once an hour under its own name and only counts until the owner decides", () => {
     const job = purgeRequestKeysJob({ purge: async () => 0, count: async () => 0 });
-    expect(job).toMatchObject({ name: "purge_request_keys", mode: "execute", everyMs: 3_600_000 });
+    expect(job).toMatchObject({ name: "purge_request_keys", mode: "dry-run", everyMs: 3_600_000 });
     expect(Object.isFrozen(job)).toBe(true);
   });
 

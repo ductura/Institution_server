@@ -28,15 +28,11 @@ export type ScheduledJobMode = "execute" | "dry-run";
  * purge_problem_reports by the owner's decision of 11 Dec 2026
  * (PIL-PRIJAVA-PROBLEMA-SRV: retention and deletion of problem reports are
  * defined): a report goes 180 days after it was sent, with its state trail.
- * purge_request_keys (ARH-C1) awaits the owner's confirmation: a request key is a
- * technical record without content (who, which action, a digest) that serves only
- * to recognise a repeated request and has no use after 24 hours.
  */
 export const EXECUTE_ALLOWED: readonly string[] = Object.freeze([
   "purge_ended_sessions",
   "purge_orphan_work_data",
   "purge_problem_reports",
-  "purge_request_keys",
 ]);
 
 /** The one field of a scheduled job's body: the id of its slot (slot.ts). */

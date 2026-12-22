@@ -1,8 +1,8 @@
-// ARH-C1: the retention job that removes a request key 24 hours after it was taken. Once an hour it
-// calls app.purge_request_keys (migration 20261227290000), which only the retention role may
-// execute. The cut is the slot's start minus the 24 hours, never the clock at the time the job
-// runs. An expired key that is still stored is new for the write functions, so a late run changes
-// no answer.
+// ARH-C1: the retention job for request keys older than 24 hours. It is a dry run until the owner
+// decides on the retention: once an hour it counts what app.purge_request_keys (migration
+// 20261227290000, only the retention role may execute it) would remove, and removes nothing. The
+// cut is the slot's start minus the 24 hours, never the clock at the time the job runs. An expired
+// key that is still stored is new for the write functions, so this changes no answer.
 import type { RetentionJob } from "./retention-worker.ts";
 
 /** The retention port: app.purge_request_keys under the retention role. */
@@ -24,7 +24,7 @@ export function requestKeysCut(slot: Date): Date {
 export function purgeRequestKeysJob(port: RequestKeysPort): RetentionJob {
   return Object.freeze({
     name: PURGE_REQUEST_KEYS_JOB,
-    mode: "execute",
+    mode: "dry-run",
     everyMs: PURGE_REQUEST_KEYS_EVERY_MS,
     candidates: (slot: Date) => port.count(requestKeysCut(slot)),
     execute: (slot: Date) => port.purge(requestKeysCut(slot)),

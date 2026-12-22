@@ -93,7 +93,7 @@ Jedan obrazac za cijeli poslužitelj (migracija `20261227290000`): ponovljen zah
 
 - Radnja je id rute, a sadržaj je `jsonb` svega o čemu upis ovisi: zapis iz putanje i sva polja tijela osim ključa.
 - Ključ vrijedi unutar ustanove, računa i radnje, pa je tuđi ključ nov ključ. Dva istodobna zahtjeva čekaju jedan drugoga na primarnom ključu. Odbijen upis poništava i svoj ključ.
-- Čuva se 24 sata (`institution.request_key_retention()`). Istekao ključ je nov i prije nego što ga obriše posao `purge_request_keys`.
+- Čuva se 24 sata (`institution.request_key_retention()`). Istekao ključ je nov i dok je njegov redak još u tablici. Posao `purge_request_keys` zasad radi kao `dry-run`: samo broji istekle retke, a stvarno brisanje čeka vlasnikovu odluku o roku.
 - U retku nema teksta, ocjene ni oznake, samo SHA-256 sažetak i id nastalog zapisa. Kratak sadržaj, kao što je ocjena, iz sažetka se može pogoditi, pa tablicu ne čita nijedna uloga osim vlasnika funkcija. Iz izvoza ustanove je izuzeta kao tehnički zapis kratkog roka.
 - Nova radnja traži redak u pgTAP testu i test s dvije veze kao `tests/db/request-key-race.integration.test.ts`.
 
