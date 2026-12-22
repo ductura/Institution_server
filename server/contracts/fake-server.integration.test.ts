@@ -188,6 +188,7 @@ describe("fake server over HTTP", () => {
     // SRV-ED43-DORADA-POSALJI: collaboration.revision-send.post five.
     // SRV-ED-KOM-POTVRDA: collaboration.comment-confirmation.post five.
     // SRV-ED-KOM-VISE-MJESTA: collaboration.comment-place.post five.
+    // ED-OGL-18-MJESTO-SRV: collaboration.placed-comment.post five.
     // SRV-IZJAVA-PITANJE: teacher.declaration-question.put five.
     // SRV-ADMIN-1: support.problem-report-status.post five.
     // SRV-ADMIN-2: institution.roster-imports.post and institution.roster-import-confirm.post five each.
@@ -360,7 +361,7 @@ describe("fake server over HTTP", () => {
     // teacher.work-rubric-mark-for-draft.put five each.
     // AI-RAZINE-FAKULTET-RUTE-SRV: institution.ai-levels.post, institution.ai-level.put and
     // institution.ai-level-retire.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(2075);
+    expect(VECTORS.length - overHttp.length).toBe(2080);
     expect(
       VECTORS.filter(
         (v) =>

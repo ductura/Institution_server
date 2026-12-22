@@ -39,6 +39,25 @@ const Hint = Type.Integer({ minimum: 0, maximum: 1_000_000 });
  * thread's revision.
  */
 const Revision = Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER });
+/** The quote of a comment's place (ED-OGL-18-MJESTO-SRV): at least `min` and at most 500 code points. */
+const placeQuote = (min: 0 | 1) =>
+  Type.String({ pattern: `^(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){${min},500}${END}` });
+/**
+ * ED-OGL-18-MJESTO-SRV: what a comment stands on when it is neither the whole
+ * work (no anchor) nor a marked text (a text anchor): the title of the work,
+ * or one whole node of the text.
+ */
+const CommentPlace = Type.Union([
+  closed({ type: Type.Literal("title"), quote: placeQuote(1) }),
+  closed({
+    type: Type.Literal("node"),
+    nodeId: Type.String({
+      pattern:
+        "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+    }),
+    quote: placeQuote(0),
+  }),
+]);
 const NewThreadRevision = Type.Optional(
   Type.Integer({
     minimum: 1,
@@ -158,6 +177,13 @@ const commentView = (standing: boolean) =>
         maxItems: 20,
         description:
           "SRV-ED-KOM-VISE-MJESTA (D56): the further places of the thread (text anchors, as anchor), in the order the teacher added them (collaboration.comment-place.post). On the opening comment (position 1), like anchor; an empty array on every other comment and on a thread with one place.",
+      }),
+    ),
+    /** Optional in the schema only so older clients stay valid; the server always sends it. */
+    place: Type.Optional(
+      Type.Union([CommentPlace, Type.Null()], {
+        description:
+          "ED-OGL-18-MJESTO-SRV: the title or the whole node the thread stands on (collaboration.placed-comment.post), with the quote it had when the comment was written; the client shows the place as changed when the work no longer has that quote there. On the opening comment (position 1), whose anchor is then null. Null on every other comment, on a general comment and on a thread with a text anchor.",
       }),
     ),
     /** Optional in the schema only so older clients stay valid; the server always sends it. */
@@ -521,6 +547,45 @@ export const commentPlacePost = defineRoute({
   ],
 });
 
+// ED-OGL-18-MJESTO-SRV: the field "Mjesto" of a teacher's new comment. The
+// whole work and a marked text are create of collaboration.comments.post
+// (anchor null, or a text anchor); this route takes the title of the work and
+// one whole node of the text. A route of its own, because a new body or a new
+// shape of anchor would change that route's existing schemas
+// (contracts:breaking). Database: collaboration.create_placed_comment
+// (20261227280000).
+export const placedCommentPost = defineRoute({
+  id: "collaboration.placed-comment.post",
+  method: "POST",
+  path: "/api/v1/placed-comments",
+  inventory: "app/api/placed-comments/route.ts",
+  access: "course_teacher",
+  summary:
+    "The teacher of the work opens a published comment on the title of the work or on one whole node of its text (a paragraph or an object). Body {body, documentId, place, revision} and an optional kind, exactly those keys, at most 16 KiB; body, revision and kind as for create of collaboration.comments.post. place is {type: title, quote} or {type: node, nodeId, quote}, and quote is what the teacher sees there: for the title the title the student gave the work, or the assignment's while there is none; for a node the first 500 code points of its text: the characters of a text block (citations, footnotes and other atoms add none), the paragraphs of a box joined by a newline, the source of a formula, the title of a table or an image, empty when there is none. A place that does not read so in the work now, a node that is not in the text, a page break and a work without text are 409 and nothing is written. The header ductus-shown-state is taken as by create. Answers 200 {id}, the thread's id; the list of comments then shows place, with anchor null. The student who owns the work, anybody else and a work that does not exist are 403.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 16 * 1024,
+    body: closed({
+      body: CommentBody,
+      documentId: WorkId,
+      kind: Type.Optional(TeacherCommentKind),
+      place: CommentPlace,
+      revision: Revision,
+    }),
+  },
+  responses: [{ status: 200, description: "the new thread's id", body: closed({ id: Id }) }],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(403, "forbidden"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
 // NF-N-SKUPNO-SRV (Ductus#2064): the teacher of an assignment publishes every draft comment of its
 // own on several works of it. Each work is published by the command of work.comments.publish.post
 // (collaboration.publish_comments): all drafts of one work at one instant. The whole request is one
@@ -599,5 +664,6 @@ export const collaborationRoutes = [
   revisionSendPost,
   commentConfirmationPost,
   commentPlacePost,
+  placedCommentPost,
   teacherCommentsPublishPost,
 ] as const;

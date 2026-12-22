@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { delimiter, join, resolve } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 
@@ -22,7 +22,9 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const osRelease = join(dir, "os-release");
 writeFileSync(osRelease, "VERSION_CODENAME=noble\n");
 const script = join(dir, "step.sh");
-writeFileSync(script, step.run!.replace("/etc/os-release", osRelease));
+// Forward slashes and quotes: bash would eat the backslashes of a Windows path.
+const osReleaseArg = `"${osRelease.replaceAll("\\", "/")}"`;
+writeFileSync(script, step.run!.replace("/etc/os-release", osReleaseArg));
 // A call is named curl, gpg, sleep, sudo-install, sudo-tee, apt-get-update or
 // apt-get-install; FAIL_<name> sets how many of its first calls fail.
 const STUB = [
@@ -45,7 +47,7 @@ const run = (fail: Record<string, number> = {}, fpr = FINGERPRINT) => {
   const log = join(dir, `log-${Math.random()}`);
   writeFileSync(log, "");
   const env = Object.fromEntries([
-    ["PATH", `${dir}:${process.env.PATH ?? ""}`],
+    ["PATH", `${dir}${delimiter}${process.env.PATH ?? ""}`],
     ["RUNNER_TEMP", dir],
     ["PGDG_KEY_FINGERPRINT", FINGERPRINT],
     ["FPR", fpr],

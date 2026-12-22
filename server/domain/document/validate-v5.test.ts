@@ -84,11 +84,15 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
     expect(errorsOf(doc())).toEqual([["$.nodes", "NODES_EMPTY"]]);
   });
 
-  it("appends its two codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-3)).toEqual([
+  it("appends its codes at the end of the list, after every earlier code", () => {
+    expect(VALIDATION_ERROR_CODES.slice(-7)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
+      "IMAGE_ALT_INVALID",
+      "TABLE_COLUMN_WIDTHS_INVALID",
+      "IMAGE_WRAP_INVALID",
+      "IMAGE_CHART_SOURCE_INVALID",
     ]);
   });
 });
@@ -244,6 +248,225 @@ describe("strike (§3)", () => {
     expect(errorsOf(doc(paragraph({}, text("a", ["strike"]), text("b", ["strike"]))))).toEqual([
       ["$.nodes[0].children[1]", "ADJACENT_TEXT_SAME_MARKS"],
     ]);
+  });
+});
+
+// ED-POB-64-SRV: four optional fields of the table and the image.
+const HASH = "0123456789abcdef".repeat(4);
+const image = (fields: object = {}) => ({
+  type: "image",
+  id: P,
+  widthPercent: 60,
+  align: "left",
+  landscape: false,
+  ...fields,
+});
+const table = (columns: number, fields: object = {}) => ({
+  type: "table",
+  id: Q,
+  rows: [Array.from({ length: columns }, (_, i) => `Stupac ${i + 1}`)],
+  header: false,
+  stripes: false,
+  landscape: false,
+  ...fields,
+});
+const chart = { kind: "bar", tableId: Q, tableSha256: HASH };
+
+describe("image alt (§2.4)", () => {
+  it("accepts tidy text up to 500 code points, beside the title and without an attachment", () => {
+    for (const alt of ["G", "Graf prihoda po godinama", "č".repeat(500), "\u{1F600}".repeat(500)]) {
+      accepts(doc(image({ alt })));
+    }
+    accepts(doc(image({ alt: "Graf", title: "Prihodi", source: "izrada autora" })));
+  });
+
+  it("refuses any other value with IMAGE_ALT_INVALID", () => {
+    const long = "\u{1F600}".repeat(501);
+    for (const alt of [
+      "",
+      " Graf",
+      "Graf ",
+      "a\nb",
+      "a\u200bb",
+      "\ud800",
+      long,
+      null,
+      3,
+      true,
+      [],
+    ]) {
+      expect(errorsOf(doc(image({ alt })))).toEqual([["$.nodes[0].alt", "IMAGE_ALT_INVALID"]]);
+    }
+  });
+});
+
+describe("table columnWidths (§2.5)", () => {
+  it("accepts one integer per column that add up to 100 a column, equal widths as written", () => {
+    accepts(doc(table(3, { columnWidths: [40, 180, 80] })));
+    accepts(doc(table(3, { columnWidths: [10, 10, 280] })));
+    accepts(doc(table(3, { columnWidths: [100, 100, 100] })));
+    accepts(doc(table(1, { columnWidths: [100] })));
+    accepts(doc(table(3000, { columnWidths: Array<number>(3000).fill(100) })));
+  });
+
+  it("refuses any other value with TABLE_COLUMN_WIDTHS_INVALID", () => {
+    const sparse = [150, 150, 0];
+    delete sparse[2];
+    const wrong: unknown[] = [
+      [],
+      [150, 150],
+      [75, 75, 75, 75],
+      [100, 100, 99],
+      [100, 100, 101],
+      [9, 191, 100],
+      [0, 200, 100],
+      [-100, 300, 100],
+      [99.5, 100.5, 100],
+      ["100", 100, 100],
+      [null, 200, 100],
+      [[100], 100, 100],
+      [Number.NaN, 200, 100],
+      [2 ** 53, 100, 100],
+      sparse,
+      300,
+      "100,100,100",
+      null,
+      { 0: 100, 1: 100, 2: 100, length: 3 },
+    ];
+    for (const columnWidths of wrong) {
+      expect(errorsOf(doc(table(3, { columnWidths })))).toEqual([
+        ["$.nodes[0].columnWidths", "TABLE_COLUMN_WIDTHS_INVALID"],
+      ]);
+    }
+  });
+
+  it("is not judged against rows that are themselves invalid", () => {
+    expect(errorsOf(doc(table(3, { rows: [], columnWidths: [1] })))).toEqual([
+      ["$.nodes[0].rows", "TABLE_ROWS_INVALID"],
+    ]);
+  });
+});
+
+describe("image wrap (§2.6)", () => {
+  it("accepts true on an image to the left or right, whatever its width", () => {
+    for (const align of ["left", "right"]) {
+      for (const widthPercent of [20, 70, 100]) {
+        accepts(doc(image({ align, widthPercent, wrap: true })));
+      }
+    }
+  });
+
+  it("refuses any other value, a centred image and one on a landscape page", () => {
+    const wrong = [
+      ...[false, null, "left", "true", 1, {}].map((wrap) => image({ wrap })),
+      image({ align: "center", wrap: true }),
+      image({ landscape: true, wrap: true }),
+    ];
+    for (const node of wrong) {
+      expect(errorsOf(doc(node))).toEqual([["$.nodes[0].wrap", "IMAGE_WRAP_INVALID"]]);
+    }
+  });
+});
+
+describe("image chartSource (§2.7)", () => {
+  it("accepts each kind, a table the document does not hold and one changed since", () => {
+    accepts(doc(table(2), image({ chartSource: chart })));
+    accepts(doc(image({ chartSource: { ...chart, kind: "line" } })));
+    accepts(doc(image({ align: "right", alt: "Graf", wrap: true, chartSource: chart })));
+  });
+
+  it("refuses any other value with IMAGE_CHART_SOURCE_INVALID", () => {
+    const { kind, tableId, tableSha256 } = chart;
+    const wrong: unknown[] = [
+      null,
+      "bar",
+      [],
+      {},
+      { tableId, tableSha256 },
+      { kind, tableSha256 },
+      { kind, tableId },
+      { ...chart, kind: "pie" },
+      { ...chart, kind: "BAR" },
+      { ...chart, tableId: "tablica-1" },
+      { ...chart, tableId: "ABCDEFAB-2222-4222-8222-222222222222" },
+      { ...chart, tableId: null },
+      { ...chart, tableSha256: HASH.toUpperCase() },
+      { ...chart, tableSha256: HASH.slice(1) },
+      { ...chart, tableSha256: `${HASH}\n` },
+      { ...chart, tableSha256: 1 },
+    ];
+    for (const chartSource of wrong) {
+      expect(errorsOf(doc(image({ chartSource })))).toEqual([
+        ["$.nodes[0].chartSource", "IMAGE_CHART_SOURCE_INVALID"],
+      ]);
+    }
+    expect(errorsOf(doc(image({ chartSource: { ...chart, rows: [] } })))).toEqual([
+      ["$.nodes[0].chartSource.rows", "UNKNOWN_FIELD"],
+    ]);
+  });
+});
+
+describe("the four fields together (§2.4 to §2.7)", () => {
+  const ADDED: [object, string][] = [
+    [image({ alt: "Graf" }), "alt"],
+    [table(1, { columnWidths: [100] }), "columnWidths"],
+    [image({ wrap: true }), "wrap"],
+    [image({ chartSource: chart }), "chartSource"],
+  ];
+
+  it("reports each bad field of one image", () => {
+    const bad = image({ align: "center", alt: "", wrap: true, chartSource: 1 });
+    expect(errorsOf(doc(bad))).toEqual([
+      ["$.nodes[0].alt", "IMAGE_ALT_INVALID"],
+      ["$.nodes[0].wrap", "IMAGE_WRAP_INVALID"],
+      ["$.nodes[0].chartSource", "IMAGE_CHART_SOURCE_INVALID"],
+    ]);
+  });
+
+  it("are fields of their own block only", () => {
+    for (const [value, field] of [
+      [table(1, { alt: "Graf" }), "alt"],
+      [table(1, { wrap: true }), "wrap"],
+      [table(1, { chartSource: chart }), "chartSource"],
+      [image({ columnWidths: [100] }), "columnWidths"],
+      [paragraph({ alt: "Graf" }), "alt"],
+    ] as const) {
+      expect(errorsOf(doc(value))).toEqual([[`$.nodes[0].${field}`, "UNKNOWN_FIELD"]]);
+    }
+  });
+
+  it("are unknown in v4, valid or not, and v4 gives no other error for them", () => {
+    for (const [node, field] of ADDED) {
+      for (const own of [node, { ...node, [field]: null }]) {
+        expect(errorsOf({ ...doc(own), schemaVersion: 4 }, validateDocumentV4)).toEqual([
+          [`$.nodes[0].${field}`, "UNKNOWN_FIELD"],
+        ]);
+      }
+    }
+  });
+
+  it("stay as written through normalization, and tell two documents apart", () => {
+    for (const [node, field] of ADDED) {
+      const value = doc(node) as unknown as CanonicalDocumentV5;
+      expect(normalizeDocument(value)).toEqual(value);
+      const plain = structuredClone(value);
+      delete (plain.nodes[0] as unknown as Record<string, unknown>)[field];
+      expect(documentsEqual(value, structuredClone(value))).toBe(true);
+      expect(documentsEqual(value, plain)).toBe(false);
+      expect(contentEqual(value, plain)).toBe(false);
+      expect(documentWordCount(value)).toBe(0);
+    }
+  });
+
+  it("are copied, never shared with the input", () => {
+    const input = doc(image({ chartSource: { ...chart } }), table(1, { columnWidths: [100] }));
+    const outcome = validateDocumentV5(input);
+    if (!outcome.ok) throw new Error("refused");
+    const [first, second] = outcome.doc.nodes as unknown as Record<string, unknown>[];
+    expect(first!.chartSource).not.toBe((input.nodes[0] as { chartSource: object }).chartSource);
+    expect(second!.columnWidths).not.toBe(
+      (input.nodes[1] as { columnWidths: object }).columnWidths,
+    );
   });
 });
 

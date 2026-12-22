@@ -136,6 +136,8 @@ export function jobLegs(
   if (group === undefined) throw new Error(`unknown project ${project}`);
   const here = dirname(fileURLToPath(import.meta.url));
   const root = join(here, "..", "..");
+  // Run by node itself: on Windows pnpm is a .cmd file, which execFileSync cannot start.
+  const vitest = join(root, "node_modules/vitest/vitest.mjs");
   const table = JSON.parse(readFileSync(join(here, "shard-timings.json"), "utf8")) as Record<
     string,
     Record<string, number>
@@ -144,7 +146,7 @@ export function jobLegs(
   const files: string[] = [];
   for (const name of group.projects) {
     const listed: { file: string }[] = JSON.parse(
-      execFileSync("pnpm", ["exec", "vitest", "list", "--filesOnly", "--json", "--project", name], {
+      execFileSync(process.execPath, [vitest, "list", "--filesOnly", "--json", "--project", name], {
         cwd: root,
         encoding: "utf8",
         maxBuffer: 64 * 1024 * 1024,
