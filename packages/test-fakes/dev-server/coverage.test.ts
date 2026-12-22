@@ -55,6 +55,7 @@ import { seedQualMaterial } from "./qualitative-materials-routes.ts";
 import { seedDeadlineRequest } from "./deadline-request-routes.ts";
 import { seedAssessmentObjection } from "./assessment-objection-routes.ts";
 import { seedSubstitution } from "./mentor-substitution-routes.ts";
+import { silentWav } from "./dictation-routes.ts";
 import { seedVoiceComment } from "./voice-comment-routes.ts";
 import { seedAssessmentPublication } from "./work-rubric-routes.ts";
 import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./testing.ts";
@@ -769,6 +770,13 @@ const SUBMIT: Step = {
   body: { documentId: IDS.document, revision: 1 },
 };
 const SUBMIT_STEPS = [commit("izmisljena-transakcija-1", 0), SUBMIT];
+const GRADE_WORK: Step = {
+  path: `/api/v1/teacher/works/${IDS.document}/grade`,
+  as: "nastavnik",
+  method: "PUT",
+  headers: ORIGIN,
+  body: { grade: "4", reason: null, publish: false },
+};
 const PORTABLE_SUBMISSION = "c1312000-0000-4000-8000-000000000001";
 // NF-S-PRODULJ-SRV: a pending request of the fake student, for the withdrawal and the decision.
 const PENDING_REQUEST = {
@@ -1052,6 +1060,14 @@ const COMMENT_PLACE = {
   startHint: 10,
   endHint: 22,
 };
+/** ARH-D1: an appointment of the second teacher by the administrator. */
+const APPOINT = (action: string): Step => ({
+  path: `/api/v1/institution/admin/people/${IDS.teacher2}/${action}`,
+  as: "administrator",
+  method: "POST",
+  headers: ORIGIN,
+  body: {},
+});
 const SCENARIOS: Record<RouteId, Scenario> = {
   "mentorship.requests.post": { request: REQUEST_MENTORSHIP },
   // F4 wave 2 #3: a declined request carries the teacher's reason.
@@ -2404,6 +2420,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { kind: "doi", identifier: "10.99999/izmisljeni" },
     },
   },
+  "sources.lookup-url.post": {
+    request: {
+      path: "/api/v1/sources/lookup-url",
+      as: "student",
+      body: { url: "https://doi.org/10.99999/izmisljeni" },
+    },
+  },
   "sources.search.post": {
     request: { path: "/api/v1/sources/search", as: "student", body: { query: "izmisljeni rad" } },
   },
@@ -3224,6 +3247,19 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "institution.access-list-export.get": {
     request: { path: "/api/v1/institution/access-list/export?format=csv", as: "administrator" },
+  },
+  // ARH-D1: the administrator appoints the second teacher a network engineer and an
+  // administrator, and revokes the network engineer appointed first.
+  "institution.appointments.get": {
+    request: { path: "/api/v1/institution/admin/appointments", as: "administrator" },
+  },
+  "institution.admin-appointment.post": { request: APPOINT("admin-appointment") },
+  "institution.network-engineer-appointment.post": {
+    request: APPOINT("network-engineer-appointment"),
+  },
+  "institution.network-engineer-revocation.post": {
+    before: [APPOINT("network-engineer-appointment")],
+    request: APPOINT("network-engineer-revocation"),
   },
   // MI-ALATI-SRV: the administrator stands in for the network engineer.
   "support.network-tools.get": { request: { path: "/api/v1/network-tools", as: "administrator" } },
@@ -4856,6 +4892,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { text: "Poruka." },
     },
   },
+  // DIKTAT-GOVOR-SRV: a piece of silence of the student who owns the work.
+  "work.dictation.post": {
+    request: {
+      path: `/api/v1/works/${IDS.document}/dictation`,
+      as: "student",
+      headers: ORIGIN,
+      body: { audioBase64: silentWav(100).toString("base64") },
+    },
+  },
   // GLASOVNI-KOMENTAR-SRV: a teacher's spoken comment on a paragraph of a work.
   "work.voice-comments.get": {
     prepare: (state) => seedVoiceComment(state, IDS.document, IDS.teacher, VOICE_COMMENT_ID),
@@ -5357,6 +5402,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "ops.status.get": { request: { path: "/api/v1/ops/status", as: "administrator" } },
   "ops.backups.get": { request: { path: "/api/v1/ops/backups", as: "administrator" } },
+  "ops.certificates.get": {
+    request: { path: "/api/v1/ops/certificates", as: "administrator" },
+  },
   "ops.sessions-live.get": { request: { path: "/api/v1/ops/sessions/live", as: "administrator" } },
   "institution.sessions-live.get": {
     request: { path: "/api/v1/institution/sessions/live", as: "administrator" },
@@ -5918,6 +5966,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "teacher.work-grade.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/grade`, as: "nastavnik" },
   },
+  "teacher.course-work-grades.get": {
+    before: [...SUBMIT_STEPS, GRADE_WORK],
+    request: { path: `/api/v1/teacher/courses/${IDS.course}/work-grades`, as: "nastavnik" },
+  },
   "teacher.work-grade.put": {
     prepare(state) {
       state.works.find((work) => work.documentId === IDS.document)!.state = "submitted";
@@ -5991,6 +6043,43 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         subjectId: IDS.assignment,
         caseReference: "IZMISLJENI-SLUCAJ-2026-01",
       },
+    },
+  },
+  // ARH-D3: the administrator reads and proposes; the operator decides an open proposal.
+  "institution.legal-addendum.get": {
+    request: { path: "/api/v1/institution/legal-addendum", as: "administrator" },
+  },
+  "institution.legal-addendum.post": {
+    request: {
+      path: "/api/v1/institution/legal-addendum",
+      as: "administrator",
+      body: {
+        language: "hr",
+        content: "Izmišljeni dodatak uvjetima korištenja.",
+        effectiveAt: "2027-01-01T00:00:00.000Z",
+      },
+    },
+  },
+  "institution.legal-addendum-decision.post": {
+    prepare: (state) => {
+      state.legalAddenda.push({
+        id: "1",
+        language: "en",
+        version: 1,
+        contentSha256: "0".repeat(64),
+        effectiveAt: "2027-01-01T00:00:00.000Z",
+        proposedAt: "2026-12-20T08:00:00.000Z",
+        status: "proposed",
+        decidedByKind: null,
+        decidedAt: null,
+        inForceAt: null,
+        content: "An invented addendum to the terms.",
+      });
+    },
+    request: {
+      path: "/api/v1/institution/legal-addendum/1/decision",
+      as: "operater",
+      body: { approve: true },
     },
   },
   "institution.student-data-exports.get": {
@@ -6248,9 +6337,31 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  "student.extension-requests-second.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/extension-requests-v2`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "student.extension-request.delete": {
+    prepare: (state) => seedDeadlineRequest(state, PENDING_REQUEST),
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/extension-requests/${PENDING_REQUEST.id}`,
+      as: "student",
+      method: "DELETE",
+    },
+  },
   "teacher.extension-requests.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/extension-requests`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "teacher.extension-requests-second.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/extension-requests-v2`,
       as: "nastavnik",
       method: "GET",
     },
@@ -6275,6 +6386,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         dueAt: "2030-01-01T12:00:00.000Z",
         reasonId: "justified",
       },
+    },
+  },
+  "teacher.assignment-submission-ids.post": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/submission-ids`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { documentIds: [IDS.document] },
     },
   },
   "teacher.returns-for-revision.post": {
@@ -6720,6 +6840,31 @@ describe("dev fake server covers the whole contract", () => {
   });
 });
 
+it("lists the grades of a course, without an assignment graded anonymously", async () => {
+  const state = createState();
+  const path = `/api/v1/teacher/courses/${IDS.course}/work-grades`;
+  for (const step of [...SUBMIT_STEPS, GRADE_WORK]) await run(state, step);
+  const list = (as: "nastavnik" | "student") => run(state, { path, as });
+  expect((await list("nastavnik")).json).toMatchObject({
+    official: false,
+    grades: [{ documentId: IDS.document, studentId: IDS.student, grade: "4", published: false }],
+    anonymousAssignmentIds: [],
+  });
+  expect((await list("student")).json).toMatchObject({ code: "not_found" });
+  await run(state, {
+    path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading`,
+    as: "nastavnik",
+    method: "PUT",
+    headers: ORIGIN,
+    body: { enabled: true },
+  });
+  expect((await list("nastavnik")).json).toEqual({
+    official: false,
+    grades: [],
+    anonymousAssignmentIds: [IDS.assignment],
+  });
+});
+
 it("shares the changed milestone deadline and refuses changes after submission", async () => {
   const state = createState();
   const read = SCENARIOS["work.milestones.get"].request;
@@ -6887,6 +7032,49 @@ describe("student submission on the dev fake server", () => {
       (await run(state, { ...read, path: read.path.replace(IDS.assignment, randomUUID()) })).status,
     ).toBe(404);
   });
+});
+
+it("pins individual and batch returns to the submission even when its revision repeats", async () => {
+  const state = createState();
+  const read = SCENARIOS["teacher.assignment-submission-ids.post"].request;
+  const single = SCENARIOS["work.return-for-revision.post"].request;
+  const bulk = SCENARIOS["teacher.returns-for-revision.post"].request;
+  for (const step of SUBMIT_STEPS) expect((await run(state, step)).status).toBe(200);
+  pinPortableSubmission(state);
+  const documentId = IDS.document;
+  const original = { documentId, submissionId: PORTABLE_SUBMISSION, revision: 1 };
+  expect((await run(state, read)).json).toEqual({ items: [original] });
+  expect((await run(state, { ...read, as: "student" })).status).toBe(404);
+  const duplicate = { ...read, body: { documentIds: [documentId, documentId] } };
+  expect((await run(state, duplicate)).status).toBe(422);
+  const comment = "Doradi uvod.";
+  const pinned = { ...single, body: { comment, expectedSubmissionId: PORTABLE_SUBMISSION } };
+  expect((await run(state, pinned)).status).toBe(200);
+  expect((await run(state, read)).json).toEqual({
+    items: [{ documentId, submissionId: null, revision: null }],
+  });
+  expect((await run(state, SUBMIT)).status).toBe(200);
+  const current = state.works.find((w) => w.documentId === documentId)!.submissionReceipt!.payload;
+  expect(current.submissionId).not.toBe(PORTABLE_SUBMISSION);
+  expect((await run(state, read)).json).toEqual({
+    items: [{ ...original, submissionId: current.submissionId }],
+  });
+  expect((await run(state, pinned)).status).toBe(409);
+  const requestKey = randomUUID();
+  const batch = (expectedSubmissionIds: (string | null)[]) =>
+    run(state, {
+      ...bulk,
+      body: { requestKey, comment, documentIds: [documentId], expectedSubmissionIds },
+    });
+  expect((await batch([current.submissionId, null])).status).toBe(422);
+  expect((await batch([PORTABLE_SUBMISSION])).status).toBe(409);
+  expect((await batch([null])).status).toBe(409);
+  expect(state.workReturns).toHaveLength(1);
+  const sent = await batch([current.submissionId]);
+  expect(sent.status).toBe(200);
+  expect((await batch([current.submissionId])).json).toEqual(sent.json);
+  expect((await batch([PORTABLE_SUBMISSION])).status).toBe(409);
+  expect(state.workReturns).toHaveLength(2);
 });
 
 it("returns a submitted work for revision and lets the student submit anew (SRV-1606)", async () => {

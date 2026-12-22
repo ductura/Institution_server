@@ -15,6 +15,12 @@ Port popisa verzija jednog rada (SRV-9A, Ductus#2028): spremljene točke dokumen
 
 Ishodi su vrijednosti, ne iznimke: ZD401 `unauthenticated`, kursor koji nije `null` ni cijeli broj od barem 2 `invalid_input` (prije baze), redak koji port ne može potvrditi `unavailable` za cijelu stranicu; sve ostalo se baca. Testovi: `work-versions.test.ts`.
 
+## Potvrda prikazane revizije
+
+Na prvoj stranici `work.versions.get` klijent može poslati zaglavlje `ductus-shown-state` u obliku `live:<hash>` ili `submitted:<hash>`. Vrijednost je sažetak prikazanih bajtova iz ETag-a bez navodnika, zapisan sa 64 mala heksadecimalna znaka. Uz valjan upit odgovor 200 u zaglavlju `ductus-shown-revision` nosi broj prve prikazane verzije ili `unknown`. Izostanak zaglavlja kod starijeg poslužitelja ne potvrđuje reviziju. Tijelo popisa i kanal uživo ostaju isti.
+
+`app.read_shown_versions` poziva `app.read_work_versions` s postojećim ovlastima, ograničenjem predaje i bilježenjem pristupa. Za nacrt traži podudarnost s objavljenim prikazom uživo i spremljenom točkom trenutačne revizije. Ako je nakon A spremljen B i A se ponovo pojavi uživo, rezultat ostaje nepoznat do potvrde novog A. Potvrđena je trenutačna podudarna verzija u trenutku provjere. Sam sadržaj ne određuje vrijeme prvog prikaza. Kod predaje vrijedi samo točka aktivne predaje, čak i ako kasniji nacrt ima isti sadržaj.
+
 ## Ovisnost
 
 Funkciju `app.read_work_versions` piše traka migracija (S-B); prijedlog potpisa je na Ductus#2028 (c.7041207655). Dok je nema, poziv baca grešku baze, a ruta odgovara 503.

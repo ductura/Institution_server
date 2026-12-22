@@ -1,0 +1,301 @@
+// GET and POST /api/v1/institution/legal-addendum and POST
+// /api/v1/institution/legal-addendum/{id}/decision (ARH-D3, D-301; contracts
+// institution.legal-addendum.get, institution.legal-addendum.post and
+// institution.legal-addendum-decision.post) over the legal database's RPCs of
+// migration 20261118170000_institution_addendum.sql.
+//
+// Those RPCs trust the server for the institution, the actor and the decider's
+// kind, so this edge decides them, never the request: the reading and the
+// proposal go to the institution of the caller's own session, and only when
+// the main database says the caller administers it; the decision is taken only
+// by an application administrator or a confirmed operator, and leaves one
+// admin.action record through the operator trail. The proposal's record is the
+// administrator's trail (ADMIN_TRAIL_ACTIONS). A body the contract does not
+// accept is 422, a path id that is no version id 404; an answer outside the
+// contract, or a throw, is 503 and the throw is reported.
+import { Value } from "@sinclair/typebox/value";
+
+import { ROUTES } from "../../contracts/index.ts";
+import {
+  createActorReader,
+  createAppAdminReader,
+  createInstitutionAdminCheck,
+  createOperatorSessionReader,
+  type ActorReader,
+  type AddendumDeciderKind,
+  type AddendumLanguage,
+  type AppAdminReader,
+  type InstitutionAddendumStore,
+  type InstitutionAdminCheck,
+  type OperatorSessionState,
+  type WithActor,
+} from "../../database/index.ts";
+import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
+
+import {
+  INSTITUTION_BODY_TIMEOUT_MS,
+  readInstitutionJson,
+  reportServerError,
+  requestIdOf,
+  sendJson,
+  sendProblem,
+  type Databases,
+  type OperatorTrail,
+  type Route,
+} from "../index.ts";
+
+const VERSION_ID = /^[1-9][0-9]{0,18}$/u;
+
+function contractOf(id: string) {
+  const contract = ROUTES.find((route) => route.id === id);
+  const body = contract?.responses.find((r) => r.status === 200 || r.status === 201)?.body;
+  if (contract === undefined || body === undefined) throw new Error(`no contract ${id}`);
+  return { contract, body };
+}
+
+const REFUSALS: ReadonlyMap<string, readonly [number, string]> = new Map([
+  ["unauthenticated", [401, "unauthorized"]],
+  ["forbidden", [403, "forbidden"]],
+  ["not_found", [404, "not_found"]],
+  ["conflict", [409, "conflict"]],
+  ["invalid", [422, "invalid_input"]],
+] as const);
+
+const refusalOf = (status: string): readonly [number, string] =>
+  REFUSALS.get(status) ?? [503, "unavailable"];
+
+export type InstitutionLegalAddendumRouteOptions = {
+  /** Whether the session's account administers its institution (main database). */
+  readonly admins: InstitutionAdminCheck;
+  /** The addendum in the legal database. */
+  readonly store: InstitutionAddendumStore;
+  /** Whether the session's account is the application administrator. */
+  readonly appAdmin: AppAdminReader;
+  /** Whether the session is a confirmed operator's. */
+  readonly operatorSession: (token: string) => Promise<OperatorSessionState>;
+  /** Who the session's account is, for the decider of the RPC. */
+  readonly actors: ActorReader;
+  /** The operator trail: the decision's admin.action record. */
+  readonly trail: OperatorTrail;
+  /** Session activity for an accepted mutation (session/recordActivity). */
+  readonly recordActivity: (token: string) => Promise<unknown>;
+  /** For tests: a shorter body deadline. */
+  readonly timeoutMs?: number;
+};
+
+function readRoute(options: InstitutionLegalAddendumRouteOptions): Route {
+  const { contract, body } = contractOf("institution.legal-addendum.get");
+  return {
+    contract,
+    async handle(request, response) {
+      const site = request.headersDistinct["sec-fetch-site"];
+      if (site !== undefined && (site.length !== 1 || site[0] !== "same-origin")) {
+        return sendProblem(response, 403, "forbidden");
+      }
+      const token = liveSessionTokenFromCookie(request.headers.cookie);
+      if (token === undefined) return sendProblem(response, 401, "unauthorized");
+      try {
+        const admin = await options.admins(token);
+        if (admin.status !== "ok") {
+          const [status, code] = refusalOf(admin.status);
+          return sendProblem(response, status, code);
+        }
+        const result = await options.store.read(admin.institutionId);
+        if (result.status !== "ok") {
+          const [status, code] = refusalOf(result.status);
+          return sendProblem(response, status, code);
+        }
+        const answer = { current: result.current, versions: result.versions };
+        if (Value.Check(body, answer)) return sendJson(response, 200, answer);
+        reportServerError(
+          "route",
+          new Error("answer outside the contract"),
+          requestIdOf(response),
+          contract.id,
+        );
+      } catch (error) {
+        reportServerError("route", error, requestIdOf(response), contract.id);
+      }
+      return sendProblem(response, 503, "unavailable");
+    },
+  };
+}
+
+function proposeRoute(options: InstitutionLegalAddendumRouteOptions): Route {
+  const { contract, body } = contractOf("institution.legal-addendum.post");
+  const input = contract.request.body!;
+  const timeoutMs = options.timeoutMs ?? INSTITUTION_BODY_TIMEOUT_MS;
+  return {
+    contract,
+    async handle(request, response) {
+      const read = await readInstitutionJson(
+        request,
+        response,
+        [],
+        contract.request.maxBodyBytes!,
+        timeoutMs,
+      );
+      if (read === null) return;
+      if (!Value.Check(input, read.value)) return sendProblem(response, 422, "invalid_input");
+      const sent = read.value as {
+        language: AddendumLanguage;
+        content: string;
+        effectiveAt: string;
+      };
+      try {
+        const admin = await options.admins(read.token);
+        if (admin.status !== "ok") {
+          const [status, code] = refusalOf(admin.status);
+          return sendProblem(response, status, code);
+        }
+        const result = await options.store.propose(admin.institutionId, admin.userId, {
+          language: sent.language,
+          content: sent.content,
+          effectiveAt: sent.effectiveAt,
+        });
+        if (result.status !== "ok") {
+          const [status, code] = refusalOf(result.status);
+          return sendProblem(response, status, code);
+        }
+        const answer = {
+          id: result.id,
+          version: result.version,
+          contentSha256: result.contentSha256,
+        };
+        if (Value.Check(body, answer)) {
+          sendJson(response, 201, answer);
+          void options.recordActivity(read.token).catch(() => undefined);
+          return;
+        }
+        reportServerError(
+          "route",
+          new Error("answer outside the contract"),
+          requestIdOf(response),
+          contract.id,
+        );
+      } catch (error) {
+        reportServerError("route", error, requestIdOf(response), contract.id);
+      }
+      return sendProblem(response, 503, "unavailable");
+    },
+  };
+}
+
+type Decider = { kind: AddendumDeciderKind } | { refused: 401 | 403 };
+
+/** The application administrator first; else a confirmed operator; else no one. */
+async function deciderOf(
+  options: InstitutionLegalAddendumRouteOptions,
+  token: string,
+): Promise<Decider> {
+  const appAdmin = await options.appAdmin(token);
+  if (appAdmin.ok) return { kind: "app_admin" };
+  if (appAdmin.reason === "unauthenticated") return { refused: 401 };
+  const operator = await options.operatorSession(token);
+  if (operator === "confirmed") return { kind: "operator" };
+  if (operator === "unauthenticated") return { refused: 401 };
+  if (operator === "unavailable") throw new Error("operator session unavailable");
+  return { refused: 403 };
+}
+
+function decideRoute(options: InstitutionLegalAddendumRouteOptions): Route {
+  const { contract, body } = contractOf("institution.legal-addendum-decision.post");
+  const input = contract.request.body!;
+  const timeoutMs = options.timeoutMs ?? INSTITUTION_BODY_TIMEOUT_MS;
+  return {
+    contract,
+    async handle(request, response, params) {
+      const read = await readInstitutionJson(
+        request,
+        response,
+        [],
+        contract.request.maxBodyBytes!,
+        timeoutMs,
+      );
+      if (read === null) return;
+      if (!Value.Check(input, read.value)) return sendProblem(response, 422, "invalid_input");
+      const { approve } = read.value as { approve: boolean };
+      try {
+        const decider = await deciderOf(options, read.token);
+        if ("refused" in decider) {
+          return decider.refused === 401
+            ? sendProblem(response, 401, "unauthorized")
+            : sendProblem(response, 403, "forbidden");
+        }
+        // Only now: a caller who may not decide learns nothing of the ids.
+        const id = params?.id ?? "";
+        if (!VERSION_ID.test(id)) return sendProblem(response, 404, "not_found");
+        const { kind } = decider;
+        type Outcome = Awaited<ReturnType<InstitutionAddendumStore["decide"]>> | { status: "gone" };
+        const ok = (outcome: Outcome) => outcome.status === "ok";
+        const traced = await options.trail<Outcome>(
+          read.token,
+          response,
+          {
+            accountKind: kind,
+            action:
+              kind === "app_admin"
+                ? "edit_institution_legal_addendum"
+                : "decide_institution_addendum",
+          },
+          async () => {
+            const actor = await options.actors.currentActor(read.token);
+            if (actor.userId === null) return { status: "gone" };
+            return options.store.decide(id, actor.userId, kind, approve);
+          },
+          ok,
+        );
+        if ("refused" in traced) {
+          return traced.refused === 401
+            ? sendProblem(response, 401, "unauthorized")
+            : sendProblem(response, 503, "unavailable");
+        }
+        const result = traced.ran;
+        if (result.status === "gone") return sendProblem(response, 401, "unauthorized");
+        if (result.status !== "ok") {
+          const [status, code] = refusalOf(result.status);
+          return sendProblem(response, status, code);
+        }
+        const answer = { id: result.id, status: result.decision, inForceAt: result.inForceAt };
+        if (Value.Check(body, answer)) {
+          sendJson(response, 200, answer);
+          void options.recordActivity(read.token).catch(() => undefined);
+          return;
+        }
+        reportServerError(
+          "route",
+          new Error("answer outside the contract"),
+          requestIdOf(response),
+          contract.id,
+        );
+      } catch (error) {
+        reportServerError("route", error, requestIdOf(response), contract.id);
+      }
+      return sendProblem(response, 503, "unavailable");
+    },
+  };
+}
+
+/** The three routes: the reading, the proposal, the decision. */
+export function createInstitutionLegalAddendumRoutes(
+  options: InstitutionLegalAddendumRouteOptions,
+): Route[] {
+  return [readRoute(options), proposeRoute(options), decideRoute(options)];
+}
+
+/** The routes over main's withActor and the legal store; server/server.ts mounts them. */
+export function createInstitutionLegalAddendumRoutesFor(
+  databases: Pick<Databases, "legal"> & { main: { withActor: WithActor } },
+  trail: OperatorTrail,
+): Route[] {
+  const { withActor } = databases.main;
+  return createInstitutionLegalAddendumRoutes({
+    admins: createInstitutionAdminCheck(withActor),
+    store: databases.legal.addendum,
+    appAdmin: createAppAdminReader(withActor),
+    operatorSession: createOperatorSessionReader(withActor),
+    actors: createActorReader(withActor),
+    trail,
+    recordActivity: (token) => recordActivity(token, withActor),
+  });
+}

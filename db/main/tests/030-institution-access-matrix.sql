@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11308);
+SELECT plan(11313);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1282,6 +1282,12 @@ SELECT bag_eq(
     'student_deadline_extension_requests(p_assignment_id uuid) definer app',
     'deadline_extension_requests(p_assignment_id uuid) definer app',
     'decide_deadline_extension_request(p_assignment_id uuid, p_request_id uuid, p_decision text, p_reason_id text, p_response text) definer app',
+    -- ARH-E1b: the request of either kind with an optional key, and its withdrawal (344-deadline-extension-request.sql).
+    'request_deadline_extension(p_assignment_id uuid, p_kind text, p_reason_id text, p_note text, p_proposed_at timestamp with time zone, p_request_key uuid) definer app',
+    'withdraw_deadline_extension_request(p_assignment_id uuid, p_request_id uuid) definer app',
+    'student_deadline_extension_requests_v2(p_assignment_id uuid) definer app',
+    'deadline_extension_requests_v2(p_assignment_id uuid) definer app',
+    'decide_deadline_extension_request_v2(p_assignment_id uuid, p_request_id uuid, p_kind text, p_decision text, p_reason_id text, p_response text) definer app',
     -- NF-S-PRODULJ-OBAV: the notifications of a request and of its decision (365-notification-deadline-requests.sql).
     'notify_deadline_request() definer',
     'list_deadline_request_notifications(p_before uuid) definer app',
@@ -2913,20 +2919,23 @@ SELECT is_empty(
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.read_work_versions(text,bigint)']) f
+     CROSS JOIN unnest(ARRAY['app.read_work_versions(text,bigint)', 'app.read_shown_versions(text,boolean,text)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
      UNION ALL
      SELECT r.rolname || ' may execute ' || f
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.work_version_rows(text,bigint)']) f
+     CROSS JOIN unnest(ARRAY['app.work_version_rows(text,bigint)', 'app.shown_checkpoint_matches(text,bigint,boolean,text)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'SRV-9A: only ductus_app and the owner execute the read; only the identity role and the owner the helper'
 );
 SELECT is(
-  substr(pg_temp.ask(c.actor, $$ SELECT string_agg(outcome, ',') FROM app.read_work_versions('doc-nema') $$), 1, 9),
-  c.outcome, format('SRV-9A: %s reads the versions of a missing work: %s', c.actor, c.outcome)
+  ARRAY[
+    substr(pg_temp.ask(c.actor, $$ SELECT string_agg(outcome, ',') FROM app.read_work_versions('doc-nema') $$), 1, 9),
+    substr(pg_temp.ask(c.actor, $$ SELECT string_agg(outcome, ',') FROM app.read_shown_versions('doc-nema', false, repeat('a',64)) $$), 1, 9)
+  ],
+  ARRAY[c.outcome, c.outcome], format('SRV-9A: %s reads the versions of a missing work: %s', c.actor, c.outcome)
 )
 FROM (VALUES
   ('ana', 'not_found'), ('dora', 'not_found'), ('vesna', 'not_found'), ('marko', 'not_found'),
@@ -5076,7 +5085,8 @@ SELECT ok((SELECT prosecdef AND proowner = 'ductus_identity'::regrole AND provol
 -- MAIN-FIX-ISTEK (Ductus#2063 c.7256306678): every live session reads the
 -- idle limit network.session_idle_minutes, only that one value, and nothing
 -- without a session. The stored row is the network_security one (no
--- institution, user or course); a row of the key at another level is not it.
+-- institution, user or course); since ARH-S5 (O2) the session's own
+-- institution row of the key comes first, and no other institution's.
 SELECT is(pg_temp.ask(m.actor, $$ SELECT coalesce(settings.session_idle_minutes()::text, 'null') $$),
           m.expected, format('MAIN-FIX-ISTEK: no stored idle limit, %s', m.actor))
 FROM (VALUES ('iva', 'null'), ('ana', 'null'), ('vesna', 'null'), ('nina', 'null'), ('boris', 'null'),
@@ -5086,16 +5096,22 @@ FROM (VALUES ('iva', 'null'), ('ana', 'null'), ('vesna', 'null'), ('nina', 'null
 
 INSERT INTO settings.value (level, institution_id, key, value) VALUES
   ('institution', pg_temp.id('fak_a'), 'network.session_idle_minutes', '45');
-SELECT is(pg_temp.ask('iva', $$ SELECT coalesce(settings.session_idle_minutes()::text, 'null') $$), 'null',
-          'MAIN-FIX-ISTEK: a row of the key at the institution level is not the limit');
+SELECT is(pg_temp.ask(m.actor, $$ SELECT coalesce(settings.session_idle_minutes()::text, 'null') $$),
+          m.expected, format('ARH-S5: fak-a''s institution row alone, %s', m.actor))
+FROM (VALUES ('iva', '45'), ('ana', '45'), ('boris', '45'), ('lea', 'null'), ('tomo', 'null')) AS m(actor, expected);
 INSERT INTO settings.value (level, key, value, bound) VALUES
   ('network_security', 'network.session_idle_minutes', '60', '{"min": 15, "max": 120}');
 SELECT is(pg_temp.ask(m.actor, $$ SELECT coalesce(settings.session_idle_minutes()::text, 'null') $$),
           m.expected, format('MAIN-FIX-ISTEK: stored idle limit 60, %s', m.actor))
-FROM (VALUES ('iva', '60'), ('ana', '60'), ('vesna', '60'), ('nina', '60'), ('boris', '60'),
+FROM (VALUES ('iva', '45'), ('ana', '45'), ('vesna', '45'), ('nina', '45'), ('boris', '45'),
              ('lea', '60'), ('tomo', '60'), ('closed', 'ZD401: not authenticated'),
              ('expired', 'ZD401: not authenticated'), ('unknown', 'ZD401: not authenticated'),
              ('anon', 'ZD401: not authenticated')) AS m(actor, expected);
+
+-- ARH-S5: without fak-a's own row its sessions read the application-wide one.
+DELETE FROM settings.value WHERE level = 'institution' AND key = 'network.session_idle_minutes';
+SELECT is(pg_temp.ask('iva', $$ SELECT coalesce(settings.session_idle_minutes()::text, 'null') $$), '60',
+          'ARH-S5: fak-a without its own row reads the application-wide limit');
 
 -- A value that is not an integer is NULL (the server then applies 30).
 CREATE TEMP TABLE idle_value_case (n int, value jsonb, expected text);
@@ -5768,6 +5784,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.operator_institutions(integer)'), ('app.operator_institution_onboarding(integer)'),
   -- Operator session state and every role are covered by 381-operator-session-factor.sql.
   ('app.operator_session_state()'),
+  -- ARH-S7c: the code for Aplication_server, every account, the session states and the
+  -- trail are in 427-operator-aps-code.sql.
+  ('app.operator_aps_code_issue(bytea,bytea)'),
   -- IDE-2FA-SRV: the session status and every state are covered by 390-totp-second-factor.sql.
   ('app.my_second_factor()'),
   -- IDE-2FA-SRV-NASTAVNIK: the administrator, every refused account, the session
@@ -5809,6 +5828,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.request_deadline_extension(uuid,text,text,timestamp with time zone)'),
   ('institution.student_deadline_extension_requests(uuid)'), ('institution.deadline_extension_requests(uuid)'),
   ('institution.decide_deadline_extension_request(uuid,uuid,text,text,text)'),
+  ('institution.request_deadline_extension(uuid,text,text,text,timestamp with time zone,uuid)'),
+  ('institution.withdraw_deadline_extension_request(uuid,uuid)'),
+  ('institution.student_deadline_extension_requests_v2(uuid)'), ('institution.deadline_extension_requests_v2(uuid)'),
+  ('institution.decide_deadline_extension_request_v2(uuid,uuid,text,text,text,text)'),
   -- NF-ORIG-SEDMA-VRSTA: every actor and case is in 354-origin-unknown-input.sql.
   ('app.work_origin_composition_v2(text)'), ('app.origin_thresholds_read_v2()'),
   ('app.work_origin_threshold_status_v2(text)'),
@@ -5891,7 +5914,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.request_submission(text,bigint)'),
   ('app.request_work_milestone_revision(text,uuid,text,timestamp with time zone)'),
   ('app.return_work_for_revision(text,text,timestamp with time zone)'),
+  ('app.return_work_for_revision(text,text,timestamp with time zone,uuid)'),
   ('app.submission_acceptance(text,uuid)'),
+  ('app.assignment_submission_ids(uuid)'),
   -- POST-SRV-MOJI-PODACI: every actor, the link and the package are in 403-my-data-export.sql.
   ('app.request_my_data_export(bytea)'), ('app.consume_my_data_export(bytea)'),
   -- IDE-F3-SRV-PREDAJA-BLOK: every actor and case is in 387-submission-word-source.sql.
@@ -5906,6 +5931,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.lti_launch_record(bytea,bytea,jsonb)'), ('app.lti_launch_claim(bytea)'),
   ('app.lti_link_resource(uuid,uuid)'), ('app.lti_deep_link_target(uuid,uuid)'),
   ('app.lti_score_begin(uuid,uuid)'), ('app.lti_score_outcome(uuid,text)'), ('app.lti_members_target(uuid)'),
+  -- ARH-D2 (D-299): every actor and case is in 427-draft-trash-work-deletion.sql.
+  ('app.trash_draft(text)'), ('app.restore_draft(text)'), ('app.trashed_drafts()'),
+  ('app.request_work_deletion(text,text)'), ('app.my_work_deletion_requests()'),
+  ('app.approve_work_deletion(uuid)'), ('app.reject_work_deletion(uuid)'), ('app.pending_work_deletions()'),
   ('app.set_peer_review_round(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb)'),
   ('app.set_questionnaire_state(uuid,text)'), ('app.set_thesis_setting(boolean)'),
   ('app.set_work_mentor_consent(text,boolean,text)'),
@@ -5962,6 +5991,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.create_comment_draft(text,text,jsonb)'), ('collaboration.create_comment_template(text,text)'),
   ('collaboration.create_comment_template(text,text,text)'),
   ('collaboration.create_comment_template(text,text,text,text)'),
+  ('collaboration.create_comment_template(text,text,text,text,uuid)'),
+  ('collaboration.list_comment_bank()'), ('collaboration.list_comment_bank_usage()'),
   ('collaboration.create_consultation_record(text,date,bigint,text,text)'),
   ('collaboration.create_consultation_record_v2(text,date,bigint,text,text,timestamp with time zone)'),
   ('collaboration.create_general_comment(text,text)'),
@@ -6074,6 +6105,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.set_work_sealed_self_note(text,uuid,bytea,bytea)'),
   ('collaboration.update_comment_template(uuid,text,text,text)'),
   ('collaboration.update_comment_template(uuid,text,text,text,text)'),
+  ('collaboration.update_comment_template(uuid,text,text,text,text,uuid)'),
   ('collaboration.withdraw_revision_request(uuid,bigint)'), ('declaration.list_conversations(uuid)'),
   ('declaration.read_statement(uuid)'), ('declaration.save_statement(uuid,jsonb,text)'),
   ('declaration.save_statement_answer(uuid,jsonb,text,jsonb)'),

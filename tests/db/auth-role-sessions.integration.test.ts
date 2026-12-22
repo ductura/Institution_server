@@ -214,6 +214,16 @@ beforeAll(async () => {
     ids.get("app_admin"),
     institution,
   ]);
+  // ARH-B1b: no default student; the student role comes from a real
+  // relationship, an open student membership of a course.
+  await admin.query(
+    `WITH c AS (
+       INSERT INTO institution.course (institution_id,name,academic_year,ai_policy,created_by)
+       VALUES ($1,'Kolegij (test)','2026/2027','prohibited',$2) RETURNING id)
+     INSERT INTO institution.course_member (course_id,institution_id,user_id,role)
+     SELECT id,$1,$3,'student' FROM c`,
+    [institution, ids.get("teacher"), ids.get("student")],
+  );
 }, 60_000);
 
 afterAll(async () => {
@@ -231,6 +241,8 @@ afterAll(async () => {
       institution,
     ]);
     for (const table of [
+      "institution.course_member",
+      "institution.course",
       "institution.institution_role",
       "identity.app_admin",
       "identity.network_engineer_appointment",
@@ -268,8 +280,9 @@ describe("all account kinds through OIDC, real HTTP and PostgreSQL", () => {
       expect(me.status).toBe(200);
       expect(await me.json()).toMatchObject({
         institution: { slug: `roles-${suffix}` },
-        // app_admin has its own check; the ordinary profile keeps its base role.
-        roles: [kind === "app_admin" ? "student" : kind],
+        // ARH-B1b: app_admin is a flag, not a role, and no role is defaulted.
+        roles: kind === "app_admin" ? [] : [kind],
+        appAdmin: kind === "app_admin",
         sessionTag: expect.stringMatching(/^[0-9a-f]{64}$/u),
       });
       expect((await api("app-admin", current.token)).status).toBe(kind === "app_admin" ? 200 : 403);

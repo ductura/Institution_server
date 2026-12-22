@@ -50,7 +50,12 @@ export const RETURN_FOR_REVISION_HANDLERS: Handlers = {
     if (work === undefined || reader === null) return { error: "not_found" };
     if (reader !== "teacher") return { error: "forbidden" };
     if (body.comment.trim() === "") return { error: "invalid_input" };
-    if (work.state !== "submitted") return { error: "conflict" };
+    if (
+      work.state !== "submitted" ||
+      (body.expectedSubmissionId !== undefined &&
+        work.submissionReceipt?.payload.submissionId !== body.expectedSubmissionId)
+    )
+      return { error: "conflict" };
     const returnedAt = new Date().toISOString();
     const round =
       state.workReturns.filter((entry) => entry.documentId === work.documentId).length + 1;

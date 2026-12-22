@@ -27,6 +27,8 @@ const Uuid = Type.String({
 
 /** The comment and the new revision due date, as the dialog sends them. */
 export const ReturnForRevisionInput = closed({
+  /** Submission shown when the teacher opened the dialog. A mismatch gives 409. Optional for existing clients. */
+  expectedSubmissionId: Type.Optional(Uuid),
   comment: Type.String({ minLength: 1, maxLength: 2000 }),
   /** A reminder: it never blocks writing or submitting. */
   revisionDueAt: Type.Optional(AnyInstant),
@@ -108,6 +110,13 @@ export const teacherReturnsForRevisionPost = defineRoute({
     body: closed({
       requestKey: AssignmentId,
       documentIds: Type.Array(DocumentId, { minItems: 1, maxItems: RETURNS_FOR_REVISION_MAX }),
+      /** Same order and length as documentIds. Null expects no live submission. A mismatch fails the batch with 409. */
+      expectedSubmissionIds: Type.Optional(
+        Type.Array(Type.Union([Uuid, Type.Null()]), {
+          minItems: 1,
+          maxItems: RETURNS_FOR_REVISION_MAX,
+        }),
+      ),
       comment: Type.String({ minLength: 1, maxLength: 2000 }),
       /** A reminder: it never blocks writing or submitting. */
       revisionDueAt: Type.Optional(AnyInstant),
@@ -149,7 +158,56 @@ export const teacherReturnsForRevisionPost = defineRoute({
   ],
 });
 
+const assignmentSubmissionIds = defineRoute({
+  id: "teacher.assignment-submission-ids.post",
+  method: "POST",
+  path: "/api/v1/teacher/assignments/{assignmentId}/submission-ids",
+  inventory: "app/api/teacher/assignments/[assignmentId]/submission-ids/route.ts",
+  access: "course_teacher",
+  summary:
+    "Read the live submission identity for each selected work in order before the teacher confirms a batch return. Both submissionId and revision are null when no submission is active. The selection must contain distinct works of this assignment visible to the teacher.",
+  request: {
+    params: closed({ assignmentId: AssignmentId }),
+    contentType: "application/json",
+    maxBodyBytes: 96 * 1024,
+    body: closed({
+      documentIds: Type.Array(DocumentId, { minItems: 1, maxItems: RETURNS_FOR_REVISION_MAX }),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "Current submissions in the order of documentIds",
+      body: closed({
+        items: Type.Array(
+          Type.Union([
+            closed({
+              documentId: DocumentId,
+              submissionId: Uuid,
+              revision: Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
+            }),
+            closed({ documentId: DocumentId, submissionId: Type.Null(), revision: Type.Null() }),
+          ]),
+          { minItems: 1, maxItems: RETURNS_FOR_REVISION_MAX },
+        ),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const returnForRevisionRoutes = [
   workReturnForRevisionPost,
   teacherReturnsForRevisionPost,
+  assignmentSubmissionIds,
 ] as const;

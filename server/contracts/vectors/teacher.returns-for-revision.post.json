@@ -438,6 +438,7 @@
         "body": {
           "requestKey": "00000000-0000-4000-8000-0000000000b1",
           "documentIds": ["doc-izmisljeni-a", "doc-izmisljeni-b"],
+          "expectedSubmissionIds": ["00000000-0000-4000-8000-000000000a05", null],
           "comment": "Dopuni uvod.",
           "revisionDueAt": "2026-12-20T12:00:00.000Z"
         }

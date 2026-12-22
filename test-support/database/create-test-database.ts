@@ -1,3 +1,6 @@
+import { relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { migratedDump, openDump, sourceOf } from "@ductura/test-fakes/pglite";
 import { expect } from "vitest";
 
@@ -110,6 +113,14 @@ async function openPglite(target: Database): Promise<TestDatabase> {
   };
 }
 
+const ROOT = fileURLToPath(new URL("../../", import.meta.url));
+
+function currentTestIdentity() {
+  const { testPath, currentTestName } = expect.getState();
+  if (!testPath || !currentTestName) return undefined;
+  return { file: relative(ROOT, testPath).replaceAll("\\", "/"), name: currentTestName };
+}
+
 /** A test database of `name` on `engine`; `createTestDatabase` takes the project's engine. */
 export async function openTestDatabase(
   name: string,
@@ -121,7 +132,9 @@ export async function openTestDatabase(
   if (options.authority === true && engine !== "postgres") throw new Error(AUTHORITY_REFUSED);
   if (engine === "pglite" && !pgliteAllowedIn(expect.getState().testPath))
     throw new Error(PG_FILE_REFUSED);
-  return engine === "pglite" ? openPglite(target) : openPostgresDatabase(target);
+  return engine === "pglite"
+    ? openPglite(target)
+    : openPostgresDatabase(target, currentTestIdentity);
 }
 
 /** A test database of `name` on the engine of the running vitest project. */

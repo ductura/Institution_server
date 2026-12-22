@@ -124,7 +124,10 @@ export function createTeacherEditorRoutes(
         const token = liveSessionTokenFromCookie(request.headers.cookie);
         if (token === undefined) return sendProblem(response, 401, "unauthorized");
         try {
-          const answer = await store.usage(token);
+          // Without the header the list has the own entries alone, as teacher.comment-bank.get does.
+          const answer = await (request.headers.prefer === "include-shared-entries"
+            ? store.bankUsage(token)
+            : store.usage(token));
           if (answer.status !== "ok") return refusal(response, answer.status);
           sendJson(response, 200, { entries: answer.entries });
         } catch (error) {

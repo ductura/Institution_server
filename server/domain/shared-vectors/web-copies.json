@@ -1,0 +1,42 @@
+{
+  "about": "ARH-R4: golden vectors that ductura/Institution_front_web_chrome keeps as copies. Institution_server owns the contract; WEB keeps this manifest byte for byte and its test fails when a copy differs.",
+  "owner": "ductura/Institution_server",
+  "hash": "sha256 hex of the file text with CRLF normalised to LF",
+  "vectors": [
+    {
+      "srv": "server/domain/forensics/golden-vectors/evidence-v2.json",
+      "web": "packages/editor-core/src/document/forensics/golden-vectors/evidence-v2.json",
+      "sha256": "dd3d95b4d2d3dc9625fab03ae5c58d7a8073a2a61df89a888fcf312f7102fcc5"
+    },
+    {
+      "srv": "server/domain/forensics/golden-vectors/format-reservation.json",
+      "web": "packages/editor-core/src/document/forensics/golden-vectors/format-reservation.json",
+      "sha256": "f2b7f61d2a70d0d02d92348a9c0a5e4cea86799e65be1479fd8fe672134b2597"
+    },
+    {
+      "srv": "server/domain/document/golden-vectors-v3.json",
+      "web": "packages/editor-core/src/document/document/golden-vectors-v3.json",
+      "sha256": "81e6ffd380ea4f1ddb59b715aa0a1cbb42369a6ed7436f5574ff345cf27fa6e9"
+    },
+    {
+      "srv": "server/domain/sheet/golden-vectors.json",
+      "web": "packages/editor-core/src/sheet/golden-vectors.json",
+      "sha256": "17cb40e158382c9fce31577b87be66e2ab1907262aac099e7404c4fd2cd7d246"
+    },
+    {
+      "srv": "server/domain/sheet/edit-step-vectors.json",
+      "web": "packages/editor-core/src/sheet/edit-step-vectors.json",
+      "sha256": "c0882b2f36e14be4633c2cdcb1b7afc28d5d4aee38954f1a9dee8ac9d74b5793"
+    },
+    {
+      "srv": "server/domain/sheet/formula/formula-vectors.json",
+      "web": "packages/editor-core/src/sheet/formula/formula-vectors.json",
+      "sha256": "873aec8c310ea63010af0c0ccabb73fea6383b53f6cadb98306ea78ab9271df0"
+    },
+    {
+      "srv": "server/domain/slides/golden-vectors-v1.json",
+      "web": "packages/editor-core/src/slides/golden-vectors-v1.json",
+      "sha256": "deb383eacb735f0f8442454b0504fb7bf72e3e8f38785effce9dac3832425885"
+    }
+  ]
+}
