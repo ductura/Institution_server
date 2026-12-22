@@ -98,6 +98,7 @@ export { createTeacherSubmittedVersionRoutesFor } from "./teacher-submitted-vers
 export { createTeacherSourceRoutesFor } from "./teacher-sources/index.ts";
 export { createFacultyThresholdRoutesFor } from "./faculty-thresholds/index.ts";
 export { createTeacherSecondFactorRoutesFor } from "./teacher-second-factor.ts";
+export { createAiLevelRoutesFor } from "./ai-levels.ts";
 export { createOriginCompositionRoutesFor } from "./origin-composition/index.ts";
 export { createAssistantMatchRoutesFor } from "./assistant-match/index.ts";
 export { createReportExclusionRoutesFor } from "./report-exclusions/index.ts";
@@ -113,6 +114,7 @@ export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/inde
 export { createStudioExchangeRoutesFor } from "./studio-exchange/index.ts";
 export { createStudioAssessmentRoutesFor } from "./studio-assessment/index.ts";
 export { createTeacherStudioRoutesFor } from "./teacher-studio/index.ts";
+export { createStudentStudioRoutesFor } from "./student-studio/index.ts";
 export { createTeacherReadingProgressRoutesFor } from "./teacher-reading-progress/index.ts";
 export { createTeacherSubmissionVersionRoutesFor } from "./teacher-submission-versions/index.ts";
 export {
@@ -253,6 +255,7 @@ export {
 } from "./assignment-copy/index.ts";
 export { createCourseCopyRoute, createCourseCopyRouteFor } from "./course-copy/index.ts";
 export {
+  createAdminCourseHandoverRoute,
   createAdminCourseOpeningResolutionRoute,
   createAdminCourseOpeningsRoute,
   createCourseOpeningRoutes,
@@ -556,6 +559,7 @@ export {
   createAccountRateLimiter,
   createAddressRateLimiter,
   createEgressRateLimiter,
+  createLiveRateLimits,
   readRateLimitConfig,
 } from "./rate-limit/index.ts";
 export {
@@ -683,6 +687,7 @@ export {
   createIsvuSourceRoutesFor,
 } from "./isvu-source/index.ts";
 export { createLegalHoldRoutes, createLegalHoldRoutesFor } from "./legal-hold/index.ts";
+export { createWorkDeletionRoutes, createWorkDeletionRoutesFor } from "./work-deletion/index.ts";
 export {
   createInstitutionLegalAddendumRoutes,
   createInstitutionLegalAddendumRoutesFor,
@@ -795,6 +800,7 @@ export {
   createWorkMessagesPostRoute,
   createWorkMessagesRoutesFor,
 } from "./work-messages/index.ts";
+export { createDictationRouteFor, dictationProblems } from "./dictation/index.ts";
 export {
   createVoiceCommentAudioGetRoute,
   createVoiceCommentDeleteRoute,

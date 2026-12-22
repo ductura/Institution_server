@@ -9,3 +9,7 @@
 ## Prag neaktivnosti sesije
 
 `createIdleMinutesFor(withActor)` daje čitač `network.session_idle_minutes` za `createIdleTracker` (MAIN-FIX-ISTEK). Čita ga kroz `settings.session_idle_minutes()`, koju smije zvati svaka živa sesija: funkcija vraća samo vrijednost tog ključa s razine `network_security`, a ako vrijednost nije cijeli broj ili nije spremljena, vraća NULL. Bez sesije baca ZD401. Uspješno pročitanu vrijednost čitač čuva 60 s po tokenu (ključ je SHA-256 tokena), a neuspjeh ne čuva i vraća null, pa vrijedi zadanih 30 minuta. Granice od 15 do 120 provjerava tracker (`idleLimitMinutes`). `server/server.ts` čitač predaje `startServer` kao `idle`.
+
+## Ograničenja broja zahtjeva
+
+`createRateLimitSettingsReader(query)` čita spremljene `network.rate_limit_*` kroz `settings.rate_limits()` (ARH-S5g). Limiter radi prije sesije, pa funkcija ne traži sesiju; vraća samo tih sedam ključeva s globalne razine `network_security`, a izvršiti je smije samo `ductus_app`. Ključ koji nije spremljen ne vraća se. Čitač vraća vrijednosti kakve jesu, a granice provjerava `server/http/rate-limit/live-limits.ts`. Redak neočekivanog oblika ili ponovljen ključ ruši cijelo čitanje, pa ostaju zadnje poznate granice.

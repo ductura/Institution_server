@@ -1,6 +1,8 @@
 import { isSuggestionAnchorAt, type ActorTransaction } from "../../database/index.ts";
 import { verifyVersionedDocumentSnapshot } from "../../evidence/index.ts";
 
+import type { ShownState } from "../shown-state/index.ts";
+
 const LIST = `SELECT thread_id AS "threadId", comment_id AS "commentId",
   comment_position AS position, author_role AS "authorRole", is_own AS "isOwn",
   body, anchor, state, created_window AS "createdWindow", deleted_window AS "deletedWindow",
@@ -174,6 +176,7 @@ export async function execute(
   tx: ActorTransaction,
   action: Action,
   input: Record<string, unknown>,
+  shown?: ShownState,
 ): Promise<Answer> {
   if (action === "create") {
     const { documentId, body, anchor } = input;
@@ -193,6 +196,16 @@ export async function execute(
       if (hash === undefined) return { status: 422 };
       // The exact selection must be replaceable without consuming inline atoms.
       if (!canSuggest) return { status: 409 };
+    }
+    if (shown) {
+      // Validate the same bytes as the anchor. Then lock the current pair until
+      // the write commits, including general comments and typed suggestions.
+      if (hash !== undefined && hash !== shown.hash) return { status: 409 };
+      const { rows } = await tx.query(
+        "SELECT collaboration.guard_shown_comment($1, $2, $3, $4) AS matched",
+        [documentId, revision, shown.submitted, shown.hash],
+      );
+      if (rows.length !== 1 || rows[0]?.matched !== true) return { status: 503 };
     }
     if (input.kind !== undefined) {
       const { rows } = await tx.query(CREATE_WITH_KIND, [

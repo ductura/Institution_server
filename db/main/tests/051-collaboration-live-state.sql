@@ -175,6 +175,8 @@ SELECT bag_eq(
             ('collaboration.answer_assessment_objection(uuid,uuid,text,text,uuid)'),
             ('collaboration.put_work_grade(text,text,text,boolean)'),
             ('collaboration.put_work_grade(text,text,text,boolean,numeric,numeric)'),
+            ('collaboration.put_work_grade_for_submission(text,uuid,text,text,boolean,boolean,numeric,numeric)'),
+            ('collaboration.save_work_rubric_mark_for_submission(text,uuid,text,smallint,text)'),
             ('collaboration.read_work_grade_history(text)'),
             ('collaboration.read_work_grade(text)'),
             ('collaboration.list_consultation_confirmations(text)'),
@@ -229,6 +231,7 @@ SELECT bag_eq(
             ('collaboration.add_comment_thread_place(text,uuid,jsonb)'),
             ('collaboration.create_suggestion_comment(text,text,jsonb,bigint,text,text)'),
             ('collaboration.create_typed_comment(text,text,jsonb,bigint,text,text,text)'),
+            ('collaboration.guard_shown_comment(text,bigint,boolean,text)'),
             ('collaboration.list_comments_v2(text)'),
             ('collaboration.record_comment_template_use(uuid)'),
             ('collaboration.list_comment_template_usage()'),
@@ -292,8 +295,10 @@ SELECT bag_eq(
             ('collaboration.anonymous_grading_state(uuid)'),
             ('collaboration.set_anonymous_grading(uuid,boolean)'),
             ('collaboration.reveal_anonymous_grading(uuid)'),
-            ('collaboration.anonymous_grading_hides(uuid)') $$,
-  'the web role executes exactly the comment RPCs, the three consultation RPCs of 163 and its two answer RPCs, the two live RPCs, the seven revision-request RPCs of 110, 112 and 119 and the six note and template RPCs of 158, the two message RPCs of 164 and the two working-criterion RPCs of 165 and the student criteria read of 168 and the eight RPCs of 201 (draft comments, publishing and review marks, the mark with its instant of 20261223360000) and the three import RPCs of 202 and the comment on a revision of 231 and the three consultation task RPCs of 232 and the seven note-to-self, seen and overview RPCs of 237 (the note sealed by 242) and the three note-key RPCs of 242 and the checked key delete of 243 and the revision send of 259 and the three suggestion RPCs of 260 and the three application RPCs of 346 and the two work plan RPCs of 261 (its old unconditional write is closed by 20261223260000) and the two plan-with-deadlines RPCs of 262 and the confirm and send-back of 312 and the further place of 313 and the comment with a suggestion and its list of 321 and the seven teacher editor RPCs of 356 and the two reading-progress RPCs of 356 and the two version reading-progress RPCs of 384 and the two private-note RPCs of 357 and the two defence question RPCs of 357 and the four closing-review RPCs of 356 and the four closing-review package RPCs of 363 and the five text-note RPCs of 361 and the two anchored note RPCs of 367 and the four marked-plan RPCs of 364 and the three teacher confirmation RPCs of 385 and the two rubric-aid RPCs of 384 and the four anonymous grading RPCs of 420');
+            ('collaboration.anonymous_grading_hides(uuid)'),
+            ('collaboration.anonymous_grading_shown_ids(uuid,uuid[])'),
+            ('collaboration.anonymous_grading_student(uuid,uuid)') $$,
+  'the web role executes exactly the comment RPCs, the three consultation RPCs of 163 and its two answer RPCs, the two live RPCs, the seven revision-request RPCs of 110, 112 and 119 and the six note and template RPCs of 158, the two message RPCs of 164 and the two working-criterion RPCs of 165 and the student criteria read of 168 and the eight RPCs of 201 (draft comments, publishing and review marks, the mark with its instant of 20261223360000) and the three import RPCs of 202 and the comment on a revision of 231 and the three consultation task RPCs of 232 and the seven note-to-self, seen and overview RPCs of 237 (the note sealed by 242) and the three note-key RPCs of 242 and the checked key delete of 243 and the revision send of 259 and the three suggestion RPCs of 260 and the three application RPCs of 346 and the two work plan RPCs of 261 (its old unconditional write is closed by 20261223260000) and the two plan-with-deadlines RPCs of 262 and the confirm and send-back of 312 and the further place of 313 and the comment with a suggestion and its list of 321 and the seven teacher editor RPCs of 356 and the two reading-progress RPCs of 356 and the two version reading-progress RPCs of 384 and the two private-note RPCs of 357 and the two defence question RPCs of 357 and the four closing-review RPCs of 356 and the four closing-review package RPCs of 363 and the five text-note RPCs of 361 and the two anchored note RPCs of 367 and the four marked-plan RPCs of 364 and the three teacher confirmation RPCs of 385 and the two rubric-aid RPCs of 384 and the four anonymous grading RPCs of 420 and its two label RPCs of 428');
 SELECT bag_eq(
   $$ SELECT p.oid::regprocedure::text FROM pg_proc p
       WHERE p.pronamespace = 'collaboration'::regnamespace AND has_function_privilege('ductus_retention', p.oid, 'EXECUTE') $$,

@@ -822,6 +822,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7079306579",
   },
+  // AI-RAZINE-FAKULTET-RUTE-SRV (Daniel 18 Dec 2026): the faculty's own AI levels.
+  "app/api/institution/ai-levels/route.ts": {
+    methods: ["GET", "POST"],
+    source: "AI-RAZINE-FAKULTET-RUTE-SRV",
+  },
+  "app/api/institution/ai-levels/[key]/route.ts": {
+    methods: ["PUT"],
+    source: "AI-RAZINE-FAKULTET-RUTE-SRV",
+  },
+  "app/api/institution/ai-levels/[key]/retire/route.ts": {
+    methods: ["POST"],
+    source: "AI-RAZINE-FAKULTET-RUTE-SRV",
+  },
   "app/api/institution/origin-thresholds/[origin]/route.ts": {
     methods: ["PUT", "DELETE"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7079306579",
@@ -1164,6 +1177,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/works/[documentId]/studio/route.ts": {
     methods: ["GET", "PUT"],
     source: "server/contracts/routes/teacher-studio.ts",
+  },
+  // STUDIO-UGR-S7 (docs/contracts/student-studio-v1.md): the student's private notebook.
+  "app/api/works/[documentId]/studio/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "server/contracts/routes/student-studio.ts",
   },
   // STUDIO-15-SRV (Ductura Studio 60 functions 55-57, LAB-EDITOR c.7663626718): the
   // live defence of a work; Ductus has no such route.
@@ -1761,6 +1779,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2051:issuecomment-7048423523",
   },
+  // DIKTAT-GOVOR-SRV (Ductus#2077): dictation into a work, recognised on our own servers; Ductus has no such route.
+  "app/api/works/[documentId]/dictation/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7930777982",
+  },
   // GLASOVNI-KOMENTAR-SRV (Ductus#2074, N-04): a teacher's spoken comment on a paragraph of a work; Ductus has no such route.
   "app/api/works/[documentId]/voice-comments/route.ts": {
     methods: ["GET", "POST"],
@@ -2254,6 +2277,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7153958168",
   },
+  // ARH-C1: the same mark, bound to the submission the teacher saw.
+  "app/api/teacher/works/[documentId]/rubric/[criterionId]/submission/route.ts": {
+    methods: ["PUT"],
+    source: "server/contracts/routes/work-rubric.ts",
+  },
   "app/api/teacher/works/[documentId]/rubric-publication/route.ts": {
     methods: ["PUT"],
     source: "FUN-VJEZBA-RUBRIKA-OBJAVA-SRV",
@@ -2565,6 +2593,20 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
   },
+  // ARH-E1b: both kinds with the kind; the published lists keep their shape.
+  "app/api/student/assignments/[assignmentId]/extension-requests-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
+  },
+  "app/api/teacher/assignments/[assignmentId]/extension-requests-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
+  },
+  // ARH-E1b: the student withdraws an own open request of either kind; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/extension-requests/[requestId]/route.ts": {
+    methods: ["DELETE"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
+  },
   "app/api/teacher/assignments/[assignmentId]/extension-requests/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
@@ -2599,6 +2641,39 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/legal-holds/[holdId]/release/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052",
+  },
+  // ARH-D2 (D-299): trash of drafts and deletion requests; Ductus has no such route.
+  "app/api/student/works/[documentId]/trash/route.ts": {
+    methods: ["POST"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/student/works/[documentId]/restore/route.ts": {
+    methods: ["POST"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/student/trash/route.ts": {
+    methods: ["GET"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/student/works/[documentId]/deletion-requests/route.ts": {
+    methods: ["POST"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/student/deletion-requests/route.ts": {
+    methods: ["GET"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/institution/deletion-requests/route.ts": {
+    methods: ["GET"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/institution/deletion-requests/[requestId]/approve/route.ts": {
+    methods: ["POST"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/institution/deletion-requests/[requestId]/reject/route.ts": {
+    methods: ["POST"],
+    source: "ductura/institution_server#1871",
   },
   // SRV-1308 (plan M10.5): the student data export through the registry office; Ductus has no such route.
   "app/api/institution/student-data-exports/route.ts": {
@@ -2681,6 +2756,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/admin/year-openings/route.ts": {
     methods: ["POST"],
     source: "NF-A-NOVA-GODINA-SRV",
+  },
+  // ARH-D4 (plan ARHITEKTURA-ULOGA, O8): an administrator hands a course to another teacher.
+  "app/api/institution/admin/courses/[courseId]/handover/route.ts": {
+    methods: ["POST"],
+    source: "ductura/.github#232",
   },
   // SRV-1109 (Val 11, N-18, C-16, D-286): the Merlin roster and its CSV; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/merlin/roster/route.ts": {
@@ -2969,6 +3049,10 @@ export const SERVER_SOURCES: Readonly<
   // ARH-D3 (D-301): the institution's legal addendum; no Ductus route.
   "app/api/institution/legal-addendum/route.ts": {
     methods: ["GET", "POST"],
+    source: "ductura/.github#232 (ARH-D3)",
+  },
+  "app/api/institution/legal-addendum/proposals/route.ts": {
+    methods: ["GET"],
     source: "ductura/.github#232 (ARH-D3)",
   },
   "app/api/institution/legal-addendum/[id]/decision/route.ts": {

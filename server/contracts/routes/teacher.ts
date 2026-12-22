@@ -513,7 +513,7 @@ export const teacherSubmissionReceiptV2Get = defineRoute({
   inventory:
     "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-v2/route.ts",
   summary:
-    "The submission state as teacher.submission-receipt.get reads it, with two more states for an assignment whose student names are hidden: zadrzano_ceka is a submission awaiting its receipt and carries the revision only; zadrzano is a confirmed submission and carries the versions and the record state only. Neither has ids, the day or time of submission or the deadline, and the receipt is withheld until the names are shown. ceka and potvrdeno are not sent while the names are hidden. For such an assignment teacher.submission-receipt.get is to answer 503 unavailable, never none, ceka or potvrdeno. The server does not send the two states yet; a client accepts them from the start. The read writes nothing to the access log (P-5).",
+    "The submission state as teacher.submission-receipt.get reads it, with two more states for an assignment whose student names are hidden: zadrzano_ceka is a submission awaiting its receipt and carries the revision only; zadrzano is a confirmed submission and carries the versions and the record state only. Neither has ids, the day or time of submission or the deadline, and the receipt is withheld until the names are shown. ceka and potvrdeno are not sent while the names are hidden. For such an assignment teacher.submission-receipt.get is to answer 503 unavailable, never none, ceka or potvrdeno. The read writes nothing to the access log (P-5).",
   responses: [
     {
       status: 200,

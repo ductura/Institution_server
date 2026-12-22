@@ -89,7 +89,7 @@ INSERT INTO probe VALUES
   ('manage_courses_and_members', 1, $$ SELECT institution.create_course('K9', '2026/2027', 'prohibited')::text $$, '[0-9a-f-]{36}'),
   ('manage_courses_and_members', 2, $$ SELECT institution.create_enrollment_code({k1}, now() + interval '1 day') $$, '[0-9A-F]{4}(-[0-9A-F]{4}){3}'),
   ('manage_courses_and_members', 3, 'SELECT institution.remove_student({k1}, {dora})::text', 'true'),
-  ('manage_courses_and_members', 4, 'SELECT institution.hand_over_course({k1}, {vesna})::text', '[0-9a-f-]{36}'),
+  ('manage_courses_and_members', 4, 'SELECT institution.hand_over_course({k1}, {vesna}, NULL)::text', '[0-9a-f-]{36}'),
   ('assign_student_teacher_roles', 1, 'SELECT institution.confirm_teacher_role({nina})::text', ''),
   ('assign_student_teacher_roles', 2, 'SELECT institution.revoke_teacher_role({marko})::text', 'true'),
   ('assign_admin_network_engineer_roles', 1, 'SELECT identity.appoint_network_engineer({marko})::text', 'true'),

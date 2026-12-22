@@ -2,9 +2,9 @@
 -- private Studio notebook of a student on her own work. T1 revisions, T2 the
 -- access matrix, T3 independence from the teacher's notebook, T4 the bounds of
 -- the state, T5 a changed scope, T7 retention and legal hold, T8 the own-data
--- export; S-1 a team member's own notebook. Personas of institution.inc and
--- evidence-acceptance.inc: doc-a is Ana's work on Z1 of K1 (Vesna), doc-b is
--- Tomo's in fak-b. Every person, document and text is invented.
+-- export; S-1 a team member's own notebook; S-5 writable after submission.
+-- Personas of institution.inc and evidence-acceptance.inc: doc-a is Ana's
+-- work on Z1 of K1 (Vesna), doc-b is Tomo's in fak-b. Every person, document and text is invented.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
@@ -58,6 +58,36 @@ SELECT is(pg_temp.save_studio('ana','doc-a',1,'{ "dnevnik": ["Suziti temu"] }'),
 SELECT is(pg_temp.save_studio('ana','doc-a',1,'{}'), 'ZD409: conflict', 'stale edit refused');
 SELECT is(pg_temp.studio('ana','doc-a'), '2:{ "dnevnik": ["Suziti temu"] }', 'the original encoding survives unchanged');
 SELECT is(pg_temp.save_studio('tomo','doc-b',0,'{}'), '1', 'a student of another institution saves on his own work');
+
+-- S-5: the notebook stays writable after the work is submitted, and the save
+-- changes neither the submission nor the work's evidence.
+SELECT is(pg_temp.call('ana', 'pkg-a', 'request-s5', pg_temp.descriptor(), 0, repeat('a', 64), repeat('d', 64),
+  repeat('b', 64)), 'reserved', 'fixture: Ana commits revision 1');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.request_submission('doc-a', 1) $$), 'requested',
+  'fixture: Ana requests revision 1');
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+  (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a'), pg_temp.h('d'))), 'recorded',
+  'fixture: the submission is recorded');
+SELECT is(pg_temp.ask('ana', $$ SELECT app.work_submitted({z1})::text $$), 'true', 'the work is submitted');
+CREATE TEMP TABLE before_s5 AS
+  SELECT (SELECT md5(string_agg(r::text, '|' ORDER BY r::text)) FROM evidence.submission_request r) AS requests,
+         (SELECT md5(string_agg(s::text, '|' ORDER BY s::text)) FROM evidence.segment s) AS segments,
+         (SELECT md5(string_agg(d::text, '|' ORDER BY d::text)) FROM evidence.document d) AS documents;
+SELECT is(pg_temp.studio('ana','doc-a'), '2:{ "dnevnik": ["Suziti temu"] }',
+  'the student still reads her notebook after submission');
+SELECT is(pg_temp.save_studio('ana','doc-a',2,'{"poslije predaje":"Pripremiti obranu"}'), '3',
+  'and still writes it');
+SELECT is(pg_temp.studio('vesna','doc-a'), 'ZD403: forbidden', 'submission opens it to no teacher');
+SELECT ok((SELECT requests = (SELECT md5(string_agg(r::text, '|' ORDER BY r::text)) FROM evidence.submission_request r)
+              AND segments = (SELECT md5(string_agg(s::text, '|' ORDER BY s::text)) FROM evidence.segment s)
+              AND documents = (SELECT md5(string_agg(d::text, '|' ORDER BY d::text)) FROM evidence.document d)
+             FROM before_s5),
+  'the save after submission leaves the submission, segments and documents as they were');
+
+-- Fixture only: the T1 notebook again (text and revision 2), so the checks
+-- below read as they did before this block.
+SELECT is(pg_temp.save_studio('ana','doc-a',3,'{ "dnevnik": ["Suziti temu"] }'), '4', 'fixture: back to the T1 text');
+UPDATE collaboration.student_studio SET revision = 2 WHERE document_id = 'doc-a';
 
 -- T2: anyone but the work's student gets the answer of an unknown work, and
 -- nothing is written.
