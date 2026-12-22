@@ -5,11 +5,11 @@
 // order. Every value is invented.
 import { describe, expect, it } from "vitest";
 
-import { writePersonalSettings } from "./personal.ts";
+import { readPersonalSettings, writePersonalSettings } from "./personal.ts";
 
 const AT = new Date("2026-12-12T10:00:00.000Z");
 
-function fakeWithActor(unchanged: ReadonlySet<string> = new Set()) {
+function fakeWithActor(unchanged: ReadonlySet<string> = new Set(), allowFrom: unknown = null) {
   const written: string[] = [];
   const withActor = (async (_token: string, fn: (tx: unknown) => Promise<unknown>) =>
     fn({
@@ -19,11 +19,26 @@ function fakeWithActor(unchanged: ReadonlySet<string> = new Set()) {
           written.push(key);
           return { rows: [{ change: unchanged.has(key) ? null : "1" }] };
         }
+        if (sql.includes("read_institution_allow_from")) return { rows: [{ allowFrom }] };
         return { rows: [{ key: "notifications.email", value: false, updated_at: AT }] };
       },
     })) as never;
   return { withActor, written };
 }
+
+describe("readPersonalSettings", () => {
+  it("shows the institution's messages.allow_from and refuses a malformed answer", async () => {
+    const read = await readPersonalSettings(fakeWithActor(new Set(), "staff").withActor, "t");
+    const values = read.status === "read" ? read.values : [];
+    expect(values.find(({ key }) => key === "messages.allow_from")).toMatchObject({
+      value: "staff",
+      source: "institution",
+    });
+    await expect(readPersonalSettings(fakeWithActor(new Set(), 7).withActor, "t")).rejects.toThrow(
+      "malformed",
+    );
+  });
+});
 
 describe("writePersonalSettings", () => {
   it("writes in key order and answers changed in the request's order", async () => {

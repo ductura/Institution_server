@@ -29,6 +29,10 @@ it("the note of an away person is shown once a day, never to them, and ends when
   const db = await createTestDatabase("main", { authority: true });
   try {
     await db.exec(readFileSync(new URL("institution.inc", FIXTURES), "utf8"));
+    // The institution chooses allow_from = institution: Marko and Ana share no course, and the
+    // default (courses_and_mentors) is tested in allow-from.pg.integration.test.ts.
+    await db.exec(`INSERT INTO settings.value (level, institution_id, key, value)
+      VALUES ('institution', pg_temp.id('fak_a'), 'messages.allow_from', '"institution"')`);
     let queue: Promise<unknown> = Promise.resolve();
     const withOneActor: WithActor = async (token, run) => {
       await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
