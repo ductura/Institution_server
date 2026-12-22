@@ -57,6 +57,13 @@ const VALID = {
 };
 const CANONICAL = canonicalizeJcs(VALID);
 
+/** The canonical body with `text` put in before the first `mark`. */
+const insertBefore = (mark: string, text: string): string => {
+  const at = CANONICAL.indexOf(mark);
+  if (at < 0) throw new Error(`no ${mark} in the canonical body`);
+  return CANONICAL.slice(0, at) + text + CANONICAL.slice(at);
+};
+
 // Invented port errors: the service test imports no value from database.
 const PORT_ERRORS: AppError[] = [
   { code: "PORT_UNAUTHENTICATED", messageKey: "port.unauthenticated" },
@@ -164,7 +171,7 @@ describe("support service: not canonical is invalid_body", () => {
       CANONICAL.replace('{"appVersion"', `{"description":"${CANARY}","appVersion"`),
     ],
     ["a lone surrogate escape in the description", CANONICAL.replace("Gumb", `${BS}ud800Gumb`)],
-    ["a lone surrogate escape in a key", CANONICAL.replace("}", `,"${BS}ud800":1}`)],
+    ["a lone surrogate escape in a key", insertBefore("}", `,"${BS}ud800":1`)],
     ["a number that is not finite", CANONICAL.replace(":132", ":1e400")],
     ["nesting deeper than 256", CANONICAL.replace('"route"', `"x":${deep},"route"`)],
   ])("%s", async (_name, text) => {
