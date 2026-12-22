@@ -101,6 +101,12 @@ it("reads the template, then adds, renames and retires levels by the database's 
       409,
     );
     expect((await call(IVA, "POST", "", { ...LEVEL, key: "x", aiPurposes: [] })).status).toBe(422);
+    // A text the database cannot hold, or refuses as invisible, is 422 and stores nothing.
+    for (const text of ["a\u0000b", "a\uD83Db", "a\u200Bb"]) {
+      const wrong = { ...LEVEL, key: "x", descriptionHr: text };
+      expect((await call(IVA, "POST", "", wrong)).status).toBe(422);
+    }
+    expect(await keys()).toBe("prohibited:in partially_allowed:in encouraged:in jezik:in");
     const added = await call(IVA, "GET", "");
     expect((added.body as { levels: unknown[] }).levels[3]).toMatchObject({
       key: "jezik",

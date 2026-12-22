@@ -1,11 +1,11 @@
 # AI razine fakulteta v1
 
-**Status: prvi korak spojen; treći korak (§7) u ovom PR-u, uz vlasnikove odluke D1 i D2 od 20. 12. 2026.** AI-RAZINE-FAKULTET-SRV i AI-RAZINE-KOLEGIJ-SRV, `Risk: critical`. Izvor: Danielova odluka od 18. 12. 2026. da fakultet sam definira svoje AI razine i orkestratorov nalog s potvrdom pitanja P1–P4 od 20. 12. 2026.
+**Status: sva tri koraka su spojena; treći korak (§7) uz vlasnikove odluke D1 i D2 od 20. 12. 2026.** AI-RAZINE-FAKULTET-SRV, AI-RAZINE-FAKULTET-RUTE-SRV i AI-RAZINE-KOLEGIJ-SRV, `Risk: critical`. Izvor: Danielova odluka od 18. 12. 2026. da fakultet sam definira svoje AI razine i orkestratorov nalog s potvrdom pitanja P1–P4 od 20. 12. 2026.
 
 Zadatak ide u tri koraka, svaki u svom PR-u:
 
-1. **AI-RAZINE-FAKULTET-SRV (ovaj dokument):** tablica, trag promjena, RPC-ovi i pgTAP.
-2. **AI-RAZINE-FAKULTET-RUTE-SRV:** HTTP rute, port i zapis u dnevnik radnji administratora.
+1. **AI-RAZINE-FAKULTET-SRV:** tablica, trag promjena, RPC-ovi i pgTAP (§1–§5).
+2. **AI-RAZINE-FAKULTET-RUTE-SRV:** HTTP rute, port i zapis u dnevnik radnji administratora. Opis je u §8.
 3. **AI-RAZINE-KOLEGIJ-SRV:** kolegij bira razinu pri stvaranju, na sva tri puta stvaranja. Opis je u §7.
 
 Migracija: `db/main/migrations/20261226100000_faculty_ai_level.sql`. Testovi: `db/main/tests/421-faculty-ai-level.sql`.
@@ -91,7 +91,7 @@ Element niza iz `app.ai_levels()`:
 }
 ```
 
-Oblik HTTP odgovora (camelCase, isti nazivi polja) određuje drugi korak, uz ovaj niz kao izvor.
+HTTP odgovor ima ista polja (§8.2).
 
 ## 5. Pristup i RLS
 
@@ -99,9 +99,9 @@ Oblik HTTP odgovora (camelCase, isti nazivi polja) određuje drugi korak, uz ova
 - Pomoćne funkcije (`ai_level_actor`, `ai_level_admin_write`, `ai_level_template`, `is_level_description`, `is_distinct_set`) privatne su vlasniku.
 - Ćelije su u `421-faculty-ai-level.sql`. Retci su u `002-matrix-coverage.sql` i `030-institution-access-matrix.sql`.
 
-## 6. Izvan ovog koraka
+## 6. Izvan prvog koraka
 
-- HTTP rute i dnevnik administratora (drugi korak).
+- HTTP rute i dnevnik administratora (drugi korak, §8).
 - Izbor razine pri stvaranju kolegija, stupac na kolegiju i prikaz postojećih kolegija kao razine predloška (treći korak, §7).
 - Promjena razine postojećeg kolegija: zaseban zadatak (P1 b).
 - Provedba zastavica Lekte i AI teksta uz deklaraciju: zaseban zadatak.
@@ -152,3 +152,60 @@ AI-RAZINE-KOLEGIJ-SRV, `Risk: critical`. Migracija: `db/main/migrations/20261226
 - **T12** Izbor razine drži zajedničku savjetodavnu bravu `ai_level:<ustanova>` do kraja transakcije.
 - **T13** HTTP: tri rute primaju `aiLevelKey`, odbijaju ključ krivog oblika (422) i prosljeđuju ga portu; bez polja port dobiva `NULL`; vektori 422 i 409.
 - **T14** `teacher.courses.get` daje `aiLevelKey`: spremljeni ključ ili `aiPolicy`.
+
+## 8. Korak 2: HTTP rute
+
+AI-RAZINE-FAKULTET-RUTE-SRV, `Risk: critical`. Ugovor: `server/contracts/routes/ai-levels.ts`. Rukovatelj: `server/http/ai-levels.ts`. Port: `server/database/ai-levels.ts`.
+
+### 8.1 Rute
+
+| Metoda i putanja                                  | Operacija                          | Tko                                | RPC                   | Odgovor 200                    |
+| ------------------------------------------------- | ---------------------------------- | ---------------------------------- | --------------------- | ------------------------------ |
+| `GET /api/v1/institution/ai-levels`               | `institution.ai-levels.get`        | nastavnik i administrator ustanove | `app.ai_levels`       | `{ "levels": [razina, …] }`    |
+| `POST /api/v1/institution/ai-levels`              | `institution.ai-levels.post`       | administrator ustanove             | `app.ai_level_create` | `{ "created": true \| false }` |
+| `PUT /api/v1/institution/ai-levels/{key}`         | `institution.ai-level.put`         | administrator ustanove             | `app.ai_level_rename` | `{ "changed": true \| false }` |
+| `POST /api/v1/institution/ai-levels/{key}/retire` | `institution.ai-level-retire.post` | administrator ustanove             | `app.ai_level_retire` | `{ "changed": true \| false }` |
+
+Tko pita, određuje sesija, a tko smije, baza (§3). Značenje vrijednosti `true` i `false` je u §4.
+
+### 8.2 Tijela
+
+- **GET** nema parametara: svaki parametar upita daje 422. `levels` ima 1–32 razine po rednom broju, uključujući povučene. Polja razine su ona iz §4; `retiredAt` je `null` ili vrijeme u UTC-u s milisekundama.
+- **POST** prima točno `key`, `nameHr`, `nameEn`, `descriptionHr`, `descriptionEn`, `aiPolicy`, `aiPurposes`, `lektaAllowed`, `aiTextWithDeclaration` i `declarationRequired`. `aiPurposes` je `null` ili popis svrha.
+- **PUT** prima točno `nameHr`, `nameEn`, `descriptionHr` i `descriptionEn`. Preslikavanje se ne može poslati.
+- **Povlačenje** nema tijela: svako poslano tijelo daje 413 i ništa se ne povlači.
+- Tijelo je `application/json`, najviše 8 KiB, bez nepoznatih polja.
+
+### 8.3 Odbijanja
+
+| Status | Kod                      | Kada                                                                                                                      | Rute                  |
+| ------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| 400    | `invalid_json`           | tijelo nije valjan JSON u UTF-8                                                                                           | POST, PUT             |
+| 401    | `unauthorized`           | nema važeće sesije                                                                                                        | sve                   |
+| 403    | `forbidden`              | uloga ne dopušta radnju                                                                                                   | sve                   |
+| 404    | `not_found`              | ustanova nema razinu s tim ključem                                                                                        | PUT, povlačenje       |
+| 409    | `conflict`               | drukčija ili povučena razina pod tim ključem ili više od 32 razine (POST); zadnja razina u uporabi (povlačenje)           | POST, povlačenje      |
+| 413    | `body_too_large`         | tijelo je veće od 8 KiB, a kod povlačenja bilo koje tijelo                                                                | POST, PUT, povlačenje |
+| 415    | `unsupported_media_type` | tijelo nije poslano kao `application/json`                                                                                | POST, PUT             |
+| 422    | `invalid_input`          | parametar upita (GET), ključ krivog oblika, tijelo izvan ugovora, tekst izvan pravila iz §3 ili nedosljedno preslikavanje | sve                   |
+| 503    | `unavailable`            | baza nije dostupna ili je njezin odgovor izvan ugovora; greška se bilježi, a odgovor ne nosi pojedinosti                  | sve                   |
+
+Pisanja imaju i zajednička odbijanja za izvor zahtjeva i prijenos tijela (`MUTATION_GUARD` u `server/contracts/routes/shared.ts`).
+
+**Znakovi u nazivima i opisima.** Nevidljive i kontrolne znakove odbija baza (ZD422). Znak NUL i nesparene surogate odbija već rukovatelj, istim 422, jer ih PostgreSQL ne može spremiti; baza se tada ne pita. Uzorak je isti kao u obavijestima kolegija (`course-announcements.ts`), ali stoji u rukovatelju, a ne u objavljenoj shemi: `contracts:breaking` novi `pattern` na postojećem polju smatra prijelomnom promjenom. Generirani klijent zato te znakove ne odbija sam, nego dobiva 422 od poslužitelja.
+
+**Redoslijed.** Oblik zahtjeva provjerava se prije uloge, pa krivo tijelo daje 422 i nastavniku i studentu. Pravila koja zna samo baza (dosljednost, nevidljivi znakovi) provjeravaju se nakon uloge, pa oni za njih dobivaju 403.
+
+### 8.4 Dnevnik radnji administratora
+
+Sva tri pisanja su u `ADMIN_TRAIL_ACTIONS` (`server/http/admin-trail.ts`) kao `change_institution_settings`. To je uz trag `audit.ai_level_event` iz §3, koji nastaje u istoj transakciji kao i promjena.
+
+### 8.5 Lažni poslužitelj
+
+`packages/test-fakes/dev-server/ai-level-routes.ts` odbija iste tekstove i ista nedosljedna preslikavanja kao baza: `prohibited` sa svrhom ili AI tekstom, drugo pravilo s praznim popisom svrha i svrhu navedenu dvaput (422, ništa se ne sprema). `prohibited` s praznim popisom sprema se s `aiPurposes: null`.
+
+### 8.6 Testovi
+
+- `server/http/ai-levels.integration.test.ts`: 415, 400, 422 (upit na GET-u, NUL i nespareni surogati) i 503, bez baze.
+- `server/http/ai-levels.pg.integration.test.ts`: 200, 403, 404, 409, 413 i 422 nad stvarnim RPC-ima.
+- `packages/test-fakes/dev-server/ai-level.test.ts`: pravila lažnog poslužitelja.
