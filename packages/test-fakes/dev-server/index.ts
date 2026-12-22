@@ -126,6 +126,7 @@ import { PRIVATE_NOTE_HANDLERS } from "./private-notes-routes.ts";
 import { STUDIO_EXCHANGE_HANDLERS } from "./studio-exchange-routes.ts";
 import { STUDIO_ASSESSMENT_HANDLERS } from "./studio-assessment-routes.ts";
 import { TEACHER_STUDIO_HANDLERS } from "./teacher-studio-routes.ts";
+import { STUDENT_STUDIO_HANDLERS } from "./student-studio-routes.ts";
 import { REVISION_PLAN_MARK_HANDLERS } from "./revision-plan-marks-routes.ts";
 import { TEXT_NOTE_HANDLERS } from "./text-notes-routes.ts";
 import { APP_ADMIN_HANDLERS } from "./app-admin-routes.ts";
@@ -174,6 +175,7 @@ import { DICTATION_HANDLERS } from "./dictation-routes.ts";
 import { VOICE_COMMENT_HANDLERS } from "./voice-comment-routes.ts";
 import type { Handlers } from "./server.ts";
 import { WORK_CONCLUSION_HANDLERS } from "./work-conclusion-routes.ts";
+import { WORK_DELETION_HANDLERS } from "./work-deletion-routes.ts";
 
 type SourceLookupBody = Operations["sources.lookup.post"]["success"]["body"];
 type SourceSearchBody = Operations["sources.search.post"]["success"]["body"];
@@ -365,6 +367,7 @@ export const DEV_HANDLERS: Handlers = {
   ...STUDIO_EXCHANGE_HANDLERS,
   ...STUDIO_ASSESSMENT_HANDLERS,
   ...TEACHER_STUDIO_HANDLERS,
+  ...STUDENT_STUDIO_HANDLERS,
   ...REVISION_PLAN_MARK_HANDLERS,
   ...TEXT_NOTE_HANDLERS,
   ...INSTITUTION_ONBOARDING_HANDLERS,
@@ -373,6 +376,7 @@ export const DEV_HANDLERS: Handlers = {
   ...INFRASTRUCTURE_METRICS_HANDLERS,
   ...RETENTION_HANDLERS,
   ...LEGAL_HOLD_HANDLERS,
+  ...WORK_DELETION_HANDLERS,
   ...LEGAL_ADDENDUM_HANDLERS,
   ...STUDENT_DATA_EXPORT_HANDLERS,
   ...MY_DATA_EXPORT_HANDLERS,

@@ -88,6 +88,7 @@ import {
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
   createTeacherStudioRoutesFor,
+  createStudentStudioRoutesFor,
   createStudioExchangeRoutesFor,
   createStudioAssessmentRoutesFor,
   createTeacherReadingProgressRoutesFor,
@@ -208,6 +209,7 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createWorkDeletionRoutesFor,
   createInstitutionLegalAddendumRoutesFor,
   createStudentDataExportRoutesFor,
   createMyDataExportRoutesFor,
@@ -687,6 +689,7 @@ async function main(): Promise<void> {
       // The mentor's private notes beside a paragraph of a work (SRV-PREDANO-1).
       ...createTeacherPrivateNotesRoutesFor(databases.main),
       ...createTeacherStudioRoutesFor(databases.main),
+      ...createStudentStudioRoutesFor(databases.main),
       ...createStudioExchangeRoutesFor(databases.main),
       ...createStudioAssessmentRoutesFor(databases.main),
       // The mentor's reading progress on a work (SRV-PREDANO-3).
@@ -1145,6 +1148,7 @@ async function main(): Promise<void> {
       ...createAssessmentObjectionRoutesFor(databases.main),
       // SRV-1306 (plan M10.3): legal holds of the institution, for its administrators.
       ...createLegalHoldRoutesFor(databases.main),
+      ...createWorkDeletionRoutesFor(databases.main),
       // ARH-D3: the institution's legal addendum.
       ...createInstitutionLegalAddendumRoutesFor(databases, operatorTrail),
       ...createStudentDataExportRoutesFor(databases.main, process.env, process.cwd()),

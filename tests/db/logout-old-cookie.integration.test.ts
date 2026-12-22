@@ -234,6 +234,7 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createWorkDeletionRoutesFor,
   createInstitutionLegalAddendumRoutesFor,
   createStudentDataExportRoutesFor,
   createMyDataExportRoutesFor,
@@ -287,6 +288,7 @@ import {
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
   createTeacherStudioRoutesFor,
+  createStudentStudioRoutesFor,
   createStudioExchangeRoutesFor,
   createStudioAssessmentRoutesFor,
   createTeacherReadingProgressRoutesFor,
@@ -3696,6 +3698,19 @@ const SESSION_ROUTES = {
     body: () => ({ revision: 0, state: "{}", scope: "a".repeat(64) }),
     live: 404,
   },
+  // STUDIO-UGR-S7: the live student has no such work, so both answer 404.
+  "student.studio.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/studio",
+    body: () => undefined,
+    live: 404,
+  },
+  "student.studio.put": {
+    method: "PUT",
+    path: "/api/v1/works/izmisljeni-rad-0001/studio",
+    body: () => ({ revision: 0, state: "{}", scope: "a".repeat(64) }),
+    live: 404,
+  },
   "teacher.private-notes.get": {
     method: "GET",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/private-notes",
@@ -4839,6 +4854,51 @@ const SESSION_ROUTES = {
     body: () => ({ reason: "Izmišljeni razlog." }),
     live: 403,
   },
+  // ARH-D2: a live session has no such work (404) and reads its own empty lists (200); it is no
+  // administrator of the institution, so the decisions are 403 (ZD403 before the lookup).
+  "student.work-trash.post": {
+    path: `/api/v1/student/works/${randomUUID()}/trash`,
+    body: () => ({}),
+    live: 404,
+  },
+  "student.work-restore.post": {
+    path: `/api/v1/student/works/${randomUUID()}/restore`,
+    body: () => ({}),
+    live: 404,
+  },
+  "student.trash.get": {
+    method: "GET",
+    path: "/api/v1/student/trash",
+    body: () => undefined,
+    live: 200,
+  },
+  "student.work-deletion-request.post": {
+    path: `/api/v1/student/works/${randomUUID()}/deletion-requests`,
+    body: () => ({ reason: "Izmišljeni razlog." }),
+    live: 404,
+  },
+  "student.deletion-requests.get": {
+    method: "GET",
+    path: "/api/v1/student/deletion-requests",
+    body: () => undefined,
+    live: 200,
+  },
+  "institution.deletion-requests.get": {
+    method: "GET",
+    path: "/api/v1/institution/deletion-requests",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.deletion-request-approve.post": {
+    path: `/api/v1/institution/deletion-requests/${randomUUID()}/approve`,
+    body: () => ({}),
+    live: 403,
+  },
+  "institution.deletion-request-reject.post": {
+    path: `/api/v1/institution/deletion-requests/${randomUUID()}/reject`,
+    body: () => ({}),
+    live: 403,
+  },
   // ARH-D3: a live session that is no admin of its institution may not read or propose the
   // addendum (403), and one that is neither application admin nor operator may not decide (403).
   "institution.legal-addendum.get": {
@@ -5196,6 +5256,12 @@ const SESSION_ROUTES = {
   "institution.admin-course-opening-resolution.post": {
     path: `/api/v1/institution/admin/course-openings/${randomUUID()}/resolution`,
     body: () => ({ resolution: "kept", targetCourseId: null }),
+    live: 403,
+  },
+  // ARH-D4: a live session without a confirmed administrator role gets 403.
+  "institution.admin-course-handover.post": {
+    path: `/api/v1/institution/admin/courses/${randomUUID()}/handover`,
+    body: () => ({ holderId: randomUUID(), expectedHolderId: null }),
     live: 403,
   },
   // NF-A-NOVA-GODINA-SRV: a live session without a confirmed administrator role gets 403.
@@ -5928,6 +5994,7 @@ const FACTORIES = [
   "createTeacherWorkingCriteriaRoutesFor",
   "createTeacherPrivateNotesRoutesFor",
   "createTeacherStudioRoutesFor",
+  "createStudentStudioRoutesFor",
   "createStudioExchangeRoutesFor",
   "createStudioAssessmentRoutesFor",
   "createTeacherReadingProgressRoutesFor",
@@ -6144,6 +6211,7 @@ const FACTORIES = [
   "createDeadlineExtensionRoutesFor",
   "createAssessmentObjectionRoutesFor",
   "createLegalHoldRoutesFor",
+  "createWorkDeletionRoutesFor",
   "createInstitutionLegalAddendumRoutesFor",
   "createStudentDataExportRoutesFor",
   "createMyDataExportRoutesFor",
@@ -6246,6 +6314,7 @@ const MOUNTED = [
   ...createTeacherWorkingCriteriaRoutesFor(databases.main),
   ...createTeacherPrivateNotesRoutesFor(databases.main),
   ...createTeacherStudioRoutesFor(databases.main),
+  ...createStudentStudioRoutesFor(databases.main),
   ...createStudioExchangeRoutesFor(databases.main),
   ...createStudioAssessmentRoutesFor(databases.main),
   ...createTeacherReadingProgressRoutesFor(databases.main),
@@ -6509,6 +6578,7 @@ const MOUNTED = [
   ...createDeadlineExtensionRoutesFor(databases.main),
   ...createAssessmentObjectionRoutesFor(databases.main),
   ...createLegalHoldRoutesFor(databases.main),
+  ...createWorkDeletionRoutesFor(databases.main),
   ...createInstitutionLegalAddendumRoutesFor(databases, operatorTrail),
   ...createStudentDataExportRoutesFor(databases.main, ENV, ROOT),
   ...createMyDataExportRoutesFor(databases.main),

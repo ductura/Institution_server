@@ -126,6 +126,13 @@ it("reads the template, then adds, renames and retires levels by the database's 
     expect((await call(IVA, "PUT", "/nema", names)).status).toBe(404);
     expect((await call(IVA, "PUT", "/Jezik", names)).status).toBe(422);
 
+    // Retiring takes no body: one that is sent is refused and nothing is retired.
+    expect(await call(IVA, "POST", "/prohibited/retire", {})).toMatchObject({
+      status: 413,
+      body: { code: "body_too_large" },
+    });
+    expect(await keys()).toBe("prohibited:in partially_allowed:in encouraged:in jezik:in");
+
     for (const key of ["prohibited", "partially_allowed", "encouraged"]) {
       expect(await call(IVA, "POST", `/${key}/retire`)).toEqual({
         status: 200,

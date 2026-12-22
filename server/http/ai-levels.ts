@@ -178,6 +178,9 @@ export function createAiLevelRoutes({
       if (token === undefined) return refuse(response, 401, "unauthorized");
       const key = params?.key ?? "";
       if (!Value.Check(keyParam, { key })) return sendProblem(response, 422, "invalid_input");
+      // The contract has no body here: anything sent is refused unread.
+      const empty = await readBodyWithLimit(request, 0, BODY_TIMEOUT_MS);
+      if (!empty.ok) return refuse(response, empty.status, empty.reason);
       answer(response, token, retire, "changed", await levels.retire(token, key));
     },
   };

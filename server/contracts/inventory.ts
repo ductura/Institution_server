@@ -1178,6 +1178,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "server/contracts/routes/teacher-studio.ts",
   },
+  // STUDIO-UGR-S7 (docs/contracts/student-studio-v1.md): the student's private notebook.
+  "app/api/works/[documentId]/studio/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "server/contracts/routes/student-studio.ts",
+  },
   // STUDIO-15-SRV (Ductura Studio 60 functions 55-57, LAB-EDITOR c.7663626718): the
   // live defence of a work; Ductus has no such route.
   "app/api/works/[documentId]/defence/route.ts": {
@@ -2628,6 +2633,39 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052",
   },
+  // ARH-D2 (D-299): trash of drafts and deletion requests; Ductus has no such route.
+  "app/api/student/works/[documentId]/trash/route.ts": {
+    methods: ["POST"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/student/works/[documentId]/restore/route.ts": {
+    methods: ["POST"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/student/trash/route.ts": {
+    methods: ["GET"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/student/works/[documentId]/deletion-requests/route.ts": {
+    methods: ["POST"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/student/deletion-requests/route.ts": {
+    methods: ["GET"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/institution/deletion-requests/route.ts": {
+    methods: ["GET"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/institution/deletion-requests/[requestId]/approve/route.ts": {
+    methods: ["POST"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/institution/deletion-requests/[requestId]/reject/route.ts": {
+    methods: ["POST"],
+    source: "ductura/institution_server#1871",
+  },
   // SRV-1308 (plan M10.5): the student data export through the registry office; Ductus has no such route.
   "app/api/institution/student-data-exports/route.ts": {
     methods: ["GET", "POST"],
@@ -2709,6 +2747,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/admin/year-openings/route.ts": {
     methods: ["POST"],
     source: "NF-A-NOVA-GODINA-SRV",
+  },
+  // ARH-D4 (plan ARHITEKTURA-ULOGA, O8): an administrator hands a course to another teacher.
+  "app/api/institution/admin/courses/[courseId]/handover/route.ts": {
+    methods: ["POST"],
+    source: "ductura/.github#232",
   },
   // SRV-1109 (Val 11, N-18, C-16, D-286): the Merlin roster and its CSV; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/merlin/roster/route.ts": {

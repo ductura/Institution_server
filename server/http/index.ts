@@ -114,6 +114,7 @@ export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/inde
 export { createStudioExchangeRoutesFor } from "./studio-exchange/index.ts";
 export { createStudioAssessmentRoutesFor } from "./studio-assessment/index.ts";
 export { createTeacherStudioRoutesFor } from "./teacher-studio/index.ts";
+export { createStudentStudioRoutesFor } from "./student-studio/index.ts";
 export { createTeacherReadingProgressRoutesFor } from "./teacher-reading-progress/index.ts";
 export { createTeacherSubmissionVersionRoutesFor } from "./teacher-submission-versions/index.ts";
 export {
@@ -254,6 +255,7 @@ export {
 } from "./assignment-copy/index.ts";
 export { createCourseCopyRoute, createCourseCopyRouteFor } from "./course-copy/index.ts";
 export {
+  createAdminCourseHandoverRoute,
   createAdminCourseOpeningResolutionRoute,
   createAdminCourseOpeningsRoute,
   createCourseOpeningRoutes,
@@ -683,6 +685,7 @@ export {
   createIsvuSourceRoutesFor,
 } from "./isvu-source/index.ts";
 export { createLegalHoldRoutes, createLegalHoldRoutesFor } from "./legal-hold/index.ts";
+export { createWorkDeletionRoutes, createWorkDeletionRoutesFor } from "./work-deletion/index.ts";
 export {
   createInstitutionLegalAddendumRoutes,
   createInstitutionLegalAddendumRoutesFor,

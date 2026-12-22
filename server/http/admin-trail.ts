@@ -58,6 +58,7 @@ export const ADMIN_TRAIL_ACTIONS: ReadonlyMap<string, string> = new Map([
   // Courses, members and committees.
   ["institution.admin-courses.post", "manage_courses_and_members"],
   ["institution.admin-course-opening-resolution.post", "manage_courses_and_members"],
+  ["institution.admin-course-handover.post", "manage_courses_and_members"],
   ["institution.admin-year-openings.post", "manage_courses_and_members"],
   ["institution.roster-import-confirm.post", "manage_courses_and_members"],
   ["institution.teacher-import-confirm.post", "manage_courses_and_members"],
@@ -80,6 +81,9 @@ export const ADMIN_TRAIL_ACTIONS: ReadonlyMap<string, string> = new Map([
   // ARH-D3: the institution's legal addendum.
   ["institution.legal-addendum.post", "edit_institution_legal_addendum"],
   ["institution.student-data-exports-approve.post", "approve_student_data_export"],
+  // The decision on a student's request to delete a submitted work.
+  ["institution.deletion-request-approve.post", "approve_work_deletion"],
+  ["institution.deletion-request-reject.post", "reject_work_deletion"],
   // ARH-S4: the application administrator changes a faculty's setting.
   ["app-admin.lekta-editor-repair.put", "change_institution_settings"],
 ]);
