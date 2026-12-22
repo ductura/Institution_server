@@ -27,11 +27,11 @@ Svaki pokret troši pripremljene lance, pa svaki scenarij treba vlastitu priprem
 
 ## Scenariji
 
-| `SCENARIJ`       | Što oponaša                                                                                             |
-| ---------------- | ------------------------------------------------------------------------------------------------------- |
-| `nastava`        | Studenti rade tijekom nastave: početak raspršen kroz 30 s, spremanje svakih 5 do 15 s.                  |
-| `rok`            | Zadnje minute prije roka: svi kreću unutar 5 s, spremaju svake sekunde, zatim predaju.                  |
-| `sinkronizacija` | Veza se vratila: svi odjednom šalju spremanja iz reda bez stanke i ponove zadnje (očekuje se duplikat). |
+| `SCENARIJ`       | Što oponaša                                                                                                |
+| ---------------- | ---------------------------------------------------------------------------------------------------------- |
+| `nastava`        | Studenti rade tijekom nastave: početak raspršen kroz 30 s, spremanje svakih 5 do 15 s.                     |
+| `rok`            | Zadnje minute prije roka: svi kreću unutar 5 s, spremaju svake sekunde, potvrđuju izjavu uz rad i predaju. |
+| `sinkronizacija` | Veza se vratila: svi odjednom šalju spremanja iz reda bez stanke i ponove zadnje (očekuje se duplikat).    |
 
 Broj korisnika jednak je broju pripremljenih studenata. Pragovi `http_req_failed rate==0` i `checks rate==1` znače da svaki neuspio zahtjev ili provjera završava k6 kodom različitim od 0. Ugašen poslužitelj nikad ne prolazi tiho.
 

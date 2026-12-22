@@ -208,11 +208,12 @@ export function submissionAnswer(
     case "not_acknowledged":
     case "not_open":
       return { status: 409, body: { status: outcome.status } };
-    // PIL-K-IZJAVA-SRV: never a retry, so no retry-after; the first major has no such answer.
+    // PIL-K-IZJAVA-SRV: a retry alone never succeeds, so no major sends retry-after. The first
+    // major has no 409 for it and answers its 503 request.
     case "declaration_required":
       return major >= 2
         ? { status: 409, body: { status: "declaration_required" } }
-        : unavailable("request");
+        : { ...unavailable("request"), headers: { "retry-after": null } };
     case "not_found":
       return { status: 404, body: { status: "not_found" } };
     case "unauthenticated":

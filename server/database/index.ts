@@ -2042,7 +2042,9 @@ export {
 } from "./problem-report-inbox/index.ts";
 export {
   createAdminActionLog,
+  ADMIN_ACTION_LOG_KINDS_SECOND,
   type AdminActionFilter,
+  type AdminActionSecondFilter,
   type AdminActionLog,
   type AdminActionRow,
 } from "./admin-action-log/index.ts";
@@ -2106,6 +2108,7 @@ export {
 export {
   createOperatorActionLog,
   OPERATOR_ACTION_KINDS,
+  OPERATOR_ACTION_KINDS_SECOND,
   OPERATOR_ACTION_RESULTS,
   OPERATOR_ACTION_LOG_LIMIT,
   type OperatorActionRow,
