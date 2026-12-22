@@ -370,7 +370,10 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     fn: "collaboration.guard_shown_comment",
     why: "no_content",
     note: "locks and checks the revision and hash before a comment write; returns true or refuses, never content",
-    callers: ["server/http/collaboration-comments/store.ts"],
+    callers: [
+      "server/http/collaboration-comments/placed.ts",
+      "server/http/collaboration-comments/store.ts",
+    ],
   },
   {
     fn: "collaboration.create_typed_comment",
