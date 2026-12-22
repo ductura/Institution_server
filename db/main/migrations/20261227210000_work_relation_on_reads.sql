@@ -428,7 +428,7 @@ $$;
 REVOKE ALL ON FUNCTION institution.conversation_context_member(uuid, uuid, uuid, uuid) FROM PUBLIC;
 
 -- Peer review: the relation to the author's work beside the exception of the
--- caller's own work (20261226540000), which stays. The live bodies change in that
+-- caller's own work (20261226495000), which stays. The live bodies change in that
 -- one place, as 20261223380000 does it.
 DO $do$
 DECLARE

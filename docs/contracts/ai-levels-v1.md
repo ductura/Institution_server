@@ -58,7 +58,7 @@ Dok ustanova nema nijednu vlastitu razinu, vrijedi predložak tri sadašnja prav
   - drugo pravilo s navedenim svrhama mora imati barem jednu;
   - svrha je iz kataloga verzije 2 i nijedna nije navedena dvaput;
   - svrhe se spremaju abecednim redom.
-- **Trag:** svako pisanje ostavlja redak u `audit.ai_level_event` (`template`, `create`, `rename`, `retire`, administrator i vrijeme). Trag se samo dopisuje. Ponovljeni isti zahtjev ne mijenja ništa i ništa ne zapisuje.
+- **Trag:** svako pisanje ostavlja redak u `audit.ai_level_event` (`template`, `create`, `rename`, `retire`, administrator i vrijeme). Trag se samo dopisuje. Ponovljeni isti zahtjev ne mijenja ništa i ništa ne zapisuje. Iznimka je prvo pisanje na ustanovi bez spremljenih razina: i poziv koji vraća `false` tada spremi predložak i tri retka `template` u trag. Vidljivo stanje se ne mijenja.
 
 ## 4. RPC-ovi (samo `ductus_app`)
 

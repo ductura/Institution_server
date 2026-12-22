@@ -193,6 +193,15 @@ SELECT is(pg_temp.events('fak_a'),
   || 'rename jezik iva, retire encouraged iva, retire prohibited iva, retire partially_allowed iva',
   'the trail has every change and no repeat');
 
+-- At most 32 levels a faculty, retired ones counted (contract §4).
+SELECT is((SELECT count(*)::int FROM generate_series(5, 32) g
+            WHERE pg_temp.ask('iva', pg_temp.create_sql('r' || g, 'encouraged', 'NULL', true)) = 'true'),
+  28, 'levels are added up to the thirty-second');
+SELECT is(left(pg_temp.ask('iva', pg_temp.create_sql('r33', 'encouraged', 'NULL', true)), 5), 'ZD409',
+  'a thirty-third level is refused');
+SELECT is(pg_temp.ask('iva', pg_temp.create_sql('r32', 'encouraged', 'NULL', true)), 'false',
+  'repeating the thirty-second changes nothing');
+
 -- A retired administrator writes no more.
 UPDATE institution.institution_role SET revoked_at = now()
  WHERE user_id = pg_temp.id('iva') AND role = 'admin';

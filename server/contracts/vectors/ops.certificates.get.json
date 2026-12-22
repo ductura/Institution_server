@@ -1,0 +1,157 @@
+{
+  "route": "ops.certificates.get",
+  "vectors": [
+    {
+      "name": "certificates",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "checkedAt": "2026-12-21T12:00:00.000Z",
+          "warnDays": 30,
+          "certificates": [
+            {
+              "host": "ductura.org",
+              "state": "ok",
+              "validTo": "2027-03-01T12:00:00.000Z",
+              "daysLeft": 70
+            },
+            {
+              "host": "www.ductura.org",
+              "state": "expiring",
+              "validTo": "2027-01-10T12:00:00.000Z",
+              "daysLeft": 20
+            },
+            {
+              "host": "app.example.invalid",
+              "state": "unreachable",
+              "validTo": null,
+              "daysLeft": null
+            }
+          ],
+          "domain": "ductura.org",
+          "dns": {
+            "state": "ok",
+            "addresses": ["192.0.2.10", "2001:db8::10"],
+            "mail": [
+              {
+                "priority": 10,
+                "exchange": "mx.example.invalid"
+              }
+            ],
+            "nameservers": ["ns1.example.invalid"],
+            "truncated": false
+          },
+          "spf": {
+            "state": "ok",
+            "record": "v=spf1 include:mail.example.invalid ~all"
+          },
+          "dmarc": {
+            "state": "ok",
+            "policy": "none"
+          },
+          "dkim": [
+            {
+              "selector": "zmail",
+              "state": "ok",
+              "keyBits": 2048
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "unauthenticated",
+      "kind": "error",
+      "code": "unauthenticated",
+      "request": {},
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthenticated",
+          "code": "unauthenticated",
+          "messageKey": "errors.unauthenticated",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000192501"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-000000192502"
+        }
+      }
+    },
+    {
+      "name": "query-refused",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "x": "1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000192503"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000192504"
+        }
+      }
+    }
+  ]
+}

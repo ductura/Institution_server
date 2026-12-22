@@ -279,6 +279,7 @@ describe("fake server over HTTP", () => {
     // PRILOG-CRTEZ-VERZIJE-SRV: student.work-drawings.post and student.work-drawing-versions.post five each.
     // SRV-LIT-UVOZ: student.work-sources.import.post five.
     // STU-PRODUZENJE-ZAHTJEV: student.extension-request.post and teacher.extension-request-decision.post five each.
+    // ARH-E1b: student.extension-request.delete five.
     // STU-KALENDAR-VEZA: student.calendar-feed.post and .delete five each.
     // NF-N-PRIGOVOR-SRV: student.assessment-objection.post and teacher.assessment-objection-answer.post five each.
     // NF-O-USTANOVE-SRV: ops.institutions.post, ops.institution-administrators.post and
@@ -341,11 +342,20 @@ describe("fake server over HTTP", () => {
     // lti.initiation.post and lti.launch.post one each.
     // The Studio POST adds five framing vectors.
     // GLASOVNI-KOMENTAR-SRV: work.voice-comments.post and work.voice-comment.delete five each.
+    // DIKTAT-GOVOR-SRV: work.dictation.post five.
     // PASTE-IZVOR-SRV: evidence.commit-paste.post three, as evidence.commit-four.post.
     // The submission identity lookup adds five framing vectors.
+    // ARH-D4: institution.admin-course-handover.post five.
     // ARH-D1: the three appointment POSTs five each.
+    // ARH-D2: student.work-trash.post, .work-restore.post, .work-deletion-request.post,
+    // institution.deletion-request-approve.post and .deletion-request-reject.post five each.
     // ARH-D3: institution.legal-addendum.post and institution.legal-addendum-decision.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(1965);
+    // ED-FAK-06-SRV: sources.lookup-url.post five, as the lookup.
+    // STUDIO-UGR-S7: student.studio.put five.
+    // ARH-C1: teacher.work-rubric-mark-for-submission.put five.
+    // AI-RAZINE-FAKULTET-RUTE-SRV: institution.ai-levels.post, institution.ai-level.put and
+    // institution.ai-level-retire.post five each.
+    expect(VECTORS.length - overHttp.length).toBe(2035);
     expect(
       VECTORS.filter(
         (v) =>

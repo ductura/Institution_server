@@ -20,9 +20,23 @@ export const TEXT_CHECK_IDS = [
   "trans",
   "short",
   "hole",
+  "lang",
+  "numcons",
+  "cite",
 ] as const;
 
 export type TextCheckId = (typeof TEXT_CHECK_IDS)[number];
+
+/**
+ * LEKTA-SAVJETI-POPIS-SRV: Lekta's advice, by the editor's ids: lang
+ * (grammar-hr), numcons (numeric-consistency), cite (submission-lint). On by
+ * default; the only checks a faculty switches off (rules.disabledTextChecks).
+ */
+export const ADVICE_CHECK_IDS = [
+  "lang",
+  "numcons",
+  "cite",
+] as const satisfies readonly TextCheckId[];
 
 /** On without an institution profile: the prototype's S.warn defaults (hole is always on). */
 const BASE: ReadonlySet<TextCheckId> = new Set<TextCheckId>([
@@ -32,6 +46,7 @@ const BASE: ReadonlySet<TextCheckId> = new Set<TextCheckId>([
   "term",
   "abbr",
   "hole",
+  ...ADVICE_CHECK_IDS,
 ]);
 
 /** Added when the institution has set a Lekta profile: the faculty then states the register. */
@@ -51,9 +66,20 @@ export function lektaProfileOf(stored: unknown): string | null {
   return typeof stored === "string" && PROFILES.has(stored) ? stored : null;
 }
 
-/** The enabled checks for a profile (null: none set), in TEXT_CHECK_IDS order. */
-export function enabledCheckIdsFor(profileId: string | null): TextCheckId[] {
+/**
+ * The enabled checks for a profile (null: none set), in TEXT_CHECK_IDS order,
+ * without the advice the faculty switched off. `disabled` is stored data:
+ * anything but an array of advice ids switches nothing off.
+ */
+export function enabledCheckIdsFor(
+  profileId: string | null,
+  disabled: unknown = [],
+): TextCheckId[] {
+  const off: ReadonlySet<unknown> = new Set(Array.isArray(disabled) ? disabled : []);
+  const advice: ReadonlySet<TextCheckId> = new Set(ADVICE_CHECK_IDS);
   return TEXT_CHECK_IDS.filter(
-    (id) => BASE.has(id) || (profileId !== null && WITH_PROFILE.has(id)),
+    (id) =>
+      (BASE.has(id) || (profileId !== null && WITH_PROFILE.has(id))) &&
+      !(advice.has(id) && off.has(id)),
   );
 }

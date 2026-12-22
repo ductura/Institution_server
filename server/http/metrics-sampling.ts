@@ -48,21 +48,24 @@ export function createMetricsSampling(options: MetricsSamplingOptions): MetricsS
  * stamps still running (EVID-ZIG-PREDAJE: they write their stamps or gap
  * records while storage and logs are still there), metrics, the action
  * records still queued (KONZ-PREGLED-VIDLJIV-SRV: appended while the logs
- * database is still open), logs, then the databases.
+ * database is still open), the reads of the rate limit settings (ARH-S5g),
+ * logs, then the databases.
  */
 export function serverShutdownHooks(parts: {
   readonly metrics: { readonly hook: ShutdownHook };
   readonly databases: { close(): Promise<void> };
   readonly timeStamping?: SubmissionTimeStamping | undefined;
   readonly actionRecords?: { drain(): Promise<void> } | undefined;
+  readonly rateLimits?: { stop(): void } | undefined;
 }): readonly ShutdownHook[] {
-  const { metrics, databases, actionRecords } = parts;
+  const { metrics, databases, actionRecords, rateLimits } = parts;
   return [
     ...submissionTimeStampingShutdownHooks(parts.timeStamping),
     metrics.hook,
     ...(actionRecords === undefined
       ? []
       : [{ name: "action_records", run: () => actionRecords.drain() }]),
+    ...(rateLimits === undefined ? [] : [{ name: "rate_limits", run: () => rateLimits.stop() }]),
     FLUSH_LOGS,
     { name: "databases", run: () => databases.close() },
   ];

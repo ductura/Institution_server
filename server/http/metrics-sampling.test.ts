@@ -123,6 +123,19 @@ describe("serverShutdownHooks", () => {
     ]);
   });
 
+  it("stops the reads of the rate limit settings before the databases close", () => {
+    const metrics = { hook: { name: "metrics", run: () => undefined } };
+    const stop = vi.fn();
+    const hooks = serverShutdownHooks({
+      metrics,
+      databases: { close: () => Promise.resolve() },
+      rateLimits: { stop },
+    });
+    expect(hooks.map((hook) => hook.name)).toEqual(["metrics", "rate_limits", "logs", "databases"]);
+    void hooks[1]?.run();
+    expect(stop).toHaveBeenCalledTimes(1);
+  });
+
   // KONZ-PREGLED-VIDLJIV-SRV: the rows still queued are appended, not lost.
   it("through installShutdown, appends the queued action records before the databases close", async () => {
     vi.useRealTimers();
