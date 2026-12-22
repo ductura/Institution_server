@@ -86,6 +86,7 @@ import {
   createTeacherFastPathRouteFor,
   createCommentRoutesFor,
   createWorkMessagesRoutesFor,
+  createDictationRouteFor,
   createVoiceCommentsRoutesFor,
   createMentorshipFollowRoutesFor,
   createWorkPlanRoutesFor,
@@ -161,7 +162,7 @@ import {
   createSettingsReadRoutes,
   createPersonalSettingsRoutesFor,
   createSettingsValuesPutRouteFor,
-  createSourceLookupRouteFor,
+  createSourceLookupRoutesFor,
   createSourceSearchRouteFor,
   createCitationCheckRoutesFor,
   createPublicVerificationRoutesFor,
@@ -233,6 +234,7 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createWorkDeletionRoutesFor,
   createInstitutionLegalAddendumRoutesFor,
   createStudentDataExportRoutesFor,
   createMyDataExportRoutesFor,
@@ -281,10 +283,12 @@ import {
   createQualitativeSegmentsRoutesFor,
   createFacultyThresholdRoutesFor,
   createTeacherSecondFactorRoutesFor,
+  createAiLevelRoutesFor,
   createTeacherSourceRoutesFor,
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
   createTeacherStudioRoutesFor,
+  createStudentStudioRoutesFor,
   createStudioExchangeRoutesFor,
   createStudioAssessmentRoutesFor,
   createTeacherReadingProgressRoutesFor,
@@ -569,6 +573,12 @@ const SESSION_ROUTES = {
   "work.messages.post": {
     path: `/api/v1/works/${randomUUID()}/messages`,
     body: () => ({ text: "Izmišljena poruka." }),
+    live: 404,
+  },
+  // DIKTAT-GOVOR-SRV: a work it may not write in is 404 before the audio is read.
+  "work.dictation.post": {
+    path: `/api/v1/works/${randomUUID()}/dictation`,
+    body: () => ({ audioBase64: "UklGRg==" }),
     live: 404,
   },
   // GLASOVNI-KOMENTAR-SRV: a work it may not read is 404 for the list, the audio, a recording and a deletion.
@@ -3688,6 +3698,19 @@ const SESSION_ROUTES = {
     body: () => ({ revision: 0, state: "{}", scope: "a".repeat(64) }),
     live: 404,
   },
+  // STUDIO-UGR-S7: the live student has no such work, so both answer 404.
+  "student.studio.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/studio",
+    body: () => undefined,
+    live: 404,
+  },
+  "student.studio.put": {
+    method: "PUT",
+    path: "/api/v1/works/izmisljeni-rad-0001/studio",
+    body: () => ({ revision: 0, state: "{}", scope: "a".repeat(64) }),
+    live: 404,
+  },
   "teacher.private-notes.get": {
     method: "GET",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/private-notes",
@@ -3883,6 +3906,16 @@ const SESSION_ROUTES = {
     method: "PUT",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources",
     body: () => ({ level: 1, note: null }),
+    live: 404,
+  },
+  "teacher.work-rubric-mark-for-submission.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/submission",
+    body: () => ({
+      level: 1,
+      note: null,
+      expectedSubmissionId: "00000000-0000-4000-8000-00000000c101",
+    }),
     live: 404,
   },
   "teacher.work-rubric-aids.get": {
@@ -4831,8 +4864,54 @@ const SESSION_ROUTES = {
     body: () => ({ reason: "Izmišljeni razlog." }),
     live: 403,
   },
+  // ARH-D2: a live session has no such work (404) and reads its own empty lists (200); it is no
+  // administrator of the institution, so the decisions are 403 (ZD403 before the lookup).
+  "student.work-trash.post": {
+    path: `/api/v1/student/works/${randomUUID()}/trash`,
+    body: () => ({}),
+    live: 404,
+  },
+  "student.work-restore.post": {
+    path: `/api/v1/student/works/${randomUUID()}/restore`,
+    body: () => ({}),
+    live: 404,
+  },
+  "student.trash.get": {
+    method: "GET",
+    path: "/api/v1/student/trash",
+    body: () => undefined,
+    live: 200,
+  },
+  "student.work-deletion-request.post": {
+    path: `/api/v1/student/works/${randomUUID()}/deletion-requests`,
+    body: () => ({ reason: "Izmišljeni razlog." }),
+    live: 404,
+  },
+  "student.deletion-requests.get": {
+    method: "GET",
+    path: "/api/v1/student/deletion-requests",
+    body: () => undefined,
+    live: 200,
+  },
+  "institution.deletion-requests.get": {
+    method: "GET",
+    path: "/api/v1/institution/deletion-requests",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.deletion-request-approve.post": {
+    path: `/api/v1/institution/deletion-requests/${randomUUID()}/approve`,
+    body: () => ({}),
+    live: 403,
+  },
+  "institution.deletion-request-reject.post": {
+    path: `/api/v1/institution/deletion-requests/${randomUUID()}/reject`,
+    body: () => ({}),
+    live: 403,
+  },
   // ARH-D3: a live session that is no admin of its institution may not read or propose the
-  // addendum (403), and one that is neither application admin nor operator may not decide (403).
+  // addendum (403), and one that is neither application admin nor operator may not
+  // read the open proposals or decide (403).
   "institution.legal-addendum.get": {
     method: "GET",
     path: "/api/v1/institution/legal-addendum",
@@ -4846,6 +4925,12 @@ const SESSION_ROUTES = {
       content: "Izmišljeni dodatak uvjetima.",
       effectiveAt: "2027-01-01T00:00:00.000Z",
     }),
+    live: 403,
+  },
+  "institution.legal-addendum-proposals.get": {
+    method: "GET",
+    path: "/api/v1/institution/legal-addendum/proposals",
+    body: () => undefined,
     live: 403,
   },
   "institution.legal-addendum-decision.post": {
@@ -4987,6 +5072,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "student.extension-requests-second.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/extension-requests-v2`,
+    body: () => undefined,
+    live: 404,
+  },
   "student.extension-request.post": {
     path: `/api/v1/student/assignments/${randomUUID()}/extension-requests`,
     body: () => ({
@@ -4996,9 +5087,21 @@ const SESSION_ROUTES = {
     }),
     live: 404,
   },
+  "student.extension-request.delete": {
+    method: "DELETE",
+    path: `/api/v1/student/assignments/${randomUUID()}/extension-requests/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
   "teacher.extension-requests.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/extension-requests`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.extension-requests-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/extension-requests-v2`,
     body: () => undefined,
     live: 404,
   },
@@ -5170,6 +5273,12 @@ const SESSION_ROUTES = {
   "institution.admin-course-opening-resolution.post": {
     path: `/api/v1/institution/admin/course-openings/${randomUUID()}/resolution`,
     body: () => ({ resolution: "kept", targetCourseId: null }),
+    live: 403,
+  },
+  // ARH-D4: a live session without a confirmed administrator role gets 403.
+  "institution.admin-course-handover.post": {
+    path: `/api/v1/institution/admin/courses/${randomUUID()}/handover`,
+    body: () => ({ holderId: randomUUID(), expectedHolderId: null }),
     live: 403,
   },
   // NF-A-NOVA-GODINA-SRV: a live session without a confirmed administrator role gets 403.
@@ -5456,6 +5565,11 @@ const SESSION_ROUTES = {
     body: () => ({ kind: "doi", identifier: "10.99999/izmisljeni" }),
     live: 503,
   },
+  "sources.lookup-url.post": {
+    path: "/api/v1/sources/lookup-url",
+    body: () => ({ url: "https://doi.org/10.99999/izmisljeni" }),
+    live: 503,
+  },
   "sources.search.post": {
     path: "/api/v1/sources/search",
     body: () => ({ query: "izmisljeni rad" }),
@@ -5675,6 +5789,30 @@ const SESSION_ROUTES = {
     body: () => ({ required: true }),
     live: 403,
   },
+  // AI-RAZINE-FAKULTET-RUTE-SRV: the faculty's AI levels; the live account is no teacher
+  // and no administrator, so 403.
+  "institution.ai-levels.get": {
+    method: "GET",
+    path: "/api/v1/institution/ai-levels",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.ai-levels.post": {
+    path: "/api/v1/institution/ai-levels",
+    body: () => requestVector("institution.ai-levels.post", "created"),
+    live: 403,
+  },
+  "institution.ai-level.put": {
+    method: "PUT",
+    path: "/api/v1/institution/ai-levels/encouraged",
+    body: () => requestVector("institution.ai-level.put", "renamed"),
+    live: 403,
+  },
+  "institution.ai-level-retire.post": {
+    path: "/api/v1/institution/ai-levels/encouraged/retire",
+    body: () => undefined,
+    live: 403,
+  },
   "institution.faculty-rules.post": {
     path: "/api/v1/institution/faculty-rules",
     body: () => ({
@@ -5868,10 +6006,12 @@ const FACTORIES = [
   "createRevisionPointRouteFor",
   "createFacultyThresholdRoutesFor",
   "createTeacherSecondFactorRoutesFor",
+  "createAiLevelRoutesFor",
   "createTeacherSourceRoutesFor",
   "createTeacherWorkingCriteriaRoutesFor",
   "createTeacherPrivateNotesRoutesFor",
   "createTeacherStudioRoutesFor",
+  "createStudentStudioRoutesFor",
   "createStudioExchangeRoutesFor",
   "createStudioAssessmentRoutesFor",
   "createTeacherReadingProgressRoutesFor",
@@ -5879,7 +6019,7 @@ const FACTORIES = [
   "createTeacherConsultationMinutesRoutesFor",
   "createWorkRevisionDueRoutesFor",
   "createWorkConclusionRoutesFor",
-  "createSourceLookupRouteFor",
+  "createSourceLookupRoutesFor",
   "createSourceSearchRouteFor",
   "createCitationCheckRoutesFor",
   "createPublicVerificationRoutesFor",
@@ -5912,6 +6052,7 @@ const FACTORIES = [
   "createRevisionRequestsRouteFor",
   "createRevisionSendRouteFor",
   "createWorkMessagesRoutesFor",
+  "createDictationRouteFor",
   "createVoiceCommentsRoutesFor",
   "createMentorshipFollowRoutesFor",
   "createWorkPlanRoutesFor",
@@ -6087,6 +6228,7 @@ const FACTORIES = [
   "createDeadlineExtensionRoutesFor",
   "createAssessmentObjectionRoutesFor",
   "createLegalHoldRoutesFor",
+  "createWorkDeletionRoutesFor",
   "createInstitutionLegalAddendumRoutesFor",
   "createStudentDataExportRoutesFor",
   "createMyDataExportRoutesFor",
@@ -6184,10 +6326,12 @@ const MOUNTED = [
   createReviewFlagsRouteFor(databases.main),
   ...createFacultyThresholdRoutesFor(databases.main),
   ...createTeacherSecondFactorRoutesFor(databases.main),
+  ...createAiLevelRoutesFor(databases.main),
   ...createTeacherSourceRoutesFor(databases.main),
   ...createTeacherWorkingCriteriaRoutesFor(databases.main),
   ...createTeacherPrivateNotesRoutesFor(databases.main),
   ...createTeacherStudioRoutesFor(databases.main),
+  ...createStudentStudioRoutesFor(databases.main),
   ...createStudioExchangeRoutesFor(databases.main),
   ...createStudioAssessmentRoutesFor(databases.main),
   ...createTeacherReadingProgressRoutesFor(databases.main),
@@ -6195,7 +6339,7 @@ const MOUNTED = [
   ...createTeacherConsultationMinutesRoutesFor(databases.main),
   ...createWorkRevisionDueRoutesFor(databases.main),
   ...createWorkConclusionRoutesFor(databases.main),
-  createSourceLookupRouteFor(databases.main, ENV),
+  ...createSourceLookupRoutesFor(databases.main, ENV),
   createSourceSearchRouteFor(databases.main, ENV),
   ...createCitationCheckRoutesFor(databases.main, ENV),
   ...createPublicVerificationRoutesFor(databases.main),
@@ -6228,6 +6372,13 @@ const MOUNTED = [
   createRevisionRequestsRouteFor(databases.main),
   createRevisionSendRouteFor(databases.main),
   ...createWorkMessagesRoutesFor(databases.main),
+  // DIKTAT-GOVOR-SRV: turned on, so the session and the work are asked of the real
+  // database; no request here reaches the recognition.
+  createDictationRouteFor(
+    databases.main,
+    { DUCTURA_DICTATION_ENABLED: "1", DUCTURA_DICTATION_ORIGIN: "http://127.0.0.1:9" },
+    () => Promise.reject(new Error("no recognition in this test")),
+  ),
   ...createVoiceCommentsRoutesFor(databases.main),
   ...createMentorshipFollowRoutesFor(databases.main),
   ...createWorkPlanRoutesFor(databases.main),
@@ -6444,6 +6595,7 @@ const MOUNTED = [
   ...createDeadlineExtensionRoutesFor(databases.main),
   ...createAssessmentObjectionRoutesFor(databases.main),
   ...createLegalHoldRoutesFor(databases.main),
+  ...createWorkDeletionRoutesFor(databases.main),
   ...createInstitutionLegalAddendumRoutesFor(databases, operatorTrail),
   ...createStudentDataExportRoutesFor(databases.main, ENV, ROOT),
   ...createMyDataExportRoutesFor(databases.main),
@@ -6759,6 +6911,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "platform.service-notices.get" ||
         id === "infrastructure.metrics.get" ||
         id === "sources.lookup.post" ||
+        id === "sources.lookup-url.post" ||
         id === "sources.search.post" ||
         id.startsWith("citations.") ||
         id === "course.aggregate.get" ||

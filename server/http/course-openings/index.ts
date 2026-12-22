@@ -4,6 +4,8 @@
 //   GET  /api/v1/institution/admin/course-openings (institution.admin-course-openings.get)
 //   POST /api/v1/institution/admin/course-openings/{courseId}/resolution
 //        (institution.admin-course-opening-resolution.post)
+//   POST /api/v1/institution/admin/courses/{courseId}/handover
+//        (institution.admin-course-handover.post; ARH-D4, decision O8)
 // The HTTP edge only; who may and what is a duplicate are the database's
 // (server/database/course-openings, migration 20261221280000). The origin layer checks each POST
 // before it gets here. A malformed, foreign or unknown course is the same 404 (C-23); a body the
@@ -14,6 +16,7 @@ import type { ServerResponse } from "node:http";
 import { Value } from "@sinclair/typebox/value";
 
 import {
+  adminCourseHandoverPost,
   adminCourseOpeningResolutionPost,
   adminCourseOpeningsGet,
   COURSE_OPENINGS_PAGE,
@@ -227,12 +230,50 @@ export function createAdminCourseOpeningResolutionRoute(port: CourseOpenings): R
   };
 }
 
-/** The three routes over one port. */
+export function createAdminCourseHandoverRoute(port: CourseOpenings): Route {
+  const contract = adminCourseHandoverPost;
+  return {
+    contract,
+    async handle(request, response, params) {
+      const input = await readJsonBody(request, response, contract);
+      if (input === undefined) return;
+      const sent = input.value as { holderId: string; expectedHolderId: string | null };
+      const holderId = sent.holderId.toLowerCase();
+      const courseId = params?.courseId ?? "";
+      if (!UUID.test(courseId)) return sendProblem(response, 404, "not_found");
+      try {
+        const result = await port.handOver(
+          input.token,
+          courseId.toLowerCase(),
+          holderId,
+          sent.expectedHolderId?.toLowerCase() ?? null,
+        );
+        if (result.status === "handed_over" || result.status === "already_holder") {
+          const answer = {
+            courseId: courseId.toLowerCase(),
+            holderId,
+            handedOver: result.status === "handed_over",
+          };
+          if (sendChecked(response, contract, 200, answer)) return;
+          return unavailable(response, contract, outside());
+        }
+        const refused = REFUSED.get(result.status);
+        if (refused !== undefined) return sendProblem(response, refused[0], refused[1]);
+        return unavailable(response, contract, new Error(`unexpected ${result.status}`));
+      } catch (error) {
+        return unavailable(response, contract, error);
+      }
+    },
+  };
+}
+
+/** The four routes over one port. */
 export function createCourseOpeningRoutes(port: CourseOpenings): Route[] {
   return [
     createTeacherCourseOpeningRoute(port),
     createAdminCourseOpeningsRoute(port),
     createAdminCourseOpeningResolutionRoute(port),
+    createAdminCourseHandoverRoute(port),
   ];
 }
 

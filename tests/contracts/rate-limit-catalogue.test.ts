@@ -5,9 +5,11 @@
 import { describe, expect, it } from "vitest";
 
 import { SETTINGS_CATALOGUE } from "../../server/domain/index.ts";
+import { createLiveRateLimits } from "../../server/http/index.ts";
 import {
   checkRateLimits,
   DEFAULT_RATE_LIMITS,
+  minSettingOf,
   RATE_LIMIT_CLASSES,
 } from "../../server/traffic/index.ts";
 
@@ -34,13 +36,34 @@ describe("rate limit and settings catalogue", () => {
           levels: ["network_security"],
           kind: "integer",
           default: value,
-          min: 1,
+          min: minSettingOf(value),
           max: 100_000,
         });
       }
     }
     const inCatalogue = SETTINGS_CATALOGUE.filter((d) => d.key.startsWith("network.rate_limit_"));
     expect(inCatalogue.map((d) => d.key).sort()).toEqual(keys.sort());
+  });
+
+  // ARH-S5g: a key the server does not read would be a setting without effect.
+  it("every catalogue key changes exactly its own limit", async () => {
+    const keys = SETTINGS_CATALOGUE.map((d) => d.key).filter((key) =>
+      key.startsWith("network.rate_limit_"),
+    );
+    expect(keys).toHaveLength(7);
+    for (const key of keys) {
+      const live = createLiveRateLimits({}, DEFAULT_RATE_LIMITS);
+      live.start(async () => new Map([[key, 777]]));
+      await new Promise((resolve) => setImmediate(resolve));
+      live.stop();
+      const changed = RATE_LIMIT_CLASSES.flatMap((name) => [
+        ...(live.current()[name].perIp === 777 ? [`network.rate_limit_${name}_per_ip`] : []),
+        ...(live.current()[name].perAccount === 777
+          ? [`network.rate_limit_${name}_per_account`]
+          : []),
+      ]);
+      expect(changed).toEqual([key]);
+    }
   });
 
   it("the catalogue's hard limits are the limiter's", () => {

@@ -20,6 +20,8 @@ import {
   metricSampleStore,
   operatorLogReader,
   type OperatorLogReader,
+  rateLimitSettings,
+  type RateLimitSettingsReader,
   type SecondFactorStatusReader,
   type SettingsWriter,
   totpAuth,
@@ -48,6 +50,8 @@ export type Databases = {
   health(): Promise<HealthReport>;
   /** The metric_sample port over the logs database (DAN-834-5a); it opens on first write. */
   readonly metricSamples: MetricSampleStore;
+  /** ARH-S5g: the stored request limits, without a session, for the rate limiter. */
+  readonly rateLimitSettings: RateLimitSettingsReader;
   /**
    * The second login to the logs database, a member of ductus_logs_reader
    * (LOGS_READER_DATABASE_URL, DAN-843-2): only the operator's read of the log.
@@ -79,6 +83,7 @@ export function createDatabases(): Databases {
     },
     health: databaseHealth,
     metricSamples: metricSampleStore,
+    rateLimitSettings,
     logsReader: { operatorLog: operatorLogReader, actionLog: actionLogQuery },
     legal: { addendum: createInstitutionAddendumStore(legalQuery) },
     close: closePools,
