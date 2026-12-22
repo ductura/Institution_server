@@ -149,19 +149,26 @@ export function createAssessmentPublication(withActor: WithActor) {
       works: readonly AssessmentDraftItem[],
       /** ARH-C1: one for each work in the same order; compared when given. */
       expectedSubmissionIds?: readonly (string | null)[],
+      /** ARH-S9b: a repeat with the same key writes nothing and answers the latest publications. */
+      requestKey?: string,
     ) {
       return run(token, async (tx) => {
         const drafts = [assignmentId, rubricVersion, JSON.stringify(works)];
         const { rows } =
-          expectedSubmissionIds === undefined
+          requestKey !== undefined
             ? await tx.query<Row>(
-                `SELECT document_id AS document, created, ${COLUMNS} FROM collaboration.publish_assessment_drafts($1::uuid, $2, $3::jsonb)`,
-                drafts,
+                `SELECT document_id AS document, created, ${COLUMNS} FROM collaboration.publish_assessment_drafts_with_key($1::uuid, $5::uuid, $2, $3::jsonb, $4::uuid[])`,
+                [...drafts, expectedSubmissionIds ?? null, requestKey],
               )
-            : await tx.query<Row>(
-                `SELECT document_id AS document, created, ${COLUMNS} FROM collaboration.publish_assessment_drafts_for_submissions($1::uuid, $2, $3::jsonb, $4::uuid[])`,
-                [...drafts, expectedSubmissionIds],
-              );
+            : expectedSubmissionIds === undefined
+              ? await tx.query<Row>(
+                  `SELECT document_id AS document, created, ${COLUMNS} FROM collaboration.publish_assessment_drafts($1::uuid, $2, $3::jsonb)`,
+                  drafts,
+                )
+              : await tx.query<Row>(
+                  `SELECT document_id AS document, created, ${COLUMNS} FROM collaboration.publish_assessment_drafts_for_submissions($1::uuid, $2, $3::jsonb, $4::uuid[])`,
+                  [...drafts, expectedSubmissionIds],
+                );
         if (rows.length !== works.length) throw new Malformed();
         return rows.map((row, index) => {
           const { document, created } = row;

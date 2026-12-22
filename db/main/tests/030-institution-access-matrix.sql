@@ -6342,6 +6342,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.add_work_interview_explanation_with_key(text,uuid,uuid,text)'),
   ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
   ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])'),
+  ('collaboration.publish_assessment_drafts_with_key(uuid,uuid,integer,jsonb,uuid[])'),
   ('collaboration.hold_shown_submission(text,uuid)'),
   ('collaboration.publish_work_conclusion_for_submission(text,uuid)'),
   ('collaboration.publish_work_conclusion_package_for_submission(text,uuid,bigint)'),

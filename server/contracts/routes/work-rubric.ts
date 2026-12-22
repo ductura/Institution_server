@@ -328,6 +328,7 @@ export const AssessmentPublication = closed({
 export type AssessmentPublication = Static<typeof AssessmentPublication>;
 
 export const AssessmentDraftsInput = closed({
+  requestKey: RequestKey,
   rubricVersion: ExerciseRubricVersion,
   works: Type.Array(closed({ documentId: WorkId, feedback: Note }), { minItems: 1, maxItems: 50 }),
   expectedSubmissionIds: Type.Optional(

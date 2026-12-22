@@ -30,6 +30,7 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["teacher.defence-questions.post", "422"],
   ["mentorship.notes.post", "422"],
   ["work.interview-explanations.post", "422"],
+  ["teacher.assessment-publications.post", "409"],
 ] as const);
 
 /**
@@ -172,7 +173,6 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "submission.submit-second.post",
       "submission.submit-third.post",
       "submission.submit.post",
-      "teacher.assessment-publications.post",
       "teacher.defence.post",
       "teacher.prep.post",
       "teacher.two-mentors.post",
