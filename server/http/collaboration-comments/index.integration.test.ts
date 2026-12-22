@@ -77,13 +77,14 @@ beforeEach(async () => {
 });
 afterEach(() => server.close());
 
-function post(action: string, body: unknown, token = TEACHER, origin = ORIGIN) {
+function post(action: string, body: unknown, token = TEACHER, origin = ORIGIN, shown?: string) {
   return fetch(`http://127.0.0.1:${server.port}/api/v1/comments/${action}`, {
     method: "POST",
     headers: {
       origin,
       cookie: `__Host-ductus_session=${token}`,
       "content-type": "application/json",
+      ...(shown === undefined ? {} : { "ductus-shown-state": shown }),
     },
     body: JSON.stringify(body),
   });
@@ -650,4 +651,54 @@ it.each(["create", "list"])("uses the database's access decision for %s", async 
   expect(result.status).toBe(403);
   expect(await result.json()).toMatchObject({ code: "forbidden" });
   expect(query).toHaveBeenCalledTimes(1);
+});
+
+const guarded = (body: unknown, proof = `live:${HASH}`) =>
+  post("create", body, TEACHER, ORIGIN, proof);
+
+it("does not downgrade malformed or incomplete comment proofs to legacy writes", async () => {
+  for (const proof of ["", "live:abc", `draft:${HASH}`, `live:${HASH}, live:${HASH}`]) {
+    expect((await guarded({ ...INPUT, revision: 1 }, proof)).status).toBe(422);
+  }
+  expect((await guarded(INPUT)).status).toBe(422);
+  expect(
+    (await post("list", { documentId: INPUT.documentId }, TEACHER, ORIGIN, `live:${HASH}`)).status,
+  ).toBe(422);
+  expect(actor).not.toHaveBeenCalled();
+});
+
+it("checks a submitted general comment in the same actor transaction as the insert", async () => {
+  query
+    .mockResolvedValueOnce({ rows: [{ matched: true }], rowCount: 1 })
+    .mockResolvedValueOnce({ rows: [{ id: ID }], rowCount: 1 });
+  expect((await guarded({ ...INPUT, anchor: null, revision: 2 }, `submitted:${HASH}`)).status).toBe(
+    200,
+  );
+  expect(actor).toHaveBeenCalledOnce();
+  expect(query.mock.calls[0]?.[0]).toContain("collaboration.guard_shown_comment");
+  expect(query.mock.calls[0]?.[1]).toEqual([INPUT.documentId, 2, true, HASH]);
+  expect(query.mock.calls[1]?.[0]).toContain("collaboration.create_revision_comment");
+});
+
+it("rejects a stale hash even when the quote still matches", async () => {
+  query.mockResolvedValueOnce({
+    rows: [{ outcome: "state", hash: HASH, body: SNAPSHOT }],
+    rowCount: 1,
+  });
+  const result = await guarded({ ...INPUT, revision: 2, kind: "q" }, `live:${"f".repeat(64)}`);
+  expect(result.status).toBe(409);
+  expect(query).toHaveBeenCalledOnce();
+});
+
+it("does not create a typed suggestion after a concurrent revision change", async () => {
+  query
+    .mockResolvedValueOnce({
+      rows: [{ outcome: "state", hash: HASH, body: SNAPSHOT }],
+      rowCount: 1,
+    })
+    .mockRejectedValueOnce({ code: "ZD409" });
+  const result = await guarded({ ...INPUT, revision: 2, suggestion: "primjer", kind: "must" });
+  expect(result.status).toBe(409);
+  expect(query.mock.calls[1]?.[1]).toEqual([INPUT.documentId, 2, false, HASH]);
+  expect(query).toHaveBeenCalledTimes(2);
 });

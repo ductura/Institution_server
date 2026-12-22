@@ -1,0 +1,185 @@
+{
+  "route": "institution.legal-addendum-proposals.get",
+  "vectors": [
+    {
+      "name": "open",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "proposals": [
+            {
+              "id": "41",
+              "institutionId": "00000000-0000-4000-8000-00000000d3a1",
+              "institutionSlug": "fakultet-a",
+              "institutionName": "Fakultet A",
+              "language": "hr",
+              "version": 2,
+              "content": "Dodatak uvjetima za probu, druga verzija.",
+              "contentSha256": "29c41f6eb0bcfbc7bea071a018eebc89d2918efe54144b9e0c0a801ed725440c",
+              "proposedAt": "2026-12-01T09:00:00.000Z",
+              "effectiveAt": "2027-01-01T00:00:00.000Z",
+              "ownProposal": false
+            },
+            {
+              "id": "42",
+              "institutionId": "00000000-0000-4000-8000-00000000d3b1",
+              "institutionSlug": "fakultet-b",
+              "institutionName": null,
+              "language": "en",
+              "version": 1,
+              "content": "An invented addendum to the terms.",
+              "contentSha256": "b7c5cd4368d1db546f36f547b355967f132bfdd91c0905aaa12d7d6430b128cb",
+              "proposedAt": "2026-12-02T10:30:00.000Z",
+              "effectiveAt": "2027-02-01T00:00:00.000Z",
+              "ownProposal": true
+            }
+          ],
+          "unreadable": [],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "name": "unreadable",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "proposals": [
+            {
+              "id": "42",
+              "institutionId": "00000000-0000-4000-8000-00000000d3b1",
+              "institutionSlug": "fakultet-b",
+              "institutionName": null,
+              "language": "en",
+              "version": 1,
+              "content": "An invented addendum to the terms.",
+              "contentSha256": "b7c5cd4368d1db546f36f547b355967f132bfdd91c0905aaa12d7d6430b128cb",
+              "proposedAt": "2026-12-02T10:30:00.000Z",
+              "effectiveAt": "2027-02-01T00:00:00.000Z",
+              "ownProposal": true
+            }
+          ],
+          "unreadable": [
+            {
+              "id": "41",
+              "institutionId": "00000000-0000-4000-8000-00000000d3a1",
+              "institutionSlug": "fakultet-a",
+              "institutionName": "Fakultet A",
+              "ownProposal": false
+            },
+            {
+              "id": "43",
+              "institutionId": null,
+              "institutionSlug": null,
+              "institutionName": null,
+              "ownProposal": null
+            }
+          ],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "name": "none",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "proposals": [],
+          "unreadable": [],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000000d3a01"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000d3a02"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000000d3a03"
+        }
+      }
+    }
+  ]
+}

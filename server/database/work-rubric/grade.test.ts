@@ -289,6 +289,24 @@ describe("work grade port", () => {
     await port.put("t", "doc", { grade: "4", reason: "Uklanjanje.", publish: false, points: null });
     expect(calls[0]?.values).toEqual(["doc", "4", "Uklanjanje.", false, null, null]);
 
+    // ARH-C1: only a grade bound to a submission uses the function that compares it.
+    calls.length = 0;
+    const bound = {
+      grade: "4",
+      reason: null,
+      publish: false,
+      expectedSubmissionId: ID(7),
+    } as const;
+    await port.put("t", "doc", bound);
+    await port.put("t", "doc", { ...bound, points: { value: 1, max: 2 } });
+    const writes = calls.filter(({ text }) => text.includes("put_work_grade"));
+    expect(writes.map(({ values }) => values)).toEqual([
+      ["doc", ID(7), "4", null, false, true, null, null],
+      ["doc", ID(7), "4", null, false, false, "1.0", "2.0"],
+    ]);
+    for (const { text } of writes)
+      expect(text).toContain("put_work_grade_for_submission($1, $2::uuid");
+
     calls.length = 0;
     for (const points of [
       { value: 12.55, max: 20 },

@@ -4,7 +4,8 @@
 // work, and only the author reads the rows). The answer is a closed status, never a database
 // message or SQLSTATE: ZD401 is unauthenticated, ZD403 not_found (one answer for "not yours",
 // "not there", "no relation" and "no such criterion in the latest rubric version", C-23), ZD422
-// invalid, anything else unavailable. A row of an unexpected shape is unavailable too. Nothing
+// invalid, ZD409 conflict (the live submission is not the one the teacher was shown, ARH-C1),
+// anything else unavailable. A row of an unexpected shape is unavailable too. Nothing
 // here reads or writes the work, and no number is computed from a level.
 import type { ActorTransaction, WithActor } from "../index.ts";
 
@@ -49,7 +50,7 @@ export type WorkRubricMarks = {
 };
 
 export type WorkRubricRefusal = {
-  readonly status: "unauthenticated" | "not_found" | "invalid" | "unavailable";
+  readonly status: "unauthenticated" | "not_found" | "conflict" | "invalid" | "unavailable";
 };
 
 export type WorkRubricStore = {
@@ -63,6 +64,8 @@ export type WorkRubricStore = {
     criterionId: string,
     level: WorkRubricLevel | null,
     note: string | null,
+    /** ARH-C1: the submission the teacher was shown; compared under the lock of the document. */
+    expectedSubmissionId?: string,
   ): Promise<
     | {
         readonly status: "saved";
@@ -82,6 +85,8 @@ const SQL = {
   previous:
     "SELECT rubric_version AS version, criterion_id AS id, level, note FROM collaboration.list_work_rubric($1) WHERE criterion_id = $2",
   save: "SELECT rubric_version AS version, criterion_id AS id, level, note FROM collaboration.save_work_rubric_mark($1, $2, $3::smallint, $4)",
+  saveForSubmission:
+    "SELECT rubric_version AS version, criterion_id AS id, level, note FROM collaboration.save_work_rubric_mark_for_submission($1, $2::uuid, $3, $4::smallint, $5)",
 } as const;
 
 const CRITERION_ID = /^[a-z0-9][a-z0-9_-]{0,31}$/u;
@@ -102,6 +107,7 @@ function refusal(thrown: unknown): WorkRubricRefusal {
   const code = codeOf(thrown);
   if (code === "ZD401") return { status: "unauthenticated" };
   if (code === "ZD403") return { status: "not_found" };
+  if (code === "ZD409") return { status: "conflict" };
   if (code === "ZD422") return { status: "invalid" };
   return { status: "unavailable" };
 }
@@ -148,7 +154,7 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
           marks: rows.map((row) => row.mark),
         };
       }),
-    save: (token, documentId, criterionId, level, note) =>
+    save: (token, documentId, criterionId, level, note, expectedSubmissionId) =>
       run(token, async (tx) => {
         // The level before this save, for the action record: a first level is a grade given,
         // a later change or removal a grade changed (http/work-rubric).
@@ -156,7 +162,16 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
         const before = (await rowsOf(tx, SQL.previous, [documentId, criterionId])).map(toRow);
         if (before.length > 1) throw new Malformed();
         const previousLevel = before[0]?.mark.level ?? null;
-        const rows = await rowsOf(tx, SQL.save, [documentId, criterionId, level, note]);
+        const rows =
+          expectedSubmissionId === undefined
+            ? await rowsOf(tx, SQL.save, [documentId, criterionId, level, note])
+            : await rowsOf(tx, SQL.saveForSubmission, [
+                documentId,
+                expectedSubmissionId,
+                criterionId,
+                level,
+                note,
+              ]);
         if (rows.length !== 1) throw new Malformed();
         const { mark } = toRow(rows[0]!);
         if (mark.criterionId !== criterionId) throw new Malformed();
