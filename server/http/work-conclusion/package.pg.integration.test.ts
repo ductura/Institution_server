@@ -251,6 +251,49 @@ it("saves, publishes and exports the closing review, over HTTP on PostgreSQL", a
         await read(studentExportUrl, STUDENT).then((r) => r.headers.get("content-disposition")),
       ).toBe('attachment; filename="zavrsni-osvrt-v2.json"');
 
+      // The teacher's private note, reading progress and newer draft are stored on the same work;
+      // the student's answers are still exactly the publication, with nothing of them.
+      const privateNote = "Izmišljena privatna bilješka.";
+      const newerDraft = "Izmišljeni noviji nacrt.";
+      const kept = await withActor(TEACHER, async (tx) => [
+        ...(
+          await tx.query(
+            "SELECT body FROM collaboration.save_private_note($1, '00000000-0000-4000-8000-000000363a01', $2)",
+            [WORK, privateNote],
+          )
+        ).rows,
+        ...(
+          await tx.query(
+            "SELECT node_id AS chapter FROM collaboration.save_reading_progress($1, ARRAY['00000000-0000-4000-8000-000000363a02']::uuid[])",
+            [WORK],
+          )
+        ).rows,
+        ...(
+          await tx.query(
+            "SELECT node_id AS chapter FROM collaboration.save_version_reading_progress($1, 1, ARRAY['00000000-0000-4000-8000-000000363a03']::uuid[])",
+            [WORK],
+          )
+        ).rows,
+      ]);
+      expect(kept).toEqual([
+        { body: privateNote },
+        { chapter: "00000000-0000-4000-8000-000000363a02" },
+        { chapter: "00000000-0000-4000-8000-000000363a03" },
+      ]);
+      expect((await save(newerDraft, rev2)).status).toBe(200);
+      const review2 = await read(`${base}/works/${WORK}/conclusion`, STUDENT);
+      expect(review2.status).toBe(200);
+      const published2 = { text: text2, publishedAt: made2.package.publishedAt };
+      expect(await review2.json()).toEqual(published2);
+      expect(await (await read(studentExportUrl, STUDENT)).json()).toEqual({
+        format: "ductura.work-conclusion.v1",
+        documentId: WORK,
+        packageId: made2.package.id,
+        version: 2,
+        ...published2,
+        contentSha256: sha(text2),
+      });
+
       // Everyone else reads 404.
       for (const token of [OTHER_STUDENT, OTHER_TENANT, OTHER_TEACHER]) {
         expect((await read(studentExportUrl, token)).status).toBe(404);
