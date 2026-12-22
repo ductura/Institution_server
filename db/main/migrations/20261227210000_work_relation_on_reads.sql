@@ -8,10 +8,35 @@
 --   team_document_record, team_document_changes, action_log_scope('course'),
 --   work_grant_read, work_language_override_read, grant_can, grant_work_access,
 --   conversation_context_member and the five functions of peer review.
---   assign_group_teacher   a place in a group is given with its effect or refused.
+--   work_source_access, list_message_slot_notifications, list_work_event_notifications
+--       ask institution.actor_student_work (20261227205000), measured on the
+--       holder of a shared document.
+--   assign_group_teacher, replace_course_assistants   a place in a group is given with its effect or refused.
 -- No contract changes: a work without the relation is absent or "not found".
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA institution, app TO ductus_identity;
+GRANT USAGE, CREATE ON SCHEMA collaboration TO ductus_evidence;
+
+-- As collaboration.action_log_documents (20261222030000) for the given
+-- assignments, with the start of the work and the team of a shared document.
+SET LOCAL ROLE ductus_evidence;
+CREATE FUNCTION collaboration.action_log_works(p_institution_id uuid, p_assignment_ids uuid[])
+RETURNS TABLE (id text, assignment_id uuid, principal_id uuid, started_at timestamptz, team_id uuid)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT d.id, p.assignment_id, p.principal_id, p.created_at, t.team_id
+    FROM evidence.document d
+    JOIN evidence.project p ON p.id = d.project_id AND p.institution_id = d.institution_id
+     AND p.principal_id = d.principal_id
+    LEFT JOIN evidence.team_document t ON t.assignment_id = p.assignment_id AND t.holder_id = p.principal_id
+   WHERE d.institution_id = p_institution_id AND p.assignment_id = ANY (p_assignment_ids)
+     AND d.id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+$$;
+REVOKE ALL ON FUNCTION collaboration.action_log_works(uuid, uuid[]) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION collaboration.action_log_works(uuid, uuid[]) TO ductus_identity;
+
+SET LOCAL ROLE ductus_migrator;
+REVOKE USAGE, CREATE ON SCHEMA collaboration FROM ductus_evidence;
 SET LOCAL ROLE ductus_identity;
 
 -- As 20261226490000 (actor_course_work), for p_user in place of the caller. A
@@ -44,6 +69,17 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION institution.actor_course_work(uuid, uuid) FROM PUBLIC;
 
+-- A teacher of the course needs no place among its assistants, so one that
+-- ended does not bind them.
+CREATE FUNCTION institution.open_course_teacher(p_user uuid, p_course_id uuid) RETURNS boolean
+LANGUAGE sql STABLE SET search_path = ''
+AS $$
+  SELECT EXISTS (SELECT 1 FROM institution.course_member m
+                  WHERE m.course_id = p_course_id AND m.user_id = p_user
+                    AND m.role = 'teacher' AND m.member_to IS NULL)
+$$;
+REVOKE ALL ON FUNCTION institution.open_course_teacher(uuid, uuid) FROM PUBLIC;
+
 -- As 20261224320000 (actor_group_student), for p_user.
 CREATE FUNCTION institution.user_group_student(p_user uuid, p_course_id uuid, p_student_id uuid) RETURNS boolean
 LANGUAGE sql STABLE SET search_path = ''
@@ -63,6 +99,7 @@ AS $$
          SELECT 1 FROM institution.course_assistant x
           WHERE x.course_id = t.course_id AND x.institution_id = t.institution_id
             AND x.user_id = p_user AND x.revoked_at IS NOT NULL
+            AND NOT institution.open_course_teacher(p_user, t.course_id)
        )
   )
 $$;
@@ -195,6 +232,47 @@ END
 $$;
 REVOKE ALL ON FUNCTION app.team_document_changes(uuid, uuid) FROM PUBLIC;
 
+-- The documents of the course whose work p_user, a teacher of it, reaches: the
+-- same answer as user_course_work OR user_group_work for each, in one pass over
+-- the course (435-work-relation-on-reads.sql compares the two).
+CREATE FUNCTION institution.user_course_documents(p_user uuid, p_course_id uuid) RETURNS SETOF text
+LANGUAGE sql STABLE SET search_path = ''
+AS $$
+  WITH course AS MATERIALIZED (
+    SELECT c.institution_id,
+           ARRAY(SELECT s.id FROM institution.assignment s
+                  WHERE s.course_id = c.id AND s.institution_id = c.institution_id) AS assignments,
+           -- A work begun before this is not theirs as a teacher of the course.
+           (SELECT max(m.member_from) FROM institution.course_member m
+             WHERE m.course_id = c.id AND m.institution_id = c.institution_id AND m.user_id = p_user
+               AND m.role = 'teacher' AND m.member_to IS NULL AND m.handover_id IS NULL) AS begins,
+           institution.open_course_teacher(p_user, c.id) AS teaches
+      FROM institution.course c WHERE c.id = p_course_id
+  ), own_team AS MATERIALIZED (
+    SELECT DISTINCT e.assignment_id, e.team_id
+      FROM institution.work_team_member_event e, course c
+     WHERE e.student_id = p_user AND e.assignment_id = ANY (c.assignments)
+  ), group_student AS MATERIALIZED (
+    SELECT g.user_id, min(greatest(g.valid_from, t.valid_from)) AS begins
+      FROM institution.seminar_group_teacher t
+      JOIN institution.seminar_group_member g ON g.group_id = t.group_id AND g.institution_id = t.institution_id
+       AND g.valid_to IS NULL
+     WHERE t.user_id = p_user AND t.course_id = p_course_id AND t.valid_to IS NULL
+       AND institution.user_group_student(p_user, p_course_id, g.user_id)
+     GROUP BY g.user_id
+  )
+  SELECT w.id
+    FROM course c
+    CROSS JOIN LATERAL collaboration.action_log_works(c.institution_id, c.assignments) w
+    LEFT JOIN group_student g ON g.user_id = w.principal_id
+    LEFT JOIN own_team o ON o.assignment_id = w.assignment_id AND o.team_id = w.team_id
+   WHERE w.principal_id <> p_user AND o.team_id IS NULL
+     AND (c.teaches AND NOT coalesce(w.started_at < c.begins, false)
+          OR g.user_id IS NOT NULL AND NOT coalesce(w.started_at < g.begins, false))
+   ORDER BY w.id
+$$;
+REVOKE ALL ON FUNCTION institution.user_course_documents(uuid, uuid) FROM PUBLIC;
+
 -- As 20261222030000, but of the course's documents only those whose work the
 -- caller reaches.
 CREATE OR REPLACE FUNCTION app.action_log_scope(p_view text, p_course_id uuid)
@@ -237,13 +315,7 @@ BEGIN
       ARRAY[p_course_id::text]
       || ARRAY(SELECT s.id::text FROM institution.assignment s
                 WHERE s.course_id = p_course_id AND s.institution_id = v_institution ORDER BY s.id)
-      || ARRAY(
-        SELECT x FROM collaboration.action_log_documents(v_institution, NULL,
-          ARRAY(SELECT s.id FROM institution.assignment s
-                 WHERE s.course_id = p_course_id AND s.institution_id = v_institution)) x
-          CROSS JOIN LATERAL collaboration.document_scope(x) d
-         WHERE institution.actor_course_work(d.assignment_id, d.principal_id)
-            OR institution.actor_group_work(d.assignment_id, d.principal_id));
+      || ARRAY(SELECT x FROM institution.user_course_documents(v_user, p_course_id) x);
     RETURN;
   END IF;
   RETURN QUERY SELECT v_user, 'own'::text, v_institution, ARRAY[v_user],
@@ -532,7 +604,8 @@ BEGIN
   -- as institution.replace_course_assistants does; anyone else is refused. The
   -- lock above also covers the holder and the assistants.
   IF EXISTS (SELECT 1 FROM institution.course_assistant x
-              WHERE x.course_id = v_course AND x.user_id = p_teacher_id AND x.revoked_at IS NOT NULL) THEN
+              WHERE x.course_id = v_course AND x.user_id = p_teacher_id AND x.revoked_at IS NOT NULL)
+     AND NOT institution.open_course_teacher(p_teacher_id, v_course) THEN
     IF NOT EXISTS (SELECT 1 FROM institution.course_holder h
                     WHERE h.course_id = v_course AND h.user_id = actor.user_id AND h.valid_to IS NULL) THEN
       RAISE EXCEPTION 'the assistant place has ended' USING ERRCODE = 'ZD422',
@@ -559,6 +632,169 @@ BEGIN
   ON CONFLICT (group_id, user_id) WHERE valid_to IS NULL DO NOTHING;
   -- The course's group lock above makes this the answer for the committed state.
   RETURN FOUND;
+END
+$$;
+
+-- As 20261224320000, but a teacher of the course keeps their groups.
+CREATE OR REPLACE FUNCTION institution.replace_course_assistants(p_course_id uuid, p_assistant_ids uuid[])
+RETURNS void
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  v_id uuid;
+BEGIN
+  SELECT * INTO actor FROM institution.lock_teaching_team(p_course_id);
+  PERFORM institution.check_teaching_member_ids(p_assistant_ids);
+  FOR v_id IN SELECT u.id FROM unnest(p_assistant_ids) u(id) ORDER BY u.id LOOP
+    IF institution.lock_teacher_role(v_id) IS NULL OR EXISTS (
+      SELECT 1 FROM institution.course_member m WHERE m.course_id = p_course_id
+        AND m.institution_id = actor.institution_id AND m.user_id = v_id
+        AND m.role = 'teacher' AND m.member_to IS NULL
+    ) THEN
+      RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+    END IF;
+  END LOOP;
+
+  UPDATE institution.course_assistant x SET revoked_at = now()
+   WHERE x.course_id = p_course_id AND x.revoked_at IS NULL AND NOT (x.user_id = ANY (p_assistant_ids));
+  -- Also discard old-path places written while an assistant was revoked
+  -- before reactivation. The holder must explicitly grant a new place.
+  UPDATE institution.seminar_group_teacher t SET valid_to = greatest(now(), t.valid_from)
+    FROM institution.course_assistant x
+   WHERE x.course_id = p_course_id AND x.revoked_at IS NOT NULL
+     AND t.course_id = x.course_id AND t.institution_id = x.institution_id AND t.user_id = x.user_id
+     AND t.valid_to IS NULL
+     AND NOT institution.open_course_teacher(x.user_id, p_course_id);
+  INSERT INTO institution.course_assistant AS x (course_id, institution_id, user_id)
+  SELECT p_course_id, actor.institution_id, u.id FROM unnest(p_assistant_ids) u(id)
+  ON CONFLICT (course_id, user_id) DO UPDATE SET revoked_at = NULL WHERE x.revoked_at IS NOT NULL;
+END
+$$;
+
+-- As 20261120180000, but the work of a team is measured by its document, as in
+-- institution.actor_student_work.
+CREATE OR REPLACE FUNCTION institution.work_source_access(p_assignment_id uuid, p_student_id uuid) RETURNS text
+LANGUAGE sql STABLE SET search_path = ''
+AS $$
+  SELECT CASE
+    WHEN p_assignment_id IS NULL OR p_student_id IS NULL OR a.user_id IS NULL THEN NULL
+    WHEN p_student_id = a.user_id THEN
+      CASE WHEN collaboration.actor_role(a.institution_id, p_assignment_id, a.user_id) = 'student' THEN 'student' END
+    WHEN audit.reader_role(a.institution_id, p_assignment_id,
+                           coalesce(app.team_submission_principal(p_assignment_id, p_student_id), p_student_id)) IS NOT NULL
+     AND EXISTS (
+       SELECT 1 FROM institution.assignment s
+        WHERE s.id = p_assignment_id AND s.institution_id = a.institution_id
+          AND (EXISTS (SELECT 1 FROM institution.course_member m
+                        WHERE m.course_id = s.course_id AND m.institution_id = s.institution_id
+                          AND m.user_id = p_student_id AND m.role = 'student')
+               OR EXISTS (SELECT 1 FROM institution.mentorship t
+                           WHERE t.id = s.mentorship_id AND t.institution_id = s.institution_id
+                             AND t.student_id = p_student_id))) THEN 'reader'
+  END
+  FROM app.current_actor() a
+$$;
+REVOKE ALL ON FUNCTION institution.work_source_access(uuid, uuid) FROM PUBLIC;
+
+-- The lists of notifications name a work only to those who reach it.
+-- As 20261220450000.
+CREATE OR REPLACE FUNCTION institution.list_message_slot_notifications(p_before uuid)
+RETURNS TABLE(id uuid, kind text, target_id uuid, document_id text, slot_id uuid, created_at timestamp with time zone, read_at timestamp with time zone)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  cursor_at timestamptz;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  IF p_before IS NOT NULL THEN
+    SELECT n.created_at INTO cursor_at FROM institution.notification n
+    WHERE n.id = p_before AND n.recipient_id = actor.user_id AND n.institution_id = actor.institution_id
+      AND n.kind IN ('message_posted', 'slot_requested', 'slot_proposed');
+    IF NOT FOUND THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403'; END IF;
+  END IF;
+  RETURN QUERY
+  SELECT n.id, n.kind, n.target_id, r.document_id, r.slot_id, n.created_at, n.read_at
+  FROM institution.notification n
+  CROSS JOIN LATERAL (
+    SELECT m.document_id, NULL::uuid AS slot_id
+      FROM collaboration.work_message m
+     WHERE n.kind = 'message_posted'
+       AND m.id = substring(n.event_key FROM length('message_posted:') + 1)::uuid
+       AND m.institution_id = n.institution_id AND m.assignment_id = n.target_id
+       AND institution.work_relation(n.recipient_id, m.assignment_id)
+           = CASE WHEN n.recipient_id = m.owner_id THEN 'student' ELSE 'teacher' END
+       AND (n.recipient_id = m.owner_id OR institution.actor_student_work(m.assignment_id, m.owner_id))
+    UNION ALL
+    SELECT s.document_id, s.id
+      FROM institution.consultation_slot s
+     WHERE n.kind IN ('slot_requested', 'slot_proposed')
+       AND s.id = substring(n.event_key FROM length(n.kind) + 2)::uuid
+       AND s.institution_id = n.institution_id AND s.assignment_id = n.target_id
+       AND institution.work_relation(n.recipient_id, s.assignment_id)
+           = CASE n.kind WHEN 'slot_proposed' THEN 'student' ELSE 'teacher' END
+       AND (n.kind = 'slot_requested') = (n.recipient_id <> s.student_id)
+       AND (n.kind = 'slot_proposed' OR institution.actor_student_work(s.assignment_id, s.student_id))
+  ) r
+  WHERE n.recipient_id = actor.user_id AND n.institution_id = actor.institution_id
+    AND n.kind IN ('message_posted', 'slot_requested', 'slot_proposed')
+    AND (p_before IS NULL OR (n.created_at, n.id) < (cursor_at, p_before))
+  ORDER BY n.created_at DESC, n.id DESC LIMIT 51;
+END
+$$;
+
+-- As 20261221840000.
+CREATE OR REPLACE FUNCTION institution.list_work_event_notifications(p_before uuid)
+RETURNS TABLE(id uuid, kind text, target_id uuid, student_id uuid, created_at timestamp with time zone, read_at timestamp with time zone)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  cursor_at timestamptz;
+BEGIN
+  SELECT * INTO actor FROM institution.require_actor();
+  IF p_before IS NOT NULL THEN
+    SELECT n.created_at INTO cursor_at FROM institution.notification n
+    WHERE n.id = p_before AND n.recipient_id = actor.user_id AND n.institution_id = actor.institution_id
+      AND n.kind IN ('submission_received', 'revision_sent', 'mentorship_requested');
+    IF NOT FOUND THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403'; END IF;
+  END IF;
+  RETURN QUERY
+  SELECT n.id, n.kind, n.target_id, r.student_id, n.created_at, n.read_at
+  FROM institution.notification n
+  -- Each of the three kinds keys its record as kind, colon, one UUID (notification_check).
+  CROSS JOIN LATERAL (
+    SELECT CASE WHEN n.kind IN ('submission_received', 'revision_sent', 'mentorship_requested')
+                THEN substring(n.event_key FROM length(n.kind) + 2)::uuid END AS id
+  ) key
+  CROSS JOIN LATERAL (
+    SELECT s.student_id
+      FROM app.submission_work_of(CASE WHEN n.kind = 'submission_received' THEN key.id END) s
+     WHERE n.kind = 'submission_received'
+       AND s.scope_id = n.institution_id AND s.assignment_id = n.target_id
+       AND institution.work_relation(n.recipient_id, n.target_id) = 'teacher'
+       AND institution.actor_student_work(n.target_id, s.student_id)
+    UNION ALL
+    SELECT v.owner_id
+      FROM collaboration.revision_send v
+     WHERE n.kind = 'revision_sent'
+       AND v.id = key.id
+       AND v.institution_id = n.institution_id AND v.assignment_id = n.target_id
+       AND institution.work_relation(n.recipient_id, n.target_id) = 'teacher'
+       AND institution.actor_student_work(n.target_id, v.owner_id)
+    UNION ALL
+    SELECT q.student_id
+      FROM institution.mentorship_request q
+     WHERE n.kind = 'mentorship_requested'
+       AND q.id = n.target_id AND q.institution_id = n.institution_id
+       AND q.teacher_id = n.recipient_id AND q.withdrawn_at IS NULL
+       AND institution.actor_has_role('teacher')
+  ) r
+  WHERE n.recipient_id = actor.user_id AND n.institution_id = actor.institution_id
+    AND n.kind IN ('submission_received', 'revision_sent', 'mentorship_requested')
+    AND (p_before IS NULL OR (n.created_at, n.id) < (cursor_at, p_before))
+  ORDER BY n.created_at DESC, n.id DESC LIMIT 51;
 END
 $$;
 

@@ -71,6 +71,8 @@ BEGIN
   RESET ROLE;
 END $$;
 
+INSERT INTO institution.assignment_team_setting (institution_id, assignment_id, enabled, min_size, max_size, formation, set_by, document_mode)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), true, 2, 4, 'student_choice', pg_temp.id('vesna'), 'shared_document');
 SELECT pg_temp.add_team('team_ana', ARRAY['ana', 'lena']);
 SELECT pg_temp.add_team('team_dora', ARRAY['dora', 'boris']);
 -- No one of this team has started a document.
@@ -146,12 +148,65 @@ SELECT is(pg_temp.team_doc(a.who, 'team_dora'), a.said, 'the older document of D
 SELECT is(pg_temp.team_doc(a.who, 'team_ana'), a.said, 'the newer document of Ana''s team: ' || a.who || ' ' || a.said)
   FROM (VALUES ('vesna', 'ok+ok'), ('nina', 'ok+ok'), ('karlo', 'ok+ok'), ('lena', 'ZD404+ZD404'), ('marko', 'ZD404+ZD404'), ('ana', 'ok+ok')) AS a (who, said);
 
+-- What a member of a team adds to the shared work is read with that work. Boris
+-- has none of his own, so the holder of the document counts for his rows.
+SELECT is((SELECT count(*) FROM evidence.project WHERE assignment_id = pg_temp.id('z1') AND principal_id = pg_temp.id('boris')), 0::bigint,
+          'Boris has started no work of his own');
+INSERT INTO ref SELECT x.kind || '_' || w.who, gen_random_uuid()::text
+  FROM (VALUES ('boris'), ('ana')) AS w (who), (VALUES ('image'), ('drawing'), ('version'), ('source'), ('research')) AS x (kind);
+INSERT INTO institution.work_attachment (id, institution_id, assignment_id, student_id, media_type, byte_size, sha256, storage_ref)
+SELECT pg_temp.id('image_' || w.who), pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id(w.who), 'image/png', 10, repeat('a', 64), 'prilozi/' || w.who
+  FROM (VALUES ('boris'), ('ana')) AS w (who);
+INSERT INTO institution.work_drawing (id, institution_id, assignment_id, student_id, title)
+SELECT pg_temp.id('drawing_' || w.who), pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id(w.who), 'Izmišljen crtež'
+  FROM (VALUES ('boris'), ('ana')) AS w (who);
+INSERT INTO institution.work_drawing_version (id, drawing_id, institution_id, version, author_id, file_name, media_type, byte_size, sha256, storage_ref,
+                                              preview_media_type, preview_byte_size, preview_sha256, preview_storage_ref)
+SELECT pg_temp.id('version_' || w.who), pg_temp.id('drawing_' || w.who), pg_temp.id('fak_a'), 1, pg_temp.id(w.who), 'crtez.dwg', 'image/vnd.dwg', 10,
+       repeat('b', 64), 'crtezi/' || w.who, 'application/pdf', 10, repeat('c', 64), 'pregledi/' || w.who
+  FROM (VALUES ('boris'), ('ana')) AS w (who);
+INSERT INTO institution.work_source (institution_id, assignment_id, student_id, id, record, added_by)
+SELECT pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id(w.who), pg_temp.id('source_' || w.who),
+       jsonb_build_object('id', pg_temp.val('source_' || w.who), 'type', 'book', 'year', 2024, 'title', 'Izmišljen izvor',
+         'authors', jsonb_build_array(jsonb_build_object('kind', 'person', 'family', 'Izmišljenić', 'given', 'Mara')), 'place', 'Zagreb', 'publisher', 'Izmišljena naklada'), pg_temp.id(w.who)
+  FROM (VALUES ('boris'), ('ana')) AS w (who);
+INSERT INTO institution.research_attachment (id, institution_id, assignment_id, student_id, kind, file_name, media_type, byte_size, sha256, storage_ref)
+SELECT pg_temp.id('research_' || w.who), pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id(w.who), 'dataset', 'podaci.csv', 'text/csv', 10, repeat('d', 64), 'istrazivanje/' || w.who
+  FROM (VALUES ('boris'), ('ana')) AS w (who);
+INSERT INTO institution.research_attachment_version (attachment_id, version, institution_id, title, authors, included)
+SELECT pg_temp.id('research_' || w.who), 1, pg_temp.id('fak_a'), 'Izmišljeni podaci', ARRAY['Izmišljena osoba'], true
+  FROM (VALUES ('boris'), ('ana')) AS w (who);
+-- The rows, or the refusal, of the lists and then of the single reads.
+CREATE FUNCTION pg_temp.added(p_actor text, p_owner text) RETURNS text LANGUAGE sql AS $$
+  SELECT string_agg(CASE WHEN r ~ '^[0-9A-Z]{5}: ' THEN substr(r, 1, 5) ELSE r END, ' ' ORDER BY n)
+    FROM (SELECT f.n, pg_temp.ask(p_actor, format('SELECT count(*)::text FROM institution.%I(%s)', f.name,
+                   CASE WHEN f.of IS NULL THEN format('{z1}, %L', pg_temp.id(p_owner)) ELSE format('%L', pg_temp.val(f.of || '_' || p_owner)) END)) AS r
+            FROM (VALUES (1, 'work_attachments', NULL), (2, 'work_drawings', NULL), (3, 'work_sources', NULL), (4, 'research_attachments', NULL),
+                         (5, 'read_work_attachment', 'image'), (6, 'read_work_drawing_version', 'version'), (7, 'read_research_attachment', 'research')) AS f (n, name, of)) x
+$$;
+SELECT is(pg_temp.added(a.who, a.owner), a.said, 'attachments, drawings, sources and research of ' || a.owner || ' for ' || a.who)
+  FROM (VALUES ('vesna', 'boris', '1 1 1 1 1 1 1'), ('nina', 'boris', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403'), ('karlo', 'boris', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403'),
+               ('lena', 'boris', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403'), ('marko', 'boris', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403'), ('boris', 'boris', '1 1 1 1 1 1 1'),
+               ('vesna', 'ana', '1 1 1 1 1 1 1'), ('nina', 'ana', '1 1 1 1 1 1 1'), ('marko', 'ana', 'ZD403 ZD403 ZD403 ZD403 ZD403 ZD403 ZD403')) AS a (who, owner, said);
+
 -- 3. The action log of the course names only the documents the teacher reads.
 SELECT is(pg_temp.log(a.who), a.said, 'the action log of K1 for ' || a.who || ': ' || a.said)
   FROM (VALUES ('vesna', 'ana,dora,karlo'), ('nina', 'ana'), ('karlo', 'ana'), ('lena', '-'),
                ('marko', 'ZD404'), ('ana', 'ZD404'), ('anon', 'ZD401')) AS a (who, said);
 SELECT is(pg_temp.ask('nina', $$ SELECT ({k1}::text = ANY (subjects) AND {z1}::text = ANY (subjects))::text FROM app.action_log_scope('course', {k1}) $$),
           'true', 'the course and its assignments stay in the log of every teacher');
+
+-- The documents of a course are the works each person reaches, one by one.
+SELECT is((SELECT string_agg(d, ',' ORDER BY d) FROM institution.user_course_documents(pg_temp.id(a.who), pg_temp.id('k1')) d),
+          (SELECT string_agg(d.id, ',' ORDER BY d.id) FROM evidence.document d JOIN evidence.project p ON p.id = d.project_id
+             JOIN institution.assignment z ON z.id = p.assignment_id AND z.course_id = pg_temp.id('k1')
+            WHERE institution.user_course_work(pg_temp.id(a.who), p.assignment_id, p.principal_id)
+               OR institution.user_group_work(pg_temp.id(a.who), p.assignment_id, p.principal_id)),
+          'the documents of K1 for ' || a.who || ' are the works they reach')
+  FROM (VALUES ('vesna'), ('nina'), ('karlo'), ('lena')) AS a (who);
+SELECT is((SELECT count(*) FROM institution.user_course_documents(pg_temp.id(a.who), pg_temp.id('k1'))), 0::bigint,
+          'and none for ' || a.who || ', who teaches nothing there')
+  FROM (VALUES ('marko'), ('ana'), ('boris'), ('iva')) AS a (who);
 
 -- A later teacher who also has a place in a group reads the works of that group.
 INSERT INTO ref VALUES ('g431', '00000000-0000-4000-8000-000000043101');
@@ -164,6 +219,8 @@ INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_
 VALUES (pg_temp.id('g431'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('nina'), pg_temp.id('vesna'), now() - interval '1 day');
 SELECT is(concat_ws(' | ', pg_temp.log('nina'), pg_temp.open_works('nina'), pg_temp.talks('nina')), 'ana,dora | ana,dora | ana,dora',
           'Nina with a place in Dora''s group: the log, the open works and the conversations');
+SELECT is((SELECT string_agg(d, ',' ORDER BY d) FROM institution.user_course_documents(pg_temp.id('nina'), pg_temp.id('k1')) d),
+          concat_ws(',', pg_temp.val('doc_ana'), pg_temp.val('doc_dora')), 'and the documents of the course');
 UPDATE institution.seminar_group_teacher SET valid_to = now() WHERE group_id = pg_temp.id('g431');
 SELECT is(pg_temp.log('nina'), 'ana', 'and without it as before');
 
@@ -209,6 +266,47 @@ SELECT is(pg_temp.open_works(a.who), a.said, 'open works of ' || a.who || ': ' |
 SELECT is(pg_temp.talks(a.who), a.said, 'conversations about the works of Z1 for ' || a.who || ': ' || a.said)
   FROM (VALUES ('vesna', 'ana,dora,karlo'), ('nina', 'ana'), ('karlo', 'ana,karlo'), ('lena', '-'), ('marko', '-'),
                ('ana', 'ana'), ('dora', 'dora'), ('iva', '-')) AS a (who, said);
+
+-- 7b. A notification about a work is listed with the work.
+INSERT INTO ref SELECT 'talk_' || w.who, pg_temp.ask(w.who, format($$ SELECT message_id::text FROM collaboration.create_work_message(%L, 'Izmišljeno pitanje.') $$,
+                                                                   pg_temp.val('doc_' || w.who)))
+  FROM (VALUES ('ana'), ('dora')) AS w (who);
+INSERT INTO ref SELECT 'slot_' || w.who, pg_temp.ask(w.who, format($$ SELECT id::text FROM institution.request_consultation_slot(%L, now() + interval '3 days') $$,
+                                                                   pg_temp.val('doc_' || w.who)))
+  FROM (VALUES ('ana'), ('dora')) AS w (who);
+INSERT INTO ref SELECT x.kind || '_' || w.who, gen_random_uuid()::text FROM (VALUES ('ana'), ('dora')) AS w (who), (VALUES ('request'), ('handed'), ('sent')) AS x (kind);
+SET CONSTRAINTS ALL DEFERRED;
+CREATE TEMP TABLE z1_now ON COMMIT DROP AS SELECT a.current_version, v.due_at
+  FROM institution.assignment a JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version WHERE a.id = pg_temp.id('z1');
+GRANT SELECT ON z1_now TO PUBLIC;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
+SELECT pg_temp.val('doc_' || w.who), pg_temp.id('fak_a'), 1, 0, pg_temp.id(w.who), pg_temp.text_hash() FROM (VALUES ('ana'), ('dora')) AS w (who);
+INSERT INTO evidence.submission_request (id, institution_id, assignment_id, assignment_version, project_id, document_id, principal_id, revision, content_hash, requested_at)
+SELECT pg_temp.id('request_' || w.who), pg_temp.id('fak_a'), pg_temp.id('z1'), z.current_version, 'project-' || pg_temp.val('doc_' || w.who),
+       pg_temp.val('doc_' || w.who), pg_temp.id(w.who), 1, pg_temp.text_hash(), now()
+  FROM (VALUES ('ana'), ('dora')) AS w (who), z1_now z;
+INSERT INTO evidence.submission (id, submission_request_id, institution_id, principal_id, assignment_id, assignment_version, revision, artifact_hash, requested_at, due_at, recorded_at)
+SELECT pg_temp.id('handed_' || w.who), q.id, q.institution_id, q.principal_id, q.assignment_id, q.assignment_version, q.revision, q.content_hash, q.requested_at, z.due_at, now()
+  FROM (VALUES ('ana'), ('dora')) AS w (who) JOIN evidence.submission_request q ON q.id = pg_temp.id('request_' || w.who), z1_now z;
+RESET ROLE;
+SET CONSTRAINTS ALL IMMEDIATE;
+INSERT INTO collaboration.revision_send (id, institution_id, assignment_id, owner_id, document_id, round, answered_seq)
+SELECT pg_temp.id('sent_' || w.who), pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id(w.who), pg_temp.val('doc_' || w.who), 1, 1
+  FROM (VALUES ('ana'), ('dora')) AS w (who);
+INSERT INTO institution.notification (institution_id, recipient_id, kind, event_key, target_id)
+SELECT pg_temp.id('fak_a'), pg_temp.id(t.who), k.kind, k.kind || ':' || pg_temp.val(k.of || '_' || w.who), pg_temp.id('z1')
+  FROM (VALUES ('vesna'), ('nina'), ('lena')) AS t (who), (VALUES ('ana'), ('dora')) AS w (who),
+       (VALUES ('message_posted', 'talk'), ('slot_requested', 'slot'), ('submission_received', 'handed'), ('revision_sent', 'sent')) AS k (kind, of)
+ON CONFLICT DO NOTHING;
+CREATE FUNCTION pg_temp.news(p_actor text) RETURNS text LANGUAGE sql AS $$
+  SELECT concat_ws(' | ', pg_temp.reads(p_actor, $q$ SELECT string_agg(document_id, ',') FROM institution.list_message_slot_notifications(NULL) WHERE kind = 'message_posted' $q$),
+                   pg_temp.reads(p_actor, $q$ SELECT string_agg(document_id, ',') FROM institution.list_message_slot_notifications(NULL) WHERE kind = 'slot_requested' $q$),
+                   pg_temp.reads(p_actor, $q$ SELECT string_agg(student_id::text, ',') FROM institution.list_work_event_notifications(NULL) WHERE kind = 'submission_received' $q$),
+                   pg_temp.reads(p_actor, $q$ SELECT string_agg(student_id::text, ',') FROM institution.list_work_event_notifications(NULL) WHERE kind = 'revision_sent' $q$))
+$$;
+SELECT is(pg_temp.news(a.who), a.said, 'notifications about messages, slots, submissions and revisions for ' || a.who || ': ' || a.said)
+  FROM (VALUES ('vesna', 'ana,dora | ana,dora | ana,dora | ana,dora'), ('nina', 'ana | ana | ana | ana'), ('lena', '- | - | - | -')) AS a (who, said);
 
 -- A mentorship that ended opens nothing of its work; the one that lasts does.
 SELECT ok(NOT institution.conversation_context_member(pg_temp.id('vesna'), NULL, pg_temp.id('zm2'), pg_temp.id('dora')),
@@ -274,11 +372,25 @@ SELECT is(pg_temp.places('vesna'), '0 | f', 'and none is written');
 SELECT is(pg_temp.ask('marko', 'SELECT institution.assign_group_teacher({g431}, {vesna})::text'), 'true', 'the holder gives it');
 SELECT is(pg_temp.places('vesna'), '1 | t', 'with the place of the assistant');
 SELECT is(pg_temp.ask('iva', 'SELECT institution.assign_group_teacher({g431}, {vesna})::text'), 'false', 'a second time changes nothing');
+-- A teacher of the course needs no place of an assistant, also with one that
+-- ended: the place in the group is given and the ended one stays ended.
+INSERT INTO institution.course_assistant (course_id, institution_id, user_id, revoked_at)
+SELECT pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id(t.who), now() FROM (VALUES ('marko'), ('nina')) AS t (who);
+SELECT is(pg_temp.ask(a.giver, format('SELECT institution.assign_group_teacher({g431}, %L)::text', pg_temp.id(a.who))) || ' | ' || pg_temp.places(a.who),
+          'true | 1 | f', a.giver || ' gives a teacher of the course a place in the group: ' || a.who)
+  FROM (VALUES ('iva', 'marko'), ('marko', 'nina')) AS a (giver, who);
+SELECT is(pg_temp.ask('marko', format('SELECT ''ok'' FROM institution.replace_course_assistants({k1}, %L::uuid[])',
+                                      (SELECT array_agg(x.user_id) FROM institution.course_assistant x
+                                        WHERE x.course_id = pg_temp.id('k1') AND x.revoked_at IS NULL))),
+          'ok', 'and the list of the assistants can be saved as it is');
 SELECT pg_temp.tick();
 INSERT INTO ref VALUES ('doc_boris', '00000000-0000-4000-8000-0000000d0e04');
 SELECT pg_temp.add_work('boris');
 SELECT is(pg_temp.can('vesna', pg_temp.val('doc_' || a.who)), a.said, 'Vesna in the group of ' || a.who || ': ' || a.said)
   FROM (VALUES ('boris', 'read,comment,open_fast_path,propose'), ('dora', '-')) AS a (who, said);
+
+SELECT ok(institution.user_group_work(pg_temp.id(a.who), pg_temp.id('z1'), pg_temp.id('boris')), 'the place in the group opens the new work: ' || a.who)
+  FROM (VALUES ('marko'), ('nina')) AS a (who);
 
 -- Karlo and Nina stop teaching K1: a relation that ended is no relation, not
 -- even for the newer work, although the boundary alone refuses them nothing. The
