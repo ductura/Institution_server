@@ -755,6 +755,7 @@ const ENTRIES: readonly CatalogueEntry[] = Object.freeze([
   // keep what the operator sees today.
   define({
     key: "operator.alert_levels",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "enum",
     default: "sve",
@@ -763,6 +764,7 @@ const ENTRIES: readonly CatalogueEntry[] = Object.freeze([
   }),
   define({
     key: "operator.refresh_seconds",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "integer",
     default: 15,
@@ -772,6 +774,7 @@ const ENTRIES: readonly CatalogueEntry[] = Object.freeze([
   }),
   define({
     key: "operator.default_view",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "enum",
     default: "stanje",
