@@ -68,10 +68,11 @@ export type EvidencePayloadReader = {
  * - `not_found` only when the institution's own storage says there is no
  *   object under that key. A package of another institution is never there:
  *   its objects sit in another domain under another prefix.
- * - Everything else is `unavailable` and a retry may succeed: no domain or an
- *   unverified one, a timeout, a refused or failed request, an id that cannot
- *   form a key, and an object whose bytes do not hash to the key (logged as an
- *   incident with ids only). None of these says anything about the record.
+ * - Everything else is `unavailable`, and none of it says anything about the
+ *   record. A retry may succeed after no domain or an unverified one, a
+ *   timeout, a refused or failed request, or an id that cannot form a key. It
+ *   cannot after `storage_object_corrupt`: the stored bytes do not hash to the
+ *   key (logged as an incident with ids only) and stay as they are.
  * - One request per call, no retry inside; the caller retries.
  */
 export type InstitutionEvidencePayloadReader = {
