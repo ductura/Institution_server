@@ -254,6 +254,7 @@ export {
 } from "./assignment-copy/index.ts";
 export { createCourseCopyRoute, createCourseCopyRouteFor } from "./course-copy/index.ts";
 export {
+  createAdminCourseHandoverRoute,
   createAdminCourseOpeningResolutionRoute,
   createAdminCourseOpeningsRoute,
   createCourseOpeningRoutes,
@@ -683,6 +684,7 @@ export {
   createIsvuSourceRoutesFor,
 } from "./isvu-source/index.ts";
 export { createLegalHoldRoutes, createLegalHoldRoutesFor } from "./legal-hold/index.ts";
+export { createWorkDeletionRoutes, createWorkDeletionRoutesFor } from "./work-deletion/index.ts";
 export {
   createInstitutionLegalAddendumRoutes,
   createInstitutionLegalAddendumRoutesFor,

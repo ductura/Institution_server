@@ -5,6 +5,7 @@ export {
   type CourseOpeningResult,
   type CourseOpenings,
   type CourseOpeningState,
+  type HandoverResult,
   type OpenedCourse,
   type OpenedCoursesResult,
   type ResolutionResult,
