@@ -49,6 +49,16 @@ describe("compileValidator", () => {
     expect(check({ n: 0, list: ["a", "a"] })).toBe(false);
     expect(check({ n: 0, list: ["a"], extra: 1 })).toBe(false);
   });
+  it("checks a closed object without fields, and its check compiles as TypeScript", () => {
+    const code = compileValidator(Type.Object({}, { additionalProperties: false }), "test:body");
+    expect(code).toContain("([] as string[]).includes(key)");
+    const check = run(code);
+    expect(check({})).toBe(true);
+    expect(check({ extra: 1 })).toBe(false);
+    expect(check([])).toBe(false);
+    expect(check(null)).toBe(false);
+  });
+
   it("checks bounded integer items of an array, typed before the bounds are read", () => {
     const schema = Type.Object(
       { gaps: Type.Array(Type.Integer({ minimum: 0, maximum: 9 }), { minItems: 1 }) },

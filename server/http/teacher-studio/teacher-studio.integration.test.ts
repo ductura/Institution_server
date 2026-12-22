@@ -178,6 +178,9 @@ it("separates the two private teacher routes from explicit sharing", () => {
   ).toEqual([
     ["teacher.studio.get", "course_teacher"],
     ["teacher.studio.put", "course_teacher"],
+    // STUDIO-UGR-S7: the student's own private notebook, never the teacher's.
+    ["student.studio.get", "student_owner"],
+    ["student.studio.put", "student_owner"],
     ["work.studio-exchange.get", "owner_or_course_teacher"],
     ["work.studio-exchange.post", "owner_or_course_teacher"],
     // STUDIO-09-SRV: sealed rounds between the author and the teacher who opened them.

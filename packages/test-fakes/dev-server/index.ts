@@ -127,6 +127,7 @@ import { PRIVATE_NOTE_HANDLERS } from "./private-notes-routes.ts";
 import { STUDIO_EXCHANGE_HANDLERS } from "./studio-exchange-routes.ts";
 import { STUDIO_ASSESSMENT_HANDLERS } from "./studio-assessment-routes.ts";
 import { TEACHER_STUDIO_HANDLERS } from "./teacher-studio-routes.ts";
+import { STUDENT_STUDIO_HANDLERS } from "./student-studio-routes.ts";
 import { REVISION_PLAN_MARK_HANDLERS } from "./revision-plan-marks-routes.ts";
 import { TEXT_NOTE_HANDLERS } from "./text-notes-routes.ts";
 import { APP_ADMIN_HANDLERS } from "./app-admin-routes.ts";
@@ -148,6 +149,7 @@ import { FACULTY_EXAM_TERM_PROPOSAL_HANDLERS } from "./faculty-exam-term-proposa
 import { FACULTY_RULE_HANDLERS } from "./faculty-rule-routes.ts";
 import { ASSISTANT_SETTING_HANDLERS } from "./assistant-setting-routes.ts";
 import { TEACHER_SECOND_FACTOR_HANDLERS } from "./teacher-second-factor-routes.ts";
+import { AI_LEVEL_HANDLERS } from "./ai-level-routes.ts";
 import { INSTITUTION_BRANDING_HANDLERS } from "./institution-branding-routes.ts";
 import { PROFILE_PHOTO_HANDLERS } from "./profile-photo-routes.ts";
 import { INSTITUTION_CONFIG_HANDLERS } from "./institution-config-routes.ts";
@@ -170,9 +172,11 @@ import { WORK_EXPORT_HANDLERS } from "./work-export-routes.ts";
 import { PORTABLE_RECORD_HANDLERS } from "./portable-record-routes.ts";
 import { SUBMISSION_PACKAGE_HANDLERS } from "./submission-package-routes.ts";
 import { SUBMISSIONS_BULK_HANDLERS } from "./submissions-bulk-routes.ts";
+import { DICTATION_HANDLERS } from "./dictation-routes.ts";
 import { VOICE_COMMENT_HANDLERS } from "./voice-comment-routes.ts";
 import type { Handlers } from "./server.ts";
 import { WORK_CONCLUSION_HANDLERS } from "./work-conclusion-routes.ts";
+import { WORK_DELETION_HANDLERS } from "./work-deletion-routes.ts";
 
 type SourceLookupBody = Operations["sources.lookup.post"]["success"]["body"];
 type SourceSearchBody = Operations["sources.search.post"]["success"]["body"];
@@ -265,6 +269,7 @@ export const DEV_HANDLERS: Handlers = {
   ...SUBMISSION_PACKAGE_HANDLERS,
   ...SUBMISSIONS_BULK_HANDLERS,
   ...MESSAGES_HANDLERS,
+  ...DICTATION_HANDLERS,
   ...VOICE_COMMENT_HANDLERS,
   ...MENTORSHIP_FOLLOW_HANDLERS,
   ...WORK_PLAN_HANDLERS,
@@ -364,6 +369,7 @@ export const DEV_HANDLERS: Handlers = {
   ...STUDIO_EXCHANGE_HANDLERS,
   ...STUDIO_ASSESSMENT_HANDLERS,
   ...TEACHER_STUDIO_HANDLERS,
+  ...STUDENT_STUDIO_HANDLERS,
   ...REVISION_PLAN_MARK_HANDLERS,
   ...TEXT_NOTE_HANDLERS,
   ...INSTITUTION_ONBOARDING_HANDLERS,
@@ -372,6 +378,7 @@ export const DEV_HANDLERS: Handlers = {
   ...INFRASTRUCTURE_METRICS_HANDLERS,
   ...RETENTION_HANDLERS,
   ...LEGAL_HOLD_HANDLERS,
+  ...WORK_DELETION_HANDLERS,
   ...LEGAL_ADDENDUM_HANDLERS,
   ...STUDENT_DATA_EXPORT_HANDLERS,
   ...MY_DATA_EXPORT_HANDLERS,
@@ -381,6 +388,7 @@ export const DEV_HANDLERS: Handlers = {
   ...FACULTY_EXAM_TERM_PROPOSAL_HANDLERS,
   ...ASSISTANT_SETTING_HANDLERS,
   ...TEACHER_SECOND_FACTOR_HANDLERS,
+  ...AI_LEVEL_HANDLERS,
   ...INSTITUTION_CONFIG_HANDLERS,
   ...INSTITUTION_BRANDING_HANDLERS,
   ...PROFILE_PHOTO_HANDLERS,

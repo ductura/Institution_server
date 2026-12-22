@@ -86,6 +86,7 @@ import {
   textCheckConfigRoutes,
   deadlineExtensionRoutes,
   legalHoldRoutes,
+  workDeletionRoutes,
   institutionLegalAddendumRoutes,
   studentDataExportRoutes,
   myDataExportRoutes,
@@ -114,6 +115,7 @@ import {
   teacherWorkingCriteriaRoutes,
   teacherPrivateNotesRoutes,
   teacherStudioRoutes,
+  studentStudioRoutes,
   studioExchangeRoutes,
   studioAssessmentRoutes,
   workDefenceRoutes,
@@ -163,6 +165,7 @@ import {
   assessmentObjectionRoutes,
   originThresholdsRoutes,
   teacherSecondFactorRoutes,
+  aiLevelRoutes,
   TOO_MANY_REQUESTS,
   versionsRoutes,
   workExportDocxRoutes,
@@ -175,6 +178,7 @@ import {
   teacherSubmissionsBulkRoutes,
   workVersionGet,
   workMessagesRoutes,
+  workDictationPost,
   workVoiceCommentsRoutes,
   mentorshipFollowRoutes,
   workPlanRoutes,
@@ -249,6 +253,20 @@ export {
   profilePhotoImageGet,
   profilePhotoPut,
 } from "./routes/index.ts";
+// DIKTAT-GOVOR-SRV: dictation into a work, for server/dictation and server/http/dictation.
+export {
+  DICTATION_AT_ONCE,
+  DICTATION_MAX_BODY_BYTES,
+  DICTATION_MAX_BYTES,
+  DICTATION_MAX_MS,
+  DICTATION_MAX_TEXT,
+  DICTATION_MIN_BYTES,
+  DICTATION_MIN_MS,
+  DICTATION_PER_MINUTE,
+  DICTATION_SAMPLE_RATE,
+  DICTATION_WAV_HEADER_BYTES,
+  workDictationPost,
+} from "./routes/index.ts";
 // GLASOVNI-KOMENTAR-SRV: a teacher's spoken comment on a paragraph, for server/http/voice-comments.
 export {
   VOICE_COMMENT_MAX_BYTES,
@@ -308,6 +326,7 @@ export {
   teacherPrivateNotesPut,
 } from "./routes/index.ts";
 export { STUDIO_STATE_BYTES, teacherStudioGet, teacherStudioPut } from "./routes/index.ts";
+export { studentStudioGet, studentStudioPut } from "./routes/index.ts";
 export { studioExchangeGet, studioExchangePost } from "./routes/index.ts";
 export { studioAssessmentsGet, studioAssessmentsPost } from "./routes/index.ts";
 export {
@@ -435,6 +454,7 @@ export {
 } from "./routes/index.ts";
 // NF-O-ALARMI-SRV: the operator's board of alarms and incidents, for server/http/ops-alarm-board.
 export {
+  LEGAL_ADDENDUM_PROPOSALS_PAGE,
   OPS_BOARD_PAGE,
   opsAlarmAcknowledgmentsPost,
   opsAlarmsGet,
@@ -996,9 +1016,11 @@ export { DOCUMENT_FORMAT_V5, type DocumentFormatV5 } from "./routes/index.ts";
 export { STAFF_AFFILIATION_SOURCES } from "./routes/index.ts";
 export { ProblemReportInput, problemReportsPost } from "./routes/index.ts";
 export {
+  adminCourseHandoverPost,
   adminCourseOpeningResolutionPost,
   adminCourseOpeningsGet,
   COURSE_OPENINGS_PAGE,
+  CourseHandoverInput,
   CourseOpeningInput,
   CourseOpeningResolutionInput,
   teacherCourseOpeningsPost,
@@ -1191,9 +1213,11 @@ export const ROUTES: readonly RouteContract[] = [
   ...workAccommodationRoutes,
   ...originThresholdsRoutes,
   ...teacherSecondFactorRoutes,
+  ...aiLevelRoutes,
   ...teacherWorkingCriteriaRoutes,
   ...teacherPrivateNotesRoutes,
   ...teacherStudioRoutes,
+  ...studentStudioRoutes,
   ...studioExchangeRoutes,
   ...studioAssessmentRoutes,
   ...workDefenceRoutes,
@@ -1230,6 +1254,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...institutionUsersRoutes,
   ...deadlineExtensionRoutes,
   ...legalHoldRoutes,
+  ...workDeletionRoutes,
   ...institutionLegalAddendumRoutes,
   ...studentDataExportRoutes,
   // POST-SRV-MOJI-PODACI: the download of the caller's own data.
@@ -1302,6 +1327,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherSubmissionsBulkRoutes,
   workVersionGet,
   ...workMessagesRoutes,
+  workDictationPost,
   ...workVoiceCommentsRoutes,
   ...mentorshipFollowRoutes,
   ...workPlanRoutes,

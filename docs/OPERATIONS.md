@@ -41,6 +41,8 @@ Poznata granica: prekinuto pokretanje migracija koje je otpustilo lokot ne razli
 
 Redak imenuje varijablu, nikad njezinu vrijednost. Obvezna je samo `APP_DATABASE_URL`; ostale su neobvezne, ali postavljene moraju biti ispravne (`PORT`, `HOST`, `APP_ORIGIN`, `TRUSTED_PROXIES`, `DUCTURA_EDGE_IP_KEY`, `SHUTDOWN_GRACE_MS`, `METRICS_INTERVAL_MS`, `DUCTURA_MODE`, datoteka ustanova). Popis i značenje varijabli: [DEPLOY.md](DEPLOY.md), „Varijable okoline”.
 
+Ograničenja broja zahtjeva čitaju se i iz postavki „Mreža i sigurnost”. Kad ih treba privremeno isključiti, postavi `DUCTURA_RATE_LIMIT_SETTINGS=off` i ponovno pokreni server: vrijede samo varijable `DUCTURA_RATE_LIMIT_*` i zadane vrijednosti. Zatim u konzoli ispravi postavku, ukloni varijablu i ponovno pokreni server. Dopušteno je samo `off`; druga vrijednost zaustavlja pokretanje. Pravila: [server/http/rate-limit/README.md](../server/http/rate-limit/README.md).
+
 | Izlazni kod | Značenje                                                                                | Što napraviti                                                    |
 | ----------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | `0`         | uredno gašenje nakon SIGTERM ili SIGINT                                                 | ništa                                                            |

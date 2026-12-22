@@ -1,6 +1,6 @@
 # server/deletion
 
-Područje iz [karte servera](../../docs/server-map.md). Za sada ima jedan servis: potpisanu kontrolnu točku evidencije brisanja (SRV-1302; plan M10.0-S1, D-272 MQ07). Ruta nema.
+Područje iz [karte servera](../../docs/server-map.md). Za sada ima jedan servis: potpisanu kontrolnu točku evidencije brisanja (SRV-1302; plan M10.0-S1, D-272 MQ07). HTTP rute koša i zahtjeva za brisanje rada (ARH-D2) nisu ovdje nego u [server/http/work-deletion](../http/work-deletion/README.md), jer ovo područje ne smije uvoziti `http`.
 
 ## Što radi
 
@@ -26,7 +26,7 @@ Objekte kontrolnih točaka u pohrani, samo kroz port `external/storage`. Glavnu 
 
 - `createDeletionService`, `DeletionService`, `ErasureCheckpointSigner`, `ErasureCheckpointBuild`, `ErasureCheckpointBuildProblem`, `StoredErasureCheckpoint`, `ERASURE_CHECKPOINT_OBJECT_GROUP` (`service.ts`);
 - `verifyErasureCheckpoint`, tipovi zapisa i kontrolne točke, zatvoreni popisi `ERASURE_DATA_CLASSES` i `ERASURE_REASONS` te granice (`erasure-checkpoint.ts`);
-- `DELETION_ROUTES`: popis ruta, za sada prazan (`routes.ts`);
+- `DELETION_ROUTES`: popis ruta, prazan: rute područja su u `server/http/work-deletion` (`routes.ts`);
 - `DELETION_SCHEMAS`: sheme, za sada prazne (`schemas.ts`).
 
 ## Što ne smije uvoziti
