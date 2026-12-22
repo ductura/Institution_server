@@ -24,7 +24,7 @@ beforeAll(async () => {
   const broken = join(dir, "institutions-file.ts");
   writeFileSync(
     broken,
-    `export const INSTITUTIONS_FILE: unknown = { format: "ductus-institutions-v1", institutions: [{ slug: "${CANARY}", citationStyle: "fpzg" }] };\n`,
+    `export const INSTITUTIONS_FILE: unknown = { format: "ductus-institutions-v1", institutions: [{ slug: "${CANARY}" }] };\n`,
   );
   await buildServer(ROOT, outfile, [
     {
