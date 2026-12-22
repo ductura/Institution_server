@@ -8,7 +8,7 @@ import { createWithActor, type ActorTransaction } from "../../server/database/in
 import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 
 // ARH-S9b: an agreement, a guide, a material, a questionnaire or a report sent twice at once is
-// written once. pgTAP (db/main/tests/438) runs in one transaction and cannot race two calls, so here two real
+// written once. pgTAP (db/main/tests/480) runs in one transaction and cannot race two calls, so here two real
 // connections do: the second request with the key arrives while the first is still open and waits.
 // Every person, course and text is invented; random ids of one random institution, removed
 // afterwards. Loopback only.
@@ -290,6 +290,8 @@ async function cleanUp() {
     for (const table of [
       "institution.request_key",
       "institution.notification",
+      "institution.work_team",
+      "institution.assignment_team_setting",
       "collaboration.work_agreement",
       "collaboration.group_guide",
       "institution.course_week_material",
@@ -357,6 +359,37 @@ describe("submit_lekta_faculty_request_with_key over two real connections", () =
     const { outcome } = await race(LEKTA, "Drugi tekst.", "rollback");
     expect(outcome.code).toBeNull();
     expect((await lektaNames()).sort()).toEqual(["Drugi tekst.", "Izmisljeni tekst."]);
+  });
+});
+
+describe("teacher_create_team_with_key over two real connections", () => {
+  const TEAM: Write = {
+    from: "vesna",
+    call: "teacher_create_team_with_key",
+    // A team has no content: the text takes no part in the request.
+    sql: "SELECT app.teacher_create_team_with_key($3, $1) AS id WHERE $2::text IS NOT NULL",
+    values: [assignmentId],
+    table: "institution.work_team",
+  };
+  beforeAll(async () => {
+    await admin.query(
+      `INSERT INTO institution.assignment_team_setting (institution_id, assignment_id, enabled, min_size, max_size, formation, set_by)
+       VALUES ($1, $2, true, 2, 3, 'teacher_assigned', $3)`,
+      [institutionId, assignmentId, people.vesna.id],
+    );
+  });
+
+  it("creates one team when the same request is sent twice at once", async () => {
+    const { first, outcome } = await race(TEAM, "Izmisljeni tekst.", "commit");
+    expect(outcome).toEqual({ id: first, code: null });
+    expect(await written(TEAM)).toEqual([first]);
+  });
+
+  it("creates the team of the second request when the first one is rolled back", async () => {
+    const before = await written(TEAM);
+    const { outcome } = await race(TEAM, "Izmisljeni tekst.", "rollback");
+    expect(outcome.code).toBeNull();
+    expect((await written(TEAM)).filter((id) => !before.includes(id))).toEqual([outcome.id]);
   });
 });
 

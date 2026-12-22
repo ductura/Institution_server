@@ -6290,6 +6290,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.publish_group_guide_with_key(uuid,uuid,text,text,text,jsonb)'),
   ('institution.add_course_week_material_with_key(uuid,uuid,integer,text,text,text,text,integer,text,text,text)'),
   ('app.create_questionnaire_with_key(uuid,uuid,text,jsonb)'),
+  ('app.teacher_create_team_with_key(uuid,uuid)'),
   ('identity.submit_support_problem_report_with_key(uuid,text,text,text,text,text,integer,text)'),
   ('identity.submit_problem_report_with_key(uuid,uuid,text,text,text,text,text,integer,text)'),
   ('institution.submit_lekta_faculty_request_with_key(uuid,text,text)'),

@@ -15,6 +15,16 @@ export const RequestKeyWithoutConflict = Type.Optional(
   }),
 );
 
+/**
+ * ARH-S9b: the shared request key on the second route of an action whose first route has no body.
+ * The route exists for the key, so the body requires it.
+ */
+export const RequiredRequestKeyWithConflict = Type.String({
+  pattern: KEY_PATTERN,
+  description:
+    "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 409 conflict. Kept for 24 hours, for the caller and this action only.",
+});
+
 /** ARH-S9b: the shared request key on a route that already declares 409 conflict. */
 export const RequestKeyWithConflict = Type.Optional(
   Type.String({

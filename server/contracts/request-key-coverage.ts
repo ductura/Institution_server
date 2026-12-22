@@ -35,6 +35,7 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["support.problem-report.post", "422"],
   ["support.problem-reports.post", "422"],
   ["lekta.faculty-requests.post", "first"],
+  ["teacher.work-teams-second.post", "409"],
 ] as const);
 
 /** Not decided yet: the next part of ARH-S9b gives each one the key or a reason. Only shrinks. */
@@ -113,7 +114,6 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "teacher.two-mentors.post",
   "teacher.work-conclusion-packages.post",
   "teacher.work-conclusion-publish.post",
-  "teacher.work-teams.post",
   "work.ai-transfer.post",
   "work.assistant-match-explanation.post",
   "work.attachments.post",
@@ -216,6 +216,10 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "work.imports.preview.post",
       "work.imports.preview-images.post",
     ],
+  ],
+  [
+    "has no body and can take none; its second route with the required key replaces it",
+    ["teacher.work-teams.post"],
   ],
   [
     "the request already carries its own key of the transaction",

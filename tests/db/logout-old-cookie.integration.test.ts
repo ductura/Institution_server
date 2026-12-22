@@ -1779,6 +1779,11 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "teacher.work-teams-second.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/teams-v2`,
+    body: () => ({ requestKey: randomUUID() }),
+    live: 404,
+  },
   "teacher.work-team-member.post": {
     path: `/api/v1/teacher/assignments/${randomUUID()}/teams/${randomUUID()}/members`,
     body: () => ({ studentId: randomUUID(), action: "add" }),

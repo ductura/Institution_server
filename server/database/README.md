@@ -97,10 +97,10 @@ Jedan obrazac za cijeli poslužitelj (migracija `20261227380000`): ponovljen zah
 - Koje su rute zaštićene, i kojim statusom, koje su izuzete i zašto, a koje još čekaju odluku, piše u `server/contracts/request-key-coverage.ts`. Njegov test ruši svaku novu POST rutu koja nije na popisu.
 - Postojeća radnja dobiva ključ omotačem `*_with_key` (migracija `20261227390000`): on provjeri odnos, uzme ključ i pozove nepromijenjenu funkciju. Poziv bez ključa ide izravno na nju, kao prije.
 - Ponovljena objava ustanove vraća isti broj primatelja, ali prazan popis računa, pa se e-pošta ne šalje drugi put i `emailSentCount` je 0.
-- Omotače imaju i radnje nastavnika i prijave (migracije `20261227392500`, `20261227392600` i `20261227392800`). Ponovljen dogovor vraća trenutačnu reviziju, a ponovljeno gradivo tjedna ne sprema datoteku drugi put.
+- Omotače imaju i radnje nastavnika i prijave (migracije `20261227392500` do `20261227392800`). Ponovljen dogovor vraća trenutačnu reviziju, a ponovljeno gradivo tjedna ne sprema datoteku drugi put.
 - Ponovljena prijava problema mora nositi isto tijelo; ako je prijava u međuvremenu obrisana, odgovor je 422, kao i za kolegij u kojem prijavitelj više nije.
 - Zahtjev Lekti sprema se bez pošiljatelja, a sažetak naziva s kratkog javnog popisa mogao bi se pogoditi. Zato sadržaj tu nije dio ključa: svako ponavljanje dobiva 204, i s drugim nazivom, i ništa ne sprema.
-- Ruta bez tijela zahtjeva ne može dobiti ključ: i neobavezno tijelo ili parametar upita lomljiva je promjena ugovora. Takve su rute na popisu neodlučenih.
+- Ruta bez tijela zahtjeva ne može dobiti ključ: i neobavezno tijelo ili parametar upita lomljiva je promjena ugovora. Ako se učinak ne može ukloniti, takva radnja dobiva drugu rutu s obaveznim ključem (`teacher.work-teams-second.post`), a stara je na popisu obrazloženih iznimaka.
 - Čuva se 24 sata (`institution.request_key_retention()`). Istekao ključ je nov i dok je njegov redak još u tablici. Posao `purge_request_keys` zasad radi kao `dry-run`: samo broji istekle retke, a stvarno brisanje čeka vlasnikovu odluku o roku.
 - U retku nema teksta, ocjene ni oznake, samo SHA-256 sažetak i id nastalog zapisa. Kratak sadržaj, kao što je ocjena, iz sažetka se može pogoditi, pa tablicu ne čita nijedna uloga osim vlasnika funkcija. Iz izvoza ustanove je izuzeta kao tehnički zapis kratkog roka.
 - Nova radnja traži redak u pgTAP testu i test s dvije veze kao `tests/db/request-key-race.integration.test.ts`.

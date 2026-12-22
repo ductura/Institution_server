@@ -116,6 +116,35 @@ describe("the request key of a teacher's writes and of reports", () => {
     expect(unkeyed.json).not.toEqual(first.json);
   });
 
+  it("teacher.work-teams-second.post creates one team and answers with it after teams are off", async () => {
+    const state = createState();
+    const headers = { ...(await signIn(state, "nastavnik")), ...ORIGIN };
+    const setting = `/api/v1/institution/assignments/${IDS.assignment}/team-setting`;
+    const teams = (assignmentId: string, requestKey: string) =>
+      send(state, `/api/v1/teacher/assignments/${assignmentId}/teams-v2`, {
+        method: "POST",
+        headers,
+        body: { requestKey },
+      });
+    const turn = async (enabled: boolean) => {
+      const { json } = await send(state, setting, { headers });
+      const body = { ...(json as object), enabled };
+      expect((await send(state, setting, { method: "PUT", headers, body })).status).toBe(200);
+    };
+    const requestKey = randomUUID();
+
+    expect((await teams(IDS.assignment, requestKey)).status).toBe(409);
+    await turn(true);
+    const first = await teams(IDS.assignment, requestKey);
+    expect(contractProblems("teacher.work-teams-second.post", first)).toEqual([]);
+    expect(first.status).toBe(201);
+    await turn(false);
+    const again = await teams(IDS.assignment, requestKey.toUpperCase());
+    expect([again.status, again.json]).toEqual([201, first.json]);
+    expect((await teams(IDS.assignment, randomUUID())).status).toBe(409);
+    expect((await teams(randomUUID(), requestKey)).status).toBe(404);
+  });
+
   it("lekta.faculty-requests.post answers 204 to every repeat and keeps the first names", async () => {
     const state = createState();
     const headers = { ...(await signIn(state, "student")), ...ORIGIN };

@@ -2153,6 +2153,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [TEAMS_ON_STEP],
     request: { path: TEACHER_TEAMS, as: "nastavnik", headers: ORIGIN, body: {} },
   },
+  "teacher.work-teams-second.post": {
+    before: [TEAMS_ON_STEP],
+    request: {
+      path: `${TEACHER_TEAMS}-v2`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { requestKey: randomUUID() },
+    },
+  },
   "teacher.work-team-member.post": {
     prepare: (state) => {
       state.courses.find((course) => course.id === IDS.course)?.studentIds.push(IDS.student2);

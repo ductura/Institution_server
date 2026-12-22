@@ -376,6 +376,7 @@ const SRV_V19_GRUPA = [
   "student.work-team.post",
   "teacher.work-teams.get",
   "teacher.work-teams.post",
+  "teacher.work-teams-second.post",
   "teacher.work-team-member.post",
   "student.work-team-contribution.get",
   "teacher.work-team-contribution.get",

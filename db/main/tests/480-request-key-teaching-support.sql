@@ -58,6 +58,14 @@ LANGUAGE sql AS $$
     'SELECT app.create_questionnaire_with_key({k1}, %s, %L, %L::jsonb)::text',
     p_key, p_title, jsonb_build_array(jsonb_build_object('kind', 'number', 'text', p_text))))
 $$;
+CREATE FUNCTION pg_temp.team(p_actor text, p_key text, p_assignment text DEFAULT 'z1') RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format('SELECT app.teacher_create_team_with_key({%s}, %s)::text', p_assignment, p_key))
+$$;
+CREATE FUNCTION pg_temp.teams(p_enabled boolean) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask('vesna', format(
+    'SELECT ''ok'' FROM app.set_assignment_team_setting({z1}, %L, 2, 3, ''teacher_assigned'')', p_enabled))
+$$;
 CREATE FUNCTION pg_temp.report(p_actor text, p_key text, p_text text, p_sync text DEFAULT 'SYNCING') RETURNS text
 LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format(
@@ -93,6 +101,7 @@ SELECT results_eq($$
       'collaboration.publish_group_guide_with_key(uuid, uuid, text, text, text, jsonb)',
       'institution.add_course_week_material_with_key(uuid, uuid, integer, text, text, text, text, integer, text, text, text)',
       'app.create_questionnaire_with_key(uuid, uuid, text, jsonb)',
+      'app.teacher_create_team_with_key(uuid, uuid)',
       'identity.submit_support_problem_report_with_key(uuid, text, text, text, text, text, integer, text)',
       'identity.submit_problem_report_with_key(uuid, uuid, text, text, text, text, text, integer, text)',
       'institution.submit_lekta_faculty_request_with_key(uuid, text, text)'
@@ -105,10 +114,11 @@ SELECT results_eq($$
             ('collaboration.publish_group_guide_with_key(uuid, uuid, text, text, text, jsonb)', 'ductus_identity', true, true, 'ductus_app', false),
             ('institution.add_course_week_material_with_key(uuid, uuid, integer, text, text, text, text, integer, text, text, text)', 'ductus_identity', true, true, 'ductus_app', false),
             ('app.create_questionnaire_with_key(uuid, uuid, text, jsonb)', 'ductus_identity', true, true, 'ductus_app', false),
+            ('app.teacher_create_team_with_key(uuid, uuid)', 'ductus_identity', true, true, 'ductus_app', false),
             ('identity.submit_support_problem_report_with_key(uuid, text, text, text, text, text, integer, text)', 'ductus_identity', true, true, 'ductus_app', false),
             ('identity.submit_problem_report_with_key(uuid, uuid, text, text, text, text, text, integer, text)', 'ductus_identity', true, true, 'ductus_app', false),
             ('institution.submit_lekta_faculty_request_with_key(uuid, text, text)', 'ductus_identity', true, true, 'ductus_app', false) $$,
-  'the seven actions are open to the web role alone and the helpers to nobody');
+  'the eight actions are open to the web role alone and the helpers to nobody');
 
 -- 2. An agreement at a work.
 SELECT is(pg_temp.agree('vesna', '{key1}', ''), 'ZD422: invalid input', 'a refused agreement');
@@ -177,7 +187,29 @@ SELECT matches(pg_temp.questions(who, '{key5}', 'Izmišljeni upitnik'), '^ZD40[3
   FROM unnest(ARRAY['ana', 'boris', 'marko', 'petra', 'iva']) who;
 SELECT is(pg_temp.questions('anon', '{key5}', 'Izmišljeni upitnik'), 'ZD401: not authenticated', 'nobody signed in');
 
--- 6. A report to support, by both routes. The two do not share keys.
+-- 6. A team.
+SELECT is(pg_temp.team('vesna', '{key6}'), 'ZD409: conflict', 'no team before the teams are on');
+SELECT is(pg_temp.teams(true), 'ok', 'the teacher turns them on');
+INSERT INTO ref SELECT 't1', pg_temp.team('vesna', '{key6}');
+SELECT matches((SELECT val FROM ref WHERE name = 't1'), '^[0-9a-f-]{36}$', 'and the refused key is free');
+SELECT is(pg_temp.team('vesna', '{key6}'), (SELECT val FROM ref WHERE name = 't1'), 'a repeated team answers the first one');
+SELECT is((SELECT count(*) FROM institution.work_team), 1::bigint, 'and is written once');
+SELECT isnt(pg_temp.team('vesna', '{key7}'), (SELECT val FROM ref WHERE name = 't1'), 'another key makes another team');
+SELECT is(pg_temp.team('vesna', 'NULL'), 'ZD422: invalid input', 'the variant with a key requires one');
+SELECT is(pg_temp.team(who, '{key6}'), 'ZD404: not found', who || ' does not teach the assignment')
+  FROM unnest(ARRAY['ana', 'boris', 'marko', 'petra', 'iva']) who;
+SELECT is(pg_temp.team('vesna', '{key6}', 'z3'), 'ZD404: not found', 'nor does the teacher another faculty''s');
+SELECT is(pg_temp.team('anon', '{key6}'), 'ZD401: not authenticated', 'nobody signed in');
+INSERT INTO ref VALUES ('z1b', '00000000-0000-4000-8000-0000000004b1');
+INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
+  SELECT pg_temp.id('z1b'), course_id, institution_id, current_version, created_by
+    FROM institution.assignment WHERE id = pg_temp.id('z1');
+INSERT INTO institution.assignment_version
+  SELECT (jsonb_populate_record(v, jsonb_build_object('assignment_id', pg_temp.id('z1b')))).*
+    FROM institution.assignment_version v WHERE v.assignment_id = pg_temp.id('z1');
+SELECT is(pg_temp.team('vesna', '{key6}', 'z1b'), 'ZD409: conflict', 'the key belongs to its assignment');
+
+-- 7. A report to support, by both routes. The two do not share keys.
 INSERT INTO ref SELECT 'r1', pg_temp.report('ana', '{key8}', 'Izmišljeni opis.');
 SELECT matches((SELECT val FROM ref WHERE name = 'r1'), '^PR-[0-9A-F]{10}$', 'the report has its reference');
 SELECT is(pg_temp.report('ana', '{key8}', 'Izmišljeni opis.'), (SELECT val FROM ref WHERE name = 'r1'), 'a repeated report answers the same reference');
@@ -197,7 +229,7 @@ UPDATE institution.course_member SET member_to = now() WHERE user_id = pg_temp.i
 SELECT is(pg_temp.course_report('ana', '{key8}', '{k1}', 'Izmišljeni opis.'), 'ZD422: invalid input', 'out of the course a repeat is refused');
 SELECT is(pg_temp.report('ana', '{key8}', 'Izmišljeni opis.'), (SELECT val FROM ref WHERE name = 'r1'), 'and the report without a course is not');
 
--- 7. A request to Lekta: three a day, and a repeat is not one of them. The key is not tied to the names.
+-- 8. A request to Lekta: three a day, and a repeat is not one of them. The key is not tied to the names.
 DELETE FROM institution.lekta_faculty_request;
 DELETE FROM institution.lekta_faculty_request_quota;
 SELECT is(pg_temp.lekta('dora', '{key9}', ''), 'ZD422: invalid input', 'a refused request');
@@ -213,12 +245,15 @@ SELECT is((SELECT count(*) FROM institution.request_key WHERE action = 'lekta.fa
 SELECT is(pg_temp.lekta('dora', 'NULL', 'Izmišljeni fakultet'), 'ZD422: invalid input', 'the variant with a key requires one');
 SELECT is(pg_temp.lekta('anon', '{key9}', 'Izmišljeni fakultet'), 'ZD401: not authenticated', 'nobody signed in');
 
--- 8. A teacher who no longer teaches gets nothing from a used key.
-SELECT is(pg_temp.keys(), 11::bigint, 'one key is kept for each thing written');
+-- 9. A teacher who no longer teaches gets nothing from a used key.
+SELECT is(pg_temp.teams(false), 'ok', 'the teacher turns the teams off');
+SELECT is(pg_temp.team('vesna', '{key6}'), (SELECT val FROM ref WHERE name = 't1'), 'a repeat still answers the team made before');
+SELECT is(pg_temp.keys(), 13::bigint, 'one key is kept for each thing written');
 UPDATE institution.course_member SET member_to = now() WHERE user_id = pg_temp.id('vesna') AND course_id = pg_temp.id('k1');
 SELECT is(pg_temp.guide('vesna', '{key2}', 'Uputa'), 'ZD403: forbidden', 'no guide');
 SELECT matches(pg_temp.link('vesna', '{key4}', 'https://izmisljeno.example.invalid/clanak'), '^ZD40[34]: ', 'no material');
 SELECT matches(pg_temp.questions('vesna', '{key5}', 'Izmišljeni upitnik'), '^ZD40[34]: ', 'no questionnaire');
+SELECT is(pg_temp.team('vesna', '{key6}'), 'ZD404: not found', 'no team');
 
 SELECT * FROM finish();
 ROLLBACK;
