@@ -604,9 +604,17 @@ export const TEACHER_HANDLERS: Handlers = {
     status: 200,
     body: { submissions: submissions(state, account, taught(state, account, params.assignmentId)) },
   }),
-  "teacher.submissions-second.get": ({ state, account, params }) => ({
+  "teacher.submissions-third.get": ({ state, account, params }) => ({
     status: 200,
-    body: { submissions: submissions(state, account, taught(state, account, params.assignmentId)) },
+    body: {
+      submissions: submissions(state, account, taught(state, account, params.assignmentId)).map(
+        (row) => {
+          if (!row.submitted) return { ...row, submissionId: null };
+          const work = state.works.find((w) => w.documentId === row.documentId);
+          return { ...row, submissionId: work?.submissionReceipt?.payload.submissionId ?? null };
+        },
+      ),
+    },
   }),
   "teacher.submission-detail.get": submissionDetail,
   "teacher.submission-detail-second.get": (ctx) => submissionDetail({ ...ctx }),

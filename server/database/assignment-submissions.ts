@@ -125,10 +125,12 @@ const SHOWN_SQL = `WITH asked AS MATERIALIZED (
     FROM unnest($1::uuid[]) WITH ORDINALITY AS a (id, n)
 ), listed AS MATERIALIZED (
   SELECT a.id AS assignment_id, a.n, a.hidden, s.student_id, w.document_id, s.submitted, s.revision,
-         s.requested_minute, s.after_deadline
+         s.requested_minute, s.after_deadline,
+         CASE WHEN s.submitted AND i.revision = s.revision THEN i.submission_id END AS submission_id
     FROM asked a
     CROSS JOIN LATERAL app.assignment_submissions(a.id) s
     LEFT JOIN LATERAL app.assignment_works(a.id) w ON w.student_id = s.student_id
+    LEFT JOIN LATERAL app.assignment_submission_ids(a.id) i ON i.student_id = s.student_id
 ), student AS (
   SELECT g.assignment_id, r.student_id, r.shown_id
     FROM (SELECT assignment_id, array_agg(student_id) AS ids FROM listed WHERE hidden GROUP BY assignment_id) g
@@ -137,24 +139,47 @@ const SHOWN_SQL = `WITH asked AS MATERIALIZED (
   SELECT r.document_id, r.shown_id
     FROM (SELECT array_agg(document_id) AS ids FROM listed WHERE hidden AND document_id IS NOT NULL) g
     CROSS JOIN LATERAL collaboration.shown_work_refs(g.ids) r
+), submission AS (
+  SELECT r.submission_id, r.shown_id
+    FROM (SELECT assignment_id, array_agg(submission_id) AS ids
+            FROM listed WHERE hidden AND submission_id IS NOT NULL GROUP BY assignment_id) g
+    CROSS JOIN LATERAL collaboration.shown_submission_refs(g.assignment_id, g.ids) r
 )
 SELECT l.assignment_id::text AS assignment_id, l.hidden, x.student_id::text AS student_id,
        CASE WHEN l.hidden THEN w.shown_id ELSE l.document_id END AS document_id,
-       l.hidden AND l.document_id IS NOT NULL AND w.shown_id IS NULL AS unlabelled,
+       (CASE WHEN l.hidden THEN b.shown_id ELSE l.submission_id END)::text AS submission_id,
+       l.hidden AND ((l.document_id IS NOT NULL AND w.shown_id IS NULL)
+         OR (l.submission_id IS NOT NULL AND b.shown_id IS NULL)) AS unlabelled,
        l.submitted, l.revision::text AS revision,
        CASE WHEN NOT l.hidden THEN l.requested_minute END AS requested_minute,
        CASE WHEN NOT l.hidden THEN l.after_deadline END AS after_deadline
   FROM listed l
   LEFT JOIN student s ON s.assignment_id = l.assignment_id AND s.student_id = l.student_id
   LEFT JOIN work w ON w.document_id = l.document_id
+  LEFT JOIN submission b ON b.submission_id = l.submission_id
   CROSS JOIN LATERAL (SELECT CASE WHEN l.hidden THEN s.shown_id ELSE l.student_id END AS student_id) x
  ORDER BY l.n, x.student_id`;
 
 /**
- * One row of SHOWN_SQL, or null when it is not what the statement returns. A
- * submitted row of an assignment that hides the names has a revision only.
+ * A row as its teacher is shown it. `submissionId` is the submission of `revision`, or its label
+ * while the names are hidden; null when nothing is submitted, or when the two reads differ.
  */
-export function shownSubmissionOf(row: Row): AssignmentSubmission | null {
+export type ShownAssignmentSubmission = AssignmentSubmission & {
+  readonly submissionId: string | null;
+};
+
+/** One row of SHOWN_SQL, or null when it is not what the statement returns. */
+export function shownSubmissionOf(row: Row): ShownAssignmentSubmission | null {
+  const { submission_id: submissionId } = row;
+  const shown = withheldOrNamedOf(row);
+  if (shown === null) return null;
+  if (submissionId === null) return { ...shown, submissionId };
+  if (!shown.submitted || typeof submissionId !== "string" || !UUID.test(submissionId)) return null;
+  return { ...shown, submissionId };
+}
+
+/** A submitted row of an assignment that hides the names has a revision only. */
+function withheldOrNamedOf(row: Row): AssignmentSubmission | null {
   if (typeof row.hidden !== "boolean" || row.unlabelled !== false) return null;
   if (!row.hidden || row.submitted !== true) return submissionOf(row);
   const { student_id: studentId, document_id: documentId } = row;
@@ -190,12 +215,12 @@ async function rowsOf(withActor: WithActor, token: string, sql: string, ids: rea
 }
 
 /** One list per id, or null when `parse` or a second row for a student refuses a row. */
-function listsOf(
+function listsOf<Submission extends AssignmentSubmission>(
   ids: readonly string[],
   rows: readonly Row[],
-  parse: (row: Row) => AssignmentSubmission | null,
+  parse: (row: Row) => Submission | null,
 ) {
-  const lists = new Map<string, AssignmentSubmission[]>(ids.map((id) => [id, []]));
+  const lists = new Map<string, Submission[]>(ids.map((id) => [id, []]));
   for (const row of rows) {
     const list = typeof row.assignment_id === "string" ? lists.get(row.assignment_id) : undefined;
     const submission = parse(row);
@@ -236,7 +261,7 @@ export function createAssignmentSubmissionsReader(
 export type ShownSubmissionsOutcome =
   | {
       readonly status: "ok";
-      readonly submissions: ReadonlyMap<string, readonly AssignmentSubmission[]>;
+      readonly submissions: ReadonlyMap<string, readonly ShownAssignmentSubmission[]>;
       /** The assignments whose rows carry labels and no time. */
       readonly withheld: ReadonlySet<string>;
     }

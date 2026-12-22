@@ -26,6 +26,13 @@ export function withRefs(inner: WithActor, labels: Labels = {}, withheld = false
     if (sql.includes("FROM collaboration.shown_student_refs($1::uuid, $2::uuid[])")) {
       return (values[1] as string[]).map(show);
     }
+    if (sql.includes("collaboration.resolve_submission_ref(")) {
+      const shown = values[1] as string;
+      return [{ id: labels[shown] ?? shown }];
+    }
+    if (sql.includes("FROM collaboration.shown_submission_refs($1::uuid, $2::uuid[])")) {
+      return (values[1] as string[]).map(show);
+    }
     if (sql.includes("collaboration.work_refs_hide($1::uuid) AS withheld")) return [{ withheld }];
     return undefined;
   }

@@ -13,7 +13,7 @@
 //      Null means the teacher saw no submission and must never trigger a return.
 // The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
-import { withWorks } from "../work-ref/index.ts";
+import { resolveSubmissionRef, shownSubmissionIds, withWorks } from "../work-ref/index.ts";
 
 import type { WorkReturn } from "./index.ts";
 
@@ -140,14 +140,16 @@ export function createReturnsForRevision(withActor: WithActor) {
         return { status: "invalid" };
       }
       try {
-        const { rows, works } = await withWorks(
+        const { rows, works, shown } = await withWorks(
           withActor,
           token,
           documentIds,
           async (tx, found) => {
             const ids = found.map((work) => work.id);
             const read = await tx.query<SubmissionRow>(SUBMISSIONS_SQL, [assignmentId, ids]);
-            return { rows: read.rows, works: found };
+            const submitted = read.rows.flatMap((row) => row.submissionId ?? []);
+            const shown = await shownSubmissionIds(tx, assignmentId, submitted);
+            return { rows: read.rows, works: found, shown };
           },
         );
         const byId = new Map(rows.map((row) => [row.documentId, row]));
@@ -160,9 +162,11 @@ export function createReturnsForRevision(withActor: WithActor) {
         const items = works.map(({ id, shownId: documentId }) => {
           const { submissionId, revision } = byId.get(id)!;
           if ((submissionId === null) !== (revision === null)) throw new ChangedSelection();
+          const shownSubmissionId = submissionId === null ? null : shown.get(submissionId);
+          if (shownSubmissionId === undefined) throw new ChangedSelection();
           return {
             documentId,
-            submissionId,
+            submissionId: shownSubmissionId,
             revision: revision === null ? null : Number(revision),
           };
         });
@@ -246,9 +250,12 @@ export function createReturnsForRevision(withActor: WithActor) {
             }
             const values = [id, comment, revisionDueAt ?? null];
             const { rows } =
-              expectedSubmissionIds === undefined
+              expected === undefined
                 ? await tx.query<Row>(RETURN_SQL, values)
-                : await tx.query<Row>(GUARDED_RETURN_SQL, [...values, expected]);
+                : await tx.query<Row>(GUARDED_RETURN_SQL, [
+                    ...values,
+                    await resolveSubmissionRef(tx, id, expected),
+                  ]);
             const [row] = rows;
             if (rows.length !== 1 || row === undefined) throw new Error("Expected one outcome");
             switch (row.outcome) {

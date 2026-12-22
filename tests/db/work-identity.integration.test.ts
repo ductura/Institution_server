@@ -373,7 +373,7 @@ describe("the ids in the answers of the real server", () => {
         "teacher.course-students.get",
         "teacher.pending-summary-second.get",
         "teacher.pending-summary.get",
-        "teacher.submissions-second.get",
+        "teacher.submissions-third.get",
         "teacher.submissions.get",
         "teacher.work.get",
       ]),
@@ -385,7 +385,7 @@ describe("the ids in the answers of the real server", () => {
         "teacher.assignment-overview-second.get",
         "teacher.assignment-overview.get",
         "teacher.course-students.get",
-        "teacher.submissions-second.get",
+        "teacher.submissions-third.get",
         "teacher.submissions.get",
         "teacher.work.get",
       ]),
@@ -430,10 +430,18 @@ describe("the ids in the answers of the real server", () => {
     const { world, scene } = hidden;
     const read = (path: string) =>
       get(`/api/v1/teacher/assignments/${scene.assignment}/${path}`, world.teacher.token);
-    const shown = await read("submissions-v2");
+    const shown = await read("submissions-v3");
     expect(shown.status).toBe(200);
     expect(shown.text).toContain(labels.document);
     expect(shown.text).toContain(labels.student);
+    // The submission has a label as well: a value for the actions, not a permanent id.
+    const { rows } = await admin.query<{ id: string }>(
+      "SELECT id FROM evidence.submission WHERE assignment_id = $1",
+      [scene.assignment],
+    );
+    expect(rows).toHaveLength(1);
+    expect(shown.text).toMatch(/"submissionId":"[0-9a-f-]{36}"/u);
+    expect(shown.text).not.toContain(rows[0]!.id);
     expect((await read("submissions")).status).toBe(503);
     for (const list of ["overview", "follow-up"]) {
       const second = await read(`${list}-v2`);

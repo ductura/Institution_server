@@ -304,6 +304,7 @@ const DATABASE_NAMES = [
   "assignment_id",
   "mentorship_id",
   "requested_minute",
+  "submission_id",
   // Result column of the live view publish (live-state.ts) and its tests.
   "write_token",
   // Result columns of the notice acknowledgment port and its tests.

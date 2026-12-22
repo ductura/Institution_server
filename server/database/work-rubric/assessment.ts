@@ -8,7 +8,7 @@
 // work, the submission or the evidence, and no number is computed from a level.
 // The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
-import { withWork, withWorks } from "../work-ref/index.ts";
+import { resolveSubmissionRef, withWork, withWorks } from "../work-ref/index.ts";
 
 type Selection = { readonly criterionId: string; readonly level: 0 | 1 | 2 };
 
@@ -140,7 +140,11 @@ export function createAssessmentPublication(withActor: WithActor) {
               )
             : await tx.query<Row>(
                 `SELECT ${COLUMNS} FROM collaboration.publish_assessment_for_submission($1, $2::uuid, $3, $4::jsonb, $5)`,
-                [workId, input.expectedSubmissionId, ...content],
+                [
+                  workId,
+                  await resolveSubmissionRef(tx, workId, input.expectedSubmissionId),
+                  ...content,
+                ],
               );
         if (rows.length !== 1 || rows[0] === undefined) throw new Malformed();
         return publicationOf(rows[0]);
@@ -159,16 +163,25 @@ export function createAssessmentPublication(withActor: WithActor) {
       return settled(() =>
         withWorks(withActor, token, refs, async (tx, resolved) => {
           const items = works.map((work, index) => ({ ...work, documentId: resolved[index]!.id }));
+          let expected: (string | null)[] | undefined;
+          if (expectedSubmissionIds !== undefined) {
+            if (expectedSubmissionIds.length !== items.length) throw new Malformed();
+            expected = [];
+            for (const [index, { documentId }] of items.entries()) {
+              const shown = expectedSubmissionIds[index] ?? null;
+              expected.push(await resolveSubmissionRef(tx, documentId, shown));
+            }
+          }
           const drafts = [assignmentId, rubricVersion, JSON.stringify(items)];
           const { rows } =
-            expectedSubmissionIds === undefined
+            expected === undefined
               ? await tx.query<Row>(
                   `SELECT document_id AS document, created, ${COLUMNS} FROM collaboration.publish_assessment_drafts($1::uuid, $2, $3::jsonb)`,
                   drafts,
                 )
               : await tx.query<Row>(
                   `SELECT document_id AS document, created, ${COLUMNS} FROM collaboration.publish_assessment_drafts_for_submissions($1::uuid, $2, $3::jsonb, $4::uuid[])`,
-                  [...drafts, expectedSubmissionIds],
+                  [...drafts, expected],
                 );
           if (rows.length !== works.length) throw new Malformed();
           return rows.map((row, index) => {

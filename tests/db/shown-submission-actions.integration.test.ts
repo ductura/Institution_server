@@ -24,7 +24,8 @@ import {
 
 // ARH-S8c-3e: the teacher's actions that name the submission they were shown, on the real functions
 // and as the runtime role, while the assignment hides the names. The label names the work; the real
-// id is an unknown one, and no answer or error tells it. All data is random and synthetic.
+// id is an unknown one, the submission is named by its label as well, and no answer or error tells
+// a real id. All data is random and synthetic.
 const ADMIN_URL =
   process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 requireLoopbackDatabaseUrl(ADMIN_URL, "this test deletes the rows it wrote");
@@ -88,7 +89,11 @@ const ACTIONS: Record<string, Action> = {
     returns.returnWork(token, ref, TEXT, undefined, submission),
 };
 
+/** These name the shown state by the revision, the others by the submission. */
+const BY_REVISION = ["milestone approval", "milestone revision"];
+
 let label = "";
+let submission = "";
 let shown: Shown = { submission: "", revision: 1 };
 const other = (): Shown => ({ submission: randomUUID(), revision: 7 });
 
@@ -109,7 +114,7 @@ function kindOf(outcome: unknown): unknown {
 
 function expectNoName(outcome: unknown): void {
   const text = JSON.stringify(outcome);
-  for (const real of [hidden.document, student.id]) expect(text).not.toContain(real);
+  for (const real of [hidden.document, student.id, submission]) expect(text).not.toContain(real);
 }
 
 beforeAll(async () => {
@@ -133,11 +138,13 @@ beforeAll(async () => {
     "SELECT id FROM evidence.submission WHERE assignment_id = $1",
     [hidden.assignment],
   );
-  shown = { submission: rows[0]!.id, revision: 1 };
+  submission = rows[0]!.id;
   await useLabels(admin, true);
   const outcome = await createShownSubmissionsReader(withActor)(token, [hidden.assignment]);
   if (outcome.status !== "ok") throw new Error(`the read ended with ${JSON.stringify(outcome)}`);
-  label = outcome.submissions.get(hidden.assignment)?.[0]?.documentId ?? "";
+  const row = outcome.submissions.get(hidden.assignment)?.[0];
+  label = row?.documentId ?? "";
+  shown = { submission: row?.submissionId ?? "", revision: 1 };
 });
 
 afterAll(async () => {
@@ -150,9 +157,11 @@ afterAll(async () => {
 });
 
 describe("actions on a shown submission while the names are hidden", () => {
-  it.each(Object.entries(ACTIONS))("%s: works by the label only", async (_, act) => {
+  it.each(Object.entries(ACTIONS))("%s: works by the label only", async (name, act) => {
     expect(label).toMatch(/./u);
     expect(label).not.toBe(hidden.document);
+    expect(shown.submission).toMatch(/./u);
+    expect(shown.submission).not.toBe(submission);
 
     const byRealId = await told(act(hidden.document, shown));
     expect(byRealId).toEqual(await told(act(randomUUID(), shown)));
@@ -161,6 +170,11 @@ describe("actions on a shown submission while the names are hidden", () => {
     const stale = await told(act(label, other()));
     expect(["ZD409", "conflict"]).toContain(kindOf(stale));
     expectNoName(stale);
+    if (!BY_REVISION.includes(name)) {
+      const byRealSubmission = await told(act(label, { submission, revision: 1 }));
+      expect(kindOf(byRealSubmission)).toBe(kindOf(stale));
+      expectNoName(byRealSubmission);
+    }
 
     const done = await told(act(label, shown));
     expect(["ok", "saved", "returned"]).toContain(kindOf(done));

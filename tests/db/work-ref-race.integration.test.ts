@@ -4,7 +4,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
-import { insertWorld, newWorld, removeWorld, useLabels } from "./work-ref-fixture.ts";
+import { insertWorld, newWorld, removeWorld, submitWork, useLabels } from "./work-ref-fixture.ts";
 
 // ARH-S8c-3b: a teacher reads a work while another transaction turns anonymous grading on or
 // reveals it. A reading that began first ends under the state it began with and the change waits;
@@ -29,6 +29,7 @@ const scenes = {
   together: scene("together"),
   rows: scene("rows"),
   switchedOff: scene("switched-off"),
+  submitted: scene("submitted"),
 };
 const all = Object.values(scenes);
 
@@ -54,6 +55,9 @@ async function waitUntilBlocked(pid: number): Promise<void> {
 const setHidden = (client: pg.PoolClient, assignment: string, on: boolean) =>
   client.query("SELECT collaboration.set_anonymous_grading($1::uuid, $2)", [assignment, on]);
 
+const reveal = (client: pg.PoolClient, assignment: string) =>
+  client.query("SELECT collaboration.reveal_anonymous_grading($1::uuid)", [assignment]);
+
 type Shown = { readonly document_id: string; readonly shown_id: string };
 
 const resolve = async (client: pg.PoolClient, ref: string) =>
@@ -66,6 +70,23 @@ const labelOf = async (client: pg.PoolClient, document: string) =>
       document,
     ])
   ).rows[0]!.shown_id;
+
+const resolveSubmission = async (client: pg.PoolClient, document: string, ref: string) =>
+  (
+    await client.query<{ id: string }>(
+      "SELECT collaboration.resolve_submission_ref($1, $2) AS id",
+      [document, ref],
+    )
+  ).rows[0]!.id;
+
+/** The permanent id of the one submission of the assignment. */
+const submissionOf = async (assignment: string) =>
+  (
+    await admin.query<{ id: string }>(
+      "SELECT id FROM evidence.submission WHERE assignment_id = $1",
+      [assignment],
+    )
+  ).rows[0]!.id;
 
 /** Open transactions of the teacher, one connection each, rolled back at the end if still open. */
 async function asTeacher(
@@ -167,6 +188,43 @@ describe("a reading of a hidden work and the turning off", () => {
       await setHidden(changing!, assignment, false);
       const found = await afterWaitingFor(changing!, reading!, () => resolve(reading!, document));
       expect(found).toEqual({ document_id: document, shown_id: document });
+    });
+  });
+});
+
+describe("a write that names a submission and the reveal", () => {
+  it("a label is the submission until the reveal and for a write that waited for it, the id only after it", async () => {
+    const { assignment, document } = scenes.submitted;
+    await asTeacher(1, async ([changing]) => {
+      await setHidden(changing!, assignment, true);
+      await changing!.query("COMMIT");
+    });
+    await submitWork(admin, world, scenes.submitted);
+    const submission = await submissionOf(assignment);
+    await asTeacher(1, async ([grading]) => {
+      await grading!.query(
+        "SELECT id FROM collaboration.publish_assessment($1, 0, '[]', 'Izmišljeno obrazloženje.')",
+        [document],
+      );
+      await grading!.query("SELECT collaboration.put_work_grade($1, '4', NULL, true)", [document]);
+      await grading!.query("COMMIT");
+    });
+    await asTeacher(2, async ([writing, changing]) => {
+      const { rows } = await writing!.query<{ shown_id: string }>(
+        "SELECT shown_id FROM collaboration.shown_submission_refs($1::uuid, ARRAY[$2]::uuid[])",
+        [assignment, submission],
+      );
+      const label = rows[0]!.shown_id;
+      expect(label).not.toBe(submission);
+      expect(await resolveSubmission(writing!, document, label)).toBe(submission);
+      expect(await resolveSubmission(writing!, document, submission)).not.toBe(submission);
+      await afterWaitingFor(writing!, changing!, () => reveal(changing!, assignment));
+      await begin(writing!);
+      const found = await afterWaitingFor(changing!, writing!, () =>
+        resolveSubmission(writing!, document, label),
+      );
+      expect(found).toBe(submission);
+      expect(await resolveSubmission(writing!, document, submission)).toBe(submission);
     });
   });
 });

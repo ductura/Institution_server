@@ -4661,9 +4661,9 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
-  "teacher.submissions-second.get": {
+  "teacher.submissions-third.get": {
     method: "GET",
-    path: `/api/v1/teacher/assignments/${ASSIGNMENT}/submissions-v2`,
+    path: `/api/v1/teacher/assignments/${ASSIGNMENT}/submissions-v3`,
     body: () => undefined,
     live: 200,
   },

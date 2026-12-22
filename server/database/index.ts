@@ -225,6 +225,7 @@ export type {
   AssignmentSubmission,
   AssignmentSubmissionsOutcome,
   AssignmentSubmissionsReader,
+  ShownAssignmentSubmission,
   ShownSubmissionsOutcome,
   ShownSubmissionsReader,
 } from "./assignment-submissions.ts";

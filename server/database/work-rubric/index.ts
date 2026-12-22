@@ -9,7 +9,7 @@
 // here reads or writes the work, and no number is computed from a level.
 // The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
-import { withWork } from "../work-ref/index.ts";
+import { resolveSubmissionRef, withWork } from "../work-ref/index.ts";
 
 export {
   createWorkRubricAid,
@@ -175,7 +175,7 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
           const kept = await rowsOf(tx, SQL.saveWithKey, [
             workId,
             requestKey,
-            expectedSubmissionId ?? null,
+            await resolveSubmissionRef(tx, workId, expectedSubmissionId ?? null),
             criterionId,
             level,
             note,
@@ -205,7 +205,7 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
             ? await rowsOf(tx, SQL.save, [workId, criterionId, level, note])
             : await rowsOf(tx, SQL.saveForSubmission, [
                 workId,
-                expectedSubmissionId,
+                await resolveSubmissionRef(tx, workId, expectedSubmissionId),
                 criterionId,
                 level,
                 note,

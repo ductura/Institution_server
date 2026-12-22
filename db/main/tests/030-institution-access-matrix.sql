@@ -6563,6 +6563,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.shown_work_refs(text[])'), ('collaboration.shown_student_refs(uuid,uuid[])'),
   -- ARH-S8c-3c: every cell is in 434-work-refs-hide.sql.
   ('collaboration.work_refs_hide(uuid)'),
+  ('collaboration.shown_submission_refs(uuid,uuid[])'), ('collaboration.resolve_submission_ref(text,uuid)'),
   -- ARH-S8b: every teacher's relation, a student, another course and no session in 435-work-relation-on-reads.sql.
   ('institution.actor_open_work_keys()'),
   -- NTE-PLO-1-SRV: the teacher, another teacher, another institution, the students, an unconfirmed teacher and no session in 428-teacher-pending-summary.sql.

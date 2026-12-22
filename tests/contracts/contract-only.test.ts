@@ -230,7 +230,7 @@ const TEACHER_READ_FACTORY = [
   "teacher.mentorships.get",
   "teacher.mentorship.get",
   "teacher.submissions.get",
-  "teacher.submissions-second.get",
+  "teacher.submissions-third.get",
   "teacher.assignment-submissions.post",
   "teacher.assignment-submissions-second.post",
 ] as const;

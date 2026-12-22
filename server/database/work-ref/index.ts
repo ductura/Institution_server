@@ -59,6 +59,10 @@ function toPair(row: Pair | undefined): { id: string; shownId: string } {
   return { id: row.id, shownId: row.shown_id };
 }
 
+const SQL_SUBMISSION = "SELECT collaboration.resolve_submission_ref($1, $2::uuid)::text AS id";
+const SQL_SHOWN_SUBMISSIONS =
+  "SELECT r.submission_id::text AS id, r.shown_id::text AS shown_id FROM collaboration.shown_submission_refs($1::uuid, $2::uuid[]) r";
+
 function toMap({ rows }: { readonly rows: readonly Pair[] }): ReadonlyMap<string, string> {
   return new Map(
     rows.map((row) => {
@@ -134,6 +138,33 @@ export async function shownWorkIds(
 ): Promise<ReadonlyMap<string, string>> {
   if (ids.length === 0) return new Map();
   return toMap(await tx.query<Pair>(SQL_SHOWN, [ids]));
+}
+
+/**
+ * The submission of `workId` (a resolved id) that the teacher was shown as `shown`. A reference
+ * that names no submission the caller may name gives an id no submission has, so the comparison
+ * that follows refuses it as a changed submission. null, no submission shown, stays null.
+ */
+export async function resolveSubmissionRef(
+  tx: ActorTransaction,
+  workId: string,
+  shown: string | null,
+): Promise<string | null> {
+  if (shown === null) return null;
+  const { rows } = await tx.query<{ readonly id: unknown }>(SQL_SUBMISSION, [workId, shown]);
+  const id = rows[0]?.id;
+  if (rows.length !== 1 || typeof id !== "string") throw new WorkRefMalformed();
+  return id;
+}
+
+/** As shownWorkIds, for submissions of one assignment. */
+export async function shownSubmissionIds(
+  tx: ActorTransaction,
+  assignmentId: string,
+  ids: readonly string[],
+): Promise<ReadonlyMap<string, string>> {
+  if (ids.length === 0) return new Map();
+  return toMap(await tx.query<Pair>(SQL_SHOWN_SUBMISSIONS, [assignmentId, ids]));
 }
 
 /** As shownWorkIds, for students of one assignment. */

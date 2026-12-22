@@ -173,20 +173,30 @@ const SubmittedWithheld = closed({
 });
 const ShownSubmissions = Type.Array(Type.Union([NotSubmitted, Submitted, SubmittedWithheld]));
 
+/** The submission of the row's revision: an id, or its label while the names are hidden. */
+const ShownSubmissionId = { submissionId: Type.Union([Uuid, Type.Null()]) };
+const ShownSubmissionsWithId = Type.Array(
+  Type.Union([
+    closed({ ...NotSubmitted.properties, submissionId: Type.Null() }),
+    closed({ ...Submitted.properties, ...ShownSubmissionId }),
+    closed({ ...SubmittedWithheld.properties, ...ShownSubmissionId }),
+  ]),
+);
+
 // ARH-S8c: teacher.submissions.get for an assignment graded anonymously too. A route of its own:
 // a new member of a closed response union would be a major release.
-export const teacherSubmissionsV2Get = defineRoute({
+export const teacherSubmissionsV3Get = defineRoute({
   ...teacherSubmissionsGet,
-  id: "teacher.submissions-second.get",
-  path: "/api/v1/teacher/assignments/{assignmentId}/submissions-v2",
-  inventory: "app/api/teacher/assignments/[assignmentId]/submissions-v2/route.ts",
+  id: "teacher.submissions-third.get",
+  path: "/api/v1/teacher/assignments/{assignmentId}/submissions-v3",
+  inventory: "app/api/teacher/assignments/[assignmentId]/submissions-v3/route.ts",
   summary:
-    "teacher.submissions.get that also answers while the assignment hides the names. studentId and documentId are then labels of that assignment, not permanent ids: they change at each enabling and the routes that take an id of a work or student take the label. The rows are ordered by studentId as sent, and a submitted row has requestedMinute and afterDeadline null. For every other assignment the answer is the one of teacher.submissions.get. For an assignment that hides the names teacher.submissions.get is to answer 503 unavailable.",
+    "teacher.submissions.get that also answers while the assignment hides the names. studentId and documentId are then labels of that assignment, not permanent ids: they change at each enabling and the routes that take an id of a work or student take the label. The rows are ordered by studentId as sent, and a submitted row has requestedMinute and afterDeadline null. submissionId is the submission of the row's revision, which the routes that take an expected submission accept as sent; it is a label too while the names are hidden, and null when nothing is submitted, also after a withdrawal or a return for revision. For every other assignment the other fields are those of teacher.submissions.get. For an assignment that hides the names teacher.submissions.get is to answer 503 unavailable.",
   responses: [
     {
       status: 200,
       description: "the submissions, possibly none",
-      body: closed({ submissions: ShownSubmissions }),
+      body: closed({ submissions: ShownSubmissionsWithId }),
     },
   ],
 });
@@ -376,14 +386,14 @@ export const teacherAssignmentSubmissionsPost = defineRoute({
   errors: teacherFastPathPost.errors,
 });
 
-// ARH-S8c: the same as teacher.submissions-second.get, for many assignments.
+// ARH-S8c: the rows of teacher.submissions-third.get without submissionId, for many assignments.
 export const teacherAssignmentSubmissionsV2Post = defineRoute({
   ...teacherAssignmentSubmissionsPost,
   id: "teacher.assignment-submissions-second.post",
   path: "/api/v1/teacher/assignment-submissions-v2",
   inventory: "app/api/teacher/assignment-submissions-v2/route.ts",
   summary:
-    "teacher.assignment-submissions.post whose rows are those of teacher.submissions-second.get, so it also answers for assignments that hide the names. The body, the limits and the errors are the same. When one of the assignments asked for hides the names teacher.assignment-submissions.post is to answer 503 unavailable.",
+    "teacher.assignment-submissions.post whose rows are those of teacher.submissions-third.get without submissionId, so it also answers for assignments that hide the names. The body, the limits and the errors are the same. When one of the assignments asked for hides the names teacher.assignment-submissions.post is to answer 503 unavailable.",
   responses: [
     {
       status: 200,
@@ -732,7 +742,7 @@ export const teacherMentorshipRequestDecisionPost = defineRoute({
 export const teacherRoutes = [
   teacherCoursesGet,
   teacherSubmissionsGet,
-  teacherSubmissionsV2Get,
+  teacherSubmissionsV3Get,
   teacherSubmissionDetailGet,
   teacherSubmissionDetailSecondGet,
   teacherDeclarationGet,

@@ -10,6 +10,7 @@ import {
   createTeacherAccessReader,
   type MentoredWorksReader,
   createTeacherCoursesReader,
+  type ShownAssignmentSubmission,
   type ShownSubmissionsReader,
   type TeacherAccessReader,
   type TeacherCoursesReader,
@@ -161,7 +162,17 @@ const refusingWithheld =
       : answer;
   };
 
-function submissionsRoute(id: string, read: ShownSubmissionsReader): Route {
+/** A row without its submission, for the routes whose contract does not name it. */
+const withoutSubmissionId = (row: ShownAssignmentSubmission): object =>
+  Object.fromEntries(Object.entries(row).filter(([name]) => name !== "submissionId"));
+
+const withSubmissionId = (row: ShownAssignmentSubmission): object => row;
+
+function submissionsRoute(
+  id: string,
+  read: ShownSubmissionsReader,
+  sent: (row: ShownAssignmentSubmission) => object,
+): Route {
   return getRoute(id, async (token, params) => {
     // Ductus: a malformed id is the same empty list as any refusal, without asking.
     const assignmentId = workIdFromPath(params?.assignmentId ?? "") ?? "";
@@ -169,7 +180,9 @@ function submissionsRoute(id: string, read: ShownSubmissionsReader): Route {
     return answer.status === "ok"
       ? {
           ok: true,
-          body: { submissions: answer.submissions.get(assignmentId.toLowerCase()) ?? [] },
+          body: {
+            submissions: (answer.submissions.get(assignmentId.toLowerCase()) ?? []).map(sent),
+          },
         }
       : { ok: false, status: answer.status };
   });
@@ -199,7 +212,7 @@ function assignmentSubmissionsRoute(
         // One entry per distinct lower-case id, in the order of first appearance.
         const assignments = [...answer.submissions].map(([assignmentId, submissions]) => ({
           assignmentId,
-          submissions,
+          submissions: submissions.map(withoutSubmissionId),
         }));
         sendJson(response, 200, { assignments });
       } catch (error) {
@@ -229,8 +242,8 @@ export function createTeacherReadRoutes(options: TeacherReadOptions): Route[] {
         ? { ok: true, body: { work: read.work } }
         : { ok: false, status: read.status };
     }),
-    submissionsRoute("teacher.submissions.get", first),
-    submissionsRoute("teacher.submissions-second.get", second),
+    submissionsRoute("teacher.submissions.get", first, withoutSubmissionId),
+    submissionsRoute("teacher.submissions-third.get", second, withSubmissionId),
     assignmentSubmissionsRoute("teacher.assignment-submissions.post", first, timeoutMs),
     assignmentSubmissionsRoute("teacher.assignment-submissions-second.post", second, timeoutMs),
   ];

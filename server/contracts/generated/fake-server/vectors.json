@@ -237936,7 +237936,7 @@
     }
   },
   {
-    "route": "teacher.submissions-second.get",
+    "route": "teacher.submissions-third.get",
     "name": "submissions",
     "request": {
       "headers": {
@@ -237955,6 +237955,7 @@
             "studentId": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d01",
             "documentId": "izmisljeni-rad-0001",
             "submitted": true,
+            "submissionId": "6f5e4d3c-2b1a-4f9e-8d8c-7b6a5f4e3d01",
             "revision": 42,
             "requestedMinute": "2026-12-15T21:30:00.000Z",
             "afterDeadline": false
@@ -237963,6 +237964,7 @@
             "studentId": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d02",
             "documentId": "izmisljeni-rad-0002",
             "submitted": false,
+            "submissionId": null,
             "revision": null,
             "requestedMinute": null,
             "afterDeadline": null
@@ -237971,6 +237973,7 @@
             "studentId": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d03",
             "documentId": null,
             "submitted": false,
+            "submissionId": null,
             "revision": null,
             "requestedMinute": null,
             "afterDeadline": null
@@ -237980,7 +237983,7 @@
     }
   },
   {
-    "route": "teacher.submissions-second.get",
+    "route": "teacher.submissions-third.get",
     "name": "names-hidden",
     "request": {
       "headers": {
@@ -237999,6 +238002,7 @@
             "studentId": "7c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e01",
             "documentId": "8d2e3f4a-5b6c-4d7e-9f80-1a2b3c4d5e01",
             "submitted": true,
+            "submissionId": "9e3f4a5b-6c7d-4e8f-8a91-2b3c4d5e6f01",
             "revision": 7,
             "requestedMinute": null,
             "afterDeadline": null
@@ -238007,6 +238011,7 @@
             "studentId": "7c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e02",
             "documentId": "8d2e3f4a-5b6c-4d7e-9f80-1a2b3c4d5e02",
             "submitted": false,
+            "submissionId": null,
             "revision": null,
             "requestedMinute": null,
             "afterDeadline": null
@@ -238015,6 +238020,7 @@
             "studentId": "7c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e03",
             "documentId": null,
             "submitted": false,
+            "submissionId": null,
             "revision": null,
             "requestedMinute": null,
             "afterDeadline": null
@@ -238024,7 +238030,7 @@
     }
   },
   {
-    "route": "teacher.submissions-second.get",
+    "route": "teacher.submissions-third.get",
     "name": "none-or-not-the-teacher",
     "request": {
       "headers": {
@@ -238043,7 +238049,7 @@
     }
   },
   {
-    "route": "teacher.submissions-second.get",
+    "route": "teacher.submissions-third.get",
     "name": "unauthorized",
     "request": {
       "params": {
@@ -238063,7 +238069,7 @@
     }
   },
   {
-    "route": "teacher.submissions-second.get",
+    "route": "teacher.submissions-third.get",
     "name": "forbidden",
     "request": {
       "headers": {
@@ -238087,7 +238093,7 @@
     }
   },
   {
-    "route": "teacher.submissions-second.get",
+    "route": "teacher.submissions-third.get",
     "name": "unavailable",
     "request": {
       "headers": {

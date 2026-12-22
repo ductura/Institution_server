@@ -2610,7 +2610,7 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
   },
-  "app/api/teacher/assignments/[assignmentId]/submissions-v2/route.ts": {
+  "app/api/teacher/assignments/[assignmentId]/submissions-v3/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
   },

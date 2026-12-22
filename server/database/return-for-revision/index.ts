@@ -1,6 +1,6 @@
 // The work is first named by the reference of the request (../work-ref).
 import type { WithActor } from "../index.ts";
-import { withWork } from "../work-ref/index.ts";
+import { resolveSubmissionRef, withWork } from "../work-ref/index.ts";
 
 import { codeOf } from "./bulk.ts";
 
@@ -58,7 +58,7 @@ export function createReturnForRevision(withActor: WithActor): ReturnForRevision
                 `SELECT outcome, return_id AS id, attempt, comment, revision_due_at AS "revisionDueAt",
                         returned_at AS "returnedAt"
                    FROM app.return_work_for_revision($1, $2, $3, $4)`,
-                [...values, expectedSubmissionId],
+                [...values, await resolveSubmissionRef(tx, id, expectedSubmissionId)],
               );
         const [row] = rows;
         if (rows.length !== 1 || row === undefined) throw new Error("Expected one outcome");

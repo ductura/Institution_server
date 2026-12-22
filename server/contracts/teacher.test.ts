@@ -224,17 +224,18 @@ describe("a submitted row without the minute and the deadline", () => {
     requestedMinute: null,
     afterDeadline: null,
   };
-  const answers = (list: string, many: string, submission: object) => [
-    Value.Check(success(list), { submissions: [submission] }),
+  const answers = (list: string, many: string, submission: object, listed: object = {}) => [
+    Value.Check(success(list), { submissions: [{ ...submission, ...listed }] }),
     Value.Check(success(many), { assignments: [{ assignmentId: A, submissions: [submission] }] }),
   ];
   const first = (submission: object) =>
     answers("teacher.submissions.get", "teacher.assignment-submissions.post", submission);
   const second = (submission: object) =>
     answers(
-      "teacher.submissions-second.get",
+      "teacher.submissions-third.get",
       "teacher.assignment-submissions-second.post",
       submission,
+      { submissionId: null },
     );
 
   it("is an answer of the second versions only", () => {

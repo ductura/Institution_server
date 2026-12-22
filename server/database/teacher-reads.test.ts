@@ -396,22 +396,32 @@ describe("assignment submissions", () => {
 });
 
 describe("the submissions as a teacher is shown them", () => {
-  const shown = { hidden: false, unlabelled: false };
+  const shown = { hidden: false, unlabelled: false, submission_id: null };
+  const submission = { submission_id: id(7) };
   const withheld = (student: number, extra: Record<string, unknown> = {}) => ({
     ...submitted(student),
     requested_minute: null,
     after_deadline: null,
     unlabelled: false,
     hidden: true,
+    submission_id: id(7),
     ...extra,
   });
 
   it("is the plain row while the names are shown, and a revision only while they are hidden", () => {
-    expect(shownSubmissionOf({ ...submitted(2), ...shown })).toEqual(submissionOf(submitted(2)));
-    expect(shownSubmissionOf({ ...open(3), ...shown })).toEqual(submissionOf(open(3)));
-    expect(shownSubmissionOf({ ...open(3), ...shown, hidden: true })).toEqual(
-      submissionOf(open(3)),
-    );
+    const named = submissionOf(submitted(2));
+    const nothing = { ...submissionOf(open(3)), submissionId: null };
+    expect(shownSubmissionOf({ ...submitted(2), ...shown, ...submission })).toEqual({
+      ...named,
+      submissionId: id(7),
+    });
+    // The two reads of the row disagree: the submission is not named rather than named wrongly.
+    expect(shownSubmissionOf({ ...submitted(2), ...shown })).toEqual({
+      ...named,
+      submissionId: null,
+    });
+    expect(shownSubmissionOf({ ...open(3), ...shown })).toEqual(nothing);
+    expect(shownSubmissionOf({ ...open(3), ...shown, hidden: true })).toEqual(nothing);
     expect(shownSubmissionOf(withheld(2))).toEqual({
       studentId: id(2),
       documentId: "rad",
@@ -419,14 +429,18 @@ describe("the submissions as a teacher is shown them", () => {
       revision: 42,
       requestedMinute: null,
       afterDeadline: null,
+      submissionId: id(7),
     });
   });
 
   it.each<[string, Record<string, unknown>]>([
     [
       "a row that does not say whether the names are hidden",
-      { ...submitted(2), unlabelled: false },
+      { ...submitted(2), ...submission, unlabelled: false },
     ],
+    ["a submission of an open row", { ...open(3), ...shown, ...submission }],
+    ["a submission id that is not a UUID", withheld(2, { submission_id: "predaja" })],
+    ["a row without a submission id", withheld(2, { submission_id: undefined })],
     ["a work without a label", withheld(2, { document_id: null, unlabelled: true })],
     ["a student without a label", withheld(2, { student_id: null })],
     ["an open row of a student without a label", { ...open(3), ...shown, student_id: null }],

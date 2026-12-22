@@ -10,7 +10,7 @@
 // The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { holdShownSubmission } from "../shown-submission/index.ts";
-import { withWork } from "../work-ref/index.ts";
+import { resolveSubmissionRef, withWork } from "../work-ref/index.ts";
 
 export type WorkConclusionDraft = { readonly text: string; readonly updatedAt: string };
 export type WorkConclusionPublished = { readonly text: string; readonly publishedAt: string };
@@ -254,7 +254,7 @@ export function createWorkConclusions(withActor: WithActor): WorkConclusions {
             ? await rowsOf(tx, SQL.publishPackage, [workId, String(rev)])
             : await rowsOf(tx, SQL.publishPackageForSubmission, [
                 workId,
-                expectedSubmissionId,
+                await resolveSubmissionRef(tx, workId, expectedSubmissionId),
                 String(rev),
               ]);
         const { draft, published } = stateOf(rows);
@@ -282,7 +282,9 @@ export function createWorkConclusions(withActor: WithActor): WorkConclusions {
         const answer = await (
           expectedSubmissionId === undefined
             ? view(SQL.publish, [])
-            : view(SQL.publishForSubmission, [expectedSubmissionId])
+            : view(SQL.publishForSubmission, [
+                await resolveSubmissionRef(tx, workId, expectedSubmissionId),
+              ])
         )(tx, workId);
         // A publication always answers the draft it published and the publication itself.
         if (answer.view.draft === null || answer.view.published === null) throw new Malformed();

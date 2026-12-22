@@ -12,7 +12,7 @@
 // and read back from it the same way, never computed or summed here.
 // The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
-import { withWork } from "../work-ref/index.ts";
+import { resolveSubmissionRef, withWork } from "../work-ref/index.ts";
 
 export const WORK_GRADES = ["1", "2", "3", "4", "5", "pass", "fail"] as const;
 export type WorkGradeValue = (typeof WORK_GRADES)[number];
@@ -261,16 +261,20 @@ export function createWorkGrade(withActor: WithActor) {
         return Promise.resolve({ kind: "invalid" });
       }
       return run(token, documentId, async (tx, workId) => {
+        const expected =
+          input.expectedSubmissionId === undefined
+            ? undefined
+            : await resolveSubmissionRef(tx, workId, input.expectedSubmissionId);
         const { rows } =
           // A key without a submission compares none, so a teacher shown none (null) is compared
           // first, without the key: that answer is always a conflict and leaves the key free.
-          input.requestKey !== undefined && input.expectedSubmissionId !== null
+          input.requestKey !== undefined && expected !== null
             ? await tx.query<Row>(
                 "SELECT collaboration.put_work_grade_with_key($1, $2::uuid, $3::uuid, $4, $5, $6, $7, $8::numeric, $9::numeric) AS created",
                 [
                   workId,
                   input.requestKey,
-                  input.expectedSubmissionId ?? null,
+                  expected ?? null,
                   input.grade,
                   input.reason,
                   input.publish,
@@ -279,12 +283,12 @@ export function createWorkGrade(withActor: WithActor) {
                   points?.max ?? null,
                 ],
               )
-            : input.expectedSubmissionId !== undefined
+            : expected !== undefined
               ? await tx.query<Row>(
                   "SELECT collaboration.put_work_grade_for_submission($1, $2::uuid, $3, $4, $5, $6, $7::numeric, $8::numeric) AS created",
                   [
                     workId,
-                    input.expectedSubmissionId,
+                    expected,
                     input.grade,
                     input.reason,
                     input.publish,
