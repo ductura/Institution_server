@@ -68,11 +68,7 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     returns: "content",
     surfaces: ["fast_path"],
     proof: "db/main/tests/085-fast-path-works.sql",
-    callers: [
-      "server/database/submitted-works/submitted-works.ts",
-      "server/downloads/merlin/files/source.ts",
-      "server/teacher/fast-path.ts",
-    ],
+    callers: ["server/database/submitted-works/submitted-works.ts", "server/teacher/fast-path.ts"],
   },
   {
     fn: "app.read_replay_source",

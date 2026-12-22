@@ -821,6 +821,11 @@ SELECT bag_eq(
     'actor_group_student(p_course_id uuid, p_student_id uuid)',
     'actor_group_work(p_assignment_id uuid, p_student_id uuid)',
     'actor_course_work(p_assignment_id uuid, p_student_id uuid)',
+    -- ARH-S8b: the same boundary for a named teacher, and the closed works of the two policies (431-work-relation-on-reads.sql).
+    'user_group_student(p_user uuid, p_course_id uuid, p_student_id uuid)',
+    'user_group_work(p_user uuid, p_assignment_id uuid, p_student_id uuid)',
+    'user_course_work(p_user uuid, p_assignment_id uuid, p_student_id uuid)',
+    'actor_closed_work_keys() definer app',
     'is_course_team_member(p_user_id uuid, p_course_id uuid)',
     'is_course_team_teacher(p_user_id uuid, p_course_id uuid)',
     'set_course_editor(p_course_id uuid, p_editor_id uuid) definer app',
@@ -6290,7 +6295,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.read_assignment_title_page(uuid)'),
   -- ANON-OCJENJIVANJE-SRV: every role, relation, state, input and institution cell is in 420-anonymous-grading.sql.
   ('collaboration.anonymous_grading_state(uuid)'), ('collaboration.set_anonymous_grading(uuid,boolean)'),
-  ('collaboration.reveal_anonymous_grading(uuid)'), ('collaboration.anonymous_grading_hides(uuid)');
+  ('collaboration.reveal_anonymous_grading(uuid)'), ('collaboration.anonymous_grading_hides(uuid)'),
+  -- ARH-S8b: every teacher's relation, a student, another course and no session in 431-work-relation-on-reads.sql.
+  ('institution.actor_closed_work_keys()');
 -- What the application may execute and this file has not called; public is
 -- pgTAP's schema and holds no function of the migrations.
 CREATE TEMP VIEW rpc_without_row AS

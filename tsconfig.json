@@ -108,7 +108,6 @@
     "server/domain/projection/replay-timeline.test.ts",
     "server/domain/time/zagreb.property.test.ts",
     "server/domain/time/zagreb.test.ts",
-    "server/evidence/assignment-names.test.ts",
     "server/evidence/assignment-submissions.test.ts",
     "server/evidence/assignment-works.test.ts",
     "server/evidence/check-pending-receipt-object.test.ts",
