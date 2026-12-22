@@ -68010,7 +68010,7 @@
         "x-inventory": "app/api/institution/operator-actions/route.ts",
         "responses": {
           "200": {
-            "description": "the institution's rows, possibly none",
+            "description": "the institution's rows, possibly none. What is recorded: institution_onboarding (an institution was created, by the operator or by the platform's internal call), first_admin (its first administrator was appointed), alarm (an alarm was acknowledged), support_access (a problem report was handled), institution_exit (the written request for an institution's exit was recorded, a run of it was started, or, with the outcome failed, a run ended without the package) and sign_in (a one-time administration code was redeemed or refused; it concerns no institution). institution_key is reserved: nothing records it yet. Not in the log: a change of an institution's branding, an infrastructure permission granted or revoked, a change of the state of the application, and the incidents of the operations journal. Never the person appointed.",
             "headers": {
               "cache-control": {
                 "schema": {
@@ -135301,7 +135301,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the log, possibly empty",
+            "description": "the log, possibly empty. What is recorded: institution_onboarding (an institution was created, by the operator or by the platform's internal call), first_admin (its first administrator was appointed), alarm (an alarm was acknowledged), support_access (a problem report was handled), institution_exit (the written request for an institution's exit was recorded, a run of it was started, or, with the outcome failed, a run ended without the package) and sign_in (a one-time administration code was redeemed or refused; it concerns no institution). institution_key is reserved: nothing records it yet. Not in the log: a change of an institution's branding, an infrastructure permission granted or revoked, a change of the state of the application, and the incidents of the operations journal. Never the person appointed.",
             "headers": {
               "cache-control": {
                 "schema": {
