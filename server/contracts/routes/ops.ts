@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithConflict, RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // DAN-843-1b (S-1K.5-b, OPSEG Ductus#2028 c.6981773723): the operator's read
@@ -348,6 +349,7 @@ export const opsIncidentsPost = defineRoute({
       state: literalsOf(OPS_INCIDENT_OPEN_STATES),
       note: Note,
       publicMessage: Type.Union([PublicMessage, Type.Null()]),
+      requestKey: RequestKeyWithoutConflict,
     }),
   },
   responses: [
@@ -376,6 +378,7 @@ export const opsIncidentUpdatesPost = defineRoute({
       state: IncidentState,
       note: Note,
       publicMessage: Type.Union([PublicMessage, Type.Null()]),
+      requestKey: RequestKeyWithConflict,
     }),
   },
   responses: [

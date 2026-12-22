@@ -101,12 +101,18 @@ function placeRoute(options: LegalHoldRouteOptions): Route {
       );
       if (read === null) return;
       if (!Value.Check(input, read.value)) return sendProblem(response, 422, "invalid_input");
-      const sent = read.value as { subjectType: string; subjectId: string; caseReference: string };
+      const sent = read.value as {
+        subjectType: string;
+        subjectId: string;
+        caseReference: string;
+        requestKey?: string;
+      };
       try {
         const result = await options.holds.place(read.token, {
           subjectType: sent.subjectType,
           subjectId: sent.subjectId,
           caseReference: sent.caseReference,
+          requestKey: sent.requestKey?.toLowerCase(),
         });
         if (result.status !== "ok") {
           const [status, code] = refusalOf(result.status);

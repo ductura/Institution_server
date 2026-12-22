@@ -10,6 +10,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 import { peerReviewMinSubmissions } from "../../../server/contracts/index.ts";
 import type { Operations } from "../../contracts/index.ts";
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { teachesCourse, type Account, type Assignment, type State } from "./state.ts";
 
@@ -243,6 +244,15 @@ export const PEER_REVIEW_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const assignment = taught(state, account, params.assignmentId);
     if (assignment === null) return { error: "not_found" };
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "peer-review.calibration-sample.post",
+      body.requestKey,
+      [assignment.id, body.title, body.text, body.levels],
+    );
+    if (key.use === "other") return { error: "conflict" };
+    if (key.use === "repeat") return { status: 201, body: { sampleId: key.outcomeId! } };
     const entry = entryOf(state, assignment.id);
     if (entry.round === null) return { error: "not_found" };
     if (
@@ -260,6 +270,7 @@ export const PEER_REVIEW_HANDLERS: Handlers = {
       text: body.text,
       levels: inOrder(entry.round, body.levels),
     });
+    key.remember(sampleId);
     return { status: 201, body: { sampleId } };
   },
   "peer-review.calibration-overview.get": ({ state, account, params }) => {

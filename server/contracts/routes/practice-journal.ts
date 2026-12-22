@@ -14,6 +14,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithConflict, RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
 
@@ -116,6 +117,7 @@ export const practicePlacementsPost = defineRoute({
       organisationName: OrganisationName,
       startsOn: IsoDate,
       endsOn: IsoDate,
+      requestKey: RequestKeyWithoutConflict,
     }),
     contentType: "application/json",
     maxBodyBytes: 4096,
@@ -189,6 +191,7 @@ export const practiceEntriesPost = defineRoute({
       hours: Hours,
       text: EntryText,
       correctsEntryId: Type.Optional(IdParam),
+      requestKey: RequestKeyWithConflict,
     }),
     contentType: "application/json",
     maxBodyBytes: 32_768,

@@ -1714,7 +1714,9 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 1
     )
   }),
-  "institution.legal-holds.post:body": (function check(value: Record<string, unknown>): boolean {
+  "institution.legal-holds.post:body": (() => {
+  const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (((value['subjectType'] === 'work')) || ((value['subjectType'] === 'student')) || ((value['subjectType'] === 'assignment'))) &&
@@ -1724,9 +1726,11 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['caseReference'] === 'string') &&
       value['caseReference'].length <= 120 &&
       value['caseReference'].length >= 1 &&
-      Object.getOwnPropertyNames(value).length === 3
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local0.test(value['requestKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['subjectType', 'subjectId', 'caseReference', 'requestKey'].includes(key))
     )
-  }),
+  }
+  })(),
   "institution.mentor-workload.get:query": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -2247,6 +2251,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   "institution.thesis-forms.post:body": (() => {
   const local0 = /^[a-z][a-z0-9-]{1,47}(?![\s\S])/;
   const local1 = /^(?=[\s\S]*[^ \t\r\n])(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,200}(?![\s\S])/;
+  const local2 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -2259,7 +2264,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['workTypes'].length >= 1 &&
       ((array: unknown[]) => { for(const value of array) if(!(((((value === 'bachelor_thesis')) || ((value === 'master_thesis')) || ((value === 'specialist_thesis')) || ((value === 'doctoral_thesis')))))) { return false }; return true; })(value['workTypes']) &&
       (typeof value['active'] === 'boolean') &&
-      Object.getOwnPropertyNames(value).length === 4
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local2.test(value['requestKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['code', 'title', 'workTypes', 'active', 'requestKey'].includes(key))
     )
   }
   })(),
@@ -3303,6 +3309,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
   const local1 = /^[^\s\u0000-\u001f\u007f](?:[^\u0000-\u0009\u000b-\u001f\u007f]*[^\s\u0000-\u001f\u007f])?(?![\s\S])/;
   const local2 = /^[^\s\u0000-\u001f\u007f](?:[^\u0000-\u0009\u000b-\u001f\u007f]*[^\s\u0000-\u001f\u007f])?(?![\s\S])/;
+  const local3 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -3314,7 +3321,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['note'].length >= 1 &&
       local1.test(value['note']) &&
       (((typeof value['publicMessage'] === 'string') && value['publicMessage'].length <= 500 && value['publicMessage'].length >= 1 && local2.test(value['publicMessage'])) || ((value['publicMessage'] === null))) &&
-      Object.getOwnPropertyNames(value).length === 4
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local3.test(value['requestKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['incidentId', 'state', 'note', 'publicMessage', 'requestKey'].includes(key))
     )
   }
   })(),
@@ -3329,6 +3337,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
   const local2 = /^[^\s\u0000-\u001f\u007f](?:[^\u0000-\u0009\u000b-\u001f\u007f]*[^\s\u0000-\u001f\u007f])?(?![\s\S])/;
   const local3 = /^[^\s\u0000-\u001f\u007f](?:[^\u0000-\u0009\u000b-\u001f\u007f]*[^\s\u0000-\u001f\u007f])?(?![\s\S])/;
+  const local4 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -3340,7 +3349,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['note'].length >= 1 &&
       local2.test(value['note']) &&
       (((typeof value['publicMessage'] === 'string') && value['publicMessage'].length <= 500 && value['publicMessage'].length >= 1 && local3.test(value['publicMessage'])) || ((value['publicMessage'] === null))) &&
-      Object.getOwnPropertyNames(value).length === 5
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local4.test(value['requestKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['institutionId', 'alarmId', 'state', 'note', 'publicMessage', 'requestKey'].includes(key))
     )
   }
   })(),
@@ -3611,6 +3621,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\uD800-\uDFFF]){1,120}(?<!\s)(?![\s\S])/;
   const local1 = /^(?=[\s\S]*[^ \t\r\n])(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u0008\u000b-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\uD800-\uDFFF]){1,6000}(?![\s\S])/;
   const local2 = /^[a-z][a-z0-9-]{0,39}(?![\s\S])/;
+  const local3 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -3622,7 +3633,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['levels'].length <= 6 &&
       value['levels'].length >= 1 &&
       ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['key'] === 'string') && local2.test(value['key']) && (typeof value['level'] === 'number' && Number.isInteger(value['level'])) && value['level'] <= 5 && value['level'] >= 1 && Object.getOwnPropertyNames(value).length === 2))) { return false }; return true; })(value['levels']) &&
-      Object.getOwnPropertyNames(value).length === 3
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local3.test(value['requestKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['title', 'text', 'levels', 'requestKey'].includes(key))
     )
   }
   })(),
@@ -3756,6 +3768,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   const local0 = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?![\s\S])/;
   const local1 = /^(?=[\s\S]*[^ \t\r\n])(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u0008\u000b-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\uD800-\uDFFF]){1,4000}(?![\s\S])/;
   const local2 = /^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}(?![\s\S])/;
+  const local3 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -3765,7 +3778,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['text'] === 'string') &&
       local1.test(value['text']) &&
       (value['correctsEntryId'] !== undefined ? ((typeof value['correctsEntryId'] === 'string') && local2.test(value['correctsEntryId'])) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['date', 'hours', 'text', 'correctsEntryId'].includes(key))
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local3.test(value['requestKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['date', 'hours', 'text', 'correctsEntryId', 'requestKey'].includes(key))
     )
   }
   })(),
@@ -3774,6 +3788,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   const local1 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\uD800-\uDFFF]){1,120}(?<!\s)(?![\s\S])/;
   const local2 = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?![\s\S])/;
   const local3 = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?![\s\S])/;
+  const local4 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -3785,7 +3800,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       local2.test(value['startsOn']) &&
       (typeof value['endsOn'] === 'string') &&
       local3.test(value['endsOn']) &&
-      Object.getOwnPropertyNames(value).length === 4
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local4.test(value['requestKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['mentorshipId', 'organisationName', 'startsOn', 'endsOn', 'requestKey'].includes(key))
     )
   }
   })(),
@@ -8073,6 +8089,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   })(),
   "teacher.questionnaire-manual-responses.post:body": (() => {
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const local1 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -8080,7 +8097,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['answers'].length <= 40 &&
       value['answers'].length >= 1 &&
       ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['questionId'] === 'string') && local0.test(value['questionId']) && (((typeof value['value'] === 'string') && value['value'].length <= 2000 && value['value'].length >= 1) || (Number.isFinite(value['value'])) || (Array.isArray(value['value']) && value['value'].length <= 20 && value['value'].length >= 1 && ((array: unknown[]) => { for(const value of array) if(!(((typeof value === 'string') && value.length <= 40 && value.length >= 1))) { return false }; return true; })(value['value']))) && Object.getOwnPropertyNames(value).length === 2))) { return false }; return true; })(value['answers']) &&
-      Object.getOwnPropertyNames(value).length === 1
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local1.test(value['requestKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['answers', 'requestKey'].includes(key))
     )
   }
   })(),

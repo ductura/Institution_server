@@ -82,6 +82,8 @@ const STUDENT_FORM = `SELECT questionnaire_id AS "questionnaireId", course_id AS
   FROM app.student_questionnaire($1::uuid) ORDER BY ord`;
 const SUBMIT = "SELECT app.submit_questionnaire_response($1::uuid, $2::jsonb)";
 const MANUAL = "SELECT app.manual_questionnaire_response($1::uuid, $2::jsonb)";
+const MANUAL_WITH_KEY =
+  "SELECT app.manual_questionnaire_response_with_key($1::uuid, $2::uuid, $3::jsonb)";
 const ANSWER_ROWS = `SELECT response_id AS "responseId", question_id AS "questionId", value
   FROM app.questionnaire_answer_rows($1::uuid)`;
 const SHEET_IDS = `SELECT response_id AS "responseId" FROM app.questionnaire_response_ids($1::uuid)`;
@@ -162,10 +164,19 @@ export function createQuestionnaireStore(withActor: WithActor) {
       withActor(token, async (tx) => {
         await tx.query(SUBMIT, [id, JSON.stringify(answers)]);
       }),
-    /** A sheet a teacher enters by hand; no person, no participation. */
-    enterByHand: (token: string, id: string, answers: { questionId: string; value: unknown }[]) =>
+    /**
+     * A sheet a teacher enters by hand; no person, no participation. ARH-S9b: `requestKey` is the
+     * key of one press of the button, in lower case; absent means a new sheet.
+     */
+    enterByHand: (
+      token: string,
+      id: string,
+      answers: { questionId: string; value: unknown }[],
+      requestKey?: string,
+    ) =>
       withActor(token, async (tx) => {
-        await tx.query(MANUAL, [id, JSON.stringify(answers)]);
+        if (requestKey === undefined) await tx.query(MANUAL, [id, JSON.stringify(answers)]);
+        else await tx.query(MANUAL_WITH_KEY, [id, requestKey, JSON.stringify(answers)]);
       }),
     /**
      * questionnaire-export-v1 of one questionnaire, read in one transaction
