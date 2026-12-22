@@ -9,9 +9,12 @@
 // vouch for throws, so the caller answers 503 and never a partial roster.
 // Rows become camelCase only here (docs/CODE_STYLE.md §9).
 import type { WithActor } from "../index.ts";
+import { namesWithheld, shownStudentIds } from "../work-ref/index.ts";
 
 export type SubmittedWorkSource = {
   readonly studentId: string;
+  /** What a file name or an order may be built from: a label while names are withheld. */
+  readonly shownId: string;
   /** Both null when the account has no name pair, never a stand-in. */
   readonly givenName: string | null;
   readonly familyName: string | null;
@@ -26,7 +29,12 @@ export type SubmittedWorkSource = {
 };
 
 export type SubmittedWorksOutcome =
-  | { readonly status: "read"; readonly students: readonly SubmittedWorkSource[] }
+  | {
+      readonly status: "read";
+      readonly students: readonly SubmittedWorkSource[];
+      /** The names are withheld: nothing that tells the students apart may leave with a work. */
+      readonly withheld: boolean;
+    }
   | { readonly status: "unauthorized" };
 
 export type SubmittedWorksReader = (
@@ -47,6 +55,7 @@ const SQL =
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const REVISION = /^[0-9]{1,15}$/u;
 const NAME_MAX = 255;
+const NO_NAMES = { givenName: null, familyName: null };
 
 type Row = Record<string, unknown>;
 
@@ -62,7 +71,7 @@ const isName = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0 && [...value].length <= NAME_MAX;
 
 /** One row as a source, or throws: an answer for the whole roster. */
-export function sourceOf(row: Row): SubmittedWorkSource {
+export function sourceOf(row: Row): Omit<SubmittedWorkSource, "shownId"> {
   const { student_id: studentId, given_name: givenName, family_name: familyName } = row;
   if (typeof studentId !== "string" || !UUID.test(studentId)) throw new Error("invalid work row");
   const named = isName(givenName) && isName(familyName);
@@ -101,15 +110,23 @@ export function sourceOf(row: Row): SubmittedWorkSource {
 export function createSubmittedWorksReader(withActor: WithActor): SubmittedWorksReader {
   return async (token, assignmentId) => {
     try {
-      const rows = await withActor(
-        token,
-        async (tx) => (await tx.query<Row>(SQL, [assignmentId])).rows,
-      );
-      const students = rows.map(sourceOf);
-      if (new Set(students.map((s) => s.studentId)).size !== students.length) {
-        throw new Error("duplicate work row");
-      }
-      return { status: "read", students };
+      return await withActor(token, async (tx) => {
+        const read = (await tx.query<Row>(SQL, [assignmentId])).rows.map(sourceOf);
+        const ids = read.map((s) => s.studentId);
+        if (new Set(ids).size !== ids.length) throw new Error("duplicate work row");
+        const shown = await shownStudentIds(tx, assignmentId, ids);
+        // Asked last, so the answer holds for everything read above.
+        const withheld = await namesWithheld(tx, assignmentId);
+        const students = read.map((s) => {
+          const shownId = shown.get(s.studentId);
+          // A change of the setting between the reads ends this one; the next answers.
+          if (shownId === undefined || (withheld && shownId === s.studentId)) {
+            throw new Error("work row without a shown id");
+          }
+          return { ...s, ...(withheld ? NO_NAMES : {}), shownId };
+        });
+        return { status: "read", students, withheld };
+      });
     } catch (error) {
       if (codeOf(error) === "ZD401") return { status: "unauthorized" };
       throw error;

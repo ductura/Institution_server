@@ -228,7 +228,8 @@ function downloadRoute(deps: TeacherSubmissionsBulkDeps): Route {
             ? sendProblem(response, 401, "unauthorized")
             : sendProblem(response, 404, "not_found");
         }
-        const students = submittedStudents(read.roster);
+        // A receipt names its student, so it stays out of the ZIP while the names are withheld.
+        const students = read.roster.withheld ? [] : submittedStudents(read.roster);
         const receipts = await receiptsOf(deps, render, token, assignmentId, students);
         if (receipts === 401) return sendProblem(response, 401, "unauthorized");
         if (receipts === "disagree") return unavailable(response, "reads_disagree");

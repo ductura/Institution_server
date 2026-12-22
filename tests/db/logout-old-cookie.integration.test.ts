@@ -5504,6 +5504,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "teacher.merlin-roster-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/merlin/roster-v2`,
+    body: () => undefined,
+    live: 404,
+  },
   "teacher.merlin-roster-csv.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/merlin/csv`,

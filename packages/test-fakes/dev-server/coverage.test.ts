@@ -6990,6 +6990,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  "teacher.merlin-roster-second.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/merlin/roster-v2`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
   "teacher.merlin-roster-csv.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/merlin/csv`,

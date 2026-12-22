@@ -421,6 +421,7 @@ describe("route inventory", () => {
       "institution.admin-year-openings.post: app/api/institution/admin/year-openings/route.ts is not in the inventory",
       "institution.admin-course-handover.post: app/api/institution/admin/courses/[courseId]/handover/route.ts is not in the inventory",
       "teacher.merlin-roster.get: app/api/teacher/assignments/[assignmentId]/merlin/roster/route.ts is not in the inventory",
+      "teacher.merlin-roster-second.get: app/api/teacher/assignments/[assignmentId]/merlin/roster-v2/route.ts is not in the inventory",
       "teacher.merlin-roster-csv.get: app/api/teacher/assignments/[assignmentId]/merlin/csv/route.ts is not in the inventory",
       "institution.roster-imports.post: app/api/institution/admin/courses/[courseId]/roster-imports/route.ts is not in the inventory",
       "institution.roster-import-confirm.post: app/api/institution/admin/roster-imports/[importId]/confirm/route.ts is not in the inventory",

@@ -222918,6 +222918,262 @@
     }
   },
   {
+    "route": "teacher.merlin-roster-second.get",
+    "name": "roster",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "rows": [
+          {
+            "familyName": "Anić",
+            "givenName": "Demo",
+            "submitted": true,
+            "submittedMinute": "2026-12-20T21:14:00.000Z",
+            "afterDeadline": false,
+            "pdfName": "anic-demo-000000e1.pdf",
+            "pdfSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "docxName": "anic-demo-000000e1.docx",
+            "docxSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          {
+            "familyName": "Šimić",
+            "givenName": "Marija",
+            "submitted": false,
+            "submittedMinute": null,
+            "afterDeadline": null,
+            "pdfName": null,
+            "pdfSha256": null,
+            "docxName": null,
+            "docxSha256": null
+          },
+          {
+            "familyName": null,
+            "givenName": null,
+            "submitted": true,
+            "submittedMinute": "2026-12-28T08:02:00.000Z",
+            "afterDeadline": true,
+            "pdfName": "student-000000e3.pdf",
+            "pdfSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "docxName": "student-000000e3.docx",
+            "docxSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        ],
+        "extensionReasons": [
+          {
+            "studentId": "00000000-0000-4000-8000-0000000000e3",
+            "dueAt": "2026-12-27T23:00:00.000Z",
+            "reasonId": "justified"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.merlin-roster-second.get",
+    "name": "withheld",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "rows": [
+          {
+            "familyName": null,
+            "givenName": null,
+            "submitted": true,
+            "submittedMinute": null,
+            "afterDeadline": null,
+            "pdfName": "student-000000f1.pdf",
+            "pdfSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "docxName": "student-000000f1.docx",
+            "docxSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          {
+            "familyName": null,
+            "givenName": null,
+            "submitted": true,
+            "submittedMinute": null,
+            "afterDeadline": null,
+            "pdfName": "student-000000f2.pdf",
+            "pdfSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "docxName": "student-000000f2.docx",
+            "docxSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          {
+            "familyName": null,
+            "givenName": null,
+            "submitted": false,
+            "submittedMinute": null,
+            "afterDeadline": null,
+            "pdfName": null,
+            "pdfSha256": null,
+            "docxName": null,
+            "docxSha256": null
+          }
+        ],
+        "extensionReasons": []
+      }
+    }
+  },
+  {
+    "route": "teacher.merlin-roster-second.get",
+    "name": "empty",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "rows": [],
+        "extensionReasons": []
+      }
+    }
+  },
+  {
+    "route": "teacher.merlin-roster-second.get",
+    "name": "no-session",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00000000d210"
+      }
+    }
+  },
+  {
+    "route": "teacher.merlin-roster-second.get",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00000000d211"
+      }
+    }
+  },
+  {
+    "route": "teacher.merlin-roster-second.get",
+    "name": "other-course",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000d212"
+      }
+    }
+  },
+  {
+    "route": "teacher.merlin-roster-second.get",
+    "name": "malformed-id",
+    "request": {
+      "params": {
+        "assignmentId": "nije-uuid"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-00000000d213"
+      }
+    }
+  },
+  {
+    "route": "teacher.merlin-roster-second.get",
+    "name": "reads-disagree",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-00000000d214"
+      }
+    }
+  },
+  {
     "route": "teacher.merlin-roster.get",
     "name": "roster",
     "request": {
