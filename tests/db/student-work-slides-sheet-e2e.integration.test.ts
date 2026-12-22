@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import pg from "pg";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import {
   createActorReader,
@@ -21,8 +21,10 @@ import {
   applySheetSteps,
   applySlideSteps,
   canonicalizeJcs,
+  EDIT_STEP_FORMAT_V4,
   parseSheetSteps,
   parseSlideSteps,
+  revisionZeroDocumentV4,
   SHEET_STEP_FORMAT_V1,
   sheetDigest,
   sheetRevisionZeroDocument,
@@ -40,7 +42,12 @@ import {
   DEV_SIGNING_KEY_FILE,
   PersistentDevelopmentEd25519SigningKeyProvider,
 } from "../../server/external/keys/index.ts";
-import { InMemoryEvidencePayloadStore } from "../../server/external/storage/index.ts";
+import {
+  createEditStepsV4Replayer,
+  InMemoryEvidencePayloadStore,
+  InstitutionRoutedPayloadStore,
+  type DomainPayloadStore,
+} from "../../server/external/storage/index.ts";
 import {
   createDatabases,
   createEvidenceCommitRouteFor,
@@ -88,6 +95,7 @@ const id = {
   k1: randomUUID(),
   zSlides: randomUUID(),
   zSheet: randomUUID(),
+  zText: randomUUID(),
   domainA: randomUUID(),
 };
 const user = Object.fromEntries(STUDENTS.map((s) => [s, randomUUID()])) as Record<Student, string>;
@@ -105,6 +113,26 @@ const signer = new PersistentDevelopmentEd25519SigningKeyProvider(
   ROOT,
 );
 const payloads = new InMemoryEvidencePayloadStore();
+// What the domain of the fast path below does wrong, if anything: it answers
+// other bytes for one object, or it is down for all of them.
+const storageFault: { otherBytesFor: string | null; down: boolean } = {
+  otherBytesFor: null,
+  down: false,
+};
+const faultyDomain: DomainPayloadStore = {
+  verifyIdentity: async () => ({ status: "verified" }),
+  putImmutable: (input) => payloads.putImmutable(input),
+  readImmutable: async (input) => {
+    if (storageFault.down) return { status: "unavailable", reason: "storage_get_status_503" };
+    return input.segmentHash === storageFault.otherBytesFor
+      ? { status: "found", bytes: new TextEncoder().encode("drugi bajtovi") }
+      : payloads.readImmutable(input);
+  },
+};
+const routedPayloads = new InstitutionRoutedPayloadStore(
+  [{ label: "fak-a", institutionId: id.a, store: faultyDomain }],
+  () => {},
+);
 
 type GoldenSegment = Record<string, unknown> & { events: Record<string, unknown>[] };
 const { chain } = JSON.parse(
@@ -170,6 +198,7 @@ async function fixture(): Promise<void> {
   for (const [assignment, kind] of [
     [id.zSlides, "slides"],
     [id.zSheet, "spreadsheet"],
+    [id.zText, "text"],
   ] as const) {
     await q(
       `INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by, document_kind)
@@ -243,7 +272,7 @@ beforeAll(async () => {
       ...createTeacherSubmittedVersionRoutesFor(main),
       ...createTeacherSubmissionVersionRoutesFor(main),
       createWorkCompareRouteFor(main, { payloads }),
-      ...createTeacherFastPathRoutesFor(main, { payloads }, {}),
+      ...createTeacherFastPathRoutesFor(main, { payloads: routedPayloads }, {}),
       // No image in these decks, and no converter: only the .pptx is asked for.
       createWorkExportSlidesRoute(createWorkExportReader(withActor), async () => null, undefined),
     ],
@@ -372,6 +401,8 @@ async function write(
     revisions: [],
   };
   const template = chain.segments[0]!.segment;
+  // A student may write in more than one assignment.
+  const unique = `${who}-${assignmentId.slice(0, 8)}-${suffix}`;
   let predecessor: string | null = null;
   let sequence = 0;
   let revision = 0;
@@ -393,8 +424,8 @@ async function write(
     const segment = canonicalizeJcs({
       ...template,
       documentId,
-      sessionId: `sesija-${who}-${suffix}`,
-      segmentId: `segment-${who}-${suffix}-${index + 1}`,
+      sessionId: `sesija-${unique}`,
+      segmentId: `segment-${unique}-${index + 1}`,
       sequenceFrom: built[0]!.sequence,
       sequenceTo: built.at(-1)!.sequence,
       initialDocumentHash: initial,
@@ -408,7 +439,7 @@ async function write(
       "/api/v1/evidence/commit",
       {
         documentId,
-        clientTransactionId: `tx-${who}-${suffix}-${index + 1}`,
+        clientTransactionId: `tx-${unique}-${index + 1}`,
         baseRevision: revision,
         segments: [Buffer.from(segment, "utf8").toString("base64")],
         document: Buffer.from(documentText, "utf8").toString("base64"),
@@ -439,6 +470,14 @@ function applySlides(document: JcsJsonValue, steps: unknown): JcsJsonValue {
   const applied = applySlideSteps(document as never, parsed.steps);
   if (!applied.ok) throw new Error(`slide steps refused: ${applied.error}`);
   return applied.doc as unknown as JcsJsonValue;
+}
+
+const textReplayer = createEditStepsV4Replayer();
+
+/** Applies the steps of one event of a text work, or fails the test. */
+function applyText(document: JcsJsonValue, steps: unknown): JcsJsonValue {
+  const event = { steps } as never;
+  return textReplayer.toCanonical(textReplayer.apply(textReplayer.load(document), event));
 }
 
 /** Applies the steps of one event of a spreadsheet work, or fails the test. */
@@ -934,5 +973,65 @@ describe("the teacher's fast path over a slides work and a spreadsheet work", ()
       const answer = await post(path, { assignmentId: id.zSlides }, "ana");
       expect([answer.status, answer.body]).toEqual([200, { kind: "ok", students: [] }]);
     }
+  });
+});
+
+describe("the teacher's fast path over text works when the storage is at fault", () => {
+  type Row = Record<string, unknown> & { id: string };
+  const text = (value: string) => [
+    { stepType: "replace", from: 1, to: 1, slice: { content: [{ type: "text", text: value }] } },
+  ];
+  const list = (major: "" | "/v2") =>
+    call("POST", `/api/v1/teacher/fast-path${major}`, "vesna", { assignmentId: id.zText });
+  const states = (answer: Answer) =>
+    new Map((answer.body as { students: Row[] }).students.map((s) => [s.id, s.recordState]));
+  let damaged: Written;
+
+  beforeAll(async () => {
+    const start = revisionZeroDocumentV4() as unknown as JcsJsonValue;
+    const steps = [[text("Izmisljeni prvi unos")], [text("Izmisljeni drugi unos")]];
+    damaged = await write("ana", id.zText, EDIT_STEP_FORMAT_V4, start, applyText, steps);
+    await write("bruno", id.zText, EDIT_STEP_FORMAT_V4, start, applyText, steps);
+  });
+  afterEach(() => {
+    storageFault.otherBytesFor = null;
+    storageFault.down = false;
+  });
+
+  it("one work with a damaged object is one unreadable row, and the healthy one stays", async () => {
+    const before = await list("/v2");
+    expect(before.status, before.text).toBe(200);
+    expect(states(before)).toEqual(
+      new Map([
+        [user.ana, "ready"],
+        [user.bruno, "ready"],
+        [user.cvita, "none"],
+      ]),
+    );
+
+    storageFault.otherBytesFor = sha256(damaged.segments[1]!);
+    const second = await list("/v2");
+    expect(second.status, second.text).toBe(200);
+    expect(states(second)).toEqual(new Map([...states(before), [user.ana, "unreadable"]]));
+    const rows = (second.body as { students: Row[] }).students;
+    expect(rows.find((s) => s.id === user.ana)).toMatchObject({
+      documentId: damaged.documentId,
+      workKind: "text",
+      lastChangeAt: null,
+      record: null,
+    });
+    // A later read finds the same damage; the first major has no row for it.
+    expect((await list("/v2")).body).toEqual(second.body);
+    expect((await list("")).status).toBe(503);
+  });
+
+  it("a passing fault of the storage is still 503 for the whole list, and passes", async () => {
+    storageFault.down = true;
+    expect((await list("/v2")).status).toBe(503);
+    expect((await list("")).status).toBe(503);
+    storageFault.down = false;
+    const after = await list("/v2");
+    expect(after.status, after.text).toBe(200);
+    expect(states(after).get(user.ana)).toBe("ready");
   });
 });

@@ -35,6 +35,7 @@ export {
 export { S3SecretCredentials, type S3Credentials } from "./s3-signature.ts";
 export {
   InstitutionRoutedPayloadStore,
+  STORAGE_OBJECT_CORRUPT,
   STORAGE_UNAVAILABLE,
   type DomainPayloadStore,
 } from "./institution-routed-payload-store.ts";

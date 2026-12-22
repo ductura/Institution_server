@@ -8,6 +8,7 @@ import { bindPayloadReader } from "./port.ts";
 import { EvidenceStorageConfigError } from "./evidence-storage-config.ts";
 import {
   InstitutionRoutedPayloadStore,
+  STORAGE_OBJECT_CORRUPT,
   STORAGE_UNAVAILABLE,
   type DomainPayloadStore,
 } from "./institution-routed-payload-store.ts";
@@ -712,7 +713,6 @@ describe("InstitutionRoutedPayloadStore.readImmutable (B2)", () => {
   });
 
   it.each<[string, unknown]>([
-    ["other bytes", { status: "found", bytes: new TextEncoder().encode("{}") }],
     ["bytes that are not a byte array", { status: "found", bytes: PAYLOAD }],
     ["an unknown status", { status: "stored", storageRef: "x" }],
     ["a reason that is not text", { status: "unavailable", reason: 7 }],
@@ -723,6 +723,24 @@ describe("InstitutionRoutedPayloadStore.readImmutable (B2)", () => {
     const { router } = routerWith({ [FAK_A]: a });
     await expect(router.readImmutable(ids(FAK_A))).resolves.toEqual(UNAVAILABLE);
   });
+
+  it.each<[string, unknown]>([
+    ["other bytes", { status: "found", bytes: new TextEncoder().encode("{}") }],
+    ["its own word for them", { status: "unavailable", reason: "storage_object_corrupt" }],
+  ])(
+    "never answers found for %s from a domain, and says the object is corrupt",
+    async (_, answer) => {
+      const a = fakeDomain(verified);
+      a.readImmutable.mockResolvedValueOnce(answer as never);
+      const { router, warn } = routerWith({ [FAK_A]: a });
+      await expect(router.readImmutable(ids(FAK_A))).resolves.toEqual({
+        status: "unavailable",
+        reason: STORAGE_OBJECT_CORRUPT,
+      });
+      await logged();
+      expect(reasons(warn)).toEqual(["storage_object_corrupt"]);
+    },
+  );
 
   it("answers a domain that throws, or whose answer throws when read, as unavailable", async () => {
     const a = fakeDomain(verified);

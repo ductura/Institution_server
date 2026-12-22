@@ -77,6 +77,8 @@ export type EvidencePayloadReader = {
  *   unverified one, a timeout, a refused or failed request, an id that cannot
  *   form a key, and an object whose bytes do not hash to the key (logged as an
  *   incident with ids only). None of these says anything about the record.
+ *   The last one alone has its own reason, `storage_object_corrupt`: a retry
+ *   finds the same bytes until the operator puts the object right.
  * - One request per call, no retry inside; the caller retries.
  */
 export type InstitutionEvidencePayloadReader = {

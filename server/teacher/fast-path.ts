@@ -19,6 +19,7 @@ import { processSummaryLines } from "../domain/projection/process-summary-lines.
 import { compareHr } from "../domain/text/compare-hr.ts";
 import type { ActorTransaction, WithActor } from "../database/with-actor.ts";
 import { verifyWorkSnapshot } from "../evidence/work-snapshot.ts";
+import { STORAGE_OBJECT_CORRUPT } from "../external/storage/index.ts";
 import { checkMutationRequest, readBodyWithLimit } from "../http/fetch-mutation-request.ts";
 import { workExportHr } from "../../locales/index.ts";
 
@@ -176,6 +177,23 @@ type Attempt<Student> = { status: "ok"; students: Student[]; unreadable: string[
 /** Reasons of the storage, not of the work: the next read may succeed. */
 const PASSING_REASONS: ReadonlySet<string> = new Set(["payload_unavailable", "source_unavailable"]);
 
+/**
+ * The same storage, and whether it answered with bytes that are not the
+ * object. The summary's reader gives every fault of the storage one reason;
+ * these bytes stay the same at the next read, so they are damage of this work.
+ */
+function notingCorrupt(payloads: InstitutionEvidencePayloadReader) {
+  let corrupt = false;
+  const reader: InstitutionEvidencePayloadReader = {
+    readImmutable: async (input) => {
+      const read = await payloads.readImmutable(input);
+      if (read.status === "unavailable" && read.reason === STORAGE_OBJECT_CORRUPT) corrupt = true;
+      return read;
+    },
+  };
+  return { reader, sawCorrupt: () => corrupt };
+}
+
 function codeOf(error: unknown): string | undefined {
   const code = error && typeof error === "object" && "code" in error ? error.code : undefined;
   return typeof code === "string" ? code : undefined;
@@ -278,6 +296,7 @@ async function readWork(row: Row, deps: FastPathDeps): Promise<WorkRead> {
   if ((segmentHashes.at(-1) ?? null) !== head)
     return { status: "moved", ...started, workKind: "text" };
 
+  const storage = notingCorrupt(deps.payloads);
   const read = await readProcessSummary(
     {
       source: {
@@ -289,13 +308,16 @@ async function readWork(row: Row, deps: FastPathDeps): Promise<WorkRead> {
           segmentHashes,
         }),
       },
-      payloads: deps.payloads,
+      payloads: storage.reader,
       thresholds: deps.thresholds,
     },
     documentId,
   );
   if (read.status !== "ok") {
     const code = read.status === "unavailable" ? read.reason : "record_unreadable";
+    if (storage.sawCorrupt()) {
+      return { status: "damaged", ...started, workKind: "text", code: STORAGE_OBJECT_CORRUPT };
+    }
     if (code === "head_mismatch") return { status: "moved", ...started, workKind: "text" };
     if (PASSING_REASONS.has(code)) return { status: "failed", code };
     return { status: "damaged", ...started, workKind: "text", code };

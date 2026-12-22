@@ -755,6 +755,42 @@ describe("works without a text and damaged works, in both majors of the route", 
     ]);
   });
 
+  it("one corrupt object is one unreadable row, and a storage that is down is the whole list", async () => {
+    const ana = await record("doc-1");
+    const { hashes } = await record("doc-2", ana.store);
+    const answering = (reason: string, segmentHash: string) => ({
+      readImmutable: async (input: Parameters<typeof ana.store.readImmutable>[0]) =>
+        input.segmentHash === segmentHash
+          ? ({ status: "unavailable", reason } as const)
+          : ana.store.readImmutable(input),
+    });
+    const rows = database([work(1, ana.hashes), work(2, hashes), pending(3)]);
+    const { lines, log } = logger();
+    const over = { thresholds: THRESHOLDS, log };
+
+    const corrupt = { ...over, payloads: answering("storage_object_corrupt", ana.hashes[1]!) };
+    const second = await readFastPathSecond(VESNA, ASSIGNMENT, rows.withActor, corrupt);
+    if (second.kind !== "ok") throw new Error(second.kind);
+    expect(new Map(second.students.map((s) => [s.id, s.recordState]))).toStrictEqual(
+      new Map([
+        [STUDENT(1), "unreadable"],
+        [STUDENT(2), "ready"],
+        [STUDENT(3), "none"],
+      ]),
+    );
+    expect(lines).toStrictEqual([["fast path work unreadable", "storage_object_corrupt"]]);
+    expect(await readFastPath(VESNA, ASSIGNMENT, rows.withActor, corrupt)).toStrictEqual({
+      kind: "unavailable",
+    });
+
+    lines.length = 0;
+    const down = { ...over, payloads: answering("storage_unavailable", ana.hashes[1]!) };
+    expect(await readFastPathSecond(VESNA, ASSIGNMENT, rows.withActor, down)).toStrictEqual({
+      kind: "unavailable",
+    });
+    expect(lines).toStrictEqual([["fast path read failed", "payload_unavailable"]]);
+  });
+
   it("the second major keeps the session check and the empty list of the first", async () => {
     const over = { payloads: STORAGE_NOT_CONFIGURED, thresholds: THRESHOLDS };
     const db = database([]);

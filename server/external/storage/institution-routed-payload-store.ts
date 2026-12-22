@@ -44,14 +44,25 @@ type Domain = {
 type Unavailable = { status: "unavailable"; reason: string };
 
 /**
- * The one reason that leaves the router. Which domain is missing, refused
- * its label or failed, and how, is for the operator log only: the caller's
- * answer may reach the client.
+ * The reason that leaves the router for every fault but one. Which domain is
+ * missing, refused its label or failed, and how, is for the operator log only:
+ * the caller's answer may reach the client.
  */
 export const STORAGE_UNAVAILABLE = "storage_unavailable";
 const UNAVAILABLE: Unavailable = Object.freeze({
   status: "unavailable",
   reason: STORAGE_UNAVAILABLE,
+});
+
+/**
+ * The one other reason, from `readImmutable` alone: the domain answered, with
+ * bytes that are not the object. A retry reads the same bytes, so a caller
+ * over many works can tell this one from a fault of the storage.
+ */
+export const STORAGE_OBJECT_CORRUPT = "storage_object_corrupt";
+const OBJECT_CORRUPT: Unavailable = Object.freeze({
+  status: "unavailable",
+  reason: STORAGE_OBJECT_CORRUPT,
 });
 
 type Warn = (message: string, fields: Record<string, string>) => void;
@@ -203,7 +214,8 @@ export class InstitutionRoutedPayloadStore
    * Reads from the one domain of the institution, under the same P2 and P3
    * gates as a write: no domain, an unverified label or a disabled domain is
    * `unavailable`, and no other domain is ever asked. The bytes are checked
-   * against the hash again here, so no domain store can pass on other bytes.
+   * against the hash again here, so no domain store can pass on other bytes;
+   * such an object is `unavailable` as {@link STORAGE_OBJECT_CORRUPT}.
    */
   async readImmutable(given: {
     institutionId: string;
@@ -246,7 +258,7 @@ export class InstitutionRoutedPayloadStore
       storageDomain: domain.label,
       reason: result.reason,
     });
-    return UNAVAILABLE;
+    return result.reason === STORAGE_OBJECT_CORRUPT ? OBJECT_CORRUPT : UNAVAILABLE;
   }
 
   /**
@@ -538,7 +550,7 @@ function normalizeReadResult(
         const copy = new Uint8Array(bytes);
         return segmentHash === null || sha256Hex(copy) === segmentHash
           ? { status, bytes: copy }
-          : { status: "unavailable", reason: "storage_object_corrupt" };
+          : { status: "unavailable", reason: STORAGE_OBJECT_CORRUPT };
       }
       case "not_found":
         return { status };

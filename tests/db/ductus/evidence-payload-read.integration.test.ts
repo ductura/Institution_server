@@ -6,7 +6,7 @@ import type { EvidenceChainReader } from "../../../server/application/ports/evid
 import { loadEvidenceStorageConfig } from "../../../server/external/storage/evidence-storage-config.ts";
 import {
   InstitutionRoutedPayloadStore,
-  STORAGE_UNAVAILABLE,
+  STORAGE_OBJECT_CORRUPT,
 } from "../../../server/external/storage/institution-routed-payload-store.ts";
 import { STORAGE_IDENTITY_KEY } from "../../../server/external/storage/s3-evidence-payload-store.ts";
 import { sha256Hex, signS3Request } from "../../../server/external/storage/s3-signature.ts";
@@ -239,7 +239,7 @@ describe("evidence payload read against the local object store (B-8i, B2)", () =
       reader.readImmutable({ evidencePackageId: pkg, segmentHash: hash }),
     ).resolves.toEqual({
       status: "unavailable",
-      reason: STORAGE_UNAVAILABLE,
+      reason: STORAGE_OBJECT_CORRUPT,
     });
     await logged();
     expect(warn.mock.calls.map(([, fields]) => fields.reason)).toContain("storage_object_corrupt");
