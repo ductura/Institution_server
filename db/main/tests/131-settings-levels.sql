@@ -111,8 +111,8 @@ SELECT bag_eq(
 SELECT is(
   (SELECT string_agg(p.proname || CASE WHEN p.prosecdef THEN ' definer' ELSE '' END, ', ' ORDER BY p.proname)
    FROM pg_proc p WHERE p.pronamespace = 'settings'::regnamespace),
-  'bound_within, fits, is_bound, rate_limits definer, read_institution_values definer, read_values definer, refuse_change_rewrite, session_idle_minutes definer, set_value definer',
-  'the writer and four readers are the SECURITY DEFINER functions of the settings schema');
+  'bound_within, fits, institution_citation_style definer, is_bound, rate_limits definer, read_institution_values definer, read_values definer, refuse_change_rewrite, session_idle_minutes definer, set_value definer',
+  'the writer, four readers and the private citation style reader are the SECURITY DEFINER functions of the settings schema');
 SELECT is_empty(
   $$ SELECT p.oid::regprocedure::text FROM pg_proc p
      WHERE p.prosecdef AND p.pronamespace <> pg_my_temp_schema()
@@ -144,10 +144,19 @@ SELECT is_empty(
                 AND p.prosrc ~ 'v\.key = ''lekta\.profile'''
                 AND p.prosrc !~* 'settings\.change\M'
                 AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.value\M', 'g')) = 1)
+       -- ARH-E5 (20261227600000): the citation style of an institution at a moment reads
+       -- (STABLE, so it cannot write) the one key citation.style in both tables, because a
+       -- submitted work keeps the style of its submission; no role but its owner may execute it.
+       AND NOT (p.oid = 'settings.institution_citation_style(uuid,timestamptz)'::regprocedure
+                AND p.provolatile = 's' AND p.proacl IS NOT NULL
+                AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
+                                WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
+                AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.(value|change)\M', 'g')) = 2
+                AND (SELECT count(*) FROM regexp_matches(p.prosrc, '\mkey = ''citation\.style''', 'g')) = 2)
        AND (coalesce(p.prosrc, '') ~* 'settings\.(value|change)\M'
             OR EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid
                          AND d.refobjid IN ('settings.value'::regclass, 'settings.change'::regclass))) $$,
-  'no SECURITY DEFINER function except the writer, three readers, the private package of one''s own data, the push worker''s deadline reminders and the export format''s one key name either settings table');
+  'no SECURITY DEFINER function except the writer, three readers, the private package of one''s own data, the push worker''s deadline reminders, the export format''s one key and the citation style name either settings table');
 SELECT doesnt_imatch((SELECT prosrc FROM pg_proc WHERE oid = 'settings.set_value(text,uuid,text,jsonb,jsonb)'::regprocedure),
   '\mEXECUTE\M', 'set_value runs no dynamic SQL');
 

@@ -1557,7 +1557,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     call: "...createFormatRulesRoutesFor(databases.main)",
-    ids: ["student.assignment-format-rules.get"],
+    ids: ["student.assignment-format-rules.get", "student.assignment-format-rules-second.get"],
     routes: () => createFormatRulesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -2278,6 +2278,7 @@ describe("routes the entry point mounts itself", () => {
       "teacher.assignment-template.put",
       "student.assignment-template.get",
       "student.assignment-format-rules.get",
+      "student.assignment-format-rules-second.get",
       "student.work-rules.get",
       "student.work-rules.put",
       "work.return-for-revision.post",

@@ -2,6 +2,10 @@
 
 `readSettingsValues` čita postavke iz opsega žive sesije. Za razinu ustanove `settings.read_institution_values()` daje pun popis administratoru, a nastavniku i studentu daje samo `citation.style` i `lekta.profile`. `settings.read_values` poslužuje ostale razine. Današnji ključevi pripadaju svaki jednoj razini pa naslijeđene vrijednosti dolaze iz kataloga.
 
+## Stil citiranja
+
+Koji stil vrijedi za rad određuje baza, a čita ga samo `citation-style.ts` (ARH-E5). `readMyCitationStyle` i `readAssignmentCitationStyle` zovu `app.my_citation_style` (student zadatka), a `readWorkCitationStyle` zove `app.work_citation_style` (tko ima odnos s radom). Rad u izradi prati `citation.style` ustanove, predani rad zadržava stil koji je vrijedio u trenutku predaje, a povučena predaja opet prati trenutnu postavku. Ako ustanova nije ništa spremila ili se vrijednost ne može razriješiti, vrijedi `fpzg`. Stil se ne izvodi iz `settings.read_institution_values()`. `readLektaProfile` čita samo profil i ne ovisi o stilu.
+
 ## Osobne postavke
 
 `readPersonalSettings` i `writePersonalSettings` (POST-SRV-OSOBNO-TEMELJ) čitaju i pišu pozivateljeve retke razine `personal` u `settings.value`, bez nove tablice. Čitanje je `settings.read_values('personal', NULL)`, koja vraća samo pozivateljeve retke. Pisanje zove `settings.set_value('personal', …)` za svaki ključ u jednoj `withActor` transakciji i zatim isto čitanje; odbijanje bilo kojeg ključa (ZD409, ZD422) vraća transakciju, pa se ne mijenja nijedan ključ.

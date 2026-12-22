@@ -2483,6 +2483,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.assignment-format-rules.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/format-rules`, as: "student" },
   },
+  "student.assignment-format-rules-second.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/format-rules/v2`, as: "student" },
+  },
   "student.work-rules.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/work-rules`, as: "student" },
   },
@@ -5552,6 +5555,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "teacher.work.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}`, as: "nastavnik" },
+  },
+  "teacher.work-citation-style.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/citation-style`, as: "nastavnik" },
   },
   "teacher.working-criteria.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/working-criteria`, as: "nastavnik" },

@@ -1,6 +1,6 @@
 # HTTP za pravila oblika (SRV-V17-FORMAT-RULES)
 
-`createFormatRulesRoutesFor` montira jednu rutu; pravila se slažu iz postojećih čitanja, ništa se ne sprema (bez nove tablice i migracije).
+`createFormatRulesRoutesFor` montira dvije rute istog odgovora; pravila se slažu iz postojećih čitanja, ništa se ne sprema (bez nove tablice i migracije).
 
 - `GET /api/v1/student/assignments/{assignmentId}/format-rules`: `{wordMin, wordMax, minSources, requiredSections, citationStyle, font, size, spacing}`.
   - `wordMin`/`wordMax`: raspon riječi trenutačne verzije zadatka (`null` = otvoren kraj), iz čitača zahtjeva (SRV-22).
@@ -10,5 +10,7 @@
   - `facultyRules` (neobavezno, SRV-LEKTA-VEZA): `{profileId, packageVersion, citationStyle, rules}`; `rules` su sva pravila paketa `{ruleId, label, category, value, status}`, a `status` je `verified` ili `unverified`. Nepotvrđeno pravilo nikad ne puni `font`, `size`, `spacing` ni `citationStyle`. Bez profila ili paketa polja nema. Gornji `citationStyle` ostaje `fpzg` (širi enum bi slomio klijente).
   - Profil se čita tek nakon raspona riječi, pa tuđi zadatak ne doznaje ništa o paketu ustanove.
   - Tuđi zadatak, mentorski, nepoznat i neispravan id su isti 404 (C-23); upit je 422.
+
+- `GET /api/v1/student/assignments/{assignmentId}/format-rules/v2` (ARH-E5): isti odgovor, ali je `citationStyle` stil koji vrijedi za studentov rad (`app.my_citation_style`): za predani rad onaj koji je vrijedio pri predaji, inače postavka ustanove `citation.style`. Stil se čita tek nakon što zadatak prođe provjeru pristupa. Prva inačica ostaje dok je web koristi i uvijek vraća `fpzg`.
 
 Test: `format-rules.integration.test.ts`.

@@ -2,6 +2,8 @@ import { Type, type Static } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { CITATION_STYLES } from "./text-check-config.ts";
+
 // SRV-V17-FORMAT-RULES (val 17, provjera oblika): the format rules a student's work is checked
 // against before submission, for one assignment. They are read, never stored: the word range is
 // the current version of the assignment (student.assignment-requirements.get), the required
@@ -25,6 +27,10 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 // package the answer is as before and has no `facultyRules`. citationStyle
 // keeps its one value (a wider enum would break clients); the package's style
 // is facultyRules.citationStyle.
+//
+// ARH-E5: student.assignment-format-rules-second.get is the same answer with the
+// citation style that holds for the caller's work, any of the six. The first
+// route keeps fpzg until the web client has moved to the second.
 
 /** The longest skeleton a template carries (the same bound as the work template). */
 export const FORMAT_RULES_MAX_SECTIONS = 30;
@@ -103,6 +109,13 @@ export const FormatRules = closed({
 });
 export type FormatRules = Static<typeof FormatRules>;
 
+export const FormatRulesV2 = closed({
+  ...FormatRules.properties,
+  /** The style the live submission was submitted under, otherwise the current one of the institution. */
+  citationStyle: Type.Union(CITATION_STYLES.map((style) => Type.Literal(style))),
+});
+export type FormatRulesV2 = Static<typeof FormatRulesV2>;
+
 export const studentAssignmentFormatRulesGet = defineRoute({
   id: "student.assignment-format-rules.get",
   method: "GET",
@@ -131,4 +144,35 @@ export const studentAssignmentFormatRulesGet = defineRoute({
   ],
 });
 
-export const formatRulesRoutes = [studentAssignmentFormatRulesGet] as const;
+export const studentAssignmentFormatRulesV2Get = defineRoute({
+  id: "student.assignment-format-rules-second.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/format-rules/v2",
+  inventory: "app/api/student/assignments/[assignmentId]/format-rules/v2/route.ts",
+  access: "student_enrolled",
+  summary:
+    "The answer of student.assignment-format-rules.get with the citation style that holds for the caller's work: citationStyle is one of the six styles of the catalogue key citation.style. A submitted work keeps the style that held when its live submission was requested, also after the institution changes the setting; any other work follows the current setting of the institution, fpzg when none is set. No query. The check built on these rules is advisory and never blocks a submission. An assignment of a course the caller is not a student of, a mentorship assignment, an unknown and a malformed id are the same 404 (C-23).",
+  request: {
+    params: closed({ assignmentId: Type.String({ minLength: 1 }) }),
+    query: Type.Object({}, { maxProperties: 0 }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the format rules",
+      body: FormatRulesV2,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const formatRulesRoutes = [
+  studentAssignmentFormatRulesGet,
+  studentAssignmentFormatRulesV2Get,
+] as const;
