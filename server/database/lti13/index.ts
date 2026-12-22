@@ -8,6 +8,7 @@
 // (C-23); ZD401 is unauthenticated, ZD422 invalid, ZD409 conflict, anything
 // else unavailable; a row of an unexpected shape is unavailable too.
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { namesWithheld } from "../work-ref/index.ts";
 
 type Failure = {
   readonly status: "unauthenticated" | "not_found" | "invalid" | "conflict" | "unavailable";
@@ -185,6 +186,14 @@ function failureOf(thrown: unknown): Failure {
   if (code === "ZD422") return { status: "invalid" };
   if (code === "ZD409") return { status: "conflict" };
   return { status: "unavailable" };
+}
+
+/**
+ * A score goes to the platform under the student's name. While the assignment's works go without
+ * one it is not found; the transaction is rolled back, so no sending is recorded.
+ */
+async function requireNames(tx: ActorTransaction, assignmentId: string): Promise<void> {
+  if (await namesWithheld(tx, assignmentId)) throw new Refused();
 }
 
 function uuid(value: unknown): string {
@@ -393,12 +402,14 @@ export function createLti13Store(withActor: WithActor): Lti13Store {
               keyed.comment,
             ],
           );
+          await requireNames(tx, assignmentId);
           return keyedScoreOf(row.begun);
         }
         const row = await one(tx, 'SELECT app.lti_score_begin($1::uuid, $2::uuid) AS "targets"', [
           assignmentId,
           studentId,
         ]);
+        await requireNames(tx, assignmentId);
         const targets = scoreTargetsOf(row.targets);
         if (targets.length === 0) return { status: "not_linked" as const };
         return { status: "ok" as const, targets };

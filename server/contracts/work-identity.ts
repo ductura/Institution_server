@@ -146,6 +146,7 @@ export const WORK_IDENTITY = {
    * deadline lists hold the student's request and the staff's decision, never a work.
    */
   named: [
+    "institution.deletion-requests.get",
     "institution.student-data-export-students.get",
     "institution.student-data-exports.post",
     "institution.student-removal.post",
@@ -153,6 +154,7 @@ export const WORK_IDENTITY = {
     "institution.student-work-language.post",
     "institution.teaching-group-members.put",
     "institution.teaching-team-view.get",
+    "lti.members.get",
     "mentorship.open.post",
     "notifications.deadline-requests.list.get",
     "teacher.course-students.get",
@@ -189,8 +191,8 @@ export const WORK_IDENTITY = {
     "course.weekly-plan-material.get",
     "institution.access-list-export.get",
     "institution.access-list.get",
-    "institution.admin-actions.get",
     "institution.admin-actions-second.page.get",
+    "institution.admin-actions.get",
     "institution.admin-actions.page.get",
     "institution.admin-appointment.post",
     "institution.admin-course-handover.post",
@@ -206,6 +208,7 @@ export const WORK_IDENTITY = {
     "institution.network-engineer-revocation.post",
     "institution.onboarding.get",
     "institution.person-offboarding.post",
+    "institution.reports-export.get",
     "institution.role-expiry.post",
     "institution.role-revocation.post",
     "institution.roster-imports.post",
@@ -465,7 +468,10 @@ export const WORK_IDENTITY = {
   ],
   /** While the assignment hides the names its teacher gets the answer for an unknown work. */
   closed: [
+    "lti.scores.post",
     "teacher.declaration-conversation.get",
+    "teacher.isvu-grades-confirm.post",
+    "teacher.isvu-grades-preview.post",
     "teacher.research-attachments.get",
     "teacher.work-drawings.get",
     "work.research-attachment.get",
@@ -474,6 +480,10 @@ export const WORK_IDENTITY = {
   ],
   /** Mentored works: only an assignment of a course can be graded anonymously. */
   mentored: [
+    "institution.thesis-overview.get",
+    "institution.thesis-report-csv.get",
+    "institution.thesis-report-filtered-csv.get",
+    "institution.thesis-report-totals-csv.get",
     "mentorship.overview.get",
     "mentorship.substitutions.get",
     "mentorship.transfer-preview.get",
@@ -499,19 +509,6 @@ export const WORK_IDENTITY = {
   item: ["teacher.note.delete", "work.attachments-svg.get", "work.attachments.get"],
   /** No handler yet; when it gets one, `author` is null while the assignment hides the names. */
   unmounted: ["teacher.work-profile.get"],
-  /** 3f: notifications, exports, downloads, action log and access log. */
-  outgoing: [
-    "institution.deletion-requests.get",
-    "institution.reports-export.get",
-    "institution.thesis-overview.get",
-    "institution.thesis-report-csv.get",
-    "institution.thesis-report-filtered-csv.get",
-    "institution.thesis-report-totals-csv.get",
-    "lti.members.get",
-    "lti.scores.post",
-    "teacher.isvu-grades-confirm.post",
-    "teacher.isvu-grades-preview.post",
-  ],
   /** 3g: receipts and declarations. */
   receipts: [
     "teacher.declaration-fourth.get",
@@ -525,4 +522,4 @@ export const WORK_IDENTITY = {
   ],
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
-export const TO_SWITCH = ["outgoing", "receipts"] as const;
+export const TO_SWITCH = ["receipts"] as const;

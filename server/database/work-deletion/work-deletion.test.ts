@@ -4,6 +4,7 @@
 // RPCs themselves are covered by pgTAP 427. All values are invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../index.ts";
 
 import { createWorkDeletion, type WorkDeletion } from "./index.ts";
@@ -15,7 +16,7 @@ const REQUESTER = "00000000-0000-4000-8000-0000000000e1";
 const AT = new Date("2026-12-01T10:00:00.000Z");
 const LATER = new Date("2026-12-31T10:00:00.000Z");
 
-function setup(answer: object[] | Error) {
+function setup(answer: object[] | Error, labels: Record<string, string> = {}) {
   const calls: { token: string | null | undefined; sql: string; params: readonly unknown[] }[] = [];
   const withActor: WithActor = async (token, run) =>
     run({
@@ -25,7 +26,7 @@ function setup(answer: object[] | Error) {
         return { rows: answer as Row[], rowCount: answer.length };
       },
     });
-  return { work: createWorkDeletion(withActor), calls };
+  return { work: createWorkDeletion(withRefs(withActor, labels)), calls };
 }
 const coded = (code: string) => Object.assign(new Error("refused"), { code });
 
@@ -192,6 +193,30 @@ it("reads the lists", async () => {
   expect(await pending(setup([PENDING]).work)).toEqual({
     status: "ok",
     requests: [{ ...PENDING, createdAt: at }],
+  });
+});
+
+it("leaves out a request whose work goes under a label to the caller", async () => {
+  const other = { ...PENDING, documentId: "00000000-0000-4000-8000-0000000000d2" };
+  const { work } = setup([PENDING, other], { "00000000-0000-4000-8000-0000000000a1": WORK });
+  expect(await pending(work)).toEqual({
+    status: "ok",
+    requests: [{ ...other, createdAt: AT.toISOString() }],
+  });
+});
+
+it("keeps a request whose work has nothing to be shown to the caller", async () => {
+  // One who does not teach the assignment gets no row for the work.
+  const withActor: WithActor = async (_token, run) =>
+    run({
+      async query<Row>(sql: string) {
+        const rows = sql.includes("shown_work_refs(") ? [] : [PENDING];
+        return { rows: rows as Row[], rowCount: rows.length };
+      },
+    });
+  expect(await pending(createWorkDeletion(withActor))).toEqual({
+    status: "ok",
+    requests: [{ ...PENDING, createdAt: AT.toISOString() }],
   });
 });
 

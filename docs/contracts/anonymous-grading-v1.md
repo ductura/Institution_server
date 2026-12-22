@@ -10,6 +10,8 @@ Dok su imena jednog zadatka skrivena, nastavnik otvara i ocjenjuje radove bez po
 - Obavijest o radu nosi istu oznaku kao popis radova. Kad obavijest ne bi smjela pokazati na koji se rad odnosi, `studentId` je id same obavijesti.
 - Izvoz stanja zadatka i kolegija poredan je po oznaci i izostavlja vrijeme predaje, odnos prema roku i produljenje.
 - Izvoz rada (DOCX, ODT, PPTX, PDF, tablice) prima oznaku. PDF s naslovnicom nastavniku nema ime studenta.
+- Slanje ocjene platformi (LTI) i izvoz ocjena zadatka u ISVU rade s imenima, pa su do otkrivanja 404. Završne ocjene kolegija izvoze se neovisno o tome.
+- Popis zahtjeva za brisanje ne sadrži rad koji administrator ustanove kao nastavnik zadatka vidi pod oznakom.
 - Potvrda predaje, prilog istraživanja, crteži, razgovor o izjavi i reprodukcija tijeka pisanja zatvoreni su do otkrivanja.
 - Slika u tekstu rada ostaje čitljiva, ali se šalje bez naziva datoteke, bez opisa koji je autor upisao u datoteku i bez metapodataka datoteke. `attachmentSha256` i `byteSize` u odgovoru opisuju poslane bajtove, pa se mogu razlikovati od vrijednosti u bloku slike dokumenta. Klijent zbog te razlike ne smije sliku prikazati kao nedostupnu.
 - Student svoj rad uvijek vidi cijel.
