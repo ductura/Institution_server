@@ -39,7 +39,7 @@ import {
 } from "../../downloads/index.ts";
 import { readTeacherSubmission, type StudentSubmissionAnswer } from "../../institution/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
-import { MERLIN_LABELS } from "../merlin-roster/index.ts";
+import { MERLIN_LABELS, notMadeReporter } from "../merlin-roster/index.ts";
 
 import {
   parseJson,
@@ -222,7 +222,11 @@ function downloadRoute(deps: TeacherSubmissionsBulkDeps): Route {
         if (check === "expired") return sendProblem(response, 410, "not_allowed");
         const render = deps.renderReceipt;
         if (render === null) return unavailable(response, "origin_missing");
-        const read = await deps.roster(token, assignmentId);
+        const read = await deps.roster(
+          token,
+          assignmentId,
+          notMadeReporter(requestIdOf(response), contract.id),
+        );
         if (read.status !== "read") {
           return read.status === "unauthorized"
             ? sendProblem(response, 401, "unauthorized")

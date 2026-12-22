@@ -30,6 +30,10 @@ import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import { reportServerError, requestIdOf, sendJson, sendProblem, type Route } from "../index.ts";
 
+import { notMadeReporter } from "./report.ts";
+
+export { notMadeReporter } from "./report.ts";
+
 /** The catalogue's words; csvHeader is checked to have one header per column. */
 export const MERLIN_LABELS: MerlinLabels = {
   csvHeader: merlinHr.csvHeader,
@@ -67,7 +71,11 @@ function route(id: string, read: MerlinRosterReader, answer: Answer): Route {
       const assignmentId = params?.assignmentId ?? "";
       if (!UUID.test(assignmentId)) return sendProblem(response, 404, "not_found");
       try {
-        const result = await read(token, assignmentId.toLowerCase());
+        const result = await read(
+          token,
+          assignmentId.toLowerCase(),
+          notMadeReporter(requestIdOf(response), contract.id),
+        );
         if (result.status !== "read") {
           return result.status === "unauthorized"
             ? sendProblem(response, 401, "unauthorized")

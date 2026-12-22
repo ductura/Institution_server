@@ -14,11 +14,13 @@
 // throws and the route answers 503, never a roster whose file is not the
 // submitted one.
 //
-// A submitted work without a PDF and DOCX (slides, a sheet, a text of a newer
-// version, an unreadable document) keeps its row: its two files are a notice
-// under a name that starts with the prefix of the labels (../files/notice.ts),
-// and the fingerprints are those of the notice, so they match the delivered
-// files.
+// A submitted work without a PDF and DOCX keeps its row: its two files are a
+// notice under a name that starts with the prefix of the labels
+// (../files/notice.ts), and the fingerprints are those of the notice, so they
+// match the delivered files. Slides and a sheet have none by their nature. A
+// text whose files could not be made is also told to the caller by a closed
+// reason, for the operator. A passing fault (./fault.ts) is neither: it is
+// thrown on, so the route answers 503 and no package keeps a notice for it.
 import type { ExportLabels } from "../../export/index.ts";
 import type { SubmittedWorkSource } from "../../../database/index.ts";
 import { compareHr, verifyVersionedDocumentSnapshot } from "../../../domain/index.ts";
@@ -32,6 +34,14 @@ import {
   type NoticeLabels,
   type WorkFiles,
 } from "../files/index.ts";
+
+import { isPassingFault } from "./fault.ts";
+
+/** Why the files of a submitted text could not be made; the only thing told about it. */
+export type NotMadeReason = "unsupported_version" | "unreadable_document" | "render_failed";
+
+/** Told once for every submitted text whose files could not be made. */
+export type NotMadeReport = (reason: NotMadeReason) => void;
 
 /** The words of the files the roster names. */
 export type RosterFileLabels = {
@@ -84,6 +94,7 @@ async function filesOf(
   student: SubmittedWorkSource,
   revision: number,
   labels: RosterFileLabels,
+  report: NotMadeReport,
 ): Promise<WorkFiles & { readonly prefix: string }> {
   const { work } = student;
   if (work === null || !work.submitted || work.revision !== revision) {
@@ -93,10 +104,17 @@ async function filesOf(
     ...(await renderNoticeFiles(kind, labels.notice)),
     prefix: labels.notice.fileNamePrefix,
   });
+  const notMade = (reason: NotMadeReason) => {
+    report(reason);
+    return notice("notMade");
+  };
   const verified = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(work.body));
-  if (!verified.ok) return notice(noticeKindOf(work.body));
+  if (!verified.ok) {
+    const kind = noticeKindOf(work.body);
+    return kind === "notMade" ? notMade("unreadable_document") : notice(kind);
+  }
   // The export does not write v5 yet (document-schema-v5.md §10): a notice, never cut down.
-  if (verified.document.schemaVersion === 5) return notice("newerText");
+  if (verified.document.schemaVersion === 5) return notMade("unsupported_version");
   const cover =
     student.givenName === null ? "" : `${student.givenName} ${student.familyName ?? ""}`;
   try {
@@ -106,9 +124,10 @@ async function filesOf(
       labels: labels.exportLabels,
     });
     return { ...files, prefix: "" };
-  } catch {
+  } catch (error) {
+    if (isPassingFault(error)) throw error;
     // A text the export cannot write must not take the other rows down.
-    return notice("unreadable");
+    return notMade("render_failed");
   }
 }
 
@@ -117,6 +136,7 @@ export async function buildMerlinRoster(
   submissions: readonly RosterSubmission[],
   students: readonly SubmittedWorkSource[],
   labels: RosterFileLabels,
+  report: NotMadeReport,
 ): Promise<MerlinRoster> {
   const byStudent = new Map(submissions.map((s) => [s.studentId, s]));
   if (byStudent.size !== submissions.length || byStudent.size !== students.length) {
@@ -157,7 +177,7 @@ export async function buildMerlinRoster(
       });
       continue;
     }
-    const rendered = await filesOf(student, submission.revision, labels);
+    const rendered = await filesOf(student, submission.revision, labels, report);
     const base = `${rendered.prefix}${baseOf(student)}`;
     const pdf = { name: `${base}.pdf`, bytes: rendered.pdf };
     const docx = { name: `${base}.docx`, bytes: rendered.docx };

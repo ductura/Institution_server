@@ -13,7 +13,7 @@
 // throws is recorded as failed with a closed code and reported; the same
 // request key builds it again.
 import type { MerlinPackages, MerlinPackageState } from "../../../database/index.ts";
-import type { MerlinLabels, MerlinRosterReader } from "../roster/index.ts";
+import type { MerlinLabels, MerlinRosterReader, NotMadeReport } from "../roster/index.ts";
 
 import { buildMerlinPackageZip } from "./zip.ts";
 
@@ -49,10 +49,11 @@ export function createMerlinPackageService(deps: MerlinPackageServiceDeps) {
     assignmentId: string,
     id: string,
     report: MerlinBuildReport,
+    reportNotMade: NotMadeReport,
   ): Promise<MerlinPackageAsk> {
     let code = "build_failed";
     try {
-      const read = await deps.roster(token, assignmentId);
+      const read = await deps.roster(token, assignmentId, reportNotMade);
       if (read.status === "unauthorized") return { status: "unauthorized" };
       if (read.status === "read") {
         const zip = buildMerlinPackageZip(read.roster, deps.labels);
@@ -85,11 +86,12 @@ export function createMerlinPackageService(deps: MerlinPackageServiceDeps) {
       assignmentId: string,
       requestKey: string,
       report: MerlinBuildReport,
+      reportNotMade: NotMadeReport,
     ): Promise<MerlinPackageAsk> {
       const asked = await packages.request(token, assignmentId, requestKey);
       if (asked.status !== "requested") return asked;
       if (!asked.claimed) return { status: "accepted", id: asked.id, state: asked.state };
-      return build(token, assignmentId, asked.id, report);
+      return build(token, assignmentId, asked.id, report, reportNotMade);
     },
     status: packages.status,
     download: packages.download,

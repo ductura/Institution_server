@@ -13,6 +13,7 @@ import { merlinHr } from "../../../../locales/index.ts";
 import type { SubmittedWorkSource } from "../../../database/index.ts";
 import { renderNoticeFiles, sha256Hex } from "../files/index.ts";
 
+import { isPassingFault } from "./fault.ts";
 import {
   buildMerlinRoster,
   createMerlinRosterReader,
@@ -23,6 +24,7 @@ import {
 } from "./index.ts";
 
 const LABELS: MerlinLabels = { ...merlinHr };
+const quiet = () => {};
 const MERLIN_CSV_HEADER = LABELS.csvHeader;
 const A = "00000000-0000-4000-8000-0000000000a1";
 const sid = (n: number) => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, "0")}`;
@@ -95,7 +97,7 @@ const SUBMISSIONS = [
 
 describe("buildMerlinRoster", () => {
   it("orders by surname in the Croatian alphabet, then given name; no name pair last", async () => {
-    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, LABELS);
+    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, LABELS, quiet);
     expect(rows.map((r) => [r.familyName, r.givenName])).toEqual([
       ["Cvitan", "Iva"],
       ["Čulić", "Ante"],
@@ -107,7 +109,7 @@ describe("buildMerlinRoster", () => {
   });
 
   it("gives a student without a submission empty names and fingerprints", async () => {
-    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, LABELS);
+    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, LABELS, quiet);
     expect(rows[0]).toEqual({
       familyName: "Cvitan",
       givenName: "Iva",
@@ -122,7 +124,7 @@ describe("buildMerlinRoster", () => {
   });
 
   it("names each file of the package and its fingerprint is of its bytes", async () => {
-    const { rows, files } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, LABELS);
+    const { rows, files } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, LABELS, quiet);
     const byName = new Map(files.map((f) => [f.name, f.bytes]));
     const named = rows.filter((r) => r.submitted);
     expect(files).toHaveLength(named.length * 2);
@@ -151,6 +153,7 @@ describe("buildMerlinRoster", () => {
       [submitted(1, 1), submitted(2, 1), submitted(3, 1)],
       twins,
       LABELS,
+      quiet,
     );
     expect(rows.map((r) => r.pdfName)).toEqual([
       "anic-demo-00000000.pdf",
@@ -161,7 +164,7 @@ describe("buildMerlinRoster", () => {
   });
 
   it("has only the columns of D-286 and the files: no summary, reason or criterion", async () => {
-    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, LABELS);
+    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, LABELS, quiet);
     for (const row of rows) {
       expect(Object.keys(row).sort()).toEqual(
         [
@@ -185,9 +188,18 @@ describe("buildMerlinRoster", () => {
     ["another submitted revision", [submitted(1, 5), ...SUBMISSIONS.slice(1)], STUDENTS],
     ["a submission without its document", [...SUBMISSIONS.slice(0, 5), submitted(6, 1)], STUDENTS],
   ])("throws on %s, never a partial roster", async (_, submissions, students) => {
-    await expect(buildMerlinRoster(submissions, students, LABELS)).rejects.toThrow();
+    await expect(buildMerlinRoster(submissions, students, LABELS, quiet)).rejects.toThrow();
   });
 });
+
+const withCode = (code: string) => Object.assign(new Error("izmišljeni kvar"), { code });
+const PASSING: [string, unknown][] = [
+  ["a lost database connection", withCode("08006")],
+  ["a reset connection", withCode("ECONNRESET")],
+  ["a timeout", new DOMException("isteklo", "TimeoutError")],
+  ["an aborted read", new DOMException("prekinuto", "AbortError")],
+  ["a fault wrapped in another error", new Error("izrada", { cause: withCode("ETIMEDOUT") })],
+];
 
 describe("a submitted work without a PDF and DOCX", () => {
   const textV5 = canonicalizeJcs({
@@ -201,14 +213,21 @@ describe("a submitted work without a PDF and DOCX", () => {
     );
 
   it.each([
-    ["slides", '{"documentKind":"slides","schemaVersion":1,"slides":[]}', "slides"],
-    ["a sheet", '{"kind":"spreadsheet","schemaVersion":1}', "sheet"],
-    ["a text of schema 5", textV5, "newerText"],
-    ["an invalid snapshot", '{"schemaVersion":1}', "unreadable"],
-    ["a body that is not JSON", "nije zapis", "unreadable"],
-    ["a JSON body that is not an object", "null", "unreadable"],
-  ] as const)("%s keeps its row, with a notice as its files", async (_, stored, kind) => {
-    const { rows, files } = await buildMerlinRoster(SUBMISSIONS, withBodies({ 0: stored }), LABELS);
+    ["slides", '{"documentKind":"slides","schemaVersion":1,"slides":[]}', "slides", []],
+    ["a sheet", '{"kind":"spreadsheet","schemaVersion":1}', "sheet", []],
+    ["a text of schema 5", textV5, "notMade", ["unsupported_version"]],
+    ["an invalid snapshot", '{"schemaVersion":1}', "notMade", ["unreadable_document"]],
+    ["a body that is not JSON", "nije zapis", "notMade", ["unreadable_document"]],
+    ["a JSON body that is not an object", "null", "notMade", ["unreadable_document"]],
+  ] as const)("%s keeps its row, with a notice as its files", async (_, stored, kind, reasons) => {
+    const told: string[] = [];
+    const { rows, files } = await buildMerlinRoster(
+      SUBMISSIONS,
+      withBodies({ 0: stored }),
+      LABELS,
+      (reason) => told.push(reason),
+    );
+    expect(told).toEqual(reasons);
     const row = rows.find((r) => r.familyName === "Šimić")!;
     expect(row).toMatchObject({
       submitted: true,
@@ -223,19 +242,23 @@ describe("a submitted work without a PDF and DOCX", () => {
     expect(sha256Hex(bytesOf(row.docxName))).toBe(row.docxSha256);
     // The DOCX parts are stored, so the text of the notice is readable in its bytes.
     const text = Buffer.from(bytesOf(row.docxName)).toString("utf8");
-    const said = [LABELS.notice.notTheWork, LABELS.notice.kinds[kind], LABELS.notice.whereToRead];
+    const { notTheWork, kinds, notMade, whereToRead } = LABELS.notice;
+    const said = [notTheWork, ...(kind === "notMade" ? [notMade] : [kinds[kind], whereToRead])];
     const places = said.map((sentence) => text.indexOf(sentence));
     expect(places[0]).toBeGreaterThan(-1);
     expect(places).toEqual([...places].sort((a, b) => a - b));
     expect(text).not.toMatch(/Šimić|Ana/u);
+    // Only slides and a sheet are named as a kind of work.
+    expect(text.includes("Vrsta rada")).toBe(kind !== "notMade");
   });
 
   it("leaves every other row and file byte for byte the same", async () => {
-    const before = await buildMerlinRoster(SUBMISSIONS, STUDENTS, LABELS);
+    const before = await buildMerlinRoster(SUBMISSIONS, STUDENTS, LABELS, quiet);
     const mixed = await buildMerlinRoster(
       SUBMISSIONS,
       withBodies({ 0: '{"documentKind":"slides"}', 4: '{"kind":"spreadsheet"}' }),
       LABELS,
+      quiet,
     );
     expect(mixed.studentIds).toEqual(before.studentIds);
     const changed = new Set(["Šimić", "Sarić"]);
@@ -255,23 +278,63 @@ describe("a submitted work without a PDF and DOCX", () => {
     }
   });
 
-  it("gives a notice for a text the export fails to write", async () => {
-    const failing = {
-      ...LABELS,
-      get exportLabels(): MerlinLabels["exportLabels"] {
-        throw new Error("export failed");
-      },
-    };
-    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, failing);
+  const failingWith = (error: unknown) => ({
+    ...LABELS,
+    get exportLabels(): MerlinLabels["exportLabels"] {
+      throw error;
+    },
+  });
+
+  it("gives the could-not-be-made notice for a text the export fails to write", async () => {
+    const told: string[] = [];
+    const { rows, files } = await buildMerlinRoster(
+      SUBMISSIONS,
+      STUDENTS,
+      failingWith(new TypeError("export failed")),
+      (reason) => told.push(reason),
+    );
     const names = rows.flatMap((r) => (r.pdfName === null ? [] : [r.pdfName]));
     expect(names).toHaveLength(4);
     expect(names.every((name) => name.startsWith("nema-datoteke-"))).toBe(true);
+    expect(told).toEqual(Array(4).fill("render_failed"));
+    const notice = await renderNoticeFiles("notMade", LABELS.notice);
+    for (const file of files.filter((f) => f.name.endsWith(".docx"))) {
+      expect(Buffer.from(file.bytes).equals(Buffer.from(notice.docx))).toBe(true);
+    }
+  });
+
+  it.each(PASSING)("throws %s on, never a notice and never a report", async (_, error) => {
+    const told: string[] = [];
+    const built = buildMerlinRoster(SUBMISSIONS, STUDENTS, failingWith(error), (reason) =>
+      told.push(reason),
+    );
+    await expect(built).rejects.toBe(error);
+    expect(told).toEqual([]);
+  });
+});
+
+describe("isPassingFault", () => {
+  it.each(PASSING)("is true for %s", (_, error) => {
+    expect(isPassingFault(error)).toBe(true);
+  });
+
+  const endless = new Error("krug");
+  endless.cause = endless;
+  it.each([
+    ["an error of the export", new TypeError("export failed")],
+    ["a refused argument", withCode("ERR_INVALID_ARG_TYPE")],
+    ["compressed data that is not valid", withCode("Z_DATA_ERROR")],
+    ["an error that is its own cause", endless],
+    ["a thrown word", "greska"],
+    ["nothing", undefined],
+  ])("is false for %s", (_, error) => {
+    expect(isPassingFault(error)).toBe(false);
   });
 });
 
 describe("merlinRosterCsv", () => {
   it("has the same rows and columns as the JSON, with a Croatian header", async () => {
-    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, LABELS);
+    const { rows } = await buildMerlinRoster(SUBMISSIONS, STUDENTS, LABELS, quiet);
     const csv = merlinRosterCsv(rows, LABELS);
     expect(csv.startsWith("﻿")).toBe(true);
     expect(csv.endsWith("\r\n")).toBe(true);
@@ -346,7 +409,7 @@ describe("createMerlinRosterReader", () => {
 
   it("answers the rows and only the caller's own extension reasons", async () => {
     const { read } = deps();
-    const result = await read("izmisljeni-token", A);
+    const result = await read("izmisljeni-token", A, quiet);
     if (result.status !== "read") throw new Error(result.status);
     expect(result.roster.rows).toHaveLength(6);
     expect(result.extensionReasons).toEqual([
@@ -358,9 +421,9 @@ describe("createMerlinRosterReader", () => {
     const { read, calls } = deps({
       extensions: async () => ({ status: "not_found" }),
     });
-    expect(await read("izmisljeni-token", A)).toEqual({ status: "not_found" });
+    expect(await read("izmisljeni-token", A, quiet)).toEqual({ status: "not_found" });
     const second = deps({ extensions: async () => ({ status: "unauthorized" }) });
-    expect(await second.read("izmisljeni-token", A)).toEqual({ status: "unauthorized" });
+    expect(await second.read("izmisljeni-token", A, quiet)).toEqual({ status: "unauthorized" });
     expect(calls).toEqual([]);
     expect(second.calls).toEqual([]);
   });
@@ -369,6 +432,6 @@ describe("createMerlinRosterReader", () => {
     const { read } = deps({
       submissions: async () => ({ status: "unavailable", reason: "rows_malformed" }),
     });
-    await expect(read("izmisljeni-token", A)).rejects.toThrow();
+    await expect(read("izmisljeni-token", A, quiet)).rejects.toThrow();
   });
 });

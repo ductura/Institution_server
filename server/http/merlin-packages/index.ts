@@ -31,7 +31,7 @@ import {
   type MerlinPackageService,
 } from "../../downloads/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
-import { MERLIN_LABELS } from "../merlin-roster/index.ts";
+import { MERLIN_LABELS, notMadeReporter } from "../merlin-roster/index.ts";
 
 import {
   parseJson,
@@ -105,8 +105,12 @@ function askRoute(service: MerlinPackageService): Route {
       if (!UUID.test(assignmentId)) return sendProblem(response, 404, "not_found");
       const { requestKey } = json.value as { requestKey: string };
       try {
-        const result = await service.request(token, assignmentId.toLowerCase(), requestKey, (e) =>
-          reportServerError("route", e, requestIdOf(response), contract.id),
+        const result = await service.request(
+          token,
+          assignmentId.toLowerCase(),
+          requestKey,
+          (e) => reportServerError("route", e, requestIdOf(response), contract.id),
+          notMadeReporter(requestIdOf(response), contract.id),
         );
         if (result.status === "invalid_input") return sendProblem(response, 422, "invalid_input");
         if (result.status !== "accepted") {

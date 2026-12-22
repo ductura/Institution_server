@@ -397,8 +397,8 @@ describe("teacher.submissions-bulk-link.post and teacher.submissions-bulk.get", 
     let teaching = true;
     const host = await start({
       ...deps,
-      roster: async (token, assignmentId) =>
-        teaching ? deps.roster(token, assignmentId) : { status: "not_found" },
+      roster: async (token, assignmentId, report) =>
+        teaching ? deps.roster(token, assignmentId, report) : { status: "not_found" },
     });
     const link = await linkFor(host, "pdf");
     teaching = false;

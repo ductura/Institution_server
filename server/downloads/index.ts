@@ -64,6 +64,8 @@ export {
   type MerlinRosterRead,
   type MerlinRosterReader,
   type MerlinRosterRow,
+  type NotMadeReason,
+  type NotMadeReport,
 } from "./merlin/roster/index.ts";
 export {
   buildMerlinPackageZip,

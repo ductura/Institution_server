@@ -39,9 +39,8 @@ export const merlinHr = {
     kinds: {
       slides: "Vrsta rada: prezentacija.",
       sheet: "Vrsta rada: proračunska tablica.",
-      newerText: "Vrsta rada: tekst u novijoj verziji zapisa.",
-      unreadable: "Vrsta rada: dokument koji nije moguće pretvoriti u datoteku.",
     },
+    notMade: "Datoteku nije bilo moguće izraditi. Javite se podršci.",
     whereToRead: "Predani rad čita se u Ducturi, u popisu predanih radova ovog zadatka.",
   },
 } as const;

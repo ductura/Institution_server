@@ -5,12 +5,13 @@
 // the contract does not accept. All values are invented.
 import { readFileSync } from "node:fs";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   merlinRosterCsv,
   type MerlinRosterRead,
   type MerlinRosterRow,
+  type NotMadeReport,
 } from "../../downloads/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
 
@@ -41,7 +42,9 @@ const COOKIE = JSON_VECTORS[0]!.request.headers!;
 
 let running: Running | undefined;
 const calls: unknown[][] = [];
-let read: () => Promise<MerlinRosterRead> = async () => ({ status: "not_found" });
+let read: (report: NotMadeReport) => Promise<MerlinRosterRead> = async () => ({
+  status: "not_found",
+});
 
 async function start(): Promise<string> {
   running = await startServer({
@@ -49,7 +52,7 @@ async function start(): Promise<string> {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createMerlinRosterRoutes(async (...args) => (calls.push(args), read())),
+    routes: createMerlinRosterRoutes(async (...args) => (calls.push(args), read(args[2]))),
   });
   return `http://127.0.0.1:${running.port}/api/v1/teacher/assignments`;
 }
@@ -100,7 +103,7 @@ describe("teacher.merlin-roster.get", () => {
     const base = await start();
     await fetch(`${base}/${A.toUpperCase()}/merlin/roster`, { headers: COOKIE });
     await fetch(`${base}/nije-uuid/merlin/roster`, { headers: COOKIE });
-    expect(calls).toEqual([[expect.any(String), A]]);
+    expect(calls).toEqual([[expect.any(String), A, expect.any(Function)]]);
   });
 
   it("a row outside the contract is 503, never a partial roster", async () => {
@@ -117,6 +120,38 @@ describe("teacher.merlin-roster.get", () => {
     const got = await fetch(`${base}/${A}/merlin/roster`, { headers: COOKIE });
     expect(got.status).toBe(503);
   });
+});
+
+describe("the operator's line for a work whose files could not be made", () => {
+  it.each([
+    ["roster", "teacher.merlin-roster.get", JSON_VECTORS],
+    ["csv", "teacher.merlin-roster-csv.get", CSV_VECTORS],
+  ])(
+    "%s: the reason and the request id, nothing of the student or the work",
+    async (path, id, vectors) => {
+      const answer = readFor(vectors[0]!, ROSTER);
+      read = async (report) => (report("unreadable_document"), answer());
+      const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+      try {
+        const got = await fetch(`${await start()}/${A}/merlin/${path}`, { headers: COOKIE });
+        expect(got.status).toBe(200);
+        const lines = errors.mock.calls
+          .map(([line]) => JSON.parse(String(line)) as Record<string, unknown>)
+          .filter((line) => line["event"] === "work_file_not_made");
+        expect(lines).toEqual([
+          {
+            level: "error",
+            event: "work_file_not_made",
+            reason: "unreadable_document",
+            requestId: got.headers.get("x-request-id"),
+            route: id,
+          },
+        ]);
+      } finally {
+        errors.mockRestore();
+      }
+    },
+  );
 });
 
 describe("teacher.merlin-roster-csv.get", () => {

@@ -20,7 +20,8 @@ import {
   merlinRosterCsv,
   type MerlinLabels,
   type MerlinRoster,
-  type MerlinRosterRead,
+  type MerlinRosterReader,
+  type NotMadeReport,
 } from "../roster/index.ts";
 
 import {
@@ -68,7 +69,10 @@ const submission = (n: number, revision: number | null) => ({
   afterDeadline: revision === null ? null : false,
 });
 
-async function roster(): Promise<MerlinRoster> {
+async function roster(
+  labels: MerlinLabels = LABELS,
+  report: NotMadeReport = () => {},
+): Promise<MerlinRoster> {
   return buildMerlinRoster(
     [submission(1, 4), submission(2, null), submission(3, 2)],
     [
@@ -76,8 +80,24 @@ async function roster(): Promise<MerlinRoster> {
       student(2, "Babić", "Dora", null),
       student(3, "Anić", "Demo", 2),
     ],
-    LABELS,
+    labels,
+    report,
   );
+}
+
+/** Labels whose first reads during a build throw `error`, as an export that fails would. */
+function failing(error: unknown, times: number): MerlinLabels {
+  let left = times;
+  return {
+    ...LABELS,
+    get exportLabels() {
+      if (left > 0) {
+        left -= 1;
+        throw error;
+      }
+      return LABELS.exportLabels;
+    },
+  };
 }
 
 /** The entries of a ZIP of stored entries, in order. */
@@ -171,11 +191,10 @@ describe("buildMerlinPackageZip", () => {
 
 type Packages = MerlinPackageServiceDeps["packages"];
 
-function service(
-  over: { packages?: Partial<Packages>; roster?: () => Promise<MerlinRosterRead> } = {},
-) {
+function service(over: { packages?: Partial<Packages>; roster?: MerlinRosterReader } = {}) {
   const calls: string[] = [];
   const reported: unknown[] = [];
+  const notMade: string[] = [];
   const stored: { bytes: Uint8Array; sha256: string; studentIds: readonly string[] }[] = [];
   const packages: Packages = {
     request: async () => (
@@ -223,8 +242,15 @@ function service(
       )),
     labels: LABELS,
   });
-  const ask = () => s.request(TOKEN, A, KEY, (error) => reported.push(error));
-  return { s: { request: ask }, calls, reported, stored };
+  const ask = () =>
+    s.request(
+      TOKEN,
+      A,
+      KEY,
+      (error) => reported.push(error),
+      (reason) => notMade.push(reason),
+    );
+  return { s: { request: ask }, calls, reported, notMade, stored };
 }
 
 describe("createMerlinPackageService", () => {
@@ -264,6 +290,42 @@ describe("createMerlinPackageService", () => {
     expect(await s.request()).toEqual({ status: "accepted", id: P, state: "failed" });
     expect(calls).toEqual(["request", "fail:build_failed"]);
     expect(reported).toEqual([boom]);
+  });
+
+  const readWith =
+    (labels: MerlinLabels): MerlinRosterReader =>
+    async (_token, _assignment, report) => ({
+      status: "read",
+      roster: await roster(labels, report),
+      extensionReasons: [],
+    });
+
+  it("stores nothing when a passing fault stops the build, and the same key builds it again", async () => {
+    const fault = Object.assign(new Error("izmisljeni kvar"), { code: "ECONNRESET" });
+    const { s, calls, reported, notMade, stored } = service({
+      roster: readWith(failing(fault, 1)),
+    });
+    expect(await s.request()).toEqual({ status: "accepted", id: P, state: "failed" });
+    expect(calls).toEqual(["request", "fail:build_failed"]);
+    expect(reported).toEqual([fault]);
+    expect(stored).toEqual([]);
+
+    expect(await s.request()).toEqual({ status: "accepted", id: P, state: "ready" });
+    expect(calls.slice(2)).toEqual(["request", "complete"]);
+    expect(readZip(stored[0]!.bytes).some((e) => e.name.startsWith("nema-datoteke-"))).toBe(false);
+    expect(notMade).toEqual([]);
+  });
+
+  it("stores the package with a notice for a work that can never be made, and says why", async () => {
+    const { s, calls, reported, notMade, stored } = service({
+      roster: readWith(failing(new TypeError("izmisljena greska"), 1)),
+    });
+    expect(await s.request()).toEqual({ status: "accepted", id: P, state: "ready" });
+    expect(calls).toEqual(["request", "complete"]);
+    const names = readZip(stored[0]!.bytes).map((e) => e.name);
+    expect(names.filter((name) => name.startsWith("nema-datoteke-"))).toHaveLength(2);
+    expect(notMade).toEqual(["render_failed"]);
+    expect(reported).toEqual([]);
   });
 
   it("records a roster the database refused as failed", async () => {

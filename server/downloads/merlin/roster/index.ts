@@ -12,5 +12,7 @@ export {
   type MerlinFile,
   type MerlinRoster,
   type MerlinRosterRow,
+  type NotMadeReason,
+  type NotMadeReport,
   type RosterSubmission,
 } from "./roster.ts";

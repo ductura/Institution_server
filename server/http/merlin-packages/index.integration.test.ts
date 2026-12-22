@@ -25,6 +25,7 @@ import {
   type MerlinPackageService,
   type MerlinPackageServiceDeps,
   type MerlinRosterDeps,
+  type NotMadeReport,
   type MerlinRosterRead,
 } from "../../downloads/index.ts";
 import { SECOND_FACTOR_VECTOR } from "../../contracts/index.ts";
@@ -326,7 +327,8 @@ describe("the whole way over the real service", () => {
     }),
     labels: MERLIN_LABELS,
   });
-  const rosterRead = () => rosterReader("izmisljeni-token-nastavnika-000000000000001", A);
+  const rosterRead = (report: NotMadeReport = () => {}) =>
+    rosterReader("izmisljeni-token-nastavnika-000000000000001", A, report);
 
   it("asks once per key, names the ZIP's fingerprint, hands out the same bytes and expires after 24 hours", async () => {
     const clock = { now: Date.parse("2026-11-21T09:15:00.000Z") };
@@ -335,10 +337,10 @@ describe("the whole way over the real service", () => {
     const base = await start(
       createMerlinPackageService({
         packages: memory.packages,
-        roster: async (token) => {
+        roster: async (token, _assignment, report) => {
           expect(token).toBe("izmisljeni-token-nastavnika-000000000000001");
           built += 1;
-          return rosterRead();
+          return rosterRead(report);
         },
         labels: MERLIN_LABELS,
       }),

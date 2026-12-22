@@ -13,7 +13,7 @@ import type {
 } from "../../../database/index.ts";
 
 import type { MerlinLabels } from "./csv.ts";
-import { buildMerlinRoster, type MerlinRoster } from "./roster.ts";
+import { buildMerlinRoster, type MerlinRoster, type NotMadeReport } from "./roster.ts";
 
 export type MerlinExtensionReason = {
   /** Null: the extension was recorded for every student of the assignment. */
@@ -38,11 +38,16 @@ export type MerlinRosterDeps = {
   readonly labels: MerlinLabels;
 };
 
-export type MerlinRosterReader = (token: string, assignmentId: string) => Promise<MerlinRosterRead>;
+/** `report` is told of every submitted text whose files could not be made. */
+export type MerlinRosterReader = (
+  token: string,
+  assignmentId: string,
+  report: NotMadeReport,
+) => Promise<MerlinRosterRead>;
 
 /** `assignmentId` is a lowercase UUID; anything that is not an answer throws. */
 export function createMerlinRosterReader(deps: MerlinRosterDeps): MerlinRosterReader {
-  return async (token, assignmentId) => {
+  return async (token, assignmentId, report) => {
     const extensions = await deps.extensions(token, assignmentId);
     if (extensions.status !== "read") return { status: extensions.status };
     const submissions = await deps.submissions(token, [assignmentId]);
@@ -54,6 +59,7 @@ export function createMerlinRosterReader(deps: MerlinRosterDeps): MerlinRosterRe
       submissions.submissions.get(assignmentId) ?? [],
       works.students,
       deps.labels,
+      report,
     );
     const extensionReasons = extensions.extensions.flatMap((e) =>
       e.reasonId === null ? [] : [{ studentId: e.studentId, dueAt: e.dueAt, reasonId: e.reasonId }],
