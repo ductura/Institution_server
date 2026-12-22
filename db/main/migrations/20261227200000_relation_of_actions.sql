@@ -11,7 +11,8 @@
 --   app.isvu_grade_export_preview    the grades of one assignment, by the works
 --   institution.addin_link_open      the relation in which a link was made is
 --       still open; the code, the token and the current link ask it. A new link
---       needs an open relation; disconnecting one's own link does not.
+--       needs an open relation; reading one's own records and disconnecting
+--       one's own link do not.
 --
 -- A work outside the relation is not found (ZD404), as an unknown one. Same
 -- signatures, owners and grants of what was there.
@@ -71,7 +72,10 @@ BEGIN
   IF v_institution IS DISTINCT FROM v_actor.institution_id THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
-  -- The caller's own rows, held until the attempt is written, then the work.
+  -- The assignment first, as every action that locks it before the caller's
+  -- rows does; the attempt below refers to it. Then the caller's own rows, held
+  -- until the attempt is written, and the work.
+  PERFORM 1 FROM institution.assignment a WHERE a.id = p_assignment_id FOR KEY SHARE;
   IF NOT institution.lock_assignment_teacher(p_assignment_id) THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
@@ -122,9 +126,12 @@ BEGIN
   END IF;
   PERFORM institution.work_team_lock(p_assignment_id);
   -- After the wait: the caller's role and membership as they are now, held until
-  -- the change is written, and then the works of the team and of the student.
-  IF NOT institution.lock_assignment_teacher(p_assignment_id)
-     OR NOT institution.actor_team_work(p_assignment_id, p_team_id)
+  -- the change is written. Then, in a statement of its own that sees what the
+  -- lock waited for, the works of the team and of the student.
+  IF NOT institution.lock_assignment_teacher(p_assignment_id) THEN
+    RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
+  END IF;
+  IF NOT institution.actor_team_work(p_assignment_id, p_team_id)
      OR (p_action = 'add' AND NOT institution.actor_student_work(p_assignment_id, p_student_id)) THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
@@ -191,11 +198,13 @@ BEGIN
     IF v_practice THEN
       RETURN jsonb_build_object('outcome', 'practice_assignment');
     END IF;
-    -- The grades of an assignment: every named student of the course by their work.
-    IF EXISTS (SELECT 1 FROM institution.course_member m
-                WHERE m.course_id = p_course_id AND m.institution_id = v_actor.institution_id
-                  AND m.user_id = ANY (p_student_ids) AND m.role = 'student' AND m.member_to IS NULL
-                  AND NOT institution.actor_student_work(p_assignment_id, m.user_id)) THEN
+    -- The grades of an assignment: every named student of the course by their
+    -- work, and the caller's relation in the same statement.
+    IF institution.actor_assignment_role(p_assignment_id) IS DISTINCT FROM 'teacher'
+       OR EXISTS (SELECT 1 FROM institution.course_member m
+                   WHERE m.course_id = p_course_id AND m.institution_id = v_actor.institution_id
+                     AND m.user_id = ANY (p_student_ids) AND m.role = 'student' AND m.member_to IS NULL
+                     AND NOT institution.actor_student_work(p_assignment_id, m.user_id)) THEN
       RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
     END IF;
   END IF;
@@ -247,23 +256,6 @@ $$;
 REVOKE ALL ON FUNCTION institution.addin_link_open(institution.addin_link) FROM PUBLIC;
 
 -- As 20261221790000.
-CREATE OR REPLACE FUNCTION institution.addin_is_student(p_assignment_id uuid, p_student_id uuid)
-RETURNS boolean
-LANGUAGE sql STABLE SET search_path = ''
-AS $$
-  SELECT EXISTS (
-    SELECT 1 FROM institution.assignment s
-     WHERE s.id = p_assignment_id
-       AND (EXISTS (SELECT 1 FROM institution.course_member m
-                     WHERE m.course_id = s.course_id AND m.institution_id = s.institution_id
-                       AND m.user_id = p_student_id AND m.role = 'student'
-                       AND m.member_to IS NULL)
-            OR EXISTS (SELECT 1 FROM institution.mentorship t
-                        WHERE t.id = s.mentorship_id AND t.institution_id = s.institution_id
-                          AND t.student_id = p_student_id AND t.ended_at IS NULL)))
-$$;
-
--- As 20261221790000.
 CREATE OR REPLACE FUNCTION app.addin_link_create(p_assignment_id uuid, p_code_hash text)
 RETURNS TABLE (link_id uuid, state text, source text, code_expires_at timestamptz, created_at timestamptz,
                paired_at timestamptz, revoked_at timestamptz)
@@ -275,6 +267,14 @@ DECLARE
   v_new institution.addin_link;
 BEGIN
   SELECT * INTO v_actor FROM institution.addin_work_actor(p_assignment_id);
+  -- A link made now needs a relation that is open now.
+  v_new.institution_id := v_actor.institution_id;
+  v_new.assignment_id := p_assignment_id;
+  v_new.student_id := v_actor.user_id;
+  v_new.created_at := pg_catalog.statement_timestamp();
+  IF NOT institution.addin_link_open(v_new) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
   IF p_code_hash IS NULL OR p_code_hash !~ '^[0-9a-f]{64}$' THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
@@ -315,31 +315,6 @@ BEGIN
      WHERE l.institution_id = v_actor.institution_id AND l.assignment_id = p_assignment_id
        AND l.student_id = v_actor.user_id AND l.revoked_at IS NULL
        AND institution.addin_link_open(l);
-END
-$$;
-
--- As 20261221790000.
-CREATE OR REPLACE FUNCTION app.addin_link_revoke(p_assignment_id uuid)
-RETURNS TABLE (link_id uuid, state text, source text, code_expires_at timestamptz, created_at timestamptz,
-               paired_at timestamptz, revoked_at timestamptz)
-LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
-AS $$
-DECLARE
-  v_actor record;
-  v_link institution.addin_link;
-BEGIN
-  -- The student's own link, also after the relation ended.
-  SELECT * INTO v_actor FROM institution.require_actor();
-  UPDATE institution.addin_link l SET revoked_at = pg_catalog.statement_timestamp()
-   WHERE l.institution_id = v_actor.institution_id AND l.assignment_id = p_assignment_id
-     AND l.student_id = v_actor.user_id AND l.revoked_at IS NULL
-  RETURNING * INTO v_link;
-  IF v_link.id IS NULL THEN
-    PERFORM institution.addin_work_actor(p_assignment_id);
-    RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
-  END IF;
-  RETURN QUERY SELECT v_link.id, institution.addin_link_state(v_link), v_link.source, v_link.code_expires_at,
-                      v_link.created_at, v_link.paired_at, v_link.revoked_at;
 END
 $$;
 
@@ -598,21 +573,6 @@ BEGIN
 END
 $$;
 
-CREATE OR REPLACE FUNCTION institution.addin_is_student(p_assignment_id uuid, p_student_id uuid)
-RETURNS boolean
-LANGUAGE sql STABLE SET search_path = ''
-AS $$
-  SELECT EXISTS (
-    SELECT 1 FROM institution.assignment s
-     WHERE s.id = p_assignment_id
-       AND (EXISTS (SELECT 1 FROM institution.course_member m
-                     WHERE m.course_id = s.course_id AND m.institution_id = s.institution_id
-                       AND m.user_id = p_student_id AND m.role = 'student')
-            OR EXISTS (SELECT 1 FROM institution.mentorship t
-                        WHERE t.id = s.mentorship_id AND t.institution_id = s.institution_id
-                          AND t.student_id = p_student_id)))
-$$;
-
 CREATE OR REPLACE FUNCTION app.addin_link_create(p_assignment_id uuid, p_code_hash text)
 RETURNS TABLE (link_id uuid, state text, source text, code_expires_at timestamptz, created_at timestamptz,
                paired_at timestamptz, revoked_at timestamptz)
@@ -661,28 +621,6 @@ BEGIN
       FROM institution.addin_link l
      WHERE l.institution_id = v_actor.institution_id AND l.assignment_id = p_assignment_id
        AND l.student_id = v_actor.user_id AND l.revoked_at IS NULL;
-END
-$$;
-
-CREATE OR REPLACE FUNCTION app.addin_link_revoke(p_assignment_id uuid)
-RETURNS TABLE (link_id uuid, state text, source text, code_expires_at timestamptz, created_at timestamptz,
-               paired_at timestamptz, revoked_at timestamptz)
-LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
-AS $$
-DECLARE
-  v_actor record;
-  v_link institution.addin_link;
-BEGIN
-  SELECT * INTO v_actor FROM institution.addin_work_actor(p_assignment_id);
-  UPDATE institution.addin_link l SET revoked_at = pg_catalog.statement_timestamp()
-   WHERE l.institution_id = v_actor.institution_id AND l.assignment_id = p_assignment_id
-     AND l.student_id = v_actor.user_id AND l.revoked_at IS NULL
-  RETURNING * INTO v_link;
-  IF v_link.id IS NULL THEN
-    RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
-  END IF;
-  RETURN QUERY SELECT v_link.id, institution.addin_link_state(v_link), v_link.source, v_link.code_expires_at,
-                      v_link.created_at, v_link.paired_at, v_link.revoked_at;
 END
 $$;
 
