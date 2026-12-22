@@ -28,6 +28,7 @@ import {
   NO_SECOND_FACTOR,
   type OperatorList,
   operatorPolicyLayer,
+  type RefusalRedirect,
   type SecondFactor,
 } from "./operator-policy-layer.ts";
 import { defaultRateLimiter, type RateLimitLog, rateLimitLayer } from "./rate-limit-layer.ts";
@@ -190,6 +191,8 @@ export function createLayers(options: {
   readonly secondFactor?: SecondFactor;
   readonly operators?: OperatorList;
   readonly operatorDenialLog?: OperatorDenialLog;
+  /** Where a browser navigation refused in step 8 is sent instead; default: nowhere. */
+  readonly operatorRefusalRedirect?: RefusalRedirect;
   /** The log writer step 5 records traffic with; without it nothing is recorded. */
   readonly trafficLog?: LogWriter;
 }): Layers {
@@ -222,6 +225,7 @@ export function createLayers(options: {
       reportServerError,
       denials,
       options.operators ?? NO_OPERATORS,
+      options.operatorRefusalRedirect,
     ),
   });
 }

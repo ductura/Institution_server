@@ -34,7 +34,13 @@ export type WorkReadPath = {
 
 export type NotAPersonRead = {
   fn: string;
-  why: "owner_only" | "write" | "no_content";
+  /**
+   * operator_exit (PRAVO-IZVOZ-USTANOVA, M10.6-P02): the platform operator's
+   * export of all data of an institution on its written request (D-274 MQ12),
+   * no read of a work by a person; whether it belongs in the student's access
+   * log is open for the owner (PR #1530).
+   */
+  why: "owner_only" | "write" | "no_content" | "operator_exit";
   note: string;
   callers: readonly string[];
 };
@@ -198,6 +204,15 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     // up to its throughSeq; the read writes the 'declaration' access-log row.
     callers: ["server/database/teacher-declaration/conversation.ts"],
   },
+  {
+    fn: "app.teacher_declaration_reflection",
+    returns: "content",
+    surfaces: ["declaration"],
+    proof: "db/main/tests/413-declaration-always-reflection.sql",
+    // AI-IZJAVA-UVIJEK-SRV: the student's optional reflection bound with the declaration, read in
+    // the same transaction as app.teacher_declaration; the read writes the 'declaration' row.
+    callers: ["server/database/teacher-declaration/index.ts"],
+  },
 ];
 
 export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
@@ -234,7 +249,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
     fn: "declaration.submission_gate",
     why: "owner_only",
-    note: "PIL-K-IZJAVA-SRV: whether the owner's own declaration is confirmed for the revision they submit; one word, never text",
+    note: "PIL-K-IZJAVA-SRV: whether the owner's own declaration is confirmed for the revision they submit; one word, never text; since AI-IZJAVA-UVIJEK-SRV only through submission_gate_for_form",
+    callers: [],
+  },
+  {
+    fn: "declaration.submission_gate_for_form",
+    why: "owner_only",
+    note: "AI-IZJAVA-UVIJEK-SRV: submission_gate, after marking the declaration required where the institution has a published form; one word, never text",
     callers: ["server/database/declaration/index.ts"],
   },
   {
@@ -291,7 +312,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
     fn: "declaration.save_statement_explained",
     why: "write",
-    note: "the student saves their own declaration, answer and explanation of a mismatch with the record",
+    note: "the student saves their own declaration, answer and explanation of a mismatch with the record; since AI-IZJAVA-UVIJEK-SRV only through save_statement_reflected",
+    callers: [],
+  },
+  {
+    fn: "declaration.save_statement_reflected",
+    why: "write",
+    note: "AI-IZJAVA-UVIJEK-SRV: the student saves their own declaration, answer, explanation and optional reflection",
     callers: ["server/database/statement/index.ts"],
   },
   // NF-S-TIM-DOK-SRV-2: the record of a team's shared document (20261223380000).
@@ -393,5 +420,17 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     why: "no_content",
     note: "SRV-IZJAVA-AI-UNBOUND: the ids and record hashes of the student's transfer records that no segment with a receipt names, never a text; read in the same transaction as app.teacher_declaration, whose read writes the 'declaration' access-log row",
     callers: ["server/database/teacher-declaration/index.ts"],
+  },
+  {
+    fn: "app.institution_exit_sources",
+    why: "no_content",
+    note: "PRAVO-IZVOZ-USTANOVA: the constant list of the source tables of an institution's exit with their data class, never a row",
+    callers: ["server/database/institution-exit/index.ts"],
+  },
+  {
+    fn: "app.operator_institution_exit_rows",
+    why: "operator_exit",
+    note: "PRAVO-IZVOZ-USTANOVA (M10.6-P02, owner decision Ductus#2071 c.7641121757): the platform operator's reader of every row of one institution, only while its exit runs, only behind step 8; the rows go into the package handed to the institution itself, never to a teacher, a mentor or another student. No access-log row: whether the exit counts as an opening of each work (PRODUCT §5 rule 17) is open for the owner",
+    callers: ["server/database/institution-exit/index.ts"],
   },
 ];

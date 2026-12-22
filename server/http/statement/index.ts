@@ -34,7 +34,7 @@ import { withoutRecorded } from "./v1-view.ts";
 
 export type { StatementPort } from "../../database/index.ts";
 export { withoutRecorded } from "./v1-view.ts";
-export { createFormReader, DECLARATION_FORMS_ROOT } from "./form.ts";
+export { createFormPublished, createFormReader, DECLARATION_FORMS_ROOT } from "./form.ts";
 
 const BODY_TIMEOUT_MS = 5_000;
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu;
@@ -156,21 +156,28 @@ export function createStatementRoutes(port: StatementPort): Route[] {
               let declaration: unknown = json.value;
               let questionAnswer: unknown;
               let mismatchExplanation: unknown;
+              let reflection: unknown;
               if (isRecord(json.value)) {
                 // F4-PRE-R02-SRV2: the explanation exists on v2 and v3 only; on
-                // v1 it stays in the closed body, an unknown key (422).
+                // v1 it stays in the closed body, an unknown key (422). The
+                // reflection (AI-IZJAVA-UVIJEK-SRV) likewise.
                 if (id === SAVE) ({ questionAnswer, ...declaration } = json.value);
-                else ({ questionAnswer, mismatchExplanation, ...declaration } = json.value);
+                else
+                  ({ questionAnswer, mismatchExplanation, reflection, ...declaration } =
+                    json.value);
               }
               const parsed = parseDeclarationPutBody(declaration);
               const answer = parseDeclarationQuestionAnswer(questionAnswer);
               const explanation = parseDeclarationMismatchExplanation(mismatchExplanation);
+              // The same text rule as the explanation: null, or 1 to 2000 code points.
+              const reflected = parseDeclarationMismatchExplanation(reflection);
               // A v1 body attaches no conversation; a v2 one sends them to the
               // save RPC, which checks each against the student's own.
               if (
                 !parsed.ok ||
                 !answer.ok ||
                 !explanation.ok ||
+                !reflected.ok ||
                 (id === SAVE && parsed.body.ai.attachments.length !== 0)
               ) {
                 return sendProblem(response, 422, "invalid_input");
@@ -183,6 +190,7 @@ export function createStatementRoutes(port: StatementPort): Route[] {
                 body: parsed.body,
                 answer: answer.answer,
                 explanation: explanation.explanation,
+                reflection: reflected.explanation,
               };
             } else {
               const checked = checkExternalAttachmentBytes(format ?? "", raw.bytes);

@@ -67,6 +67,10 @@ SELECT is_empty(
 -- institution.institution_role asks the predicate, or is on this list:
 --   app.action_log_actor_names            names any member of staff, past or
 --                                         present, who appears in the log
+--   app.institution_exit_sources          names the table as one source of an
+--                                         institution's exit: the package holds
+--                                         every row, past ones too, and no role
+--                                         is decided from it (345)
 --   institution.appoint_institution_admin the operator's writer: closes the
 --                                         pending row and confirms the open one
 --   institution.check_admin_appointment   trigger: the state of the row just
@@ -84,7 +88,8 @@ SELECT bag_eq(
       WHERE n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname NOT LIKE 'pg\_%'
         AND p.prosrc ~ 'institution\.institution_role\M'
         AND p.prosrc !~ 'institution\.role_in_force\(' $$,
-  ARRAY['app.action_log_actor_names(uuid[])', 'institution.appoint_institution_admin(uuid,text)',
+  ARRAY['app.action_log_actor_names(uuid[])', 'app.institution_exit_sources()',
+        'institution.appoint_institution_admin(uuid,text)',
         'institution.check_admin_appointment()', 'institution.close_lapsed_role()',
         'institution.confirm_teacher_role(uuid)', 'institution.roster_import_ineligible(uuid,uuid)'],
   'a function that reads institution_role without the predicate is one of the closed list');
