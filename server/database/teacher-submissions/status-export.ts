@@ -18,15 +18,16 @@ export type StatusExportWorkState = "not_started" | "in_progress" | "submitted";
 export type StatusExportRow = {
   /** Null in the export of one assignment. */
   readonly assignmentTitle: string | null;
+  /** The label of the student while the assignment hides the names. */
   readonly studentId: string;
   readonly givenName: string | null;
   readonly familyName: string | null;
   readonly workState: StatusExportWorkState;
-  /** ISO instant of the submitted minute, null without a submission. */
+  /** ISO instant of the submitted minute, null without a submission or while names are hidden. */
   readonly submittedMinute: string | null;
-  /** Null without a submission. */
+  /** Null without a submission or while names are hidden. */
   readonly afterDeadline: boolean | null;
-  /** ISO instant, null when no extension moved the deadline past the due date. */
+  /** ISO instant, null when no extension moved the deadline past the due date or names are hidden. */
   readonly extendedDueAt: string | null;
   readonly revisionCount: number;
 };
@@ -44,25 +45,40 @@ export type StatusExportReader = (
   format: StatusExportFormat,
 ) => Promise<StatusExportRead>;
 
-// ANON-OCJENJIVANJE-SRV: the rows of an assignment graded anonymously
-// (collaboration.anonymous_grading_hides, 20261226150000) have no names and are ordered by the
-// student id instead of the name, so the place of a row in the file does not give the name
-// away; every other row keeps the database's order (hr-x-icu).
-const ASSIGNMENT_SQL = `SELECT e.outcome, NULL::uuid AS assignment_id, NULL::text AS assignment_title, e.student_id,
-         CASE WHEN m.hidden THEN NULL ELSE e.given_name END AS given_name,
-         CASE WHEN m.hidden THEN NULL ELSE e.family_name END AS family_name,
-         e.work_state, e.submitted_minute, e.after_deadline, e.extended_due_at, e.revision_count
-    FROM app.assignment_status_export($1::uuid, $2::text) WITH ORDINALITY AS e
-   CROSS JOIN (SELECT collaboration.anonymous_grading_hides($1::uuid) AS hidden) m
-   ORDER BY CASE WHEN m.hidden THEN e.student_id END, e.ordinality`;
-const COURSE_SQL = `SELECT e.outcome, e.assignment_id, e.assignment_title, e.student_id,
-         CASE WHEN e.hidden THEN NULL ELSE e.given_name END AS given_name,
-         CASE WHEN e.hidden THEN NULL ELSE e.family_name END AS family_name,
-         e.work_state, e.submitted_minute, e.after_deadline, e.extended_due_at, e.revision_count
-    FROM (SELECT x.*, coalesce(collaboration.anonymous_grading_hides(x.assignment_id), false) AS hidden,
-                 min(x.ordinality) OVER (PARTITION BY x.assignment_id) AS first_row
-            FROM app.course_status_export($1::uuid, $2::text) WITH ORDINALITY AS x) e
-   ORDER BY e.first_row, CASE WHEN e.hidden THEN e.student_id END, e.ordinality`;
+// ARH-S8c: a row of an assignment that hides the names (collaboration.anonymous_grading_hides) is
+// "withheld": the student is a label, the rows are in the order of the labels, as on the screen,
+// and the row has no names, no minute, no "after the deadline" and no extension. Every other row
+// keeps the database's order (hr-x-icu). A student without a label gives a null id, which the
+// check below refuses.
+const exportSql = (rows: string) => `WITH e AS MATERIALIZED (
+  SELECT x.*, x.student_id IS NOT NULL
+              AND coalesce(collaboration.anonymous_grading_hides(x.of_assignment), false) AS hidden,
+         min(x.ordinality) OVER (PARTITION BY x.of_assignment) AS first_row
+    FROM (${rows}) x
+), student AS (
+  SELECT h.of_assignment, r.student_id, r.shown_id
+    FROM (SELECT of_assignment, array_agg(student_id) AS ids
+            FROM e WHERE hidden GROUP BY of_assignment) h
+   CROSS JOIN LATERAL collaboration.anonymous_grading_shown_ids(h.of_assignment, h.ids) r
+)
+SELECT e.outcome, e.assignment_id, e.assignment_title,
+       CASE WHEN e.student_id IS NOT NULL THEN e.hidden END AS withheld,
+       CASE WHEN e.hidden THEN s.shown_id ELSE e.student_id END AS student_id,
+       CASE WHEN NOT e.hidden THEN e.given_name END AS given_name,
+       CASE WHEN NOT e.hidden THEN e.family_name END AS family_name,
+       e.work_state,
+       CASE WHEN NOT e.hidden THEN e.submitted_minute END AS submitted_minute,
+       CASE WHEN NOT e.hidden THEN e.after_deadline END AS after_deadline,
+       CASE WHEN NOT e.hidden THEN e.extended_due_at END AS extended_due_at,
+       e.revision_count
+  FROM e
+  LEFT JOIN student s ON s.of_assignment = e.of_assignment AND s.student_id = e.student_id
+ ORDER BY e.first_row, CASE WHEN e.hidden THEN s.shown_id END, e.ordinality`;
+const ASSIGNMENT_SQL = exportSql(`SELECT $1::uuid AS of_assignment, NULL::uuid AS assignment_id,
+         NULL::text AS assignment_title, r.*
+    FROM app.assignment_status_export($1::uuid, $2::text) WITH ORDINALITY AS r`);
+const COURSE_SQL = exportSql(`SELECT r.assignment_id AS of_assignment, r.*
+    FROM app.course_status_export($1::uuid, $2::text) WITH ORDINALITY AS r`);
 
 const WORK_STATES: readonly StatusExportWorkState[] = ["not_started", "in_progress", "submitted"];
 
@@ -87,6 +103,7 @@ function rowOf(raw: Record<string, unknown>, course: boolean): StatusExportRow |
   const extended = instant(raw.extended_due_at);
   const after = raw.after_deadline;
   const count = raw.revision_count;
+  const { withheld } = raw;
   if (
     typeof studentId !== "string" ||
     !UUID.test(studentId) ||
@@ -96,7 +113,10 @@ function rowOf(raw: Record<string, unknown>, course: boolean): StatusExportRow |
     submitted === undefined ||
     extended === undefined ||
     (after !== null && typeof after !== "boolean") ||
-    (state === "submitted") !== (submitted !== null && after !== null) ||
+    typeof withheld !== "boolean" ||
+    (withheld
+      ? [given, family, submitted, after, extended].some((value) => value !== null)
+      : (state === "submitted") !== (submitted !== null && after !== null)) ||
     typeof count !== "number" ||
     !Number.isSafeInteger(count) ||
     count < 0

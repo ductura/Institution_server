@@ -215,3 +215,20 @@ it("maps a refused transition to 409", async () => {
   );
   expect(response.status).toBe(409);
 });
+
+it("answers whoever is not the student owner like an unknown work on submit", async () => {
+  const answerTo = async (sqlState: string) => {
+    await serve(Object.assign(new Error("internal"), { code: sqlState }));
+    const response = await fetch(
+      `http://127.0.0.1:${running!.port}/api/v1/works/doc%3Aa/milestones/${ID}/submit`,
+      { method: "POST", headers: { origin: ORIGIN, cookie: COOKIE } },
+    );
+    const body = (await response.json()) as { code: string };
+    await running!.close();
+    running = undefined;
+    return { status: response.status, code: body.code };
+  };
+  const refused = await answerTo("ZD403");
+  expect(refused).toEqual({ status: 404, code: "not_found" });
+  expect(refused).toEqual(await answerTo("ZD404"));
+});

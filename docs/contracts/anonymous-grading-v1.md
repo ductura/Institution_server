@@ -7,6 +7,8 @@ Dok su imena jednog zadatka skrivena, nastavnik otvara i ocjenjuje radove bez po
 - Umjesto id-a studenta i id-a rada odgovor nosi neprozirnu oznaku. Oznaka vrijedi samo u svojem zadatku, a novo uključivanje daje nove. Klijent je ne tumači i ne sprema trajno.
 - Id koji nije važeća oznaka dobiva isti 404 kao nepostojeći.
 - Popis radova poredan je po oznaci. Klijent se ne oslanja na redoslijed.
+- Obavijest o radu nosi istu oznaku kao popis radova. Kad obavijest ne bi smjela pokazati na koji se rad odnosi, `studentId` je id same obavijesti.
+- Izvoz stanja zadatka i kolegija poredan je po oznaci i izostavlja vrijeme predaje, odnos prema roku i produljenje.
 - Potvrda predaje, prilog istraživanja, crteži, razgovor o izjavi i reprodukcija tijeka pisanja zatvoreni su do otkrivanja.
 - Slika u tekstu rada ostaje čitljiva, ali se šalje bez naziva datoteke, bez opisa koji je autor upisao u datoteku i bez metapodataka datoteke. `attachmentSha256` i `byteSize` u odgovoru opisuju poslane bajtove, pa se mogu razlikovati od vrijednosti u bloku slike dokumenta. Klijent zbog te razlike ne smije sliku prikazati kao nedostupnu.
 - Student svoj rad uvijek vidi cijel.

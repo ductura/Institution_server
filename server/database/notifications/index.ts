@@ -1,7 +1,8 @@
 import { defaultOf, digestScheduleOf, reminderDays } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
+import { namesWithheld, shownWorkIds } from "../work-ref/index.ts";
 
-import { withStates } from "./states.ts";
+import { type Queryable, withStates } from "./states.ts";
 
 const REMINDER_OFFSETS = "notifications.reminder_offsets";
 const REMINDER_OFFSETS_SQL = `SELECT value FROM settings.read_values('personal', NULL)
@@ -43,6 +44,41 @@ async function outcome(run: () => Promise<unknown>): Promise<NotificationStateCh
     if (refusal !== undefined) return refusal;
     throw error;
   }
+}
+
+/**
+ * The rows with the id of the work the caller may be shown; a row whose work the caller may not be
+ * told about is left out.
+ */
+async function withShownWorks<T extends { documentId: string }>(
+  tx: Queryable,
+  rows: readonly T[],
+): Promise<T[]> {
+  const shown = await shownWorkIds(tx, [...new Set(rows.map((row) => row.documentId))]);
+  return rows.flatMap((row) => {
+    const documentId = shown.get(row.documentId);
+    return documentId === undefined ? [] : [{ ...row, documentId }];
+  });
+}
+
+/**
+ * The rows without the student where the names of the assignment are withheld: the time of the
+ * event stands beside the student, so the row gives the id of the notification instead, which
+ * names nobody and is the same in no other row. A mentorship request is made by a named student.
+ */
+async function withShownStudents(
+  tx: Queryable,
+  rows: readonly WorkEventRow[],
+): Promise<WorkEventRow[]> {
+  const works = rows.filter((row) => row.kind !== "mentorship_requested");
+  const withheld = new Set<string>();
+  for (const assignmentId of new Set(works.map((row) => row.targetId)))
+    if (await namesWithheld(tx, assignmentId)) withheld.add(assignmentId);
+  return rows.map((row) =>
+    row.kind !== "mentorship_requested" && withheld.has(row.targetId)
+      ? { ...row, studentId: row.id }
+      : row,
+  );
 }
 
 const KIND_ORDER = [
@@ -377,7 +413,7 @@ export function createNotifications(withActor: WithActor) {
         );
         return withStates(
           tx,
-          result.rows.map(({ createdAt, readAt, ...row }) => ({
+          (await withShownWorks(tx, result.rows)).map(({ createdAt, readAt, ...row }) => ({
             ...row,
             createdAt: createdAt.toISOString(),
             readAt: readAt === null ? null : readAt.toISOString(),
@@ -418,7 +454,7 @@ export function createNotifications(withActor: WithActor) {
         );
         return withStates(
           tx,
-          result.rows.map(({ createdAt, readAt, ...row }) => ({
+          (await withShownStudents(tx, result.rows)).map(({ createdAt, readAt, ...row }) => ({
             ...row,
             createdAt: createdAt.toISOString(),
             readAt: readAt === null ? null : readAt.toISOString(),
@@ -461,7 +497,7 @@ export function createNotifications(withActor: WithActor) {
         );
         return withStates(
           tx,
-          result.rows.map(({ createdAt, readAt, ...row }) => ({
+          (await withShownWorks(tx, result.rows)).map(({ createdAt, readAt, ...row }) => ({
             ...row,
             createdAt: createdAt.toISOString(),
             readAt: readAt === null ? null : readAt.toISOString(),

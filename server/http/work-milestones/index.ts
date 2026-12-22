@@ -126,6 +126,10 @@ export function createWorkMilestonesRoutesFor(main: { withActor: WithActor }): R
         return sendJson(response, 200, updated);
       } catch (error) {
         const code = error && typeof error === "object" && "code" in error ? error.code : undefined;
+        // Only the student submits; to anybody else the work answers as an unknown one.
+        if (code === "ZD403" && contract.id === "work.milestones.submit.post") {
+          return refuse(response, 404, "not_found");
+        }
         const refusal = ERRORS.get(code);
         if (refusal !== undefined) return sendProblem(response, ...refusal);
         reportServerError("route", error, requestIdOf(response), contract.id);
