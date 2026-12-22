@@ -199,7 +199,8 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     institution.student_deadline_history institution.student_deadline_requests institution.student_faculty_exam_terms_v2
     institution.student_faculty_rule_versions institution.student_late_submission_exceptions institution.student_mentored_assignments
     institution.student_nearest_faculty_exam_term institution.student_profile_tools institution.student_writing_pace$$),
-  ('the caller''s own team', $$ app.student_team app.team_action app.team_document_record_change app.team_document_not_started $$),
+  ('the caller''s own team', $$ app.student_team app.team_action app.team_document_record_change app.team_document_not_started
+    app.my_team_work_state $$),
   ('the caller''s own part in a peer review', $$
     app.add_peer_review app.add_peer_review_v2 app.peer_review_task_info app.peer_review_tasks app.peer_review_tasks_v2 app.peer_review_work
     app.peer_reviews_received app.peer_reviews_received_v2 app.peer_review_usefulness_received app.rate_peer_review_usefulness

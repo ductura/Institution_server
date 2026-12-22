@@ -7,8 +7,10 @@
 // read. Each row is checked as my-submission-state.ts checks the one row of
 // student.submission.get (storedStateOf), and the receipt text is handed on as
 // stored: server/institution/student-assignment-submissions-route.ts binds it.
-// A row the port cannot vouch for, not_found among them, makes the whole answer
-// ROW_MALFORMED; the list is never partial. The errors are those of
+// A former member of a team holds nothing of the team's work: not_found there,
+// with not_started from app.my_team_work_state (20261227380500), is no
+// submission. Any other row the port cannot vouch for, not_found among them,
+// makes the whole answer ROW_MALFORMED; the list is never partial. The errors are those of
 // my-submission-state.ts, whose texts are in locales/hr.json under mySubmissionState.
 
 import type { Result } from "../domain/index.ts";
@@ -40,7 +42,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 // incomplete result instead of silently hiding an assignment.
 const SQL = `SELECT w.assignment_id, s.state, s.revision::text AS revision,
     to_char(s.requested_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS requested_at,
-    s.receipt_payload, s.payload_digest_sha256, s.signature
+    s.receipt_payload, s.payload_digest_sha256, s.signature,
+    app.my_team_work_state(w.assignment_id) AS team_state
   FROM (SELECT DISTINCT assignment_id FROM app.student_workspace()) w
   LEFT JOIN LATERAL app.my_submission_state(w.assignment_id) s ON true`;
 
@@ -58,9 +61,12 @@ function listOf(rows: unknown): StoredAssignmentSubmission[] | null {
       : undefined;
     if (typeof id !== "string" || !UUID.test(id) || seen.has(id)) return null;
     const stored = storedStateOf(row);
-    if (stored === null || stored === NOT_FOUND) return null;
+    const left =
+      Object.hasOwn(row, "team_state") &&
+      (row as Record<string, unknown>)["team_state"] === "not_started";
+    if (stored === null || (stored === NOT_FOUND) !== left) return null;
     seen.add(id);
-    list.push({ assignmentId: id, stored });
+    list.push({ assignmentId: id, stored: stored === NOT_FOUND ? { state: "none" } : stored });
   }
   return list.sort((a, b) =>
     a.assignmentId < b.assignmentId ? -1 : a.assignmentId > b.assignmentId ? 1 : 0,
