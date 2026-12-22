@@ -11,6 +11,8 @@ Rute `GET /api/v1/teacher/works/{documentId}/rubric` i `PUT .../rubric/{criterio
 ## Oznaka i ocjena vezane uz predaju (ARH-C1)
 
 - `PUT /api/v1/teacher/works/{documentId}/rubric/{criterionId}/submission` (`teacher.work-rubric-mark-for-submission.put`): tijelo `{level, note, expectedSubmissionId}`, odgovor isti kao na ruti oznake. Nova je ruta jer postojeća oznaka nema 409, a novi odgovor na staroj ruti bio bi lomljiva promjena. Stara ruta radi kao prije.
+- `PUT .../rubric/{criterionId}/draft` (`teacher.work-rubric-mark-for-draft.put`): tijelo `{level, note}`, za rad koji je nastavnik vidio bez predaje. Ako je rad u međuvremenu predan ili je predaja zatražena, odgovor je 409 i ništa se ne upisuje.
+- `POST .../assessment-publication` prima neobavezni `expectedSubmissionId`, a `POST .../assessment-publications` neobavezni `expectedSubmissionIds` (jedan za svaki rad, istim redom; `null`: bez predaje). Druga predaja daje 409; u skupnoj objavi jedna razlika odbija cijeli poziv.
 - `PUT /api/v1/teacher/works/{documentId}/grade` prima neobvezno `expectedSubmissionId`; bez njega radi kao prije.
 - `expectedSubmissionId` je id predaje koju je nastavnik vidio. Ako rad ima noviju predaju, ili je predaja povučena ili vraćena na doradu, odgovor je 409 i ništa se ne upisuje. Prvo se provjerava odnos (403 za ocjenu, 404 za oznaku), pa osoba bez pristupa ne saznaje je li id točan.
 

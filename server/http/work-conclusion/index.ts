@@ -35,6 +35,7 @@ const find = (id: string) => ROUTES.find((route) => route.id === id)!;
 const GET = find("teacher.work-conclusion.get");
 const PUT = find("teacher.work-conclusion.put");
 const PUBLISH = find("teacher.work-conclusion-publish.post");
+const PUBLISH_FOR_SUBMISSION = find("teacher.work-conclusion-publish-for-submission.post");
 const STUDENT = find("student.work-conclusion.get");
 // SRV-PREDANO-6 (Ductus#2071 c.7667436658): the locked draft, the idempotent package and the
 // export of the published fields, beside the four routes above.
@@ -271,6 +272,25 @@ export function createWorkConclusionRoutesFor({ withActor }: { withActor: WithAc
       },
     },
     {
+      contract: PUBLISH_FOR_SUBMISSION,
+      async handle(request, response, params) {
+        const input = await readMutation(request, response, params, PUBLISH_FOR_SUBMISSION);
+        if (input === null) return;
+        const { expectedSubmissionId } = input.value as { expectedSubmissionId: string | null };
+        const result = await conclusions.publish(
+          input.token,
+          input.documentId,
+          expectedSubmissionId,
+        );
+        if (result.status !== "ok") {
+          return refusalOf(response, PUBLISH_FOR_SUBMISSION.id, result);
+        }
+        if (sendView(response, PUBLISH_FOR_SUBMISSION, result.view)) {
+          void recordActivity(input.token, withActor).catch(() => undefined);
+        }
+      },
+    },
+    {
       contract: STUDENT,
       async handle(request, response, params) {
         const scope = scopeOf(request, response, params, false);
@@ -315,8 +335,16 @@ export function createWorkConclusionRoutesFor({ withActor }: { withActor: WithAc
       async handle(request, response, params) {
         const input = await readMutation(request, response, params, PACKAGES);
         if (input === null) return;
-        const { rev } = input.value as { rev: number };
-        const result = await conclusions.publishPackage(input.token, input.documentId, rev);
+        const { rev, expectedSubmissionId } = input.value as {
+          rev: number;
+          expectedSubmissionId?: string | null;
+        };
+        const result = await conclusions.publishPackage(
+          input.token,
+          input.documentId,
+          rev,
+          expectedSubmissionId,
+        );
         if (result.status !== "ok") return refusalOf(response, PACKAGES.id, result);
         const { draft, published, package: made } = result.publication;
         const body = {

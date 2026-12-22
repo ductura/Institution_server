@@ -56,7 +56,12 @@ export type WorkConclusions = {
     documentId: string,
     text: string | null,
   ): Answer<{ readonly view: TeacherWorkConclusion }>;
-  publish(token: string, documentId: string): Answer<{ readonly view: TeacherWorkConclusion }>;
+  /** ARH-C1: expectedSubmissionId is the submission the teacher was shown (null: none), if given. */
+  publish(
+    token: string,
+    documentId: string,
+    expectedSubmissionId?: string | null,
+  ): Answer<{ readonly view: TeacherWorkConclusion }>;
   /** The owner's read: null before the first publication. */
   forStudent(
     token: string,
@@ -79,6 +84,7 @@ export type WorkConclusions = {
     token: string,
     documentId: string,
     rev: number,
+    expectedSubmissionId?: string | null,
   ): Answer<{ readonly publication: WorkConclusionPublication }>;
   /** SRV-PREDANO-6: the owner's latest package; null before the first publication. */
   packageForStudent(
@@ -95,10 +101,12 @@ const SQL = {
   forTeacher: `SELECT ${VIEW} FROM collaboration.teacher_work_conclusion($1)`,
   saveDraft: `SELECT ${VIEW} FROM collaboration.save_work_conclusion_draft($1, $2)`,
   publish: `SELECT ${VIEW} FROM collaboration.publish_work_conclusion($1)`,
+  publishForSubmission: `SELECT ${VIEW} FROM collaboration.publish_work_conclusion_for_submission($1, $2::uuid)`,
   forStudent: "SELECT body, published_at FROM collaboration.student_work_conclusion($1)",
   stateForTeacher: `SELECT ${STATE} FROM collaboration.teacher_work_conclusion_package($1)`,
   saveDraftAt: `SELECT ${STATE} FROM collaboration.save_work_conclusion_draft_rev($1, $2, $3)`,
   publishPackage: `SELECT ${STATE}, ${MADE} FROM collaboration.publish_work_conclusion_package($1, $2)`,
+  publishPackageForSubmission: `SELECT ${STATE}, ${MADE} FROM collaboration.publish_work_conclusion_package_for_submission($1, $2::uuid, $3)`,
   packageForStudent: `SELECT ${PACKAGE} FROM collaboration.student_work_conclusion_package($1)`,
 } as const;
 
@@ -225,9 +233,16 @@ export function createWorkConclusions(withActor: WithActor): WorkConclusions {
     stateForTeacher: (token, documentId) => run(token, state(SQL.stateForTeacher, [documentId])),
     saveDraftAt: (token, documentId, text, rev) =>
       run(token, state(SQL.saveDraftAt, [documentId, text, rev === null ? null : String(rev)])),
-    publishPackage: (token, documentId, rev) =>
+    publishPackage: (token, documentId, rev, expectedSubmissionId) =>
       run(token, async (tx) => {
-        const rows = await rowsOf(tx, SQL.publishPackage, [documentId, String(rev)]);
+        const rows =
+          expectedSubmissionId === undefined
+            ? await rowsOf(tx, SQL.publishPackage, [documentId, String(rev)])
+            : await rowsOf(tx, SQL.publishPackageForSubmission, [
+                documentId,
+                expectedSubmissionId,
+                String(rev),
+              ]);
         const { draft, published } = stateOf(rows);
         const made = packageOf(rows[0]!, "made");
         // A publication always answers the draft it published, the latest package and its own.
@@ -244,9 +259,13 @@ export function createWorkConclusions(withActor: WithActor): WorkConclusions {
       }),
     forTeacher: (token, documentId) => run(token, view(SQL.forTeacher, [documentId])),
     saveDraft: (token, documentId, text) => run(token, view(SQL.saveDraft, [documentId, text])),
-    publish: (token, documentId) =>
+    publish: (token, documentId, expectedSubmissionId) =>
       run(token, async (tx) => {
-        const answer = await view(SQL.publish, [documentId])(tx);
+        const answer = await (
+          expectedSubmissionId === undefined
+            ? view(SQL.publish, [documentId])
+            : view(SQL.publishForSubmission, [documentId, expectedSubmissionId])
+        )(tx);
         // A publication always answers the draft it published and the publication itself.
         if (answer.view.draft === null || answer.view.published === null) throw new Malformed();
         return answer;

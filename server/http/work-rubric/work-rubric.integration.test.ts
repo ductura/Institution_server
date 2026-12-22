@@ -254,6 +254,7 @@ it("keeps private marks out of every student-facing and export contract", () => 
     "teacher.work-rubric.get",
     "teacher.work-rubric-mark.put",
     "teacher.work-rubric-mark-for-submission.put",
+    "teacher.work-rubric-mark-for-draft.put",
   ];
   const found = ROUTES.filter((route) => !ids.includes(route.id))
     .filter((route) => route.access !== "course_teacher" && route.access !== "teacher")

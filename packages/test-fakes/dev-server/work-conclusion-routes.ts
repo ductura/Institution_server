@@ -12,6 +12,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { Handlers } from "./server.ts";
 import type { State } from "./state.ts";
 import { taughtWork } from "./teacher-routes.ts";
+import { liveSubmission } from "./work-rubric-routes.ts";
 
 type Draft = { text: string; rev: number; updatedAt: string };
 /** The package each draft revision was published as (made or reused), by `${account}:${document}`. */
@@ -116,6 +117,15 @@ function exportOf(documentId: string, p: Package) {
   };
 }
 
+function publishDraft(state: State, accountId: string, documentId: string, now: Date) {
+  const store = storeOf(state);
+  const draft = store.drafts.get(`${accountId}:${documentId}`);
+  const work = state.works.find((w) => w.documentId === documentId);
+  if (draft === undefined || work?.submittedAt == null) return { error: "conflict" as const };
+  publishText(store, documentId, draft.text, null, now);
+  return { status: 200 as const, body: viewOf(store, accountId, documentId) };
+}
+
 export const WORK_CONCLUSION_HANDLERS: Handlers = {
   "teacher.work-conclusion.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -136,12 +146,21 @@ export const WORK_CONCLUSION_HANDLERS: Handlers = {
   "teacher.work-conclusion-publish.post": ({ state, account, params, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
-    const store = storeOf(state);
-    const draft = store.drafts.get(`${account.id}:${params.documentId}`);
-    const work = state.works.find((w) => w.documentId === params.documentId);
-    if (draft === undefined || work?.submittedAt == null) return { error: "conflict" };
-    publishText(store, params.documentId, draft.text, null, now);
-    return { status: 200, body: viewOf(store, account.id, params.documentId) };
+    return publishDraft(state, account.id, params.documentId, now);
+  },
+  "teacher.work-conclusion-publish-for-submission.post": ({
+    state,
+    account,
+    params,
+    body,
+    now,
+  }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    if (body.expectedSubmissionId !== liveSubmission(state, params.documentId)) {
+      return { error: "conflict" };
+    }
+    return publishDraft(state, account.id, params.documentId, now);
   },
   "student.work-conclusion.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -172,6 +191,12 @@ export const WORK_CONCLUSION_HANDLERS: Handlers = {
   "teacher.work-conclusion-packages.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    if (
+      body.expectedSubmissionId !== undefined &&
+      body.expectedSubmissionId !== liveSubmission(state, params.documentId)
+    ) {
+      return { error: "conflict" };
+    }
     const store = storeOf(state);
     const draft = store.drafts.get(`${account.id}:${params.documentId}`);
     if (draft === undefined || draft.rev !== body.rev) return { error: "conflict" };

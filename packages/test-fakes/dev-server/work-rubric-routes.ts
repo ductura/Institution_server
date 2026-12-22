@@ -224,7 +224,7 @@ function assignmentOfWork(state: State, documentId: string): string | undefined 
 }
 
 /** The submission the teacher sees now; null while the work is not submitted. */
-function liveSubmission(state: State, documentId: string): string | null {
+export function liveSubmission(state: State, documentId: string): string | null {
   const work = state.works.find((entry) => entry.documentId === documentId);
   return work?.state === "submitted"
     ? (work.submissionReceipt?.payload.submissionId ?? null)
@@ -281,9 +281,16 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
   "teacher.work-rubric-mark-for-submission.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
     if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
-    if (body.expectedSubmissionId.toLowerCase() !== liveSubmission(state, params.documentId)) {
+    if (body.expectedSubmissionId !== liveSubmission(state, params.documentId)) {
       return { error: "conflict" };
     }
+    return saveMark(state, account, params, body);
+  },
+  "teacher.work-rubric-mark-for-draft.put": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    const work = state.works.find((entry) => entry.documentId === params.documentId);
+    if (work?.state === "submitted") return { error: "conflict" };
     return saveMark(state, account, params, body);
   },
   "teacher.work-rubric-aids.get": ({ state, account, params }) => {
@@ -421,6 +428,12 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
   },
   "teacher.assessment-publication.post": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "forbidden" };
+    if (
+      body.expectedSubmissionId !== undefined &&
+      body.expectedSubmissionId !== liveSubmission(state, params.documentId)
+    )
+      return { error: "conflict" };
     const outcome = publishAssessment(
       state,
       account,
@@ -437,6 +450,8 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     const ids = body.works.map(({ documentId }) => documentId);
     if (
       new Set(ids).size !== ids.length ||
+      (body.expectedSubmissionIds !== undefined &&
+        body.expectedSubmissionIds.length !== ids.length) ||
       body.works.some(({ feedback }) => badFeedback(feedback))
     )
       return { error: "invalid_input" };
@@ -446,6 +461,10 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       )
     )
       return { error: "forbidden" };
+    if (!ids.every((documentId) => taughtWork(state, account, documentId)))
+      return { error: "forbidden" };
+    if (body.expectedSubmissionIds?.some((id, at) => id !== liveSubmission(state, ids[at]!)))
+      return { error: "conflict" };
     // All or none: the drafts are checked before anything is stored.
     const saved = assessments.get(state.assignments);
     const before = saved === undefined ? undefined : new Map(saved);
@@ -564,7 +583,7 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     if (work.state !== "submitted") return { error: "conflict" };
     if (
       body.expectedSubmissionId !== undefined &&
-      body.expectedSubmissionId.toLowerCase() !== liveSubmission(state, params.documentId)
+      body.expectedSubmissionId !== liveSubmission(state, params.documentId)
     ) {
       return { error: "conflict" };
     }

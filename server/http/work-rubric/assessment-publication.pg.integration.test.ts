@@ -243,6 +243,35 @@ it("publishes a graded work's levels and justification only to its student, afte
     expect(retry.publications[0]).toEqual({ ...publishedBody.publications[0], created: false });
     expect(JSON.stringify(await (await read(OWNER)).json())).not.toMatch(/privatna/iu);
 
+    // ARH-C1: only for the submission the teacher was shown; another one writes nothing.
+    const live = (await db.query<{ id: string }>("SELECT id FROM evidence.submission")).rows[0]!.id;
+    const draftMark = await send("PUT", "/teacher/works/doc-a/rubric/topic/draft", TEACHER, {
+      level: 1,
+      note: null,
+    });
+    expect(draftMark.status).toBe(409);
+    const next = { ...INPUT, feedback: "Izmišljeno obrazloženje za viđenu predaju." };
+    for (const other of ["00000000-0000-4000-8000-00000000c1ff", null]) {
+      expect((await publish(TEACHER, { ...next, expectedSubmissionId: other })).status).toBe(409);
+      expect((await publish(OTHER_TEACHER, { ...next, expectedSubmissionId: other })).status).toBe(
+        403,
+      );
+      expect(
+        (await drafts(TEACHER, { ...draftInput, expectedSubmissionIds: [other] })).status,
+      ).toBe(409);
+    }
+    expect(
+      (await drafts(TEACHER, { ...draftInput, expectedSubmissionIds: [live, live] })).status,
+    ).toBe(422);
+    expect(await (await read(OWNER)).json()).toMatchObject({
+      publication: { feedback: "Izmišljeno obrazloženje iz nacrta." },
+    });
+    const seen = await drafts(TEACHER, { ...draftInput, expectedSubmissionIds: [live] });
+    expect((await seen.json()) as Published).toEqual(retry);
+    const bound = await publish(TEACHER, { ...next, expectedSubmissionId: live });
+    expect(bound.status).toBe(200);
+    expect(await bound.json()).toMatchObject(next);
+
     // Publishing changed no submission.
     expect(await submissions()).toBe(submissionsBefore);
   } finally {

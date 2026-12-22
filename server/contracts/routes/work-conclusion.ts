@@ -88,6 +88,14 @@ export const teacherWorkConclusionPut = defineRoute({
   ],
 });
 
+/** The submission the teacher was shown; null when they were shown none (ARH-C1). */
+const ShownSubmissionId = Type.Union([
+  Type.String({
+    pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+  }),
+  Type.Null(),
+]);
+
 export const teacherWorkConclusionPublishPost = defineRoute({
   id: "teacher.work-conclusion-publish.post",
   method: "POST",
@@ -109,6 +117,40 @@ export const teacherWorkConclusionPublishPost = defineRoute({
     error(401, "unauthorized"),
     error(404, "not_found"),
     error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
+// ARH-C1: a route of its own, because the one above takes no body and its refusals are closed.
+export const teacherWorkConclusionPublishForSubmissionPost = defineRoute({
+  id: "teacher.work-conclusion-publish-for-submission.post",
+  method: "POST",
+  path: "/api/v1/teacher/works/{documentId}/conclusion/publish/submission",
+  inventory: "app/api/teacher/works/[documentId]/conclusion/publish/submission/route.ts",
+  access: "course_teacher",
+  summary:
+    "ARH-C1: teacher.work-conclusion-publish.post for the submission the teacher was shown: exactly {expectedSubmissionId}, at most 1 KiB, sent as application/json. The draft is published only while expectedSubmissionId is the live submission of the work; another one, or none, is 409 conflict and nothing is written. null says that the teacher was shown no submission, which is always 409, as only a submitted work has a closing review. The answer and every other refusal are those of teacher.work-conclusion-publish.post; whoever is not a teacher of the work reads the same 404 whatever the id.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: closed({ expectedSubmissionId: ShownSubmissionId }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the draft and the publication now shown",
+      body: TeacherConclusion,
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
     error(503, "unavailable"),
   ],
 });
@@ -241,7 +283,15 @@ export const teacherWorkConclusionPackagesPost = defineRoute({
     params: closed({ documentId: WorkId }),
     contentType: "application/json",
     maxBodyBytes: 1024,
-    body: closed({ rev: DraftRev }),
+    body: closed({
+      rev: DraftRev,
+      expectedSubmissionId: Type.Optional(
+        Type.Union(ShownSubmissionId.anyOf, {
+          description:
+            "ARH-C1: the live submission the teacher was shown, null when they were shown none. When the work has another one, or none, or for null any, the answer is 409 conflict and nothing is written, a retry of a published revision too. Without the field nothing is compared.",
+        }),
+      ),
+    }),
   },
   responses: [
     {
@@ -312,6 +362,7 @@ export const workConclusionRoutes = [
   teacherWorkConclusionGet,
   teacherWorkConclusionPut,
   teacherWorkConclusionPublishPost,
+  teacherWorkConclusionPublishForSubmissionPost,
   studentWorkConclusionGet,
   teacherWorkConclusionDraftGet,
   teacherWorkConclusionDraftPut,

@@ -282,6 +282,7 @@ describe("route inventory", () => {
       "teacher.work-rubric.get: app/api/teacher/works/[documentId]/rubric/route.ts is not in the inventory",
       "teacher.work-rubric-mark.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/route.ts is not in the inventory",
       "teacher.work-rubric-mark-for-submission.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/submission/route.ts is not in the inventory",
+      "teacher.work-rubric-mark-for-draft.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/draft/route.ts is not in the inventory",
       "teacher.exercise-rubric-publication.put: app/api/teacher/works/[documentId]/rubric-publication/route.ts is not in the inventory",
       "student.exercise-rubric-publication.get: app/api/works/[documentId]/rubric-publication/route.ts is not in the inventory",
       "teacher.exercise-rubric-definition.get: app/api/teacher/works/[documentId]/rubric-publication/definition/route.ts is not in the inventory",
@@ -323,6 +324,7 @@ describe("route inventory", () => {
       "teacher.work-conclusion.get: app/api/teacher/works/[documentId]/conclusion/route.ts is not in the inventory",
       "teacher.work-conclusion.put: app/api/teacher/works/[documentId]/conclusion/route.ts is not in the inventory",
       "teacher.work-conclusion-publish.post: app/api/teacher/works/[documentId]/conclusion/publish/route.ts is not in the inventory",
+      "teacher.work-conclusion-publish-for-submission.post: app/api/teacher/works/[documentId]/conclusion/publish/submission/route.ts is not in the inventory",
       "student.work-conclusion.get: app/api/works/[documentId]/conclusion/route.ts is not in the inventory",
       // SRV-PREDANO-6: the locked draft, the package and the export of the published fields.
       "teacher.work-conclusion-draft.get: app/api/teacher/works/[documentId]/conclusion/draft/route.ts is not in the inventory",

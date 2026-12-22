@@ -3873,6 +3873,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "teacher.work-conclusion-publish-for-submission.post": {
+    method: "POST",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion/publish/submission",
+    body: () => ({ expectedSubmissionId: "00000000-0000-4000-8000-00000000c101" }),
+    live: 404,
+  },
   "student.work-conclusion.get": {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/conclusion",
@@ -3936,6 +3942,12 @@ const SESSION_ROUTES = {
       note: null,
       expectedSubmissionId: "00000000-0000-4000-8000-00000000c101",
     }),
+    live: 404,
+  },
+  "teacher.work-rubric-mark-for-draft.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/draft",
+    body: () => ({ level: 1, note: null }),
     live: 404,
   },
   "teacher.work-rubric-aids.get": {

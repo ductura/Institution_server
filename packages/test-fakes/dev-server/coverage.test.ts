@@ -5747,6 +5747,26 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
     },
   },
+  "teacher.work-conclusion-publish-for-submission.post": {
+    before: [
+      ...SUBMIT_STEPS,
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { text: "Osvrt recenzenta." },
+      },
+    ],
+    prepare: pinPortableSubmission,
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/conclusion/publish/submission`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+      body: { expectedSubmissionId: PORTABLE_SUBMISSION },
+    },
+  },
   "student.work-conclusion.get": {
     before: [
       ...SUBMIT_STEPS,
@@ -5857,6 +5877,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "PUT",
       headers: ORIGIN,
       body: { level: 1, note: "Napomena.", expectedSubmissionId: PORTABLE_SUBMISSION },
+    },
+  },
+  "teacher.work-rubric-mark-for-draft.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/rubric/sources/draft`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { level: 1, note: "Napomena." },
     },
   },
   "teacher.work-rubric-aids.get": {
@@ -7308,4 +7337,37 @@ it("binds a grade and a rubric mark to the submission the teacher saw", async ()
   });
   expect((await put(mark, { level: 1, note: null, ...bound })).status).toBe(200);
   expect((await put(mark, { level: 2, note: null, ...stale })).status).toBe(409);
+});
+
+it("binds a publication and a decision on a milestone to what the teacher saw", async () => {
+  const state = createState();
+  const publish = SCENARIOS["teacher.assessment-publication.post"].request;
+  const drafts = SCENARIOS["teacher.assessment-publications.post"].request;
+  const review = SCENARIOS["teacher.work-conclusion-publish-for-submission.post"].request;
+  const pack = SCENARIOS["teacher.work-conclusion-packages.post"].request;
+  const draftMark = SCENARIOS["teacher.work-rubric-mark-for-draft.put"].request;
+  const put = (step: Step, extra: object) =>
+    run(state, { ...step, body: { ...(step.body as object), ...extra } });
+  // No submission yet: a mark for a draft of the work.
+  expect((await run(state, draftMark)).status).toBe(200);
+  for (const step of SUBMIT_STEPS) expect((await run(state, step)).status).toBe(200);
+  for (const step of SCENARIOS["teacher.work-conclusion-packages.post"].before ?? [])
+    if (!SUBMIT_STEPS.includes(step)) expect((await run(state, step)).status).toBe(200);
+  pinPortableSubmission(state);
+  expect((await run(state, draftMark)).status).toBe(409);
+  for (const other of [randomUUID(), null]) {
+    const stale = { expectedSubmissionId: other };
+    expect((await put(publish, stale)).status).toBe(409);
+    expect((await put(drafts, { expectedSubmissionIds: [other] })).status).toBe(409);
+    expect((await put(review, stale)).status).toBe(409);
+    expect((await put(pack, stale)).status).toBe(409);
+  }
+  const bound = { expectedSubmissionId: PORTABLE_SUBMISSION };
+  expect((await put(publish, bound)).status).toBe(200);
+  expect((await put(drafts, { expectedSubmissionIds: [PORTABLE_SUBMISSION, null] })).status).toBe(
+    422,
+  );
+  expect((await put(drafts, { expectedSubmissionIds: [PORTABLE_SUBMISSION] })).status).toBe(200);
+  expect((await put(pack, bound)).status).toBe(200);
+  expect((await put(review, bound)).status).toBe(200);
 });

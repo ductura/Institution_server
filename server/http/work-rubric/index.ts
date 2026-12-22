@@ -42,6 +42,9 @@ const SAVE = ROUTES.find((route) => route.id === "teacher.work-rubric-mark.put")
 const SAVE_FOR_SUBMISSION = ROUTES.find(
   (route) => route.id === "teacher.work-rubric-mark-for-submission.put",
 )!;
+const SAVE_FOR_DRAFT = ROUTES.find(
+  (route) => route.id === "teacher.work-rubric-mark-for-draft.put",
+)!;
 const PUBLISH_EXERCISE = ROUTES.find(
   (route) => route.id === "teacher.exercise-rubric-publication.put",
 )!;
@@ -180,8 +183,9 @@ export function createWorkRubricRoutesFor(
         sendJson(response, 200, body);
       },
     },
-    // ARH-C1: one handler for both contracts; only the second one takes and compares the submission.
-    ...[SAVE, SAVE_FOR_SUBMISSION].map((contract): Route => ({
+    // ARH-C1: one handler for the three contracts; the second one takes and compares the
+    // submission, the third one saves only while there is none.
+    ...[SAVE, SAVE_FOR_SUBMISSION, SAVE_FOR_DRAFT].map((contract): Route => ({
       contract,
       async handle(request, response, params) {
         const token = liveSessionTokenFromCookie(request.headers.cookie);
@@ -220,7 +224,7 @@ export function createWorkRubricRoutesFor(
           criterionId,
           level,
           note,
-          expectedSubmissionId,
+          contract === SAVE_FOR_DRAFT ? null : expectedSubmissionId,
         );
         if (result.status !== "saved") {
           if (result.status === "unauthenticated") {
@@ -340,7 +344,9 @@ export function createWorkRubricRoutesFor(
         if (!Value.Check(PUBLISH_ASSESSMENT.request.body!, body.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const input = body.value as AssessmentPublicationInput;
+        const input = body.value as AssessmentPublicationInput & {
+          expectedSubmissionId?: string | null;
+        };
         if (!validNoteText(input.feedback)) return sendProblem(response, 422, "invalid_input");
         const result = await assessment.publish(token, documentId, input);
         if (result.kind !== "ok") {
@@ -365,13 +371,15 @@ export function createWorkRubricRoutesFor(
         if (!Value.Check(PUBLISH_DRAFTS.request.body!, body.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const { rubricVersion, works } = body.value as {
+        const { rubricVersion, works, expectedSubmissionIds } = body.value as {
           rubricVersion: number;
           works: AssessmentDraftItem[];
+          expectedSubmissionIds?: (string | null)[];
         };
         const ids = works.map(({ documentId }) => documentId);
         if (
           new Set(ids).size !== ids.length ||
+          (expectedSubmissionIds !== undefined && expectedSubmissionIds.length !== works.length) ||
           works.some(({ feedback }) => !validNoteText(feedback))
         ) {
           return sendProblem(response, 422, "invalid_input");
@@ -381,6 +389,7 @@ export function createWorkRubricRoutesFor(
           assignmentId,
           rubricVersion,
           works.map(({ documentId, feedback }) => ({ documentId, feedback })),
+          expectedSubmissionIds,
         );
         if (result.kind !== "ok") {
           return refusedPublication(response, PUBLISH_DRAFTS.id, result.kind);

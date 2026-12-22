@@ -66,11 +66,19 @@ export const teacherWorkRubricGet = defineRoute({
 });
 
 const UUID = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
+/** The submission the teacher was shown; null when they were shown none (ARH-C1). */
+const ShownSubmissionId = Type.Union([Type.String({ pattern: UUID }), Type.Null()]);
 const ExpectedSubmissionId = Type.Optional(
   Type.String({
     pattern: UUID,
     description:
       "ARH-C1: the live submission the teacher was shown. When the work has another one, or none, the answer is 409 conflict and nothing is written. Without the field nothing is compared.",
+  }),
+);
+const ExpectedShownSubmissionId = Type.Optional(
+  Type.Union([Type.String({ pattern: UUID }), Type.Null()], {
+    description:
+      "ARH-C1: the live submission the teacher was shown, null when they were shown none. When the work has another one, or none, or for null any, the answer is 409 conflict and nothing is written. Without the field nothing is compared.",
   }),
 );
 
@@ -124,6 +132,40 @@ export const teacherWorkRubricMarkForSubmissionPut = defineRoute({
       note: Note,
       expectedSubmissionId: Type.String({ pattern: UUID }),
     }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the saved mark",
+      body: WorkRubricMark,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(409, "conflict"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const teacherWorkRubricMarkForDraftPut = defineRoute({
+  id: "teacher.work-rubric-mark-for-draft.put",
+  method: "PUT",
+  path: "/api/v1/teacher/works/{documentId}/rubric/{criterionId}/draft",
+  inventory: "app/api/teacher/works/[documentId]/rubric/[criterionId]/draft/route.ts",
+  access: "course_teacher",
+  summary:
+    "ARH-C1: teacher.work-rubric-mark.put for a work the teacher was shown without a submission: exactly {level, note}, at most 8 KiB, sent as application/json. The mark is saved only while the work has no live submission; one that was handed in meanwhile, recorded or not yet, is 409 conflict and nothing is written. A withdrawn or returned submission is none. level, note, the answer and every other refusal are those of teacher.work-rubric-mark.put; whoever is not the teacher of the work reads the same 404. The author comes from the session, never from the body.",
+  request: {
+    params: closed({ documentId: WorkId, criterionId: Type.String({ minLength: 1 }) }),
+    contentType: "application/json",
+    maxBodyBytes: 8 * 1024,
+    body: closed({ level: Level, note: Note }),
   },
   responses: [
     {
@@ -266,7 +308,10 @@ export const teacherExerciseRubricDefinitionGet = defineRoute({
 
 const PublicationId = Type.String({ pattern: UUID });
 
-export const AssessmentPublicationInput = closed(ExerciseRubricFields);
+export const AssessmentPublicationInput = closed({
+  ...ExerciseRubricFields,
+  expectedSubmissionId: ExpectedShownSubmissionId,
+});
 export type AssessmentPublicationInput = Static<typeof AssessmentPublicationInput>;
 
 export const AssessmentPublication = closed({
@@ -281,6 +326,14 @@ export type AssessmentPublication = Static<typeof AssessmentPublication>;
 export const AssessmentDraftsInput = closed({
   rubricVersion: ExerciseRubricVersion,
   works: Type.Array(closed({ documentId: WorkId, feedback: Note }), { minItems: 1, maxItems: 50 }),
+  expectedSubmissionIds: Type.Optional(
+    Type.Array(ShownSubmissionId, {
+      minItems: 1,
+      maxItems: 50,
+      description:
+        "ARH-C1: for each of works, in the same order and number, the live submission the teacher was shown, null when they were shown none. One work with another submission is 409 conflict for the whole call and nothing is written. Without the field nothing is compared.",
+    }),
+  ),
 });
 export type AssessmentDraftsInput = Static<typeof AssessmentDraftsInput>;
 
@@ -635,6 +688,7 @@ export const workRubricRoutes = [
   teacherWorkRubricGet,
   teacherWorkRubricMarkPut,
   teacherWorkRubricMarkForSubmissionPut,
+  teacherWorkRubricMarkForDraftPut,
   teacherExerciseRubricPublicationPut,
   studentExerciseRubricPublicationGet,
   teacherExerciseRubricDefinitionGet,

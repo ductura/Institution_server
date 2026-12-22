@@ -6201,6 +6201,12 @@ INSERT INTO rpc_elsewhere VALUES
   -- ARH-C1: actor-level cases are in 428-assessment-expected-submission.sql.
   ('collaboration.put_work_grade_for_submission(text,uuid,text,text,boolean,boolean,numeric,numeric)'),
   ('collaboration.save_work_rubric_mark_for_submission(text,uuid,text,smallint,text)'),
+  ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
+  ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])'),
+  ('collaboration.publish_work_conclusion_for_submission(text,uuid)'),
+  ('collaboration.publish_work_conclusion_package_for_submission(text,uuid,bigint)'),
+  ('app.approve_work_milestone_for_revision(text,uuid,bigint,text)'),
+  ('app.request_work_milestone_revision_for_revision(text,uuid,bigint,text,timestamp with time zone)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
   ('collaboration.read_assessment_publication(text)'),
   -- SRV-PREDANO-4: actor-level cases are in 356-work-conclusion.sql.

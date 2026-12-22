@@ -2303,6 +2303,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT"],
     source: "server/contracts/routes/work-rubric.ts",
   },
+  "app/api/teacher/works/[documentId]/rubric/[criterionId]/draft/route.ts": {
+    methods: ["PUT"],
+    source: "server/contracts/routes/work-rubric.ts",
+  },
   "app/api/teacher/works/[documentId]/rubric-publication/route.ts": {
     methods: ["PUT"],
     source: "FUN-VJEZBA-RUBRIKA-OBJAVA-SRV",
@@ -2901,6 +2905,10 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/works/[documentId]/conclusion/publish/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
+  },
+  "app/api/teacher/works/[documentId]/conclusion/publish/submission/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/work-conclusion.ts",
   },
   "app/api/works/[documentId]/conclusion/route.ts": {
     methods: ["GET"],
