@@ -9,13 +9,13 @@
 --   institution.decide_deadline_request
 --   institution.grant_team_deadline
 --
--- The rows of the assignment, the milestone or the request are locked first and
--- the caller's role and then membership after them, all of those FOR SHARE, as
--- collaboration.work_grade_teacher does. What ends a relation
--- (hand_over_course, revoke_teacher_role, remove_student, transfer_mentorships)
--- locks none of the first, so the order cannot deadlock. A caller out of the
--- relation gets the answer of a call made after it ended: ZD404 for a milestone,
--- ZD403 for a deadline. Same signatures, owners and grants as before.
+-- The order of the locks is the request, the assignment or the milestone, the
+-- caller's role, the caller's membership (or mentorship) and the student's, the
+-- last ones FOR SHARE, as in collaboration.work_grade_teacher: no lock of the
+-- assignment is asked for while the caller's rows are held. The work is read in
+-- a statement after those locks, so it sees what they waited for. A caller out
+-- of the relation gets the answer of a call made after it ended: ZD404 for a
+-- milestone, ZD403 for a deadline. Same signatures, owners and grants as before.
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA institution, app TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
@@ -59,9 +59,11 @@ BEGIN
      AND p.document_id = p_document_id
      FOR UPDATE;
   v_submitted := FOUND AND v_progress.state = 'submitted';
-  -- After the waits: the caller's rows, held until the change is written, and the work.
-  IF NOT institution.lock_assignment_teacher(v_ctx.o_assignment_id)
-     OR NOT institution.actor_course_work(v_ctx.o_assignment_id,
+  -- After the waits: the caller's rows, held until the change is written, then the work.
+  IF NOT institution.lock_assignment_teacher(v_ctx.o_assignment_id) THEN
+    RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
+  END IF;
+  IF NOT institution.actor_course_work(v_ctx.o_assignment_id,
               (SELECT s.principal_id FROM collaboration.document_scope(p_document_id) s)) THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
@@ -123,9 +125,11 @@ BEGIN
      AND p.document_id = p_document_id
      FOR UPDATE;
   v_submitted := FOUND AND v_progress.state = 'submitted';
-  -- After the waits: the caller's rows, held until the change is written, and the work.
-  IF NOT institution.lock_assignment_teacher(v_ctx.o_assignment_id)
-     OR NOT institution.actor_course_work(v_ctx.o_assignment_id,
+  -- After the waits: the caller's rows, held until the change is written, then the work.
+  IF NOT institution.lock_assignment_teacher(v_ctx.o_assignment_id) THEN
+    RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
+  END IF;
+  IF NOT institution.actor_course_work(v_ctx.o_assignment_id,
               (SELECT s.principal_id FROM collaboration.document_scope(p_document_id) s)) THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
@@ -176,12 +180,15 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
-  -- After the wait: the caller's rows, held until the row is written, and the work.
+  -- After the wait: the caller's rows, held until the row is written, then the work.
   IF NOT institution.lock_assignment_teacher(p_assignment_id)
      OR (p_student_id IS NOT NULL
-         AND NOT (institution.lock_assignment_student(p_assignment_id, p_student_id)
-                  AND (institution.actor_course_work(p_assignment_id, p_student_id)
-                       OR institution.actor_group_work(p_assignment_id, p_student_id)))) THEN
+         AND NOT institution.lock_assignment_student(p_assignment_id, p_student_id)) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  IF p_student_id IS NOT NULL
+     AND NOT (institution.actor_course_work(p_assignment_id, p_student_id)
+              OR institution.actor_group_work(p_assignment_id, p_student_id)) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
   v_previous := institution.effective_due_at(p_assignment_id, p_student_id);
@@ -242,11 +249,13 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
-  -- After the wait: the caller's rows, held until the row is written, and the work.
+  -- After the wait: the caller's rows, held until the row is written, then the work.
   IF NOT institution.lock_assignment_teacher(p_assignment_id)
-     OR NOT institution.lock_assignment_student(p_assignment_id, p_student_id)
-     OR NOT (institution.actor_course_work(p_assignment_id, p_student_id)
-             OR institution.actor_group_work(p_assignment_id, p_student_id)) THEN
+     OR NOT institution.lock_assignment_student(p_assignment_id, p_student_id) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  IF NOT (institution.actor_course_work(p_assignment_id, p_student_id)
+          OR institution.actor_group_work(p_assignment_id, p_student_id)) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
   v_floor := greatest(statement_timestamp(), institution.effective_due_at(p_assignment_id, p_student_id));
@@ -288,10 +297,18 @@ BEGIN
   SELECT r.* INTO v_request FROM institution.deadline_request r
    WHERE r.id = p_request_id AND r.institution_id = v_institution AND r.assignment_id = p_assignment_id
      FOR UPDATE;
-  -- After the wait: the caller's rows, held until the decision is written, and the work.
-  IF NOT FOUND OR NOT institution.lock_assignment_teacher(p_assignment_id)
-     OR NOT (institution.actor_course_work(p_assignment_id, v_request.student_id)
-             OR institution.actor_group_work(p_assignment_id, v_request.student_id)) THEN
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  -- The assignment next, as an approval locks it for the extension or the exception.
+  PERFORM 1 FROM institution.assignment a WHERE a.id = p_assignment_id AND a.institution_id = v_institution
+    FOR UPDATE;
+  -- After the waits: the caller's rows, held until the decision is written, then the work.
+  IF NOT institution.lock_assignment_teacher(p_assignment_id) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  IF NOT (institution.actor_course_work(p_assignment_id, v_request.student_id)
+          OR institution.actor_group_work(p_assignment_id, v_request.student_id)) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
   IF NOT coalesce(p_decision IN ('approve', 'decline'), false)
@@ -357,9 +374,11 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
-  -- After the wait: the caller's rows, held until the row is written, and the works of the team.
-  IF NOT institution.lock_assignment_teacher(p_assignment_id)
-     OR NOT institution.actor_team_work(p_assignment_id, p_team_id)
+  -- After the wait: the caller's rows, held until the row is written, then the works of the team.
+  IF NOT institution.lock_assignment_teacher(p_assignment_id) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+  IF NOT institution.actor_team_work(p_assignment_id, p_team_id)
      OR NOT EXISTS (SELECT 1 FROM institution.work_team_members_now(p_assignment_id) m
                      WHERE m.team_id = p_team_id) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';

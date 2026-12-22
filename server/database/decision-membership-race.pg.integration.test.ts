@@ -12,8 +12,11 @@ import { createWithActor } from "./with-actor.ts";
 // waits; (b) the decision runs while the end of the membership is not
 // committed. Both are refused and write nothing, with the answer of a call made
 // after the end (ZD404 for a milestone, ZD403 for a deadline), and the same
-// decision of a teacher who is still on the course goes through. One more race
-// covers a mentorship that passes to another mentor.
+// decision of a teacher who is still on the course goes through. (c) What the
+// membership reaches narrows while the decision waits for it: refused as well.
+// One more race covers a mentorship that passes to another mentor, and one of
+// three transactions, a handover of the course among them, ends without a
+// deadlock.
 // Loopback only; random synthetic rows, removed afterwards. Every person,
 // course and faculty here is invented.
 const ADMIN_URL =
@@ -28,7 +31,7 @@ const appUrl = new URL(ADMIN_URL);
 appUrl.username = login;
 appUrl.password = password;
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 3 });
-const app = new pg.Pool({ connectionString: appUrl.href, max: 2, application_name: login });
+const app = new pg.Pool({ connectionString: appUrl.href, max: 3, application_name: login });
 const withActor = createWithActor(app);
 
 const faculty = randomUUID();
@@ -51,6 +54,9 @@ function person(): Person {
 const staying = person();
 const mentor = person();
 const nextMentor = person();
+const holder = person();
+const taking = person();
+const administrator = person();
 const student = person();
 const mate = person();
 
@@ -110,21 +116,26 @@ const decisions = [
   refusal: decision.hold[0] === HOLD_MILESTONE ? "ZD404 not found" : "ZD403 forbidden",
   afterWait: person(),
   uncommitted: person(),
+  narrowed: person(),
 }));
 
 const END_MEMBERSHIP = `UPDATE institution.course_member SET member_to = clock_timestamp()
   WHERE course_id = $1 AND user_id = $2 AND role = 'teacher' AND member_to IS NULL`;
 
-async function waitForBlocked(timeoutMs = 5_000) {
+const REACH_FROM_NOW = `UPDATE institution.course_member SET member_from = clock_timestamp()
+  WHERE course_id = $1 AND user_id = $2 AND role = 'teacher' AND member_to IS NULL`;
+const HAND_OVER = "SELECT institution.hand_over_course($1, $2, $3)";
+
+async function waitForBlocked(pattern = "%", timeoutMs = 5_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const result = await admin.query<{ blocked: boolean }>(
       `SELECT EXISTS (
          SELECT 1 FROM pg_stat_activity a
-          WHERE a.application_name = $1 AND a.state = 'active'
+          WHERE a.application_name = $1 AND a.state = 'active' AND a.query ILIKE $2
             AND cardinality(pg_catalog.pg_blocking_pids(a.pid)) > 0
        ) AS blocked`,
-      [login],
+      [login, pattern],
     );
     if (result.rows[0]?.blocked) return;
     await new Promise((resolve) => setTimeout(resolve, 20));
@@ -217,7 +228,7 @@ beforeAll(async () => {
     );
   }
   const students = [student, mate];
-  const teachers = people.filter((one) => !students.includes(one));
+  const teachers = people.filter((one) => !students.includes(one) && one !== administrator);
   for (const { id } of teachers)
     await run(
       "INSERT INTO institution.institution_role (institution_id, user_id, role, confirmed_at) VALUES ($1, $2, 'teacher', now())",
@@ -231,9 +242,20 @@ beforeAll(async () => {
     faculty,
     staying.id,
   );
+  await run(
+    "INSERT INTO institution.course_holder (course_id, institution_id, user_id, assigned_by) VALUES ($1, $2, $3, $3)",
+    course,
+    faculty,
+    holder.id,
+  );
+  await run(
+    "SELECT institution.appoint_institution_admin($1, $2)",
+    administrator.id,
+    `Zahtjev ${suffix}/2026`,
+  );
   // The teachers are on the course before any work of it starts.
   for (const one of people)
-    if (one !== mentor && one !== nextMentor)
+    if (![mentor, nextMentor, administrator].includes(one))
       await run(
         "INSERT INTO institution.course_member (course_id, institution_id, user_id, role) VALUES ($1, $2, $3, $4)",
         course,
@@ -332,16 +354,17 @@ beforeAll(async () => {
     assignment,
     staying.id,
   );
-  await run(
-    `INSERT INTO institution.work_team_member_event
-       (institution_id, assignment_id, team_id, student_id, action, actor_id, actor_role)
-     VALUES ($1, $2, $3, $4, 'join', $5, 'teacher')`,
-    faculty,
-    assignment,
-    team,
-    mate.id,
-    staying.id,
-  );
+  for (const { id } of students)
+    await run(
+      `INSERT INTO institution.work_team_member_event
+         (institution_id, assignment_id, team_id, student_id, action, actor_id, actor_role)
+       VALUES ($1, $2, $3, $4, 'join', $5, 'teacher')`,
+      faculty,
+      assignment,
+      team,
+      id,
+      staying.id,
+    );
 });
 
 afterAll(async () => {
@@ -395,6 +418,55 @@ describe("a teacher's decision racing the end of the relation, real connections"
       expect(await written()).toEqual(before);
     },
   );
+
+  it.each(decisions)(
+    "$name is refused when the membership it waits for no longer reaches the work, writing nothing",
+    async ({ sql, values, narrowed, refusal }) => {
+      const before = await written();
+      // As a teacher who joined after the student's work was started.
+      const outcome = await whileHeld([REACH_FROM_NOW, [course, narrowed.id]], () =>
+        outcomeOf(narrowed, sql, values),
+      );
+      expect(outcome).toBe(refusal);
+      expect(await written()).toEqual(before);
+    },
+  );
+
+  // The other action locks the assignment and then the rows of its own teacher,
+  // who takes the course over from the one who approves the request.
+  it("an approved request, an action that holds the assignment and a handover end without a deadlock", async () => {
+    const before = await written();
+    const other = await admin.connect();
+    let decision: Promise<string>;
+    let handover: Promise<string>;
+    let otherOutcome: string;
+    try {
+      await other.query("BEGIN");
+      await other.query(HOLD_ASSIGNMENT, [assignment]);
+      decision = outcomeOf(holder, DECIDE, [assignment, requests.approve, "approve", "justified"]);
+      await waitForBlocked("%decide_deadline_request%");
+      handover = outcomeOf(administrator, HAND_OVER, [course, taking.id, holder.id]);
+      await Promise.race([handover, waitForBlocked("%hand_over_course%")]);
+      otherOutcome = await other
+        .query(
+          "SELECT 1 FROM institution.course_member WHERE course_id = $1 AND user_id = $2 AND member_to IS NULL FOR SHARE",
+          [course, taking.id],
+        )
+        .then(
+          () => "read",
+          (error: { code?: string }) => String(error.code),
+        );
+      await other.query("COMMIT");
+    } finally {
+      other.release();
+    }
+    expect({ otherOutcome, handover: await handover, decision: await decision }).toEqual({
+      otherOutcome: "read",
+      handover: "committed",
+      decision: "ZD403 forbidden",
+    });
+    expect(await written()).toEqual(before);
+  });
 
   it("extend_assignment_deadline is refused when the mentorship passes to another mentor while it waits", async () => {
     const before = await written();
