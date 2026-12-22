@@ -10,6 +10,7 @@
 //      (D-51) and must publish exactly the listed number, or the request is a conflict.
 import type { WithActor } from "../index.ts";
 import { requireWorksOf, validBatch, WorkBatchRefused } from "../return-for-revision/index.ts";
+import { holdShownSubmission } from "../shown-submission/index.ts";
 
 /** The most works of one request. */
 export const COMMENTS_PUBLISH_LIMIT = 200;
@@ -45,6 +46,8 @@ export function createCommentsPublishOnWorks(withActor: WithActor) {
       token: string,
       assignmentId: string,
       documentIds: readonly string[],
+      /** ARH-C1: the submission shown of each work, in the same order (null: none), if given. */
+      expectedSubmissionIds?: readonly (string | null)[],
     ): Promise<CommentsPublishResult> {
       if (!validBatch(assignmentId, documentIds, COMMENTS_PUBLISH_LIMIT)) {
         return { status: "not_found" };
@@ -52,6 +55,13 @@ export function createCommentsPublishOnWorks(withActor: WithActor) {
       try {
         const items = await withActor(token, async (tx) => {
           await requireWorksOf(tx, assignmentId, documentIds);
+          // Every work is compared before anything is published, in one order for all requests.
+          const shown = documentIds.map(
+            (id, index) => [id, expectedSubmissionIds?.[index]] as const,
+          );
+          for (const [id, submission] of shown.toSorted(([a], [b]) => (a < b ? -1 : 1))) {
+            await holdShownSubmission(tx, id, submission);
+          }
           const out: CommentsPublishItem[] = [];
           for (const documentId of documentIds) {
             await tx.query(LOCK_SQL, [documentId]);
