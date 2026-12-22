@@ -1,6 +1,6 @@
 // ADM-KOR-1-SRV (PRODUCT §3): the reader of institution.users.get, one page of
 // the users of the administrator's own institution. One call of
-// app.institution_users (migration 20261227500000), which decides who may read
+// app.institution_users (migration 20261227344000), which decides who may read
 // (ZD401, ZD403), returns only the session's institution, and filters, orders
 // and cuts the page. Every row is checked here; a row outside the closed lists
 // or with a broken shape makes the whole read "unavailable", never a shorter

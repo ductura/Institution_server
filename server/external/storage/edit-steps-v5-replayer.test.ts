@@ -337,3 +337,237 @@ describe("ductus-edit-steps-v5 refusals (ED-OGL-POPISI-SRV-2)", () => {
     expect(() => replayer.apply(zero(), event(align))).not.toThrow();
   });
 });
+
+/**
+ * ED-POB-64-SRV-2: the optional fields of an image and a table (v5 §2.4 to
+ * §2.7, §9 t. 5) and the ranges signed before the schema knew them (§11.1).
+ */
+const A1 = "aaaaaaaa-aaaa-4aaa-8aaa-000000000055";
+const A2 = "aaaaaaaa-aaaa-4aaa-8aaa-000000000056";
+const IMAGE = { type: "image", align: "left", landscape: false, widthPercent: 60 };
+const TABLE = {
+  type: "table",
+  header: true,
+  landscape: false,
+  rows: [
+    ["Grad", "Udio"],
+    ["Izmišljeni Grad", "12"],
+  ],
+  stripes: false,
+};
+const CHART = { kind: "bar", tableId: A2, tableSha256: "0123456789abcdef".repeat(4) };
+type Atom = Record<string, unknown> & { type: string };
+/** Field, the atom without it, its value, another value. */
+const FIELDS: [string, Atom, unknown, unknown][] = [
+  ["alt", IMAGE, "Stupčasti grafikon po gradovima", "Drugi opis"],
+  ["columnWidths", TABLE, [60, 140], [150, 50]],
+  ["wrap", IMAGE, true, undefined],
+  ["chartSource", IMAGE, CHART, { ...CHART, kind: "line" }],
+];
+
+/** The canonical document v5 of a paragraph and these atoms. */
+const documentOf = (...atoms: object[]) =>
+  ({
+    schemaVersion: 5,
+    nodes: [
+      { type: "paragraph", id: P0, children: [{ type: "text", text: "Uvod.", marks: [] }] },
+      ...atoms,
+    ],
+    sources: [],
+  }) as unknown as JcsJsonValue;
+const hashOf = (document: JcsJsonValue) => sha256(canonicalizeJcs(document));
+/** The atom as a step writes it, an absent field left out. */
+const written = ({ type, id, ...fields }: Atom) => ({
+  type,
+  attrs: JSON.parse(JSON.stringify({ nodeId: id ?? null, ...fields })) as object,
+});
+/** Where the atom after the paragraph "Uvod." stands. */
+const ATOM = 7;
+/** The atoms' range as a client wrote it: every attribute of its schema, `null` when absent. */
+const signedRange = (known: { image: string[]; table: string[] }, ...atoms: Atom[]) =>
+  sha256(
+    canonicalizeJcs({
+      content: atoms.map(({ type, id, ...fields }) => ({
+        type,
+        attrs: Object.fromEntries([
+          ["nodeId", id],
+          ...(type === "image"
+            ? ["align", "landscape", "widthPercent", "attachmentId", "attachmentSha256", "crop"]
+            : ["header", "landscape", "rows", "stripes", "cellFills", "headerFill", "merges"]
+          ).map((name) => [name, fields[name] ?? null]),
+          ...["source", "title", ...known[type as "image" | "table"]].map((name) => [
+            name,
+            fields[name] ?? null,
+          ]),
+        ]) as object,
+      })),
+    } as unknown as JcsJsonValue),
+  );
+/** The schemas that signed, or will sign, a removed range. */
+const CLIENTS: Record<string, { image: string[]; table: string[] }> = {
+  "the first v5 schema": { image: [], table: [] },
+  "the browser's schema with alt": { image: ["alt"], table: [] },
+  "the schema with every field": {
+    image: ["alt", "chartSource", "wrap"],
+    table: ["columnWidths"],
+  },
+};
+/** The attributes of an image as the first v5 schema wrote them. */
+const imageAttrs = ({ id }: { id: string }) => ({
+  align: "left",
+  attachmentId: null,
+  attachmentSha256: null,
+  crop: null,
+  landscape: false,
+  nodeId: id,
+  source: null,
+  title: null,
+  widthPercent: 60,
+});
+const remove = (size: number, removedSha256: string, extra: object = {}) => ({
+  stepType: "replace",
+  from: ATOM,
+  to: ATOM + size,
+  removedSha256,
+  ...extra,
+});
+const change = (removedSha256: string, atom: Atom) =>
+  remove(1, removedSha256, { slice: { content: [written(atom)] } });
+
+describe.each(FIELDS)("%s in the v5 replay (ED-POB-64-SRV-2)", (field, bare, value, other) => {
+  const plain = { ...bare, id: A1 };
+  const withField = { ...plain, [field]: value };
+
+  it("a loaded document keeps the field, its bytes and its hash", () => {
+    const document = documentOf(withField);
+    const canonical = replayer.toCanonical(replayer.load(document));
+    expect(canonical).toEqual(document);
+    expect(hashOf(canonical)).toBe(hashOf(document));
+    // The absent field stays absent, never `null`.
+    expect(replayer.toCanonical(replayer.load(documentOf(plain)))).toEqual(documentOf(plain));
+  });
+
+  it("a step that inserts the atom with the field replays", () => {
+    const state = replayer.apply(
+      replayer.load(documentOf()),
+      event([
+        {
+          stepType: "replace",
+          from: ATOM,
+          to: ATOM,
+          slice: { content: [written({ ...bare, [field]: value })] },
+        },
+        { stepType: "attr", pos: ATOM, attr: "nodeId", value: A1 },
+      ]),
+    );
+    expect(replayer.toCanonical(state)).toEqual(documentOf(withField));
+  });
+
+  it("the field is set, changed and taken away, each over the hash of the whole old atom", () => {
+    const every = CLIENTS["the schema with every field"]!;
+    const next =
+      other === undefined ? { ...withField, title: "Naslov" } : { ...plain, [field]: other };
+    let state = replayer.load(documentOf(plain));
+    for (const [before, after] of [
+      [plain, withField],
+      [withField, next],
+      [next, plain],
+    ] as [Atom, Atom][]) {
+      state = replayer.apply(state, event([change(signedRange(every, before), after)]));
+      expect(replayer.toCanonical(state)).toEqual(documentOf(after));
+    }
+  });
+
+  it("a removed value is never left out of the hash", () => {
+    const state = replayer.load(documentOf(withField));
+    // Signed as if the atom had no such value: by a schema without the field, and as `null`.
+    for (const known of Object.values(CLIENTS)) {
+      const step = remove(1, signedRange(known, plain));
+      expect(() => replayer.apply(state, event([step]))).toThrow(/removed_range_hash/);
+    }
+    const signed = remove(1, signedRange({ image: [field], table: [field] }, withField));
+    expect(replayer.toCanonical(replayer.apply(state, event([signed])))).toEqual(documentOf());
+  });
+});
+
+describe("removed images and tables signed by an older schema (ED-POB-64-SRV-2)", () => {
+  const image = { ...IMAGE, id: A1 };
+  const table = { ...TABLE, id: A2 };
+
+  it.each(Object.entries(CLIENTS))("a range written by %s still replays", (_name, known) => {
+    for (const atom of [image, table]) {
+      const state = replayer.load(documentOf(atom));
+      const next = replayer.apply(state, event([remove(1, signedRange(known, atom))]));
+      expect(replayer.toCanonical(next)).toEqual(documentOf());
+    }
+    const both = replayer.load(documentOf(image, table));
+    const next = replayer.apply(both, event([remove(2, signedRange(known, image, table))]));
+    expect(replayer.toCanonical(next)).toEqual(documentOf());
+  });
+
+  it("the hashes signed before this change, as recorded then", () => {
+    // Computed by the replayer's schema at main caf363c, before it had the fields.
+    const recorded: [Atom, string][] = [
+      [image, "972423533c463ae11b18ddc26182e1fe4fbaf00645abb959b7dd75d1a9951384"],
+      [table, "95d34e33bd2e9dc2b1c0e3c5d4a43222ec3fc43bd2d08a449c9192a03adef93e"],
+    ];
+    for (const [atom, removedSha256] of recorded) {
+      expect(signedRange(CLIENTS["the first v5 schema"]!, atom)).toBe(removedSha256);
+      const state = replayer.load(documentOf(atom));
+      expect(
+        replayer.toCanonical(replayer.apply(state, event([remove(1, removedSha256)]))),
+      ).toEqual(documentOf());
+    }
+  });
+
+  it("one schema wrote the whole range: a field is on every image or on none", () => {
+    const described = { ...IMAGE, id: A2, alt: "Opis" };
+    const state = replayer.load(documentOf(image, described));
+    const alt = signedRange(CLIENTS["the browser's schema with alt"]!, image, described);
+    expect(replayer.toCanonical(replayer.apply(state, event([remove(2, alt)])))).toEqual(
+      documentOf(),
+    );
+    const range = (first: object) =>
+      sha256(
+        canonicalizeJcs({
+          content: [first, { ...imageAttrs(described), alt: "Opis" }].map((attrs) => ({
+            type: "image",
+            attrs,
+          })),
+        } as unknown as JcsJsonValue),
+      );
+    // The same writing by hand, then the mixed one no schema gives.
+    expect(range({ ...imageAttrs(image), alt: null })).toBe(alt);
+    expect(() => replayer.apply(state, event([remove(2, range(imageAttrs(image)))]))).toThrow(
+      /removed_range_hash/,
+    );
+  });
+
+  it("another atom's hash and a missing hash are refused", () => {
+    const state = replayer.load(documentOf(image));
+    for (const known of Object.values(CLIENTS)) {
+      const step = remove(1, signedRange(known, { ...image, widthPercent: 61 }));
+      expect(() => replayer.apply(state, event([step]))).toThrow(/removed_range_hash/);
+    }
+    const unsigned = { stepType: "replace", from: ATOM, to: ATOM + 1 };
+    expect(() => replayer.apply(state, event([unsigned]))).toThrow(/missing_field/);
+  });
+
+  it("v4 has none of the fields and takes only its own hash", () => {
+    const v4 = createEditStepsV4Replayer();
+    for (const [type, names] of Object.entries(CLIENTS["the schema with every field"]!)) {
+      for (const name of names) {
+        expect(editStepsV4Schema().nodes[type]!.spec.attrs).not.toHaveProperty(name);
+        expect(editStepsV5Schema().nodes[type]!.spec.attrs).toHaveProperty(name);
+      }
+    }
+    const document = { ...(documentOf(image) as object), schemaVersion: 4 } as JcsJsonValue;
+    const [own, ...later] = Object.values(CLIENTS).map((known) => signedRange(known, image));
+    expect(() => v4.apply(v4.load(document), event([remove(1, own!)]))).not.toThrow();
+    for (const hash of later) {
+      expect(() => v4.apply(v4.load(document), event([remove(1, hash)]))).toThrow(
+        /removed_range_hash/,
+      );
+    }
+  });
+});

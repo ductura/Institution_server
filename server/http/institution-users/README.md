@@ -1,6 +1,6 @@
 # server/http/institution-users
 
-ADM-KOR-1-SRV: popis korisnika ustanove za potvrđenog administratora te ustanove (birač osobe na `/ustanova/korisnici`). Čitač `server/database/institution-users` stoji nad funkcijom `app.institution_users(page, role, state)` (migracija 20261227500000, pgTAP 433), koja odlučuje tko smije čitati (bez sesije ZD401, nitko osim potvrđenog administratora ZD403) i vraća samo ustanovu sesije.
+ADM-KOR-1-SRV: popis korisnika ustanove za potvrđenog administratora te ustanove (birač osobe na `/ustanova/korisnici`). Čitač `server/database/institution-users` stoji nad funkcijom `app.institution_users(page, role, state)` (migracija 20261227344000, pgTAP 433), koja odlučuje tko smije čitati (bez sesije ZD401, nitko osim potvrđenog administratora ZD403) i vraća samo ustanovu sesije.
 
 - `GET /api/v1/institution/users` (`institution.users.get`): stranica od 100 osoba, uz neobavezne `page`, `role` i `state`. `total` je točan broj svih koji odgovaraju filtru, i na praznoj stranici.
 - Osoba ima id, ime (`null` ako nije poznato), uloge na snazi (`admin`, `network_engineer`, `teacher`, `student`) i stanje. Bez OIB-a, e-pošte i AAI oznake. `lastSignInAt` je uvijek `null` (DAN-581).

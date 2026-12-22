@@ -1,5 +1,5 @@
 -- ADM-KOR-1-SRV: one page of the users of the institution
--- (20261227500000_institution_users.sql). Only an administrator whose role is
+-- (20261227344000_institution_users.sql). Only an administrator whose role is
 -- in force reads it, and only the own institution; the application
 -- administrator, an address, an identifier and a login time are never in it.
 -- Every person and name is invented (fixtures/institution.inc).
