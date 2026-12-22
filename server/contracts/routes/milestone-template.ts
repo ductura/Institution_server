@@ -2,6 +2,7 @@ import { Type, type Static } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
 import { WorkMilestoneId } from "./work-milestones.ts";
@@ -69,6 +70,7 @@ export const WorkMilestoneAddInput = closed({
   title: Title,
   dueAt: Type.Optional(Instant),
   submits: MilestoneSubmits,
+  requestKey: RequestKeyWithConflict,
 });
 export type WorkMilestoneAddInput = Static<typeof WorkMilestoneAddInput>;
 

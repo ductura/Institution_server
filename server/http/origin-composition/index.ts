@@ -310,10 +310,20 @@ export function createOriginCompositionRoutesFor(
         if (token === undefined) return refuse(response, 401, "unauthorized");
         const json = await readContractBody(request, response, CHANGE);
         if (!json.ok) return;
-        const input = json.value as { kind: OriginRecordKind; characters: number };
+        const input = json.value as {
+          kind: OriginRecordKind;
+          characters: number;
+          requestKey?: string;
+        };
         const documentId = workIdFromPath(params?.documentId ?? "");
         if (documentId === null) return sendProblem(response, 404, "not_found");
-        const result = await origin.record(token, documentId, input.kind, input.characters);
+        const result = await origin.record(
+          token,
+          documentId,
+          input.kind,
+          input.characters,
+          input.requestKey?.toLowerCase(),
+        );
         if (result.status !== "ok") {
           if (result.status === "unauthenticated")
             return sendProblem(response, 401, "unauthorized");

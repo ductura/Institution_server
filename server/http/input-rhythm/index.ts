@@ -137,11 +137,11 @@ export function createInputRhythmRoutes(rhythm: InputRhythm): Route[] {
         if (!parsed.ok) return;
         const documentId = workOf(params?.documentId);
         if (documentId === null) return sendProblem(response, 404, "not_found");
-        const { gapsMs } = parsed.value as { gapsMs: number[] };
+        const { gapsMs, requestKey } = parsed.value as { gapsMs: number[]; requestKey?: string };
         if (!gapsMs.every((gap) => gap >= 0 && gap <= RHYTHM_MAX_GAP_MS)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const result = await rhythm.record(token, documentId, gapsMs);
+        const result = await rhythm.record(token, documentId, gapsMs, requestKey?.toLowerCase());
         answer(response, RECORD, result, (ok) => ({ recorded: ok.recorded }), 422);
       },
     },
