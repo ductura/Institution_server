@@ -85,7 +85,11 @@ export const WORK_IDENTITY = {
     "work.ai-transfer.post",
     "work.repository-package.get",
   ],
-  /** Staff about a person they name: the real id of the person, and nothing about a work. */
+  /**
+   * Staff about a person by name: the real id of the person, and nothing about a work under
+   * anonymous grading. The course roster and the course grades leave such an assignment out; the
+   * deadline lists hold the student's request and the staff's decision, never a work.
+   */
   named: [
     "institution.student-data-export-students.get",
     "institution.student-data-exports.post",
@@ -95,13 +99,21 @@ export const WORK_IDENTITY = {
     "institution.teaching-group-members.put",
     "institution.teaching-team-view.get",
     "mentorship.open.post",
+    "teacher.course-students.get",
+    "teacher.course-work-grades.get",
     "teacher.deadline-extension-some.post",
     "teacher.deadline-extension.post",
+    "teacher.deadline-extensions.get",
     "teacher.deadline-request-decision.post",
+    "teacher.deadline-requests.get",
     "teacher.extension-request-decision.post",
+    "teacher.extension-requests-second.get",
+    "teacher.extension-requests.get",
     "teacher.late-exception.post",
+    "teacher.late-exceptions.get",
     "teacher.student-accommodation.get",
     "teacher.work-team-member.post",
+    "teacher.work-teams.get",
   ],
   /** Peer review, which an assignment graded anonymously refuses. */
   refused: [
@@ -195,17 +207,6 @@ export const WORK_IDENTITY = {
     "teacher.pending-summary.get",
     "teacher.submissions-second.get",
     "teacher.submissions.get",
-  ],
-  /** 3c: lists, overview and their order. */
-  lists: [
-    "teacher.course-students.get",
-    "teacher.course-work-grades.get",
-    "teacher.deadline-extensions.get",
-    "teacher.deadline-requests.get",
-    "teacher.extension-requests-second.get",
-    "teacher.extension-requests.get",
-    "teacher.late-exceptions.get",
-    "teacher.work-teams.get",
   ],
   /** 3d: one work, one student, author and cover page. */
   work: [
@@ -512,4 +513,4 @@ export const WORK_IDENTITY = {
   ],
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
-export const TO_SWITCH = ["lists", "work", "shared", "outgoing", "receipts"] as const;
+export const TO_SWITCH = ["work", "shared", "outgoing", "receipts"] as const;
