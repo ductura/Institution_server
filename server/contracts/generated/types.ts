@@ -1699,7 +1699,7 @@ export type Operations = {
     params: undefined;
     query: undefined;
     body: { "audience": "teachers"; "title": string; "body": string; "requestKey"?: string } | { "audience": "students"; "title": string; "body": string; "requestKey"?: string } | { "audience": "study_year"; "studyYear": number; "title": string; "body": string; "requestKey"?: string } | { "audience": "course"; "courseId": string; "title": string; "body": string; "requestKey"?: string };
-    success: { status: 200; body: { "announcementId": string; "recipientCount": number; "emailSentCount": number; "createdAt": string }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "announcementId": string; "recipientCount": number; "emailSentCount": number; "emailCountUnknown"?: true; "createdAt": string }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
   "notifications.list.get": {
@@ -4877,7 +4877,7 @@ export type Operations = {
     params: { "documentId": string; "revision": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "revision": number; "round": number; "current": boolean; "document": string }; headers: {  } };
+    success: { status: 200; body: { "revision": number; "round": number; "current": boolean; "document": string; "documentKind"?: "text" | "slides"; "workKind"?: "text" | "slides" | "spreadsheet" }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
   };
   "teacher.work.submitted-version.get": {
@@ -4989,7 +4989,7 @@ export type Operations = {
     params: { "documentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "reviewedRevision": number | null; "reviewedAt"?: string | null; "currentRevision": number; "fromRevision": number | null; "toRevision": number | null; "changed": boolean; "blocks": ({ "kind": "paragraph" | "bulletItem" | "quote"; "text": string; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "heading"; "level": number; "text": string; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "table"; "rows": ((string)[])[]; "header": boolean; "stripes": boolean; "landscape": boolean; "title"?: string; "source"?: string; "headerFill"?: string; "cellFills"?: ({ "color": string; "column": number; "row": number })[]; "merges"?: ({ "column": number; "columnSpan": number; "row": number; "rowSpan": number })[]; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "codeBlock"; "text": string; "language"?: string; "caption"?: string; "change": "unchanged" | "removed" | "added"; "blockId"?: string })[]; "moves": ({ "nodeId": string; "state": "moved" | "changed"; "from": { "position": number; "heading": string | null }; "to": { "position": number; "heading": string | null } })[] }; headers: {  } };
+    success: { status: 200; body: { "reviewedRevision": number | null; "reviewedAt"?: string | null; "currentRevision": number; "fromRevision": number | null; "toRevision": number | null; "changed": boolean; "blocks": ({ "kind": "paragraph" | "bulletItem" | "quote"; "text": string; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "heading"; "level": number; "text": string; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "table"; "rows": ((string)[])[]; "header": boolean; "stripes": boolean; "landscape": boolean; "title"?: string; "source"?: string; "headerFill"?: string; "columnWidths"?: (number)[]; "cellFills"?: ({ "color": string; "column": number; "row": number })[]; "merges"?: ({ "column": number; "columnSpan": number; "row": number; "rowSpan": number })[]; "change": "unchanged" | "removed" | "added"; "blockId"?: string } | { "kind": "codeBlock"; "text": string; "language"?: string; "caption"?: string; "change": "unchanged" | "removed" | "added"; "blockId"?: string })[]; "moves": ({ "nodeId": string; "state": "moved" | "changed"; "from": { "position": number; "heading": string | null }; "to": { "position": number; "heading": string | null } })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
   "work.changes-since-review.get": {

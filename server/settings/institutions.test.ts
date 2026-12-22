@@ -14,32 +14,21 @@ import { describe, expect, it } from "vitest";
 
 import { INSTITUTIONS_FILE } from "./institutions-file.ts";
 import {
-  CITATION_STYLES,
   INSTITUTIONS_ERROR_CODES,
   institutionsProblems,
   loadInstitutions,
   type InstitutionsErrorCode,
 } from "./institutions.ts";
 
-/** The `citation.style` values of the settings catalogue, read from its source: areas may not import each other. */
-const catalogueStyles = (): string[] => {
-  const source = readFileSync(new URL("../domain/settings/catalogue.ts", import.meta.url), "utf8");
-  const block = /key: "citation\.style"[\s\S]*?values: \[([^\]]*)\]/u.exec(source);
-  return [...(block?.[1] ?? "").matchAll(/"([^"]+)"/gu)].map((m) => m[1] as string);
-};
-
 const CANARY = "kanarinac-0911";
 const FORMAT = "ductus-institutions-v1";
 const file = (...institutions: unknown[]): unknown => ({ format: FORMAT, institutions });
-const entry = (slug: unknown, citationStyle: unknown = "fpzg"): unknown => ({
-  slug,
-  citationStyle,
-});
+const entry = (slug: unknown): unknown => ({ slug });
 const called = (): never => {
   throw new Error(`getter called ${CANARY}`);
 };
 const getter = (): unknown => {
-  const record = { citationStyle: "fpzg" };
+  const record = {};
   Object.defineProperty(record, "slug", { enumerable: true, get: called });
   return record;
 };
@@ -48,11 +37,12 @@ const NO_FORMAT: InstitutionsErrorCode = "INSTITUTIONS_FORMAT";
 const ROOT_FIELDS: InstitutionsErrorCode = "INSTITUTIONS_FIELDS";
 const RECORD_FIELDS: InstitutionsErrorCode = "INSTITUTION_FIELDS";
 const MALFORMED: InstitutionsErrorCode = "INSTITUTION_SLUG_MALFORMED";
-const UNKNOWN_STYLE: InstitutionsErrorCode = "INSTITUTION_STYLE_UNKNOWN";
+/** A record as Ductus has it: the style was dropped here (ARH-E5). */
+const STYLED = { slug: "fpzg", citationStyle: "fpzg" };
 const inherited = (proto: object, own: object): unknown =>
   Object.assign(Object.create(proto) as object, own);
 const ownProto = JSON.parse(
-  `{"format":"${FORMAT}","institutions":[{"slug":"fpzg","citationStyle":"fpzg","__proto__":"${CANARY}"}]}`,
+  `{"format":"${FORMAT}","institutions":[{"slug":"fpzg","__proto__":"${CANARY}"}]}`,
 ) as unknown;
 // Slugs outside the CHECK: case, space, tab, CRLF, NBSP, DEL, "/", a Windows
 // path, 1 and 33 characters, inherited names and a number.
@@ -76,13 +66,11 @@ describe("institutions file schema: refused", () => {
     ],
     ["a record not an object", file(CANARY), "INSTITUTION_NOT_OBJECT"],
     ["a null record", file(null), "INSTITUTION_NOT_OBJECT"],
-    ["an extra field", file({ slug: "fpzg", citationStyle: "fpzg", [CANARY]: 1 }), RECORD_FIELDS],
-    ["a missing field", file({ slug: "fpzg" }), RECORD_FIELDS],
-    [
-      "an inherited slug",
-      file(inherited({ slug: "x1" }, { citationStyle: "fpzg" })),
-      RECORD_FIELDS,
-    ],
+    ["an extra field", file({ slug: "fpzg", [CANARY]: 1 }), RECORD_FIELDS],
+    ["a missing field", file({}), RECORD_FIELDS],
+    ["the citation style of the old shape", file(STYLED), RECORD_FIELDS],
+    ["the citation style alone", file({ citationStyle: "fpzg" }), RECORD_FIELDS],
+    ["an inherited slug", file(inherited({ slug: "x1" }, {})), RECORD_FIELDS],
     ["__proto__ as an own key", ownProto, RECORD_FIELDS],
     ["a getter slug", file(getter()), "INSTITUTION_ACCESSOR"],
     ...BAD_SLUGS.map((slug): [string, unknown, InstitutionsErrorCode] => [
@@ -91,42 +79,12 @@ describe("institutions file schema: refused", () => {
       MALFORMED,
     ]),
     ["a duplicate slug", file(entry("fpzg"), entry("fpzg")), "INSTITUTION_SLUG_DUPLICATE"],
-    ...[CANARY, "toString", "__proto__", "constructor", ["fpzg"]].map(
-      (style): [string, unknown, InstitutionsErrorCode] => [
-        `style ${JSON.stringify(style)}`,
-        file(entry("fpzg", style)),
-        UNKNOWN_STYLE,
-      ],
-    ),
-    ["two faults, the first wins", file(entry("FPZG", CANARY)), MALFORMED],
+    ["two faults, the first wins", file(entry("FPZG"), STYLED), MALFORMED],
   ])("%s", (_, input, code) => {
     const messageKey = `institutions.${code.toLowerCase()}`;
     expect(loadInstitutions(input)).toEqual({ ok: false, error: { code, messageKey } });
     expect(institutionsProblems(input)).toEqual([`institutions file is refused: ${code}`]);
     expect(JSON.stringify(loadInstitutions(input))).not.toContain(CANARY);
-  });
-
-  it("lists exactly the styles of the settings catalogue", () => {
-    expect(catalogueStyles().length).toBeGreaterThan(1);
-    expect([...CITATION_STYLES]).toEqual(catalogueStyles());
-  });
-
-  it.each(["fpzg", "apa", "chicago", "ieee", "vancouver", "fusnote"])(
-    "accepts the catalogue style %s",
-    (style) => {
-      expect(institutionsProblems(file(entry("demo-fakultet", style)))).toEqual([]);
-      expect(loadInstitutions(file(entry("demo-fakultet", style)))).toEqual({
-        ok: true,
-        value: [{ slug: "demo-fakultet", citationStyle: style }],
-      });
-    },
-  );
-
-  it.each(["mla", "APA", "", "apa ", "harvard"])("refuses the unknown style %j", (style) => {
-    expect(loadInstitutions(file(entry("demo-fakultet", style)))).toMatchObject({
-      ok: false,
-      error: { code: UNKNOWN_STYLE },
-    });
   });
 
   it("refuses an accessor in the root without calling it", () => {
@@ -153,9 +111,9 @@ describe("institutions file schema: loaded", () => {
     expect(institutionsProblems()).toEqual([]);
     const loaded = loadInstitutions(INSTITUTIONS_FILE);
     expect(loaded.ok && loaded.value).toEqual([
-      { slug: "fpzg", citationStyle: "fpzg" },
-      { slug: "demo-fakultet", citationStyle: "fpzg" },
-      { slug: "demo-fakultet-b", citationStyle: "fpzg" },
+      { slug: "fpzg" },
+      { slug: "demo-fakultet" },
+      { slug: "demo-fakultet-b" },
     ]);
     const records = loaded.ok ? loaded.value : [];
     expect(Object.isFrozen(records)).toBe(true);
@@ -180,14 +138,13 @@ describe("institutions file schema: hostile inputs", () => {
   const SLUG_CHECKED = ["constructor"];
   const strings = [...HOSTILE_STRINGS, ...hostileStrings("fpzg"), ...hostileStrings(FORMAT)];
 
-  it.each(strings)("the string $name in slug, citationStyle and format", ({ value }) => {
+  it.each(strings)("the string $name in slug and format", ({ value }) => {
     if (SLUG_CHECKED.includes(value)) {
       expect(loadInstitutions(file(entry(value)))).toStrictEqual({
         ok: true,
-        value: [{ slug: value, citationStyle: "fpzg" }],
+        value: [{ slug: value }],
       });
     } else refused(file(entry(value)), MALFORMED);
-    refused(file(entry("fpzg", value)), UNKNOWN_STYLE);
     refused({ format: value, institutions: [] }, NO_FORMAT);
   });
 
@@ -208,7 +165,7 @@ describe("institutions file schema: hostile inputs", () => {
     hostileObjects(valid).map((variant) => ({ ...variant, at }));
   const objects = [
     ...placed("root", { format: FORMAT, institutions: [] }),
-    ...placed("record", { slug: "fpzg", citationStyle: "fpzg" }),
+    ...placed("record", { slug: "fpzg" }),
   ];
 
   it.each(objects)("the $at object $name, untouched", ({ at, value, refusal, touched }) => {

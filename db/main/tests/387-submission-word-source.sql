@@ -72,7 +72,7 @@ SELECT is(pg_temp.code('ana', $$ SELECT 1 FROM app.team_action({z1}, 'create', N
 SELECT is(pg_temp.code(s.who, format($$ SELECT 1 FROM app.team_action({z1}, 'join', %L) $$, pg_temp.team_of('ana'))), 'ok',
   s.who || ' joins it')
 FROM (VALUES ('dora'), ('nina')) AS s (who);
-SELECT is(pg_temp.ask('ana', $$ SELECT outcome || ' ' || document_id FROM app.open_student_work({z1}, false) $$),
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome || ' ' || document_id FROM app.open_student_work({z1}, true) $$),
   'opened doc-a', 'Ana opens her work, now the team''s document');
 SELECT is(pg_temp.source('ana'), '-', 'before any commit there is no revision 1 to read');
 SELECT is(pg_temp.ask('ana', format(

@@ -165,7 +165,7 @@ Od PR-a 2 (odjeljak 11) rad v5 čitaju kao rad v4: replay (`ductus-edit-steps-v5
 
 I dalje odbijaju, kao prije: izvoz DOCX-a i PDF-a i Merlin (PR 3), dijeljenje podrijetla (`unsupported_format`, kao v4) i uvoz, koji gradi samo v4. Nijedan od njih v5 ne skraćuje tiho na v4.
 
-**Polja iz odjeljaka 2.4 do 2.7.** Tekst, broj riječi i podjela na blokove ih ne čitaju. Replay ih još ne poznaje (odjeljak 11.1): korak s takvim poljem odbija (`step_reads_back_differently`), a dokument učitan s njim vraća bez njega, pa se hash ne slaže. Izvoz ih ne čita: Word i ODT dobivaju širine, opis i tekst oko slike u zasebnim zadacima (ED-POB-65-SRV, ED-POB-66-SRV). Usporedba verzija (`server/evidence/compare/blocks.ts`) tablicu prenosi sa svim poljima, a zatvoreni odgovor rute `work.changes-since-review-structured.get` nema `columnWidths`; to se mora riješiti prije nego što replay počne propuštati polje.
+**Polja iz odjeljaka 2.4 do 2.7.** Tekst, broj riječi i podjela na blokove ih ne čitaju. Replay v5 zna sva četiri polja (odjeljak 11.1). Izvoz u Word već piše širine stupaca i opis slike; ostalo u izvozu (Word i ODT) ide zasebnim zadacima (ED-POB-65-SRV, ED-POB-66-SRV). Usporedba verzija (`server/evidence/compare/blocks.ts`) tablicu prenosi sa svim poljima, pa je tablica kojoj su se promijenile samo širine promijenjena tablica (stara uklonjena, nova dodana, `changed` u `moves`). Odgovor rute `work.changes-since-review-structured.get` nosi neobavezno `columnWidths` tablice (cijeli brojevi od `10`, barem jedan; ugovor API-ja 1.431.0); odsutno znači jednake širine.
 
 ## 9. Format koraka `ductus-edit-steps-v5`
 
@@ -201,8 +201,9 @@ Struktura kao u v4, uz `schemaVersion: 5`:
 ### 11.1 Neobavezna polja tablice i slike
 
 1. **ED-POB-64-SRV** (ovaj dodatak): validator, čitač koraka, konstante za klijenta, zlatni vektori i ovaj tekst.
-2. **ED-POB-64-SRV-2:** replay v5 zna četiri polja. Dodavanje atributa u njegovu shemu mijenja kanonski oblik uklonjenog raspona (`removedSha256`), pa mora prihvatiti i ranije potpisane zapise bez tih atributa. Uz to usporedba verzija i `columnWidths` (odjeljak 8).
-3. **ED-POB-64 (WEB)** i slanje opisa slike kreću tek kad je korak 2 spojen. Klijent prije toga ne šalje nijedno od četiri polja.
+2. **ED-POB-64-SRV-2:** replay v5 zna četiri polja. Dodavanje atributa u njegovu shemu mijenja kanonski oblik uklonjenog raspona (`removedSha256`), pa mora prihvatiti i ranije potpisane zapise bez tih atributa.
+3. **ED-POB-64-USPOREDBA-SRV:** odgovor usporedbe verzija poznaje `columnWidths` (odjeljak 8).
+4. **ED-POB-64 (WEB)** i slanje opisa slike kreću tek kad su koraci 2 i 3 spojeni. Klijent prije toga ne šalje nijedno od četiri polja.
 
 ## 12. Klase ulaza i obavezni testovi
 

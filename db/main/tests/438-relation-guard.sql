@@ -189,7 +189,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     declaration.list_conversations declaration.read_statement declaration.save_statement declaration.save_statement_answer
     declaration.save_statement_explained declaration.save_statement_reflected declaration.submission_gate
     declaration.submission_gate_for_form declaration.upload_attachment identity.submit_course_problem_report identity.submit_problem_report
-    institution.acknowledge_notice institution.has_acknowledged_current institution.mark_notice_read institution.my_conversation_contexts
+    institution.acknowledge_notice institution.has_acknowledged_current institution.mark_notice_read
     institution.list_notifications*2 institution.list_mentor_change_notifications institution.list_mentor_substitute_notifications
     institution.list_mentorship_notifications institution.list_retention_warning_notifications institution.list_rubric_change_notifications
     institution.request_deadline_change institution.request_deadline_extension*2 institution.withdraw_deadline_request
@@ -199,7 +199,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     institution.student_deadline_history institution.student_deadline_requests institution.student_faculty_exam_terms_v2
     institution.student_faculty_rule_versions institution.student_late_submission_exceptions institution.student_mentored_assignments
     institution.student_nearest_faculty_exam_term institution.student_profile_tools institution.student_writing_pace$$),
-  ('the caller''s own team', $$ app.student_team app.team_action app.team_document_record_change $$),
+  ('the caller''s own team', $$ app.student_team app.team_action app.team_document_record_change app.team_document_not_started $$),
   ('the caller''s own part in a peer review', $$
     app.add_peer_review app.add_peer_review_v2 app.peer_review_task_info app.peer_review_tasks app.peer_review_tasks_v2 app.peer_review_work
     app.peer_reviews_received app.peer_reviews_received_v2 app.peer_review_usefulness_received app.rate_peer_review_usefulness

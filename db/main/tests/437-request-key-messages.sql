@@ -61,6 +61,18 @@ LANGUAGE sql AS $$
     'SELECT id || '' '' || recipient_count || '' '' || cardinality(recipient_ids) FROM institution.post_institution_announcement_with_key(%s, ''students'', NULL, NULL, %L, ''Izmišljeni tekst.'')',
     p_key, p_title))
 $$;
+-- The e-mails a repeat says the first call sent, and their recording.
+CREATE FUNCTION pg_temp.mailed(p_actor text, p_key text, p_title text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format(
+    'SELECT coalesce(email_sent_count::text, ''unknown'') FROM institution.post_institution_announcement_with_key(%s, ''students'', NULL, NULL, %L, ''Izmišljeni tekst.'')',
+    p_key, p_title))
+$$;
+CREATE FUNCTION pg_temp.record_mailed(p_actor text, p_key text, p_sent text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format(
+    'SELECT ''recorded'' || institution.record_institution_announcement_emails(%s, %s)::text', p_key, p_sent))
+$$;
 
 -- 1. Catalogue.
 SELECT results_eq($$
@@ -76,15 +88,17 @@ SELECT results_eq($$
       'institution.start_conversation_with_key(uuid, uuid[], text, text, uuid, text)',
       'institution.post_conversation_message_with_key(uuid, uuid, text)',
       'collaboration.create_work_message_with_key(text, uuid, text)',
-      'institution.post_institution_announcement_with_key(uuid, text, integer, uuid, text, text)'
+      'institution.post_institution_announcement_with_key(uuid, text, integer, uuid, text, text)',
+      'institution.record_institution_announcement_emails(uuid, integer)'
     ]) WITH ORDINALITY AS l(f, n) JOIN pg_proc p ON p.oid = l.f::regprocedure ORDER BY n $$,
   $$ VALUES ('institution.require_course_announcement_author(uuid, uuid)', 'ductus_identity', false, true, NULL, false),
             ('institution.post_course_announcement_with_key(uuid, uuid, uuid, text, text, uuid)', 'ductus_identity', true, true, 'ductus_app', false),
             ('institution.start_conversation_with_key(uuid, uuid[], text, text, uuid, text)', 'ductus_identity', true, true, 'ductus_app', false),
             ('institution.post_conversation_message_with_key(uuid, uuid, text)', 'ductus_identity', true, true, 'ductus_app', false),
             ('collaboration.create_work_message_with_key(text, uuid, text)', 'ductus_identity', true, true, 'ductus_app', false),
-            ('institution.post_institution_announcement_with_key(uuid, text, integer, uuid, text, text)', 'ductus_identity', true, true, 'ductus_app', false) $$,
-  'the five actions are open to the web role alone and the helper to nobody');
+            ('institution.post_institution_announcement_with_key(uuid, text, integer, uuid, text, text)', 'ductus_identity', true, true, 'ductus_app', false),
+            ('institution.record_institution_announcement_emails(uuid, integer)', 'ductus_identity', true, true, 'ductus_app', false) $$,
+  'the five actions and the e-mail count are open to the web role alone and the helper to nobody');
 
 -- 2. An announcement in a course.
 INSERT INTO ref SELECT 'a1', pg_temp.course('vesna', '{key1}', 'NULL', 'Prva objava');
@@ -176,6 +190,30 @@ SELECT is(pg_temp.everyone(who, '{key6}', 'Objava 6'), 'ZD403: forbidden', who |
 INSERT INTO ref SELECT 'e2', pg_temp.everyone('lea', '{key6}', 'Objava 6');
 SELECT isnt(split_part((SELECT val FROM ref WHERE name = 'e2'), ' ', 1), split_part((SELECT val FROM ref WHERE name = 'e1'), ' ', 1),
   'the same key in another institution is another key');
+
+-- 6b. The e-mails of the first call: unknown until recorded, recorded once by the caller, then repeated.
+SELECT is(pg_temp.mailed('iva', '{key6}', 'Objava 6'), 'unknown', 'before the number is recorded a repeat says it is not known');
+SELECT is(pg_temp.record_mailed(who, '{key6}', '1'), 'ZD403: forbidden', who || ' records no number')
+  FROM unnest(ARRAY['vesna', 'ana', 'nina']) who;
+SELECT is(pg_temp.record_mailed('iva', '{key6}', n), 'ZD422: invalid input', 'a number ' || n || ' is refused')
+  FROM unnest(ARRAY['NULL', '-1', (SELECT (split_part(val, ' ', 2)::int + 1)::text FROM ref WHERE name = 'e1')]) n;
+SELECT is(pg_temp.record_mailed('iva', '{key11}', '0'), 'ZD404: not found', 'a key that sent nothing has no number');
+SELECT is(pg_temp.record_mailed('iva', '{key1}', '0'), 'ZD404: not found', 'nor has a key of another action');
+SELECT is(pg_temp.record_mailed('iva', 'NULL', '0'), 'ZD404: not found', 'nor no key');
+SELECT is(pg_temp.record_mailed('iva', '{key6}', '1'), 'recorded', 'the caller records the number');
+SELECT is(pg_temp.mailed('iva', '{key6}', 'Objava 6'), '1', 'and a repeat answers it');
+SELECT is(pg_temp.record_mailed('iva', '{key6}', '0'), 'ZD404: not found', 'a recorded number does not change');
+SELECT is(pg_temp.mailed('lea', '{key6}', 'Objava 6'), 'unknown', 'the same key in another institution keeps its own');
+SELECT is(pg_temp.record_mailed('lea', '{key6}', '0'), 'recorded', 'zero is a number too');
+SELECT is(pg_temp.mailed('lea', '{key6}', 'Objava 6'), '0', 'and is not the same as not known');
+-- Lea is under the bound: her expired key is taken over by a new announcement, without the old number.
+SET LOCAL ROLE ductus_identity;
+UPDATE institution.request_key SET created_at = now() - interval '25 hours'
+ WHERE request_key = pg_temp.id('key6') AND user_id = pg_temp.id('lea');
+RESET ROLE;
+SELECT isnt(split_part(pg_temp.everyone('lea', '{key6}', 'Objava 6'), ' ', 1), (SELECT split_part(val, ' ', 1) FROM ref WHERE name = 'e2'),
+  'an expired key sends a new announcement');
+SELECT is(pg_temp.mailed('lea', '{key6}', 'Objava 6'), 'unknown', 'whose number is not that of the old one');
 
 -- 7. One key serves each action by itself, and only what was written keeps its key.
 SELECT unalike(pg_temp.work('ana', '{key3}', 'Izmišljeno pitanje.'), 'ZD%', 'a key used for a conversation is free for a work');

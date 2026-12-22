@@ -364,15 +364,41 @@ describe.each(WRITES)("$call over two real connections", (write) => {
 });
 
 describe("access that ends while the repeat waits", () => {
-  it("refuses a former administrator", async () => {
-    const write = WRITES.find(({ from }) => from === "iva")!;
+  const endCourse = (name: Name) =>
+    admin.query("UPDATE institution.course_member SET member_to = now() WHERE user_id = $1", [
+      people[name].id,
+    ]);
+
+  // Each case ends the access of its person for good, so the order matters: an announcement needs the student.
+  it.each([
+    {
+      who: "a former administrator",
+      call: "post_institution_announcement_with_key",
+      end: () =>
+        admin.query(
+          "UPDATE institution.institution_role SET revoked_at = now() WHERE user_id = $1",
+          [people.iva.id],
+        ),
+      code: "ZD403",
+    },
+    {
+      who: "a student who left the course",
+      call: "create_work_message_with_key",
+      end: () => endCourse("ana"),
+      code: "ZD403",
+    },
+    {
+      who: "a teacher who left the course",
+      call: "post_course_announcement_with_key",
+      end: () => endCourse("vesna"),
+      code: "ZD404",
+    },
+  ])("refuses $who: $call", async ({ call, end, code }) => {
+    const write = WRITES.find((candidate) => candidate.call === call)!;
     const { first, outcome } = await race(write, "Izmisljeni tekst.", "commit", async () => {
-      await admin.query(
-        "UPDATE institution.institution_role SET revoked_at = now() WHERE user_id = $1",
-        [people.iva.id],
-      );
+      expect((await end()).rowCount).toBe(1);
     });
     expect(first).not.toBeNull();
-    expect(outcome).toEqual({ id: null, code: "ZD403" });
+    expect(outcome).toEqual({ id: null, code });
   });
 });

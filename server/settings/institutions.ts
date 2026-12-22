@@ -1,7 +1,8 @@
 // DAN-911-1 (S-M-2; contract Ductus#1836 c.6935252300): the schema check of
 // the institutions file, after Ductus src/domain/institution-config/registry.ts
-// (parseInstitutionRecords) at b36c82b, in the same order. The citation style
-// is checked only by name: the style files do not come to the server. Stricter
+// (parseInstitutionRecords) at b36c82b, in the same order. A record has only
+// its slug: the citation style comes from the setting `citation.style` alone
+// (ARH-E5), so a record that still names one is refused. Stricter
 // than Ductus: values are read from own property descriptors, so a getter is
 // refused without being called. A failure is `{ code, messageKey }`
 // (docs/CODE_STYLE.md §8, review FAIL c.6935594952), its text in locales/hr.json
@@ -9,18 +10,6 @@
 import { INSTITUTIONS_FILE } from "./institutions-file.ts";
 
 export const INSTITUTIONS_FORMAT = "ductus-institutions-v1";
-/**
- * The style IDs of the settings catalogue (`citation.style`, D-83), which stays
- * the source: `server/citation-styles.test.ts` fails when the lists differ.
- */
-export const CITATION_STYLES: readonly string[] = [
-  "fpzg",
-  "apa",
-  "chicago",
-  "ieee",
-  "vancouver",
-  "fusnote",
-];
 /** The `identity.institution.slug` CHECK, matched exactly. */
 const SLUG_RE = /^[a-z0-9-]{2,32}$/u;
 
@@ -35,11 +24,10 @@ export const INSTITUTIONS_ERROR_CODES = [
   "INSTITUTION_ACCESSOR",
   "INSTITUTION_SLUG_MALFORMED",
   "INSTITUTION_SLUG_DUPLICATE",
-  "INSTITUTION_STYLE_UNKNOWN",
 ] as const;
 export type InstitutionsErrorCode = (typeof INSTITUTIONS_ERROR_CODES)[number];
 
-export type InstitutionRecord = Readonly<{ slug: string; citationStyle: string }>;
+export type InstitutionRecord = Readonly<{ slug: string }>;
 export type InstitutionsResult =
   | { readonly ok: true; readonly value: readonly InstitutionRecord[] }
   | {
@@ -98,18 +86,14 @@ function parse(input: unknown): InstitutionRecord[] {
   const seen = new Set<string>();
   for (let i = 0; i < list.length; i += 1) {
     const item = Object.getOwnPropertyDescriptor(list, i);
-    const record = exact(item?.value, ["slug", "citationStyle"], RECORD);
+    const record = exact(item?.value, ["slug"], RECORD);
     const slug = record.get("slug");
-    const citationStyle = record.get("citationStyle");
     if (typeof slug !== "string" || !SLUG_RE.test(slug)) {
       throw new Refused("INSTITUTION_SLUG_MALFORMED");
     }
     if (seen.has(slug)) throw new Refused("INSTITUTION_SLUG_DUPLICATE");
-    if (typeof citationStyle !== "string" || !CITATION_STYLES.includes(citationStyle)) {
-      throw new Refused("INSTITUTION_STYLE_UNKNOWN");
-    }
     seen.add(slug);
-    records.push(Object.freeze({ slug, citationStyle }));
+    records.push(Object.freeze({ slug }));
   }
   return records;
 }

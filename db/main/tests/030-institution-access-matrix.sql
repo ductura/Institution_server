@@ -1388,7 +1388,8 @@ SELECT bag_eq(
     'post_institution_announcement_with_key(p_request_key uuid, p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app',
     -- ARH-S9b: entries nobody can delete, with the request key (470-request-key-notes.sql).
     'create_mentor_note_with_key(p_mentorship_id uuid, p_request_key uuid, p_body text) definer app',
-    'add_work_interview_explanation_with_key(p_document_id text, p_request_key uuid, p_question_id uuid, p_text text) definer app'
+    'add_work_interview_explanation_with_key(p_document_id text, p_request_key uuid, p_question_id uuid, p_text text) definer app',
+    'record_institution_announcement_emails(p_request_key uuid, p_sent integer) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -6340,6 +6341,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.create_defence_question_with_key(text,uuid,text,jsonb)'),
   ('institution.create_mentor_note_with_key(uuid,uuid,text)'),
   ('institution.add_work_interview_explanation_with_key(text,uuid,uuid,text)'),
+  ('institution.record_institution_announcement_emails(uuid,integer)'),
   ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
   ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])'),
   ('collaboration.publish_assessment_drafts_with_key(uuid,uuid,integer,jsonb,uuid[])'),
@@ -6506,6 +6508,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- NF-S-TIM-DOK-SRV-2: every role, relation and institution cell of the evidence of a team's shared
   -- document is in 348-team-document-evidence.sql; app.evidence_visible_keys serves the evidence read policies.
   ('app.team_document_record(uuid,uuid)'), ('app.evidence_visible_keys(text,text)'),
+  -- NF-S-TIM-DOK-SRV-2: whether the caller's team still has to start its document; every role, relation
+  -- and institution cell is in 442-team-document-start.sql.
+  ('app.team_document_not_started(uuid)'),
   -- NF-S-TIM-DOK-SRV-3: the caller's own confirmations of a team's submission, in 355-team-submission.sql.
   ('app.my_team_submission_confirmations(uuid)'),
   -- NF-S-ARHIVA-SRV: every role, relation and institution cell is in 348-student-archive.sql.

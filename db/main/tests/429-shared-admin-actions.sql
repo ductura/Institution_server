@@ -188,6 +188,7 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
     institution.confirm_teacher_import institution.confirm_teacher_role
     institution.load_faculty_exam_term_proposals institution.post_institution_announcement
     institution.post_institution_announcement_with_key institution.preview_roster_import
+    institution.record_institution_announcement_emails
     institution.preview_teacher_import institution.publish_faculty_rule_version
     institution.reject_faculty_exam_term_proposal institution.revoke_teacher_role
     institution.set_course_rollout institution.set_lekta_editor_repair institution.withdraw_faculty_exam_term')) c(kind, names);

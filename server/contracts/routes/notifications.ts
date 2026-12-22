@@ -341,8 +341,17 @@ export const InstitutionAnnouncementSent = closed({
   announcementId: NotificationId,
   /** The accounts told in the application; the administrators' log records the same number. */
   recipientCount: RecipientCount,
-  /** The accounts an e-mail was handed to the mail service for; 0 while e-mail is off. */
+  /**
+   * The accounts an e-mail was handed to the mail service for; 0 while e-mail is off. A repeated
+   * request (requestKey) sends nothing and answers the number of the first one.
+   */
   emailSentCount: Type.Integer({ minimum: 0, maximum: 2_147_483_647 }),
+  emailCountUnknown: Type.Optional(
+    Type.Literal(true, {
+      description:
+        "Only in the answer to a repeated request (requestKey): how many e-mails the first request sent is not known (it is still sending, or stopped before recording it), so emailSentCount is 0 without meaning that none were sent. Nothing is sent again.",
+    }),
+  ),
   createdAt: Instant,
 });
 
