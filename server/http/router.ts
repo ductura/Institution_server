@@ -12,6 +12,7 @@ import { reportServerError, type ServerErrorReporter } from "./error-catalog.ts"
 import { isProblemAnswer, sendProblem } from "./problem.ts";
 import { requestIdOf } from "./request-id.ts";
 import { answerInternal } from "./security-headers.ts";
+import { rememberContract } from "./storable-body.ts";
 
 /**
  * The raw (still percent-encoded) segments a contract path's `{name}` took;
@@ -135,6 +136,7 @@ export function createRouter(
     }
     try {
       guardErrorHead(response);
+      rememberContract(request, route.contract);
       await route.handle(request, response, params);
     } catch (error) {
       // Only the class of the error: never its message, the request or a token.

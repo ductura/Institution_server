@@ -669,6 +669,160 @@
       },
       "utf8Hex": "7b226e6f646573223a5b7b226368696c6472656e223a5b7b226d61726b73223a5b22737472696b65225d2c2274657874223a22507265637274616e69206e61736c6f76222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303363222c226c6576656c223a312c2274797065223a2268656164696e67227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b5d2c2274657874223a224f6269c48d6e6f20222c2274797065223a2274657874227d2c7b226d61726b73223a5b22737472696b65225d2c2274657874223a22707265637274616e6f222c2274797065223a2274657874227d2c7b226d61726b73223a5b5d2c2274657874223a22206920222c2274797065223a2274657874227d2c7b226d61726b73223a5b22626f6c64222c226974616c6963222c22756e6465726c696e65222c22737472696b65222c22737570222c7b22636f6c6f72223a2223663264323462222c2274797065223a22686967686c69676874227d2c7b226c616e67223a22656e222c2274797065223a226c616e67227d2c7b2268726566223a2268747470733a2f2f7072696d6a65722e696e76616c69642f222c2274797065223a226c696e6b227d2c7b2270617374654964223a2265656565656565652d656565652d346565652d386565652d656565656565656565656565222c2274797065223a227061737465227d2c22696d706f72746564225d2c2274657874223a22737665222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303364222c2274797065223a22706172616772617068227d2c7b226368696c6472656e223a5b7b226d61726b73223a5b226974616c6963222c22737472696b65225d2c2274657874223a224369746174222c2274797065223a2274657874227d5d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303365222c2274797065223a2271756f7465227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
       "sha256": "c557a1696fae845e4d76f404e8d22b53d2b328c383e1fd3348958a8a3e631a7e"
+    },
+    {
+      "name": "v5-image-alt",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": false,
+            "alt": "Stup\u010dasti grafikon: udio ku\u0107anstava po gradovima"
+          },
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000002",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": false,
+            "alt": "\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31\ud83c\udf31",
+            "title": "Naslov",
+            "source": "izrada autora"
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b22616c69676e223a226c656674222c22616c74223a2253747570c48d617374692067726166696b6f6e3a207564696f206b75c487616e737461766120706f20677261646f76696d61222c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c226c616e647363617065223a66616c73652c2274797065223a22696d616765222c22776964746850657263656e74223a36307d2c7b22616c69676e223a226c656674222c22616c74223a22f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1f09f8cb1222c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303032222c226c616e647363617065223a66616c73652c22736f75726365223a22697a72616461206175746f7261222c227469746c65223a224e61736c6f76222c2274797065223a22696d616765222c22776964746850657263656e74223a36307d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "ae7451decf2b6b0f6e4d52e4809152d3331bb4c816095607126900de222ff6ee"
+    },
+    {
+      "name": "v5-table-column-widths",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Rb.", "Grad", "Udio"],
+              ["1.", "Izmi\u0161ljeni Grad", "12 %"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnWidths": [40, 180, 80]
+          },
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000002",
+            "rows": [
+              ["Rb.", "Grad", "Udio"],
+              ["1.", "Izmi\u0161ljeni Grad", "12 %"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnWidths": [100, 100, 100]
+          },
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000003",
+            "rows": [
+              ["Rb.", "Grad", "Udio"],
+              ["1.", "Izmi\u0161ljeni Grad", "12 %"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnWidths": [10, 10, 280],
+            "title": "Naju\u017ei stupci"
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b22636f6c756d6e576964746873223a5b34302c3138302c38305d2c22686561646572223a747275652c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c226c616e647363617065223a66616c73652c22726f7773223a5b5b2252622e222c2247726164222c225564696f225d2c5b22312e222c22497a6d69c5a16c6a656e692047726164222c2231322025225d5d2c2273747269706573223a66616c73652c2274797065223a227461626c65227d2c7b22636f6c756d6e576964746873223a5b3130302c3130302c3130305d2c22686561646572223a747275652c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303032222c226c616e647363617065223a66616c73652c22726f7773223a5b5b2252622e222c2247726164222c225564696f225d2c5b22312e222c22497a6d69c5a16c6a656e692047726164222c2231322025225d5d2c2273747269706573223a66616c73652c2274797065223a227461626c65227d2c7b22636f6c756d6e576964746873223a5b31302c31302c3238305d2c22686561646572223a747275652c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303033222c226c616e647363617065223a66616c73652c22726f7773223a5b5b2252622e222c2247726164222c225564696f225d2c5b22312e222c22497a6d69c5a16c6a656e692047726164222c2231322025225d5d2c2273747269706573223a66616c73652c227469746c65223a224e616a75c5be6920737475706369222c2274797065223a227461626c65227d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "bd7d14cbdc618a97db2a3e9aeae6c2becba413c7e7cb965f1b6da01844341da5"
+    },
+    {
+      "name": "v5-image-wrap",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": false,
+            "wrap": true
+          },
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000002",
+            "widthPercent": 40,
+            "align": "right",
+            "landscape": false,
+            "wrap": true
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b22616c69676e223a226c656674222c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303031222c226c616e647363617065223a66616c73652c2274797065223a22696d616765222c22776964746850657263656e74223a36302c2277726170223a747275657d2c7b22616c69676e223a227269676874222c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303032222c226c616e647363617065223a66616c73652c2274797065223a22696d616765222c22776964746850657263656e74223a34302c2277726170223a747275657d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "e86965100ae0bd2c180e01e667d4f07dbe810a8ece46b6951064bdf215344581"
+    },
+    {
+      "name": "v5-image-chart-source",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "33333333-3333-4333-8333-333333333333",
+            "rows": [
+              ["Rb.", "Grad", "Udio"],
+              ["1.", "Izmi\u0161ljeni Grad", "12 %"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false
+          },
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000002",
+            "widthPercent": 60,
+            "align": "center",
+            "landscape": false,
+            "chartSource": {
+              "kind": "bar",
+              "tableId": "33333333-3333-4333-8333-333333333333",
+              "tableSha256": "89feaefa74bac9d7825b8b89ba13409dbcea24e72ff50e20b2e051282784561c"
+            },
+            "attachmentId": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+            "attachmentSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000003",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": false,
+            "chartSource": {
+              "kind": "line",
+              "tableId": "11111111-1111-4111-8111-000000000999",
+              "tableSha256": "89feaefa74bac9d7825b8b89ba13409dbcea24e72ff50e20b2e051282784561c"
+            },
+            "alt": "Linijski grafikon",
+            "wrap": true
+          }
+        ]
+      },
+      "utf8Hex": "7b226e6f646573223a5b7b22686561646572223a747275652c226964223a2233333333333333332d333333332d343333332d383333332d333333333333333333333333222c226c616e647363617065223a66616c73652c22726f7773223a5b5b2252622e222c2247726164222c225564696f225d2c5b22312e222c22497a6d69c5a16c6a656e692047726164222c2231322025225d5d2c2273747269706573223a66616c73652c2274797065223a227461626c65227d2c7b22616c69676e223a2263656e746572222c226174746163686d656e744964223a2266666666666666662d666666662d346666662d386666662d666666666666666666666666222c226174746163686d656e74536861323536223a2230303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030222c226368617274536f75726365223a7b226b696e64223a22626172222c227461626c654964223a2233333333333333332d333333332d343333332d383333332d333333333333333333333333222c227461626c65536861323536223a2238396665616566613734626163396437383235623862383962613133343039646263656132346537326666353065323062326530353132383237383435363163227d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303032222c226c616e647363617065223a66616c73652c2274797065223a22696d616765222c22776964746850657263656e74223a36307d2c7b22616c69676e223a226c656674222c22616c74223a224c696e696a736b692067726166696b6f6e222c226368617274536f75726365223a7b226b696e64223a226c696e65222c227461626c654964223a2231313131313131312d313131312d343131312d383131312d303030303030303030393939222c227461626c65536861323536223a2238396665616566613734626163396437383235623862383962613133343039646263656132346537326666353065323062326530353132383237383435363163227d2c226964223a2231313131313131312d313131312d343131312d383131312d303030303030303030303033222c226c616e647363617065223a66616c73652c2274797065223a22696d616765222c22776964746850657263656e74223a36302c2277726170223a747275657d5d2c22736368656d6156657273696f6e223a352c22736f7572636573223a5b5d7d",
+      "sha256": "f42f6cd4abcca6e59fcca82acbf3352dba647d3a801d8d60639ecd13de53d93c"
     }
   ],
   "rejectedDocumentsV5": [
@@ -938,6 +1092,326 @@
         ]
       },
       "errors": [["$.nodes[0].children[1].content[0].marks[0]", "FOOTNOTE_CONTENT_INVALID"]]
+    },
+    {
+      "name": "v5-alt-empty",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": false,
+            "alt": ""
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].alt", "IMAGE_ALT_INVALID"]]
+    },
+    {
+      "name": "v5-alt-untrimmed",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": false,
+            "alt": " Graf"
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].alt", "IMAGE_ALT_INVALID"]]
+    },
+    {
+      "name": "v5-alt-too-long",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": false,
+            "alt": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].alt", "IMAGE_ALT_INVALID"]]
+    },
+    {
+      "name": "v5-alt-null",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": false,
+            "alt": null
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].alt", "IMAGE_ALT_INVALID"]]
+    },
+    {
+      "name": "v5-alt-on-table",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Rb.", "Grad", "Udio"],
+              ["1.", "Izmi\u0161ljeni Grad", "12 %"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "alt": "Graf"
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].alt", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v5-column-widths-one-short",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Rb.", "Grad", "Udio"],
+              ["1.", "Izmi\u0161ljeni Grad", "12 %"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnWidths": [150, 150]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].columnWidths", "TABLE_COLUMN_WIDTHS_INVALID"]]
+    },
+    {
+      "name": "v5-column-widths-other-total",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Rb.", "Grad", "Udio"],
+              ["1.", "Izmi\u0161ljeni Grad", "12 %"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnWidths": [100, 100, 101]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].columnWidths", "TABLE_COLUMN_WIDTHS_INVALID"]]
+    },
+    {
+      "name": "v5-column-widths-too-narrow",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Rb.", "Grad", "Udio"],
+              ["1.", "Izmi\u0161ljeni Grad", "12 %"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnWidths": [9, 191, 100]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].columnWidths", "TABLE_COLUMN_WIDTHS_INVALID"]]
+    },
+    {
+      "name": "v5-column-widths-not-integer",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Rb.", "Grad", "Udio"],
+              ["1.", "Izmi\u0161ljeni Grad", "12 %"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnWidths": [99.5, 100.5, 100]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].columnWidths", "TABLE_COLUMN_WIDTHS_INVALID"]]
+    },
+    {
+      "name": "v5-column-widths-on-image",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": false,
+            "columnWidths": [100]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].columnWidths", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v5-wrap-false",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": false,
+            "wrap": false
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].wrap", "IMAGE_WRAP_INVALID"]]
+    },
+    {
+      "name": "v5-wrap-centred",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "widthPercent": 60,
+            "align": "center",
+            "landscape": false,
+            "wrap": true
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].wrap", "IMAGE_WRAP_INVALID"]]
+    },
+    {
+      "name": "v5-wrap-landscape",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": true,
+            "wrap": true
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].wrap", "IMAGE_WRAP_INVALID"]]
+    },
+    {
+      "name": "v5-chart-source-other-kind",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": false,
+            "chartSource": {
+              "kind": "pie",
+              "tableId": "33333333-3333-4333-8333-333333333333",
+              "tableSha256": "89feaefa74bac9d7825b8b89ba13409dbcea24e72ff50e20b2e051282784561c"
+            }
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].chartSource", "IMAGE_CHART_SOURCE_INVALID"]]
+    },
+    {
+      "name": "v5-chart-source-without-hash",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": false,
+            "chartSource": {
+              "kind": "bar",
+              "tableId": "33333333-3333-4333-8333-333333333333"
+            }
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].chartSource", "IMAGE_CHART_SOURCE_INVALID"]]
+    },
+    {
+      "name": "v5-chart-source-unknown-key",
+      "value": {
+        "schemaVersion": 5,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": false,
+            "chartSource": {
+              "kind": "bar",
+              "tableId": "33333333-3333-4333-8333-333333333333",
+              "tableSha256": "89feaefa74bac9d7825b8b89ba13409dbcea24e72ff50e20b2e051282784561c",
+              "title": "x"
+            }
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].chartSource.title", "UNKNOWN_FIELD"]]
     }
   ],
   "rejectedAsV4": [
@@ -1009,6 +1483,86 @@
         ]
       },
       "errors": [["$.nodes[0].level", "LIST_LEVEL_INVALID"]]
+    },
+    {
+      "name": "v4-with-alt",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": false,
+            "alt": "Graf"
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].alt", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v4-with-column-widths",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "table",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "rows": [
+              ["Rb.", "Grad", "Udio"],
+              ["1.", "Izmi\u0161ljeni Grad", "12 %"]
+            ],
+            "header": true,
+            "stripes": false,
+            "landscape": false,
+            "columnWidths": [40, 180, 80]
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].columnWidths", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v4-with-wrap",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": false,
+            "wrap": true
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].wrap", "UNKNOWN_FIELD"]]
+    },
+    {
+      "name": "v4-with-chart-source",
+      "value": {
+        "schemaVersion": 4,
+        "sources": [],
+        "nodes": [
+          {
+            "type": "image",
+            "id": "11111111-1111-4111-8111-000000000001",
+            "widthPercent": 60,
+            "align": "left",
+            "landscape": false,
+            "chartSource": {
+              "kind": "bar",
+              "tableId": "33333333-3333-4333-8333-333333333333",
+              "tableSha256": "89feaefa74bac9d7825b8b89ba13409dbcea24e72ff50e20b2e051282784561c"
+            }
+          }
+        ]
+      },
+      "errors": [["$.nodes[0].chartSource", "UNKNOWN_FIELD"]]
     }
   ]
 }

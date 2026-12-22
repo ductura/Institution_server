@@ -154,6 +154,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 class Malformed extends Error {}
 /** Thrown inside the transaction to roll it back as a conflict. */
 class Conflict extends Error {}
+/** Thrown inside the transaction for a work id that is no id, so it names no work. */
+class NoWork extends Error {}
 
 /** The code of a database error; a getter or Proxy that throws has none. */
 function codeOf(thrown: unknown): unknown {
@@ -219,6 +221,7 @@ export function createCommentDelay(withActor: WithActor): CommentDelay {
       return await withActor(token, fn);
     } catch (thrown) {
       if (thrown instanceof Conflict) return { status: "conflict" };
+      if (thrown instanceof NoWork) return { status: "not_found" };
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
   }
@@ -324,7 +327,11 @@ export function createCommentDelay(withActor: WithActor): CommentDelay {
     // other than the list still rolls everything back.
     publishListed: (token, documentId, draftIds) =>
       run(token, async (tx) => {
-        await rowsOf(tx, SQL.lockDrafts, [documentId]);
+        // The lock is the only call here that casts the work id itself: 22P02 is a
+        // path that is no id (404), and any other error of the lock stays 503.
+        await rowsOf(tx, SQL.lockDrafts, [documentId]).catch((thrown: unknown) => {
+          throw codeOf(thrown) === "22P02" ? new NoWork() : thrown;
+        });
         const seen = new Set(draftIds.map((id) => id.toLowerCase()));
         const drafts = (await rowsOf(tx, SQL.listDrafts, [documentId])).map(toDraft);
         const own = new Set(drafts.map((d) => d.commentId.toLowerCase()));

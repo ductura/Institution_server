@@ -4,7 +4,8 @@ import data from "./document-format-v5.json" with { type: "json" };
  * The constants of document v5 an editor needs (ED-OGL-POPISI-SRV,
  * docs/contracts/document-schema-v5.md): the version, the step format, the
  * paragraph alignments, the deepest paragraph indent, the number of list
- * levels and the canonical mark order. The data @ductura/contracts publishes
+ * levels, the bounds of the optional table and image fields (ED-POB-64-SRV)
+ * and the canonical mark order. The data @ductura/contracts publishes
  * as document/format-v5.json; read strictly here, so a stray key or a value
  * of another shape fails at load. tests/contracts/document-format-domain.test.ts
  * holds every value equal to server/domain/document/schema.ts.
@@ -15,14 +16,25 @@ export type DocumentFormatV5 = {
   readonly paragraphAlignments: readonly string[];
   readonly maxParagraphIndent: number;
   readonly listLevels: number;
+  /** Longest `alt` of an image, in code points. */
+  readonly maxImageAltCodePoints: number;
+  /** One column of equal width in `columnWidths`; the widths add up to this times the columns. */
+  readonly columnWidthUnit: number;
+  readonly minColumnWidth: number;
+  /** The `kind` of an image's `chartSource`. */
+  readonly chartKinds: readonly string[];
   readonly markOrder: readonly string[];
 };
 
 const KEYS = [
+  "chartKinds",
+  "columnWidthUnit",
   "format",
   "listLevels",
   "markOrder",
+  "maxImageAltCodePoints",
   "maxParagraphIndent",
+  "minColumnWidth",
   "paragraphAlignments",
   "schemaVersion",
   "stepFormat",
@@ -60,6 +72,10 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     paragraphAlignments: words("paragraphAlignments"),
     maxParagraphIndent: count("maxParagraphIndent", 0),
     listLevels: count("listLevels", 1),
+    maxImageAltCodePoints: count("maxImageAltCodePoints", 1),
+    columnWidthUnit: count("columnWidthUnit", 1),
+    minColumnWidth: count("minColumnWidth", 1),
+    chartKinds: words("chartKinds"),
     markOrder: words("markOrder"),
   });
 }

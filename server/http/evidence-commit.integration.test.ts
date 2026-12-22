@@ -299,6 +299,8 @@ describe("C. the closed envelope", () => {
     ["a revision null", envelope({ baseRevision: null })],
     ["a transaction id as a number", envelope({ clientTransactionId: 7 })],
     ["a document id as a number", envelope({ documentId: 7 })],
+    ["a document id with a NUL", envelope({ documentId: "rad\u0000" })],
+    ["a document id with half a pair", envelope({ documentId: "rad\ud800" })],
     ["an array", "[]"],
     ["not JSON", "documentId"],
     ["an empty body", ""],
