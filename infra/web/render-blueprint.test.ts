@@ -25,7 +25,7 @@ type Blueprint = {
     dockerCommand?: string;
     envVars: EnvVar[];
   }[];
-  databases: { name: string; region: string; databaseName: string; postgresMajorVersion: string }[];
+  databases?: unknown;
 };
 const blueprint = parse(read("render.yaml")) as Blueprint;
 const WEB = "ductura-institution-server";
@@ -127,12 +127,22 @@ describe("render.yaml", () => {
     }
   });
 
-  it("puts the databases in the service's region, on the PostgreSQL major of CI", () => {
+  // POGON-NEON-PRIPREMA: the databases are on Neon (owner decision, 18. 12. 2026.).
+  it("makes no database on Render and links no variable to one", () => {
+    expect(Object.keys(blueprint)).toEqual(["services"]);
+    expect(read("render.yaml")).not.toMatch(/fromDatabase|connectionString/u);
+  });
+
+  it("has the databases described in the service's city, on the PostgreSQL major of CI", () => {
     const ci = read(".github/workflows/ci.yml").match(/postgresql\/(\d+)\/bin/u)?.[1];
-    expect(blueprint.databases.map((d) => d.databaseName)).toEqual(["ductura", "ductus_logs"]);
-    for (const database of blueprint.databases) {
-      expect(database.region).toBe(service.region);
-      expect(database.postgresMajorVersion).toBe(ci);
+    expect(service.region).toBe("frankfurt");
+    const doc = read("docs/DEPLOY.md");
+    // Neon's name of AWS Frankfurt; a project's region cannot be changed later.
+    const [, neon = ""] = doc.split("\n## Baza na Neonu\n");
+    expect(neon).toContain("`aws-eu-central-1`");
+    expect(neon).toContain(`PostgreSQL **${ci}**`);
+    for (const name of ["ductura", "ductus_legal", "ductus_logs"]) {
+      expect(neon).toContain(`\`${name}\``);
     }
   });
 
