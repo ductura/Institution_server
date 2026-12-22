@@ -144,7 +144,7 @@ SELECT is_empty(
                 AND p.prosrc ~ 'v\.key = ''lekta\.profile'''
                 AND p.prosrc !~* 'settings\.change\M'
                 AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.value\M', 'g')) = 1)
-       -- ARH-S9d (20261227270000): the administrators' log reads (STABLE, so it cannot write) once
+       -- ARH-S9d (20261227370000): the administrators' log reads (STABLE, so it cannot write) once
        -- who changed a setting of the administrator's own institution and when; it never names
        -- settings.value, nor the key, the values or the bounds of the change.
        AND NOT (p.oid = 'app.admin_action_log()'::regprocedure AND p.provolatile = 's'

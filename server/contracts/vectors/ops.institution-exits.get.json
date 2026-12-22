@@ -1,0 +1,170 @@
+{
+  "route": "ops.institution-exits.get",
+  "vectors": [
+    {
+      "name": "list",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "exits": [
+            {
+              "exitId": "00000000-0000-4000-8000-00000000e201",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01",
+              "writtenRequestRef": "KLASA: 602-04/26-01/7",
+              "recipientLabel": "Fakultet A, referada (test)",
+              "state": "requested",
+              "requestedBy": "00000000-0000-4000-8000-00000000c0a1",
+              "requestedAt": "2026-12-12T09:00:00.000Z",
+              "startedAt": null,
+              "finishedAt": null,
+              "manifestSha256": null,
+              "failureCode": null
+            },
+            {
+              "exitId": "00000000-0000-4000-8000-00000000e202",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01",
+              "writtenRequestRef": "KLASA: 602-04/26-01/7",
+              "recipientLabel": "Fakultet A, referada (test)",
+              "state": "ready",
+              "requestedBy": "00000000-0000-4000-8000-00000000c0a1",
+              "requestedAt": "2026-12-11T09:00:00.000Z",
+              "startedAt": "2026-12-11T09:05:00.000Z",
+              "finishedAt": "2026-12-11T09:20:00.000Z",
+              "manifestSha256": "abababababababababababababababababababababababababababababababab",
+              "failureCode": null
+            },
+            {
+              "exitId": "00000000-0000-4000-8000-00000000e203",
+              "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a02",
+              "writtenRequestRef": "KLASA: 602-04/26-01/7",
+              "recipientLabel": "Fakultet A, referada (test)",
+              "state": "failed",
+              "requestedBy": "00000000-0000-4000-8000-00000000c0a1",
+              "requestedAt": "2026-12-10T09:00:00.000Z",
+              "startedAt": "2026-12-10T09:05:00.000Z",
+              "finishedAt": "2026-12-10T09:06:00.000Z",
+              "manifestSha256": null,
+              "failureCode": "read_failed"
+            }
+          ],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000002"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "exits": [],
+          "truncated": false
+        }
+      }
+    },
+    {
+      "name": "unauthenticated",
+      "kind": "error",
+      "code": "unauthenticated",
+      "request": {
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthenticated",
+          "code": "unauthenticated",
+          "messageKey": "errors.unauthenticated",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-00000000e501"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-00000000e502"
+        }
+      }
+    },
+    {
+      "name": "query",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001"
+        },
+        "query": {
+          "ustanova": "fak-a"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-00000000e503"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000003"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-00000000e504"
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 // NF-O-DNEVNIK-SRV (Ductus#2071): the log of the operator's actions across
 // every institution (migration 20261223180000_operator_action_log.sql) and,
-// from 20261227260000_operator_action_sources.sql, the actions that leave a
+// from 20261227360000_operator_action_sources.sql, the actions that leave a
 // row of their own (onboarding, infrastructure permission, app state). Who may
 // record and read it (the platform operator, from its session) and which rows
 // an administrator reads (those of its own institution, from its

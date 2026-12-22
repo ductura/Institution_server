@@ -130,6 +130,8 @@ export const OPERATOR_RECORDED: ReadonlyMap<string, string> = new Map([
   ["ops.app-state.put", "app_state"],
   ["ops.alarm-acknowledgments.post", "alarm"],
   ["ops.problem-report-updates.post", "support_access"],
+  ["ops.institution-exits.post", "institution_exit"],
+  ["ops.institution-exit-runs.post", "institution_exit"],
 ]);
 
 /**

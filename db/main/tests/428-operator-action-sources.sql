@@ -1,6 +1,6 @@
 -- ARH-S9d: the reads of the operator's actions also give the rows the other
 -- operator actions leave in trails of their own
--- (20261227260000_operator_action_sources.sql). An administrator reads the
+-- (20261227360000_operator_action_sources.sql). An administrator reads the
 -- rows of its own institution, and the switch of the application since its
 -- institution exists. All people are invented (fixtures/institution.inc).
 BEGIN;
@@ -164,6 +164,45 @@ FROM (VALUES
   ('iva', 'app.institution_operator_action_log(1002, ARRAY[''alarm''])', 'ZD422: invalid input'),
   ('iva', 'identity.operator_action_rows(ARRAY[''alarm''])', '42501: permission denied for function operator_action_rows')
 ) AS c (actor, call, result);
+
+-- 10. An institution's exit: the request, each start and each failed run leave
+-- a row; a package that is ready ends the run its start recorded.
+CREATE FUNCTION pg_temp.exits() RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask('lea', $q$ SELECT coalesce(string_agg(s.t, ', ' ORDER BY s.t), '-') FROM (
+    SELECT l.outcome || ' ' || count(*) AS t FROM app.operator_action_log({fak_b}, 1001, ARRAY['institution_exit']) l
+     WHERE l.operator_id = {lea} GROUP BY l.outcome) s $q$) $$;
+CREATE FUNCTION pg_temp.finish_exit(p_sha text, p_code text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask('lea', format('SELECT state FROM app.operator_institution_exit_finish(%L, %L, %L, %L)',
+    e.id, e.started_at, p_sha, p_code)) FROM identity.institution_exit e WHERE e.institution_id = pg_temp.id('fak_b') $$;
+CREATE FUNCTION pg_temp.start_exit() RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask('lea', format('SELECT state FROM app.operator_institution_exit_start(%L)', e.id))
+    FROM identity.institution_exit e WHERE e.institution_id = pg_temp.id('fak_b') $$;
+SELECT is(pg_temp.exits(), '-', 'no exit yet');
+SELECT is(pg_temp.ask('lea', $$ SELECT state FROM app.operator_institution_exit_request({fak_b}, 'DEMO-ZAHTJEV-5', 'Demo primatelj') $$),
+  'requested', 'the operator records the written request');
+SELECT is(pg_temp.exits(), 'succeeded 1', 'the request is in the log');
+SELECT is(pg_temp.start_exit(), 'running', 'the operator starts a run');
+SELECT is(pg_temp.exits(), 'succeeded 2', 'the start is in the log');
+SELECT is(left(pg_temp.start_exit(), 5), 'ZD409', 'a second start while it runs is refused');
+SELECT is(pg_temp.exits(), 'succeeded 2', 'and leaves no row');
+SELECT is(pg_temp.finish_exit(NULL, 'read_failed'), 'failed', 'the run fails');
+SELECT is(pg_temp.exits(), 'failed 1, succeeded 2', 'the failure is in the log');
+SELECT is(pg_temp.start_exit(), 'running', 'a new run');
+SET LOCAL session_replication_role = replica;
+UPDATE identity.institution_exit SET started_at = started_at - interval '7 hours', requested_at = requested_at - interval '7 hours'
+ WHERE institution_id = pg_temp.id('fak_b');
+SET LOCAL session_replication_role = origin;
+SELECT is(pg_temp.start_exit(), 'running', 'a run left for hours is taken over');
+SELECT is(pg_temp.finish_exit(repeat('ab', 32), NULL), 'ready', 'and gives the package');
+SELECT is(pg_temp.own('lea', 'fak_b') ~ 'institution_exit failed 1, institution_exit succeeded [0-9]+$', true,
+  'the institution''s administrator sees its exit');
+SELECT is(pg_temp.own('iva', 'fak_a') ~ 'institution_exit', false, 'fak-a sees none of it');
+CREATE TRIGGER s9d_refuse BEFORE INSERT ON audit.operator_action_log
+  FOR EACH ROW EXECUTE FUNCTION pg_temp.refuse_row();
+SELECT is(pg_temp.ask('lea', $$ SELECT state FROM app.operator_institution_exit_request({fak_a}, 'DEMO-ZAHTJEV-6', 'Demo primatelj') $$),
+  'ZD503: no row', 'a request without its row fails');
+SELECT is((SELECT count(*) FROM identity.institution_exit WHERE institution_id = pg_temp.id('fak_a')), 0::bigint,
+  'and records nothing');
 
 SELECT * FROM finish();
 ROLLBACK;

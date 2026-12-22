@@ -1,5 +1,5 @@
 -- ARH-S9d: what an administrator does through a route shared with teachers and mentors joins the
--- administrators' action log (20261227270000_shared_admin_actions.sql): the row is written with the
+-- administrators' action log (20261227370000_shared_admin_actions.sql): the row is written with the
 -- action, only when the database confirms the person acted as an administrator, and it names no key,
 -- value, group or person acted on.
 BEGIN;

@@ -582,6 +582,31 @@
               "group": "teacher"
             },
             {
+              "key": "operator.alert_levels",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "sve",
+              "values": ["kriticno", "upozorenja", "sve"],
+              "group": "operator"
+            },
+            {
+              "key": "operator.refresh_seconds",
+              "levels": ["personal"],
+              "kind": "integer",
+              "default": 15,
+              "min": 10,
+              "max": 300,
+              "group": "operator"
+            },
+            {
+              "key": "operator.default_view",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "stanje",
+              "values": ["stanje", "dogadaji", "sesije"],
+              "group": "operator"
+            },
+            {
               "key": "network.session_idle_minutes",
               "levels": ["institution", "network_security"],
               "kind": "integer",

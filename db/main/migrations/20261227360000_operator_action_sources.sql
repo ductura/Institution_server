@@ -12,6 +12,13 @@
 --   audit.infrastructure_permission_event                 infrastructure_permission
 --   identity.app_state_change                             app_state
 --
+-- The exit of an institution (20261227203000) kept only its latest run, so its
+-- actions had no lasting trail. A trigger on identity.institution_exit writes
+-- each one to audit.operator_action_log as institution_exit, in the same
+-- transaction: the written request recorded and a run started (succeeded), and
+-- a run that ended without the package (failed). The exits recorded before
+-- this migration get the rows their table still tells of.
+--
 -- A row carries what the log's rows carry and nothing more: never the person
 -- appointed or granted, the request's reference, the reason or the message.
 -- An event exists only when its action succeeded.
@@ -29,6 +36,41 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA identity, app TO ductus_identity;
 
 SET LOCAL ROLE ductus_identity;
+
+-- Each action of an institution's exit is one row of the log. The state of the
+-- hand-over (P03) has no function yet; whoever adds it adds its row here.
+CREATE FUNCTION identity.institution_exit_action() RETURNS trigger
+LANGUAGE plpgsql SET search_path = ''
+AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    INSERT INTO audit.operator_action_log (operator_id, action, institution_id, outcome, occurred_at)
+    VALUES (NEW.requested_by, 'institution_exit', NEW.institution_id, 'succeeded', NEW.requested_at);
+  ELSIF NEW.state = 'running' AND NEW.started_at IS DISTINCT FROM OLD.started_at THEN
+    INSERT INTO audit.operator_action_log (operator_id, action, institution_id, outcome, occurred_at)
+    VALUES (NEW.started_by, 'institution_exit', NEW.institution_id, 'succeeded', NEW.started_at);
+  ELSIF NEW.state = 'failed' AND OLD.state = 'running' THEN
+    INSERT INTO audit.operator_action_log (operator_id, action, institution_id, outcome, occurred_at)
+    VALUES (NEW.started_by, 'institution_exit', NEW.institution_id, 'failed', NEW.finished_at);
+  END IF;
+  RETURN NULL;
+END
+$$;
+REVOKE ALL ON FUNCTION identity.institution_exit_action() FROM PUBLIC;
+CREATE TRIGGER institution_exit_action AFTER INSERT OR UPDATE ON identity.institution_exit
+  FOR EACH ROW EXECUTE FUNCTION identity.institution_exit_action();
+
+INSERT INTO audit.operator_action_log (operator_id, action, institution_id, outcome, occurred_at)
+SELECT r.operator_id, 'institution_exit', e.institution_id, r.outcome, r.occurred_at
+  FROM identity.institution_exit e
+ CROSS JOIN LATERAL (VALUES (e.requested_by, 'succeeded', e.requested_at),
+                            (e.started_by, 'succeeded', e.started_at),
+                            (e.started_by, 'failed', CASE WHEN e.state = 'failed' THEN e.finished_at END)
+                    ) AS r (operator_id, outcome, occurred_at)
+ WHERE r.occurred_at IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM audit.operator_action_log l
+                    WHERE l.action = 'institution_exit' AND l.institution_id = e.institution_id
+                      AND l.outcome = r.outcome AND l.occurred_at = r.occurred_at);
 
 -- Every operator action, for the two reads below; never granted to the server.
 CREATE FUNCTION identity.operator_action_rows(p_actions text[])
@@ -217,6 +259,9 @@ $$;
 DROP FUNCTION app.institution_operator_action_log(integer, text[]);
 DROP FUNCTION app.operator_action_log(uuid, integer, text[]);
 DROP FUNCTION identity.operator_action_rows(text[]);
+-- The rows stay: the log is append-only.
+DROP TRIGGER institution_exit_action ON identity.institution_exit;
+DROP FUNCTION identity.institution_exit_action();
 
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;

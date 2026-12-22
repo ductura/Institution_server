@@ -24,16 +24,31 @@ export type SubmissionDeclarationGate = (
   input: { readonly documentId: string; readonly revision: number },
 ) => Promise<SubmissionDeclarationGateAnswer>;
 
-const SQL = "SELECT declaration.submission_gate($1, $2) AS gate";
+// AI-IZJAVA-UVIJEK-SRV (20261227200000): when the caller's institution
+// publishes a declaration form, the gate first makes the declaration required
+// for the assignment of the document (declaration.submission_gate_for_form).
+const SQL = "SELECT declaration.submission_gate_for_form($1, $2, $3) AS gate";
 
-export function createSubmissionDeclarationGate(withActor: WithActor): SubmissionDeclarationGate {
-  return (token, input) =>
-    withActor(token, async (tx) => {
-      const { rows } = await tx.query<{ gate: unknown }>(SQL, [input.documentId, input.revision]);
+/** Whether the caller's institution publishes a declaration form; false when it does not. */
+export type DeclarationFormPublished = (token: string) => Promise<boolean>;
+
+export function createSubmissionDeclarationGate(
+  withActor: WithActor,
+  formPublished: DeclarationFormPublished = async () => false,
+): SubmissionDeclarationGate {
+  return async (token, input) => {
+    const form = await formPublished(token);
+    return withActor(token, async (tx) => {
+      const { rows } = await tx.query<{ gate: unknown }>(SQL, [
+        input.documentId,
+        input.revision,
+        form,
+      ]);
       const gate = rows.length === 1 ? rows[0]?.gate : undefined;
       if (gate === "proceed" || gate === "declaration_required") return gate;
       throw new Error("Invalid submission gate response");
     });
+  };
 }
 
 export type DeclarationRequiredSetting =
@@ -41,6 +56,12 @@ export type DeclarationRequiredSetting =
   | { readonly status: "unauthorized" | "not_found" | "invalid_input" };
 
 export type DeclarationRequiredSwitch = {
+  /**
+   * AI-IZJAVA-UVIJEK-SRV: for an institution with a published form, makes the
+   * declaration required for the assignment; false when the caller has no
+   * relation to it (nothing is written).
+   */
+  requireForForm(token: string, assignmentId: string): Promise<boolean>;
   /** The switch of the assignment, for its teacher. */
   read(token: string, assignmentId: string): Promise<DeclarationRequiredSetting>;
   /** The teacher of the assignment sets it; the value in force again changes nothing. */
@@ -76,8 +97,24 @@ function refusalOf(error: unknown): DeclarationRequiredSetting | undefined {
   return undefined;
 }
 
+const REQUIRE_SQL = "SELECT app.require_declaration_for_form($1::uuid) AS related";
+
 export function createDeclarationRequiredSwitch(withActor: WithActor): DeclarationRequiredSwitch {
   return {
+    async requireForForm(token, assignmentId) {
+      if (!LOWER_UUID.test(assignmentId)) return false;
+      try {
+        return await withActor(token, async (tx) => {
+          const { rows } = await tx.query<{ related: unknown }>(REQUIRE_SQL, [assignmentId]);
+          const related = rows.length === 1 ? rows[0]?.related : undefined;
+          if (typeof related !== "boolean") throw new Error("Invalid declaration switch response");
+          return related;
+        });
+      } catch (error) {
+        if ((error as { code?: unknown } | null)?.code === "ZD401") return false;
+        throw error;
+      }
+    },
     async read(token, assignmentId) {
       if (!LOWER_UUID.test(assignmentId)) return { status: "not_found" };
       try {

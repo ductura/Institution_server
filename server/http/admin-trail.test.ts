@@ -133,7 +133,7 @@ describe("ADMIN_TRAIL_ACTIONS", () => {
   it("ARH-S9d: names for the operator only actions the database's overview reads", () => {
     const sql = readFileSync(
       new URL(
-        "../../db/main/migrations/20261227260000_operator_action_sources.sql",
+        "../../db/main/migrations/20261227360000_operator_action_sources.sql",
         import.meta.url,
       ),
       "utf8",
@@ -161,7 +161,7 @@ describe("ADMIN_TRAIL_ACTIONS", () => {
 
   it("ARH-S9d: names for the shared routes only actions the administrators' log reads", () => {
     const sql = readFileSync(
-      new URL("../../db/main/migrations/20261227270000_shared_admin_actions.sql", import.meta.url),
+      new URL("../../db/main/migrations/20261227370000_shared_admin_actions.sql", import.meta.url),
       "utf8",
     );
     const read = sql.slice(0, sql.indexOf("-- migrate:down"));

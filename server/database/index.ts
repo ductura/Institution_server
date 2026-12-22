@@ -11,6 +11,7 @@ import {
 } from "./institution-provisioning.ts";
 import { createOpenSession, type OpenSession } from "./open-session.ts";
 import { createConfirmWebAuthnSession, type ConfirmWebAuthnSession } from "./operator-session.ts";
+import { createOperatorApsCodes, type OperatorApsCodes } from "./operator-aps-code.ts";
 import type { LegalQuery } from "./institution-addendum/index.ts";
 import { createTotpAuth, type TotpAuth } from "./totp.ts";
 import { createRecordLoginStudyStatus, type RecordLoginStudyStatus } from "./study-status.ts";
@@ -979,6 +980,12 @@ export {
 export { createWebAuthnCredentials } from "./webauthn-credentials.ts";
 export { createConfirmWebAuthnSession, createOperatorSessionReader } from "./operator-session.ts";
 export type { ConfirmWebAuthnSession, OperatorSessionState } from "./operator-session.ts";
+export { createOperatorApsCodes } from "./operator-aps-code.ts";
+export type {
+  OperatorApsCodeIssue,
+  OperatorApsCodes,
+  OperatorApsRedeemed,
+} from "./operator-aps-code.ts";
 export { createSecondFactorStatusReader, createTotpAuth, TOTP_SQL } from "./totp.ts";
 export type {
   SecondFactorStatus,
@@ -1106,6 +1113,15 @@ export {
   type DeadlineCalendarRead,
   type DeadlineCalendarReader,
 } from "./teacher-deadline-calendar.ts";
+// NTE-PLO-1-SRV: what waits for a teacher.
+export {
+  createPendingSummaryReader,
+  PENDING_SUMMARY_MAX_ITEMS,
+  PENDING_SUMMARY_SQL,
+  type PendingSummary,
+  type PendingSummaryRead,
+  type PendingSummaryReader,
+} from "./teacher-pending-summary.ts";
 export type {
   StudentAssignmentRow,
   StudentAssignmentsRead,
@@ -1175,6 +1191,7 @@ export {
   createSubmissionDeclarationGate,
   type DeclarationQuestionPort,
   type DeclarationQuestionSetting,
+  type DeclarationFormPublished,
   type DeclarationRequiredSetting,
   type DeclarationRequiredSwitch,
   type SubmissionDeclarationGate,
@@ -1700,6 +1717,16 @@ export const institutionProvisioning: InstitutionProvisioning = {
 };
 
 /**
+ * The one-time code of an operator's sign-in to Aplication_server (ARH-S7c):
+ * issued over the application withActor, redeemed only over the ductus_auth
+ * login, server to server. The pool is asked on every redemption, so that
+ * after closePools nothing reaches it.
+ */
+export const operatorApsCodes: OperatorApsCodes = createOperatorApsCodes(withActor, () =>
+  registry.pool("auth"),
+);
+
+/**
  * The pool of the worker process (WORKER_DATABASE_URL, a login of ductus_worker
  * and nothing else; F4-PM2-R01B, D-71, D-102): only server/worker-main.ts
  * reaches it, through the worker composition. The web process never calls it,
@@ -2056,6 +2083,17 @@ export {
   type InfrastructurePermissionAction,
   type InfrastructurePermissions,
 } from "./infrastructure-permission/index.ts";
+// PRAVO-IZVOZ-USTANOVA: the state of an institution's exit and the operator's reader.
+export {
+  createInstitutionExitStore,
+  INSTITUTION_EXIT_PAGE_ROWS,
+  type InstitutionExitDataRow,
+  type InstitutionExitFailure,
+  type InstitutionExitRow,
+  type InstitutionExitSource,
+  type InstitutionExitState,
+  type InstitutionExitStore,
+} from "./institution-exit/index.ts";
 // NF-O-ALARMI-SRV: the operator's board of alarms and incidents and the notices of an institution.
 export {
   createOpsAlarmBoard,

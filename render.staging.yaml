@@ -58,6 +58,12 @@ services:
       # Its own value, never the one of production.
       - key: DUCTURA_PROVISIONING_TOKEN
         sync: false
+      # ARH-S7c: operator sign-in to Aplication_server; left empty, both routes
+      # answer 404. The token has the same name and value on Aplication_server.
+      - key: DUCTURA_APS_OPERATOR_LOGIN_URL
+        sync: false
+      - key: DUCTURA_OPERATOR_EXCHANGE_TOKEN
+        sync: false
       # Left empty on staging: no storage provider is chosen (D-08).
       - key: EVIDENCE_STORAGE_DOMAINS
         sync: false

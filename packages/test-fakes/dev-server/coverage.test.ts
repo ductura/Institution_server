@@ -2779,6 +2779,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/public/calendar/${CALENDAR_LINK}`,
     },
   },
+  "teacher.pending-summary.get": {
+    request: { path: "/api/v1/teacher/pending-summary", as: "nastavnik" },
+  },
   "teacher.deadline-calendar.get": {
     request: {
       path: "/api/v1/teacher/deadline-calendar?from=2026-01-01&to=2027-12-31",
@@ -3310,6 +3313,46 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     ],
     request: { path: "/api/v1/infrastructure/permission", as: "operater" },
+  },
+  // PRAVO-IZVOZ-USTANOVA: an administrator stands in for the operator; the
+  // run starts the exit the request before it recorded.
+  "ops.institution-exits.get": {
+    request: { path: "/api/v1/ops/institution-exits", as: "administrator" },
+  },
+  "ops.institution-exits.post": {
+    request: {
+      path: "/api/v1/ops/institution-exits",
+      as: "administrator",
+      headers: ORIGIN,
+      body: {
+        institutionId: "00000000-0000-4000-8000-5e5500000001",
+        writtenRequestRef: "KLASA: 602-04/26-01/7",
+        recipientLabel: "Fakultet A, referada (test)",
+      },
+    },
+  },
+  "ops.institution-exit-runs.post": {
+    prepare: (state) => {
+      state.institutionExits.push({
+        exitId: "00000000-0000-4000-8000-5e550000e201",
+        institutionId: "00000000-0000-4000-8000-5e5500000001",
+        writtenRequestRef: "KLASA: 602-04/26-01/7",
+        recipientLabel: "Fakultet A, referada (test)",
+        state: "requested",
+        requestedBy: IDS.operator,
+        requestedAt: "2026-12-12T09:00:00.000Z",
+        startedAt: null,
+        finishedAt: null,
+        manifestSha256: null,
+        failureCode: null,
+      });
+    },
+    request: {
+      path: "/api/v1/ops/institution-exits/runs",
+      as: "administrator",
+      headers: ORIGIN,
+      body: { exitId: "00000000-0000-4000-8000-5e550000e201" },
+    },
   },
   // POST-SRV-PREDLOSCI-KOMENTARA: a teacher's feedback snippets; the first one added has a fixed id.
   "teacher.feedback-snippets.get": {
@@ -5412,6 +5455,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "ops.status.get": { request: { path: "/api/v1/ops/status", as: "administrator" } },
   "ops.backups.get": { request: { path: "/api/v1/ops/backups", as: "administrator" } },
+  "ops.aps-sign-in.get": {
+    request: {
+      path: "/api/v1/ops/aps-prijava?state=lazno-stanje-aps-0000000000000000000000001",
+      as: "administrator",
+    },
+  },
   "ops.certificates.get": {
     request: { path: "/api/v1/ops/certificates", as: "administrator" },
   },

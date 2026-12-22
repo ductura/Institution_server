@@ -49,6 +49,7 @@ export type StatementOperation =
       body: DeclarationPutBody;
       answer: DeclarationQuestionAnswer | null;
       explanation: string | null;
+      reflection: string | null;
     }
   | { type: "upload"; format: string; bytes: Uint8Array };
 
@@ -62,10 +63,13 @@ const SQL = {
   // SRV-F4-EDI-R07: the student's own assistant conversations a declaration can attach.
   conversations: "SELECT declaration.list_conversations($1) AS result",
   // SRV-IZJAVA-PITANJE, F4-PRE-R02-SRV2: save_statement, the optional answer
-  // and the optional mismatch explanation in one call.
-  save: "SELECT declaration.save_statement_explained($1, $2, $3, $4, $5) AS result",
+  // and the optional mismatch explanation in one call; AI-IZJAVA-UVIJEK-SRV:
+  // and the optional reflection.
+  save: "SELECT declaration.save_statement_reflected($1, $2, $3, $4, $5, $6) AS result",
   upload: "SELECT declaration.upload_attachment($1, $2, $3) AS result",
 } as const;
+
+const REQUIRE_FOR_FORM = "SELECT app.require_declaration_for_form($1::uuid)";
 
 export function createStatementPort(withActor: WithActor, readForm: FormReader): StatementPort {
   const reader = createActorReader(withActor);
@@ -78,11 +82,17 @@ export function createStatementPort(withActor: WithActor, readForm: FormReader):
         op.type === "upload" || op.type === "conversations" ? null : await readForm(slug);
       const args =
         op.type === "save"
-          ? [assignmentId, op.body, form?.file ?? null, op.answer, op.explanation]
+          ? [assignmentId, op.body, form?.file ?? null, op.answer, op.explanation, op.reflection]
           : op.type === "upload"
             ? [assignmentId, op.format, Buffer.from(op.bytes)]
             : [assignmentId];
       return withActor(token, async (tx) => {
+        // AI-IZJAVA-UVIJEK-SRV: with a published form the declaration is
+        // required for the assignment before it is read or saved; a caller
+        // without a relation writes nothing and the RPC answers its refusal.
+        if (form !== null && (op.type === "read" || op.type === "save")) {
+          await tx.query(REQUIRE_FOR_FORM, [assignmentId]);
+        }
         const { rows } = await tx.query<{ result: unknown }>(SQL[op.type], args);
         const result = rows[0]?.result;
         if (typeof result !== "object" || result === null || !("status" in result)) {
