@@ -523,7 +523,7 @@ export const assignmentGet = defineRoute({
       description: "the current version",
       body: closed({
         assignmentId: LowerUuid,
-        courseId: Type.Union([LowerUuid, Type.Null()]),
+        courseId: LowerUuid,
         versionNo: Type.Integer({ minimum: 1, maximum: MAX_VERSION }),
         ...ASSIGNMENT_CONTENT,
         opensAt: IsoInstant,
