@@ -68,7 +68,16 @@ SELECT is(pg_temp.act(a.who, c.call, r.role), 'ZD404: not found', format('%s: no
   CROSS JOIN (VALUES ('x'), ('e')) AS r (role);
 SELECT is(pg_temp.act('marko', c.call, 'o'), 'ZD404: not found', 'the teacher of another course: no ' || c.call)
   FROM (VALUES ('detail'), ('approve'), ('withdraw')) AS c (call);
+-- Marko taught K1 before: a relation that ended is no relation, although the
+-- boundary alone refuses nothing to a person without an open membership.
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role, member_from, member_to)
+VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), 'teacher', now() - interval '3 hours', now() - interval '1 hour');
+SELECT is(pg_temp.act('marko', c.call, r.role), 'ZD404: not found', format('a former teacher of the course: no %s of the review of %s', c.call, r.role))
+  FROM (VALUES ('detail'), ('approve'), ('return'), ('withdraw')) AS c (call) CROSS JOIN (VALUES ('x'), ('o')) AS r (role);
+SELECT is(pg_temp.msg('marko', format('SELECT * FROM app.%s({z1})', f)), 'ZD404: not found', 'and no ' || f)
+  FROM (VALUES ('peer_review_overview'), ('peer_review_overview_v2'), ('peer_review_calibration_overview')) AS v (f);
 SELECT is((SELECT count(*) FROM institution.peer_review_decision), 0::bigint, 'and no decision is written');
+SELECT is((SELECT count(*) FROM institution.peer_review_withdrawal), 0::bigint, 'and no withdrawal');
 SELECT is(pg_temp.act(a.who, 'detail', 'o'), 'ok', a.who || ' reads the review of a work they reach') FROM (VALUES ('vesna'), ('nina'), ('x')) AS a (who);
 SELECT is(pg_temp.act('vesna', 'detail', r.role), 'ok', 'Vesna reads the review of ' || r.role) FROM (VALUES ('x'), ('e')) AS r (role);
 SELECT is(pg_temp.act('nina', 'approve', 'o'), 'ok', 'Nina approves the review of a work she reaches');

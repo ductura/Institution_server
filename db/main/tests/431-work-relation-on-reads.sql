@@ -6,7 +6,7 @@
 -- K1/Z1 of institution.inc. Vesna taught from the start; Nina came later; Karlo
 -- and Lena were students of K1 and teach there now, Lena once in Ana's team;
 -- Marko teaches K2; Dora's work and Karlo's own are older than the later
--- memberships, Ana's is newer. Peer review is in 432. Names are invented.
+-- memberships, Ana's is newer. Peer review is in 433. Names are invented.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/institution.inc
@@ -208,6 +208,16 @@ VALUES (pg_temp.id('fak_a'), pg_temp.id('zm2'), pg_temp.id('dora'), 'en', pg_tem
 SELECT is(pg_temp.ask('vesna', 'SELECT count(*)::text FROM institution.work_language_override WHERE assignment_id = {zm2}'), '0', 'the former mentor reads no override');
 SELECT is(pg_temp.ask('marko', 'SELECT count(*)::text FROM institution.work_language_override WHERE assignment_id = {zm1}'), '1', 'the mentor reads it');
 
+-- The holder of the document counts, not another member: Boris has no work of
+-- his own, and the relation stays the same when the holder leaves the team.
+SELECT is((SELECT count(*) FROM evidence.project WHERE assignment_id = pg_temp.id('z1') AND principal_id = pg_temp.id('boris')), 0::bigint,
+          'Boris, a member of Dora''s team, has no work of his own');
+INSERT INTO institution.work_team_member_event (institution_id, assignment_id, team_id, student_id, action, actor_id, actor_role)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.val('team_dora')::uuid, pg_temp.id('dora'), 'leave', pg_temp.id('vesna'), 'teacher');
+SELECT is(pg_temp.team_doc(a.who, 'team_dora'), a.said, 'the document of the team its holder left: ' || a.who || ' ' || a.said)
+  FROM (VALUES ('vesna', 'ok+ok'), ('nina', 'ZD404+ZD404'), ('karlo', 'ZD404+ZD404'), ('lena', 'ZD404+ZD404'), ('marko', 'ZD404+ZD404'),
+               ('boris', 'ok+ok')) AS a (who, said);
+
 -- After the course is handed over (ARH-D4) the new holder reads the works that
 -- had started, and the previous holder none.
 SELECT is(pg_temp.ask('vesna', $$ SELECT 'ok' FROM institution.set_course_holder({k1}, {vesna}) $$), 'ok', 'Vesna holds K1');
@@ -219,6 +229,19 @@ SELECT is(concat_ws(' | ', pg_temp.team_doc(a.who, 'team_dora'), pg_temp.log(a.w
   FROM (VALUES ('marko', 'ok+ok | ana,dora,karlo | ana,dora,karlo | - | ana,dora,karlo | ok'),
                ('vesna', 'ZD404+ZD404 | ZD404 | - | - | - | ZD403'),
                ('nina', 'ZD404+ZD404 | ana | ana | dora,karlo | ana | ZD403')) AS a (who, said);
+
+-- Karlo and Nina stop teaching K1: a relation that ended is no relation, not
+-- even for the newer work, although the boundary alone refuses them nothing. The
+-- grant Nina still reads is the one Marko gave her above.
+UPDATE institution.course_member SET member_to = clock_timestamp()
+ WHERE course_id = pg_temp.id('k1') AND user_id IN (pg_temp.id('nina'), pg_temp.id('karlo')) AND role = 'teacher' AND member_to IS NULL;
+SELECT is(concat_ws(' | ', pg_temp.team_doc(a.who, 'team_ana'), pg_temp.team_doc(a.who, 'team_dora'), pg_temp.log(a.who),
+                    pg_temp.reads(a.who, 'SELECT string_agg(student_id::text, '','') FROM institution.work_language_override WHERE assignment_id = {z1}'),
+                    pg_temp.reads(a.who, 'SELECT string_agg(student_id::text, '','') FROM institution.work_grant WHERE assignment_id = {z1}'),
+                    pg_temp.talks(a.who), pg_temp.grants(a.who, 'ana', 'marko'), pg_temp.granted(a.who, 'ana')), a.said,
+          'a former teacher of the course, ' || a.who || ': ' || a.said)
+  FROM (VALUES ('nina', 'ZD404+ZD404 | ZD404+ZD404 | ZD404 | - | dora | - | ZD403 | false'),
+               ('karlo', 'ZD404+ZD404 | ZD404+ZD404 | ZD404 | karlo | - | karlo | ZD403 | false')) AS a (who, said);
 
 SELECT * FROM finish();
 ROLLBACK;

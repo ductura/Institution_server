@@ -337,7 +337,8 @@ END
 $$;
 REVOKE ALL ON FUNCTION institution.grant_can(text, text) FROM PUBLIC;
 
--- As 20261224320000, but only who reaches the work grants it.
+-- As 20261224320000, but only who reaches the work grants it, and
+-- the caller's relation is locked as in every other write of a teacher.
 CREATE OR REPLACE FUNCTION institution.grant_work_access(
   p_assignment_id uuid,
   p_student_id uuid,
@@ -356,8 +357,8 @@ DECLARE
 BEGIN
   SELECT * INTO actor FROM institution.require_actor();
 
-  IF institution.work_relation(actor.user_id, p_assignment_id)
-       IS DISTINCT FROM 'teacher'
+  -- The relation is held until the grant is written.
+  IF NOT institution.lock_assignment_teacher(p_assignment_id)
      OR NOT (institution.actor_course_work(p_assignment_id, p_student_id)
              OR institution.actor_group_work(p_assignment_id, p_student_id)) THEN
     RAISE EXCEPTION 'not allowed' USING ERRCODE = 'ZD403';
@@ -450,6 +451,37 @@ BEGIN
     EXECUTE pg_catalog.replace(v_def, v_old, v_old || '
        AND (institution.actor_course_work(p_assignment_id, a.author_id)
             OR institution.actor_group_work(p_assignment_id, a.author_id))');
+  END LOOP;
+END
+$do$;
+
+-- The two writes among them ask for the relation after the wait for the round, and
+-- hold it until the decision is written; the works are read after that.
+DO $do$
+DECLARE
+  v_name text;
+  v_def text;
+  v_part text;
+  v_context CONSTANT text := '  SELECT * INTO v_ctx FROM institution.peer_review_context(p_assignment_id, ''teacher'');' || E'\n';
+  v_lock CONSTANT text := '  PERFORM institution.peer_review_lock(p_assignment_id);' || E'\n';
+BEGIN
+  FOREACH v_name IN ARRAY ARRAY[
+    'app.withdraw_peer_review(uuid,uuid,text)',
+    'app.moderate_peer_review(uuid,uuid,text,text)'
+  ] LOOP
+    v_def := pg_catalog.pg_get_functiondef(v_name::regprocedure);
+    FOREACH v_part IN ARRAY ARRAY[v_context, v_lock] LOOP
+      IF (pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v_part, '')))
+         / pg_catalog.length(v_part) <> 1 THEN
+        RAISE EXCEPTION 'ARH-S8b: % does not contain the expected text once', v_name;
+      END IF;
+    END LOOP;
+    EXECUTE pg_catalog.replace(pg_catalog.replace(v_def, v_lock, ''), v_context, v_context || v_lock ||
+'  -- After the wait: the caller''s relation as it is now, held until the write.
+  IF NOT institution.lock_assignment_teacher(p_assignment_id) THEN
+    RAISE EXCEPTION ''not found'' USING ERRCODE = ''ZD404'';
+  END IF;
+');
   END LOOP;
 END
 $do$;
