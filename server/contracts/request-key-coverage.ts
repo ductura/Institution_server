@@ -8,9 +8,10 @@
 export type OtherContent = "409" | "422" | "first";
 
 /**
- * The body takes the key. A route that declared no 409 before the key answers 422 invalid_input,
- * because a status an existing client does not know would break the contract. "first": the route is
- * older than this rule and answers as the first time.
+ * The body takes the key. A route that declared no 409 before
+ * the key answers 422 invalid_input, because a status an existing client does not know would break
+ * the contract. "first" answers as the first time: teacher.merlin-packages.post is older than this
+ * rule, and lekta.faculty-requests.post is anonymous, so its content is not kept next to the key.
  */
 export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["teacher.deadline-extension-some.post", "409"],
@@ -50,6 +51,18 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["peer-review.calibration-sample.post", "409"],
   ["ops.incidents.post", "422"],
   ["ops.incident-updates.post", "409"],
+  ["teacher.agreement.post", "409"],
+  ["teacher.group-guides.post", "409"],
+  ["teacher.course-week-materials.post", "422"],
+  ["teacher.questionnaires.post", "422"],
+  ["support.problem-report.post", "422"],
+  ["support.problem-reports.post", "422"],
+  ["lekta.faculty-requests.post", "first"],
+  ["teacher.work-teams-second.post", "409"],
+  ["work.studio-exchange.post", "409"],
+  ["work.studio-assessments.post", "409"],
+  ["lti.scores.post", "409"],
+  ["work.event-disputes.post", "422"],
 ] as const);
 
 /**
@@ -64,39 +77,27 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   // A repeat replaces the first code: the one from the lost answer, or already given to the
   // students, stops working.
   "institution.enrollment-code.post",
-  "lekta.faculty-requests.post",
   // One after the other, the second answers 404. Of two at the same time, both read the launch as
   // unused and the trigger lti_launch_fixed refuses the second. No test holds that yet: a later part
   // adds it and decides the route.
   "lti.deep-link.post",
-  "lti.scores.post",
   // A repeat replaces the first link: a calendar that already took it stops being updated.
   "student.calendar-feed.post",
-  "support.problem-report.post",
-  "support.problem-reports.post",
-  "teacher.agreement.post",
   "teacher.assessment-publication.post",
-  "teacher.course-week-materials.post",
-  "teacher.group-guides.post",
-  "teacher.questionnaires.post",
   // The old route has no body, so it cannot take a key, and a late repeat publishes a newer draft.
   // None of the clients we checked calls it. The first caller must use
   // teacher.work-conclusion-publish-for-submission.post. This one is removed in the next major
   // version of the contract, after a check of the real traffic.
   "teacher.work-conclusion-publish.post",
-  "teacher.work-teams.post",
   "work.checkpoints.post",
   "work.consultation-additions.post",
   "work.consultation-records.post",
   "work.consultation-slot-requests.post",
   "work.consultation-slots.post",
   "work.consultation-tasks.post",
-  "work.event-disputes.post",
   "work.marked-revision-plans.post",
   "work.revision-plan-steps.post",
   "work.revision-plans.post",
-  "work.studio-assessments.post",
-  "work.studio-exchange.post",
   "work.voice-comments.post",
 ]);
 
@@ -158,6 +159,10 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "work.imports.preview.post",
       "work.imports.preview-images.post",
     ],
+  ],
+  [
+    "has no body and can take none; its second route with the required key replaces it",
+    ["teacher.work-teams.post"],
   ],
   [
     "the request already carries its own key of the transaction",

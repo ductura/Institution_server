@@ -35,6 +35,18 @@ describe("questionnaire store", () => {
     expect(seen[0]?.text).toContain("app.create_questionnaire");
     expect(seen[0]?.values).toEqual([COURSE, "Izmišljeno istraživanje", JSON.stringify(QUESTIONS)]);
   });
+  it("creates with the request key after the course (ARH-S9b)", async () => {
+    seen.length = 0;
+    const key = "0f0f0f0f-0000-4000-8000-0000000000ab";
+    const store = createQuestionnaireStore(fake(() => [{ id: ID }]));
+    await expect(store.create(TOKEN, COURSE, "Naslov", QUESTIONS, key)).resolves.toBe(ID);
+    expect(seen).toEqual([
+      {
+        text: "SELECT app.create_questionnaire_with_key($1::uuid, $2::uuid, $3::text, $4::jsonb) AS id",
+        values: [COURSE, key, "Naslov", JSON.stringify(QUESTIONS)],
+      },
+    ]);
+  });
   it("refuses a bad title or list before a round trip", async () => {
     seen.length = 0;
     const store = createQuestionnaireStore(fake(() => [{ id: ID }]));

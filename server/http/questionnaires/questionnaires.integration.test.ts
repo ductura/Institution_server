@@ -28,6 +28,7 @@ type Question = {
 };
 type Stored = { id: string; courseId: string; title: string; state: string; questions: Question[] };
 const stored = new Map<string, Stored>();
+const keys = new Map<string, { title: string; id: string }>();
 let writes = 0;
 let touches = 0;
 let next = 1;
@@ -59,6 +60,15 @@ const withActor = (async (token: string, fn: (tx: unknown) => Promise<unknown>) 
         if (!teacher || found === undefined) throw refuse("ZD404");
         return found;
       };
+      if (sql.includes("app.create_questionnaire_with_key(")) {
+        const [, key, title] = params as string[];
+        // One key, one content: the same request again is the questionnaire it made (ARH-S9b).
+        const before = keys.get(key!);
+        if (before !== undefined && before.title !== title) throw refuse("ZD409");
+        if (before !== undefined) return { rows: [{ id: before.id }] };
+        params = [id, ...params.slice(2)];
+        keys.set(key!, { title: title!, id: ID(next) });
+      }
       if (sql.includes("app.create_questionnaire")) {
         writes += 1;
         if (!teacher || id !== COURSE) throw refuse("ZD404");
@@ -122,6 +132,7 @@ afterEach(async () => {
   await server?.close();
   server = undefined;
   stored.clear();
+  keys.clear();
   writes = 0;
   touches = 0;
   next = 1;
@@ -331,5 +342,32 @@ describe("questionnaire routes", () => {
     expect((await call("GET", courseUrl(), SIGNED_OUT)).status).toBe(401);
     expect((await call("GET", courseUrl(), BROKEN)).status).toBe(503);
     expect((await make(BROKEN)).status).toBe(503);
+  });
+});
+
+describe("the request key of a new questionnaire (ARH-S9b)", () => {
+  const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+  const post = (title: string, requestKey: string) =>
+    call("POST", courseUrl(), TEACHER, JSON.stringify({ title, questions: QUESTIONS, requestKey }));
+
+  it("the same request again answers the questionnaire it made", async () => {
+    const first = await post("Izmišljeni upitnik", KEY);
+    expect(first.status).toBe(201);
+    expect(await post("Izmišljeni upitnik", KEY.toLowerCase())).toEqual(first);
+    expect([...keys.keys()]).toEqual([KEY.toLowerCase()]);
+    expect(writes).toBe(1);
+  });
+
+  it("the key with other content is 422, as the route declares no 409", async () => {
+    await post("Izmišljeni upitnik", KEY);
+    const other = await post("Drugi upitnik", KEY);
+    expect([other.status, other.body.code]).toEqual([422, "invalid_input"]);
+    expect(stored.size).toBe(1);
+  });
+
+  it("a key that is not one is 422 before the database", async () => {
+    const got = await post("Izmišljeni upitnik", "nije-uuid");
+    expect([got.status, got.body.code]).toEqual([422, "invalid_input"]);
+    expect(writes).toBe(0);
   });
 });

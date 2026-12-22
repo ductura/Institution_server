@@ -67,6 +67,8 @@ type FormRow = {
 };
 
 const CREATE = "SELECT app.create_questionnaire($1::uuid, $2::text, $3::jsonb) AS id";
+const CREATE_WITH_KEY =
+  "SELECT app.create_questionnaire_with_key($1::uuid, $2::uuid, $3::text, $4::jsonb) AS id";
 const UPDATE = "SELECT app.update_questionnaire($1::uuid, $2::text, $3::jsonb) AS id";
 const SET_STATE = "SELECT app.set_questionnaire_state($1::uuid, $2::text) AS state";
 const LIST = `SELECT id, title, state, to_char(created_on, 'YYYY-MM-DD') AS "createdOn",
@@ -129,10 +131,14 @@ export function createQuestionnaireStore(withActor: WithActor) {
       courseId: string,
       title: string,
       questions: QuestionDefinition[],
+      /** ARH-S9b: one per press of the button; a repeated request writes nothing more. */
+      requestKey?: string,
     ) => {
       if (!isTitle(title) || !isQuestionList(questions)) return invalidInput();
       return withActor(token, (tx) =>
-        idOf(tx, CREATE, [courseId, title, JSON.stringify(questions)]),
+        requestKey === undefined
+          ? idOf(tx, CREATE, [courseId, title, JSON.stringify(questions)])
+          : idOf(tx, CREATE_WITH_KEY, [courseId, requestKey, title, JSON.stringify(questions)]),
       );
     },
     update: async (token: string, id: string, title: string, questions: QuestionDefinition[]) => {

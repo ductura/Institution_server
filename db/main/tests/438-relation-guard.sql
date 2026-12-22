@@ -189,6 +189,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     declaration.list_conversations declaration.read_statement declaration.save_statement declaration.save_statement_answer
     declaration.save_statement_explained declaration.save_statement_reflected declaration.submission_gate
     declaration.submission_gate_for_form declaration.upload_attachment identity.submit_course_problem_report identity.submit_problem_report
+    identity.submit_problem_report_with_key identity.submit_support_problem_report_with_key
     institution.acknowledge_notice institution.has_acknowledged_current institution.mark_notice_read
     institution.list_notifications*2 institution.list_mentor_change_notifications institution.list_mentor_substitute_notifications
     institution.list_mentorship_notifications institution.list_retention_warning_notifications institution.list_rubric_change_notifications
@@ -216,7 +217,8 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.peer_review_round app.peer_review_round_v2 app.set_peer_review_round app.set_peer_review_round_v2 app.allocate_peer_review
     app.add_peer_review_calibration_sample app.add_peer_review_calibration_sample_with_key app.require_declaration_for_form app.teacher_assignment_late_submission
     app.publish_thesis_form app.publish_thesis_form_with_key app.read_thesis_forms assistant.read_assignment_tools assistant.set_assignment_tools
-    collaboration.list_group_guides_teacher collaboration.publish_group_guide collaboration.withdraw_group_guide
+    collaboration.list_group_guides_teacher collaboration.publish_group_guide collaboration.publish_group_guide_with_key
+    collaboration.withdraw_group_guide
     institution.assignment_grade_state institution.create_assignment*6 institution.create_assignment_with_groups*2
     institution.publish_assignment_version*2 institution.publish_faculty_rule_version institution.declaration_question_setting
     institution.declaration_required_setting institution.profile_tools_setting institution.submission_withdrawal_setting
@@ -224,7 +226,8 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     institution.set_late_submission_allowed institution.set_profile_tools institution.set_submission_withdrawal
     institution.request_merlin_package $$),
   ('the roster, groups and teams of a course, no work', $$
-    app.action_log_scope app.lti_members_target app.teacher_course_students app.teacher_create_team institution.allow_student_return
+    app.action_log_scope app.lti_members_target app.teacher_course_students app.teacher_create_team app.teacher_create_team_with_key
+    institution.allow_student_return
     institution.remove_student institution.assign_group_student institution.assign_group_teacher institution.course_groups
     institution.replace_teaching_group_members institution.list_teacher_courses $$),
   ('the relation of the mentor or the substitute, asked for in the function', $$

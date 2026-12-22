@@ -190,6 +190,19 @@ export const QUESTIONNAIRE_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     if (teachesIt(state, account, params.courseId) === null) return { error: "not_found" };
     const sent = body as Sent;
+    // ARH-S9b: a repeat answers with the questionnaire as it is now.
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "teacher.questionnaires.post",
+      (body as { requestKey?: string }).requestKey,
+      [params.courseId.toLowerCase(), sent.title, sent.questions],
+    );
+    if (key.use === "other") return { error: "invalid_input" };
+    if (key.use === "repeat") {
+      const kept = store(state).find((q) => q.id === key.outcomeId);
+      return kept === undefined ? { error: "not_found" } : { status: 201, body: kept };
+    }
     const made: Questionnaire = {
       id: randomUUID(),
       courseId: params.courseId.toLowerCase(),
@@ -198,6 +211,7 @@ export const QUESTIONNAIRE_HANDLERS: Handlers = {
       questions: questionsOf(sent.questions),
     };
     store(state).push(made);
+    key.remember(made.id);
     return { status: 201, body: made };
   },
   "teacher.questionnaire.get": ({ state, account, params }) => {

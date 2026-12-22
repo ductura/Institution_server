@@ -84,12 +84,15 @@ const formsOf = (schema: Schema): readonly Schema[] =>
     ? [schema]
     : [...(schema.anyOf ?? []), ...(schema.allOf ?? [])].flatMap(formsOf);
 
-const takesKey = (id: string) => {
+/** The forms of the body that take the key. */
+const keyedForms = (id: string): readonly Schema[] => {
   const body = bodyOf(id);
-  return (
-    body !== undefined && formsOf(body).some((form) => "requestKey" in (form.properties ?? {}))
-  );
+  return body === undefined
+    ? []
+    : formsOf(body).filter((form) => "requestKey" in (form.properties ?? {}));
 };
+
+const takesKey = (id: string) => keyedForms(id).length > 0;
 
 /**
  * Whether the route has a 409 that can speak of the request key. `cloud_not_connected` cannot: it
@@ -125,11 +128,34 @@ describe("ARH-S9b: every POST route has a decision about the request key", () =>
 
   it("keeps the key optional on the routes that got it later", () => {
     const later = [...REQUEST_KEY_ROUTES].filter(([, answer]) => answer === "422");
-    expect(later).toHaveLength(21);
+    expect(later).toHaveLength(26);
     for (const [id] of later)
       for (const form of formsOf(bodyOf(id)!)) {
         expect(form.properties, id).toHaveProperty("requestKey");
         expect(form.required ?? [], id).not.toContain("requestKey");
       }
+  });
+
+  it("keeps the key optional on the routes of the teacher and the support", () => {
+    for (const id of [
+      "teacher.agreement.post",
+      "teacher.group-guides.post",
+      "lekta.faculty-requests.post",
+    ]) {
+      const forms = keyedForms(id);
+      expect(forms, id).toHaveLength(1);
+      expect(forms[0]!.required ?? [], id).not.toContain("requestKey");
+    }
+  });
+
+  it("offers the key only on the studio forms that create something", () => {
+    for (const [id, count] of [
+      ["work.studio-exchange.post", 4],
+      ["work.studio-assessments.post", 1],
+    ] as const) {
+      const forms = keyedForms(id);
+      expect(forms, id).toHaveLength(count);
+      for (const form of forms) expect(form.required ?? [], id).not.toContain("requestKey");
+    }
   });
 });

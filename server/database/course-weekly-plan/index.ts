@@ -50,6 +50,8 @@ export type CourseWeekInput = {
 export type CourseWeekMaterialInput = {
   readonly kind: CourseWeekMaterialKind;
   readonly title: string;
+  /** ARH-S9b: one per press of the button; a repeated request writes nothing more. */
+  readonly requestKey?: string | undefined;
 } & (
   | {
       readonly file: {
@@ -125,6 +127,9 @@ const WRITE_WEEK_SQL =
   "SELECT institution.set_course_week($1::uuid, $2::integer, $3::text, $4::date, $5::text, $6::uuid[]) AS changed";
 const ADD_SQL = `SELECT institution.add_course_week_material($1::uuid, $2::integer, $3::text, $4::text,
   $5::text, $6::text, $7::integer, $8::text, $9::text, $10::text) AS id`;
+const ADD_WITH_KEY_SQL = `SELECT id, replayed FROM institution.add_course_week_material_with_key($1::uuid,
+  $2::uuid, $3::integer, $4::text, $5::text, $6::text, $7::text, $8::integer, $9::text, $10::text,
+  $11::text)`;
 const REMOVE_SQL = "SELECT institution.remove_course_week_material($1::uuid, $2::uuid)";
 const FILE_SQL = `SELECT id AS "materialId", file_name AS "fileName", media_type AS "mediaType",
   byte_size AS "byteSize", sha256, storage_ref AS "storageRef"
@@ -147,6 +152,8 @@ function refusalOf(error: unknown, writing: boolean): Refusal | undefined {
   if (code === "ZD403") return { status: "forbidden" };
   if (code === "ZD404") return { status: "not_found" };
   if (code === "ZD422") return { status: "invalid_input" };
+  // ZD409 is only the request key with other content; the route declares no 409.
+  if (writing && code === "ZD409") return { status: "invalid_input" };
   if (writing && typeof code === "string" && INPUT_REFUSALS.has(code)) {
     return { status: "invalid_input" };
   }
@@ -200,8 +207,8 @@ export function createCourseWeeklyPlanPort(withActor: WithActor): CourseWeeklyPl
     addMaterial: (token, courseId, weekNumber, material, store) =>
       run(token, courseId, "teacher", true, async (tx) => {
         const file = material.file;
-        const { rows } = await tx.query<Row>(ADD_SQL, [
-          courseId,
+        const key = material.requestKey;
+        const content = [
           weekNumber,
           material.kind,
           material.title,
@@ -211,10 +218,17 @@ export function createCourseWeeklyPlanPort(withActor: WithActor): CourseWeeklyPl
           file?.sha256 ?? null,
           file?.storageRef ?? null,
           material.url ?? null,
-        ]);
+        ];
+        const { rows } =
+          key === undefined
+            ? await tx.query<Row>(ADD_SQL, [courseId, ...content])
+            : await tx.query<Row>(ADD_WITH_KEY_SQL, [courseId, key, ...content]);
         const id = rows[0]?.id;
         if (typeof id !== "string" || !LOWER_UUID.test(id)) throw invalid();
-        if (file !== undefined) await store();
+        const replayed = key === undefined ? false : rows[0]?.replayed;
+        if (typeof replayed !== "boolean") throw invalid();
+        // The bytes of a repeated request are already stored under the first one's reference.
+        if (file !== undefined && !replayed) await store();
       }),
     removeMaterial: (token, courseId, materialId) => {
       if (!LOWER_UUID.test(materialId)) return Promise.resolve({ status: "not_found" });

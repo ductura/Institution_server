@@ -15,6 +15,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequiredRequestKeyWithConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
 
@@ -339,6 +340,32 @@ export const teacherWorkTeamsPost = defineRoute({
   errors: [...MUTATION_GUARD, ...refusals, error(409, "conflict")],
 });
 
+/** ARH-S9b: the same creation with a request key; the route above has no body to carry one. */
+export const teacherWorkTeamsSecondPost = defineRoute({
+  id: "teacher.work-teams-second.post",
+  method: "POST",
+  path: `/api/v1/teacher/assignments${ASSIGNMENT}/teams-v2`,
+  inventory: "app/api/teacher/assignments/[assignmentId]/teams-v2/route.ts",
+  access: "course_teacher",
+  summary:
+    "The teacher creates an empty team on the assignment, to add students to it. The body requires a requestKey, so a request sent again answers with the first team instead of leaving a second one: a team is never deleted. A repeat answers with its team also after teams were turned off. A new team with teams off is 409 conflict, and so is a key already used for another assignment. Another's, an unknown or a malformed assignment reads 404.",
+  request: {
+    params: AssignmentParams,
+    body: closed({ requestKey: RequiredRequestKeyWithConflict }),
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+  },
+  responses: [
+    {
+      status: 201,
+      description: "the created team",
+      body: closed({ teamId: Id }),
+      headers: noStore,
+    },
+  ],
+  errors: [...writeErrors, error(409, "conflict")],
+});
+
 export const teacherWorkTeamMemberPost = defineRoute({
   id: "teacher.work-team-member.post",
   method: "POST",
@@ -454,6 +481,7 @@ export const workTeamRoutes = [
   studentWorkTeamPost,
   teacherWorkTeamsGet,
   teacherWorkTeamsPost,
+  teacherWorkTeamsSecondPost,
   teacherWorkTeamMemberPost,
   studentWorkTeamContributionGet,
   teacherWorkTeamContributionGet,

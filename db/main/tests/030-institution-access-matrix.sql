@@ -1398,7 +1398,10 @@ SELECT bag_eq(
     -- ARH-S9b: the records of a student's work with the request key (450-request-key-work-evidence.sql).
     'require_source_proof_author(p_assignment_id uuid, p_source_id uuid)',
     'addin_record_key_id(p_link_id uuid, p_request_key uuid)',
-    'add_source_proof_with_key(p_assignment_id uuid, p_request_key uuid, p_source_id uuid, p_page text, p_note text, p_image bytea) definer app'
+    'add_source_proof_with_key(p_assignment_id uuid, p_request_key uuid, p_source_id uuid, p_page text, p_note text, p_image bytea) definer app',
+    -- ARH-S9b: teaching and support with the request key (480-request-key-teaching-support.sql).
+    'add_course_week_material_with_key(p_course_id uuid, p_request_key uuid, p_week_number integer, p_kind text, p_title text, p_file_name text, p_media_type text, p_byte_size integer, p_sha256 text, p_storage_ref text, p_link_url text) definer app',
+    'submit_lekta_faculty_request_with_key(p_request_key uuid, p_faculty_name text, p_study_name text) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -6379,6 +6382,18 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.publish_work_conclusion_package_for_submission(text,uuid,bigint)'),
   ('app.approve_work_milestone_for_revision(text,uuid,bigint,text)'),
   ('app.request_work_milestone_revision_for_revision(text,uuid,bigint,text,timestamp with time zone)'),
+  ('collaboration.create_work_agreement_with_key(text,uuid,text,jsonb,jsonb)'),
+  ('collaboration.publish_group_guide_with_key(uuid,uuid,text,text,text,jsonb)'),
+  ('institution.add_course_week_material_with_key(uuid,uuid,integer,text,text,text,text,integer,text,text,text)'),
+  ('app.create_questionnaire_with_key(uuid,uuid,text,jsonb)'),
+  ('app.teacher_create_team_with_key(uuid,uuid)'),
+  ('identity.submit_support_problem_report_with_key(uuid,text,text,text,text,text,integer,text)'),
+  ('identity.submit_problem_report_with_key(uuid,uuid,text,text,text,text,text,integer,text)'),
+  ('institution.submit_lekta_faculty_request_with_key(uuid,text,text)'),
+  ('collaboration.write_studio_exchange_with_key(text,text,text,uuid)'),
+  ('collaboration.write_studio_assessment_with_key(text,text,uuid)'),
+  ('app.add_work_event_dispute_with_key(text,uuid,text,text,text)'),
+  ('app.lti_score_begin_with_key(uuid,uuid,uuid,integer,integer,text)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
   ('collaboration.read_assessment_publication(text)'),
   -- SRV-PREDANO-4: actor-level cases are in 356-work-conclusion.sql.
