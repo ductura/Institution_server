@@ -469,7 +469,7 @@ export const teacherAssignmentOverviewGet = defineRoute({
   errors: LIST_ERRORS,
 });
 
-const { revision, requestedAt, submissionId, documentId, assignmentVersion } =
+const { revision, requestedAt, assignmentVersion } =
   SignedSubmissionReceipt.properties.payload.properties;
 export const StudentSubmissionState = Type.Union([
   closed({ state: Type.Literal("none") }),
@@ -502,8 +502,8 @@ export const teacherSubmissionReceiptGet = defineRoute({
   errors: [...LIST_ERRORS, error(404, "not_found")],
 });
 
-// ARH-S8c: while the name is hidden, the answer carries the time of submission and
-// the versions, and nothing of the person: no id, no hash over it, no deadline. A
+// ARH-S8c: while the name is hidden, the answer carries the day of submission (Europe/Zagreb)
+// and the versions: no id, no hash, no exact time, no deadline. A
 // route of its own: a new member of the closed StudentSubmissionState would be a
 // major release.
 export const teacherSubmissionReceiptV2Get = defineRoute({
@@ -513,7 +513,7 @@ export const teacherSubmissionReceiptV2Get = defineRoute({
   inventory:
     "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-v2/route.ts",
   summary:
-    "The submission state as teacher.submission-receipt.get reads it, with one more state: zadrzano is a confirmed submission of an assignment whose student names are hidden. Its receipt is withheld until the names are shown, and the answer carries the time of submission, the versions and the record state only, without the deadline. The server does not send zadrzano yet; a client accepts it from the start. The read writes nothing to the access log (P-5).",
+    "The submission state as teacher.submission-receipt.get reads it, with one more state: zadrzano is a confirmed submission of an assignment whose student names are hidden. Its receipt is withheld until the names are shown, and the answer carries the day of submission (Europe/Zagreb), the versions and the record state only, without ids, the exact time and the deadline. The server does not send zadrzano yet; a client accepts it from the start. The read writes nothing to the access log (P-5).",
   responses: [
     {
       status: 200,
@@ -522,11 +522,9 @@ export const teacherSubmissionReceiptV2Get = defineRoute({
         ...StudentSubmissionState.anyOf,
         closed({
           state: Type.Literal("zadrzano"),
-          submissionId,
-          documentId,
           revision,
           assignmentVersion,
-          requestedAt,
+          requestedOn: Type.String({ pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }),
           evidenceRecord: EvidenceRecord,
         }),
       ]),

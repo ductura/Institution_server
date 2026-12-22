@@ -160,23 +160,35 @@ export const teacherDeclarationV3Get = defineRoute({
   ],
 });
 
-// ARH-S8c: while the name is hidden, the answer carries what the student declared
-// without the person's id and the hash, which covers that id. An uploaded file
-// is listed by its allowed fields only: that it was uploaded, and its format.
-const { principalId: PrincipalId, ...PayloadRest } = DeclarationPayloadV3.properties;
-const [ConversationAttachment, ExternalAttachment] =
-  PayloadRest.ai.properties.attachments.items.anyOf;
-const WithheldExternal = closed({
-  reason: ExternalAttachment.properties.reason,
-  format: ExternalAttachment.properties.format,
-});
+// ARH-S8c: while the name is hidden, the answer is built from this list of fields and
+// nothing else: what the student declared, and that a conversation, a file or an AI
+// transfer exists. No stable id, no hash and no exact time; a new field of the payload
+// stays out until it is listed here.
+const Declared = DeclarationPayloadV3.properties;
+const DeclaredAi = Declared.ai.properties;
+const [ConversationAttachment, ExternalAttachment] = DeclaredAi.attachments.items.anyOf;
 const WithheldPayload = closed({
-  ...PayloadRest,
+  declarationSchema: Declared.declarationSchema,
+  assignmentId: Declared.assignmentId,
+  assignmentVersion: Declared.assignmentVersion,
+  revision: Declared.revision,
+  form: Declared.form,
+  ownWork: Declared.ownWork,
+  humanHelp: Declared.humanHelp,
   ai: closed({
-    ...PayloadRest.ai.properties,
-    attachments: Type.Array(Type.Union([ConversationAttachment, WithheldExternal]), {
-      maxItems: PayloadRest.ai.properties.attachments.maxItems!,
-    }),
+    use: DeclaredAi.use,
+    declaredTools: DeclaredAi.declaredTools,
+    hasRecorded: Type.Boolean(),
+    attachments: Type.Array(
+      Type.Union([
+        closed({ reason: ConversationAttachment.properties.reason }),
+        closed({
+          reason: ExternalAttachment.properties.reason,
+          format: ExternalAttachment.properties.format,
+        }),
+      ]),
+      { maxItems: DeclaredAi.attachments.maxItems! },
+    ),
   }),
 });
 
@@ -187,7 +199,7 @@ export const teacherDeclarationV4Get = defineRoute({
   inventory:
     "app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v4/route.ts",
   summary:
-    "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, without principalId, with only reason and format on an uploaded file and with a null declarationSha256 until the names are shown. The server does not send withheld yet; a client accepts it from the start.",
+    "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, with what the student declared and whether a conversation, an uploaded file (reason and format) or an AI transfer exists, without their ids, hashes and exact times and with a null declarationSha256 until the names are shown. The server does not send withheld yet; a client accepts it from the start.",
   responses: [
     {
       status: 200,
@@ -199,7 +211,7 @@ export const teacherDeclarationV4Get = defineRoute({
           state: Type.Literal("withheld"),
           payload: WithheldPayload,
           declarationSha256: Type.Null(),
-          ...Unbound,
+          ai: closed({ hasUnbound: Type.Boolean() }),
           ...Question,
         }),
       ]),

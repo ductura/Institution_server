@@ -1186,7 +1186,7 @@ describe("the withheld answers", () => {
     return { body, accepts: (value: Body) => Value.Check(schema, value) };
   };
 
-  it("the submission state has no deadline, no person and no receipt", () => {
+  it("the submission state has no deadline, no id, no exact time and no receipt", () => {
     const { body, accepts } = withheld("teacher.submission-receipt-second.get", "zadrzano");
     expect(accepts(body)).toBe(true);
     for (const extra of [
@@ -1194,30 +1194,55 @@ describe("the withheld answers", () => {
       { dueAt: null },
       { afterDeadline: false },
       { principalId: "e1000000-0000-4000-8000-000000000002" },
+      { submissionId: "e1000000-0000-4000-8000-000000000003" },
+      { documentId: "izmisljeni-rad-1" },
+      { requestedAt: "2026-12-20T21:14:05.123456Z" },
+      { requestedOn: "2026-12-20T21:14:05.123456Z" },
       { payloadDigestSha256: "a".repeat(64) },
       { receipt: null },
     ])
       expect(accepts({ ...body, ...extra }), JSON.stringify(extra)).toBe(false);
   });
 
-  it("the declaration has no person, no hash and only the format of an uploaded file", () => {
+  describe("the declaration has no id, no hash and no exact time", () => {
     const { body, accepts } = withheld("teacher.declaration-fourth.get", "withheld");
     const payload = body.payload as Body & { ai: Body & { attachments: Body[] } };
-    const attachment = payload.ai.attachments.find(({ reason }) => reason === "external_upload")!;
-    const attached = (item: Body) => ({
-      ...body,
-      payload: { ...payload, ai: { ...payload.ai, attachments: [item] } },
+    const [conversation, external] = payload.ai.attachments as [Body, Body];
+    const uuid = "e1000000-0000-4000-8000-000000000002";
+    const sha256 = "a".repeat(64);
+    const transfer = { aiTransferId: uuid, aiTransferSha256: sha256 };
+    const inPayload = (extra: Body) => ({ ...body, payload: { ...payload, ...extra } });
+    const inAi = (extra: Body) => inPayload({ ai: { ...payload.ai, ...extra } });
+    const attached = (item: Body, extra: Body = {}) =>
+      inAi({ attachments: [{ ...item, ...extra }] });
+
+    it("accepts the listed fields", () => {
+      expect(conversation).toEqual({ reason: "student_added" });
+      expect(external).toEqual({ reason: "external_upload", format: "text/plain" });
+      for (const value of [body, attached(conversation), attached(external)])
+        expect(accepts(value)).toBe(true);
     });
-    expect(accepts(body)).toBe(true);
-    expect(accepts(attached(attachment))).toBe(true);
-    for (const extra of [
-      { externalAttachmentId: "e1000000-0000-4000-8000-000000000001" },
-      { byteLength: 2048 },
-      { contentSha256: "a".repeat(64) },
-    ])
-      expect(accepts(attached({ ...attachment, ...extra })), JSON.stringify(extra)).toBe(false);
-    expect(accepts({ ...body, declarationSha256: "a".repeat(64) })).toBe(false);
-    const principalId = "e1000000-0000-4000-8000-000000000002";
-    expect(accepts({ ...body, payload: { ...payload, principalId } })).toBe(false);
+
+    it.each<[string, Body]>([
+      ["principalId", inPayload({ principalId: uuid })],
+      ["declarationId", inPayload({ declarationId: uuid })],
+      ["declarationVersion", inPayload({ declarationVersion: 1 })],
+      ["documentId", inPayload({ documentId: "izmisljeni-rad-1" })],
+      ["confirmedAt", inPayload({ confirmedAt: "2026-11-20T10:00:00.000000Z" })],
+      ["declarationSha256", { ...body, declarationSha256: sha256 }],
+      ["ai.recorded", inAi({ recorded: [] })],
+      ["ai.recorded with a transfer", inAi({ recorded: [transfer] })],
+      ["ai.unbound", { ...body, ai: { hasUnbound: true, unbound: [] } }],
+      ["ai.aiTransferId", { ...body, ai: { hasUnbound: true, aiTransferId: uuid } }],
+      ["ai.aiTransferSha256", { ...body, ai: { hasUnbound: true, aiTransferSha256: sha256 } }],
+      ["conversationId", attached(conversation, { conversationId: uuid })],
+      ["throughSeq", attached(conversation, { throughSeq: 4 })],
+      ["messagesSha256", attached(conversation, { messagesSha256: sha256 })],
+      ["externalAttachmentId", attached(external, { externalAttachmentId: uuid })],
+      ["byteLength", attached(external, { byteLength: 2048 })],
+      ["contentSha256", attached(external, { contentSha256: sha256 })],
+    ])("refuses %s", (_field, value) => {
+      expect(accepts(value)).toBe(false);
+    });
   });
 });

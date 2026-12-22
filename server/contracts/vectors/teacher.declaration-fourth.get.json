@@ -375,11 +375,8 @@
           "state": "withheld",
           "payload": {
             "declarationSchema": "ductura-declaration-v1",
-            "declarationId": "d1000000-0000-4000-8000-000000000001",
-            "declarationVersion": 1,
             "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
             "assignmentVersion": 1,
-            "documentId": "izmisljeni-dokument-1",
             "revision": 3,
             "form": {
               "formId": "test-izjava",
@@ -401,28 +398,21 @@
             "ai": {
               "use": "not_used",
               "declaredTools": [],
-              "recorded": [],
+              "hasRecorded": true,
               "attachments": [
+                {
+                  "reason": "student_added"
+                },
                 {
                   "reason": "external_upload",
                   "format": "text/plain"
                 }
               ]
-            },
-            "confirmedAt": "2026-11-20T10:00:00.000000Z"
+            }
           },
           "declarationSha256": null,
           "ai": {
-            "unbound": [
-              {
-                "aiTransferId": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c91",
-                "aiTransferSha256": "1111111111111111111111111111111111111111111111111111111111111111"
-              },
-              {
-                "aiTransferId": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c92",
-                "aiTransferSha256": "2222222222222222222222222222222222222222222222222222222222222222"
-              }
-            ]
+            "hasUnbound": true
           },
           "question": {
             "questionId": "00000000-0000-4000-8000-0000000000e1",

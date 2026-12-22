@@ -218,12 +218,10 @@
         },
         "body": {
           "state": "zadrzano",
-          "submissionId": "5b0c3e2a-7d14-4f6b-9a8e-1c2d3e4f5a01",
-          "documentId": "izmisljeni-rad-predaje-0001",
           "revision": 7,
           "assignmentVersion": 2,
-          "requestedAt": "2026-12-20T21:14:05.123456Z",
-          "evidenceRecord": "continuous"
+          "evidenceRecord": "continuous",
+          "requestedOn": "2026-12-20"
         }
       }
     }
