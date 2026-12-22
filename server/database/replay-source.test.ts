@@ -20,6 +20,7 @@ import type { ActorTransaction, WithActor } from "./with-actor.ts";
 const TOKEN = "izmisljeni-token-evidencije-000000000000001";
 const INSTITUTION = "11111111-1111-4111-8111-111111111111";
 const DOC = "dokument-izmisljeni-zv-1";
+const WORK = { id: DOC, shownId: DOC };
 const A = "a".repeat(64);
 const B = "b".repeat(64);
 const FOUND = {
@@ -49,19 +50,29 @@ const zd401 = () => Object.assign(new Error("izmisljena greska"), { code: "ZD401
 
 describe("sourceResult", () => {
   it("names the institution and package from the row and the head from the last hash", () => {
-    expect(sourceResult([FOUND])).toEqual({
+    expect(sourceResult([FOUND], WORK)).toEqual({
       status: "found",
+      documentId: DOC,
+      withheld: false,
       institutionId: INSTITUTION,
       evidencePackageId: "paket-izmisljeni-1",
       head: { segmentHash: B, segmentCount: 2 },
       segmentHashes: [A, B],
     });
-    expect(sourceResult([{ ...FOUND, segment_hashes: [] }])).toMatchObject({ head: null });
+    expect(sourceResult([{ ...FOUND, segment_hashes: [] }], WORK)).toMatchObject({ head: null });
+  });
+
+  it("names the real work and says that its names are withheld from the caller", () => {
+    expect(sourceResult([FOUND], { id: DOC, shownId: "oznaka-izmisljena" })).toMatchObject({
+      status: "found",
+      documentId: DOC,
+      withheld: true,
+    });
   });
 
   it("keeps not_found and unavailable apart", () => {
-    expect(sourceResult([{ outcome: "not_found" }])).toEqual({ status: "not_found" });
-    expect(sourceResult([{ outcome: "unavailable" }])).toEqual({
+    expect(sourceResult([{ outcome: "not_found" }], WORK)).toEqual({ status: "not_found" });
+    expect(sourceResult([{ outcome: "unavailable" }], WORK)).toEqual({
       status: "unavailable",
       reason: "source_unavailable",
     });
@@ -80,7 +91,7 @@ describe("sourceResult", () => {
     ["an uppercase hash", [{ ...FOUND, segment_hashes: [A.toUpperCase()] }]],
     ["hashes that are not a list", [{ ...FOUND, segment_hashes: A }]],
   ])("%s is unavailable, never not_found", (_, rows) => {
-    expect(sourceResult(rows as Record<string, unknown>[])).toEqual({
+    expect(sourceResult(rows as Record<string, unknown>[], WORK)).toEqual({
       status: "unavailable",
       reason: "source_malformed",
     });
@@ -94,6 +105,24 @@ describe("createReplaySource", () => {
     expect(seen).toEqual([
       { text: expect.stringContaining("app.read_replay_source($1)"), values: [DOC], token: TOKEN },
     ]);
+  });
+
+  it("reads the work that a label names", async () => {
+    const labels = Object.fromEntries([["oznaka-izmisljena", DOC]]);
+    const values: unknown[] = [];
+    const withActor = (async (_token, fn) =>
+      fn({
+        async query(_text, given) {
+          values.push(...(given ?? []));
+          return { rows: [FOUND] as never[], rowCount: 1 };
+        },
+      })) as WithActor;
+    const source = createReplaySource(withRefs(withActor, labels), TOKEN);
+    expect(await source.readSource("oznaka-izmisljena")).toMatchObject({
+      documentId: DOC,
+      withheld: true,
+    });
+    expect(values).toEqual([DOC]);
   });
 
   it("is unauthenticated on ZD401 and rethrows any other error", async () => {

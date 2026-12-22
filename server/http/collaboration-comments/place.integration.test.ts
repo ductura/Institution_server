@@ -4,6 +4,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { ADD_PLACE, createCommentPlaceRouteFor } from "./place.ts";
@@ -34,7 +35,7 @@ beforeEach(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: [createCommentPlaceRouteFor({ withActor })],
+    routes: [createCommentPlaceRouteFor({ withActor: withRefs(withActor) })],
   });
 });
 afterEach(() => server.close());
@@ -86,7 +87,7 @@ it("a work without text is a conflict, thrown so the place is rolled back", asyn
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: [createCommentPlaceRouteFor({ withActor: watching })],
+    routes: [createCommentPlaceRouteFor({ withActor: withRefs(watching) })],
   });
   const answer = await post(BODY);
   expect(answer.status).toBe(409);

@@ -4,7 +4,7 @@
 // write (the student owner, the mentor, the administrator of the faculty) and
 // raise ZD401, ZD403, ZD404, ZD409 or ZD422; this file only maps rows to the
 // contract shapes.
-import type { ActorTransaction as Tx, WithActor } from "../index.ts";
+import { withWork, type ActorTransaction as Tx, type WithActor } from "../index.ts";
 
 const iso = (date: Date | null) => date?.toISOString() ?? null;
 
@@ -102,7 +102,7 @@ export type ThesisFormInputValue = {
 export function createThesisStore(withActor: WithActor) {
   return {
     acceptance: (token: string, documentId: string, expected: string | null) =>
-      withActor(token, async (tx) => {
+      withWork(withActor, token, documentId, async (tx, { id }) => {
         const row = await one<{
           submissionId: string;
           revision: string;
@@ -110,7 +110,7 @@ export function createThesisStore(withActor: WithActor) {
         }>(
           tx,
           `SELECT submission_id AS "submissionId", revision, accepted_at AS "acceptedAt" FROM app.submission_acceptance($1,$2)`,
-          [documentId, expected],
+          [id, expected],
         );
         return {
           submissionId: row.submissionId,

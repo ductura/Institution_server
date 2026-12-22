@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { CREATE_PLACED, createPlacedCommentRouteFor, GUARD_SHOWN, nodeQuote } from "./placed.ts";
@@ -49,7 +50,7 @@ beforeEach(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: [createPlacedCommentRouteFor({ withActor })],
+    routes: [createPlacedCommentRouteFor({ withActor: withRefs(withActor) })],
   });
 });
 afterEach(() => server.close());

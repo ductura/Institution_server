@@ -234,7 +234,8 @@ async function readComparison<TV1, TV3, TV2, TV4, TV5>(
   if (to > hashes.length) return { status: "not_found" };
   if (to > MAX_COMPARE_SEGMENTS) return { status: "too_large" };
 
-  const { institutionId, evidencePackageId } = source;
+  // The segments name the work by its real id, never by the label the request may hold.
+  const { institutionId, evidencePackageId, documentId: recordedId } = source;
   let readBytes = 0;
   const next: NextSegment = async (index) => {
     let stored;
@@ -257,7 +258,7 @@ async function readComparison<TV1, TV3, TV2, TV4, TV5>(
     if (
       verified.sha256 !== hashes[index] ||
       verified.segment.predecessorSegmentHash !== (index === 0 ? null : hashes[index - 1]) ||
-      verified.segment.documentId !== documentId
+      verified.segment.documentId !== recordedId
     ) {
       return "segment_mismatch";
     }

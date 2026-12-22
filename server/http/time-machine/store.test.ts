@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 
 import type { WithActor } from "../../database/index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import {
   InMemoryEvidencePayloadStore,
   type InstitutionEvidencePayloadReader,
@@ -46,7 +47,7 @@ function storeWithPayloads(
         return { rows, rowCount: rows.length };
       },
     });
-  return { store: createTimeMachineStore(withActor, payloads), query };
+  return { store: createTimeMachineStore(withRefs(withActor), payloads), query };
 }
 
 it("denies draft snapshots to a mentor and rejects an unrelated reader before version reads", async () => {

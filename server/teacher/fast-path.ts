@@ -222,6 +222,7 @@ async function studentOf(
           evidencePackageId: packageId,
           head: head === null ? null : { segmentHash: head, segmentCount: segmentHashes.length },
           segmentHashes,
+          documentId,
         }),
       },
       payloads: deps.payloads,

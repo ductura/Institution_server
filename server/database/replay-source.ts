@@ -20,6 +20,10 @@ export type ReplaySourceResult =
       /** The last listed segment, or null for a record with none. */
       head: ReplayHead | null;
       segmentHashes: string[];
+      /** The real id of the work, which its segments name. It never leaves the server. */
+      documentId: string;
+      /** True while the caller knows the work only by its label (ARH-S8c-3e). */
+      withheld: boolean;
     }
   | { status: "not_found" | "unauthenticated" }
   /** The reason is a closed code for the server's own record, never for the answer. */
@@ -58,7 +62,10 @@ function isUnauthenticated(error: unknown): boolean {
 }
 
 /** The one row of app.read_replay_source, checked before it leaves this folder. */
-export function sourceResult(rows: readonly Row[]): ReplaySourceResult {
+export function sourceResult(
+  rows: readonly Row[],
+  work: { readonly id: string; readonly shownId: string },
+): ReplaySourceResult {
   const malformed = { status: "unavailable", reason: "source_malformed" } as const;
   if (rows.length !== 1) return malformed;
   const row = rows[0] as Row;
@@ -86,6 +93,8 @@ export function sourceResult(rows: readonly Row[]): ReplaySourceResult {
     evidencePackageId: packageId,
     head: last === undefined ? null : { segmentHash: last, segmentCount: segmentHashes.length },
     segmentHashes,
+    documentId: work.id,
+    withheld: work.shownId !== work.id,
   };
 }
 
@@ -380,18 +389,14 @@ export function createReplaySuggestionReader(
 export function createReplaySource(withActor: WithActor, token: string): ReplaySource {
   return {
     async readSource(documentId) {
-      let rows: Row[];
       try {
-        rows = (
-          await withWork(withActor, token, documentId, (tx, { id }) =>
-            tx.query<Row>(SOURCE_SQL, [id]),
-          )
-        ).rows;
+        return await withWork(withActor, token, documentId, async (tx, work) =>
+          sourceResult((await tx.query<Row>(SOURCE_SQL, [work.id])).rows, work),
+        );
       } catch (error) {
         if (isUnauthenticated(error)) return { status: "unauthenticated" };
         throw error;
       }
-      return sourceResult(rows);
     },
     async readCheckpoints(documentId, contentHashes) {
       let rows: Row[];

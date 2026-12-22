@@ -21,6 +21,7 @@ import type { ActorTransaction, WithActor } from "../database/with-actor.ts";
 import { STORAGE_NOT_CONFIGURED } from "../evidence/payload-reader.ts";
 import { handleProcessSummaryRequest } from "../projection/process-summary.ts";
 
+import { withRefs } from "../../test-support/work-ref/index.ts";
 import { handleFastPathRequest, readFastPath, type FastPathRouteDeps } from "./fast-path.ts";
 
 // Synthetic only: invented ids and names (Ana Testić, Čedo Izmišljeni, Branka
@@ -334,6 +335,7 @@ describe("readFastPath (B-11c, #757 D1 and D5)", () => {
     );
     const source = {
       status: "found" as const,
+      documentId: "doc-1",
       institutionId: FAK_A,
       evidencePackageId: PACKAGE,
       head: { segmentHash: hashes[1]!, segmentCount: 2 },
@@ -344,14 +346,16 @@ describe("readFastPath (B-11c, #757 D1 and D5)", () => {
       "doc-1",
     );
     const route = await handleProcessSummaryRequest(post({ documentId: "doc-1" }), {
-      withActor: database([
-        {
-          outcome: "found",
-          institution_id: FAK_A,
-          evidence_package_id: PACKAGE,
-          segment_hashes: hashes,
-        },
-      ]).withActor,
+      withActor: withRefs(
+        database([
+          {
+            outcome: "found",
+            institution_id: FAK_A,
+            evidence_package_id: PACKAGE,
+            segment_hashes: hashes,
+          },
+        ]).withActor,
+      ),
       payloads: store,
       thresholds: THRESHOLDS,
       expectedOrigin: ORIGIN,

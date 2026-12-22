@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
@@ -40,7 +41,7 @@ async function serve(...answers: Answer[]) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createThesisRoutesFor({ withActor }),
+    routes: createThesisRoutesFor({ withActor: withRefs(withActor) }),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1`;
   const send = (method: string, path: string, body?: unknown, contentType = "application/json") =>

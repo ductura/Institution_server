@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { withRefs } from "../../test-support/work-ref/index.ts";
 import { InMemoryEvidencePayloadStore } from "../external/storage/in-memory-evidence-payload-store.ts";
 import { EDIT_STEP_FORMAT_V1 } from "../domain/document/edit-step.ts";
 import { sha256WebCrypto } from "../domain/forensics/crypto.ts";
@@ -99,7 +100,8 @@ function database(rows: Record<string, unknown>[] | Error) {
     };
     return fn(tx);
   }) as unknown as WithActor;
-  return { withActor, tokens, queries };
+  const shown = vi.fn(withRefs(withActor)) as unknown as WithActor;
+  return { withActor: shown, tokens, queries };
 }
 
 function post(body: unknown, headers: Record<string, string> = {}, method = "POST") {

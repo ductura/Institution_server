@@ -25,6 +25,7 @@ export function processSummarySource(withActor: WithActor, token: string) {
         const last = row.segment_hashes.at(-1);
         return {
           status: "found" as const,
+          documentId,
           institutionId: row.institution_id,
           evidencePackageId: row.evidence_package_id,
           segmentHashes: row.segment_hashes,
