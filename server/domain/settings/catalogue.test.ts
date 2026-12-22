@@ -767,6 +767,40 @@ describe("personal settings", () => {
     expect(shown(null, null)).toEqual(["courses_and_mentors", "default", null]);
   });
 
+  it("shows the institution's lock on a personal key it may set, and on no other", () => {
+    const at = "2026-12-12T10:00:00.000Z";
+    const locked = new Set(["display.theme", "messages.allow_from", "citation.style"]);
+    // The institution may not set display.density: a stray name locks nothing.
+    const values = personalSettingsOf(
+      [{ key: "messages.allow_from", value: "staff", updatedAt: at }],
+      "institution",
+      new Set([...locked, "display.density"]),
+    );
+    const by = (key: string) => values.find((setting) => setting.key === key);
+    expect(by("display.theme")).toEqual({
+      key: "display.theme",
+      value: "system",
+      source: "institution",
+      bound: { locked: true },
+      updatedAt: null,
+    });
+    expect(by("messages.allow_from")).toMatchObject({
+      value: "staff",
+      source: "personal",
+      bound: { locked: true },
+    });
+    expect(by("display.density")).toMatchObject({ source: "default", bound: null });
+    // A key of the institution alone never reaches a person.
+    expect(by("citation.style")).toBeUndefined();
+    expect(values.filter(({ bound }) => bound !== null)).toHaveLength(2);
+    expect(
+      personalSettingsOf([], "institution", locked).find(
+        ({ key }) => key === "messages.allow_from",
+      ),
+    ).toMatchObject({ value: "institution", source: "institution", bound: { locked: true } });
+    expect(personalSettingsOf([]).every(({ bound }) => bound === null)).toBe(true);
+  });
+
   // POST-SRV-ZADANI-PRIKAZI-KLJUCEVI: the personal defaults of the views.
   it.each([
     ["view.start_page", ["pocetna", "radovi", "obavijesti", "kalendar", "poruke"]],

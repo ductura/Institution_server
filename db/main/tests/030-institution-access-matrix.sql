@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11439);
+SELECT plan(11451);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -5223,6 +5223,27 @@ SELECT ok((SELECT prosecdef AND proowner = 'ductus_identity'::regrole AND provol
                   AND proconfig = ARRAY['search_path=""']::text[]
            FROM pg_proc WHERE oid = 'settings.read_institution_allow_from()'::regprocedure),
           'ARH-SRV-10: the allow_from reader is a confined STABLE definer');
+
+-- ARH-E5: every live session reads the names of the keys its own institution locked, whatever
+-- the role: no value, no key without a lock, nothing of another institution or of a personal row,
+-- and nothing without a session.
+INSERT INTO settings.value (level, institution_id, key, value, bound) VALUES
+  ('institution', pg_temp.id('fak_a'), 'display.theme', '"system"', '{"locked": true}'),
+  ('institution', pg_temp.id('fak_a'), 'thresholds.session_gap_minutes', '20', '{"min": 10}'),
+  ('institution', pg_temp.id('fak_b'), 'sound.enabled', 'false', '{"locked": true}');
+SELECT is(pg_temp.ask(m.actor, $$ SELECT coalesce(string_agg(k, ','), 'none') FROM settings.read_institution_locks() AS k $$),
+          m.expected, format('ARH-E5: the locked keys of the own institution, %s', m.actor))
+FROM (VALUES ('iva', 'display.theme'), ('ana', 'display.theme'), ('vesna', 'display.theme'),
+             ('nina', 'display.theme'), ('boris', 'display.theme'),
+             ('lea', 'sound.enabled'), ('tomo', 'sound.enabled'),
+             ('closed', 'ZD401: not authenticated'), ('expired', 'ZD401: not authenticated'),
+             ('unknown', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')) AS m(actor, expected);
+DELETE FROM settings.value
+ WHERE level = 'institution' AND key IN ('display.theme', 'thresholds.session_gap_minutes', 'sound.enabled');
+SELECT ok((SELECT prosecdef AND proowner = 'ductus_identity'::regrole AND provolatile = 's'
+                  AND proconfig = ARRAY['search_path=""']::text[]
+           FROM pg_proc WHERE oid = 'settings.read_institution_locks()'::regprocedure),
+          'ARH-E5: the reader of the locks is a confined STABLE definer');
 
 -- MAIN-FIX-ISTEK (Ductus#2063 c.7256306678): every live session reads the
 -- idle limit network.session_idle_minutes, only that one value, and nothing

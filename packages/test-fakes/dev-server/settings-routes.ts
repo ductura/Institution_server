@@ -124,17 +124,32 @@ function submitReport({
 
 type PersonalValues = Operations["settings.personal.get"]["success"]["body"]["values"];
 
+/** The institution holds the key under a lock. */
+const isLocked = (state: State, key: string): boolean => {
+  const bound = state.settings.get(`institution:-:-:${key}`)?.bound ?? null;
+  return bound !== null && "locked" in bound;
+};
+
 /**
  * POST-SRV-OSOBNO-TEMELJ: every personal key of the catalogue with the
- * caller's own row or the default, as server/domain personalSettingsOf.
+ * caller's own row or the default, as server/domain personalSettingsOf. A key
+ * the institution locked says so (ARH-E5).
  */
 function personalValues(state: State, account: Account): PersonalValues {
   return catalogue()
     .keys.filter((k) => k.levels.includes("personal"))
     .map((k) => {
       const row = state.settings.get(`personal:-:${account.id}:${k.key}`);
-      return row === undefined || row.value === null
-        ? { key: k.key, value: k.default, source: "default" as const, bound: null, updatedAt: null }
+      const locked = isLocked(state, k.key);
+      const bound = locked ? ({ locked: true } as const) : null;
+      return row === undefined || row.value === null || locked
+        ? {
+            key: k.key,
+            value: k.default,
+            source: locked ? ("institution" as const) : ("default" as const),
+            bound,
+            updatedAt: null,
+          }
         : {
             key: k.key,
             value: row.value,
@@ -159,6 +174,8 @@ export const SETTINGS_HANDLERS: Handlers = {
       !body.values.every((item) => validValue(item.key, "personal", item.value))
     )
       return { error: "invalid_input" };
+    if (body.values.some(({ key, value }) => value !== null && isLocked(state, key)))
+      return { error: "bound_crossed" };
     const changed: string[] = [];
     for (const { key, value } of body.values) {
       const name = `personal:-:${account.id}:${key}`;
@@ -213,6 +230,10 @@ export const SETTINGS_HANDLERS: Handlers = {
       JSON.stringify([body.value, bound]);
     if (body.value === null && bound === null) state.settings.delete(name);
     else state.settings.set(name, { value: body.value, bound, updatedAt: now.toISOString() });
+    // As settings.set_value: an institution's lock removes the personal rows it crosses.
+    if (body.level === "institution" && body.locked)
+      for (const row of [...state.settings.keys()])
+        if (row.startsWith("personal:") && row.endsWith(`:${body.key}`)) state.settings.delete(row);
     return { status: 200, body: { key: body.key, value: body.value, bound, changed } };
   },
   "support.problem-report.post": submitReport,

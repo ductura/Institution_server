@@ -974,10 +974,11 @@ export function checkWriteOf(definition: SettingDefinition, write: SettingWrite)
 
 /**
  * POST-SRV-USTANOVA-ZADANO: what a higher level may hold of a personal key.
- * A person reads only the own personal rows (settings.read_values, the
- * person's level), never the institution's, so the person's settings show
- * the catalogue's default wherever there is no own row
- * (personalSettingsOf), and the database's other readers of a personal key
+ * A person reads the own personal rows (settings.read_values, the person's
+ * level) and of the institution's only the names of the locked keys
+ * (settings.read_institution_locks, ARH-E5), never their values, so the
+ * person's settings show the catalogue's default wherever there is no own
+ * row (personalSettingsOf), and the database's other readers of a personal key
  * (the digest, institution.conversation_opening_allowed) read the same rows.
  * An institution's value is therefore only ever a lock on the catalogue's
  * default: every person then gets exactly the default, which is what every
@@ -1074,7 +1075,8 @@ export type PersonalSetting = {
   readonly key: string;
   readonly value: boolean | number | string;
   readonly source: "personal" | "institution" | "default";
-  readonly bound: null;
+  /** The caller's institution locked the key: every personal write gives 409. */
+  readonly bound: { readonly locked: true } | null;
   readonly updatedAt: string | null;
 };
 
@@ -1117,10 +1119,17 @@ export function isInstitutionNetworkKey({ levels }: SettingDefinition): boolean 
  * value there, locked before its default changed (ARH-SRV-10): the caller
  * passes the institution's value of it, or null, and without an own row it is
  * shown with source institution, in the order the database applies.
+ *
+ * locked holds the keys the caller's institution locked (ARH-E5). A locked key
+ * the institution may set is shown with bound {locked: true}, and without an
+ * own row with source institution, since the institution decided it; the value
+ * stays as above, because a lock holds only the default. Any other name in
+ * locked (a key of the institution alone) is not shown.
  */
 export function personalSettingsOf(
   rows: readonly PersonalRow[],
   institutionAllowFrom: string | null = null,
+  locked: ReadonlySet<string> = new Set(),
 ): readonly PersonalSetting[] {
   if (!personalReadHolds(PERSONAL_SETTINGS))
     throw new Error("a shared personal key requires a read of the higher levels");
@@ -1128,12 +1137,16 @@ export function personalSettingsOf(
   return PERSONAL_SETTINGS.map((definition) => {
     const { key } = definition;
     const row = own.get(key);
+    const bound =
+      definition.levels.includes("institution") && locked.has(key)
+        ? ({ locked: true } as const)
+        : null;
     if (row !== undefined && fitsDefinition(definition, row.value))
       return {
         key,
         value: row.value as boolean | number | string,
         source: "personal" as const,
-        bound: null,
+        bound,
         updatedAt: row.updatedAt,
       };
     if (
@@ -1145,14 +1158,14 @@ export function personalSettingsOf(
         key,
         value: institutionAllowFrom,
         source: "institution" as const,
-        bound: null,
+        bound,
         updatedAt: null,
       };
     return {
       key,
       value: definition.default,
-      source: "default" as const,
-      bound: null,
+      source: bound === null ? ("default" as const) : ("institution" as const),
+      bound,
       updatedAt: null,
     };
   });
