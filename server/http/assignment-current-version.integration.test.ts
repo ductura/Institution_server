@@ -90,6 +90,15 @@ it("returns the groups of an assignment for groups", async () => {
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual(WITH_GROUPS);
 });
+
+// ARH-S9a: a mentorship's assignment has no course; its mentor reads it as well.
+it("returns a mentorship's assignment with courseId null", async () => {
+  query.mockResolvedValueOnce({ rows: [{ ...ROW, courseId: null }], rowCount: 1 });
+  const response = await get(ID);
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ ...BODY, courseId: null });
+});
+
 it.each([
   { name: "an unknown assignment", rows: [{ assignmentId: null }] },
   { name: "a mentorship's assignment", rows: [{ ...ROW, courseId: null }] },
@@ -138,6 +147,7 @@ it.each([
   { rows: [{ ...ROW, assignmentId: "other" }], status: 503, code: "unavailable" },
   { rows: [{ ...ROW, opensAt: null, dueAt: null }], status: 503, code: "unavailable" },
   { rows: [{ ...ROW, dueAt: new Date(NaN) }], status: 503, code: "unavailable" },
+  { rows: [{ ...ROW, courseId: "" }], status: 503, code: "unavailable" },
   { rows: [{ ...ROW, versionNo: 0 }], status: 503, code: "unavailable" },
   { rows: [{ ...ROW, internal: "unexpected" }], status: 503, code: "unavailable" },
 ])("answers $status for the reader outcome", async ({ rows, status, code }) => {
