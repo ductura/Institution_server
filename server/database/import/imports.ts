@@ -9,6 +9,7 @@
 // unavailable, as is a row of an unexpected shape. The rejections of a
 // confirmation are the codes of the contract (IMPORT_CONFIRM_REJECT_CODES).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork, workNamesWithheld } from "../work-ref/index.ts";
 
 export type ImportRefusal = {
   readonly status: "unauthenticated" | "not_found" | "invalid" | "unavailable";
@@ -176,10 +177,18 @@ export function createImports(withActor: WithActor): Imports {
   return {
     async list(token, documentId) {
       try {
-        return await withActor(token, async (tx: ActorTransaction) => {
-          const rows = (await tx.query<Record<string, unknown>>(SQL.list, [documentId])).rows;
+        return await withWork(withActor, token, documentId, async (tx, { id }) => {
+          const rows = (await tx.query<Record<string, unknown>>(SQL.list, [id])).rows;
           if (rows.length > MAX_LISTED) throw new Malformed();
-          return { status: "listed" as const, imports: rows.map(listedOf) };
+          const imports = rows.map(listedOf);
+          // A file is often named after its author.
+          if (!imports.some((entry) => entry.fileName !== null))
+            return { status: "listed", imports };
+          const withheld = await workNamesWithheld(tx, id);
+          return {
+            status: "listed",
+            imports: withheld ? imports.map((entry) => ({ ...entry, fileName: null })) : imports,
+          };
         });
       } catch (thrown) {
         return refusal(thrown);

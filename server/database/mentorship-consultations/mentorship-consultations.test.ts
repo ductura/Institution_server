@@ -3,6 +3,7 @@
 // the task, a day that does not exist refused before the database. Every value is invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { createMentorshipConsultationStore } from "./index.ts";
 
@@ -40,7 +41,7 @@ function fake(rows: Record<string, unknown>[]) {
         return { rows: answer, rowCount: answer.length };
       },
     } as unknown as ActorTransaction)) as WithActor;
-  return { store: createMentorshipConsultationStore(withActor), seen };
+  return { store: createMentorshipConsultationStore(withRefs(withActor)), seen };
 }
 
 describe("tasks", () => {

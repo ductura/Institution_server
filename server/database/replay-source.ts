@@ -8,6 +8,7 @@
 import { isInstitutionId, isSha256Hex } from "../domain/index.ts";
 
 import type { WithActor } from "./with-actor.ts";
+import { withWork } from "./work-ref/index.ts";
 
 export type ReplayHead = { segmentHash: string; segmentCount: number };
 
@@ -141,7 +142,11 @@ export function createReplayResolutionReader(
     async readResolutions(documentId) {
       let rows: Row[];
       try {
-        rows = (await withActor(token, (tx) => tx.query<Row>(RESOLUTIONS_SQL, [documentId]))).rows;
+        rows = (
+          await withWork(withActor, token, documentId, (tx, { id }) =>
+            tx.query<Row>(RESOLUTIONS_SQL, [id]),
+          )
+        ).rows;
       } catch (error) {
         if (isUnauthenticated(error)) return { status: "unauthenticated" };
         throw error;
@@ -218,7 +223,11 @@ export function createReplaySessionReader(
     async readSessions(documentId) {
       let rows: Row[];
       try {
-        rows = (await withActor(token, (tx) => tx.query<Row>(SESSIONS_SQL, [documentId]))).rows;
+        rows = (
+          await withWork(withActor, token, documentId, (tx, { id }) =>
+            tx.query<Row>(SESSIONS_SQL, [id]),
+          )
+        ).rows;
       } catch (error) {
         if (isUnauthenticated(error)) return { status: "unauthenticated" };
         throw error;
@@ -353,7 +362,11 @@ export function createReplaySuggestionReader(
     async readSuggestions(documentId) {
       let rows: Row[];
       try {
-        rows = (await withActor(token, (tx) => tx.query<Row>(SUGGESTIONS_SQL, [documentId]))).rows;
+        rows = (
+          await withWork(withActor, token, documentId, (tx, { id }) =>
+            tx.query<Row>(SUGGESTIONS_SQL, [id]),
+          )
+        ).rows;
       } catch (error) {
         if (isUnauthenticated(error)) return { status: "unauthenticated" };
         throw error;
@@ -369,7 +382,11 @@ export function createReplaySource(withActor: WithActor, token: string): ReplayS
     async readSource(documentId) {
       let rows: Row[];
       try {
-        rows = (await withActor(token, (tx) => tx.query<Row>(SOURCE_SQL, [documentId]))).rows;
+        rows = (
+          await withWork(withActor, token, documentId, (tx, { id }) =>
+            tx.query<Row>(SOURCE_SQL, [id]),
+          )
+        ).rows;
       } catch (error) {
         if (isUnauthenticated(error)) return { status: "unauthenticated" };
         throw error;
@@ -380,8 +397,8 @@ export function createReplaySource(withActor: WithActor, token: string): ReplayS
       let rows: Row[];
       try {
         rows = (
-          await withActor(token, (tx) =>
-            tx.query<Row>(CHECKPOINTS_SQL, [documentId, [...contentHashes]]),
+          await withWork(withActor, token, documentId, (tx, { id }) =>
+            tx.query<Row>(CHECKPOINTS_SQL, [id, [...contentHashes]]),
           )
         ).rows;
       } catch (error) {

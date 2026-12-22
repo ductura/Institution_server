@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createInputRhythm, RHYTHM_MAX_GAPS_PER_BURST } from "./index.ts";
@@ -24,7 +25,7 @@ function port(answer: unknown) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createInputRhythm(withActor), seen };
+  return { port: createInputRhythm(withRefs(withActor)), seen };
 }
 const rowOf = (gaps: unknown, at: unknown) =>
   Object.fromEntries([

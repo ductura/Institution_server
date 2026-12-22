@@ -4,6 +4,7 @@
 // date and text below is invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createEventDisputes } from "./event-disputes.ts";
@@ -35,7 +36,7 @@ function port(answer: unknown) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createEventDisputes(withActor), seen };
+  return { port: createEventDisputes(withRefs(withActor)), seen };
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 const input = {

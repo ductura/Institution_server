@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../index.ts";
 
 import { readAssignmentCitationStyle, readWorkCitationStyle } from "./citation-style.ts";
@@ -17,7 +18,7 @@ const actor = (answer: () => object[]) => {
         return { rows: rows as Row[], rowCount: rows.length };
       },
     });
-  return { withActor, calls };
+  return { withActor: withRefs(withActor), calls };
 };
 const refuse = (code: string) => () => {
   throw Object.assign(new Error("refused"), { code });

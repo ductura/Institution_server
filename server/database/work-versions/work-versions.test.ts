@@ -3,6 +3,7 @@
 // the page end that never splits a revision. Every value is invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 import {
   createWorkVersionsReader,
@@ -41,7 +42,7 @@ function fake(answer: unknown[] | Error) {
         return { rows: answer, rowCount: answer.length };
       },
     } as unknown as ActorTransaction)) as WithActor;
-  return { read: createWorkVersionsReader(withActor), seen };
+  return { read: createWorkVersionsReader(withRefs(withActor)), seen };
 }
 
 describe("createWorkVersionsReader", () => {

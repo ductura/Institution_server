@@ -3,6 +3,7 @@
 // a database message never reaches the answer. All values are invented.
 import { describe, expect, it, vi } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createMilestoneCloudSources, type CloudMilestoneVersionInput } from "./index.ts";
@@ -41,7 +42,7 @@ function scripted(answers: Array<Record<string, unknown>[] | Error>) {
       throw thrown;
     }
   };
-  return { query, ends, port: createMilestoneCloudSources(withActor) };
+  return { query, ends, port: createMilestoneCloudSources(withRefs(withActor)) };
 }
 
 describe("prepareAll", () => {

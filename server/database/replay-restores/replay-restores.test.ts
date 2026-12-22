@@ -3,6 +3,7 @@
 // value is invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createReplayRestoreReader, restoresResult } from "./index.ts";
@@ -25,7 +26,7 @@ function fake(answer: unknown[] | Error) {
         return { rows: answer };
       },
     } as unknown as ActorTransaction)) as WithActor;
-  return { reader: createReplayRestoreReader(withActor, TOKEN), seen };
+  return { reader: createReplayRestoreReader(withRefs(withActor), TOKEN), seen };
 }
 
 describe("createReplayRestoreReader", () => {

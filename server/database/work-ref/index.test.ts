@@ -6,9 +6,11 @@ import {
   shownStudentIds,
   shownWorkIds,
   WorkRefMalformed,
+  type ResolvedWorkId,
   withStudent,
   withWork,
   withWorks,
+  workNamesWithheld,
 } from "./index.ts";
 
 type Call = { readonly text: string; readonly values: readonly unknown[] };
@@ -171,5 +173,19 @@ describe("namesWithheld", () => {
   it("refuses an answer that is not one boolean", async () => {
     await expect(read([])).rejects.toBeInstanceOf(WorkRefMalformed);
     await expect(read([{ withheld: null }])).rejects.toBeInstanceOf(WorkRefMalformed);
+  });
+});
+
+describe("workNamesWithheld", () => {
+  const read = (rows: readonly object[]) =>
+    fake([rows]).withActor("token", (tx) => workNamesWithheld(tx, "work-1" as ResolvedWorkId));
+
+  it("tells by whether the actor may see the id of the work itself", async () => {
+    await expect(read([{ id: "work-1", shown_id: "work-1" }])).resolves.toBe(false);
+    await expect(read([{ id: "work-1", shown_id: "label-1" }])).resolves.toBe(true);
+  });
+
+  it("withholds the names of a work the actor has no relation to", async () => {
+    await expect(read([])).resolves.toBe(true);
   });
 });

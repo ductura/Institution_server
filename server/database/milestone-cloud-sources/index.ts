@@ -7,6 +7,7 @@
 // one not_found (ZD403). The answer is a closed status, never a database message; no file id,
 // file name, account or token ever reaches the database.
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type MilestoneCloudProvider = "google" | "microsoft";
 export type MilestoneCloudFormat = "docx" | "odt";
@@ -134,10 +135,12 @@ export function createMilestoneCloudSources(withActor: WithActor): MilestoneClou
 
     async read(token, documentId, versionId) {
       try {
-        const rows = await withActor(
+        const rows = await withWork(
+          withActor,
           token,
-          async (tx: ActorTransaction) =>
-            (await tx.query<Record<string, unknown>>(SQL.read, [documentId, versionId])).rows,
+          documentId,
+          async (tx, { id }) =>
+            (await tx.query<Record<string, unknown>>(SQL.read, [id, versionId])).rows,
         );
         if (rows.length === 0) return { status: "read", source: null };
         if (rows.length !== 1) throw new Malformed();

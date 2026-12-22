@@ -10,6 +10,7 @@ Priključak baze za oznaku rada i studenta (ARH-S8c-3b). Jedini put od id-a iz z
 - Oznake uključuje jedan prekidač u bazi, `collaboration.work_refs_use_labels()`, i to tek kad oznakom govore sve rute. Dok je isključen, id iz zahtjeva i id za odgovor su stvarni id i ne drži se nikakva brava, pa se svaka ruta može prebaciti zasebno.
 - `shownWorkIds` (radovi) i `shownStudentIds` (studenti jednog zadatka) daju id-ove za odgovor samo za ono što je pročitao upit servera, nikad za id-ove iz zahtjeva. Ono čega nema u mapi izostavlja se iz odgovora.
 - `namesWithheld` kaže ne kazuju li se pozivatelju imena u zadatku. Priključak čiji bi odgovor sam po sebi imenovao autora tada odgovara `not_found`.
+- `workNamesWithheld` isto kaže za jedan rad: tada odgovor izostavlja, primjerice, ime učitane datoteke.
 
 ## Rute s više transakcija
 

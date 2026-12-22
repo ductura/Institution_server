@@ -16,6 +16,7 @@
 // is off no explanation is written (not_found) or read.
 import { matchSegment, type AssistantAnswer } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 type Failure = {
   readonly status: "unauthenticated" | "not_found" | "invalid" | "conflict" | "unavailable";
@@ -141,63 +142,76 @@ export function createAssistantMatch(withActor: WithActor): AssistantMatch {
   return {
     async check(token, documentId, segmentRef, text) {
       try {
-        return await withActor(token, async (tx): Promise<AssistantMatchCheckOutcome> => {
-          const answers = (
-            await tx.query<Record<string, unknown>>(
-              'SELECT conversation_id AS "conversationId", message_id AS "messageId", content FROM app.assistant_match_responses($1)',
-              [documentId],
-            )
-          ).rows.map(answerOf);
-          const matches = matchSegment(text, answers);
-          for (const match of matches) {
-            await tx.query("SELECT app.assistant_match_record($1, $2, $3::uuid, $4) AS recorded", [
-              documentId,
-              segmentRef,
-              match.messageId,
-              match.runWords,
-            ]);
-          }
-          return { status: "ok", matches };
-        });
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<AssistantMatchCheckOutcome> => {
+            const answers = (
+              await tx.query<Record<string, unknown>>(
+                'SELECT conversation_id AS "conversationId", message_id AS "messageId", content FROM app.assistant_match_responses($1)',
+                [id],
+              )
+            ).rows.map(answerOf);
+            const matches = matchSegment(text, answers);
+            for (const match of matches) {
+              await tx.query(
+                "SELECT app.assistant_match_record($1, $2, $3::uuid, $4) AS recorded",
+                [id, segmentRef, match.messageId, match.runWords],
+              );
+            }
+            return { status: "ok", matches };
+          },
+        );
       } catch (thrown) {
         return failureOf(thrown);
       }
     },
     async list(token, documentId) {
       try {
-        return await withActor(token, async (tx): Promise<AssistantMatchListOutcome> => {
-          const rows = (
-            await tx.query<Record<string, unknown>>(
-              'SELECT segment_ref AS "segmentRef", conversation_id AS "conversationId", message_id AS "messageId", run_words AS "runWords", recorded_at AS "recordedAt", attached_at AS "attachedAt" FROM app.assistant_match_read($1)',
-              [documentId],
-            )
-          ).rows;
-          const explanations = new Map(
-            (
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<AssistantMatchListOutcome> => {
+            const rows = (
               await tx.query<Record<string, unknown>>(
-                'SELECT segment_ref AS "segmentRef", message_id AS "messageId", explanation_text AS "text", written_at AS "writtenAt" FROM app.assistant_match_explanations($1)',
-                [documentId],
+                'SELECT segment_ref AS "segmentRef", conversation_id AS "conversationId", message_id AS "messageId", run_words AS "runWords", recorded_at AS "recordedAt", attached_at AS "attachedAt" FROM app.assistant_match_read($1)',
+                [id],
               )
-            ).rows.map(explanationOf),
-          );
-          return { status: "ok", findings: rows.map((row) => findingOf(row, explanations)) };
-        });
+            ).rows;
+            const explanations = new Map(
+              (
+                await tx.query<Record<string, unknown>>(
+                  'SELECT segment_ref AS "segmentRef", message_id AS "messageId", explanation_text AS "text", written_at AS "writtenAt" FROM app.assistant_match_explanations($1)',
+                  [id],
+                )
+              ).rows.map(explanationOf),
+            );
+            return { status: "ok", findings: rows.map((row) => findingOf(row, explanations)) };
+          },
+        );
       } catch (thrown) {
         return failureOf(thrown);
       }
     },
     async explain(token, documentId, segmentRef, messageId, text) {
       try {
-        return await withActor(token, async (tx): Promise<AssistantMatchExplainOutcome> => {
-          const rows = (
-            await tx.query<Record<string, unknown>>(
-              'SELECT app.assistant_match_explain($1, $2, $3::uuid, $4) AS "writtenAt"',
-              [documentId, segmentRef, messageId, text],
-            )
-          ).rows;
-          if (rows.length !== 1) throw new Malformed();
-          return { status: "ok", explanation: { text, writtenAt: instant(rows[0]!.writtenAt) } };
-        });
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<AssistantMatchExplainOutcome> => {
+            const rows = (
+              await tx.query<Record<string, unknown>>(
+                'SELECT app.assistant_match_explain($1, $2, $3::uuid, $4) AS "writtenAt"',
+                [id, segmentRef, messageId, text],
+              )
+            ).rows;
+            if (rows.length !== 1) throw new Malformed();
+            return { status: "ok", explanation: { text, writtenAt: instant(rows[0]!.writtenAt) } };
+          },
+        );
       } catch (thrown) {
         return failureOf(thrown);
       }

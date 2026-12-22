@@ -1,4 +1,5 @@
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type ExchangeLane = "audio" | "portfolio" | "private" | "mentors";
 type Refused = {
@@ -39,10 +40,10 @@ export function createStudioExchange(withActor: WithActor) {
     command?: object,
   ): Promise<Result> {
     try {
-      return await withActor(token, async (tx): Promise<Result> => {
+      return await withWork(withActor, token, documentId, async (tx, { id }): Promise<Result> => {
         const { rows } = await tx.query<Record<string, unknown>>(
           command ? WRITE : READ,
-          command ? [documentId, lane, JSON.stringify(command)] : [documentId, lane],
+          command ? [id, lane, JSON.stringify(command)] : [id, lane],
         );
         const row = rows[0];
         if (rows.length !== 1 || !row) throw new Error("Missing exchange result");

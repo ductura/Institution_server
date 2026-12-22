@@ -4,6 +4,7 @@
 // partial answer. Every identifier and hash below is invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../test-support/work-ref/index.ts";
 import {
   createReplayResolutionReader,
   createReplaySessionReader,
@@ -41,7 +42,7 @@ function sourceWith(answer: (text: string) => Record<string, unknown>[] | Error)
     };
     return fn(tx);
   }) as WithActor;
-  return { source: createReplaySource(withActor, TOKEN), seen };
+  return { source: createReplaySource(withRefs(withActor), TOKEN), seen };
 }
 
 const zd401 = () => Object.assign(new Error("izmisljena greska"), { code: "ZD401" });
@@ -185,7 +186,7 @@ describe("createReplayResolutionReader", () => {
           return { rows: rows as never[], rowCount: rows.length };
         },
       })) as WithActor;
-    return { reader: createReplayResolutionReader(withActor, TOKEN), seen };
+    return { reader: createReplayResolutionReader(withRefs(withActor), TOKEN), seen };
   }
 
   it("reads through app.read_replay_resolutions with only the document id as a parameter", async () => {
@@ -267,7 +268,7 @@ describe("createReplaySessionReader", () => {
           return { rows: rows as never[], rowCount: rows.length };
         },
       })) as WithActor;
-    return { reader: createReplaySessionReader(withActor, TOKEN), seen };
+    return { reader: createReplaySessionReader(withRefs(withActor), TOKEN), seen };
   }
 
   it("reads through app.read_replay_sessions with only the document id as a parameter", async () => {
@@ -390,7 +391,7 @@ describe("createReplaySuggestionReader", () => {
           return { rows: rows as never[], rowCount: rows.length };
         },
       })) as WithActor;
-    return { reader: createReplaySuggestionReader(withActor, TOKEN), seen };
+    return { reader: createReplaySuggestionReader(withRefs(withActor), TOKEN), seen };
   }
 
   it("reads through app.read_replay_suggestions with only the document id as a parameter", async () => {

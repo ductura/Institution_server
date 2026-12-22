@@ -15,6 +15,7 @@
 // app.work_origin_threshold_status_v2); put and clear accept it. The first
 // version reads and compares the six kinds only.
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export const THRESHOLD_ORIGINS = [
   "typed",
@@ -223,15 +224,20 @@ export function createFacultyThresholds(withActor: WithActor): FacultyThresholds
     order: readonly Origin[],
   ): Promise<ThresholdComparisonOutcome<Origin>> {
     try {
-      return await withActor(token, async (tx): Promise<ThresholdComparisonOutcome<Origin>> => {
-        const rows = (
-          await tx.query<Record<string, unknown>>(
-            `SELECT kind, status, measured_percent, threshold_percent FROM ${reader}($1)`,
-            [documentId],
-          )
-        ).rows;
-        return { status: "ok", comparison: toComparison(rows, order) };
-      });
+      return await withWork(
+        withActor,
+        token,
+        documentId,
+        async (tx, { id }): Promise<ThresholdComparisonOutcome<Origin>> => {
+          const rows = (
+            await tx.query<Record<string, unknown>>(
+              `SELECT kind, status, measured_percent, threshold_percent FROM ${reader}($1)`,
+              [id],
+            )
+          ).rows;
+          return { status: "ok", comparison: toComparison(rows, order) };
+        },
+      );
     } catch (thrown) {
       return failureOf(thrown);
     }

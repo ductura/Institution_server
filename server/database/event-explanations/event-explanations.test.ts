@@ -3,6 +3,7 @@
 // ZD403, ZD409 and ZD422 are outcomes. Every id, date and text is invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createEventExplanations } from "./event-explanations.ts";
@@ -35,7 +36,7 @@ function port(answer: unknown) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createEventExplanations(withActor), seen };
+  return { port: createEventExplanations(withRefs(withActor)), seen };
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 
@@ -100,7 +101,7 @@ describe("the notes beside a sign", () => {
           return { rows: given as never[], rowCount: given.length };
         },
       })) as WithActor;
-    return { port: createEventExplanations(withActor), seen };
+    return { port: createEventExplanations(withRefs(withActor)), seen };
   }
 
   it.each([

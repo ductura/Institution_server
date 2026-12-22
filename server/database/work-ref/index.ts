@@ -158,3 +158,14 @@ export async function namesWithheld(tx: ActorTransaction, assignmentId: string):
   if (rows.length !== 1 || typeof withheld !== "boolean") throw new WorkRefMalformed();
   return withheld;
 }
+
+/**
+ * As namesWithheld, for a work the caller was already allowed to read in this transaction. For a
+ * port that knows the work and not its assignment, and has to leave out what may name the author.
+ */
+export async function workNamesWithheld(
+  tx: ActorTransaction,
+  id: ResolvedWorkId,
+): Promise<boolean> {
+  return (await shownWorkIds(tx, [id])).get(id) !== id;
+}

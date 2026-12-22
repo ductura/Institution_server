@@ -1,4 +1,5 @@
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 // ARH-E5: the one reader of which citation style holds (20261227380600). The
 // database resolves it: the current citation.style of the institution, for a
@@ -22,13 +23,9 @@ export type CitationStyleOutcome =
   | { readonly status: "unauthenticated" }
   | { readonly status: "not_found" };
 
-async function outcomeOf(
-  withActor: WithActor,
-  token: string,
-  read: (tx: ActorTransaction) => Promise<string | null>,
-): Promise<CitationStyleOutcome> {
+async function outcomeOf(read: () => Promise<string | null>): Promise<CitationStyleOutcome> {
   try {
-    const citationStyle = await withActor(token, read);
+    const citationStyle = await read();
     return citationStyle === null ? { status: "not_found" } : { status: "ok", citationStyle };
   } catch (thrown) {
     const code = thrown instanceof Error && "code" in thrown ? thrown.code : undefined;
@@ -44,7 +41,7 @@ export function readAssignmentCitationStyle(
   token: string,
   assignmentId: string,
 ): Promise<CitationStyleOutcome> {
-  return outcomeOf(withActor, token, (tx) => readMyCitationStyle(tx, assignmentId));
+  return outcomeOf(() => withActor(token, (tx) => readMyCitationStyle(tx, assignmentId)));
 }
 
 /**
@@ -56,12 +53,14 @@ export function readWorkCitationStyle(
   token: string,
   documentId: string,
 ): Promise<CitationStyleOutcome> {
-  return outcomeOf(withActor, token, async (tx) => {
-    const { rows } = await tx.query<{ style: unknown }>(OF_WORK, [documentId]);
-    const style = rows[0]?.style;
-    if (style !== null && typeof style !== "string") {
-      throw new Error("app.work_citation_style gave no style");
-    }
-    return style;
-  });
+  return outcomeOf(() =>
+    withWork(withActor, token, documentId, async (tx, { id }) => {
+      const { rows } = await tx.query<{ style: unknown }>(OF_WORK, [id]);
+      const style = rows[0]?.style;
+      if (style !== null && typeof style !== "string") {
+        throw new Error("app.work_citation_style gave no style");
+      }
+      return style;
+    }),
+  );
 }

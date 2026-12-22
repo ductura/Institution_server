@@ -7,6 +7,7 @@
 // work and a milestone of another assignment are one not_found (ZD403). The answer is a
 // closed status, never a database message. No file name or other metadata ever reaches it.
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type MilestoneVersionRefusal = {
   readonly status: "unauthenticated" | "not_found" | "invalid" | "unavailable";
@@ -161,6 +162,24 @@ export function createMilestoneVersions(withActor: WithActor): MilestoneVersions
       return refusal(thrown);
     }
   }
+  /** The rows of a read that also a teacher asks for: the work first, then the other parameters. */
+  async function rowsOfWork(
+    token: string,
+    sql: string,
+    documentId: string,
+    rest: readonly unknown[] = [],
+  ): Promise<Record<string, unknown>[] | MilestoneVersionRefusal> {
+    try {
+      return await withWork(
+        withActor,
+        token,
+        documentId,
+        async (tx, { id }) => (await tx.query<Record<string, unknown>>(sql, [id, ...rest])).rows,
+      );
+    } catch (thrown) {
+      return refusal(thrown);
+    }
+  }
   async function one(
     token: string,
     sql: string,
@@ -236,7 +255,7 @@ export function createMilestoneVersions(withActor: WithActor): MilestoneVersions
     },
 
     async list(token, documentId) {
-      const rows = await rowsOf(token, SQL.list, [documentId]);
+      const rows = await rowsOfWork(token, SQL.list, documentId);
       if (!Array.isArray(rows)) return rows;
       try {
         if (rows.length > MAX_LISTED) throw new Malformed();
@@ -247,7 +266,7 @@ export function createMilestoneVersions(withActor: WithActor): MilestoneVersions
     },
 
     async pair(token, documentId, from, to) {
-      const rows = await rowsOf(token, SQL.pair, [documentId, from, to]);
+      const rows = await rowsOfWork(token, SQL.pair, documentId, [from, to]);
       if (!Array.isArray(rows)) return rows;
       const contents = new Map<string, string>();
       for (const row of rows) {

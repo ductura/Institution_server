@@ -1,4 +1,5 @@
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 type Refused = {
   status: "unauthenticated" | "not_found" | "conflict" | "invalid" | "unavailable";
@@ -34,10 +35,10 @@ function refused(error: unknown): Refused {
 export function createStudioAssessments(withActor: WithActor) {
   async function run(token: string, documentId: string, command?: object): Promise<Result> {
     try {
-      return await withActor(token, async (tx): Promise<Result> => {
+      return await withWork(withActor, token, documentId, async (tx, { id }): Promise<Result> => {
         const { rows } = await tx.query<Record<string, unknown>>(
           command ? WRITE : READ,
-          command ? [documentId, JSON.stringify(command)] : [documentId],
+          command ? [id, JSON.stringify(command)] : [id],
         );
         const row = rows[0];
         if (rows.length !== 1 || !row) throw new Error("Missing assessment result");

@@ -1,4 +1,5 @@
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 type SlotRow = {
   id: string;
@@ -43,9 +44,11 @@ async function written(tx: ActorTransaction, documentId: string, sql: string, va
 export function createConsultationSlotStore(withActor: WithActor) {
   return {
     list: (token: string, documentId: string) =>
-      withActor(token, (tx) => read(tx, LIST_SQL, [documentId])),
+      withWork(withActor, token, documentId, (tx, { id }) => read(tx, LIST_SQL, [id])),
     request: (token: string, documentId: string, startsAt: string, topic: string | null) =>
-      withActor(token, (tx) => written(tx, documentId, REQUEST_SQL, [documentId, startsAt, topic])),
+      withWork(withActor, token, documentId, (tx, { id }) =>
+        written(tx, id, REQUEST_SQL, [id, startsAt, topic]),
+      ),
     transition: (
       token: string,
       documentId: string,
@@ -53,8 +56,8 @@ export function createConsultationSlotStore(withActor: WithActor) {
       action: SlotAction,
       startsAt: string | null,
     ) =>
-      withActor(token, (tx) =>
-        written(tx, documentId, TRANSITION_SQL, [documentId, slotId, action, startsAt]),
+      withWork(withActor, token, documentId, (tx, { id }) =>
+        written(tx, id, TRANSITION_SQL, [id, slotId, action, startsAt]),
       ),
   };
 }

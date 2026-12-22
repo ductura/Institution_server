@@ -5,6 +5,7 @@
 // refuse a step out of order with ZD409. Nothing here updates or deletes a
 // plan: a plan, an item and a step are only added.
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type TemplateUsage = {
   readonly id: string;
@@ -260,7 +261,9 @@ export function createTeacherEditorStore(withActor: WithActor): TeacherEditorSto
       }),
     plans: (token, documentId) =>
       guarded(async () => {
-        const { rows } = await withActor(token, (tx) => tx.query<Row>(PLANS, [documentId]));
+        const { rows } = await withWork(withActor, token, documentId, (tx, { id }) =>
+          tx.query<Row>(PLANS, [id]),
+        );
         const plans = plansOf(rows);
         return plans === null
           ? { status: "unavailable" as const }
@@ -278,8 +281,8 @@ export function createTeacherEditorStore(withActor: WithActor): TeacherEditorSto
             threadId: item.threadId,
           })),
         );
-        const { rows } = await withActor(token, (tx) =>
-          tx.query<Row>(CREATE, [documentId, revision, payload]),
+        const { rows } = await withWork(withActor, token, documentId, (tx, { id }) =>
+          tx.query<Row>(CREATE, [id, revision, payload]),
         );
         const planId = rows[0]?.planId;
         const createdAt = minuteOf(rows[0]?.planAt);
@@ -316,8 +319,8 @@ export function createTeacherEditorStore(withActor: WithActor): TeacherEditorSto
     addStep: (token, documentId, planId, itemId, input) =>
       guarded(async () => {
         const text = input.text ?? null;
-        const { rows } = await withActor(token, (tx) =>
-          tx.query<Row>(STEP, [documentId, planId, itemId, input.kind, input.state, text]),
+        const { rows } = await withWork(withActor, token, documentId, (tx, { id }) =>
+          tx.query<Row>(STEP, [id, planId, itemId, input.kind, input.state, text]),
         );
         const row = rows.length === 1 ? rows[0] : undefined;
         const createdAt = minuteOf(row?.stepAt);

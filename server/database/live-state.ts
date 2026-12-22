@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 
 import { type DocumentSchemaVersion, readWorkVersion } from "./evidence-work-version.ts";
 import type { ActorTransaction, WithActor } from "./with-actor.ts";
+import { withWork } from "./work-ref/index.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const HASH = /^[0-9a-f]{64}$/;
@@ -171,7 +172,9 @@ export function createLiveStates(withActor: WithActor): LiveStates {
 
     async read(token, documentId, known) {
       try {
-        return await withActor(token, (tx) => readLiveState(tx, documentId, known));
+        return await withWork(withActor, token, documentId, (tx, { id }) =>
+          readLiveState(tx, id, known),
+        );
       } catch (thrown) {
         return refusalFor(thrown);
       }
