@@ -57,15 +57,23 @@ export const teacherWorkCitationStyleGet = defineRoute({
   path: "/api/v1/teacher/works/{documentId}/citation-style",
   inventory: "app/api/teacher/works/[documentId]/citation-style/route.ts",
   access: "course_teacher",
+  // The published summary cannot change within v1 (server/contracts/breaking.ts);
+  // for a submitted work the description of citationStyle holds (ARH-E5).
   summary:
-    "The name of the citation style that holds for one work, the same the student reads: the style in force when the live submission was requested, otherwise the current setting of the institution, fpzg when none is set. The answer holds only that name, also while the assignment is graded anonymously. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
+    "The name of the citation style that holds for one work, the same the student reads: the current setting of the institution, for a submitted work too, fpzg when none is set. The answer holds only that name, also while the assignment is graded anonymously. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {
       status: 200,
       description: "the citation style of the work",
       body: closed({
-        citationStyle: Type.Union(CITATION_STYLES.map((style) => Type.Literal(style))),
+        citationStyle: Type.Union(
+          CITATION_STYLES.map((style) => Type.Literal(style)),
+          {
+            description:
+              "The citation style of the work: the one its live submission was submitted under, also after the institution changes the setting; otherwise (in progress, withdrawn or returned) the current one of the institution (catalogue key citation.style); fpzg when the institution had set none. For a submitted work this description holds, not the summary of the route.",
+          },
+        ),
       }),
     },
   ],

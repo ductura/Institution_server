@@ -172161,7 +172161,7 @@
     "/api/v1/student/assignments/{assignmentId}/format-rules/v2": {
       "get": {
         "operationId": "student.assignment-format-rules-second.get",
-        "summary": "The answer of student.assignment-format-rules.get with the citation style that holds for the caller's work: citationStyle is one of the six styles of the catalogue key citation.style. A submitted work keeps the style that held when its live submission was requested, also after the institution changes the setting; a work in progress, withdrawn or returned follows the current setting of the institution, fpzg when none is set. No query. The check built on these rules is advisory and never blocks a submission. An assignment of a course the caller is not a student of, a mentorship assignment, an unknown and a malformed id are the same 404 (C-23).",
+        "summary": "The answer of student.assignment-format-rules.get with the citation style that holds for the caller's work: citationStyle is one of the six styles of the catalogue key citation.style. It is the current setting of the institution, for a submitted work too, fpzg when none is set. No query. The check built on these rules is advisory and never blocks a submission. An assignment of a course the caller is not a student of, a mentorship assignment, an unknown and a malformed id are the same 404 (C-23).",
         "x-access": "student_enrolled",
         "x-inventory": "app/api/student/assignments/[assignmentId]/format-rules/v2/route.ts",
         "parameters": [
@@ -172231,6 +172231,7 @@
                       }
                     },
                     "citationStyle": {
+                      "description": "The citation style of the work: the one its live submission was submitted under, also after the institution changes the setting; otherwise (in progress, withdrawn or returned) the current one of the institution (catalogue key citation.style); fpzg when the institution had set none. For a submitted work this description holds, not the summary of the route.",
                       "anyOf": [
                         {
                           "const": "fpzg",
@@ -325691,7 +325692,7 @@
     "/api/v1/teacher/works/{documentId}/citation-style": {
       "get": {
         "operationId": "teacher.work-citation-style.get",
-        "summary": "The name of the citation style that holds for one work, the same the student reads: the style in force when the live submission was requested, otherwise the current setting of the institution, fpzg when none is set. The answer holds only that name, also while the assignment is graded anonymously. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
+        "summary": "The name of the citation style that holds for one work, the same the student reads: the current setting of the institution, for a submitted work too, fpzg when none is set. The answer holds only that name, also while the assignment is graded anonymously. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
         "x-access": "course_teacher",
         "x-inventory": "app/api/teacher/works/[documentId]/citation-style/route.ts",
         "parameters": [
@@ -325716,6 +325717,7 @@
                   "required": ["citationStyle"],
                   "properties": {
                     "citationStyle": {
+                      "description": "The citation style of the work: the one its live submission was submitted under, also after the institution changes the setting; otherwise (in progress, withdrawn or returned) the current one of the institution (catalogue key citation.style); fpzg when the institution had set none. For a submitted work this description holds, not the summary of the route.",
                       "anyOf": [
                         {
                           "const": "fpzg",
