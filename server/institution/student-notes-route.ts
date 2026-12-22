@@ -3,11 +3,17 @@ import type { WithActor } from "../database/index.ts";
 const NOTE_FIELDS = 'id, text, created_at AS "createdAt"';
 const READ_NOTES = `SELECT ${NOTE_FIELDS} FROM app.submission_notes($1::uuid) ORDER BY created_at, id`;
 const ADD_NOTE = `SELECT ${NOTE_FIELDS} FROM app.add_submission_note($1::uuid, $2::text)`;
+const ADD_NOTE_WITH_KEY = `SELECT ${NOTE_FIELDS} FROM app.add_submission_note_with_key($1::uuid, $2::uuid, $3::text)`;
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
 type SubmissionNote = { id: string; text: string; createdAt: string };
 type SubmissionNoteRow = { id: unknown; text: unknown; createdAt: unknown };
-type NoteInput = { assignmentId: string; text: string };
+type NoteInput = {
+  assignmentId: string;
+  text: string;
+  /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+  requestKey: string | undefined;
+};
 type AccessRefusal = { status: "unauthorized" | "not_found" };
 type ReadNotes = { status: "read"; notes: SubmissionNote[] } | AccessRefusal;
 type AddNote =
@@ -32,15 +38,18 @@ function noteInputOf(value: unknown): NoteInput | undefined {
     value === null ||
     typeof value !== "object" ||
     Array.isArray(value) ||
-    Object.keys(value).length !== 2 ||
+    Object.keys(value).length !== (Object.hasOwn(value, "requestKey") ? 3 : 2) ||
     !Object.hasOwn(value, "assignmentId") ||
     !Object.hasOwn(value, "text")
   ) {
     return undefined;
   }
-  const { assignmentId, text } = value as Record<string, unknown>;
+  const { assignmentId, text, requestKey: sentKey } = value as Record<string, unknown>;
   if (!isSubmissionNoteId(assignmentId) || !isSubmissionNoteText(text)) return undefined;
-  return { assignmentId, text };
+  if (!Object.hasOwn(value, "requestKey")) return { assignmentId, text, requestKey: undefined };
+  const requestKey = typeof sentKey === "string" ? sentKey.toLowerCase() : sentKey;
+  if (!isSubmissionNoteId(requestKey)) return undefined;
+  return { assignmentId, text, requestKey };
 }
 
 function noteOf({ id, text, createdAt }: SubmissionNoteRow): SubmissionNote {
@@ -86,10 +95,17 @@ export function createStudentNotes(withActor: WithActor) {
     async add(token: string, body: unknown): Promise<AddNote> {
       const input = noteInputOf(body);
       if (input === undefined) return { status: "invalid_input" };
-      const { assignmentId, text } = input;
+      const { assignmentId, text, requestKey } = input;
       try {
         return await withActor(token, async (tx) => {
-          const { rows } = await tx.query<SubmissionNoteRow>(ADD_NOTE, [assignmentId, text]);
+          const { rows } =
+            requestKey === undefined
+              ? await tx.query<SubmissionNoteRow>(ADD_NOTE, [assignmentId, text])
+              : await tx.query<SubmissionNoteRow>(ADD_NOTE_WITH_KEY, [
+                  assignmentId,
+                  requestKey,
+                  text,
+                ]);
           const row = rows[0];
           // Confirm the saved result inside the transaction so a malformed result rolls back.
           if (rows.length !== 1 || row?.text !== text)
@@ -98,7 +114,8 @@ export function createStudentNotes(withActor: WithActor) {
         });
       } catch (error) {
         const code = sqlState(error);
-        if (code === "ZD422") return { status: "invalid_input" };
+        // ZD409 is only the request key with other content; the route declares no 409.
+        if (code === "ZD422" || code === "ZD409") return { status: "invalid_input" };
         const refusal = accessRefusal(code);
         if (refusal !== undefined) return refusal;
         throw error;

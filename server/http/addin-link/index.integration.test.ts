@@ -371,6 +371,28 @@ describe("add-in routes", () => {
     expect(calls[0]!.values).toEqual([sha(ADDIN_TOKEN), "paste", null, null, 120]);
   });
 
+  it("ARH-S9b: passes the request key lower-cased; other content under it is 422", async () => {
+    const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+    let answer: object[] | Error = ACCEPTED;
+    const { calls, addin } = await serve(() => answer);
+    const send = (requestKey: string) =>
+      addin("/addin/records", { kind: "paste", characters: 120, requestKey }, bearer);
+    expect((await send(KEY)).status).toBe(201);
+    expect(calls[0]!.sql).toContain("app.addin_record_add_with_key(");
+    expect(calls[0]!.values).toEqual([
+      sha(ADDIN_TOKEN),
+      KEY.toLowerCase(),
+      "paste",
+      null,
+      null,
+      120,
+    ]);
+    answer = failure("ZD409");
+    expect((await send(KEY)).status).toBe(422);
+    expect((await send("nije-uuid")).status).toBe(422);
+    expect(calls).toHaveLength(2);
+  });
+
   it.each([
     ["no Authorization", {}],
     ["a malformed token", { authorization: "Bearer kratko" }],

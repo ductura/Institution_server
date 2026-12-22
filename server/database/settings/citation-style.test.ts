@@ -3,9 +3,14 @@ import { describe, expect, it } from "vitest";
 import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../index.ts";
 
-import { readAssignmentCitationStyle, readWorkCitationStyle } from "./citation-style.ts";
+import {
+  readAssignmentCitationStyle,
+  readAssignmentSubmittedCitationStyle,
+  readWorkCitationStyle,
+  readWorkSubmittedCitationStyle,
+} from "./citation-style.ts";
 
-// ARH-E5: the outcomes of the two reads; which style holds is decided by the
+// ARH-E5: the outcomes of the four reads; which style holds is decided by the
 // database (448-citation-style.sql).
 const ID = "00000000-0000-4000-8000-0000000000a1";
 const actor = (answer: () => object[]) => {
@@ -26,7 +31,17 @@ const refuse = (code: string) => () => {
 
 describe.each([
   ["readAssignmentCitationStyle", readAssignmentCitationStyle, "app.my_citation_style("],
+  [
+    "readAssignmentSubmittedCitationStyle",
+    readAssignmentSubmittedCitationStyle,
+    "app.my_submitted_citation_style(",
+  ],
   ["readWorkCitationStyle", readWorkCitationStyle, "app.work_citation_style("],
+  [
+    "readWorkSubmittedCitationStyle",
+    readWorkSubmittedCitationStyle,
+    "app.work_submitted_citation_style(",
+  ],
 ])("%s", (_name, read, call) => {
   it("asks the one resolver for the id and gives its answer", async () => {
     const { withActor, calls } = actor(() => [{ style: "apa" }]);
@@ -50,6 +65,13 @@ describe.each([
 
 it("reads a null style as no such work for the teacher, and as a fault for the student", async () => {
   const { withActor } = actor(() => [{ style: null }]);
-  expect(await readWorkCitationStyle(withActor, "t", ID)).toEqual({ status: "not_found" });
-  await expect(readAssignmentCitationStyle(withActor, "t", ID)).rejects.toThrow("gave no style");
+  for (const read of [readWorkCitationStyle, readWorkSubmittedCitationStyle]) {
+    expect(await read(withActor, "t", ID)).toEqual({ status: "not_found" });
+  }
+  await expect(readAssignmentCitationStyle(withActor, "t", ID)).rejects.toThrow(
+    "app.my_citation_style gave no style",
+  );
+  await expect(readAssignmentSubmittedCitationStyle(withActor, "t", ID)).rejects.toThrow(
+    "app.my_submitted_citation_style gave no style",
+  );
 });

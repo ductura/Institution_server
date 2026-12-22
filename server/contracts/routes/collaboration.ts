@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithConflict } from "./request-key.ts";
 import { MUTATION_GUARD, ShownSubmissionId } from "./shared.ts";
 
 // Literal port of Ductus 078c780 app/api/comments/[action]/route.ts and
@@ -108,8 +109,9 @@ const COMMENT_BODIES = [
     revision: NewThreadRevision,
     kind: Type.Optional(TeacherCommentKind),
     suggestion: Type.Optional(CommentSuggestionText),
+    requestKey: RequestKeyWithConflict,
   }),
-  closed({ body: CommentBody, threadId: Id }),
+  closed({ body: CommentBody, threadId: Id, requestKey: RequestKeyWithConflict }),
   closed({ threadId: Id }),
   closed({ commentId: Id }),
   closed({ documentId: WorkId }),
@@ -119,6 +121,7 @@ const COMMENT_BODIES = [
     documentId: WorkId,
     revision: NewThreadRevision,
     kind: Type.Optional(TeacherCommentKind),
+    requestKey: RequestKeyWithConflict,
   }),
 ] as const;
 
@@ -294,6 +297,7 @@ const REVISION_BODIES = [
     documentId: WorkId,
     instruction: RevisionText,
     requestedRevision: RevisionNumber,
+    requestKey: RequestKeyWithConflict,
     dueAt: Type.Optional(DueMinute),
   }),
   closed({
@@ -570,6 +574,7 @@ export const placedCommentPost = defineRoute({
       documentId: WorkId,
       kind: Type.Optional(TeacherCommentKind),
       place: CommentPlace,
+      requestKey: RequestKeyWithConflict,
       revision: Revision,
     }),
   },

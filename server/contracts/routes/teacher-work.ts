@@ -65,11 +65,49 @@ export const teacherWorkCitationStyleGet = defineRoute({
       status: 200,
       description: "the citation style of the work",
       body: closed({
-        citationStyle: Type.Union(CITATION_STYLES.map((style) => Type.Literal(style))),
+        citationStyle: Type.Union(
+          CITATION_STYLES.map((style) => Type.Literal(style)),
+          {
+            description:
+              "The current setting of the institution (catalogue key citation.style), for a submitted work too; the style from the moment of submission is in teacher.work-citation-style-second.get.",
+          },
+        ),
       }),
     },
   ],
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
-export const teacherWorkRoutes = [teacherWorkGet, teacherWorkCitationStyleGet] as const;
+// ARH-E5 (D-332): the same with the style a submitted work keeps.
+export const teacherWorkCitationStyleV2Get = defineRoute({
+  id: "teacher.work-citation-style-second.get",
+  method: "GET",
+  path: "/api/v1/teacher/works/{documentId}/citation-style/v2",
+  inventory: "app/api/teacher/works/[documentId]/citation-style/v2/route.ts",
+  access: "course_teacher",
+  summary:
+    "The name of the citation style that holds for one work, the same the student reads in student.assignment-format-rules-third.get: for a submitted work the style in force at the moment of submission, also after the institution changes the setting; for a work in progress, withdrawn or returned the current setting of the institution; fpzg when none is set. The answer holds only that name, also while the assignment is graded anonymously. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the citation style of the work",
+      body: closed({
+        citationStyle: Type.Union(
+          CITATION_STYLES.map((style) => Type.Literal(style)),
+          {
+            description:
+              "For a submitted work the style in force at the moment of submission, also after the institution changes the setting; otherwise (in progress, withdrawn or returned) the current setting of the institution (catalogue key citation.style); fpzg when none is set.",
+          },
+        ),
+      }),
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const teacherWorkRoutes = [
+  teacherWorkGet,
+  teacherWorkCitationStyleGet,
+  teacherWorkCitationStyleV2Get,
+] as const;

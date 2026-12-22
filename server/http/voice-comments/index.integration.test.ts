@@ -187,3 +187,33 @@ it("reads the container signature of each type", () => {
   expect(hasContainerSignature("audio/mp4", WEBM)).toBe(false);
   expect(hasContainerSignature("audio/wav", WEBM)).toBe(false);
 });
+
+/** The key as a client may write it; the database gets it in lowercase. */
+const REQUEST_KEY = "6A5B4C3D-2E1F-4A0B-9C8D-7E6F5A4B3C99";
+const STORED_KEY = REQUEST_KEY.toLowerCase();
+
+it("a recording with a key goes to the function that answers a repeat (ARH-S9b)", async () => {
+  query.mockResolvedValueOnce({ rows: [{ id: ID }], rowCount: 1 });
+  query.mockResolvedValueOnce({ rows: [ROW], rowCount: 1 });
+  const response = await post(JSON.stringify({ ...BODY, requestKey: REQUEST_KEY }));
+  expect(response.status).toBe(201);
+  expect(await response.json()).toEqual(RECORDING);
+  const [sql, params] = query.mock.calls[0]!;
+  expect(sql).toContain(
+    "collaboration.create_voice_comment_with_key($1, $2::uuid, $3::jsonb, $4::bytea, $5, $6)",
+  );
+  expect(params!.slice(0, 2)).toEqual(["izmisljeni-rad", STORED_KEY]);
+  expect(JSON.parse(params![2] as string)).toEqual(ANCHOR);
+  expect(WEBM.equals(params![3] as Buffer)).toBe(true);
+  expect(params!.slice(4)).toEqual(["audio/webm", 45_000]);
+});
+
+it("the key with other content is 422, as is a bad key, unread (ARH-S9b)", async () => {
+  query.mockRejectedValueOnce(Object.assign(new Error("ZD409"), { code: "ZD409" }));
+  const answer = await post(JSON.stringify({ ...BODY, requestKey: REQUEST_KEY }));
+  expect(answer.status).toBe(422);
+  expect(((await answer.json()) as { code: string }).code).toBe("invalid_input");
+  query.mockReset();
+  expect((await post(JSON.stringify({ ...BODY, requestKey: "nije-uuid" }))).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+});

@@ -29,7 +29,13 @@ export type LegalHolds = {
   list(token: string): Promise<{ status: "ok"; holds: LegalHold[] } | Refusal>;
   place(
     token: string,
-    hold: { subjectType: string; subjectId: string; caseReference: string },
+    hold: {
+      subjectType: string;
+      subjectId: string;
+      caseReference: string;
+      /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+      requestKey?: string | undefined;
+    },
   ): Promise<{ status: "ok"; holdId: string } | Refusal>;
   release(
     token: string,
@@ -113,16 +119,28 @@ export function createLegalHolds(withActor: WithActor): LegalHolds {
       return { status: "ok", holds };
     },
 
-    async place(token, { subjectType, subjectId, caseReference }) {
+    async place(token, { subjectType, subjectId, caseReference, requestKey }) {
       let rows: Record<string, unknown>[];
       try {
-        rows = await ask(token, 'SELECT app.place_legal_hold($1, $2, $3) AS "holdId"', [
-          subjectType,
-          subjectId,
-          caseReference,
-        ]);
+        rows =
+          requestKey === undefined
+            ? await ask(token, 'SELECT app.place_legal_hold($1, $2, $3) AS "holdId"', [
+                subjectType,
+                subjectId,
+                caseReference,
+              ])
+            : await ask(token, 'SELECT app.place_legal_hold_with_key($1, $2, $3, $4) AS "holdId"', [
+                requestKey,
+                subjectType,
+                subjectId,
+                caseReference,
+              ]);
       } catch (error) {
-        return refusal(error);
+        const refused = refusal(error);
+        // With a key ZD409 is only the key with other content; the route declares no 409.
+        return requestKey !== undefined && refused.status === "conflict"
+          ? { status: "invalid" }
+          : refused;
       }
       const holdId = rows.length === 1 ? rows[0]!.holdId : undefined;
       if (typeof holdId !== "string" || !UUID.test(holdId)) return { status: "unavailable" };

@@ -222,6 +222,108 @@ describe("a cloud import against a milestone", () => {
     expect(await again.json()).toMatchObject({ error: "cloud_not_connected" });
   });
 
+  it("ARH-S9b: the same request key prepares the same versions again after a new consent", async () => {
+    const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+    const send = async (requestKey: string, versionIds: string[]) => {
+      await connect();
+      allowed();
+      // After the gate: no stored answer, then the key is remembered with the versions.
+      const from = query.mock.calls.length + 3;
+      query.mockResolvedValueOnce(rows([])).mockResolvedValueOnce(rows([]));
+      for (let n = 0; n < versionIds.length; n += 1)
+        query.mockResolvedValueOnce(
+          rows([{ outcome: "prepared", preparedAt: AT, replayed: false }]),
+        );
+      const answer = await post(importPath(), { fileRef: FILE, versionIds, requestKey });
+      expect(answer.status).toBe(201);
+      expect(query.mock.calls[from - 2]![0]).toContain("read_cloud_milestone_import($1");
+      expect(query.mock.calls[from - 1]![0]).toContain("keep_cloud_milestone_import_key($1");
+      const kept = query.mock.calls.slice(from);
+      for (const [sql] of kept)
+        expect(sql).toContain("collaboration.prepare_cloud_milestone_version_once($1");
+      return { body: (await answer.json()) as unknown, sent: kept.map(([, values]) => values!) };
+    };
+    const both = ["izmisljena-2", "izmisljena-1"];
+    const first = await send(KEY, both);
+    expect(await send(KEY.toLowerCase(), both)).toEqual(first);
+    // The id that would follow: a longer list stored under the key is found by it.
+    expect(first.sent[0]![9]).toBeNull();
+    expect(first.sent[1]![9]).toMatch(VERSION_ID);
+    const shorter = await send(KEY, both.slice(0, 1));
+    expect(shorter.sent[0]![9]).toBe(first.sent[1]![2]);
+    const other = await send("0f0f0f0f-0000-4000-8000-0000000000ac", both);
+    expect(other.sent[0]![2]).not.toBe(first.sent[0]![2]);
+  });
+
+  it("ARH-S9b: a repeat is answered from the first outcome, without a connection or the provider", async () => {
+    await connect();
+    allowed();
+    query.mockResolvedValueOnce(rows([])).mockResolvedValueOnce(rows([]));
+    const versionIds = ["izmisljena-2", "izmisljena-1"];
+    for (let n = 0; n < versionIds.length; n += 1)
+      query.mockResolvedValueOnce(rows([{ outcome: "prepared", preparedAt: AT, replayed: false }]));
+    const requestKey = "0f0f0f0f-0000-4000-8000-0000000000ab";
+    const body = { fileRef: FILE, versionIds, requestKey };
+    const first = await post(importPath(), body);
+    expect(first.status).toBe(201);
+    const [read, remembered, ...kept] = query.mock.calls.slice(-4);
+    // The database sees a digest of what was asked, never an id of the provider.
+    expect(remembered![1]![3]).toMatch(/^[0-9a-f]{64}$/u);
+    expect(remembered![1]![3]).toBe(read![1]![3]);
+    expect(JSON.stringify([read, remembered])).not.toContain("izmisljena-");
+    expect(JSON.stringify([read, remembered])).not.toContain(FILE);
+
+    const calls = fake.calls.length;
+    allowed();
+    query.mockResolvedValueOnce(
+      rows(
+        kept.map(([, values]) => ({
+          versionId: values![2],
+          fileFormat: values![3],
+          rawByteLength: values![4],
+          content: values![5],
+          contentSha256: values![6],
+          provider: values![7],
+          providerSavedAt: new Date(String(values![8])),
+          preparedAt: AT,
+        })),
+      ),
+    );
+    const again = await post(importPath(), body);
+    expect(again.status).toBe(201);
+    expect(await again.json()).toEqual(await first.json());
+    expect(fake.calls).toHaveLength(calls);
+  });
+
+  it("ARH-S9b: without a stored answer a repeat still needs a connection, and no right is 404", async () => {
+    const body = {
+      fileRef: FILE,
+      versionIds: ["izmisljena-1"],
+      requestKey: "0f0f0f0f-0000-4000-8000-0000000000ab",
+    };
+    allowed();
+    query.mockResolvedValueOnce(rows([]));
+    const none = await post(importPath(), body);
+    expect(none.status).toBe(409);
+    expect(await none.json()).toMatchObject({ error: "cloud_not_connected" });
+    allowed();
+    query.mockRejectedValueOnce(Object.assign(new Error("izmisljeno"), { code: "ZD403" }));
+    expect((await post(importPath(), body)).status).toBe(404);
+    expect(providerCalls()).toEqual([]);
+  });
+
+  it("ARH-S9b: other versions under a used key are 422, a malformed key asks no one", async () => {
+    await connect();
+    allowed();
+    query.mockRejectedValueOnce(Object.assign(new Error("izmisljeno"), { code: "ZD409" }));
+    const body = { fileRef: FILE, versionIds: ["izmisljena-1"] };
+    const requestKey = "0f0f0f0f-0000-4000-8000-0000000000ab";
+    expect((await post(importPath(), { ...body, requestKey })).status).toBe(422);
+    query.mockClear();
+    expect((await post(importPath(), { ...body, requestKey: "nije-uuid" })).status).toBe(422);
+    expect(query).not.toHaveBeenCalled();
+  });
+
   it("revokes the token and keeps nothing when the provider does not show a version", async () => {
     await connect();
     allowed();

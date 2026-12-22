@@ -3,6 +3,7 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 
 // Literal port of Ductus 078c780: app/api/support/problem-report/route.ts,
 // src/server/support/problem-report-route.ts and the classes of
@@ -53,6 +54,7 @@ export const problemReportPost = defineRoute({
         major: Type.Union([Type.Integer({ minimum: 0, maximum: 999 }), Type.Null()]),
       }),
       category: literals(["technical", "account", "course"]),
+      requestKey: RequestKeyWithoutConflict,
       // 1 to 1000 code points, no lone surrogate (isProblemDescription, canonicalizeJcs);
       // a surrogate pair is one code point. The other rules stay the server's (422).
       description: Type.String({

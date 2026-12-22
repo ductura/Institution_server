@@ -672,3 +672,21 @@ describe("course.weekly-plan-material.get", () => {
     expect(calls).toEqual([]);
   });
 });
+
+describe("the request key of a material (ARH-S9b)", () => {
+  const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+  const url = (base: string) => `${base}/teacher/courses/${COURSE}/weekly-plan/weeks/2/materials`;
+
+  it("reaches the port in lower case", async () => {
+    const got = await send(url(await start()), "POST", material({ requestKey: KEY }));
+    expect(got.status).toBe(200);
+    expect(calls[0]?.at(-1)).toMatchObject({ requestKey: KEY.toLowerCase() });
+  });
+
+  it("a key that is not one is 422 before the port", async () => {
+    const got = await send(url(await start()), "POST", material({ requestKey: "nije-uuid" }));
+    expect(got.status).toBe(422);
+    expect(calls).toEqual([]);
+    expect(putCalls).toBe(0);
+  });
+});

@@ -7,6 +7,7 @@
 import { randomUUID } from "node:crypto";
 
 import { addNotificationOwnerCheck, stateOf } from "./notification-archive-routes.ts";
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import type { State } from "./state.ts";
 
@@ -72,6 +73,32 @@ export const INSTITUTION_ANNOUNCEMENT_HANDLERS: Handlers = {
     const audience = audienceOf(state, body);
     if (audience === "not_found") return { error: "not_found" };
     const store = storeOf(state);
+    // ARH-S9b: a repeated request tells nobody again and answers with what it posted.
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "notifications.institution-announcements.post",
+      body.requestKey,
+      [
+        body.audience,
+        "studyYear" in body ? body.studyYear : null,
+        "courseId" in body ? body.courseId : null,
+        body.title,
+        body.body,
+      ],
+    );
+    if (key.use === "other") return { error: "invalid_input" };
+    const posted = store.announcements.find((a) => a.id === key.outcomeId);
+    if (posted !== undefined)
+      return {
+        status: 200,
+        body: {
+          announcementId: posted.id,
+          recipientCount: store.notices.filter((n) => n.announcement === posted).length,
+          emailSentCount: 0,
+          createdAt: posted.createdAt,
+        },
+      };
     const since = now.getTime() - DAY_MS;
     if (store.announcements.filter((a) => Date.parse(a.createdAt) > since).length >= DAILY_LIMIT)
       return { error: "invalid_input" };
@@ -86,6 +113,7 @@ export const INSTITUTION_ANNOUNCEMENT_HANDLERS: Handlers = {
     store.announcements.push(announcement);
     for (const recipientId of recipients)
       store.notices.push({ id: randomUUID(), recipientId, announcement, readAt: null });
+    key.remember(announcement.id);
     return {
       status: 200,
       body: {

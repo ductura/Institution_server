@@ -4,6 +4,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 
 const DISALLOWED = "\\u0000-\\u0008\\u000b-\\u001f\\u007f-\\u009f\\u202a-\\u202e\\u2066-\\u2069";
 const INVISIBLE =
@@ -35,7 +36,11 @@ export const problemReportsPost = defineRoute({
   access: "signed_in",
   summary:
     "Submit a problem report with up to 2000 Unicode code points and receive a reference. The limit is five reports per account in a sliding hour, shared with the support route.",
-  request: { contentType: "application/json", maxBodyBytes: 32 * 1024, body: ProblemReportInput },
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 32 * 1024,
+    body: closed({ ...ProblemReportInput.properties, requestKey: RequestKeyWithoutConflict }),
+  },
   responses: [
     {
       status: 201,

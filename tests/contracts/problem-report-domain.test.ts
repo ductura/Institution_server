@@ -49,8 +49,11 @@ const named = (name: string) => vectors.find((v) => v.name === name)!;
 const sorted = (values: readonly unknown[]) => [...values].map(String).sort();
 
 describe("support.problem-report.post and the problem report domain", () => {
-  it("the body has exactly the domain's keys", () => {
-    expect(Object.keys(body.properties ?? {}).sort()).toEqual([...PROBLEM_REPORT_KEYS]);
+  // ARH-S9b: the request key belongs to the request, not to the report, so the domain has none.
+  it("the body has exactly the domain's keys and the request key", () => {
+    expect(Object.keys(body.properties ?? {}).sort()).toEqual(
+      [...PROBLEM_REPORT_KEYS, "requestKey"].sort(),
+    );
   });
 
   it("names exactly the domain's closed sets", () => {

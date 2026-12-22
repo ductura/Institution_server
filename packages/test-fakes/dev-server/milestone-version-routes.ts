@@ -19,6 +19,7 @@ import {
 import { blocksOf, diffBlocks, MAX_COMPARE_BLOCKS } from "../../../server/evidence/index.ts";
 import { importFormatOf, readDocx, readFileFacts, readOdt } from "../../../server/import/index.ts";
 
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, type State } from "./state.ts";
 
@@ -131,12 +132,22 @@ export const MILESTONE_VERSION_HANDLERS: Handlers = {
     if (bytes.toString("base64") !== body.fileBase64) return { error: "invalid_input" };
     if (bytes.length > MAX_IMPORT_RAW_BYTES) return { error: "body_too_large" };
     const versions = versionsOf(state);
-    const ids = fakeMilestoneVersionIds(versions.size + 1);
+    // ARH-S9b: a repeat finds the version of the first request and answers with its ids and time.
+    const key = requestKeyOf(state, account.id, "work.milestone-versions.post", body.requestKey, [
+      work.documentId,
+      milestoneId,
+      body.fileBase64,
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
+    const stored = key.outcomeId === null ? undefined : versions.get(key.outcomeId);
+    const ids = fakeMilestoneVersionIds(
+      stored === undefined ? versions.size + 1 : Number.parseInt(key.outcomeId!.slice(-12), 16),
+    );
     const read = fakeMilestoneVersionRead(new Uint8Array(bytes), ids.uuid);
     if (read === null) return { error: "invalid_document" };
     if (work.state === "submitted") return { error: "import_not_allowed" };
-    const preparedAt = now.getTime();
-    versions.set(ids.versionId, {
+    const preparedAt = stored?.preparedAt ?? now.getTime();
+    const row: Version = stored ?? {
       documentId: work.documentId,
       milestoneId,
       fileFormat: read.format,
@@ -148,7 +159,9 @@ export const MILESTONE_VERSION_HANDLERS: Handlers = {
       cloud: null,
       confirmedAt: null,
       sharedAt: null,
-    });
+    };
+    versions.set(ids.versionId, row);
+    key.remember(ids.versionId);
     return {
       status: 201,
       body: {

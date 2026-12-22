@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-1105 (Ductus#2051, wave 11; N-12, D-47, PO-22): the shared record of a
@@ -125,6 +126,7 @@ export const consultationRecordsPost = defineRoute({
       topic: Topic,
       agreement: Agreement,
       heldAt: Type.Optional(Type.Union([HeldAtInput, Type.Null()])),
+      requestKey: RequestKeyWithoutConflict,
     }),
   },
   responses: [{ status: 201, description: "the new record", body: ConsultationRecord }],
@@ -143,7 +145,7 @@ export const consultationAdditionsPost = defineRoute({
     params: closed({ documentId: WorkId, recordId: RecordId }),
     contentType: "application/json",
     maxBodyBytes: 8 * 1024,
-    body: closed({ text: AdditionText }),
+    body: closed({ text: AdditionText, requestKey: RequestKeyWithoutConflict }),
   },
   responses: [{ status: 201, description: "the new addition", body: Addition }],
   errors: WRITE_ERRORS,

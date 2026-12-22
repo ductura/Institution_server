@@ -7,18 +7,21 @@
 // and the throw is reported. SRV-LEKTA-VEZA: font, size, spacing and facultyRules come from the
 // rules package of the institution's Lekta profile, read after the word range.
 // ARH-E5: the v2 route is the same answer with the citation style the database
-// resolves for the caller's work; the first route keeps the style of the template.
+// resolves as current; the first route keeps the style of the template. The v3 route
+// (D-332) gives a submitted work the style of the moment of its submission.
 import { Value } from "@sinclair/typebox/value";
 
 import {
   studentAssignmentFormatRulesGet,
   studentAssignmentFormatRulesV2Get,
+  studentAssignmentFormatRulesV3Get,
   type FormatRules,
 } from "../../contracts/index.ts";
 import {
   createAssignmentTemplate,
   createMySubmissionStateReader,
   readAssignmentCitationStyle,
+  readAssignmentSubmittedCitationStyle,
   readFacultyFormat,
   type AssignmentTemplate,
   type FacultyFormat,
@@ -125,17 +128,22 @@ export function createFormatRulesRoutesFor(
     readFacultyFormat(main.withActor, token, id, packageOf);
   const rulesOf = (token: string, assignmentId: string) =>
     readFormatRules(requirements, template, token, assignmentId, faculty);
-  const rulesV2Of = async (token: string, assignmentId: string): Promise<AnswerV2> => {
-    const answer = await rulesOf(token, assignmentId);
-    if (answer.status !== 200) return answer;
-    // Read only after the word range has shown a student of the course (C-23).
-    const style = await readAssignmentCitationStyle(main.withActor, token, assignmentId);
-    if (style.status === "unauthenticated") return { status: 401 };
-    if (style.status === "not_found") return { status: 404 };
-    return { status: 200, body: { ...answer.body, citationStyle: style.citationStyle } };
-  };
+  const rulesWith =
+    (readStyle: typeof readAssignmentCitationStyle) =>
+    async (token: string, assignmentId: string): Promise<AnswerV2> => {
+      const answer = await rulesOf(token, assignmentId);
+      if (answer.status !== 200) return answer;
+      // Read only after the word range has shown a student of the course (C-23).
+      const style = await readStyle(main.withActor, token, assignmentId);
+      if (style.status === "unauthenticated") return { status: 401 };
+      if (style.status === "not_found") return { status: 404 };
+      return { status: 200, body: { ...answer.body, citationStyle: style.citationStyle } };
+    };
   const route = (
-    contract: typeof studentAssignmentFormatRulesGet | typeof studentAssignmentFormatRulesV2Get,
+    contract:
+      | typeof studentAssignmentFormatRulesGet
+      | typeof studentAssignmentFormatRulesV2Get
+      | typeof studentAssignmentFormatRulesV3Get,
     read: (token: string, assignmentId: string) => Promise<AnswerV2>,
   ): Route => {
     const success = contract.responses[0];
@@ -172,6 +180,7 @@ export function createFormatRulesRoutesFor(
   };
   return [
     route(studentAssignmentFormatRulesGet, rulesOf),
-    route(studentAssignmentFormatRulesV2Get, rulesV2Of),
+    route(studentAssignmentFormatRulesV2Get, rulesWith(readAssignmentCitationStyle)),
+    route(studentAssignmentFormatRulesV3Get, rulesWith(readAssignmentSubmittedCitationStyle)),
   ];
 }

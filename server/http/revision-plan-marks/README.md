@@ -9,3 +9,5 @@ Plan dorade s označenim komentarima (SRV-PLAN-DORADE, Ductus#2071, prijedlog La
 - Oznaka i zahtjev za pregled samo se dodaju, nikad mijenjaju ni brišu, kao i plan kojem pripadaju. Ništa ne piše dokument, reviziju, segment, potvrdu, hash ni zahtjev za doradu.
 
 Rad se u nastavničkim radnjama i u čitanju oznaka u istoj transakciji nalazi po oznaci iz zahtjeva (`withWork`, [work-ref](../../database/work-ref/README.md)); dok su imena skrivena, stvarni id daje isti odgovor kao nepoznat. Zahtjev za novi pregled šalje vlasnik, pod vlastitim id-em rada.
+
+Neobvezni `requestKey` (ARH-S9b) čini ponovljeno slanje sigurnim: isti ključ i isti sadržaj vraćaju ishod prvog poziva bez novog zapisa, a isti ključ s drugim sadržajem je 422 `invalid_input`. Vrijedi za `work.marked-revision-plans.post`. Ključ se bazi predaje malim slovima. Obrazac: [server/database/README.md](../../database/README.md), „Ključ zahtjeva”.

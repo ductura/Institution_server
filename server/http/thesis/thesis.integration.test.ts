@@ -259,3 +259,38 @@ it("reads and accepts the submission of the work a label names", async () => {
   expect(query.mock.calls[0]?.[1]?.[0]).toBe("doc-a");
   expect(query.mock.calls[1]?.[1]).toEqual(["doc-a", MENTOR]);
 });
+
+// ARH-S9b: a key as a client may write it, and as it reaches the port or the query.
+const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+const STORED_KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
+
+const FORM = {
+  code: "prijava-teme",
+  title: "Prijava teme",
+  workTypes: ["master_thesis"],
+  active: true,
+};
+const KEYED_FORM = { ...FORM, requestKey: KEY };
+
+it("ARH-S9b: publishes a form with the request key; other content under it is 409", async () => {
+  const { send, query } = await serve([{ ...FORM, version: 1, publishedAt: new Date(AT) }]);
+  const response = await send("POST", "/institution/thesis-forms", KEYED_FORM);
+  expect(response.status).toBe(201);
+  expect(await response.json()).toEqual({ ...FORM, version: 1, publishedAt: AT });
+  expect(query.mock.calls[0]![0]).toContain("app.publish_thesis_form_with_key(");
+  expect(query.mock.calls[0]![1]).toEqual([
+    STORED_KEY,
+    FORM.code,
+    FORM.title,
+    FORM.workTypes,
+    true,
+  ]);
+
+  const conflict = await serve(sqlError("ZD409"));
+  expect((await conflict.send("POST", "/institution/thesis-forms", KEYED_FORM)).status).toBe(409);
+
+  const malformed = await serve([]);
+  const bad = { ...KEYED_FORM, requestKey: "nije-uuid" };
+  expect((await malformed.send("POST", "/institution/thesis-forms", bad)).status).toBe(422);
+  expect(malformed.query).not.toHaveBeenCalled();
+});

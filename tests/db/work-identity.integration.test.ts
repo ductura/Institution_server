@@ -262,6 +262,7 @@ const ANSWER_THE_LABEL = [
   "teacher.submission-notes.get",
   "teacher.text-notes.get",
   "teacher.two-mentors.get",
+  "teacher.work-citation-style-second.get",
   "teacher.work-citation-style.get",
   "teacher.work-conclusion-draft.get",
   "teacher.work-conclusion.get",

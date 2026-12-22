@@ -61,4 +61,5 @@ const formatRules = ({
 export const FORMAT_RULES_HANDLERS: Handlers = {
   "student.assignment-format-rules.get": formatRules,
   "student.assignment-format-rules-second.get": formatRules,
+  "student.assignment-format-rules-third.get": formatRules,
 };

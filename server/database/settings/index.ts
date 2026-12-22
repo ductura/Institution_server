@@ -23,7 +23,9 @@ export {
 } from "./personal.ts";
 export {
   readAssignmentCitationStyle,
+  readAssignmentSubmittedCitationStyle,
   readWorkCitationStyle,
+  readWorkSubmittedCitationStyle,
   type CitationStyleOutcome,
 } from "./citation-style.ts";
 export { readTextCheckConfig, type TextCheckConfig } from "./text-check-config.ts";

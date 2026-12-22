@@ -108,12 +108,27 @@ export function createMilestoneTemplate(withActor: WithActor) {
     add(
       token: string,
       documentId: string,
-      milestone: { title: string; dueAt?: string | undefined; submits: MilestoneSubmits },
+      milestone: {
+        title: string;
+        dueAt?: string | undefined;
+        submits: MilestoneSubmits;
+        /** ARH-S9b: the key of one press of the button, any case; absent means a new request. */
+        requestKey?: string | undefined;
+      },
     ) {
-      return plan(token, "app.add_work_milestone($1, $2, $3, $4)", documentId, [
-        milestone.title,
-        milestone.dueAt ?? null,
-        milestone.submits,
+      const { title, dueAt = null, submits, requestKey } = milestone;
+      if (requestKey === undefined)
+        return plan(token, "app.add_work_milestone($1, $2, $3, $4)", documentId, [
+          title,
+          dueAt,
+          submits,
+        ]);
+      // The same key with other content is ZD409, as the route already declares it.
+      return plan(token, "app.add_work_milestone_with_key($1, $2, $3, $4, $5)", documentId, [
+        requestKey.toLowerCase(),
+        title,
+        dueAt,
+        submits,
       ]);
     },
     applyTemplate(token: string, documentId: string) {

@@ -86,6 +86,8 @@ export type NewAgreement = {
   readonly body: string;
   readonly before: Anchor;
   readonly after: Anchor | null;
+  /** ARH-S9b: one per press of the button; a repeated request writes nothing more. */
+  readonly requestKey?: string | undefined;
 };
 export type AgreementChange = {
   readonly state: AgreementState | null;
@@ -101,7 +103,7 @@ export type GroupGuide = {
 };
 export type TeacherGroupGuide = GroupGuide & { readonly withdrawn: boolean };
 export type StudentGroupGuide = GroupGuide & { readonly done: readonly number[] };
-export type NewGroupGuide = Omit<GroupGuide, "id">;
+export type NewGroupGuide = Omit<GroupGuide, "id"> & { readonly requestKey?: string | undefined };
 
 type Written = {
   readonly status: "written";
@@ -243,12 +245,16 @@ const SQL = {
   agreementsList:
     "SELECT id, body, anchor_before AS before, anchor_after AS after, state, revision FROM collaboration.list_work_agreements($1)",
   agreementCreate: "SELECT collaboration.create_work_agreement($1, $2, $3::jsonb, $4::jsonb) AS id",
+  agreementCreateWithKey:
+    "SELECT id, revision FROM collaboration.create_work_agreement_with_key($1, $2::uuid, $3, $4::jsonb, $5::jsonb)",
   agreementUpdate:
     "SELECT collaboration.update_work_agreement($1, $2, $3, $4, $5::jsonb) AS revision",
   agreementComplete: "SELECT collaboration.complete_work_agreement($1, $2, $3) AS revision",
   guidesTeacher:
     'SELECT id, title, group_name AS "group", intro, steps, withdrawn FROM collaboration.list_group_guides_teacher($1)',
   guidePublish: "SELECT collaboration.publish_group_guide($1, $2, $3, $4, $5::jsonb) AS id",
+  guidePublishWithKey:
+    "SELECT collaboration.publish_group_guide_with_key($1, $2::uuid, $3, $4, $5, $6::jsonb) AS id",
   guideWithdraw: "SELECT collaboration.withdraw_group_guide($1, $2) AS id",
   guidesStudent:
     'SELECT id, title, group_name AS "group", intro, steps, done FROM collaboration.list_group_guides_student($1)',
@@ -462,21 +468,25 @@ export function createStudioMentoring(withActor: WithActor): StudioMentoring {
           })),
         })),
       create: (token, documentId, agreement) =>
-        onWork(token, documentId, async (tx, workId) => ({
-          status: "written" as const,
-          id: text(
-            (
-              await oneRow(tx, SQL.agreementCreate, [
-                workId,
-                agreement.body,
-                JSON.stringify(agreement.before),
-                json(agreement.after),
-              ])
-            ).id,
-          ),
+        onWork(token, documentId, async (tx, workId) => {
+          const content = [
+            agreement.body,
+            JSON.stringify(agreement.before),
+            json(agreement.after),
+          ] as const;
+          if (agreement.requestKey !== undefined) {
+            // A repeated request answers with the agreement as it is now.
+            const row = await oneRow(tx, SQL.agreementCreateWithKey, [
+              workId,
+              agreement.requestKey,
+              ...content,
+            ]);
+            return { status: "written" as const, id: text(row.id), revision: count(row.revision) };
+          }
+          const { id } = await oneRow(tx, SQL.agreementCreate, [workId, ...content]);
           // A new agreement is at revision 1.
-          revision: 1,
-        })),
+          return { status: "written" as const, id: text(id), revision: 1 };
+        }),
       update: (token, documentId, id, revision, change) =>
         onWork(token, documentId, async (tx, workId) => ({
           status: "written" as const,
@@ -518,20 +528,23 @@ export function createStudioMentoring(withActor: WithActor): StudioMentoring {
           ),
         })),
       publish: (token, assignmentId, guide) =>
-        run(token, async (tx) => ({
-          status: "written" as const,
-          id: text(
-            (
-              await oneRow(tx, SQL.guidePublish, [
-                assignmentId,
-                guide.title,
-                guide.group,
-                guide.intro,
-                JSON.stringify(guide.steps),
-              ])
-            ).id,
-          ),
-        })),
+        run(token, async (tx) => {
+          const content = [
+            guide.title,
+            guide.group,
+            guide.intro,
+            JSON.stringify(guide.steps),
+          ] as const;
+          const { id } =
+            guide.requestKey === undefined
+              ? await oneRow(tx, SQL.guidePublish, [assignmentId, ...content])
+              : await oneRow(tx, SQL.guidePublishWithKey, [
+                  assignmentId,
+                  guide.requestKey,
+                  ...content,
+                ]);
+          return { status: "written" as const, id: text(id) };
+        }),
       withdraw: (token, assignmentId, guideId) =>
         run(token, async (tx) => ({
           status: "written" as const,

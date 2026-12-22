@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
 
@@ -87,6 +88,7 @@ export const studentSourceProofsPost = defineRoute({
       image: Type.String({ minLength: 1, contentMediaType: "image/jpeg" }),
       page: Page,
       note: Type.Optional(Note),
+      requestKey: RequestKeyWithoutConflict,
     }),
   },
   responses: [{ status: 201, description: "the attached proof", body: SourceProof }],

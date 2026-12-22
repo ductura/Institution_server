@@ -213,7 +213,13 @@ describe("no key and no derived measure leaves the server", () => {
     });
     expect(await got.json()).toEqual({ recorded: false });
     expect(calls).toEqual([
-      ["record", "izmisljeni-token-rada-000000000000000000001", "izmisljeni-rad-0001", [120, 80]],
+      [
+        "record",
+        "izmisljeni-token-rada-000000000000000000001",
+        "izmisljeni-rad-0001",
+        [120, 80],
+        undefined,
+      ],
     ]);
   });
 
@@ -267,5 +273,32 @@ describe("no key and no derived measure leaves the server", () => {
       headers: student,
     });
     expect(got.status).toBe(503);
+  });
+});
+
+describe("ARH-S9b: the request key", () => {
+  const headers = {
+    cookie: "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001",
+    origin: ORIGIN,
+    "sec-fetch-site": "same-origin",
+    "content-type": "application/json",
+  };
+  const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+  const record = (base: string, requestKey: string) =>
+    send(base, "POST", "/works/rad-1/input-rhythm", {
+      params: {},
+      headers,
+      body: { gapsMs: [120], requestKey },
+    });
+
+  it("reaches the port in lower case and a malformed one never does", async () => {
+    reply = async () => ({ status: "ok", recorded: true });
+    const base = await start();
+    expect((await record(base, KEY)).status).toBe(200);
+    expect(calls).toEqual([
+      ["record", "izmisljeni-token-rada-000000000000000000001", "rad-1", [120], KEY.toLowerCase()],
+    ]);
+    expect((await record(base, "nije-uuid")).status).toBe(422);
+    expect(calls).toHaveLength(1);
   });
 });

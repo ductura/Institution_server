@@ -114,6 +114,8 @@ export type OriginKind = {
     documentId: string,
     kind: OriginRecordKind,
     characters: number,
+    /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+    requestKey?: string,
   ): Promise<OriginRecordOutcome>;
   /** pasted_unknown becomes pasted_known; the original kind stays recorded. */
   explain(token: string, documentId: string, changeId: string): Promise<OriginExplainOutcome>;
@@ -374,7 +376,7 @@ export function createOriginKind(withActor: WithActor, typedBound: TypedBound = 
         return failureOf(thrown);
       }
     },
-    async record(token, documentId, kind, characters) {
+    async record(token, documentId, kind, characters, requestKey) {
       try {
         return await withWork(
           withActor,
@@ -382,10 +384,15 @@ export function createOriginKind(withActor: WithActor, typedBound: TypedBound = 
           documentId,
           async (tx, work): Promise<OriginRecordOutcome> => {
             const rows = (
-              await tx.query<Record<string, unknown>>(
-                "SELECT app.work_origin_record($1, $2, $3)::text AS id",
-                [work.id, kind, characters],
-              )
+              requestKey === undefined
+                ? await tx.query<Record<string, unknown>>(
+                    "SELECT app.work_origin_record($1, $2, $3)::text AS id",
+                    [work.id, kind, characters],
+                  )
+                : await tx.query<Record<string, unknown>>(
+                    "SELECT app.work_origin_record_with_key($1, $2::uuid, $3, $4)::text AS id",
+                    [work.id, requestKey, kind, characters],
+                  )
             ).rows;
             const id = rows[0]?.id;
             if (rows.length !== 1 || typeof id !== "string" || !UUID.test(id))
@@ -394,6 +401,8 @@ export function createOriginKind(withActor: WithActor, typedBound: TypedBound = 
           },
         );
       } catch (thrown) {
+        // ZD409 is only the request key with other content; the route declares no 409.
+        if (codeOf(thrown) === "ZD409") return { status: "invalid" };
         return failureOf(thrown);
       }
     },

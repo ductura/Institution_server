@@ -122,6 +122,19 @@ it("adds a record: 201 with the id and the time, through the mutation layer", as
   expect(statements[0]?.values).toEqual([DOCUMENT, "dispute", "pastes/0", BODY.text]);
 });
 
+it("passes the request key on; a key used for other content is a 422", async () => {
+  const requestKey = "0F0E0D0C-0B0A-4000-8000-0000000000AA";
+  const { url, statements } = await serve([row()]);
+  expect((await write(url, { ...BODY, requestKey })).status).toBe(201);
+  expect(statements[0]?.sql).toContain("add_work_event_dispute_with_key(");
+  expect(String(statements[0]?.values?.[1]).toLowerCase()).toBe(requestKey.toLowerCase());
+  expect((await write(url, { ...BODY, requestKey: "nije-uuid" })).status).toBe(422);
+  expect(statements).toHaveLength(1);
+  await running?.close();
+  const used = await serve(coded("ZD409"));
+  expect((await write(used.url, { ...BODY, requestKey })).status).toBe(422);
+});
+
 it("the mutation layer refuses a missing origin and a cross-site write (403)", async () => {
   const { url, statements } = await serve([row()]);
   expect((await write(url, BODY, COOKIE, { origin: "https://drugo.example.invalid" })).status).toBe(

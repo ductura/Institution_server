@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11439);
+SELECT plan(11495);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -111,6 +111,7 @@ SELECT ok(p.prosecdef AND 'search_path=""' = ANY(p.proconfig) AND p.proowner = '
                ('assistant.begin_tool_step(uuid,integer,text,text,text,boolean,text[])'),
                ('assistant.finish_tool_step(uuid,integer,text,text,integer,boolean)'),
                ('assistant.create_ai_transfer(text,uuid,text)'),
+               ('assistant.create_ai_transfer_with_key(text,uuid,uuid,text)'),
                -- PROC-RAZGOVOR-SRV (326).
                ('assistant.begin_interview_suggestion(text,text)'),
                ('assistant.finish_interview_suggestion(uuid,boolean,bigint)')) f(signature)
@@ -1379,7 +1380,30 @@ SELECT bag_eq(
     -- ARH-C1: the shared parts of the request key, called only by the writes that take one (436-request-key.sql).
     'request_key_retention()',
     'take_request_key(p_action text, p_key uuid, p_content jsonb)',
-    'record_request_key(p_action text, p_key uuid, p_outcome_id uuid)'
+    'record_request_key(p_action text, p_key uuid, p_outcome_id uuid)',
+    -- ARH-S9b: announcements and messages with the request key (437-request-key-messages.sql).
+    'require_course_announcement_author(p_course_id uuid, p_group_id uuid)',
+    'post_course_announcement_with_key(p_course_id uuid, p_request_key uuid, p_group_id uuid, p_title text, p_body text, p_corrects_id uuid) definer app',
+    'start_conversation_with_key(p_request_key uuid, p_participants uuid[], p_title text, p_body text, p_course_id uuid, p_work_id text) definer app',
+    'post_conversation_message_with_key(p_conversation_id uuid, p_request_key uuid, p_body text) definer app',
+    'post_institution_announcement_with_key(p_request_key uuid, p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app',
+    -- ARH-S9b: entries nobody can delete, with the request key (470-request-key-notes.sql).
+    'create_mentor_note_with_key(p_mentorship_id uuid, p_request_key uuid, p_body text) definer app',
+    'add_work_interview_explanation_with_key(p_document_id text, p_request_key uuid, p_question_id uuid, p_text text) definer app',
+    'record_institution_announcement_emails(p_request_key uuid, p_sent integer) definer app',
+    -- ARH-S9b: the records of an institution with the request key (451-request-key-records.sql).
+    'require_open_mentorship(p_mentorship_id uuid)',
+    'require_practice_student(p_placement_id uuid)',
+    'ops_incident_of_key(p_incident_id uuid, p_operator_id uuid)',
+    -- ARH-S9b: the records of a student's work with the request key (450-request-key-work-evidence.sql).
+    'require_source_proof_author(p_assignment_id uuid, p_source_id uuid)',
+    'addin_record_key_id(p_link_id uuid, p_request_key uuid)',
+    'add_source_proof_with_key(p_assignment_id uuid, p_request_key uuid, p_source_id uuid, p_page text, p_note text, p_image bytea) definer app',
+    -- ARH-S9b: teaching and support with the request key (480-request-key-teaching-support.sql).
+    'add_course_week_material_with_key(p_course_id uuid, p_request_key uuid, p_week_number integer, p_kind text, p_title text, p_file_name text, p_media_type text, p_byte_size integer, p_sha256 text, p_storage_ref text, p_link_url text) definer app',
+    'submit_lekta_faculty_request_with_key(p_request_key uuid, p_faculty_name text, p_study_name text) definer app',
+    -- ARH-S9b: a consultation slot with the request key (460-request-key-consultations.sql).
+    'request_consultation_slot_with_key(p_document_id text, p_request_key uuid, p_starts_at timestamp with time zone, p_topic text, p_preparation_text text, p_changed_paragraphs integer, p_resolved_comments integer) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -3178,7 +3202,8 @@ SELECT is_empty(
      FROM (SELECT rolname::text FROM pg_roles
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
            UNION ALL SELECT 'public') AS r
-     CROSS JOIN unnest(ARRAY['app.record_revision_point(text,text)', 'app.read_work_version_points(text,bigint[])']) f
+     CROSS JOIN unnest(ARRAY['app.record_revision_point(text,text)', 'app.record_revision_point_with_key(text,uuid,text)',
+                               'app.read_work_version_points(text,bigint[])']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
      UNION ALL
      SELECT r.rolname || ' may execute ' || f
@@ -3192,6 +3217,17 @@ SELECT is_empty(
 SELECT is(
   substr(pg_temp.ask(c.actor, $$ SELECT string_agg(outcome, ',') FROM app.record_revision_point('doc-nema', 'Točka') $$), 1, 9),
   c.outcome, format('SRV-ED-VERZIJA-TOCKA: %s names a point of a missing work: %s', c.actor, c.outcome)
+)
+FROM (VALUES
+  ('ana', 'not_found'), ('dora', 'not_found'), ('vesna', 'not_found'), ('marko', 'not_found'),
+  ('iva', 'not_found'), ('boris', 'not_found'), ('nina', 'not_found'), ('tomo', 'not_found'),
+  ('lea', 'not_found'), ('petra', 'not_found'), ('anon', 'ZD401: no')
+) AS c (actor, outcome);
+-- ARH-S9b: the same with a request key; the works and the repeats are in 491-request-key-revision-point.sql.
+SELECT is(
+  substr(pg_temp.ask(c.actor, $$ SELECT string_agg(outcome, ',')
+    FROM app.record_revision_point_with_key('doc-nema', '00000000-0000-4000-8000-000000049100', 'Točka') $$), 1, 9),
+  c.outcome, format('ARH-S9b: %s names a point of a missing work with a key: %s', c.actor, c.outcome)
 )
 FROM (VALUES
   ('ana', 'not_found'), ('dora', 'not_found'), ('vesna', 'not_found'), ('marko', 'not_found'),
@@ -5926,6 +5962,42 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT step_seq::text FROM collaboration.add_revision_plan_step_with_key('doc-ana-z1', '00000000-0000-4000-8000-000000049200',
+         'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeef', 'note', 'revised', NULL) $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD422: invalid input'
+    WHEN 'ana' THEN 'ZD422: invalid input' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.add_revision_plan_step_with_key, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT published_body FROM collaboration.publish_work_conclusion_for_submission_with_key('doc-ana-z1',
+         '00000000-0000-4000-8000-000000049000', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee')  $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD409: conflict'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.publish_work_conclusion_for_submission_with_key, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT id::text FROM collaboration.publish_assessment_expecting('doc-ana-z1', true,
+         'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', false, NULL, 0, '[]', 'Izmišljeno.')  $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD409: conflict'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.publish_assessment_expecting, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT id::text FROM collaboration.publish_assessment_with_key('doc-ana-z1',
+         '00000000-0000-4000-8000-000000049001', true, 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', false, NULL, 0, '[]', 'Izmišljeno.')  $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD409: conflict'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.publish_assessment_with_key, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
     $$ SELECT collaboration.add_consultation_task_v2('doc-ana-z1', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
          'Izmišljeni zadatak.', 'agreement', NULL)::text $$), 1, 40), '-'),
   CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
@@ -6073,6 +6145,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.approve_work_milestone(text,uuid,text)'), ('app.assignment_institution_config(uuid)'),
   -- ARH-E5: every actor and case is in 448-citation-style.sql.
   ('app.my_citation_style(uuid)'), ('app.work_citation_style(text)'),
+  ('app.my_submitted_citation_style(uuid)'), ('app.work_submitted_citation_style(text)'),
   -- IZVJ-UKLONI-IZVOR-SRV: every actor and case is in 420-report-exclusion.sql.
   ('app.exclude_from_report(text,text,bigint,text,integer,integer,text,uuid,text,text)'),
   ('app.restore_to_report(text,uuid,text)'), ('app.report_exclusions(text)'),
@@ -6324,13 +6397,76 @@ INSERT INTO rpc_elsewhere VALUES
   -- ARH-C1: every actor, key and case is in 436-request-key.sql.
   ('collaboration.put_work_grade_with_key(text,uuid,uuid,text,text,boolean,boolean,numeric,numeric)'),
   ('collaboration.save_work_rubric_mark_with_key(text,uuid,uuid,text,smallint,text)'),
+  -- ARH-S9b: actor-level cases are in 460-request-key-consultations.sql.
+  ('institution.request_consultation_slot_with_key(text,uuid,timestamp with time zone,text,text,integer,integer)'),
+  ('collaboration.create_consultation_record_with_key(text,uuid,date,bigint,text,text,timestamp with time zone)'),
+  ('collaboration.add_consultation_addition_with_key(text,uuid,uuid,text)'),
+  ('collaboration.add_consultation_task_with_key(text,uuid,uuid,text,text,date)'),
+  -- ARH-S9b (461): comments, replies, suggestions and revision requests with the request key.
+  ('collaboration.take_work_request_key(text,text,uuid,jsonb)'),
+  ('collaboration.record_work_request_key(text,text,uuid,uuid)'),
+  ('collaboration.reply_comment_with_key(uuid,uuid,text)'),
+  ('collaboration.create_revision_request_with_key(text,uuid,jsonb,text,bigint,timestamp with time zone)'),
+  -- ARH-S9b (462): voice comments and revision plans with the request key.
+  ('collaboration.create_voice_comment_with_key(text,uuid,jsonb,bytea,text,integer)'),
+  ('collaboration.create_revision_plan_with_key(text,uuid,bigint,jsonb)'),
+  ('collaboration.create_marked_revision_plan_with_key(text,uuid,bigint,jsonb)'),
+  -- ARH-S9b: actor-level cases are in 437-request-key-messages.sql.
+  ('collaboration.create_work_message_with_key(text,uuid,text)'),
+  ('institution.post_course_announcement_with_key(uuid,uuid,uuid,text,text,uuid)'),
+  ('institution.start_conversation_with_key(uuid,uuid[],text,text,uuid,text)'),
+  ('institution.post_conversation_message_with_key(uuid,uuid,text)'),
+  ('institution.post_institution_announcement_with_key(uuid,text,integer,uuid,text,text)'),
+  -- ARH-S9b: actor-level cases are in 470-request-key-notes.sql.
+  ('collaboration.create_defence_question_with_key(text,uuid,text,jsonb)'),
+  ('institution.create_mentor_note_with_key(uuid,uuid,text)'),
+  ('institution.add_work_interview_explanation_with_key(text,uuid,uuid,text)'),
+  ('institution.record_institution_announcement_emails(uuid,integer)'),
+  -- ARH-S9b: actor-level cases are in 451-request-key-records.sql.
+  ('app.place_legal_hold_with_key(uuid,text,text,text)'),
+  ('app.publish_thesis_form_with_key(uuid,text,text,text[],boolean)'),
+  ('app.open_practice_placement_with_key(uuid,uuid,text,date,date)'),
+  ('app.add_practice_entry_with_key(uuid,uuid,date,numeric,text,uuid)'),
+  ('app.manual_questionnaire_response_with_key(uuid,uuid,jsonb)'),
+  ('app.add_peer_review_calibration_sample_with_key(uuid,uuid,text,text,jsonb)'),
+  ('app.operator_ops_incident_open_with_key(uuid,uuid,uuid,text,text,text)'),
+  ('app.operator_ops_incident_update_with_key(uuid,uuid,text,text,text)'),
+  -- ARH-S9b: actor-level cases are in 450-request-key-work-evidence.sql.
+  ('app.add_submission_note_with_key(uuid,uuid,text)'),
+  ('institution.add_source_proof_with_key(uuid,uuid,uuid,text,text,bytea)'),
+  ('app.work_origin_record_with_key(text,uuid,text,integer)'),
+  ('app.input_rhythm_record_with_key(text,uuid,integer[])'),
+  ('assistant.create_ai_transfer_with_key(text,uuid,uuid,text)'),
+  ('app.add_work_milestone_with_key(text,uuid,text,timestamp with time zone,text)'),
+  ('app.addin_record_add_with_key(text,uuid,text,text,text,integer)'),
+  ('collaboration.prepare_import_once(text,uuid,text,text,text)'),
+  ('collaboration.prepare_milestone_version_once(text,uuid,uuid,text,integer,text,text)'),
+  ('collaboration.prepare_cloud_milestone_version_once(text,uuid,uuid,text,integer,text,text,text,timestamp with time zone,uuid)'),
+  ('collaboration.keep_cloud_milestone_import_key(text,uuid,uuid,text)'),
+  ('collaboration.read_cloud_milestone_import(text,uuid,uuid,text,uuid[])'),
   ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
+  ('collaboration.publish_assessment_expecting(text,boolean,uuid,boolean,uuid,integer,jsonb,text)'),
+  ('collaboration.publish_assessment_with_key(text,uuid,boolean,uuid,boolean,uuid,integer,jsonb,text)'),
   ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])'),
+  ('collaboration.publish_assessment_drafts_with_key(uuid,uuid,integer,jsonb,uuid[])'),
   ('collaboration.hold_shown_submission(text,uuid)'),
   ('collaboration.publish_work_conclusion_for_submission(text,uuid)'),
+  ('collaboration.publish_work_conclusion_for_submission_with_key(text,uuid,uuid)'),
   ('collaboration.publish_work_conclusion_package_for_submission(text,uuid,bigint)'),
   ('app.approve_work_milestone_for_revision(text,uuid,bigint,text)'),
   ('app.request_work_milestone_revision_for_revision(text,uuid,bigint,text,timestamp with time zone)'),
+  ('collaboration.create_work_agreement_with_key(text,uuid,text,jsonb,jsonb)'),
+  ('collaboration.publish_group_guide_with_key(uuid,uuid,text,text,text,jsonb)'),
+  ('institution.add_course_week_material_with_key(uuid,uuid,integer,text,text,text,text,integer,text,text,text)'),
+  ('app.create_questionnaire_with_key(uuid,uuid,text,jsonb)'),
+  ('app.teacher_create_team_with_key(uuid,uuid)'),
+  ('identity.submit_support_problem_report_with_key(uuid,text,text,text,text,text,integer,text)'),
+  ('identity.submit_problem_report_with_key(uuid,uuid,text,text,text,text,text,integer,text)'),
+  ('institution.submit_lekta_faculty_request_with_key(uuid,text,text)'),
+  ('collaboration.write_studio_exchange_with_key(text,text,text,uuid)'),
+  ('collaboration.write_studio_assessment_with_key(text,text,uuid)'),
+  ('app.add_work_event_dispute_with_key(text,uuid,text,text,text)'),
+  ('app.lti_score_begin_with_key(uuid,uuid,uuid,integer,integer,text)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
   ('collaboration.read_assessment_publication(text)'),
   -- SRV-PREDANO-4: actor-level cases are in 356-work-conclusion.sql.
@@ -6537,6 +6673,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.record_comment_template_use(uuid)'),
   ('collaboration.create_revision_plan(text,bigint,jsonb)'),
   ('collaboration.add_revision_plan_step(text,uuid,uuid,text,text,text)'),
+  ('collaboration.add_revision_plan_step_with_key(text,uuid,uuid,uuid,text,text,text)'),
   ('collaboration.add_consultation_task_v2(text,uuid,text,text,date)'),
   -- SRV-PREDANO-2: every role, relation, input and institution cell is in 357-teacher-defence-question.sql.
   ('collaboration.create_defence_question(text,text,jsonb)'), ('collaboration.list_defence_questions(text)'),

@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { requestKeyAnswering } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // DAN-843-1b (S-1K.5-b, OPSEG Ductus#2028 c.6981773723): the operator's read
@@ -332,6 +333,10 @@ export const opsIncidentsGet = defineRoute({
   errors: BOARD_READ_ERRORS,
 });
 
+/** ARH-S9b: unlike other routes, a repeat here answers with the live incident: the operator acts on it. */
+const INCIDENT_REPEAT =
+  "A repeated requestKey with the same content writes nothing more and answers with the incident as it stands now, not as the first request left it.";
+
 export const opsIncidentsPost = defineRoute({
   id: "ops.incidents.post",
   method: "POST",
@@ -348,12 +353,13 @@ export const opsIncidentsPost = defineRoute({
       state: literalsOf(OPS_INCIDENT_OPEN_STATES),
       note: Note,
       publicMessage: Type.Union([PublicMessage, Type.Null()]),
+      requestKey: requestKeyAnswering("422 invalid_input", INCIDENT_REPEAT),
     }),
   },
   responses: [
     {
       status: 200,
-      description: "the incident opened",
+      description: `the incident opened. ${INCIDENT_REPEAT}`,
       body: OpsIncident,
       headers: ["cache-control"],
     },
@@ -376,12 +382,13 @@ export const opsIncidentUpdatesPost = defineRoute({
       state: IncidentState,
       note: Note,
       publicMessage: Type.Union([PublicMessage, Type.Null()]),
+      requestKey: requestKeyAnswering("409 conflict", INCIDENT_REPEAT),
     }),
   },
   responses: [
     {
       status: 200,
-      description: "the incident as updated",
+      description: `the incident as updated. ${INCIDENT_REPEAT}`,
       body: OpsIncident,
       headers: ["cache-control"],
     },

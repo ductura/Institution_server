@@ -6,6 +6,7 @@
 // student of the course and reads an invented membership list. The real rules
 // are app.lti_* (20261226260000) and server/external/lti13. Links live in
 // memory beside the state.
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { teachesCourse, type Account, type State } from "./state.ts";
 
@@ -111,6 +112,15 @@ export const LTI13_HANDLERS: Handlers = {
     ) {
       return { error: "not_found" };
     }
+    const key = requestKeyOf(state, account.id, "lti.scores.post", body.requestKey, [
+      assignment.id,
+      body.studentId,
+      body.scoreGiven,
+      body.scoreMaximum,
+      body.comment ?? null,
+    ]);
+    if (key.use === "other") return { error: "conflict" };
+    if (key.use === "new") key.remember();
     return { status: 200, body: { sent: 1 } };
   },
   "lti.members.get": ({ state, account, params }) => {

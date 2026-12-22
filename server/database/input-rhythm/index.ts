@@ -49,6 +49,8 @@ export type InputRhythm = {
     token: string,
     documentId: string,
     gapsMs: readonly number[],
+    /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+    requestKey?: string,
   ): Promise<{ readonly status: "ok"; readonly recorded: boolean } | Failure>;
   /** The teacher of the assignment switches the recording; answers the new state. */
   setEnabled(token: string, assignmentId: string, enabled: boolean): Promise<SwitchOutcome>;
@@ -150,20 +152,27 @@ export function createInputRhythm(withActor: WithActor): InputRhythm {
     }
   }
   return {
-    async record(token, documentId, gapsMs) {
+    async record(token, documentId, gapsMs, requestKey) {
       try {
         return await withWork(withActor, token, documentId, async (tx, { id }) => {
           const rows = (
-            await tx.query<Record<string, unknown>>(
-              "SELECT app.input_rhythm_record($1, $2::integer[]) AS recorded",
-              [id, [...gapsMs]],
-            )
+            requestKey === undefined
+              ? await tx.query<Record<string, unknown>>(
+                  "SELECT app.input_rhythm_record($1, $2::integer[]) AS recorded",
+                  [id, [...gapsMs]],
+                )
+              : await tx.query<Record<string, unknown>>(
+                  "SELECT recorded FROM app.input_rhythm_record_with_key($1, $2::uuid, $3::integer[])",
+                  [id, requestKey, [...gapsMs]],
+                )
           ).rows;
           const recorded = rows[0]?.recorded;
           if (rows.length !== 1 || typeof recorded !== "boolean") throw new Malformed();
           return { status: "ok" as const, recorded };
         });
       } catch (thrown) {
+        // ZD409 is only the request key with other content; the route declares no 409.
+        if (codeOf(thrown) === "ZD409") return { status: "invalid" };
         return failureOf(thrown);
       }
     },

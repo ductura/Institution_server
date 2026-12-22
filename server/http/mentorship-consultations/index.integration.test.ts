@@ -14,6 +14,7 @@ const TOKEN = "t".repeat(43);
 const SLOT = "00000000-0000-4000-8000-00000000a7a1";
 const TASK = "00000000-0000-4000-8000-00000000a7c1";
 const RECORD = "00000000-0000-4000-8000-00000000a7b1";
+const REQUEST_KEY = "6A5B4C3D-2E1F-4A0B-9C8D-7E6F5A4B3C99";
 const AT = new Date("2026-12-04T12:00:00.000Z");
 const query = vi.fn<(sql: string, values: readonly unknown[]) => unknown[]>();
 const withActor: WithActor = (_token, run) =>
@@ -152,6 +153,36 @@ describe("consultation slots", () => {
       3,
       1,
     ]);
+  });
+
+  it("sends the request key in lowercase to the function that takes it (ARH-S9b)", async () => {
+    query.mockReturnValueOnce([{ id: SLOT }]).mockReturnValueOnce([slotRow("requested")]);
+    const response = await send("works/doc-izmisljeni/consultation-slot-requests", {
+      startsAt: "2026-12-04T12:00:00.000Z",
+      requestKey: REQUEST_KEY,
+    });
+    expect(response.status).toBe(201);
+    expect(query.mock.calls[0]?.[0]).toContain("request_consultation_slot_with_key(");
+    expect(query.mock.calls[0]?.[1].at(-1)).toBe(REQUEST_KEY.toLowerCase());
+  });
+
+  it("answers 422 for the key with other content, and still 409 for a closed slot (ARH-S9b)", async () => {
+    query.mockImplementationOnce(() => {
+      throw refusal("ZD409");
+    });
+    const requested = await send("works/doc-izmisljeni/consultation-slot-requests", {
+      startsAt: "2026-12-04T12:00:00.000Z",
+      requestKey: REQUEST_KEY,
+    });
+    expect(requested.status).toBe(422);
+    expect(await requested.json()).toMatchObject({ code: "invalid_input" });
+    query.mockImplementationOnce(() => {
+      throw refusal("ZD409");
+    });
+    const closed = await send(`works/doc-izmisljeni/consultation-slots/${SLOT}/close`, {
+      action: "withdraw",
+    });
+    expect(closed.status).toBe(409);
   });
 
   it("refuses a preparation without its counts and a text over 4000 code points", async () => {
@@ -296,6 +327,35 @@ describe("agreed tasks", () => {
       null,
       null,
     ]);
+  });
+
+  it("sends the request key of a task in lowercase; with other content it is 422 (ARH-S9b)", async () => {
+    const path = `works/doc-izmisljeni/consultation-records/${RECORD}/tasks`;
+    const body = { text: "Izmišljeni zadatak.", requestKey: REQUEST_KEY };
+    query.mockReturnValueOnce([{ id: TASK }]).mockReturnValueOnce([taskRow(false)]);
+    expect((await send(path, body)).status).toBe(201);
+    expect(query.mock.calls[0]?.[0]).toContain("add_consultation_task_with_key(");
+    expect(query.mock.calls[0]?.[1].at(-1)).toBe(REQUEST_KEY.toLowerCase());
+    query.mockImplementationOnce(() => {
+      throw refusal("ZD409");
+    });
+    const other = await send(path, body);
+    expect(other.status).toBe(422);
+    expect(await other.json()).toMatchObject({ code: "invalid_input" });
+  });
+
+  it("refuses a request key that is not a UUID before the database (ARH-S9b)", async () => {
+    const requestKey = "nije-uuid";
+    const slot = await send("works/doc-izmisljeni/consultation-slot-requests", {
+      startsAt: "2026-12-04T12:00:00.000Z",
+      requestKey,
+    });
+    const task = await send(`works/doc-izmisljeni/consultation-records/${RECORD}/tasks`, {
+      text: "Izmišljeni zadatak.",
+      requestKey,
+    });
+    expect([slot.status, task.status]).toEqual([422, 422]);
+    expect(query).not.toHaveBeenCalled();
   });
 
   it("is 422 for a day that does not exist or a kind that is not one, before the database", async () => {

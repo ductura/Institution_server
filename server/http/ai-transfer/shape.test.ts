@@ -12,10 +12,10 @@ describe("ai transfer contract", () => {
   const created = post.responses.find((response) => response.status === 201)!;
   type Closed = { properties: Record<string, unknown>; additionalProperties?: boolean };
 
-  it("only the owner writes, with the answer and the text and nothing else", () => {
+  it("only the owner writes, with the answer, the text and the request key and nothing else", () => {
     expect(post.access).toBe("student_owner");
     const body = post.request.body as unknown as Closed;
-    expect(Object.keys(body.properties).sort()).toEqual(["responseId", "text"]);
+    expect(Object.keys(body.properties).sort()).toEqual(["requestKey", "responseId", "text"]);
     expect(body.additionalProperties).toBe(false);
     expect(JSON.stringify(body.properties.text)).toContain('"maxLength":40000');
   });

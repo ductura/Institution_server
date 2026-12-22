@@ -2,6 +2,8 @@ import type { WithActor } from "../index.ts";
 import { withWork } from "../work-ref/index.ts";
 
 export type ExchangeLane = "audio" | "portfolio" | "private" | "mentors";
+/** One change; only a new entry carries the key of its request. */
+type Command = { readonly op?: string; readonly requestKey?: string };
 type Refused = {
   status: "unauthenticated" | "not_found" | "conflict" | "invalid" | "unavailable";
 };
@@ -11,6 +13,10 @@ type Result = { status: "ok"; body: unknown } | Refused;
 // candidates, checks the relationship and compares revisions on a change.
 const READ = "SELECT collaboration.get_studio_exchange($1, $2) AS feed";
 const WRITE = "SELECT true AS saved FROM collaboration.write_studio_exchange($1, $2, $3)";
+// The same write once per key (ARH-C1): a repeat of an answered request changes
+// nothing, a key with other content is ZD409.
+const WRITE_WITH_KEY =
+  "SELECT true AS saved FROM collaboration.write_studio_exchange_with_key($1, $2, $3, $4)";
 
 function refused(error: unknown): Refused {
   try {
@@ -37,13 +43,19 @@ export function createStudioExchange(withActor: WithActor) {
     token: string,
     documentId: string,
     lane: ExchangeLane,
-    command?: object,
+    command?: Command,
   ): Promise<Result> {
+    const { requestKey, ...content } = command ?? {};
     try {
       return await withWork(withActor, token, documentId, async (tx, { id }): Promise<Result> => {
         const { rows } = await tx.query<Record<string, unknown>>(
-          command ? WRITE : READ,
-          command ? [id, lane, JSON.stringify(command)] : [id, lane],
+          command ? (requestKey === undefined ? WRITE : WRITE_WITH_KEY) : READ,
+          [
+            id,
+            lane,
+            ...(command ? [JSON.stringify(content)] : []),
+            ...(requestKey === undefined ? [] : [requestKey]),
+          ],
         );
         const row = rows[0];
         if (rows.length !== 1 || !row) throw new Error("Missing exchange result");
@@ -61,7 +73,7 @@ export function createStudioExchange(withActor: WithActor) {
   }
   return {
     get: (token: string, documentId: string, lane: ExchangeLane) => run(token, documentId, lane),
-    write: (token: string, documentId: string, lane: ExchangeLane, command: object) =>
+    write: (token: string, documentId: string, lane: ExchangeLane, command: Command) =>
       run(token, documentId, lane, command),
   };
 }

@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 import { IMPORT_READ_LIMITS } from "../../contracts/index.ts";
 import { canonicalizeJcs } from "../../domain/index.ts";
 
+import { requestIds } from "../request-ids/index.ts";
+
 import { preparePdfImport } from "./index.ts";
 import { readPdf } from "./read-pdf.ts";
 
@@ -40,6 +42,27 @@ const javascript = [
 ] as const;
 
 describe("PDF import", () => {
+  it("ARH-S9b: the same request reads the same manifest twice; without its ids it does not", async () => {
+    const { document } = await pdf("Izmisljeni rad\nDrugi redak.");
+    const bytes = await document.save();
+    const { id, idSeed } = requestIds(["work.imports.post", "rad-izmisljeni"], "kljuc");
+    const read = async (ids: { importId?: string; idSeed?: string }) => {
+      const result = await preparePdfImport({
+        bytes,
+        documentId: "rad-izmisljeni",
+        fileName: null,
+        limits: IMPORT_READ_LIMITS,
+        ...ids,
+      });
+      if (!result.ok) throw new Error(result.code);
+      return result.preview;
+    };
+    const first = await read({ importId: id, idSeed });
+    expect(first.importId).toBe(id);
+    expect(await read({ importId: id, idSeed })).toEqual(first);
+    expect((await read({})).manifestText).not.toBe(first.manifestText);
+  });
+
   it("uses the V1 upload manifest and binds the bytes, canonical document and manifest", async () => {
     const { document } = await pdf("Izmisljeni rad\nDrugi redak.");
     document.addPage();

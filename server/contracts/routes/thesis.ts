@@ -11,6 +11,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END, Name } from "./teacher.ts";
 
@@ -63,6 +64,7 @@ export const ThesisFormInput = closed({
   title: Title,
   workTypes: Type.Array(WorkType, { minItems: 1, maxItems: 4 }),
   active: Type.Boolean(),
+  requestKey: RequestKeyWithConflict,
 });
 const ThesisSetting = closed({
   mentorConsentRequired: Type.Boolean(),

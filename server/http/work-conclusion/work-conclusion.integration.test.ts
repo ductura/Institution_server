@@ -312,3 +312,49 @@ it("saves the draft for the submission the teacher saw, or for a work shown with
   expect((await put(url, { text, expectedSubmissionId: "nije-uuid" })).status).toBe(422);
   expect(spy).not.toHaveBeenCalled();
 });
+
+// ARH-S9b: the key itself is tested in db/main/tests/490-request-key-work-conclusion-publication.sql.
+const KEY = "00000000-0000-4000-8000-00000000AB01";
+const postJson = (url: string, body: unknown) =>
+  fetch(url, { method: "POST", headers: HEADERS, body: JSON.stringify(body) });
+
+it("publishes once per request key, and answers the repeat even when the draft is gone", async () => {
+  const text = "Izmišljeni osvrt.";
+  let draft: [string, Date] | null = [text, T1];
+  const { publish, spy } = await fixture(async (sql, values) => {
+    if (sql.includes("touch_current_session(")) return [];
+    if (values?.[2] !== SEEN) throw refusal("ZD409");
+    return [view(draft, [text, T2])];
+  });
+  const url = `${publish}/submission`;
+  const published = { text, publishedAt: T2.toISOString() };
+  const first = await postJson(url, { expectedSubmissionId: SEEN, requestKey: KEY });
+  expect(first.status).toBe(200);
+  expect(await first.json()).toMatchObject({ draft: { text }, published });
+  draft = null;
+  const again = await postJson(url, { expectedSubmissionId: SEEN, requestKey: KEY.toLowerCase() });
+  expect(again.status).toBe(200);
+  expect(await again.json()).toEqual({ draft: null, published });
+  const call = [
+    expect.stringContaining("publish_work_conclusion_for_submission_with_key("),
+    [DOCUMENT, KEY.toLowerCase(), SEEN],
+  ];
+  expect(acts(spy)).toEqual([call, call]);
+
+  const other = await postJson(url, {
+    expectedSubmissionId: SEEN.replace("a01", "a02"),
+    requestKey: KEY,
+  });
+  expect(other.status).toBe(409);
+  expect(((await other.json()) as { code: string }).code).toBe("conflict");
+
+  spy.mockClear();
+  for (const body of [
+    { expectedSubmissionId: SEEN, requestKey: "nije-uuid" },
+    { expectedSubmissionId: SEEN, requestKey: null },
+    { requestKey: KEY },
+  ]) {
+    expect((await postJson(url, body)).status).toBe(422);
+  }
+  expect(spy).not.toHaveBeenCalled();
+});

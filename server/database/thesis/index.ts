@@ -97,6 +97,8 @@ export type ThesisFormInputValue = {
   title: string;
   workTypes: readonly string[];
   active: boolean;
+  /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+  requestKey?: string | undefined;
 };
 
 export function createThesisStore(withActor: WithActor) {
@@ -124,15 +126,23 @@ export function createThesisStore(withActor: WithActor) {
         return { forms: rows.map(formOf) };
       }),
     publishForm: (token: string, input: ThesisFormInputValue) =>
-      withActor(token, async (tx) =>
-        formOf(
-          await one<FormRow>(
-            tx,
-            `SELECT ${FORM} FROM app.publish_thesis_form($1, $2, $3::text[], $4)`,
-            [input.code, input.title, [...input.workTypes], input.active],
-          ),
-        ),
-      ),
+      withActor(token, async (tx) => {
+        const content = [input.code, input.title, [...input.workTypes], input.active];
+        return formOf(
+          input.requestKey === undefined
+            ? await one<FormRow>(
+                tx,
+                `SELECT ${FORM} FROM app.publish_thesis_form($1, $2, $3::text[], $4)`,
+                content,
+              )
+            : // The same key with other content is ZD409, as the route already declares it.
+              await one<FormRow>(
+                tx,
+                `SELECT ${FORM} FROM app.publish_thesis_form_with_key($1::uuid, $2, $3, $4::text[], $5)`,
+                [input.requestKey, ...content],
+              ),
+        );
+      }),
     setting: (token: string) =>
       withActor(token, async (tx) =>
         settingOf(

@@ -64,6 +64,25 @@ it("creates a note and lists only public contract fields without caching", async
   expect(query.mock.calls.map(([, values]) => values)).toEqual([[ID], [ID, BODY], [ID]]);
 });
 
+it("hands the request key on in lower case and refuses it for another note with 422", async () => {
+  const requestKey = "0B6E1D52-3C47-4F8A-9D10-5E2F7A8B9C0D";
+  query.mockReturnValueOnce([ROW]);
+  expect((await call({ body: BODY, requestKey })).status).toBe(201);
+  expect(query).toHaveBeenLastCalledWith(
+    expect.stringContaining("institution.create_mentor_note_with_key("),
+    [ID, requestKey.toLowerCase(), BODY],
+  );
+  query.mockImplementationOnce(() => {
+    throw Object.assign(new Error("conflict"), { code: "ZD409" });
+  });
+  const refused = await call({ body: BODY, requestKey });
+  expect(refused.status).toBe(422);
+  expect(await refused.json()).toMatchObject({ code: "invalid_input" });
+  query.mockClear();
+  expect((await call({ body: BODY, requestKey: "kljuc" })).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+});
+
 it("returns the same not-found response for an unknown mentorship and one without access", async () => {
   query.mockReturnValueOnce([{ authenticated: true, allowed: null, id: null }]);
   query.mockImplementationOnce(() => {

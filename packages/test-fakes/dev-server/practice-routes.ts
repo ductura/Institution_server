@@ -6,6 +6,7 @@
 import { createHash, randomUUID } from "node:crypto";
 
 import type { Operations } from "../../contracts/index.ts";
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import type { Account, State } from "./state.ts";
 
@@ -103,6 +104,14 @@ export const PRACTICE_HANDLERS: Handlers = {
         account.roles.includes("teacher"),
     );
     if (mentorship === undefined) return { error: "not_found" };
+    const key = requestKeyOf(state, account.id, "practice.placements.post", body.requestKey, [
+      mentorship.id,
+      body.organisationName,
+      body.startsOn,
+      body.endsOn,
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
+    if (key.use === "repeat") return { status: 201, body: { placementId: key.outcomeId! } };
     if (body.startsOn > body.endsOn) return { error: "invalid_input" };
     const placementId = randomUUID();
     placementsOf(state).push({
@@ -114,6 +123,7 @@ export const PRACTICE_HANDLERS: Handlers = {
       entries: [],
       signoffs: [],
     });
+    key.remember(placementId);
     return { status: 201, body: { placementId } };
   },
   "practice.placements.get": ({ state, account }) => {
@@ -155,12 +165,21 @@ export const PRACTICE_HANDLERS: Handlers = {
     const found = reach(state, account, params.placementId);
     if (found === undefined || found.role !== "student") return { error: "not_found" };
     const { placement } = found;
+    const corrects = body.correctsEntryId?.toLowerCase() ?? null;
+    const key = requestKeyOf(state, account.id, "practice.entries.post", body.requestKey, [
+      placement.placementId,
+      body.date,
+      body.hours,
+      body.text,
+      corrects,
+    ]);
+    if (key.use === "other") return { error: "conflict" };
+    if (key.use === "repeat") return { status: 201, body: { entryId: key.outcomeId! } };
     if (body.date > now.toISOString().slice(0, 10)) return { error: "invalid_input" };
     if (body.date < placement.startsOn || body.date > placement.endsOn) {
       return { error: "placement_closed" };
     }
     if (placement.entries.length >= FAKE_ENTRY_LIMIT) return { error: "conflict" };
-    const corrects = body.correctsEntryId?.toLowerCase() ?? null;
     if (corrects !== null && !placement.entries.some((e) => e.entryId === corrects)) {
       return { error: "invalid_input" };
     }
@@ -173,6 +192,7 @@ export const PRACTICE_HANDLERS: Handlers = {
       correctsEntryId: corrects,
       createdAt: now.toISOString(),
     });
+    key.remember(entryId);
     return { status: 201, body: { entryId } };
   },
   "practice.signoffs.post": ({ state, account, params, body, now }) => {

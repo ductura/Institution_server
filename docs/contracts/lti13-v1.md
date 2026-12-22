@@ -50,9 +50,11 @@ Oblici zahtjeva i odgovora su u `server/contracts/routes/lti13.ts`; vektori u `s
 - `institution.lti_launch`: pokušaj, zatim provjereni token, zatim preuzimanje; samo naprijed, briše se nakon jednog dana. Ustanova se upisuje tek pri preuzimanju (U1: nijedna funkcija ne prima ustanovu od pozivatelja).
 - `institution.lti_account_link`: korisnik platforme (uz `iss`) ↔ račun, jedan prema jednom; nastaje samo kad token navodi AAI@EduHr identitet tog računa; nikad se ne mijenja.
 - `institution.lti_resource_link`: poveznica resursa ↔ zadatak, s retkom ocjene i popisom; prepisuje je samo nastavnik i starog zadatka.
-- `audit.lti_score_event`: jedan redak po platformi, zapisan prije slanja; mijenja se samo jednom, ishod iz `pending` u konačni; nikad se ne briše; bez ocjene.
+- `audit.lti_score_event`: jedan redak po platformi, zapisan prije slanja; mijenja se samo jednom, ishod iz `pending` u konačni; nikad se ne briše; bez ocjene. Retke jednog slanja veže `attempt_id`, oznaka prvog od njih (migracija `20261227392900`).
 
-Sve tablice imaju prisilni RLS i samo vlasnikovu politiku; aplikacija samo kroz osam funkcija `app.lti_*`. Matrica: `db/main/tests/422-lti13-tool.sql`, retci u 002, 030, 032 i 080.
+Sve tablice imaju prisilni RLS i samo vlasnikovu politiku; aplikacija samo kroz deset funkcija `app.lti_*`. Matrica: `db/main/tests/422-lti13-tool.sql`, retci u 002, 030, 032 i 080.
+
+Slanje ocjene prima neobavezan `requestKey` (ARH-S9b, test `483-request-key-lti-scores.sql`). Ključ se uzima u istoj transakciji koja upisuje retke `pending`, prije slanja, pa poslužitelj pod jednim ključem nikad ne šalje dvaput. Ponovljen ključ odgovara 200 s istim brojem samo kad su svi retci tog slanja `sent`; inače, i dok prvi zahtjev još šalje, odgovor je 503. Uz ključ 503 znači „ishod nije potvrđen”: neka platforma možda već ima ocjenu. Web to kaže nastavniku prije novog pokušaja, a novi pokušaj traži nov ključ. Isti ključ s drugim sadržajem je 409. Ako poslužitelj padne između slanja i upisa ishoda, redak ostaje `pending` i ponavljanje daje 503.
 
 ## Konfiguracija (tajne, §6)
 

@@ -61,6 +61,15 @@ export const PROBLEM_REPORT_PARAMETERS = Object.freeze([
   "syncState",
 ] as const satisfies readonly (keyof ProblemReport)[]);
 
+/**
+ * ARH-S9b: one key per press of the button; a repeated request answers with the first reference and
+ * writes nothing more. Each of the two routes has its own keys.
+ */
+export type ProblemReportKey = {
+  readonly route: "support.problem-report.post" | "support.problem-reports.post";
+  readonly value: string;
+};
+
 /** The port the problem report service submits through. */
 export type ProblemReportStore = {
   /**
@@ -68,7 +77,12 @@ export type ProblemReportStore = {
    * the reporter (identity.submit_course_problem_report); a course outside the
    * reporter's reach is PROBLEM_REPORT_INVALID, like any value outside its class.
    */
-  submit(token: string, report: ProblemReport, courseId?: string): Promise<Result<string>>;
+  submit(
+    token: string,
+    report: ProblemReport,
+    courseId?: string,
+    key?: ProblemReportKey,
+  ): Promise<Result<string>>;
 };
 
 // Spelled out in full, as in Ductus, so a search for "identity.<name>(" finds it.
@@ -76,6 +90,10 @@ const SUBMIT_SQL =
   "SELECT identity.submit_problem_report($1, $2, $3, $4, $5, $6::integer, $7) AS reference";
 const SUBMIT_COURSE_SQL =
   "SELECT identity.submit_course_problem_report($1::uuid, $2, $3, $4, $5, $6::integer, $7) AS reference";
+const SUBMIT_SUPPORT_WITH_KEY_SQL =
+  "SELECT identity.submit_support_problem_report_with_key($1::uuid, $2, $3, $4, $5, $6, $7::integer, $8) AS reference";
+const SUBMIT_WITH_KEY_SQL =
+  "SELECT identity.submit_problem_report_with_key($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8::integer, $9) AS reference";
 const API_VERSION_SQL =
   "SELECT pg_catalog.set_config('app.problem_report_api_version', $1, true) AS api_version";
 /** A bare release (the CHECK of identity.problem_report.api_version). */
@@ -84,6 +102,10 @@ const REFERENCE = /^PR-[0-9A-F]{10}$/;
 const KNOWN: ReadonlyMap<unknown, AppError> = new Map([
   ["ZD401", PROBLEM_REPORT_UNAUTHENTICATED],
   ["ZD422", PROBLEM_REPORT_INVALID],
+  // Only the request key: with other content, or of a report deleted since. The routes declare
+  // neither 409 nor 404, and sending the same request again would not help.
+  ["ZD409", PROBLEM_REPORT_INVALID],
+  ["ZD404", PROBLEM_REPORT_INVALID],
   ["ZD429", PROBLEM_REPORT_TOO_MANY],
 ]);
 const fail = (e: AppError): { ok: false; error: AppError } => ({ ok: false, error: e });
@@ -107,6 +129,22 @@ function referenceOf(result: unknown): string | null {
   return typeof reference === "string" && REFERENCE.test(reference) ? reference : null;
 }
 
+/** The call for a report: with a key, the one of the route the key belongs to. */
+function callOf(
+  values: readonly unknown[],
+  courseId: string | undefined,
+  key: ProblemReportKey | undefined,
+): [string, unknown[]] {
+  if (key?.route === "support.problem-report.post") {
+    return [SUBMIT_SUPPORT_WITH_KEY_SQL, [key.value, ...values]];
+  }
+  if (key !== undefined) return [SUBMIT_WITH_KEY_SQL, [key.value, courseId ?? null, ...values]];
+  // The course call takes the course in place of the category, which is "course".
+  return courseId === undefined
+    ? [SUBMIT_SQL, [...values]]
+    : [SUBMIT_COURSE_SQL, [courseId, ...values.slice(1)]];
+}
+
 /**
  * The problem report port over a withActor; it never throws. `apiVersion` is
  * the server's API version (contracts API_VERSION), stored with each report;
@@ -119,15 +157,11 @@ export function createProblemReportStore(
 ): ProblemReportStore {
   if (!API_VERSION.test(apiVersion)) throw new TypeError("apiVersion must be a bare release");
   return {
-    async submit(token, report, courseId) {
+    async submit(token, report, courseId, key) {
       let result: unknown;
       try {
         const values = PROBLEM_REPORT_PARAMETERS.map((key) => report[key]);
-        // The course call takes the course in place of the category, which is "course".
-        const [sql, parameters] =
-          courseId === undefined
-            ? [SUBMIT_SQL, values]
-            : [SUBMIT_COURSE_SQL, [courseId, ...values.slice(1)]];
+        const [sql, parameters] = callOf(values, courseId, key);
         result = await withActor(token, async (tx) => {
           await tx.query(API_VERSION_SQL, [apiVersion]);
           return tx.query<{ reference: unknown }>(sql, parameters);
