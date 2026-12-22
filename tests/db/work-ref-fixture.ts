@@ -127,26 +127,17 @@ export function removeWorld(admin: pg.Pool, world: World, scenes: readonly Scene
       "DELETE FROM institution.assignment_version WHERE assignment_id = ANY ($1::uuid[])",
       [scenes.map(({ assignment }) => assignment)],
     );
-    for (const table of [
-      "collaboration.anonymous_work_label",
-      "collaboration.anonymous_grading_key",
-      "collaboration.anonymous_grading_event",
-      "collaboration.work_message",
-      "audit.access_log",
-      "evidence.submission",
-      "evidence.submission_request",
-      "evidence.document_revision",
-      "evidence.document",
-      "evidence.project",
-      "institution.notice_acknowledgment",
-      "institution.assignment",
-      "institution.course_member",
-      "institution.course",
-      "institution.institution_role",
-      "identity.session",
-      "identity.user_account",
-    ]) {
-      await client.query(`DELETE FROM ${table} WHERE institution_id = $1`, [institution]);
+    // The catalogue, not a list by hand: a request through the server also writes rows of logs and
+    // quotas, and a later file of the same database counts them.
+    const { rows: tables } = await client.query<{ name: string }>(
+      `SELECT c.oid::regclass::text AS name
+       FROM pg_catalog.pg_class c
+       JOIN pg_catalog.pg_attribute a ON a.attrelid = c.oid
+       WHERE a.attname = 'institution_id' AND NOT a.attisdropped
+         AND c.relkind IN ('r', 'p') AND NOT c.relispartition AND c.relpersistence = 'p'`,
+    );
+    for (const { name } of tables) {
+      await client.query(`DELETE FROM ${name} WHERE institution_id = $1`, [institution]);
     }
     await client.query("DELETE FROM identity.institution WHERE id = $1", [institution]);
   });
