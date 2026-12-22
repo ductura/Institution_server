@@ -6,12 +6,19 @@
 // id is the same 404 (C-23); a query is 422; an answer outside the contract, or a throw, is 503
 // and the throw is reported. SRV-LEKTA-VEZA: font, size, spacing and facultyRules come from the
 // rules package of the institution's Lekta profile, read after the word range.
+// ARH-E5: the v2 route is the same answer with the citation style the database
+// resolves for the caller's work; the first route keeps the style of the template.
 import { Value } from "@sinclair/typebox/value";
 
-import { studentAssignmentFormatRulesGet, type FormatRules } from "../../contracts/index.ts";
+import {
+  studentAssignmentFormatRulesGet,
+  studentAssignmentFormatRulesV2Get,
+  type FormatRules,
+} from "../../contracts/index.ts";
 import {
   createAssignmentTemplate,
   createMySubmissionStateReader,
+  readAssignmentCitationStyle,
   readFacultyFormat,
   type AssignmentTemplate,
   type FacultyFormat,
@@ -96,6 +103,10 @@ export async function readFormatRules(
   };
 }
 
+type AnswerV2 =
+  | { status: 200; body: Omit<FormatRules, "citationStyle"> & { citationStyle: string } }
+  | Exclude<Answer, { status: 200 }>;
+
 const PROBLEM = {
   401: "unauthorized",
   404: "not_found",
@@ -112,10 +123,23 @@ export function createFormatRulesRoutesFor(
   const template = createAssignmentTemplate(main.withActor);
   const faculty: FacultyFormatReader = (token, id) =>
     readFacultyFormat(main.withActor, token, id, packageOf);
-  const contract = studentAssignmentFormatRulesGet;
-  const success = contract.responses[0];
-  return [
-    {
+  const rulesOf = (token: string, assignmentId: string) =>
+    readFormatRules(requirements, template, token, assignmentId, faculty);
+  const rulesV2Of = async (token: string, assignmentId: string): Promise<AnswerV2> => {
+    const answer = await rulesOf(token, assignmentId);
+    if (answer.status !== 200) return answer;
+    // Read only after the word range has shown a student of the course (C-23).
+    const style = await readAssignmentCitationStyle(main.withActor, token, assignmentId);
+    if (style.status === "unauthenticated") return { status: 401 };
+    if (style.status === "not_found") return { status: 404 };
+    return { status: 200, body: { ...answer.body, citationStyle: style.citationStyle } };
+  };
+  const route = (
+    contract: typeof studentAssignmentFormatRulesGet | typeof studentAssignmentFormatRulesV2Get,
+    read: (token: string, assignmentId: string) => Promise<AnswerV2>,
+  ): Route => {
+    const success = contract.responses[0];
+    return {
       contract,
       async handle(request, response, params) {
         const token = liveSessionTokenFromCookie(request.headers.cookie);
@@ -128,13 +152,7 @@ export function createFormatRulesRoutesFor(
         const sent = params?.assignmentId ?? "";
         if (!UUID.test(sent)) return sendProblem(response, 404, "not_found");
         try {
-          const answer = await readFormatRules(
-            requirements,
-            template,
-            token,
-            sent.toLowerCase(),
-            faculty,
-          );
+          const answer = await read(token, sent.toLowerCase());
           if (answer.status !== 200) {
             return sendProblem(response, answer.status, PROBLEM[answer.status]);
           }
@@ -150,6 +168,10 @@ export function createFormatRulesRoutesFor(
         }
         return sendProblem(response, 503, "unavailable");
       },
-    },
+    };
+  };
+  return [
+    route(studentAssignmentFormatRulesGet, rulesOf),
+    route(studentAssignmentFormatRulesV2Get, rulesV2Of),
   ];
 }

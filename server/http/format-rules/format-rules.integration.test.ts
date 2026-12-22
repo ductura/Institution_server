@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { LektaPackage, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
@@ -35,6 +35,8 @@ type Answer = {
   packageOf?: (profileId: string | null) => LektaPackage | null;
   /** institution.work_rules_choice_of rows (SRV-PRAVILA-FAKULTETA); unit by default. */
   choice?: object[] | Error;
+  /** app.my_citation_style rows (ARH-E5); only the second version of the route reads them. */
+  style?: object[] | Error;
 };
 
 /** The word range comes from app.my_assignment_requirements, the skeleton from the template. */
@@ -43,15 +45,17 @@ async function serve(answer: Answer) {
   const query = vi.fn(async (sql: string) => {
     const rows = sql.includes("my_assignment_requirements")
       ? answer.requirements
-      : sql.includes("assignment_institution_config")
-        ? []
-        : sql.includes("work_rules_choice_of")
-          ? (answer.choice ?? [{ mode: "unit", profileId: null }])
-          : sql.includes("student_workspace")
-            ? [{}]
-            : sql.includes("read_institution_values")
-              ? (answer.settings ?? [])
-              : answer.template;
+      : sql.includes("app.my_citation_style")
+        ? (answer.style ?? new Error("the first version never reads the style"))
+        : sql.includes("assignment_institution_config")
+          ? []
+          : sql.includes("work_rules_choice_of")
+            ? (answer.choice ?? [{ mode: "unit", profileId: null }])
+            : sql.includes("student_workspace")
+              ? [{}]
+              : sql.includes("read_institution_values")
+                ? (answer.settings ?? [])
+                : answer.template;
     if (rows instanceof Error) throw rows;
     return rows;
   });
@@ -346,4 +350,60 @@ it("refuses a query before the database, and needs a session", async () => {
 it("reads an upper-case id as its lower-case form", async () => {
   const { send } = await serve({ requirements: RANGE, template: [] });
   expect((await send(`/student/assignments/${ID.toUpperCase()}/format-rules`)).status).toBe(200);
+});
+
+// ARH-E5: the second version gives the same rules with the style that holds for the work.
+describe("GET …/format-rules/v2", () => {
+  const SECOND = `${PATH}/v2`;
+  const readsStyle = (query: { mock: { calls: string[][] } }) =>
+    query.mock.calls.some(([sql]) => sql!.includes("app.my_citation_style"));
+
+  it.each(["fpzg", "apa", "chicago", "ieee", "vancouver", "fusnote"])(
+    "gives %s as the database resolves it, and the rest as the first version does",
+    async (style) => {
+      const { send } = await serve({
+        requirements: RANGE,
+        template: [FROZEN_ROW],
+        style: [{ style }],
+      });
+      const [first, second] = [await send(PATH), await send(SECOND)];
+      expect([first.status, second.status]).toEqual([200, 200]);
+      const body = (await first.json()) as { citationStyle: string };
+      expect(body.citationStyle).toBe("fpzg");
+      expect(await second.json()).toEqual({ ...body, citationStyle: style });
+    },
+  );
+
+  it("answers a foreign assignment as 404 and never reads its style", async () => {
+    const { send, query } = await serve({
+      requirements: NOT_ENROLLED,
+      template: [],
+      style: [{ style: "apa" }],
+    });
+    const response = await send(SECOND);
+    expect(response.status).toBe(404);
+    expect(await response.text()).not.toContain("apa");
+    expect(readsStyle(query)).toBe(false);
+  });
+
+  it.each([
+    ["no session in the database", failure("ZD401"), 401],
+    ["a refused relation", failure("ZD403"), 404],
+    ["a failing read", new Error("secret detail"), 503],
+    ["no style", [{ style: null }], 503],
+    ["a style outside the list", [{ style: "secret detail" }], 503],
+  ])("maps %s", async (_name, style, status) => {
+    const { send } = await serve({ requirements: RANGE, template: [], style });
+    const response = await send(SECOND);
+    expect(response.status).toBe(status);
+    expect(await response.text()).not.toContain("secret detail");
+  });
+
+  it("refuses a query, a malformed id and a missing session before the database", async () => {
+    const { send, query } = await serve({ requirements: RANGE, template: [] });
+    expect((await send(`${SECOND}?x=1`)).status).toBe(422);
+    expect((await send("/student/assignments/nije-uuid/format-rules/v2")).status).toBe(404);
+    expect((await send(SECOND, {})).status).toBe(401);
+    expect(query).not.toHaveBeenCalled();
+  });
 });
