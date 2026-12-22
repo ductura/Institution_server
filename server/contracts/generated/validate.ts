@@ -6450,6 +6450,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   })(),
   "teacher.assessment-publication.post:body": (() => {
   const local0 = /^[a-z0-9][a-z0-9_-]{0,31}$/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -6460,7 +6461,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['selectedLevels'].length <= 12 &&
       ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['criterionId'] === 'string') && local0.test(value['criterionId']) && (((value['level'] === 0)) || ((value['level'] === 1)) || ((value['level'] === 2))) && Object.getOwnPropertyNames(value).length === 2))) { return false }; return true; })(value['selectedLevels']) &&
       (((typeof value['feedback'] === 'string') && value['feedback'].length <= 2000 && value['feedback'].length >= 1) || ((value['feedback'] === null))) &&
-      Object.getOwnPropertyNames(value).length === 3
+      (value['expectedSubmissionId'] !== undefined ? ((((typeof value['expectedSubmissionId'] === 'string') && local1.test(value['expectedSubmissionId'])) || ((value['expectedSubmissionId'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['rubricVersion', 'selectedLevels', 'feedback', 'expectedSubmissionId'].includes(key))
     )
   }
   })(),
@@ -6477,6 +6479,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   })(),
   "teacher.assessment-publications.post:body": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -6487,7 +6490,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['works'].length <= 50 &&
       value['works'].length >= 1 &&
       ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['documentId'] === 'string') && local0.test(value['documentId']) && (((typeof value['feedback'] === 'string') && value['feedback'].length <= 2000 && value['feedback'].length >= 1) || ((value['feedback'] === null))) && Object.getOwnPropertyNames(value).length === 2))) { return false }; return true; })(value['works']) &&
-      Object.getOwnPropertyNames(value).length === 2
+      (value['expectedSubmissionIds'] !== undefined ? (Array.isArray(value['expectedSubmissionIds']) && value['expectedSubmissionIds'].length <= 50 && value['expectedSubmissionIds'].length >= 1 && ((array: unknown[]) => { for(const value of array) if(!(((((typeof value === 'string') && local1.test(value)) || ((value === null)))))) { return false }; return true; })(value['expectedSubmissionIds'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['rubricVersion', 'works', 'expectedSubmissionIds'].includes(key))
     )
   }
   })(),
@@ -6857,6 +6861,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   "teacher.comments-publish.post:body": (() => {
   const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   const local1 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -6866,7 +6871,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['documentIds'].length <= 200 &&
       value['documentIds'].length >= 1 &&
       ((array: unknown[]) => { for(const value of array) if(!(((typeof value === 'string') && local1.test(value)))) { return false }; return true; })(value['documentIds']) &&
-      Object.getOwnPropertyNames(value).length === 2
+      (value['expectedSubmissionIds'] !== undefined ? (Array.isArray(value['expectedSubmissionIds']) && value['expectedSubmissionIds'].length <= 200 && value['expectedSubmissionIds'].length >= 1 && ((array: unknown[]) => { for(const value of array) if(!(((((typeof value === 'string') && local2.test(value)) || ((value === null)))))) { return false }; return true; })(value['expectedSubmissionIds'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['requestKey', 'documentIds', 'expectedSubmissionIds'].includes(key))
     )
   }
   })(),
@@ -7565,18 +7571,21 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   }
   })(),
   "teacher.defence.post:body": (() => {
-  const local0 = /^(?=[\s\S]*\S)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,2000}(?![\s\S])/;
-  const local1 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/;
-  const local2 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,500}(?![\s\S])/;
-  const local3 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){0,64}(?![\s\S])/;
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const local1 = /^(?=[\s\S]*\S)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,2000}(?![\s\S])/;
+  const local2 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/;
+  const local3 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,500}(?![\s\S])/;
   const local4 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){0,64}(?![\s\S])/;
-  const local5 = /^(?=[\s\S]*\S)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,2000}(?![\s\S])/;
-  const local6 = /^(?=[\s\S]*\S)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,2000}(?![\s\S])/;
+  const local5 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){0,64}(?![\s\S])/;
+  const local6 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   const local7 = /^(?=[\s\S]*\S)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,2000}(?![\s\S])/;
+  const local8 = /^(?=[\s\S]*\S)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,2000}(?![\s\S])/;
+  const local9 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const local10 = /^(?=[\s\S]*\S)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,2000}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
       const nestedClaim = (typeof value === 'object' && value !== null ? value['claim'] : undefined) as Record<string, unknown>;
     return (
-      (((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['action'] === 'open') && (typeof value['round'] === 'number' && Number.isInteger(value['round'])) && value['round'] <= 10 && value['round'] >= 1 && (typeof value['after'] === 'number' && Number.isInteger(value['after'])) && value['after'] <= 29 && value['after'] >= 0 && (typeof value['question'] === 'string') && local0.test(value['question']) && (typeof value['claim'] === 'object' && value['claim'] !== null && !Array.isArray(value['claim'])) && (typeof nestedClaim['nodeId'] === 'string') && local1.test(nestedClaim['nodeId']) && (typeof nestedClaim['quote'] === 'string') && local2.test(nestedClaim['quote']) && (typeof nestedClaim['prefix'] === 'string') && local3.test(nestedClaim['prefix']) && (typeof nestedClaim['suffix'] === 'string') && local4.test(nestedClaim['suffix']) && (typeof nestedClaim['startHint'] === 'number' && Number.isInteger(nestedClaim['startHint'])) && nestedClaim['startHint'] <= 1000000 && nestedClaim['startHint'] >= 0 && (typeof nestedClaim['endHint'] === 'number' && Number.isInteger(nestedClaim['endHint'])) && nestedClaim['endHint'] <= 1000000 && nestedClaim['endHint'] >= 0 && Object.getOwnPropertyNames(value['claim']).length === 6 && Object.getOwnPropertyNames(value).length === 5) || ((typeof value === 'object' && value !== null && !Array.isArray(value)) && (((value['action'] === 'follow_up')) || ((value['action'] === 'counter'))) && (typeof value['round'] === 'number' && Number.isInteger(value['round'])) && value['round'] <= 10 && value['round'] >= 1 && (typeof value['after'] === 'number' && Number.isInteger(value['after'])) && value['after'] <= 29 && value['after'] >= 0 && (typeof value['question'] === 'string') && local5.test(value['question']) && (((typeof value['feedback'] === 'string') && local6.test(value['feedback'])) || ((value['feedback'] === null))) && Object.getOwnPropertyNames(value).length === 5) || ((typeof value === 'object' && value !== null && !Array.isArray(value)) && (((value['action'] === 'conclude')) || ((value['action'] === 'stop'))) && (typeof value['round'] === 'number' && Number.isInteger(value['round'])) && value['round'] <= 10 && value['round'] >= 1 && (typeof value['after'] === 'number' && Number.isInteger(value['after'])) && value['after'] <= 29 && value['after'] >= 0 && (((typeof value['feedback'] === 'string') && local7.test(value['feedback'])) || ((value['feedback'] === null))) && Object.getOwnPropertyNames(value).length === 4))
+      (((typeof value === 'object' && value !== null && !Array.isArray(value)) && (value['action'] === 'open') && (typeof value['round'] === 'number' && Number.isInteger(value['round'])) && value['round'] <= 10 && value['round'] >= 1 && (typeof value['after'] === 'number' && Number.isInteger(value['after'])) && value['after'] <= 29 && value['after'] >= 0 && (value['expectedSubmissionId'] !== undefined ? ((((typeof value['expectedSubmissionId'] === 'string') && local0.test(value['expectedSubmissionId'])) || ((value['expectedSubmissionId'] === null)))) : true) && (typeof value['question'] === 'string') && local1.test(value['question']) && (typeof value['claim'] === 'object' && value['claim'] !== null && !Array.isArray(value['claim'])) && (typeof nestedClaim['nodeId'] === 'string') && local2.test(nestedClaim['nodeId']) && (typeof nestedClaim['quote'] === 'string') && local3.test(nestedClaim['quote']) && (typeof nestedClaim['prefix'] === 'string') && local4.test(nestedClaim['prefix']) && (typeof nestedClaim['suffix'] === 'string') && local5.test(nestedClaim['suffix']) && (typeof nestedClaim['startHint'] === 'number' && Number.isInteger(nestedClaim['startHint'])) && nestedClaim['startHint'] <= 1000000 && nestedClaim['startHint'] >= 0 && (typeof nestedClaim['endHint'] === 'number' && Number.isInteger(nestedClaim['endHint'])) && nestedClaim['endHint'] <= 1000000 && nestedClaim['endHint'] >= 0 && Object.getOwnPropertyNames(value['claim']).length === 6 && Object.getOwnPropertyNames(value).every(key => ['action', 'round', 'after', 'expectedSubmissionId', 'question', 'claim'].includes(key))) || ((typeof value === 'object' && value !== null && !Array.isArray(value)) && (((value['action'] === 'follow_up')) || ((value['action'] === 'counter'))) && (typeof value['round'] === 'number' && Number.isInteger(value['round'])) && value['round'] <= 10 && value['round'] >= 1 && (typeof value['after'] === 'number' && Number.isInteger(value['after'])) && value['after'] <= 29 && value['after'] >= 0 && (value['expectedSubmissionId'] !== undefined ? ((((typeof value['expectedSubmissionId'] === 'string') && local6.test(value['expectedSubmissionId'])) || ((value['expectedSubmissionId'] === null)))) : true) && (typeof value['question'] === 'string') && local7.test(value['question']) && (((typeof value['feedback'] === 'string') && local8.test(value['feedback'])) || ((value['feedback'] === null))) && Object.getOwnPropertyNames(value).every(key => ['action', 'round', 'after', 'expectedSubmissionId', 'question', 'feedback'].includes(key))) || ((typeof value === 'object' && value !== null && !Array.isArray(value)) && (((value['action'] === 'conclude')) || ((value['action'] === 'stop'))) && (typeof value['round'] === 'number' && Number.isInteger(value['round'])) && value['round'] <= 10 && value['round'] >= 1 && (typeof value['after'] === 'number' && Number.isInteger(value['after'])) && value['after'] <= 29 && value['after'] >= 0 && (value['expectedSubmissionId'] !== undefined ? ((((typeof value['expectedSubmissionId'] === 'string') && local9.test(value['expectedSubmissionId'])) || ((value['expectedSubmissionId'] === null)))) : true) && (((typeof value['feedback'] === 'string') && local10.test(value['feedback'])) || ((value['feedback'] === null))) && Object.getOwnPropertyNames(value).every(key => ['action', 'round', 'after', 'expectedSubmissionId', 'feedback'].includes(key))))
     )
   }
   })(),
@@ -7604,6 +7613,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   })(),
   "teacher.exercise-rubric-publication.put:body": (() => {
   const local0 = /^[a-z0-9][a-z0-9_-]{0,31}$/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -7614,7 +7624,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['selectedLevels'].length <= 12 &&
       ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['criterionId'] === 'string') && local0.test(value['criterionId']) && (((value['level'] === 0)) || ((value['level'] === 1)) || ((value['level'] === 2))) && Object.getOwnPropertyNames(value).length === 2))) { return false }; return true; })(value['selectedLevels']) &&
       (((typeof value['feedback'] === 'string') && value['feedback'].length <= 2000 && value['feedback'].length >= 1) || ((value['feedback'] === null))) &&
-      Object.getOwnPropertyNames(value).length === 3
+      (value['expectedSubmissionId'] !== undefined ? ((((typeof value['expectedSubmissionId'] === 'string') && local1.test(value['expectedSubmissionId'])) || ((value['expectedSubmissionId'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['rubricVersion', 'selectedLevels', 'feedback', 'expectedSubmissionId'].includes(key))
     )
   }
   })(),
@@ -8828,14 +8839,18 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
-  "teacher.work-conclusion-draft.put:body": (function check(value: Record<string, unknown>): boolean {
+  "teacher.work-conclusion-draft.put:body": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (((typeof value['text'] === 'string') && value['text'].length <= 8000 && value['text'].length >= 1) || ((value['text'] === null))) &&
       (((typeof value['rev'] === 'number' && Number.isInteger(value['rev'])) && value['rev'] <= 9007199254740991 && value['rev'] >= 0) || ((value['rev'] === null))) &&
-      Object.getOwnPropertyNames(value).length === 2
+      (value['expectedSubmissionId'] !== undefined ? ((((typeof value['expectedSubmissionId'] === 'string') && local0.test(value['expectedSubmissionId'])) || ((value['expectedSubmissionId'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['text', 'rev', 'expectedSubmissionId'].includes(key))
     )
-  }),
+  }
+  })(),
   "teacher.work-conclusion-export.get:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
@@ -8844,6 +8859,28 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['documentId'] === 'string') &&
       local0.test(value['documentId']) &&
       Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "teacher.work-conclusion-for-submission.put:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "teacher.work-conclusion-for-submission.put:body": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((typeof value['text'] === 'string') && value['text'].length <= 8000 && value['text'].length >= 1) || ((value['text'] === null))) &&
+      (((typeof value['expectedSubmissionId'] === 'string') && local0.test(value['expectedSubmissionId'])) || ((value['expectedSubmissionId'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 2
     )
   }
   })(),
@@ -8858,15 +8895,40 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
-  "teacher.work-conclusion-packages.post:body": (function check(value: Record<string, unknown>): boolean {
+  "teacher.work-conclusion-packages.post:body": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['rev'] === 'number' && Number.isInteger(value['rev'])) &&
       value['rev'] <= 9007199254740991 &&
       value['rev'] >= 0 &&
+      (value['expectedSubmissionId'] !== undefined ? ((((typeof value['expectedSubmissionId'] === 'string') && local0.test(value['expectedSubmissionId'])) || ((value['expectedSubmissionId'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['rev', 'expectedSubmissionId'].includes(key))
+    )
+  }
+  })(),
+  "teacher.work-conclusion-publish-for-submission.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
       Object.getOwnPropertyNames(value).length === 1
     )
-  }),
+  }
+  })(),
+  "teacher.work-conclusion-publish-for-submission.post:body": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((typeof value['expectedSubmissionId'] === 'string') && local0.test(value['expectedSubmissionId'])) || ((value['expectedSubmissionId'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
   "teacher.work-conclusion-publish.post:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {
@@ -8954,7 +9016,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['publish'] === 'boolean') &&
       (value['points'] !== undefined ? ((((typeof value['points'] === 'object' && value['points'] !== null && !Array.isArray(value['points'])) && Number.isFinite(nestedPoints['value']) && Number.isFinite(nestedPoints['max']) && Object.getOwnPropertyNames(value['points']).length === 2) || ((value['points'] === null)))) : true) &&
       (value['expectedSubmissionId'] !== undefined ? ((typeof value['expectedSubmissionId'] === 'string') && local0.test(value['expectedSubmissionId'])) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['grade', 'reason', 'publish', 'points', 'expectedSubmissionId'].includes(key))
+      (value['expectedNoSubmission'] !== undefined ? ((value['expectedNoSubmission'] === true)) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['grade', 'reason', 'publish', 'points', 'expectedSubmissionId', 'expectedNoSubmission'].includes(key))
     )
   }
   })(),
@@ -8983,6 +9046,33 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "teacher.work-rubric-examples-for-submission.put:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local1 = /^[a-z0-9][a-z0-9_-]{0,31}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (typeof value['criterionId'] === 'string') &&
+      local1.test(value['criterionId']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "teacher.work-rubric-examples-for-submission.put:body": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Array.isArray(value['examples']) &&
+      value['examples'].length <= 8 &&
+      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (((value['kind'] === 'good')) || ((value['kind'] === 'problem'))) && (typeof value['title'] === 'string') && value['title'].length <= 100 && value['title'].length >= 1 && (typeof value['text'] === 'string') && value['text'].length <= 1600 && value['text'].length >= 1 && (typeof value['why'] === 'string') && value['why'].length <= 1200 && value['why'].length >= 1 && Object.getOwnPropertyNames(value).length === 4))) { return false }; return true; })(value['examples']) &&
+      (((typeof value['expectedSubmissionId'] === 'string') && local0.test(value['expectedSubmissionId'])) || ((value['expectedSubmissionId'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
   "teacher.work-rubric-examples.put:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   const local1 = /^[a-z0-9][a-z0-9_-]{0,31}$/;
@@ -9004,6 +9094,27 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['examples'].length <= 8 &&
       ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (((value['kind'] === 'good')) || ((value['kind'] === 'problem'))) && (typeof value['title'] === 'string') && value['title'].length <= 100 && value['title'].length >= 1 && (typeof value['text'] === 'string') && value['text'].length <= 1600 && value['text'].length >= 1 && (typeof value['why'] === 'string') && value['why'].length <= 1200 && value['why'].length >= 1 && Object.getOwnPropertyNames(value).length === 4))) { return false }; return true; })(value['examples']) &&
       Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "teacher.work-rubric-mark-for-draft.put:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (typeof value['criterionId'] === 'string') &&
+      value['criterionId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "teacher.work-rubric-mark-for-draft.put:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['level'] === 0)) || ((value['level'] === 1)) || ((value['level'] === 2)) || ((value['level'] === null))) &&
+      (((typeof value['note'] === 'string') && value['note'].length <= 2000 && value['note'].length >= 1) || ((value['note'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 2
     )
   }),
   "teacher.work-rubric-mark-for-submission.put:params": (() => {
@@ -9053,6 +9164,34 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length === 2
     )
   }),
+  "teacher.work-rubric-passages-for-submission.put:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local1 = /^[a-z0-9][a-z0-9_-]{0,31}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (typeof value['criterionId'] === 'string') &&
+      local1.test(value['criterionId']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "teacher.work-rubric-passages-for-submission.put:body": (() => {
+  const local0 = /^[A-Za-z0-9_.:-]{1,128}$/;
+  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Array.isArray(value['passages']) &&
+      value['passages'].length <= 20 &&
+      ((array: unknown[]) => { for(const value of array) if(!(((typeof value === 'string') && local0.test(value)))) { return false }; return true; })(value['passages']) &&
+      (((typeof value['expectedSubmissionId'] === 'string') && local1.test(value['expectedSubmissionId'])) || ((value['expectedSubmissionId'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
   "teacher.work-rubric-passages.put:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   const local1 = /^[a-z0-9][a-z0-9_-]{0,31}$/;
@@ -9213,6 +9352,31 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['documentId'] === 'string') &&
       local0.test(value['documentId']) &&
       Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "teacher.working-criterion-for-submission.put:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      (typeof value['criterionId'] === 'string') &&
+      value['criterionId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "teacher.working-criterion-for-submission.put:body": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['assessment'] === 0)) || ((value['assessment'] === 1)) || ((value['assessment'] === 2)) || ((value['assessment'] === null))) &&
+      (((typeof value['note'] === 'string') && value['note'].length <= 2000 && value['note'].length >= 1) || ((value['note'] === null))) &&
+      (((typeof value['expectedSubmissionId'] === 'string') && local0.test(value['expectedSubmissionId'])) || ((value['expectedSubmissionId'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 3
     )
   }
   })(),
@@ -10967,7 +11131,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (value['message'] !== undefined ? ((typeof value['message'] === 'string') && value['message'].length <= 1000 && value['message'].length >= 1) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['message'].includes(key))
+      (value['expectedSubmittedRevisionId'] !== undefined ? ((typeof value['expectedSubmittedRevisionId'] === 'number' && Number.isInteger(value['expectedSubmittedRevisionId'])) && value['expectedSubmittedRevisionId'] <= 9007199254740991 && value['expectedSubmittedRevisionId'] >= 0) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['message', 'expectedSubmittedRevisionId'].includes(key))
     )
   }),
   "work.milestones.delete:params": (() => {
@@ -11068,7 +11233,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['comment'].length <= 2000 &&
       value['comment'].length >= 1 &&
       (value['revisionDueAt'] !== undefined ? ((typeof value['revisionDueAt'] === 'string') && local0.test(value['revisionDueAt'])) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['comment', 'revisionDueAt'].includes(key))
+      (value['expectedSubmittedRevisionId'] !== undefined ? ((typeof value['expectedSubmittedRevisionId'] === 'number' && Number.isInteger(value['expectedSubmittedRevisionId'])) && value['expectedSubmittedRevisionId'] <= 9007199254740991 && value['expectedSubmittedRevisionId'] >= 0) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['comment', 'revisionDueAt', 'expectedSubmittedRevisionId'].includes(key))
     )
   }
   })(),
@@ -11520,6 +11686,26 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "work.review-second.post:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.review-second.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['reviewedRevision'] === 'number' && Number.isInteger(value['reviewedRevision'])) &&
+      value['reviewedRevision'] <= 9007199254740991 &&
+      value['reviewedRevision'] >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "work.review.post:params": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {

@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11410);
+SELECT plan(11439);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -2007,6 +2007,26 @@ SELECT is_empty(
 SELECT is(pg_temp.ask(c.actor,
     'SELECT (count(*) > 0)::text FROM app.institution_access_list()'), c.result,
   format('PRISTUP-POPIS-SRV: %s reads the access list: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', 'true'), ('lea', 'true'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('dora', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+-- ADM-KOR-1-SRV: the users of the institution. Only the web role executes it;
+-- a confirmed administrator reads the own institution's people (more than none
+-- here), any other account ZD403, no session ZD401. Rows, states, pages, the
+-- network engineer and the operator are in 433-institution-users.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute app.institution_users'
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     WHERE has_function_privilege(r.rolname, 'app.institution_users(integer, text, text)', 'EXECUTE') $$,
+  'ADM-KOR-1-SRV: only ductus_app and the owner execute the list of users'
+);
+SELECT is(pg_temp.ask(c.actor,
+    'SELECT (count(user_id) > 0)::text FROM app.institution_users(1, NULL, NULL)'), c.result,
+  format('ADM-KOR-1-SRV: %s reads the users of the institution: %s', c.actor, c.result))
 FROM (VALUES
   ('iva', 'true'), ('lea', 'true'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
   ('dora', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
@@ -4191,6 +4211,10 @@ FROM (VALUES
 -- another institution is the same as none (ZD404). Only a member reads, writes and marks a
 -- conversation; anyone else, the administrator included, is ZD404. The rest is in
 -- 353-conversation-messages.sql.
+-- Marko (in no course with Nina) takes messages from the whole institution: the default,
+-- courses_and_mentors, would refuse Nina (405-conversation-allow-from.sql); removed below.
+INSERT INTO settings.value (level, institution_id, user_id, key, value)
+VALUES ('personal', pg_temp.id('fak_a'), pg_temp.id('marko'), 'messages.allow_from', '"institution"');
 INSERT INTO ref SELECT 'conv1', pg_temp.ask('ana', format(
   $q$ SELECT conversation_id::text FROM institution.start_conversation(ARRAY[%L]::uuid[], NULL, 'Izmišljena poruka.') $q$,
   pg_temp.id('vesna')));
@@ -4204,6 +4228,8 @@ FROM (VALUES
   ('lea', 'petra', 'ok'), ('ana', 'petra', 'ZD404'), ('tomo', 'iva', 'ZD404'), ('lea', 'iva', 'ZD404'),
   ('anon', 'ana', 'ZD401'), ('ana', 'ana', 'ZD422')
 ) AS c (actor, other, result);
+DELETE FROM settings.value
+ WHERE key = 'messages.allow_from' AND level = 'personal' AND user_id = pg_temp.id('marko');
 SELECT is(
   (SELECT CASE WHEN a ~ '^[0-9a-f-]{36}$' THEN 'ok' ELSE split_part(a, ':', 1) END FROM pg_temp.ask(c.actor,
     $q$ SELECT institution.post_conversation_message({conv1}, 'Izmišljen odgovor.')::text $q$) a),
@@ -5172,6 +5198,32 @@ SELECT ok((SELECT prosecdef AND proowner = 'ductus_identity'::regrole AND provol
            FROM pg_proc WHERE oid = 'settings.read_institution_values()'::regprocedure),
           'SRV-7E: settings RPC is a confined STABLE definer');
 
+-- ARH-SRV-10: every live session reads messages.allow_from of its own institution, whatever the
+-- role, and nothing without a session.
+SELECT is(pg_temp.ask(m.actor, $$ SELECT coalesce(settings.read_institution_allow_from(), 'null') $$),
+          m.expected, format('ARH-SRV-10: no stored allow_from, %s', m.actor))
+FROM (VALUES ('iva', 'null'), ('ana', 'null'), ('closed', 'ZD401: not authenticated'),
+             ('anon', 'ZD401: not authenticated')) AS m(actor, expected);
+INSERT INTO settings.value (level, institution_id, key, value, bound) VALUES
+  ('institution', pg_temp.id('fak_a'), 'messages.allow_from', '"institution"', '{"locked": true}');
+SELECT is(pg_temp.ask(m.actor, $$ SELECT coalesce(settings.read_institution_allow_from(), 'null') $$),
+          m.expected, format('ARH-SRV-10: allow_from stored by fak-a alone, %s', m.actor))
+FROM (VALUES ('iva', 'institution'), ('ana', 'institution'), ('vesna', 'institution'),
+             ('nina', 'institution'), ('boris', 'institution'), ('lea', 'null'), ('tomo', 'null'),
+             ('closed', 'ZD401: not authenticated'), ('expired', 'ZD401: not authenticated'),
+             ('unknown', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')) AS m(actor, expected);
+-- A value that is not one of the three does not count, so it is not shown either.
+UPDATE settings.value SET value = '"everyone"'
+ WHERE level = 'institution' AND institution_id = pg_temp.id('fak_a') AND key = 'messages.allow_from';
+SELECT is(pg_temp.ask('ana', $$ SELECT coalesce(settings.read_institution_allow_from(), 'null') $$),
+          'null', 'ARH-SRV-10: an unknown stored allow_from is not shown');
+DELETE FROM settings.value
+ WHERE level = 'institution' AND institution_id = pg_temp.id('fak_a') AND key = 'messages.allow_from';
+SELECT ok((SELECT prosecdef AND proowner = 'ductus_identity'::regrole AND provolatile = 's'
+                  AND proconfig = ARRAY['search_path=""']::text[]
+           FROM pg_proc WHERE oid = 'settings.read_institution_allow_from()'::regprocedure),
+          'ARH-SRV-10: the allow_from reader is a confined STABLE definer');
+
 -- MAIN-FIX-ISTEK (Ductus#2063 c.7256306678): every live session reads the
 -- idle limit network.session_idle_minutes, only that one value, and nothing
 -- without a session. The stored row is the network_security one (no
@@ -6078,6 +6130,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.return_work_for_revision(text,text,timestamp with time zone,uuid)'),
   ('app.submission_acceptance(text,uuid)'),
   ('app.assignment_submission_ids(uuid)'),
+  -- ARH-S9a: every actor and case is in 428-review-flag-class-facts.sql.
+  ('app.review_flag_class_facts(text)'),
   -- POST-SRV-MOJI-PODACI: every actor, the link and the package are in 403-my-data-export.sql.
   ('app.request_my_data_export(bytea)'), ('app.consume_my_data_export(bytea)'),
   -- IDE-F3-SRV-PREDAJA-BLOK: every actor and case is in 387-submission-word-source.sql.
@@ -6241,6 +6295,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.list_student_text_notes(text,bigint)'),
   ('collaboration.mark_consultation_task(text,uuid,boolean)'),
   ('collaboration.mark_work_items_seen(text,text[],uuid[])'), ('collaboration.mark_work_reviewed(text)'),
+  ('collaboration.mark_work_reviewed_v2(text,bigint)'),
   ('collaboration.mentor_student_overview()'), ('collaboration.prepare_import(text,uuid,text,text,text)'),
   -- NF-N-OBRAZ-SRV: actor-level cases are in 336-assessment-publication.sql.
   ('collaboration.publish_assessment(text,integer,jsonb,text)'),
@@ -6255,6 +6310,13 @@ INSERT INTO rpc_elsewhere VALUES
   -- ARH-C1: actor-level cases are in 428-assessment-expected-submission.sql.
   ('collaboration.put_work_grade_for_submission(text,uuid,text,text,boolean,boolean,numeric,numeric)'),
   ('collaboration.save_work_rubric_mark_for_submission(text,uuid,text,smallint,text)'),
+  ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
+  ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])'),
+  ('collaboration.hold_shown_submission(text,uuid)'),
+  ('collaboration.publish_work_conclusion_for_submission(text,uuid)'),
+  ('collaboration.publish_work_conclusion_package_for_submission(text,uuid,bigint)'),
+  ('app.approve_work_milestone_for_revision(text,uuid,bigint,text)'),
+  ('app.request_work_milestone_revision_for_revision(text,uuid,bigint,text,timestamp with time zone)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
   ('collaboration.read_assessment_publication(text)'),
   -- SRV-PREDANO-4: actor-level cases are in 356-work-conclusion.sql.

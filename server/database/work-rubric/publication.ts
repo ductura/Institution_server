@@ -1,4 +1,5 @@
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { holdShownSubmission } from "../shown-submission/index.ts";
 
 type Selection = { readonly criterionId: string; readonly level: 0 | 1 | 2 };
 export type ExerciseRubricPublicationInput = {
@@ -98,8 +99,15 @@ export function createExerciseRubricPublication(withActor: WithActor) {
   }
 
   return {
-    publish(token: string, documentId: string, input: ExerciseRubricPublicationInput) {
+    publish(
+      token: string,
+      documentId: string,
+      input: ExerciseRubricPublicationInput,
+      /** ARH-C1: the submission the teacher was shown (null: none), if given. */
+      expectedSubmissionId?: string | null,
+    ) {
       return run(token, async (tx) => {
+        await holdShownSubmission(tx, documentId, expectedSubmissionId);
         const { rows } = await tx.query<Row>(
           "SELECT rubric_version AS version, selected_levels AS levels, feedback, published_at AS published FROM collaboration.publish_exercise_rubric($1, $2, $3::jsonb, $4)",
           [documentId, input.rubricVersion, JSON.stringify(input.selectedLevels), input.feedback],

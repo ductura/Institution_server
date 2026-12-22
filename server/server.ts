@@ -196,6 +196,7 @@ import {
   createAdminActionLogSecondPageRouteFor,
   createWorkAccessTrailRouteFor,
   createAccessListRoutesFor,
+  createInstitutionUsersRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -1077,6 +1078,9 @@ async function main(): Promise<void> {
       // PRISTUP-POPIS-SRV: the monthly access list of the institution and its
       // CSV extract; each read is recorded as log_read.
       ...createAccessListRoutesFor(databases.main, consoleLog),
+      // ADM-KOR-1-SRV: the users of the institution, by pages; each read is
+      // recorded as log_read.
+      ...createInstitutionUsersRoutesFor(databases.main, consoleLog),
       // ARH-D1: the administrators and network engineers of the institution,
       // their appointment and the revocation of a network engineer (D-297);
       // each read of the list is recorded as log_read.

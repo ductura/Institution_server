@@ -19,6 +19,17 @@ export const MUTATION_GUARD = [
   error(400, "body_stream_error"),
 ] as const;
 
+const SUBMISSION_ID = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
+/** The submission the teacher was shown; null when they were shown none (ARH-C1). */
+export const ShownSubmissionId = Type.Union([Type.String({ pattern: SUBMISSION_ID }), Type.Null()]);
+/** The same as an optional field: an act on a work holds only for the submission it was made for. */
+export const ExpectedShownSubmissionId = Type.Optional(
+  Type.Union(ShownSubmissionId.anyOf, {
+    description:
+      "ARH-C1: the live submission the teacher was shown, null when they were shown none. When the work has another one, or none, or for null any, the answer is 409 conflict and nothing is written. Without the field nothing is compared.",
+  }),
+);
+
 /**
  * SRV-V13-UGOVOR-VRSTA: the kind of document of an assignment or work, "text" or "slides"
  * (docs/contracts/slides-v1.md). Optional only because a new required field is a breaking

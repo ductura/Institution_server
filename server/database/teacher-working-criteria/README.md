@@ -8,3 +8,5 @@ Priključak baze za nastavnikove privatne radne kriterije (SRV-1107, B-9): šest
 - Procjena je oznaka 0, 1 ili 2 (treba doraditi, dobro, vrlo dobro), nikad bodovi; iz nje se ništa ne računa.
 - Popis uvijek ima svih šest kriterija istim redom; oznake su iz prototipa (`WORKING_CRITERIA`).
 - Ništa ne dira dokument, hash lanac ni dnevnik pristupa.
+
+ARH-C1: `save` prima neobavezni zadnji argument, id predaje koju je nastavnik vidio (`null`: bez predaje). Druga predaja daje `conflict` i bilješka se ne mijenja. Pravila su u [shown-submission](../shown-submission/README.md).
