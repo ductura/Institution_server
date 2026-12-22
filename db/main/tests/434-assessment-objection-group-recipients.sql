@@ -4,7 +4,8 @@
 --
 --   Ana and four teachers are in one group of K1: Marko was there before her
 --   work began, Nina came later, Boris was once in the team whose shared
---   document it is, and Iva's place as an assistant was revoked.
+--   document it is, and Iva's place as an assistant was revoked. Then Vesna, who
+--   holds K1, hands it over to Nina.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
@@ -16,13 +17,13 @@ INSERT INTO evidence.document_revision (document_id, institution_id, revision, b
 VALUES ('doc-a', pg_temp.id('fak_a'), 1, 0, pg_temp.id('ana'), pg_temp.h('g'));
 INSERT INTO evidence.submission_request (id, institution_id, assignment_id, assignment_version, project_id, document_id,
   principal_id, revision, content_hash, requested_at)
-VALUES ('00000000-0000-4000-8000-000000431e01', pg_temp.id('fak_a'), pg_temp.id('z1'), 2, 'project-a',
+VALUES ('00000000-0000-4000-8000-000000434e01', pg_temp.id('fak_a'), pg_temp.id('z1'), 2, 'project-a',
         'doc-a', pg_temp.id('ana'), 1, pg_temp.h('g'), now() - interval '1 hour');
 INSERT INTO evidence.submission (submission_request_id, institution_id, principal_id, assignment_id, assignment_version,
   revision, artifact_hash, requested_at, due_at, recorded_at)
 SELECT q.id, q.institution_id, q.principal_id, q.assignment_id, q.assignment_version, q.revision, q.content_hash,
        q.requested_at, now() + interval '30 days', q.requested_at + interval '2 seconds'
-  FROM evidence.submission_request q WHERE q.id = '00000000-0000-4000-8000-000000431e01';
+  FROM evidence.submission_request q WHERE q.id = '00000000-0000-4000-8000-000000434e01';
 SET CONSTRAINTS ALL IMMEDIATE;
 RESET ROLE;
 
@@ -40,13 +41,13 @@ VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('iva'), now());
 INSERT INTO institution.assignment_team_setting (institution_id, assignment_id, enabled, min_size, max_size, formation, set_by, document_mode)
 VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), true, 2, 3, 'student_choice', pg_temp.id('vesna'), 'shared_document');
 INSERT INTO institution.work_team (id, institution_id, assignment_id, created_by)
-VALUES ('00000000-0000-4000-8000-000000000431', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('vesna'));
+VALUES ('00000000-0000-4000-8000-000000000434', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('vesna'));
 INSERT INTO institution.work_team_member_event (institution_id, assignment_id, team_id, student_id, action, actor_id, actor_role)
-SELECT pg_temp.id('fak_a'), pg_temp.id('z1'), '00000000-0000-4000-8000-000000000431', pg_temp.id(e.who), e.action, pg_temp.id('vesna'), 'teacher'
+SELECT pg_temp.id('fak_a'), pg_temp.id('z1'), '00000000-0000-4000-8000-000000000434', pg_temp.id(e.who), e.action, pg_temp.id('vesna'), 'teacher'
   FROM (VALUES (1, 'ana', 'join'), (2, 'boris', 'join'), (3, 'boris', 'leave')) AS e (n, who, action) ORDER BY e.n;
 SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.team_document (document_id, institution_id, assignment_id, team_id, holder_id)
-VALUES ('doc-a', pg_temp.id('fak_a'), pg_temp.id('z1'), '00000000-0000-4000-8000-000000000431', pg_temp.id('ana'));
+VALUES ('doc-a', pg_temp.id('fak_a'), pg_temp.id('z1'), '00000000-0000-4000-8000-000000000434', pg_temp.id('ana'));
 RESET ROLE;
 
 SELECT is(pg_temp.ask(c.actor, $$ SELECT institution.can('read', 'doc-a')::text $$), c.want, c.actor || ' reads the work: ' || c.want)
@@ -61,6 +62,22 @@ SELECT is(
   (SELECT string_agg(p.name, ' ' ORDER BY p.name) FROM institution.notification n JOIN person p ON p.id = n.recipient_id
     WHERE n.kind = 'assessment_objection'),
   'marko vesna', 'the teachers who reach the work are told of the objection, and no other');
+
+-- After a handover of the course the new holder is told, the previous one is not.
+SELECT is(pg_temp.ask('vesna', $$ SELECT 'ok' FROM institution.set_course_holder({k1}, {vesna}) $$), 'ok', 'Vesna holds K1');
+SELECT is(pg_temp.ask('vesna', format($$ SELECT 'answered' FROM collaboration.answer_assessment_objection({z1}, %L, 'answered', 'Izmišljen odgovor.', NULL) $$,
+    (SELECT o.id FROM collaboration.assessment_objection o WHERE o.document_id = 'doc-a'))),
+  'answered', 'Vesna answers the first objection');
+SELECT matches(pg_temp.ask('iva', $$ SELECT institution.hand_over_course({k1}, {nina}, {vesna})::text $$), '^[0-9a-f-]{36}$', 'K1 is handed over to Nina');
+SELECT is(pg_temp.ask(c.actor, $$ SELECT institution.can('read', 'doc-a')::text $$), c.want, c.actor || ' reads the work after the handover: ' || c.want)
+FROM (VALUES ('nina', 'true'), ('vesna', 'false')) AS c (actor, want);
+INSERT INTO ref VALUES ('second', pg_temp.ask('ana', format($$ SELECT id::text FROM collaboration.post_assessment_objection('doc-a', %L, 'Drugi prigovor.', NULL, NULL) $$,
+    (SELECT p.id FROM collaboration.assessment_publication p WHERE p.document_id = 'doc-a'))));
+SELECT matches((SELECT val FROM ref WHERE name = 'second'), '^[0-9a-f-]{36}$', 'Ana objects again');
+SELECT is(
+  (SELECT string_agg(p.name, ' ' ORDER BY p.name) FROM institution.notification n JOIN person p ON p.id = n.recipient_id
+    WHERE n.kind = 'assessment_objection' AND n.target_id = pg_temp.id('second')),
+  'marko nina', 'the new holder is told of the second objection, the previous one is not');
 
 SELECT * FROM finish();
 ROLLBACK;
