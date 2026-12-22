@@ -6145,6 +6145,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.approve_work_milestone(text,uuid,text)'), ('app.assignment_institution_config(uuid)'),
   -- ARH-E5: every actor and case is in 448-citation-style.sql.
   ('app.my_citation_style(uuid)'), ('app.work_citation_style(text)'),
+  ('app.my_submitted_citation_style(uuid)'), ('app.work_submitted_citation_style(text)'),
   -- IZVJ-UKLONI-IZVOR-SRV: every actor and case is in 420-report-exclusion.sql.
   ('app.exclude_from_report(text,text,bigint,text,integer,integer,text,uuid,text,text)'),
   ('app.restore_to_report(text,uuid,text)'), ('app.report_exclusions(text)'),

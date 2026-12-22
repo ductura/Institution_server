@@ -1,7 +1,17 @@
 import { Value } from "@sinclair/typebox/value";
 
-import { ROUTES, teacherWorkCitationStyleGet, workIdFromPath } from "../../contracts/index.ts";
-import { createTeacherWork, readWorkCitationStyle, type WithActor } from "../../database/index.ts";
+import {
+  ROUTES,
+  teacherWorkCitationStyleGet,
+  teacherWorkCitationStyleV2Get,
+  workIdFromPath,
+} from "../../contracts/index.ts";
+import {
+  createTeacherWork,
+  readWorkCitationStyle,
+  readWorkSubmittedCitationStyle,
+  type WithActor,
+} from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import { reportServerError, requestIdOf, sendJson, sendProblem, type Route } from "../index.ts";
@@ -20,6 +30,39 @@ function unavailable(
 ) {
   reportServerError("route", error, requestIdOf(response), routeId);
   sendProblem(response, 503, "unavailable");
+}
+
+// ARH-E5: only the name of the style leaves, also on an anonymously graded assignment. The
+// first route reads the current style of the institution, v2 (D-332) the style of the work.
+function citationStyleRoute(
+  withActor: WithActor,
+  contract: typeof teacherWorkCitationStyleGet | typeof teacherWorkCitationStyleV2Get,
+  read: typeof readWorkCitationStyle,
+): Route {
+  return {
+    contract,
+    async handle(request, response, params) {
+      const token = liveSessionTokenFromCookie(request.headers.cookie);
+      if (token === undefined) return sendProblem(response, 401, "unauthorized");
+      const documentId = workIdFromPath(params?.documentId ?? "");
+      if (documentId === null) return sendProblem(response, 404, "not_found");
+      const failed = (error: unknown) => unavailable(response, error, contract.id);
+      try {
+        const result = await read(withActor, token, documentId);
+        if (result.status === "unauthenticated") {
+          return sendProblem(response, 401, "unauthorized");
+        }
+        if (result.status === "not_found") return sendProblem(response, 404, "not_found");
+        const body = { citationStyle: result.citationStyle };
+        if (!Value.Check(contract.responses[0].body, body)) {
+          return failed(new Error("answer outside the contract"));
+        }
+        sendJson(response, 200, body);
+      } catch (error) {
+        failed(error);
+      }
+    },
+  };
 }
 
 export function createTeacherWorkRoutesFor({ withActor }: { withActor: WithActor }): Route[] {
@@ -46,31 +89,7 @@ export function createTeacherWorkRoutesFor({ withActor }: { withActor: WithActor
         sendJson(response, 200, result.work);
       },
     },
-    {
-      // ARH-E5: only the name of the style leaves, also on an anonymously graded assignment.
-      contract: teacherWorkCitationStyleGet,
-      async handle(request, response, params) {
-        const token = liveSessionTokenFromCookie(request.headers.cookie);
-        if (token === undefined) return sendProblem(response, 401, "unauthorized");
-        const documentId = workIdFromPath(params?.documentId ?? "");
-        if (documentId === null) return sendProblem(response, 404, "not_found");
-        const failed = (error: unknown) =>
-          unavailable(response, error, teacherWorkCitationStyleGet.id);
-        try {
-          const result = await readWorkCitationStyle(withActor, token, documentId);
-          if (result.status === "unauthenticated") {
-            return sendProblem(response, 401, "unauthorized");
-          }
-          if (result.status === "not_found") return sendProblem(response, 404, "not_found");
-          const body = { citationStyle: result.citationStyle };
-          if (!Value.Check(teacherWorkCitationStyleGet.responses[0].body, body)) {
-            return failed(new Error("answer outside the contract"));
-          }
-          sendJson(response, 200, body);
-        } catch (error) {
-          failed(error);
-        }
-      },
-    },
+    citationStyleRoute(withActor, teacherWorkCitationStyleGet, readWorkCitationStyle),
+    citationStyleRoute(withActor, teacherWorkCitationStyleV2Get, readWorkSubmittedCitationStyle),
   ];
 }

@@ -4,7 +4,12 @@
 
 ## Stil citiranja
 
-Koji stil vrijedi za rad određuje baza, a čita ga samo `citation-style.ts` (ARH-E5). `readMyCitationStyle` i `readAssignmentCitationStyle` zovu `app.my_citation_style` (student zadatka), a `readWorkCitationStyle` zove `app.work_citation_style` (tko ima odnos s radom). Vrijedi trenutačna postavka `citation.style` ustanove, i za predani rad. Ako ustanova nije ništa spremila ili se vrijednost ne može razriješiti, vrijedi `fpzg`. Stil se ne izvodi iz `settings.read_institution_values()`. `readLektaProfile` čita samo profil i ne ovisi o stilu.
+Koji stil vrijedi za rad određuje baza, a čita ga samo `citation-style.ts` (ARH-E5). Dva su odgovora, svaki sa svojim čitačima:
+
+- trenutačna postavka `citation.style` ustanove, i za predani rad: `readAssignmentCitationStyle` zove `app.my_citation_style` (student zadatka), a `readWorkCitationStyle` zove `app.work_citation_style` (tko ima odnos s radom);
+- stil rada (D-332): za predani rad onaj koji je vrijedio u trenutku predaje, inače trenutačna postavka. `readMySubmittedCitationStyle` i `readAssignmentSubmittedCitationStyle` zovu `app.my_submitted_citation_style`, a `readWorkSubmittedCitationStyle` zove `app.work_submitted_citation_style`. Rad vraćen na doradu ili povučen nema živu predaju pa do sljedeće predaje slijedi trenutačnu postavku.
+
+Ako ustanova nije ništa spremila ili se vrijednost ne može razriješiti, vrijedi `fpzg`. Stil se ne izvodi iz `settings.read_institution_values()`. `readLektaProfile` čita samo profil i ne ovisi o stilu.
 
 ## Osobne postavke
 
