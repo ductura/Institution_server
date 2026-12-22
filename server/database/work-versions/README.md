@@ -19,6 +19,10 @@ Ishodi su vrijednosti, ne iznimke: ZD401 `unauthenticated`, kursor koji nije `nu
 
 Na prvoj stranici `work.versions.get` klijent može poslati zaglavlje `ductus-shown-state` u obliku `live:<hash>` ili `submitted:<hash>`. Vrijednost je sažetak prikazanih bajtova iz ETag-a bez navodnika, zapisan sa 64 mala heksadecimalna znaka. Uz valjan upit odgovor 200 u zaglavlju `ductus-shown-revision` nosi broj prve prikazane verzije ili `unknown`. Izostanak zaglavlja kod starijeg poslužitelja ne potvrđuje reviziju. Tijelo popisa i kanal uživo ostaju isti.
 
+Uz `ductus-shown-revision` isti odgovor nosi i zaglavlje `ductus-comment-state: 1`. Ono znači da ovaj poslužitelj prima `ductus-shown-state` i pri slanju novog komentara. Zaglavlja nema kad upit traži stariju stranicu (`beforeRevision`), kad `ductus-shown-state` nedostaje ili nije valjan, kad odgovor nije 200 i kod starijeg poslužitelja. Vrijednost ne ovisi o tome je li revizija potvrđena: može stajati i uz `unknown`, a tada klijent nema reviziju na koju bi vezao komentar.
+
+Kad je zaglavlje prisutno i revizija poznata, klijent uz novi komentar šalje isti `ductus-shown-state` i `revision` s tim brojem. `collaboration.guard_shown_comment` tada u transakciji upisa provjerava da je prikazani tekst još trenutačan; ako nije, odgovor je 409 i komentar se ne sprema. Neispravno zaglavlje, zaglavlje uz drugu radnju ili bez `revision` daje 422. Bez zaglavlja komentar se sprema kao prije.
+
 `app.read_shown_versions` poziva `app.read_work_versions` s postojećim ovlastima, ograničenjem predaje i bilježenjem pristupa. Za nacrt traži podudarnost s objavljenim prikazom uživo i spremljenom točkom trenutačne revizije. Ako je nakon A spremljen B i A se ponovo pojavi uživo, rezultat ostaje nepoznat do potvrde novog A. Potvrđena je trenutačna podudarna verzija u trenutku provjere. Sam sadržaj ne određuje vrijeme prvog prikaza. Kod predaje vrijedi samo točka aktivne predaje, čak i ako kasniji nacrt ima isti sadržaj.
 
 ## Ovisnost
