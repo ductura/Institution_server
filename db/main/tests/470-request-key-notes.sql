@@ -137,7 +137,43 @@ SELECT is(pg_temp.explain('ana', '{key1}', 'Izmišljeno objašnjenje.', '{iq}'):
 -- 5. Only what was written keeps its key: three questions, two notes, two explanations.
 SELECT is(pg_temp.keys(), 7::bigint, 'one key is kept for each thing written');
 
--- 6. When the relation ends, a repeat is refused like any other request.
+-- 6. Every field of the content counts: the same key with only that field changed is a conflict. The
+-- caller has the same relation to the other work or mentorship, which a new key shows, so the refusal
+-- is the key's.
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+VALUES (pg_temp.id('k2'), pg_temp.id('fak_a'), pg_temp.id('ana'), 'student');
+SET CONSTRAINTS ALL DEFERRED;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
+VALUES ('project-d', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora')),
+       ('project-e', pg_temp.id('fak_a'), pg_temp.id('z2'), pg_temp.id('ana'));
+INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+VALUES ('doc-d', pg_temp.id('fak_a'), 'project-d', pg_temp.id('dora'), pg_temp.h('d')),
+       ('doc-e', pg_temp.id('fak_a'), 'project-e', pg_temp.id('ana'), pg_temp.h('e'));
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
+VALUES ('doc-d', pg_temp.id('fak_a'), 0, pg_temp.id('dora'), pg_temp.h('d')),
+       ('doc-e', pg_temp.id('fak_a'), 0, pg_temp.id('ana'), pg_temp.h('e'));
+RESET ROLE;
+SET CONSTRAINTS ALL IMMEDIATE;
+UPDATE institution.mentorship SET mentor_id = pg_temp.id('marko') WHERE id = pg_temp.id('ms3');
+SELECT unalike(pg_temp.ask('marko', $$ SELECT institution.add_work_interview_question('doc-e', 'Kako ste birali izvore?', 'sources')::text $$), 'ZD%', 'a conversation about the other work');
+SELECT unalike(pg_temp.ask('marko', $$ SELECT institution.invite_work_interview('doc-e')::text $$), 'ZD%', 'with its student invited');
+SELECT is(pg_temp.question('vesna', '{key1}', body, anchor, document), 'ZD409: conflict', 'a question: another ' || field || ' under the key')
+  FROM (VALUES ('document', 'Zašto taj uzorak?', '{anchor}', 'doc-d'), ('body', 'Drugo pitanje?', '{anchor}', 'doc-a'),
+               ('anchor', 'Zašto taj uzorak?', 'NULL', 'doc-a')) AS t(field, body, anchor, document);
+SELECT is(pg_temp.note('marko', '{key1}', body, mentorship), 'ZD409: conflict', 'a note: another ' || field || ' under the key')
+  FROM (VALUES ('mentorship', 'Izmišljeni privatni zapis.', 'ms3'), ('body', 'Drugi zapis.', 'ms1')) AS t(field, body, mentorship);
+SELECT is(pg_temp.explain('ana', '{key1}', content, question, document), 'ZD409: conflict', 'an explanation: another ' || field || ' under the key')
+  FROM (VALUES ('document', 'Izmišljeno objašnjenje.', '{iq}', 'doc-e'), ('question', 'Izmišljeno objašnjenje.', 'NULL', 'doc-a'),
+               ('text', 'Drugo objašnjenje.', '{iq}', 'doc-a')) AS t(field, content, question, document);
+SELECT is(pg_temp.question('vesna', '{key1}', 'Zašto taj uzorak?', '{anchor}'), (SELECT val FROM ref WHERE name = 'q1'), 'the first question is still its repeat');
+SELECT is(pg_temp.note('marko', '{key1}', 'Izmišljeni privatni zapis.'), (SELECT val FROM ref WHERE name = 'n1'), 'so is the first note');
+SELECT is(pg_temp.explain('ana', '{key1}', 'Izmišljeno objašnjenje.', '{iq}')::jsonb ->> 'id', (SELECT val FROM ref WHERE name = 'x1')::jsonb ->> 'id', 'and the first explanation');
+SELECT unalike(pg_temp.question('vesna', '{key8}', 'Zašto taj uzorak?', 'NULL', 'doc-d'), 'ZD%', 'a new key asks about the other work');
+SELECT unalike(pg_temp.note('marko', '{key8}', 'Izmišljeni privatni zapis.', 'ms3'), 'ZD%', 'writes in the other mentorship');
+SELECT unalike(pg_temp.explain('ana', '{key8}', 'Izmišljeno objašnjenje.', 'NULL', 'doc-e'), 'ZD%', 'and explains the other work');
+
+-- 7. When the relation ends, a repeat is refused like any other request.
 UPDATE institution.course_member SET member_to = now() WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('vesna') AND member_to IS NULL;
 SELECT is(pg_temp.question('vesna', '{key1}', 'Zašto taj uzorak?', '{anchor}'), 'ZD403: forbidden', 'a teacher who left the course');
 UPDATE institution.mentorship SET mentor_id = pg_temp.id('nina') WHERE id = pg_temp.id('ms1');
