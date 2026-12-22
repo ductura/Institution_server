@@ -5,6 +5,7 @@ import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createWorkRubricAidRoutesFor } from "./aid.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 // STUDIO-07-SRV: the HTTP edge of the teacher's own linked passages and reasoned examples per
 // criterion of a work. The database is a stand-in that answers as the RPCs do; the rules
@@ -46,7 +47,7 @@ async function fixture(query: Query) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createWorkRubricAidRoutesFor({ withActor }),
+    routes: createWorkRubricAidRoutesFor({ withActor: withRefs(withActor) }),
   });
   const work = `http://127.0.0.1:${running.port}/api/v1/teacher/works/${DOCUMENT}`;
   return {

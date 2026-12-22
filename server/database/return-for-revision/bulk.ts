@@ -11,6 +11,7 @@
 //   2. lock works in document order and answer in selection order. A guarded batch is rolled
 //      back on any changed selection, including a submission that appeared or disappeared.
 //      Null means the teacher saw no submission and must never trigger a return.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { withWorks } from "../work-ref/index.ts";
 
@@ -69,7 +70,7 @@ export class WorkBatchRefused extends Error {
   }
 }
 
-function codeOf(thrown: unknown): unknown {
+export function codeOf(thrown: unknown): unknown {
   try {
     return thrown && typeof thrown === "object" && "code" in thrown ? thrown.code : undefined;
   } catch {
@@ -196,15 +197,18 @@ export function createReturnsForRevision(withActor: WithActor) {
       ) {
         return { status: "invalid" };
       }
-      const positions = new Map(documentIds.map((id, i) => [id, i]));
-      const ordered = [...documentIds].sort();
       try {
-        const items = await withActor(token, async (tx) => {
+        const items = await withWorks(withActor, token, documentIds, async (tx, works) => {
+          const ids: string[] = works.map(({ id }) => id);
+          const positions = new Map(ids.map((id, i) => [id, i]));
+          // Two references of one work would return it twice.
+          if (positions.size !== ids.length) throw new WorkBatchRefused("not_found");
+          const ordered = [...ids].sort();
           const states = await requireWorksOf(tx, assignmentId, ordered);
           if (expectedSubmissionIds !== undefined) {
             // At READ COMMITTED, individual membership probes can see different
             // snapshots. Check every skipped work together before the first write.
-            const skipped = documentIds.filter((_, i) => expectedSubmissionIds[i] === null);
+            const skipped = ids.filter((_, i) => expectedSubmissionIds[i] === null);
             if (skipped.length > 0) {
               const { rows } = await tx.query<SubmissionRow>(SUBMISSIONS_SQL, [
                 assignmentId,
@@ -222,24 +226,25 @@ export function createReturnsForRevision(withActor: WithActor) {
               if (unseen.size !== 0) throw new ChangedSelection();
             }
             // Submitted works must still match their expected ID under the RPC's locks.
-            for (const [i, id] of documentIds.entries()) {
+            for (const [i, id] of ids.entries()) {
               if (expectedSubmissionIds[i] !== null && states.get(id) === "nije_predano")
                 throw new ChangedSelection();
             }
           }
           const out: WorkReturnItem[] = [];
-          for (const documentId of ordered) {
-            const i = positions.get(documentId)!;
+          for (const id of ordered) {
+            const i = positions.get(id)!;
+            const documentId = works[i]!.shownId;
             const expected = expectedSubmissionIds?.[i];
             const empty =
               expectedSubmissionIds === undefined
-                ? states.get(documentId) === "nije_predano"
+                ? states.get(id) === "nije_predano"
                 : expected === null;
             if (empty) {
               out[i] = { documentId, outcome: "skipped", reason: "not_submitted" };
               continue;
             }
-            const values = [documentId, comment, revisionDueAt ?? null];
+            const values = [id, comment, revisionDueAt ?? null];
             const { rows } =
               expectedSubmissionIds === undefined
                 ? await tx.query<Row>(RETURN_SQL, values)

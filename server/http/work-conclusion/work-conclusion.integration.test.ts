@@ -4,6 +4,7 @@ import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createWorkConclusionRoutesFor } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 // SRV-PREDANO-4: the HTTP adapter of the mentor's closing review. The database
 // is a fake withActor; who may is decided by the RPCs (pgTAP 356), so here the
@@ -41,7 +42,7 @@ async function fixture(query: Query) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createWorkConclusionRoutesFor({ withActor }),
+    routes: createWorkConclusionRoutesFor({ withActor: withRefs(withActor) }),
   });
   const root = `http://127.0.0.1:${running.port}/api/v1`;
   return {

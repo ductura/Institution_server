@@ -2,6 +2,8 @@
 
 Priključak baze za nastavnikove privatne radne kriterije (SRV-1107, B-9): šest kriterija ocjene rada kao radna bilješka nastavnika. Svaki poziv je jedna `withActor` transakcija nad jednim RPC-om sheme `collaboration` (`list_working_criteria`, `save_working_criterion`).
 
+Rad se u istoj transakciji nalazi po oznaci iz zahtjeva (`withWork`, [work-ref](../work-ref/README.md)); dok su imena skrivena, stvarni id daje isti odgovor kao nepoznat.
+
 - Kao nastavnik čita i piše samo nastavnik rada koji je autor; student, drugi nastavnik i nepoznat rad dobivaju isti `not_found`.
 - `forStudent` (`student_working_criteria`, SRV-ED35, Danielova odluka od 26. 11. 2026., zamjenjuje B-9): student vlasnik rada čita kriterije svakog nastavnika zasebno, po šest istim redom, s imenom nastavnika ili `null`. Nastavnik koji se pojavi dvaput, nepotpun skup ili nevaljan UUID su `unavailable`.
 - Odgovor je zatvoren status, nikad poruka ni SQLSTATE baze. Redak neočekivanog oblika je `unavailable`.

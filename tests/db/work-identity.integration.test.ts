@@ -251,10 +251,24 @@ const SWITCHED_READS: readonly string[] = ROUTES.filter(
 /** Of them, the ones this scene has something to answer for. */
 const ANSWER_THE_LABEL = [
   "institution.work-work-language.get",
+  "teacher.consultation-record-confirmations.get",
+  "teacher.defence-questions.get",
+  "teacher.private-notes.get",
+  "teacher.reading-progress.get",
+  "teacher.source-guidance.get",
+  "teacher.studio.get",
   "teacher.submission-confirmation-code.get",
   "teacher.submission-detail-second.get",
   "teacher.submission-notes.get",
+  "teacher.text-notes.get",
+  "teacher.two-mentors.get",
+  "teacher.work-conclusion-draft.get",
+  "teacher.work-conclusion.get",
+  "teacher.work-grade.get",
+  "teacher.work-rubric-aids.get",
+  "teacher.work-rubric.get",
   "teacher.work.get",
+  "teacher.working-criteria.get",
 ];
 
 let withReal: Seen[];

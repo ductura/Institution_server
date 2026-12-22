@@ -8,7 +8,9 @@
 // "not yours", "not there" and "no relation"), ZD409 conflict (not this side's
 // turn, a stale revision or a state that does not allow it), ZD422 invalid,
 // anything else unavailable. A row of an unexpected shape is unavailable too.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 type Anchor = Readonly<Record<string, unknown>>;
 
@@ -315,16 +317,24 @@ const VISIBILITIES = ["private", "shared"] as const;
 const AGREEMENT_STATES = ["open", "done", "dropped"] as const;
 
 export function createStudioMentoring(withActor: WithActor): StudioMentoring {
-  async function run<T>(
-    token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
-  ): Promise<T | MentoringRefusal> {
+  async function settled<T>(call: () => Promise<T>): Promise<T | MentoringRefusal> {
     try {
-      return await withActor(token, fn);
+      return await call();
     } catch (thrown) {
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
   }
+  const run = <T>(
+    token: string,
+    fn: (tx: ActorTransaction) => Promise<T>,
+  ): Promise<T | MentoringRefusal> => settled(() => withActor(token, fn));
+  /** One call on a work: the reference of the request names it first. */
+  const onWork = <T>(
+    token: string,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
+  ): Promise<T | MentoringRefusal> =>
+    settled(() => withWork(withActor, token, documentId, (tx, { id }) => fn(tx, id)));
   const rowsOf = async (tx: ActorTransaction, sql: string, params: unknown[]) =>
     (await tx.query<Record<string, unknown>>(sql, params)).rows;
   /** The one row of a write. */
@@ -338,9 +348,9 @@ export function createStudioMentoring(withActor: WithActor): StudioMentoring {
   return {
     prep: {
       read: (token, documentId) =>
-        run(token, async (tx) => ({
+        onWork(token, documentId, async (tx, workId) => ({
           status: "ok" as const,
-          events: (await rowsOf(tx, SQL.prepRead, [documentId])).map((row): PrepEvent => ({
+          events: (await rowsOf(tx, SQL.prepRead, [workId])).map((row): PrepEvent => ({
             round: count(row.round),
             step: count(row.step),
             kind: oneOf(row.kind, PREP_KINDS),
@@ -350,9 +360,9 @@ export function createStudioMentoring(withActor: WithActor): StudioMentoring {
           })),
         })),
       act: (token, documentId, act) =>
-        run(token, async (tx) => {
+        onWork(token, documentId, async (tx, workId) => {
           const row = await oneRow(tx, SQL.prepAct, [
-            documentId,
+            workId,
             act.round,
             act.after,
             act.kind,
@@ -369,9 +379,9 @@ export function createStudioMentoring(withActor: WithActor): StudioMentoring {
     },
     twoMentors: {
       read: (token, documentId) =>
-        run(token, async (tx) => ({
+        onWork(token, documentId, async (tx, workId) => ({
           status: "ok" as const,
-          events: (await rowsOf(tx, SQL.twoRead, [documentId])).map((row): TwoMentorEvent => ({
+          events: (await rowsOf(tx, SQL.twoRead, [workId])).map((row): TwoMentorEvent => ({
             proposal: count(row.proposal),
             step: count(row.step),
             kind: oneOf(row.kind, TWO_MENTOR_KINDS),
@@ -382,9 +392,9 @@ export function createStudioMentoring(withActor: WithActor): StudioMentoring {
           })),
         })),
       act: (token, documentId, act) =>
-        run(token, async (tx) => {
+        onWork(token, documentId, async (tx, workId) => {
           const row = await oneRow(tx, SQL.twoAct, [
-            documentId,
+            workId,
             act.proposal,
             act.after,
             act.kind,
@@ -401,9 +411,9 @@ export function createStudioMentoring(withActor: WithActor): StudioMentoring {
     },
     readingNotes: {
       list: (token, documentId) =>
-        run(token, async (tx) => ({
+        onWork(token, documentId, async (tx, workId) => ({
           status: "ok" as const,
-          notes: (await rowsOf(tx, SQL.notesList, [documentId])).map((row): ReadingNote => ({
+          notes: (await rowsOf(tx, SQL.notesList, [workId])).map((row): ReadingNote => ({
             id: text(row.id),
             aspect: oneOf(row.aspect, ASPECTS),
             visibility: oneOf(row.visibility, VISIBILITIES),
@@ -413,12 +423,12 @@ export function createStudioMentoring(withActor: WithActor): StudioMentoring {
           })),
         })),
       add: (token, documentId, note) =>
-        run(token, async (tx) => ({
+        onWork(token, documentId, async (tx, workId) => ({
           status: "written" as const,
           id: text(
             (
               await oneRow(tx, SQL.noteAdd, [
-                documentId,
+                workId,
                 note.aspect,
                 note.visibility,
                 note.body,
@@ -428,38 +438,36 @@ export function createStudioMentoring(withActor: WithActor): StudioMentoring {
           ),
         })),
       setVisibility: (token, documentId, id, visibility) =>
-        run(token, async (tx) => ({
+        onWork(token, documentId, async (tx, workId) => ({
           status: "written" as const,
-          id: text((await oneRow(tx, SQL.noteVisibility, [documentId, id, visibility])).id),
+          id: text((await oneRow(tx, SQL.noteVisibility, [workId, id, visibility])).id),
         })),
       withdraw: (token, documentId, id) =>
-        run(token, async (tx) => ({
+        onWork(token, documentId, async (tx, workId) => ({
           status: "written" as const,
-          id: text((await oneRow(tx, SQL.noteWithdraw, [documentId, id])).id),
+          id: text((await oneRow(tx, SQL.noteWithdraw, [workId, id])).id),
         })),
     },
     agreements: {
       list: (token, documentId) =>
-        run(token, async (tx) => ({
+        onWork(token, documentId, async (tx, workId) => ({
           status: "ok" as const,
-          agreements: (await rowsOf(tx, SQL.agreementsList, [documentId])).map(
-            (row): Agreement => ({
-              id: text(row.id),
-              body: text(row.body),
-              before: object(row.before),
-              after: objectOrNull(row.after),
-              state: oneOf(row.state, AGREEMENT_STATES),
-              revision: count(row.revision),
-            }),
-          ),
+          agreements: (await rowsOf(tx, SQL.agreementsList, [workId])).map((row): Agreement => ({
+            id: text(row.id),
+            body: text(row.body),
+            before: object(row.before),
+            after: objectOrNull(row.after),
+            state: oneOf(row.state, AGREEMENT_STATES),
+            revision: count(row.revision),
+          })),
         })),
       create: (token, documentId, agreement) =>
-        run(token, async (tx) => ({
+        onWork(token, documentId, async (tx, workId) => ({
           status: "written" as const,
           id: text(
             (
               await oneRow(tx, SQL.agreementCreate, [
-                documentId,
+                workId,
                 agreement.body,
                 JSON.stringify(agreement.before),
                 json(agreement.after),
@@ -470,13 +478,13 @@ export function createStudioMentoring(withActor: WithActor): StudioMentoring {
           revision: 1,
         })),
       update: (token, documentId, id, revision, change) =>
-        run(token, async (tx) => ({
+        onWork(token, documentId, async (tx, workId) => ({
           status: "written" as const,
           id,
           revision: count(
             (
               await oneRow(tx, SQL.agreementUpdate, [
-                documentId,
+                workId,
                 id,
                 revision,
                 change.state,
@@ -486,11 +494,11 @@ export function createStudioMentoring(withActor: WithActor): StudioMentoring {
           ),
         })),
       complete: (token, documentId, id, revision) =>
-        run(token, async (tx) => ({
+        onWork(token, documentId, async (tx, workId) => ({
           status: "written" as const,
           id,
           revision: count(
-            (await oneRow(tx, SQL.agreementComplete, [documentId, id, revision])).revision,
+            (await oneRow(tx, SQL.agreementComplete, [workId, id, revision])).revision,
           ),
         })),
     },

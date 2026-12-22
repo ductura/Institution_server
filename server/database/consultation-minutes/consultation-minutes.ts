@@ -7,7 +7,9 @@
 // "not confirmed yet" and "no relation"), ZD409 conflict, ZD422 invalid_input, anything
 // else is thrown. A row of an unexpected shape is unavailable. Nothing here writes the
 // record, its additions, its tasks or the student's answer.
+// The work is first named by the reference of the request (../work-ref).
 import type { WithActor } from "../index.ts";
+import { withWork, WorkRefMalformed } from "../work-ref/index.ts";
 
 /** A whole UTC minute (D-24). */
 export type Minute = string;
@@ -98,6 +100,7 @@ function codeOf(thrown: unknown): unknown {
 }
 
 function refusalOf(thrown: unknown): Refusal | null {
+  if (thrown instanceof WorkRefMalformed) return { status: "unavailable" };
   const code = codeOf(thrown);
   const status = typeof code === "string" ? REFUSALS.get(code) : undefined;
   return status === undefined ? null : { status };
@@ -219,15 +222,17 @@ export function createConsultationMinutes(withActor: WithActor): ConsultationMin
   return {
     confirm: (token, documentId, recordId) =>
       run<ConfirmAnswer>(async () => {
-        const { rows } = await withActor(token, (tx) =>
-          tx.query<Row>(SQL.confirm, [documentId, recordId]),
+        const { rows } = await withWork(withActor, token, documentId, (tx, { id }) =>
+          tx.query<Row>(SQL.confirm, [id, recordId]),
         );
         const made = rows.length === 1 ? confirmationOf(rows[0]) : null;
         return made === null ? UNAVAILABLE : { status: "ok", ...made };
       }) as Promise<ConfirmAnswer>,
     listConfirmations: (token, documentId) =>
       run<ListConfirmationsAnswer>(async () => {
-        const { rows } = await withActor(token, (tx) => tx.query<Row>(SQL.list, [documentId]));
+        const { rows } = await withWork(withActor, token, documentId, (tx, { id }) =>
+          tx.query<Row>(SQL.list, [id]),
+        );
         const confirmations: ListedConfirmation[] = [];
         const seen = new Set<string>();
         for (const row of rows) {
@@ -244,8 +249,8 @@ export function createConsultationMinutes(withActor: WithActor): ConsultationMin
       }) as Promise<ListConfirmationsAnswer>,
     minutes: (token, documentId, recordId) =>
       run<MinutesAnswer>(async () => {
-        const { rows } = await withActor(token, (tx) =>
-          tx.query<Row>(SQL.minutes, [documentId, recordId]),
+        const { rows } = await withWork(withActor, token, documentId, (tx, { id }) =>
+          tx.query<Row>(SQL.minutes, [id, recordId]),
         );
         const row = rows.length === 1 ? rows[0] : undefined;
         if (row === undefined) return UNAVAILABLE;

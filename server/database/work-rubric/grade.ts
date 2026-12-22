@@ -10,7 +10,9 @@
 // OCJ-BODOVI-SRV (20261222230000): next to the grade the teacher may write points, {value, max},
 // each 0 to 1000 with at most one decimal; they are sent to the database as exact decimal text
 // and read back from it the same way, never computed or summed here.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export const WORK_GRADES = ["1", "2", "3", "4", "5", "pass", "fail"] as const;
 export type WorkGradeValue = (typeof WORK_GRADES)[number];
@@ -224,10 +226,14 @@ async function readHistory(tx: ActorTransaction, documentId: string) {
 export function createWorkGrade(withActor: WithActor) {
   async function run<T>(
     token: string,
-    action: (tx: ActorTransaction) => Promise<T>,
+    documentId: string,
+    action: (tx: ActorTransaction, workId: string) => Promise<T>,
   ): Promise<Result<T>> {
     try {
-      return { kind: "ok", value: await withActor(token, action) };
+      return {
+        kind: "ok",
+        value: await withWork(withActor, token, documentId, (tx, { id }) => action(tx, id)),
+      };
     } catch (error) {
       return { kind: error instanceof Malformed ? "unavailable" : refusal(error) };
     }
@@ -236,7 +242,7 @@ export function createWorkGrade(withActor: WithActor) {
   return {
     /** A teacher of the work: the grade and its whole history. */
     history(token: string, documentId: string) {
-      return run(token, (tx) => readHistory(tx, documentId));
+      return run(token, documentId, (tx, workId) => readHistory(tx, workId));
     },
     /** A teacher of the work sets (and may publish) the grade; answers the history after it. */
     put(
@@ -252,13 +258,13 @@ export function createWorkGrade(withActor: WithActor) {
       if (points === null && input.points !== null && input.points !== undefined) {
         return Promise.resolve({ kind: "invalid" });
       }
-      return run(token, async (tx) => {
+      return run(token, documentId, async (tx, workId) => {
         const { rows } =
           input.expectedSubmissionId !== undefined
             ? await tx.query<Row>(
                 "SELECT collaboration.put_work_grade_for_submission($1, $2::uuid, $3, $4, $5, $6, $7::numeric, $8::numeric) AS created",
                 [
-                  documentId,
+                  workId,
                   input.expectedSubmissionId,
                   input.grade,
                   input.reason,
@@ -271,12 +277,12 @@ export function createWorkGrade(withActor: WithActor) {
             : points === undefined
               ? await tx.query<Row>(
                   "SELECT collaboration.put_work_grade($1, $2, $3, $4) AS created",
-                  [documentId, input.grade, input.reason, input.publish],
+                  [workId, input.grade, input.reason, input.publish],
                 )
               : await tx.query<Row>(
                   "SELECT collaboration.put_work_grade($1, $2, $3, $4, $5::numeric, $6::numeric) AS created",
                   [
-                    documentId,
+                    workId,
                     input.grade,
                     input.reason,
                     input.publish,
@@ -285,15 +291,15 @@ export function createWorkGrade(withActor: WithActor) {
                   ],
                 );
         if (rows.length !== 1 || typeof rows[0]?.created !== "boolean") throw new Malformed();
-        return readHistory(tx, documentId);
+        return readHistory(tx, workId);
       });
     },
     /** The student owner: the published entries only, or none before the first publication. */
     read(token: string, documentId: string) {
-      return run(token, async (tx): Promise<StudentWorkGrade> => {
+      return run(token, documentId, async (tx, workId): Promise<StudentWorkGrade> => {
         const { rows } = await tx.query<Row>(
           `SELECT id, grade, previous_grade AS previous, reason, assessment_publication_id AS justification, published_at AS published, ${POINT_COLUMNS} FROM collaboration.read_work_grade($1)`,
-          [documentId],
+          [workId],
         );
         if (rows.length > HISTORY_MAX) throw new Malformed();
         const history = rows.map(studentEntryOf);

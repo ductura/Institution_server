@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { WithActor } from "../index.ts";
 
 import { createTeacherDefenceQuestions } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const QUESTION = "4b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d11";
 const AT = new Date("2026-12-13T09:00:00.000Z");
@@ -33,7 +34,7 @@ function scripted(rows: Record<string, unknown>[], error?: unknown) {
       },
     } as never);
   }) as WithActor;
-  return { port: createTeacherDefenceQuestions(withActor), calls, tokens };
+  return { port: createTeacherDefenceQuestions(withRefs(withActor)), calls, tokens };
 }
 const dbError = (code: string) => Object.assign(new Error("izmišljena greška"), { code });
 

@@ -1,4 +1,6 @@
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 type Selection = { readonly criterionId: string; readonly level: 0 | 1 | 2 };
 export type ExerciseRubricPublicationInput = {
@@ -88,10 +90,14 @@ function publicationOf(
 export function createExerciseRubricPublication(withActor: WithActor) {
   async function run<T>(
     token: string,
-    action: (tx: ActorTransaction) => Promise<T>,
+    documentId: string,
+    action: (tx: ActorTransaction, workId: string) => Promise<T>,
   ): Promise<Result<T>> {
     try {
-      return { kind: "ok", value: await withActor(token, action) };
+      return {
+        kind: "ok",
+        value: await withWork(withActor, token, documentId, (tx, { id }) => action(tx, id)),
+      };
     } catch (error) {
       return { kind: refusal(error) };
     }
@@ -99,10 +105,10 @@ export function createExerciseRubricPublication(withActor: WithActor) {
 
   return {
     publish(token: string, documentId: string, input: ExerciseRubricPublicationInput) {
-      return run(token, async (tx) => {
+      return run(token, documentId, async (tx, workId) => {
         const { rows } = await tx.query<Row>(
           "SELECT rubric_version AS version, selected_levels AS levels, feedback, published_at AS published FROM collaboration.publish_exercise_rubric($1, $2, $3::jsonb, $4)",
-          [documentId, input.rubricVersion, JSON.stringify(input.selectedLevels), input.feedback],
+          [workId, input.rubricVersion, JSON.stringify(input.selectedLevels), input.feedback],
         );
         if (rows.length !== 1 || rows[0] === undefined)
           throw new Error("expected one exercise rubric publication");
@@ -110,10 +116,10 @@ export function createExerciseRubricPublication(withActor: WithActor) {
       });
     },
     definition(token: string, documentId: string) {
-      return run(token, async (tx) => {
+      return run(token, documentId, async (tx, workId) => {
         const { rows } = await tx.query<{ readonly version: number; readonly criteria: unknown }>(
           "SELECT version, criteria FROM collaboration.read_exercise_rubric_definition($1)",
-          [documentId],
+          [workId],
         );
         const row = rows[0];
         if (
@@ -128,10 +134,10 @@ export function createExerciseRubricPublication(withActor: WithActor) {
       });
     },
     read(token: string, documentId: string) {
-      return run(token, async (tx) => {
+      return run(token, documentId, async (tx, workId) => {
         const { rows } = await tx.query<Row>(
           "SELECT rubric_version AS version, selected_levels AS levels, feedback, published_at AS published, criteria FROM collaboration.read_exercise_rubric($1)",
-          [documentId],
+          [workId],
         );
         if (rows.length > 1) throw new Error("expected at most one exercise rubric publication");
         const row = rows[0];

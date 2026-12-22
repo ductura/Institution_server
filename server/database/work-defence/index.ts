@@ -8,7 +8,9 @@
 // "no relation", C-23), ZD409 conflict (not this side's turn or a stale step),
 // ZD422 invalid, anything else unavailable. A row of an unexpected shape is
 // unavailable too.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export const DEFENCE_KINDS = ["open", "reply", "follow_up", "counter", "conclude", "stop"] as const;
 export type DefenceKind = (typeof DEFENCE_KINDS)[number];
@@ -121,10 +123,11 @@ function toEvent(row: Record<string, unknown>): DefenceEvent {
 export function createWorkDefence(withActor: WithActor): WorkDefence {
   async function run<T>(
     token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
   ): Promise<T | DefenceRefusal> {
     try {
-      return await withActor(token, fn);
+      return await withWork(withActor, token, documentId, (tx, { id }) => fn(tx, id));
     } catch (thrown) {
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
@@ -134,14 +137,14 @@ export function createWorkDefence(withActor: WithActor): WorkDefence {
 
   return {
     read: (token, documentId) =>
-      run(token, async (tx) => ({
+      run(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
-        events: (await rowsOf(tx, SQL.read, [documentId])).map(toEvent),
+        events: (await rowsOf(tx, SQL.read, [workId])).map(toEvent),
       })),
     act: (token, documentId, act) =>
-      run(token, async (tx) => {
+      run(token, documentId, async (tx, workId) => {
         const rows = await rowsOf(tx, SQL.act, [
-          documentId,
+          workId,
           act.round,
           act.after,
           act.kind,

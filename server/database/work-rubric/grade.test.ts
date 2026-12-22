@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { WithActor } from "../index.ts";
 
 import { createWorkGrade, teacherGradeOf } from "./grade.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const ID = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const AT = new Date("2026-12-01T10:00:00.000Z");
@@ -29,14 +30,16 @@ function row(n: number, overrides: Record<string, unknown> = {}) {
 }
 
 function actor(answer: (text: string) => unknown[] | Error): WithActor {
-  return async (_token, run) =>
-    run({
-      async query<Row>(text: string) {
-        const result = answer(text);
-        if (result instanceof Error) throw result;
-        return { rows: result as Row[], rowCount: result.length };
-      },
-    }) as never;
+  return withRefs(
+    async (_token, run) =>
+      run({
+        async query<Row>(text: string) {
+          const result = answer(text);
+          if (result instanceof Error) throw result;
+          return { rows: result as Row[], rowCount: result.length };
+        },
+      }) as never,
+  );
 }
 
 const coded = (code: string) => Object.assign(new Error("refused"), { code });
@@ -269,7 +272,7 @@ describe("work grade port", () => {
           return { rows: rows as Row[], rowCount: rows.length };
         },
       }) as never;
-    const port = createWorkGrade(withActor);
+    const port = createWorkGrade(withRefs(withActor));
 
     await port.put("t", "doc", { grade: "4", reason: null, publish: false });
     expect(calls[0]?.text).toContain("put_work_grade($1, $2, $3, $4)");

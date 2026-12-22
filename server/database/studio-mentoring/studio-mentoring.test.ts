@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import type { WithActor } from "../index.ts";
 
 import { createStudioMentoring, type StudioMentoring } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const ANCHOR = {
   nodeId: "0f0e0d0c-0b0a-4000-8000-000000000001",
@@ -20,7 +21,11 @@ const ANCHOR = {
 const ID = "00000000-0000-4000-8000-0000000000c1";
 
 /** A withActor that answers `rows`, or throws `error`; it records each statement. */
-function scripted(rows: Record<string, unknown>[], error?: unknown) {
+function scripted(
+  rows: Record<string, unknown>[],
+  error?: unknown,
+  labels: Readonly<Record<string, string>> = {},
+) {
   const calls: { text: string; values: readonly unknown[] }[] = [];
   const tokens: unknown[] = [];
   const withActor = (async (token, fn) => {
@@ -33,7 +38,7 @@ function scripted(rows: Record<string, unknown>[], error?: unknown) {
       },
     } as never);
   }) as WithActor;
-  return { port: createStudioMentoring(withActor), calls, tokens };
+  return { port: createStudioMentoring(withRefs(withActor, labels)), calls, tokens };
 }
 const dbError = (code: string) => Object.assign(new Error("izmišljena greška"), { code });
 
@@ -301,5 +306,17 @@ describe("createStudioMentoring", () => {
     ],
   ])("answers unavailable for a row with %s", async (_why, rows, call) => {
     await expect(call(scripted(rows).port)).resolves.toEqual({ status: "unavailable" });
+  });
+
+  it("passes the work a label names to every statement, never the label", async () => {
+    const labels = { d: "izmisljeni-rad", "doc-a": "izmisljeni-rad" };
+    for (const [name, rows, call] of CALLS) {
+      const { port, calls } = scripted(rows, undefined, labels);
+      await call(port);
+      for (const { values } of calls) {
+        expect(values, name).not.toContain("doc-a");
+        expect(values, name).not.toContain("d");
+      }
+    }
   });
 });

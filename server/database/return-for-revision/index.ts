@@ -1,4 +1,8 @@
+// The work is first named by the reference of the request (../work-ref).
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
+
+import { codeOf } from "./bulk.ts";
 
 // SRV-1606: the teacher returns a whole submitted work for revision.
 // app.return_work_for_revision (20261213100600) decides; this only asks.
@@ -38,10 +42,10 @@ const REFUSALS = new Set(["unauthorized", "invalid", "not_found", "forbidden", "
 
 export function createReturnForRevision(withActor: WithActor): ReturnForRevision {
   return {
-    returnWork(token, documentId, comment, revisionDueAt, expectedSubmissionId) {
-      return withActor(token, async (tx) => {
+    async returnWork(token, documentId, comment, revisionDueAt, expectedSubmissionId) {
+      const returned = withWork(withActor, token, documentId, async (tx, { id }) => {
         // Only older clients omit the id. Never retry a guarded return without it.
-        const values = [documentId, comment, revisionDueAt ?? null];
+        const values = [id, comment, revisionDueAt ?? null];
         const { rows } =
           expectedSubmissionId === undefined
             ? await tx.query<Row>(
@@ -80,6 +84,11 @@ export function createReturnForRevision(withActor: WithActor): ReturnForRevision
         }
         if (!REFUSALS.has(row.outcome)) throw new Error(`Unknown outcome ${row.outcome}`);
         return { status: row.outcome as Exclude<WorkReturnResult["status"], "returned"> };
+      });
+      return returned.catch((error: unknown): WorkReturnResult => {
+        // Naming the work already needs a session, before the RPC could answer.
+        if (codeOf(error) === "ZD401") return { status: "unauthorized" };
+        throw error;
       });
     },
   };

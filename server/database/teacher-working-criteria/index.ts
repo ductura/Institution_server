@@ -10,7 +10,9 @@
 // C-23), ZD422 invalid, anything else unavailable. A row of an unexpected shape
 // is unavailable too. Nothing here reads or writes the work, and no number is
 // computed from an assessment.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 /**
  * The six criteria of the prototype (S.rubric) in their fixed order. The label is
@@ -147,10 +149,11 @@ function toCriterion(row: Record<string, unknown>): WorkingCriterion {
 export function createTeacherWorkingCriteria(withActor: WithActor): TeacherWorkingCriteria {
   async function run<T>(
     token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
   ): Promise<T | Refusal> {
     try {
-      return await withActor(token, fn);
+      return await withWork(withActor, token, documentId, (tx, { id }) => fn(tx, id));
     } catch (thrown) {
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
@@ -160,18 +163,18 @@ export function createTeacherWorkingCriteria(withActor: WithActor): TeacherWorki
 
   return {
     list: (token, documentId) =>
-      run(token, async (tx) => {
-        const criteria = inOrder((await rowsOf(tx, SQL.list, [documentId])).map(toCriterion));
+      run(token, documentId, async (tx, workId) => {
+        const criteria = inOrder((await rowsOf(tx, SQL.list, [workId])).map(toCriterion));
         return { status: "ok" as const, criteria };
       }),
     forStudent: (token, documentId) =>
-      run(token, async (tx) => ({
+      run(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
-        teachers: byTeacher(await rowsOf(tx, SQL.forStudent, [documentId])),
+        teachers: byTeacher(await rowsOf(tx, SQL.forStudent, [workId])),
       })),
     save: (token, documentId, criterionId, assessment, note) =>
-      run(token, async (tx) => {
-        const rows = await rowsOf(tx, SQL.save, [documentId, criterionId, assessment, note]);
+      run(token, documentId, async (tx, workId) => {
+        const rows = await rowsOf(tx, SQL.save, [workId, criterionId, assessment, note]);
         if (rows.length !== 1) throw new Malformed();
         const criterion = toCriterion(rows[0]!);
         if (criterion.id !== criterionId) throw new Malformed();
