@@ -4,6 +4,7 @@ import type { TSchema } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 import { afterEach, expect, it, vi } from "vitest";
 
+import { SHEET_SNAPSHOT, SLIDES_SNAPSHOT } from "../../../test-support/work-snapshots/index.ts";
 import { ROUTES } from "../../contracts/index.ts";
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
@@ -225,4 +226,26 @@ it("answers 404 revision_not_submitted when the submission changed while the tex
     return database()(sql, values);
   });
   await expectNotSubmitted(await get(url(DOCUMENT, "2")));
+});
+
+// ARH-SRV-11: a submitted deck or spreadsheet is verified as its own kind.
+it.each([
+  ["slides", SLIDES_SNAPSHOT, { documentKind: "slides", workKind: "slides" }],
+  ["spreadsheet", SHEET_SNAPSHOT, { workKind: "spreadsheet" }],
+] as const)("gives a submitted %s work with its kind", async (_kind, body, kinds) => {
+  const hash = createHash("sha256").update(body).digest("hex");
+  const row = { outcome: "submitted", ...Object.fromEntries([["content_hash", hash]]), body };
+  const { url } = await fixture(database({ text: [row] }));
+  const response = await get(url(DOCUMENT, "2"));
+  expect(response.status).toBe(200);
+  const json: unknown = await response.json();
+  expect(json).toStrictEqual({ revision: 2, document: body, ...kinds });
+  const contract = ROUTES.find((route) => route.id === "teacher.work.submitted-version.get")!;
+  const success = contract.responses.find((answer) => answer.status === 200)!;
+  expect(Value.Check(success.body as TSchema, json)).toBe(true);
+  await running?.close();
+
+  const tampered = { ...row, ...Object.fromEntries([["content_hash", HASH]]) };
+  const second = await fixture(database({ text: [tampered] }));
+  expect((await get(second.url(DOCUMENT, "2"))).status).toBe(503);
 });
