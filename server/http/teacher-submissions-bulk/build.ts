@@ -39,6 +39,7 @@ export function submittedStudents(roster: BulkRoster): string[] {
 
 /**
  * The ZIP of the submitted works in `format` and the receipts by student id;
+ * `noticePrefix` starts the name of a file that stands in place of a work;
  * throws when a file is not the one its row names or a receipt belongs to a
  * student without a submitted work.
  */
@@ -46,6 +47,7 @@ export function buildSubmissionsZip(
   roster: BulkRoster,
   format: BulkFormat,
   receipts: ReadonlyMap<string, Uint8Array>,
+  noticePrefix: string,
 ): BulkZip {
   const files = new Map(roster.files.map((file) => [file.name, file.bytes]));
   const submitted = new Set(submittedStudents(roster));
@@ -64,7 +66,9 @@ export function buildSubmissionsZip(
     entries.push({ name, data: bytes });
     const receipt = receipts.get(roster.studentIds[index]!);
     if (receipt !== undefined) {
-      entries.push({ name: name.replace(/\.(?:pdf|docx)$/u, RECEIPT_SUFFIX), data: receipt });
+      // The receipt is the student's own even where the work is a notice.
+      const base = name.startsWith(noticePrefix) ? name.slice(noticePrefix.length) : name;
+      entries.push({ name: base.replace(/\.(?:pdf|docx)$/u, RECEIPT_SUFFIX), data: receipt });
     }
   });
   const names = entries.map((entry) => entry.name);

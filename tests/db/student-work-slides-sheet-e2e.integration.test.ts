@@ -46,10 +46,13 @@ import {
   createEvidenceOpenRoute,
   createEvidenceReplayRouteFor,
   createLayers,
+  createMerlinPackageRoutesFor,
+  createMerlinRosterRoutesFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
   createStudentSubmissionRoutesFor,
   createSubmissionRouteFor,
+  createTeacherSubmissionsBulkRoutesFor,
   createWorkExportSlidesRoute,
   type Running,
   startServer,
@@ -73,6 +76,8 @@ const password = randomBytes(24).toString("hex");
 const suffix = randomBytes(4).toString("hex");
 const STUDENTS = ["ana", "bruno", "cvita"] as const;
 type Student = (typeof STUDENTS)[number];
+/** Who asks: a student, or the teacher of the course. */
+type Caller = Student | "vesna";
 const id = {
   a: randomUUID(),
   adminA: randomUUID(),
@@ -84,8 +89,8 @@ const id = {
 };
 const user = Object.fromEntries(STUDENTS.map((s) => [s, randomUUID()])) as Record<Student, string>;
 const token = Object.fromEntries(
-  STUDENTS.map((s) => [s, randomBytes(32).toString("base64url")]),
-) as Record<Student, string>;
+  [...STUDENTS, "vesna"].map((s) => [s, randomBytes(32).toString("base64url")]),
+) as Record<Caller, string>;
 const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 
 // The seed lives outside the repository, as the signer demands.
@@ -132,11 +137,11 @@ async function fixture(): Promise<void> {
       [account, id.a, `sub-${name}-${suffix}`, `${name}-${suffix}@fak.invalid`],
     );
   }
-  for (const s of STUDENTS) {
+  for (const s of [...STUDENTS, "vesna"] as const) {
     await q(
       `INSERT INTO identity.session (token_hash, user_id, institution_id, expires_at)
        VALUES (sha256(convert_to($1, 'UTF8')), $2, $3, now() + interval '1 hour')`,
-      [token[s], user[s], id.a],
+      [token[s], s === "vesna" ? id.vesna : user[s], id.a],
     );
   }
   await q("SELECT institution.appoint_institution_admin($1, $2)", [id.adminA, `Zahtjev ${suffix}`]);
@@ -231,6 +236,9 @@ beforeAll(async () => {
       ...createStudentSubmissionRoutesFor(main),
       createSheetXlsxRouteFor(main),
       createSheetCsvRouteFor(main),
+      ...createMerlinRosterRoutesFor(main),
+      ...createMerlinPackageRoutesFor(main),
+      ...createTeacherSubmissionsBulkRoutesFor(main, ORIGIN),
       // No image in these decks, and no converter: only the .pptx is asked for.
       createWorkExportSlidesRoute(createWorkExportReader(withActor), async () => null, undefined),
     ],
@@ -255,7 +263,7 @@ type Answer = {
 function call(
   method: "GET" | "POST",
   path: string,
-  who: Student | null,
+  who: Caller | null,
   body?: unknown,
 ): Promise<Answer> {
   const text = body === undefined ? undefined : JSON.stringify(body);
@@ -313,7 +321,7 @@ const problemOf = (answer: Answer) => ({
   messageKey: answer.body.messageKey,
 });
 const post = (path: string, body: unknown, who: Student) => call("POST", path, who, body);
-const get = (path: string, who: Student | null) => call("GET", path, who);
+const get = (path: string, who: Caller | null) => call("GET", path, who);
 
 /** What one student's write left behind: the bytes of each segment and of each saved document. */
 type Written = {
@@ -817,4 +825,51 @@ describe("a spreadsheet work, from the first open to the export (F4-V13-R04-SRV)
     );
     expect(replay.status).toBe(404);
   });
+});
+
+describe("the teacher's Merlin files of works that are not a text", () => {
+  const NOTICE = /^nema-datoteke-student-[0-9a-f]{8}\.(?:pdf|docx)$/u;
+
+  it.each(["zSlides", "zSheet"] as const)(
+    "%s: every route answers with a notice",
+    async (which) => {
+      const base = `/api/v1/teacher/assignments/${id[which]}`;
+      const roster = await get(`${base}/merlin/roster`, "vesna");
+      expect(roster.status, roster.text).toBe(200);
+      const rows = roster.body.rows as Record<string, string | boolean | null>[];
+      const submitted = rows.filter((row) => row.submitted);
+      expect(submitted).toHaveLength(1);
+      const row = submitted[0]!;
+      expect(row.pdfName).toMatch(NOTICE);
+      expect(row.docxName).toMatch(NOTICE);
+
+      const csv = await get(`${base}/merlin/csv`, "vesna");
+      expect(csv.status, csv.text).toBe(200);
+      expect(csv.text).toContain(
+        [row.pdfName, row.pdfSha256, row.docxName, row.docxSha256].join(","),
+      );
+
+      const asked = await call("POST", `${base}/merlin/packages`, "vesna", {
+        requestKey: randomUUID(),
+      });
+      expect(asked.status, asked.text).toBe(202);
+      await expect
+        .poll(
+          async () =>
+            (await get(`${base}/merlin/packages/${String(asked.body.id)}`, "vesna")).body.state,
+          { timeout: 10_000 },
+        )
+        .toBe("ready");
+
+      for (const format of ["pdf", "docx"] as const) {
+        const link = await call("POST", `${base}/submissions-bulk-link`, "vesna", { format });
+        const zip = await get(String(link.body.downloadPath), "vesna");
+        expect(zip.status, zip.text.slice(0, 200)).toBe(200);
+        // otisci.sha256 is a stored entry: the delivered file has the fingerprint of the row.
+        expect(zip.text).toContain(
+          `${String(row[`${format}Sha256`])}  ${String(row[`${format}Name`])}`,
+        );
+      }
+    },
+  );
 });

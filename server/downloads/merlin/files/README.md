@@ -6,6 +6,8 @@ Datoteke predanog rada u paketu za Merlin (SRV-1109, Val 11, N-18, C-16) u podru
 
 `renderWorkFiles` iz dokumenta predane revizije izrađuje DOCX (izvoz iz `../../export`) i PDF s istim blokovima (ugrađeni podskup Noto Sans iz `../../receipt-pdf`; znak bez glifa ispisuje se kao „?”). Isti dokument, ime i natpisi daju iste bajtove, pa je otisak na popisu otisak datoteke u paketu. Dokument v1 do v3 ima samo blokove i tekst koje izvoz v4 čita jednako; navodi, fusnote i unakrsne poveznice ne ispisuju znakove, kao u izvozu v4.
 
+`renderNoticeFiles` izrađuje PDF i DOCX obavijesti za predani rad od kojeg se ne mogu izraditi PDF i DOCX: slajdovi, proračunska tablica, tekst novije sheme i nečitljiv dokument (`noticeKindOf` bira vrstu iz dokumenta). Prva rečenica kaže da datoteka nije predani rad, zatim slijede vrsta rada i mjesto gdje se rad čita; o studentu ne piše ništa. Naziv takve datoteke počinje s `nema-datoteke-` (`notice.fileNamePrefix`), a otisak na popisu je otisak same obavijesti. Tekstovi su u `locales/merlin.ts`.
+
 `fileBaseName` daje ASCII naziv `prezime-ime-<8 heksadecimalnih znamenki oznake studenta>` (hrvatska slova se preslikavaju, sve ostalo postaje „-”); bez para imena `student-<…>`. Kad bi dva studenta dobila isti naziv, popis za oba traži cijelu oznaku (32 znamenke). `sha256Hex` je otisak bajtova. Riječ šira od retka PDF-a prelama se po znakovima.
 
 Tekst predane revizije čita port `server/database/submitted-works` (`app.fast_path_works` pod `withActor`, migracija 20261027200000): baza odlučuje tko dobiva retke (nastavnik zadatka, C-23), daje par imena i tekst kontrolne točke na reviziji koju drži prozor nastavnika i u istoj transakciji upisuje otvaranje svakog teksta u dnevnik pristupa.
@@ -20,7 +22,7 @@ Samo svoj ulaz. Ne otvara bazu, pohranu ni mrežu.
 
 ## Što izvozi
 
-`renderWorkFiles`, `renderWorkPdf`, `exportModelOf`, `fileBaseName`, `sha256Hex` i tipove iz `index.ts`.
+`renderWorkFiles`, `renderNoticeFiles`, `noticeKindOf`, `renderWorkPdf`, `exportModelOf`, `fileBaseName`, `sha256Hex` i tipove iz `index.ts`.
 
 ## Što ne smije uvoziti
 

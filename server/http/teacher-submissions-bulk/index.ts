@@ -241,7 +241,12 @@ function downloadRoute(deps: TeacherSubmissionsBulkDeps): Route {
           );
           return sendProblem(response, 503, "unavailable");
         }
-        const zip = buildSubmissionsZip(read.roster, format, receipts);
+        const zip = buildSubmissionsZip(
+          read.roster,
+          format,
+          receipts,
+          MERLIN_LABELS.notice.fileNamePrefix,
+        );
         response.writeHead(200, {
           "content-type": "application/zip",
           "content-disposition": `attachment; filename="${BULK_ZIP_FILENAME}"`,

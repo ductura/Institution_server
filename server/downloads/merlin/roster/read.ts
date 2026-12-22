@@ -53,7 +53,7 @@ export function createMerlinRosterReader(deps: MerlinRosterDeps): MerlinRosterRe
     const roster = await buildMerlinRoster(
       submissions.submissions.get(assignmentId) ?? [],
       works.students,
-      deps.labels.exportLabels,
+      deps.labels,
     );
     const extensionReasons = extensions.extensions.flatMap((e) =>
       e.reasonId === null ? [] : [{ studentId: e.studentId, dueAt: e.dueAt, reasonId: e.reasonId }],

@@ -13,10 +13,31 @@
 // on every student and on the submitted revision; if they do not, the roster
 // throws and the route answers 503, never a roster whose file is not the
 // submitted one.
+//
+// A submitted work without a PDF and DOCX (slides, a sheet, a text of a newer
+// version, an unreadable document) keeps its row: its two files are a notice
+// under a name that starts with the prefix of the labels (../files/notice.ts),
+// and the fingerprints are those of the notice, so they match the delivered
+// files.
 import type { ExportLabels } from "../../export/index.ts";
 import type { SubmittedWorkSource } from "../../../database/index.ts";
 import { compareHr, verifyVersionedDocumentSnapshot } from "../../../domain/index.ts";
-import { fileBaseName, renderWorkFiles, sha256Hex, type WorkFiles } from "../files/index.ts";
+import {
+  fileBaseName,
+  noticeKindOf,
+  renderNoticeFiles,
+  renderWorkFiles,
+  sha256Hex,
+  type NoticeKind,
+  type NoticeLabels,
+  type WorkFiles,
+} from "../files/index.ts";
+
+/** The words of the files the roster names. */
+export type RosterFileLabels = {
+  readonly exportLabels: ExportLabels;
+  readonly notice: NoticeLabels;
+};
 
 export type MerlinRosterRow = {
   readonly familyName: string | null;
@@ -62,27 +83,40 @@ function byName(a: SubmittedWorkSource, b: SubmittedWorkSource): number {
 async function filesOf(
   student: SubmittedWorkSource,
   revision: number,
-  labels: ExportLabels,
-): Promise<WorkFiles> {
+  labels: RosterFileLabels,
+): Promise<WorkFiles & { readonly prefix: string }> {
   const { work } = student;
   if (work === null || !work.submitted || work.revision !== revision) {
     throw new Error("submitted revision not readable");
   }
+  const notice = async (kind: NoticeKind) => ({
+    ...(await renderNoticeFiles(kind, labels.notice)),
+    prefix: labels.notice.fileNamePrefix,
+  });
   const verified = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(work.body));
-  // The export does not write v5 yet (document-schema-v5.md §10): refused, never cut down.
-  if (!verified.ok || verified.document.schemaVersion === 5) {
-    throw new Error("submitted document invalid");
-  }
+  if (!verified.ok) return notice(noticeKindOf(work.body));
+  // The export does not write v5 yet (document-schema-v5.md §10): a notice, never cut down.
+  if (verified.document.schemaVersion === 5) return notice("newerText");
   const cover =
     student.givenName === null ? "" : `${student.givenName} ${student.familyName ?? ""}`;
-  return renderWorkFiles({ document: verified.document, student: cover, labels });
+  try {
+    const files = await renderWorkFiles({
+      document: verified.document,
+      student: cover,
+      labels: labels.exportLabels,
+    });
+    return { ...files, prefix: "" };
+  } catch {
+    // A text the export cannot write must not take the other rows down.
+    return notice("unreadable");
+  }
 }
 
 /** The rows by surname and the files they name, or throws when the two reads disagree. */
 export async function buildMerlinRoster(
   submissions: readonly RosterSubmission[],
   students: readonly SubmittedWorkSource[],
-  labels: ExportLabels,
+  labels: RosterFileLabels,
 ): Promise<MerlinRoster> {
   const byStudent = new Map(submissions.map((s) => [s.studentId, s]));
   if (byStudent.size !== submissions.length || byStudent.size !== students.length) {
@@ -124,7 +158,7 @@ export async function buildMerlinRoster(
       continue;
     }
     const rendered = await filesOf(student, submission.revision, labels);
-    const base = baseOf(student);
+    const base = `${rendered.prefix}${baseOf(student)}`;
     const pdf = { name: `${base}.pdf`, bytes: rendered.pdf };
     const docx = { name: `${base}.docx`, bytes: rendered.docx };
     files.push(pdf, docx);

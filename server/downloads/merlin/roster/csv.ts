@@ -5,6 +5,7 @@
 // as a formula (= + - @ or a tab or carriage return first) gets a leading
 // apostrophe; it is never evaluated.
 import type { ExportLabels } from "../../export/index.ts";
+import type { NoticeLabels } from "../files/index.ts";
 
 import type { MerlinRosterRow } from "./roster.ts";
 
@@ -25,6 +26,8 @@ export type MerlinLabels = {
   readonly yes: string;
   readonly no: string;
   readonly exportLabels: ExportLabels;
+  /** The files in place of a work without a PDF and DOCX. */
+  readonly notice: NoticeLabels;
 };
 
 function cell(value: string | boolean | null, labels: MerlinLabels): string {

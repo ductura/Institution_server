@@ -76,7 +76,7 @@ async function roster(): Promise<MerlinRoster> {
       student(2, "Babić", "Dora", null),
       student(3, "Anić", "Demo", 2),
     ],
-    LABELS.exportLabels,
+    LABELS,
   );
 }
 

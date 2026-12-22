@@ -9,6 +9,7 @@ import { unzipStored } from "../../../test-support/portable-record/index.ts";
 import { buildSubmissionsZip, submittedStudents, type BulkRoster } from "./build.ts";
 import { BULK_LINK_TTL_MS, checkBulkLink, issueBulkLink } from "./link.ts";
 
+const NOTICE = "nema-datoteke-";
 const SESSION = "s".repeat(43);
 const A = "5e2b7c41-9d3a-4f08-b6e1-2c7a9f0d3b58";
 const B = "0b9d4e27-3c61-4a8f-9e25-7d1f6a4c8e30";
@@ -79,7 +80,7 @@ describe("buildSubmissionsZip", () => {
   it("takes the files of the format, the receipt next to each and the fingerprints", () => {
     expect(submittedStudents(roster())).toEqual([A]);
     const receipt = bytes("%PDF-potvrda");
-    const zip = buildSubmissionsZip(roster(), "docx", new Map([[A, receipt]]));
+    const zip = buildSubmissionsZip(roster(), "docx", new Map([[A, receipt]]), NOTICE);
     const files = unzipStored(zip.bytes);
     expect([...files.keys()]).toEqual([
       "izmisljena-ana-11111111.docx",
@@ -87,7 +88,27 @@ describe("buildSubmissionsZip", () => {
       "otisci.sha256",
     ]);
     expect(zip.sha256).toBe(sha256(zip.bytes));
-    expect(buildSubmissionsZip(roster(), "docx", new Map([[A, receipt]])).sha256).toBe(zip.sha256);
+    expect(buildSubmissionsZip(roster(), "docx", new Map([[A, receipt]]), NOTICE).sha256).toBe(
+      zip.sha256,
+    );
+  });
+
+  it("names the receipt of a work delivered as a notice without the notice prefix", () => {
+    const { rows, files } = roster();
+    const zip = buildSubmissionsZip(
+      roster({
+        rows: [{ ...rows[0]!, pdfName: `nema-datoteke-${rows[0]!.pdfName!}` }, rows[1]!],
+        files: [{ ...files[0]!, name: `nema-datoteke-${files[0]!.name}` }, files[1]!],
+      }),
+      "pdf",
+      new Map([[A, bytes("%PDF-potvrda")]]),
+      NOTICE,
+    );
+    expect([...unzipStored(zip.bytes).keys()]).toEqual([
+      "nema-datoteke-izmisljena-ana-11111111.pdf",
+      "izmisljena-ana-11111111-potvrda.pdf",
+      "otisci.sha256",
+    ]);
   });
 
   it("throws when a file is not the one its row names, or a receipt has no submitted work", () => {
@@ -95,8 +116,10 @@ describe("buildSubmissionsZip", () => {
     const swapped = roster({
       files: [{ name: changed.files[0]!.name, bytes: bytes("%PDF-drugi") }, changed.files[1]!],
     });
-    expect(() => buildSubmissionsZip(swapped, "pdf", new Map())).toThrow();
-    expect(() => buildSubmissionsZip(roster(), "pdf", new Map([[B, bytes("%PDF-")]]))).toThrow();
+    expect(() => buildSubmissionsZip(swapped, "pdf", new Map(), NOTICE)).toThrow();
+    expect(() =>
+      buildSubmissionsZip(roster(), "pdf", new Map([[B, bytes("%PDF-")]]), NOTICE),
+    ).toThrow();
     expect(() => submittedStudents(roster({ studentIds: [A] }))).toThrow();
   });
 });

@@ -36,6 +36,7 @@ export const MERLIN_LABELS: MerlinLabels = {
   yes: merlinHr.yes,
   no: merlinHr.no,
   exportLabels: merlinHr.exportLabels,
+  notice: merlinHr.notice,
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;

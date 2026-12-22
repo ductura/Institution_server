@@ -82,6 +82,8 @@ export {
 } from "./sheet/index.ts";
 // SRV-V14-SHEET-XLSX: what the .xlsx export reads beyond the CSV export: the column letter, the digest and the parser.
 export { columnLabel } from "./sheet/index.ts";
+// ARH-SRV-11: the marker of a spreadsheet body, for the notice in the Merlin roster.
+export { SHEET_KIND } from "./sheet/index.ts";
 export { parseFormula, type FormulaNode } from "./sheet/formula/index.ts";
 // SRV-V14-SHEET-EVIDENCE: the steps of a spreadsheet work and its snapshot bytes, for the evidence branch.
 export {
