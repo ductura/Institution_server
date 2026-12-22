@@ -28,6 +28,7 @@ import {
 } from "./evidence-request.ts";
 import { requestIdOf } from "./request-id.ts";
 import { type Route, sendJson } from "./router.ts";
+import { storableText } from "./storable-body.ts";
 
 function contractOf(id: string) {
   const found = ROUTES.find((route) => route.id === id);
@@ -91,6 +92,7 @@ export function parseCommitEnvelope(bytes: Uint8Array): EvidenceCommitRequest | 
   const { documentId, clientTransactionId, baseRevision, segments, document } = body;
   if (
     typeof documentId !== "string" ||
+    !storableText(documentId) ||
     typeof clientTransactionId !== "string" ||
     typeof baseRevision !== "number" ||
     !Array.isArray(segments) ||

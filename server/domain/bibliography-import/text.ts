@@ -3,8 +3,9 @@ import { FORBIDDEN_CODE_POINT_RANGES } from "../document/index.ts";
 import { LATEX } from "./latex.ts";
 import type { SourceAuthorLike } from "./types.ts";
 
+// Half of a surrogate pair goes with them: no document and no database takes it.
 const FORBIDDEN = new RegExp(
-  `[${FORBIDDEN_CODE_POINT_RANGES.map(
+  `[\\p{Surrogate}${FORBIDDEN_CODE_POINT_RANGES.map(
     ([a, b]) => `\\u{${a.toString(16)}}-\\u{${b.toString(16)}}`,
   ).join("")}]`,
   "gu",

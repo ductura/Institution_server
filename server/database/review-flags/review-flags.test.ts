@@ -25,19 +25,17 @@ function fake(answers: (sql: string) => Answer) {
 const coded = (code: string) => Object.assign(new Error(code), { code });
 const ACCESS = [{ assignmentId: "00000000-0000-4000-8000-0000000000a1", isOwner: false }];
 const OWN = [{ total: "120", pasted: "25.0", changes: "7", gap: 150, threshold: "20" }];
-const CLASS = JSON.stringify([
-  { total: 120, pasted: 25, changes: 7, gap: 150 },
-  { total: 0, pasted: 0, changes: 0, gap: null },
-]);
+const CLASS = [
+  { total: "120", pasted: "25.0", changes: "7", gap: 150 },
+  { total: "0", pasted: null, changes: "0", gap: null },
+];
 
-function answers(overrides: { access?: Answer; own?: Answer; class?: string } = {}) {
+function answers(overrides: { access?: Answer; own?: Answer; class?: Answer } = {}) {
   return (sql: string): Answer => {
     if (sql.includes("app.origin_work_access")) return overrides.access ?? ACCESS;
     if (sql.includes("threshold_status_v2")) return overrides.own ?? OWN;
-    if (sql.includes("current_setting('ductus.review_flags_class'")) {
-      return [{ rows: overrides.class ?? CLASS }];
-    }
-    return [];
+    if (sql.includes("app.review_flag_class_facts")) return overrides.class ?? CLASS;
+    throw new Error(`an unexpected query: ${sql}`);
   };
 }
 
@@ -72,7 +70,7 @@ describe("createReviewFlagsReader", () => {
         { pastedPercent: null, medianGapMs: null, changes: null },
       ],
     });
-    expect(seen.some((sql) => sql.includes("app.assignment_works"))).toBe(true);
+    expect(seen.some((sql) => sql.includes("app.review_flag_class_facts"))).toBe(true);
   });
 
   it("is not_found for the student who owns the work, before reading any fact", async () => {
@@ -92,8 +90,14 @@ describe("createReviewFlagsReader", () => {
   });
 
   it("is unavailable for a class it cannot vouch for", async () => {
-    for (const bad of ["{}", "[1]", "", '[{"total":1,"pasted":200,"changes":1,"gap":1}]']) {
-      const { read } = fake(answers({ class: bad }));
+    const bad = [
+      {},
+      { total: 1, pasted: 200, changes: 1, gap: 1 },
+      { total: 1, pasted: 1, changes: null, gap: 1 },
+      { total: "", pasted: 1, changes: 1, gap: 1 },
+    ];
+    for (const row of bad) {
+      const { read } = fake(answers({ class: [CLASS[0]!, row] }));
       await expect(read("t", "izmisljeni-rad-0001")).resolves.toEqual({ status: "unavailable" });
     }
   });
