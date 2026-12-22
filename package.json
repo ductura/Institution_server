@@ -121,7 +121,7 @@
     "mdast-util-to-string": "4.0.0",
     "openid-client": "6.9.1",
     "pg": "8.23.1",
-    "pg-boss": "12.43.0",
+    "pg-boss": "12.40.0",
     "pkijs": "4.0.1",
     "remark-gfm": "4.0.1",
     "remark-math": "6.0.0",
