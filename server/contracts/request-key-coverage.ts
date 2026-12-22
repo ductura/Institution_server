@@ -82,8 +82,8 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
 ] as const);
 
 /**
- * Not decided yet: the next part of ARH-S9b gives each one the key or a reason. Only shrinks: a new
- * route is decided at once (request-key-coverage.test.ts holds the list it may shrink from).
+ * Left without a decision on purpose, each for the reason beside it. Only shrinks: a new route is
+ * decided at once (request-key-coverage.test.ts holds exactly these four).
  */
 export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   // A repeat replaces the first code: the one from the lost answer, or already given to the
