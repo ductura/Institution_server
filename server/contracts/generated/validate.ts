@@ -9449,12 +9449,14 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   })(),
   "work.checkpoints.post:body": (() => {
   const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\uD800-\uDFFF]){1,80}(?<!\s)(?![\s\S])/;
+  const local1 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (typeof value['name'] === 'string') &&
       local0.test(value['name']) &&
-      Object.getOwnPropertyNames(value).length === 1
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local1.test(value['requestKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['name', 'requestKey'].includes(key))
     )
   }
   })(),
