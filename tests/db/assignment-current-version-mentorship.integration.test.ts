@@ -38,8 +38,10 @@ const app = new pg.Pool({
 const institutionId = randomUUID();
 const mentorshipId = randomUUID();
 const assignmentId = randomUUID();
-// Mira mentors Ana; Petra is a teacher with no relation to that mentorship.
-const names = ["mira", "petra", "ana"] as const;
+// Mira mentors Ana; Petra is a teacher with no relation to that mentorship; Zora is the
+// teacher Mira proposes as the substitute and Dado the account on its decision (a teacher:
+// only the operator appoints an administrator).
+const names = ["mira", "petra", "ana", "zora", "dado"] as const;
 type Name = (typeof names)[number];
 const people = Object.fromEntries(
   names.map((name) => [name, { id: randomUUID(), token: randomBytes(32).toString("base64url") }]),
@@ -74,10 +76,15 @@ beforeAll(async () => {
         [token, id, institutionId],
       );
     }
-    for (const name of ["mira", "petra"] as const)
+    for (const [name, role] of [
+      ["mira", "teacher"],
+      ["petra", "teacher"],
+      ["zora", "teacher"],
+      ["dado", "teacher"],
+    ] as const)
       await q(
-        "INSERT INTO institution.institution_role (institution_id, user_id, role, confirmed_at) VALUES ($1, $2, 'teacher', now())",
-        [institutionId, people[name].id],
+        "INSERT INTO institution.institution_role (institution_id, user_id, role, confirmed_at) VALUES ($1, $2, $3, now())",
+        [institutionId, people[name].id, role],
       );
     await q(
       `INSERT INTO institution.faculty_work_rule (institution_id, work_type, ai_policy, ai_purposes, evidence_profile, import_allowed)
@@ -140,6 +147,7 @@ afterAll(async () => {
     for (const table of [
       "audit.access_log",
       "institution.assignment",
+      "institution.mentor_substitution",
       "institution.mentorship",
       "institution.faculty_work_rule",
       "institution.faculty_rule_version",
@@ -177,6 +185,7 @@ it("answers one 404 to everyone else, for an unknown id and on the course route 
   for (const response of [
     await get("ana"),
     await get("petra"),
+    await get("dado"),
     await get("mira", randomUUID()),
     await get("mira", assignmentId, "institution/assignments"),
   ]) {
@@ -186,6 +195,41 @@ it("answers one 404 to everyone else, for an unknown id and on the course route 
     answers.add(JSON.stringify(rest));
   }
   expect(answers.size).toBe(1);
+});
+
+it("gives the substitute the version only while the substitution is confirmed, in its period and not ended", async () => {
+  const propose = async (startsIn: string, endsIn: string) => {
+    const { rows } = await admin.query<{ id: string }>(
+      `INSERT INTO institution.mentor_substitution
+         (institution_id, mentorship_id, mentor_id, substitute_id, starts_at, ends_at)
+       VALUES ($1, $2, $3, $4, now() + $5::interval, now() + $6::interval) RETURNING id`,
+      [institutionId, mentorshipId, people.mira.id, people.zora.id, startsIn, endsIn],
+    );
+    return rows[0]!.id;
+  };
+  const decide = (id: string, decision: "confirmed" | "declined") =>
+    admin.query(
+      `UPDATE institution.mentor_substitution
+          SET decision = $2, decided_at = now(), decided_by = $3 WHERE id = $1`,
+      [id, decision, people.dado.id],
+    );
+  const status = async () => (await get("zora")).status;
+
+  expect(await status()).toBe(404);
+  await decide(await propose("-2 days", "-1 day"), "confirmed"); // over
+  await decide(await propose("1 day", "2 days"), "confirmed"); // not yet begun
+  await decide(await propose("-1 day", "1 day"), "declined");
+  const live = await propose("-1 day", "1 day");
+  expect(await status()).toBe(404); // the live one is still undecided
+  await decide(live, "confirmed");
+  const response = await get("zora");
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ assignmentId, versionNo: 1 });
+  expect((await get("mira")).status).toBe(200);
+  await admin.query("UPDATE institution.mentor_substitution SET ended_at = now() WHERE id = $1", [
+    live,
+  ]);
+  expect(await status()).toBe(404);
 });
 
 it("answers 404 to the mentor once the mentorship has ended", async () => {
