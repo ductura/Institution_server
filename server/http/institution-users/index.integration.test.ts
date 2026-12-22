@@ -153,7 +153,7 @@ it("is 503 for a row it cannot vouch for, never a shorter page", async () => {
   expect(record).not.toHaveBeenCalled();
 });
 
-// D1: GET /api/v1/institution/users/search. What matches is pgTAP 444.
+// D1: GET /api/v1/institution/users/search. What matches is pgTAP 454.
 const search = (query: string, headers?: Record<string, string>) => get(`/search${query}`, headers);
 const FOUND = {
   userId: VESNA,

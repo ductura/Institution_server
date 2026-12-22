@@ -14,7 +14,7 @@ ADM-KOR-1-SRV: popis korisnika ustanove za potvrđenog administratora te ustanov
 
 ## Pretraga po imenu
 
-`GET /api/v1/institution/users/search` (`institution.users-search.get`) nalazi osobu bez listanja cijelog popisa. Pravo, ustanova, drugi faktor, stanja, uloge, bilježenje i odbijanja isti su kao kod popisa; funkcija je `app.search_institution_users` (migracija 20261227461000, pgTAP 444).
+`GET /api/v1/institution/users/search` (`institution.users-search.get`) nalazi osobu bez listanja cijelog popisa. Pravo, ustanova, drugi faktor, stanja, uloge, bilježenje i odbijanja isti su kao kod popisa; funkcija je `app.search_institution_users` (migracija 20261227461000, pgTAP 454).
 
 - `name` je obavezan: do 100 znakova, bez kontrolnih znakova, s barem dva znaka osim razmaka i dijakritičkih oznaka. Svaka upisana riječ mora biti dio imena ili prezimena, bilo kojim redom. Tekst je doslovan (`%` i `_` nisu zamjenski znakovi), a velika slova i dijakritici se ne razlikuju.
 - `role` i `state` sužavaju kao kod popisa. `appointable=true` izostavlja one koje bi imenovanje svakako odbilo: osobu koja je otišla i administratora koji pita.

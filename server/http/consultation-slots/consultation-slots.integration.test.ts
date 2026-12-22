@@ -184,7 +184,7 @@ describe("work consultation slots", () => {
 
   it.each([
     ["POST", PATH, undefined, "{}", 401],
-    ["GET", PATH.replace("doc-izmisljeni", "%00"), STUDENT, undefined, 404],
+    ["GET", PATH.replaceAll("doc-izmisljeni", "%00"), STUDENT, undefined, 404],
     ["PATCH", `${PATH}/neispravan-id`, TEACHER, "{}", 404],
     ["POST", PATH, STUDENT, "{", 400],
     ["POST", PATH, STUDENT, '{"startsAt":"2026-12-04"}', 422],

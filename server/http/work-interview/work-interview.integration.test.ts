@@ -218,7 +218,7 @@ describe("work interview preparation", () => {
 
   it.each([
     ["POST", `${PATH}/invite`, undefined, undefined, 401],
-    ["GET", PATH.replace("doc-izmisljeni", "%00"), STUDENT, undefined, 404],
+    ["GET", PATH.replaceAll("doc-izmisljeni", "%00"), STUDENT, undefined, 404],
     ["DELETE", `${PATH}/questions/neispravan-id`, TEACHER, undefined, 404],
     ["POST", `${PATH}/questions`, TEACHER, "{", 400],
     ["POST", `${PATH}/questions`, TEACHER, '{"questionText":""}', 422],

@@ -2075,7 +2075,7 @@ FROM (VALUES
 ) AS c (actor, result);
 -- D1: the search of those people by name, with the same right. The iva and the
 -- lea of this file have no released name, so the search answers nobody or
--- somebody; who is found and in what order is in 444-institution-users-search.sql.
+-- somebody; who is found and in what order is in 454-institution-users-search.sql.
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute app.search_institution_users'
      FROM (SELECT rolname::text FROM pg_roles

@@ -121,7 +121,7 @@ it("refuses a page that contradicts itself, never a shorter one", () => {
   expect(institutionUsersPageOf(many(INSTITUTION_USERS_PAGE_ROWS + 1))).toBeUndefined();
 });
 
-// D1: the search by name. What matches and the two marks are pgTAP 444.
+// D1: the search by name. What matches and the two marks are pgTAP 454.
 const SEARCH = { name: "iva", role: null, state: null, appointable: false } as const;
 const found = (over: Record<string, unknown> = {}) => ({
   userId: IVA,
