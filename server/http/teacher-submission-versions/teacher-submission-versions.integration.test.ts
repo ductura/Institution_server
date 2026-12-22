@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 
+import { SHEET_SNAPSHOT, SLIDES_SNAPSHOT } from "../../../test-support/work-snapshots/index.ts";
 import { roundOf, type WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
@@ -111,6 +112,24 @@ it("reads an earlier round: its text, its round and that it is not the live one"
     DOCUMENT,
     1,
   ]);
+});
+
+it.each([
+  ["slides", SLIDES_SNAPSHOT, { documentKind: "slides", workKind: "slides" }],
+  ["spreadsheet", SHEET_SNAPSHOT, { workKind: "spreadsheet" }],
+])("reads a submitted version of a %s work with its kind", async (_kind, body, fields) => {
+  const { base } = await fixture(
+    textReads({ text: [{ outcome: "found", revision: "1", kind: "saved", body }] }),
+  );
+  const response = await fetch(`${base}/1`, { headers: { cookie: COOKIE } });
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({
+    revision: 1,
+    round: 1,
+    current: false,
+    document: body,
+    ...fields,
+  });
 });
 
 it("reads the live submission as current", async () => {

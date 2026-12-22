@@ -4877,7 +4877,7 @@ export type Operations = {
     params: { "documentId": string; "revision": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "revision": number; "round": number; "current": boolean; "document": string }; headers: {  } };
+    success: { status: 200; body: { "revision": number; "round": number; "current": boolean; "document": string; "documentKind"?: "text" | "slides"; "workKind"?: "text" | "slides" | "spreadsheet" }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "invalid_input" | "unavailable" | "forbidden";
   };
   "teacher.work.submitted-version.get": {

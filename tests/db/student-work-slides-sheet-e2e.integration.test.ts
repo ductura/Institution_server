@@ -50,7 +50,11 @@ import {
   createSheetXlsxRouteFor,
   createStudentSubmissionRoutesFor,
   createSubmissionRouteFor,
+  createTeacherSubmissionVersionRoutesFor,
+  createTeacherSubmittedVersionRoutesFor,
+  createWorkCompareRouteFor,
   createWorkExportSlidesRoute,
+  createWorkVersionRouteFor,
   type Running,
   startServer,
 } from "../../server/http/index.ts";
@@ -73,6 +77,8 @@ const password = randomBytes(24).toString("hex");
 const suffix = randomBytes(4).toString("hex");
 const STUDENTS = ["ana", "bruno", "cvita"] as const;
 type Student = (typeof STUDENTS)[number];
+/** Who asks: a student, or the teacher of the course. */
+type Caller = Student | "vesna";
 const id = {
   a: randomUUID(),
   adminA: randomUUID(),
@@ -84,8 +90,8 @@ const id = {
 };
 const user = Object.fromEntries(STUDENTS.map((s) => [s, randomUUID()])) as Record<Student, string>;
 const token = Object.fromEntries(
-  STUDENTS.map((s) => [s, randomBytes(32).toString("base64url")]),
-) as Record<Student, string>;
+  [...STUDENTS, "vesna"].map((s) => [s, randomBytes(32).toString("base64url")]),
+) as Record<Caller, string>;
 const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 
 // The seed lives outside the repository, as the signer demands.
@@ -132,11 +138,11 @@ async function fixture(): Promise<void> {
       [account, id.a, `sub-${name}-${suffix}`, `${name}-${suffix}@fak.invalid`],
     );
   }
-  for (const s of STUDENTS) {
+  for (const s of [...STUDENTS, "vesna"] as const) {
     await q(
       `INSERT INTO identity.session (token_hash, user_id, institution_id, expires_at)
        VALUES (sha256(convert_to($1, 'UTF8')), $2, $3, now() + interval '1 hour')`,
-      [token[s], user[s], id.a],
+      [token[s], s === "vesna" ? id.vesna : user[s], id.a],
     );
   }
   await q("SELECT institution.appoint_institution_admin($1, $2)", [id.adminA, `Zahtjev ${suffix}`]);
@@ -231,6 +237,10 @@ beforeAll(async () => {
       ...createStudentSubmissionRoutesFor(main),
       createSheetXlsxRouteFor(main),
       createSheetCsvRouteFor(main),
+      createWorkVersionRouteFor(main, { payloads }),
+      ...createTeacherSubmittedVersionRoutesFor(main),
+      ...createTeacherSubmissionVersionRoutesFor(main),
+      createWorkCompareRouteFor(main, { payloads }),
       // No image in these decks, and no converter: only the .pptx is asked for.
       createWorkExportSlidesRoute(createWorkExportReader(withActor), async () => null, undefined),
     ],
@@ -255,7 +265,7 @@ type Answer = {
 function call(
   method: "GET" | "POST",
   path: string,
-  who: Student | null,
+  who: Caller | null,
   body?: unknown,
 ): Promise<Answer> {
   const text = body === undefined ? undefined : JSON.stringify(body);
@@ -313,7 +323,7 @@ const problemOf = (answer: Answer) => ({
   messageKey: answer.body.messageKey,
 });
 const post = (path: string, body: unknown, who: Student) => call("POST", path, who, body);
-const get = (path: string, who: Student | null) => call("GET", path, who);
+const get = (path: string, who: Caller | null) => call("GET", path, who);
 
 /** What one student's write left behind: the bytes of each segment and of each saved document. */
 type Written = {
@@ -648,6 +658,38 @@ describe("a slides work, from the first open to the export (F4-V13-R04-SRV)", ()
     expect(bound.text).toBe(`{"state":"potvrdeno","receipt":${receiptText}}`);
   });
 
+  it("the owner and the teacher of the course read the submitted version, each on their own route", async () => {
+    const revision = work.revisions.at(-1)!;
+    const kind = { documentKind: "slides", workKind: "slides" };
+    const document = work.documents.at(-1);
+    const own = await get(`/api/v1/works/${work.documentId}/versions/${revision}`, "ana");
+    expect(own.status, own.text).toBe(200);
+    expect(own.body).toMatchObject({ revision, document, ...kind });
+    const teacherPath = `/api/v1/teacher/works/${work.documentId}/submitted-versions/${revision}`;
+    const read = await get(teacherPath, "vesna");
+    expect(read.status, read.text).toBe(200);
+    expect(read.body).toEqual({ revision, document, ...kind });
+    // The version route is for the owner and the active mentor; a course teacher is neither.
+    const refused = await get(`/api/v1/works/${work.documentId}/versions/${revision}`, "vesna");
+    expect(refused.status).toBe(404);
+    expect((await get(teacherPath, "cvita")).status).toBe(404);
+    // The same version read by its revision, as the teacher picks it from the history.
+    const versionPath = `/api/v1/teacher/works/${work.documentId}/submission-versions/${revision}`;
+    const version = await get(versionPath, "vesna");
+    expect(version.status, version.text).toBe(200);
+    expect(version.body).toEqual({ revision, round: 1, current: true, document, ...kind });
+    expect((await get(versionPath, "cvita")).status).toBe(404);
+  });
+
+  it("refuses a comparison of two versions, and only to who may read the work", async () => {
+    const [from, to] = [work.revisions.at(-2)!, work.revisions.at(-1)!];
+    const path = `/api/v1/works/${work.documentId}/compare?from=${from}&to=${to}`;
+    const own = await get(path, "ana");
+    expect(own.status, own.text).toBe(422);
+    expect(own.body).toMatchObject({ code: "invalid_input" });
+    expect((await get(path, "cvita")).status).toBe(404);
+  });
+
   it("exports the .pptx of the committed deck", async () => {
     const exported = await get(`/api/v1/works/${work.documentId}/export-slides?format=pptx`, "ana");
     expect(exported.status, exported.text).toBe(200);
@@ -771,6 +813,38 @@ describe("a spreadsheet work, from the first open to the export (F4-V13-R04-SRV)
     const bound = await get(`/api/v1/student/assignments/${id.zSheet}/submission`, "bruno");
     expect(bound.status, bound.text).toBe(200);
     expect(bound.text).toBe(`{"state":"potvrdeno","receipt":${receiptText}}`);
+  });
+
+  it("the owner and the teacher of the course read the submitted version, each on their own route", async () => {
+    const revision = work.revisions.at(-1)!;
+    const kind = { workKind: "spreadsheet" };
+    const document = work.documents.at(-1);
+    const own = await get(`/api/v1/works/${work.documentId}/versions/${revision}`, "bruno");
+    expect(own.status, own.text).toBe(200);
+    expect(own.body).toMatchObject({ revision, document, ...kind });
+    const teacherPath = `/api/v1/teacher/works/${work.documentId}/submitted-versions/${revision}`;
+    const read = await get(teacherPath, "vesna");
+    expect(read.status, read.text).toBe(200);
+    expect(read.body).toEqual({ revision, document, ...kind });
+    // The version route is for the owner and the active mentor; a course teacher is neither.
+    const refused = await get(`/api/v1/works/${work.documentId}/versions/${revision}`, "vesna");
+    expect(refused.status).toBe(404);
+    expect((await get(teacherPath, "cvita")).status).toBe(404);
+    // The same version read by its revision, as the teacher picks it from the history.
+    const versionPath = `/api/v1/teacher/works/${work.documentId}/submission-versions/${revision}`;
+    const version = await get(versionPath, "vesna");
+    expect(version.status, version.text).toBe(200);
+    expect(version.body).toEqual({ revision, round: 1, current: true, document, ...kind });
+    expect((await get(versionPath, "cvita")).status).toBe(404);
+  });
+
+  it("refuses a comparison of two versions, and only to who may read the work", async () => {
+    const [from, to] = [work.revisions.at(-2)!, work.revisions.at(-1)!];
+    const path = `/api/v1/works/${work.documentId}/compare?from=${from}&to=${to}`;
+    const own = await get(path, "bruno");
+    expect(own.status, own.text).toBe(422);
+    expect(own.body).toMatchObject({ code: "invalid_input" });
+    expect((await get(path, "cvita")).status).toBe(404);
   });
 
   it("exports the .xlsx with the formula computed again over the committed cells", async () => {
