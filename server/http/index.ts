@@ -570,6 +570,7 @@ export {
 export { NO_TEACHING_RECORD, teachingRecordFor, type TeachingRecord } from "./teaching-record.ts";
 export { withDeviceLabel } from "./device-label.ts";
 export { parseJson } from "./request-json.ts";
+export { isRealDate, ROW_JUDGED_IMPORTS, storableText } from "./storable-body.ts";
 export { refuse } from "./security-headers.ts";
 export { createRateLimitLog } from "./rate-limit-layer.ts";
 export {

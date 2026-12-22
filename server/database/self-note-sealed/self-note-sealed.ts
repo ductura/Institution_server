@@ -79,6 +79,8 @@ const IV = 12;
 const NOTE_CT = 1296;
 const SALT = 16;
 const WRAPPED = 48;
+/** The largest version the integer column can hold; a key is never at a later one. */
+const MAX_VERSION = 2_147_483_647;
 
 const NOTE_COLUMNS =
   'note_key_id AS "keyId", note_iv AS "iv", note_ct AS "ct", note_updated_at AS "noteUpdatedAt", reading_place AS "readingPlace", reading_updated_at AS "readingUpdatedAt"';
@@ -239,7 +241,8 @@ export function createSelfNoteSealed(withActor: WithActor): SelfNoteSealed {
         bytesOf(key.recovery.ct, WRAPPED),
       ];
       if (parts.some((part) => part === null)) return { status: "invalid" };
-      return run(token, async (tx) => {
+      return run<SealedAnswer<{ key: SelfNoteKey }>>(token, async (tx) => {
+        if (ifVersion !== null && ifVersion > MAX_VERSION) return { status: "conflict" };
         const rows = await rowsOf(tx, SQL.writeKey, [
           key.keyId,
           ifVersion,
