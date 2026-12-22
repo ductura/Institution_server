@@ -33,16 +33,18 @@ const withActor = createWithActor(app);
 const institutionId = randomUUID();
 const courseId = randomUUID();
 const assignmentId = randomUUID();
-const names = ["vesna", "ana", "dora", "iva"] as const;
+const names = ["vesna", "ana", "dora", "iva", "luka"] as const;
 type Name = (typeof names)[number];
 const people = Object.fromEntries(
   names.map((name) => [name, { id: randomUUID(), token: randomBytes(32).toString("base64url") }]),
 ) as Record<Name, { id: string; token: string }>;
-// Ana's work races a grade, Dora's a rubric mark, Iva's is assessed before it is returned.
+// Ana's work races a grade, Dora's a rubric mark, Iva's is assessed before it is returned,
+// Luka's races a second return.
 const documents = {
   ana: `doc-ana-${suffix}`,
   dora: `doc-dora-${suffix}`,
   iva: `doc-iva-${suffix}`,
+  luka: `doc-luka-${suffix}`,
 } as const;
 type Student = keyof typeof documents;
 const TEXT = `{"nodes":[{"children":[{"text":"Izmisljeni tekst ${suffix}.","type":"text"}],"id":"00000000-0000-4000-8000-000000000001","type":"paragraph"}],"schemaVersion":1}`;
@@ -118,6 +120,13 @@ const stored = async (document: string) =>
       [document],
     )
   ).rows[0]!;
+const returnedSubmissions = async (document: string) =>
+  (
+    await admin.query<{ id: string }>(
+      "SELECT submission_id AS id FROM evidence.submission_return WHERE document_id = $1",
+      [document],
+    )
+  ).rows.map(({ id }) => id);
 /** Hands the work in for the first time and answers the submission the teacher is shown. */
 async function firstSubmission(student: Student) {
   expect(await withActor(people[student].token, submit(documents[student]))).toEqual([
@@ -349,6 +358,24 @@ describe("an assessment against a new submission, over two real connections", ()
       );
     },
   );
+
+  it("new submission first: a return waits on the document, then conflicts and returns nothing", async () => {
+    const document = documents.luka;
+    const shown = await firstSubmission("luka");
+    const change = hold(people.vesna.token, returnAndResubmit("luka", shown));
+    let returning: ReturnType<typeof settle<string>>;
+    try {
+      expect(await change.answered).toEqual(["returned", "requested", "recorded"]);
+      returning = settle(withActor(people.vesna.token, returnWork(document, shown)));
+      await waitForBlocked("return_work_for_revision");
+    } finally {
+      change.release();
+    }
+    await change.done;
+    expect(await returning).toEqual({ value: null, code: "ZD409" });
+    // Only the return that came first is recorded, and the new submission stays live.
+    expect(await returnedSubmissions(document)).toEqual([shown]);
+  });
 
   it("assessment first: the return waits on the document, and the grade and the mark stay", async () => {
     const document = documents.iva;

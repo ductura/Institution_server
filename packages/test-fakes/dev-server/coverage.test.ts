@@ -7001,6 +7001,27 @@ it("pins individual and batch returns to the submission even when its revision r
   expect(state.workReturns).toHaveLength(2);
 });
 
+it("answers a repeated return with the same key once (ARH-C1)", async () => {
+  const state = createState();
+  const { request } = SCENARIOS["work.return-for-revision.post"];
+  const body = { comment: "Doradi uvod.", requestKey: randomUUID() };
+  const send = (change: object = {}, as: AccountKey = "nastavnik") =>
+    run(state, { ...request, as, body: { ...body, ...change } });
+  // A refusal is not kept: the same key works once there is something to return.
+  expect((await send()).status).toBe(409);
+  for (const step of SUBMIT_STEPS) expect((await run(state, step)).status).toBe(200);
+  const first = await send();
+  expect(first.status).toBe(200);
+  expect((await run(state, SUBMIT)).status).toBe(200);
+  expect((await send()).json).toEqual(first.json);
+  expect((await send({ comment: "Doradi zaključak." })).status).toBe(409);
+  expect((await send({}, "student")).status).toBe(403);
+  expect((await send({}, "student-2")).status).toBe(404);
+  expect(state.workReturns).toHaveLength(1);
+  expect((await send({ requestKey: randomUUID() })).status).toBe(200);
+  expect(state.workReturns).toHaveLength(2);
+});
+
 it("returns a submitted work for revision and lets the student submit anew (SRV-1606)", async () => {
   const state = createState();
   const scenario = SCENARIOS["work.return-for-revision.post"];

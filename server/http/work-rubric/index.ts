@@ -34,9 +34,9 @@ import {
   type Route,
   type TeachingRecord,
 } from "../index.ts";
+import { createOnce } from "../return-for-revision/index.ts";
 
 import { createWorkRubricAidRoutesFor } from "./aid.ts";
-import { createOnce } from "./once.ts";
 
 const LIST = ROUTES.find((route) => route.id === "teacher.work-rubric.get")!;
 const SAVE = ROUTES.find((route) => route.id === "teacher.work-rubric-mark.put")!;

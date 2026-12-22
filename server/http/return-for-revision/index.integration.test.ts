@@ -33,12 +33,15 @@ const RETURNED = {
   returnedAt: new Date(AT),
 };
 
-async function serve(answer: object[] | Error) {
+type Answer = object[] | Error;
+
+async function serve(answer: Answer | ((sql: string) => Answer)) {
   await running?.close();
   const recordTeaching = vi.fn<TeachingRecord>();
-  const query = vi.fn(async (_sql: string, _values?: readonly unknown[]) => {
-    if (answer instanceof Error) throw answer;
-    return answer;
+  const query = vi.fn(async (sql: string, _values?: readonly unknown[]) => {
+    const rows = typeof answer === "function" ? answer(sql) : answer;
+    if (rows instanceof Error) throw rows;
+    return rows;
   });
   const withActor: WithActor = (token, run) => {
     expect(token).toBe(TOKEN);
@@ -170,4 +173,67 @@ it("answers 503 on a throw and on an answer the database does not complete", asy
   for (const { recordTeaching } of [thrown, empty, odd]) {
     expect(recordTeaching).not.toHaveBeenCalled();
   }
+});
+
+// ARH-C1: the same requestKey is one return, whatever happened to the answer on the way.
+const KEY = "00000000-0000-4000-8000-000000000b01";
+const KEYED = { comment: RETURNED.comment, expectedSubmissionId: SUBMISSION, requestKey: KEY };
+const OPEN = Object.fromEntries([
+  ["outcome", "ok"],
+  ["attempt", 1],
+  ["revision_due_at", null],
+  ["returned_at", new Date(AT)],
+]);
+const isReturn = (sql: string) => sql.includes("app.return_work_for_revision(");
+
+it("answers a repeated key with the same return, written and recorded once", async () => {
+  const { post, query, recordTeaching } = await serve((sql) => [isReturn(sql) ? RETURNED : OPEN]);
+  const [first, second] = await Promise.all([post(KEYED), post(KEYED)]);
+  const third = await post(KEYED);
+  expect([first.status, second.status, third.status]).toEqual([200, 200, 200]);
+  const answer = await first.json();
+  expect(await second.json()).toEqual(answer);
+  expect(await third.json()).toEqual(answer);
+  expect(query.mock.calls.filter(([sql]) => isReturn(sql))).toHaveLength(1);
+  expect(recordTeaching).toHaveBeenCalledTimes(1);
+});
+
+it("refuses the same key for another return and computes another key", async () => {
+  const { post, query } = await serve((sql) => [isReturn(sql) ? RETURNED : OPEN]);
+  expect((await post(KEYED)).status).toBe(200);
+  const unbound = { comment: KEYED.comment, requestKey: KEY };
+  for (const body of [{ ...KEYED, comment: "Drugo." }, { ...KEYED, revisionDueAt: DUE }, unbound]) {
+    expect((await post(body)).status).toBe(409);
+  }
+  expect((await post(KEYED, { work: "doc%3Ab" })).status).toBe(409);
+  expect(query).toHaveBeenCalledTimes(1);
+  expect((await post({ ...KEYED, requestKey: ID })).status).toBe(200);
+  expect((await post({ ...KEYED, requestKey: "bad-key" })).status).toBe(422);
+  expect(query).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  ["not_found", 404],
+  ["unauthorized", 401],
+  ["something-else", 503],
+])("does not send a kept return when the access read says %s", async (outcome, status) => {
+  const { post, recordTeaching } = await serve((sql) => [isReturn(sql) ? RETURNED : { outcome }]);
+  expect((await post(KEYED)).status).toBe(200);
+  const again = await post(KEYED);
+  expect(again.status).toBe(status);
+  expect(await again.text()).not.toContain(RETURNED.comment);
+  expect(recordTeaching).toHaveBeenCalledTimes(1);
+});
+
+it("does not keep a refusal, so the same key can be sent again", async () => {
+  const answers: Answer[] = [
+    Object.assign(new Error("stale submission"), { code: "ZD409" }),
+    [{ outcome: "not_submitted" }],
+    [RETURNED],
+  ];
+  const { post, recordTeaching } = await serve(() => answers.shift()!);
+  expect((await post(KEYED)).status).toBe(409);
+  expect((await post(KEYED)).status).toBe(409);
+  expect((await post(KEYED)).status).toBe(200);
+  expect(recordTeaching).toHaveBeenCalledTimes(1);
 });

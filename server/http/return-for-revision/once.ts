@@ -1,10 +1,10 @@
 // ARH-C1: one teacher's action, computed once per requestKey. The kept answer belongs to the
-// session, the route and the key (the replay cache of return-for-revision); the same key with
+// session, the route and the key (the replay cache of bulk.ts); the same key with
 // another body is a conflict. A kept answer is not proof that the caller may still read it, so
 // the route asks the database again before it sends one (kept: true).
 import { createHash } from "node:crypto";
 
-import { createReplayCache } from "../return-for-revision/index.ts";
+import { createReplayCache } from "./bulk.ts";
 
 export type OnceRequest = {
   readonly token: string;

@@ -13,7 +13,7 @@ Rute `GET /api/v1/teacher/works/{documentId}/rubric` i `PUT .../rubric/{criterio
 - `PUT /api/v1/teacher/works/{documentId}/rubric/{criterionId}/submission` (`teacher.work-rubric-mark-for-submission.put`): tijelo `{level, note, expectedSubmissionId, requestKey?}`, odgovor isti kao na ruti oznake. Nova je ruta jer postojeća oznaka nema 409, a novi odgovor na staroj ruti bio bi lomljiva promjena. Stara ruta radi kao prije.
 - `PUT /api/v1/teacher/works/{documentId}/grade` prima neobvezne `expectedSubmissionId` i `requestKey`; bez njih radi kao prije.
 - `expectedSubmissionId` je id predaje koju je nastavnik vidio. Ako rad ima noviju predaju, ili je predaja povučena ili vraćena na doradu, odgovor je 409 i ništa se ne upisuje. Prvo se provjerava odnos (403 za ocjenu, 404 za oznaku), pa osoba bez pristupa ne saznaje je li id točan.
-- `requestKey` (`once.ts`): isti zahtjev s istim ključem u istoj sesiji dobiva isti odgovor bez drugog upisa, a isti ključ s drugim tijelom 409. Prije ponovljenog odgovora pristup se provjerava opet.
+- `requestKey` ([`once.ts`](../return-for-revision/once.ts)): isti zahtjev s istim ključem u istoj sesiji dobiva isti odgovor bez drugog upisa, a isti ključ s drugim tijelom 409. Prije ponovljenog odgovora pristup se provjerava opet.
 - Granica: odgovori po ključu čuvaju se u memoriji jedne instance, kao kod skupnog povrata (`../return-for-revision/`), i nestaju s ponovnim pokretanjem. Usporedba predaje ne ovisi o tome.
 
 ## Objava razina i obrazloženja za ocjenjivani rad (NF-N-OBRAZ-SRV)

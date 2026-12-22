@@ -223,10 +223,15 @@ function assignmentOfWork(state: State, documentId: string): string | undefined 
   return state.works.find((work) => work.documentId === documentId)?.assignmentId;
 }
 
-// ARH-C1: answers of a grade or a mark sent with a requestKey, per actor, route and key.
+// ARH-C1: answers of a grade, a mark or a return sent with a requestKey, per actor, route and key.
 const answered = new WeakMap<object, Map<string, { sent: string; body: unknown }>>();
 
-function once(state: State, actorId: string, target: string[], sent: { requestKey?: string }) {
+export function once(
+  state: State,
+  actorId: string,
+  target: string[],
+  sent: { requestKey?: string },
+) {
   const all = answered.get(state.assignments) ?? new Map<string, { sent: string; body: unknown }>();
   answered.set(state.assignments, all);
   const key = [target[0], actorId, sent.requestKey?.toLowerCase()].join(" ");
