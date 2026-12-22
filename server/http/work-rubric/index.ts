@@ -270,9 +270,11 @@ export function createWorkRubricRoutesFor(
         if (!Value.Check(PUBLISH_EXERCISE.request.body!, json.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const input = json.value as ExerciseRubricPublicationInput;
+        const { expectedSubmissionId, ...input } = json.value as ExerciseRubricPublicationInput & {
+          expectedSubmissionId?: string | null;
+        };
         if (!validNoteText(input.feedback)) return sendProblem(response, 422, "invalid_input");
-        const result = await publication.publish(token, documentId, input);
+        const result = await publication.publish(token, documentId, input, expectedSubmissionId);
         if (result.kind === "unauthenticated") return sendProblem(response, 401, "unauthorized");
         if (result.kind === "not_found") return sendProblem(response, 404, "not_found");
         if (result.kind === "invalid") return sendProblem(response, 422, "invalid_input");
@@ -457,15 +459,23 @@ export function createWorkRubricRoutesFor(
           publish,
           points,
           expectedSubmissionId,
-        } = body.value as WorkGradeInput;
+          expectedNoSubmission,
+        } = body.value as Omit<WorkGradeInput, "expectedSubmissionId"> & {
+          expectedSubmissionId?: string;
+          expectedNoSubmission?: true;
+        };
         if (!validNoteText(reason)) return sendProblem(response, 422, "invalid_input");
+        if (expectedNoSubmission && expectedSubmissionId !== undefined) {
+          return sendProblem(response, 422, "invalid_input");
+        }
+        const shown = expectedNoSubmission ? null : expectedSubmissionId;
         // OCJ-BODOVI-SRV: points only when sent; without the field the latest points stay.
         const input = {
           grade: value,
           reason,
           publish,
           ...(points === undefined ? {} : { points }),
-          ...(expectedSubmissionId === undefined ? {} : { expectedSubmissionId }),
+          ...(shown === undefined ? {} : { expectedSubmissionId: shown }),
         };
         const result = await grade.put(token, documentId, input);
         if (result.kind !== "ok") return refusedPublication(response, PUT_GRADE.id, result.kind);

@@ -8,6 +8,7 @@
 // ZD422 invalid, anything else unavailable. A row of an unexpected shape is
 // unavailable too. No grade is read or written here.
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { holdShownSubmission } from "../shown-submission/index.ts";
 
 export type WorkConclusionDraft = { readonly text: string; readonly updatedAt: string };
 export type WorkConclusionPublished = { readonly text: string; readonly publishedAt: string };
@@ -50,13 +51,16 @@ type Answer<T> = Promise<({ readonly status: "ok" } & T) | WorkConclusionRefusal
 
 export type WorkConclusions = {
   forTeacher(token: string, documentId: string): Answer<{ readonly view: TeacherWorkConclusion }>;
-  /** Sets the caller's own draft; null clears it. */
+  /**
+   * Sets the caller's own draft; null clears it. ARH-C1: here and below expectedSubmissionId is
+   * the submission the teacher was shown (null: none), if given.
+   */
   saveDraft(
     token: string,
     documentId: string,
     text: string | null,
+    expectedSubmissionId?: string | null,
   ): Answer<{ readonly view: TeacherWorkConclusion }>;
-  /** ARH-C1: expectedSubmissionId is the submission the teacher was shown (null: none), if given. */
   publish(
     token: string,
     documentId: string,
@@ -78,6 +82,7 @@ export type WorkConclusions = {
     documentId: string,
     text: string | null,
     rev: number | null,
+    expectedSubmissionId?: string | null,
   ): Answer<{ readonly state: TeacherWorkConclusionState }>;
   /** SRV-PREDANO-6: publishes the own draft at revision rev; the same rev answers the same package. */
   publishPackage(
@@ -231,8 +236,12 @@ export function createWorkConclusions(withActor: WithActor): WorkConclusions {
 
   return {
     stateForTeacher: (token, documentId) => run(token, state(SQL.stateForTeacher, [documentId])),
-    saveDraftAt: (token, documentId, text, rev) =>
-      run(token, state(SQL.saveDraftAt, [documentId, text, rev === null ? null : String(rev)])),
+    saveDraftAt: (token, documentId, text, rev, expectedSubmissionId) =>
+      run(token, async (tx) => {
+        await holdShownSubmission(tx, documentId, expectedSubmissionId);
+        const held = rev === null ? null : String(rev);
+        return state(SQL.saveDraftAt, [documentId, text, held])(tx);
+      }),
     publishPackage: (token, documentId, rev, expectedSubmissionId) =>
       run(token, async (tx) => {
         const rows =
@@ -258,7 +267,11 @@ export function createWorkConclusions(withActor: WithActor): WorkConclusions {
         return { status: "ok" as const, package: latest };
       }),
     forTeacher: (token, documentId) => run(token, view(SQL.forTeacher, [documentId])),
-    saveDraft: (token, documentId, text) => run(token, view(SQL.saveDraft, [documentId, text])),
+    saveDraft: (token, documentId, text, expectedSubmissionId) =>
+      run(token, async (tx) => {
+        await holdShownSubmission(tx, documentId, expectedSubmissionId);
+        return view(SQL.saveDraft, [documentId, text])(tx);
+      }),
     publish: (token, documentId, expectedSubmissionId) =>
       run(token, async (tx) => {
         const answer = await (

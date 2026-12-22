@@ -15,3 +15,5 @@ SRV-PREDANO-6 (Ductus#2071 c.7667436658, migracija `20261223630000`): `stateForT
 - Objava uvijek vraća nacrt koji je objavila, zadnji paket i paket ovog poziva.
 
 ARH-C1 (migracija `20261227350000`): `publish` i `publishPackage` uz `expectedSubmissionId` zovu `publish_work_conclusion_for_submission` i `publish_work_conclusion_package_for_submission`, koji pod bravom rada usporede predaju prije upisa; druga predaja je `conflict`.
+
+ARH-C1: `saveDraft` i `saveDraftAt` primaju neobavezni zadnji argument, id predaje koju je nastavnik vidio (`null`: bez predaje). Druga predaja daje `conflict` i nacrt se ne mijenja. Pravila su u [shown-submission](../shown-submission/README.md).

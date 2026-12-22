@@ -34,6 +34,7 @@ import {
 const find = (id: string) => ROUTES.find((route) => route.id === id)!;
 const GET = find("teacher.work-conclusion.get");
 const PUT = find("teacher.work-conclusion.put");
+const PUT_FOR_SUBMISSION = find("teacher.work-conclusion-for-submission.put");
 const PUBLISH = find("teacher.work-conclusion-publish.post");
 const PUBLISH_FOR_SUBMISSION = find("teacher.work-conclusion-publish-for-submission.post");
 const STUDENT = find("student.work-conclusion.get");
@@ -227,8 +228,9 @@ export function createWorkConclusionRoutesFor({ withActor }: { withActor: WithAc
         sendView(response, GET, result.view);
       },
     },
-    {
-      contract: PUT,
+    // ARH-C1: the route for the submission shown differs only by the field its body requires.
+    ...[PUT, PUT_FOR_SUBMISSION].map((contract): Route => ({
+      contract,
       async handle(request, response, params) {
         const token = liveSessionTokenFromCookie(request.headers.cookie);
         if (token === undefined) return refuse(response, 401, "unauthorized");
@@ -238,7 +240,7 @@ export function createWorkConclusionRoutesFor({ withActor }: { withActor: WithAc
         }
         const raw = await readBodyWithLimit(
           request,
-          PUT.request.maxBodyBytes ?? 0,
+          contract.request.maxBodyBytes ?? 0,
           BODY_TIMEOUT_MS,
         );
         if (!raw.ok) return refuse(response, raw.status, raw.reason);
@@ -246,18 +248,21 @@ export function createWorkConclusionRoutesFor({ withActor }: { withActor: WithAc
         if (!json.ok) return sendProblem(response, 400, "invalid_json");
         const documentId = workIdFromPath(params?.documentId ?? "");
         if (documentId === null) return sendProblem(response, 404, "not_found");
-        if (!Value.Check(PUT.request.body!, json.value)) {
+        if (!Value.Check(contract.request.body!, json.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const { text } = json.value as { text: string | null };
+        const { text, expectedSubmissionId } = json.value as {
+          text: string | null;
+          expectedSubmissionId?: string | null;
+        };
         if (text !== null && !validText(text)) return sendProblem(response, 422, "invalid_input");
-        const result = await conclusions.saveDraft(token, documentId, text);
-        if (result.status !== "ok") return refusalOf(response, PUT.id, result);
-        if (sendView(response, PUT, result.view)) {
+        const result = await conclusions.saveDraft(token, documentId, text, expectedSubmissionId);
+        if (result.status !== "ok") return refusalOf(response, contract.id, result);
+        if (sendView(response, contract, result.view)) {
           void recordActivity(token, withActor).catch(() => undefined);
         }
       },
-    },
+    })),
     {
       contract: PUBLISH,
       async handle(request, response, params) {
@@ -321,9 +326,19 @@ export function createWorkConclusionRoutesFor({ withActor }: { withActor: WithAc
       async handle(request, response, params) {
         const input = await readMutation(request, response, params, DRAFT_PUT);
         if (input === null) return;
-        const { text, rev } = input.value as { text: string | null; rev: number | null };
+        const { text, rev, expectedSubmissionId } = input.value as {
+          text: string | null;
+          rev: number | null;
+          expectedSubmissionId?: string | null;
+        };
         if (text !== null && !validText(text)) return sendProblem(response, 422, "invalid_input");
-        const result = await conclusions.saveDraftAt(input.token, input.documentId, text, rev);
+        const result = await conclusions.saveDraftAt(
+          input.token,
+          input.documentId,
+          text,
+          rev,
+          expectedSubmissionId,
+        );
         if (result.status !== "ok") return refusalOf(response, DRAFT_PUT.id, result);
         if (sendChecked(response, DRAFT_PUT, stateBody(result.state))) {
           void recordActivity(input.token, withActor).catch(() => undefined);

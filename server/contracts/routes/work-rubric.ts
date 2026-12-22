@@ -7,7 +7,7 @@ import {
   RUBRIC_MAX_CRITERIA,
   RubricCriterion,
 } from "./assignment-rubric.ts";
-import { MUTATION_GUARD } from "./shared.ts";
+import { ExpectedShownSubmissionId, MUTATION_GUARD, ShownSubmissionId } from "./shared.ts";
 
 // SRV-V17-RUBRIC-LEVEL (Ductus#2055, val 17): the teacher's mark of a level per criterion of the
 // assignment's rubric (SRV-V17-RUBRIC-DEF), on one work, like a private note (D-130). A level is
@@ -66,22 +66,6 @@ export const teacherWorkRubricGet = defineRoute({
 });
 
 const UUID = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
-/** The submission the teacher was shown; null when they were shown none (ARH-C1). */
-const ShownSubmissionId = Type.Union([Type.String({ pattern: UUID }), Type.Null()]);
-const ExpectedSubmissionId = Type.Optional(
-  Type.String({
-    pattern: UUID,
-    description:
-      "ARH-C1: the live submission the teacher was shown. When the work has another one, or none, the answer is 409 conflict and nothing is written. Without the field nothing is compared.",
-  }),
-);
-const ExpectedShownSubmissionId = Type.Optional(
-  Type.Union([Type.String({ pattern: UUID }), Type.Null()], {
-    description:
-      "ARH-C1: the live submission the teacher was shown, null when they were shown none. When the work has another one, or none, or for null any, the answer is 409 conflict and nothing is written. Without the field nothing is compared.",
-  }),
-);
-
 export const teacherWorkRubricMarkPut = defineRoute({
   id: "teacher.work-rubric-mark.put",
   method: "PUT",
@@ -197,7 +181,10 @@ const ExerciseRubricFields = {
   selectedLevels: Type.Array(ExerciseRubricSelection, { maxItems: RUBRIC_MAX_CRITERIA }),
   feedback: Note,
 };
-export const ExerciseRubricPublicationInput = closed(ExerciseRubricFields);
+export const ExerciseRubricPublicationInput = closed({
+  ...ExerciseRubricFields,
+  expectedSubmissionId: ExpectedShownSubmissionId,
+});
 export type ExerciseRubricPublicationInput = Static<typeof ExerciseRubricPublicationInput>;
 
 const ExercisePublishedAt = Type.String({
@@ -502,7 +489,19 @@ export const WorkGradeInput = closed({
         "OCJ-BODOVI-SRV: the points next to the grade, or null for none. Without the field the points of the latest entry stay. The first points need no reason; a change or removal of points needs one, as a change of the grade.",
     }),
   ),
-  expectedSubmissionId: ExpectedSubmissionId,
+  expectedSubmissionId: Type.Optional(
+    Type.String({
+      pattern: UUID,
+      description:
+        "ARH-C1: the live submission the teacher was shown. When the work has another one, or none, the answer is 409 conflict and nothing is written. Without the field nothing is compared.",
+    }),
+  ),
+  expectedNoSubmission: Type.Optional(
+    Type.Literal(true, {
+      description:
+        "ARH-C1: the teacher was shown no submission. The answer is then always 409 conflict and nothing is written: the work has a submission the teacher has not seen, or none to grade. Together with expectedSubmissionId it is 422 invalid_input. Without the field nothing is compared.",
+    }),
+  ),
 });
 export type WorkGradeInput = Static<typeof WorkGradeInput>;
 

@@ -9,10 +9,11 @@
 // published fields of the latest package.
 import { createHash, randomUUID } from "node:crypto";
 
+import type { Operations } from "../../contracts/index.ts";
 import type { Handlers } from "./server.ts";
-import type { State } from "./state.ts";
+import type { Account, State } from "./state.ts";
 import { taughtWork } from "./teacher-routes.ts";
-import { liveSubmission } from "./work-rubric-routes.ts";
+import { liveSubmission, submissionChanged } from "./work-rubric-routes.ts";
 
 type Draft = { text: string; rev: number; updatedAt: string };
 /** The package each draft revision was published as (made or reused), by `${account}:${document}`. */
@@ -126,22 +127,39 @@ function publishDraft(state: State, accountId: string, documentId: string, now: 
   return { status: 200 as const, body: viewOf(store, accountId, documentId) };
 }
 
+function saveConclusion(
+  state: State,
+  account: Account | null,
+  params: { documentId: string },
+  body: Operations["teacher.work-conclusion.put"]["body"],
+  now: Date,
+) {
+  if (account === null) return { error: "unauthorized" as const };
+  if (!taughtWork(state, account, params.documentId)) return { error: "not_found" as const };
+  const store = storeOf(state);
+  const key = `${account.id}:${params.documentId}`;
+  const text = body.text as string | null;
+  if (text === null) store.drafts.delete(key);
+  else if (text.trim() === "") return { error: "invalid_input" as const };
+  else setDraft(store, key, text, now);
+  return { status: 200 as const, body: viewOf(store, account.id, params.documentId) };
+}
+
 export const WORK_CONCLUSION_HANDLERS: Handlers = {
   "teacher.work-conclusion.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
     return { status: 200, body: viewOf(storeOf(state), account.id, params.documentId) };
   },
-  "teacher.work-conclusion.put": ({ state, account, params, body, now }) => {
+  "teacher.work-conclusion.put": ({ state, account, params, body, now }) =>
+    saveConclusion(state, account, params, body, now),
+  "teacher.work-conclusion-for-submission.put": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
-    const store = storeOf(state);
-    const key = `${account.id}:${params.documentId}`;
-    const text = body.text as string | null;
-    if (text === null) store.drafts.delete(key);
-    else if (text.trim() === "") return { error: "invalid_input" };
-    else setDraft(store, key, text, now);
-    return { status: 200, body: viewOf(store, account.id, params.documentId) };
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId)) {
+      return { error: "conflict" };
+    }
+    return saveConclusion(state, account, params, body, now);
   },
   "teacher.work-conclusion-publish.post": ({ state, account, params, now }) => {
     if (account === null) return { error: "unauthorized" };
@@ -179,6 +197,9 @@ export const WORK_CONCLUSION_HANDLERS: Handlers = {
   "teacher.work-conclusion-draft.put": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId)) {
+      return { error: "conflict" };
+    }
     const store = storeOf(state);
     const key = `${account.id}:${params.documentId}`;
     const text = body.text as string | null;
@@ -191,10 +212,7 @@ export const WORK_CONCLUSION_HANDLERS: Handlers = {
   "teacher.work-conclusion-packages.post": ({ state, account, params, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
-    if (
-      body.expectedSubmissionId !== undefined &&
-      body.expectedSubmissionId !== liveSubmission(state, params.documentId)
-    ) {
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId)) {
       return { error: "conflict" };
     }
     const store = storeOf(state);

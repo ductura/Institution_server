@@ -1134,9 +1134,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7817858162",
   },
+  // ARH-C1: the same action, bound to the submission the teacher saw.
+  "app/api/teacher/works/[documentId]/rubric/[criterionId]/passages/submission/route.ts": {
+    methods: ["PUT"],
+    source: "server/contracts/routes/work-rubric-aid.ts",
+  },
   "app/api/teacher/works/[documentId]/rubric/[criterionId]/examples/route.ts": {
     methods: ["PUT"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7817858162",
+  },
+  // ARH-C1: the same action, bound to the submission the teacher saw.
+  "app/api/teacher/works/[documentId]/rubric/[criterionId]/examples/submission/route.ts": {
+    methods: ["PUT"],
+    source: "server/contracts/routes/work-rubric-aid.ts",
   },
   // SRV-1107 (Ductus#2051 c.7048423903, wave 11, B-9): the teacher's private working criteria; Ductus has no such route.
   "app/api/teacher/works/[documentId]/working-criteria/route.ts": {
@@ -1146,6 +1156,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/works/[documentId]/working-criteria/[criterionId]/route.ts": {
     methods: ["PUT"],
     source: "danielrisavi77-create/Ductus#2051:issuecomment-7048423903",
+  },
+  // ARH-C1: the same action, bound to the submission the teacher saw.
+  "app/api/teacher/works/[documentId]/working-criteria/[criterionId]/submission/route.ts": {
+    methods: ["PUT"],
+    source: "server/contracts/routes/teacher-working-criteria.ts",
   },
   // SRV-ED35-KRITERIJI-STUDENT (Daniel 26. 11. 2026, replacing B-9): the owner
   // student reads each teacher's working criteria; no Ductus route.
@@ -2901,6 +2916,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/works/[documentId]/conclusion/route.ts": {
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
+  },
+  // ARH-C1: the same action, bound to the submission the teacher saw.
+  "app/api/teacher/works/[documentId]/conclusion/submission/route.ts": {
+    methods: ["PUT"],
+    source: "server/contracts/routes/work-conclusion.ts",
   },
   "app/api/teacher/works/[documentId]/conclusion/publish/route.ts": {
     methods: ["POST"],

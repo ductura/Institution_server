@@ -231,6 +231,15 @@ export function liveSubmission(state: State, documentId: string): string | null 
     : null;
 }
 
+/** The optional check: a request without the field carries undefined and is not checked. */
+export function submissionChanged(
+  state: State,
+  documentId: string,
+  expected: string | null | undefined,
+): boolean {
+  return expected !== undefined && expected !== liveSubmission(state, documentId);
+}
+
 function saveMark(
   state: State,
   account: Account | null,
@@ -254,6 +263,60 @@ function saveMark(
     status: 200 as const,
     body: { criterionId: params.criterionId, level: body.level, note: body.note },
   };
+}
+
+function savePassages(
+  state: State,
+  account: Account | null,
+  params: { documentId: string; criterionId: string },
+  body: Operations["teacher.work-rubric-passages.put"]["body"],
+) {
+  if (account === null) return { error: "unauthorized" as const };
+  const assignmentId = assignmentOfWork(state, params.documentId);
+  if (assignmentId === undefined || !taughtWork(state, account, params.documentId)) {
+    return { error: "not_found" as const };
+  }
+  const { version, ids } = latestRubricIds(state, assignmentId);
+  if (!ids.includes(params.criterionId)) return { error: "not_found" as const };
+  if (new Set(body.passages).size !== body.passages.length)
+    return { error: "invalid_input" as const };
+  const all = aids.get(state.assignments) ?? new Map<string, Aid>();
+  const key = keyOf(account.id, params.documentId, version, params.criterionId);
+  const aid = { passages: [...body.passages], examples: all.get(key)?.examples ?? [] };
+  if (aid.passages.length === 0 && aid.examples.length === 0) all.delete(key);
+  else all.set(key, aid);
+  aids.set(state.assignments, all);
+  return { status: 200 as const, body: { criterionId: params.criterionId, ...aid } };
+}
+
+function saveExamples(
+  state: State,
+  account: Account | null,
+  params: { documentId: string; criterionId: string },
+  body: Operations["teacher.work-rubric-examples.put"]["body"],
+) {
+  if (account === null) return { error: "unauthorized" as const };
+  const assignmentId = assignmentOfWork(state, params.documentId);
+  if (assignmentId === undefined || !taughtWork(state, account, params.documentId)) {
+    return { error: "not_found" as const };
+  }
+  const { version, ids } = latestRubricIds(state, assignmentId);
+  if (!ids.includes(params.criterionId)) return { error: "not_found" as const };
+  if (
+    body.examples.some(({ title, text, why }) => [title, text, why].some((x) => x.trim() === ""))
+  ) {
+    return { error: "invalid_input" as const };
+  }
+  const all = aids.get(state.assignments) ?? new Map<string, Aid>();
+  const key = keyOf(account.id, params.documentId, version, params.criterionId);
+  const aid = {
+    passages: all.get(key)?.passages ?? [],
+    examples: body.examples.map((e) => ({ ...e })),
+  };
+  if (aid.passages.length === 0 && aid.examples.length === 0) all.delete(key);
+  else all.set(key, aid);
+  aids.set(state.assignments, all);
+  return { status: 200 as const, body: { criterionId: params.criterionId, ...aid } };
 }
 
 export const WORK_RUBRIC_HANDLERS: Handlers = {
@@ -312,46 +375,25 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       },
     };
   },
-  "teacher.work-rubric-passages.put": ({ state, account, params, body }) => {
+  "teacher.work-rubric-passages.put": ({ state, account, params, body }) =>
+    savePassages(state, account, params, body),
+  "teacher.work-rubric-passages-for-submission.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
-    const assignmentId = assignmentOfWork(state, params.documentId);
-    if (assignmentId === undefined || !taughtWork(state, account, params.documentId)) {
-      return { error: "not_found" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId)) {
+      return { error: "conflict" };
     }
-    const { version, ids } = latestRubricIds(state, assignmentId);
-    if (!ids.includes(params.criterionId)) return { error: "not_found" };
-    if (new Set(body.passages).size !== body.passages.length) return { error: "invalid_input" };
-    const all = aids.get(state.assignments) ?? new Map<string, Aid>();
-    const key = keyOf(account.id, params.documentId, version, params.criterionId);
-    const aid = { passages: [...body.passages], examples: all.get(key)?.examples ?? [] };
-    if (aid.passages.length === 0 && aid.examples.length === 0) all.delete(key);
-    else all.set(key, aid);
-    aids.set(state.assignments, all);
-    return { status: 200, body: { criterionId: params.criterionId, ...aid } };
+    return savePassages(state, account, params, body);
   },
-  "teacher.work-rubric-examples.put": ({ state, account, params, body }) => {
+  "teacher.work-rubric-examples.put": ({ state, account, params, body }) =>
+    saveExamples(state, account, params, body),
+  "teacher.work-rubric-examples-for-submission.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
-    const assignmentId = assignmentOfWork(state, params.documentId);
-    if (assignmentId === undefined || !taughtWork(state, account, params.documentId)) {
-      return { error: "not_found" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId)) {
+      return { error: "conflict" };
     }
-    const { version, ids } = latestRubricIds(state, assignmentId);
-    if (!ids.includes(params.criterionId)) return { error: "not_found" };
-    if (
-      body.examples.some(({ title, text, why }) => [title, text, why].some((x) => x.trim() === ""))
-    ) {
-      return { error: "invalid_input" };
-    }
-    const all = aids.get(state.assignments) ?? new Map<string, Aid>();
-    const key = keyOf(account.id, params.documentId, version, params.criterionId);
-    const aid = {
-      passages: all.get(key)?.passages ?? [],
-      examples: body.examples.map((e) => ({ ...e })),
-    };
-    if (aid.passages.length === 0 && aid.examples.length === 0) all.delete(key);
-    else all.set(key, aid);
-    aids.set(state.assignments, all);
-    return { status: 200, body: { criterionId: params.criterionId, ...aid } };
+    return saveExamples(state, account, params, body);
   },
   "teacher.exercise-rubric-definition.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -375,6 +417,9 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       !taughtWork(state, account, params.documentId)
     ) {
       return { error: "not_found" };
+    }
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId)) {
+      return { error: "conflict" };
     }
     const { version, ids } = latestRubricIds(state, assignment.id);
     if (body.rubricVersion !== version) return { error: "conflict" };
@@ -429,10 +474,7 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
   "teacher.assessment-publication.post": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
     if (!taughtWork(state, account, params.documentId)) return { error: "forbidden" };
-    if (
-      body.expectedSubmissionId !== undefined &&
-      body.expectedSubmissionId !== liveSubmission(state, params.documentId)
-    )
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId))
       return { error: "conflict" };
     const outcome = publishAssessment(
       state,
@@ -580,11 +622,12 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     }
     const sent = body.points === undefined ? null : checkedPoints(body.points);
     if (sent === undefined) return { error: "invalid_input" };
-    if (work.state !== "submitted") return { error: "conflict" };
-    if (
-      body.expectedSubmissionId !== undefined &&
-      body.expectedSubmissionId !== liveSubmission(state, params.documentId)
-    ) {
+    if (body.expectedNoSubmission === true && body.expectedSubmissionId !== undefined) {
+      return { error: "invalid_input" };
+    }
+    if (body.expectedNoSubmission === true || work.state !== "submitted")
+      return { error: "conflict" };
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId)) {
       return { error: "conflict" };
     }
     const rows = grades.get(state.assignments) ?? new Map<string, GradeEntry[]>();

@@ -352,3 +352,50 @@ it("keeps the old route as it was and refuses a bound mark without the relation 
   expect((await put(url, { ...BOUND, expectedSubmissionId: "nije-uuid" })).status).toBe(422);
   expect(spy.mock.calls.length).toBe(before);
 });
+
+it("publishes the exercise rubric only for the submission the teacher saw", async () => {
+  const { list, spy } = await fixture(async (sql) => {
+    if (sql.includes("hold_shown_submission(")) throw refusal("ZD409");
+    throw refusal("ZD403");
+  });
+  const url = list.replace(/rubric$/u, "rubric-publication");
+  const input = {
+    rubricVersion: 1,
+    selectedLevels: [{ criterionId: "ton", level: 2 }],
+    feedback: null,
+  };
+  for (const expectedSubmissionId of [SEEN, null]) {
+    spy.mockClear();
+    const outdated = await put(url, { ...input, expectedSubmissionId });
+    expect(outdated.status).toBe(409);
+    expect(await outdated.json()).toMatchObject({ code: "conflict" });
+    expect(spy.mock.calls).toEqual([
+      [expect.stringContaining("hold_shown_submission("), [DOCUMENT, expectedSubmissionId]],
+    ]);
+  }
+  spy.mockClear();
+  expect((await put(url, input)).status).toBe(404); // names no submission: as before
+  expect(spy.mock.calls.some(([sql]) => sql.includes("hold_shown_submission("))).toBe(false);
+  spy.mockClear();
+  expect((await put(url, { ...input, expectedSubmissionId: "nije-uuid" })).status).toBe(422);
+  expect(spy).not.toHaveBeenCalled();
+});
+
+it("refuses a grade that expects no submission with 409, and with an id as well with 422", async () => {
+  const { list, spy } = await fixture(async (sql, values) => {
+    if (sql.includes("put_work_grade_for_submission(") && values?.[1] === null) {
+      throw refusal("ZD409");
+    }
+    return [];
+  });
+  const url = list.replace(/rubric$/u, "grade");
+  const input = { grade: "4", reason: null, publish: false };
+  const refused = await put(url, { ...input, expectedNoSubmission: true });
+  expect(refused.status).toBe(409);
+  expect(await refused.json()).toMatchObject({ code: "conflict" });
+  spy.mockClear();
+  const both = { ...input, expectedNoSubmission: true, expectedSubmissionId: SEEN };
+  expect((await put(url, both)).status).toBe(422);
+  expect((await put(url, { ...input, expectedNoSubmission: false })).status).toBe(422);
+  expect(spy).not.toHaveBeenCalled();
+});

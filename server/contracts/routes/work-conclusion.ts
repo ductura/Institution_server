@@ -2,7 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { MUTATION_GUARD } from "./shared.ts";
+import { ExpectedShownSubmissionId, MUTATION_GUARD, ShownSubmissionId } from "./shared.ts";
 
 // SRV-PREDANO-4 (Ductus#2071, LAB-EDITOR proposal c.7667121802, approved by the
 // orchestrator 13. 12. 2026): the mentor's closing review of a submitted work.
@@ -88,13 +88,41 @@ export const teacherWorkConclusionPut = defineRoute({
   ],
 });
 
-/** The submission the teacher was shown; null when they were shown none (ARH-C1). */
-const ShownSubmissionId = Type.Union([
-  Type.String({
-    pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-  }),
-  Type.Null(),
-]);
+export const teacherWorkConclusionForSubmissionPut = defineRoute({
+  id: "teacher.work-conclusion-for-submission.put",
+  method: "PUT",
+  path: `${TEACHER_PATH}/submission`,
+  inventory: "app/api/teacher/works/[documentId]/conclusion/submission/route.ts",
+  access: "course_teacher",
+  summary:
+    "ARH-C1: teacher.work-conclusion.put for the submission the teacher was shown: the same body and answer, with expectedSubmissionId. The draft is written only while that is still the live submission of the work, null while it has none; any other is 409 conflict and nothing is written. Only the teacher of the work; everyone else reads 404.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    contentType: "application/json",
+    maxBodyBytes: 64 * 1024,
+    body: closed({
+      text: Type.Union([ConclusionText, Type.Null()]),
+      expectedSubmissionId: ShownSubmissionId,
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the saved draft and the latest publication",
+      body: TeacherConclusion,
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
 
 export const teacherWorkConclusionPublishPost = defineRoute({
   id: "teacher.work-conclusion-publish.post",
@@ -250,6 +278,7 @@ export const teacherWorkConclusionDraftPut = defineRoute({
     body: closed({
       text: Type.Union([ConclusionText, Type.Null()]),
       rev: Type.Union([DraftRev, Type.Null()]),
+      expectedSubmissionId: ExpectedShownSubmissionId,
     }),
   },
   responses: [
@@ -361,6 +390,7 @@ export const studentWorkConclusionExportGet = defineRoute({
 export const workConclusionRoutes = [
   teacherWorkConclusionGet,
   teacherWorkConclusionPut,
+  teacherWorkConclusionForSubmissionPut,
   teacherWorkConclusionPublishPost,
   teacherWorkConclusionPublishForSubmissionPost,
   studentWorkConclusionGet,

@@ -3676,6 +3676,16 @@ const SESSION_ROUTES = {
     body: () => ({ assessment: 1, note: null }),
     live: 404,
   },
+  "teacher.working-criterion-for-submission.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/working-criteria/sources/submission",
+    body: () => ({
+      expectedSubmissionId: "00000000-0000-4000-8000-00000000c101",
+      assessment: 1,
+      note: null,
+    }),
+    live: 404,
+  },
   "work.studio-assessments.get": {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/studio-assessments",
@@ -3867,6 +3877,15 @@ const SESSION_ROUTES = {
     body: () => ({ text: "Izmišljeni osvrt." }),
     live: 404,
   },
+  "teacher.work-conclusion-for-submission.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion/submission",
+    body: () => ({
+      expectedSubmissionId: "00000000-0000-4000-8000-00000000c101",
+      text: "Izmišljeni osvrt.",
+    }),
+    live: 404,
+  },
   "teacher.work-conclusion-publish.post": {
     method: "POST",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion/publish",
@@ -3962,10 +3981,25 @@ const SESSION_ROUTES = {
     body: () => ({ passages: ["blok-1"] }),
     live: 404,
   },
+  "teacher.work-rubric-passages-for-submission.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/passages/submission",
+    body: () => ({
+      expectedSubmissionId: "00000000-0000-4000-8000-00000000c101",
+      passages: ["blok-1"],
+    }),
+    live: 404,
+  },
   "teacher.work-rubric-examples.put": {
     method: "PUT",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/examples",
     body: () => ({ examples: [] }),
+    live: 404,
+  },
+  "teacher.work-rubric-examples-for-submission.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/examples/submission",
+    body: () => ({ expectedSubmissionId: "00000000-0000-4000-8000-00000000c101", examples: [] }),
     live: 404,
   },
   "teacher.exercise-rubric-publication.put": {

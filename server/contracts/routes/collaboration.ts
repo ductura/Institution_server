@@ -2,7 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { MUTATION_GUARD } from "./shared.ts";
+import { MUTATION_GUARD, ShownSubmissionId } from "./shared.ts";
 
 // Literal port of Ductus 078c780 app/api/comments/[action]/route.ts and
 // src/server/collaboration/comments.ts (B-10). Reads are POST too, so a work
@@ -547,6 +547,14 @@ export const teacherCommentsPublishPost = defineRoute({
     body: closed({
       requestKey: Id,
       documentIds: Type.Array(WorkId, { minItems: 1, maxItems: COMMENTS_PUBLISH_MAX }),
+      expectedSubmissionIds: Type.Optional(
+        Type.Array(ShownSubmissionId, {
+          minItems: 1,
+          maxItems: COMMENTS_PUBLISH_MAX,
+          description:
+            "ARH-C1: for each of documentIds, in the same order and number, the live submission the teacher was shown, null when they were shown none. Another number of them is 422. One work with another submission is 409 conflict for the whole request and nothing is published. Without the field nothing is compared.",
+        }),
+      ),
     }),
   },
   responses: [
