@@ -2,6 +2,7 @@
 // the LaTeX into MathML, and the converter below turns that MathML into `m:oMath`, so Word
 // opens the formula as an editable equation, not as text. The same input gives the same bytes.
 import temml from "temml";
+import { normalizeUnits } from "./si-units.ts";
 import { xmlEscape } from "./xml.ts";
 
 /** Namespace of the OMML elements; the writer declares it only when a work has a formula. */
@@ -370,7 +371,7 @@ function wrapNode(tag: string, ...kids: (MathNode | undefined)[]): MathNode {
 export function texToOmml(tex: string, block: boolean): string | null {
   if (tex.trim() === "" || tex.length > MAX_TEX_LENGTH) return null;
   try {
-    const mathMl = temml.renderToString(tex, {
+    const mathMl = temml.renderToString(normalizeUnits(tex), {
       xml: true,
       throwOnError: true,
       displayMode: block,
