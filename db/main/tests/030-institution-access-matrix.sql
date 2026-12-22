@@ -6690,6 +6690,13 @@ INSERT INTO rpc_elsewhere VALUES
   -- ANON-OCJENJIVANJE-SRV: every role, relation, state, input and institution cell is in 420-anonymous-grading.sql.
   ('collaboration.anonymous_grading_state(uuid)'), ('collaboration.set_anonymous_grading(uuid,boolean)'),
   ('collaboration.reveal_anonymous_grading(uuid)'), ('collaboration.anonymous_grading_hides(uuid)'),
+  -- ARH-S8c: every role, relation, state and input cell is in 428-anonymous-grading-label.sql.
+  ('collaboration.anonymous_grading_shown_ids(uuid,uuid[])'), ('collaboration.anonymous_grading_student(uuid,uuid)'),
+  -- ARH-S8c: every role, relation, state and input cell is in 431-anonymous-work-label.sql.
+  ('collaboration.anonymous_work_shown_ids(uuid,text[])'), ('collaboration.anonymous_work_of_label(uuid)'),
+  -- ARH-S8c-3b: every role, relation, state and input cell is in 433-work-ref.sql.
+  ('collaboration.resolve_work_ref(text)'), ('collaboration.resolve_student_ref(uuid,uuid)'),
+  ('collaboration.shown_work_refs(text[])'), ('collaboration.shown_student_refs(uuid,uuid[])'),
   -- ARH-S8b: every teacher's relation, a student, another course and no session in 435-work-relation-on-reads.sql.
   ('institution.actor_open_work_keys()'),
   -- NTE-PLO-1-SRV: the teacher, another teacher, another institution, the students, an unconfirmed teacher and no session in 428-teacher-pending-summary.sql.

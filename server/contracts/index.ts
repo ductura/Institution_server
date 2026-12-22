@@ -1206,6 +1206,7 @@ export {
   type VectorFile,
 } from "./vectors.ts";
 export { isWorkId, WORK_ID_MAX, workIdFromPath } from "./work-id.ts";
+export { TO_SWITCH, WORK_IDENTITY } from "./work-identity.ts";
 // SRV-1803: the import contract (SRV-1801) for its first caller, the DOCX import.
 export * from "./import/index.ts";
 // SRV-1809: what the route of the AI transfer reads its record with.

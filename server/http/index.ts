@@ -302,6 +302,7 @@ export {
   createTeacherDeclarationRouteFor,
   createTeacherDeclarationV2RouteFor,
   createTeacherDeclarationV3RouteFor,
+  createTeacherDeclarationV4RouteFor,
 } from "./teacher-declaration/index.ts";
 export { createTeacherSubmissionNotesRouteFor } from "./teacher-submission-notes/index.ts";
 export { createMerlinRosterRoutes, createMerlinRosterRoutesFor } from "./merlin-roster/index.ts";

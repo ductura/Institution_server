@@ -176,6 +176,7 @@ import {
   createTeacherDeclarationRouteFor,
   createTeacherDeclarationV2RouteFor,
   createTeacherDeclarationV3RouteFor,
+  createTeacherDeclarationV4RouteFor,
   createTeacherDeclarationConversationRouteFor,
   createTeacherNotesRoutesFor,
   createTeacherDefenceQuestionsRoutesFor,
@@ -4225,6 +4226,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "teacher.submission-receipt-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/students/${randomUUID()}/submission-v2`,
+    body: () => undefined,
+    live: 404,
+  },
   // The receipt PDF reads through the same readers: no submission of the caller is 404.
   "student.receipt-pdf.get": {
     method: "GET",
@@ -4256,6 +4263,12 @@ const SESSION_ROUTES = {
   "teacher.declaration-third.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/students/${randomUUID()}/declaration-v3`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.declaration-fourth.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/students/${randomUUID()}/declaration-v4`,
     body: () => undefined,
     live: 404,
   },
@@ -6345,6 +6358,7 @@ const FACTORIES = [
   "createTeacherDeclarationRouteFor",
   "createTeacherDeclarationV2RouteFor",
   "createTeacherDeclarationV3RouteFor",
+  "createTeacherDeclarationV4RouteFor",
   "createTeacherDeclarationConversationRouteFor",
   "createTeacherSubmissionNotesRouteFor",
   "createCourseAggregateRouteFor",
@@ -6701,6 +6715,7 @@ const MOUNTED = [
   createTeacherDeclarationRouteFor(databases.main),
   createTeacherDeclarationV2RouteFor(databases.main),
   createTeacherDeclarationV3RouteFor(databases.main),
+  createTeacherDeclarationV4RouteFor(databases.main),
   createTeacherDeclarationConversationRouteFor(databases.main),
   createTeacherSubmissionNotesRouteFor(databases.main),
   createCourseAggregateRouteFor(databases.main),

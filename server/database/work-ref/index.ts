@@ -1,0 +1,125 @@
+// ARH-S8c-3b: the one way from the id a route received to the work or the student it names
+// (20261227420000, collaboration.resolve_work_ref). While an assignment is graded anonymously a
+// teacher addresses a work and a student by their labels. The resolver is the first statement of
+// the transaction: it takes the shared lock of the assignment, so the answer cannot change before
+// the transaction ends, and only then is the caller's right to the work checked, by the RPC that
+// follows, on the real id. A reference that names nothing for this caller resolves to an id that
+// no work has, so the RPC gives the same answer as for an unknown work.
+//
+// One switch in the database, collaboration.work_refs_use_labels, turns the labels on when the last
+// route speaks them. Until then every reference is the id itself and no lock is taken, so a route
+// may be switched on its own.
+//
+// A resolved id belongs to its transaction. A second transaction resolves the reference again.
+import type { ActorTransaction, WithActor } from "../index.ts";
+
+declare const resolved: unique symbol;
+
+/** The real id of a work, given only by the resolver. It never leaves the server. */
+export type ResolvedWorkId = string & { readonly [resolved]: "work" };
+/** The real id of a student, given only by the resolver. It never leaves the server. */
+export type ResolvedStudentId = string & { readonly [resolved]: "student" };
+
+export type ResolvedWork = {
+  readonly id: ResolvedWorkId;
+  /** The id to write in the answer: the label while the assignment hides the names. */
+  readonly shownId: string;
+};
+
+export type ResolvedStudent = {
+  readonly id: ResolvedStudentId;
+  /** The id to write in the answer: the label while the assignment hides the names. */
+  readonly shownId: string;
+};
+
+/** The resolver answered with something else than one pair of ids. */
+export class WorkRefMalformed extends Error {
+  constructor() {
+    super("work reference: unexpected row");
+    this.name = "WorkRefMalformed";
+  }
+}
+
+const SQL_WORK = "SELECT r.document_id AS id, r.shown_id FROM collaboration.resolve_work_ref($1) r";
+const SQL_STUDENT =
+  "SELECT r.student_id::text AS id, r.shown_id::text AS shown_id FROM collaboration.resolve_student_ref($1::uuid, $2::uuid) r";
+const SQL_SHOWN =
+  "SELECT r.document_id AS id, r.shown_id FROM collaboration.shown_work_refs($1::text[]) r";
+const SQL_SHOWN_STUDENTS =
+  "SELECT r.student_id::text AS id, r.shown_id::text AS shown_id FROM collaboration.shown_student_refs($1::uuid, $2::uuid[]) r";
+
+type Pair = { readonly id: unknown; readonly shown_id: unknown };
+
+function toPair(row: Pair | undefined): { id: string; shownId: string } {
+  if (typeof row?.id !== "string" || typeof row.shown_id !== "string") throw new WorkRefMalformed();
+  return { id: row.id, shownId: row.shown_id };
+}
+
+function toMap({ rows }: { readonly rows: readonly Pair[] }): ReadonlyMap<string, string> {
+  return new Map(
+    rows.map((row) => {
+      const { id, shownId } = toPair(row);
+      return [id, shownId];
+    }),
+  );
+}
+
+async function resolveOne(tx: ActorTransaction, sql: string, values: readonly string[]) {
+  const { rows } = await tx.query<Pair>(sql, values);
+  if (rows.length !== 1) throw new WorkRefMalformed();
+  return toPair(rows[0]);
+}
+
+/**
+ * Runs `fn` in one transaction in which `ref` is resolved first and stays valid until the end.
+ * `fn` must not open another transaction: that one could wait for a change of the assignment that
+ * itself waits for this one. Errors are those of withActor; a lock that is not free in time throws
+ * 55P03, which a port answers with its `unavailable`.
+ */
+export function withWork<T>(
+  withActor: WithActor,
+  token: string | null | undefined,
+  ref: string,
+  fn: (tx: ActorTransaction, work: ResolvedWork) => Promise<T>,
+): Promise<T> {
+  return withActor(token, async (tx) => {
+    const { id, shownId } = await resolveOne(tx, SQL_WORK, [ref]);
+    return fn(tx, { id: id as ResolvedWorkId, shownId });
+  });
+}
+
+/** As withWork, for a student named within an assignment. */
+export function withStudent<T>(
+  withActor: WithActor,
+  token: string | null | undefined,
+  { assignmentId, ref }: { readonly assignmentId: string; readonly ref: string },
+  fn: (tx: ActorTransaction, student: ResolvedStudent) => Promise<T>,
+): Promise<T> {
+  return withActor(token, async (tx) => {
+    const { id, shownId } = await resolveOne(tx, SQL_STUDENT, [assignmentId, ref]);
+    return fn(tx, { id: id as ResolvedStudentId, shownId });
+  });
+}
+
+/**
+ * The ids to write for works that a query of this transaction read, also from several assignments.
+ * A work the caller may not be told about is missing from the map: leave it out of the answer.
+ * Never pass ids that came from the client: a label is given only for what the server found.
+ */
+export async function shownWorkIds(
+  tx: ActorTransaction,
+  ids: readonly string[],
+): Promise<ReadonlyMap<string, string>> {
+  if (ids.length === 0) return new Map();
+  return toMap(await tx.query<Pair>(SQL_SHOWN, [ids]));
+}
+
+/** As shownWorkIds, for students of one assignment. */
+export async function shownStudentIds(
+  tx: ActorTransaction,
+  assignmentId: string,
+  ids: readonly string[],
+): Promise<ReadonlyMap<string, string>> {
+  if (ids.length === 0) return new Map();
+  return toMap(await tx.query<Pair>(SQL_SHOWN_STUDENTS, [assignmentId, ids]));
+}

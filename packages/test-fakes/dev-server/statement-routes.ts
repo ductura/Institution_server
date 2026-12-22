@@ -280,6 +280,7 @@ export const STATEMENT_HANDLERS: Handlers = {
   "student.declaration-second.put": (ctx) => DECLARATION_V1["student.declaration.put"]({ ...ctx }),
   // AI-RECORDED-5000: the declaration-v3 routes, alike.
   "teacher.declaration-third.get": (ctx) => DECLARATION_V1["teacher.declaration.get"]({ ...ctx }),
+  "teacher.declaration-fourth.get": (ctx) => DECLARATION_V1["teacher.declaration.get"]({ ...ctx }),
   "student.declaration-third.get": (ctx) => DECLARATION_V1["student.declaration.get"]({ ...ctx }),
   "student.declaration-third.put": (ctx) => DECLARATION_V1["student.declaration.put"]({ ...ctx }),
 };

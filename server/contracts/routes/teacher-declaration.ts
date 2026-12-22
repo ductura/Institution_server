@@ -110,6 +110,41 @@ export const teacherDeclarationV2Get = defineRoute({
     error(503, "unavailable"),
   ],
 });
+
+// SRV-IZJAVA-AI-UNBOUND: beside the payload, outside its hash. Optional only
+// so older clients keep validating.
+const Unbound = {
+  ai: Type.Optional(
+    closed({
+      unbound: Type.Array(
+        closed({
+          aiTransferId: Type.String({ pattern: REQUEST_ID_PATTERN }),
+          aiTransferSha256: DeclarationSha256,
+        }),
+        {
+          maxItems: MAX_RECORDED_TRANSFERS,
+          description:
+            "The student's transfer records of the declared document that no evidence revision up to the declared one binds, ordered by aiTransferId: the complement of payload.ai.recorded. A transfer bound only by a later revision stays here.",
+        },
+      ),
+    }),
+  ),
+};
+
+const NoneV3 = closed({
+  state: Type.Literal("none"),
+  payload: Type.Null(),
+  declarationSha256: Type.Null(),
+  ...Question,
+});
+const BoundV3 = closed({
+  state: Type.Literal("bound"),
+  payload: DeclarationPayloadV3,
+  declarationSha256: DeclarationSha256,
+  ...Unbound,
+  ...Question,
+});
+
 // AI-RECORDED-5000: the same read with up to 5000 recorded transfers.
 export const teacherDeclarationV3Get = defineRoute({
   ...teacherDeclarationV2Get,
@@ -123,35 +158,88 @@ export const teacherDeclarationV3Get = defineRoute({
     {
       status: 200,
       description: "the bound declaration with its hash, or none",
-      body: Type.Union([
+      body: Type.Union([NoneV3, BoundV3]),
+      headers: ["cache-control"],
+    },
+  ],
+});
+
+// ARH-S8c: while the name is hidden, the answer is built from this list of fields and
+// nothing else: what the student declared, and that a conversation, a file or an AI
+// transfer exists. No stable id, no hash and no exact time; a new field of the payload,
+// at any level, stays out until it is listed here.
+const Declared = DeclarationPayloadV3.properties;
+const DeclaredAi = Declared.ai.properties;
+const DeclaredForm = Declared.form.properties;
+const DeclaredHelp = Declared.humanHelp.properties;
+const DeclaredHelpEntry = DeclaredHelp.entries.items.properties;
+const DeclaredTool = DeclaredAi.declaredTools.items.properties;
+const [ConversationAttachment, ExternalAttachment] = DeclaredAi.attachments.items.anyOf;
+const WithheldPayload = closed({
+  declarationSchema: Declared.declarationSchema,
+  assignmentId: Declared.assignmentId,
+  assignmentVersion: Declared.assignmentVersion,
+  revision: Declared.revision,
+  form: closed({
+    formId: DeclaredForm.formId,
+    formVersion: DeclaredForm.formVersion,
+    formSha256: DeclaredForm.formSha256,
+  }),
+  ownWork: closed({ confirmed: Declared.ownWork.properties.confirmed }),
+  humanHelp: closed({
+    received: DeclaredHelp.received,
+    entries: Type.Array(closed({ kind: DeclaredHelpEntry.kind, text: DeclaredHelpEntry.text }), {
+      maxItems: DeclaredHelp.entries.maxItems!,
+    }),
+  }),
+  ai: closed({
+    use: DeclaredAi.use,
+    declaredTools: Type.Array(
+      closed({
+        toolLabel: DeclaredTool.toolLabel,
+        purposeText: DeclaredTool.purposeText,
+        phaseText: DeclaredTool.phaseText,
+      }),
+      { maxItems: DeclaredAi.declaredTools.maxItems! },
+    ),
+    hasRecorded: Type.Boolean(),
+    attachments: Type.Array(
+      Type.Union([
+        closed({ reason: ConversationAttachment.properties.reason }),
         closed({
-          state: Type.Literal("none"),
-          payload: Type.Null(),
-          declarationSha256: Type.Null(),
-          ...Question,
+          reason: ExternalAttachment.properties.reason,
+          format: ExternalAttachment.properties.format,
         }),
+      ]),
+      { maxItems: DeclaredAi.attachments.maxItems! },
+    ),
+  }),
+});
+
+export const teacherDeclarationV4Get = defineRoute({
+  ...teacherDeclarationV3Get,
+  id: "teacher.declaration-fourth.get",
+  path: "/api/v1/teacher/assignments/{assignmentId}/students/{studentId}/declaration-v4",
+  inventory:
+    "app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v4/route.ts",
+  summary:
+    "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, with what the student declared and whether a conversation, an uploaded file (reason and format) or an AI transfer exists, without their ids, hashes and exact times and with a null declarationSha256 until the names are shown. bound is not sent while the names are hidden. For such an assignment teacher.declaration.get, teacher.declaration-second.get and teacher.declaration-third.get are to answer 503 unavailable, never none or bound.",
+  responses: [
+    {
+      status: 200,
+      description: "the bound declaration with its hash, the withheld declaration, or none",
+      body: Type.Union([
+        NoneV3,
+        BoundV3,
         closed({
-          state: Type.Literal("bound"),
-          payload: DeclarationPayloadV3,
-          declarationSha256: DeclarationSha256,
-          // SRV-IZJAVA-AI-UNBOUND: beside the payload, outside its hash. Optional
-          // only so older clients keep validating.
-          ai: Type.Optional(
-            closed({
-              unbound: Type.Array(
-                closed({
-                  aiTransferId: Type.String({ pattern: REQUEST_ID_PATTERN }),
-                  aiTransferSha256: DeclarationSha256,
-                }),
-                {
-                  maxItems: MAX_RECORDED_TRANSFERS,
-                  description:
-                    "The student's transfer records of the declared document that no evidence revision up to the declared one binds, ordered by aiTransferId: the complement of payload.ai.recorded. A transfer bound only by a later revision stays here.",
-                },
-              ),
-            }),
-          ),
-          ...Question,
+          state: Type.Literal("withheld"),
+          payload: WithheldPayload,
+          declarationSha256: Type.Null(),
+          ai: closed({ hasUnbound: Type.Boolean() }),
+          // An allow-list like WithheldPayload: a field added to Question stays
+          // out until it is listed here.
+          question: Question.question,
+          questionAnswer: Question.questionAnswer,
         }),
       ]),
       headers: ["cache-control"],

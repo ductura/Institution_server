@@ -6252,6 +6252,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
     },
   },
+  "teacher.submission-receipt-second.get": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/submission-v2`,
+      as: "nastavnik",
+    },
+  },
   "teacher.submission-confirmation-code.get": {
     before: SUBMIT_STEPS,
     request: {
@@ -6495,6 +6502,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: SUBMIT_STEPS,
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/declaration-v3`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.declaration-fourth.get": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/declaration-v4`,
       as: "nastavnik",
     },
   },

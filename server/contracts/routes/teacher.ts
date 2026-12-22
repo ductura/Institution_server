@@ -10,6 +10,7 @@ import {
   teacherDeclarationGet,
   teacherDeclarationV2Get,
   teacherDeclarationV3Get,
+  teacherDeclarationV4Get,
 } from "./teacher-declaration.ts";
 import { teacherAssignmentFollowUpGet } from "./teacher-follow-up.ts";
 import {
@@ -468,7 +469,8 @@ export const teacherAssignmentOverviewGet = defineRoute({
   errors: LIST_ERRORS,
 });
 
-const { revision, requestedAt } = SignedSubmissionReceipt.properties.payload.properties;
+const { revision, requestedAt, assignmentVersion } =
+  SignedSubmissionReceipt.properties.payload.properties;
 export const StudentSubmissionState = Type.Union([
   closed({ state: Type.Literal("none") }),
   closed({ state: Type.Literal("ceka"), revision, requestedAt }),
@@ -498,6 +500,37 @@ export const teacherSubmissionReceiptGet = defineRoute({
     },
   ],
   errors: [...LIST_ERRORS, error(404, "not_found")],
+});
+
+// ARH-S8c: while the name is hidden, the answer carries the versions and the record state:
+// no id, no hash, no day or time of submission, no deadline. ceka and potvrdeno are not sent
+// then. A route of its own: a new member of the closed StudentSubmissionState would be a
+// major release.
+export const teacherSubmissionReceiptV2Get = defineRoute({
+  ...teacherSubmissionReceiptGet,
+  id: "teacher.submission-receipt-second.get",
+  path: "/api/v1/teacher/assignments/{assignmentId}/students/{studentId}/submission-v2",
+  inventory:
+    "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-v2/route.ts",
+  summary:
+    "The submission state as teacher.submission-receipt.get reads it, with two more states for an assignment whose student names are hidden: zadrzano_ceka is a submission awaiting its receipt and carries the revision only; zadrzano is a confirmed submission and carries the versions and the record state only. Neither has ids, the day or time of submission or the deadline, and the receipt is withheld until the names are shown. ceka and potvrdeno are not sent while the names are hidden. For such an assignment teacher.submission-receipt.get is to answer 503 unavailable, never none, ceka or potvrdeno. The read writes nothing to the access log (P-5).",
+  responses: [
+    {
+      status: 200,
+      description: "submission state",
+      body: Type.Union([
+        ...StudentSubmissionState.anyOf,
+        closed({ state: Type.Literal("zadrzano_ceka"), revision }),
+        closed({
+          state: Type.Literal("zadrzano"),
+          revision,
+          assignmentVersion,
+          evidenceRecord: EvidenceRecord,
+        }),
+      ]),
+      headers: ["cache-control"],
+    },
+  ],
 });
 
 // Dizajn 27. 11., 1.1 i 1.11 (Ductus#2059): the "Kod potvrde" of a student's submission for
@@ -613,6 +646,7 @@ export const teacherRoutes = [
   teacherDeclarationGet,
   teacherDeclarationV2Get,
   teacherDeclarationV3Get,
+  teacherDeclarationV4Get,
   teacherDeclarationConversationGet,
   teacherMentorshipsGet,
   teacherMentorshipGet,
@@ -623,6 +657,7 @@ export const teacherRoutes = [
   teacherAssignmentOverviewGet,
   teacherAssignmentFollowUpGet,
   teacherSubmissionReceiptGet,
+  teacherSubmissionReceiptV2Get,
   teacherSubmissionConfirmationCodeGet,
   teacherMentorshipRequestsGet,
   teacherMentorshipRequestDecisionPost,

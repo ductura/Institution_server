@@ -2615,6 +2615,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-7009405737",
   },
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
+  },
   "app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2051",
@@ -2899,6 +2903,10 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v3/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2059:issuecomment-7214299921 (AI-RECORDED-5000)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v4/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
   },
   "app/api/teacher/assignments/[assignmentId]/merlin/packages/[packageId]/download/route.ts": {
     methods: ["GET"],

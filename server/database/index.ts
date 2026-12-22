@@ -1155,6 +1155,17 @@ export {
   type TeacherWorkState,
 } from "./teacher-work/index.ts";
 export {
+  shownStudentIds,
+  shownWorkIds,
+  withStudent,
+  withWork,
+  WorkRefMalformed,
+  type ResolvedStudent,
+  type ResolvedStudentId,
+  type ResolvedWork,
+  type ResolvedWorkId,
+} from "./work-ref/index.ts";
+export {
   createTeacherSubmittedVersion,
   type SubmittedVersionOutcome,
   type TeacherSubmittedVersion,

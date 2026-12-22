@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { Type } from "@sinclair/typebox";
+import { type TSchema, Type } from "@sinclair/typebox";
+import { Value } from "@sinclair/typebox/value";
 import { describe, expect, it } from "vitest";
 
 import { generate, OUT_DIR, toPosix } from "../../scripts/index.ts";
@@ -544,6 +545,7 @@ describe("route inventory", () => {
       "teacher.declaration.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration/route.ts is not in the inventory",
       "teacher.declaration-second.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v2/route.ts is not in the inventory",
       "teacher.declaration-third.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v3/route.ts is not in the inventory",
+      "teacher.declaration-fourth.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v4/route.ts is not in the inventory",
       "teacher.declaration-conversation.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration/conversations/[conversationId]/route.ts is not in the inventory",
       "teacher.assignment-submissions.post: app/api/teacher/assignment-submissions/route.ts is not in the inventory",
       "teacher.access.get: app/api/teacher/access/route.ts is not in the inventory",
@@ -551,6 +553,7 @@ describe("route inventory", () => {
       "teacher.assignment-overview.get: app/api/teacher/assignments/[assignmentId]/overview/route.ts is not in the inventory",
       "teacher.assignment-follow-up.get: app/api/teacher/assignments/[assignmentId]/follow-up/route.ts is not in the inventory",
       "teacher.submission-receipt.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission/route.ts is not in the inventory",
+      "teacher.submission-receipt-second.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-v2/route.ts is not in the inventory",
       "teacher.submission-confirmation-code.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission/confirmation-code/route.ts is not in the inventory",
       "teacher.mentorship-requests.get: app/api/teacher/mentorship-requests/route.ts is not in the inventory",
       "teacher.mentorship-request-decision.post: app/api/teacher/mentorship-requests/decision/route.ts is not in the inventory",
@@ -1209,6 +1212,190 @@ describe("generated client", () => {
     expect(f.calls[0]?.init.body).toBe("logout_token=izmisljeni.token");
     expect(f.calls[0]?.init.headers).toEqual({
       "content-type": "application/x-www-form-urlencoded",
+    });
+  });
+});
+
+// ARH-S8c: while the name is hidden, the answer takes only the fields listed for it.
+describe("the withheld answers", () => {
+  type Body = Record<string, unknown>;
+  const withheld = (id: string, state: string) => {
+    const { vectors } = JSON.parse(
+      readFileSync(new URL(`./vectors/${id}.json`, import.meta.url), "utf8"),
+    ) as { vectors: { response: { body: Body } }[] };
+    const { responses } = ROUTES.find((route) => route.id === id)! as RouteContract;
+    const schema = (responses.find(({ status }) => status === 200) as { body: TSchema }).body;
+    const bodyOf = (name: string) =>
+      vectors.find(({ response }) => response.body.state === name)!.response.body;
+    return {
+      schema,
+      body: bodyOf(state),
+      bodyOf,
+      accepts: (value: Body) => Value.Check(schema, value),
+    };
+  };
+
+  // Every key of the state's schema, at all levels: a field added at the source of a
+  // referenced schema changes this list.
+  const keysOf = (schema: TSchema, state: string) => {
+    const paths = new Set<string>();
+    const walk = (node: TSchema, path: string) => {
+      for (const member of (node.anyOf ?? []) as TSchema[]) walk(member, path);
+      if (node.items !== undefined) walk(node.items as TSchema, `${path}[]`);
+      if (node.type === "object") expect(node.additionalProperties, path).toBe(false);
+      for (const [key, value] of Object.entries((node.properties ?? {}) as Body)) {
+        const next = path === "" ? key : `${path}.${key}`;
+        paths.add(next);
+        walk(value as TSchema, next);
+      }
+    };
+    const members = (schema.anyOf as TSchema[]).filter(
+      (member) => (member.properties as { state: TSchema }).state.const === state,
+    );
+    expect(members).toHaveLength(1);
+    walk(members[0]!, "");
+    return [...paths].toSorted();
+  };
+
+  it.each([
+    ["zadrzano_ceka", ["revision", "state"]],
+    ["zadrzano", ["assignmentVersion", "evidenceRecord", "revision", "state"]],
+  ])("%s has no deadline, no id, no day or time and no receipt", (state, keys) => {
+    const { schema, body, bodyOf, accepts } = withheld(
+      "teacher.submission-receipt-second.get",
+      state,
+    );
+    expect(keysOf(schema, state)).toEqual(keys);
+    expect(accepts(body)).toBe(true);
+    for (const whole of ["ceka", "potvrdeno"])
+      expect(accepts({ ...bodyOf(whole), state }), whole).toBe(false);
+    for (const extra of [
+      { dueAt: "2026-12-20T22:59:00.000000Z" },
+      { dueAt: null },
+      { afterDeadline: false },
+      { principalId: "e1000000-0000-4000-8000-000000000002" },
+      { submissionId: "e1000000-0000-4000-8000-000000000003" },
+      { documentId: "izmisljeni-rad-1" },
+      { requestedAt: "2026-12-20T21:14:05.123456Z" },
+      { requestedOn: "2026-12-20" },
+      { payloadDigestSha256: "a".repeat(64) },
+      { receipt: null },
+    ])
+      expect(accepts({ ...body, ...extra }), JSON.stringify(extra)).toBe(false);
+  });
+
+  describe("the declaration has no id, no hash and no exact time", () => {
+    const { schema, body, bodyOf, accepts } = withheld(
+      "teacher.declaration-fourth.get",
+      "withheld",
+    );
+    const payload = body.payload as Body & { ai: Body & { attachments: Body[] } };
+    const [conversation, external] = payload.ai.attachments as [Body, Body];
+    const uuid = "e1000000-0000-4000-8000-000000000002";
+    const sha256 = "a".repeat(64);
+    const transfer = { aiTransferId: uuid, aiTransferSha256: sha256 };
+    const inPayload = (extra: Body) => ({ ...body, payload: { ...payload, ...extra } });
+    const inAi = (extra: Body) => inPayload({ ai: { ...payload.ai, ...extra } });
+    const attached = (item: Body, extra: Body = {}) =>
+      inAi({ attachments: [{ ...item, ...extra }] });
+
+    const wholeConversation = {
+      conversationId: uuid,
+      throughSeq: 4,
+      messagesSha256: sha256,
+      reason: "student_added",
+    };
+    const wholeExternal = {
+      externalAttachmentId: uuid,
+      format: "text/plain",
+      byteLength: 2048,
+      contentSha256: sha256,
+      reason: "external_upload",
+    };
+    const bound = bodyOf("bound") as Body & { payload: Body & { ai: Body } };
+
+    it("has exactly the listed keys at every level", () => {
+      expect(keysOf(schema, "withheld")).toEqual([
+        "ai",
+        "ai.hasUnbound",
+        "declarationSha256",
+        "payload",
+        "payload.ai",
+        "payload.ai.attachments",
+        "payload.ai.attachments[].format",
+        "payload.ai.attachments[].reason",
+        "payload.ai.declaredTools",
+        "payload.ai.declaredTools[].phaseText",
+        "payload.ai.declaredTools[].purposeText",
+        "payload.ai.declaredTools[].toolLabel",
+        "payload.ai.hasRecorded",
+        "payload.ai.use",
+        "payload.assignmentId",
+        "payload.assignmentVersion",
+        "payload.declarationSchema",
+        "payload.form",
+        "payload.form.formId",
+        "payload.form.formSha256",
+        "payload.form.formVersion",
+        "payload.humanHelp",
+        "payload.humanHelp.entries",
+        "payload.humanHelp.entries[].kind",
+        "payload.humanHelp.entries[].text",
+        "payload.humanHelp.received",
+        "payload.ownWork",
+        "payload.ownWork.confirmed",
+        "payload.revision",
+        "question",
+        "question.questionId",
+        "question.text",
+        "questionAnswer",
+        "questionAnswer.questionId",
+        "questionAnswer.questionText",
+        "questionAnswer.text",
+        "state",
+      ]);
+    });
+
+    it("refuses attachments and a payload that are whole in bound", () => {
+      const inBound = (attachments: Body[]) => ({
+        ...bound,
+        payload: { ...bound.payload, ai: { ...bound.payload.ai, attachments } },
+      });
+      // The same values are valid in bound, so only the withheld state refuses them.
+      expect(accepts(inBound([wholeConversation, wholeExternal]))).toBe(true);
+      expect(accepts(attached(wholeConversation))).toBe(false);
+      expect(accepts(attached(wholeExternal))).toBe(false);
+      expect(accepts({ ...body, payload: bound.payload })).toBe(false);
+      expect(accepts({ ...bound, state: "withheld" })).toBe(false);
+    });
+
+    it("accepts the listed fields", () => {
+      expect(conversation).toEqual({ reason: "student_added" });
+      expect(external).toEqual({ reason: "external_upload", format: "text/plain" });
+      for (const value of [body, attached(conversation), attached(external)])
+        expect(accepts(value)).toBe(true);
+    });
+
+    it.each<[string, Body]>([
+      ["principalId", inPayload({ principalId: uuid })],
+      ["declarationId", inPayload({ declarationId: uuid })],
+      ["declarationVersion", inPayload({ declarationVersion: 1 })],
+      ["documentId", inPayload({ documentId: "izmisljeni-rad-1" })],
+      ["confirmedAt", inPayload({ confirmedAt: "2026-11-20T10:00:00.000000Z" })],
+      ["declarationSha256", { ...body, declarationSha256: sha256 }],
+      ["ai.recorded", inAi({ recorded: [] })],
+      ["ai.recorded with a transfer", inAi({ recorded: [transfer] })],
+      ["ai.unbound", { ...body, ai: { hasUnbound: true, unbound: [] } }],
+      ["ai.aiTransferId", { ...body, ai: { hasUnbound: true, aiTransferId: uuid } }],
+      ["ai.aiTransferSha256", { ...body, ai: { hasUnbound: true, aiTransferSha256: sha256 } }],
+      ["conversationId", attached(conversation, { conversationId: uuid })],
+      ["throughSeq", attached(conversation, { throughSeq: 4 })],
+      ["messagesSha256", attached(conversation, { messagesSha256: sha256 })],
+      ["externalAttachmentId", attached(external, { externalAttachmentId: uuid })],
+      ["byteLength", attached(external, { byteLength: 2048 })],
+      ["contentSha256", attached(external, { contentSha256: sha256 })],
+    ])("refuses %s", (_field, value) => {
+      expect(accepts(value)).toBe(false);
     });
   });
 });

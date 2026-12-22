@@ -24,10 +24,12 @@ const ID_V2 = "teacher.declaration-second.get";
 // AI-RECORDED-5000: the same read with up to 5000 recorded transfers. A v2 read
 // of a declaration that records more than 500 is the documented 503 below.
 const ID_V3 = "teacher.declaration-third.get";
+// ARH-S8c: the same read checked against the body that also has a withheld state.
+const ID_V4 = "teacher.declaration-fourth.get";
 
 export function createTeacherDeclarationRoute(
   read: TeacherDeclarationReader,
-  id: typeof ID | typeof ID_V2 | typeof ID_V3 = ID,
+  id: typeof ID | typeof ID_V2 | typeof ID_V3 | typeof ID_V4 = ID,
 ): Route {
   const contract = ROUTES.find((entry) => entry.id === id);
   const body = contract?.responses.find((response) => response.status === 200)?.body;
@@ -75,5 +77,12 @@ export function createTeacherDeclarationV3RouteFor(main: { withActor: WithActor 
   return createTeacherDeclarationRoute(
     createTeacherDeclarationReader(main.withActor, { unbound: true }),
     ID_V3,
+  );
+}
+
+export function createTeacherDeclarationV4RouteFor(main: { withActor: WithActor }): Route {
+  return createTeacherDeclarationRoute(
+    createTeacherDeclarationReader(main.withActor, { unbound: true }),
+    ID_V4,
   );
 }

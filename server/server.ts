@@ -154,6 +154,7 @@ import {
   createTeacherDeclarationRouteFor,
   createTeacherDeclarationV2RouteFor,
   createTeacherDeclarationV3RouteFor,
+  createTeacherDeclarationV4RouteFor,
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
@@ -1015,6 +1016,7 @@ async function main(): Promise<void> {
       createTeacherDeclarationRouteFor(databases.main),
       createTeacherDeclarationV2RouteFor(databases.main),
       createTeacherDeclarationV3RouteFor(databases.main),
+      createTeacherDeclarationV4RouteFor(databases.main),
       // F4-NAS-R04-SRV: the conversations attached to the bound declaration.
       createTeacherDeclarationConversationRouteFor(databases.main),
       createTeacherSubmissionNotesRouteFor(databases.main),
