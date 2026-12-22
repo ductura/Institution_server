@@ -1,0 +1,310 @@
+import { type ChildProcess, spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { request as httpRequest } from "node:http";
+import { fileURLToPath } from "node:url";
+
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { SERVER_NODE_FLAGS } from "../../scripts/build/index.ts";
+import { ROUTES, TO_SWITCH, WORK_IDENTITY } from "../../server/contracts/index.ts";
+import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
+import {
+  inOneTransaction,
+  insertWorld,
+  newWorld,
+  removeWorld,
+  type Scene,
+  submitWork,
+  useLabels,
+  type World,
+} from "./work-ref-fixture.ts";
+
+// ARH-S8c-3b: which id the answers really carry. The real server/server.ts runs beside this
+// test and a teacher reads every GET route of the contract, in a course whose assignment is graded anonymously and
+// in one whose assignment is not. Under anonymous grading only a route that WORK_IDENTITY still
+// plans to switch may answer with the real id of the work or of the student. The other course shows
+// that the search finds these ids where they are written. All data is random and synthetic.
+const ADMIN_URL =
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
+requireLoopbackDatabaseUrl(ADMIN_URL, "this test deletes the rows it wrote");
+
+const ORIGIN = "https://ductura.invalid";
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
+
+let server: ChildProcess | undefined;
+let port = 0;
+
+/** Starts the real entry on a free port and resolves once it announced it. */
+function startServer(): Promise<number> {
+  const child = spawn(process.execPath, [...SERVER_NODE_FLAGS, `${ROOT}server/server.ts`], {
+    cwd: ROOT,
+    env: { ...process.env, APP_ORIGIN: ORIGIN, PORT: "0", HOST: "127.0.0.1" },
+    stdio: ["ignore", "pipe", "ignore"],
+  });
+  server = child;
+  return new Promise((resolve, reject) => {
+    let output = "";
+    // Read to the end of the test, so that the pipe never fills.
+    child.stdout.on("data", (chunk: Buffer) => {
+      if (port !== 0) return;
+      output += String(chunk);
+      const line = output.split("\n").find((text) => text.includes('"server.listening"'));
+      if (line?.endsWith("}") !== true) return;
+      port = (JSON.parse(line) as { readonly port: number }).port;
+      resolve(port);
+    });
+    child.on("exit", (code) => reject(new Error(`the server ended with ${code}`)));
+  });
+}
+
+async function stopServer(): Promise<void> {
+  const child = server;
+  if (child === undefined || child.exitCode !== null) return;
+  const ended = new Promise((resolve) => child.once("exit", resolve));
+  child.kill("SIGTERM");
+  await ended;
+}
+
+const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 2 });
+
+type Course = { readonly world: World; readonly scene: Scene };
+const newCourse = (name: string): Course => {
+  const world = newWorld();
+  return { world, scene: world.scene(name) };
+};
+const hidden = newCourse("hidden");
+const open = newCourse("open");
+
+/** The ids put in the path of a request: the real ones, or the labels the teacher is shown. */
+type Refs = { readonly document: string; readonly student: string };
+const realIds = ({ world, scene }: Course): Refs => ({
+  document: scene.document,
+  student: world.student.id,
+});
+let labels: Refs;
+
+type Route = (typeof ROUTES)[number];
+type Schema = {
+  readonly $ref?: string;
+  readonly const?: string;
+  readonly pattern?: string;
+  readonly anyOf?: readonly Schema[];
+};
+type Parameter = {
+  readonly name: string;
+  readonly in: string;
+  readonly required?: boolean;
+  readonly schema: Schema;
+};
+const contract = JSON.parse(
+  readFileSync(new URL("../../openapi/v1.json", import.meta.url), "utf8"),
+) as {
+  readonly paths: Readonly<
+    Record<string, { readonly get?: { readonly parameters?: readonly Parameter[] } }>
+  >;
+};
+
+/** What a parameter that names nothing of the course gets: the first of these that it accepts. */
+const fillers = (days: number, digit: string) => {
+  const instant = new Date(Date.now() - days * 86_400_000).toISOString();
+  return [
+    `00000000-0000-4000-8000-00000000000${digit}`,
+    instant.slice(0, 10),
+    instant,
+    digit,
+    "2026/2027",
+    "a".repeat(64),
+    `1.${"a".repeat(43)}`,
+  ];
+};
+/** A range starts before it ends, so `from` has its own values. */
+const FROM = fillers(7, "1");
+const OTHER = fillers(0, "2");
+
+function filler(name: string, schema: Schema): string {
+  if (schema.const !== undefined) return schema.const;
+  if (schema.anyOf?.[0] !== undefined) return filler(name, schema.anyOf[0]);
+  const pattern = new RegExp(schema.pattern ?? "", "u");
+  const values = name === "from" ? FROM : OTHER;
+  return values.find((value) => pattern.test(value)) ?? values[0]!;
+}
+
+/** The URL of `route` with the ids of `course` and with every parameter the route requires. */
+function urlOf(route: Route, course: Course, refs: Refs): string {
+  const { world, scene } = course;
+  const ids: Readonly<Record<string, string>> = {
+    documentId: refs.document,
+    studentId: refs.student,
+    assignmentId: scene.assignment,
+    courseId: world.course,
+    "works/id": refs.document,
+    "assignments/id": scene.assignment,
+    "courses/id": world.course,
+    "students/id": refs.student,
+  };
+  const parameters = contract.paths[route.path]?.get?.parameters ?? [];
+  const valueOf = (name: string) =>
+    ids[name] ??
+    filler(name, parameters.find((parameter) => parameter.name === name)?.schema ?? {});
+  const path = route.path.replace(
+    /([^/]+)\/\{([A-Za-z]+)\}/gu,
+    (_, parent: string, name: string) => `${parent}/${ids[`${parent}/${name}`] ?? valueOf(name)}`,
+  );
+  const query = new URLSearchParams(
+    parameters
+      .filter((parameter) => parameter.in === "query" && parameter.required === true)
+      .map(({ name }): [string, string] => [name, valueOf(name)]),
+  );
+  return query.size > 0 ? `${path}?${query}` : path;
+}
+
+type Answer = { readonly status: number; readonly text: string };
+
+/** A same-site GET of the browser. A live connection is closed after a moment; what came is kept. */
+function get(path: string, token: string): Promise<Answer> {
+  return new Promise((resolve, reject) => {
+    const headers = {
+      cookie: `__Host-ductus_session=${token}`,
+      origin: ORIGIN,
+      "sec-fetch-site": "same-origin",
+    };
+    const req = httpRequest({ host: "127.0.0.1", port, path, headers, agent: false }, (res) => {
+      const chunks: Buffer[] = [];
+      const done = () => {
+        clearTimeout(timer);
+        resolve({
+          status: res.statusCode ?? 0,
+          text: JSON.stringify(res.headers) + Buffer.concat(chunks).toString("utf8"),
+        });
+      };
+      const live = String(res.headers["content-type"]).startsWith("text/event-stream");
+      const timer = live ? setTimeout(() => res.destroy(), 500) : undefined;
+      res.on("data", (chunk: Buffer) => chunks.push(chunk));
+      res.on("close", done);
+      res.on("error", () => undefined);
+    });
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+type Seen = {
+  readonly id: string;
+  readonly status: number;
+  readonly work: boolean;
+  readonly student: boolean;
+};
+
+/** Reads every GET route as the teacher and says which answers carry a real id. */
+async function readAll(course: Course, refs: Refs): Promise<Seen[]> {
+  const real = realIds(course);
+  const seen: Seen[] = [];
+  const next = ROUTES.filter((route) => route.method === "GET").values();
+  const worker = async () => {
+    for (const route of next) {
+      const path = urlOf(route, course, refs);
+      const { status, text } = await get(path, course.world.teacher.token);
+      seen.push({
+        id: route.id,
+        status,
+        work: text.includes(real.document),
+        student: text.includes(real.student),
+      });
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  return seen;
+}
+
+const idsOf = (seen: readonly Seen[]) => seen.map(({ id }) => id).toSorted();
+
+const planned = new Set<string>(TO_SWITCH.flatMap((group) => WORK_IDENTITY[group]));
+const named = new Set<string>(WORK_IDENTITY.named);
+/** The answers that carry an id their route may not write while the assignment hides the names. */
+const forbidden = (seen: readonly Seen[]) =>
+  seen.filter(({ id, work, student }) => !planned.has(id) && (work || (student && !named.has(id))));
+
+/** They need a citation to look up or an assignment for practice, which this course does not have. */
+const NEEDS_MORE = [
+  "citations.enrich.get",
+  "citations.verify-existence.get",
+  "teacher.practice-feedback.get",
+];
+
+let withReal: Seen[];
+let withLabels: Seen[];
+let inOpen: Seen[];
+
+beforeAll(async () => {
+  await useLabels(admin, true);
+  for (const { world, scene } of [hidden, open]) await insertWorld(admin, world, [scene]);
+  await inOneTransaction(admin, async (client) => {
+    const { world, scene } = hidden;
+    await client.query("SELECT pg_catalog.set_config('app.session_token', $1, true)", [
+      world.teacher.token,
+    ]);
+    await client.query("SELECT collaboration.set_anonymous_grading($1::uuid, true)", [
+      scene.assignment,
+    ]);
+    const { rows } = await client.query<Refs>(
+      `SELECT (SELECT shown_id FROM collaboration.shown_work_refs(ARRAY[$1]::text[])) AS document,
+              (SELECT shown_id::text FROM collaboration.anonymous_grading_shown_ids($2::uuid, ARRAY[$3]::uuid[])) AS student`,
+      [scene.document, scene.assignment, world.student.id],
+    );
+    labels = rows[0]!;
+  });
+  for (const { world, scene } of [hidden, open]) await submitWork(admin, world, scene);
+
+  await startServer();
+  withReal = await readAll(hidden, realIds(hidden));
+  withLabels = await readAll(hidden, labels);
+  inOpen = await readAll(open, realIds(open));
+}, 120_000);
+
+afterAll(async () => {
+  try {
+    await stopServer();
+    await useLabels(admin, false);
+    for (const { world, scene } of [hidden, open]) await removeWorld(admin, world, [scene]);
+  } finally {
+    await admin.end();
+  }
+}, 60_000);
+
+describe("the ids in the answers of the real server", () => {
+  it("every read got an answer of its route", () => {
+    for (const seen of [withReal, withLabels, inOpen]) {
+      expect(seen.length).toBeGreaterThan(300);
+      expect(idsOf(seen.filter(({ status }) => status === 401 || status === 429))).toEqual([]);
+      // Every other request was well formed, so the route itself answered.
+      expect(idsOf(seen.filter(({ status }) => status === 422))).toEqual(NEEDS_MORE);
+    }
+  });
+
+  it("without anonymous grading the search finds the ids in the answers", () => {
+    // What this scene has; a route switched in a later part adds its data here.
+    expect(idsOf(inOpen.filter(({ work }) => work))).toEqual(
+      expect.arrayContaining([
+        "teacher.course-students.get",
+        "teacher.pending-summary.get",
+        "teacher.submissions.get",
+        "teacher.work.get",
+      ]),
+    );
+    expect(idsOf(inOpen.filter(({ student }) => student))).toEqual(
+      expect.arrayContaining([
+        "teacher.assignment-follow-up.get",
+        "teacher.assignment-overview.get",
+        "teacher.course-students.get",
+        "teacher.submissions.get",
+        "teacher.work.get",
+      ]),
+    );
+  });
+
+  it("under anonymous grading only a route that is yet to be switched writes a real id", () => {
+    expect(idsOf(forbidden(withReal))).toEqual([]);
+    expect(idsOf(forbidden(withLabels))).toEqual([]);
+  });
+});
