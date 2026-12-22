@@ -2018,6 +2018,7 @@ const en = {
     contentLengthInvalid: "The length of the request is not stated correctly.",
     contentLengthMismatch: "The request is not as long as stated.",
     counterNotIncreased: "The security key was not accepted. Contact your administrator.",
+    courseNotTaught: "You can share an entry only with a course you teach.",
     crossSite: "A request from another site is not allowed.",
     documentMismatch: "The text of the work does not match the changes sent. Load the work again.",
     draining: "The server is restarting. Please try again in a few seconds.",
@@ -2177,9 +2178,32 @@ const en = {
     times:
       "The time of each segment is recorded to the minute. The time on the device and the time the server received it are recorded separately, so what was written without a network stays marked as such.",
     contents:
-      "The record holds the segments of changes to the document with the source of each change (typing, pasting, import, transfer from the AI assistant), the server's receipts, the receipt keys and your explanations of events. The time of a single change and your own history of the work are not in the record.",
+      "The record holds the segments of changes to the document with the source of each change (typing, pasting, import, transfer from the AI assistant), the server's receipts, the receipt keys, your explanations of events and your notes beside parts added at once. The time of a single change and your own history of the work are not in the record.",
     check:
       "The record is checked without a network: unpack the file and run the chain check (evidence-verify --chain) on the folder with paket.json, with the keys from kljucevi-potvrda.json.",
+    portfolio: {
+      notice: {
+        contents:
+          "The portfolio holds the works you chose yourself, from every course. For each work the folder radovi/ holds its portable submission record: the signed submission receipt, the receipt key, the submitted text and the receipt PDF. The file manifest.json names every file with its hash (SHA-256), europass.json lists the works for the Projects section of the Europass profile, and dodatak-diplomi.txt gives the same list in lines for the diploma supplement.",
+        owner:
+          "You put the portfolio together and it exists only in this file. Ductura does not keep it, and neither a teacher nor the institution has access to it. You decide whom you give it to.",
+        notIncluded:
+          "The portfolio does not hold the history of the work, earlier versions, the time of a single change, or a teacher's grades, comments and criteria.",
+        signatures:
+          "The signatures and hashes (SHA-256) show only that the record has not been changed since the server received it. They do not show who wrote the text.",
+        check:
+          "The portfolio is checked without Ductura: compare the hash of every file with the one in manifest.json, unpack the portable record of each work and run the record check (evidence-verify --record) on its folder. The receipt of each work can also be checked with the code on its receipt PDF.",
+      },
+      evidenceRecord: {
+        continuous: "the record is complete",
+        with_gaps: "the record has gaps",
+      },
+      europassDescription:
+        "Written work in the course {course} ({year}), submitted {date}. The writing process was recorded in Ductura ({record}); the signed submission record can be checked without Ductura.",
+      supplementHeading: "Works with a signed record of the writing process (Ductura)",
+      supplementLine:
+        "{year} · {course} · “{title}” · submitted {date} · {record} · work hash (SHA-256) {sha256}",
+    },
   },
   ownWorksExport: {
     alreadyOpen:

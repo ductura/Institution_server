@@ -60,7 +60,15 @@ export type TotpAuth = {
 };
 
 export type SecondFactorStatus = {
+  /** Either of the two below: the account must hold a factor. */
   readonly required: boolean;
+  /** A confirmed administrator or an operator (IDE-2FA-SRV-PROVEDBA). */
+  readonly adminRequired: boolean;
+  /**
+   * A teacher (role in force) of an institution that requires the factor of
+   * its teachers (IDE-2FA-SRV-NASTAVNIK, 20261225540000); never published.
+   */
+  readonly teacherRequired: boolean;
   readonly totp: "active" | "pending" | "none";
   readonly webauthn: boolean;
   readonly confirmed: boolean;
@@ -215,6 +223,9 @@ function statusOf(value: unknown): SecondFactorStatus | undefined {
   const left = v.recovery_codes_left;
   if (
     typeof v.required !== "boolean" ||
+    typeof v.admin_required !== "boolean" ||
+    typeof v.teacher_required !== "boolean" ||
+    v.required !== (v.admin_required || v.teacher_required) ||
     (v.totp !== "active" && v.totp !== "pending" && v.totp !== "none") ||
     typeof v.webauthn !== "boolean" ||
     typeof v.confirmed !== "boolean" ||
@@ -226,6 +237,8 @@ function statusOf(value: unknown): SecondFactorStatus | undefined {
     return undefined;
   return {
     required: v.required,
+    adminRequired: v.admin_required,
+    teacherRequired: v.teacher_required,
     totp: v.totp,
     webauthn: v.webauthn,
     confirmed: v.confirmed,

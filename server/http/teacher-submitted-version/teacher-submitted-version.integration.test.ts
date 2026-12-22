@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 
+import type { TSchema } from "@sinclair/typebox";
+import { Value } from "@sinclair/typebox/value";
 import { afterEach, expect, it, vi } from "vitest";
 
+import { ROUTES } from "../../contracts/index.ts";
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
@@ -89,6 +92,29 @@ const refusal = (code: string) => Object.assign(new Error("refused"), { code });
 const get = (url: string, cookie = true) =>
   fetch(url, cookie ? { headers: { cookie: COOKIE } } : {});
 
+const problem = (requestId: unknown) => ({
+  error: "not_found",
+  code: "not_found",
+  messageKey: "errors.notFound",
+  status: 404,
+  requestId,
+});
+/** The 404 of a caller who may not read the work: byte for byte the plain one, no reason. */
+async function expectPlainNotFound(response: Response) {
+  expect(response.status).toBe(404);
+  expect(await response.json()).toEqual(problem(expect.any(String)));
+}
+/** The 404 of a caller who may read the work, for a revision that is not its live submission. */
+async function expectNotSubmitted(response: Response) {
+  expect(response.status).toBe(404);
+  const body: unknown = await response.json();
+  expect(body).toEqual({ ...problem(expect.any(String)), reason: "revision_not_submitted" });
+  const spec = ROUTES.find(
+    (route) => route.id === "teacher.work.submitted-version.get",
+  )!.errors.find((e) => e.status === 404)!;
+  expect(Value.Check(spec.body as TSchema, body)).toBe(true);
+}
+
 it("gives the submitted revision to a teacher of the course", async () => {
   const { url, spy } = await fixture(database());
   const response = await get(url(DOCUMENT, "2"));
@@ -102,9 +128,12 @@ it("gives the submitted revision to a teacher of the course", async () => {
 
 it("answers 404 for a teacher of another course (the work is not readable)", async () => {
   const { url, spy } = await fixture(database({ work: [] }));
-  expect((await get(url(DOCUMENT, "2"))).status).toBe(404);
+  // Whatever the revision, the answer never says that the work exists (C-23).
+  for (const revision of ["1", "2", "3"])
+    await expectPlainNotFound(await get(url(DOCUMENT, revision)));
   // No text is read, so nothing is logged and nothing leaks.
-  expect(spy).toHaveBeenCalledTimes(1);
+  expect(spy).toHaveBeenCalledTimes(3);
+  expect(spy.mock.calls.every(([sql]) => sql.includes("app.teacher_work_get("))).toBe(true);
 });
 
 it("answers 404 when the database refuses the read of the text (the student of the work)", async () => {
@@ -112,27 +141,27 @@ it("answers 404 when the database refuses the read of the text (the student of t
     if (sql.includes("read_live_state")) throw refusal("ZD403");
     return database()(sql, values);
   });
-  expect((await get(url(DOCUMENT, "2"))).status).toBe(404);
+  await expectPlainNotFound(await get(url(DOCUMENT, "2")));
 });
 
-it("answers 404 for a work that was not submitted", async () => {
+it("answers 404 revision_not_submitted for a readable work that was not submitted", async () => {
   const notSubmitted = await fixture(
     database({
       work: workRow("nije_predano"),
     }),
   );
-  expect((await get(notSubmitted.url(DOCUMENT, "2"))).status).toBe(404);
+  await expectNotSubmitted(await get(notSubmitted.url(DOCUMENT, "2")));
   expect(notSubmitted.spy).toHaveBeenCalledTimes(1);
   await running?.close();
 
   const noRow = await fixture(database({ submission: [{ submitted: false, revision: null }] }));
-  expect((await get(noRow.url(DOCUMENT, "2"))).status).toBe(404);
+  await expectNotSubmitted(await get(noRow.url(DOCUMENT, "2")));
 });
 
-it("answers 404 for a revision that is not the submitted one", async () => {
+it("answers 404 revision_not_submitted for a revision that is not the submitted one", async () => {
   const { url, spy } = await fixture(database());
-  expect((await get(url(DOCUMENT, "1"))).status).toBe(404);
-  expect((await get(url(DOCUMENT, "3"))).status).toBe(404);
+  await expectNotSubmitted(await get(url(DOCUMENT, "1")));
+  await expectNotSubmitted(await get(url(DOCUMENT, "3")));
   // The text is read only for the submitted revision.
   expect(spy).not.toHaveBeenCalledWith(
     expect.stringContaining("read_live_state"),
@@ -140,11 +169,11 @@ it("answers 404 for a revision that is not the submitted one", async () => {
   );
 });
 
-it("answers 404 when the text is a live text, not the submission", async () => {
+it("answers 404 revision_not_submitted when the text is a live text, not the submission", async () => {
   const { url } = await fixture(
     database({ text: [{ outcome: "state", content_hash: HASH, body: TEXT }] }),
   );
-  expect((await get(url(DOCUMENT, "2"))).status).toBe(404);
+  await expectNotSubmitted(await get(url(DOCUMENT, "2")));
 });
 
 it("answers 503 when the text does not match its hash or is unavailable", async () => {
@@ -182,11 +211,11 @@ it("answers 422 for a bad revision and 404 for a malformed work id", async () =>
   for (const revision of ["0", "-1", "01", "abc", "1.5", "99999999999999999"]) {
     expect((await get(url(DOCUMENT, revision))).status).toBe(422);
   }
-  expect((await get(url("x".repeat(300), "2"))).status).toBe(404);
+  await expectPlainNotFound(await get(url("x".repeat(300), "2")));
   expect(spy).not.toHaveBeenCalled();
 });
 
-it("answers 404 when the submission changed while the text was read", async () => {
+it("answers 404 revision_not_submitted when the submission changed while the text was read", async () => {
   let checks = 0;
   const { url } = await fixture(async (sql, values) => {
     if (sql.includes("app.assignment_submissions")) {
@@ -195,5 +224,5 @@ it("answers 404 when the submission changed while the text was read", async () =
     }
     return database()(sql, values);
   });
-  expect((await get(url(DOCUMENT, "2"))).status).toBe(404);
+  await expectNotSubmitted(await get(url(DOCUMENT, "2")));
 });

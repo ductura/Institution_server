@@ -44,12 +44,25 @@ export type StatusExportReader = (
   format: StatusExportFormat,
 ) => Promise<StatusExportRead>;
 
-const ASSIGNMENT_SQL = `SELECT outcome, NULL::uuid AS assignment_id, NULL::text AS assignment_title, student_id,
-         given_name, family_name, work_state, submitted_minute, after_deadline, extended_due_at, revision_count
-    FROM app.assignment_status_export($1::uuid, $2::text)`;
-const COURSE_SQL = `SELECT outcome, assignment_id, assignment_title, student_id,
-         given_name, family_name, work_state, submitted_minute, after_deadline, extended_due_at, revision_count
-    FROM app.course_status_export($1::uuid, $2::text)`;
+// ANON-OCJENJIVANJE-SRV: the rows of an assignment graded anonymously
+// (collaboration.anonymous_grading_hides, 20261226150000) have no names and are ordered by the
+// student id instead of the name, so the place of a row in the file does not give the name
+// away; every other row keeps the database's order (hr-x-icu).
+const ASSIGNMENT_SQL = `SELECT e.outcome, NULL::uuid AS assignment_id, NULL::text AS assignment_title, e.student_id,
+         CASE WHEN m.hidden THEN NULL ELSE e.given_name END AS given_name,
+         CASE WHEN m.hidden THEN NULL ELSE e.family_name END AS family_name,
+         e.work_state, e.submitted_minute, e.after_deadline, e.extended_due_at, e.revision_count
+    FROM app.assignment_status_export($1::uuid, $2::text) WITH ORDINALITY AS e
+   CROSS JOIN (SELECT collaboration.anonymous_grading_hides($1::uuid) AS hidden) m
+   ORDER BY CASE WHEN m.hidden THEN e.student_id END, e.ordinality`;
+const COURSE_SQL = `SELECT e.outcome, e.assignment_id, e.assignment_title, e.student_id,
+         CASE WHEN e.hidden THEN NULL ELSE e.given_name END AS given_name,
+         CASE WHEN e.hidden THEN NULL ELSE e.family_name END AS family_name,
+         e.work_state, e.submitted_minute, e.after_deadline, e.extended_due_at, e.revision_count
+    FROM (SELECT x.*, coalesce(collaboration.anonymous_grading_hides(x.assignment_id), false) AS hidden,
+                 min(x.ordinality) OVER (PARTITION BY x.assignment_id) AS first_row
+            FROM app.course_status_export($1::uuid, $2::text) WITH ORDINALITY AS x) e
+   ORDER BY e.first_row, CASE WHEN e.hidden THEN e.student_id END, e.ordinality`;
 
 const WORK_STATES: readonly StatusExportWorkState[] = ["not_started", "in_progress", "submitted"];
 

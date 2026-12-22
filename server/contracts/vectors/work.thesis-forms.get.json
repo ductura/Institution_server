@@ -198,6 +198,32 @@
           "requestId": "00000000-0000-4000-8000-000000233502"
         }
       }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-zavrsni-1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-zavrsni-000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f30ba",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
+        }
+      }
     }
   ]
 }

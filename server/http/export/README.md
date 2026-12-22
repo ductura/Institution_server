@@ -12,7 +12,9 @@ Vlasnik rada ili aktivni mentor rada. U istoj naredbi postojeći RPC-i utvrđuju
 
 ## Koje podatke dira
 
-U memoriji drži reviziju dokumenta, podatke naslovnice i datoteke izvoza. Naslovnica koristi naziv ustanove, naziv zadatka, dostupno ime studenta i autorska polja dokumenta. Format je postojeći A4 profil DOCX pisca.
+U memoriji drži reviziju dokumenta, podatke naslovnice i datoteke izvoza. Naslovnica koristi naziv ustanove, naziv zadatka, dostupno ime studenta i autorska polja dokumenta. Tek nakon uspješnog čitanja rada isti korisnik čita profil toga rada. Format se izvodi iz istih pravila fakulteta kao u izvozu DOCX-a. Bez profila ostaje A4. Verzija v5 prolazi istu provjeru sadržaja i otiska kao ranije verzije. Isti se DOCX koristi za pretvorbu i isporuku uz obični PDF.
+
+Nakon provjere prava i čitanja teksta, pregled koristi isti profil rada kao izvoz DOCX-a. Vlasnik i aktivni mentor dobivaju ista pravila numeriranja. Pristup nastavnika na kolegiju time se ne proširuje. Prazan naslov Sadržaj u dokumentu generira poveznice i brojeve stranica. Ručno popunjen sadržaj ostaje očuvan.
 
 ## Što izvozi
 

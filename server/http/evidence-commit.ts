@@ -37,6 +37,8 @@ function contractOf(id: string) {
 const COMMIT_CONTRACT = contractOf("evidence.commit.post");
 // ED-D-AITRANSFER-SRV: the same commit on its own path, whose receipt may name v4.
 const COMMIT_FOUR_CONTRACT = contractOf("evidence.commit-four.post");
+// PASTE-IZVOR-SRV: the v4 commit that also takes the source of a paste.
+const COMMIT_PASTE_CONTRACT = contractOf("evidence.commit-paste.post");
 
 export const COMMIT_TIMEOUT_MS = 60_000;
 /** Seconds until a client asks again for a receipt the worker has not signed yet. */
@@ -62,6 +64,12 @@ export type EvidenceCommitOptions = {
    * service accepts v4 (acceptV4); absent is evidence.commit.post.
    */
   readonly segmentFour?: boolean;
+  /**
+   * PASTE-IZVOR-SRV: with segmentFour, true answers as
+   * evidence.commit-paste.post, whose service also accepts the source of a
+   * paste (acceptPasteSource).
+   */
+  readonly pasteSource?: boolean;
 };
 
 /** Standard base64 with padding that encodes back to the same text, into a buffer of its own. */
@@ -173,7 +181,12 @@ function unavailable(stage: string): EvidenceAnswer {
 /** The commit route over the actor reader and the evidence service. */
 export function createEvidenceCommitRoute(options: EvidenceCommitOptions): Route {
   const timeoutMs = options.timeoutMs ?? COMMIT_TIMEOUT_MS;
-  const contract = options.segmentFour === true ? COMMIT_FOUR_CONTRACT : COMMIT_CONTRACT;
+  const contract =
+    options.segmentFour !== true
+      ? COMMIT_CONTRACT
+      : options.pasteSource === true
+        ? COMMIT_PASTE_CONTRACT
+        : COMMIT_FOUR_CONTRACT;
   const protocols =
     options.asyncSigning === true
       ? [DUCTUS_PROTOCOL_VERSION, DUCTUS_ASYNC_COMMIT_PROTOCOL]

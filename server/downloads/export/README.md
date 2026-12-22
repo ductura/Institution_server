@@ -8,9 +8,13 @@ Iz dokumenta v4 (`CanonicalDocumentV4`) izvodi blokove za ispis (`buildExportMod
 
 Oblik stranice (`PageSetup`) i podaci naslovnice (`ExportCover`) dolaze od pozivatelja iz profila pravila fakulteta, zadatka i prijave; dokument ih ne nosi (ugovor v4, §7). Riječi koje izvoz ispisuje (`ExportLabels`) dolaze iz kataloga poruka, ne iz koda.
 
+ED-PAPIR-WORD-SRV: DOCX i ODT rada (`work.export.get`, `work.export-odt.get`) uzimaju oblik stranice iz pravila fakulteta koja rad slijedi (`app.work_export_format`, isti odgovor za studenta i nastavnika, PRODUCT §5 pr. 5). `pageSetupOf` (`faculty-page.ts`) čita provjereno pravilo margina (1 do 5 cm po strani) te font, veličinu i prored paketa; u DOCX-u to su `w:pgMar` po strani i `w:docDefaults` (prored `line` = prored × 240, `w:after` 120), a u ODT-u margine izgleda stranice i `style:default-style`. Bez pravila fakulteta stranica je `A4_PAGE`, pa je datoteka bajt-jednaka dosadašnjoj (test `faculty-page.test.ts`). S pravilima se mijenja i otisak snimke (`X-Export-Snapshot-Sha256`), jer oblik stranice ulazi u snimku.
+
 `renderOdt` (IZVOZ-ODT-SRV) isti model piše kao OpenDocument Text 1.2 (naslovnica, naslovi, popisi, citati, ispisi koda, okviri, formule, tablice sa spajanjem ćelija, zaglavljem i prugama, slike s obrezivanjem, fusnote kao `text:note`, poveznice, vodoravni odjeljci kao zaseban stil stranice); `renderWorkOdt` smrzava isti izvozni zapis kao DOCX, pa ista verzija daje isti `X-Export-Snapshot-Sha256` u oba oblika. ODT se piše izravno kao ODF XML u istom determinističkom ZIP-u (prvi zapis `mimetype`, nepakiran), bez nove ovisnosti; otvara ga LibreOffice. Ruta je `work.export-odt.get` (`server/http/work-export/odt.ts`), jer bi novi `format` na `work.export.get` lomio ugovor.
 
 `renderSlidesPptx` (SRV-V13-IZVOZ-PPTX) iz zamrznute snimke slajdova (točni JCS bajtovi, `verifySlidesSnapshot`) i bajtova slika gradi `.pptx` (OOXML: prezentacija, master, četiri rasporeda, slajdovi, bilješke govornika, slike); `buildSlidesExportModel` izvodi naslove, brojeve i regije po rasporedu. Slika se ispisuje samo ako joj se SHA-256 slaže s onim u dokumentu; nedostajuća, zamijenjena ili nečitljiva slika (samo PNG i JPEG) zaustavlja izvoz sa zasebnim ishodom. Riječi iz `slidesExport` kataloga. Nema API-ja; ruta i PDF su SRV-V13-RUTA-IZVOZ.
+
+ED-FAK-01: u DOCX-u rada v5 brojevi tablica, slika, ispisa koda, okvira i formula su polja `SEQ`, a unakrsne poveznice polja `REF` na skrivenu oznaku cilja (`docx-fields.ts`), pa ih Word može ponovno izbrojiti; ispisani broj ostaje isti. Cilj ispisan bez broja (naslov) ostaje običan tekst. Fusnote su prave Wordove fusnote; naslovi nose razinu strukture, a citat, ispis koda i oznaka fusnote imaju imenovane stilove. Rad v1 do v4 daje iste bajtove kao prije.
 
 ## Tko ga zove
 
@@ -22,7 +26,7 @@ Samo ulaz funkcija. Ne otvara bazu, pohranu ni mrežu.
 
 ## Što izvozi
 
-`buildExportModel`, `renderDocx`, `renderOdt`, `renderWorkOdt`, `ODT_TYPE`, `A4_PAGE`, `writeZip` (deterministički ZIP; paket za Merlin, SRV-1110) i tipovi iz `index.ts`.
+`buildExportModel`, `renderDocx`, `renderOdt`, `renderWorkOdt`, `ODT_TYPE`, `A4_PAGE`, `pageSetupOf`, `writeZip` (deterministički ZIP; paket za Merlin, SRV-1110) i tipovi iz `index.ts`.
 
 ## Otvorene stavke
 

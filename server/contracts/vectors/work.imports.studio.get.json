@@ -1,0 +1,107 @@
+{
+  "route": "work.imports.studio.get",
+  "vectors": [
+    {
+      "name": "owner-receipt",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "blockId": "blk_dc5b1e2d5ac3e4426ac482e1426e1b2d"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "importId": "0b5c2a7e-3f1d-4c8e-9a6b-1d2e3f4a5b6c",
+          "packageHash": "3f8d061ddfa8210a16152056533c3e95764e550158c01d18849fcad9e1a8b10f",
+          "blockId": "blk_dc5b1e2d5ac3e4426ac482e1426e1b2d",
+          "kind": "text",
+          "hash": "ac88f5f79d731c143fc160221cfad63a45c7936445b26e99310ca232cc974acf",
+          "exportedAt": "2026-12-19T15:00:00.000Z",
+          "importedAt": "2026-12-19T17:00:00.000Z",
+          "history": null
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "blockId": "blk_dc5b1e2d5ac3e4426ac482e1426e1b2d"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-001740000001"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-nema",
+          "blockId": "blk_dc5b1e2d5ac3e4426ac482e1426e1b2d"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-001740000002"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "blockId": "blk_dc5b1e2d5ac3e4426ac482e1426e1b2d"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-uvoz-00000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-001740000003"
+        }
+      }
+    }
+  ]
+}

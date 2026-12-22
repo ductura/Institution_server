@@ -30,6 +30,7 @@ export type ReturnForRevision = {
     documentId: string,
     comment: string,
     revisionDueAt: string | undefined,
+    expectedSubmissionId?: string,
   ): Promise<WorkReturnResult>;
 };
 
@@ -37,14 +38,24 @@ const REFUSALS = new Set(["unauthorized", "invalid", "not_found", "forbidden", "
 
 export function createReturnForRevision(withActor: WithActor): ReturnForRevision {
   return {
-    returnWork(token, documentId, comment, revisionDueAt) {
+    returnWork(token, documentId, comment, revisionDueAt, expectedSubmissionId) {
       return withActor(token, async (tx) => {
-        const { rows } = await tx.query<Row>(
-          `SELECT outcome, return_id AS id, attempt, comment, revision_due_at AS "revisionDueAt",
-                  returned_at AS "returnedAt"
-             FROM app.return_work_for_revision($1, $2, $3)`,
-          [documentId, comment, revisionDueAt ?? null],
-        );
+        // Only older clients omit the id. Never retry a guarded return without it.
+        const values = [documentId, comment, revisionDueAt ?? null];
+        const { rows } =
+          expectedSubmissionId === undefined
+            ? await tx.query<Row>(
+                `SELECT outcome, return_id AS id, attempt, comment, revision_due_at AS "revisionDueAt",
+                        returned_at AS "returnedAt"
+                   FROM app.return_work_for_revision($1, $2, $3)`,
+                values,
+              )
+            : await tx.query<Row>(
+                `SELECT outcome, return_id AS id, attempt, comment, revision_due_at AS "revisionDueAt",
+                        returned_at AS "returnedAt"
+                   FROM app.return_work_for_revision($1, $2, $3, $4)`,
+                [...values, expectedSubmissionId],
+              );
         const [row] = rows;
         if (rows.length !== 1 || row === undefined) throw new Error("Expected one outcome");
         if (row.outcome === "returned") {

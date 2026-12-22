@@ -36,6 +36,11 @@ const workGet = route("student.peer-review-work.get");
 const reviewPost = route("student.peer-review.post");
 const receivedGet = route("student.peer-reviews-received.get");
 const responsePost = route("student.peer-review-response.post");
+const samplePost = route("peer-review.calibration-sample.post");
+const calibrationOverviewGet = route("peer-review.calibration-overview.get");
+const calibrationGet = route("student.peer-review-calibration.get");
+const calibrationRatingPost = route("student.peer-review-calibration-rating.post");
+const usefulnessPost = route("student.peer-review-usefulness.post");
 const JSON_MEDIA_TYPE = /^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/iu;
 const BODY_TIMEOUT_MS = 5_000;
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/iu;
@@ -89,6 +94,11 @@ export function createPeerReviewRoutesFor({ withActor }: { withActor: WithActor 
     reviewPost,
     receivedGet,
     responsePost,
+    samplePost,
+    calibrationOverviewGet,
+    calibrationGet,
+    calibrationRatingPost,
+    usefulnessPost,
   ] as const;
   return contracts.map((contract) => ({
     contract,
@@ -98,7 +108,7 @@ export function createPeerReviewRoutesFor({ withActor }: { withActor: WithActor 
 
       // A path id that is not a UUID is the same 404 as another's or an unknown one.
       const ids: Record<string, string> = {};
-      for (const name of ["assignmentId", "taskId", "reviewId"] as const) {
+      for (const name of ["assignmentId", "taskId", "reviewId", "sampleId"] as const) {
         const value = params?.[name];
         if (value === undefined) continue;
         if (!UUID.test(value)) return refuse(response, 404, "not_found");
@@ -110,6 +120,7 @@ export function createPeerReviewRoutesFor({ withActor }: { withActor: WithActor 
       const assignmentId = ids.assignmentId ?? "";
       const taskId = ids.taskId ?? "";
       const reviewId = ids.reviewId ?? "";
+      const sampleId = ids.sampleId ?? "";
 
       let body: Json = {};
       if (contract.request.body !== undefined) {
@@ -162,6 +173,16 @@ export function createPeerReviewRoutesFor({ withActor }: { withActor: WithActor 
           result = await store.addReview(token, taskId, body as never);
         } else if (contract === responsePost) {
           result = await store.respond(token, assignmentId, reviewId, String(body.response));
+        } else if (contract === samplePost) {
+          result = await store.addCalibrationSample(token, assignmentId, body as never);
+        } else if (contract === calibrationOverviewGet) {
+          result = await store.calibrationOverview(token, assignmentId);
+        } else if (contract === calibrationGet) {
+          result = await store.calibration(token, assignmentId);
+        } else if (contract === calibrationRatingPost) {
+          result = await store.rateCalibration(token, assignmentId, sampleId, body as never);
+        } else if (contract === usefulnessPost) {
+          result = await store.rateUsefulness(token, assignmentId, reviewId, Number(body.level));
         } else {
           result = await store.received(token, assignmentId);
         }

@@ -76,6 +76,8 @@ const factor =
     status: "read",
     value: {
       required,
+      adminRequired: required,
+      teacherRequired: false,
       totp: "none",
       webauthn: false,
       confirmed: false,

@@ -326,7 +326,7 @@ Odluka vlasnika 23. 11. 2026. (niže) uključuje prvi slučaj iz 6.3. Migracija 
 
 ### 6.8 Pitanje nastavnika uz izjavu (SRV-IZJAVA-PITANJE)
 
-Odluka vlasnika 18. 12. 2026. (Daniel „Može da”, analiza sličnih aplikacija, t. 2; zamjenjuje OD-6 od 23. 11.): izjava o AI-ju obvezna je uz svaku predaju i kad AI nije korišten, s kratkom neobveznom refleksijom. Izvedba: odjeljak 6.10 (uz objavljeni obrazac ustanove, čeka potvrdu).
+Odluka vlasnika 18. 12. 2026. (Daniel „Može da”, analiza sličnih aplikacija, t. 2; zamjenjuje OD-6 od 23. 11.): izjava o AI-ju obvezna je uz svaku predaju i kad AI nije korišten, s kratkom neobveznom refleksijom. Izvedba: odjeljak 6.10. Oblik „samo uz objavljeni obrazac ustanove” potvrdio je Daniel 22. 12. 2026. („Да.”, Institution_server#1795, c.7935235851): fakulteti bez obrasca ostaju kao dosad.
 
 Odluka vlasnika 23. 11. 2026. (NF-5, pitanje 3: „Da”; NF-3 PR-20, NF-4 NZ-15, NF-5 PG-6) uvodi u pilot jedno neobavezno pitanje nastavnika uz izjavu i neobavezan odgovor studenta. Migracija `20261214150000_declaration_teacher_question.sql`, samo expand; payload `ductura-declaration-v1`, njegov hash i `submission-receipt-v2` ostaju bajt-jednaki.
 
@@ -352,7 +352,7 @@ Kad student izabere obrazac bez korištenja, a zapis bilježi prijenos iz Asiste
 
 ### 6.10 Izjava obvezna uz objavljeni obrazac i refleksija (AI-IZJAVA-UVIJEK-SRV)
 
-Odluka: Daniel 18. 12. 2026. „Može da” (analiza sličnih aplikacija, t. 2); zamjenjuje OD-6 (23. 11.). Izjava o AI-ju obvezna je uz svaku predaju i kad AI nije korišten (`ai.use` = `not_used`, već postoji u 1.5), uz kratku neobveznu refleksiju (uzori AIAS i La Trobe). Migracija `20261225490000_declaration_always_reflection.sql`, samo expand; payload `ductura-declaration-v1`, njegov hash i `submission-receipt-v2` ostaju bajt-jednaki.
+Odluka: Daniel 18. 12. 2026. „Može da” (analiza sličnih aplikacija, t. 2); zamjenjuje OD-6 (23. 11.). Izjava o AI-ju obvezna je uz svaku predaju i kad AI nije korišten (`ai.use` = `not_used`, već postoji u 1.5), uz kratku neobveznu refleksiju (uzori AIAS i La Trobe). Migracija `20261226540000_declaration_always_reflection.sql`, samo expand; payload `ductura-declaration-v1`, njegov hash i `submission-receipt-v2` ostaju bajt-jednaki.
 
 - **Samo uz objavljeni obrazac.** PRODUCT §5 pravilo 11 dopušta tražiti samo potvrdu izjave koju propisuje fakultet, a bez obrasca (`config/faculties/<slug>/declaration/`, OD-11) izjava se ne može potvrditi. Zato je izjava obvezna za svaki zadatak ustanove koja ima objavljen obrazac, a ustanova bez obrasca (danas FPZG i demo-fakultet-b) ne blokira se i ponaša se kao u 6.7. Taj oblik čeka Danielovu potvrdu (orkestrator, 19. 12.); tekst FPZG obrasca piše samo Daniel.
 - **Izvedba.** Obrasce čita web proces, pa on bazi javlja da ustanova pozivatelja ima obrazac. Prije čitanja i spremanja izjave web poziva `app.require_declaration_for_form(zadatak)`, a pred predajom `declaration.submission_gate_for_form(documentId, revision, imaObrazac)`. Za studenta ili nastavnika zadatka (`institution.work_relation`, C-23) to postavlja `institution.assignment.declaration_required` na `true` i nikad na `false`. Za ostale ništa ne upisuje i vraća `false`. Okidači iz 6.7 ostaju jamstvo. Korak ne upisuje redak u `audit.declaration_required_event`, jer ta tablica kao autora promjene bilježi nastavnika; pravilo bilježi migracija. Zadana vrijednost stupca ostaje `false`.

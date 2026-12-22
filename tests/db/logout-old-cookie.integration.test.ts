@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { generateKeyPairSync, randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -70,6 +70,8 @@ import {
   createWorkRubricRoutesFor,
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
+  createAssignmentTitlePageRoutesFor,
+  createAnonymousGradingRoutesFor,
   createFormatRulesRoutesFor,
   createWorkRulesRoutesFor,
   createReturnForRevisionRoutesFor,
@@ -84,6 +86,8 @@ import {
   createTeacherFastPathRouteFor,
   createCommentRoutesFor,
   createWorkMessagesRoutesFor,
+  createDictationRouteFor,
+  createVoiceCommentsRoutesFor,
   createMentorshipFollowRoutesFor,
   createWorkPlanRoutesFor,
   createSelfNoteSealedRoutesFor,
@@ -106,6 +110,7 @@ import {
   createWorkExportSlidesRouteFor,
   createPortableRecordRouteFor,
   createEvidenceExportRouteFor,
+  createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
   createTeacherSubmissionsBulkRoutesFor,
   createWorkPdfRouteFor,
@@ -157,7 +162,7 @@ import {
   createSettingsReadRoutes,
   createPersonalSettingsRoutesFor,
   createSettingsValuesPutRouteFor,
-  createSourceLookupRouteFor,
+  createSourceLookupRoutesFor,
   createSourceSearchRouteFor,
   createCitationCheckRoutesFor,
   createPublicVerificationRoutesFor,
@@ -180,6 +185,7 @@ import {
   createTeacherEditorRoutesFor,
   createRevisionPlanMarksRoutesFor,
   createLektaFacultyRequestRoutesFor,
+  createLektaEditorRepairRoutesFor,
   createMentorWorkloadRouteFor,
   createInstitutionReportsRouteFor,
   createPilotMetricsRouteFor,
@@ -189,6 +195,7 @@ import {
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
+  createOpsCertificatesRouteFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
@@ -205,11 +212,13 @@ import {
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
   createAccessListRoutesFor,
+  createInstitutionAppointmentRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
+  createCourseRolloutRoutesFor,
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
@@ -225,6 +234,8 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createWorkDeletionRoutesFor,
+  createInstitutionLegalAddendumRoutesFor,
   createStudentDataExportRoutesFor,
   createMyDataExportRoutesFor,
   createStudentDeadlineHistoryRouteFor,
@@ -255,6 +266,9 @@ import {
   createTeacherSubmittedVersionRoutesFor,
   createOriginCompositionRoutesFor,
   createAssistantMatchRoutesFor,
+  createReportExclusionRoutesFor,
+  createLti13RoutesFor,
+  lti13ConfigFrom,
   createAiTransferRoutesFor,
   createInputRhythmRoutesFor,
   createDeclarationRequiredRoutesFor,
@@ -268,10 +282,12 @@ import {
   createQualitativeMaterialsRoutesFor,
   createQualitativeSegmentsRoutesFor,
   createFacultyThresholdRoutesFor,
+  createTeacherSecondFactorRoutesFor,
   createTeacherSourceRoutesFor,
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
   createTeacherStudioRoutesFor,
+  createStudentStudioRoutesFor,
   createStudioExchangeRoutesFor,
   createStudioAssessmentRoutesFor,
   createTeacherReadingProgressRoutesFor,
@@ -307,6 +323,14 @@ const ENV = {
   OIDC_CLIENT_ID: randomUUID(),
   OIDC_CLIENT_SECRET: randomBytes(24).toString("hex"),
   OIDC_REDIRECT_URI: `${ORIGIN}/api/v1/auth/callback`,
+};
+// OPR-CER-1-SRV: the certificates read must not reach the network from a test.
+const NO_NETWORK = {
+  addresses: () => Promise.resolve({ ok: false as const }),
+  mail: () => Promise.resolve({ ok: false as const }),
+  nameservers: () => Promise.resolve({ ok: false as const }),
+  txt: () => Promise.resolve({ ok: false as const }),
+  handshake: () => Promise.resolve({ ok: false as const, reason: "unreachable" as const }),
 };
 const password = randomBytes(24).toString("hex");
 const suffix = randomBytes(4).toString("hex");
@@ -400,6 +424,12 @@ const SESSION_ROUTES = {
   // ED-D-AITRANSFER-SRV: the same commit on the v4 path, the same answers.
   "evidence.commit-four.post": {
     path: "/api/v1/evidence/commit/v4",
+    body: () => ({}),
+    live: 422,
+  },
+  // PASTE-IZVOR-SRV: the same commit on the paste source path, the same answers.
+  "evidence.commit-paste.post": {
+    path: "/api/v1/evidence/commit/paste",
     body: () => ({}),
     live: 422,
   },
@@ -542,6 +572,51 @@ const SESSION_ROUTES = {
   "work.messages.post": {
     path: `/api/v1/works/${randomUUID()}/messages`,
     body: () => ({ text: "Izmišljena poruka." }),
+    live: 404,
+  },
+  // DIKTAT-GOVOR-SRV: a work it may not write in is 404 before the audio is read.
+  "work.dictation.post": {
+    path: `/api/v1/works/${randomUUID()}/dictation`,
+    body: () => ({ audioBase64: "UklGRg==" }),
+    live: 404,
+  },
+  // GLASOVNI-KOMENTAR-SRV: a work it may not read is 404 for the list, the audio, a recording and a deletion.
+  "work.voice-comments.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/voice-comments`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.voice-comments.post": {
+    path: `/api/v1/works/${randomUUID()}/voice-comments`,
+    body: () => ({
+      anchor: {
+        nodeId: "0f0e0d0c-0b0a-4000-8000-000000000001",
+        quote: "prvi odlomak",
+        prefix: "",
+        suffix: "",
+        startHint: 0,
+        endHint: 12,
+      },
+      mediaType: "audio/webm",
+      durationMs: 1000,
+      audioBase64: Buffer.concat([
+        Buffer.from([0x1a, 0x45, 0xdf, 0xa3]),
+        Buffer.alloc(16, 0xab),
+      ]).toString("base64"),
+    }),
+    live: 404,
+  },
+  "work.voice-comment-audio.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/voice-comments/${randomUUID()}/audio`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.voice-comment.delete": {
+    method: "DELETE",
+    path: `/api/v1/works/${randomUUID()}/voice-comments/${randomUUID()}`,
+    body: () => undefined,
     live: 404,
   },
   // SRV-MENTOR-3: a work that is not the caller's is 404 for the note, the reading place and the marks; the overview of nobody is empty.
@@ -1078,6 +1153,11 @@ const SESSION_ROUTES = {
     body: () => ({ fileBase64: "UEsDBA==", fileName: null }),
     live: 404,
   },
+  "work.imports.studio.post": {
+    path: `/api/v1/works/${randomUUID()}/imports/studio`,
+    body: () => ({ fileBase64: "UEsDBA==", packageHash: "0".repeat(64) }),
+    live: 404,
+  },
   "work.imports.confirm.post": {
     path: `/api/v1/works/${randomUUID()}/imports/${IMPORT_ID}/confirm`,
     body: () => ({ importId: IMPORT_ID, manifestSha256: "0".repeat(64) }),
@@ -1319,6 +1399,13 @@ const SESSION_ROUTES = {
     method: "GET",
     path: `/api/v1/student/works/${randomUUID()}/evidence-export`,
     body: () => undefined,
+    live: 404,
+  },
+  // NF-PORTFELJ: a work that is not in the caller's archive makes the whole portfolio 404.
+  "student.process-portfolio.post": {
+    method: "POST",
+    path: "/api/v1/student/process-portfolio",
+    body: () => ({ assignmentIds: [randomUUID()] }),
     live: 404,
   },
   // SRV-1807: a link that is not this session's, or a submission that is not the caller's, is 404.
@@ -1750,6 +1837,40 @@ const SESSION_ROUTES = {
     method: "POST",
     path: `/api/v1/student/assignments/${randomUUID()}/peer-review/reviews/${randomUUID()}/response`,
     body: () => ({ response: "Invented response." }),
+    live: 404,
+  },
+  "peer-review.calibration-sample.post": {
+    method: "POST",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/peer-review/calibration-samples`,
+    body: () => ({
+      title: "Invented sample",
+      text: "Invented text.",
+      levels: [{ key: "clarity", level: 3 }],
+    }),
+    live: 404,
+  },
+  "peer-review.calibration-overview.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/peer-review/calibration`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.peer-review-calibration.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/peer-review/calibration`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.peer-review-calibration-rating.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${randomUUID()}/peer-review/calibration/${randomUUID()}/rating`,
+    body: () => ({ levels: [{ key: "clarity", level: 3 }] }),
+    live: 404,
+  },
+  "student.peer-review-usefulness.post": {
+    method: "POST",
+    path: `/api/v1/student/assignments/${randomUUID()}/peer-review/reviews/${randomUUID()}/usefulness`,
+    body: () => ({ level: 4 }),
     live: 404,
   },
   "peer-review.review-withdrawal.post": {
@@ -2328,6 +2449,25 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // RUBRIKA-STATISTIKA-SRV: an unknown assignment is 404 for a live session.
+  "teacher.assignment-rubric-stats.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/rubric/stats`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.assignment-rubric-changes.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/rubric/changes`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assignment-rubric-changes.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/rubric/changes`,
+    body: () => undefined,
+    live: 404,
+  },
   "teacher.assignment-milestones.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/milestones`,
@@ -2428,6 +2568,31 @@ const SESSION_ROUTES = {
   "student.assignment-template.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${randomUUID()}/template`,
+    body: () => undefined,
+    live: 404,
+  },
+  // ED-POCETNI-PAPIR-SRV: a live session that is no student of the assignment gets 404.
+  "student.assignment-title-page.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/title-page`,
+    body: () => undefined,
+    live: 404,
+  },
+  // ANON-OCJENJIVANJE-SRV: a live session that is no teacher of the assignment gets 404.
+  "teacher.anonymous-grading.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/anonymous-grading`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.anonymous-grading.put": {
+    method: "PUT",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/anonymous-grading`,
+    body: () => ({ enabled: true }),
+    live: 404,
+  },
+  "teacher.anonymous-grading.reveal.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/anonymous-grading/reveal`,
     body: () => undefined,
     live: 404,
   },
@@ -2738,6 +2903,64 @@ const SESSION_ROUTES = {
     method: "POST",
     path: "/api/v1/works/izmisljeni-rad-0001/assistant-match",
     body: () => ({ segmentRef: "blok-1", text: "izmišljeni tekst odlomka" }),
+    live: 404,
+  },
+  // IZVJ-UKLONI-IZVOR-SRV: the same on a teacher's exclusions of items of the report.
+  "work.report-exclusions.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/report-exclusions",
+    body: () => undefined,
+    live: 404,
+  },
+  "work.report-exclusions.post": {
+    method: "POST",
+    path: "/api/v1/works/izmisljeni-rad-0001/report-exclusions",
+    body: () => ({
+      target: {
+        kind: "assistant_match",
+        segmentRef: "blok-1",
+        messageId: "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c41",
+      },
+      reason: "quotation",
+      text: "Citirani dio.",
+    }),
+    live: 404,
+  },
+  // LTI13-SRV: the signed-in routes of the LTI 1.3 tool; no launch of this session, so 404.
+  "lti.launch-claim.post": {
+    method: "POST",
+    path: "/api/v1/lti/launch/claim",
+    body: () => undefined,
+    live: 404,
+  },
+  "lti.resource-link.post": {
+    method: "POST",
+    path: `/api/v1/lti/launches/${randomUUID()}/resource-link`,
+    body: () => ({ assignmentId: randomUUID() }),
+    live: 404,
+  },
+  "lti.deep-link.post": {
+    method: "POST",
+    path: `/api/v1/lti/launches/${randomUUID()}/deep-link`,
+    body: () => ({ assignmentId: randomUUID() }),
+    live: 404,
+  },
+  "lti.scores.post": {
+    method: "POST",
+    path: `/api/v1/lti/assignments/${randomUUID()}/scores`,
+    body: () => ({ studentId: randomUUID(), scoreGiven: 8, scoreMaximum: 10, confirmed: true }),
+    live: 404,
+  },
+  "lti.members.get": {
+    method: "GET",
+    path: `/api/v1/lti/assignments/${randomUUID()}/members`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.report-exclusion-restore.post": {
+    method: "POST",
+    path: "/api/v1/works/izmisljeni-rad-0001/report-exclusions/7b6a5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c51/restore",
+    body: () => ({ text: "Vraćam u izvještaj." }),
     live: 404,
   },
   // PIL-P1-PODUDARANJE-OBJASNJENJE-SRV: the same on the student's explanation of a finding.
@@ -3209,6 +3432,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // OPR-CER-1-SRV: the same door; the lookups are stubbed to "no answer".
+  "ops.certificates.get": {
+    method: "GET",
+    path: "/api/v1/ops/certificates",
+    body: () => undefined,
+    live: 200,
+  },
   "ops.sessions-live.get": {
     method: "GET",
     path: "/api/v1/ops/sessions/live",
@@ -3299,6 +3529,25 @@ const SESSION_ROUTES = {
     path: "/api/v1/app-admin/lekta-faculty-requests",
     body: () => undefined,
     live: 403,
+  },
+  // LM-POPRAVI-SRV: only the application administrator lists and changes; any account reads its own.
+  "app-admin.lekta-editor-repair.get": {
+    method: "GET",
+    path: "/api/v1/app-admin/lekta-editor-repair",
+    body: () => undefined,
+    live: 403,
+  },
+  "app-admin.lekta-editor-repair.put": {
+    method: "PUT",
+    path: "/api/v1/app-admin/lekta-editor-repair/fak-a",
+    body: () => ({ enabled: true }),
+    live: 403,
+  },
+  "lekta.editor-repair.get": {
+    method: "GET",
+    path: "/api/v1/lekta/editor-repair",
+    body: () => undefined,
+    live: 200,
   },
   // SRV-MENTOR-OPTEREC: the database checks the administrator and the actor is
   // none, so a live session is 403 and the old cookie still 401.
@@ -3448,6 +3697,19 @@ const SESSION_ROUTES = {
     body: () => ({ revision: 0, state: "{}", scope: "a".repeat(64) }),
     live: 404,
   },
+  // STUDIO-UGR-S7: the live student has no such work, so both answer 404.
+  "student.studio.get": {
+    method: "GET",
+    path: "/api/v1/works/izmisljeni-rad-0001/studio",
+    body: () => undefined,
+    live: 404,
+  },
+  "student.studio.put": {
+    method: "PUT",
+    path: "/api/v1/works/izmisljeni-rad-0001/studio",
+    body: () => ({ revision: 0, state: "{}", scope: "a".repeat(64) }),
+    live: 404,
+  },
   "teacher.private-notes.get": {
     method: "GET",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/private-notes",
@@ -3550,6 +3812,12 @@ const SESSION_ROUTES = {
   "student.text-notes.get": {
     method: "GET",
     path: "/api/v1/student/works/izmisljeni-rad-0001/revisions/1/text-notes",
+    body: () => undefined,
+    live: 404,
+  },
+  "work.imports.studio.get": {
+    method: "GET",
+    path: `/api/v1/works/izmisljeni-rad-0001/imports/studio/blocks/blk_${"0".repeat(32)}`,
     body: () => undefined,
     live: 404,
   },
@@ -3717,6 +3985,13 @@ const SESSION_ROUTES = {
   "student.work-grade.get": {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/grade",
+    body: () => undefined,
+    live: 404,
+  },
+  // SRV-OCJENE-KOLEGIJ-POPIS: a course the live session does not teach reads as unknown.
+  "teacher.course-work-grades.get": {
+    method: "GET",
+    path: "/api/v1/teacher/courses/00000000-0000-4000-8000-0000000c5501/work-grades",
     body: () => undefined,
     live: 404,
   },
@@ -4536,6 +4811,28 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // ARH-D1: the appointments of the own institution; the live actor is no administrator (403).
+  "institution.appointments.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/appointments",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.admin-appointment.post": {
+    path: `/api/v1/institution/admin/people/${randomUUID()}/admin-appointment`,
+    body: () => ({}),
+    live: 403,
+  },
+  "institution.network-engineer-appointment.post": {
+    path: `/api/v1/institution/admin/people/${randomUUID()}/network-engineer-appointment`,
+    body: () => ({}),
+    live: 403,
+  },
+  "institution.network-engineer-revocation.post": {
+    path: `/api/v1/institution/admin/people/${randomUUID()}/network-engineer-revocation`,
+    body: () => ({}),
+    live: 403,
+  },
   "institution.legal-holds.get": {
     method: "GET",
     path: "/api/v1/institution/legal-holds",
@@ -4554,6 +4851,73 @@ const SESSION_ROUTES = {
   "institution.legal-hold-release.post": {
     path: `/api/v1/institution/legal-holds/${randomUUID()}/release`,
     body: () => ({ reason: "Izmišljeni razlog." }),
+    live: 403,
+  },
+  // ARH-D2: a live session has no such work (404) and reads its own empty lists (200); it is no
+  // administrator of the institution, so the decisions are 403 (ZD403 before the lookup).
+  "student.work-trash.post": {
+    path: `/api/v1/student/works/${randomUUID()}/trash`,
+    body: () => ({}),
+    live: 404,
+  },
+  "student.work-restore.post": {
+    path: `/api/v1/student/works/${randomUUID()}/restore`,
+    body: () => ({}),
+    live: 404,
+  },
+  "student.trash.get": {
+    method: "GET",
+    path: "/api/v1/student/trash",
+    body: () => undefined,
+    live: 200,
+  },
+  "student.work-deletion-request.post": {
+    path: `/api/v1/student/works/${randomUUID()}/deletion-requests`,
+    body: () => ({ reason: "Izmišljeni razlog." }),
+    live: 404,
+  },
+  "student.deletion-requests.get": {
+    method: "GET",
+    path: "/api/v1/student/deletion-requests",
+    body: () => undefined,
+    live: 200,
+  },
+  "institution.deletion-requests.get": {
+    method: "GET",
+    path: "/api/v1/institution/deletion-requests",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.deletion-request-approve.post": {
+    path: `/api/v1/institution/deletion-requests/${randomUUID()}/approve`,
+    body: () => ({}),
+    live: 403,
+  },
+  "institution.deletion-request-reject.post": {
+    path: `/api/v1/institution/deletion-requests/${randomUUID()}/reject`,
+    body: () => ({}),
+    live: 403,
+  },
+  // ARH-D3: a live session that is no admin of its institution may not read or propose the
+  // addendum (403), and one that is neither application admin nor operator may not decide (403).
+  "institution.legal-addendum.get": {
+    method: "GET",
+    path: "/api/v1/institution/legal-addendum",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.legal-addendum.post": {
+    path: "/api/v1/institution/legal-addendum",
+    body: () => ({
+      language: "hr",
+      content: "Izmišljeni dodatak uvjetima.",
+      effectiveAt: "2027-01-01T00:00:00.000Z",
+    }),
+    live: 403,
+  },
+  "institution.legal-addendum-decision.post": {
+    path: "/api/v1/institution/legal-addendum/1/decision",
+    body: () => ({ approve: true }),
     live: 403,
   },
   // SRV-1308: a live session that is no clerk of the registry office lists only its own
@@ -4690,6 +5054,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "student.extension-requests-second.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/extension-requests-v2`,
+    body: () => undefined,
+    live: 404,
+  },
   "student.extension-request.post": {
     path: `/api/v1/student/assignments/${randomUUID()}/extension-requests`,
     body: () => ({
@@ -4699,9 +5069,21 @@ const SESSION_ROUTES = {
     }),
     live: 404,
   },
+  "student.extension-request.delete": {
+    method: "DELETE",
+    path: `/api/v1/student/assignments/${randomUUID()}/extension-requests/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
   "teacher.extension-requests.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/extension-requests`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.extension-requests-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/extension-requests-v2`,
     body: () => undefined,
     live: 404,
   },
@@ -4752,6 +5134,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "notifications.rubric-changes.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/rubric-changes",
+    body: () => undefined,
+    live: 200,
+  },
   // NF-A-OBAVIJEST-SRV: the account is no administrator, so the post is 403; its own notices of
   // an announcement are an empty page.
   "notifications.institution-announcements.list.get": {
@@ -4788,6 +5176,11 @@ const SESSION_ROUTES = {
       dueAt: "2030-01-01T12:00:00.000Z",
       reasonId: "justified",
     }),
+    live: 404,
+  },
+  "teacher.assignment-submission-ids.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/submission-ids`,
+    body: () => ({ documentIds: [randomUUID()] }),
     live: 404,
   },
   "teacher.returns-for-revision.post": {
@@ -4862,6 +5255,12 @@ const SESSION_ROUTES = {
   "institution.admin-course-opening-resolution.post": {
     path: `/api/v1/institution/admin/course-openings/${randomUUID()}/resolution`,
     body: () => ({ resolution: "kept", targetCourseId: null }),
+    live: 403,
+  },
+  // ARH-D4: a live session without a confirmed administrator role gets 403.
+  "institution.admin-course-handover.post": {
+    path: `/api/v1/institution/admin/courses/${randomUUID()}/handover`,
+    body: () => ({ holderId: randomUUID(), expectedHolderId: null }),
     live: 403,
   },
   // NF-A-NOVA-GODINA-SRV: a live session without a confirmed administrator role gets 403.
@@ -5148,6 +5547,11 @@ const SESSION_ROUTES = {
     body: () => ({ kind: "doi", identifier: "10.99999/izmisljeni" }),
     live: 503,
   },
+  "sources.lookup-url.post": {
+    path: "/api/v1/sources/lookup-url",
+    body: () => ({ url: "https://doi.org/10.99999/izmisljeni" }),
+    live: 503,
+  },
   "sources.search.post": {
     path: "/api/v1/sources/search",
     body: () => ({ query: "izmisljeni rad" }),
@@ -5251,6 +5655,25 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // SRV-PIL-UVODJENJE-PO-KOLEGIJIMA: the per-course Ductura rollout; not an administrator, so 403.
+  "institution.course-rollouts.get": {
+    method: "GET",
+    path: "/api/v1/institution/course-rollouts",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.course-rollout.put": {
+    method: "PUT",
+    path: "/api/v1/institution/course-rollouts/00000000-0000-4000-8000-0000000c0101",
+    body: () => ({ startsOn: "2027-02-01", endsOn: null, examTermId: null }),
+    live: 403,
+  },
+  "institution.course-rollout.delete": {
+    method: "DELETE",
+    path: "/api/v1/institution/course-rollouts/00000000-0000-4000-8000-0000000c0101",
+    body: () => undefined,
+    live: 403,
+  },
   // SRV-ROK-V2: exam terms v2; not an administrator (403) and no student of the institution (404).
   "institution.faculty-exam-terms.second.get": {
     method: "GET",
@@ -5333,6 +5756,19 @@ const SESSION_ROUTES = {
     method: "GET",
     path: "/api/v1/institution/assistant-setting",
     body: () => undefined,
+    live: 403,
+  },
+  // IDE-2FA-SRV-NASTAVNIK: the teacher two-step setting; not an administrator, so 403.
+  "institution.teacher-second-factor.get": {
+    method: "GET",
+    path: "/api/v1/institution/teacher-two-step",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.teacher-second-factor.put": {
+    method: "PUT",
+    path: "/api/v1/institution/teacher-two-step",
+    body: () => ({ required: true }),
     live: 403,
   },
   "institution.faculty-rules.post": {
@@ -5518,6 +5954,8 @@ const FACTORIES = [
   "createTeacherSubmittedVersionRoutesFor",
   "createOriginCompositionRoutesFor",
   "createAssistantMatchRoutesFor",
+  "createReportExclusionRoutesFor",
+  "createLti13RoutesFor",
   "createAiTransferRoutesFor",
   "createInputRhythmRoutesFor",
   "createAutotyperFlagRouteFor",
@@ -5525,10 +5963,12 @@ const FACTORIES = [
   "createRevisionRestoreRouteFor",
   "createRevisionPointRouteFor",
   "createFacultyThresholdRoutesFor",
+  "createTeacherSecondFactorRoutesFor",
   "createTeacherSourceRoutesFor",
   "createTeacherWorkingCriteriaRoutesFor",
   "createTeacherPrivateNotesRoutesFor",
   "createTeacherStudioRoutesFor",
+  "createStudentStudioRoutesFor",
   "createStudioExchangeRoutesFor",
   "createStudioAssessmentRoutesFor",
   "createTeacherReadingProgressRoutesFor",
@@ -5536,7 +5976,7 @@ const FACTORIES = [
   "createTeacherConsultationMinutesRoutesFor",
   "createWorkRevisionDueRoutesFor",
   "createWorkConclusionRoutesFor",
-  "createSourceLookupRouteFor",
+  "createSourceLookupRoutesFor",
   "createSourceSearchRouteFor",
   "createCitationCheckRoutesFor",
   "createPublicVerificationRoutesFor",
@@ -5569,6 +6009,8 @@ const FACTORIES = [
   "createRevisionRequestsRouteFor",
   "createRevisionSendRouteFor",
   "createWorkMessagesRoutesFor",
+  "createDictationRouteFor",
+  "createVoiceCommentsRoutesFor",
   "createMentorshipFollowRoutesFor",
   "createWorkPlanRoutesFor",
   "createSelfNoteSealedRoutesFor",
@@ -5598,6 +6040,8 @@ const FACTORIES = [
   "createWorkRubricRoutesFor",
   "createWorkTemplateRoutesFor",
   "createAssignmentTemplateRoutesFor",
+  "createAssignmentTitlePageRoutesFor",
+  "createAnonymousGradingRoutesFor",
   "createFormatRulesRoutesFor",
   "createWorkRulesRoutesFor",
   "createReturnForRevisionRoutesFor",
@@ -5606,6 +6050,8 @@ const FACTORIES = [
   "createTotpRoutesFor",
   "createEvidenceCommitRouteFor",
   // ED-D-AITRANSFER-SRV: the same factory again, for evidence.commit-four.post.
+  "createEvidenceCommitRouteFor",
+  // PASTE-IZVOR-SRV: and once more, for evidence.commit-paste.post.
   "createEvidenceCommitRouteFor",
   "createEvidenceReplayRouteFor",
   "createWorkVersionsRouteFor",
@@ -5616,6 +6062,7 @@ const FACTORIES = [
   "createWorkExportSlidesRouteFor",
   "createPortableRecordRouteFor",
   "createEvidenceExportRouteFor",
+  "createProcessPortfolioRouteFor",
   "createSubmissionPackageRoutesFor",
   "createWorkPdfRouteFor",
   "createRepositoryPackageRouteFor",
@@ -5696,6 +6143,7 @@ const FACTORIES = [
   "createActionLogRoutesFor",
   "createOpsStatusRouteFor",
   "createOpsBackupsRouteFor",
+  "createOpsCertificatesRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
   "createOperatorProblemReportRoutesFor",
@@ -5703,6 +6151,7 @@ const FACTORIES = [
   "createAdminActionLogPageRouteFor",
   "createWorkAccessTrailRouteFor",
   "createAccessListRoutesFor",
+  "createInstitutionAppointmentRoutesFor",
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
   "createAppAdminRouteFor",
@@ -5710,6 +6159,7 @@ const FACTORIES = [
   "createTeacherEditorRoutesFor",
   "createRevisionPlanMarksRoutesFor",
   "createLektaFacultyRequestRoutesFor",
+  "createLektaEditorRepairRoutesFor",
   "createOpsAlarmBoardRoutesFor",
   "createInstitutionOnboardingRoutesFor",
   "createOperatorActionRoutesFor",
@@ -5718,6 +6168,7 @@ const FACTORIES = [
   "createRetentionRouteFor",
   "createFacultyRuleRoutesFor",
   "createFacultyExamTermRoutesFor",
+  "createCourseRolloutRoutesFor",
   "createFacultyExamTermV2RoutesFor",
   "createFacultyExamTermProposalRoutesFor",
   "createMePinsRoutesFor",
@@ -5734,6 +6185,8 @@ const FACTORIES = [
   "createDeadlineExtensionRoutesFor",
   "createAssessmentObjectionRoutesFor",
   "createLegalHoldRoutesFor",
+  "createWorkDeletionRoutesFor",
+  "createInstitutionLegalAddendumRoutesFor",
   "createStudentDataExportRoutesFor",
   "createMyDataExportRoutesFor",
   "createStudentDeadlineHistoryRouteFor",
@@ -5757,6 +6210,28 @@ const FACTORIES = [
   "routesOf",
 ];
 const evidenceDeps = evidenceIngestDependencies(ENV, ROOT);
+// LTI13-SRV: an invented registration and a key made here, so the routes reach the database.
+const LTI13_CONFIG = lti13ConfigFrom(
+  {
+    DUCTURA_LTI13_PLATFORMS: JSON.stringify([
+      {
+        institution: "fak-a",
+        issuer: "https://lms.example.invalid",
+        clientId: "klijent-1",
+        authorizationEndpoint: "https://lms.example.invalid/auth",
+        jwksUri: "https://lms.example.invalid/jwks",
+        tokenEndpoint: "https://lms.example.invalid/token",
+        deploymentIds: ["postava-1"],
+        aaiIdentityClaim: "ext_user_username",
+      },
+    ]),
+    DUCTURA_LTI13_TOOL_KEY: generateKeyPairSync("rsa", { modulusLength: 2048 })
+      .privateKey.export({ type: "pkcs8", format: "pem" })
+      .toString(),
+    DUCTURA_LTI13_TOOL_KEY_ID: "alat-1",
+  },
+  "https://ductura.example.invalid",
+);
 const MOUNTED = [
   createHealthRoute({ health: databases.health, serverVersion: "0.1.0" }),
   // Public readiness; no session, so no 401 in its contract.
@@ -5800,15 +6275,19 @@ const MOUNTED = [
   ...createTeacherSubmittedVersionRoutesFor(databases.main),
   ...createOriginCompositionRoutesFor(databases.main),
   ...createAssistantMatchRoutesFor(databases.main),
+  ...createReportExclusionRoutesFor(databases.main),
+  ...createLti13RoutesFor(databases.main, { config: LTI13_CONFIG }),
   ...createAiTransferRoutesFor(databases.main),
   ...createInputRhythmRoutesFor(databases.main),
   createAutotyperFlagRouteFor(databases.main),
   createReviewFlagsRouteFor(databases.main),
   ...createFacultyThresholdRoutesFor(databases.main),
+  ...createTeacherSecondFactorRoutesFor(databases.main),
   ...createTeacherSourceRoutesFor(databases.main),
   ...createTeacherWorkingCriteriaRoutesFor(databases.main),
   ...createTeacherPrivateNotesRoutesFor(databases.main),
   ...createTeacherStudioRoutesFor(databases.main),
+  ...createStudentStudioRoutesFor(databases.main),
   ...createStudioExchangeRoutesFor(databases.main),
   ...createStudioAssessmentRoutesFor(databases.main),
   ...createTeacherReadingProgressRoutesFor(databases.main),
@@ -5816,7 +6295,7 @@ const MOUNTED = [
   ...createTeacherConsultationMinutesRoutesFor(databases.main),
   ...createWorkRevisionDueRoutesFor(databases.main),
   ...createWorkConclusionRoutesFor(databases.main),
-  createSourceLookupRouteFor(databases.main, ENV),
+  ...createSourceLookupRoutesFor(databases.main, ENV),
   createSourceSearchRouteFor(databases.main, ENV),
   ...createCitationCheckRoutesFor(databases.main, ENV),
   ...createPublicVerificationRoutesFor(databases.main),
@@ -5849,6 +6328,14 @@ const MOUNTED = [
   createRevisionRequestsRouteFor(databases.main),
   createRevisionSendRouteFor(databases.main),
   ...createWorkMessagesRoutesFor(databases.main),
+  // DIKTAT-GOVOR-SRV: turned on, so the session and the work are asked of the real
+  // database; no request here reaches the recognition.
+  createDictationRouteFor(
+    databases.main,
+    { DUCTURA_DICTATION_ENABLED: "1", DUCTURA_DICTATION_ORIGIN: "http://127.0.0.1:9" },
+    () => Promise.reject(new Error("no recognition in this test")),
+  ),
+  ...createVoiceCommentsRoutesFor(databases.main),
   ...createMentorshipFollowRoutesFor(databases.main),
   ...createWorkPlanRoutesFor(databases.main),
   ...createSelfNoteSealedRoutesFor(databases.main),
@@ -5885,6 +6372,8 @@ const MOUNTED = [
   ...createWorkRubricRoutesFor(databases.main),
   ...createWorkTemplateRoutesFor(databases.main),
   ...createAssignmentTemplateRoutesFor(databases.main),
+  ...createAssignmentTitlePageRoutesFor(databases.main),
+  ...createAnonymousGradingRoutesFor(databases.main),
   ...createFormatRulesRoutesFor(databases.main),
   ...createWorkRulesRoutesFor(databases.main),
   ...createReturnForRevisionRoutesFor(databases.main),
@@ -5908,6 +6397,7 @@ const MOUNTED = [
   ),
   createEvidenceCommitRouteFor(databases.main, evidenceDeps),
   createEvidenceCommitRouteFor(databases.main, evidenceDeps, true),
+  createEvidenceCommitRouteFor(databases.main, evidenceDeps, true, true),
   createEvidenceReplayRouteFor(databases.main, evidenceDeps),
   createWorkVersionsRouteFor(databases.main),
   createRevisionRestoreRouteFor(databases.main),
@@ -5919,6 +6409,7 @@ const MOUNTED = [
   createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
   createPortableRecordRouteFor(databases.main, ORIGIN),
   createEvidenceExportRouteFor(databases.main, evidenceDeps),
+  createProcessPortfolioRouteFor(databases.main, ORIGIN),
   ...createSubmissionPackageRoutesFor(databases.main, ORIGIN),
   createWorkPdfRouteFor(databases.main, undefined),
   createRepositoryPackageRouteFor(databases.main, undefined),
@@ -6006,6 +6497,7 @@ const MOUNTED = [
   }),
   // NF-O-KOPIJE-SRV: no journal file is named here, so a live session is 404.
   createOpsBackupsRouteFor(databases.main, {}),
+  createOpsCertificatesRouteFor(databases.main, null, { network: NO_NETWORK }),
   ...createAnalysisRoutesFor(databases.main, { enabled: true }),
   ...createProblemReportInboxRoutesFor(databases.main),
   // NF-O-PRIJAVE-SRV: the session is asked of the real database.
@@ -6014,6 +6506,7 @@ const MOUNTED = [
   createAdminActionLogPageRouteFor(databases.main),
   createWorkAccessTrailRouteFor(databases.main),
   ...createAccessListRoutesFor(databases.main),
+  ...createInstitutionAppointmentRoutesFor(databases.main),
   // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
@@ -6023,6 +6516,7 @@ const MOUNTED = [
   ...createTeacherEditorRoutesFor(databases.main),
   ...createRevisionPlanMarksRoutesFor(databases.main),
   ...createLektaFacultyRequestRoutesFor(databases.main),
+  ...createLektaEditorRepairRoutesFor(databases.main),
   // NF-O-ALARMI-SRV: the session is asked of the real database.
   ...createOpsAlarmBoardRoutesFor(databases.main, { trail: operatorTrail }),
   // NF-O-USTANOVE-SRV: step 8 refuses the operator routes; the session is asked of the real database.
@@ -6041,6 +6535,7 @@ const MOUNTED = [
   ...createFacultyExamTermRoutesFor(databases.main),
   ...createFacultyExamTermV2RoutesFor(databases.main),
   ...createFacultyExamTermProposalRoutesFor(databases.main),
+  ...createCourseRolloutRoutesFor(databases.main),
   ...createMePinsRoutesFor(databases.main),
   ...createProfilePhotoRoutesFor(databases.main),
   ...createProfilePresenceRoutesFor(databases.main),
@@ -6056,6 +6551,8 @@ const MOUNTED = [
   ...createDeadlineExtensionRoutesFor(databases.main),
   ...createAssessmentObjectionRoutesFor(databases.main),
   ...createLegalHoldRoutesFor(databases.main),
+  ...createWorkDeletionRoutesFor(databases.main),
+  ...createInstitutionLegalAddendumRoutesFor(databases, operatorTrail),
   ...createStudentDataExportRoutesFor(databases.main, ENV, ROOT),
   ...createMyDataExportRoutesFor(databases.main),
   ...createSubmissionWithdrawalRoutesFor(databases.main, evidenceDeps),
@@ -6364,10 +6861,13 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         id === "app-admin.me.get" ||
         // SRV-LEKTA-ZAHTJEV-USTANOVE: both waiting-list routes answer the problem body.
         id === "app-admin.lekta-faculty-requests.get" ||
+        // LM-POPRAVI-SRV: the list and the change answer the problem body too.
+        id.startsWith("app-admin.lekta-editor-repair.") ||
         id.startsWith("lekta.") ||
         id === "platform.service-notices.get" ||
         id === "infrastructure.metrics.get" ||
         id === "sources.lookup.post" ||
+        id === "sources.lookup-url.post" ||
         id === "sources.search.post" ||
         id.startsWith("citations.") ||
         id === "course.aggregate.get" ||
@@ -6401,7 +6901,9 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
         // {status} body the two older evidence routes keep.
         id.startsWith("evidence.log-") ||
         // PORUKE-SRV: the conversation routes answer the problem body.
-        id.startsWith("messages.")
+        id.startsWith("messages.") ||
+        // LTI13-SRV: the signed-in LTI routes answer the problem body.
+        id.startsWith("lti.")
           ? expect.objectContaining({ code: "unauthorized" })
           : id.startsWith("ops.")
             ? expect.objectContaining({ code: "unauthenticated" })

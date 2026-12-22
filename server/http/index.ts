@@ -15,7 +15,7 @@ export {
   createWorkSourceExistenceRouteFor,
   createWorkSourceRoutesFor,
 } from "./work-sources/index.ts";
-export { CROSSREF_GATE } from "./crossref-gate.ts";
+export { CROSSREF_GATE, OPENALEX_GATE } from "./crossref-gate.ts";
 export { createSourceNotebookRoutesFor } from "./source-notebook/index.ts";
 export { createSourceAnnotationRoutesFor } from "./source-annotations/index.ts";
 export { createSourceProofRoutesFor } from "./source-proofs/index.ts";
@@ -87,6 +87,8 @@ export { createQuestionnaireRoutesFor } from "./questionnaires/index.ts";
 export { createWorkRubricRoutesFor } from "./work-rubric/index.ts";
 export { createWorkTemplateRoutesFor } from "./work-template/index.ts";
 export { createAssignmentTemplateRoutesFor } from "./assignment-template/index.ts";
+export { createAssignmentTitlePageRoutesFor } from "./assignment-title-page/index.ts";
+export { createAnonymousGradingRoutesFor } from "./anonymous-grading/index.ts";
 export { createFormatRulesRoutesFor } from "./format-rules/index.ts";
 export { createWorkRulesRoutesFor } from "./work-rules/index.ts";
 export { createReturnForRevisionRoutesFor } from "./return-for-revision/index.ts";
@@ -95,8 +97,11 @@ export { createTeacherWorkRoutesFor } from "./teacher-work/index.ts";
 export { createTeacherSubmittedVersionRoutesFor } from "./teacher-submitted-version/index.ts";
 export { createTeacherSourceRoutesFor } from "./teacher-sources/index.ts";
 export { createFacultyThresholdRoutesFor } from "./faculty-thresholds/index.ts";
+export { createTeacherSecondFactorRoutesFor } from "./teacher-second-factor.ts";
 export { createOriginCompositionRoutesFor } from "./origin-composition/index.ts";
 export { createAssistantMatchRoutesFor } from "./assistant-match/index.ts";
+export { createReportExclusionRoutesFor } from "./report-exclusions/index.ts";
+export { createLti13RoutesFor, lti13ConfigFrom, lti13Problems } from "./lti13/index.ts";
 export { createAiTransferRoutesFor } from "./ai-transfer/index.ts";
 export { createInputRhythmRoutesFor } from "./input-rhythm/index.ts";
 export { createAutotyperFlagRouteFor } from "./autotyper-flag/index.ts";
@@ -108,6 +113,7 @@ export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/inde
 export { createStudioExchangeRoutesFor } from "./studio-exchange/index.ts";
 export { createStudioAssessmentRoutesFor } from "./studio-assessment/index.ts";
 export { createTeacherStudioRoutesFor } from "./teacher-studio/index.ts";
+export { createStudentStudioRoutesFor } from "./student-studio/index.ts";
 export { createTeacherReadingProgressRoutesFor } from "./teacher-reading-progress/index.ts";
 export { createTeacherSubmissionVersionRoutesFor } from "./teacher-submission-versions/index.ts";
 export {
@@ -126,6 +132,11 @@ export {
   createPersonOffboardingRoutes,
   createPersonOffboardingRoutesFor,
 } from "./person-offboarding/index.ts";
+// ARH-D1: the administrator appoints administrators and network engineers.
+export {
+  createInstitutionAppointmentRoutes,
+  createInstitutionAppointmentRoutesFor,
+} from "./institution-appointments/index.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { createRoleExpiryRoutes, createRoleExpiryRoutesFor } from "./role-expiry/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
@@ -152,6 +163,7 @@ export { createFeedbackSnippetRoutesFor } from "./feedback-snippets/index.ts";
 export { createTeacherEditorRoutesFor } from "./teacher-editor/index.ts";
 export { createRevisionPlanMarksRoutesFor } from "./revision-plan-marks/index.ts";
 export { createLektaFacultyRequestRoutesFor } from "./lekta-faculty-requests/index.ts";
+export { createLektaEditorRepairRoutesFor } from "./lekta-editor-repair/index.ts";
 export {
   createInfrastructurePermissionRoutes,
   createInfrastructurePermissionRoutesFor,
@@ -173,6 +185,7 @@ export { createAppStateRoutes, createAppStateRoutesFor } from "./stanje-app/inde
 export { createOpsEventsRouteFor } from "./ops-events/index.ts";
 export { createActionLogRoutes, createActionLogRoutesFor } from "./action-log/index.ts";
 export { createOpsBackupsRoute, createOpsBackupsRouteFor } from "./ops-backups/index.ts";
+export { createOpsCertificatesRouteFor } from "./ops-certificates/index.ts";
 export { createOpsStatusRouteFor } from "./ops-status/index.ts";
 export {
   ANALYSIS_ENABLED,
@@ -199,6 +212,7 @@ export {
   createFacultyExamTermV2RoutesFor,
 } from "./faculty-exam-terms/index.ts";
 export { createFacultyExamTermProposalRoutesFor } from "./faculty-exam-term-proposals/index.ts";
+export { createCourseRolloutRoutesFor } from "./course-rollouts/index.ts";
 export { createMePinsRoutesFor } from "./me-pins/index.ts";
 export { createProfilePhotoRoutesFor } from "./profile-photo/index.ts";
 export { createProfilePresenceRoutesFor } from "./profile-presence/index.ts";
@@ -240,6 +254,7 @@ export {
 } from "./assignment-copy/index.ts";
 export { createCourseCopyRoute, createCourseCopyRouteFor } from "./course-copy/index.ts";
 export {
+  createAdminCourseHandoverRoute,
   createAdminCourseOpeningResolutionRoute,
   createAdminCourseOpeningsRoute,
   createCourseOpeningRoutes,
@@ -284,7 +299,7 @@ export {
 } from "./assistant/index.ts";
 // AI-EU-ADRESA: the OpenAI base address from a closed list, Europe by default.
 export { openAiBaseUrlOf, openAiBaseUrlProblems } from "../external/assistant/index.ts";
-export { createSourceLookupRouteFor } from "./source-lookup.ts";
+export { createSourceLookupRoutesFor } from "./source-lookup.ts";
 export { createSourceSearchRouteFor } from "./source-search.ts";
 export { createCitationCheckRoutesFor } from "./citation-check.ts";
 export { createPublicVerificationRoutesFor } from "./public-verification.ts";
@@ -323,6 +338,7 @@ export {
   type SubmissionPackageRouteDeps,
 } from "./export/index.ts";
 export {
+  failureHtml,
   finishLogin,
   LOGIN_COOKIE_MAX_AGE,
   LOGIN_COOKIE_NAME,
@@ -472,6 +488,7 @@ export {
 export {
   ADDIN_ROUTES,
   CSP_REPORT_ROUTES,
+  LTI_PLATFORM_ROUTES,
   declaredLengthRefusal,
   readBodyWithLimit,
   type LimitedBodyResult,
@@ -608,7 +625,13 @@ export {
   INTERFACE_LOCALE_TIMEOUT_MS,
   type InterfaceLocaleRouteOptions,
 } from "./profile-interface-locale.ts";
-export { createMeRoute, createMeRouteFor } from "./profile-me.ts";
+export {
+  createMeRoute,
+  createMeRouteFor,
+  createMeStandingReader,
+  type MeStanding,
+  type MeStandingReader,
+} from "./profile-me.ts";
 export {
   createStaffAffiliationRoute,
   createStaffAffiliationRouteFor,
@@ -661,6 +684,11 @@ export {
   createIsvuSourceRoutesFor,
 } from "./isvu-source/index.ts";
 export { createLegalHoldRoutes, createLegalHoldRoutesFor } from "./legal-hold/index.ts";
+export { createWorkDeletionRoutes, createWorkDeletionRoutesFor } from "./work-deletion/index.ts";
+export {
+  createInstitutionLegalAddendumRoutes,
+  createInstitutionLegalAddendumRoutesFor,
+} from "./institution-legal-addendum/index.ts";
 export {
   createInstitutionGroupRoutes,
   createInstitutionGroupRoutesFor,
@@ -742,6 +770,10 @@ export {
   createEvidenceExportRoute,
   createEvidenceExportRouteFor,
 } from "./portable-record/index.ts";
+export {
+  createProcessPortfolioRoute,
+  createProcessPortfolioRouteFor,
+} from "./portable-record/index.ts";
 export { createWorkVersionRouteFor } from "./time-machine/index.ts";
 export { createWorkCompareRoute, createWorkCompareRouteFor } from "./work-compare/index.ts";
 export {
@@ -765,6 +797,14 @@ export {
   createWorkMessagesPostRoute,
   createWorkMessagesRoutesFor,
 } from "./work-messages/index.ts";
+export { createDictationRouteFor, dictationProblems } from "./dictation/index.ts";
+export {
+  createVoiceCommentAudioGetRoute,
+  createVoiceCommentDeleteRoute,
+  createVoiceCommentsGetRoute,
+  createVoiceCommentsPostRoute,
+  createVoiceCommentsRoutesFor,
+} from "./voice-comments/index.ts";
 export {
   createMentorshipFollowRoutes,
   createMentorshipFollowRoutesFor,

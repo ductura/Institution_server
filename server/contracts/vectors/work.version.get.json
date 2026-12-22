@@ -208,6 +208,33 @@
           "requestId": "00000000-0000-4000-8000-000000002000"
         }
       }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "00000000-0000-4000-8000-0000000000d1",
+          "revision": "2"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-verzija-0000000000000000"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f308f",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
+        }
+      }
     }
   ]
 }

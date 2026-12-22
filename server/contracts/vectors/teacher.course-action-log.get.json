@@ -194,6 +194,36 @@
           "requestId": "00000000-0000-4000-8000-000000000001"
         }
       }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "courseId": "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d"
+        },
+        "query": {
+          "from": "2026-12-01T00:00:00Z",
+          "to": "2026-12-08T00:00:00Z"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-citanja-zapisa-0000000000000"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f3101",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
+        }
+      }
     }
   ]
 }

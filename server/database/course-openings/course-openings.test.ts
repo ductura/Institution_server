@@ -62,9 +62,15 @@ describe("open", () => {
     });
     expect(seen).toHaveLength(1);
     expect(seen[0]!.text).toContain(
-      "institution.teacher_open_course($1::text, $2::text, $3::text)",
+      "institution.teacher_open_course($1::text, $2::text, $3::text, $4::text)",
     );
-    expect(seen[0]!.values).toEqual([INPUT.name, INPUT.academicYear, INPUT.aiPolicy]);
+    expect(seen[0]!.values).toEqual([INPUT.name, INPUT.academicYear, INPUT.aiPolicy, null]);
+  });
+
+  it("AI-RAZINE-KOLEGIJ-SRV: passes the level the teacher chose", async () => {
+    const p = port([created]);
+    await p.port.open(TOKEN, { ...INPUT, aiLevelKey: "jezik-uz-izjavu" });
+    expect(p.seen[0]!.values).toEqual([...Object.values(INPUT), "jezik-uz-izjavu"]);
   });
 
   it("answers an existing course without a code", async () => {
@@ -216,5 +222,115 @@ describe("resolve", () => {
     ["ZD422", "invalid_input"],
   ])("%s is %s", async (code, status) => {
     expect(await port(sqlError(code)).port.resolve(TOKEN, C1, "merged", C2)).toEqual({ status });
+  });
+});
+
+// ARH-D4: the administrator's handover of a course. The actor is asked first in the same
+// transaction, so a 403 (not an administrator) and a 422 (to oneself) are told apart from the
+// ZD403 that hand_over_course raises for a course outside the institution, which reads as 404.
+const H1 = "00000000-0000-4000-8000-000000281021";
+const H0 = "00000000-0000-4000-8000-000000281020";
+
+function handoverPort(actor: unknown, handover: unknown) {
+  const seen: { text: string; values: readonly unknown[] | undefined }[] = [];
+  const withActor = (async (_token, fn) => {
+    const tx: ActorTransaction = {
+      async query(text, values) {
+        seen.push({ text, values });
+        const answer = seen.length === 1 ? actor : handover;
+        if (answer instanceof Error) throw answer;
+        return { rows: answer as never[], rowCount: 0 };
+      },
+    };
+    return fn(tx);
+  }) as WithActor;
+  return { port: createCourseOpenings(withActor), seen };
+}
+const ADMIN = [{ authenticated: true, admin: true, self: false }];
+
+describe("handOver", () => {
+  it("hands over through the RPC", async () => {
+    const { port: p, seen } = handoverPort(ADMIN, [{ handover: C2 }]);
+    expect(await p.handOver(TOKEN, C1, H1, H0)).toEqual({ status: "handed_over" });
+    expect(seen.map((s) => s.values)).toEqual([[H1], [C1, H1, H0]]);
+    expect(seen[1]!.text).toContain("institution.hand_over_course");
+  });
+
+  it("answers a holder who already holds the course", async () => {
+    const { port: p } = handoverPort(ADMIN, [{ handover: null }]);
+    expect(await p.handOver(TOKEN, C1, H1, H0)).toEqual({ status: "already_holder" });
+  });
+
+  it("refuses ids that cannot be right before the database", async () => {
+    const { port: p, seen } = handoverPort(ADMIN, [{ handover: C2 }]);
+    expect(await p.handOver(TOKEN, "nije-id", H1, H0)).toEqual({ status: "not_found" });
+    expect(await p.handOver(TOKEN, C1, "nije-id", H0)).toEqual({ status: "invalid_input" });
+    expect(await p.handOver(TOKEN, C1, H1, "nije-id")).toEqual({ status: "invalid_input" });
+    expect(seen).toEqual([]);
+  });
+
+  it("sends a course without a holder as null", async () => {
+    const { port: p, seen } = handoverPort(ADMIN, [{ handover: C2 }]);
+    expect(await p.handOver(TOKEN, C1, H1, null)).toEqual({ status: "handed_over" });
+    expect(seen[1]!.values).toEqual([C1, H1, null]);
+  });
+
+  it("is forbidden to a user who is not an administrator, before the RPC", async () => {
+    const { port: p, seen } = handoverPort(
+      [{ authenticated: true, admin: false, self: false }],
+      [{ handover: C2 }],
+    );
+    expect(await p.handOver(TOKEN, C1, H1, H0)).toEqual({ status: "forbidden" });
+    expect(seen).toHaveLength(1);
+  });
+
+  it("is unauthorized without a live session, before the RPC", async () => {
+    const { port: p, seen } = handoverPort(
+      [{ authenticated: false, admin: false, self: null }],
+      [{ handover: C2 }],
+    );
+    expect(await p.handOver(TOKEN, C1, H1, H0)).toEqual({ status: "unauthorized" });
+    expect(seen).toHaveLength(1);
+  });
+
+  it("refuses a handover to oneself, before the RPC", async () => {
+    const { port: p, seen } = handoverPort(
+      [{ authenticated: true, admin: true, self: true }],
+      [{ handover: C2 }],
+    );
+    expect(await p.handOver(TOKEN, C1, H1, H0)).toEqual({ status: "invalid_input" });
+    expect(seen).toHaveLength(1);
+  });
+
+  it("reads a ZD403 from the RPC as a course it cannot find", async () => {
+    const { port: p } = handoverPort(ADMIN, sqlError("ZD403"));
+    expect(await p.handOver(TOKEN, C1, H1, H0)).toEqual({ status: "not_found" });
+  });
+
+  it.each([
+    ["ZD401", "unauthorized"],
+    ["ZD409", "conflict"],
+    ["ZD422", "invalid_input"],
+  ])("%s is %s", async (code, status) => {
+    expect(await handoverPort(ADMIN, sqlError(code)).port.handOver(TOKEN, C1, H1, H0)).toEqual({
+      status,
+    });
+  });
+
+  it.each([
+    ["no actor row", [], [{ handover: C2 }]],
+    ["a role that is not a boolean", [{ admin: "da", self: false }], [{ handover: C2 }]],
+    ["no handover row", ADMIN, []],
+    ["a handover that is not an id", ADMIN, [{ handover: "nije-id" }]],
+  ])("throws for %s, so nothing is committed", async (_what, actor, handover) => {
+    await expect(handoverPort(actor, handover).port.handOver(TOKEN, C1, H1, H0)).rejects.toThrow(
+      "unconfirmed",
+    );
+  });
+
+  it("throws any other database error", async () => {
+    await expect(
+      handoverPort(ADMIN, sqlError("40001")).port.handOver(TOKEN, C1, H1, H0),
+    ).rejects.toThrow("izmisljena");
   });
 });

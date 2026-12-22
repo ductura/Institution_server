@@ -16,7 +16,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 // (20261214110000).
 //
 // AI-IZJAVA-UVIJEK-SRV (Daniel 18. 12. 2026, replaces OD-6 where the
-// institution publishes a declaration form; 20261225490000): for such an
+// institution publishes a declaration form; 20261226540000): for such an
 // institution GET reads true and PUT with false answers 422 invalid_input to
 // the teacher of the assignment (anyone else still 404) and changes nothing.
 // The summaries stay as they were, because the contract guard counts their

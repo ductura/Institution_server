@@ -66,6 +66,7 @@ const define = (definition: SettingDefinition): SettingDefinition =>
     ...(definition.kind === "enum" ? { values: Object.freeze([...definition.values]) } : {}),
   });
 
+// The application's own limits: read before a session, so never per institution.
 const rateLimit = (name: string, value: number): SettingDefinition =>
   define({
     key: `network.rate_limit_${name}`,
@@ -171,11 +172,21 @@ export function isMutableNotificationKind(kind: unknown): boolean {
   );
 }
 
+/**
+ * POST-SRV-USTANOVA-ZADANO (Daniel 12. 12. 2026., settings and sounds): the
+ * levels of a personal key the institution's administrator may also set, so
+ * that a lock of the institution holds for every person of it
+ * (settings.set_value refuses a personal value under the lock with ZD409 and
+ * removes the personal rows the lock breaks). Only the time zone, the theme,
+ * sound on or off, who may start a conversation and the notification channels.
+ */
+const INSTITUTION_PRESET_LEVELS: readonly SettingLevel[] = ["personal", "institution"];
+
 const channelKeys = (channel: "email" | "push"): SettingDefinition[] =>
   NOTIFICATION_GROUPS.map((group) =>
     define({
       key: `notifications.${channel}.${group}`,
-      levels: ["personal"],
+      levels: INSTITUTION_PRESET_LEVELS,
       kind: "boolean",
       default: channel === "email",
       group: "notifications",
@@ -281,7 +292,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // personalSettingsOf refuses until it exists; see the PR, "Otvoreno".
   define({
     key: "display.theme",
-    levels: ["personal"],
+    levels: INSTITUTION_PRESET_LEVELS,
     kind: "enum",
     default: "system",
     values: ["system", "light", "dark"],
@@ -426,7 +437,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // The time zone is read by reminders and quiet hours (timeZoneOf).
   define({
     key: "locale.time_zone",
-    levels: ["personal"],
+    levels: INSTITUTION_PRESET_LEVELS,
     kind: "enum",
     default: DEFAULT_TIME_ZONE,
     values: TIME_ZONES,
@@ -535,7 +546,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // personalSettingsOf), and that read is a new right that Daniel decides.
   define({
     key: "sound.enabled",
-    levels: ["personal"],
+    levels: INSTITUTION_PRESET_LEVELS,
     kind: "boolean",
     default: false,
     group: "sound",
@@ -583,7 +594,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // member's read mark yet, and off keeps that. enter_sends is the interface's.
   define({
     key: "messages.allow_from",
-    levels: ["personal"],
+    levels: INSTITUTION_PRESET_LEVELS,
     kind: "enum",
     default: "institution",
     values: MESSAGE_ALLOW_FROM,
@@ -663,9 +674,12 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // server applies when no value is stored (DEFAULT_SESSION_IDLE_MINUTES,
   // server/identity/session/idle.ts; MAIN-FIX-ISTEK), so the settings show
   // what a session gets. The database keeps its own ceiling of two hours.
+  // ARH-S5: the application admin writes network_security, the institution
+  // admin the institution level, within the bound of network_security; the
+  // session reads its institution's value first (settings.session_idle_minutes).
   define({
     key: "network.session_idle_minutes",
-    levels: ["network_security"],
+    levels: ["institution", "network_security"],
     kind: "integer",
     default: 30,
     min: 15,
@@ -819,7 +833,36 @@ export function checkWriteOf(definition: SettingDefinition, write: SettingWrite)
     )
       return refuse("SETTING_INVALID_BOUND");
   }
+  if (write.level !== "personal" && definition.levels.includes("personal"))
+    return checkPresetOf(definition, write);
   return { ok: true, value: null };
+}
+
+/**
+ * POST-SRV-USTANOVA-ZADANO: what a higher level may hold of a personal key.
+ * A person reads only the own personal rows (settings.read_values, the
+ * person's level), never the institution's, so the person's settings show
+ * the catalogue's default wherever there is no own row
+ * (personalSettingsOf), and the database's other readers of a personal key
+ * (the digest, institution.conversation_opening_allowed) read the same rows.
+ * An institution's value is therefore only ever a lock on the catalogue's
+ * default: every person then gets exactly the default, which is what every
+ * reader already shows and applies, and a personal value gives 409. A value
+ * other than the default, or a value without a lock, would hold for nobody
+ * and is refused (SETTING_PRESET_NOT_DEFAULT); removing the institution's
+ * row (value and bound null) is always allowed. Another default of the
+ * institution needs a read of the institution's value scoped to the person,
+ * which the person does not have.
+ */
+function checkPresetOf(definition: SettingDefinition, write: SettingWrite): Result<null> {
+  if (write.value === null && write.bound === null) return { ok: true, value: null };
+  const locked =
+    isPlainObject(write.bound) &&
+    Object.keys(write.bound).length === 1 &&
+    write.bound.locked === true;
+  return locked && write.value === definition.default
+    ? { ok: true, value: null }
+    : refuse("SETTING_PRESET_NOT_DEFAULT");
 }
 
 /**
@@ -892,17 +935,44 @@ export type PersonalSetting = {
 };
 
 /**
+ * Does a read of one level show the value that holds for every key of these
+ * definitions without reading the levels above it? Yes for a key of one level,
+ * and for a personal key shared with the institution's level alone, whose
+ * institution value is only a lock on the default (checkPresetOf). Any other
+ * shared key needs a scoped read of the higher level first.
+ */
+export function personalReadHolds(definitions: readonly SettingDefinition[]): boolean {
+  return definitions.every(
+    ({ levels }) =>
+      levels.length === 1 ||
+      (levels.length === 2 && levels.includes("personal") && levels.includes("institution")),
+  );
+}
+
+/**
+ * A key of exactly the institution's level and network_security (ARH-S5). A
+ * read of the institution's level shows what holds only together with the
+ * network_security row.
+ */
+export function isInstitutionNetworkKey({ levels }: SettingDefinition): boolean {
+  return (
+    levels.length === 2 && levels.includes("institution") && levels.includes("network_security")
+  );
+}
+
+/**
  * Every personal key with the value that holds for the caller: the caller's
  * own row when it fits the key (source personal), else the default. A row of
  * a key outside the personal catalogue is not shown; a row whose value no
- * longer fits its key holds nothing and the default shows. Every personal key
- * now has the personal level alone, so no institution value or bound can hold
- * for it; a key shared with a higher level needs a scoped read of that
- * level's value and bound first, and until then this refuses, so nothing
- * shows a value the caller does not get.
+ * longer fits its key holds nothing and the default shows. A key the
+ * institution may also set (POST-SRV-USTANOVA-ZADANO) holds there only as a
+ * lock on the default, and the lock removes every personal row it breaks, so
+ * the own row or the default is still the value the caller gets; a key
+ * shared with any other level refuses (personalReadHolds), so nothing shows a
+ * value the caller does not get.
  */
 export function personalSettingsOf(rows: readonly PersonalRow[]): readonly PersonalSetting[] {
-  if (PERSONAL_SETTINGS.some((definition) => definition.levels.length > 1))
+  if (!personalReadHolds(PERSONAL_SETTINGS))
     throw new Error("a shared personal key requires a read of the higher levels");
   const own = new Map(rows.map((row) => [row.key, row]));
   return PERSONAL_SETTINGS.map((definition) => {

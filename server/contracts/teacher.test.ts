@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { VECTORS } from "./generated/fake-server/index.ts";
 import { validateInput } from "./generated/index.ts";
-import { isWorkId, ROUTES } from "./index.ts";
+import { ADMIN_FORBIDDEN, isWorkId, ROUTES } from "./index.ts";
 
 const success = (id: string) => {
   const route = ROUTES.find((r) => r.id === id);
@@ -176,15 +176,19 @@ describe("teacher.assignment-submissions.post", () => {
     expect(validateInput(id, "body", {})).toBe(false);
   });
 
-  it("has no answer per assignment: no 404 and no 403 but the request origin", () => {
+  it("has no answer per assignment: no 404 and no 403 but the request origin and the session's second factor", () => {
     const route = ROUTES.find((r) => r.id === id);
     const codes = route?.errors.map((e) => `${e.status} ${e.code}`) ?? [];
     expect(codes.filter((c) => c.startsWith("404"))).toEqual([]);
     expect(codes.filter((c) => c.startsWith("403")).sort()).toEqual([
       "403 cross_site",
+      // IDE-2FA-SRV-NASTAVNIK: the gate's refusal of a session without the
+      // second factor, before any assignment is read; never per assignment.
+      "403 forbidden",
       "403 origin_mismatch",
       "403 origin_missing",
     ]);
+    expect(route?.errors.find((e) => e.code === "forbidden")).toBe(ADMIN_FORBIDDEN);
   });
 
   it("an entry is exactly an assignment and its rows: nothing says why a list is empty", () => {

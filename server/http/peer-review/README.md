@@ -10,3 +10,4 @@ Funkcija `createPeerReviewRoutesFor(databases.main)` registrira rute [anonimne r
 - **Odgovor autora.** Autor vidi odobrenu anonimnu recenziju i može jedanput odgovoriti. Odgovor vide recenzent i nastavnik. Autor ne dobiva razlog vraćanja na doradu.
 - **Zapis pogreške** sadrži samo klasu pogreške, bez teksta recenzije, razloga ili odgovora.
 - **Stanje `disabled`:** nema fakultetskog prekidača ni u bazi ni u kodu, pa ga rute zasad ne vraćaju.
+- **Kalibracija (1.395.0):** pet ruta (uzorak, pregled nastavnika, uzorci i ocjena recenzenta, korisnost autora). Student prije ocjenjivanja uzorka ne dobiva razine nastavnika, a ocjena korisnosti ide recenzentu bez autora. Opis je u `docs/contracts/peer-review-v1.md`.

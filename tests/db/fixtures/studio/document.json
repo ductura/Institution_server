@@ -1,0 +1,156 @@
+{
+  "nodes": [
+    {
+      "children": [
+        {
+          "marks": ["imported"],
+          "text": "Iz Studija · 2026-12-19T15:00:00.000Z · blk_02c5345909d57b52d5abbe038d55247e",
+          "type": "text"
+        }
+      ],
+      "id": "3092b968-8fe6-4522-97f7-0231e3be4e67",
+      "type": "paragraph"
+    },
+    {
+      "children": [
+        {
+          "marks": ["imported"],
+          "text": "Pogled na obalu",
+          "type": "text"
+        }
+      ],
+      "id": "2bd75ac5-8f00-4765-84b2-8e6c11749840",
+      "level": 2,
+      "type": "heading"
+    },
+    {
+      "children": [
+        {
+          "marks": ["imported"],
+          "text": "Prozor gleda prema moru. Širina je 8,2 m.",
+          "type": "text"
+        }
+      ],
+      "id": "fcce2a6b-eac8-4888-9d3a-fb5a024e793b",
+      "type": "paragraph"
+    },
+    {
+      "children": [
+        {
+          "marks": ["imported"],
+          "text": "Iz Studija · 2026-12-19T15:00:00.000Z · blk_6f5b55db01b304e40bb145a67a3b8d13",
+          "type": "text"
+        }
+      ],
+      "id": "8ff3d940-4c73-4d3b-b833-c4703a337855",
+      "type": "paragraph"
+    },
+    {
+      "align": "center",
+      "attachmentId": "1b92a2a8-4201-4516-a750-9ff00dd86553",
+      "attachmentSha256": "31c45e60113251025ed79521713070278b3e0d4929d725e5d2a27782247216cc",
+      "id": "b65e25e5-d70b-4e3c-a4e2-b69dd3212002",
+      "landscape": false,
+      "source": "Ductura Studio",
+      "title": "Tlocrt",
+      "type": "image",
+      "widthPercent": 100
+    },
+    {
+      "children": [
+        {
+          "marks": ["imported"],
+          "text": "Iz Studija · 2026-12-19T15:00:00.000Z · blk_04af02e48cb2a6722264d7f701edccea",
+          "type": "text"
+        }
+      ],
+      "id": "2e4920d3-bb3d-4a78-ad50-2ee9224abe9d",
+      "type": "paragraph"
+    },
+    {
+      "align": "center",
+      "attachmentId": "ffa836d9-80c7-47be-a34a-e67f91853036",
+      "attachmentSha256": "e8dc050c4fdcff1dc94ef0b2e5f33096e30d2958d3923a3ed9df655e07db5d06",
+      "id": "3eae8da7-d6bb-4b55-aa0f-9d0510dfbfaf",
+      "landscape": false,
+      "source": "Ductura Studio",
+      "title": "Rukopis",
+      "type": "image",
+      "widthPercent": 100
+    },
+    {
+      "children": [
+        {
+          "marks": ["imported"],
+          "text": "Iz Studija · 2026-12-19T15:00:00.000Z · blk_72c211b013be3a8184d10b4e304a01c0",
+          "type": "text"
+        }
+      ],
+      "id": "4b2ff6e0-849d-4868-b2ea-adceeb56346a",
+      "type": "paragraph"
+    },
+    {
+      "align": "center",
+      "attachmentId": "cb578c01-406a-408d-bc8c-ab746c2e1b8e",
+      "attachmentSha256": "838abe82712736c47247988ab7f0a42099ab4fe72976844227e8d9a0bffae6c4",
+      "id": "8e7543bc-c497-4afa-98e7-0d12858c7d71",
+      "landscape": false,
+      "source": "Ductura Studio",
+      "title": "Atelje",
+      "type": "image",
+      "widthPercent": 100
+    },
+    {
+      "children": [
+        {
+          "marks": ["imported"],
+          "text": "Iz Studija · 2026-12-19T15:00:00.000Z · blk_aa9712cb344badcea043206523938f32",
+          "type": "text"
+        }
+      ],
+      "id": "6b013aa9-81db-4274-b349-c5eebe026927",
+      "type": "paragraph"
+    },
+    {
+      "caption": "povrsina.py",
+      "children": [
+        {
+          "marks": ["imported"],
+          "text": "povrsina = 8.2 * 5.8\n",
+          "type": "text"
+        }
+      ],
+      "id": "42d0eb2f-2a24-47ad-bf96-7d2086cfe528",
+      "type": "codeBlock"
+    },
+    {
+      "children": [
+        {
+          "marks": ["imported"],
+          "text": "Iz Studija · 2026-12-19T15:00:00.000Z · blk_75b7b498c37115a2804861ff1561cc17",
+          "type": "text"
+        }
+      ],
+      "id": "01e7c0cb-d839-4c17-b128-b6615fcc6dea",
+      "type": "paragraph"
+    },
+    {
+      "align": "center",
+      "attachmentId": "df8d3f31-7fbe-4bbb-a6e7-346a57f84cd5",
+      "attachmentSha256": "7cde3ff4122902bb83341aa3733b1a33afc438c056dc0c73125a4f3d5460cce7",
+      "id": "f8196244-e62f-410c-89d8-efd3d571aafb",
+      "landscape": false,
+      "source": "Ductura Studio",
+      "title": "Obris otoka",
+      "type": "image",
+      "widthPercent": 100
+    },
+    {
+      "children": [],
+      "id": "00000000-0000-4000-8000-000000000000",
+      "type": "paragraph"
+    }
+  ],
+  "schemaVersion": 4,
+  "sources": []
+}

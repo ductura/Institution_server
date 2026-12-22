@@ -19,6 +19,7 @@
               "name": "Kolegij nastavnika",
               "academicYear": "2026/2027",
               "aiPolicy": "partially_allowed",
+              "aiLevelKey": "jezik-uz-izjavu",
               "assignments": [
                 {
                   "id": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
@@ -37,6 +38,7 @@
               "name": "Stari kolegij",
               "academicYear": "2025/2026",
               "aiPolicy": "prohibited",
+              "aiLevelKey": "prohibited",
               "assignments": []
             }
           ]

@@ -24,7 +24,7 @@ export type SubmissionDeclarationGate = (
   input: { readonly documentId: string; readonly revision: number },
 ) => Promise<SubmissionDeclarationGateAnswer>;
 
-// AI-IZJAVA-UVIJEK-SRV (20261225490000): when the caller's institution
+// AI-IZJAVA-UVIJEK-SRV (20261226540000): when the caller's institution
 // publishes a declaration form, the gate first makes the declaration required
 // for the assignment of the document (declaration.submission_gate_for_form).
 const SQL = "SELECT declaration.submission_gate_for_form($1, $2, $3) AS gate";

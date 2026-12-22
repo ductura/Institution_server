@@ -23,98 +23,98 @@
             },
             {
               "key": "notifications.email.rokovi",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": true,
               "group": "notifications"
             },
             {
               "key": "notifications.email.komentari",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": true,
               "group": "notifications"
             },
             {
               "key": "notifications.email.predaje",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": true,
               "group": "notifications"
             },
             {
               "key": "notifications.email.poruke",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": true,
               "group": "notifications"
             },
             {
               "key": "notifications.email.mentorstvo",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": true,
               "group": "notifications"
             },
             {
               "key": "notifications.email.ustanova",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": true,
               "group": "notifications"
             },
             {
               "key": "notifications.email.sustav",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": true,
               "group": "notifications"
             },
             {
               "key": "notifications.push.rokovi",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": false,
               "group": "notifications"
             },
             {
               "key": "notifications.push.komentari",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": false,
               "group": "notifications"
             },
             {
               "key": "notifications.push.predaje",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": false,
               "group": "notifications"
             },
             {
               "key": "notifications.push.poruke",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": false,
               "group": "notifications"
             },
             {
               "key": "notifications.push.mentorstvo",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": false,
               "group": "notifications"
             },
             {
               "key": "notifications.push.ustanova",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": false,
               "group": "notifications"
             },
             {
               "key": "notifications.push.sustav",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": false,
               "group": "notifications"
@@ -185,7 +185,7 @@
             },
             {
               "key": "display.theme",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "enum",
               "default": "system",
               "values": ["system", "light", "dark"],
@@ -317,7 +317,7 @@
             },
             {
               "key": "locale.time_zone",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "enum",
               "default": "Europe/Zagreb",
               "values": [
@@ -431,7 +431,7 @@
             },
             {
               "key": "sound.enabled",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": false,
               "group": "sound"
@@ -511,7 +511,7 @@
             },
             {
               "key": "messages.allow_from",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "enum",
               "default": "institution",
               "values": ["institution", "courses_and_mentors", "staff"],
@@ -583,7 +583,7 @@
             },
             {
               "key": "network.session_idle_minutes",
-              "levels": ["network_security"],
+              "levels": ["institution", "network_security"],
               "kind": "integer",
               "default": 30,
               "min": 15,

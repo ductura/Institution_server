@@ -34,7 +34,12 @@ import {
   fakeMilestoneVersionRead,
   registerFakeCloudMilestoneVersion,
 } from "./milestone-version-routes.ts";
-import { fakePeerReviewId, fakePeerTaskId, seedReceivedReview } from "./peer-review-routes.ts";
+import {
+  fakePeerReviewId,
+  fakePeerSampleId,
+  fakePeerTaskId,
+  seedReceivedReview,
+} from "./peer-review-routes.ts";
 import { fakeQualCodeId } from "./qualitative-codes-routes.ts";
 import { fakeQualSegmentId, seedQualSegment } from "./qualitative-segments-routes.ts";
 import { FAKE_PLACEMENT_ID } from "./practice-routes.ts";
@@ -48,8 +53,11 @@ import { FAKE_AAI_IDENTIFIERS, plantRosterImport } from "./roster-import-routes.
 import { plantTeacherImport } from "./teacher-import-routes.ts";
 import { seedQualMaterial } from "./qualitative-materials-routes.ts";
 import { seedDeadlineRequest } from "./deadline-request-routes.ts";
+import { seedDeletionRequest, seedTrashedDraft } from "./work-deletion-routes.ts";
 import { seedAssessmentObjection } from "./assessment-objection-routes.ts";
 import { seedSubstitution } from "./mentor-substitution-routes.ts";
+import { silentWav } from "./dictation-routes.ts";
+import { seedVoiceComment } from "./voice-comment-routes.ts";
 import { seedAssessmentPublication } from "./work-rubric-routes.ts";
 import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./testing.ts";
 
@@ -118,6 +126,7 @@ const ADDIN_TOKEN = newLink();
 const OPENED_COURSE = "00000000-0000-4000-8000-000000281001";
 const PAIR = example("addin.pair.post", "paired-word");
 if (!PAIR.origin) throw new Error("Missing test origin");
+const VOICE_COMMENT_ID = "5c4d3e2f-1a0b-4c9d-8e7f-6a5b4c3d2e01";
 const ORIGIN = { origin: PAIR.origin, "sec-fetch-site": "same-origin" };
 // SRV-PREDANO-5: a note beside a passage of the submitted revision 1.
 const FIRST_TEXT_NOTE = "7e470000-0000-4000-8000-000000000001";
@@ -287,6 +296,28 @@ const ASSISTANT_MATCH_POST: Step = {
     text: "Kišobrani na tramvajskoj stanici čuvaju putnike od kiše, i to je sve.",
   },
 };
+const LTI_LINK: Step = {
+  path: "/api/v1/lti/launches/000000c1-0000-4000-8000-000000000001/resource-link",
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: { assignmentId: IDS.assignment },
+};
+const REPORT_EXCLUSION_POST: Step = {
+  path: `/api/v1/works/${IDS.document}/report-exclusions`,
+  as: "nastavnik",
+  headers: ORIGIN,
+  body: {
+    target: {
+      kind: "origin_segment",
+      revision: 3,
+      blockId: "2c1d0e9f-8a7b-4c6d-9e5f-1a2b3c4d5e62",
+      start: 0,
+      end: 30,
+    },
+    reason: "assignment_template",
+    text: "Ovaj odlomak je predložak zadatka.",
+  },
+};
 const RHYTHM_POST: Step = {
   path: `/api/v1/works/${IDS.document}/input-rhythm`,
   as: "student",
@@ -402,6 +433,12 @@ const POST_IMPORT: Step = {
   as: "student",
   headers: ORIGIN,
   body: { fileBase64: DOCX_BASE64, fileName: "Seminar.docx" },
+};
+const STUDIO_POST: Step = {
+  path: IMPORTS + "/studio",
+  as: "student",
+  headers: ORIGIN,
+  body: example("work.imports.studio.post", "confirmed").body,
 };
 const FIRST_IMPORT = (() => {
   const ids = fakeImportIds(1);
@@ -734,6 +771,22 @@ const SUBMIT: Step = {
   body: { documentId: IDS.document, revision: 1 },
 };
 const SUBMIT_STEPS = [commit("izmisljena-transakcija-1", 0), SUBMIT];
+
+const DELETION_REQUEST_ID = "00000000-0000-4000-8000-0000000000c1";
+function seedPendingDeletion(state: State): void {
+  seedDeletionRequest(state, {
+    requestId: DELETION_REQUEST_ID,
+    documentId: IDS.document,
+    requesterId: IDS.student,
+  });
+}
+const GRADE_WORK: Step = {
+  path: `/api/v1/teacher/works/${IDS.document}/grade`,
+  as: "nastavnik",
+  method: "PUT",
+  headers: ORIGIN,
+  body: { grade: "4", reason: null, publish: false },
+};
 const PORTABLE_SUBMISSION = "c1312000-0000-4000-8000-000000000001";
 // NF-S-PRODULJ-SRV: a pending request of the fake student, for the withdrawal and the decision.
 const PENDING_REQUEST = {
@@ -983,6 +1036,18 @@ const PEER_REVIEW: Step = {
   headers: ORIGIN,
   body: { byRubric: [{ key: "argument", text: "Izmisljena recenzija." }] },
 };
+const PEER_SAMPLE: Step = {
+  path: `${PEER}/calibration-samples`,
+  as: "nastavnik",
+  method: "POST",
+  headers: ORIGIN,
+  body: {
+    title: "Probni primjer",
+    text: "Probni odlomak o jeseni.",
+    levels: [{ key: "argument", level: 4 }],
+  },
+};
+const PEER_SAMPLE_ID = fakePeerSampleId(IDS.assignment, 1);
 const MODERATED_ROUND: Step = {
   ...PEER_ROUND,
   body: { ...PEER_ROUND.body, moderated: true },
@@ -1005,6 +1070,14 @@ const COMMENT_PLACE = {
   startHint: 10,
   endHint: 22,
 };
+/** ARH-D1: an appointment of the second teacher by the administrator. */
+const APPOINT = (action: string): Step => ({
+  path: `/api/v1/institution/admin/people/${IDS.teacher2}/${action}`,
+  as: "administrator",
+  method: "POST",
+  headers: ORIGIN,
+  body: {},
+});
 const SCENARIOS: Record<RouteId, Scenario> = {
   "mentorship.requests.post": { request: REQUEST_MENTORSHIP },
   // F4 wave 2 #3: a declined request carries the teacher's reason.
@@ -1203,6 +1276,40 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     request: {
       path: `/api/v1/student/assignments/${IDS.assignment}/peer-review/received`,
       as: "student",
+    },
+  },
+  // SRV-V19-KALIBRACIJA-SRV: calibration samples and the usefulness of a review.
+  "peer-review.calibration-sample.post": { before: [PEER_ROUND], request: PEER_SAMPLE },
+  "peer-review.calibration-overview.get": {
+    before: [PEER_ROUND, PEER_ALLOCATE, PEER_SAMPLE],
+    request: { path: `${PEER}/calibration`, as: "nastavnik" },
+  },
+  "student.peer-review-calibration.get": {
+    before: [PEER_ROUND, PEER_ALLOCATE, PEER_SAMPLE],
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/peer-review/calibration`,
+      as: "student",
+    },
+  },
+  "student.peer-review-calibration-rating.post": {
+    before: [PEER_ROUND, PEER_ALLOCATE, PEER_SAMPLE],
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/peer-review/calibration/${PEER_SAMPLE_ID}/rating`,
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+      body: { levels: [{ key: "argument", level: 2 }] },
+    },
+  },
+  "student.peer-review-usefulness.post": {
+    before: [MODERATED_ROUND, PEER_ALLOCATE],
+    prepare: (state) => seedReceivedReview(state, IDS.assignment, IDS.student, RECEIVED_ID),
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/peer-review/reviews/${RECEIVED_ID}/usefulness`,
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+      body: { level: 4 },
     },
   },
   // SRV-V18-KODIRANJE-SIFRARNIK: the codebook of a student's own coding.
@@ -1856,6 +1963,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "evidence.commit-four.post": {
     request: { ...commit("izmisljena-transakcija-1", 0), path: "/api/v1/evidence/commit/v4" },
   },
+  // PASTE-IZVOR-SRV: the paste source path, the same commit.
+  "evidence.commit-paste.post": {
+    request: { ...commit("izmisljena-transakcija-1", 0), path: "/api/v1/evidence/commit/paste" },
+  },
   "evidence.open.post": {
     request: {
       path: "/api/v1/evidence/open",
@@ -2136,6 +2247,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: {},
     },
   },
+  // ADM-KOR-1-SRV: the administrator lists the users of the institution.
+  "institution.users.get": {
+    request: { path: "/api/v1/institution/users", as: "administrator" },
+  },
   // PRISTUP-ODLAZAK-SRV: the administrator offboards the second teacher.
   "institution.person-offboarding.post": {
     request: {
@@ -2313,6 +2428,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/sources/lookup",
       as: "student",
       body: { kind: "doi", identifier: "10.99999/izmisljeni" },
+    },
+  },
+  "sources.lookup-url.post": {
+    request: {
+      path: "/api/v1/sources/lookup-url",
+      as: "student",
+      body: { url: "https://doi.org/10.99999/izmisljeni" },
     },
   },
   "sources.search.post": {
@@ -2735,6 +2857,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.evidence-export.get": {
     request: { path: `/api/v1/student/works/${IDS.document}/evidence-export`, as: "student" },
   },
+  // NF-PORTFELJ: the owner's portfolio of the seeded, submitted work.
+  "student.process-portfolio.post": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: "/api/v1/student/process-portfolio",
+      as: "student",
+      method: "POST",
+      headers: ORIGIN,
+      body: { assignmentIds: [IDS.assignment] },
+    },
+  },
   // SRV-1807: the same pinned submission id; the link is asked for, then followed.
   "student.submission-package-link.post": {
     before: SUBMIT_STEPS,
@@ -3125,6 +3258,19 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "institution.access-list-export.get": {
     request: { path: "/api/v1/institution/access-list/export?format=csv", as: "administrator" },
   },
+  // ARH-D1: the administrator appoints the second teacher a network engineer and an
+  // administrator, and revokes the network engineer appointed first.
+  "institution.appointments.get": {
+    request: { path: "/api/v1/institution/admin/appointments", as: "administrator" },
+  },
+  "institution.admin-appointment.post": { request: APPOINT("admin-appointment") },
+  "institution.network-engineer-appointment.post": {
+    request: APPOINT("network-engineer-appointment"),
+  },
+  "institution.network-engineer-revocation.post": {
+    before: [APPOINT("network-engineer-appointment")],
+    request: APPOINT("network-engineer-revocation"),
+  },
   // MI-ALATI-SRV: the administrator stands in for the network engineer.
   "support.network-tools.get": { request: { path: "/api/v1/network-tools", as: "administrator" } },
   "support.network-tool-runs.post": {
@@ -3256,6 +3402,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: { path: "/api/v1/app-admin/lekta-faculty-requests", as: "operater" },
   },
+  // LM-POPRAVI-SRV: the operator account stands in for the application administrator.
+  "app-admin.lekta-editor-repair.get": {
+    request: { path: "/api/v1/app-admin/lekta-editor-repair", as: "operater" },
+  },
+  "app-admin.lekta-editor-repair.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/app-admin/lekta-editor-repair/demo-fakultet",
+      as: "operater",
+      headers: ORIGIN,
+      body: { enabled: true },
+    },
+  },
+  "lekta.editor-repair.get": { request: { path: "/api/v1/lekta/editor-repair", as: "student" } },
   // APP-ADMIN-PRIJAVA: the operator account stands in for the application administrator.
   "app-admin.me.get": { request: { path: "/api/v1/app-admin", as: "operater" } },
   // NF-O-ALARMI-SRV: an administrator stands in for the operator; the state
@@ -3448,6 +3608,22 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "student.assignment-rubric.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/rubric`, as: "student" },
   },
+  // RUBRIKA-STATISTIKA-SRV: the fake counts no marks; the changes are those of its own replacements.
+  "teacher.assignment-rubric-stats.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/rubric/stats`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.assignment-rubric-changes.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/rubric/changes`,
+      as: "nastavnik",
+    },
+  },
+  "student.assignment-rubric-changes.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/rubric/changes`, as: "student" },
+  },
   "student.assignment-writing-pace.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/writing-pace`, as: "student" },
   },
@@ -3625,6 +3801,41 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: { path: `/api/v1/student/assignments/${IDS.assignment}/template`, as: "student" },
   },
+  "student.assignment-title-page.get": {
+    request: { path: `/api/v1/student/assignments/${IDS.assignment}/title-page`, as: "student" },
+  },
+  "teacher.anonymous-grading.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.anonymous-grading.put": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { enabled: true },
+    },
+  },
+  "teacher.anonymous-grading.reveal.post": {
+    before: [
+      {
+        path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { enabled: true },
+      },
+    ],
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading/reveal`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
   "work.milestone-states.get": {
     request: { path: `/api/v1/works/${IDS.document}/milestone-states`, as: "student" },
   },
@@ -3793,6 +4004,61 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         messageId: "000000a1-0000-4000-8000-000000000002",
         text: "Rečenicu sam napisala prema svojim bilješkama.",
       },
+    },
+  },
+  "work.report-exclusions.get": {
+    before: [REPORT_EXCLUSION_POST],
+    request: { path: `/api/v1/works/${IDS.document}/report-exclusions`, as: "student" },
+  },
+  "work.report-exclusions.post": { request: REPORT_EXCLUSION_POST },
+  "lti.initiation.get": { request: { path: "/api/v1/lti/initiation" } },
+  "lti.initiation.post": {
+    request: {
+      path: "/api/v1/lti/initiation",
+      body: "iss=https%3A%2F%2Flms.example.invalid&login_hint=x",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+    },
+  },
+  "lti.launch.post": {
+    request: {
+      path: "/api/v1/lti/launch",
+      body: new URLSearchParams({ id_token: "a.b.c", state: newLink() }).toString(),
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+    },
+  },
+  "lti.jwks.get": { request: { path: "/api/v1/lti/jwks" } },
+  "lti.launch-claim.post": {
+    request: { path: "/api/v1/lti/launch/claim", as: "nastavnik", method: "POST", headers: ORIGIN },
+  },
+  "lti.resource-link.post": { request: LTI_LINK },
+  "lti.deep-link.post": {
+    request: {
+      path: "/api/v1/lti/launches/000000c1-0000-4000-8000-000000000001/deep-link",
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { assignmentId: IDS.assignment },
+    },
+  },
+  "lti.scores.post": {
+    before: [LTI_LINK],
+    request: {
+      path: `/api/v1/lti/assignments/${IDS.assignment}/scores`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { studentId: IDS.student, scoreGiven: 8, scoreMaximum: 10, confirmed: true },
+    },
+  },
+  "lti.members.get": {
+    before: [LTI_LINK],
+    request: { path: `/api/v1/lti/assignments/${IDS.assignment}/members`, as: "nastavnik" },
+  },
+  "work.report-exclusion-restore.post": {
+    before: [REPORT_EXCLUSION_POST],
+    request: {
+      path: `/api/v1/works/${IDS.document}/report-exclusions/000000e1-0000-4000-8000-000000000001/restore`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { text: "Citat nije označen, vraćam ga u izvještaj." },
     },
   },
   "work.input-rhythm.post": { request: RHYTHM_POST },
@@ -4407,6 +4673,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "notifications.deadline-requests.list.get": {
     request: { path: "/api/v1/notifications/deadline-requests", as: "student" },
   },
+  // RUBRIKA-STATISTIKA-SRV: the fake derives no notice; the empty page is the whole answer.
+  "notifications.rubric-changes.list.get": {
+    request: { path: "/api/v1/notifications/rubric-changes", as: "student" },
+  },
   // NF-A-OBAVIJEST-SRV: the administrator tells every student; the student reads it.
   "notifications.institution-announcements.post": {
     request: {
@@ -4503,6 +4773,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.imports.preview.post": { request: { ...POST_IMPORT, path: `${IMPORTS}/preview` } },
   "work.imports.preview-images.post": {
     request: { ...POST_IMPORT, path: `${IMPORTS}/preview-images` },
+  },
+  "work.imports.studio.post": { request: STUDIO_POST },
+  "work.imports.studio.get": {
+    before: [STUDIO_POST],
+    request: {
+      path: IMPORTS + "/studio/blocks/blk_dc5b1e2d5ac3e4426ac482e1426e1b2d",
+      as: "student",
+    },
   },
   "work.imports.get": {
     before: [POST_IMPORT],
@@ -4622,6 +4900,52 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/works/${IDS.document}/messages`,
       as: "student",
       body: { text: "Poruka." },
+    },
+  },
+  // DIKTAT-GOVOR-SRV: a piece of silence of the student who owns the work.
+  "work.dictation.post": {
+    request: {
+      path: `/api/v1/works/${IDS.document}/dictation`,
+      as: "student",
+      headers: ORIGIN,
+      body: { audioBase64: silentWav(100).toString("base64") },
+    },
+  },
+  // GLASOVNI-KOMENTAR-SRV: a teacher's spoken comment on a paragraph of a work.
+  "work.voice-comments.get": {
+    prepare: (state) => seedVoiceComment(state, IDS.document, IDS.teacher, VOICE_COMMENT_ID),
+    request: { path: `/api/v1/works/${IDS.document}/voice-comments`, as: "student" },
+  },
+  "work.voice-comments.post": {
+    request: {
+      path: `/api/v1/works/${IDS.document}/voice-comments`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: {
+        anchor: ANCHOR,
+        mediaType: "audio/webm",
+        durationMs: 45_000,
+        audioBase64: Buffer.concat([
+          Buffer.from([0x1a, 0x45, 0xdf, 0xa3]),
+          Buffer.alloc(16, 0xab),
+        ]).toString("base64"),
+      },
+    },
+  },
+  "work.voice-comment-audio.get": {
+    prepare: (state) => seedVoiceComment(state, IDS.document, IDS.teacher, VOICE_COMMENT_ID),
+    request: {
+      path: `/api/v1/works/${IDS.document}/voice-comments/${VOICE_COMMENT_ID}/audio`,
+      as: "student",
+    },
+  },
+  "work.voice-comment.delete": {
+    prepare: (state) => seedVoiceComment(state, IDS.document, IDS.teacher, VOICE_COMMENT_ID),
+    request: {
+      method: "DELETE",
+      path: `/api/v1/works/${IDS.document}/voice-comments/${VOICE_COMMENT_ID}`,
+      as: "nastavnik",
+      headers: ORIGIN,
     },
   },
   // SRV-1703 (D-51, N-03, N-05): delayed comments, the comment bank and the review mark.
@@ -4898,6 +5222,18 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "institution.assistant-setting.get": {
     request: { path: "/api/v1/institution/assistant-setting", as: "administrator" },
   },
+  "institution.teacher-second-factor.get": {
+    request: { path: "/api/v1/institution/teacher-two-step", as: "administrator" },
+  },
+  "institution.teacher-second-factor.put": {
+    request: {
+      path: "/api/v1/institution/teacher-two-step",
+      as: "administrator",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { required: true },
+    },
+  },
   "institution.faculty-rules.post": {
     request: {
       path: "/api/v1/institution/faculty-rules",
@@ -4943,6 +5279,35 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: {
       path: "/api/v1/institution/faculty-exam-terms/00000000-0000-4000-8000-000000000001",
+      as: "administrator",
+      method: "DELETE",
+      headers: ORIGIN,
+    },
+  },
+  "institution.course-rollouts.get": {
+    request: { path: "/api/v1/institution/course-rollouts", as: "administrator" },
+  },
+  "institution.course-rollout.put": {
+    request: {
+      path: "/api/v1/institution/course-rollouts/c0000000-0000-4000-8000-000000000001",
+      as: "administrator",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { startsOn: "2027-02-01", endsOn: null, examTermId: null },
+    },
+  },
+  "institution.course-rollout.delete": {
+    before: [
+      {
+        path: "/api/v1/institution/course-rollouts/c0000000-0000-4000-8000-000000000001",
+        as: "administrator",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { startsOn: "2027-02-01", endsOn: null, examTermId: null },
+      },
+    ],
+    request: {
+      path: "/api/v1/institution/course-rollouts/c0000000-0000-4000-8000-000000000001",
       as: "administrator",
       method: "DELETE",
       headers: ORIGIN,
@@ -5002,6 +5367,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "ops.status.get": { request: { path: "/api/v1/ops/status", as: "administrator" } },
   "ops.backups.get": { request: { path: "/api/v1/ops/backups", as: "administrator" } },
+  "ops.certificates.get": {
+    request: { path: "/api/v1/ops/certificates", as: "administrator" },
+  },
   "ops.sessions-live.get": { request: { path: "/api/v1/ops/sessions/live", as: "administrator" } },
   "institution.sessions-live.get": {
     request: { path: "/api/v1/institution/sessions/live", as: "administrator" },
@@ -5192,6 +5560,19 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "PUT",
       headers: ORIGIN,
       body: { revision: 0, state: "{}", scope: fakeJournalScope(IDS.teacher) },
+    },
+  },
+  // STUDIO-UGR-S7: the student's private notebook on her own work.
+  "student.studio.get": {
+    request: { path: `/api/v1/works/${IDS.document}/studio`, as: "student" },
+  },
+  "student.studio.put": {
+    request: {
+      path: `/api/v1/works/${IDS.document}/studio`,
+      as: "student",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { revision: 0, state: "{}", scope: fakeJournalScope(IDS.student) },
     },
   },
   "teacher.private-notes.get": {
@@ -5563,6 +5944,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "teacher.work-grade.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/grade`, as: "nastavnik" },
   },
+  "teacher.course-work-grades.get": {
+    before: [...SUBMIT_STEPS, GRADE_WORK],
+    request: { path: `/api/v1/teacher/courses/${IDS.course}/work-grades`, as: "nastavnik" },
+  },
   "teacher.work-grade.put": {
     prepare(state) {
       state.works.find((work) => work.documentId === IDS.document)!.state = "submitted";
@@ -5624,6 +6009,61 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
     },
   },
+  "student.work-trash.post": {
+    request: { path: `/api/v1/student/works/${IDS.document}/trash`, as: "student", body: {} },
+  },
+  "student.work-restore.post": {
+    prepare: (state) => {
+      seedTrashedDraft(state, IDS.student, {
+        documentId: IDS.document,
+        trashedAt: "2026-12-10T09:00:00.000Z",
+        purgeAfter: "9999-01-01T00:00:00.000Z",
+      });
+    },
+    request: { path: `/api/v1/student/works/${IDS.document}/restore`, as: "student", body: {} },
+  },
+  "student.trash.get": {
+    prepare: (state) => {
+      seedTrashedDraft(state, IDS.student, {
+        documentId: IDS.document,
+        trashedAt: "2026-12-10T09:00:00.000Z",
+        purgeAfter: "9999-01-01T00:00:00.000Z",
+      });
+    },
+    request: { path: "/api/v1/student/trash", as: "student" },
+  },
+  "student.work-deletion-request.post": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/student/works/${IDS.document}/deletion-requests`,
+      as: "student",
+      body: { reason: "Testni razlog." },
+    },
+  },
+  "student.deletion-requests.get": {
+    prepare: seedPendingDeletion,
+    request: { path: "/api/v1/student/deletion-requests", as: "student" },
+  },
+  "institution.deletion-requests.get": {
+    prepare: seedPendingDeletion,
+    request: { path: "/api/v1/institution/deletion-requests", as: "administrator" },
+  },
+  "institution.deletion-request-approve.post": {
+    prepare: seedPendingDeletion,
+    request: {
+      path: `/api/v1/institution/deletion-requests/${DELETION_REQUEST_ID}/approve`,
+      as: "administrator",
+      body: {},
+    },
+  },
+  "institution.deletion-request-reject.post": {
+    prepare: seedPendingDeletion,
+    request: {
+      path: `/api/v1/institution/deletion-requests/${DELETION_REQUEST_ID}/reject`,
+      as: "administrator",
+      body: {},
+    },
+  },
   "institution.legal-holds.get": {
     request: { path: "/api/v1/institution/legal-holds", as: "administrator" },
   },
@@ -5636,6 +6076,43 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         subjectId: IDS.assignment,
         caseReference: "IZMISLJENI-SLUCAJ-2026-01",
       },
+    },
+  },
+  // ARH-D3: the administrator reads and proposes; the operator decides an open proposal.
+  "institution.legal-addendum.get": {
+    request: { path: "/api/v1/institution/legal-addendum", as: "administrator" },
+  },
+  "institution.legal-addendum.post": {
+    request: {
+      path: "/api/v1/institution/legal-addendum",
+      as: "administrator",
+      body: {
+        language: "hr",
+        content: "Izmišljeni dodatak uvjetima korištenja.",
+        effectiveAt: "2027-01-01T00:00:00.000Z",
+      },
+    },
+  },
+  "institution.legal-addendum-decision.post": {
+    prepare: (state) => {
+      state.legalAddenda.push({
+        id: "1",
+        language: "en",
+        version: 1,
+        contentSha256: "0".repeat(64),
+        effectiveAt: "2027-01-01T00:00:00.000Z",
+        proposedAt: "2026-12-20T08:00:00.000Z",
+        status: "proposed",
+        decidedByKind: null,
+        decidedAt: null,
+        inForceAt: null,
+        content: "An invented addendum to the terms.",
+      });
+    },
+    request: {
+      path: "/api/v1/institution/legal-addendum/1/decision",
+      as: "operater",
+      body: { approve: true },
     },
   },
   "institution.student-data-exports.get": {
@@ -5893,9 +6370,31 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  "student.extension-requests-second.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/extension-requests-v2`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "student.extension-request.delete": {
+    prepare: (state) => seedDeadlineRequest(state, PENDING_REQUEST),
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/extension-requests/${PENDING_REQUEST.id}`,
+      as: "student",
+      method: "DELETE",
+    },
+  },
   "teacher.extension-requests.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/extension-requests`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "teacher.extension-requests-second.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/extension-requests-v2`,
       as: "nastavnik",
       method: "GET",
     },
@@ -5920,6 +6419,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         dueAt: "2030-01-01T12:00:00.000Z",
         reasonId: "justified",
       },
+    },
+  },
+  "teacher.assignment-submission-ids.post": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/submission-ids`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { documentIds: [IDS.document] },
     },
   },
   "teacher.returns-for-revision.post": {
@@ -6137,6 +6645,14 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/institution/admin/course-openings/${OPENED_COURSE}/resolution`,
       as: "administrator",
       body: { resolution: "kept", targetCourseId: null },
+    },
+  },
+  // ARH-D4: the administrator names another teacher of the institution the holder.
+  "institution.admin-course-handover.post": {
+    request: {
+      path: `/api/v1/institution/admin/courses/${IDS.course}/handover`,
+      as: "administrator",
+      body: { holderId: IDS.teacher2, expectedHolderId: IDS.teacher },
     },
   },
   "institution.admin-year-opening-preview.post": {
@@ -6365,6 +6881,31 @@ describe("dev fake server covers the whole contract", () => {
   });
 });
 
+it("lists the grades of a course, without an assignment graded anonymously", async () => {
+  const state = createState();
+  const path = `/api/v1/teacher/courses/${IDS.course}/work-grades`;
+  for (const step of [...SUBMIT_STEPS, GRADE_WORK]) await run(state, step);
+  const list = (as: "nastavnik" | "student") => run(state, { path, as });
+  expect((await list("nastavnik")).json).toMatchObject({
+    official: false,
+    grades: [{ documentId: IDS.document, studentId: IDS.student, grade: "4", published: false }],
+    anonymousAssignmentIds: [],
+  });
+  expect((await list("student")).json).toMatchObject({ code: "not_found" });
+  await run(state, {
+    path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading`,
+    as: "nastavnik",
+    method: "PUT",
+    headers: ORIGIN,
+    body: { enabled: true },
+  });
+  expect((await list("nastavnik")).json).toEqual({
+    official: false,
+    grades: [],
+    anonymousAssignmentIds: [IDS.assignment],
+  });
+});
+
 it("shares the changed milestone deadline and refuses changes after submission", async () => {
   const state = createState();
   const read = SCENARIOS["work.milestones.get"].request;
@@ -6532,6 +7073,49 @@ describe("student submission on the dev fake server", () => {
       (await run(state, { ...read, path: read.path.replace(IDS.assignment, randomUUID()) })).status,
     ).toBe(404);
   });
+});
+
+it("pins individual and batch returns to the submission even when its revision repeats", async () => {
+  const state = createState();
+  const read = SCENARIOS["teacher.assignment-submission-ids.post"].request;
+  const single = SCENARIOS["work.return-for-revision.post"].request;
+  const bulk = SCENARIOS["teacher.returns-for-revision.post"].request;
+  for (const step of SUBMIT_STEPS) expect((await run(state, step)).status).toBe(200);
+  pinPortableSubmission(state);
+  const documentId = IDS.document;
+  const original = { documentId, submissionId: PORTABLE_SUBMISSION, revision: 1 };
+  expect((await run(state, read)).json).toEqual({ items: [original] });
+  expect((await run(state, { ...read, as: "student" })).status).toBe(404);
+  const duplicate = { ...read, body: { documentIds: [documentId, documentId] } };
+  expect((await run(state, duplicate)).status).toBe(422);
+  const comment = "Doradi uvod.";
+  const pinned = { ...single, body: { comment, expectedSubmissionId: PORTABLE_SUBMISSION } };
+  expect((await run(state, pinned)).status).toBe(200);
+  expect((await run(state, read)).json).toEqual({
+    items: [{ documentId, submissionId: null, revision: null }],
+  });
+  expect((await run(state, SUBMIT)).status).toBe(200);
+  const current = state.works.find((w) => w.documentId === documentId)!.submissionReceipt!.payload;
+  expect(current.submissionId).not.toBe(PORTABLE_SUBMISSION);
+  expect((await run(state, read)).json).toEqual({
+    items: [{ ...original, submissionId: current.submissionId }],
+  });
+  expect((await run(state, pinned)).status).toBe(409);
+  const requestKey = randomUUID();
+  const batch = (expectedSubmissionIds: (string | null)[]) =>
+    run(state, {
+      ...bulk,
+      body: { requestKey, comment, documentIds: [documentId], expectedSubmissionIds },
+    });
+  expect((await batch([current.submissionId, null])).status).toBe(422);
+  expect((await batch([PORTABLE_SUBMISSION])).status).toBe(409);
+  expect((await batch([null])).status).toBe(409);
+  expect(state.workReturns).toHaveLength(1);
+  const sent = await batch([current.submissionId]);
+  expect(sent.status).toBe(200);
+  expect((await batch([current.submissionId])).json).toEqual(sent.json);
+  expect((await batch([PORTABLE_SUBMISSION])).status).toBe(409);
+  expect(state.workReturns).toHaveLength(2);
 });
 
 it("returns a submitted work for revision and lets the student submit anew (SRV-1606)", async () => {
