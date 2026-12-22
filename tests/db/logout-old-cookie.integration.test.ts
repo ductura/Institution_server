@@ -194,6 +194,7 @@ import {
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
+  createOpsCertificatesRouteFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
@@ -319,6 +320,14 @@ const ENV = {
   OIDC_CLIENT_ID: randomUUID(),
   OIDC_CLIENT_SECRET: randomBytes(24).toString("hex"),
   OIDC_REDIRECT_URI: `${ORIGIN}/api/v1/auth/callback`,
+};
+// OPR-CER-1-SRV: the certificates read must not reach the network from a test.
+const NO_NETWORK = {
+  addresses: () => Promise.resolve({ ok: false as const }),
+  mail: () => Promise.resolve({ ok: false as const }),
+  nameservers: () => Promise.resolve({ ok: false as const }),
+  txt: () => Promise.resolve({ ok: false as const }),
+  handshake: () => Promise.resolve({ ok: false as const, reason: "unreachable" as const }),
 };
 const password = randomBytes(24).toString("hex");
 const suffix = randomBytes(4).toString("hex");
@@ -3414,6 +3423,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // OPR-CER-1-SRV: the same door; the lookups are stubbed to "no answer".
+  "ops.certificates.get": {
+    method: "GET",
+    path: "/api/v1/ops/certificates",
+    body: () => undefined,
+    live: 200,
+  },
   "ops.sessions-live.get": {
     method: "GET",
     path: "/api/v1/ops/sessions/live",
@@ -6029,6 +6045,7 @@ const FACTORIES = [
   "createActionLogRoutesFor",
   "createOpsStatusRouteFor",
   "createOpsBackupsRouteFor",
+  "createOpsCertificatesRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
   "createOperatorProblemReportRoutesFor",
@@ -6373,6 +6390,7 @@ const MOUNTED = [
   }),
   // NF-O-KOPIJE-SRV: no journal file is named here, so a live session is 404.
   createOpsBackupsRouteFor(databases.main, {}),
+  createOpsCertificatesRouteFor(databases.main, null, { network: NO_NETWORK }),
   ...createAnalysisRoutesFor(databases.main, { enabled: true }),
   ...createProblemReportInboxRoutesFor(databases.main),
   // NF-O-PRIJAVE-SRV: the session is asked of the real database.
