@@ -370,3 +370,33 @@ it("fails (503) for a reviewer without a name instead of showing an anonymous on
   ]);
   expect((await call(`${TEACHER}/calibration`)).status).toBe(503);
 });
+
+// ARH-S9b: a key as a client may write it, and as it reaches the port or the query.
+const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+const STORED_KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
+
+it("ARH-S9b: adds a sample with the request key; other content under it is 409", async () => {
+  const path = `${TEACHER}/calibration-samples`;
+  query.mockReturnValueOnce([{ sampleId: SAMPLE }]);
+  expect((await call(path, { body: { ...SAMPLE_BODY, requestKey: KEY } })).status).toBe(201);
+  expect(query.mock.calls[0]?.[0]).toContain("app.add_peer_review_calibration_sample_with_key(");
+  expect(query.mock.calls[0]?.[1]).toEqual([
+    ASSIGNMENT,
+    STORED_KEY,
+    SAMPLE_BODY.title,
+    SAMPLE_BODY.text,
+    JSON.stringify({ clarity: 4, sources: 2 }),
+  ]);
+
+  query.mockImplementationOnce(() => {
+    throw refuse("ZD409", "conflict");
+  });
+  expect(await problem(await call(path, { body: { ...SAMPLE_BODY, requestKey: KEY } }))).toEqual({
+    status: 409,
+    code: "conflict",
+  });
+
+  const malformed = { ...SAMPLE_BODY, requestKey: "nije-uuid" };
+  expect((await call(path, { body: malformed })).status).toBe(422);
+  expect(query).toHaveBeenCalledTimes(2);
+});

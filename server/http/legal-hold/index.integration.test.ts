@@ -179,6 +179,28 @@ describe("institution.legal-holds.post", () => {
     expect(calls).toEqual([["place", expect.any(String), v.request.body]]);
   });
 
+  it("ARH-S9b: passes the request key in lower case; another shape reaches no port", async () => {
+    place = async () => ({ status: "ok", holdId: HOLD });
+    const base = await start();
+    const v = PLACE.find((x) => x.name === "placed")!;
+    const send = (requestKey: string) =>
+      fetch(base, {
+        method: "POST",
+        headers: v.request.headers!,
+        body: JSON.stringify({ ...(v.request.body as object), requestKey }),
+      });
+    expect((await send("nije-uuid")).status).toBe(422);
+    expect(calls).toEqual([]);
+    expect((await send("0F0F0F0F-0000-4000-8000-0000000000AB")).status).toBe(201);
+    expect(calls).toEqual([
+      [
+        "place",
+        expect.any(String),
+        { ...(v.request.body as object), requestKey: "0f0f0f0f-0000-4000-8000-0000000000ab" },
+      ],
+    ]);
+  });
+
   it("an answer outside the contract is 503", async () => {
     place = async () => ({ status: "ok", holdId: "nije-uuid" });
     const base = await start();

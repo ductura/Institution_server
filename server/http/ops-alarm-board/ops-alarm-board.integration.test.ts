@@ -110,6 +110,25 @@ function database(refuse: Partial<Record<Fn, Error>> = {}) {
         ]
       );
     }
+    if (text.includes("app.operator_ops_incident_open_with_key(")) {
+      const [, institutionId, alarmId, state, , publicMessage] = values ?? [];
+      return (
+        refuse.open ?? [
+          {
+            ...incidentRow({ institutionId, alarmId, state, publicMessage }),
+            operatorId: OPERATOR,
+            replayed: false,
+          },
+        ]
+      );
+    }
+    if (text.includes("app.operator_ops_incident_update_with_key(")) {
+      // A repeat: the incident as it is now, not as this request asked.
+      const [incidentId] = values ?? [];
+      return (
+        refuse.update ?? [{ ...incidentRow({ incidentId }), operatorId: OPERATOR, replayed: true }]
+      );
+    }
     if (text.includes("app.operator_ops_incident_update(")) {
       const [incidentId, state, , publicMessage] = values ?? [];
       const resolvedAt = state === "resolved" ? LATER : null;
@@ -430,4 +449,32 @@ it("a row outside its shape or a failing database is 503", async () => {
   });
   expect((await get(NOTICES)).status).toBe(503);
   expect((await get(ALARMS)).status).toBe(503);
+});
+
+// ARH-S9b: a key as a client may write it, and as it reaches the port or the query.
+const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+const STORED_KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
+
+it("ARH-S9b: opens and updates an incident with the request key (200)", async () => {
+  database();
+  expect((await post(INCIDENTS, { ...OPEN, requestKey: KEY })).status).toBe(200);
+  expect(called("app.operator_ops_incident_open_with_key(").map((s) => s.values)).toEqual([
+    [STORED_KEY, FAK_A, ALARM, "investigating", OPEN.note, OPEN.publicMessage],
+  ]);
+  const repeated = await post(UPDATES, { ...UPDATE, requestKey: KEY });
+  expect(repeated.status).toBe(200);
+  expect(await repeated.json()).toMatchObject({ incidentId: INCIDENT, state: "investigating" });
+  expect(called("app.operator_ops_incident_update_with_key(").map((s) => s.values)).toEqual([
+    [INCIDENT, STORED_KEY, "resolved", UPDATE.note, null],
+  ]);
+});
+
+it("ARH-S9b: other content under the key is the refusal each route declares", async () => {
+  database({ open: coded("ZD409"), update: coded("ZD409") });
+  expect((await post(INCIDENTS, { ...OPEN, requestKey: KEY })).status).toBe(422);
+  expect((await post(UPDATES, { ...UPDATE, requestKey: KEY })).status).toBe(409);
+  const before = called("_with_key(").length;
+  expect((await post(INCIDENTS, { ...OPEN, requestKey: "nije-uuid" })).status).toBe(422);
+  expect((await post(UPDATES, { ...UPDATE, requestKey: "nije-uuid" })).status).toBe(422);
+  expect(called("_with_key(")).toHaveLength(before);
 });
