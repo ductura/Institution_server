@@ -66,6 +66,25 @@ const inline = (atoms: boolean) =>
       return out;
     });
 
+const TABLE: Node = {
+  type: "table",
+  rows: [
+    ["Grad", "Udio"],
+    ["Izmišljeni Grad", "12 %"],
+  ],
+  header: true,
+  stripes: false,
+  landscape: false,
+};
+const IMAGE: Node = {
+  type: "image",
+  widthPercent: 60,
+  align: "left",
+  landscape: false,
+  title: "Graf",
+};
+const CHART: Node = { kind: "line", tableId: id(888), tableSha256: "0a".repeat(32) };
+
 const level = fc.option(fc.constantFrom(0, 1, 2), { nil: undefined });
 const block = fc.oneof(
   fc.record({ children: inline(true), vg: fc.boolean() }).map(({ children, vg }) => ({
@@ -88,6 +107,7 @@ const block = fc.oneof(
   }),
   fc.record({ type: fc.constant("formula"), tex: fc.constantFrom("a+b", "\\frac{1}{2}") }),
   fc.record({ type: fc.constant("pageBreak") }),
+  fc.constantFrom(TABLE, IMAGE).map((node) => structuredClone(node)),
   fc.record({
     type: fc.constant("box"),
     kind: fc.constantFrom("definition", "proof", "remark"),
@@ -135,7 +155,7 @@ describe("document v5 against v4 (properties)", () => {
     expect(validateDocumentV5(structuredClone(outcome.doc))).toEqual(outcome);
   });
 
-  test.prop([v4Document, fc.nat(), fc.nat(3), fc.integer({ min: 3, max: 8 })])(
+  test.prop([v4Document, fc.nat(), fc.nat(7), fc.integer({ min: 3, max: 8 })])(
     "a v4 document with a field or mark of v5 is refused, and valid relabelled 5",
     (doc, at, kind, deep) => {
       const changed = structuredClone(doc);
@@ -153,6 +173,14 @@ describe("document v5 against v4 (properties)", () => {
         nodes[index] = { type: "quote", id: target.id!, children: [] };
         (nodes[index]!.children as Json[]).push({ type: "text", text: "a", marks: ["strike"] });
         expected = [`$.nodes[${index}].children[0].marks[0]`, "MARK_INVALID"];
+      } else if (kind >= 4) {
+        // The optional table and image fields (§2.4 to §2.7).
+        const [base, field]: [Node, Node] =
+          kind === 4
+            ? [TABLE, { columnWidths: [100 - deep, 100 + deep] }]
+            : [IMAGE, [{ alt: "Graf" }, { wrap: true }, { chartSource: CHART }][kind - 5]!];
+        nodes[index] = { ...base, id: target.id!, ...field };
+        expected = [`$.nodes[${index}].${Object.keys(field)[0]}`, "UNKNOWN_FIELD"];
       } else {
         nodes[index] = { type: "orderedItem", id: target.id!, level: deep, children: [] };
         expected = [`$.nodes[${index}].level`, "LIST_LEVEL_INVALID"];

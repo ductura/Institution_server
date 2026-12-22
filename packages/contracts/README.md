@@ -13,6 +13,7 @@ Ugovor API-ja `/api/v1` za klijente (preloader, web), U10 (DAN-742): klijent `cr
   - Izvor je [server/contracts/routes/sign-in-failure.json](../../server/contracts/routes/sign-in-failure.json). Oznaka se ne preimenuje i ne briše bez lomljive promjene.
 - Oblik dokumenta v5 (ED-OGL-POPISI-SRV): `@ductura/contracts/document/format-v5.json`, podatak bez koda. `format` je `ductura-document-format-v5`.
   - `schemaVersion` (5), `stepFormat` (`ductus-edit-steps-v5`), `paragraphAlignments`, `maxParagraphIndent`, `listLevels` i `markOrder` su konstante dokumenta v5 ([ugovor](../../docs/contracts/document-schema-v5.md)).
+  - `maxImageAltCodePoints` (500), `columnWidthUnit` (100), `minColumnWidth` (10) i `chartKinds` (`bar`, `line`) su granice neobaveznih polja tablice i slike (ED-POB-64-SRV). Klijent ta polja ne šalje dok ih ne zna i replay (ugovor, odjeljak 11.1).
   - Izvor je [server/contracts/routes/document-format-v5.json](../../server/contracts/routes/document-format-v5.json); test ga veže za konstante domene. Vrijednost se ne mijenja bez nove verzije sheme.
 - Vektori ruta i lažni server nisu ovdje: to su testne zamjene u `@ductura/test-fakes`.
 - Glavna verzija paketa nije niža od glavne verzije `API_VERSION` (DAN-869). Paket 2.0.0 nosi lomljive promjene TypeScript tipova (`SharedErrorCode`, `SHARED_ERRORS`, novi članovi postojećih tipova); API ostaje v1 (`API_VERSION` 1.x, rute `/api/v1`).

@@ -1,6 +1,6 @@
 import { Type } from "@sinclair/typebox";
 
-import { closed, defineRoute, error } from "../schema/index.ts";
+import { characters, closed, defineRoute, error } from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
 
@@ -23,9 +23,10 @@ const Uuid = Type.String({
 const IdParams = closed({ id: Uuid });
 
 // The limits are those of server/domain/questionnaire (definition.ts, answers.ts).
+// Texts are measured in characters, as there and in the database.
 const Option = closed({
   code: Type.String({ pattern: "^[a-z0-9][a-z0-9-]{0,39}$" }),
-  label: Type.String({ minLength: 1, maxLength: 120 }),
+  label: characters(1, 120),
 });
 const Question = closed({
   id: Uuid,
@@ -37,7 +38,7 @@ const Question = closed({
     Type.Literal("number"),
     Type.Literal("text"),
   ]),
-  text: Type.String({ minLength: 1, maxLength: 500 }),
+  text: characters(1, 500),
   options: Type.Union([Type.Array(Option, { minItems: 2, maxItems: 20 }), Type.Null()]),
   scale: Type.Union([
     closed({
@@ -50,14 +51,14 @@ const Question = closed({
 const Form = closed({
   id: Uuid,
   courseId: Uuid,
-  title: Type.String({ minLength: 1, maxLength: 200 }),
+  title: characters(1, 200),
   participated: Type.Boolean(),
   questions: Type.Array(Question, { minItems: 1, maxItems: 40 }),
 });
 const ListItem = closed({
   id: Uuid,
   courseId: Uuid,
-  title: Type.String({ minLength: 1, maxLength: 200 }),
+  title: characters(1, 200),
   participated: Type.Boolean(),
 });
 const Answer = closed({

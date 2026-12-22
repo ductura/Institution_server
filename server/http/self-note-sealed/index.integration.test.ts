@@ -173,6 +173,12 @@ it.each([
   expect(query).not.toHaveBeenCalled();
 });
 
+it("answers 409 for a version the database could never have reached, without asking it", async () => {
+  const body = JSON.stringify({ ...KEY_WRITE, ifVersion: 2_147_483_648 });
+  expect((await send("PUT", key(), body)).status).toBe(409);
+  expect(query).not.toHaveBeenCalled();
+});
+
 it("answers 409 for a key that is not the one kept, 404 for another's work, 503 for a fault and a malformed row", async () => {
   const fail = (code: string) => Object.assign(new Error("x"), { code });
   query.mockRejectedValueOnce(fail("ZD409"));
