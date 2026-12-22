@@ -1,6 +1,6 @@
 import { Type } from "@sinclair/typebox";
 
-import { closed, defineRoute, error } from "../schema/index.ts";
+import { characters, closed, defineRoute, error } from "../schema/index.ts";
 
 import { CODE_POINT, END } from "./teacher.ts";
 
@@ -40,7 +40,7 @@ export const workInterviewQuestionSuggestionsPost = defineRoute({
         revision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
         /** True when the text was longer than the limit and only its beginning was sent. */
         truncated: Type.Boolean(),
-        questions: Type.Array(Type.String({ minLength: 1, maxLength: 2000 }), {
+        questions: Type.Array(characters(1, 2000), {
           minItems: 1,
           maxItems: INTERVIEW_SUGGESTION_MAX_QUESTIONS,
         }),

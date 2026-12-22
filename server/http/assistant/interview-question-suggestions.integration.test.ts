@@ -171,6 +171,21 @@ describe("work.interview-question-suggestions.post", () => {
     expect(calls[0]!.data).toEqual([{ kind: "paragraph", text: WORDS, truncated: false }]);
   });
 
+  // The parser counts characters, so 2000 emoji are a question it keeps.
+  it("counts the characters of a question, not its UTF-16 units", async () => {
+    const longest = "\u{1F600}".repeat(1999) + "?";
+    const questions = [longest, QUESTIONS[0]!];
+    const run = await start({
+      branch: { branch: "success", actualMicro: 9n, text: JSON.stringify({ questions }) },
+    });
+    const got = await post(run.base);
+    expect(got.status).toBe(200);
+    const expected = { revision: 4, truncated: false, questions };
+    expect(await got.json()).toEqual(expected);
+    expect(Value.Check(SCHEMA, expected)).toBe(true);
+    expect(Value.Check(SCHEMA, { ...expected, questions: [`${longest}a`] })).toBe(false);
+  });
+
   it("sends the provider no identity and nothing of the writing process", async () => {
     const run = await start();
     expect((await post(run.base)).status).toBe(200);
