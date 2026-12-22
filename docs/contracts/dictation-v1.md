@@ -1,6 +1,6 @@
 # Diktiranje v1
 
-Zadatak: DIKTAT-GOVOR-SRV (nalog orkestratora na Ductus#2077, c.7930777982; Daniel 22. 12. 2026.: diktiranje samo kod nas, zvuk ne ide vanjskom servisu). Status: **aditivno, unatrag kompatibilno** (API 1.415.0). Bez migracije, zadano isključeno, bez deploya.
+Zadatak: DIKTAT-GOVOR-SRV (nalog orkestratora na Ductus#2077, c.7930777982; Daniel 22. 12. 2026.: diktiranje samo kod nas, zvuk ne ide vanjskom servisu). Status: **aditivno, unatrag kompatibilno** (API 1.416.0). Bez migracije, zadano isključeno, bez deploya.
 
 Student izgovori kratak odsječak, poslužitelj vrati hrvatski tekst. Ruta ništa ne upisuje u rad: tekst u rad unosi editor, istim putem kao i svaki drugi unos.
 
