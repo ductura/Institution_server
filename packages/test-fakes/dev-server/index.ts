@@ -414,6 +414,15 @@ export const DEV_HANDLERS: Handlers = {
       : { source: null };
     return { status: 200, body: result };
   },
+  // ED-FAK-06-SRV: an address is known when the invented DOI is written in it.
+  "sources.lookup-url.post": ({ account, body }) => {
+    if (!account?.roles.includes("student")) return { error: "forbidden" };
+    const match = body.url.toLowerCase().includes("/10.99999/izmisljeni");
+    const result = match
+      ? (successBody("sources.lookup-url.post") as SourceLookupBody)
+      : { source: null };
+    return { status: 200, body: result };
+  },
   "sources.search.post": ({ account, body }) => {
     if (!account?.roles.includes("student")) return { error: "forbidden" };
     const match = body.query.trim().toLowerCase().includes("izmisljeni");
