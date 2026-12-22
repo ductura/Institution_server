@@ -4,6 +4,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { CommentText, Id, TextAnchor, WorkId } from "./comments.ts";
 import { MUTATION_GUARD } from "./shared.ts";
+import { RequestKeyWithConflict } from "./request-key.ts";
 
 // STUDIO-13-SRV (package "Ductura Studio 60", functions 20, 25, 39, 40 and 42
 // "Mentorstvo"): five small channels of mentoring over the RPCs of
@@ -369,6 +370,7 @@ export const teacherAgreementPost = defineRoute({
         text: CommentText,
         before: TextAnchor,
         after: Anchor,
+        requestKey: RequestKeyWithConflict,
       }),
       closed({
         action: Type.Literal("update"),
@@ -461,6 +463,7 @@ export const teacherGroupGuidesPost = defineRoute({
         group: GuideBase.group,
         intro: GuideBase.intro,
         steps: GuideSteps,
+        requestKey: RequestKeyWithConflict,
       }),
       closed({ action: Type.Literal("withdraw"), id: Id }),
     ]),

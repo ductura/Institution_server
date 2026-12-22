@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
 
@@ -13,7 +14,7 @@ export const MentorshipNoteParams = closed({
 const Body = Type.String({
   pattern: `^(?=[\\s\\S]*[^ \\t\\r\\n])(?:${CODE_POINT}|[^\\u0000\\uD800-\\uDFFF]){1,4000}${END}`,
 });
-export const MentorNoteInput = closed({ body: Body });
+export const MentorNoteInput = closed({ body: Body, requestKey: RequestKeyWithoutConflict });
 const Note = closed({
   id: Type.String({ pattern: `^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}${END}` }),
   body: Body,

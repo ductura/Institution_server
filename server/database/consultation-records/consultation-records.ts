@@ -75,12 +75,19 @@ export type AnswerAnswer =
 
 export type ConsultationRecords = {
   list(token: string, documentId: string): Promise<ListAnswer>;
-  create(token: string, documentId: string, input: RecordInput): Promise<CreateAnswer>;
+  /** ARH-S9b: with a requestKey a repeat writes nothing and answers with the first record. */
+  create(
+    token: string,
+    documentId: string,
+    input: RecordInput,
+    requestKey?: string,
+  ): Promise<CreateAnswer>;
   addAddition(
     token: string,
     documentId: string,
     recordId: string,
     text: string,
+    requestKey?: string,
   ): Promise<AddAnswer>;
   answer(
     token: string,
@@ -103,6 +110,11 @@ const CREATE =
   "SELECT collaboration.create_consultation_record_v2($1, $2::date, $3::bigint, $4, $5, $6::timestamptz) AS id";
 const ADD = `SELECT addition_id AS id, addition_minute AS "createdAt"
   FROM collaboration.add_consultation_addition($1, $2::uuid, $3)`;
+// ARH-S9b: the same two writes under a request key.
+const CREATE_WITH_KEY =
+  "SELECT collaboration.create_consultation_record_with_key($1, $7::uuid, $2::date, $3::bigint, $4, $5, $6::timestamptz) AS id";
+const ADD_WITH_KEY = `SELECT addition_id AS id, addition_minute AS "createdAt"
+  FROM collaboration.add_consultation_addition_with_key($1, $4::uuid, $2::uuid, $3)`;
 
 // SRV-ED-ZAPISNIK-POTVRDA: the answers, read in the same transaction as the list.
 const CONFIRMATIONS = `SELECT record_id AS "recordId", state, objection, answered_minute AS "answeredAt"
@@ -134,6 +146,12 @@ function refusalOf(thrown: unknown): Refusal | { readonly status: "unavailable" 
   const code = codeOf(thrown);
   const status = typeof code === "string" ? REFUSALS.get(code) : undefined;
   return status === undefined ? null : { status };
+}
+
+/** Neither write has a conflict of its own: a key with other content is the 422 of the contract. */
+function writeRefusalOf(thrown: unknown): ReturnType<typeof refusalOf> {
+  const refusal = refusalOf(thrown);
+  return refusal?.status === "conflict" ? { status: "invalid_input" } : refusal;
 }
 
 /** A date that exists in the calendar, as YYYY-MM-DD. */
@@ -278,7 +296,7 @@ export function createConsultationRecords(withActor: WithActor): ConsultationRec
         return refusal;
       }
     },
-    async create(token, documentId, input) {
+    async create(token, documentId, input, requestKey) {
       if (
         !isCalendarDate(input.heldOn) ||
         !Number.isSafeInteger(input.revision) ||
@@ -289,16 +307,19 @@ export function createConsultationRecords(withActor: WithActor): ConsultationRec
       const heldAt = heldAtMinute(input.heldAt);
       if (heldAt === undefined) return { status: "invalid_input" };
       try {
-        const { rows } = await withWork(withActor, token, documentId, (tx, work) =>
-          tx.query<Row>(CREATE, [
+        const { rows } = await withWork(withActor, token, documentId, (tx, work) => {
+          const values = [
             work.id,
             input.heldOn,
             input.revision,
             input.topic,
             input.agreement,
             input.heldAt ?? null,
-          ]),
-        );
+          ];
+          return requestKey === undefined
+            ? tx.query<Row>(CREATE, values)
+            : tx.query<Row>(CREATE_WITH_KEY, [...values, requestKey]);
+        });
         const id = rows.length === 1 ? rows[0]?.id : undefined;
         if (typeof id !== "string" || !UUID.test(id)) return { status: "unavailable" };
         const { heldOn, revision, topic, agreement } = input;
@@ -316,15 +337,17 @@ export function createConsultationRecords(withActor: WithActor): ConsultationRec
           },
         };
       } catch (error) {
-        const refusal = refusalOf(error);
+        const refusal = writeRefusalOf(error);
         if (refusal === null) throw error;
         return refusal;
       }
     },
-    async addAddition(token, documentId, recordId, text) {
+    async addAddition(token, documentId, recordId, text, requestKey) {
       try {
         const { rows } = await withWork(withActor, token, documentId, (tx, work) =>
-          tx.query<Row>(ADD, [work.id, recordId, text]),
+          requestKey === undefined
+            ? tx.query<Row>(ADD, [work.id, recordId, text])
+            : tx.query<Row>(ADD_WITH_KEY, [work.id, recordId, text, requestKey]),
         );
         const row = rows.length === 1 ? rows[0] : undefined;
         const createdAt = minuteOf(row?.createdAt);
@@ -333,7 +356,7 @@ export function createConsultationRecords(withActor: WithActor): ConsultationRec
         }
         return { status: "ok", addition: { id: row.id, text, createdAt } };
       } catch (error) {
-        const refusal = refusalOf(error);
+        const refusal = writeRefusalOf(error);
         if (refusal === null) throw error;
         return refusal;
       }

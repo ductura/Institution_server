@@ -4,6 +4,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 
 // NF-KOL-TJEDNI-SRV kol-tjedni-plan-srv (Ductus#2064; Daniel 7 Dec 2026, through Design Studio):
 // the weekly plan of a course. Week by week the teacher uploads the presentations and the
@@ -179,6 +180,7 @@ export const teacherCourseWeekMaterialPost = defineRoute({
         }),
       ),
       url: nullable(Link),
+      requestKey: RequestKeyWithoutConflict,
     }),
   },
   responses: [

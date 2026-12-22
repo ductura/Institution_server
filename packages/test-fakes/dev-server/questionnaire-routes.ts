@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { IDS, teachesCourse, type Account, type Course, type State } from "./state.ts";
 
@@ -189,6 +190,19 @@ export const QUESTIONNAIRE_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     if (teachesIt(state, account, params.courseId) === null) return { error: "not_found" };
     const sent = body as Sent;
+    // ARH-S9b: a repeat answers with the questionnaire as it is now.
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "teacher.questionnaires.post",
+      (body as { requestKey?: string }).requestKey,
+      [params.courseId.toLowerCase(), sent.title, sent.questions],
+    );
+    if (key.use === "other") return { error: "invalid_input" };
+    if (key.use === "repeat") {
+      const kept = store(state).find((q) => q.id === key.outcomeId);
+      return kept === undefined ? { error: "not_found" } : { status: 201, body: kept };
+    }
     const made: Questionnaire = {
       id: randomUUID(),
       courseId: params.courseId.toLowerCase(),
@@ -197,6 +211,7 @@ export const QUESTIONNAIRE_HANDLERS: Handlers = {
       questions: questionsOf(sent.questions),
     };
     store(state).push(made);
+    key.remember(made.id);
     return { status: 201, body: made };
   },
   "teacher.questionnaire.get": ({ state, account, params }) => {
@@ -268,8 +283,18 @@ export const QUESTIONNAIRE_HANDLERS: Handlers = {
     const course = state.courses.find((c) => c.id === IDS.course);
     if (course === undefined || !teachesCourse(course, account)) return { error: "not_found" };
     if (params.id.toLowerCase() !== FILL_QUESTIONNAIRE_ID) return { error: "not_found" };
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "teacher.questionnaire-manual-responses.post",
+      body.requestKey,
+      [FILL_QUESTIONNAIRE_ID, body.answers],
+    );
+    if (key.use === "other") return { error: "conflict" };
+    if (key.use === "repeat") return { status: 204 };
     if (!validSheet(body.answers)) return { error: "invalid_input" };
     fillStoreOf(state).sheets.push(body.answers);
+    key.remember();
     return { status: 204 };
   },
   "teacher.questionnaire-export.get": ({ state, account, params, query }) => {

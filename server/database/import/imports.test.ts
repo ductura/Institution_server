@@ -78,6 +78,21 @@ describe("createImports.prepare", () => {
     expect(run.calls[0]!.values).toEqual(["doc-a", IMPORT_ID, "{}", HASH, null]);
   });
 
+  it("ARH-S9b: with ids of a request key asks the function that answers a repeat", async () => {
+    const run = scripted([
+      [{ outcome: "prepared", baseRevision: "7", preparedAt: AT }],
+      dbError("ZD422"),
+    ]);
+    expect(await run.port.prepare("t", { ...input, once: true })).toMatchObject({
+      status: "prepared",
+      baseRevision: 7,
+    });
+    expect(run.calls[0]!.text).toContain("collaboration.prepare_import_once($1, $2, $3, $4, $5)");
+    expect(run.calls[0]!.values).toEqual(["doc-a", IMPORT_ID, "{}", HASH, null]);
+    // The same id with another file: the row is there with other content.
+    expect(await run.port.prepare("t", { ...input, once: true })).toEqual({ status: "invalid" });
+  });
+
   it("answers not_allowed, and unavailable for a bad revision or time", async () => {
     expect(
       await scripted([
@@ -96,6 +111,10 @@ describe("createImports.prepare", () => {
       ]).port.prepare("t", input),
     ).toEqual({ status: "unavailable" });
     expect(await scripted([dbError("ZD422")]).port.prepare("t", input)).toEqual({
+      status: "invalid",
+    });
+    // ARH-S9b: the id of an earlier request with other content; the routes declare no 409.
+    expect(await scripted([dbError("ZD409")]).port.prepare("t", { ...input, once: true })).toEqual({
       status: "invalid",
     });
   });

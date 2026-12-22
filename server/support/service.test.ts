@@ -57,6 +57,13 @@ const VALID = {
 };
 const CANONICAL = canonicalizeJcs(VALID);
 
+/** The canonical body with `text` put in before the first `mark`. */
+const insertBefore = (mark: string, text: string): string => {
+  const at = CANONICAL.indexOf(mark);
+  if (at < 0) throw new Error(`no ${mark} in the canonical body`);
+  return CANONICAL.slice(0, at) + text + CANONICAL.slice(at);
+};
+
 // Invented port errors: the service test imports no value from database.
 const PORT_ERRORS: AppError[] = [
   { code: "PORT_UNAUTHENTICATED", messageKey: "port.unauthenticated" },
@@ -164,7 +171,7 @@ describe("support service: not canonical is invalid_body", () => {
       CANONICAL.replace('{"appVersion"', `{"description":"${CANARY}","appVersion"`),
     ],
     ["a lone surrogate escape in the description", CANONICAL.replace("Gumb", `${BS}ud800Gumb`)],
-    ["a lone surrogate escape in a key", CANONICAL.replace("}", `,"${BS}ud800":1}`)],
+    ["a lone surrogate escape in a key", insertBefore("}", `,"${BS}ud800":1`)],
     ["a number that is not finite", CANONICAL.replace(":132", ":1e400")],
     ["nesting deeper than 256", CANONICAL.replace('"route"', `"x":${deep},"route"`)],
   ])("%s", async (_name, text) => {
@@ -268,4 +275,55 @@ describe("support service: a valid report reaches the port once", () => {
     await service.submitProblemReport(TOKEN, encode(CANONICAL));
     for (const spy of spies) expect(spy).not.toHaveBeenCalled();
   });
+});
+
+describe("the request key (ARH-S9b)", () => {
+  const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+  const recorded = () => {
+    const calls: unknown[][] = [];
+    const store: ProblemReportStore = {
+      submit: async (...args) => {
+        calls.push(args);
+        return { ok: true, value: REFERENCE };
+      },
+    };
+    return { service: createSupportService({ store }), calls };
+  };
+  const report = parseProblemReport(VALID);
+
+  it("reaches the port lower-cased, outside the report", async () => {
+    const { service, calls } = recorded();
+    const body = encode(canonicalizeJcs({ ...VALID, requestKey: KEY }));
+    await expect(service.submitProblemReport(TOKEN, body)).resolves.toEqual({
+      ok: true,
+      value: REFERENCE,
+    });
+    expect(calls).toEqual([
+      [
+        TOKEN,
+        report,
+        undefined,
+        { route: "support.problem-report.post", value: KEY.toLowerCase() },
+      ],
+    ]);
+  });
+
+  it("without a key the port gets the token and the report alone", async () => {
+    const { service, calls } = recorded();
+    await service.submitProblemReport(TOKEN, encode(CANONICAL));
+    expect(calls).toEqual([[TOKEN, report]]);
+  });
+
+  it.each([["nije-uuid"], [""], [null], [7], [`${KEY}\n`]])(
+    "%j is refused before the port",
+    async (requestKey) => {
+      const { service, calls } = recorded();
+      const body = encode(canonicalizeJcs({ ...VALID, requestKey }));
+      await expect(service.submitProblemReport(TOKEN, body)).resolves.toEqual({
+        ok: false,
+        error: PROBLEM_REPORT_INVALID_BODY,
+      });
+      expect(calls).toEqual([]);
+    },
+  );
 });

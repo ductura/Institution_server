@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 
 import type { Operations } from "../../contracts/index.ts";
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import type { Account, State } from "./state.ts";
 import { taughtWork } from "./teacher-routes.ts";
@@ -16,7 +17,7 @@ type Round = Pick<Item, "id" | "kind" | "nodeId" | "topic"> & {
   teaching: Answer | null;
 };
 type Command =
-  | { op: "open"; kind: Item["kind"]; nodeId: string; topic: string }
+  | { op: "open"; kind: Item["kind"]; nodeId: string; topic: string; requestKey?: string }
   | { op: "answer"; id: string; level?: Answer["level"]; note: string }
   | { op: "withdraw"; id: string };
 
@@ -62,8 +63,16 @@ export const STUDIO_ASSESSMENT_HANDLERS: Handlers = {
     const command = body as Command;
     if (command.op !== "answer" && scope.student) return { error: "not_found" };
     if (command.op === "open") {
+      const { kind, nodeId, topic, requestKey } = command;
+      const key = requestKeyOf(state, account.id, "work.studio-assessments.post", requestKey, [
+        params.documentId,
+        kind,
+        nodeId,
+        topic,
+      ]);
+      if (key.use === "other") return { error: "conflict" };
+      if (key.use === "repeat") return { status: 200, body: { saved: true } };
       if (scope.rounds.length >= LIMIT) return { error: "conflict" };
-      const { kind, nodeId, topic } = command;
       scope.rounds.unshift({
         id: randomUUID(),
         kind,
@@ -73,6 +82,7 @@ export const STUDIO_ASSESSMENT_HANDLERS: Handlers = {
         student: null,
         teaching: null,
       });
+      key.remember();
       return { status: 200, body: { saved: true } };
     }
     const round = scope.rounds.find((r) => r.id === command.id && scope.mine(r));

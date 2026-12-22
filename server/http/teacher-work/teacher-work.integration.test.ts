@@ -147,18 +147,20 @@ it("maps ZD401, other errors and malformed rows", async () => {
   expect((await get(url(DOCUMENT))).status).toBe(503);
 });
 
-// ARH-E5: the style of one work, for a teacher or mentor of it.
-describe("GET …/citation-style", () => {
-  const styleUrl = (url: (id: string) => string, id = DOCUMENT) => `${url(id)}/citation-style`;
+// ARH-E5: the style for one work, for a teacher or mentor of it: the current one of the
+// institution, and in v2 (D-332) the one of the work, frozen by its submission.
+describe.each([
+  ["citation-style", "app.work_citation_style("],
+  ["citation-style/v2", "app.work_submitted_citation_style("],
+])("GET …/%s", (path, call) => {
+  const styleUrl = (url: (id: string) => string, id = DOCUMENT) => `${url(id)}/${path}`;
 
   it("gives the name of the style and nothing else, whatever else the row holds", async () => {
     const { url, spy } = await fixture(async () => [row({ style: "apa" })]);
     const response = await get(styleUrl(url));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ citationStyle: "apa" });
-    expect(spy.mock.calls).toEqual([
-      [expect.stringContaining("app.work_citation_style("), [DOCUMENT]],
-    ]);
+    expect(spy.mock.calls).toEqual([[expect.stringContaining(call), [DOCUMENT]]]);
   });
 
   it("answers one and the same 404 for a work without a relation and a malformed id", async () => {

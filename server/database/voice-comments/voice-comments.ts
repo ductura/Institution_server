@@ -48,6 +48,8 @@ export type VoiceComments = {
     token: string,
     documentId: string,
     recording: VoiceCommentRecording,
+    /** The same key answers the first recording again, without a second one. */
+    requestKey?: string,
   ): Promise<
     { readonly status: "created"; readonly voiceComment: VoiceCommentRecord } | VoiceCommentRefusal
   >;
@@ -68,6 +70,8 @@ export type VoiceComments = {
 const SQL = {
   create:
     "SELECT voice_comment_id AS id FROM collaboration.create_voice_comment($1, $2::jsonb, $3::bytea, $4, $5)",
+  createWithKey:
+    "SELECT voice_comment_id AS id FROM collaboration.create_voice_comment_with_key($1, $2::uuid, $3::jsonb, $4::bytea, $5, $6)",
   list: `SELECT voice_comment_id AS id, anchor, media_type AS "mediaType", duration_ms AS "durationMs", bytes, sha256, is_own AS own, created_window AS "createdWindow" FROM collaboration.list_voice_comments($1)`,
   audio:
     'SELECT media_type AS "mediaType", audio, sha256 FROM collaboration.voice_comment_audio($1, $2::uuid)',
@@ -90,7 +94,8 @@ function refusal(thrown: unknown): VoiceCommentRefusal {
   const code = codeOf(thrown);
   if (code === "ZD401") return { status: "unauthenticated" };
   if (code === "ZD403") return { status: "not_found" };
-  if (code === "ZD422") return { status: "invalid" };
+  // Only a request key used for other content is ZD409 here; the route has no 409.
+  if (code === "ZD422" || code === "ZD409") return { status: "invalid" };
   return { status: "unavailable" };
 }
 
@@ -142,15 +147,18 @@ export function createVoiceComments(withActor: WithActor): VoiceComments {
     (await tx.query<Record<string, unknown>>(sql, params)).rows;
 
   return {
-    create: (token, documentId, recording) =>
+    create: (token, documentId, recording, requestKey) =>
       run(token, documentId, async (tx, workId) => {
-        const made = await rowsOf(tx, SQL.create, [
-          workId,
+        const content = [
           JSON.stringify(recording.anchor),
           recording.audio,
           recording.mediaType,
           recording.durationMs,
-        ]);
+        ];
+        const made =
+          requestKey === undefined
+            ? await rowsOf(tx, SQL.create, [workId, ...content])
+            : await rowsOf(tx, SQL.createWithKey, [workId, requestKey, ...content]);
         const id = made[0]?.["id"];
         if (made.length !== 1 || typeof id !== "string") throw new Malformed();
         // Answered as the list gives it: the same row, read in the same transaction.

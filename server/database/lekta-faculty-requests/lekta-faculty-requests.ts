@@ -11,6 +11,8 @@ import type { WithActor } from "../index.ts";
 export type LektaFacultyRequestInput = {
   readonly facultyName: string;
   readonly studyName?: string | null;
+  /** ARH-S9b: one per press of the button; a used key stores nothing more. */
+  readonly requestKey?: string | undefined;
 };
 export type LektaFacultyRequestGroup = {
   readonly facultyName: string;
@@ -36,6 +38,8 @@ export type LektaFacultyRequests = {
 };
 
 const SEND_SQL = "SELECT institution.submit_lekta_faculty_request($1::text, $2::text)";
+const SEND_WITH_KEY_SQL =
+  "SELECT institution.submit_lekta_faculty_request_with_key($1::uuid, $2::text, $3::text)";
 const LIST_SQL = `SELECT faculty_name AS "facultyName", study_name AS "studyName", request_count AS "requestCount",
   to_char(first_requested_on, 'YYYY-MM-DD') AS "firstRequestedOn",
   to_char(last_requested_on, 'YYYY-MM-DD') AS "lastRequestedOn"
@@ -80,7 +84,9 @@ export function createLektaFacultyRequests(withActor: WithActor): LektaFacultyRe
     async send(token, input) {
       try {
         await withActor(token, async (tx) => {
-          await tx.query(SEND_SQL, [input.facultyName, input.studyName ?? null]);
+          const content = [input.facultyName, input.studyName ?? null];
+          if (input.requestKey === undefined) await tx.query(SEND_SQL, content);
+          else await tx.query(SEND_WITH_KEY_SQL, [input.requestKey, ...content]);
         });
         return { status: "sent" };
       } catch (error) {

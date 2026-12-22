@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, type Account, type State, type WorkMilestone } from "./state.ts";
 
@@ -80,6 +81,15 @@ export const MILESTONE_TEMPLATE_HANDLERS: Handlers = {
     if (work === undefined || reader === null) return { error: "not_found" };
     if (reader !== "teacher") return { error: "forbidden" };
     if (body.title.trim() === "") return { error: "invalid_input" };
+    const dueAt = body.dueAt === undefined ? null : new Date(body.dueAt).toISOString();
+    const key = requestKeyOf(state, account.id, "work.milestone-plan.add.post", body.requestKey, [
+      work.documentId,
+      body.title,
+      dueAt,
+      body.submits,
+    ]);
+    if (key.use === "other") return { error: "conflict" };
+    if (key.use === "repeat") return { status: 201, body: planOf(state, work.documentId) };
     if (work.state === "submitted" || (state.milestones.get(work.documentId)?.length ?? 0) >= 100) {
       return { error: "conflict" };
     }
@@ -90,11 +100,12 @@ export const MILESTONE_TEMPLATE_HANDLERS: Handlers = {
         id: randomUUID(),
         title: body.title,
         description: "",
-        dueAt: body.dueAt === undefined ? null : new Date(body.dueAt).toISOString(),
+        dueAt,
         state: "open",
       },
       body.submits,
     );
+    key.remember();
     return { status: 201, body: planOf(state, work.documentId) };
   },
   "work.milestone-plan.apply-template.post": ({ state, account, params, now }) => {

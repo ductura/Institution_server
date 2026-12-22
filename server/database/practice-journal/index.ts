@@ -39,6 +39,8 @@ type SignoffRow = {
 
 const DATE = "'YYYY-MM-DD'";
 const OPEN = "SELECT app.open_practice_placement($1::uuid, $2::text, $3::date, $4::date) AS id";
+const OPEN_WITH_KEY =
+  "SELECT app.open_practice_placement_with_key($1::uuid, $2::uuid, $3::text, $4::date, $5::date) AS id";
 // The columns leave SQL under their camelCase names: snake_case stays in SQL.
 const PLACEMENTS = `SELECT placement_id AS "placementId", mentorship_id AS "mentorshipId",
     organisation_name AS "organisationName", to_char(starts_on, ${DATE}) AS "startsOn",
@@ -67,6 +69,8 @@ const ENTRIES_AND_SIGNOFFS = `SELECT
   ) g) AS signoffs`;
 const ADD_ENTRY =
   "SELECT app.add_practice_entry($1::uuid, $2::date, $3::numeric, $4::text, $5::uuid) AS id";
+const ADD_ENTRY_WITH_KEY =
+  "SELECT app.add_practice_entry_with_key($1::uuid, $2::uuid, $3::date, $4::numeric, $5::text, $6::uuid) AS id";
 const SIGN = `SELECT signoff_id AS "signoffId", entry_count AS "entryCount", entries_sha256 AS "entriesSha256"
   FROM app.sign_practice_entries($1::uuid, $2::date, $3::text)`;
 
@@ -111,16 +115,26 @@ export function createPracticeJournalStore(withActor: WithActor) {
   return {
     openPlacement: (
       token: string,
-      input: { mentorshipId: string; organisationName: string; startsOn: string; endsOn: string },
+      input: {
+        mentorshipId: string;
+        organisationName: string;
+        startsOn: string;
+        endsOn: string;
+        /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+        requestKey?: string | undefined;
+      },
     ) =>
       withActor(token, async (tx) => {
         if (!validateNewPlacement(input).ok) invalidInput();
-        const { rows } = await tx.query<{ id: string }>(OPEN, [
-          input.mentorshipId,
-          input.organisationName,
-          input.startsOn,
-          input.endsOn,
-        ]);
+        const content = [input.organisationName, input.startsOn, input.endsOn];
+        const { rows } =
+          input.requestKey === undefined
+            ? await tx.query<{ id: string }>(OPEN, [input.mentorshipId, ...content])
+            : await tx.query<{ id: string }>(OPEN_WITH_KEY, [
+                input.mentorshipId,
+                input.requestKey,
+                ...content,
+              ]);
         if (rows.length !== 1 || !rows[0]) throw new Error("missing opened placement");
         return { placementId: rows[0].id };
       }),
@@ -149,17 +163,26 @@ export function createPracticeJournalStore(withActor: WithActor) {
     addEntry: (
       token: string,
       placementId: string,
-      input: { date: string; hours: number; text: string; correctsEntryId?: string },
+      input: {
+        date: string;
+        hours: number;
+        text: string;
+        correctsEntryId?: string;
+        /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+        requestKey?: string | undefined;
+      },
     ) =>
       withActor(token, async (tx) => {
         if (!validateNewEntry(input).ok) invalidInput();
-        const { rows } = await tx.query<{ id: string }>(ADD_ENTRY, [
-          placementId,
-          input.date,
-          input.hours,
-          input.text,
-          input.correctsEntryId ?? null,
-        ]);
+        const content = [input.date, input.hours, input.text, input.correctsEntryId ?? null];
+        const { rows } =
+          input.requestKey === undefined
+            ? await tx.query<{ id: string }>(ADD_ENTRY, [placementId, ...content])
+            : await tx.query<{ id: string }>(ADD_ENTRY_WITH_KEY, [
+                placementId,
+                input.requestKey,
+                ...content,
+              ]);
         if (rows.length !== 1 || !rows[0]) throw new Error("missing added entry");
         return { entryId: rows[0].id };
       }),

@@ -65,6 +65,8 @@ function memoryStore() {
   let targets: Lti13ScoreTarget[] = [];
   let claimSlug = "fak-a";
   let claimed: Lti13Claim | null = null;
+  let begun: Awaited<ReturnType<Lti13Store["beginScore"]>> | null = null;
+  const beginArguments: unknown[][] = [];
   const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString("hex");
   const store: Lti13Store = {
     async putAttempt(input) {
@@ -131,7 +133,10 @@ function memoryStore() {
       };
       return { status: "ok", target, jwt: await answer(target) };
     },
-    async beginScore(_token, assignmentId, studentId) {
+    async beginScore(...given) {
+      const [, assignmentId, studentId] = given;
+      beginArguments.push(given.slice(1));
+      if (begun !== null) return begun;
       if (assignmentId !== ASSIGNMENT || studentId !== STUDENT) return { status: "not_found" };
       calls.push(`begin ${targets.map((t) => t.eventId).join(",")} (committed)`);
       return { status: "ok", targets };
@@ -157,6 +162,9 @@ function memoryStore() {
     store,
     records,
     setTargets: (next: Lti13ScoreTarget[]) => (targets = next),
+    /** What the store answers instead of beginning a sending. */
+    setBegun: (next: NonNullable<typeof begun>) => (begun = next),
+    beginArguments,
     setSlug: (slug: string) => (claimSlug = slug),
     claimed: () => claimed,
   };
@@ -606,7 +614,49 @@ describe("the signed-in account", () => {
     expect(calls.filter((c) => c.startsWith("outcome"))).toEqual([`outcome ${EVENT_1} refused`]);
   });
 
+  const KEY = "0b0f4a52-6a51-4c43-9f43-2f6f1f0c9d11";
+
+  it("gives the store the key and everything it is compared with, and sends once", async () => {
+    memory.setTargets([TARGET_1]);
+    expect((await score({ requestKey: KEY })).status).toBe(200);
+    expect((await score({ requestKey: KEY, comment: "Izmišljena napomena" })).status).toBe(200);
+    expect((await score()).status).toBe(200);
+    const content = { requestKey: KEY, scoreGiven: 85, scoreMaximum: 100 };
+    expect(memory.beginArguments).toEqual([
+      [ASSIGNMENT, STUDENT, { ...content, comment: null }],
+      [ASSIGNMENT, STUDENT, { ...content, comment: "Izmišljena napomena" }],
+      [ASSIGNMENT, STUDENT],
+    ]);
+  });
+
   it.each([
+    [
+      "200 when every platform took the score",
+      { status: "repeated", sent: 2, confirmed: true },
+      200,
+    ],
+    ["503 when that is not known", { status: "repeated", sent: 2, confirmed: false }, 503],
+    ["409 with other content", { status: "conflict" }, 409],
+  ] as const)("answers a repeated key and sends nothing: %s", async (_what, begun, status) => {
+    memory.setTargets([TARGET_1, TARGET_2]);
+    memory.setBegun(begun);
+    const answer = await score({ requestKey: KEY });
+    expect(answer.status).toBe(status);
+    if (status === 200) expect(await answer.json()).toEqual({ sent: 2 });
+    expect(calls).toEqual([]);
+  });
+
+  it.each([
+    [
+      "a malformed request key",
+      {
+        studentId: STUDENT,
+        scoreGiven: 8,
+        scoreMaximum: 10,
+        confirmed: true,
+        requestKey: "kljuc",
+      },
+    ],
     ["no confirmation", { studentId: STUDENT, scoreGiven: 8, scoreMaximum: 10 }],
     [
       "a score above the maximum",

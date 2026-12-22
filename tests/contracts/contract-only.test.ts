@@ -398,6 +398,7 @@ const SRV_V19_GRUPA = [
   "student.work-team.post",
   "teacher.work-teams.get",
   "teacher.work-teams.post",
+  "teacher.work-teams-second.post",
   "teacher.work-team-member.post",
   "student.work-team-contribution.get",
   "teacher.work-team-contribution.get",
@@ -1606,7 +1607,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     call: "...createFormatRulesRoutesFor(databases.main)",
-    ids: ["student.assignment-format-rules.get", "student.assignment-format-rules-second.get"],
+    ids: [
+      "student.assignment-format-rules.get",
+      "student.assignment-format-rules-second.get",
+      "student.assignment-format-rules-third.get",
+    ],
     routes: () => createFormatRulesRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -2340,6 +2345,7 @@ describe("routes the entry point mounts itself", () => {
       "student.assignment-template.get",
       "student.assignment-format-rules.get",
       "student.assignment-format-rules-second.get",
+      "student.assignment-format-rules-third.get",
       "student.work-rules.get",
       "student.work-rules.put",
       "work.return-for-revision.post",

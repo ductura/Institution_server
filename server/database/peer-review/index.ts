@@ -93,6 +93,8 @@ const ADD_REVIEW = `SELECT app.add_peer_review_v2($1::uuid, $2::jsonb, $3::text,
 const RECEIVED = `SELECT ${REVIEW_COLUMNS}, moderated, response FROM app.peer_reviews_received_v2($1::uuid)`;
 
 const ADD_SAMPLE = `SELECT app.add_peer_review_calibration_sample($1::uuid, $2::text, $3::text, $4::jsonb) AS "sampleId"`;
+const ADD_SAMPLE_WITH_KEY = `SELECT app.add_peer_review_calibration_sample_with_key(
+  $1::uuid, $2::uuid, $3::text, $4::text, $5::jsonb) AS "sampleId"`;
 const SAMPLES = `SELECT sample_id AS "sampleId", ord, title, body, rubrics, own_levels AS "ownLevels",
   teacher_levels AS "teacherLevels", deviation FROM app.peer_review_calibration_samples($1::uuid)`;
 const RATE_SAMPLE = `SELECT sample_id AS "sampleId", own_levels AS "ownLevels",
@@ -341,7 +343,13 @@ export function createPeerReviewStore(withActor: WithActor) {
     addCalibrationSample: (
       token: string,
       assignmentId: string,
-      input: { title: string; text: string; levels: readonly { key: string; level: number }[] },
+      input: {
+        title: string;
+        text: string;
+        levels: readonly { key: string; level: number }[];
+        /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+        requestKey?: string | undefined;
+      },
     ) =>
       withActor(token, async (tx) => {
         const levels = Object.fromEntries(input.levels.map(({ key, level }) => [key, level]));
@@ -349,12 +357,15 @@ export function createPeerReviewStore(withActor: WithActor) {
         if (Object.keys(levels).length !== input.levels.length) {
           throw Object.assign(new Error("invalid input"), { code: "ZD422" });
         }
-        const { rows } = await tx.query<{ sampleId: string }>(ADD_SAMPLE, [
-          assignmentId,
-          input.title,
-          input.text,
-          JSON.stringify(levels),
-        ]);
+        const content = [input.title, input.text, JSON.stringify(levels)];
+        const { rows } =
+          input.requestKey === undefined
+            ? await tx.query<{ sampleId: string }>(ADD_SAMPLE, [assignmentId, ...content])
+            : await tx.query<{ sampleId: string }>(ADD_SAMPLE_WITH_KEY, [
+                assignmentId,
+                input.requestKey,
+                ...content,
+              ]);
         return { sampleId: one(rows, "sample").sampleId };
       }),
     calibrationOverview: (token: string, assignmentId: string) =>

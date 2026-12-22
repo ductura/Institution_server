@@ -737,3 +737,80 @@ it("does not create a typed suggestion after a concurrent revision change", asyn
   expect(query.mock.calls[1]?.[1]).toEqual([INPUT.documentId, 2, false, HASH]);
   expect(query).toHaveBeenCalledTimes(2);
 });
+
+/** The key as a client may write it; the database gets it in lowercase. */
+const REQUEST_KEY = "6A5B4C3D-2E1F-4A0B-9C8D-7E6F5A4B3C99";
+const STORED_KEY = REQUEST_KEY.toLowerCase();
+const TAKE_KEY =
+  "SELECT outcome_id AS id FROM collaboration.take_work_request_key($1, $2, $3::uuid, $4::jsonb)";
+const RECORD_KEY = "SELECT collaboration.record_work_request_key($1, $2, $3::uuid, $4::uuid)";
+
+const KEYED = { ...INPUT, revision: 3, requestKey: REQUEST_KEY };
+const answerRow = (value: Record<string, unknown>) =>
+  query.mockResolvedValueOnce({ rows: [value], rowCount: 1 });
+
+it("a new key is taken before the comment and its outcome recorded after it (ARH-S9b)", async () => {
+  answerRow({ id: null });
+  answerRow({ outcome: "state", hash: HASH, body: SNAPSHOT });
+  answerRow({ id: ID });
+  answerRow({});
+  const result = await post("create", KEYED);
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual({ id: ID });
+  // One transaction for all four: a failure takes the key back with the comment.
+  expect(actor.mock.calls).toEqual([[TEACHER]]);
+  const action = "collaboration.comments.create";
+  expect(query.mock.calls).toEqual([
+    [TAKE_KEY, [action, INPUT.documentId, STORED_KEY, expect.any(String)]],
+    [expect.stringContaining("collaboration.read_live_state("), [INPUT.documentId]],
+    [
+      expect.stringContaining("collaboration.create_revision_comment("),
+      [INPUT.documentId, INPUT.body, JSON.stringify(INPUT.anchor), 3],
+    ],
+    [RECORD_KEY, [action, INPUT.documentId, STORED_KEY, ID]],
+  ]);
+  expect(JSON.parse(query.mock.calls[0]![1]![3] as string)).toEqual({ ...INPUT, revision: 3 });
+});
+
+it("a repeated create answers the first comment without writing (ARH-S9b)", async () => {
+  answerRow({ id: ID });
+  const result = await post("create", KEYED);
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual({ id: ID });
+  expect(query.mock.calls.map(([sql]) => sql)).toEqual([TAKE_KEY]);
+});
+
+it("an anchor that no longer stands is refused and its key not recorded (ARH-S9b)", async () => {
+  answerRow({ id: null });
+  answerRow({ outcome: "state", hash: HASH, body: SNAPSHOT });
+  const moved = { ...KEYED, anchor: { ...INPUT.anchor, quote: "odsjeci" } };
+  expect((await post("create", moved)).status).toBe(409);
+  expect(query).toHaveBeenCalledTimes(2);
+});
+
+it("a reply with a key goes to the function that answers a repeat (ARH-S9b)", async () => {
+  answerRow({ id: ID });
+  const result = await post("reply", { threadId: ID, body: "Odgovor.", requestKey: REQUEST_KEY });
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual({ id: ID });
+  expect(query.mock.calls).toEqual([
+    [
+      "SELECT collaboration.reply_comment_with_key($1, $2::uuid, $3) AS id",
+      [ID, STORED_KEY, "Odgovor."],
+    ],
+  ]);
+});
+
+it.each([
+  ["create", KEYED],
+  ["reply", { threadId: ID, body: "Odgovor.", requestKey: REQUEST_KEY }],
+])(
+  "%s: the key with other content is 409, a bad key 422 unread (ARH-S9b)",
+  async (action, body) => {
+    query.mockRejectedValueOnce(Object.assign(new Error("ZD409"), { code: "ZD409" }));
+    expect((await post(action, body)).status).toBe(409);
+    query.mockReset();
+    expect((await post(action, { ...body, requestKey: "nije-uuid" })).status).toBe(422);
+    expect(query).not.toHaveBeenCalled();
+  },
+);

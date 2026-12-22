@@ -20,6 +20,8 @@ const SLOT_DETAILS_SQL = `SELECT id, starts_at, proposed_at, state, topic, close
   FROM institution.consultation_slot_details($1)`;
 const REQUEST_SQL = `SELECT institution.request_consultation_slot_detail(
   $1, $2::timestamptz, $3::text, $4::text, $5::integer, $6::integer) AS id`;
+const REQUEST_WITH_KEY_SQL = `SELECT institution.request_consultation_slot_with_key(
+  $1, $7::uuid, $2::timestamptz, $3::text, $4::text, $5::integer, $6::integer) AS id`;
 const CLOSE_SQL =
   "SELECT institution.close_consultation_slot($1, $2::uuid, $3::text, $4::text) AS id";
 // SRV-ED-1 (NAST-5): each task with its kind and deadline, null when it has none,
@@ -32,6 +34,8 @@ const TASKS_SQL = `SELECT t.id, t.record_id, t.task_position, t.body, t.done, t.
   ORDER BY t.n`;
 const ADD_TASK_SQL =
   "SELECT collaboration.add_consultation_task_v2($1, $2::uuid, $3::text, $4::text, $5::date) AS id";
+const ADD_TASK_WITH_KEY_SQL =
+  "SELECT collaboration.add_consultation_task_with_key($1, $6::uuid, $2::uuid, $3::text, $4::text, $5::date) AS id";
 const MARK_TASK_SQL =
   "SELECT collaboration.mark_consultation_task($1, $2::uuid, $3::boolean) AS id";
 
@@ -235,16 +239,21 @@ export function createMentorshipConsultationStore(withActor: WithActor) {
       startsAt: string,
       topic: string | null,
       preparation: SlotPreparation | null,
+      requestKey?: string,
     ) =>
       withWork(withActor, token, documentId, async (tx, work) => {
-        const id = await idOf(tx, REQUEST_SQL, [
+        const values = [
           work.id,
           startsAt,
           topic,
           preparation?.text ?? null,
           preparation?.changedParagraphs ?? null,
           preparation?.resolvedComments ?? null,
-        ]);
+        ];
+        const id =
+          requestKey === undefined
+            ? await idOf(tx, REQUEST_SQL, values)
+            : await idOf(tx, REQUEST_WITH_KEY_SQL, [...values, requestKey]);
         return slot(tx, work.id, id);
       }),
     close: (
@@ -270,19 +279,18 @@ export function createMentorshipConsultationStore(withActor: WithActor) {
       recordId: string,
       body: string,
       detail: ConsultationTaskDetail = { kind: null, dueOn: null },
+      requestKey?: string,
     ) =>
       withWork(withActor, token, documentId, async (tx, work) => {
         // A day that does not exist is the same invalid input as one out of range.
         if (detail.dueOn !== null && !isDay(detail.dueOn)) {
           throw Object.assign(new Error("invalid input"), { code: "ZD422" });
         }
-        const id = await idOf(tx, ADD_TASK_SQL, [
-          work.id,
-          recordId,
-          body,
-          detail.kind,
-          detail.dueOn,
-        ]);
+        const values = [work.id, recordId, body, detail.kind, detail.dueOn];
+        const id =
+          requestKey === undefined
+            ? await idOf(tx, ADD_TASK_SQL, values)
+            : await idOf(tx, ADD_TASK_WITH_KEY_SQL, [...values, requestKey]);
         return task(tx, work.id, id);
       }),
     markTask: (token: string, documentId: string, taskId: string, done: boolean) =>

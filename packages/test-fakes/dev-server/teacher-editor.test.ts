@@ -165,8 +165,17 @@ describe("teacher editor state on the dev fake server", () => {
         })
       ).status,
     ).toBe(201);
-    expect((await step(studentWrite, { kind: "response", state: "kept" })).status).toBe(201);
+    // ARH-S9b: the response sent again with its key is the first one, not a new one after the return.
+    const keyed = {
+      kind: "response",
+      state: "kept",
+      requestKey: "0f0f0f0f-0000-4000-8000-0000000000ab",
+    };
+    const kept = await step(studentWrite, keyed);
+    expect(kept).toMatchObject({ status: 201, json: { seq: 3 } });
     expect((await step(teacherWrite, { kind: "decision", state: "accepted" })).status).toBe(201);
+    expect(await step(studentWrite, keyed)).toMatchObject({ status: 201, json: kept.json });
+    expect((await step(studentWrite, { ...keyed, state: "revised" })).status).toBe(409);
     expect((await step(studentWrite, { kind: "response", state: "revised" })).status).toBe(409);
 
     const listed = await send(state, PLANS, { headers: student });

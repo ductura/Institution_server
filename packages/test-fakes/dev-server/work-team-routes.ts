@@ -8,6 +8,7 @@
 import { randomUUID } from "node:crypto";
 
 import type { Operations } from "../../contracts/index.ts";
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { teachesCourse, type Account, type Course, type State } from "./state.ts";
 
@@ -278,6 +279,23 @@ export const WORK_TEAM_HANDLERS: Handlers = {
     if (!settingOf(state, id).enabled) return { error: "conflict" };
     const teamId = teamIdAt(recordsOf(state).teams.length + 1);
     recordsOf(state).teams.push({ teamId, assignmentId: id, memberIds: [] });
+    return { status: 201, body: { teamId } };
+  },
+  // The repeat comes before the setting: it creates nothing, so teams turned off do not stop it.
+  "teacher.work-teams-second.post": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    const course = courseOf(state, params.assignmentId);
+    if (course === undefined || !teachesCourse(course, account)) return { error: "not_found" };
+    const id = params.assignmentId.toLowerCase();
+    const key = requestKeyOf(state, account.id, "teacher.work-teams-second.post", body.requestKey, [
+      id,
+    ]);
+    if (key.use === "other") return { error: "conflict" };
+    if (key.outcomeId !== null) return { status: 201, body: { teamId: key.outcomeId } };
+    if (!settingOf(state, id).enabled) return { error: "conflict" };
+    const teamId = teamIdAt(recordsOf(state).teams.length + 1);
+    recordsOf(state).teams.push({ teamId, assignmentId: id, memberIds: [] });
+    key.remember(teamId);
     return { status: 201, body: { teamId } };
   },
   "teacher.work-team-member.post": ({ state, account, params, body }) => {

@@ -245,3 +245,22 @@ it("maps a refusal of the template to 409", async () => {
   const { send } = await serve(() => failure("ZD409"));
   expect((await send("/works/doc%3Aa/milestone-plan/apply-template", "POST")).status).toBe(409);
 });
+
+it("ARH-S9b: passes the request key lower-cased; other content under it is 409", async () => {
+  const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+  const body = { title: "Nacrt", dueAt: "2026-12-30T10:00:00Z", submits: "topic_text" };
+  const path = "/works/doc%3Aa/milestone-plan/milestones";
+  const { send, query } = await serve(() => failure("ZD409"));
+  const refused = await send(path, "POST", { ...body, requestKey: KEY });
+  expect(refused.status).toBe(409);
+  expect(query.mock.calls[0]![0]).toContain("app.add_work_milestone_with_key(");
+  expect(query.mock.calls[0]![1]).toEqual([
+    "doc:a",
+    KEY.toLowerCase(),
+    "Nacrt",
+    "2026-12-30T10:00:00Z",
+    "topic_text",
+  ]);
+  expect((await send(path, "POST", { ...body, requestKey: "nije-uuid" })).status).toBe(422);
+  expect(query).toHaveBeenCalledTimes(1);
+});

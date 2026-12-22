@@ -10,6 +10,7 @@ import { createRevisionPoint, isPointName, POINT_NAME_LIMIT } from "./index.ts";
 const TOKEN = "izmisljeni-token-studenta-00000000000000001";
 const DOCUMENT = "izmisljeni-rad-0001";
 const NAME = "Prije preslagivanja Analize";
+const KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
 const coded = (code: string) => Object.assign(new Error("izmišljeno"), { code });
 
 function fake(answer: unknown[] | Error) {
@@ -42,6 +43,18 @@ describe("createRevisionPoint", () => {
     ]);
   });
 
+  it("ARH-S9b: with a request key asks the function with the key", async () => {
+    const { record, seen } = fake([{ outcome: "saved", revision: "3" }]);
+    expect(await record(TOKEN, DOCUMENT, NAME, KEY)).toMatchObject({ outcome: "saved" });
+    expect(seen).toEqual([
+      {
+        token: TOKEN,
+        sql: "SELECT outcome, revision::text AS revision FROM app.record_revision_point_with_key($1, $2::uuid, $3)",
+        values: [DOCUMENT, KEY, NAME],
+      },
+    ]);
+  });
+
   it("answers already_saved with the revision it names", async () => {
     expect(
       await fake([{ outcome: "already_saved", revision: "9007199254740991" }]).record(
@@ -69,6 +82,7 @@ describe("createRevisionPoint", () => {
   it.each([
     ["no session", "ZD401", "unauthenticated"],
     ["a malformed name", "ZD422", "invalid"],
+    ["a request key with another name", "ZD409", "invalid"],
   ])("maps %s to %s", async (_name, code, status) => {
     expect(await fake(coded(code)).record(TOKEN, DOCUMENT, NAME)).toEqual({ status });
   });

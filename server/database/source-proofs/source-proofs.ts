@@ -22,6 +22,8 @@ export type SourceProofInput = {
   readonly page: string;
   readonly note: string | null;
   readonly image: Uint8Array;
+  /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+  readonly requestKey?: string | undefined;
 };
 
 type Refusal = { readonly status: "unauthorized" | "not_found" };
@@ -42,6 +44,9 @@ const FIELDS = "id, page, note";
 const LIST_SQL = `SELECT ${FIELDS} FROM institution.source_proofs($1::uuid, $2::uuid, NULL)`;
 const ADD_SQL = `SELECT ${FIELDS}
   FROM institution.add_source_proof($1::uuid, $2::uuid, $3::text, $4::text, $5::bytea)`;
+const ADD_WITH_KEY_SQL = `SELECT ${FIELDS}
+  FROM institution.add_source_proof_with_key(
+    $1::uuid, $2::uuid, $3::uuid, $4::text, $5::text, $6::bytea)`;
 const IMAGE_SQL =
   "SELECT image, sha256 FROM institution.read_source_proof_image($1::uuid, $2::uuid, $3::uuid, NULL)";
 
@@ -134,24 +139,28 @@ export function createSourceProofs(withActor: WithActor) {
     },
     /** The student of the work attaches a proof to a source of the own work. */
     async add(token: string, input: SourceProofInput): Promise<SourceProofAdd> {
-      const { assignmentId, sourceId, page, note, image } = input;
+      const { assignmentId, sourceId, page, note, image, requestKey } = input;
       if (!isId(assignmentId) || !isId(sourceId)) return { status: "not_found" };
       if (
         !isSourceProofText(page, SOURCE_PROOF_PAGE_MAX, false) ||
         (note !== null && !isSourceProofText(note, SOURCE_PROOF_NOTE_MAX, true)) ||
-        !isSourceProofJpeg(image)
+        !isSourceProofJpeg(image) ||
+        (requestKey !== undefined && !isId(requestKey))
       ) {
         return { status: "invalid_input" };
       }
       try {
         return await withActor(token, async (tx) => {
-          const { rows } = await tx.query<ProofRow>(ADD_SQL, [
-            assignmentId,
+          const proof = [
             sourceId,
             page,
             note,
             Buffer.from(image.buffer, image.byteOffset, image.byteLength),
-          ]);
+          ];
+          const { rows } =
+            requestKey === undefined
+              ? await tx.query<ProofRow>(ADD_SQL, [assignmentId, ...proof])
+              : await tx.query<ProofRow>(ADD_WITH_KEY_SQL, [assignmentId, requestKey, ...proof]);
           const row = rows[0];
           // Confirmed inside the transaction, so a result that is not the
           // saved proof rolls the write back.
@@ -160,7 +169,9 @@ export function createSourceProofs(withActor: WithActor) {
           return { status: "added", proof: proofOf(row) };
         });
       } catch (error) {
-        if (codeOf(error) === "ZD422") return { status: "invalid_input" };
+        const code = codeOf(error);
+        // ZD409 is only the request key with other content; the route declares no 409.
+        if (code === "ZD422" || code === "ZD409") return { status: "invalid_input" };
         return rethrowUnlessRefusal(error);
       }
     },

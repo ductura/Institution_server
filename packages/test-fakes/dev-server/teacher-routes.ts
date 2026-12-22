@@ -520,6 +520,12 @@ function saveWorkingCriterion(
   };
 }
 
+function workCitationStyle(state: State, account: Account | null, documentId: string) {
+  if (account === null) return { error: "unauthorized" as const };
+  if (!taughtWork(state, account, documentId)) return { error: "not_found" as const };
+  return { status: 200 as const, body: { citationStyle: "fpzg" as const } };
+}
+
 export const TEACHER_HANDLERS: Handlers = {
   "course.aggregate.get": ({ state, account, params, header }) => {
     const site = header("sec-fetch-site");
@@ -773,13 +779,12 @@ export const TEACHER_HANDLERS: Handlers = {
     else all.set(key, next);
     return { status: 200, body: readingProgressBody(next) };
   },
-  // SRV-2003: one work by its document id and its neighbours in the assignment, among the works the caller may read.
   // ARH-E5: the invented institution keeps the catalogue's default style.
-  "teacher.work-citation-style.get": ({ state, account, params }) => {
-    if (account === null) return { error: "unauthorized" };
-    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
-    return { status: 200, body: { citationStyle: "fpzg" } };
-  },
+  "teacher.work-citation-style.get": ({ state, account, params }) =>
+    workCitationStyle(state, account, params.documentId),
+  "teacher.work-citation-style-second.get": ({ state, account, params }) =>
+    workCitationStyle(state, account, params.documentId),
+  // SRV-2003: one work by its document id and its neighbours in the assignment, among the works the caller may read.
   "teacher.work.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };

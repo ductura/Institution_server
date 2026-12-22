@@ -39,6 +39,20 @@ it("passes the exact command to the write RPC and returns only a confirmation", 
   );
 });
 
+it("sends the request key beside the command, not in it", async () => {
+  const command = { op: "open", kind: "rubric", nodeId: "p1", topic: "Jasnoća" };
+  const requestKey = "0f0e0d0c-0b0a-4000-8000-0000000000aa";
+  const { store, query } = fixture([{ saved: true }]);
+  expect(await store.write("session", "work", { ...command, requestKey })).toEqual({
+    status: "ok",
+    body: { saved: true },
+  });
+  expect(query).toHaveBeenCalledExactlyOnceWith(
+    expect.stringContaining("write_studio_assessment_with_key($1, $2, $3)"),
+    ["work", JSON.stringify(command), requestKey],
+  );
+});
+
 it("fails closed on missing, duplicate or unreadable results", async () => {
   for (const rows of [
     [],

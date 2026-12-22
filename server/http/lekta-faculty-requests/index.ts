@@ -34,7 +34,8 @@ function unavailable(response: ServerResponse, route: string, error: unknown): v
   sendProblem(response, 503, "unavailable");
 }
 
-type Body = { ok: true; input: LektaFacultyRequestInput } | { ok: false };
+type KeyedInput = LektaFacultyRequestInput & { readonly requestKey?: string | undefined };
+type Body = { ok: true; input: KeyedInput } | { ok: false };
 
 /** The JSON body of a request, checked against the contract; refused if not. */
 async function inputOf(request: IncomingMessage, response: ServerResponse): Promise<Body> {
@@ -61,7 +62,8 @@ async function inputOf(request: IncomingMessage, response: ServerResponse): Prom
     sendProblem(response, 422, "invalid_input");
     return { ok: false };
   }
-  return { ok: true, input: json.value as LektaFacultyRequestInput };
+  const input = json.value as KeyedInput;
+  return { ok: true, input: { ...input, requestKey: input.requestKey?.toLowerCase() } };
 }
 
 export function createLektaFacultyRequestRoutesFor({

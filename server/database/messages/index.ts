@@ -106,6 +106,8 @@ export type ConversationDraft = {
   readonly body: string;
   /** What it is about; every member must have a relation to it. */
   readonly context?: ConversationContext | null;
+  /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+  readonly requestKey?: string;
 };
 
 export type MessagesRefusal = {
@@ -139,8 +141,13 @@ export type MessagesPort = {
   ): Promise<ConversationMessagesResult>;
   /** Starts a conversation (or reuses the direct one of the pair) with the first message. */
   start(token: string, draft: ConversationDraft): Promise<ConversationStartResult>;
-  /** A member writes a message. */
-  post(token: string, conversationId: string, body: string): Promise<ConversationMessagePostResult>;
+  /** A member writes a message; requestKey as in ConversationDraft. */
+  post(
+    token: string,
+    conversationId: string,
+    body: string,
+    requestKey?: string,
+  ): Promise<ConversationMessagePostResult>;
   /** A member has read the conversation up to its newest message. */
   markRead(token: string, conversationId: string): Promise<ConversationReadResult>;
   /** A member mutes the conversation for themselves (null unmutes it). */
@@ -167,6 +174,11 @@ const MESSAGES_SQL = `SELECT id, sender_id AS "senderId", body, created_at AS "c
 const START_SQL = `SELECT conversation_id AS "conversationId", message_id AS "messageId"
   FROM institution.start_conversation($1::uuid[], $2::text, $3::text, $4::uuid, $5::text)`;
 const POST_SQL = "SELECT institution.post_conversation_message($1::uuid, $2::text) AS id";
+const START_WITH_KEY_SQL = `SELECT conversation_id AS "conversationId", message_id AS "messageId"
+  FROM institution.start_conversation_with_key(
+    $1::uuid, $2::uuid[], $3::text, $4::text, $5::uuid, $6::text)`;
+const POST_WITH_KEY_SQL =
+  "SELECT institution.post_conversation_message_with_key($1::uuid, $2::uuid, $3::text) AS id";
 const READ_SQL = "SELECT institution.read_conversation($1::uuid)";
 const SETTINGS_SQL = `SELECT conversation_id AS "conversationId", muted, muted_until AS "mutedUntil",
   archived FROM institution.my_conversation_settings($1::uuid[])`;
@@ -194,7 +206,8 @@ function refusalOf(error: unknown, writing: boolean): MessagesRefusal | undefine
   const code = (error as { code?: unknown } | null)?.code;
   if (code === "ZD401") return { status: "unauthorized" };
   if (code === "ZD403" || code === "ZD404") return { status: "not_found" };
-  if (code === "ZD422") return { status: "invalid_input" };
+  // ZD409 is only the request key with other content; the routes declare no 409.
+  if (code === "ZD422" || code === "ZD409") return { status: "invalid_input" };
   if (code === "ZD429") return { status: "too_many_attempts" };
   if (writing && typeof code === "string" && INPUT_REFUSALS.has(code)) {
     return { status: "invalid_input" };
@@ -468,13 +481,17 @@ export function createMessagesPort(withActor: WithActor): MessagesPort {
         tx: Tx,
         workId: string | null,
       ): Promise<ConversationStartResult> => {
-        const { rows } = await tx.query<Row>(START_SQL, [
+        const content = [
           draft.participantIds,
           draft.title,
           draft.body,
           context?.kind === "course" ? context.courseId : null,
           workId,
-        ]);
+        ];
+        const { rows } =
+          draft.requestKey === undefined
+            ? await tx.query<Row>(START_SQL, content)
+            : await tx.query<Row>(START_WITH_KEY_SQL, [draft.requestKey, ...content]);
         const row = rows.length === 1 ? rows[0] : undefined;
         if (row === undefined) throw invalid();
         const conversationId = idOf(row.conversationId);
@@ -494,11 +511,14 @@ export function createMessagesPort(withActor: WithActor): MessagesPort {
           : withActor(token, (tx) => startAbout(tx, null)),
       );
     },
-    async post(token, conversationId, body) {
+    async post(token, conversationId, body, requestKey) {
       if (!LOWER_UUID.test(conversationId)) return { status: "not_found" };
       return guarded(true, () =>
         withActor(token, async (tx) => {
-          const { rows } = await tx.query<Row>(POST_SQL, [conversationId, body]);
+          const { rows } =
+            requestKey === undefined
+              ? await tx.query<Row>(POST_SQL, [conversationId, body])
+              : await tx.query<Row>(POST_WITH_KEY_SQL, [conversationId, requestKey, body]);
           const id = idOf(rows.length === 1 ? rows[0]?.id : undefined);
           // Read back by id, as start does: newer messages of others may come first.
           const message = await findMessage(tx, conversationId, id);

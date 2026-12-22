@@ -339,6 +339,7 @@ export const WORK_IDENTITY = {
     "teacher.two-mentors.post",
     "teacher.version-reading-progress.get",
     "teacher.version-reading-progress.put",
+    "teacher.work-citation-style-second.get",
     "teacher.work-citation-style.get",
     "teacher.work-conclusion-draft.get",
     "teacher.work-conclusion-draft.put",

@@ -22,6 +22,7 @@ import {
 import type { Operations } from "../../contracts/index.ts";
 
 import type { Handlers } from "./server.ts";
+import { requestKeyOf } from "./request-key.ts";
 import { readerOf, type State, type Work } from "./state.ts";
 
 /** The reader builds only text blocks; the contract names that narrower shape. */
@@ -94,6 +95,14 @@ export function registerFakeImport(
     confirmedAt: null,
     eventId: null,
   });
+}
+
+/** ARH-S9b: what the first request under a request key stored, for its repeat. */
+export function fakeImportOf(
+  state: State,
+  importId: string,
+): { readonly preparedAt: number; readonly baseRevision: number } | undefined {
+  return importsOf(state).get(importId);
 }
 
 /** How many imports a fake state holds (the next one is this plus one). */
@@ -207,7 +216,16 @@ export const IMPORT_HANDLERS: Handlers = {
     const bytes = Buffer.from(body.fileBase64, "base64");
     if (bytes.toString("base64") !== body.fileBase64) return { error: "invalid_input" };
     if (bytes.length > MAX_IMPORT_RAW_BYTES) return { error: "body_too_large" };
-    const ids = fakeImportIds(importsOf(state).size + 1);
+    const content = [work.documentId, body.fileBase64, body.fileName];
+    const key = requestKeyOf(state, account.id, "work.imports.post", body.requestKey, content);
+    if (key.use === "other") return { error: "invalid_input" };
+    // A repeat answers with the import already stored: its ids, revision and time.
+    const stored = key.outcomeId === null ? undefined : importsOf(state).get(key.outcomeId);
+    const n =
+      stored === undefined
+        ? importsOf(state).size + 1
+        : Number.parseInt(key.outcomeId!.slice(-12), 16);
+    const ids = fakeImportIds(n);
     const prepared = prepareDocxImport({
       bytes: new Uint8Array(bytes),
       documentId: work.documentId,
@@ -220,7 +238,7 @@ export const IMPORT_HANDLERS: Handlers = {
       return { error: prepared.code === "MANIFEST_INVALID" ? "invalid_input" : "invalid_document" };
     }
     const { preview } = prepared;
-    importsOf(state).set(preview.importId, {
+    const row: Prepared = stored ?? {
       documentId: work.documentId,
       importKind: "file-upload",
       manifestSha256: preview.manifestSha256,
@@ -230,7 +248,9 @@ export const IMPORT_HANDLERS: Handlers = {
       fileName: preview.fileName,
       confirmedAt: null,
       eventId: null,
-    });
+    };
+    importsOf(state).set(preview.importId, row);
+    key.remember(preview.importId);
     return {
       status: 201,
       body: {
@@ -243,8 +263,8 @@ export const IMPORT_HANDLERS: Handlers = {
         traces: [...preview.traces],
         rawByteLength: preview.rawByteLength,
         fileName: preview.fileName,
-        baseRevision: work.revision,
-        expiresAt: new Date(now.getTime() + IMPORT_PENDING_LIFETIME_MS).toISOString(),
+        baseRevision: row.baseRevision,
+        expiresAt: new Date(row.preparedAt + IMPORT_PENDING_LIFETIME_MS).toISOString(),
       },
     };
   },

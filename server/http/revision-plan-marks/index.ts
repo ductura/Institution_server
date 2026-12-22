@@ -139,17 +139,25 @@ export function createRevisionPlanMarksRoutes(withActor: WithActor): Route[] {
         if (body === null) return;
         const documentId = workOf(params?.documentId);
         if (documentId === null) return sendProblem(response, 404, "not_found");
-        const { revision, items } = body as { revision: number; items: MarkedItemInput[] };
+        const { revision, items, requestKey } = body as {
+          revision: number;
+          items: MarkedItemInput[];
+          requestKey?: string;
+        };
         if (!items.every((item) => isCleanText(item.text)) || !requestsDistinct(items)) {
           return sendProblem(response, 422, "invalid_input");
         }
         try {
           const answer = await withWork(withActor, token, documentId, (tx, { id }) =>
-            createMarkedPlan(tx, id, revision, items),
+            createMarkedPlan(tx, id, revision, items, requestKey?.toLowerCase()),
           );
           if (answer.status !== "ok") return unexpected(response, markedRevisionPlansPost.id);
           sendJson(response, 201, answer.plan);
         } catch (error) {
+          // Only a request key used for other content conflicts here; the route has no 409.
+          if (refusalOf(error)?.status === "conflict") {
+            return sendProblem(response, 422, "invalid_input");
+          }
           return failed(response, markedRevisionPlansPost.id, error);
         }
         active(token);

@@ -126,7 +126,7 @@ export function createThesisRoutesFor(main: { withActor: WithActor }): Route[] {
       case "institution.thesis-forms.post":
         if (!Value.Check(ThesisFormInput, json)) return null;
         if (new Set(json.workTypes).size !== json.workTypes.length) return null;
-        return store.publishForm(token, json);
+        return store.publishForm(token, { ...json, requestKey: json.requestKey?.toLowerCase() });
       case "institution.thesis-settings.get":
         return store.setting(token);
       case "institution.thesis-settings.put":

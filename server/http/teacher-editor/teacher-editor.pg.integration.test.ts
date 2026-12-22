@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
@@ -255,7 +256,9 @@ it("keeps comment usage, revision plans with their steps and task details along 
       expect(
         (await call("A", "POST", steps(item1), { kind: "decision", state: "accepted" })).status,
       ).toBe(409);
-      const three = await call("D", "POST", steps(item1), { kind: "response", state: "kept" });
+      // ARH-S9b: the key answers with the step it wrote, also once the teacher has decided.
+      const keyed = { kind: "response", state: "kept", requestKey: randomUUID() };
+      const three = await call("D", "POST", steps(item1), keyed);
       expect(three).toMatchObject({
         status: 201,
         body: { seq: 3, kind: "response", state: "kept", text: null },
@@ -265,6 +268,14 @@ it("keeps comment usage, revision plans with their steps and task details along 
         status: 201,
         body: { seq: 4, kind: "decision", state: "accepted", text: null },
       });
+      expect(await call("D", "POST", steps(item1), keyed)).toMatchObject({
+        status: 201,
+        body: three.body,
+      });
+      expect((await call("D", "POST", steps(item1), { ...keyed, text: "Drugo." })).status).toBe(
+        409,
+      );
+      expect((await call("A", "POST", steps(item1), keyed)).status).toBe(404);
       // After an acceptance nothing follows.
       expect((await call("D", "POST", steps(item1), response)).status).toBe(409);
       expect((await call("A", "POST", steps(item1), returned)).status).toBe(409);

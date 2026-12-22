@@ -45,7 +45,14 @@ import {
   type WithActor,
 } from "../../database/index.ts";
 import { blocksOf, diffBlocks, MAX_COMPARE_BLOCKS } from "../../evidence/index.ts";
-import { importFormatOf, readDocx, readFileFacts, readOdt } from "../../import/index.ts";
+import {
+  importFormatOf,
+  readDocx,
+  readFileFacts,
+  readOdt,
+  requestIds,
+  seededUuid,
+} from "../../import/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
@@ -185,11 +192,13 @@ export type ReadVersion =
   | { ok: false; tooLarge: boolean };
 
 /** The existing readers, chosen by content: a DOCX or an ODT into document v2 (also the cloud import's). */
-export function readVersion(bytes: Uint8Array): ReadVersion {
+export function readVersion(bytes: Uint8Array, uuid?: () => string): ReadVersion {
   const format = importFormatOf(bytes);
   if (format !== "docx" && format !== "odt") return { ok: false, tooLarge: false };
   const read =
-    format === "docx" ? readDocx(bytes, IMPORT_READ_LIMITS) : readOdt(bytes, IMPORT_READ_LIMITS);
+    format === "docx"
+      ? readDocx(bytes, IMPORT_READ_LIMITS, uuid)
+      : readOdt(bytes, IMPORT_READ_LIMITS, uuid);
   if (!read.ok) return { ok: false, tooLarge: read.code === "FILE_TOO_LARGE" };
   return { ok: true, format, content: read.content, canonical: read.contentCanonical };
 }
@@ -197,6 +206,7 @@ export function readVersion(bytes: Uint8Array): ReadVersion {
 /**
  * Keeps the facts the file states, only while the institution's switch is on (the database
  * decides, C-12/C-13: no fact is read otherwise). Never throws and never fails the upload.
+ * ARH-S9b: a repeated request finds the facts already kept; that conflict is no failure.
  */
 async function keepFileFacts(
   fileFacts: MilestoneFileFacts,
@@ -206,12 +216,14 @@ async function keepFileFacts(
   bytes: Uint8Array,
   format: "docx" | "odt",
   requestId: string,
+  replayed: boolean,
 ): Promise<void> {
   try {
     const enabled = await fileFacts.enabled(token, documentId);
     if (enabled.status !== "enabled" || !enabled.enabled) return;
     const facts = readFileFacts(bytes, format, IMPORT_READ_LIMITS);
     const kept = await fileFacts.record(token, documentId, versionId, facts);
+    if (replayed && kept.status === "conflict") return;
     if (kept.status !== "recorded" && kept.status !== "off") {
       reportServerError("route", new Error("file facts not kept"), requestId, POST.id);
     }
@@ -232,13 +244,19 @@ export function createMilestoneVersionPostRoute(
       if (!target) return;
       const body = await bodyOf(request, response, POST);
       if (!body.ok) return;
-      const { fileBase64 } = body.value as { fileBase64: string };
+      const { fileBase64, requestKey } = body.value as { fileBase64: string; requestKey?: string };
       const bytes = Buffer.from(fileBase64, "base64");
       // Standard Base64 only: the bytes must give back exactly the text sent.
       if (bytes.toString("base64") !== fileBase64)
         return sendProblem(response, 422, "invalid_input");
       if (bytes.length > MAX_IMPORT_RAW_BYTES) return sendProblem(response, 413, "body_too_large");
       const { token, documentId, milestoneId } = target;
+      // ARH-S9b: under a request key the version and its nodes get ids read from the key, so the
+      // file read again gives the content the first request stored.
+      const ids =
+        requestKey === undefined
+          ? undefined
+          : requestIds([POST.id, documentId, milestoneId], requestKey.toLowerCase());
       try {
         // Only the student owner passes the gate's scope (ZD403 otherwise), so another's work
         // costs no read of the file. Whether the assignment allows an import into the editor
@@ -248,13 +266,13 @@ export function createMilestoneVersionPostRoute(
           return refusalOf(response, gate, "not_found");
         }
         const view = new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-        const read = readVersion(view);
+        const read = readVersion(view, ids && seededUuid(ids.idSeed));
         if (!read.ok) {
           return read.tooLarge
             ? sendProblem(response, 413, "body_too_large")
             : sendProblem(response, 422, "invalid_document");
         }
-        const versionId = randomUUID();
+        const versionId = ids?.id ?? randomUUID();
         const contentSha256 = sha256Hex(read.canonical);
         const stored = await versions.prepare(token, {
           documentId,
@@ -264,6 +282,7 @@ export function createMilestoneVersionPostRoute(
           rawByteLength: bytes.length,
           content: read.canonical,
           contentSha256,
+          once: ids !== undefined,
         });
         if (stored.status === "not_allowed") {
           return sendProblem(response, 403, "import_not_allowed");
@@ -278,6 +297,7 @@ export function createMilestoneVersionPostRoute(
             view,
             read.format,
             requestIdOf(response),
+            stored.replayed === true,
           );
         }
         return sendChecked(response, POST, 201, {

@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { characters, closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-V18-UPITNIK-ISPUNJAVANJE (Ductus#2055 / Ductus#2058; val 18, docs/nalazi/
@@ -70,7 +71,9 @@ const Answer = closed({
     Type.Array(Type.String({ minLength: 1, maxLength: 40 }), { minItems: 1, maxItems: 20 }),
   ]),
 });
-const Answers = closed({ answers: Type.Array(Answer, { minItems: 1, maxItems: 40 }) });
+const AnswerList = Type.Array(Answer, { minItems: 1, maxItems: 40 });
+const Answers = closed({ answers: AnswerList });
+const ManualAnswers = closed({ answers: AnswerList, requestKey: RequestKeyWithConflict });
 
 // 40 answers of up to 2000 characters, escaped, with room for the keys.
 const MAX_BODY_BYTES = 524_288;
@@ -152,7 +155,7 @@ export const teacherQuestionnaireManualResponsesPost = defineRoute({
     params: IdParams,
     contentType: "application/json",
     maxBodyBytes: MAX_BODY_BYTES,
-    body: Answers,
+    body: ManualAnswers,
   },
   responses: [{ status: 204, description: "the sheet is stored" }],
   errors: WRITE_ERRORS,

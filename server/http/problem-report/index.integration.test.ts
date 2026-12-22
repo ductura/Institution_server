@@ -109,3 +109,43 @@ describe("POST /api/v1/problem-reports", () => {
     expect(query).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("the request key (ARH-S9b)", () => {
+  const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+  const keyed = JSON.stringify({ ...REPORT, requestKey: KEY });
+
+  it("goes to the function in lower case, before the report", async () => {
+    query.mockResolvedValueOnce({ rows: [{ apiVersion: API_VERSION }] });
+    query.mockResolvedValueOnce({ rows: [{ reference: "PR-AABBCCDDEE" }] });
+    query.mockResolvedValueOnce({ rows: [{ touched: true }] });
+    expect((await send(keyed)).status).toBe(201);
+    expect(query.mock.calls[1]).toEqual([
+      expect.stringContaining("identity.submit_problem_report_with_key("),
+      [
+        KEY.toLowerCase(),
+        null,
+        "technical",
+        expect.any(String),
+        null,
+        "1.4.0",
+        "other",
+        null,
+        null,
+      ],
+    ]);
+  });
+
+  it("with other content is 422, as the route declares no 409", async () => {
+    query.mockResolvedValueOnce({ rows: [{ apiVersion: API_VERSION }] });
+    query.mockRejectedValueOnce(Object.assign(new Error("Izmišljena greška."), { code: "ZD409" }));
+    const answer = await send(keyed);
+    expect(answer.status).toBe(422);
+    expect(await answer.json()).toMatchObject({ code: "invalid_input" });
+  });
+
+  it("that is not one is 422 before any database call", async () => {
+    const answer = await send(JSON.stringify({ ...REPORT, requestKey: "nije-uuid" }));
+    expect(answer.status).toBe(422);
+    expect(query).not.toHaveBeenCalled();
+  });
+});

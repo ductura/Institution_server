@@ -123,7 +123,9 @@ SELECT bag_eq(
        CROSS JOIN unnest(ARRAY['app.lti_attempt_put(bytea,text,text,text,text)', 'app.lti_attempt_take(bytea)',
          'app.lti_launch_record(bytea,bytea,jsonb)', 'app.lti_launch_claim(bytea)', 'app.lti_link_resource(uuid,uuid)',
          'app.lti_deep_link_target(uuid,uuid)', 'app.lti_score_begin(uuid,uuid)', 'app.lti_score_outcome(uuid,text)',
-         'app.lti_members_target(uuid)', 'audit.refuse_lti_score_event_change()',
+         'app.lti_members_target(uuid)', 'app.lti_score_begin_with_key(uuid,uuid,uuid,integer,integer,text)',
+         'app.require_lti_score_sender(uuid,uuid)', 'app.write_lti_score_attempt(uuid,uuid)',
+         'audit.refuse_lti_score_event_change()',
          'institution.lti_teacher_launch(uuid,text)', 'institution.lti_attempt_lifetime()',
          'institution.lti_claim_window()', 'institution.lti_teacher_window()',
          'institution.refuse_lti_launch_change()', 'institution.refuse_lti_account_link_change()']) f
@@ -132,13 +134,14 @@ SELECT bag_eq(
             ('ductus_app:app.lti_launch_record(bytea,bytea,jsonb)'), ('ductus_app:app.lti_launch_claim(bytea)'),
             ('ductus_app:app.lti_link_resource(uuid,uuid)'), ('ductus_app:app.lti_deep_link_target(uuid,uuid)'),
             ('ductus_app:app.lti_score_begin(uuid,uuid)'), ('ductus_app:app.lti_score_outcome(uuid,text)'),
+            ('ductus_app:app.lti_score_begin_with_key(uuid,uuid,uuid,integer,integer,text)'),
             ('ductus_app:app.lti_members_target(uuid)') $$,
   'only the application role calls the entry points; the helpers are closed');
 SELECT is(
   (SELECT array_agg(attname::text ORDER BY attnum) FROM pg_attribute
     WHERE attrelid = 'audit.lti_score_event'::regclass AND attnum > 0 AND NOT attisdropped),
   ARRAY['id', 'institution_id', 'assignment_id', 'student_id', 'actor_id', 'issuer', 'client_id', 'occurred_at',
-        'outcome', 'decided_at'],
+        'outcome', 'decided_at', 'attempt_id'],
   'the audit event has exactly the expected columns: no score');
 SELECT is_empty(
   $$ SELECT table_name || '.' || column_name FROM information_schema.columns

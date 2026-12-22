@@ -11,6 +11,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
+import { RequestKeyOfAnonymousRequest } from "./request-key.ts";
 
 /** The longest name, in characters (code points); the database holds the same bound. */
 export const LEKTA_FACULTY_REQUEST_NAME_MAX_CHARACTERS = 160;
@@ -69,7 +70,10 @@ export const lektaFacultyRequestsPost = defineRoute({
   request: {
     contentType: "application/json",
     maxBodyBytes: 4096,
-    body: LektaFacultyRequestInput,
+    body: closed({
+      ...LektaFacultyRequestInput.properties,
+      requestKey: RequestKeyOfAnonymousRequest,
+    }),
   },
   responses: [{ status: 204, description: "the request is on the waiting list" }],
   errors: [

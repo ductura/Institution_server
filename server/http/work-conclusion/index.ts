@@ -281,11 +281,15 @@ export function createWorkConclusionRoutesFor({ withActor }: { withActor: WithAc
       async handle(request, response, params) {
         const input = await readMutation(request, response, params, PUBLISH_FOR_SUBMISSION);
         if (input === null) return;
-        const { expectedSubmissionId } = input.value as { expectedSubmissionId: string | null };
+        const { expectedSubmissionId, requestKey } = input.value as {
+          expectedSubmissionId: string | null;
+          requestKey?: string;
+        };
         const result = await conclusions.publish(
           input.token,
           input.documentId,
           expectedSubmissionId,
+          requestKey?.toLowerCase(),
         );
         if (result.status !== "ok") {
           return refusalOf(response, PUBLISH_FOR_SUBMISSION.id, result);

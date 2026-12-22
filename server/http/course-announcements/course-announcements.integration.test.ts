@@ -25,6 +25,7 @@ const WRITE = {
 const COURSE = "00000000-0000-4000-8000-0000000c0001";
 const GROUP = "00000000-0000-4000-8000-0000000d0001";
 const AUTHOR = "00000000-0000-4000-8000-000000000101";
+const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
 const ANNOUNCEMENT = {
   announcementId: "00000000-0000-4000-8000-0000000a0001",
   groupId: null,
@@ -110,6 +111,21 @@ describe("POST teacher announcements", () => {
       groupId: GROUP,
       correctsId: correction,
     });
+  });
+
+  it("ARH-S9b: passes the request key lower-cased; a malformed one is 422 before the port", async () => {
+    const base = await start();
+    expect((await post(teacherUrl(base), { ...INPUT, requestKey: KEY })).status).toBe(201);
+    expect(calls[0]?.[3]).toEqual({
+      ...INPUT,
+      groupId: null,
+      correctsId: null,
+      requestKey: KEY.toLowerCase(),
+    });
+    calls = [];
+    for (const requestKey of ["nije-uuid", "", null, 5])
+      expect((await post(teacherUrl(base), { ...INPUT, requestKey })).status).toBe(422);
+    expect(calls).toEqual([]);
   });
 
   it("accepts the longest title and text, refuses one more character before the port", async () => {

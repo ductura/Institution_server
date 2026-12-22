@@ -173,3 +173,19 @@ it("a row of another shape or a database failure of the list is 503", async () =
   running = undefined;
   expect((await (await serve(new Error("down"))).list()).status).toBe(503);
 });
+
+it("passes the request key in lower case; one that is not a key is 422 (ARH-S9b)", async () => {
+  const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+  const { post, sends } = await serve([{}]);
+  const sent = await post(JSON.stringify({ facultyName: "F", requestKey: KEY }));
+  expect(sent.status).toBe(204);
+  expect(sends()).toEqual([
+    [
+      "SELECT institution.submit_lekta_faculty_request_with_key($1::uuid, $2::text, $3::text)",
+      [KEY.toLowerCase(), "F", null],
+    ],
+  ]);
+  const refused = await post(JSON.stringify({ facultyName: "F", requestKey: "nije-uuid" }));
+  expect(refused.status).toBe(422);
+  expect(sends()).toHaveLength(1);
+});

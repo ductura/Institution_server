@@ -323,9 +323,11 @@ export {
 export {
   FormatRules,
   FormatRulesV2,
+  FormatRulesV3,
   formatRulesRoutes,
   studentAssignmentFormatRulesGet,
   studentAssignmentFormatRulesV2Get,
+  studentAssignmentFormatRulesV3Get,
 } from "./format-rules.ts";
 export {
   LektaProfileId,
@@ -486,7 +488,11 @@ export { consultationRecordsRoutes } from "./consultation-records.ts";
 export { eventDisputesRoutes } from "./event-disputes.ts";
 export { eventExplanationsRoutes } from "./event-explanations.ts";
 export { teacherSourcesRoutes } from "./teacher-sources.ts";
-export { teacherWorkCitationStyleGet, teacherWorkRoutes } from "./teacher-work.ts";
+export {
+  teacherWorkCitationStyleGet,
+  teacherWorkCitationStyleV2Get,
+  teacherWorkRoutes,
+} from "./teacher-work.ts";
 export { teacherWorkSubmittedVersionRoutes } from "./teacher-submitted-version.ts";
 export { originCompositionRoutes, ORIGIN_KINDS } from "./origin-composition.ts";
 export { assistantMatchRoutes } from "./assistant-match.ts";

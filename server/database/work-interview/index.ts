@@ -67,6 +67,8 @@ const APPOINTMENT_SQL =
   "SELECT institution.set_work_interview_appointment($1, $2::uuid, $3, $4::timestamptz) AS result";
 const HELD_SQL = "SELECT institution.mark_work_interview_held($1, $2::date) AS result";
 const EXPLAIN_SQL = "SELECT institution.add_work_interview_explanation($1, $2::uuid, $3) AS result";
+const EXPLAIN_WITH_KEY_SQL =
+  "SELECT institution.add_work_interview_explanation_with_key($1, $2::uuid, $3::uuid, $4) AS result";
 const NOTE_SQL = "SELECT institution.add_work_interview_note($1, $2, $3, $4::bytea) AS result";
 
 export function createWorkInterviewStore(withActor: WithActor) {
@@ -122,7 +124,17 @@ export function createWorkInterviewStore(withActor: WithActor) {
       documentId: string,
       questionId: string | null,
       text: string,
-    ) => explanation(await one<RawExplanation>(token, EXPLAIN_SQL, documentId, [questionId, text])),
+      requestKey?: string,
+    ) =>
+      explanation(
+        requestKey === undefined
+          ? await one<RawExplanation>(token, EXPLAIN_SQL, documentId, [questionId, text])
+          : await one<RawExplanation>(token, EXPLAIN_WITH_KEY_SQL, documentId, [
+              requestKey,
+              questionId,
+              text,
+            ]),
+      ),
     addNote: async (
       token: string,
       documentId: string,

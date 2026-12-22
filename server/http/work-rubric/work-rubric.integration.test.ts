@@ -472,3 +472,78 @@ it("refuses a grade that expects no submission with 409, and with an id as well 
   expect((await put(url, { ...input, expectedNoSubmission: false })).status).toBe(422);
   expect(spy).not.toHaveBeenCalled();
 });
+
+// ARH-S9b: the comparison and the key are tested in db/main/tests/493-request-key-assessment-publication.sql.
+const PUBLICATION = "00000000-0000-4000-8000-000000000c01";
+const INPUT = {
+  rubricVersion: 3,
+  selectedLevels: [{ criterionId: "ton", level: 2 }],
+  feedback: "Izmišljeno obrazloženje.",
+};
+const publications = (spy: { mock: { calls: readonly (readonly unknown[])[] } }) =>
+  spy.mock.calls.filter(([sql]) => String(sql).includes("publish_assessment"));
+const postJson = (url: string, body: unknown) =>
+  fetch(url, { method: "POST", headers: HEADERS, body: JSON.stringify(body) });
+const publicationAnswer: Query = async (sql) =>
+  sql.includes("publish_assessment")
+    ? [
+        {
+          id: PUBLICATION,
+          version: INPUT.rubricVersion,
+          levels: INPUT.selectedLevels,
+          feedback: INPUT.feedback,
+          replaces: null,
+          published: new Date("2026-12-22T08:00:00.000Z"),
+        },
+      ]
+    : [];
+
+it("passes the publication the teacher saw and the request key to the database", async () => {
+  const { list, spy } = await fixture(publicationAnswer);
+  const url = list.replace(/rubric$/u, "assessment-publication");
+  const content = [INPUT.rubricVersion, JSON.stringify(INPUT.selectedLevels), INPUT.feedback];
+  const key = KEY.toLowerCase();
+  const cases = [
+    [{}, "publish_assessment(", []],
+    [{ expectedPublicationId: PUBLICATION }, "_expecting(", [false, null, true, PUBLICATION]],
+    [{ expectedPublicationId: null }, "_expecting(", [false, null, true, null]],
+    [{ requestKey: KEY }, "_with_key(", [key, false, null, false, null]],
+    [
+      { requestKey: KEY, expectedSubmissionId: SEEN, expectedPublicationId: PUBLICATION },
+      "_with_key(",
+      [key, true, SEEN, true, PUBLICATION],
+    ],
+  ] as const;
+  for (const [extra, name, values] of cases) {
+    spy.mockClear();
+    const answer = await postJson(url, { ...INPUT, ...extra });
+    expect(answer.status).toBe(200);
+    expect(await answer.json()).toEqual({
+      ...INPUT,
+      id: PUBLICATION,
+      replaces: null,
+      publishedAt: "2026-12-22T08:00:00.000Z",
+    });
+    expect(publications(spy)).toEqual([
+      [expect.stringContaining(name), [DOCUMENT, ...values, ...content]],
+    ]);
+  }
+});
+
+it("answers 409 for another publication or a taken key, and 422 for a bad id or key", async () => {
+  const { list, spy } = await fixture(async (sql) => {
+    if (sql.includes("publish_assessment")) throw refusal("ZD409");
+    return [];
+  });
+  const url = list.replace(/rubric$/u, "assessment-publication");
+  for (const extra of [{ expectedPublicationId: null }, { requestKey: KEY }]) {
+    const refused = await postJson(url, { ...INPUT, ...extra });
+    expect(refused.status).toBe(409);
+    expect(await refused.json()).toMatchObject({ code: "conflict" });
+  }
+  spy.mockClear();
+  for (const extra of [{ expectedPublicationId: "nije-uuid" }, { requestKey: "nije-uuid" }]) {
+    expect((await postJson(url, { ...INPUT, ...extra })).status).toBe(422);
+  }
+  expect(spy).not.toHaveBeenCalled();
+});

@@ -243,14 +243,14 @@ export function createOpsAlarmBoardRoutes(options: OpsAlarmBoardOptions): Route[
       opsIncidentsPost,
       options,
       "open_incident",
-      (token, body) => store.open(token, body),
+      (token, body) => store.open(token, { ...body, requestKey: body.requestKey?.toLowerCase() }),
       (result: Incident) => result.incident,
     ),
     writeRoute<Parameters<OpsAlarmBoard["update"]>[1]>(
       opsIncidentUpdatesPost,
       options,
       "update_incident",
-      (token, body) => store.update(token, body),
+      (token, body) => store.update(token, { ...body, requestKey: body.requestKey?.toLowerCase() }),
       (result: Incident) => result.incident,
     ),
     readRoute(
