@@ -341441,6 +341441,34 @@
                       "maxLength": 2097152,
                       "description": "Canonical JSON of the document.",
                       "type": "string"
+                    },
+                    "documentKind": {
+                      "anyOf": [
+                        {
+                          "const": "text",
+                          "type": "string"
+                        },
+                        {
+                          "const": "slides",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "workKind": {
+                      "anyOf": [
+                        {
+                          "const": "text",
+                          "type": "string"
+                        },
+                        {
+                          "const": "slides",
+                          "type": "string"
+                        },
+                        {
+                          "const": "spreadsheet",
+                          "type": "string"
+                        }
+                      ]
                     }
                   }
                 }
@@ -348903,6 +348931,14 @@
                               },
                               "headerFill": {
                                 "type": "string"
+                              },
+                              "columnWidths": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "minimum": 10,
+                                  "type": "integer"
+                                }
                               },
                               "cellFills": {
                                 "type": "array",

@@ -92,6 +92,14 @@ const CONTENTS: MyDataContents = {
       state: '{ "dnevnik": ["Suziti temu"] }',
     },
   ],
+  workMessages: [
+    {
+      documentId: "doc-a",
+      assignmentId: "00000000-0000-4000-8000-0000000004a1",
+      sentAt: "2026-12-12T09:00:00.000Z",
+      body: "Predala sam nacrt.",
+    },
+  ],
 };
 
 let running: Running | undefined;
