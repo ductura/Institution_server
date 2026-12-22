@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
 
@@ -202,6 +203,7 @@ export const workInterviewRoutes = [
       body: closed({
         questionId: Type.Optional(Type.Union([Id, Type.Null()])),
         text: Text(2000),
+        requestKey: RequestKeyWithoutConflict,
       }),
     },
     responses: [{ status: 201, description: "the explanation", body: Explanation }],

@@ -230,7 +230,8 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.add_practice_entry app.add_practice_entry_with_key app.practice_entries app.practice_placements app.practice_signoffs app.sign_practice_entries
     app.open_practice_placement app.open_practice_placement_with_key app.open_mentorship app.propose_mentor_substitute app.end_mentor_substitution app.mentor_substitutions
     app.approve_mentorship_request_once app.approve_mentorship_request_with_work app.teacher_mentorship_requests
-    institution.approve_mentorship_request institution.decline_mentorship_request institution.create_mentor_note $$),
+    institution.approve_mentorship_request institution.decline_mentorship_request institution.create_mentor_note
+    institution.create_mentor_note_with_key $$),
   ('the caller''s own mentorship, as its student', $$
     app.student_mentored_workspace app.student_mentorships app.student_mentorship_requests app.student_mentorship_decline_reason
     institution.request_mentorship institution.withdraw_mentorship_request institution.read_mentor_working_style $$),

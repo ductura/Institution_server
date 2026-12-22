@@ -376,10 +376,11 @@ export function createWorkRubricRoutesFor(
         if (!Value.Check(PUBLISH_DRAFTS.request.body!, body.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const { rubricVersion, works, expectedSubmissionIds } = body.value as {
+        const { rubricVersion, works, expectedSubmissionIds, requestKey } = body.value as {
           rubricVersion: number;
           works: AssessmentDraftItem[];
           expectedSubmissionIds?: (string | null)[];
+          requestKey?: string;
         };
         const ids = works.map(({ documentId }) => documentId);
         if (
@@ -395,6 +396,7 @@ export function createWorkRubricRoutesFor(
           rubricVersion,
           works.map(({ documentId, feedback }) => ({ documentId, feedback })),
           expectedSubmissionIds,
+          requestKey?.toLowerCase(),
         );
         if (result.kind !== "ok") {
           return refusedPublication(response, PUBLISH_DRAFTS.id, result.kind);

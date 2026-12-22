@@ -1387,6 +1387,9 @@ SELECT bag_eq(
     'start_conversation_with_key(p_request_key uuid, p_participants uuid[], p_title text, p_body text, p_course_id uuid, p_work_id text) definer app',
     'post_conversation_message_with_key(p_conversation_id uuid, p_request_key uuid, p_body text) definer app',
     'post_institution_announcement_with_key(p_request_key uuid, p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app',
+    -- ARH-S9b: entries nobody can delete, with the request key (470-request-key-notes.sql).
+    'create_mentor_note_with_key(p_mentorship_id uuid, p_request_key uuid, p_body text) definer app',
+    'add_work_interview_explanation_with_key(p_document_id text, p_request_key uuid, p_question_id uuid, p_text text) definer app',
     'record_institution_announcement_emails(p_request_key uuid, p_sent integer) definer app',
     -- ARH-S9b: the records of an institution with the request key (451-request-key-records.sql).
     'require_open_mentorship(p_mentorship_id uuid)',
@@ -6343,6 +6346,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.start_conversation_with_key(uuid,uuid[],text,text,uuid,text)'),
   ('institution.post_conversation_message_with_key(uuid,uuid,text)'),
   ('institution.post_institution_announcement_with_key(uuid,text,integer,uuid,text,text)'),
+  -- ARH-S9b: actor-level cases are in 470-request-key-notes.sql.
+  ('collaboration.create_defence_question_with_key(text,uuid,text,jsonb)'),
+  ('institution.create_mentor_note_with_key(uuid,uuid,text)'),
+  ('institution.add_work_interview_explanation_with_key(text,uuid,uuid,text)'),
   ('institution.record_institution_announcement_emails(uuid,integer)'),
   -- ARH-S9b: actor-level cases are in 451-request-key-records.sql.
   ('app.place_legal_hold_with_key(uuid,text,text,text)'),
@@ -6366,6 +6373,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.prepare_cloud_milestone_version_once(text,uuid,uuid,text,integer,text,text,text,timestamp with time zone,uuid)'),
   ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
   ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])'),
+  ('collaboration.publish_assessment_drafts_with_key(uuid,uuid,integer,jsonb,uuid[])'),
   ('collaboration.hold_shown_submission(text,uuid)'),
   ('collaboration.publish_work_conclusion_for_submission(text,uuid)'),
   ('collaboration.publish_work_conclusion_package_for_submission(text,uuid,bigint)'),

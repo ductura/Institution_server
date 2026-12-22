@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import type { Operations } from "../../contracts/index.ts";
 import type { Handlers } from "./server.ts";
 import { successBody } from "./contract.ts";
+import { requestKeyOf } from "./request-key.ts";
 import { parseInstant, readerOf, type Account, type State } from "./state.ts";
 
 type Interview = Operations["work.interview.get"]["success"]["body"];
@@ -151,14 +152,25 @@ export const WORK_INTERVIEW_HANDLERS: Handlers = {
     return { status: 200, body: view(entry, account) };
   },
   "work.interview-explanations.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "forbidden" };
     const entry = state.workInterviews.get(params.documentId);
     if (role(state, params.documentId, account) !== "owner" || entry?.invitedAt == null)
       return { error: "forbidden" };
     const questionId = body.questionId ?? null;
     if (questionId !== null && !entry.questions.some(({ question }) => question.id === questionId))
       return { error: "forbidden" };
-    if (body.text.trim() === "" || entry.explanations.length >= 100)
-      return { error: "invalid_input" };
+    if (body.text.trim() === "") return { error: "invalid_input" };
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "work.interview-explanations.post",
+      body.requestKey,
+      [params.documentId, questionId, body.text],
+    );
+    if (key.use === "other") return { error: "invalid_input" };
+    const kept = entry.explanations.find(({ id }) => id === key.outcomeId);
+    if (kept !== undefined) return { status: 201, body: kept };
+    if (entry.explanations.length >= 100) return { error: "invalid_input" };
     const sequence = String(entry.explanations.length + 1).padStart(12, "0");
     const explanation = {
       id: `c0310000-0000-4000-8000-${sequence}`,
@@ -167,6 +179,7 @@ export const WORK_INTERVIEW_HANDLERS: Handlers = {
       createdAt: now.toISOString(),
     };
     entry.explanations.push(explanation);
+    key.remember(explanation.id);
     return { status: 201, body: explanation };
   },
   // PIL-K-RAZGOVOR-SRV: as institution.add_work_interview_note; 1 MiB, 20 notes.
