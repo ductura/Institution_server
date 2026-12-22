@@ -176,6 +176,7 @@ import {
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
+  createOpsCertificatesRouteFor,
   createOpsStatusRouteFor,
   analysisEnabledFor,
   createAnalysisRoutesFor,
@@ -1026,6 +1027,8 @@ async function main(): Promise<void> {
       // last failure, last restore proof), from the journal file named by
       // DUCTURA_BACKUP_STATUS_FILE; 404 where none is named.
       createOpsBackupsRouteFor(databases.main, process.env),
+      // OPR-CER-1-SRV: the operator's read of TLS expiry, DNS, SPF and DKIM.
+      createOpsCertificatesRouteFor(databases.main, APP_ORIGIN),
       // SRV-V15-HTTP (val 15): the stateless statistical analysis, behind a switch that is off.
       ...createAnalysisRoutesFor(databases.main, { enabled: ANALYSIS_LOCAL }),
       // SRV-ADMIN-1 (NF-7 OA-7, OA-3): problem reports routed by kind and their

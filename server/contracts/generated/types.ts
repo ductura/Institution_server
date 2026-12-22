@@ -1779,6 +1779,13 @@ export type Operations = {
     success: { status: 200; body: { "lastSuccess": { "at": string; "bytes": number; "durationMs": number; "databases": number } | null; "offsite": { "state": "off" | "verified" | "failed"; "at": string } | null; "lastFailure": { "at": string; "reason": "busy" | "settings_unavailable" | "enabled_missing" | "enabled_invalid" | "disabled" | "interval_invalid" | "run_failed" } | null; "lastRestore": { "at": string; "ok": boolean; "durationMs": number } | null }; headers: {  } };
     errorCode: "unauthenticated" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
+  "ops.certificates.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "checkedAt": string; "warnDays": number; "certificates": ({ "host": string; "state": "ok" | "expiring" | "expired" | "untrusted" | "name_mismatch" | "unreachable"; "validTo": string | null; "daysLeft": number | null })[]; "domain": string; "dns": { "state": "ok" | "missing" | "unavailable"; "addresses": (string)[]; "mail": ({ "priority": number; "exchange": string })[]; "nameservers": (string)[]; "truncated": boolean }; "spf": { "state": "ok" | "missing" | "invalid" | "unavailable"; "record": string | null }; "dmarc": { "state": "ok" | "missing" | "invalid" | "unavailable"; "policy": "none" | "quarantine" | "reject" | null }; "dkim": ({ "selector": string; "state": "ok" | "missing" | "invalid" | "unavailable"; "keyBits": number | null })[] }; headers: {  } };
+    errorCode: "unauthenticated" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "ops.events.get": {
     params: undefined;
     query: { "from": string; "to": string; "after"?: string };

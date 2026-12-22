@@ -130,6 +130,7 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["notifications.snooze.post", "none"],
   ["ops.action-log.get", "none"],
   ["ops.backups.get", "none"],
+  ["ops.certificates.get", "none"],
   ["ops.events.get", "none"],
   ["ops.status.get", "none"],
   ["platform.service-notices.get", "none"],

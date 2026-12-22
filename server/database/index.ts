@@ -159,6 +159,7 @@ export type {
   InstitutionProvisionInput,
   InstitutionProvisionOutcome,
   InstitutionSeats,
+  OperatorRefusalCause,
   ProvisionedInstitution,
   InstitutionOnboarding,
   OnboardingAction,
