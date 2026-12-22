@@ -432,6 +432,12 @@ const FURTHER_PLACE = {
   startHint: 4,
   endHint: 16,
 };
+// ED-OGL-18-MJESTO-SRV: and the title or whole node of a thread, place.
+const NAMED_PLACE = {
+  type: "node",
+  nodeId: "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b",
+  quote: "Izmišljeni odlomak.",
+} as const;
 // ED-D-PRIJEDLOG-SRV: the suggestion written with a thread, in its three columns.
 const SUGGESTION = {
   suggestionId: "5c4b3a29-1807-4f6e-9d5c-4b3a29180701",
@@ -446,6 +452,7 @@ const THREADS = [
     mandatory: true,
     confirmed: true,
     also: [FURTHER_PLACE],
+    place: null,
     suggestion: SUGGESTION,
   },
   {
@@ -455,6 +462,7 @@ const THREADS = [
     mandatory: false,
     confirmed: false,
     also: [],
+    place: NAMED_PLACE,
     suggestion: null,
   },
   {
@@ -464,6 +472,7 @@ const THREADS = [
     mandatory: false,
     confirmed: false,
     also: [],
+    place: null,
     suggestion: null,
   },
   {
@@ -473,6 +482,7 @@ const THREADS = [
     mandatory: true,
     confirmed: false,
     also: [],
+    place: null,
     suggestion: null,
   },
 ] as const;
@@ -541,7 +551,7 @@ it.each([
     expect(await result.json()).toEqual({ comments: expectedList(false) });
     expect(actor.mock.calls).toEqual([[token]]);
     expect(query.mock.calls).toEqual([
-      [expect.stringContaining("collaboration.list_comments_v2("), [INPUT.documentId]],
+      [expect.stringContaining("collaboration.list_comments_v3("), [INPUT.documentId]],
       ...calls.map(([rpc, args]) => [expect.stringContaining(rpc), args]),
     ]);
   },

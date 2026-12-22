@@ -2425,6 +2425,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7386231250",
   },
+  // ED-OGL-18-MJESTO-SRV (Ductus#2077): the teacher's comment on the title or on a whole node.
+  "app/api/placed-comments/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7944254284",
+  },
   // SRV-ED42-PRIJEDLOZI (Ductus#2058, PITANJE ED-42): a teacher's text suggestions; the student owner accepts or rejects.
   "app/api/suggestions/route.ts": {
     methods: ["POST"],
