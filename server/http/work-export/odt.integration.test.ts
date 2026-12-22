@@ -4,6 +4,7 @@
 // failure as the contract's. Every value is invented.
 import { afterEach, expect, it, vi } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createWorkExportReader, type WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 import { createWorkExportOdtRoute, createWorkExportRoute } from "./index.ts";
@@ -60,7 +61,7 @@ async function serve(answer: object[] | Error) {
       },
     });
   };
-  const reader = createWorkExportReader(withActor);
+  const reader = createWorkExportReader(withRefs(withActor));
   running = await startServer({
     host: "127.0.0.1",
     port: 0,

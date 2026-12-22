@@ -1,5 +1,7 @@
 import {
   createWorkExportFormatReader,
+  namesWithheld,
+  withWork,
   type FacultyFormat,
   type WithActor,
 } from "../../database/index.ts";
@@ -56,9 +58,10 @@ export function readPdfSource(withActor: WithActor): ReadPdfSource {
   const readFormat = createWorkExportFormatReader(withActor);
   return async (token, assignment, document) => {
     try {
-      const { rows } = await withActor(token, (tx) =>
-        tx.query<Record<string, unknown>>(READ_SQL, [assignment, document]),
-      );
+      const { rows, withheld } = await withWork(withActor, token, document, async (tx, { id }) => ({
+        rows: (await tx.query<Record<string, unknown>>(READ_SQL, [assignment, id])).rows,
+        withheld: await namesWithheld(tx, assignment),
+      }));
       const row = rows[0];
       if (rows.length !== 1 || row === undefined) return { status: "unavailable" };
       if (row.outcome === null || row.outcome === "empty") return { status: "not_found" };
@@ -79,7 +82,8 @@ export function readPdfSource(withActor: WithActor): ReadPdfSource {
         body: row.body,
         title: row.title,
         institution: row.institution,
-        student: row.student ?? "",
+        // No name on the pages while the assignment withholds the names.
+        student: withheld ? "" : (row.student ?? ""),
       };
     } catch (error) {
       const code = error instanceof Error && "code" in error ? error.code : undefined;

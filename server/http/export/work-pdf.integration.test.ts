@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 import { expect, it, vi } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer } from "../index.ts";
 import { createWorkPdfRoute } from "./index.ts";
@@ -35,6 +36,7 @@ function sourceReader(
   choice: { mode: string; profileId: string | null } | Error,
   outcome = "state",
   profile: string | null = "efzg-zavrsni",
+  refs: { labels?: Record<string, string>; withheld?: boolean } = {},
 ) {
   const query = vi.fn(
     (token: string | null | undefined, sql: string, args?: readonly unknown[]) => {
@@ -72,7 +74,7 @@ function sourceReader(
         return { rows: rows as Row[], rowCount: rows.length };
       },
     });
-  return { read: readPdfSource(withActor), query };
+  return { read: readPdfSource(withRefs(withActor, refs.labels, refs.withheld)), query };
 }
 
 it("uses the owner's assignment profile for saved and submitted work", async () => {
@@ -87,6 +89,22 @@ it("uses the owner's assignment profile for saved and submitted work", async () 
     status: "found",
     kind: "submitted",
     faculty: { profileId: "agr-diplomski" },
+  });
+});
+
+it("reads the work a label stands for and leaves the name off its pages", async () => {
+  const label = "0c8a5a52-6f0e-4c57-9d0e-3c1f5f6f7a81";
+  const choice = { mode: "unit", profileId: null };
+  const refs = { labels: { [label]: "demo-work" }, withheld: true };
+  const hidden = sourceReader(choice, "state", null, refs);
+  expect(await hidden.read(MENTOR, ASSIGNMENT, label)).toMatchObject({
+    status: "found",
+    body: BODY,
+    student: "",
+  });
+  const shown = sourceReader(choice);
+  expect(await shown.read(MENTOR, ASSIGNMENT, "demo-work")).toMatchObject({
+    student: "Demo Student",
   });
 });
 

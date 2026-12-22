@@ -1161,6 +1161,7 @@ export {
   type TeacherWorkState,
 } from "./teacher-work/index.ts";
 export {
+  namesWithheld,
   shownStudentIds,
   shownWorkIds,
   withStudent,

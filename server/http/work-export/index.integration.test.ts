@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 import { afterEach, expect, it, vi } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createWorkExportReader, type WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 import { createWorkExportRoute } from "./index.ts";
@@ -58,7 +59,7 @@ async function serve(answer: object[] | Error) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: [createWorkExportRoute(createWorkExportReader(withActor))],
+    routes: [createWorkExportRoute(createWorkExportReader(withRefs(withActor)))],
   });
   const url = (path = DOCUMENT, search = "?format=docx") =>
     `http://127.0.0.1:${running!.port}/api/v1/works/${path}/export${search}`;
