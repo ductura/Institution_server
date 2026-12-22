@@ -15,22 +15,27 @@ type Schema = {
 };
 
 // The routes that were still undecided when the rule was closed for new ones (ARH-S9b, part 3).
-// Nothing is ever added here: a new POST route takes the key or gets a reason in the same change.
+// Nothing new is ever added here: a new POST route takes the key or gets a reason in the same
+// change. The enrolment code, the calendar feed and the deep link are older than the rule too: the
+// review of this part took them back from the exempt ones.
 const LEFT_BEFORE_THE_RULE: ReadonlySet<string> = new Set([
   "addin.records.post",
   "collaboration.comments.post",
   "collaboration.placed-comment.post",
   "collaboration.revision-requests.post",
   "collaboration.suggestions.post",
+  "institution.enrollment-code.post",
   "institution.legal-holds.post",
   "institution.thesis-forms.post",
   "lekta.faculty-requests.post",
+  "lti.deep-link.post",
   "lti.scores.post",
   "ops.incident-updates.post",
   "ops.incidents.post",
   "peer-review.calibration-sample.post",
   "practice.entries.post",
   "practice.placements.post",
+  "student.calendar-feed.post",
   "student.source-proofs.post",
   "student.submission-notes.post",
   "support.problem-report.post",

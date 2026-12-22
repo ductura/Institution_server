@@ -43,15 +43,24 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "collaboration.placed-comment.post",
   "collaboration.revision-requests.post",
   "collaboration.suggestions.post",
+  // A repeat replaces the first code: the one from the lost answer, or already given to the
+  // students, stops working.
+  "institution.enrollment-code.post",
   "institution.legal-holds.post",
   "institution.thesis-forms.post",
   "lekta.faculty-requests.post",
+  // One after the other, the second answers 404. Of two at the same time, both read the launch as
+  // unused and the trigger lti_launch_fixed refuses the second. No test holds that yet: a later part
+  // adds it and decides the route.
+  "lti.deep-link.post",
   "lti.scores.post",
   "ops.incident-updates.post",
   "ops.incidents.post",
   "peer-review.calibration-sample.post",
   "practice.entries.post",
   "practice.placements.post",
+  // A repeat replaces the first link: a calendar that already took it stops being updated.
+  "student.calendar-feed.post",
   "student.source-proofs.post",
   "student.submission-notes.post",
   "support.problem-report.post",
@@ -206,7 +215,6 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "institution.deletion-request-approve.post",
       "institution.deletion-request-reject.post",
       "institution.enrollment-code-revocation.post",
-      "institution.enrollment-code.post",
       "institution.enrollments.post",
       "institution.faculty-exam-term-proposals.confirm.post",
       "institution.faculty-exam-term-proposals.reject.post",
@@ -250,7 +258,6 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "peer-review.review-withdrawal.post",
       "profile.interface-locale.post",
       "student-work.start.post",
-      "student.calendar-feed.post",
       "student.enrollments.post",
       "student.group-guide-step.post",
       "student.notice-read.post",
@@ -373,10 +380,6 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
   [
     "refused while the first one waits for its answer; another is possible only after the other side has acted",
     ["collaboration.revision-send.post", "student.assessment-objection.post"],
-  ],
-  [
-    "the one-time link of the launch is used up by the first request, so a repeat answers 404 and adds nothing",
-    ["lti.deep-link.post"],
   ],
   [
     "reads and computes only, nothing is stored",
