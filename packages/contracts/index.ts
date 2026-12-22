@@ -19,7 +19,7 @@ type EditorReadonly<T> = T extends readonly (infer Item)[]
 
 /**
  * The editor's six ports (LEKTA-MOTOR.md, E4) and the operations the institution's adapter of each may call.
- * The standalone editor calls none of them: it has no session, so no route of `/api/v1` answers it.
+ * The standalone editor has no session and calls none of them.
  */
 export const EDITOR_PORT_OPERATIONS = {
   saving: [
@@ -150,8 +150,10 @@ export type EditorSourceIdentifier = {
 };
 /** A catalogue's record, as `sources.lookup.post` and `sources.search.post` answer it. */
 export type EditorCatalogueSource = NonNullable<EditorAnswer<"sources.lookup.post">["source"]>;
+type EditorExistenceFields = Operations["citations.verify-existence.get"]["query"];
+/** A source's own fields. The title is required: a DOI alone goes to `lookup`. */
 export type EditorExistenceQuery = EditorReadonly<
-  Operations["citations.verify-existence.get"]["query"]
+  EditorExistenceFields & Required<Pick<EditorExistenceFields, "title">>
 >;
 /** What a catalogue says about one source; `unavailable` is "not checked", never "does not exist". */
 export type EditorExistenceRead =
