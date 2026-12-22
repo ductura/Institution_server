@@ -4674,7 +4674,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['confirm'] === 'boolean') &&
       (value['questionAnswer'] !== undefined ? ((((typeof value['questionAnswer'] === 'object' && value['questionAnswer'] !== null && !Array.isArray(value['questionAnswer'])) && (typeof nestedQuestionAnswer['questionId'] === 'string') && local2.test(nestedQuestionAnswer['questionId']) && (typeof nestedQuestionAnswer['text'] === 'string') && nestedQuestionAnswer['text'].length <= 4000 && nestedQuestionAnswer['text'].length >= 1 && Object.getOwnPropertyNames(value['questionAnswer']).length === 2) || ((value['questionAnswer'] === null)))) : true) &&
       (value['mismatchExplanation'] !== undefined ? ((((typeof value['mismatchExplanation'] === 'string') && value['mismatchExplanation'].length <= 4000 && value['mismatchExplanation'].length >= 1) || ((value['mismatchExplanation'] === null)))) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['baseVersion', 'revision', 'form', 'ownWork', 'humanHelp', 'ai', 'confirm', 'questionAnswer', 'mismatchExplanation'].includes(key))
+      (value['reflection'] !== undefined ? ((((typeof value['reflection'] === 'string') && value['reflection'].length <= 4000 && value['reflection'].length >= 1) || ((value['reflection'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['baseVersion', 'revision', 'form', 'ownWork', 'humanHelp', 'ai', 'confirm', 'questionAnswer', 'mismatchExplanation', 'reflection'].includes(key))
     )
   }
   })(),
@@ -4731,7 +4732,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['confirm'] === 'boolean') &&
       (value['questionAnswer'] !== undefined ? ((((typeof value['questionAnswer'] === 'object' && value['questionAnswer'] !== null && !Array.isArray(value['questionAnswer'])) && (typeof nestedQuestionAnswer['questionId'] === 'string') && local2.test(nestedQuestionAnswer['questionId']) && (typeof nestedQuestionAnswer['text'] === 'string') && nestedQuestionAnswer['text'].length <= 4000 && nestedQuestionAnswer['text'].length >= 1 && Object.getOwnPropertyNames(value['questionAnswer']).length === 2) || ((value['questionAnswer'] === null)))) : true) &&
       (value['mismatchExplanation'] !== undefined ? ((((typeof value['mismatchExplanation'] === 'string') && value['mismatchExplanation'].length <= 4000 && value['mismatchExplanation'].length >= 1) || ((value['mismatchExplanation'] === null)))) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['baseVersion', 'revision', 'form', 'ownWork', 'humanHelp', 'ai', 'confirm', 'questionAnswer', 'mismatchExplanation'].includes(key))
+      (value['reflection'] !== undefined ? ((((typeof value['reflection'] === 'string') && value['reflection'].length <= 4000 && value['reflection'].length >= 1) || ((value['reflection'] === null)))) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['baseVersion', 'revision', 'form', 'ownWork', 'humanHelp', 'ai', 'confirm', 'questionAnswer', 'mismatchExplanation', 'reflection'].includes(key))
     )
   }
   })(),

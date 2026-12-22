@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.426.0",
+    "version": "1.427.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -181008,6 +181008,19 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "reflection": {
+                      "anyOf": [
+                        {
+                          "minLength": 1,
+                          "maxLength": 4000,
+                          "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   }
                 }
@@ -181303,6 +181316,19 @@
                     ]
                   },
                   "mismatchExplanation": {
+                    "anyOf": [
+                      {
+                        "minLength": 1,
+                        "maxLength": 4000,
+                        "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reflection": {
                     "anyOf": [
                       {
                         "minLength": 1,
@@ -182023,6 +182049,19 @@
                       ]
                     },
                     "mismatchExplanation": {
+                      "anyOf": [
+                        {
+                          "minLength": 1,
+                          "maxLength": 4000,
+                          "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "reflection": {
                       "anyOf": [
                         {
                           "minLength": 1,
@@ -183625,6 +183664,19 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "reflection": {
+                      "anyOf": [
+                        {
+                          "minLength": 1,
+                          "maxLength": 4000,
+                          "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   }
                 }
@@ -183920,6 +183972,19 @@
                     ]
                   },
                   "mismatchExplanation": {
+                    "anyOf": [
+                      {
+                        "minLength": 1,
+                        "maxLength": 4000,
+                        "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reflection": {
                     "anyOf": [
                       {
                         "minLength": 1,
@@ -184640,6 +184705,19 @@
                       ]
                     },
                     "mismatchExplanation": {
+                      "anyOf": [
+                        {
+                          "minLength": 1,
+                          "maxLength": 4000,
+                          "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "reflection": {
                       "anyOf": [
                         {
                           "minLength": 1,
@@ -186198,6 +186276,19 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "reflection": {
+                      "anyOf": [
+                        {
+                          "minLength": 1,
+                          "maxLength": 4000,
+                          "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   }
                 }
@@ -187156,6 +187247,19 @@
                       ]
                     },
                     "mismatchExplanation": {
+                      "anyOf": [
+                        {
+                          "minLength": 1,
+                          "maxLength": 4000,
+                          "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "reflection": {
                       "anyOf": [
                         {
                           "minLength": 1,
@@ -276170,6 +276274,19 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "reflection": {
+                          "anyOf": [
+                            {
+                              "minLength": 1,
+                              "maxLength": 4000,
+                              "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       }
                     },
@@ -276523,6 +276640,19 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "reflection": {
+                          "anyOf": [
+                            {
+                              "minLength": 1,
+                              "maxLength": 4000,
+                              "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       }
                     }
@@ -276821,6 +276951,19 @@
                                   "type": "string"
                                 }
                               }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "reflection": {
+                          "anyOf": [
+                            {
+                              "minLength": 1,
+                              "maxLength": 4000,
+                              "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                              "type": "string"
                             },
                             {
                               "type": "null"
@@ -277206,6 +277349,19 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "reflection": {
+                          "anyOf": [
+                            {
+                              "minLength": 1,
+                              "maxLength": 4000,
+                              "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       }
                     }
@@ -277504,6 +277660,19 @@
                                   "type": "string"
                                 }
                               }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "reflection": {
+                          "anyOf": [
+                            {
+                              "minLength": 1,
+                              "maxLength": 4000,
+                              "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                              "type": "string"
                             },
                             {
                               "type": "null"
@@ -277813,6 +277982,19 @@
                                   "type": "string"
                                 }
                               }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "reflection": {
+                          "anyOf": [
+                            {
+                              "minLength": 1,
+                              "maxLength": 4000,
+                              "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                              "type": "string"
                             },
                             {
                               "type": "null"

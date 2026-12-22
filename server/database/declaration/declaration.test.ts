@@ -28,10 +28,35 @@ describe("createSubmissionDeclarationGate", () => {
     expect(seen).toEqual([
       [
         "izmisljeni-token",
-        "SELECT declaration.submission_gate($1, $2) AS gate",
-        ["izmisljeni-rad", 3],
+        "SELECT declaration.submission_gate_for_form($1, $2, $3) AS gate",
+        ["izmisljeni-rad", 3, false],
       ],
     ]);
+  });
+
+  it("AI-IZJAVA-UVIJEK-SRV: tells the database that the institution publishes a form", async () => {
+    const { withActor, seen } = over([{ gate: "declaration_required" }]);
+    const asked: string[] = [];
+    const read = createSubmissionDeclarationGate(withActor, async (token) => {
+      asked.push(token);
+      return true;
+    });
+    expect(await read("izmisljeni-token", { documentId: "izmisljeni-rad", revision: 3 })).toBe(
+      "declaration_required",
+    );
+    expect(asked).toEqual(["izmisljeni-token"]);
+    expect(seen.map(([, , values]) => values)).toEqual([["izmisljeni-rad", 3, true]]);
+  });
+
+  it("AI-IZJAVA-UVIJEK-SRV: a form that cannot be read is an error, never a pass", async () => {
+    const { withActor, seen } = over([{ gate: "proceed" }]);
+    const read = createSubmissionDeclarationGate(withActor, async () => {
+      throw new Error("Invalid declaration form file");
+    });
+    await expect(read("t", { documentId: "d", revision: 1 })).rejects.toThrow(
+      "Invalid declaration form file",
+    );
+    expect(seen).toEqual([]);
   });
 
   it.each([
