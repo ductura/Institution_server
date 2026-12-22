@@ -5234,6 +5234,51 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { required: true },
     },
   },
+  "institution.ai-levels.get": {
+    request: { path: "/api/v1/institution/ai-levels", as: "nastavnik" },
+  },
+  "institution.ai-levels.post": {
+    request: {
+      path: "/api/v1/institution/ai-levels",
+      as: "administrator",
+      method: "POST",
+      headers: ORIGIN,
+      body: {
+        key: "jezik",
+        nameHr: "Jezična pomoć",
+        nameEn: "Language help",
+        descriptionHr: "Samo lektoriranje i prevođenje.",
+        descriptionEn: "Proofreading and translation only.",
+        aiPolicy: "partially_allowed",
+        aiPurposes: ["translation", "proofreading"],
+        lektaAllowed: true,
+        aiTextWithDeclaration: false,
+        declarationRequired: true,
+      },
+    },
+  },
+  "institution.ai-level.put": {
+    request: {
+      path: "/api/v1/institution/ai-levels/encouraged",
+      as: "administrator",
+      method: "PUT",
+      headers: ORIGIN,
+      body: {
+        nameHr: "AI pomoć se potiče",
+        nameEn: "AI help is encouraged",
+        descriptionHr: "Izmišljeni novi opis.",
+        descriptionEn: "A made-up new description.",
+      },
+    },
+  },
+  "institution.ai-level-retire.post": {
+    request: {
+      path: "/api/v1/institution/ai-levels/prohibited/retire",
+      as: "administrator",
+      method: "POST",
+      headers: ORIGIN,
+    },
+  },
   "institution.faculty-rules.post": {
     request: {
       path: "/api/v1/institution/faculty-rules",

@@ -413,6 +413,8 @@ describe("the second-factor class of every signed_in route (ARH-S3)", () => {
       "infrastructure.permission.get",
       "institution.action-log-export.get",
       "institution.action-log.get",
+      // AI-RAZINE-FAKULTET-RUTE-SRV: new with the route; the faculty's AI levels.
+      "institution.ai-levels.get",
       // ARH-D3: new with the route; the platform's decision on a proposed addendum.
       "institution.legal-addendum-decision.post",
       // ARH-D3: new with the route; the open proposals that decision is taken on.
@@ -431,6 +433,8 @@ describe("the second-factor class of every signed_in route (ARH-S3)", () => {
     ]);
     expect([...SIGNED_IN_TEACHER_ROUTE_IDS].sort()).toEqual([
       "course.weekly-plan-material.get",
+      // AI-RAZINE-FAKULTET-RUTE-SRV: new with the route; the faculty's AI levels.
+      "institution.ai-levels.get",
       "mentorship.substitution-end.post",
       "mentorship.substitutions.get",
       "notifications.assessment-objections.list.get",

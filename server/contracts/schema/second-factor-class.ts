@@ -45,6 +45,9 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   // Administrator's routes that a course's teaching team uses too: either setting
   // asks. The settings values and the mentor substitutions declared no 403
   // either: the gate adds its refusal.
+  // AI-RAZINE-FAKULTET-RUTE-SRV: the faculty's AI levels, read by its administrator and by a
+  // teacher who opens a course.
+  ["institution.ai-levels.get", "admin_and_teacher"],
   ["mentorship.substitution-end.post", "admin_and_teacher"],
   ["mentorship.substitutions.get", "admin_and_teacher"],
   ["settings.values.get", "admin_and_teacher"],
