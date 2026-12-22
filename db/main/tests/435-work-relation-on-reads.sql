@@ -534,6 +534,27 @@ SELECT is(concat_ws(' | ', pg_temp.log('nina'), pg_temp.open_works('nina'), pg_t
           'Nina with a place in Dora''s group: the log, the open works and the conversations');
 SELECT is((SELECT string_agg(d, ',' ORDER BY d) FROM institution.user_course_documents(pg_temp.id('nina'), pg_temp.id('k1')) d),
           concat_ws(',', pg_temp.val('doc_ana'), pg_temp.val('doc_dora'), pg_temp.val('doc_mia')), 'and the documents of the course, with the new own work of Mia');
+-- What is kept of one member of a team is read with the work of the team: a
+-- place in the group of the member alone does not open it, one in the group of
+-- the holder does.
+SAVEPOINT two_groups;
+INSERT INTO ref VALUES ('g432', '00000000-0000-4000-8000-000000043201'), ('n432', '00000000-0000-4000-8000-000000043202');
+INSERT INTO institution.seminar_group (id, course_id, institution_id, name, created_by)
+VALUES (pg_temp.id('g432'), pg_temp.id('k1'), pg_temp.id('fak_a'), 'Skupina 432', pg_temp.id('vesna'));
+UPDATE institution.seminar_group_member SET valid_to = valid_from + interval '1 second' WHERE group_id = pg_temp.id('g431') AND user_id = pg_temp.id('dora');
+INSERT INTO institution.seminar_group_member (group_id, course_id, institution_id, user_id, assigned_by, valid_from)
+VALUES (pg_temp.id('g432'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('dora'), pg_temp.id('vesna'), now() - interval '1 day' + interval '1 second');
+INSERT INTO evidence.submission_note (id, institution_id, assignment_id, student_id, text, created_at)
+VALUES (pg_temp.id('n432'), pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('boris'), 'Izmišljena bilješka', now());
+CREATE FUNCTION pg_temp.note_of_boris(p_who text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_who, 'SELECT count(*)::text FROM app.submission_notes({z1}, {boris}) n WHERE n.id = {n432}')
+$$;
+SELECT is(pg_temp.note_of_boris('nina'), 'ZD403: forbidden', 'a place in the group of the member alone does not open what is kept of the member');
+INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by, valid_from)
+VALUES (pg_temp.id('g432'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('nina'), pg_temp.id('vesna'), now() - interval '1 day');
+SELECT is(pg_temp.note_of_boris('nina'), '1', 'with a place in the group of the holder as well it does');
+SELECT is(pg_temp.note_of_boris('vesna'), '1', 'and for the teacher of the whole course');
+ROLLBACK TO SAVEPOINT two_groups;
 UPDATE institution.seminar_group_teacher SET valid_to = now() WHERE group_id = pg_temp.id('g431');
 SELECT is(pg_temp.log('nina'), 'ana', 'and without it as before');
 
