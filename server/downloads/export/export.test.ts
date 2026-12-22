@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { crc32 } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
-import { xmlEscape } from "./docx.ts";
+import { A4_PAGE, xmlEscape } from "./docx.ts";
 import { pageSetupOf } from "./faculty-page.ts";
 import type { FacultyFormat, FacultyRule } from "../../domain/index.ts";
 import { buildExportModel, renderDocx, type ExportCover, type ExportLabels } from "./index.ts";
@@ -382,6 +382,143 @@ describe("stored DOCX v5", () => {
     expect(xml.match(/Novak, Iva \(2025\). A &lt; B. Grad: Knjiga/g)).toHaveLength(1);
     expect(xml).not.toContain(id(40));
   });
+  it.each([
+    { mode: "intro", summary: "Sažetak", chapter: "2" },
+    { mode: "body", summary: "1", chapter: "3" },
+    { mode: "all", summary: "1", chapter: "3" },
+  ] as const)(
+    "uses the printed chapter label in references with $mode page numbering",
+    ({ mode, summary, chapter }) => {
+      const heading = (number: number, title: string) => ({
+        type: "heading",
+        id: id(number),
+        level: 1,
+        children: [t(title)],
+      });
+      const ref = (number: number) => ({ type: "crossReference", targetId: id(number) });
+      const work = input([
+        heading(2, "Sažetak"),
+        heading(3, "Sadržaj"),
+        heading(4, "Uvod"),
+        {
+          ...paragraph,
+          children: [
+            t("Sažetak: "),
+            ref(2),
+            t("; Poglavlje: "),
+            ref(5),
+            t("; Dodatak: "),
+            ref(6),
+            t("; Mjerenja: "),
+            ref(8),
+            { type: "footnote", text: "Ogledna bilješka" },
+          ],
+        },
+        heading(5, "Rezultati pokusa"),
+        heading(6, "9. Dodatak"),
+        {
+          type: "table",
+          id: id(8),
+          title: "Mjerenja",
+          rows: [["A"]],
+          header: false,
+          stripes: false,
+          landscape: false,
+        },
+      ]);
+      const result = renderWorkDocx({
+        ...work,
+        labels: { ...LABELS, table: "Tablica" },
+        pageSetup: {
+          ...A4_PAGE,
+          layout: { numberStart: mode, numberPosition: "right", romanFront: false },
+        },
+      });
+      if (result.status !== "rendered") throw new Error(result.reason);
+      const files = entries(result.bytes);
+      const xml = files.get("word/document.xml")!;
+      const visible = (fragment: string) =>
+        Array.from(fragment.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/gu), (match) => match[1]).join(
+          "",
+        );
+      const paragraphs = [...xml.matchAll(/<w:p(?: [^>]*)?>.*?<\/w:p>/gu)].map((match) => match[0]);
+      const reference = paragraphs.find((line) => visible(line).startsWith("Sažetak: ")) ?? "";
+      const resultHeading =
+        paragraphs.find(
+          (line) =>
+            line.includes('<w:pStyle w:val="Heading1"/>') &&
+            visible(line).endsWith("Rezultati pokusa"),
+        ) ?? "";
+      const caption = paragraphs.find((line) => visible(line) === "Tablica 1. Mjerenja") ?? "";
+      expect(visible(reference)).toBe(
+        `Sažetak: ${summary}; Poglavlje: ${chapter}; Dodatak: 9; Mjerenja: Tablica 1`,
+      );
+      expect(visible(resultHeading)).toBe(`${chapter} Rezultati pokusa`);
+      const tocAnchor = resultHeading.match(
+        /<w:bookmarkStart w:id="\d+" w:name="(Ductura\d+)"\/>/u,
+      )?.[1];
+      expect(tocAnchor).toBeDefined();
+      const tocLine =
+        paragraphs.find((line) => line.includes(`w:instr="PAGEREF ${tocAnchor} \\h"`)) ?? "";
+      expect(visible(tocLine)).toBe(`${chapter} Rezultati pokusa`);
+      const fields = [
+        ...reference.matchAll(/<w:fldSimple w:instr="REF (_Ref\d+) \\h">(.*?)<\/w:fldSimple>/gu),
+      ];
+      const target = (source: string, value: string) => {
+        const field = fields.find((entry) => visible(entry[2]!) === value);
+        expect(field).toBeDefined();
+        const mark = source.match(
+          new RegExp(
+            `<w:bookmarkStart w:id="(\\d+)" w:name="${field![1]}"/>(.*?)<w:bookmarkEnd w:id="\\1"/>`,
+            "u",
+          ),
+        );
+        expect(visible(mark?.[2] ?? "")).toBe(value);
+        return mark?.[2] ?? "";
+      };
+      target(resultHeading, chapter);
+      expect(target(caption, "Tablica 1")).toContain('w:instr="SEQ Tablica \\* ARABIC"');
+      expect(fields.map((entry) => visible(entry[2]!))).toEqual([
+        ...(mode === "intro" ? [] : ["1"]),
+        chapter,
+        "Tablica 1",
+      ]);
+      expect(files.get("word/footnotes.xml")).toContain("Ogledna bilješka");
+    },
+  );
+  it.each([
+    { title: "I što dalje", reference: "I što dalje" },
+    { title: "C programski jezik", reference: "C programski jezik" },
+    { title: "I. Dodatak", reference: "I" },
+    { title: "V) Dopuna", reference: "V" },
+    { title: "IV. Dodatak", reference: "IV" },
+    { title: "IV Dodatak", reference: "IV" },
+    { title: "9 Dodatak", reference: "9" },
+  ])(
+    "keeps the complete title only for ambiguous heading prefixes: $title",
+    ({ title, reference }) => {
+      const work = input([
+        { ...paragraph, children: [t("Poglavlje: "), { type: "crossReference", targetId: id(2) }] },
+        { type: "heading", id: id(2), level: 1, children: [t(title)] },
+      ]);
+      const result = renderWorkDocx({
+        ...work,
+        pageSetup: {
+          ...A4_PAGE,
+          layout: { numberStart: "body", numberPosition: "right", romanFront: false },
+        },
+      });
+      if (result.status !== "rendered") throw new Error(result.reason);
+      const xml = entries(result.bytes).get("word/document.xml")!;
+      const flatten = (fragment: string) =>
+        Array.from(fragment.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/gu), (match) => match[1]).join(
+          "",
+        );
+      const lines = xml.split("</w:p>").map(flatten);
+      expect(lines).toContain(title);
+      expect(lines.find((line) => line.startsWith("Poglavlje: "))).toBe(`Poglavlje: ${reference}`);
+    },
+  );
   it("rejects invalid v5 values and v5-only fields in v4", () => {
     for (const work of [
       input([{ ...paragraph, indent: 6 }]),

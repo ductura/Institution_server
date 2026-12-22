@@ -8,8 +8,14 @@ import { MUTATION_GUARD } from "./shared.ts";
 export const STUDIO_STATE_BYTES = 256 * 1024;
 const state = Type.String({ minLength: 2, maxLength: STUDIO_STATE_BYTES });
 const scope = Type.String({ pattern: "^[0-9a-f]{64}$" });
-const snapshot = closed({
+// STUDIO-UGR-S7: the student's notebook (student-studio.ts) has exactly this shape.
+export const studioSnapshot = closed({
   revision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+  state,
+  scope,
+});
+export const studioChange = closed({
+  revision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER - 1 }),
   state,
   scope,
 });
@@ -26,7 +32,9 @@ export const teacherStudioGet = defineRoute({
   summary:
     "Reads this teacher’s private Studio state for a work, with the account scope and current revision. A first read returns revision 0 and the string {}. Only a teacher of this work may access their own state. Unknown and inaccessible works both return 404.",
   request: { params: closed({ documentId: WorkId }) },
-  responses: [{ status: 200, description: "the caller’s private Studio state", body: snapshot }],
+  responses: [
+    { status: 200, description: "the caller’s private Studio state", body: studioSnapshot },
+  ],
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
@@ -41,13 +49,11 @@ export const teacherStudioPut = defineRoute({
     contentType: "application/json",
     // The outer JSON string escapes quotes and backslashes in the state.
     maxBodyBytes: 2 * STUDIO_STATE_BYTES + 1024,
-    body: closed({
-      revision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER - 1 }),
-      state,
-      scope,
-    }),
+    body: studioChange,
   },
-  responses: [{ status: 200, description: "the saved state and its new revision", body: snapshot }],
+  responses: [
+    { status: 200, description: "the saved state and its new revision", body: studioSnapshot },
+  ],
   errors: [
     ...MUTATION_GUARD,
     error(401, "unauthorized"),

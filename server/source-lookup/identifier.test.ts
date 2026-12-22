@@ -33,4 +33,28 @@ describe("source identifiers", () => {
   ])("normalizes %s input %j", (kind, raw, expected) => {
     expect(parseSourceIdentifier(kind, raw)).toEqual(expected);
   });
+
+  it.each([
+    ["https://doi.org/10.99999%2Fdemo%281%29%2Fdio?x=1", DOI],
+    ["http://dx.doi.org/10.99999/demo(1)/dio", DOI],
+    ["https://casopis.example.invalid/doi/full/10.99999/demo(1)/dio?src=x#s", DOI],
+    ["https://casopis.example.invalid/articles/10.99999/demo(1)/dio/full", DOI],
+    ["https://casopis.example.invalid/content/pdf/10.99999/demo(1)/dio.pdf", DOI],
+    ["https://casopis.example.invalid/article?id=10.99999%2Fdemo(1)%2Fdio", DOI],
+    ["https://knjige.example.invalid/isbn/978-0-0000-0042-2/opis", ISBN],
+    ["https://knjige.example.invalid/books?vid=ISBN9780000000422", ISBN],
+    ["https://knjige.example.invalid/?isbn=9780000000422", ISBN],
+    ["https://knjige.example.invalid/?isbn=9780000000420", null],
+    ["https://casopis.example.invalid/clanak/123?id=7", null],
+    ["http://127.0.0.1:8090/admin", null],
+    ["ftp://casopis.example.invalid/10.99999/demo", null],
+    ["file:///10.99999/demo", null],
+    ["https://netko:tajna@doi.org/10.99999/demo", null],
+    ["https://doi.org/10.99999/de\nmo", null],
+    ["https://doi.org/10.99999/%zz", null],
+    ["10.99999/demo(1)/dio", null],
+    ["https://", null],
+  ])("reads the identifier written in the address %j", (raw, expected) => {
+    expect(parseSourceIdentifier("url", raw)).toEqual(expected);
+  });
 });

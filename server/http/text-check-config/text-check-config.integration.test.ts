@@ -23,7 +23,11 @@ const COOKIE = (
   ) as { vectors: { request: { headers?: { cookie: string } } }[] }
 ).vectors[0]!.request.headers!.cookie;
 
-type Fake = { assignments: string[]; settings: { key: string | null; value: unknown }[] };
+type Fake = {
+  assignments: string[];
+  settings: { key: string | null; value: unknown }[];
+  disabledTextChecks?: string[];
+};
 // Tokens are matched on the cookie value: one per invented institution.
 const INSTITUTIONS: Record<string, Fake> = {
   [COOKIE.split("=")[1]!]: {
@@ -41,6 +45,7 @@ const THIRD = "izmisljeni-token-trece-ustanove-00000000000";
 INSTITUTIONS[THIRD] = {
   assignments: [ID_B],
   settings: [{ key: "citation.style", value: "mla" }],
+  disabledTextChecks: ["lang", "cite"],
 };
 
 const withActor = (async (token: string, fn: (tx: unknown) => Promise<unknown>) => {
@@ -53,6 +58,8 @@ const withActor = (async (token: string, fn: (tx: unknown) => Promise<unknown>) 
       if (sql.includes("student_workspace"))
         return { rows: fake!.assignments.includes(params[0]!) ? [{ "?column?": 1 }] : [] };
       if (sql.includes("read_institution_values")) return { rows: fake!.settings };
+      if (sql.includes("assignment_institution_config"))
+        return { rows: [{ disabledTextChecks: fake!.disabledTextChecks ?? null }] };
       throw new Error(`unexpected sql ${sql}`);
     },
   });
@@ -106,6 +113,13 @@ describe("student.text-check-config.get", () => {
     for (const id of ids) expect(id.length).toBeLessThanOrEqual(items.maxLength);
   });
 
+  it("leaves out the advice the faculty switched off", async () => {
+    const ids = (await get(url(ID_B), THIRD)).body.enabledCheckIds as string[];
+    expect(ids).toContain("numcons");
+    expect(ids).not.toContain("lang");
+    expect(ids).not.toContain("cite");
+  });
+
   it("gives two institutions different configurations", async () => {
     const a = await get(url(ID_A), FIRST);
     const b = await get(url(ID_B), SECOND);
@@ -122,6 +136,9 @@ describe("student.text-check-config.get", () => {
           "term",
           "abbr",
           "hole",
+          "lang",
+          "numcons",
+          "cite",
         ],
         lektaProfileId: "agr-diplomski",
         citationStyle: "apa",
@@ -130,7 +147,17 @@ describe("student.text-check-config.get", () => {
     expect(b).toEqual({
       status: 200,
       body: {
-        enabledCheckIds: ["paste", "claim", "long", "term", "abbr", "hole"],
+        enabledCheckIds: [
+          "paste",
+          "claim",
+          "long",
+          "term",
+          "abbr",
+          "hole",
+          "lang",
+          "numcons",
+          "cite",
+        ],
         lektaProfileId: null,
         citationStyle: "fpzg",
       },

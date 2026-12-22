@@ -15,8 +15,18 @@ import { MUTATION_GUARD } from "./shared.ts";
 // 20261223050000_institution_onboarding.sql) with the operator's account and
 // the request's reference. The operator names an institution by its slug and
 // reaches no content: nothing here names a course, a work or a submission.
-// The internal server-to-server route (POST /internal/v1/institutions) and
-// the institutions file stay as they are.
+// Since ARH-B5 the internal server-to-server route (POST
+// /internal/v1/institutions) is a thin entry into the same domain function
+// (identity.create_institution, migration ..._institution_registry.sql): it
+// names an operator in force and a request reference, and a creation writes
+// the same log row with source 'aps'. On such a row Aplication_server asserts
+// who the operator is: this server saw no session of theirs, it only checked
+// that the account exists, is an operator in force and no application
+// administrator (as for the sign-in code). operatorSubject therefore comes
+// from that operator's own sign-in and is never a fixed value from
+// configuration. The source stays in the audit table and is not in the
+// response yet: the web client refuses a field it does not know. The
+// institutions file stays.
 
 /** The most institutions and log entries one answer carries. */
 export const INSTITUTION_ONBOARDING_PAGE = 1000;

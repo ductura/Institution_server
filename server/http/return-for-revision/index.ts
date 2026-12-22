@@ -9,6 +9,7 @@ import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
+  createAccountOf,
   createCommentsPublishOnWorks,
   createReturnForRevision,
   createReturnsForRevision,
@@ -131,13 +132,20 @@ export function createReturnForRevisionRoutesFor(
   recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
 ): Route[] {
   const returns = createReturnsForRevision(main.withActor);
+  const accountOf = createAccountOf(main.withActor);
   return [
     ...createReturnForRevisionRoutes(createReturnForRevision(main.withActor), recordTeaching),
     createSubmissionIdsRoute(returns),
-    createReturnsForRevisionRoute(returns, recordTeaching),
-    createCommentsPublishRoute(createCommentsPublishOnWorks(main.withActor)),
+    createReturnsForRevisionRoute(returns, recordTeaching, accountOf),
+    createCommentsPublishRoute(createCommentsPublishOnWorks(main.withActor), accountOf),
   ];
 }
 
 export { createCommentsPublishRoute, createReturnsForRevisionRoute } from "./works.ts";
-export { bulkRoute, createReplayCache, type BulkAnswer, type ReplayCache } from "./bulk.ts";
+export {
+  bulkRoute,
+  createReplayCache,
+  type AccountOf,
+  type BulkAnswer,
+  type ReplayCache,
+} from "./bulk.ts";
