@@ -252,6 +252,11 @@ export {
   createAccessListRoute,
   createAccessListRoutesFor,
 } from "./access-list/index.ts";
+// ADM-KOR-1-SRV: a page of the users of the institution.
+export {
+  createInstitutionUsersRoute,
+  createInstitutionUsersRoutesFor,
+} from "./institution-users/index.ts";
 export { createWorkAccessRoute, createWorkAccessRouteFor } from "./access-log/index.ts";
 export {
   createWorkAccessTrailRoute,

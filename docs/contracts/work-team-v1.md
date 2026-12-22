@@ -47,7 +47,7 @@ Stanja `none` i `member` nose i `documentMode`. Kad je `shared_document`, nose i
 
 ### Nastavnik
 
-`teacher.work-teams.get` vraća `{teams:[{teamId, members:[{studentId, givenName, familyName, workState}]}], unassigned:[{studentId, givenName, familyName}]}`. Članovi i nedodijeljeni studenti idu po prezimenu, imenu pa `studentId`; timovi po prvom članu pa `teamId`. `workState` je činjenica: `not_started`, `in_progress` ili `submitted`.
+`teacher.work-teams.get` vraća `{teams:[{teamId, members:[{studentId, givenName, familyName, workState}]}], unassigned:[{studentId, givenName, familyName}]}`. Članovi i nedodijeljeni studenti idu po prezimenu, imenu pa `studentId`; timovi po prvom članu pa `teamId`. `workState` je činjenica: `not_started`, `in_progress` ili `submitted`. Popis traži isti odnos kao izmjena tima (niže): tim i nedodijeljeni student do čijih radova nastavnik nema odnos nisu na popisu.
 
 `teacher.work-teams.post` stvara prazan tim (201 `{teamId}`); bez te rute `teacher_assigned` ne bi bio upotrebljiv (vidi Pretpostavke). Uz isključene timove 409 `conflict`. `teacher.work-team-member.post` tijelo `{studentId, action: "add" | "remove"}`, odgovor `{updated: true}`. 409 `conflict`: student je već u timu, tim iznad `maxSize`, timovi isključeni, uklanjanje studenta koji je predao svoj dio. Student koji nije upisan na kolegij, tim drugog zadatka i nepoznat id je 404. Izmjena tima traži isti odnos kao čitanje radova tima: rada svakog sadašnjeg člana i zajedničkog dokumenta, a za `add` i rada studenta koji se dodaje; inače 404 `not_found`. Odnos se utvrđuje u trenutku upisa.
 
