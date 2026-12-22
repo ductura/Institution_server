@@ -151,6 +151,67 @@ describe("table (contract v4 §5.1)", () => {
   });
 });
 
+describe("column widths and image description (contract v5)", () => {
+  const v5 = (...nodes: object[]) =>
+    ({ schemaVersion: 5, sources: [], nodes }) as unknown as Parameters<typeof buildExportModel>[0];
+  const xml = (...nodes: object[]) =>
+    entries(renderDocx(buildExportModel(v5(...nodes), LABELS), COVER)).get("word/document.xml") ??
+    "";
+  const numbers = (text: string, tag: string) =>
+    [...text.matchAll(new RegExp(`<w:${tag} w:w="(\\d+)"`, "g"))].map((m) => Number(m[1]));
+
+  it.each([
+    ["portrait", false],
+    ["landscape", true],
+  ])("gives each column its share and fills the text width: %s", (_, landscape) => {
+    const doc = xml(table(1, { landscape, columnWidths: [50, 77, 173] }));
+    const grid = numbers(doc, "gridCol");
+    const total = numbers(doc, "tblW")[0] ?? 0;
+    expect(grid).toHaveLength(3);
+    expect(grid.reduce((all, width) => all + width, 0)).toBe(total);
+    [50, 77, 173].forEach((share, c) => {
+      expect(Math.abs((grid[c] ?? 0) - (total * share) / 300)).toBeLessThanOrEqual(1);
+    });
+    // Every cell states the width of its column, which Word needs to keep the grid.
+    expect(numbers(doc, "tcW")).toEqual([...grid, ...grid, ...grid]);
+  });
+
+  it("gives a merged area the width of all its columns", () => {
+    const doc = xml(
+      table(1, {
+        columnWidths: [60, 90, 150],
+        merges: [{ row: 1, column: 0, rowSpan: 2, columnSpan: 2 }],
+      }),
+    );
+    const [a = 0, b = 0, c = 0] = numbers(doc, "gridCol");
+    expect(numbers(doc, "tcW")).toEqual([a, b, c, a + b, c, a + b, c]);
+    expect(doc).toMatch(/<w:tcPr><w:tcW [^>]*\/><w:gridSpan w:val="2"\/><w:vMerge/);
+  });
+
+  it("keeps equal columns, without cell widths, when the table has no widths", () => {
+    const doc = xml(table(1));
+    expect(new Set(numbers(doc, "gridCol")).size).toBe(1);
+    expect(doc).not.toContain("<w:tcW");
+  });
+
+  it("describes the image with its own description, escaped, otherwise with the caption", () => {
+    const png1 = png(4, 2);
+    const attachment = { attachmentId: ATT, attachmentSha256: sha(png1), title: "Graf" };
+    const model = buildExportModel(
+      v5(image(1, { ...attachment, alt: 'Rast "A" < B' }), image(2, attachment)),
+      LABELS,
+    );
+    const doc =
+      entries(renderDocx(model, COVER, undefined, new Map([[ATT, { bytes: png1 }]]))).get(
+        "word/document.xml",
+      ) ?? "";
+    expect([...doc.matchAll(/descr="([^"]*)"/g)].map((m) => m[1])).toEqual([
+      "Rast &quot;A&quot; &lt; B",
+      "Slika 2. Graf",
+    ]);
+  });
+});
+
 describe("image (contract v4 §5.2)", () => {
   const bytes = png(200, 100);
   const node = image(1, {

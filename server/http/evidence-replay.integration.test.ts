@@ -355,7 +355,7 @@ describe("B. the closed body", () => {
     expect(queries).toEqual([]);
   });
 
-  it.each(["", "doc ", "a\tb", "d".repeat(257)])(
+  it.each(["", "doc ", "a\tb", "rad\u0000", "rad\ud800", "d".repeat(257)])(
     "B11: the id %j cannot exist: 404 and the database is never asked",
     async (documentId) => {
       const answer = await post(JSON.stringify({ documentId, from: 0 }));

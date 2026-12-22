@@ -176,6 +176,22 @@ it("lists the notifications of returned work with the work, the comment and the 
   expect(query.mock.calls[0]?.[1]).toEqual([REVISION_ID]);
 });
 
+it("leaves out a returned work whose return the caller cannot read", async () => {
+  const row = (i: number) => ({
+    ...revisionRow(i),
+    createdAt: new Date(AT),
+    revisionDueAt: null,
+  });
+  const unreadable = { ...row(2), documentId: null, comment: null };
+  query.mockResolvedValueOnce({ rows: [row(1), unreadable, row(3)], rowCount: 3 });
+  const response = await get("/returned-for-revision");
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({
+    notifications: [revisionRow(1), revisionRow(3)],
+    nextBefore: null,
+  });
+});
+
 it("answers the returned-for-revision list like the inbox: session, query and cursor", async () => {
   expect((await fetch(url("/returned-for-revision"))).status).toBe(401);
   for (const suffix of ["?before=", "?before=wrong", `?before=${ID}&userId=${ID}`])
