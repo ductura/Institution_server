@@ -1,4 +1,5 @@
 import type { WithActor } from "../index.ts";
+import { shownWorkIds } from "../work-ref/index.ts";
 
 // KONZ-CITANJE-SRV: the reads of the action record (public.action_record of
 // the logs database). Two steps, two databases:
@@ -147,6 +148,11 @@ export type ActionLogReader = {
     scope: ActionLogScope,
     window: ActionLogWindow,
   ): Promise<ActionLogRow[]>;
+  /**
+   * The rows as the caller may see them: a work under the id shown to the caller. A course row of
+   * a work that the caller may not be shown is left out, so take the end of the page from `rows`.
+   */
+  shown(token: string, view: ActionLogView, rows: readonly ActionLogRow[]): Promise<ActionLogRow[]>;
   /** The names of those ids that are staff of the caller's institution; throws on doubt. */
   names(token: string, ids: readonly string[]): Promise<ActorName[]>;
 };
@@ -362,6 +368,21 @@ export function createActionLogReader(withActor: WithActor, logs: ActionLogQuery
         if (row.seq <= previous) invalid();
         previous = row.seq;
         return row;
+      });
+    },
+
+    async shown(token, view, rows) {
+      if (view === "own") return [...rows];
+      const works = rows.flatMap((row) =>
+        row.subjectKind === "work" && row.subjectId !== null ? [row.subjectId] : [],
+      );
+      if (works.length === 0) return [...rows];
+      const ids = await withActor(token, (tx) => shownWorkIds(tx, [...new Set(works)]));
+      return rows.flatMap((row) => {
+        if (row.subjectKind !== "work" || row.subjectId === null) return [row];
+        const subjectId = ids.get(row.subjectId);
+        if (subjectId !== undefined) return [{ ...row, subjectId }];
+        return view === "course" ? [] : [row];
       });
     },
 

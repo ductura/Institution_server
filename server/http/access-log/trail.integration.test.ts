@@ -1,6 +1,7 @@
 import { Value } from "@sinclair/typebox/value";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { institutionWorkAccessGet } from "../../contracts/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 
@@ -38,7 +39,7 @@ beforeAll(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
     databases: createDatabases(),
-    routes: [createWorkAccessTrailRouteFor({ withActor }, { record })],
+    routes: [createWorkAccessTrailRouteFor({ withActor: withRefs(withActor) }, { record })],
   });
 });
 afterAll(async () => server.close());
