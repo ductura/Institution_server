@@ -19,6 +19,9 @@ export type MyAssignmentsReader = (token: string) => Promise<MyAssignmentsRead>;
 // document and the live submission. The last *recorded* attempt distinguishes
 // a teacher return from a withdrawal. The four evidence tables read under the
 // existing owner-and-institution RLS, without widening the session's rights.
+// Own work of a member whose team has not started its shared document is
+// not_started, as an opening without a start answers; a recorded submission
+// and a return keep their own state.
 export const MY_ASSIGNMENTS_SQL = `SELECT a.assignment_id AS "assignmentId", a.title, a.course_id AS "courseId",
   a.course_name AS "courseName", a.opens_at AS "opensAt",
   coalesce(a.extended_due_at, a.due_at) AS "dueAt",
@@ -33,6 +36,7 @@ export const MY_ASSIGNMENTS_SQL = `SELECT a.assignment_id AS "assignmentId", a.t
     WHEN w.submitted_revision IS NOT NULL THEN 'submitted'
     WHEN w.document_id IS NULL THEN 'not_started'
     WHEN rt.id IS NOT NULL AND wd.id IS NULL THEN 'returned'
+    WHEN app.team_document_not_started(a.assignment_id) THEN 'not_started'
     ELSE 'in_progress'
   END AS "workState"
   FROM institution.student_assignments() a
