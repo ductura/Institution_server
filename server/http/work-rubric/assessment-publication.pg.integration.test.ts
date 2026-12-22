@@ -244,7 +244,11 @@ it("publishes a graded work's levels and justification only to its student, afte
     expect(JSON.stringify(await (await read(OWNER)).json())).not.toMatch(/privatna/iu);
 
     // ARH-C1: only for the submission the teacher was shown; another one writes nothing.
-    const live = (await db.query<{ id: string }>("SELECT id FROM evidence.submission")).rows[0]!.id;
+    const live = (
+      await db.query<{ id: string }>(
+        "SELECT id FROM evidence.submission WHERE submission_request_id = '00000000-0000-4000-8000-000000336e01'",
+      )
+    ).rows[0]!.id;
     const draftMark = await send("PUT", "/teacher/works/doc-a/rubric/topic/draft", TEACHER, {
       level: 1,
       note: null,
