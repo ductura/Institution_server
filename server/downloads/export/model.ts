@@ -1,5 +1,6 @@
 // Pure projection of a document v4 or v5 into the blocks an export prints
 // (docs/contracts/document-schema-v4.md §8: numbers are derived, never stored).
+import type { Sequence } from "./docx-fields.ts";
 import { referencesOf, type References } from "./references-v5.ts";
 import { LIST_LEVELS } from "../../domain/index.ts";
 import type {
@@ -13,6 +14,7 @@ import type {
   InlineNodeV5,
   ListLevelV5,
   MarkV5,
+  PageSetup,
   TableCellFill,
   TableMerge,
 } from "../../domain/index.ts";
@@ -51,11 +53,18 @@ export type ExportRun = {
    * `formula` the same LaTeX for a writer that prints a real equation (DOCX, OMML).
    */
   readonly formula?: string;
+  /** v5: the bookmark of the target of a cross reference; `text` is its printed number. */
+  readonly ref?: string;
 };
+
+/** v5: the bookmark a cross reference points to, and the counted number of a caption. */
+type Anchored = { readonly anchor?: string; readonly seq?: Sequence };
 
 export type Layout = Pick<ParagraphNodeV5, "align" | "indent">;
 
-export type ExportBlock =
+export type ExportBlock = BlockShape & Anchored;
+
+type BlockShape =
   | {
       readonly kind: "heading";
       readonly level: HeadingLevel;
@@ -185,9 +194,11 @@ function runsOf(children: readonly InlineNodeV5[], notes: Notes): ExportRun[] {
     if (child.type === "text") runs.push(runOf(child.text, child.marks));
     else if (child.type === "citation" && notes.references)
       runs.push(runOf(notes.references.citation(child), []));
-    else if (child.type === "crossReference" && notes.references)
-      runs.push(runOf(notes.references.target(child.targetId), []));
-    else if (child.type === "inlineFormula")
+    else if (child.type === "crossReference" && notes.references) {
+      const run = runOf(notes.references.target(child.targetId), []);
+      const ref = notes.references.anchor(child.targetId);
+      runs.push(ref ? { ...run, ref } : run);
+    } else if (child.type === "inlineFormula")
       runs.push({ ...runOf(child.tex, []), formula: child.tex });
     else if (child.type === "footnote") {
       notes.count += 1;
@@ -254,7 +265,11 @@ function layoutOf(node: ParagraphNodeV5): Layout {
   };
 }
 
-export function buildExportModel(doc: RichDocument, labels: ExportLabels): ExportModel {
+export function buildExportModel(
+  doc: RichDocument,
+  labels: ExportLabels,
+  layout?: PageSetup["layout"],
+): ExportModel {
   const v5 = doc.schemaVersion === 5;
   const counters = [0, 0, 0];
   const boxCounts = new Map<BoxKind, number>();
@@ -265,7 +280,16 @@ export function buildExportModel(doc: RichDocument, labels: ExportLabels): Expor
   // Positions in the current run of consecutive numbered-list items, one per
   // level (v4 §2.2, §2.3): an item resets the levels deeper than its own.
   const orderedRun = new Array<number>(LIST_LEVELS).fill(0);
-  const notes: Notes = { count: 0, references: v5 ? referencesOf(doc, labels) : undefined };
+  const notes: Notes = { count: 0, references: v5 ? referencesOf(doc, labels, layout) : undefined };
+  // Only v5 has bookmarks and counted captions; older exports keep their bytes.
+  const anchored = (id: string, label?: string, number?: number): Anchored => {
+    if (!notes.references) return {};
+    const anchor = notes.references.anchor(id);
+    return {
+      ...(anchor ? { anchor } : {}),
+      ...(label !== undefined && number !== undefined ? { seq: { label, number } } : {}),
+    };
+  };
   let title = "";
   let titleSeen = false;
   const blocks: ExportBlock[] = [];
@@ -285,6 +309,7 @@ export function buildExportModel(doc: RichDocument, labels: ExportLabels): Expor
           level: node.level,
           number: counters.slice(0, node.level).join("."),
           runs,
+          ...anchored(node.id),
         });
         break;
       }
@@ -330,6 +355,7 @@ export function buildExportModel(doc: RichDocument, labels: ExportLabels): Expor
           lines,
           ...(node.language ? { language: node.language } : {}),
           caption,
+          ...anchored(node.id, labels.listing, listings),
         });
         break;
       }
@@ -343,12 +369,18 @@ export function buildExportModel(doc: RichDocument, labels: ExportLabels): Expor
           label,
           paragraphs: node.children.map((p) => runsOf(p.children, notes)),
           ...(v5 ? { layouts: node.children.map(layoutOf) } : {}),
+          ...(node.kind === "proof" ? {} : anchored(node.id, labels.boxes[node.kind], count)),
         });
         break;
       }
       case "formula":
         formulas += 1;
-        blocks.push({ kind: "formula", tex: node.tex, number: formulas });
+        blocks.push({
+          kind: "formula",
+          tex: node.tex,
+          number: formulas,
+          ...anchored(node.id, "Jednadzba", formulas),
+        });
         break;
       case "table": {
         tables += 1;
@@ -362,6 +394,7 @@ export function buildExportModel(doc: RichDocument, labels: ExportLabels): Expor
           ...(node.headerFill ? { headerFill: node.headerFill } : {}),
           cellFills: node.cellFills ?? [],
           merges: node.merges ?? [],
+          ...anchored(node.id, labels.table, tables),
           ...(node.source ? { source: `${labels.source} ${node.source}` } : {}),
         });
         break;
@@ -378,6 +411,7 @@ export function buildExportModel(doc: RichDocument, labels: ExportLabels): Expor
           align: node.align,
           landscape: node.landscape,
           unavailable: labels.imageUnavailable,
+          ...anchored(node.id, labels.image, images),
           ...(node.source ? { source: `${labels.source} ${node.source}` } : {}),
         });
         break;

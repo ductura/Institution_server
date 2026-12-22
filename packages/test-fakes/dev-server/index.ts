@@ -138,6 +138,7 @@ import { PROBLEM_REPORT_OPERATOR_HANDLERS } from "./problem-report-operator-rout
 import { SUPPORT_INBOX_HANDLERS } from "./support-inbox-routes.ts";
 import { RETENTION_HANDLERS } from "./retention-routes.ts";
 import { LEGAL_HOLD_HANDLERS } from "./legal-hold-routes.ts";
+import { LEGAL_ADDENDUM_HANDLERS } from "./legal-addendum-routes.ts";
 import { STUDENT_DATA_EXPORT_HANDLERS } from "./student-data-export-routes.ts";
 import { MY_DATA_EXPORT_HANDLERS } from "./my-data-export-routes.ts";
 import { COURSE_ROLLOUT_HANDLERS } from "./course-rollout-routes.ts";
@@ -155,6 +156,7 @@ import { MENTOR_WORKING_STYLE_HANDLERS } from "./mentor-working-style.ts";
 import { MENTORSHIP_TRANSFER_HANDLERS } from "./mentorship-transfer-routes.ts";
 import { PERSON_OFFBOARDING_HANDLERS } from "./person-offboarding-routes.ts";
 import { INSTITUTION_USERS_HANDLERS } from "./institution-users-routes.ts";
+import { INSTITUTION_APPOINTMENT_HANDLERS } from "./institution-appointments-routes.ts";
 import { ROLE_EXPIRY_HANDLERS } from "./role-expiry-routes.ts";
 import { MENTOR_SUBSTITUTION_HANDLERS } from "./mentor-substitution-routes.ts";
 import { THESIS_HANDLERS } from "./thesis-routes.ts";
@@ -242,6 +244,7 @@ export const DEV_HANDLERS: Handlers = {
   ...MENTORSHIP_TRANSFER_HANDLERS,
   ...PERSON_OFFBOARDING_HANDLERS,
   ...INSTITUTION_USERS_HANDLERS,
+  ...INSTITUTION_APPOINTMENT_HANDLERS,
   ...ROLE_EXPIRY_HANDLERS,
   ...MENTOR_SUBSTITUTION_HANDLERS,
   ...PRACTICE_HANDLERS,
@@ -367,6 +370,7 @@ export const DEV_HANDLERS: Handlers = {
   ...INFRASTRUCTURE_METRICS_HANDLERS,
   ...RETENTION_HANDLERS,
   ...LEGAL_HOLD_HANDLERS,
+  ...LEGAL_ADDENDUM_HANDLERS,
   ...STUDENT_DATA_EXPORT_HANDLERS,
   ...MY_DATA_EXPORT_HANDLERS,
   ...FACULTY_RULE_HANDLERS,

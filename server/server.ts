@@ -176,6 +176,7 @@ import {
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
+  createOpsCertificatesRouteFor,
   createOpsStatusRouteFor,
   analysisEnabledFor,
   createAnalysisRoutesFor,
@@ -206,6 +207,7 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createInstitutionLegalAddendumRoutesFor,
   createStudentDataExportRoutesFor,
   createMyDataExportRoutesFor,
   createSubmissionWithdrawalRoutesFor,
@@ -230,6 +232,7 @@ import {
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
   createPersonOffboardingRoutesFor,
+  createInstitutionAppointmentRoutesFor,
   createRoleExpiryRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
@@ -1019,6 +1022,8 @@ async function main(): Promise<void> {
       // last failure, last restore proof), from the journal file named by
       // DUCTURA_BACKUP_STATUS_FILE; 404 where none is named.
       createOpsBackupsRouteFor(databases.main, process.env),
+      // OPR-CER-1-SRV: the operator's read of TLS expiry, DNS, SPF and DKIM.
+      createOpsCertificatesRouteFor(databases.main, APP_ORIGIN),
       // SRV-V15-HTTP (val 15): the stateless statistical analysis, behind a switch that is off.
       ...createAnalysisRoutesFor(databases.main, { enabled: ANALYSIS_LOCAL }),
       // SRV-ADMIN-1 (NF-7 OA-7, OA-3): problem reports routed by kind and their
@@ -1035,6 +1040,10 @@ async function main(): Promise<void> {
       // PRISTUP-POPIS-SRV: the monthly access list of the institution and its
       // CSV extract; each read is recorded as log_read.
       ...createAccessListRoutesFor(databases.main, consoleLog),
+      // ARH-D1: the administrators and network engineers of the institution,
+      // their appointment and the revocation of a network engineer (D-297);
+      // each read of the list is recorded as log_read.
+      ...createInstitutionAppointmentRoutesFor(databases.main, consoleLog),
       // MI-ALATI-SRV: the network engineer's tools (connection check, cache
       // clear) and their trail; each run is recorded in the database and,
       // when the logs database is set, logged as operator.network_tool_run.
@@ -1129,6 +1138,8 @@ async function main(): Promise<void> {
       ...createAssessmentObjectionRoutesFor(databases.main),
       // SRV-1306 (plan M10.3): legal holds of the institution, for its administrators.
       ...createLegalHoldRoutesFor(databases.main),
+      // ARH-D3: the institution's legal addendum.
+      ...createInstitutionLegalAddendumRoutesFor(databases, operatorTrail),
       ...createStudentDataExportRoutesFor(databases.main, process.env, process.cwd()),
       // POST-SRV-MOJI-PODACI: the download of the caller's own data, for every role.
       ...createMyDataExportRoutesFor(databases.main),

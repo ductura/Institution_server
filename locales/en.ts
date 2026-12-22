@@ -2018,6 +2018,7 @@ const en = {
     contentLengthInvalid: "The length of the request is not stated correctly.",
     contentLengthMismatch: "The request is not as long as stated.",
     counterNotIncreased: "The security key was not accepted. Contact your administrator.",
+    courseNotTaught: "You can share an entry only with a course you teach.",
     crossSite: "A request from another site is not allowed.",
     documentMismatch: "The text of the work does not match the changes sent. Load the work again.",
     draining: "The server is restarting. Please try again in a few seconds.",
@@ -2177,7 +2178,7 @@ const en = {
     times:
       "The time of each segment is recorded to the minute. The time on the device and the time the server received it are recorded separately, so what was written without a network stays marked as such.",
     contents:
-      "The record holds the segments of changes to the document with the source of each change (typing, pasting, import, transfer from the AI assistant), the server's receipts, the receipt keys and your explanations of events. The time of a single change and your own history of the work are not in the record.",
+      "The record holds the segments of changes to the document with the source of each change (typing, pasting, import, transfer from the AI assistant), the server's receipts, the receipt keys, your explanations of events and your notes beside parts added at once. The time of a single change and your own history of the work are not in the record.",
     check:
       "The record is checked without a network: unpack the file and run the chain check (evidence-verify --chain) on the folder with paket.json, with the keys from kljucevi-potvrda.json.",
     portfolio: {

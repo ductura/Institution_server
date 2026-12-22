@@ -2,8 +2,10 @@ import type {
   CanonicalDocumentV5,
   CitationNodeV3,
   DocumentSource,
+  PageSetup,
   SourceAuthor,
 } from "../../domain/index.ts";
+import { printHeadingNumberer } from "./docx-pages.ts";
 import type { ExportLabels } from "./model.ts";
 
 function author(a: SourceAuthor): string {
@@ -31,19 +33,32 @@ export type References = ReturnType<typeof referencesOf>;
 
 // Static references, resolved before printing so that a target may follow its reference.
 // Cite a source by number to avoid repeating unbounded author lists for every occurrence.
-export function referencesOf(doc: CanonicalDocumentV5, labels: ExportLabels) {
+export function referencesOf(
+  doc: CanonicalDocumentV5,
+  labels: ExportLabels,
+  layout?: PageSetup["layout"],
+) {
   const targets = new Map<string, string>();
   const boxCounts = new Map<string, number>();
   const counters = [0, 0, 0];
+  const printed = layout && printHeadingNumberer(layout.numberStart);
   let tables = 0,
     images = 0,
     formulas = 0,
     listings = 0;
   for (const n of doc.nodes) {
     if (n.type === "heading") {
-      counters[n.level - 1] = (counters[n.level - 1] ?? 0) + 1;
-      counters.fill(0, n.level);
-      targets.set(n.id, counters.slice(0, n.level).join("."));
+      if (printed) {
+        const text = n.children
+          .map((r) => r.text)
+          .join("")
+          .trim();
+        targets.set(n.id, printed(n.level, text).reference);
+      } else {
+        counters[n.level - 1] = (counters[n.level - 1] ?? 0) + 1;
+        counters.fill(0, n.level);
+        targets.set(n.id, counters.slice(0, n.level).join("."));
+      }
     } else if (n.type === "box" && n.kind !== "proof") {
       const count = (boxCounts.get(n.kind) ?? 0) + 1;
       boxCounts.set(n.kind, count);
@@ -53,11 +68,14 @@ export function referencesOf(doc: CanonicalDocumentV5, labels: ExportLabels) {
     else if (n.type === "formula") targets.set(n.id, `(${++formulas})`);
     else if (n.type === "codeBlock") targets.set(n.id, `${labels.listing} ${++listings}`);
   }
+  const anchors = new Map([...targets.keys()].map((id, i) => [id, `_Ref${i + 1}`]));
   const sources = new Map(doc.sources.map((s) => [s.id, s]));
   const cited = new Map<string, number>();
   const entries: string[] = [];
   return {
     target: (id: string) => targets.get(id) ?? "[?]",
+    /** The bookmark of a target in the DOCX; none for a missing target. */
+    anchor: (id: string) => anchors.get(id),
     entries: () => entries,
     citation(c: CitationNodeV3): string {
       const s = sources.get(c.sourceId);

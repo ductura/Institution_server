@@ -60,6 +60,7 @@ import {
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
+  createOpsCertificatesRouteFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createRetentionRouteFor,
@@ -470,6 +471,16 @@ const SRV_27 = [
 // same way.
 export const DAN_843: readonly string[] = ["ops.events.get"];
 
+// ARH-A3 (ductura/.github docs/plan/ARHITEKTURA-ULOGA.md §4): the contracts
+// that tests/contracts/ops-events-step-8.test.ts found without a handler in
+// server/server.ts, frozen the same way.
+const ARH_A3: readonly string[] = [
+  "institution.users.get",
+  "student.work-profile.get",
+  "student.work-profile.patch",
+  "teacher.work-profile.get",
+];
+
 /** Every route a task has put on the list; nothing else may be there. */
 const FROZEN: readonly string[] = [
   ...[...DAN_803, ...DAN_806, ...DAN_840, ...DAN_903, ...DAN_904],
@@ -477,6 +488,7 @@ const FROZEN: readonly string[] = [
   ...SRV_9C,
   ...SRV_27,
   ...DAN_843,
+  ...ARH_A3,
 ];
 
 // Routes the entry point mounts itself, over a database the areas cannot be
@@ -933,6 +945,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createOpsBackupsRouteFor(databases.main, process.env)",
     ids: ["ops.backups.get"],
     routes: () => [createOpsBackupsRouteFor({ actorReader: NO_READER }, {}).contract.id],
+  },
+  {
+    call: "createOpsCertificatesRouteFor(databases.main, APP_ORIGIN)",
+    ids: ["ops.certificates.get"],
+    routes: () => [createOpsCertificatesRouteFor({ actorReader: NO_READER }, null).contract.id],
   },
   {
     call: "createRetentionRouteFor(databases.main)",
@@ -1496,6 +1513,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "teacher.work-grade.get",
       "teacher.work-grade.put",
       "student.work-grade.get",
+      "teacher.course-work-grades.get",
     ],
     routes: () => createWorkRubricRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
@@ -1991,6 +2009,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.action-log-export.get",
       "ops.status.get",
       "ops.backups.get",
+      "ops.certificates.get",
       "institution.retention.get",
       "work.access.get",
       ...TEACHER_ROSTER_ROUTES,
@@ -2205,6 +2224,7 @@ describe("routes the entry point mounts itself", () => {
       "teacher.work-grade.get",
       "teacher.work-grade.put",
       "student.work-grade.get",
+      "teacher.course-work-grades.get",
       "institution.work-template.get",
       "institution.work-template.put",
       "teacher.assignment-template.put",

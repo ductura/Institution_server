@@ -4,7 +4,11 @@
 // first, a reader who is not the owner is refused with 403 and anyone else
 // with 404. Records are only added; a later one replaces an earlier one by
 // naming it (supersedes) and the earlier one stays. The real rules are
-// app.add_work_event_explanation and app.work_event_explanations.
+// app.add_work_event_explanation and app.work_event_explanations. A note beside
+// a sign (paste-sign/<block id>) needs a text that says something, and a reader
+// who is not the owner gets it only once the work is submitted.
+import { isPasteSignEventId, parseEventExplanationBody } from "../../../server/domain/index.ts";
+
 import type { Handlers } from "./server.ts";
 import { readerOf } from "./state.ts";
 
@@ -15,11 +19,12 @@ export const EVENT_EXPLANATION_HANDLERS: Handlers = {
   "work.event-explanations.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     const work = state.works.find((w) => w.documentId === params.documentId);
-    if (work === undefined || readerOf(state, work, account) === null) {
-      return { error: "not_found" };
-    }
+    const reader = readerOf(state, work, account);
+    if (work === undefined || reader === null) return { error: "not_found" };
+    const signNotes = reader === "owner" || work.submittedAt !== null;
     const explanations = state.eventExplanations
       .filter((record) => record.documentId === work.documentId)
+      .filter((record) => signNotes || !isPasteSignEventId(record.eventId))
       .map(({ documentId: _work, ...record }) => record);
     return { status: 200, body: { explanations } };
   },
@@ -32,6 +37,9 @@ export const EVENT_EXPLANATION_HANDLERS: Handlers = {
     const text = body.text ?? null;
     if (text !== null && text.trim() === "") return { error: "invalid_input" };
     if (body.context === "other" && text === null) return { error: "invalid_input" };
+    if (isPasteSignEventId(body.eventId) && !parseEventExplanationBody(body).ok) {
+      return { error: "invalid_input" };
+    }
     const supersedes = body.supersedes ?? null;
     const ofEvent = state.eventExplanations.filter(
       (record) => record.documentId === work.documentId && record.eventId === body.eventId,

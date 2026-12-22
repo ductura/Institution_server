@@ -8,3 +8,7 @@ Postavlja dvije rute objašnjenja događaja vremenskog tijeka (NF-STUDENT-OBJASN
 `context` je zatvoren popis (`own_notes`, `dictated`, `own_earlier_text`, `moved_within_work`, `other`); `other` traži tekst. Tijelo provjerava `parseEventExplanationBody` iz `server/domain/declaration`, a baza sve ponovno. Objašnjenje se samo dodaje: novo zamjenjuje staro samo kad ga imenuje (`supersedes`), a staro ostaje, pa nastavnik vidi trag izmjena uz događaj. Prvo objašnjenje događaja koji ga već ima i `supersedes` koji nije najnovije objašnjenje tog događaja daju 409. Bez presude: objašnjenje ne mijenja događaj, procesni sažetak ni potvrdu.
 
 Kolačić određuje sesiju (401); POST prolazi sloj `mutation-request` (origin, Sec-Fetch-Site, tijelo do 4 KiB). Čitatelj rada koji nije vlasnik na POST dobiva 403; tuđi, nepostojeći ili neispravan rad je isti 404 (C-23). Neispravan unos je 422. Podaci idu samo kroz `server/database/event-explanations`.
+
+## Bilješka uz znak (ZNAK-BILJESKA-IZVOZ-SRV)
+
+Iste rute nose i bilješku uz znak „Dio dodan odjednom” (`eventId` oblika `paste-sign/<id bloka>`). Bilješka bez teksta, bez vidljivog slova ili znamenke ili bez bloka je 422 i ne zapisuje se. Student je čita odmah, a nastavnik kolegija, nastavnik seminarske grupe i mentor tek dok postoji predaja koja nije povučena; dotad dobivaju ostatak traga, bez podatka da je nešto izostavljeno. Ugovor: [paste-sign-note-v1](../../../docs/contracts/paste-sign-note-v1.md). Test: `paste-sign-note.pg.integration.test.ts`.

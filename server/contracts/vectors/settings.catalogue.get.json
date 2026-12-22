@@ -583,7 +583,7 @@
             },
             {
               "key": "network.session_idle_minutes",
-              "levels": ["network_security"],
+              "levels": ["institution", "network_security"],
               "kind": "integer",
               "default": 30,
               "min": 15,

@@ -194,6 +194,7 @@ import {
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
+  createOpsCertificatesRouteFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createProblemReportInboxRoutesFor,
@@ -210,6 +211,7 @@ import {
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
   createAccessListRoutesFor,
+  createInstitutionAppointmentRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -231,6 +233,7 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createInstitutionLegalAddendumRoutesFor,
   createStudentDataExportRoutesFor,
   createMyDataExportRoutesFor,
   createStudentDeadlineHistoryRouteFor,
@@ -317,6 +320,14 @@ const ENV = {
   OIDC_CLIENT_ID: randomUUID(),
   OIDC_CLIENT_SECRET: randomBytes(24).toString("hex"),
   OIDC_REDIRECT_URI: `${ORIGIN}/api/v1/auth/callback`,
+};
+// OPR-CER-1-SRV: the certificates read must not reach the network from a test.
+const NO_NETWORK = {
+  addresses: () => Promise.resolve({ ok: false as const }),
+  mail: () => Promise.resolve({ ok: false as const }),
+  nameservers: () => Promise.resolve({ ok: false as const }),
+  txt: () => Promise.resolve({ ok: false as const }),
+  handshake: () => Promise.resolve({ ok: false as const, reason: "unreachable" as const }),
 };
 const password = randomBytes(24).toString("hex");
 const suffix = randomBytes(4).toString("hex");
@@ -3412,6 +3423,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // OPR-CER-1-SRV: the same door; the lookups are stubbed to "no answer".
+  "ops.certificates.get": {
+    method: "GET",
+    path: "/api/v1/ops/certificates",
+    body: () => undefined,
+    live: 200,
+  },
   "ops.sessions-live.get": {
     method: "GET",
     path: "/api/v1/ops/sessions/live",
@@ -3945,6 +3963,13 @@ const SESSION_ROUTES = {
   "student.work-grade.get": {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/grade",
+    body: () => undefined,
+    live: 404,
+  },
+  // SRV-OCJENE-KOLEGIJ-POPIS: a course the live session does not teach reads as unknown.
+  "teacher.course-work-grades.get": {
+    method: "GET",
+    path: "/api/v1/teacher/courses/00000000-0000-4000-8000-0000000c5501/work-grades",
     body: () => undefined,
     live: 404,
   },
@@ -4764,6 +4789,28 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // ARH-D1: the appointments of the own institution; the live actor is no administrator (403).
+  "institution.appointments.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/appointments",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.admin-appointment.post": {
+    path: `/api/v1/institution/admin/people/${randomUUID()}/admin-appointment`,
+    body: () => ({}),
+    live: 403,
+  },
+  "institution.network-engineer-appointment.post": {
+    path: `/api/v1/institution/admin/people/${randomUUID()}/network-engineer-appointment`,
+    body: () => ({}),
+    live: 403,
+  },
+  "institution.network-engineer-revocation.post": {
+    path: `/api/v1/institution/admin/people/${randomUUID()}/network-engineer-revocation`,
+    body: () => ({}),
+    live: 403,
+  },
   "institution.legal-holds.get": {
     method: "GET",
     path: "/api/v1/institution/legal-holds",
@@ -4782,6 +4829,28 @@ const SESSION_ROUTES = {
   "institution.legal-hold-release.post": {
     path: `/api/v1/institution/legal-holds/${randomUUID()}/release`,
     body: () => ({ reason: "Izmišljeni razlog." }),
+    live: 403,
+  },
+  // ARH-D3: a live session that is no admin of its institution may not read or propose the
+  // addendum (403), and one that is neither application admin nor operator may not decide (403).
+  "institution.legal-addendum.get": {
+    method: "GET",
+    path: "/api/v1/institution/legal-addendum",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.legal-addendum.post": {
+    path: "/api/v1/institution/legal-addendum",
+    body: () => ({
+      language: "hr",
+      content: "Izmišljeni dodatak uvjetima.",
+      effectiveAt: "2027-01-01T00:00:00.000Z",
+    }),
+    live: 403,
+  },
+  "institution.legal-addendum-decision.post": {
+    path: "/api/v1/institution/legal-addendum/1/decision",
+    body: () => ({ approve: true }),
     live: 403,
   },
   // SRV-1308: a live session that is no clerk of the registry office lists only its own
@@ -5976,6 +6045,7 @@ const FACTORIES = [
   "createActionLogRoutesFor",
   "createOpsStatusRouteFor",
   "createOpsBackupsRouteFor",
+  "createOpsCertificatesRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
   "createOperatorProblemReportRoutesFor",
@@ -5983,6 +6053,7 @@ const FACTORIES = [
   "createAdminActionLogPageRouteFor",
   "createWorkAccessTrailRouteFor",
   "createAccessListRoutesFor",
+  "createInstitutionAppointmentRoutesFor",
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
   "createAppAdminRouteFor",
@@ -6016,6 +6087,7 @@ const FACTORIES = [
   "createDeadlineExtensionRoutesFor",
   "createAssessmentObjectionRoutesFor",
   "createLegalHoldRoutesFor",
+  "createInstitutionLegalAddendumRoutesFor",
   "createStudentDataExportRoutesFor",
   "createMyDataExportRoutesFor",
   "createStudentDeadlineHistoryRouteFor",
@@ -6318,6 +6390,7 @@ const MOUNTED = [
   }),
   // NF-O-KOPIJE-SRV: no journal file is named here, so a live session is 404.
   createOpsBackupsRouteFor(databases.main, {}),
+  createOpsCertificatesRouteFor(databases.main, null, { network: NO_NETWORK }),
   ...createAnalysisRoutesFor(databases.main, { enabled: true }),
   ...createProblemReportInboxRoutesFor(databases.main),
   // NF-O-PRIJAVE-SRV: the session is asked of the real database.
@@ -6326,6 +6399,7 @@ const MOUNTED = [
   createAdminActionLogPageRouteFor(databases.main),
   createWorkAccessTrailRouteFor(databases.main),
   ...createAccessListRoutesFor(databases.main),
+  ...createInstitutionAppointmentRoutesFor(databases.main),
   // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
@@ -6370,6 +6444,7 @@ const MOUNTED = [
   ...createDeadlineExtensionRoutesFor(databases.main),
   ...createAssessmentObjectionRoutesFor(databases.main),
   ...createLegalHoldRoutesFor(databases.main),
+  ...createInstitutionLegalAddendumRoutesFor(databases, operatorTrail),
   ...createStudentDataExportRoutesFor(databases.main, ENV, ROOT),
   ...createMyDataExportRoutesFor(databases.main),
   ...createSubmissionWithdrawalRoutesFor(databases.main, evidenceDeps),

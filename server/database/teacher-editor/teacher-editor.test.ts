@@ -74,6 +74,17 @@ describe("usage", () => {
     expect(seen[0]?.values).toEqual([]);
   });
 
+  it("reads the usage of the whole visible bank from its own function", async () => {
+    const { store, seen } = fake([{ id: T1, uses: 2, lastUsedAt: MINUTE }]);
+    expect(await store.bankUsage(TOKEN)).toEqual({
+      status: "ok",
+      entries: [{ id: T1, useCount: 2, lastUsedAt: MINUTE_ISO }],
+    });
+    expect(seen.map((call) => call.token)).toEqual([TOKEN]);
+    expect(seen[0]?.sql).toContain("FROM collaboration.list_comment_bank_usage()");
+    expect(seen[0]?.values).toEqual([]);
+  });
+
   it("answers an empty list", async () => {
     expect(await fake([]).store.usage(TOKEN)).toEqual({ status: "ok", entries: [] });
   });

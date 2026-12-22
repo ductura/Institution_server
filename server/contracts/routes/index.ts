@@ -193,7 +193,7 @@ export {
   NOTIFICATION_SNOOZE_MAX_DAYS,
   notificationsRoutes,
 } from "./notifications.ts";
-export { commentsRoutes } from "./comments.ts";
+export { commentsRoutes, COURSE_NOT_TAUGHT, COURSE_NOT_TAUGHT_KEY } from "./comments.ts";
 // ED-CIJELI-SRV-PRIVATNE-BILJESKE: the mentor's own notes on a work (D-130).
 export { teacherNotesRoutes } from "./teacher-notes.ts";
 // SRV-PREDANO-2: the mentor's own questions for the defence of a work.
@@ -442,7 +442,7 @@ export {
   opsRoutes,
   serviceNoticesGet,
 } from "./ops.ts";
-export { opsBackupsGet, opsStatus } from "./platform.ts";
+export { opsBackupsGet, opsCertificatesGet, opsStatus } from "./platform.ts";
 export { webauthnRoutes } from "./webauthn.ts";
 export { totpRoutes } from "./totp.ts";
 export { textCheckConfigRoutes } from "./text-check-config.ts";
@@ -767,6 +767,7 @@ export {
 export { RetentionClassReport, RetentionReport, retentionGet } from "./retention.ts";
 export { DEADLINE_EXTENSION_REASONS, deadlineExtensionRoutes } from "./deadline-extensions.ts";
 export { legalHoldRoutes } from "./legal-hold.ts";
+export { institutionLegalAddendumRoutes } from "./institution-legal-addendum.ts";
 export {
   SignedWithdrawalReceipt,
   submissionsRoutes,
@@ -820,6 +821,7 @@ export {
   OpsInstitutionInput,
   OpsFirstAdminInput,
   OpsOnboardingEvent,
+  RequestRef,
   institutionOnboardingGet,
   institutionOnboardingRoutes,
   opsInstitutionAdministratorsPost,
@@ -855,6 +857,7 @@ export {
 export { mentorshipStudentRoutes } from "./mentorship-student.ts";
 // PRISTUP-ODLAZAK-SRV: a person leaves the institution.
 export { OffboardingReason, personOffboardingRoutes } from "./person-offboarding.ts";
+export { institutionAppointmentRoutes } from "./institution-appointments.ts";
 // PRISTUP-ROK-SRV: the end date of a role.
 export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./role-expiry.ts";
 export {
