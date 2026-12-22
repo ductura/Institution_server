@@ -629,6 +629,7 @@ export {
   teacherStudioPut,
   teacherStudioRoutes,
 } from "./teacher-studio.ts";
+export { studentStudioGet, studentStudioPut, studentStudioRoutes } from "./student-studio.ts";
 export {
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
