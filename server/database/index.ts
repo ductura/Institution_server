@@ -969,6 +969,7 @@ export {
   type AddinSourceValue,
 } from "./addin-link/index.ts";
 export {
+  createAccountOf,
   createReturnForRevision,
   createReturnsForRevision,
   type ReturnsForRevision,
