@@ -18,3 +18,5 @@ HTTP edge of the live defence of a work (STUDIO-15-SRV, Ductus#2074, "Ductura St
 
 Tests: `index.integration.test.ts` checks the edge over a fake port against the contract vectors.
 `work-defence.pg.integration.test.ts` runs the routes, the port and the RPCs together on PostgreSQL.
+
+ARH-C1: `teacher.defence.post` prima neobavezni `expectedSubmissionId`, id predaje koju je nastavnik vidio (`null`: rad bez predaje). Druga predaja daje 409 i korak se ne upisuje; bez polja ruta radi kao prije.

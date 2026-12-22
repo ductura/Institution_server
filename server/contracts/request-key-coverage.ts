@@ -285,6 +285,7 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "work.origin-change-explanation.post",
       "work.report-exclusion-restore.post",
       "work.report-exclusions.post",
+      "work.review-second.post",
       "work.review.post",
       "work.revision-plan-review.post",
       "work.seen.post",

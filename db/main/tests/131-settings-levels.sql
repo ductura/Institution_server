@@ -102,6 +102,9 @@ SELECT bag_eq(
         'ductus_app_local settings.read_values(text,uuid)',
         'ductus_app settings.read_institution_values()',
         'ductus_app_local settings.read_institution_values()',
+        -- ARH-SRV-10: messages.allow_from of the caller's own institution, one value.
+        'ductus_app settings.read_institution_allow_from()',
+        'ductus_app_local settings.read_institution_allow_from()',
         -- MAIN-FIX-ISTEK: the idle limit of the caller's session, one integer.
         'ductus_app settings.session_idle_minutes()',
         'ductus_app_local settings.session_idle_minutes()',
@@ -111,14 +114,15 @@ SELECT bag_eq(
 SELECT is(
   (SELECT string_agg(p.proname || CASE WHEN p.prosecdef THEN ' definer' ELSE '' END, ', ' ORDER BY p.proname)
    FROM pg_proc p WHERE p.pronamespace = 'settings'::regnamespace),
-  'bound_within, fits, is_bound, rate_limits definer, read_institution_values definer, read_values definer, refuse_change_rewrite, session_idle_minutes definer, set_value definer',
-  'the writer and four readers are the SECURITY DEFINER functions of the settings schema');
+  'bound_within, fits, is_bound, rate_limits definer, read_institution_allow_from definer, read_institution_values definer, read_values definer, refuse_change_rewrite, session_idle_minutes definer, set_value definer',
+  'the writer and five readers are the SECURITY DEFINER functions of the settings schema');
 SELECT is_empty(
   $$ SELECT p.oid::regprocedure::text FROM pg_proc p
      WHERE p.prosecdef AND p.pronamespace <> pg_my_temp_schema()
        AND p.oid <> 'settings.set_value(text,uuid,text,jsonb,jsonb)'::regprocedure
        AND p.oid <> 'settings.read_values(text,uuid)'::regprocedure
        AND p.oid <> 'settings.read_institution_values()'::regprocedure
+       AND p.oid <> 'settings.read_institution_allow_from()'::regprocedure
        AND p.oid <> 'settings.session_idle_minutes()'::regprocedure
        AND p.oid <> 'settings.rate_limits()'::regprocedure
        -- POST-SRV-MOJI-PODACI: the private package of a person's own data reads (STABLE, so
@@ -144,10 +148,18 @@ SELECT is_empty(
                 AND p.prosrc ~ 'v\.key = ''lekta\.profile'''
                 AND p.prosrc !~* 'settings\.change\M'
                 AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.value\M', 'g')) = 1)
+       -- ARH-S9d (20261227370000): the administrators' log reads (STABLE, so it cannot write) once
+       -- who changed a setting of the administrator's own institution and when; it never names
+       -- settings.value, nor the key, the values or the bounds of the change.
+       AND NOT (p.oid = 'app.admin_action_log()'::regprocedure AND p.provolatile = 's'
+                AND p.prosrc !~* 'settings\.value\M'
+                AND p.prosrc ~ 'c\.level = ''institution'' AND c\.cause = ''set'' AND c\.institution_id = v_actor\.institution_id'
+                AND p.prosrc !~* '\m(key|old_value|new_value|old_bound|new_bound)\M\s*[,=)]'
+                AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.change\M', 'g')) = 1)
        AND (coalesce(p.prosrc, '') ~* 'settings\.(value|change)\M'
             OR EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid
                          AND d.refobjid IN ('settings.value'::regclass, 'settings.change'::regclass))) $$,
-  'no SECURITY DEFINER function except the writer, three readers, the private package of one''s own data, the push worker''s deadline reminders and the export format''s one key name either settings table');
+  'no SECURITY DEFINER function except the writer, three readers, the private package of one''s own data, the push worker''s deadline reminders, the export format''s one key and the administrators'' log name either settings table');
 SELECT doesnt_imatch((SELECT prosrc FROM pg_proc WHERE oid = 'settings.set_value(text,uuid,text,jsonb,jsonb)'::regprocedure),
   '\mEXECUTE\M', 'set_value runs no dynamic SQL');
 

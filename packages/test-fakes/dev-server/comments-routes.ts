@@ -339,6 +339,24 @@ export const COMMENTS_HANDLERS: Handlers = {
     reviewsOf(state).set(`${account.id}:${work.documentId}`, mark);
     return { status: 200, body: { reviewedRevision: mark.revision, reviewedAt: mark.at } };
   },
+  "work.review-second.post": ({ state, account, params, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "teacher") {
+      return { error: "not_found" };
+    }
+    const seen = body.reviewedRevision;
+    if (seen > work.revision) return { error: "conflict" };
+    const key = `${account.id}:${work.documentId}`;
+    const standing = reviewsOf(state).get(key);
+    // The mark never goes back: an older seen revision answers the mark that stands.
+    const mark =
+      standing !== undefined && standing.revision > seen
+        ? standing
+        : { revision: seen, at: now.toISOString() };
+    reviewsOf(state).set(key, mark);
+    return { status: 200, body: { reviewedRevision: mark.revision, reviewedAt: mark.at } };
+  },
   "work.submitted-round.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     const work = state.works.find((w) => w.documentId === params.documentId);

@@ -149,7 +149,12 @@ it("returns stored rows and the default that applies without them", async () => 
       { key: "sound.event.error", value: true, source: "default", bound: null },
       { key: "sound.event.deadline_reminder", value: true, source: "default", bound: null },
       { key: "sound.event.operator_alarm", value: true, source: "default", bound: null },
-      { key: "messages.allow_from", value: "institution", source: "default", bound: null },
+      {
+        key: "messages.allow_from",
+        value: "courses_and_mentors",
+        source: "default",
+        bound: null,
+      },
       { key: "messages.read_receipts", value: false, source: "default", bound: null },
       { key: "messages.notify", value: "svaka", source: "default", bound: null },
       { key: "messages.enter_sends", value: true, source: "default", bound: null },

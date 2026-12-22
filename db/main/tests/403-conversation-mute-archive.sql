@@ -10,6 +10,12 @@ SET LOCAL lc_messages TO 'C';
 \ir fixtures/institution.inc
 SELECT no_plan();
 
+-- Both institutions choose messages.allow_from = institution, so that anyone may start a conversation
+-- here; the default (courses_and_mentors) is tested in 405-conversation-allow-from.sql.
+INSERT INTO settings.value (level, institution_id, key, value)
+SELECT 'institution', pg_temp.id(i), 'messages.allow_from', '"institution"'
+  FROM (VALUES ('fak_a'), ('fak_b')) AS v (i);
+
 CREATE FUNCTION pg_temp.code(p_answer text) RETURNS text LANGUAGE sql AS $$ SELECT split_part(p_answer, ':', 1) $$;
 CREATE FUNCTION pg_temp.start(p_actor text, p_others text, p_title text, p_body text) RETURNS text
 LANGUAGE sql AS $$

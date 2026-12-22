@@ -16,7 +16,8 @@ INSERT INTO ref VALUES
   ('q1', '00000000-0000-4000-8000-000000436e01'), ('q2', '00000000-0000-4000-8000-000000436e02'),
   ('k-grade', '00000000-0000-4000-8000-000000436a01'), ('k-refused', '00000000-0000-4000-8000-000000436a02'),
   ('k-points', '00000000-0000-4000-8000-000000436a03'), ('k-mark', '00000000-0000-4000-8000-000000436a04'),
-  ('k-work', '00000000-0000-4000-8000-000000436a05'), ('k-second', '00000000-0000-4000-8000-000000436a06'),
+  ('k-work', '00000000-0000-4000-8000-000000436a05'), ('k-second', '00000000-0000-4000-8000-000000436a06'), ('k-again', '00000000-0000-4000-8000-000000436a07'),
+  ('k-fields', '00000000-0000-4000-8000-000000436a08'),
   ('k-new', '00000000-0000-4000-8000-000000436aff'),
   ('other', '00000000-0000-4000-8000-000000436eff');
 
@@ -167,18 +168,18 @@ SELECT is(pg_temp.written(), '2 / -', 'the newer grade stays the last');
 -- 3. The mark; a key belongs to its action.
 SELECT is(pg_temp.mark('vesna', NULL, 's1', 2), 'ZD422: invalid input', 'the mark with a key needs one');
 SELECT is(pg_temp.mark('vesna', 'k-mark', NULL, 2), 'ZD422: invalid input', 'and the submission');
-SELECT is(pg_temp.mark('vesna', 'k-mark', 's1', 2), 'false', 'the first mark is no repeat');
-SELECT is(pg_temp.mark('vesna', 'k-mark', 's1', 2), 'true', 'the second is');
+SELECT is(pg_temp.mark('vesna', 'k-mark', 's1', 2), 'true', 'the first mark is written');
+SELECT is(pg_temp.mark('vesna', 'k-mark', 's1', 2), 'false', 'the second writes nothing');
 SELECT is(pg_temp.mark('vesna', 'k-mark', 's1', 2, 'Drugo.'), 'ZD409: conflict', 'another note is a conflict');
-SELECT is(pg_temp.mark('vesna', 'k-grade', 's1', 1), 'false', 'the key of a grade is new for a mark');
-SELECT is(pg_temp.mark('vesna', 'k-mark', 's1', 2), 'true', 'the old key after the newer mark is still a repeat');
+SELECT is(pg_temp.mark('vesna', 'k-grade', 's1', 1), 'true', 'the key of a grade is new for a mark');
+SELECT is(pg_temp.mark('vesna', 'k-mark', 's1', 2), 'false', 'the old key after the newer mark is still a repeat');
 SELECT is(pg_temp.written(), '2 / 1', 'and does not bring the old mark back');
 
 -- 4. A refused write gives its key back.
 SELECT is(pg_temp.grade('vesna', 'k-refused', 'other', '5', 'Izmišljeni razlog.'), 'ZD409: conflict', 'a wrong submission is refused');
 SELECT is(pg_temp.grade('vesna', 'k-refused', 's1', '5', 'Izmišljeni razlog.'), 'true', 'the same key then writes');
 SELECT is(pg_temp.mark('vesna', 'k-refused', 'other', 2), 'ZD409: conflict', 'a wrong submission is refused for the mark');
-SELECT is(pg_temp.mark('vesna', 'k-refused', 's1', 2), 'false', 'the same key then writes the mark');
+SELECT is(pg_temp.mark('vesna', 'k-refused', 's1', 2), 'true', 'the same key then writes the mark');
 
 -- 5. Points are compared as numbers.
 SELECT is(pg_temp.grade('vesna', 'k-points', 's1', '5', 'Izmišljeni razlog.', '8.50', '10'), 'true', 'a grade with points');
@@ -196,8 +197,8 @@ SELECT is(pg_temp.grade('anon', 'k-grade', 's1', '4'), 'ZD401: not authenticated
 SELECT is(pg_temp.keys(), 7::bigint, 'one row for each key that wrote');
 INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
 SELECT a.course_id, a.institution_id, pg_temp.id('marko'), 'teacher' FROM institution.assignment a WHERE a.id = pg_temp.id('z1');
-SELECT is(pg_temp.mark('marko', 'k-mark', 's1', 1, 'Drugo.'), 'false', 'other content under the key of Vesna is no conflict for Marko');
-SELECT is(pg_temp.mark('vesna', 'k-mark', 's1', 2), 'true', 'and the key of Vesna still answers hers');
+SELECT is(pg_temp.mark('marko', 'k-mark', 's1', 1, 'Drugo.'), 'true', 'other content under the key of Vesna is no conflict for Marko');
+SELECT is(pg_temp.mark('vesna', 'k-mark', 's1', 2), 'false', 'and the key of Vesna still answers hers');
 SELECT is(pg_temp.keys(), 8::bigint, 'each has a row of their own');
 -- The right is checked before the key, on a repeat as well.
 UPDATE institution.course_member SET member_to = now() WHERE user_id = pg_temp.id('marko')
@@ -253,8 +254,8 @@ SELECT g.id, g.course_id, g.institution_id, pg_temp.id('ana'), pg_temp.id('vesna
 INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by)
 SELECT g.id, g.course_id, g.institution_id, pg_temp.id('marko'), pg_temp.id('vesna')
   FROM institution.seminar_group g WHERE g.id = '00000000-0000-4000-8000-000000436b01';
-SELECT is(pg_temp.mark('marko', 'k-new', 's1', 1), 'false', 'the teacher of the group marks with a key');
-SELECT is(pg_temp.mark('marko', 'k-new', 's1', 1), 'true', 'and the repeat is a repeat');
+SELECT is(pg_temp.mark('marko', 'k-new', 's1', 1), 'true', 'the teacher of the group marks with a key');
+SELECT is(pg_temp.mark('marko', 'k-new', 's1', 1), 'false', 'and the repeat is a repeat');
 UPDATE institution.seminar_group_teacher SET valid_to = now() WHERE user_id = pg_temp.id('marko')
    AND group_id = '00000000-0000-4000-8000-000000436b01';
 SELECT is(pg_temp.mark('marko', 'k-new', 's1', 1), 'ZD403: forbidden', 'a group teacher whose place ended gets no repeat');
@@ -280,6 +281,43 @@ SELECT is(pg_temp.grade_of('doc-a', 'k-work'), 'false', 'its repeat');
 SELECT is(pg_temp.grade_of('doc-d', 'k-work'), 'ZD409: conflict', 'the same key and content on another work');
 SELECT is((SELECT count(*) FROM collaboration.work_grade WHERE document_id = 'doc-d'), 0::bigint, 'writes nothing there');
 SELECT is(pg_temp.grade_of('doc-d', 'k-second'), 'ZD409: not submitted', 'a key of its own is taken and only the missing submission stops it');
+
+-- 14. A newer submission: the repeat of a grade written for the older one still writes nothing and is
+-- no conflict; a new key for the older one is.
+SELECT is(pg_temp.grade('vesna', 'k-again', 's1', '3', 'Izmišljeni razlog.'), 'true', 'a grade for the first submission');
+SELECT pg_temp.requested(2);
+SELECT pg_temp.recorded(2);
+CREATE TEMP TABLE before AS SELECT pg_temp.written() AS w;
+SELECT is(pg_temp.grade('vesna', 'k-again', 's1', '3', 'Izmišljeni razlog.'), 'false', 'its repeat after the second submission');
+SELECT is(pg_temp.grade('vesna', 'other', 's1', '3', 'Izmišljeni razlog.'), 'ZD409: conflict', 'a new key for the first submission is refused');
+SELECT is(pg_temp.written(), (SELECT w FROM before), 'and neither wrote a grade');
+
+-- 15. Every field of the content counts: the same key with only that field changed is a conflict.
+CREATE FUNCTION pg_temp.with_field(p_call text, p_base jsonb, p_field text, p_value jsonb) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask('vesna', format(p_call, VARIADIC ARRAY(
+    SELECT CASE WHEN b.value->>0 = p_field THEN p_value #>> '{}' ELSE b.value->>1 END
+      FROM jsonb_array_elements(p_base) WITH ORDINALITY AS b (value, n) ORDER BY b.n)))
+$$;
+CREATE TEMP TABLE call (what text, statement text, base jsonb);
+INSERT INTO call
+SELECT 'grade', 'SELECT collaboration.put_work_grade_with_key(%L, ' || quote_literal(pg_temp.id('k-fields')) || '::uuid, %L::uuid, %L, %L, %L::boolean, %L::boolean, %L::numeric, %L::numeric)::text',
+       jsonb_build_array('["document", "doc-a"]'::jsonb, jsonb_build_array('submission', pg_temp.id('s2')), '["grade", "3"]'::jsonb,
+         '["reason", "Izmišljeni razlog."]'::jsonb, '["publish", false]'::jsonb, '["keepPoints", false]'::jsonb,
+         '["points", 5]'::jsonb, '["maxPoints", 10]'::jsonb)
+UNION ALL
+SELECT 'mark', 'SELECT collaboration.save_work_rubric_mark_with_key(%L, ' || quote_literal(pg_temp.id('k-fields')) || '::uuid, %L::uuid, %L, %L::smallint, %L)::text',
+       jsonb_build_array('["document", "doc-a"]'::jsonb, jsonb_build_array('submission', pg_temp.id('s2')), '["criterion", "topic"]'::jsonb,
+         '["level", 2]'::jsonb, '["note", "Izmišljeno."]'::jsonb);
+SELECT is(pg_temp.with_field(statement, base, NULL, NULL), 'true', what || ': the first request writes') FROM call;
+SELECT is(pg_temp.with_field(c.statement, c.base, f.field, f.value), 'ZD409: conflict', format('%s: another %s under the key', c.what, f.field))
+  FROM call c JOIN (VALUES
+    ('grade', 'document', '"doc-d"'::jsonb), ('grade', 'submission', to_jsonb(pg_temp.id('s1'))), ('grade', 'grade', '"4"'),
+    ('grade', 'reason', '"Drugi izmišljeni razlog."'), ('grade', 'publish', 'true'), ('grade', 'keepPoints', 'true'),
+    ('grade', 'points', '6'), ('grade', 'maxPoints', '11'),
+    ('mark', 'document', '"doc-d"'), ('mark', 'submission', to_jsonb(pg_temp.id('s1'))), ('mark', 'criterion', '"other"'),
+    ('mark', 'level', '1'), ('mark', 'note', '"Drugo."')) f (what, field, value) USING (what);
+SELECT is(pg_temp.with_field(statement, base, NULL, NULL), 'false', what || ': the first content is still its repeat') FROM call;
 
 SELECT * FROM finish();
 ROLLBACK;

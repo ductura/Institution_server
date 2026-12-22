@@ -40,20 +40,22 @@ SELECT is_empty(
         'collaboration.reply_comment_draft(text,uuid,text)'::regprocedure, 'collaboration.list_comment_drafts(text)'::regprocedure,
         'collaboration.discard_comment_draft(uuid)'::regprocedure, 'collaboration.publish_comments(text)'::regprocedure,
         'collaboration.mark_work_reviewed(text)'::regprocedure, 'collaboration.get_work_review(text)'::regprocedure,
-        'collaboration.delete_work_reviews(text,uuid)'::regprocedure, 'collaboration.get_work_review_v2(text)'::regprocedure)
+        'collaboration.delete_work_reviews(text,uuid)'::regprocedure, 'collaboration.get_work_review_v2(text)'::regprocedure,
+        'collaboration.mark_work_reviewed_v2(text,bigint)'::regprocedure)
         AND (NOT p.prosecdef OR p.proowner <> 'ductus_identity'::regrole OR NOT 'search_path=""' = ANY (p.proconfig)) $$,
-  'the nine functions are SECURITY DEFINER functions of the identity role with an empty search_path');
+  'the ten functions are SECURITY DEFINER functions of the identity role with an empty search_path');
 SELECT bag_eq(
   $$ SELECT r || ' ' || f FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth', 'ductus_evidence', 'ductus_test_stranger']) AS r
       CROSS JOIN unnest(ARRAY['collaboration.create_comment_draft(text,text,jsonb)', 'collaboration.reply_comment_draft(text,uuid,text)',
         'collaboration.list_comment_drafts(text)', 'collaboration.discard_comment_draft(uuid)', 'collaboration.publish_comments(text)',
         'collaboration.mark_work_reviewed(text)', 'collaboration.get_work_review(text)', 'collaboration.delete_work_reviews(text,uuid)',
-        'collaboration.get_work_review_v2(text)']) AS f
+        'collaboration.get_work_review_v2(text)', 'collaboration.mark_work_reviewed_v2(text,bigint)']) AS f
       WHERE has_function_privilege(r, f, 'EXECUTE') $$,
   $$ VALUES ('ductus_app collaboration.create_comment_draft(text,text,jsonb)'), ('ductus_app collaboration.reply_comment_draft(text,uuid,text)'),
             ('ductus_app collaboration.list_comment_drafts(text)'), ('ductus_app collaboration.discard_comment_draft(uuid)'),
             ('ductus_app collaboration.publish_comments(text)'), ('ductus_app collaboration.mark_work_reviewed(text)'),
             ('ductus_app collaboration.get_work_review(text)'), ('ductus_app collaboration.get_work_review_v2(text)'),
+            ('ductus_app collaboration.mark_work_reviewed_v2(text,bigint)'),
             ('ductus_retention collaboration.delete_work_reviews(text,uuid)') $$,
   'the web role drafts, publishes and records reviews; only the retention role deletes marks');
 SELECT ok(NOT has_function_privilege('ductus_app', 'collaboration.document_revision(text)', 'EXECUTE'),
