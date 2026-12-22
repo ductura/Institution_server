@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { SHEET_SNAPSHOT, SLIDES_SNAPSHOT } from "../../../test-support/work-snapshots/index.ts";
 import {
   ROUTES,
   studentTextNotesGet,
@@ -91,8 +92,14 @@ const row = (fields: Record<string, unknown>) => ({
   ...fields,
 });
 
+type Version = { hash: string; body: string };
+const versionOf = (body: string): Version => ({
+  hash: createHash("sha256").update(body).digest("hex"),
+  body,
+});
+
 /** The submitted-version RPCs for a teacher of the course, revision 2 submitted. */
-function submitted(sql: string): Rows | null {
+function submitted(sql: string, version: Version): Rows | null {
   if (sql.includes("app.teacher_work_get")) {
     return [
       Object.fromEntries([
@@ -107,22 +114,22 @@ function submitted(sql: string): Rows | null {
     return [
       Object.fromEntries([
         ["outcome", "submitted"],
-        ["content_hash", HASH],
-        ["body", TEXT],
+        ["content_hash", version.hash],
+        ["body", version.body],
       ]),
     ];
   }
   return null;
 }
 
-async function fixture(query: Query) {
+async function fixture(query: Query, version: Version = { hash: HASH, body: TEXT }) {
   const spy = vi.fn(query);
   const withActor: WithActor = async (token, run) => {
     expect(token).toBe(TOKEN);
     return run({
       async query<Row>(sql: string, values?: readonly unknown[]) {
         if (sql.includes("touch_current_session")) return { rows: [] as Row[], rowCount: 0 };
-        const rows = submitted(sql) ?? (await spy(sql, values));
+        const rows = submitted(sql, version) ?? (await spy(sql, values));
         return { rows: rows as Row[], rowCount: rows.length };
       },
     });
@@ -271,6 +278,27 @@ describe("text notes over HTTP", () => {
     ]) {
       expect((await send(list(), "POST", { ...NEW, anchor })).status).toBe(422);
     }
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["slides", SLIDES_SNAPSHOT],
+    ["a spreadsheet", SHEET_SNAPSHOT],
+  ])("refuses a note beside the text of %s for good, with 422", async (_kind, body) => {
+    const { list, spy } = await fixture(async () => [row({})], versionOf(body));
+    const answer = await send(list(), "POST", NEW);
+    expect(answer.status).toBe(422);
+    expect(await answer.json()).toMatchObject({ code: "invalid_input" });
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["slides under another hash", { ...versionOf(SLIDES_SNAPSHOT), hash: HASH }],
+    ["a text under another hash", { hash: "0".repeat(64), body: TEXT }],
+    ["bytes of no known kind", versionOf('{"nodes":')],
+  ])("answers 503 for %s, which is a fault and not a refusal", async (_name, version) => {
+    const { list, spy } = await fixture(async () => [row({})], version);
+    expect((await send(list(), "POST", NEW)).status).toBe(503);
     expect(spy).not.toHaveBeenCalled();
   });
 

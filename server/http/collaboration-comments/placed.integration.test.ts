@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import { SHEET_SNAPSHOT, SLIDES_SNAPSHOT } from "../../../test-support/work-snapshots/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
@@ -116,6 +117,19 @@ it("a work without text is 409 and a text that cannot be vouched for 503, both t
   row({ outcome: "state", hash: "0".repeat(64), body: SNAPSHOT });
   expect((await post(BODY)).status).toBe(503);
   expect(thrown).toBeInstanceOf(Error);
+});
+
+it.each([
+  ["slides", SLIDES_SNAPSHOT],
+  ["a spreadsheet", SHEET_SNAPSHOT],
+])("a node of %s is 409, thrown, and 503 under another hash", async (_kind, body) => {
+  row({ id: THREAD });
+  row({ outcome: "state", hash: createHash("sha256").update(body).digest("hex"), body });
+  expect((await post(BODY)).status).toBe(409);
+  expect(thrown).toMatchObject({ code: "ZD409" });
+  row({ id: THREAD });
+  row({ outcome: "state", hash: HASH, body });
+  expect((await post(BODY)).status).toBe(503);
 });
 
 it("with a display proof the shown pair is locked first and must be the text read", async () => {

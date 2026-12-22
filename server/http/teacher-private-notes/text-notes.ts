@@ -14,7 +14,7 @@ import {
   createTeacherTextNotes,
   type WithActor,
 } from "../../database/index.ts";
-import { verifyVersionedDocumentSnapshot } from "../../evidence/index.ts";
+import { verifyWorkSnapshot } from "../../evidence/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
@@ -247,7 +247,7 @@ export function createTeacherTextNotesRoutesFor({ withActor }: { withActor: With
         if (version.status !== "ok") {
           return refusalOf(response, teacherTextNotesPost.id, version.status);
         }
-        const checked = await verifyVersionedDocumentSnapshot(Buffer.from(version.body, "utf8"));
+        const checked = await verifyWorkSnapshot(Buffer.from(version.body, "utf8"));
         if (!checked.ok || checked.sha256 !== version.hash) {
           return unavailable(
             response,
@@ -255,6 +255,8 @@ export function createTeacherTextNotesRoutesFor({ withActor }: { withActor: With
             new Error("submitted text unverified"),
           );
         }
+        // Slides and a spreadsheet have no text to put a note beside: final, not a fault.
+        if (checked.kind !== "text") return sendProblem(response, 422, "invalid_input");
         if (!quoteIsOnRange(checked.text, anchor)) {
           return sendProblem(response, 422, "invalid_input");
         }

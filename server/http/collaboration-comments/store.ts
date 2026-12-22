@@ -1,5 +1,5 @@
 import { isSuggestionAnchorAt, type ActorTransaction } from "../../database/index.ts";
-import { verifyVersionedDocumentSnapshot } from "../../evidence/index.ts";
+import { verifyVersionedDocumentSnapshot, verifyWorkSnapshot } from "../../evidence/index.ts";
 
 import type { ShownState } from "../shown-state/index.ts";
 
@@ -76,8 +76,15 @@ export async function readShownText(
   if ((row?.outcome !== "state" && row?.outcome !== "submitted") || typeof row.body !== "string") {
     return { status: 503 };
   }
-  const snapshot = await verifyVersionedDocumentSnapshot(Buffer.from(row.body, "utf8"));
-  if (!snapshot.ok || snapshot.sha256 !== row.hash) return { status: 503 };
+  const bytes = Buffer.from(row.body, "utf8");
+  const snapshot = await verifyVersionedDocumentSnapshot(bytes);
+  if (!snapshot.ok) {
+    // Slides and a spreadsheet have no text a comment could be placed on:
+    // final, as for a work without text. Other bytes are still a fault.
+    const work = await verifyWorkSnapshot(bytes);
+    return { status: work.ok && work.sha256 === row.hash ? 409 : 503 };
+  }
+  if (snapshot.sha256 !== row.hash) return { status: 503 };
   return { document: snapshot.document, sha256: snapshot.sha256 };
 }
 

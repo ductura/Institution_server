@@ -41,6 +41,7 @@ import {
 } from "../../server/external/keys/index.ts";
 import { InMemoryEvidencePayloadStore } from "../../server/external/storage/index.ts";
 import {
+  createCollaborationCommentsRouteFor,
   createDatabases,
   createEvidenceCommitRouteFor,
   createEvidenceOpenRoute,
@@ -50,6 +51,7 @@ import {
   createSheetXlsxRouteFor,
   createStudentSubmissionRoutesFor,
   createSubmissionRouteFor,
+  createTeacherPrivateNotesRoutesFor,
   createTeacherSubmissionVersionRoutesFor,
   createTeacherSubmittedVersionRoutesFor,
   createWorkCompareRouteFor,
@@ -240,6 +242,8 @@ beforeAll(async () => {
       createWorkVersionRouteFor(main, { payloads }),
       ...createTeacherSubmittedVersionRoutesFor(main),
       ...createTeacherSubmissionVersionRoutesFor(main),
+      ...createTeacherPrivateNotesRoutesFor(main),
+      createCollaborationCommentsRouteFor(main),
       createWorkCompareRouteFor(main, { payloads }),
       // No image in these decks, and no converter: only the .pptx is asked for.
       createWorkExportSlidesRoute(createWorkExportReader(withActor), async () => null, undefined),
@@ -322,7 +326,7 @@ const problemOf = (answer: Answer) => ({
   code: answer.body.code,
   messageKey: answer.body.messageKey,
 });
-const post = (path: string, body: unknown, who: Student) => call("POST", path, who, body);
+const post = (path: string, body: unknown, who: Caller) => call("POST", path, who, body);
 const get = (path: string, who: Caller | null) => call("GET", path, who);
 
 /** What one student's write left behind: the bytes of each segment and of each saved document. */
@@ -553,6 +557,34 @@ describe("the steps of the test are the ones the documents' own code applies", (
   });
 });
 
+/** Slides and a spreadsheet have no passage: no 503, which a client would try again. */
+async function refusesPassageNotes(work: Written): Promise<void> {
+  const revision = work.revisions.at(-1)!;
+  const anchor = {
+    nodeId: randomUUID(),
+    quote: "odlomak",
+    prefix: "",
+    suffix: "",
+    startHint: 0,
+    endHint: 7,
+  };
+  const notes = `/api/v1/teacher/works/${work.documentId}/revisions/${revision}/text-notes`;
+  const note = { kind: "must", state: "draft", anchor, text: "Izmišljena bilješka." };
+  const refused = await post(notes, note, "vesna");
+  expect(refused.status, refused.text).toBe(422);
+  expect(refused.body).toMatchObject({ code: "invalid_input" });
+  expect((await post(notes, note, "cvita")).status).toBe(404);
+  const comment = { documentId: work.documentId, body: "Izmišljeni komentar.", anchor, revision };
+  const conflict = await post("/api/v1/comments/create", comment, "vesna");
+  expect(conflict.status, conflict.text).toBe(409);
+  const { rows } = await admin.query(
+    `SELECT (SELECT count(*)::int FROM collaboration.comment_thread WHERE document_id = $1) AS threads`,
+    [work.documentId],
+  );
+  expect(rows).toEqual([{ threads: 0 }]);
+  expect((await get(notes, "vesna")).body).toEqual({ notes: [] });
+}
+
 describe("a slides work, from the first open to the export (F4-V13-R04-SRV)", () => {
   let work: Written;
 
@@ -680,6 +712,9 @@ describe("a slides work, from the first open to the export (F4-V13-R04-SRV)", ()
     expect(version.body).toEqual({ revision, round: 1, current: true, document, ...kind });
     expect((await get(versionPath, "cvita")).status).toBe(404);
   });
+
+  it("a note or a comment beside a passage is refused for good, and nothing is written", () =>
+    refusesPassageNotes(work));
 
   it("refuses a comparison of two versions, and only to who may read the work", async () => {
     const [from, to] = [work.revisions.at(-2)!, work.revisions.at(-1)!];
@@ -837,6 +872,9 @@ describe("a spreadsheet work, from the first open to the export (F4-V13-R04-SRV)
     expect(version.body).toEqual({ revision, round: 1, current: true, document, ...kind });
     expect((await get(versionPath, "cvita")).status).toBe(404);
   });
+
+  it("a note or a comment beside a passage is refused for good, and nothing is written", () =>
+    refusesPassageNotes(work));
 
   it("refuses a comparison of two versions, and only to who may read the work", async () => {
     const [from, to] = [work.revisions.at(-2)!, work.revisions.at(-1)!];

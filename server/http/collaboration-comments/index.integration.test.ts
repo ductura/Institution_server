@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import { SHEET_SNAPSHOT, SLIDES_SNAPSHOT } from "../../../test-support/work-snapshots/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
@@ -18,6 +19,14 @@ const SNAPSHOT = JSON.stringify({
   schemaVersion: 1,
 });
 const HASH = createHash("sha256").update(SNAPSHOT).digest("hex");
+/** A saved state with these bytes, under their own hash unless another is given. */
+const savedState = (body: string, hash?: string) => {
+  return {
+    outcome: "state",
+    hash: hash ?? createHash("sha256").update(body).digest("hex"),
+    body,
+  };
+};
 const BOX = "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02";
 // Keys are in canonical JSON order, as in the v1 fixture above.
 const V4_SNAPSHOT = JSON.stringify({
@@ -377,6 +386,11 @@ it.each([
 it.each([
   [{ outcome: "empty" }, 409],
   [{ outcome: "state", hash: "0".repeat(64), body: SNAPSHOT }, 503],
+  // Slides and a spreadsheet have no text for the anchor: final, not a fault.
+  [savedState(SLIDES_SNAPSHOT), 409],
+  [savedState(SHEET_SNAPSHOT), 409],
+  [savedState(SLIDES_SNAPSHOT, HASH), 503],
+  [savedState('{"nodes":[]}'), 503],
 ] as const)("does not write a comment without a verifiable revision", async (revision, status) => {
   const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
   try {
