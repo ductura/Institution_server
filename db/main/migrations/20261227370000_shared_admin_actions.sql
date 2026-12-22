@@ -9,8 +9,8 @@
 --
 -- Bodies: app.admin_action_log() as 20261224330000, institution.create_seminar_group as 20261119170000,
 -- app.end_mentor_substitution as 20261223600000, settings.set_value as 20261226330000 and
--- institution.assign_group_teacher as 20261226490000 (ARH-D4c), whose second look at the caller under
--- the group lock is kept so that the order of the two migrations never loses it. The source list of an
+-- institution.assign_group_teacher as 20261227300000 (ARH-S8b), with its refusal of an assistant whose
+-- place ended and the second look at the caller under the group lock. The source list of an
 -- institution's exit, app.institution_exit_sources() as 20261227203000, gains the new table: it is the
 -- institution's own record.
 -- migrate:up
@@ -453,6 +453,23 @@ BEGIN
               AND m.course_id = v_course AND m.role = 'student' AND m.member_to IS NULL
             ORDER BY m.id
               FOR UPDATE OF m) l;
+  -- A place in a group opens nothing to an assistant whose place in the team
+  -- ended. The holder, who alone names the assistants, takes them back with it,
+  -- as institution.replace_course_assistants does; anyone else is refused. The
+  -- lock above also covers the holder and the assistants.
+  IF EXISTS (SELECT 1 FROM institution.course_assistant x
+              WHERE x.course_id = v_course AND x.user_id = p_teacher_id AND x.revoked_at IS NOT NULL)
+     AND NOT institution.open_course_teacher(p_teacher_id, v_course) THEN
+    IF NOT EXISTS (SELECT 1 FROM institution.course_holder h
+                    WHERE h.course_id = v_course AND h.user_id = actor.user_id AND h.valid_to IS NULL) THEN
+      RAISE EXCEPTION 'the assistant place has ended' USING ERRCODE = 'ZD422',
+        HINT = 'Only the holder of the course can restore it.';
+    END IF;
+    UPDATE institution.seminar_group_teacher t SET valid_to = greatest(now(), t.valid_from)
+     WHERE t.course_id = v_course AND t.user_id = p_teacher_id AND t.valid_to IS NULL;
+    UPDATE institution.course_assistant x SET revoked_at = NULL
+     WHERE x.course_id = v_course AND x.user_id = p_teacher_id;
+  END IF;
   -- The boundary covers every open place of the group, also of a student
   -- removed from the course after this transaction began: a work started
   -- before that removal stays theirs when they return (Codex, #1372).

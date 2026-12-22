@@ -82,9 +82,11 @@ SELECT is(pg_temp.lists('marko'), pg_temp.all_lists('-', '-'), 'the existing ses
 SELECT is(pg_temp.ask('marko', $$ SELECT holder_id FROM institution.read_teaching_team({k1}) $$),
   'ZD403: forbidden', 'the existing session loses the roster');
 SELECT is(pg_temp.ask('iva', $$ SELECT 'ok' FROM institution.assign_group_teacher({g1}, {marko}) $$),
-  'ok', 'the pre-existing group management RPC can still record a group place');
-SELECT is(pg_temp.can('marko', 'doc-team190-a'), '-', 'a group place alone cannot override the roster revocation');
-SELECT is(pg_temp.lists('marko'), pg_temp.all_lists('-', '-'), 'a legacy reassign does not restore the lists');
+  'ZD422: the assistant place has ended', 'the group management RPC gives no place that would open nothing');
+SELECT is((SELECT count(*) FROM institution.seminar_group_teacher WHERE group_id = pg_temp.id('g1') AND user_id = pg_temp.id('marko') AND valid_to IS NULL),
+  0::bigint, 'and records none');
+SELECT is(pg_temp.can('marko', 'doc-team190-a'), '-', 'the roster revocation stays');
+SELECT is(pg_temp.lists('marko'), pg_temp.all_lists('-', '-'), 'the refused place does not restore the lists');
 SELECT is(pg_temp.ask('vesna', $$ SELECT 'ok' FROM institution.replace_course_assistants({k1}, ARRAY[{marko}]::uuid[]) $$),
   'ok', 'the holder may re-add the assistant');
 SELECT is(pg_temp.lists('marko'), pg_temp.all_lists('-', '-'), 're-adding the assistant does not restore old group places');
