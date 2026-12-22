@@ -15,6 +15,10 @@ import {
 const ORIGIN = "https://ductura.example.invalid";
 const ID = "00000000-0000-4000-8000-0000000000b1";
 const Q1 = "00000000-0000-4000-8000-0000000000f1";
+// The limits of server/domain/questionnaire (definition.ts), in code points.
+const MAX_TITLE_LENGTH = 200;
+const MAX_QUESTION_LENGTH = 500;
+const MAX_OPTION_LABEL_LENGTH = 120;
 const TOKEN = "izmisljeni-token-studenta-00000000000000001";
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
 const ANSWERS = { answers: [{ questionId: Q1, value: "da" }] };
@@ -100,6 +104,30 @@ describe("student questionnaires", () => {
       questionnaires: [{ id: ID, courseId: FORM.courseId, title: FORM.title, participated: true }],
     });
     expect(calls).toEqual([["listForStudent", TOKEN]]);
+  });
+
+  // The teacher and the database count code points, and so must the contract: a
+  // title of 200 emoji is a valid title of 400 units and must not fail the list.
+  it("lists and reads a questionnaire of the longest texts, all of them emoji", async () => {
+    const base = await start();
+    const title = "😀".repeat(MAX_TITLE_LENGTH);
+    const text = "😀".repeat(MAX_QUESTION_LENGTH);
+    const label = "😀".repeat(MAX_OPTION_LABEL_LENGTH);
+    const item = { id: ID, courseId: FORM.courseId, title, participated: false };
+    reply = async () => [item];
+    const list = await get(base, "/student/questionnaires");
+    expect(list.status).toBe(200);
+    expect(await list.json()).toEqual({ questionnaires: [item] });
+
+    const questions = FORM.questions.map((question) => ({
+      ...question,
+      text,
+      options: question.options.map((option) => ({ ...option, label })),
+    }));
+    reply = async () => ({ ...FORM, title, questions });
+    const form = await get(base, `/student/questionnaires/${ID}`);
+    expect(form.status).toBe(200);
+    expect(await form.json()).toMatchObject({ title, questions });
   });
 
   it("reads a form without the state, in lower case id", async () => {
@@ -202,6 +230,15 @@ describe.each([
     expect((await post(base, path, JSON.stringify(body))).status).toBe(204);
     const tooLong = { answers: [{ questionId: Q1, value: `${text}b` }] };
     expect((await post(base, path, JSON.stringify(tooLong))).status).toBe(422);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("a text of 2000 emoji is accepted and one of 2001 is 422", async () => {
+    const base = await start();
+    const answer = (length: number) =>
+      JSON.stringify({ answers: [{ questionId: Q1, value: "😀".repeat(length) }] });
+    expect((await post(base, path, answer(2000))).status).toBe(204);
+    expect((await post(base, path, answer(2001))).status).toBe(422);
     expect(calls).toHaveLength(1);
   });
 
