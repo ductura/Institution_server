@@ -150,22 +150,27 @@ AS $$
 DECLARE
   c_action CONSTANT text := 'work.messages.post';
   scope record;
+  v_role text;
   v_user uuid;
   v_key record;
   v_new record;
 BEGIN
   SELECT r.user_id INTO v_user FROM institution.require_actor() r;
   SELECT * INTO scope FROM collaboration.document_scope(p_document_id);
-  IF coalesce(collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id), '')
-       NOT IN ('student', 'teacher') THEN
+  v_role := collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id);
+  -- As in create_work_message: the student side is written by the holder of the work.
+  IF v_role IS NULL OR v_role NOT IN ('student', 'teacher')
+     OR (v_role = 'student' AND v_user IS DISTINCT FROM scope.principal_id) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
   SELECT * INTO v_key FROM institution.take_request_key(c_action, p_request_key, pg_catalog.jsonb_build_object(
     'document', p_document_id, 'body', p_body));
   IF v_key.replayed THEN
     -- The relation again, after the wait. A message deleted with its work is gone for its author too.
-    IF coalesce(collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id), '')
-         NOT IN ('student', 'teacher') THEN
+    SELECT * INTO scope FROM collaboration.document_scope(p_document_id);
+    v_role := collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id);
+    IF v_role IS NULL OR v_role NOT IN ('student', 'teacher')
+       OR (v_role = 'student' AND v_user IS DISTINCT FROM scope.principal_id) THEN
       RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
     END IF;
     RETURN QUERY SELECT m.id, m.sender_role, m.created_at FROM collaboration.work_message m
