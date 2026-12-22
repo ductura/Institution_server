@@ -442,7 +442,7 @@ export {
   opsRoutes,
   serviceNoticesGet,
 } from "./ops.ts";
-export { opsBackupsGet, opsStatus } from "./platform.ts";
+export { opsBackupsGet, opsCertificatesGet, opsStatus } from "./platform.ts";
 export { webauthnRoutes } from "./webauthn.ts";
 export { totpRoutes } from "./totp.ts";
 export { textCheckConfigRoutes } from "./text-check-config.ts";
@@ -828,6 +828,7 @@ export {
   OpsInstitutionInput,
   OpsFirstAdminInput,
   OpsOnboardingEvent,
+  RequestRef,
   institutionOnboardingGet,
   institutionOnboardingRoutes,
   opsInstitutionAdministratorsPost,
