@@ -26,6 +26,7 @@ import {
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
   createAccessListRoutesFor,
+  createInstitutionUsersRoutesFor,
   createInstitutionAppointmentRoutesFor,
   createAdminCourseRouteFor,
   createAiTransferRoutesFor,
@@ -1009,6 +1010,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createAdminActionLogPageRouteFor", () => [createAdminActionLogPageRouteFor(STAND_IN)]],
   ["createWorkAccessTrailRouteFor", () => [createWorkAccessTrailRouteFor(STAND_IN)]],
   ["createAccessListRoutesFor", () => createAccessListRoutesFor(STAND_IN)],
+  ["createInstitutionUsersRoutesFor", () => createInstitutionUsersRoutesFor(STAND_IN)],
   ["createInstitutionAppointmentRoutesFor", () => createInstitutionAppointmentRoutesFor(STAND_IN)],
   [
     "createNetworkToolsRoutesFor",

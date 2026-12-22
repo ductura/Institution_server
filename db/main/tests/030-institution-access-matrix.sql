@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11377);
+SELECT plan(11389);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -1995,6 +1995,26 @@ SELECT is_empty(
 SELECT is(pg_temp.ask(c.actor,
     'SELECT (count(*) > 0)::text FROM app.institution_access_list()'), c.result,
   format('PRISTUP-POPIS-SRV: %s reads the access list: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', 'true'), ('lea', 'true'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('dora', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+-- ADM-KOR-1-SRV: the users of the institution. Only the web role executes it;
+-- a confirmed administrator reads the own institution's people (more than none
+-- here), any other account ZD403, no session ZD401. Rows, states, pages, the
+-- network engineer and the operator are in 433-institution-users.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute app.institution_users'
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     WHERE has_function_privilege(r.rolname, 'app.institution_users(integer, text, text)', 'EXECUTE') $$,
+  'ADM-KOR-1-SRV: only ductus_app and the owner execute the list of users'
+);
+SELECT is(pg_temp.ask(c.actor,
+    'SELECT (count(user_id) > 0)::text FROM app.institution_users(1, NULL, NULL)'), c.result,
+  format('ADM-KOR-1-SRV: %s reads the users of the institution: %s', c.actor, c.result))
 FROM (VALUES
   ('iva', 'true'), ('lea', 'true'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
   ('dora', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),

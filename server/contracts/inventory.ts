@@ -3096,9 +3096,6 @@ export const SERVER_SOURCES: Readonly<
  * server/server.ts does not mount must be here (tests/contracts/ops-events-step-8.test.ts).
  */
 export const CONTRACT_ONLY: readonly string[] = [
-  // ADM-KOR-1-SRV: no SECURITY DEFINER read of the institution's users exists yet;
-  // a new read of the accounts is a new right, decided by the owner (routes/institution-users.ts).
-  "institution.users.get",
   // RAD-PROFIL (ED-OGL-2): institution.work_profile is in the database, no handler reads it yet.
   "student.work-profile.get",
   "student.work-profile.patch",
