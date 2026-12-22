@@ -3,7 +3,7 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { CommentText, TextAnchor, WorkId } from "./comments.ts";
-import { MUTATION_GUARD } from "./shared.ts";
+import { ExpectedShownSubmissionId, MUTATION_GUARD } from "./shared.ts";
 
 // STUDIO-15-SRV (Ductus#2074, package "Ductura Studio 60", LAB-EDITOR
 // c.7663626718, functions 55, 56 and 57 "Obrana uživo"): the live defence of a
@@ -92,6 +92,8 @@ export const workDefenceGet = defineRoute({
 });
 
 const seen = { round: Round, after: After };
+/** A step of a teacher may also name the submission it was made for (ARH-C1). */
+const shown = { ...seen, expectedSubmissionId: ExpectedShownSubmissionId };
 
 export const teacherDefencePost = defineRoute({
   id: "teacher.defence.post",
@@ -106,14 +108,14 @@ export const teacherDefencePost = defineRoute({
     contentType: "application/json",
     maxBodyBytes: 8 * 1024,
     body: Type.Union([
-      closed({ action: Type.Literal("open"), ...seen, question: CommentText, claim: TextAnchor }),
+      closed({ action: Type.Literal("open"), ...shown, question: CommentText, claim: TextAnchor }),
       closed({
         action: literals(["follow_up", "counter"]),
-        ...seen,
+        ...shown,
         question: CommentText,
         feedback: Feedback,
       }),
-      closed({ action: literals(["conclude", "stop"]), ...seen, feedback: Feedback }),
+      closed({ action: literals(["conclude", "stop"]), ...shown, feedback: Feedback }),
     ]),
   },
   responses: [{ status: 201, description: "the step written", body: Written }],

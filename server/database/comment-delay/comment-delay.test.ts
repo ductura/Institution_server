@@ -120,6 +120,20 @@ describe("createCommentDelay", () => {
     expect(publish.calls[0]!.values).toEqual(["doc-a"]);
   });
 
+  it("marks the revision the teacher has seen, and calls the old function without one", async () => {
+    const seen = scripted([{ reviewedRevision: "3", reviewedAt: AT }]);
+    expect(await seen.port.markReviewed("t", "doc-a", 3)).toMatchObject({
+      status: "ok",
+      reviewedRevision: 3,
+    });
+    expect(seen.calls[0]!.text).toContain("collaboration.mark_work_reviewed_v2($1, $2::bigint)");
+    expect(seen.calls[0]!.values).toEqual(["doc-a", 3]);
+    const plain = scripted([{ reviewedRevision: "4", reviewedAt: AT }]);
+    await plain.port.markReviewed("t", "doc-a");
+    expect(plain.calls[0]!.text).toContain("collaboration.mark_work_reviewed($1)");
+    expect(plain.calls[0]!.values).toEqual(["doc-a"]);
+  });
+
   it("marks a work reviewed and reads the review state with bigint columns as text", async () => {
     expect(
       await scripted([{ reviewedRevision: "4", reviewedAt: AT }]).port.markReviewed("t", "doc-a"),

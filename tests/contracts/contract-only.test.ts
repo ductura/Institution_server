@@ -18,6 +18,7 @@ import type {
 import {
   AREA_NAMES,
   createInstitutionCourseRoutesFor,
+  createInstitutionUsersRoutesFor,
   createInterfaceLocaleRoutesFor,
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
@@ -612,6 +613,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createEnrollmentCodeStateRouteFor(databases.main)",
     ids: ["institution.enrollment-code-state.get"],
     routes: () => [createEnrollmentCodeStateRouteFor(NO_ACTOR).contract.id],
+  },
+  {
+    // ARH-SRV-8: the users of the institution (ADM-KOR-1-SRV).
+    call: "...createInstitutionUsersRoutesFor(databases.main, consoleLog)",
+    ids: ["institution.users.get"],
+    routes: () => createInstitutionUsersRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // SRV-ULOGA-POTVRDA-OPOZIV: the administrator confirms and revokes a teacher role.
@@ -1528,10 +1535,13 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     ids: [
       "teacher.work-rubric-aids.get",
       "teacher.work-rubric-passages.put",
+      "teacher.work-rubric-passages-for-submission.put",
       "teacher.work-rubric-examples.put",
+      "teacher.work-rubric-examples-for-submission.put",
       "teacher.work-rubric.get",
       "teacher.work-rubric-mark.put",
       "teacher.work-rubric-mark-for-submission.put",
+      "teacher.work-rubric-mark-for-draft.put",
       "teacher.exercise-rubric-publication.put",
       "student.exercise-rubric-publication.get",
       "teacher.exercise-rubric-definition.get",
@@ -1869,6 +1879,7 @@ describe("CONTRACT_ONLY", () => {
       // of events (DAN-843-2) are missing too.
       [
         ...["support.problem-report.post", "projection.process-summary.post"],
+        "institution.users.get",
         ...TEACHER_READ_ROUTES,
         ...TEACHER_ROSTER_ROUTES,
         ...SRV_31,
@@ -1940,6 +1951,7 @@ describe("routes the entry point mounts itself", () => {
       "support.problem-reports.post",
       ...INSTITUTION_COURSE_ROUTES,
       "institution.enrollment-code-state.get",
+      "institution.users.get",
       "institution.role-confirmation.post",
       "institution.role-revocation.post",
       ...NF_A_MENTOR_PRIJENOS,
@@ -2259,10 +2271,13 @@ describe("routes the entry point mounts itself", () => {
       "teacher.questionnaire-state.post",
       "teacher.work-rubric-aids.get",
       "teacher.work-rubric-passages.put",
+      "teacher.work-rubric-passages-for-submission.put",
       "teacher.work-rubric-examples.put",
+      "teacher.work-rubric-examples-for-submission.put",
       "teacher.work-rubric.get",
       "teacher.work-rubric-mark.put",
       "teacher.work-rubric-mark-for-submission.put",
+      "teacher.work-rubric-mark-for-draft.put",
       "teacher.exercise-rubric-publication.put",
       "student.exercise-rubric-publication.get",
       "teacher.exercise-rubric-definition.get",
