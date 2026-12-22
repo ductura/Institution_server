@@ -27,8 +27,6 @@ const Uuid = Type.String({
 
 /** The comment and the new revision due date, as the dialog sends them. */
 export const ReturnForRevisionInput = closed({
-  /** ARH-C1: names one attempt of the action; the same key and body answer again without writing. */
-  requestKey: Type.Optional(Uuid),
   /** Submission shown when the teacher opened the dialog. A mismatch gives 409. Optional for existing clients. */
   expectedSubmissionId: Type.Optional(Uuid),
   comment: Type.String({ minLength: 1, maxLength: 2000 }),

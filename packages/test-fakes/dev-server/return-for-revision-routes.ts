@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 
 import type { Handlers } from "./server.ts";
 import { readerOf } from "./state.ts";
-import { once } from "./work-rubric-routes.ts";
 
 const accepted = new WeakMap<object, string>();
 
@@ -51,11 +50,6 @@ export const RETURN_FOR_REVISION_HANDLERS: Handlers = {
     if (work === undefined || reader === null) return { error: "not_found" };
     if (reader !== "teacher") return { error: "forbidden" };
     if (body.comment.trim() === "") return { error: "invalid_input" };
-    const target = ["work.return-for-revision.post", work.documentId];
-    const again = once(state, account.id, target, body);
-    if (again.stored !== undefined) {
-      return again.same ? { status: 200, body: again.stored.body as never } : { error: "conflict" };
-    }
     if (
       work.state !== "submitted" ||
       (body.expectedSubmissionId !== undefined &&
@@ -78,16 +72,17 @@ export const RETURN_FOR_REVISION_HANDLERS: Handlers = {
     work.state = "in_progress";
     work.submittedAt = null;
     work.submissionReceipt = null;
-    const answer = {
-      id: record.id,
-      state: "returned_for_revision" as const,
-      round,
-      comment: record.comment,
-      revisionDueAt: record.revisionDueAt,
-      returnedAt,
+    return {
+      status: 200,
+      body: {
+        id: record.id,
+        state: "returned_for_revision",
+        round,
+        comment: record.comment,
+        revisionDueAt: record.revisionDueAt,
+        returnedAt,
+      },
     };
-    again.remember(answer);
-    return { status: 200, body: answer };
   },
   // F4-NAS-R16-SRV: the due date of the open return. The student owner and a teacher
   // of the work read it, everybody else does not see the work. Open means the work

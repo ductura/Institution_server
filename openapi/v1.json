@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.419.0",
+    "version": "1.418.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -314656,11 +314656,6 @@
                     "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
                     "description": "ARH-C1: the live submission the teacher was shown. When the work has another one, or none, the answer is 409 conflict and nothing is written. Without the field nothing is compared.",
                     "type": "string"
-                  },
-                  "requestKey": {
-                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-                    "description": "ARH-C1: a key of this one action. The same key with the same body gets the first answer again without writing; with another body it is 409 conflict.",
-                    "type": "string"
                   }
                 }
               }
@@ -317217,7 +317212,7 @@
     "/api/v1/teacher/works/{documentId}/rubric/{criterionId}/submission": {
       "put": {
         "operationId": "teacher.work-rubric-mark-for-submission.put",
-        "summary": "ARH-C1: teacher.work-rubric-mark.put for the submission the teacher was shown: {level, note, expectedSubmissionId} and optionally requestKey, at most 8 KiB, sent as application/json. The mark is saved only while expectedSubmissionId is the live submission of the work; another one, or none, is 409 conflict and nothing is written. The same requestKey with the same body answers again without writing, with another body it is 409. level, note, the answer and every other refusal are those of teacher.work-rubric-mark.put; whoever is not the teacher of the work reads the same 404 whatever the id. The author comes from the session, never from the body.",
+        "summary": "ARH-C1: teacher.work-rubric-mark.put for the submission the teacher was shown: {level, note, expectedSubmissionId}, at most 8 KiB, sent as application/json. The mark is saved only while expectedSubmissionId is the live submission of the work; another one, or none, is 409 conflict and nothing is written. level, note, the answer and every other refusal are those of teacher.work-rubric-mark.put; whoever is not the teacher of the work reads the same 404 whatever the id. The author comes from the session, never from the body.",
         "x-access": "course_teacher",
         "x-inventory": "app/api/teacher/works/[documentId]/rubric/[criterionId]/submission/route.ts",
         "parameters": [
@@ -317282,11 +317277,6 @@
                   },
                   "expectedSubmissionId": {
                     "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-                    "type": "string"
-                  },
-                  "requestKey": {
-                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-                    "description": "ARH-C1: a key of this one action. The same key with the same body gets the first answer again without writing; with another body it is 409 conflict.",
                     "type": "string"
                   }
                 }
@@ -387068,10 +387058,6 @@
                 "type": "object",
                 "required": ["comment"],
                 "properties": {
-                  "requestKey": {
-                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-                    "type": "string"
-                  },
                   "expectedSubmissionId": {
                     "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
                     "type": "string"
