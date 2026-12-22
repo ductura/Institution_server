@@ -301,6 +301,7 @@
               "mandatory": true,
               "confirmed": false,
               "also": [],
+              "place": null,
               "suggestion": {
                 "suggestionId": "5c4b3a29-1807-4f6e-9d5c-4b3a29180701",
                 "text": "drugi odlomak",
@@ -324,6 +325,7 @@
               "mandatory": false,
               "confirmed": false,
               "also": [],
+              "place": null,
               "suggestion": null
             },
             {
@@ -343,6 +345,7 @@
               "mandatory": false,
               "confirmed": false,
               "also": [],
+              "place": null,
               "suggestion": null
             }
           ]

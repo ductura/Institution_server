@@ -259,6 +259,7 @@ import {
   createCollaborationCommentsRouteFor,
   createCommentConfirmationRouteFor,
   createCommentPlaceRouteFor,
+  createPlacedCommentRouteFor,
   createRevisionRequestsRouteFor,
   createRevisionSendRouteFor,
   createCommentRoutesFor,
@@ -774,6 +775,8 @@ async function main(): Promise<void> {
       createCommentConfirmationRouteFor(databases.main),
       // SRV-ED-KOM-VISE-MJESTA (D56): the teacher adds a further place to a comment.
       createCommentPlaceRouteFor(databases.main),
+      // ED-OGL-18-MJESTO-SRV: the teacher's comment on the title or on a whole node of the text.
+      createPlacedCommentRouteFor(databases.main),
       // SRV-2006: revision requests (DAN-314), the teacher asks for a rework of a passage.
       createRevisionRequestsRouteFor(databases.main),
       createRevisionSendRouteFor(databases.main),

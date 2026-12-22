@@ -38,6 +38,7 @@ import {
   createRevisionSendRouteFor,
   createCommentConfirmationRouteFor,
   createCommentPlaceRouteFor,
+  createPlacedCommentRouteFor,
   createSuggestionRoutesFor,
   createConsultationRecordRoutesFor,
   createEventDisputeRoutesFor,
@@ -481,6 +482,17 @@ const SESSION_ROUTES = {
       threadId: randomUUID(),
     }),
     live: 404,
+  },
+  // ED-OGL-18-MJESTO-SRV: a work that is not the caller's is 403, as for a new comment.
+  "collaboration.placed-comment.post": {
+    path: "/api/v1/placed-comments",
+    body: () => ({
+      body: "Izmišljeni komentar.",
+      documentId: randomUUID(),
+      place: { type: "title", quote: "Izmišljeni naslov" },
+      revision: 1,
+    }),
+    live: 403,
   },
   // SRV-ED42-PRIJEDLOZI: a work or suggestion that is not the caller's is 404.
   "collaboration.suggestions-list.post": {
@@ -6091,6 +6103,7 @@ const FACTORIES = [
   "createCollaborationCommentsRouteFor",
   "createCommentConfirmationRouteFor",
   "createCommentPlaceRouteFor",
+  "createPlacedCommentRouteFor",
   "createRevisionRequestsRouteFor",
   "createRevisionSendRouteFor",
   "createWorkMessagesRoutesFor",
@@ -6415,6 +6428,7 @@ const MOUNTED = [
   createCollaborationCommentsRouteFor(databases.main),
   createCommentConfirmationRouteFor(databases.main),
   createCommentPlaceRouteFor(databases.main),
+  createPlacedCommentRouteFor(databases.main),
   createRevisionRequestsRouteFor(databases.main),
   createRevisionSendRouteFor(databases.main),
   ...createWorkMessagesRoutesFor(databases.main),
