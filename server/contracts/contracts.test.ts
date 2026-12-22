@@ -540,6 +540,7 @@ describe("route inventory", () => {
       "teacher.declaration-second.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v2/route.ts is not in the inventory",
       "teacher.declaration-third.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v3/route.ts is not in the inventory",
       "teacher.declaration-conversation.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration/conversations/[conversationId]/route.ts is not in the inventory",
+      "teacher.fast-path-second.post: app/api/teacher/fast-path/v2/route.ts is not in the inventory",
       "teacher.assignment-submissions.post: app/api/teacher/assignment-submissions/route.ts is not in the inventory",
       "teacher.access.get: app/api/teacher/access/route.ts is not in the inventory",
       "teacher.course-students.get: app/api/teacher/courses/[courseId]/students/route.ts is not in the inventory",

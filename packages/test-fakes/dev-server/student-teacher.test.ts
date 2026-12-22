@@ -163,6 +163,19 @@ describe("dev fake server: teacher routes", () => {
     expect(state.accessLog).toHaveLength(2);
   });
 
+  it("the second major of the fast path names the kind and the state of the record", async () => {
+    const state = createState();
+    const answer = await send(state, "/api/v1/teacher/fast-path/v2", {
+      body: { assignmentId: IDS.assignment },
+      headers: await signIn(state, "nastavnik"),
+    });
+    expect(contractProblems("teacher.fast-path-second.post", answer)).toEqual([]);
+    expect(answer.json).toMatchObject({
+      students: [{ surname: "Đaković", workKind: "text", recordState: "ready" }],
+    });
+    expect(state.accessLog).toHaveLength(2);
+  });
+
   it("reads the mentor's thesis and 404 for anyone else", async () => {
     const state = createState();
     const headers = await signIn(state, "nastavnik");

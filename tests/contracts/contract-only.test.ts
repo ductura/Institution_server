@@ -181,7 +181,7 @@ import {
   createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentWriteRoutesFor,
-  createTeacherFastPathRouteFor,
+  createTeacherFastPathRoutesFor,
   createTotpRoutesFor,
   createWebAuthnRoutesFor,
   REFUSING_SIGNER,
@@ -1715,11 +1715,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     // SRV-8E: the teacher's fast path, mounted with SRV-8E and left on the list.
-    call: "createTeacherFastPathRouteFor(databases.main, evidenceDeps, process.env)",
-    ids: ["teacher.fast-path.post"],
-    routes: () => [
-      createTeacherFastPathRouteFor(NO_ACTOR, { payloads: STORAGE_NOT_CONFIGURED }, {}).contract.id,
-    ],
+    call: "createTeacherFastPathRoutesFor(databases.main, evidenceDeps, process.env)",
+    ids: ["teacher.fast-path.post", "teacher.fast-path-second.post"],
+    routes: () =>
+      createTeacherFastPathRoutesFor(NO_ACTOR, { payloads: STORAGE_NOT_CONFIGURED }, {}).map(
+        (route) => route.contract.id,
+      ),
   },
   {
     // Faza 3 readiness: the student's assignment list over the main database (DAN-803).
@@ -2335,6 +2336,7 @@ describe("routes the entry point mounts itself", () => {
       "auth.totp-recovery.post",
       "auth.totp-recovery-codes.post",
       "teacher.fast-path.post",
+      "teacher.fast-path-second.post",
       "student.assignments.get",
       "profile.upcoming-deadlines.get",
       "teacher.deadline-calendar.get",

@@ -21,7 +21,14 @@ import type { ActorTransaction, WithActor } from "../database/with-actor.ts";
 import { STORAGE_NOT_CONFIGURED } from "../evidence/payload-reader.ts";
 import { handleProcessSummaryRequest } from "../projection/process-summary.ts";
 
-import { handleFastPathRequest, readFastPath, type FastPathRouteDeps } from "./fast-path.ts";
+import { slidesSnapshotText } from "../domain/index.ts";
+import { workExportHr } from "../../locales/index.ts";
+import {
+  handleFastPathRequest,
+  readFastPath,
+  readFastPathSecond,
+  type FastPathRouteDeps,
+} from "./fast-path.ts";
 
 // Synthetic only: invented ids and names (Ana Testić, Čedo Izmišljeni, Branka
 // Primjer), Vesna the teacher, Lorem ipsum text.
@@ -550,6 +557,215 @@ describe("readFastPath (B-11c, #757 D1 and D5)", () => {
       }),
     ).toStrictEqual({ kind: "unauthorized" });
     expect(db.queries).toStrictEqual([]);
+  });
+});
+
+const DECK = slidesSnapshotText({
+  documentKind: "slides",
+  schemaVersion: 1,
+  slides: [
+    {
+      id: NODE(11),
+      layout: "title",
+      blocks: [{ type: "heading", id: NODE(12), slot: "title", text: "Lorem ipsum" }],
+    },
+  ],
+});
+const SHEET = canonicalizeJcs({
+  schemaVersion: 1,
+  kind: "spreadsheet",
+  sheets: [{ id: NODE(13), name: "Lorem", rows: 10, columns: 3, cells: { A1: { value: 2 } } }],
+});
+
+/** A storage that fails the test when any payload is asked for. */
+const UNTOUCHED_STORAGE = new Proxy(STORAGE_NOT_CONFIGURED, {
+  get() {
+    throw new Error("storage read for a work that has no text");
+  },
+});
+
+describe("works without a text and damaged works, in both majors of the route", () => {
+  const OTHER_KINDS = [
+    ["slides", DECK],
+    ["spreadsheet", SHEET],
+  ] as const;
+
+  it.each(OTHER_KINDS)(
+    "the first major keeps the %s row and says its numbers were not calculated",
+    async (kind, body) => {
+      const { hashes } = await record("doc-1");
+      const { lines, log } = logger();
+      const db = database([work(1, hashes, { submitted: true, body }), pending(2)]);
+      const read = await readFastPath(VESNA, ASSIGNMENT, db.withActor, {
+        payloads: UNTOUCHED_STORAGE,
+        thresholds: THRESHOLDS,
+        log,
+      });
+      expect(read).toMatchObject({
+        kind: "ok",
+        students: [
+          { id: STUDENT(2), work: "notice_pending", record: null },
+          {
+            id: STUDENT(1),
+            documentId: "doc-1",
+            work: "submitted",
+            lastChangeAt: null,
+            record: {
+              pastesWithoutSource: 0,
+              blocks: [{ kind: "paragraph", text: workExportHr.fastPathNotice[kind] }],
+              summary: {
+                sessions: { count: 0, items: [] },
+                pastes: { listed: [], smallerCount: 0 },
+                gaps: { items: [] },
+              },
+            },
+          },
+        ],
+      });
+      expect(workExportHr.fastPathNotice[kind]).toMatch(/^Poruka sustava: /);
+      expect(lines).toStrictEqual([]);
+    },
+  );
+
+  it.each(OTHER_KINDS)(
+    "the second major names the %s kind and gives null, never zero",
+    async (kind, body) => {
+      const { hashes } = await record("doc-1");
+      const { lines, log } = logger();
+      const db = database([work(1, hashes, { body })]);
+      const read = await readFastPathSecond(VESNA, ASSIGNMENT, db.withActor, {
+        payloads: UNTOUCHED_STORAGE,
+        thresholds: THRESHOLDS,
+        log,
+      });
+      expect(read).toStrictEqual({
+        kind: "ok",
+        students: [
+          {
+            id: STUDENT(1),
+            givenName: "Ana",
+            surname: "Testić",
+            documentId: "doc-1",
+            work: "writing",
+            workKind: kind,
+            lastChangeAt: null,
+            record: { pastesWithoutSource: null, blocks: null, summary: null },
+            recordState: "not_calculated",
+          },
+        ],
+      });
+      expect(lines).toStrictEqual([]);
+    },
+  );
+
+  it("the second major gives a text the record of the first, and names a missing work", async () => {
+    const { store, hashes } = await record("doc-1");
+    const rows = [work(1, hashes), pending(2)];
+    const over = { payloads: store, thresholds: THRESHOLDS };
+    const first = await readFastPath(VESNA, ASSIGNMENT, database(rows).withActor, over);
+    const second = await readFastPathSecond(VESNA, ASSIGNMENT, database(rows).withActor, over);
+    if (first.kind !== "ok") throw new Error("the first major did not read");
+    expect(second).toStrictEqual({
+      kind: "ok",
+      students: [
+        { ...first.students[0], workKind: null, recordState: "none" },
+        { ...first.students[1], workKind: "text", recordState: "ready" },
+      ],
+    });
+  });
+
+  it.each([
+    ["a text no reader knows", { body: '{"schemaVersion":99}' }, null, "text_malformed"],
+    ["a broken package id", { evidence_package_id: "Ana Testić" }, null, "row_malformed"],
+    ["a record that is gone", { evidence_package_id: "pkg-drugi" }, "text", /^[a-z_]+$/],
+  ] as const)(
+    "%s fails the first major and is one row of the second",
+    async (_name, over, workKind, code) => {
+      const { store, hashes } = await record("doc-1");
+      const good = await record("doc-2", store);
+      const rows = [work(1, hashes, over), work(2, good.hashes), pending(3)];
+      const read = { payloads: store, thresholds: THRESHOLDS };
+      const old = logger();
+      expect(
+        await readFastPath(VESNA, ASSIGNMENT, database(rows).withActor, { ...read, log: old.log }),
+      ).toStrictEqual({ kind: "unavailable" });
+      expect(old.lines).toStrictEqual([["fast path read failed", expect.stringMatching(code)]]);
+
+      const { lines, log } = logger();
+      const second = await readFastPathSecond(VESNA, ASSIGNMENT, database(rows).withActor, {
+        ...read,
+        log,
+      });
+      if (second.kind !== "ok") throw new Error("the second major did not read");
+      expect(second.students.map((s) => [s.id, s.recordState])).toStrictEqual([
+        [STUDENT(3), "none"],
+        [STUDENT(1), "unreadable"],
+        [STUDENT(2), "ready"],
+      ]);
+      expect(second.students[1]).toStrictEqual({
+        id: STUDENT(1),
+        givenName: "Ana",
+        surname: "Testić",
+        documentId: "doc-1",
+        work: "writing",
+        workKind,
+        lastChangeAt: null,
+        record: null,
+        recordState: "unreadable",
+      });
+      // One line for the one damaged work, with a closed code and nothing of the work.
+      expect(lines).toStrictEqual([["fast path work unreadable", expect.stringMatching(code)]]);
+    },
+  );
+
+  it("the second major reads a moved head once more, then calls that work unreadable", async () => {
+    const { store, hashes } = await record("doc-1");
+    const moved = [work(1, hashes, { head_segment_hash: "f".repeat(64) })];
+    const over = { payloads: store, thresholds: THRESHOLDS };
+    const healed = database(moved, [work(1, hashes)]);
+    expect(await readFastPathSecond(VESNA, ASSIGNMENT, healed.withActor, over)).toMatchObject({
+      students: [{ recordState: "ready" }],
+    });
+    expect(healed.queries).toHaveLength(2);
+
+    const { lines, log } = logger();
+    const stuck = database(moved);
+    expect(
+      await readFastPathSecond(VESNA, ASSIGNMENT, stuck.withActor, { ...over, log }),
+    ).toMatchObject({ students: [{ workKind: "text", record: null, recordState: "unreadable" }] });
+    expect(stuck.queries).toHaveLength(2);
+    expect(lines).toStrictEqual([["fast path work unreadable", "head_mismatch"]]);
+  });
+
+  it("a passing fault of the storage or the database is still the whole second list", async () => {
+    const { hashes } = await record("doc-1");
+    const { lines, log } = logger();
+    const over = { payloads: STORAGE_NOT_CONFIGURED, thresholds: THRESHOLDS, log };
+    const rows = database([work(1, hashes), pending(2)]);
+    expect(await readFastPathSecond(VESNA, ASSIGNMENT, rows.withActor, over)).toStrictEqual({
+      kind: "unavailable",
+    });
+    const down = database(failure("57P01"));
+    expect(await readFastPathSecond(VESNA, ASSIGNMENT, down.withActor, over)).toStrictEqual({
+      kind: "unavailable",
+    });
+    expect(lines).toStrictEqual([
+      ["fast path read failed", "payload_unavailable"],
+      ["fast path read failed", "57P01"],
+    ]);
+  });
+
+  it("the second major keeps the session check and the empty list of the first", async () => {
+    const over = { payloads: STORAGE_NOT_CONFIGURED, thresholds: THRESHOLDS };
+    const db = database([]);
+    const read = (token: string, id: string) => readFastPathSecond(token, id, db.withActor, over);
+    expect(await read("short", ASSIGNMENT)).toStrictEqual({ kind: "unauthorized" });
+    expect(await read(VESNA, "nije-uuid")).toStrictEqual({ kind: "ok", students: [] });
+    expect(db.queries).toStrictEqual([]);
+    expect(await read(VESNA, ASSIGNMENT)).toStrictEqual({ kind: "ok", students: [] });
+    expect(
+      await readFastPathSecond(VESNA, ASSIGNMENT, database(failure("ZD401")).withActor, over),
+    ).toStrictEqual({ kind: "unauthorized" });
   });
 });
 

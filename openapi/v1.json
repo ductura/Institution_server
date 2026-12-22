@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.432.0",
+    "version": "1.434.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -285329,6 +285329,1436 @@
             "status": 404,
             "code": "not_found",
             "key": "errors.not_found"
+          },
+          {
+            "status": 503,
+            "code": "unavailable",
+            "key": "errors.unavailable"
+          },
+          {
+            "status": 403,
+            "code": "forbidden",
+            "key": "errors.forbidden"
+          }
+        ]
+      }
+    },
+    "/api/v1/teacher/fast-path/v2": {
+      "post": {
+        "operationId": "teacher.fast-path-second.post",
+        "summary": "The second major of teacher.fast-path.post: the same request, access, order and errors, with the kind of each work and what its record is. recordState none: no work yet. ready: a text work, its record as in the first major. not_calculated: slides or a spreadsheet, whose text, count and summary are not calculated and are null, never 0. unreadable: the stored content of this one work cannot be read; its kind is null when it cannot be told, and the other students are still listed. A passing failure of the database or the storage is 503 for the whole list.",
+        "x-access": "course_teacher",
+        "x-inventory": "app/api/teacher/fast-path/v2/route.ts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": ["assignmentId"],
+                "properties": {
+                  "assignmentId": {
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-max-body-bytes": 1024,
+        "responses": {
+          "200": {
+            "description": "the students, possibly none",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["kind", "students"],
+                  "properties": {
+                    "kind": {
+                      "const": "ok",
+                      "type": "string"
+                    },
+                    "students": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["id", "givenName", "surname", "documentId", "work", "lastChangeAt", "record", "workKind", "recordState"],
+                            "properties": {
+                              "id": {
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                "type": "string"
+                              },
+                              "givenName": {
+                                "pattern": "^(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){1,255}(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              "surname": {
+                                "pattern": "^(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){1,255}(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              "documentId": {
+                                "type": "null"
+                              },
+                              "work": {
+                                "const": "notice_pending",
+                                "type": "string"
+                              },
+                              "lastChangeAt": {
+                                "type": "null"
+                              },
+                              "record": {
+                                "type": "null"
+                              },
+                              "workKind": {
+                                "type": "null"
+                              },
+                              "recordState": {
+                                "const": "none",
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["id", "givenName", "surname", "documentId", "work", "lastChangeAt", "record", "workKind", "recordState"],
+                            "properties": {
+                              "id": {
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                "type": "string"
+                              },
+                              "givenName": {
+                                "pattern": "^(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){1,255}(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              "surname": {
+                                "pattern": "^(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){1,255}(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              "documentId": {
+                                "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              "work": {
+                                "anyOf": [
+                                  {
+                                    "const": "writing",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "submitted",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "lastChangeAt": {
+                                "anyOf": [
+                                  {
+                                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "record": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": ["pastesWithoutSource", "blocks", "summary"],
+                                "properties": {
+                                  "pastesWithoutSource": {
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991,
+                                    "type": "integer"
+                                  },
+                                  "blocks": {
+                                    "type": "array",
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "type": "object",
+                                      "required": ["kind", "text"],
+                                      "properties": {
+                                        "kind": {
+                                          "anyOf": [
+                                            {
+                                              "const": "heading",
+                                              "type": "string"
+                                            },
+                                            {
+                                              "const": "paragraph",
+                                              "type": "string"
+                                            },
+                                            {
+                                              "const": "bulletItem",
+                                              "type": "string"
+                                            },
+                                            {
+                                              "const": "quote",
+                                              "type": "string"
+                                            }
+                                          ]
+                                        },
+                                        "text": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "summary": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": ["summaryFormat", "sessions", "pastes", "gaps", "recordState"],
+                                    "properties": {
+                                      "summaryFormat": {
+                                        "const": "ductus-process-summary-v1",
+                                        "type": "string"
+                                      },
+                                      "sessions": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["evidenceKind", "breakAboveMinutes", "count", "items"],
+                                        "properties": {
+                                          "evidenceKind": {
+                                            "const": "observed",
+                                            "type": "string"
+                                          },
+                                          "breakAboveMinutes": {
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "type": "integer"
+                                          },
+                                          "count": {
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991,
+                                            "type": "integer"
+                                          },
+                                          "items": {
+                                            "type": "array",
+                                            "items": {
+                                              "additionalProperties": false,
+                                              "type": "object",
+                                              "required": ["from", "to"],
+                                              "properties": {
+                                                "from": {
+                                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                                  "type": "string"
+                                                },
+                                                "to": {
+                                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                                  "type": "string"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "pastes": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["evidenceKind", "listedAboveCharacters", "listed", "smallerCount"],
+                                        "properties": {
+                                          "evidenceKind": {
+                                            "const": "observed",
+                                            "type": "string"
+                                          },
+                                          "listedAboveCharacters": {
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991,
+                                            "type": "integer"
+                                          },
+                                          "listed": {
+                                            "type": "array",
+                                            "items": {
+                                              "additionalProperties": false,
+                                              "type": "object",
+                                              "required": ["at", "characters", "origin"],
+                                              "properties": {
+                                                "at": {
+                                                  "additionalProperties": false,
+                                                  "type": "object",
+                                                  "required": ["from", "to"],
+                                                  "properties": {
+                                                    "from": {
+                                                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                                      "type": "string"
+                                                    },
+                                                    "to": {
+                                                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                                      "type": "string"
+                                                    }
+                                                  }
+                                                },
+                                                "characters": {
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "type": "integer"
+                                                },
+                                                "origin": {
+                                                  "const": "not_observed",
+                                                  "type": "string"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "smallerCount": {
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991,
+                                            "type": "integer"
+                                          }
+                                        }
+                                      },
+                                      "gaps": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["evidenceKind", "items"],
+                                        "properties": {
+                                          "evidenceKind": {
+                                            "const": "observed",
+                                            "type": "string"
+                                          },
+                                          "items": {
+                                            "type": "array",
+                                            "items": {
+                                              "additionalProperties": false,
+                                              "type": "object",
+                                              "required": ["previousEndedAt", "nextStartedAt"],
+                                              "properties": {
+                                                "previousEndedAt": {
+                                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                                  "type": "string"
+                                                },
+                                                "nextStartedAt": {
+                                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                                  "type": "string"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "recordState": {
+                                        "anyOf": [
+                                          {
+                                            "const": "complete",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "const": "has_gaps",
+                                            "type": "string"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "workKind": {
+                                "const": "text",
+                                "type": "string"
+                              },
+                              "recordState": {
+                                "const": "ready",
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["id", "givenName", "surname", "documentId", "work", "workKind", "lastChangeAt", "record", "recordState"],
+                            "properties": {
+                              "id": {
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                "type": "string"
+                              },
+                              "givenName": {
+                                "pattern": "^(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){1,255}(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              "surname": {
+                                "pattern": "^(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){1,255}(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              "documentId": {
+                                "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              "work": {
+                                "anyOf": [
+                                  {
+                                    "const": "writing",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "submitted",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "workKind": {
+                                "anyOf": [
+                                  {
+                                    "const": "slides",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "spreadsheet",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "lastChangeAt": {
+                                "type": "null"
+                              },
+                              "record": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": ["pastesWithoutSource", "blocks", "summary"],
+                                "properties": {
+                                  "pastesWithoutSource": {
+                                    "type": "null"
+                                  },
+                                  "blocks": {
+                                    "type": "null"
+                                  },
+                                  "summary": {
+                                    "type": "null"
+                                  }
+                                }
+                              },
+                              "recordState": {
+                                "const": "not_calculated",
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["id", "givenName", "surname", "documentId", "work", "workKind", "lastChangeAt", "record", "recordState"],
+                            "properties": {
+                              "id": {
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                "type": "string"
+                              },
+                              "givenName": {
+                                "pattern": "^(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){1,255}(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              "surname": {
+                                "pattern": "^(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){1,255}(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              "documentId": {
+                                "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              "work": {
+                                "anyOf": [
+                                  {
+                                    "const": "writing",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "submitted",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "workKind": {
+                                "anyOf": [
+                                  {
+                                    "anyOf": [
+                                      {
+                                        "const": "text",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "slides",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "spreadsheet",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "lastChangeAt": {
+                                "type": "null"
+                              },
+                              "record": {
+                                "type": "null"
+                              },
+                              "recordState": {
+                                "const": "unreadable",
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["id", "givenName", "surname", "documentId", "work", "lastChangeAt", "record", "workKind", "recordState"],
+                            "properties": {
+                              "id": {
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                "type": "string"
+                              },
+                              "givenName": {
+                                "type": "null"
+                              },
+                              "surname": {
+                                "type": "null"
+                              },
+                              "documentId": {
+                                "type": "null"
+                              },
+                              "work": {
+                                "const": "notice_pending",
+                                "type": "string"
+                              },
+                              "lastChangeAt": {
+                                "type": "null"
+                              },
+                              "record": {
+                                "type": "null"
+                              },
+                              "workKind": {
+                                "type": "null"
+                              },
+                              "recordState": {
+                                "const": "none",
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["id", "givenName", "surname", "documentId", "work", "lastChangeAt", "record", "workKind", "recordState"],
+                            "properties": {
+                              "id": {
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                "type": "string"
+                              },
+                              "givenName": {
+                                "type": "null"
+                              },
+                              "surname": {
+                                "type": "null"
+                              },
+                              "documentId": {
+                                "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              "work": {
+                                "anyOf": [
+                                  {
+                                    "const": "writing",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "submitted",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "lastChangeAt": {
+                                "anyOf": [
+                                  {
+                                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "record": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": ["pastesWithoutSource", "blocks", "summary"],
+                                "properties": {
+                                  "pastesWithoutSource": {
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991,
+                                    "type": "integer"
+                                  },
+                                  "blocks": {
+                                    "type": "array",
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "type": "object",
+                                      "required": ["kind", "text"],
+                                      "properties": {
+                                        "kind": {
+                                          "anyOf": [
+                                            {
+                                              "const": "heading",
+                                              "type": "string"
+                                            },
+                                            {
+                                              "const": "paragraph",
+                                              "type": "string"
+                                            },
+                                            {
+                                              "const": "bulletItem",
+                                              "type": "string"
+                                            },
+                                            {
+                                              "const": "quote",
+                                              "type": "string"
+                                            }
+                                          ]
+                                        },
+                                        "text": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "summary": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": ["summaryFormat", "sessions", "pastes", "gaps", "recordState"],
+                                    "properties": {
+                                      "summaryFormat": {
+                                        "const": "ductus-process-summary-v1",
+                                        "type": "string"
+                                      },
+                                      "sessions": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["evidenceKind", "breakAboveMinutes", "count", "items"],
+                                        "properties": {
+                                          "evidenceKind": {
+                                            "const": "observed",
+                                            "type": "string"
+                                          },
+                                          "breakAboveMinutes": {
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "type": "integer"
+                                          },
+                                          "count": {
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991,
+                                            "type": "integer"
+                                          },
+                                          "items": {
+                                            "type": "array",
+                                            "items": {
+                                              "additionalProperties": false,
+                                              "type": "object",
+                                              "required": ["from", "to"],
+                                              "properties": {
+                                                "from": {
+                                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                                  "type": "string"
+                                                },
+                                                "to": {
+                                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                                  "type": "string"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "pastes": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["evidenceKind", "listedAboveCharacters", "listed", "smallerCount"],
+                                        "properties": {
+                                          "evidenceKind": {
+                                            "const": "observed",
+                                            "type": "string"
+                                          },
+                                          "listedAboveCharacters": {
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991,
+                                            "type": "integer"
+                                          },
+                                          "listed": {
+                                            "type": "array",
+                                            "items": {
+                                              "additionalProperties": false,
+                                              "type": "object",
+                                              "required": ["at", "characters", "origin"],
+                                              "properties": {
+                                                "at": {
+                                                  "additionalProperties": false,
+                                                  "type": "object",
+                                                  "required": ["from", "to"],
+                                                  "properties": {
+                                                    "from": {
+                                                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                                      "type": "string"
+                                                    },
+                                                    "to": {
+                                                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                                      "type": "string"
+                                                    }
+                                                  }
+                                                },
+                                                "characters": {
+                                                  "minimum": 0,
+                                                  "maximum": 9007199254740991,
+                                                  "type": "integer"
+                                                },
+                                                "origin": {
+                                                  "const": "not_observed",
+                                                  "type": "string"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "smallerCount": {
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991,
+                                            "type": "integer"
+                                          }
+                                        }
+                                      },
+                                      "gaps": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["evidenceKind", "items"],
+                                        "properties": {
+                                          "evidenceKind": {
+                                            "const": "observed",
+                                            "type": "string"
+                                          },
+                                          "items": {
+                                            "type": "array",
+                                            "items": {
+                                              "additionalProperties": false,
+                                              "type": "object",
+                                              "required": ["previousEndedAt", "nextStartedAt"],
+                                              "properties": {
+                                                "previousEndedAt": {
+                                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                                  "type": "string"
+                                                },
+                                                "nextStartedAt": {
+                                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
+                                                  "type": "string"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "recordState": {
+                                        "anyOf": [
+                                          {
+                                            "const": "complete",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "const": "has_gaps",
+                                            "type": "string"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "workKind": {
+                                "const": "text",
+                                "type": "string"
+                              },
+                              "recordState": {
+                                "const": "ready",
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["id", "givenName", "surname", "documentId", "work", "workKind", "lastChangeAt", "record", "recordState"],
+                            "properties": {
+                              "id": {
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                "type": "string"
+                              },
+                              "givenName": {
+                                "type": "null"
+                              },
+                              "surname": {
+                                "type": "null"
+                              },
+                              "documentId": {
+                                "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              "work": {
+                                "anyOf": [
+                                  {
+                                    "const": "writing",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "submitted",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "workKind": {
+                                "anyOf": [
+                                  {
+                                    "const": "slides",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "spreadsheet",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "lastChangeAt": {
+                                "type": "null"
+                              },
+                              "record": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": ["pastesWithoutSource", "blocks", "summary"],
+                                "properties": {
+                                  "pastesWithoutSource": {
+                                    "type": "null"
+                                  },
+                                  "blocks": {
+                                    "type": "null"
+                                  },
+                                  "summary": {
+                                    "type": "null"
+                                  }
+                                }
+                              },
+                              "recordState": {
+                                "const": "not_calculated",
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["id", "givenName", "surname", "documentId", "work", "workKind", "lastChangeAt", "record", "recordState"],
+                            "properties": {
+                              "id": {
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                "type": "string"
+                              },
+                              "givenName": {
+                                "type": "null"
+                              },
+                              "surname": {
+                                "type": "null"
+                              },
+                              "documentId": {
+                                "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF]){1,256}(?<!\\s)(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              "work": {
+                                "anyOf": [
+                                  {
+                                    "const": "writing",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "submitted",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "workKind": {
+                                "anyOf": [
+                                  {
+                                    "anyOf": [
+                                      {
+                                        "const": "text",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "slides",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "spreadsheet",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "lastChangeAt": {
+                                "type": "null"
+                              },
+                              "record": {
+                                "type": "null"
+                              },
+                              "recordState": {
+                                "const": "unreadable",
+                                "type": "string"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "content_length_invalid, content_length_mismatch, body_stream_error, invalid_json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": {
+                          "const": "content_length_invalid",
+                          "type": "string"
+                        },
+                        "code": {
+                          "const": "content_length_invalid",
+                          "type": "string"
+                        },
+                        "messageKey": {
+                          "const": "errors.contentLengthInvalid",
+                          "type": "string"
+                        },
+                        "status": {
+                          "const": 400,
+                          "type": "number"
+                        },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": {
+                          "const": "content_length_mismatch",
+                          "type": "string"
+                        },
+                        "code": {
+                          "const": "content_length_mismatch",
+                          "type": "string"
+                        },
+                        "messageKey": {
+                          "const": "errors.contentLengthMismatch",
+                          "type": "string"
+                        },
+                        "status": {
+                          "const": 400,
+                          "type": "number"
+                        },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": {
+                          "const": "body_stream_error",
+                          "type": "string"
+                        },
+                        "code": {
+                          "const": "body_stream_error",
+                          "type": "string"
+                        },
+                        "messageKey": {
+                          "const": "errors.bodyStreamError",
+                          "type": "string"
+                        },
+                        "status": {
+                          "const": 400,
+                          "type": "number"
+                        },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": {
+                          "const": "invalid_json",
+                          "type": "string"
+                        },
+                        "code": {
+                          "const": "invalid_json",
+                          "type": "string"
+                        },
+                        "messageKey": {
+                          "const": "errors.invalidJson",
+                          "type": "string"
+                        },
+                        "status": {
+                          "const": 400,
+                          "type": "number"
+                        },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unauthorized",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 401,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "origin_missing, origin_mismatch, cross_site, forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": {
+                          "const": "origin_missing",
+                          "type": "string"
+                        },
+                        "code": {
+                          "const": "origin_missing",
+                          "type": "string"
+                        },
+                        "messageKey": {
+                          "const": "errors.originMissing",
+                          "type": "string"
+                        },
+                        "status": {
+                          "const": 403,
+                          "type": "number"
+                        },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": {
+                          "const": "origin_mismatch",
+                          "type": "string"
+                        },
+                        "code": {
+                          "const": "origin_mismatch",
+                          "type": "string"
+                        },
+                        "messageKey": {
+                          "const": "errors.originMismatch",
+                          "type": "string"
+                        },
+                        "status": {
+                          "const": 403,
+                          "type": "number"
+                        },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": {
+                          "const": "cross_site",
+                          "type": "string"
+                        },
+                        "code": {
+                          "const": "cross_site",
+                          "type": "string"
+                        },
+                        "messageKey": {
+                          "const": "errors.crossSite",
+                          "type": "string"
+                        },
+                        "status": {
+                          "const": 403,
+                          "type": "number"
+                        },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": {
+                          "const": "forbidden",
+                          "type": "string"
+                        },
+                        "code": {
+                          "const": "forbidden",
+                          "type": "string"
+                        },
+                        "messageKey": {
+                          "const": "errors.forbidden",
+                          "type": "string"
+                        },
+                        "status": {
+                          "const": 403,
+                          "type": "number"
+                        },
+                        "requestId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        },
+                        "reason": {
+                          "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                          "anyOf": [
+                            {
+                              "const": "second_factor_required",
+                              "type": "string"
+                            },
+                            {
+                              "const": "second_factor_enrolment_required",
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "reasonKey": {
+                          "description": "The key of the reason's text in the server's catalogue (locales).",
+                          "anyOf": [
+                            {
+                              "const": "adminSettings.secondFactorRequired",
+                              "type": "string"
+                            },
+                            {
+                              "const": "adminSettings.secondFactorEnrolmentRequired",
+                              "type": "string"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "408": {
+            "description": "body_timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "body_timeout",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "body_timeout",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.bodyTimeout",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 408,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "body_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "body_too_large",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "body_too_large",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.bodyTooLarge",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 413,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unsupported_media_type",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unsupported_media_type",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unsupportedMediaType",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 415,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "invalid_input",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "invalid_input",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.invalidInput",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 422,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unavailable",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 503,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          {
+            "status": 403,
+            "code": "origin_missing",
+            "key": "errors.origin_missing"
+          },
+          {
+            "status": 403,
+            "code": "origin_mismatch",
+            "key": "errors.origin_mismatch"
+          },
+          {
+            "status": 403,
+            "code": "cross_site",
+            "key": "errors.cross_site"
+          },
+          {
+            "status": 401,
+            "code": "unauthorized",
+            "key": "errors.unauthorized"
+          },
+          {
+            "status": 415,
+            "code": "unsupported_media_type",
+            "key": "errors.unsupported_media_type"
+          },
+          {
+            "status": 413,
+            "code": "body_too_large",
+            "key": "errors.body_too_large"
+          },
+          {
+            "status": 408,
+            "code": "body_timeout",
+            "key": "errors.body_timeout"
+          },
+          {
+            "status": 400,
+            "code": "content_length_invalid",
+            "key": "errors.content_length_invalid"
+          },
+          {
+            "status": 400,
+            "code": "content_length_mismatch",
+            "key": "errors.content_length_mismatch"
+          },
+          {
+            "status": 400,
+            "code": "body_stream_error",
+            "key": "errors.body_stream_error"
+          },
+          {
+            "status": 400,
+            "code": "invalid_json",
+            "key": "errors.invalid_json"
+          },
+          {
+            "status": 422,
+            "code": "invalid_input",
+            "key": "errors.invalid_input"
           },
           {
             "status": 503,

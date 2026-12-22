@@ -322,7 +322,7 @@ import {
   createQualitativeSegmentsRoutesFor,
   createProcessSummaryRouteFor,
   createProcessSummaryDetailsRouteFor,
-  createTeacherFastPathRouteFor,
+  createTeacherFastPathRoutesFor,
   createSettingsReadRoutes,
   createPersonalSettingsRoutesFor,
   createSettingsValuesPutRouteFor,
@@ -971,8 +971,8 @@ async function main(): Promise<void> {
       createProcessSummaryRouteFor(databases.main, evidenceDeps, process.env),
       createProcessSummaryDetailsRouteFor(databases.main, evidenceDeps, process.env),
       // N-05 (SRV-8E): the teacher's fast path through the works of one assignment,
-      // over the same storage and thresholds as the process summary.
-      createTeacherFastPathRouteFor(databases.main, evidenceDeps, process.env),
+      // over the same storage and thresholds as the process summary; both majors.
+      ...createTeacherFastPathRoutesFor(databases.main, evidenceDeps, process.env),
       // SRV-22: the student's own submission state and word range of one
       // assignment, the receipt byte for byte as the submission bound it.
       ...createStudentSubmissionRoutesFor(databases.main),

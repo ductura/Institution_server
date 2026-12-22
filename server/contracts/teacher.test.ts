@@ -87,6 +87,52 @@ describe("teacher.fast-path.post", () => {
   });
 });
 
+describe("teacher.fast-path-second.post", () => {
+  const body = success("teacher.fast-path-second.post");
+  const student = {
+    id: "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d02",
+    givenName: "Izmišljena",
+    surname: "Anić",
+    documentId: "demo-dokument",
+    work: "writing",
+    workKind: "slides",
+    lastChangeAt: null,
+    record: { pastesWithoutSource: null, blocks: null, summary: null },
+    recordState: "not_calculated",
+  };
+  const holds = (over: object) =>
+    Value.Check(body, { kind: "ok", students: [{ ...student, ...over }] });
+  const NONE = { documentId: null, work: "notice_pending", workKind: null, record: null };
+
+  it("takes the input of the first major", () => {
+    const id = "teacher.fast-path-second.post";
+    const assignmentId = "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01";
+    expect(validateInput(id, "body", { assignmentId })).toBe(true);
+    expect(validateInput(id, "body", { assignmentId, role: "x" })).toBe(false);
+  });
+
+  it("has four shapes, each with its own state", () => {
+    expect(holds({})).toBe(true);
+    expect(holds({ workKind: "spreadsheet" })).toBe(true);
+    expect(holds({ ...NONE, recordState: "none" })).toBe(true);
+    for (const workKind of ["text", null]) {
+      expect(holds({ workKind, record: null, recordState: "unreadable" })).toBe(true);
+    }
+  });
+
+  it("never lets the state and the values disagree", () => {
+    expect(holds({ recordState: undefined })).toBe(false);
+    expect(holds({ recordState: "ready" })).toBe(false);
+    expect(holds({ recordState: "none" })).toBe(false);
+    expect(holds({ record: null })).toBe(false);
+    expect(holds({ workKind: "text" })).toBe(false);
+    expect(holds({ workKind: null })).toBe(false);
+    expect(holds({ record: { ...student.record, pastesWithoutSource: 0 } })).toBe(false);
+    expect(holds({ record: { ...student.record, blocks: [] } })).toBe(false);
+    expect(holds({ ...NONE, recordState: "unreadable" })).toBe(false);
+  });
+});
+
 describe("work id and name patterns hold the Ductus rules exactly", () => {
   const work = (documentId: unknown) =>
     Value.Check(success("teacher.mentorship.get"), {

@@ -84,7 +84,7 @@ import {
   createSubmissionRouteFor,
   createProcessSummaryRouteFor,
   createProcessSummaryDetailsRouteFor,
-  createTeacherFastPathRouteFor,
+  createTeacherFastPathRoutesFor,
   createCommentRoutesFor,
   createWorkMessagesRoutesFor,
   createDictationRouteFor,
@@ -1351,6 +1351,12 @@ const SESSION_ROUTES = {
   // SRV-8E: an assignment the caller does not teach is the same empty list.
   "teacher.fast-path.post": {
     path: "/api/v1/teacher/fast-path",
+    body: () => ({ assignmentId: randomUUID() }),
+    live: 200,
+  },
+  // The second major reads the same rows: the same empty list.
+  "teacher.fast-path-second.post": {
+    path: "/api/v1/teacher/fast-path/v2",
     body: () => ({ assignmentId: randomUUID() }),
     live: 200,
   },
@@ -6265,7 +6271,7 @@ const FACTORIES = [
   "createQualitativeSegmentsRoutesFor",
   "createProcessSummaryRouteFor",
   "createProcessSummaryDetailsRouteFor",
-  "createTeacherFastPathRouteFor",
+  "createTeacherFastPathRoutesFor",
   "createStudentSubmissionRoutesFor",
   "createReceiptPdfRoutesFor",
   "createStudentNoticeRouteFor",
@@ -6619,7 +6625,7 @@ const MOUNTED = [
   ...createQualitativeSegmentsRoutesFor(databases.main),
   createProcessSummaryRouteFor(databases.main, evidenceDeps, ENV),
   createProcessSummaryDetailsRouteFor(databases.main, evidenceDeps, ENV),
-  createTeacherFastPathRouteFor(databases.main, evidenceDeps, ENV),
+  ...createTeacherFastPathRoutesFor(databases.main, evidenceDeps, ENV),
   ...createStudentSubmissionRoutesFor(databases.main),
   ...createReceiptPdfRoutesFor(databases.main, ORIGIN),
   createStudentNoticeRouteFor(databases.main),

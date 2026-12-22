@@ -32,6 +32,7 @@ import {
   type EvidenceSegment,
   type JcsJsonValue,
 } from "../../server/domain/index.ts";
+import { workExportHr } from "../../locales/index.ts";
 import { sheetCellSha256 } from "../../server/domain/sheet/index.ts";
 import { replaySheetSegments } from "../../server/evidence/sheet/index.ts";
 import { replaySlidesSegments } from "../../server/evidence/slides/index.ts";
@@ -50,6 +51,7 @@ import {
   createSheetXlsxRouteFor,
   createStudentSubmissionRoutesFor,
   createSubmissionRouteFor,
+  createTeacherFastPathRoutesFor,
   createTeacherSubmissionVersionRoutesFor,
   createTeacherSubmittedVersionRoutesFor,
   createWorkCompareRouteFor,
@@ -241,6 +243,7 @@ beforeAll(async () => {
       ...createTeacherSubmittedVersionRoutesFor(main),
       ...createTeacherSubmissionVersionRoutesFor(main),
       createWorkCompareRouteFor(main, { payloads }),
+      ...createTeacherFastPathRoutesFor(main, { payloads }, {}),
       // No image in these decks, and no converter: only the .pptx is asked for.
       createWorkExportSlidesRoute(createWorkExportReader(withActor), async () => null, undefined),
     ],
@@ -890,5 +893,46 @@ describe("a spreadsheet work, from the first open to the export (F4-V13-R04-SRV)
       "cvita",
     );
     expect(replay.status).toBe(404);
+  });
+});
+
+describe("the teacher's fast path over a slides work and a spreadsheet work", () => {
+  type Row = Record<string, unknown> & { id: string };
+  const rows = (answer: Answer) => (answer.body as { students: Row[] }).students;
+
+  it.each([
+    ["slides", id.zSlides, "ana"],
+    ["spreadsheet", id.zSheet, "bruno"],
+  ] as const)("a submitted %s work is one row of both majors", async (kind, assignmentId, who) => {
+    const first = await call("POST", "/api/v1/teacher/fast-path", "vesna", { assignmentId });
+    expect(first.status, first.text).toBe(200);
+    const second = await call("POST", "/api/v1/teacher/fast-path/v2", "vesna", { assignmentId });
+    expect(second.status, second.text).toBe(200);
+
+    expect(rows(first).find((s) => s.id === user[who])).toMatchObject({
+      work: "submitted",
+      lastChangeAt: null,
+      record: {
+        pastesWithoutSource: 0,
+        blocks: [{ kind: "paragraph", text: workExportHr.fastPathNotice[kind] }],
+      },
+    });
+    expect(rows(second).find((s) => s.id === user[who])).toMatchObject({
+      work: "submitted",
+      workKind: kind,
+      lastChangeAt: null,
+      record: { pastesWithoutSource: null, blocks: null, summary: null },
+      recordState: "not_calculated",
+    });
+    // The other students of the course stay in both lists, in the same order.
+    expect(rows(second).map((s) => s.id)).toEqual(rows(first).map((s) => s.id));
+    expect(rows(second).length).toBeGreaterThan(1);
+  });
+
+  it("a student gets the empty list of someone who teaches nothing", async () => {
+    for (const path of ["/api/v1/teacher/fast-path", "/api/v1/teacher/fast-path/v2"]) {
+      const answer = await post(path, { assignmentId: id.zSlides }, "ana");
+      expect([answer.status, answer.body]).toEqual([200, { kind: "ok", students: [] }]);
+    }
   });
 });

@@ -5545,6 +5545,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "course.aggregate.get": {
     request: { path: `/api/v1/courses/${IDS.course}/aggregate`, as: "nastavnik" },
   },
+  "teacher.fast-path-second.post": {
+    request: {
+      path: "/api/v1/teacher/fast-path/v2",
+      as: "nastavnik",
+      body: { assignmentId: IDS.assignment },
+    },
+  },
   "teacher.fast-path.post": {
     request: {
       path: "/api/v1/teacher/fast-path",

@@ -40,6 +40,7 @@ describe("session activity on state-changing routes", () => {
   it("finds the route handlers", () => {
     expect(all).toContain("app/api/submission/route.ts");
     expect(all).toContain("app/api/teacher/fast-path/route.ts");
+    expect(all).toContain("app/api/teacher/fast-path/v2/route.ts");
     expect(all).toContain("app/api/evidence/replay/route.ts");
   });
 

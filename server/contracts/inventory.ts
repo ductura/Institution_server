@@ -1086,6 +1086,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7877834868",
   },
+  // The fast path with the kind and the state of each work's record; Ductus has no such route.
+  "app/api/teacher/fast-path/v2/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/teacher.ts",
+  },
   "app/api/submission/v2/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7090494988",

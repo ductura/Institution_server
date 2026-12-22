@@ -503,11 +503,14 @@ export {
 } from "./process-summary.ts";
 export {
   createTeacherFastPathRoute,
-  createTeacherFastPathRouteFor,
+  createTeacherFastPathRoutesFor,
+  createTeacherFastPathSecondRoute,
   parseTeacherFastPathBody,
   TEACHER_FAST_PATH_TIMEOUT_MS,
   type ReadTeacherFastPath,
+  type ReadTeacherFastPathSecond,
   type TeacherFastPathRouteOptions,
+  type TeacherFastPathSecondRouteOptions,
 } from "./teacher-fast-path.ts";
 export {
   ADDIN_ROUTES,

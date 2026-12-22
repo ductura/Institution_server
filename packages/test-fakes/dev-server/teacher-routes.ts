@@ -23,6 +23,8 @@ import { fakeConfirmationCode, processSummary, textBlocks } from "./work.ts";
 import { submissionChanged } from "./work-rubric-routes.ts";
 
 type FastPathStudent = Operations["teacher.fast-path.post"]["success"]["body"]["students"][number];
+type FastPathSecondStudent =
+  Operations["teacher.fast-path-second.post"]["success"]["body"]["students"][number];
 
 function taught(state: State, account: Account | null, assignmentId: string): Assignment | null {
   const assignment = state.assignments.find((a) => a.id === assignmentId.toLowerCase());
@@ -318,6 +320,42 @@ function liveVersion(state: State, documentId: string, revisionText: string) {
   return { revision, round: withdrawn + 1, document: work.submittedDocument };
 }
 
+/** The students of an assignment the caller teaches, by surname; every work read is an opening. */
+function fastPathStudents(
+  state: State,
+  account: Account | null,
+  assignmentId: string,
+  now: Date,
+): FastPathStudent[] {
+  const assignment = taught(state, account, assignmentId);
+  if (assignment === null || account === null) return [];
+  const students = studentsOf(state, account, assignment).flatMap((id): FastPathStudent[] => {
+    const student = state.accounts.find((a) => a.id === id);
+    if (student === undefined) return [];
+    const names = { id, givenName: student.givenName, surname: student.familyName };
+    const work = state.works.find((w) => w.assignmentId === assignment.id && w.studentId === id);
+    if (work === undefined)
+      return [
+        { ...names, documentId: null, work: "notice_pending", lastChangeAt: null, record: null },
+      ];
+    recordOpening(
+      state,
+      { documentId: work.documentId, readerId: account.id, role: "teacher", surface: "fast_path" },
+      now,
+    );
+    return [
+      {
+        ...names,
+        documentId: work.documentId,
+        work: work.state === "submitted" ? "submitted" : "writing",
+        lastChangeAt: work.lastChangeAt,
+        record: { pastesWithoutSource: 0, blocks: textBlocks(), summary: processSummary(work) },
+      },
+    ];
+  });
+  return students.sort((a, b) => (a.surname ?? "").localeCompare(b.surname ?? "", "hr"));
+}
+
 export function taughtWork(state: State, account: Account | null, documentId: string): boolean {
   const work = state.works.find((w) => w.documentId === documentId);
   if (work === undefined || account === null) return false;
@@ -484,48 +522,23 @@ export const TEACHER_HANDLERS: Handlers = {
     }));
     return { status: 200, body: { assignments } };
   },
-  "teacher.fast-path.post": ({ state, account, body, now }) => {
-    const assignment = taught(state, account, body.assignmentId);
-    if (assignment === null || account === null)
-      return { status: 200, body: { kind: "ok", students: [] } };
-    const students = studentsOf(state, account, assignment).flatMap((id): FastPathStudent[] => {
-      const student = state.accounts.find((a) => a.id === id);
-      if (student === undefined) return [];
-      const names = { id, givenName: student.givenName, surname: student.familyName };
-      const work = state.works.find((w) => w.assignmentId === assignment.id && w.studentId === id);
-      if (work === undefined)
-        return [
-          {
-            ...names,
-            documentId: null,
-            work: "notice_pending",
-            lastChangeAt: null,
-            record: null,
-          } as const,
-        ];
-      recordOpening(
-        state,
-        {
-          documentId: work.documentId,
-          readerId: account.id,
-          role: "teacher",
-          surface: "fast_path",
-        },
-        now,
-      );
-      return [
-        {
-          ...names,
-          documentId: work.documentId,
-          work: work.state === "submitted" ? "submitted" : "writing",
-          lastChangeAt: work.lastChangeAt,
-          record: { pastesWithoutSource: 0, blocks: textBlocks(), summary: processSummary(work) },
-        } as const,
-      ];
-    });
-    students.sort((a, b) => (a.surname ?? "").localeCompare(b.surname ?? "", "hr"));
-    return { status: 200, body: { kind: "ok", students } };
-  },
+  "teacher.fast-path.post": ({ state, account, body, now }) => ({
+    status: 200,
+    body: { kind: "ok", students: fastPathStudents(state, account, body.assignmentId, now) },
+  }),
+  // Every work of this server is a text, so its record is ready.
+  "teacher.fast-path-second.post": ({ state, account, body, now }) => ({
+    status: 200,
+    body: {
+      kind: "ok",
+      students: fastPathStudents(state, account, body.assignmentId, now).map(
+        (student): FastPathSecondStudent =>
+          student.documentId === null
+            ? { ...student, workKind: null, recordState: "none" }
+            : { ...student, workKind: "text", recordState: "ready" },
+      ),
+    },
+  }),
   "teacher.mentorships.get": ({ state, account }) => ({
     status: 200,
     body: {

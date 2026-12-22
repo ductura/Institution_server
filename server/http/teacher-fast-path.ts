@@ -13,13 +13,20 @@
 // working records never enter this read, and the read writes nothing to the
 // work: the comment is a derived view of a separate record (ARCHITECTURE §5a).
 // Thresholds come from configuration (rule 12); a value that is set and
-// invalid is 503 for every reader.
+// invalid is 503 for every reader. POST /api/v1/teacher/fast-path/v2 (contract
+// teacher.fast-path-second.post) is the same edge over readFastPathSecond.
 import { ROUTES } from "../contracts/index.ts";
 import type { WithActor } from "../database/index.ts";
 import type { InstitutionEvidencePayloadReader } from "../external/storage/index.ts";
 import { loadProcessSummaryThresholds } from "../projection/process-summary.ts";
 import { liveSessionTokenFromCookie } from "../session/index.ts";
-import { type FastPathRead, readFastPath } from "../teacher/fast-path.ts";
+import {
+  type FastPathDeps,
+  type FastPathRead,
+  type FastPathSecondRead,
+  readFastPath,
+  readFastPathSecond,
+} from "../teacher/fast-path.ts";
 
 import { reportServerError } from "./error-catalog.ts";
 import { readBodyWithLimit } from "./mutation-request.ts";
@@ -34,21 +41,28 @@ export const TEACHER_FAST_PATH_TIMEOUT_MS = 5_000;
 const MEDIA_TYPE = /^application\/json(?:\s*;\s*charset\s*=\s*utf-8)?$/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const CONTRACT = (() => {
-  const found = ROUTES.find((route) => route.id === "teacher.fast-path.post");
-  if (found === undefined) throw new Error("no contract teacher.fast-path.post");
+function contractOf(id: string): Route["contract"] {
+  const found = ROUTES.find((route) => route.id === id);
+  if (found === undefined) throw new Error(`no contract ${id}`);
   return found;
-})();
+}
+const CONTRACT = contractOf("teacher.fast-path.post");
+const SECOND_CONTRACT = contractOf("teacher.fast-path-second.post");
+
+type ReadFor<Read> = ((token: string, assignmentId: string) => Promise<Read>) | null;
 
 /** The fast path of one assignment for the session `token`; null when the thresholds are invalid. */
-export type ReadTeacherFastPath =
-  ((token: string, assignmentId: string) => Promise<FastPathRead>) | null;
+export type ReadTeacherFastPath = ReadFor<FastPathRead>;
+/** The same read in the shape of the second major. */
+export type ReadTeacherFastPathSecond = ReadFor<FastPathSecondRead>;
 
-export type TeacherFastPathRouteOptions = {
-  readonly read: ReadTeacherFastPath;
+type RouteOptions<Read> = {
+  readonly read: ReadFor<Read>;
   /** For tests: a shorter body deadline. */
   readonly timeoutMs?: number;
 };
+export type TeacherFastPathRouteOptions = RouteOptions<FastPathRead>;
+export type TeacherFastPathSecondRouteOptions = RouteOptions<FastPathSecondRead>;
 
 /** Exactly `{assignmentId}` with a UUID, in lowercase; anything else is null. */
 export function parseTeacherFastPathBody(value: unknown): string | null {
@@ -61,9 +75,22 @@ export function parseTeacherFastPathBody(value: unknown): string | null {
 }
 
 export function createTeacherFastPathRoute(options: TeacherFastPathRouteOptions): Route {
+  return routeOver(CONTRACT, options);
+}
+
+export function createTeacherFastPathSecondRoute(
+  options: TeacherFastPathSecondRouteOptions,
+): Route {
+  return routeOver(SECOND_CONTRACT, options);
+}
+
+function routeOver<Read extends FastPathRead | FastPathSecondRead>(
+  contract: Route["contract"],
+  options: RouteOptions<Read>,
+): Route {
   const timeoutMs = options.timeoutMs ?? TEACHER_FAST_PATH_TIMEOUT_MS;
   return {
-    contract: CONTRACT,
+    contract,
     async handle(request, response) {
       const token = liveSessionTokenFromCookie(request.headers.cookie);
       if (token === undefined) return refuse(response, 401, "unauthorized");
@@ -71,18 +98,18 @@ export function createTeacherFastPathRoute(options: TeacherFastPathRouteOptions)
       if (types?.length !== 1 || !MEDIA_TYPE.test(types[0] ?? "")) {
         return refuse(response, 415, "unsupported_media_type");
       }
-      const raw = await readBodyWithLimit(request, CONTRACT.request.maxBodyBytes ?? 0, timeoutMs);
+      const raw = await readBodyWithLimit(request, contract.request.maxBodyBytes ?? 0, timeoutMs);
       if (!raw.ok) return refuse(response, raw.status, raw.reason);
       const json = parseJson(raw.bytes);
       if (!json.ok) return sendProblem(response, 400, "invalid_json");
       const assignmentId = parseTeacherFastPathBody(json.value);
       if (assignmentId === null) return sendProblem(response, 422, "invalid_input");
       if (options.read === null) return unavailable(response, "thresholds_invalid");
-      let read: FastPathRead;
+      let read: Read;
       try {
         read = await options.read(token, assignmentId);
       } catch (error) {
-        reportServerError("route", error, requestIdOf(response), CONTRACT.id);
+        reportServerError("route", error, requestIdOf(response), contract.id);
         return sendProblem(response, 503, "unavailable");
       }
       switch (read.kind) {
@@ -115,27 +142,35 @@ function unavailable(response: Parameters<Route["handle"]>[1], reason: string) {
 }
 
 /**
- * The route over main's application withActor, the storage of every
- * institution (readFastPath binds it to the institution of each row) and the
+ * Both majors over main's application withActor, the storage of every
+ * institution (the reader binds it to the institution of each row) and the
  * thresholds of `env`, the process-summary route's, never a request field.
  */
-export function createTeacherFastPathRouteFor(
+export function createTeacherFastPathRoutesFor(
   main: { readonly withActor: WithActor },
   deps: { readonly payloads: InstitutionEvidencePayloadReader },
   env: Readonly<Record<string, string | undefined>>,
-): Route {
+): readonly Route[] {
   const thresholds = loadProcessSummaryThresholds(env);
-  return createTeacherFastPathRoute({
-    read:
-      thresholds === null
-        ? null
-        : (token, assignmentId) =>
-            readFastPath(token, assignmentId, main.withActor, {
-              payloads: deps.payloads,
-              thresholds,
-              // The closed codes of readFastPath, never a name, a text or an id.
-              log: (message, code) =>
-                console.error(JSON.stringify({ event: "teacher_fast_path", message, code })),
-            }),
-  });
+  if (thresholds === null)
+    return [
+      createTeacherFastPathRoute({ read: null }),
+      createTeacherFastPathSecondRoute({ read: null }),
+    ];
+  const readDeps: FastPathDeps = {
+    payloads: deps.payloads,
+    thresholds,
+    // The closed codes of the reader, never a name, a text or an id.
+    log: (message, code) =>
+      console.error(JSON.stringify({ event: "teacher_fast_path", message, code })),
+  };
+  return [
+    createTeacherFastPathRoute({
+      read: (token, assignmentId) => readFastPath(token, assignmentId, main.withActor, readDeps),
+    }),
+    createTeacherFastPathSecondRoute({
+      read: (token, assignmentId) =>
+        readFastPathSecond(token, assignmentId, main.withActor, readDeps),
+    }),
+  ];
 }

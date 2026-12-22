@@ -10,13 +10,15 @@ import {
   type TextBlock,
   type VersionedDocument,
 } from "../domain/document/index.ts";
-import type {
-  ProcessSummaryThresholds,
-  ProcessSummaryV1,
+import {
+  PROCESS_SUMMARY_FORMAT_V1,
+  type ProcessSummaryThresholds,
+  type ProcessSummaryV1,
 } from "../domain/projection/process-summary.ts";
 import { processSummaryLines } from "../domain/projection/process-summary-lines.ts";
 import { compareHr } from "../domain/text/compare-hr.ts";
 import type { ActorTransaction, WithActor } from "../database/with-actor.ts";
+import { verifyWorkSnapshot } from "../evidence/work-snapshot.ts";
 import { checkMutationRequest, readBodyWithLimit } from "../http/fetch-mutation-request.ts";
 import { workExportHr } from "../../locales/index.ts";
 
@@ -29,9 +31,19 @@ import { workExportHr } from "../../locales/index.ts";
  * that row, so the summary is the one the student is shown (PRODUCT §5 rule
  * 5, D-80 point 6) and the text, head and segments are of one revision.
  *
- * Every failure is whole: a malformed row, an unreadable record or a head
- * that does not match twice gives `unavailable`, never a partial list. The
- * log names closed codes only, never a name, a text or an id.
+ * A slides or spreadsheet work has no text and no process summary here, so it
+ * is never projected. The two majors of the route say the rest differently:
+ *
+ * - The first (`readFastPath`) has a closed shape without a place for the kind
+ *   of a work, so such a work carries one system notice in place of its text.
+ *   Every failure is whole: a malformed row, an unreadable record or a head
+ *   that does not match twice gives `unavailable`, never a partial list.
+ * - The second (`readFastPathSecond`) names the kind and the state of every
+ *   record, and one damaged work is `unreadable` in its own row. Only a passing
+ *   fault of the database or the storage, or a row that cannot name its
+ *   student or work, gives `unavailable`.
+ *
+ * The log names closed codes only, never a name, a text or an id.
  */
 
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
@@ -87,6 +99,52 @@ export type FastPathStudent = {
 export type FastPathRead =
   { kind: "ok"; students: FastPathStudent[] } | { kind: "unauthorized" | "unavailable" };
 
+type Person = Pick<FastPathStudent, "id" | "givenName" | "surname">;
+type StartedWork = "writing" | "submitted";
+/** A kind of work whose text and process summary are not made here. */
+type OtherWorkKind = "slides" | "spreadsheet";
+
+/** A student of the second major; `recordState` alone says what the nulls mean. */
+export type FastPathSecondStudent = Person &
+  (
+    | {
+        documentId: null;
+        work: "notice_pending";
+        workKind: null;
+        lastChangeAt: null;
+        record: null;
+        recordState: "none";
+      }
+    | {
+        documentId: string;
+        work: StartedWork;
+        workKind: "text";
+        lastChangeAt: string | null;
+        record: FastPathRecord;
+        recordState: "ready";
+      }
+    | {
+        documentId: string;
+        work: StartedWork;
+        workKind: OtherWorkKind;
+        lastChangeAt: null;
+        record: { pastesWithoutSource: null; blocks: null; summary: null };
+        recordState: "not_calculated";
+      }
+    | {
+        documentId: string;
+        work: StartedWork;
+        /** Null when the damage hides the kind too. */
+        workKind: "text" | OtherWorkKind | null;
+        lastChangeAt: null;
+        record: null;
+        recordState: "unreadable";
+      }
+  );
+
+export type FastPathSecondRead =
+  { kind: "ok"; students: FastPathSecondStudent[] } | { kind: "unauthorized" | "unavailable" };
+
 export type FastPathDeps = {
   /** Storage of every institution; bound to the institution the row names. */
   payloads: InstitutionEvidencePayloadReader;
@@ -96,10 +154,27 @@ export type FastPathDeps = {
 };
 
 type Row = Record<string, unknown>;
-type Attempt =
-  | { status: "ok"; students: FastPathStudent[] }
-  | { status: "retry" }
+
+type StartedRead = { person: Person; documentId: string; work: StartedWork };
+/** What one row holds, before either major gives it its shape. */
+type WorkRead =
+  | { status: "none"; person: Person }
+  | (StartedRead & { status: "ready"; lastChangeAt: string | null; record: FastPathRecord })
+  | (StartedRead & { status: "not_calculated"; workKind: OtherWorkKind })
+  /** This work is damaged and a later read finds it the same. */
+  | (StartedRead & { status: "damaged"; workKind: "text" | null; code: string })
+  /** Head and listing are of two revisions: read once more before it is damage. */
+  | (StartedRead & { status: "moved"; workKind: "text" })
+  /** Not about this work alone: a passing fault, or a row without a student or work. */
   | { status: "failed"; code: string };
+
+type Failure = { status: "retry" } | { status: "failed"; code: string };
+type Shaped<Student> = { status: "ok"; student: Student; unreadable?: string } | Failure;
+type Shape<Student> = (read: WorkRead, lastTry: boolean, deps: FastPathDeps) => Shaped<Student>;
+type Attempt<Student> = { status: "ok"; students: Student[]; unreadable: string[] } | Failure;
+
+/** Reasons of the storage, not of the work: the next read may succeed. */
+const PASSING_REASONS: ReadonlySet<string> = new Set(["payload_unavailable", "source_unavailable"]);
 
 function codeOf(error: unknown): string | undefined {
   const code = error && typeof error === "object" && "code" in error ? error.code : undefined;
@@ -112,7 +187,7 @@ function isName(value: unknown): value is string {
 }
 
 /** Named students by surname, given name and id; then the unnamed by id (#757 D1). */
-export function compareStudents(a: FastPathStudent, b: FastPathStudent): number {
+export function compareStudents(a: Person, b: Person): number {
   const byId = a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
   if (a.surname === null || b.surname === null) {
     if (a.surname !== b.surname) return a.surname === null ? 1 : -1;
@@ -137,10 +212,7 @@ function fastPathTextBlocks(document: VersionedDocument): TextBlock[] {
   }
 }
 
-async function studentOf(
-  row: Row,
-  deps: FastPathDeps,
-): Promise<FastPathStudent | Exclude<Attempt, { status: "ok" }>> {
+async function readWork(row: Row, deps: FastPathDeps): Promise<WorkRead> {
   const malformed = { status: "failed", code: "row_malformed" } as const;
   const {
     student_id: id,
@@ -163,14 +235,14 @@ async function studentOf(
       row.body,
     ];
     if (!rest.every((value) => value === null)) return malformed;
-    return {
-      ...person,
-      documentId: null,
-      work: "notice_pending",
-      lastChangeAt: null,
-      record: null,
-    };
+    return { status: "none", person };
   }
+  if (!isDocumentId(documentId) || typeof row.submitted !== "boolean") return malformed;
+  const started: StartedRead = {
+    person,
+    documentId,
+    work: row.submitted ? "submitted" : "writing",
+  };
   const {
     institution_id: institutionId,
     evidence_package_id: packageId,
@@ -178,8 +250,6 @@ async function studentOf(
   } = row;
   const hashes = row.segment_hashes;
   if (
-    !isDocumentId(documentId) ||
-    typeof row.submitted !== "boolean" ||
     typeof row.revision !== "string" ||
     !REVISION.test(row.revision) ||
     !isInstitutionId(institutionId) ||
@@ -190,15 +260,23 @@ async function studentOf(
     !hashes.every((hash) => typeof hash === "string" && HASH.test(hash)) ||
     typeof row.body !== "string"
   ) {
-    return malformed;
+    return { status: "damaged", ...started, workKind: null, code: "row_malformed" };
   }
+  const body = new TextEncoder().encode(row.body);
+  const text = await verifyVersionedDocumentSnapshot(body);
+  if (!text.ok) {
+    const other = await verifyWorkSnapshot(body);
+    // Nothing below is read for these kinds: the text, head and summary are of a text.
+    return other.ok && other.kind !== "text"
+      ? { status: "not_calculated", ...started, workKind: other.kind }
+      : { status: "damaged", ...started, workKind: null, code: "text_malformed" };
+  }
+
   const segmentHashes = [...(hashes as string[])];
   // The listing must end at the row's head: otherwise text and record could
   // be of two revisions, so the read is tried once more (#757 invariant 2).
-  if ((segmentHashes.at(-1) ?? null) !== head) return { status: "retry" };
-
-  const text = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(row.body));
-  if (!text.ok) return { status: "failed", code: "text_malformed" };
+  if ((segmentHashes.at(-1) ?? null) !== head)
+    return { status: "moved", ...started, workKind: "text" };
 
   const read = await readProcessSummary(
     {
@@ -217,20 +295,17 @@ async function studentOf(
     documentId,
   );
   if (read.status !== "ok") {
-    if (read.status === "unavailable" && read.reason === "head_mismatch")
-      return { status: "retry" };
-    return {
-      status: "failed",
-      code: read.status === "unavailable" ? read.reason : "record_unreadable",
-    };
+    const code = read.status === "unavailable" ? read.reason : "record_unreadable";
+    if (code === "head_mismatch") return { status: "moved", ...started, workKind: "text" };
+    if (PASSING_REASONS.has(code)) return { status: "failed", code };
+    return { status: "damaged", ...started, workKind: "text", code };
   }
   // The JCS text the student route returns, read back: the same summary.
   const summary = JSON.parse(read.body) as ProcessSummaryV1;
   const lines = processSummaryLines(summary);
   return {
-    ...person,
-    documentId,
-    work: row.submitted ? "submitted" : "writing",
+    status: "ready",
+    ...started,
     lastChangeAt: lines.lastChangeAt,
     record: {
       pastesWithoutSource: lines.pastesWithoutSource,
@@ -239,6 +314,128 @@ async function studentOf(
     },
   };
 }
+
+/** A complete summary with nothing in it, for a work whose summary is not made. */
+function emptySummary(thresholds: ProcessSummaryThresholds): ProcessSummaryV1 {
+  return {
+    summaryFormat: PROCESS_SUMMARY_FORMAT_V1,
+    sessions: {
+      evidenceKind: "observed",
+      breakAboveMinutes: thresholds.sessionBreakAboveMinutes,
+      count: 0,
+      items: [],
+    },
+    pastes: {
+      evidenceKind: "observed",
+      listedAboveCharacters: thresholds.pasteListedAboveCharacters,
+      listed: [],
+      smallerCount: 0,
+    },
+    gaps: { evidenceKind: "observed", items: [] },
+    recordState: "complete",
+  };
+}
+
+/**
+ * The first major. Its closed shape has no kind and no null number, so a
+ * slides or spreadsheet work is a paragraph that says the zeros and the empty
+ * summary beside it were not calculated. Any damage fails the whole list.
+ */
+const firstStudent: Shape<FastPathStudent> = (read, _lastTry, deps) => {
+  switch (read.status) {
+    case "none":
+      return {
+        status: "ok",
+        student: {
+          ...read.person,
+          documentId: null,
+          work: "notice_pending",
+          lastChangeAt: null,
+          record: null,
+        },
+      };
+    case "ready":
+    case "not_calculated":
+      return {
+        status: "ok",
+        student: {
+          ...read.person,
+          documentId: read.documentId,
+          work: read.work,
+          lastChangeAt: read.status === "ready" ? read.lastChangeAt : null,
+          record:
+            read.status === "ready"
+              ? read.record
+              : {
+                  pastesWithoutSource: 0,
+                  blocks: [{ kind: "paragraph", text: workExportHr.fastPathNotice[read.workKind] }],
+                  summary: emptySummary(deps.thresholds),
+                },
+        },
+      };
+    case "moved":
+      return { status: "retry" };
+    default:
+      return { status: "failed", code: read.code };
+  }
+};
+
+/** The second major: a damaged work is its own `unreadable` row, never the whole list. */
+const secondStudent: Shape<FastPathSecondStudent> = (read, lastTry) => {
+  if (read.status === "failed") return read;
+  if (read.status === "none") {
+    return {
+      status: "ok",
+      student: {
+        ...read.person,
+        documentId: null,
+        work: "notice_pending",
+        workKind: null,
+        lastChangeAt: null,
+        record: null,
+        recordState: "none",
+      },
+    };
+  }
+  const started = { ...read.person, documentId: read.documentId, work: read.work };
+  switch (read.status) {
+    case "ready":
+      return {
+        status: "ok",
+        student: {
+          ...started,
+          workKind: "text",
+          lastChangeAt: read.lastChangeAt,
+          record: read.record,
+          recordState: "ready",
+        },
+      };
+    case "not_calculated":
+      return {
+        status: "ok",
+        student: {
+          ...started,
+          workKind: read.workKind,
+          lastChangeAt: null,
+          record: { pastesWithoutSource: null, blocks: null, summary: null },
+          recordState: "not_calculated",
+        },
+      };
+    default:
+      if (read.status === "moved" && !lastTry) return { status: "retry" };
+      return {
+        status: "ok",
+        student: {
+          ...started,
+          workKind: read.workKind,
+          lastChangeAt: null,
+          record: null,
+          recordState: "unreadable",
+        },
+        unreadable: read.status === "moved" ? "head_mismatch" : read.code,
+      };
+  }
+};
 
 async function rowsOf(tx: ActorTransaction, assignmentId: string): Promise<Row[]> {
   return (await tx.query<Row>(SQL, [assignmentId])).rows;
@@ -250,38 +447,50 @@ async function rowsOf(tx: ActorTransaction, assignmentId: string): Promise<Row[]
  * Each row carries its own head and listing, so nothing here needs the
  * transaction; a row that moved on is caught as `retry` as before.
  */
-async function attempt(rows: readonly Row[], deps: FastPathDeps): Promise<Attempt> {
-  const students: FastPathStudent[] = [];
+async function attempt<Student extends Person>(
+  rows: readonly Row[],
+  lastTry: boolean,
+  shape: Shape<Student>,
+  deps: FastPathDeps,
+): Promise<Attempt<Student>> {
+  const students: Student[] = [];
+  const unreadable: string[] = [];
   for (const row of rows) {
-    const student = await studentOf(row, deps);
-    if ("status" in student) return student;
-    students.push(student);
+    const shaped = shape(await readWork(row, deps), lastTry, deps);
+    if (shaped.status !== "ok") return shaped;
+    students.push(shaped.student);
+    if (shaped.unreadable !== undefined) unreadable.push(shaped.unreadable);
   }
-  return { status: "ok", students: students.sort(compareStudents) };
+  return { status: "ok", students: students.sort(compareStudents), unreadable };
 }
 
-export async function readFastPath(
+async function readStudents<Student extends Person>(
   sessionToken: string | undefined,
   assignmentId: string,
   withActor: WithActor,
+  shape: Shape<Student>,
   deps: FastPathDeps,
-): Promise<FastPathRead> {
+): Promise<{ kind: "ok"; students: Student[] } | { kind: "unauthorized" | "unavailable" }> {
   const log = deps.log ?? ((message, code) => console.error(message, code));
   if (sessionToken === undefined || !TOKEN.test(sessionToken)) return { kind: "unauthorized" };
   // A malformed id names no assignment: the same empty list as any other.
   if (!UUID.test(assignmentId)) return { kind: "ok", students: [] };
   for (let tries = 0; tries < 2; tries += 1) {
-    let outcome: Attempt;
+    let outcome: Attempt<Student>;
     try {
       const rows = await withActor(sessionToken, (tx) => rowsOf(tx, assignmentId));
-      outcome = await attempt(rows, deps);
+      outcome = await attempt(rows, tries === 1, shape, deps);
     } catch (error) {
       const code = codeOf(error);
       if (code === "ZD401") return { kind: "unauthorized" };
       log("fast path read failed", code !== undefined && SQLSTATE.test(code) ? code : "unknown");
       return { kind: "unavailable" };
     }
-    if (outcome.status === "ok") return { kind: "ok", students: outcome.students };
+    if (outcome.status === "ok") {
+      // One line per unreadable work, written once the answer is final.
+      for (const code of outcome.unreadable) log("fast path work unreadable", code);
+      return { kind: "ok", students: outcome.students };
+    }
     if (outcome.status === "failed") {
       log("fast path read failed", outcome.code);
       return { kind: "unavailable" };
@@ -289,6 +498,25 @@ export async function readFastPath(
   }
   log("fast path read failed", "head_mismatch");
   return { kind: "unavailable" };
+}
+
+export function readFastPath(
+  sessionToken: string | undefined,
+  assignmentId: string,
+  withActor: WithActor,
+  deps: FastPathDeps,
+): Promise<FastPathRead> {
+  return readStudents(sessionToken, assignmentId, withActor, firstStudent, deps);
+}
+
+/** The same read, access and order as `readFastPath`, in the shape of the second major. */
+export function readFastPathSecond(
+  sessionToken: string | undefined,
+  assignmentId: string,
+  withActor: WithActor,
+  deps: FastPathDeps,
+): Promise<FastPathSecondRead> {
+  return readStudents(sessionToken, assignmentId, withActor, secondStudent, deps);
 }
 
 export type FastPathRouteDeps = {

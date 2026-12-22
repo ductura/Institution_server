@@ -4,7 +4,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { SignedSubmissionReceipt } from "./evidence.ts";
 import { Minute as SummaryMinute, ProcessSummaryV1 } from "./process-summary-shape.ts";
-import { ConfirmationCode, MUTATION_GUARD } from "./shared.ts";
+import { ConfirmationCode, MUTATION_GUARD, WorkKind } from "./shared.ts";
 import {
   teacherDeclarationConversationGet,
   teacherDeclarationGet,
@@ -301,6 +301,54 @@ export const teacherFastPathPost = defineRoute({
     error(422, "invalid_input"),
     error(503, "unavailable"),
   ],
+});
+
+/** What the record of a work in the second major is; the client never infers it from a null. */
+const SECOND_WORKS = [
+  { ...PendingWork, workKind: Type.Null(), recordState: Type.Literal("none") },
+  { ...StartedWork, workKind: Type.Literal("text"), recordState: Type.Literal("ready") },
+  {
+    documentId: StartedWork.documentId,
+    work: StartedWork.work,
+    workKind: literals(["slides", "spreadsheet"]),
+    lastChangeAt: Type.Null(),
+    record: closed({
+      pastesWithoutSource: Type.Null(),
+      blocks: Type.Null(),
+      summary: Type.Null(),
+    }),
+    recordState: Type.Literal("not_calculated"),
+  },
+  {
+    documentId: StartedWork.documentId,
+    work: StartedWork.work,
+    workKind: Type.Union([WorkKind, Type.Null()]),
+    lastChangeAt: Type.Null(),
+    record: Type.Null(),
+    recordState: Type.Literal("unreadable"),
+  },
+];
+const FastPathSecondStudent = Type.Union(
+  NAMES.flatMap((names) => SECOND_WORKS.map((work) => closed({ id: Uuid, ...names, ...work }))),
+);
+
+export const teacherFastPathSecondPost = defineRoute({
+  id: "teacher.fast-path-second.post",
+  method: "POST",
+  path: "/api/v1/teacher/fast-path/v2",
+  inventory: "app/api/teacher/fast-path/v2/route.ts",
+  access: "course_teacher",
+  summary:
+    "The second major of teacher.fast-path.post: the same request, access, order and errors, with the kind of each work and what its record is. recordState none: no work yet. ready: a text work, its record as in the first major. not_calculated: slides or a spreadsheet, whose text, count and summary are not calculated and are null, never 0. unreadable: the stored content of this one work cannot be read; its kind is null when it cannot be told, and the other students are still listed. A passing failure of the database or the storage is 503 for the whole list.",
+  request: teacherFastPathPost.request,
+  responses: [
+    {
+      status: 200,
+      description: "the students, possibly none",
+      body: closed({ kind: Type.Literal("ok"), students: Type.Array(FastPathSecondStudent) }),
+    },
+  ],
+  errors: teacherFastPathPost.errors,
 });
 
 /** A UUID in any case, as fast-path; the server reads it in lowercase. */
@@ -617,6 +665,7 @@ export const teacherRoutes = [
   teacherMentorshipsGet,
   teacherMentorshipGet,
   teacherFastPathPost,
+  teacherFastPathSecondPost,
   teacherAssignmentSubmissionsPost,
   teacherAccessGet,
   teacherCourseStudentsGet,
