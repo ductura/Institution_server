@@ -5,7 +5,8 @@ import { createDatabases } from "./databases.ts";
 import { createLayers } from "./pipeline.ts";
 import { startServer, type Running } from "./start.ts";
 
-import { createSourceLookupRouteFor } from "./source-lookup.ts";
+import { CROSSREF_GATE } from "./crossref-gate.ts";
+import { createSourceLookupRoutesFor } from "./source-lookup.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
 const COOKIE = `__Host-ductus_session=${"T".repeat(43)}`;
@@ -18,6 +19,7 @@ const DEVELOPMENT = {
 let running: Running | undefined;
 
 afterEach(async () => {
+  CROSSREF_GATE.at = 0; // one gate per process: every test starts with a free one
   await running?.close();
 });
 
@@ -51,10 +53,10 @@ async function open(
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: [createSourceLookupRouteFor({ withActor }, env, fetcher)],
+    routes: createSourceLookupRoutesFor({ withActor }, env, fetcher),
   });
-  const send = (body: unknown = BODY, headers: Record<string, string> = {}) =>
-    fetch(`http://127.0.0.1:${running?.port}/api/v1/sources/lookup`, {
+  const send = (body: unknown = BODY, headers: Record<string, string> = {}, path = "lookup") =>
+    fetch(`http://127.0.0.1:${running?.port}/api/v1/sources/${path}`, {
       method: "POST",
       headers: { origin: ORIGIN, cookie: COOKIE, "content-type": "application/json", ...headers },
       body: JSON.stringify(body),
@@ -78,6 +80,21 @@ describe("POST /api/v1/sources/lookup", () => {
     const missing = await send({ kind: "isbn", identifier: "9780000000422" });
     expect(missing.status).toBe(200);
     await expect(missing.json()).resolves.toEqual({ source: null });
+  });
+
+  it("looks up the DOI of a web address without ever requesting the address", async () => {
+    const { send, fetcher } = await open();
+    const address = "https://casopis.example.invalid/doi/full/10.99999/Izmisljeni?token=tajna";
+    const found = await send({ url: address }, {}, "lookup-url");
+    expect(found.status).toBe(200);
+    expect(fetcher.mock.calls.map(([input]) => String(input))).toEqual([
+      "https://api.crossref.org/works/10.99999%2Fizmisljeni",
+    ]);
+    const plain = await send({ url: "https://example.invalid/clanak" }, {}, "lookup-url");
+    expect(plain.status).toBe(422);
+    // Both routes go through one client: the DOI route is now rate limited too.
+    expect((await send()).status).toBe(429);
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
   it("refuses invalid JSON shape, invalid identifiers, bad origins and missing cookies", async () => {

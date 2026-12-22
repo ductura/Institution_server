@@ -297,7 +297,7 @@ export {
 } from "./assistant/index.ts";
 // AI-EU-ADRESA: the OpenAI base address from a closed list, Europe by default.
 export { openAiBaseUrlOf, openAiBaseUrlProblems } from "../external/assistant/index.ts";
-export { createSourceLookupRouteFor } from "./source-lookup.ts";
+export { createSourceLookupRoutesFor } from "./source-lookup.ts";
 export { createSourceSearchRouteFor } from "./source-search.ts";
 export { createCitationCheckRoutesFor } from "./citation-check.ts";
 export { createPublicVerificationRoutesFor } from "./public-verification.ts";
