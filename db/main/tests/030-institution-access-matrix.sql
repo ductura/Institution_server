@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11411);
+SELECT plan(11422);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -2454,6 +2454,19 @@ SELECT is_empty(
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'NF-O-DNEVNIK-SRV: only ductus_app executes the three RPCs, the trigger function is private to its owner'
 );
+-- ARH-S9d: the reads by a list of actions follow the same rules; the rows of
+-- every source are the owner's alone (428-operator-action-sources.sql).
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname <> 'ductus_identity'
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.operator_action_log(uuid,integer,text[])',
+       'app.institution_operator_action_log(integer,text[])', 'identity.operator_action_rows(text[])']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
+       AND NOT (r.rolname = 'ductus_app' AND f LIKE 'app.%') $$,
+  'ARH-S9d: only ductus_app executes the two reads, the rows of every source are private to their owner'
+);
 SELECT is(pg_temp.ask(a.actor, q.sql),
   CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated'
        WHEN q.fn = 'app.institution_operator_action_log' AND a.actor = 'iva' THEN '0' ELSE 'ZD403: forbidden' END,
@@ -2461,7 +2474,9 @@ SELECT is(pg_temp.ask(a.actor, q.sql),
 FROM (VALUES
   ('app.operator_action_record', $$ SELECT count(*)::text FROM app.operator_action_record('sign_in', NULL, 'succeeded') $$),
   ('app.operator_action_log', $$ SELECT count(*)::text FROM app.operator_action_log(NULL, 10) $$),
-  ('app.institution_operator_action_log', $$ SELECT count(*)::text FROM app.institution_operator_action_log(10) $$)
+  ('app.institution_operator_action_log', $$ SELECT count(*)::text FROM app.institution_operator_action_log(10) $$),
+  ('app.operator_action_log', $$ SELECT count(*)::text FROM app.operator_action_log(NULL, 10, ARRAY['alarm']) $$),
+  ('app.institution_operator_action_log', $$ SELECT count(*)::text FROM app.institution_operator_action_log(10, ARRAY['alarm']) $$)
 ) AS q (fn, sql)
 CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
 -- NF-O-PRIJAVE-SRV: the operator's inbox of problem reports. Only the web role
@@ -5995,6 +6010,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- 345-operator-action-log.sql; the refusals of every other account are above
   -- (the administrator's read is called above and needs no line here).
   ('app.operator_action_record(text,uuid,text)'), ('app.operator_action_log(uuid,integer)'),
+  -- ARH-S9d: the operator's read by actions is in 428-operator-action-sources.sql.
+  ('app.operator_action_log(uuid,integer,text[])'),
   -- NF-O-PRIJAVE-SRV: the operator, the escalation and the reports of either institution are in
   -- 360-operator-problem-report-inbox.sql; the refusals of every other account are above (a
   -- call that raises is not counted, so the escalation needs its line too; the own reports
