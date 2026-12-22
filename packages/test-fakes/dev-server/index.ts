@@ -126,6 +126,7 @@ import { PRIVATE_NOTE_HANDLERS } from "./private-notes-routes.ts";
 import { STUDIO_EXCHANGE_HANDLERS } from "./studio-exchange-routes.ts";
 import { STUDIO_ASSESSMENT_HANDLERS } from "./studio-assessment-routes.ts";
 import { TEACHER_STUDIO_HANDLERS } from "./teacher-studio-routes.ts";
+import { STUDENT_STUDIO_HANDLERS } from "./student-studio-routes.ts";
 import { REVISION_PLAN_MARK_HANDLERS } from "./revision-plan-marks-routes.ts";
 import { TEXT_NOTE_HANDLERS } from "./text-notes-routes.ts";
 import { APP_ADMIN_HANDLERS } from "./app-admin-routes.ts";
@@ -364,6 +365,7 @@ export const DEV_HANDLERS: Handlers = {
   ...STUDIO_EXCHANGE_HANDLERS,
   ...STUDIO_ASSESSMENT_HANDLERS,
   ...TEACHER_STUDIO_HANDLERS,
+  ...STUDENT_STUDIO_HANDLERS,
   ...REVISION_PLAN_MARK_HANDLERS,
   ...TEXT_NOTE_HANDLERS,
   ...INSTITUTION_ONBOARDING_HANDLERS,

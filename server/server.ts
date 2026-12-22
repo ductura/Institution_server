@@ -87,6 +87,7 @@ import {
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
   createTeacherStudioRoutesFor,
+  createStudentStudioRoutesFor,
   createStudioExchangeRoutesFor,
   createStudioAssessmentRoutesFor,
   createTeacherReadingProgressRoutesFor,
@@ -685,6 +686,7 @@ async function main(): Promise<void> {
       // The mentor's private notes beside a paragraph of a work (SRV-PREDANO-1).
       ...createTeacherPrivateNotesRoutesFor(databases.main),
       ...createTeacherStudioRoutesFor(databases.main),
+      ...createStudentStudioRoutesFor(databases.main),
       ...createStudioExchangeRoutesFor(databases.main),
       ...createStudioAssessmentRoutesFor(databases.main),
       // The mentor's reading progress on a work (SRV-PREDANO-3).

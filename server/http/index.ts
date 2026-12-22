@@ -113,6 +113,7 @@ export { createTeacherPrivateNotesRoutesFor } from "./teacher-private-notes/inde
 export { createStudioExchangeRoutesFor } from "./studio-exchange/index.ts";
 export { createStudioAssessmentRoutesFor } from "./studio-assessment/index.ts";
 export { createTeacherStudioRoutesFor } from "./teacher-studio/index.ts";
+export { createStudentStudioRoutesFor } from "./student-studio/index.ts";
 export { createTeacherReadingProgressRoutesFor } from "./teacher-reading-progress/index.ts";
 export { createTeacherSubmissionVersionRoutesFor } from "./teacher-submission-versions/index.ts";
 export {

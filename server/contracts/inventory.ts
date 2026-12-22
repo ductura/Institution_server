@@ -1165,6 +1165,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "server/contracts/routes/teacher-studio.ts",
   },
+  // STUDIO-UGR-S7 (docs/contracts/student-studio-v1.md): the student's private notebook.
+  "app/api/works/[documentId]/studio/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "server/contracts/routes/student-studio.ts",
+  },
   // STUDIO-15-SRV (Ductura Studio 60 functions 55-57, LAB-EDITOR c.7663626718): the
   // live defence of a work; Ductus has no such route.
   "app/api/works/[documentId]/defence/route.ts": {

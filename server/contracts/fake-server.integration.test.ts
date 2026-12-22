@@ -348,7 +348,8 @@ describe("fake server over HTTP", () => {
     // ARH-D1: the three appointment POSTs five each.
     // ARH-D3: institution.legal-addendum.post and institution.legal-addendum-decision.post five each.
     // ED-FAK-06-SRV: sources.lookup-url.post five, as the lookup.
-    expect(VECTORS.length - overHttp.length).toBe(1980);
+    // STUDIO-UGR-S7: student.studio.put five.
+    expect(VECTORS.length - overHttp.length).toBe(1985);
     expect(
       VECTORS.filter(
         (v) =>
