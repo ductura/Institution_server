@@ -153,6 +153,7 @@ import {
   upcomingDeadlinesRoutes,
   calendarFeedRoutes,
   teacherDeadlineCalendarRoutes,
+  teacherPendingSummaryRoutes,
   evidenceLogRoutes,
   questionnaireResponsesRoutes,
   questionnaireExportRoutes,
@@ -897,6 +898,9 @@ export {
   DeadlineCalendarBody,
   DeadlineCalendarItem,
   teacherDeadlineCalendarGet,
+  PENDING_SUMMARY_LIMITS,
+  PendingSummaryBody,
+  teacherPendingSummaryGet,
 } from "./routes/index.ts";
 export {
   evidenceLogConsistencyGet,
@@ -1394,6 +1398,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...upcomingDeadlinesRoutes,
   ...calendarFeedRoutes,
   ...teacherDeadlineCalendarRoutes,
+  ...teacherPendingSummaryRoutes,
   ...evidenceLogRoutes,
   ...questionnaireResponsesRoutes,
   ...questionnaireExportRoutes,

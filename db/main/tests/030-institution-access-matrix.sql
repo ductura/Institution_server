@@ -1340,7 +1340,9 @@ SELECT bag_eq(
     'list_institution_announcement_notifications(p_before uuid) definer app',
     -- POST-SRV-SAZETAK: the digest of a person's notifications (404-notification-digest.sql).
     'notification_kind_group(p_kind text)',
-    'list_notification_digests(p_before uuid, p_frequency text, p_hour integer, p_time_zone text, p_week_start text) definer app'
+    'list_notification_digests(p_before uuid, p_frequency text, p_hour integer, p_time_zone text, p_week_start text) definer app',
+    -- NTE-PLO-1-SRV: the pending deadline requests of the caller as a teacher (428-teacher-pending-summary.sql).
+    'teacher_pending_deadline_requests() definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -6347,7 +6349,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.read_assignment_title_page(uuid)'),
   -- ANON-OCJENJIVANJE-SRV: every role, relation, state, input and institution cell is in 420-anonymous-grading.sql.
   ('collaboration.anonymous_grading_state(uuid)'), ('collaboration.set_anonymous_grading(uuid,boolean)'),
-  ('collaboration.reveal_anonymous_grading(uuid)'), ('collaboration.anonymous_grading_hides(uuid)');
+  ('collaboration.reveal_anonymous_grading(uuid)'), ('collaboration.anonymous_grading_hides(uuid)'),
+  -- NTE-PLO-1-SRV: the teacher, another teacher, another institution, the students, an unconfirmed teacher and no session in 428-teacher-pending-summary.sql.
+  ('app.teacher_pending_works()'), ('institution.teacher_pending_deadline_requests()'), ('app.teacher_pending_questions()');
 -- What the application may execute and this file has not called; public is
 -- pgTAP's schema and holds no function of the migrations.
 CREATE TEMP VIEW rpc_without_row AS

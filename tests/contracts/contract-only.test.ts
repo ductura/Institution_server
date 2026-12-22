@@ -176,6 +176,7 @@ import {
   createStudentAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
+  createTeacherPendingSummaryRouteFor,
   createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentWriteRoutesFor,
@@ -1729,6 +1730,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createTeacherDeadlineCalendarRouteFor(NO_ACTOR).contract.id],
   },
   {
+    // NTE-PLO-1-SRV: what waits for a teacher ("Što danas").
+    call: "createTeacherPendingSummaryRouteFor(databases.main)",
+    ids: ["teacher.pending-summary.get"],
+    routes: () => [createTeacherPendingSummaryRouteFor(NO_ACTOR).contract.id],
+  },
+  {
     // STU-KALENDAR-VEZA: the student's calendar link and its public feed.
     call: "...createCalendarFeedRoutesFor(databases.main)",
     ids: [
@@ -2316,6 +2323,7 @@ describe("routes the entry point mounts itself", () => {
       "student.assignments.get",
       "profile.upcoming-deadlines.get",
       "teacher.deadline-calendar.get",
+      "teacher.pending-summary.get",
       "student.calendar-feed.get",
       "student.calendar-feed.post",
       "student.calendar-feed.delete",
