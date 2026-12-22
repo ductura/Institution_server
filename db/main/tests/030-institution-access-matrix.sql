@@ -1150,6 +1150,7 @@ SELECT bag_eq(
     'actor_team_work(p_assignment_id uuid, p_team_id uuid)',
     'grant_team_deadline(p_assignment_id uuid, p_team_id uuid, p_kind text, p_at timestamp with time zone, p_reason_id text) definer app',
     'team_deadline_grants(p_assignment_id uuid) definer app',
+    'actor_own_work(p_assignment_id uuid, p_student_id uuid)',
     'peer_review_rubrics_valid(p_rubrics jsonb)',
     'peer_review_labeled(p_rubrics jsonb, p_body jsonb)',
     'reject_peer_review_record_change()',
