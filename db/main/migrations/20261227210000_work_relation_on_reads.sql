@@ -8,9 +8,11 @@
 --   team_document_record, team_document_changes, action_log_scope('course'),
 --   work_grant_read, work_language_override_read, grant_can, grant_work_access,
 --   conversation_context_member and the five functions of peer review.
---   work_source_access, list_message_slot_notifications, list_work_event_notifications
---       ask institution.actor_student_work (20261227205000), measured on the
---       holder of a shared document.
+--   list_message_slot_notifications, list_work_event_notifications   ask
+--       institution.actor_student_work (20261227205000), measured on the holder
+--       of a shared document.
+--   work_source_access   asks for every work the row can belong to
+--       (actor_reads_every_work).
 --   assign_group_teacher, replace_course_assistants   a place in a group is given with its effect or refused.
 -- No contract changes: a work without the relation is absent or "not found".
 SET LOCAL ROLE ductus_migrator;
@@ -672,8 +674,28 @@ BEGIN
 END
 $$;
 
--- As 20261120180000, but the work of a team is measured by its document, as in
--- institution.actor_student_work.
+-- A row of a student names the assignment and the student, not the work it was
+-- added to. The reader therefore needs the relation to every work it can belong
+-- to: the student's own, and the shared document of each team the student was
+-- ever in, also after leaving it.
+CREATE FUNCTION institution.actor_reads_every_work(p_assignment_id uuid, p_student_id uuid) RETURNS boolean
+LANGUAGE sql STABLE SET search_path = ''
+AS $$
+  SELECT coalesce((
+    SELECT audit.reader_role(a.institution_id, p_assignment_id, p_student_id) IS NOT NULL
+       AND NOT EXISTS (
+         SELECT 1 FROM institution.work_team_member_event mine
+           JOIN institution.work_team_member_event held
+             ON held.team_id = mine.team_id AND held.assignment_id = mine.assignment_id AND held.institution_id = mine.institution_id
+          WHERE mine.assignment_id = p_assignment_id AND mine.student_id = p_student_id AND mine.institution_id = a.institution_id
+            AND held.student_id <> p_student_id
+            AND app.team_document_team(p_assignment_id, held.student_id) = mine.team_id
+            AND audit.reader_role(a.institution_id, p_assignment_id, held.student_id) IS NULL)
+      FROM app.current_actor() a), false)
+$$;
+REVOKE ALL ON FUNCTION institution.actor_reads_every_work(uuid, uuid) FROM PUBLIC;
+
+-- As 20261120180000, but a reader needs every work the row can belong to.
 CREATE OR REPLACE FUNCTION institution.work_source_access(p_assignment_id uuid, p_student_id uuid) RETURNS text
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
@@ -681,8 +703,7 @@ AS $$
     WHEN p_assignment_id IS NULL OR p_student_id IS NULL OR a.user_id IS NULL THEN NULL
     WHEN p_student_id = a.user_id THEN
       CASE WHEN collaboration.actor_role(a.institution_id, p_assignment_id, a.user_id) = 'student' THEN 'student' END
-    WHEN audit.reader_role(a.institution_id, p_assignment_id,
-                           coalesce(app.team_submission_principal(p_assignment_id, p_student_id), p_student_id)) IS NOT NULL
+    WHEN institution.actor_reads_every_work(p_assignment_id, p_student_id)
      AND EXISTS (
        SELECT 1 FROM institution.assignment s
         WHERE s.id = p_assignment_id AND s.institution_id = a.institution_id

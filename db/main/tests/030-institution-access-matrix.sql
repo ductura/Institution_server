@@ -993,6 +993,7 @@ SELECT bag_eq(
     'lekta_editor_repairs() definer app',
     'my_lekta_editor_repair() definer app',
     'work_source_access(p_assignment_id uuid, p_student_id uuid)',
+    'actor_reads_every_work(p_assignment_id uuid, p_student_id uuid)',
     'guidance_work_role(p_assignment_id uuid, p_student_id uuid)',
     'guidance_course_role(p_course_id uuid)',
     'guidance_instant(p_at timestamp with time zone)',
