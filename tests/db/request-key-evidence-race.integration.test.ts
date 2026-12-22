@@ -10,10 +10,9 @@ import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 // ARH-S9b: an entry of the student's work sent twice at once is written once. pgTAP
 // (db/main/tests/450) runs in one transaction and cannot race two calls, so here two real
 // connections do: the second request arrives while the first is still open and waits. The shared key
-// stands behind four of the actions, the row's own key behind the record from Word, and the id of
+// stands behind six of the actions, the row's own key behind the record from Word, and the id of
 // the import or the version behind the rest. Every person, course and text is invented; random ids
 // of one random institution, removed afterwards. Loopback only.
-// The proof of a source and the transfer to the assistant are not here: they use the same shared key.
 const SAFE_ADMIN_URL: string =
   process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 requireLoopbackDatabaseUrl(
@@ -38,6 +37,10 @@ const mentoredAssignmentId = randomUUID();
 const milestoneId = randomUUID();
 const documentId = `doc-ana-${suffix}`;
 const mentoredDocumentId = `doc-mentored-${suffix}`;
+const sourceId = randomUUID();
+const conversationId = randomUUID();
+const requestId = randomUUID();
+const answerId = randomUUID();
 const linkHash = randomBytes(32).toString("hex");
 const person = () => ({ id: randomUUID(), token: randomBytes(32).toString("base64url") });
 const people = { vesna: person(), marko: person(), ana: person() };
@@ -62,6 +65,23 @@ const WRITES: Write[] = [
     values: [assignmentId],
     table: "evidence.submission_note",
     id: "id",
+  },
+  {
+    from: "ana",
+    call: "add_source_proof_with_key",
+    sql: `SELECT p::text AS answer
+            FROM institution.add_source_proof_with_key($3, $1, $4, '12', $2, decode('ffd8ffe000ffd9', 'hex')) p`,
+    values: [assignmentId, sourceId],
+    table: "institution.source_proof",
+    id: "id",
+  },
+  {
+    from: "ana",
+    call: "create_ai_transfer_with_key",
+    sql: "SELECT t::text AS answer FROM assistant.create_ai_transfer_with_key($3, $1, $4, $2) t",
+    values: [documentId, answerId],
+    table: "assistant.ai_transfer",
+    id: "transfer_id",
   },
   {
     from: "ana",
@@ -328,6 +348,62 @@ beforeAll(async () => {
        VALUES ($1, $2, $3, $4, now() + interval '10 minutes', $5, 'addin_word', now())`,
       [institutionId, assignmentId, people.ana.id, randomBytes(32).toString("hex"), linkHash],
     );
+    await client.query(
+      `INSERT INTO institution.work_source (institution_id, assignment_id, student_id, id, record, added_by)
+       VALUES ($1, $2, $3, $4, $5, $3)`,
+      [
+        institutionId,
+        assignmentId,
+        people.ana.id,
+        sourceId,
+        JSON.stringify({
+          id: sourceId,
+          type: "book",
+          year: 2024,
+          title: "Izmisljena knjiga",
+          place: "Zagreb",
+          publisher: "Izmisljeni nakladnik",
+          authors: [{ kind: "person", family: "Izmisljena", given: "Ana" }],
+        }),
+      ],
+    );
+    await client.query(
+      `INSERT INTO assistant.conversation (id, institution_id, student_id, assignment_id)
+       VALUES ($1, $2, $3, $4)`,
+      [conversationId, institutionId, people.ana.id, assignmentId],
+    );
+    await client.query(
+      `INSERT INTO assistant.request
+         (id, institution_id, student_id, assignment_id, assignment_version, conversation_id, idempotency_key,
+          request_sha256, purpose_catalog_version, purpose_key, provider_id, model_id, config_version, state)
+       VALUES ($1, $2, $3, $4, 1, $5, $6, $7, 1, 'proofreading', 'provider-test', 'model-test', 'test-1', 'reserved')`,
+      [
+        requestId,
+        institutionId,
+        people.ana.id,
+        assignmentId,
+        conversationId,
+        randomUUID(),
+        "b".repeat(64),
+      ],
+    );
+    const say = (id: string, seq: number, role: string, content: string) =>
+      client.query(
+        `INSERT INTO assistant.message
+           (id, conversation_id, institution_id, seq, request_id, role, content, content_sha256)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, encode(sha256(convert_to($7, 'UTF8')), 'hex'))`,
+        [id, conversationId, institutionId, seq, requestId, role, content],
+      );
+    await say(randomUUID(), 1, "student_paragraph", "Izmisljeni odlomak.");
+    await client.query(
+      "UPDATE assistant.request SET state = 'sent', sent_at = now() WHERE id = $1",
+      [requestId],
+    );
+    await client.query(
+      "UPDATE assistant.request SET state = 'completed', finished_at = now() WHERE id = $1",
+      [requestId],
+    );
+    await say(answerId, 2, "provider_response", "Izmisljeni tekst. Drugi tekst.");
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
@@ -357,6 +433,12 @@ async function cleanUp() {
     );
     for (const table of [
       "institution.request_key",
+      "institution.source_proof",
+      "institution.work_source",
+      "assistant.ai_transfer",
+      "assistant.message",
+      "assistant.request",
+      "assistant.conversation",
       "evidence.submission_note",
       "evidence.origin_change",
       "evidence.input_rhythm",
