@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11399);
+SELECT plan(11400);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -111,6 +111,7 @@ SELECT ok(p.prosecdef AND 'search_path=""' = ANY(p.proconfig) AND p.proowner = '
                ('assistant.begin_tool_step(uuid,integer,text,text,text,boolean,text[])'),
                ('assistant.finish_tool_step(uuid,integer,text,text,integer,boolean)'),
                ('assistant.create_ai_transfer(text,uuid,text)'),
+               ('assistant.create_ai_transfer_with_key(text,uuid,uuid,text)'),
                -- PROC-RAZGOVOR-SRV (326).
                ('assistant.begin_interview_suggestion(text,text)'),
                ('assistant.finish_interview_suggestion(uuid,boolean,bigint)')) f(signature)
@@ -1373,7 +1374,11 @@ SELECT bag_eq(
     'post_course_announcement_with_key(p_course_id uuid, p_request_key uuid, p_group_id uuid, p_title text, p_body text, p_corrects_id uuid) definer app',
     'start_conversation_with_key(p_request_key uuid, p_participants uuid[], p_title text, p_body text, p_course_id uuid, p_work_id text) definer app',
     'post_conversation_message_with_key(p_conversation_id uuid, p_request_key uuid, p_body text) definer app',
-    'post_institution_announcement_with_key(p_request_key uuid, p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app'
+    'post_institution_announcement_with_key(p_request_key uuid, p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app',
+    -- ARH-S9b: the records of a student's work with the request key (438-request-key-work-evidence.sql).
+    'require_source_proof_author(p_assignment_id uuid, p_source_id uuid)',
+    'addin_record_key_id(p_link_id uuid, p_request_key uuid)',
+    'add_source_proof_with_key(p_assignment_id uuid, p_request_key uuid, p_source_id uuid, p_page text, p_note text, p_image bytea) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -6249,6 +6254,17 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.start_conversation_with_key(uuid,uuid[],text,text,uuid,text)'),
   ('institution.post_conversation_message_with_key(uuid,uuid,text)'),
   ('institution.post_institution_announcement_with_key(uuid,text,integer,uuid,text,text)'),
+  -- ARH-S9b: actor-level cases are in 438-request-key-work-evidence.sql.
+  ('app.add_submission_note_with_key(uuid,uuid,text)'),
+  ('institution.add_source_proof_with_key(uuid,uuid,uuid,text,text,bytea)'),
+  ('app.work_origin_record_with_key(text,uuid,text,integer)'),
+  ('app.input_rhythm_record_with_key(text,uuid,integer[])'),
+  ('assistant.create_ai_transfer_with_key(text,uuid,uuid,text)'),
+  ('app.add_work_milestone_with_key(text,uuid,text,timestamp with time zone,text)'),
+  ('app.addin_record_add_with_key(text,uuid,text,text,text,integer)'),
+  ('collaboration.prepare_import_once(text,uuid,text,text,text)'),
+  ('collaboration.prepare_milestone_version_once(text,uuid,uuid,text,integer,text,text)'),
+  ('collaboration.prepare_cloud_milestone_version_once(text,uuid,uuid,text,integer,text,text,text,timestamp with time zone,uuid)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
   ('collaboration.read_assessment_publication(text)'),
   -- SRV-PREDANO-4: actor-level cases are in 356-work-conclusion.sql.
