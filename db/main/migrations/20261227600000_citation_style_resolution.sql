@@ -2,85 +2,40 @@
 
 -- ARH-E5, step 1a: one place that says which citation style holds for an
 -- assignment. The order is the assignment's template if it names a style, then
--- the institution's setting citation.style, then 'fpzg'. A submitted work keeps
--- the style that held when the student submitted it: a later change of the
--- setting never reaches back. A withdrawn or returned submission no longer
--- holds, so the work follows the setting again until the next one.
-
--- 1. When the live submission of a student's work was requested; null if there
--- is none. A team's work is submitted by its holder (20261224040000).
+-- the institution's setting citation.style, then 'fpzg'. The answer is the
+-- current one for everybody, for submitted works too, as before; keeping the
+-- style of the moment of submission is a separate decision.
 SET LOCAL ROLE ductus_migrator;
-GRANT CREATE ON SCHEMA app TO ductus_evidence;
-SET LOCAL ROLE ductus_evidence;
-CREATE FUNCTION app.live_submission_requested_at(
-  p_institution_id uuid, p_assignment_id uuid, p_principal_id uuid
-) RETURNS timestamptz
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
-AS $$
-  SELECT s.requested_at
-    FROM evidence.submission s
-   WHERE s.institution_id = p_institution_id
-     AND s.assignment_id = p_assignment_id
-     AND s.principal_id = p_principal_id
-     AND NOT evidence.submission_withdrawn(s.id)
-   ORDER BY s.requested_at DESC
-   LIMIT 1
-$$;
-REVOKE ALL ON FUNCTION app.live_submission_requested_at(uuid, uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.live_submission_requested_at(uuid, uuid, uuid) TO ductus_identity;
-SET LOCAL ROLE ductus_migrator;
-REVOKE CREATE ON SCHEMA app FROM ductus_evidence;
-
 GRANT CREATE ON SCHEMA app, settings TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
--- 2. The institution's style at a moment, or now if p_at is null. The history
--- is append-only (settings.change): the last change up to the moment names the
--- value; before the first change it is that change's old value. A value without
--- a history holds from its updated_at. What cannot be told is 'fpzg', the
--- style shown to everybody before the setting was applied, never a guess.
-CREATE FUNCTION settings.institution_citation_style(p_institution_id uuid, p_at timestamptz) RETURNS text
+-- 1. The institution's style. No row, or a value outside the catalogue, is
+-- 'fpzg', the default of the catalogue.
+CREATE FUNCTION settings.institution_citation_style(p_institution_id uuid) RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
-  WITH history AS (
-    SELECT c.id, c.old_value, c.new_value, c.changed_at
-      FROM settings.change c
-     WHERE c.level = 'institution' AND c.institution_id = p_institution_id AND c.key = 'citation.style'
-  ), stored AS (
-    SELECT v.value, v.updated_at
+  SELECT coalesce((
+    SELECT v.value #>> '{}'
       FROM settings.value v
      WHERE v.level = 'institution' AND v.institution_id = p_institution_id AND v.key = 'citation.style'
-  ), chosen AS (
-    SELECT CASE
-      WHEN p_at IS NULL THEN (SELECT s.value FROM stored s)
-      WHEN EXISTS (SELECT 1 FROM history h WHERE h.changed_at <= p_at) THEN
-        (SELECT h.new_value FROM history h WHERE h.changed_at <= p_at ORDER BY h.changed_at DESC, h.id DESC LIMIT 1)
-      WHEN EXISTS (SELECT 1 FROM history h) THEN
-        (SELECT h.old_value FROM history h ORDER BY h.changed_at, h.id LIMIT 1)
-      ELSE (SELECT s.value FROM stored s WHERE s.updated_at <= p_at)
-    END #>> '{}' AS style
-  )
-  SELECT CASE WHEN c.style IN ('fpzg', 'apa', 'chicago', 'ieee', 'vancouver', 'fusnote')
-              THEN c.style ELSE 'fpzg' END
-    FROM chosen c
+       AND v.value #>> '{}' IN ('fpzg', 'apa', 'chicago', 'ieee', 'vancouver', 'fusnote')
+  ), 'fpzg')
 $$;
-REVOKE ALL ON FUNCTION settings.institution_citation_style(uuid, timestamptz) FROM PUBLIC;
+REVOKE ALL ON FUNCTION settings.institution_citation_style(uuid) FROM PUBLIC;
 
--- 3. The style of one student's work on an assignment. Internal: the callers
--- below check the relation. A template adds its style in front of the
--- institution's once it can name one (step 1b; until then every version holds
--- 'fpzg' by its CHECK and nobody chose it), a course after that.
-CREATE FUNCTION app.citation_style_of(p_institution_id uuid, p_assignment_id uuid, p_principal_id uuid) RETURNS text
+-- 2. The style of an assignment. Internal: the callers below check the
+-- relation. A template adds its style in front of the institution's once it can
+-- name one (step 1b; until then every version holds 'fpzg' by its CHECK and
+-- nobody chose it), a course after that.
+CREATE FUNCTION app.citation_style_of(p_institution_id uuid, p_assignment_id uuid) RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
-  SELECT settings.institution_citation_style(
-    p_institution_id,
-    app.live_submission_requested_at(p_institution_id, p_assignment_id, p_principal_id))
+  SELECT settings.institution_citation_style(p_institution_id)
 $$;
-REVOKE ALL ON FUNCTION app.citation_style_of(uuid, uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.citation_style_of(uuid, uuid) FROM PUBLIC;
 
--- 4. The student of the assignment (course or mentorship) reads the style of
--- her own work; anybody else's assignment is ZD403, as a missing one.
+-- 3. The student of the assignment (course or mentorship) reads its style;
+-- anybody else's assignment is ZD403, as a missing one.
 CREATE FUNCTION app.my_citation_style(p_assignment_id uuid) RETURNS text
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -94,18 +49,16 @@ BEGIN
   IF institution.actor_assignment_role(p_assignment_id) IS DISTINCT FROM 'student' THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
-  RETURN app.citation_style_of(v_actor.institution_id, p_assignment_id,
-    app.team_submission_principal(p_assignment_id, v_actor.user_id));
+  RETURN app.citation_style_of(v_actor.institution_id, p_assignment_id);
 END
 $$;
 REVOKE ALL ON FUNCTION app.my_citation_style(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.my_citation_style(uuid) TO ductus_app;
 
--- 5. The teacher or mentor of a work reads its style, by the same relation as
--- every read of a work (audit.reader_role). Null for any other document, so a
--- foreign one looks like a missing one. Only the style's name is returned; on
--- an assignment graded anonymously it says nothing the teacher does not
--- already read (the time of the submission), and never whose the work is.
+-- 4. The teacher or mentor of a work reads the same style, by the same relation
+-- as every read of a work (audit.reader_role). Null for any other document, so
+-- a foreign one looks like a missing one. Only the style's name is returned, so
+-- an assignment graded anonymously gives nothing away.
 CREATE FUNCTION app.work_citation_style(p_document_id text) RETURNS text
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -122,7 +75,7 @@ BEGIN
      OR audit.reader_role(v_scope.institution_id, v_scope.assignment_id, v_scope.principal_id) IS NULL THEN
     RETURN NULL;
   END IF;
-  RETURN app.citation_style_of(v_scope.institution_id, v_scope.assignment_id, v_scope.principal_id);
+  RETURN app.citation_style_of(v_scope.institution_id, v_scope.assignment_id);
 END
 $$;
 REVOKE ALL ON FUNCTION app.work_citation_style(text) FROM PUBLIC;
@@ -136,8 +89,6 @@ REVOKE CREATE ON SCHEMA app, settings FROM ductus_identity;
 SET LOCAL ROLE ductus_identity;
 DROP FUNCTION app.work_citation_style(text);
 DROP FUNCTION app.my_citation_style(uuid);
-DROP FUNCTION app.citation_style_of(uuid, uuid, uuid);
-DROP FUNCTION settings.institution_citation_style(uuid, timestamptz);
-SET LOCAL ROLE ductus_evidence;
-DROP FUNCTION app.live_submission_requested_at(uuid, uuid, uuid);
+DROP FUNCTION app.citation_style_of(uuid, uuid);
+DROP FUNCTION settings.institution_citation_style(uuid);
 RESET ROLE;

@@ -1,8 +1,7 @@
 -- ARH-E5, step 1a (20261227600000): one place says which citation style holds.
--- The student of an assignment and the teacher of a work get the same answer;
--- a submitted work keeps the style that held when it was submitted, a
--- withdrawn one follows the setting again. What the history cannot tell is
--- 'fpzg'. K1/Z1 (fak-a) and K3/Z3 (fak-b) of institution.inc. Names are invented.
+-- The student of an assignment and the teacher of a work get the same answer,
+-- the current setting of the institution; submitting changes nothing in it.
+-- Without a setting it is 'fpzg'. K1/Z1 (fak-a) and K3/Z3 (fak-b) of institution.inc. Names are invented.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/institution.inc
@@ -24,62 +23,64 @@ SELECT pg_temp.style('fak_a', 'iva', NULL, '"apa"', '3 hours');
 SELECT pg_temp.submit('ana', 1, '2 hours');
 SELECT is(pg_temp.both('ana') || ' / ' || pg_temp.both('dora'), 'apa | apa / apa | apa', 'one change: everybody reads it');
 SELECT pg_temp.style('fak_a', 'iva', '"apa"', '"chicago"', '1 hour');
-SELECT is(pg_temp.both('ana'), 'apa | apa', 'a submitted work keeps the style of the moment it was submitted');
+SELECT is(pg_temp.both('ana'), 'chicago | chicago', 'a submitted work reads the current setting too');
 SELECT is(pg_temp.both('dora'), 'chicago | chicago', 'a work in progress follows the change at once');
--- The same through the real writer, whose history row the freeze reads.
+-- The same through the real writer.
 SELECT isnt(pg_temp.ask('iva', $$ SELECT settings.set_value('institution', NULL, 'citation.style', '"ieee"')::text $$), NULL, 'the administrator sets ieee');
-SELECT is(pg_temp.both('ana') || ' / ' || pg_temp.both('dora'), 'apa | apa / ieee | ieee', 'the real writer changes only the work in progress');
--- Removed: the default again, for the work in progress only.
+SELECT is(pg_temp.both('ana') || ' / ' || pg_temp.both('dora'), 'ieee | ieee / ieee | ieee', 'the real writer changes it for both works');
+-- Removed: the default again.
 SELECT isnt(pg_temp.ask('iva', $$ SELECT settings.set_value('institution', NULL, 'citation.style', NULL)::text $$), NULL, 'the administrator removes the setting');
-SELECT is(pg_temp.both('ana') || ' / ' || pg_temp.both('dora'), 'apa | apa / fpzg | fpzg', 'a removed setting is the default, not for a submitted work');
+SELECT is(pg_temp.both('ana') || ' / ' || pg_temp.both('dora'), 'fpzg | fpzg / fpzg | fpzg', 'a removed setting is the default, for a submitted work too');
 SELECT isnt(pg_temp.ask('iva', $$ SELECT settings.set_value('institution', NULL, 'citation.style', '"vancouver"')::text $$), NULL, 'the administrator sets vancouver');
 
--- 3. Withdrawn, the work follows the setting; submitted again, it keeps the
--- style of the new submission, not of the first one.
+-- 3. Neither withdrawing nor submitting again changes the answer.
 SELECT pg_temp.withdraw('ana');
-SELECT is(pg_temp.both('ana'), 'vancouver | vancouver', 'a withdrawn work follows the setting again');
+SELECT is(pg_temp.both('ana'), 'vancouver | vancouver', 'a withdrawn work reads the setting');
 SELECT pg_temp.submit('ana', 2, '30 minutes');
-SELECT is(pg_temp.both('ana'), 'chicago | chicago', 'submitted again, it keeps the style of the second submission');
+SELECT is(pg_temp.both('ana'), 'vancouver | vancouver', 'and so does one submitted again');
 
--- 4. Two students, two institutions: neither setting nor history crosses over.
+-- 4. Two students, two institutions: no setting crosses over.
 SELECT is(pg_temp.both('tomo'), 'fpzg | fpzg', 'the other institution has no setting');
 SELECT pg_temp.style('fak_b', 'lea', NULL, '"fusnote"', '3 hours');
 SELECT pg_temp.submit('tomo', 1, '2 hours');
 SELECT pg_temp.style('fak_b', 'lea', '"fusnote"', '"apa"', '1 hour');
 SELECT is(pg_temp.both('tomo') || ' / ' || pg_temp.both('ana') || ' / ' || pg_temp.both('dora'),
-          'fusnote | fusnote / chicago | chicago / vancouver | vancouver', 'each work follows its own institution');
+          'apa | apa / vancouver | vancouver / vancouver | vancouver', 'each work follows its own institution');
 
--- 5. Moments the history covers, and those it does not. The resolver itself.
-CREATE FUNCTION pg_temp.at(p_ago interval) RETURNS text LANGUAGE sql AS $$
-  SELECT settings.institution_citation_style(pg_temp.id('fak_b'), now() - p_ago)
-$$;
-SELECT is(pg_temp.at('4 hours'), 'fpzg', 'before the first change its old value, here none, is fpzg');
-SELECT is(pg_temp.at('3 hours'), 'fusnote', 'a change holds from its own moment');
-SELECT is(pg_temp.at('0'), 'apa', 'the last change holds now');
-SELECT is(settings.institution_citation_style(pg_temp.id('fak_b'), NULL), 'apa', 'without a moment the stored value');
-SELECT is(settings.institution_citation_style(gen_random_uuid(), NULL), 'fpzg', 'an unknown institution is fpzg');
+-- 5. A team shares one work: the holder, a member who does not hold it and the
+-- teacher read the same style.
+INSERT INTO institution.assignment_team_setting (institution_id, assignment_id, enabled, min_size, max_size, formation, set_by, document_mode) VALUES
+  (pg_temp.id('fak_a'), pg_temp.id('z1'), true, 2, 4, 'student_choice', pg_temp.id('vesna'), 'shared_document');
+INSERT INTO ref VALUES ('team', '00000000-0000-4000-8000-0000000d0f01');
+INSERT INTO institution.work_team (id, institution_id, assignment_id, created_by)
+VALUES (pg_temp.id('team'), pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('ana'));
+INSERT INTO institution.work_team_member_event (institution_id, assignment_id, team_id, student_id, action, actor_id, actor_role)
+SELECT pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('team'), pg_temp.id(m.who), 'join', pg_temp.id('vesna'), 'teacher'
+  FROM (VALUES ('ana'), ('dora')) AS m (who);
+INSERT INTO evidence.team_document (document_id, institution_id, assignment_id, team_id, holder_id)
+VALUES (pg_temp.val('doc_ana'), pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('team'), pg_temp.id('ana'));
+SELECT is(app.team_submission_principal(pg_temp.id('z1'), pg_temp.id('dora')), pg_temp.id('ana'), 'dora is on the team whose work ana holds');
+SELECT is(concat_ws(' ', pg_temp.mine('ana', 'z1'), pg_temp.mine('dora', 'z1'), pg_temp.theirs('vesna', pg_temp.val('doc_ana'))),
+          'vancouver vancouver vancouver', 'the holder, the other member and the teacher read one style');
 
-ALTER TABLE settings.change DISABLE TRIGGER change_refuse_row_rewrite;
-UPDATE settings.change SET old_value = '"ieee"' WHERE institution_id = pg_temp.id('fak_b') AND new_value = '"fusnote"';
-SELECT is(pg_temp.at('4 hours'), 'ieee', 'before the first change the old value it names');
-DELETE FROM settings.change WHERE institution_id = pg_temp.id('fak_b');
-ALTER TABLE settings.change ENABLE TRIGGER change_refuse_row_rewrite;
-SELECT is(pg_temp.at('30 minutes'), 'apa', 'a value without a history holds from its last write');
-SELECT is(pg_temp.at('2 hours'), 'fpzg', 'before that write nothing is known, so fpzg and no guess');
-SELECT is(pg_temp.both('tomo'), 'fpzg | fpzg', 'and an old submitted work reads fpzg');
+-- 6. Only the stored value counts, not its history. The resolver itself.
+DELETE FROM settings.value WHERE institution_id = pg_temp.id('fak_b') AND key = 'citation.style';
+SELECT is(pg_temp.both('tomo'), 'fpzg | fpzg', 'without a stored value the history alone gives fpzg');
+SELECT is(settings.institution_citation_style(gen_random_uuid()), 'fpzg', 'an unknown institution is fpzg');
+SELECT pg_temp.style('fak_b', 'lea', NULL, '"apa"', '0');
 
--- 6. The six styles pass as stored; anything else is the default.
+-- 7. The six styles pass as stored; anything else is the default.
 CREATE FUNCTION pg_temp.stored(p_value jsonb) RETURNS text LANGUAGE plpgsql AS $$
 BEGIN
   UPDATE settings.value SET value = p_value WHERE institution_id = pg_temp.id('fak_b') AND key = 'citation.style';
-  RETURN settings.institution_citation_style(pg_temp.id('fak_b'), NULL);
+  RETURN settings.institution_citation_style(pg_temp.id('fak_b'));
 END $$;
 SELECT is(pg_temp.stored(v.value::jsonb), v.said, 'stored ' || v.value || ' is ' || v.said)
   FROM (VALUES ('"fpzg"', 'fpzg'), ('"apa"', 'apa'), ('"chicago"', 'chicago'), ('"ieee"', 'ieee'), ('"vancouver"', 'vancouver'),
                ('"fusnote"', 'fusnote'), ('"mla"', 'fpzg'), ('"APA"', 'fpzg'), ('7', 'fpzg'), ('["apa"]', 'fpzg'), ('{"a":"apa"}', 'fpzg'),
                ('null', 'fpzg')) AS v (value, said);
 
--- 7. Who reads. The student through the assignment, never through a role.
+-- 8. Who reads. The student through the assignment, never through a role.
 SELECT is(left(pg_temp.mine(a.who, a.z), 5), a.said, a.who || ' on ' || a.z || ': ' || a.said)
   FROM (VALUES ('dora', 'z1', 'vanco'), ('ana', 'zm1', 'vanco'), ('dora', 'zm2', 'ZD403'), ('dora', 'z2', 'ZD403'), ('boris', 'z1', 'ZD403'),
                ('tomo', 'z1', 'ZD403'), ('vesna', 'z1', 'ZD403'), ('iva', 'z1', 'ZD403'), ('anon', 'z1', 'ZD401'),
@@ -94,12 +95,12 @@ SELECT is(pg_temp.ask(w.who, $$
   FROM (VALUES ('ana', '2 2'), ('dora', '1 1'), ('tomo', '1 1')) AS w (who, said);
 -- The teacher through the work; a foreign work looks like a missing one.
 SELECT is(left(pg_temp.theirs(a.who, pg_temp.val('doc_ana')), 7), a.said, a.who || ' on the work of ana: ' || a.said)
-  FROM (VALUES ('vesna', 'chicago'), ('marko', '-'), ('nina', '-'), ('iva', '-'), ('dora', '-'), ('ana', '-'), ('petra', '-'),
+  FROM (VALUES ('vesna', 'vancouv'), ('marko', '-'), ('nina', '-'), ('iva', '-'), ('dora', '-'), ('ana', '-'), ('petra', '-'),
                ('lea', '-'), ('anon', 'ZD401: '), ('expired', 'ZD401: ')) AS a (who, said);
 SELECT is(pg_temp.theirs('vesna', d.doc), '-', 'no such work: ' || d.doc)
   FROM (VALUES ('00000000-0000-4000-8000-0000000d0eff'), (''), ('not-a-document')) AS d (doc);
 
--- 8. Graded anonymously: the same one name, nothing else.
+-- 9. Graded anonymously: the same one name, nothing else.
 INSERT INTO ref VALUES ('open', pg_temp.theirs('vesna', pg_temp.val('doc_ana')));
 INSERT INTO collaboration.anonymous_grading_event (institution_id, assignment_id, kind, actor_id)
 VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), 'enabled', pg_temp.id('vesna'));
@@ -107,7 +108,7 @@ SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.anonymous_grading_hides({
 SELECT is(pg_temp.theirs('vesna', pg_temp.val('doc_ana')), pg_temp.val('open'), 'anonymous grading changes nothing in the answer');
 SELECT is(pg_get_function_result('app.work_citation_style(text)'::regprocedure), 'text', 'the answer is one text, the name of the style');
 
--- 9. The functions: definer, fixed search_path, no grant beyond the callers.
+-- 10. The functions: definer, fixed search_path, no grant beyond the callers.
 SELECT is(
   (SELECT concat_ws(' ', p.prosecdef, 'search_path=""' = ANY (p.proconfig), pg_get_userbyid(p.proowner),
                     has_function_privilege('ductus_app', p.oid, 'EXECUTE'), has_function_privilege('ductus_identity', p.oid, 'EXECUTE'),
@@ -115,9 +116,8 @@ SELECT is(
      FROM pg_proc p WHERE p.oid = f.name::regprocedure), f.said, f.name)
   FROM (VALUES ('app.my_citation_style(uuid)', 't t ductus_identity t t f'),
                ('app.work_citation_style(text)', 't t ductus_identity t t f'),
-               ('app.citation_style_of(uuid,uuid,uuid)', 't t ductus_identity f t f'),
-               ('settings.institution_citation_style(uuid,timestamptz)', 't t ductus_identity f t f'),
-               ('app.live_submission_requested_at(uuid,uuid,uuid)', 't t ductus_evidence f t t')) AS f (name, said);
+               ('app.citation_style_of(uuid,uuid)', 't t ductus_identity f t f'),
+               ('settings.institution_citation_style(uuid)', 't t ductus_identity f t f')) AS f (name, said);
 
 SELECT * FROM finish();
 ROLLBACK;

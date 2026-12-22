@@ -1,7 +1,6 @@
 -- ARH-E5, step 1b (20261227601000): a work template may name the citation style.
--- The template's style goes in front of the institution's; a submitted work
--- keeps the template version it was submitted under, also after the template is
--- removed. Personas of institution.inc, all invented: Iva administers fak-a,
+-- The template's style goes in front of the institution's, for a submitted work
+-- as for one in progress. Personas of institution.inc, all invented: Iva administers fak-a,
 -- Vesna teaches K1 (Z1), Ana and Dora are students there; Lea administers fak-b,
 -- Petra teaches K3 (Z3) and Tomo is a student there.
 BEGIN;
@@ -24,15 +23,6 @@ $$;
 CREATE FUNCTION pg_temp.setpin(p_actor text, p_assignment text, p_use boolean) RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format('SELECT app.set_assignment_template(%L::uuid, %L)::text', pg_temp.id(p_assignment), p_use))
 $$;
--- The last change of the pin moves p_ago into the past.
-CREATE FUNCTION pg_temp.backdate(p_assignment text, p_ago interval) RETURNS void LANGUAGE plpgsql AS $$
-BEGIN
-  ALTER TABLE institution.assignment_template_pin_change DISABLE TRIGGER assignment_template_pin_change_immutable;
-  UPDATE institution.assignment_template_pin_change SET changed_at = now() - p_ago
-   WHERE id = (SELECT max(id) FROM institution.assignment_template_pin_change WHERE assignment_id = pg_temp.id(p_assignment));
-  ALTER TABLE institution.assignment_template_pin_change ENABLE TRIGGER assignment_template_pin_change_immutable;
-END $$;
-
 SELECT pg_temp.add_work('ana', 'fak_a', 'z1');
 SELECT pg_temp.add_work('dora', 'fak_a', 'z1');
 SELECT pg_temp.add_work('tomo', 'fak_b', 'z3');
@@ -76,34 +66,18 @@ SELECT is(pg_temp.setpin('petra', 'z3', true), '1', 'Petra pins the version that
 SELECT pg_temp.style('fak_b', 'lea', NULL, '"vancouver"', '9 hours');
 SELECT is(pg_temp.both('tomo'), 'vancouver | vancouver', 'a template that inherits leaves the style to its institution');
 
--- 5. A submitted work keeps the template it was submitted under.
-SELECT pg_temp.backdate('z1', '6 hours');
+-- 5. Submitting freezes nothing: the template of now holds for every work.
 SELECT pg_temp.submit('ana', 1, '5 hours');
+SELECT is(pg_temp.both('ana'), 'ieee | ieee', 'a submitted work reads the pinned template');
 SELECT is(pg_temp.setpin('vesna', 'z1', false), '0', 'Vesna removes the template');
-SELECT pg_temp.backdate('z1', '4 hours');
-SELECT is(pg_temp.both('ana') || ' / ' || pg_temp.both('dora'), 'ieee | ieee / apa | apa', 'the submitted work keeps ieee, the work in progress follows the institution');
+SELECT is(pg_temp.both('ana') || ' / ' || pg_temp.both('dora'), 'apa | apa / apa | apa', 'both works follow the institution');
 SELECT is(pg_temp.setpin('vesna', 'z1', true), '10', 'pinned again, now version 10');
-SELECT pg_temp.backdate('z1', '2 hours');
-SELECT is(pg_temp.both('ana') || ' / ' || pg_temp.both('dora'), 'ieee | ieee / chicago | chicago', 'only the work in progress gets version 10');
-SELECT pg_temp.submit('dora', 1, '3 hours');
-SELECT is(pg_temp.both('dora'), 'apa | apa', 'submitted while there was no template: the institution of that moment');
+SELECT is(pg_temp.both('ana') || ' / ' || pg_temp.both('dora'), 'chicago | chicago / chicago | chicago', 'both works get version 10');
 SELECT pg_temp.withdraw('ana');
-SELECT is(pg_temp.both('ana'), 'chicago | chicago', 'withdrawn, it follows the template of now');
-SELECT pg_temp.submit('ana', 2, '1 hour');
-SELECT is(pg_temp.setpin('vesna', 'z1', false), '0', 'removed once more');
-SELECT is(pg_temp.both('ana'), 'chicago | chicago', 'submitted again, it keeps the template of the second submission');
+SELECT is(pg_temp.both('ana'), 'chicago | chicago', 'withdrawing changes nothing');
 SELECT is(pg_temp.both('tomo'), 'vancouver | vancouver', 'nothing of this reaches the other institution');
 
--- 6. The history of the pins: one row for every change, append only, nobody's grant.
-SELECT is((SELECT string_agg(coalesce(template_version::text, '-'), ' ' ORDER BY id) FROM institution.assignment_template_pin_change
-            WHERE assignment_id = pg_temp.id('z1')), '9 - 10 -', 'a row for every pin and removal, none for a switch that changed nothing');
-SELECT is(pg_temp.setpin('vesna', 'z1', false), '0', 'removing nothing');
-SELECT is((SELECT count(*)::int FROM institution.assignment_template_pin_change WHERE assignment_id = pg_temp.id('z1')), 4, 'leaves no row');
-SELECT throws_ok($$ UPDATE institution.assignment_template_pin_change SET template_version = 1 $$, 'ZD409', NULL, 'the history is not rewritten');
-SELECT throws_ok($$ DELETE FROM institution.assignment_template_pin_change $$, 'ZD409', NULL, 'nor deleted');
-SELECT ok(relrowsecurity AND relforcerowsecurity, 'forced row security') FROM pg_class WHERE oid = 'institution.assignment_template_pin_change'::regclass;
-SELECT ok(NOT has_table_privilege(r, 'institution.assignment_template_pin_change', 'SELECT,INSERT,UPDATE,DELETE'), r || ' has no grant on the history')
-  FROM (VALUES ('ductus_app'), ('ductus_worker'), ('ductus_evidence'), ('public')) AS t (r);
+-- 6. The functions: definer, fixed search_path, no grant beyond the callers.
 SELECT is(
   (SELECT concat_ws(' ', p.prosecdef, 'search_path=""' = ANY (p.proconfig), pg_get_userbyid(p.proowner),
                     has_function_privilege('ductus_app', p.oid, 'EXECUTE'), has_function_privilege('ductus_worker', p.oid, 'EXECUTE'),
@@ -112,11 +86,9 @@ SELECT is(
   FROM (VALUES ('app.publish_styled_work_template(text,integer,jsonb,jsonb,text)', 't t ductus_identity t f f'),
                ('app.publish_work_template(text,integer,jsonb,jsonb,text)', 't t ductus_identity t f f'),
                ('app.read_styled_work_template(text)', 't t ductus_identity t f f'),
-               ('app.citation_style_of(uuid,uuid,uuid)', 't t ductus_identity f f f'),
-               ('institution.append_work_template(text,integer,jsonb,jsonb,text,boolean)', 't t ductus_identity f f f'),
-               ('institution.assignment_template_style(uuid,uuid,timestamptz)', 't t ductus_identity f f f'),
-               ('institution.record_assignment_template_pin()', 'f t ductus_identity f f f'),
-               ('institution.reject_assignment_template_pin_change()', 'f t ductus_identity f f f')) AS f (name, said);
+               ('app.citation_style_of(uuid,uuid)', 't t ductus_identity f f f'),
+               ('institution.check_next_work_template(text,integer,jsonb,jsonb,boolean)', 't t ductus_identity f f f'),
+               ('institution.assignment_template_style(uuid,uuid)', 't t ductus_identity f f f')) AS f (name, said);
 
 SELECT * FROM finish();
 ROLLBACK;

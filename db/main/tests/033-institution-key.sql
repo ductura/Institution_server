@@ -147,12 +147,12 @@ SELECT is_empty(
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
                    ORDER BY x.grantee) <@ ARRAY['ductus_identity'::regrole::oid, 'ductus_evidence'::regrole::oid]
        )
-       -- ARH-E5 (20261227600000): the citation style's two private helpers. The
+       -- ARH-E5 (20261227600000): the citation style's private helper. The
        -- readers app.my_citation_style and app.work_citation_style take no
        -- institution: they pass the one of the admitted relation. Nobody but
-       -- the owner may execute the first, only ductus_identity the second.
+       -- the owner may execute it.
        AND NOT (
-         p.oid = 'app.citation_style_of(uuid,uuid,uuid)'::regprocedure
+         p.oid = 'app.citation_style_of(uuid,uuid)'::regprocedure
          AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
          AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
                          WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
@@ -160,17 +160,10 @@ SELECT is_empty(
        -- 20261227601000: the template's part of the same style, called only by
        -- app.citation_style_of. Nobody but the owner may execute it.
        AND NOT (
-         p.oid = 'institution.assignment_template_style(uuid,uuid,timestamptz)'::regprocedure
+         p.oid = 'institution.assignment_template_style(uuid,uuid)'::regprocedure
          AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
          AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
                          WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
-       )
-       AND NOT (
-         p.oid = 'app.live_submission_requested_at(uuid,uuid,uuid)'::regprocedure
-         AND p.proowner = 'ductus_evidence'::regrole AND p.proacl IS NOT NULL
-         AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
-                   WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
-                   ORDER BY x.grantee) = ARRAY['ductus_identity'::regrole::oid]
        ) $$,
   'only the private submitted-round bridge has an institution among its input parameters'
 );

@@ -111,7 +111,7 @@ export type FormatRules = Static<typeof FormatRules>;
 
 export const FormatRulesV2 = closed({
   ...FormatRules.properties,
-  /** The style the live submission was submitted under, otherwise the current one of the institution. */
+  /** The current style of the institution (catalogue key citation.style). */
   citationStyle: Type.Union(CITATION_STYLES.map((style) => Type.Literal(style))),
 });
 export type FormatRulesV2 = Static<typeof FormatRulesV2>;
@@ -151,7 +151,7 @@ export const studentAssignmentFormatRulesV2Get = defineRoute({
   inventory: "app/api/student/assignments/[assignmentId]/format-rules/v2/route.ts",
   access: "student_enrolled",
   summary:
-    "The answer of student.assignment-format-rules.get with the citation style that holds for the caller's work: citationStyle is one of the six styles of the catalogue key citation.style. A submitted work keeps the style that held when its live submission was requested, also after the institution changes the setting; any other work follows the current setting of the institution, fpzg when none is set. No query. The check built on these rules is advisory and never blocks a submission. An assignment of a course the caller is not a student of, a mentorship assignment, an unknown and a malformed id are the same 404 (C-23).",
+    "The answer of student.assignment-format-rules.get with the citation style that holds for the caller's work: citationStyle is one of the six styles of the catalogue key citation.style. It is the current setting of the institution, for a submitted work too, fpzg when none is set. No query. The check built on these rules is advisory and never blocks a submission. An assignment of a course the caller is not a student of, a mentorship assignment, an unknown and a malformed id are the same 404 (C-23).",
   request: {
     params: closed({ assignmentId: Type.String({ minLength: 1 }) }),
     query: Type.Object({}, { maxProperties: 0 }),

@@ -117,7 +117,7 @@ export const studentAssignmentTemplateSecondGet = defineRoute({
   inventory: "app/api/student/assignments/[assignmentId]/template/v2/route.ts",
   access: "student_enrolled",
   summary:
-    "The work template frozen on the assignment as student.assignment-template.get gives it, with the citation style in force for the caller's work on the assignment: the one the frozen template chose, otherwise the institution's setting (catalogue key citation.style), otherwise fpzg; for a submitted work, the one in force when it was submitted. The value is the same as in student.text-check-config.get. No query. An assignment that uses no template, an assignment of a course the caller is not a student of, a mentorship assignment, an unknown and a malformed id are the same 404 (C-23).",
+    "The work template frozen on the assignment as student.assignment-template.get gives it, with the citation style in force for the caller's work on the assignment: the one the frozen template chose, otherwise the institution's setting (catalogue key citation.style), otherwise fpzg; submitting the work does not change it. The value is the same as in student.text-check-config.get. No query. An assignment that uses no template, an assignment of a course the caller is not a student of, a mentorship assignment, an unknown and a malformed id are the same 404 (C-23).",
   request: { params, query: Type.Object({}, { maxProperties: 0 }) },
   responses: [
     {

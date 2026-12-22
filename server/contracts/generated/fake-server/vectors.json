@@ -109937,7 +109937,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.432.0",
+        "apiVersion": "1.437.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -109953,7 +109953,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.432.0",
+        "apiVersion": "1.437.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
