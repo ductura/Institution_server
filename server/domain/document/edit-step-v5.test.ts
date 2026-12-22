@@ -206,7 +206,9 @@ describe("the table and image fields of v5 in a step (§9 t. 6)", () => {
     const outcome = v5(insert([atom]));
     expect(outcome).toEqual({ ok: true, steps: [insert([atom])] });
     if (!outcome.ok) return;
-    const { slice } = outcome.steps[0] as { slice: { content: [{ attrs: object }] } };
+    const { slice } = outcome.steps[0] as unknown as {
+      slice: { content: [{ attrs: object }] };
+    };
     const keys = Object.keys(slice.content[0].attrs);
     expect(keys).toEqual([...keys].sort());
   });
