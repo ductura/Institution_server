@@ -1379,7 +1379,14 @@ SELECT bag_eq(
     -- ARH-C1: the shared parts of the request key, called only by the writes that take one (436-request-key.sql).
     'request_key_retention()',
     'take_request_key(p_action text, p_key uuid, p_content jsonb)',
-    'record_request_key(p_action text, p_key uuid, p_outcome_id uuid)'
+    'record_request_key(p_action text, p_key uuid, p_outcome_id uuid)',
+    -- ARH-S9b: announcements and messages with the request key (437-request-key-messages.sql).
+    'require_course_announcement_author(p_course_id uuid, p_group_id uuid)',
+    'post_course_announcement_with_key(p_course_id uuid, p_request_key uuid, p_group_id uuid, p_title text, p_body text, p_corrects_id uuid) definer app',
+    'start_conversation_with_key(p_request_key uuid, p_participants uuid[], p_title text, p_body text, p_course_id uuid, p_work_id text) definer app',
+    'post_conversation_message_with_key(p_conversation_id uuid, p_request_key uuid, p_body text) definer app',
+    'post_institution_announcement_with_key(p_request_key uuid, p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app',
+    'record_institution_announcement_emails(p_request_key uuid, p_sent integer) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -6321,6 +6328,13 @@ INSERT INTO rpc_elsewhere VALUES
   -- ARH-C1: every actor, key and case is in 436-request-key.sql.
   ('collaboration.put_work_grade_with_key(text,uuid,uuid,text,text,boolean,boolean,numeric,numeric)'),
   ('collaboration.save_work_rubric_mark_with_key(text,uuid,uuid,text,smallint,text)'),
+  -- ARH-S9b: actor-level cases are in 437-request-key-messages.sql.
+  ('collaboration.create_work_message_with_key(text,uuid,text)'),
+  ('institution.post_course_announcement_with_key(uuid,uuid,uuid,text,text,uuid)'),
+  ('institution.start_conversation_with_key(uuid,uuid[],text,text,uuid,text)'),
+  ('institution.post_conversation_message_with_key(uuid,uuid,text)'),
+  ('institution.post_institution_announcement_with_key(uuid,text,integer,uuid,text,text)'),
+  ('institution.record_institution_announcement_emails(uuid,integer)'),
   ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
   ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])'),
   ('collaboration.hold_shown_submission(text,uuid)'),

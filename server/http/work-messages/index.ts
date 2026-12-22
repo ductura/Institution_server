@@ -97,7 +97,7 @@ export function createWorkMessagesPostRoute(messages: WorkMessages): Route {
       const json = parseJson(raw.bytes);
       if (!json.ok) return sendProblem(response, 400, "invalid_json");
       if (!Value.Check(BODY, json.value)) return sendProblem(response, 422, "invalid_input");
-      const { text } = json.value as { text: string };
+      const { text, requestKey } = json.value as { text: string; requestKey?: string };
       if (
         text !== text.normalize("NFC") ||
         /\p{Cc}/u.test(text.replace(/[\n\t]/gu, "")) ||
@@ -106,7 +106,7 @@ export function createWorkMessagesPostRoute(messages: WorkMessages): Route {
         return sendProblem(response, 422, "invalid_input");
       }
       try {
-        const answer = await messages.create(token, documentId, text);
+        const answer = await messages.create(token, documentId, text, requestKey?.toLowerCase());
         if (answer.status === "created") return sendJson(response, 201, answer.message);
         return refusalOf(response, answer.status);
       } catch (error) {

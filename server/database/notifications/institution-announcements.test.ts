@@ -10,6 +10,7 @@ import { createNotifications } from "./index.ts";
 const ANNOUNCEMENT = "00000000-0000-4000-8000-000003574101";
 const ANA = "00000000-0000-4000-8000-000000000104";
 const DORA = "00000000-0000-4000-8000-000000000105";
+const KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
 const AT = new Date("2026-12-13T09:30:00.000Z");
 
 function over(query: ReturnType<typeof vi.fn>) {
@@ -63,6 +64,8 @@ describe("postInstitutionAnnouncement", () => {
     ["ZD403", "forbidden"],
     ["ZD404", "not_found"],
     ["ZD422", "invalid_input"],
+    // The request key with other content (ARH-S9b); the route declares no 409.
+    ["ZD409", "invalid_input"],
   ])("reads %s as %s, never thrown", async (code, status) => {
     const query = vi.fn().mockRejectedValue(Object.assign(new Error("x"), { code }));
     expect(await over(query).postInstitutionAnnouncement("t", DRAFT)).toEqual({ status });
@@ -120,5 +123,68 @@ describe("listInstitutionAnnouncements", () => {
       "institution.list_institution_announcement_notifications($1)",
     );
     expect(query.mock.calls[0]?.[1]).toEqual([DORA]);
+  });
+});
+
+describe("postInstitutionAnnouncement with a request key (ARH-S9b)", () => {
+  it("asks the function with the key", async () => {
+    const query = posted([good]);
+    await over(query).postInstitutionAnnouncement("t", { ...DRAFT, requestKey: KEY });
+    expect(String(query.mock.calls[0]?.[0])).toContain(
+      "institution.post_institution_announcement_with_key($6::uuid, $1, $2, $3::uuid, $4, $5)",
+    );
+    expect(query.mock.calls[0]?.[1]).toEqual(["students", null, null, "Upisi", "Tekst.", KEY]);
+  });
+
+  it("a repeated request has its count and nobody to tell; only with a key", async () => {
+    const replay = [{ ...good, recipientIds: [] }];
+    expect(
+      await over(posted(replay)).postInstitutionAnnouncement("t", { ...DRAFT, requestKey: KEY }),
+    ).toMatchObject({
+      status: "sent",
+      recipientCount: 2,
+      recipientIds: [],
+      repeated: { emailSentCount: null },
+    });
+    await expect(over(posted(replay)).postInstitutionAnnouncement("t", DRAFT)).rejects.toThrow(
+      "unexpected institution announcement result",
+    );
+  });
+
+  it("a repeat has the number the first call recorded; a new announcement has none", async () => {
+    const ask = (row: object) =>
+      over(posted([{ ...good, ...row }])).postInstitutionAnnouncement("t", {
+        ...DRAFT,
+        requestKey: KEY,
+      });
+    expect(await ask({ recipientIds: [], emailSentCount: 1 })).toMatchObject({
+      repeated: { emailSentCount: 1 },
+    });
+    expect(await ask({ emailSentCount: null })).not.toHaveProperty("repeated");
+    for (const row of [
+      { recipientIds: [], emailSentCount: 3 },
+      { recipientIds: [], emailSentCount: -1 },
+      { recipientIds: [], emailSentCount: "1" },
+      { emailSentCount: 1 },
+    ])
+      await expect(ask(row)).rejects.toThrow("unexpected institution announcement result");
+  });
+
+  it("records the number sent under the key", async () => {
+    const query = posted([]);
+    await over(query).recordInstitutionAnnouncementEmails("t", KEY, 1);
+    expect(query.mock.calls[0]).toEqual([
+      "SELECT institution.record_institution_announcement_emails($1::uuid, $2)",
+      [KEY, 1],
+    ]);
+  });
+
+  it("a key still allows no part of the accounts", async () => {
+    await expect(
+      over(posted([{ ...good, recipientIds: [ANA] }])).postInstitutionAnnouncement("t", {
+        ...DRAFT,
+        requestKey: KEY,
+      }),
+    ).rejects.toThrow("unexpected institution announcement result");
   });
 });

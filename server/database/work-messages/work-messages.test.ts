@@ -9,6 +9,7 @@ import type { WithActor } from "../index.ts";
 import { createWorkMessages } from "./work-messages.ts";
 
 const ID = "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e01";
+const KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
 const AT = new Date("2026-11-21T09:00:00.000Z");
 
 function scripted(rows: Record<string, unknown>[], error?: unknown) {
@@ -35,6 +36,23 @@ describe("createWorkMessages", () => {
     });
     expect(run.calls[0]!.text).toContain("collaboration.create_work_message($1, $2)");
     expect(run.calls[0]!.values).toEqual(["doc-a", "Izmišljena poruka."]);
+  });
+
+  it("ARH-S9b: with a request key asks the function with the key", async () => {
+    const run = scripted([ROW]);
+    expect(await run.port.create("t", "doc-a", "Izmišljena poruka.", KEY)).toMatchObject({
+      status: "created",
+    });
+    expect(run.calls[0]!.text).toContain(
+      "collaboration.create_work_message_with_key($1, $2::uuid, $3)",
+    );
+    expect(run.calls[0]!.values).toEqual(["doc-a", KEY, "Izmišljena poruka."]);
+  });
+
+  it("ARH-S9b: a key with other content (ZD409) is invalid; the route declares no 409", async () => {
+    expect(await scripted([], dbError("ZD409")).port.create("t", "doc-a", "x", KEY)).toEqual({
+      status: "invalid",
+    });
   });
 
   it("lists in the order the database gives", async () => {
