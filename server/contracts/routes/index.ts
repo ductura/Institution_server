@@ -782,6 +782,7 @@ export {
 export { RetentionClassReport, RetentionReport, retentionGet } from "./retention.ts";
 export { DEADLINE_EXTENSION_REASONS, deadlineExtensionRoutes } from "./deadline-extensions.ts";
 export { legalHoldRoutes } from "./legal-hold.ts";
+export { workDeletionRoutes } from "./work-deletion.ts";
 export { institutionLegalAddendumRoutes } from "./institution-legal-addendum.ts";
 export {
   SignedWithdrawalReceipt,
@@ -791,9 +792,11 @@ export {
 export { AssignmentCopyInput, assignmentCopyRoutes } from "./assignment-copy.ts";
 export { CourseAssignmentsCopyInput, courseCopyRoutes } from "./course-copy.ts";
 export {
+  adminCourseHandoverPost,
   adminCourseOpeningResolutionPost,
   adminCourseOpeningsGet,
   COURSE_OPENINGS_PAGE,
+  CourseHandoverInput,
   CourseOpeningInput,
   CourseOpeningResolutionInput,
   courseOpeningRoutes,

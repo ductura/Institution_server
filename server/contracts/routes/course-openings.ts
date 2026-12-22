@@ -329,10 +329,59 @@ export const adminYearOpeningsPost = defineRoute({
   ],
 });
 
+// ARH-D4 (plan ARHITEKTURA-ULOGA, decision O8): the institution's administrator hands a course of
+// their institution over to any of its teachers (decision of the owner, 21. 12. 2026.). The old
+// holder's teacher membership of the course and of its groups ends in the same transaction.
+// Database: institution.hand_over_course (20261226490000). The holder to send as expected is the
+// holder of institution.admin-courses.get; the teachers to choose from are those of
+// institution.access-list.get.
+
+export const CourseHandoverInput = closed({
+  holderId: AnyCaseUuid,
+  /** The holder the administrator was shown; null when the course had none. */
+  expectedHolderId: Type.Union([AnyCaseUuid, Type.Null()]),
+});
+
+export const adminCourseHandoverPost = defineRoute({
+  id: "institution.admin-course-handover.post",
+  method: "POST",
+  path: "/api/v1/institution/admin/courses/{courseId}/handover",
+  inventory: "app/api/institution/admin/courses/[courseId]/handover/route.ts",
+  access: "institution_admin",
+  summary:
+    "A confirmed administrator hands a course of their institution over to any teacher of the institution, exactly {holderId, expectedHolderId}, at most 1 KiB. expectedHolderId is the holder the administrator was shown, null when the course had none; when the course has another holder now, nothing is changed and the answer is 409, whatever holderId is. The new holder need not be on the course team, but must hold a teacher role in force and not be enrolled in the course as a student, nor be the administrator themself; a person of another institution, an unknown one and one without that role are the same 422. In one transaction the new holder becomes a teacher of the course and reaches its works, also those already started, but never a work they wrote as a student of the course nor the shared document of a team they are or were in; the old holder's teacher membership of the course and of its groups and their place as an assistant of it end; the handover is in the audit trail; the open students and both holders are notified (course_handover). When holderId already holds the course and is the expected holder, the answer is handedOver false and nothing is changed. A course of another institution, an unknown and a malformed id are the same 404. Anyone who is not a confirmed administrator is 403. Success follows the database commit.",
+  request: {
+    params: closed({ courseId: Type.String({ minLength: 1 }) }),
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: CourseHandoverInput,
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the course, its holder and whether it changed hands",
+      body: closed({ courseId: LowerUuid, holderId: LowerUuid, handedOver: Type.Boolean() }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const courseOpeningRoutes = [
   teacherCourseOpeningsPost,
   adminCourseOpeningsGet,
   adminCourseOpeningResolutionPost,
   adminYearOpeningPreviewPost,
   adminYearOpeningsPost,
+  adminCourseHandoverPost,
 ] as const;
