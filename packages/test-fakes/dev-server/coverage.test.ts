@@ -2419,6 +2419,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { kind: "doi", identifier: "10.99999/izmisljeni" },
     },
   },
+  "sources.lookup-url.post": {
+    request: {
+      path: "/api/v1/sources/lookup-url",
+      as: "student",
+      body: { url: "https://doi.org/10.99999/izmisljeni" },
+    },
+  },
   "sources.search.post": {
     request: { path: "/api/v1/sources/search", as: "student", body: { query: "izmisljeni rad" } },
   },
