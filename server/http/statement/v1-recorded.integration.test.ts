@@ -102,6 +102,7 @@ it.each([
         body: BODY,
         answer: null,
         explanation: null,
+        reflection: null,
       });
     expect(answer.payload.ai.recorded).toEqual([LINK]);
   },

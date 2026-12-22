@@ -268,6 +268,7 @@ AS $$
     ('declaration.mandatory_attachment_setting', 10, '{}'::text[]),
     ('declaration.mismatch_explanation', 17, '{}'::text[]),
     ('declaration.question_answer', 17, '{}'::text[]),
+    ('declaration.reflection', 17, '{}'::text[]),
     ('declaration.statement', 17, '{}'::text[]),
     ('evidence.assistant_match_attachment', 24, '{}'::text[]),
     ('evidence.assistant_match_explanation', 24, '{}'::text[]),

@@ -10,7 +10,12 @@ const HASH = "c".repeat(64);
 
 const NO_QUESTION = [{ question: null, answer: null }];
 
-function setup(answer: object[] | Error, question: object[] = NO_QUESTION, unbound?: object[]) {
+function setup(
+  answer: object[] | Error,
+  question: object[] = NO_QUESTION,
+  unbound?: object[],
+  reflection: object[] = [{ reflection: null }],
+) {
   const calls: (readonly unknown[] | undefined)[] = [];
   const unboundCalls: (readonly unknown[] | undefined)[] = [];
   const withActor: WithActor = async (_token, run) =>
@@ -20,6 +25,10 @@ function setup(answer: object[] | Error, question: object[] = NO_QUESTION, unbou
         // SRV-IZJAVA-PITANJE: the second read of the same transaction.
         if (sql.includes("teacher_declaration_answer")) {
           return { rows: question as Row[], rowCount: question.length };
+        }
+        // AI-IZJAVA-UVIJEK-SRV: the reflection, read after the answer.
+        if (sql.includes("teacher_declaration_reflection")) {
+          return { rows: reflection as Row[], rowCount: reflection.length };
         }
         // SRV-IZJAVA-AI-UNBOUND: the third read, asked only by the v3 reader.
         if (sql.includes("teacher_declaration_unbound")) {
@@ -54,9 +63,35 @@ it("returns the bound payload parsed from its canonical text", async () => {
       declarationSha256: HASH,
       question: null,
       questionAnswer: null,
+      reflection: null,
     },
   });
   expect(calls).toEqual([[ASSIGNMENT, STUDENT]]);
+});
+
+it("AI-IZJAVA-UVIJEK-SRV: adds the bound reflection", async () => {
+  const { read } = setup([row("bound", PAYLOAD, HASH)], NO_QUESTION, undefined, [
+    { reflection: "Izmišljena refleksija." },
+  ]);
+  expect(await read("session", ASSIGNMENT, STUDENT)).toMatchObject({
+    body: { reflection: "Izmišljena refleksija." },
+  });
+});
+
+it("AI-IZJAVA-UVIJEK-SRV: shows no reflection without a bound declaration", async () => {
+  const { read } = setup([row("none", null, null)], NO_QUESTION, undefined, [
+    { reflection: "Izmišljena refleksija." },
+  ]);
+  expect(await read("session", ASSIGNMENT, STUDENT)).toMatchObject({
+    body: { state: "none", reflection: null },
+  });
+});
+
+it("AI-IZJAVA-UVIJEK-SRV: a reflection of another type is unavailable", async () => {
+  const { read } = setup([row("bound", PAYLOAD, HASH)], NO_QUESTION, undefined, [
+    { reflection: 7 },
+  ]);
+  expect(await read("session", ASSIGNMENT, STUDENT)).toEqual({ status: "unavailable" });
 });
 
 const QUESTION = {
@@ -100,6 +135,7 @@ it("SRV-IZJAVA-AI-UNBOUND: the v3 reader adds ai.unbound beside the bound payloa
       ai: { unbound: UNBOUND },
       question: null,
       questionAnswer: null,
+      reflection: null,
     },
   });
   expect(unboundCalls).toEqual([[ASSIGNMENT, STUDENT]]);
@@ -138,6 +174,7 @@ it("answers none without a live submission", async () => {
       declarationSha256: null,
       question: null,
       questionAnswer: null,
+      reflection: null,
     },
   });
 });

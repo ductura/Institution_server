@@ -7,6 +7,7 @@ import {
   DeclarationPayloadV2,
   DeclarationPayloadV3,
   DeclarationQuestionAnswer,
+  DeclarationReflection,
   DeclarationSha256,
   DeclarationTeacherQuestion,
   MAX_RECORDED_TRANSFERS,
@@ -18,6 +19,9 @@ import {
 const Question = {
   question: Type.Optional(DeclarationTeacherQuestion),
   questionAnswer: Type.Optional(DeclarationQuestionAnswer),
+  // AI-IZJAVA-UVIJEK-SRV: the student's reflection bound with the declaration
+  // (null without one). Always sent; optional only so older clients keep validating.
+  reflection: Type.Optional(DeclarationReflection),
 };
 
 export const teacherDeclarationGet = defineRoute({

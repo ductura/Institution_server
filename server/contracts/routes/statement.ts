@@ -83,6 +83,10 @@ const PutAnswer = Type.Union([closed({ questionId: QuestionId, text: AnswerText 
 // F4-PRE-R02-SRV2 (R-35): why the chosen pattern of use differs from the
 // record of transfers. Not part of the hashed payload (declaration-v1 6.9).
 const MismatchExplanation = Type.Union([AnswerText, Type.Null()]);
+// AI-IZJAVA-UVIJEK-SRV: the student's optional short reflection on the use
+// of AI (or on not using it). Not part of the hashed payload, bound to the
+// saved row as the mismatch explanation is.
+const Reflection = Type.Union([AnswerText, Type.Null()]);
 const Put = closed({
   baseVersion: DraftVersion,
   revision: Version,
@@ -182,6 +186,9 @@ const Statement = closed({
   // F4-PRE-R02-SRV2 (R-35): the student's explanation of the row the state is
   // about (null: none). Always sent; optional only so older clients keep validating.
   mismatchExplanation: Type.Optional(MismatchExplanation),
+  // AI-IZJAVA-UVIJEK-SRV: the student's reflection of the row the state is
+  // about (null: none). Always sent; optional only so older clients keep validating.
+  reflection: Type.Optional(Reflection),
 });
 // F4-PRE-R02-SRV, F4-PRE-R06-SRV: declaration-v2 bodies. The v1 routes keep
 // their empty attachments and recorded lists; the v2 routes carry the
@@ -216,6 +223,8 @@ const PutRequestV2 = closed({
   // F4-PRE-R02-SRV2 (R-35): the student's explanation of a pattern of use the
   // record of transfers contradicts. Omitted or null: none.
   mismatchExplanation: Type.Optional(MismatchExplanation),
+  // AI-IZJAVA-UVIJEK-SRV: the student's short reflection. Omitted or null: none.
+  reflection: Type.Optional(Reflection),
 });
 const PayloadV2 = closed({
   ...Payload.properties,
@@ -308,6 +317,8 @@ const INVENTORY = "app/api/student/assignments/[assignmentId]";
 const URL = "/api/v1/student/assignments/{assignmentId}";
 export const STATEMENT_MAX_BODY_BYTES = (20 * 2000 + 20 * 3 * 200) * 12 + 16 * 1024;
 // Each conversation reference is plain ASCII, at most 192 bytes.
+// AI-IZJAVA-UVIJEK-SRV: the reflection shares the 16 KiB margin with the
+// answer and the explanation; raising the limit would break the contract.
 export const STATEMENT_V2_MAX_BODY_BYTES = STATEMENT_MAX_BODY_BYTES + MAX_CONVERSATION_REFS * 192;
 
 export const studentDeclarationGet = defineRoute({
@@ -477,5 +488,6 @@ export { Payload as DeclarationPayload, SHA256 as DeclarationSha256 };
 export { PayloadV2 as DeclarationPayloadV2, PayloadV3 as DeclarationPayloadV3 };
 export {
   QuestionAnswer as DeclarationQuestionAnswer,
+  Reflection as DeclarationReflection,
   TeacherQuestion as DeclarationTeacherQuestion,
 };

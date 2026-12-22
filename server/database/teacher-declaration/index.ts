@@ -22,6 +22,9 @@ const ANSWER_SQL = `SELECT question, answer FROM app.teacher_declaration_answer(
 // SRV-IZJAVA-AI-UNBOUND: the student's transfer records of the declared document
 // that no evidence revision binds, read third in the same transaction (same
 // relation check; it writes no access-log row of its own). Only the v3 route asks.
+// AI-IZJAVA-UVIJEK-SRV: the reflection bound with the declaration, read in the
+// same transaction (same relation check and access-log row).
+const REFLECTION_SQL = `SELECT app.teacher_declaration_reflection($1::uuid, $2::uuid) AS reflection`;
 const UNBOUND_SQL = `SELECT app.teacher_declaration_unbound($1::uuid, $2::uuid) AS unbound`;
 
 type Question = { questionId: string; text: string } | null;
@@ -36,7 +39,7 @@ export type TeacherDeclaration = (
       declarationSha256: string;
       ai?: { unbound: UnboundTransfer[] };
     }
-) & { question?: Question; questionAnswer?: Answer };
+) & { question?: Question; questionAnswer?: Answer; reflection?: string | null };
 
 export type TeacherDeclarationReader = (
   token: string,
@@ -58,11 +61,13 @@ export function createTeacherDeclarationReader(
 
     let rows: Record<string, unknown>[];
     let extra: Record<string, unknown>[];
+    let reflectionRows: Record<string, unknown>[];
     let unboundRows: Record<string, unknown>[] | undefined;
     try {
-      [rows, extra, unboundRows] = await withActor(token, async (tx) => [
+      [rows, extra, reflectionRows, unboundRows] = await withActor(token, async (tx) => [
         (await tx.query<Record<string, unknown>>(SQL, [assignmentId, studentId])).rows,
         (await tx.query<Record<string, unknown>>(ANSWER_SQL, [assignmentId, studentId])).rows,
+        (await tx.query<Record<string, unknown>>(REFLECTION_SQL, [assignmentId, studentId])).rows,
         options.unbound === true
           ? (await tx.query<Record<string, unknown>>(UNBOUND_SQL, [assignmentId, studentId])).rows
           : undefined,
@@ -76,13 +81,25 @@ export function createTeacherDeclarationReader(
     const row = rows.length === 1 ? rows[0]! : undefined;
     const answerRow = extra.length === 1 ? extra[0]! : undefined;
     if (answerRow === undefined) return { status: "unavailable" };
+    const reflectionValue = reflectionRows.length === 1 ? reflectionRows[0]!.reflection : undefined;
+    if (reflectionValue !== null && typeof reflectionValue !== "string") {
+      return { status: "unavailable" };
+    }
+    const reflection = row?.state === "bound" ? reflectionValue : null;
     // The shapes are checked against the contract at the HTTP edge.
     const question = (answerRow.question ?? null) as Question;
     const questionAnswer = (row?.state === "bound" ? (answerRow.answer ?? null) : null) as Answer;
     if (row?.state === "none") {
       return {
         status: "ok",
-        body: { state: "none", payload: null, declarationSha256: null, question, questionAnswer },
+        body: {
+          state: "none",
+          payload: null,
+          declarationSha256: null,
+          question,
+          questionAnswer,
+          reflection,
+        },
       };
     }
     if (
@@ -111,6 +128,7 @@ export function createTeacherDeclarationReader(
         ...(unboundRows === undefined ? {} : { ai: { unbound: unbound as UnboundTransfer[] } }),
         question,
         questionAnswer,
+        reflection,
       },
     };
   };

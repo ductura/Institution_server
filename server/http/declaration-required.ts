@@ -6,13 +6,21 @@
 // decide whether the caller teaches the assignment. A student, another
 // teacher, an unknown and a malformed assignment read the same 404 (C-23).
 // Every answer is checked against its contract before it leaves.
+//
+// AI-IZJAVA-UVIJEK-SRV (20261227200000): for an institution that publishes a
+// declaration form the declaration is required with every submission. GET
+// first makes it required (app.require_declaration_for_form), so it reads
+// true; PUT with false answers 422 invalid_input to the teacher of the
+// assignment (anyone else still reads 404) and changes nothing.
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { resolve } from "node:path";
 
 import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES } from "../contracts/index.ts";
 import {
   createDeclarationRequiredSwitch,
+  type DeclarationFormPublished,
   type DeclarationRequiredSetting,
   type DeclarationRequiredSwitch,
   type WithActor,
@@ -20,6 +28,11 @@ import {
 import { liveSessionTokenFromCookie } from "../session/index.ts";
 
 import { reportServerError } from "./error-catalog.ts";
+import {
+  createFormPublished,
+  createFormReader,
+  DECLARATION_FORMS_ROOT,
+} from "./statement/index.ts";
 import { readBodyWithLimit } from "./mutation-request.ts";
 import { sendProblem } from "./problem.ts";
 import { requestIdOf } from "./request-id.ts";
@@ -81,7 +94,10 @@ function sameOrigin(request: IncomingMessage): boolean {
   return site === undefined || (site.length === 1 && site[0] === "same-origin");
 }
 
-export function createDeclarationRequiredRoutes(port: DeclarationRequiredSwitch): Route[] {
+export function createDeclarationRequiredRoutes(
+  port: DeclarationRequiredSwitch,
+  formPublished: DeclarationFormPublished = async () => false,
+): Route[] {
   return [
     {
       contract: READ.contract,
@@ -91,9 +107,10 @@ export function createDeclarationRequiredRoutes(port: DeclarationRequiredSwitch)
         if (token === undefined) return sendProblem(response, 401, "unauthorized");
         const assignmentId = idOf(params?.assignmentId);
         if (assignmentId === null) return sendProblem(response, 404, "not_found");
-        await guarded(response, READ.contract.id, async () =>
-          send(response, READ, await port.read(token, assignmentId)),
-        );
+        await guarded(response, READ.contract.id, async () => {
+          if (await formPublished(token)) await port.requireForForm(token, assignmentId);
+          send(response, READ, await port.read(token, assignmentId));
+        });
       },
     },
     {
@@ -122,15 +139,24 @@ export function createDeclarationRequiredRoutes(port: DeclarationRequiredSwitch)
         const assignmentId = idOf(params?.assignmentId);
         if (assignmentId === null) return sendProblem(response, 404, "not_found");
         const { required } = json.value as { required: boolean };
-        await guarded(response, SET.contract.id, async () =>
-          send(response, SET, await port.set(token, assignmentId, required)),
-        );
+        await guarded(response, SET.contract.id, async () => {
+          if (!required && (await formPublished(token))) {
+            // The relation is checked first, so only the teacher learns the rule.
+            const read = await port.read(token, assignmentId);
+            if (read.status !== "read") return send(response, SET, read);
+            return sendProblem(response, 422, "invalid_input");
+          }
+          send(response, SET, await port.set(token, assignmentId, required));
+        });
       },
     },
   ];
 }
 
-/** The two routes over main's application withActor. */
+/** The two routes over main's application withActor and the published forms. */
 export function createDeclarationRequiredRoutesFor(main: { withActor: WithActor }): Route[] {
-  return createDeclarationRequiredRoutes(createDeclarationRequiredSwitch(main.withActor));
+  return createDeclarationRequiredRoutes(
+    createDeclarationRequiredSwitch(main.withActor),
+    createFormPublished(main.withActor, createFormReader(resolve(DECLARATION_FORMS_ROOT))),
+  );
 }
