@@ -594,7 +594,7 @@
               "levels": ["network_security"],
               "kind": "integer",
               "default": 30,
-              "min": 1,
+              "min": 10,
               "max": 100000
             },
             {
@@ -602,7 +602,7 @@
               "levels": ["network_security"],
               "kind": "integer",
               "default": 300,
-              "min": 1,
+              "min": 75,
               "max": 100000
             },
             {
@@ -610,7 +610,7 @@
               "levels": ["network_security"],
               "kind": "integer",
               "default": 10,
-              "min": 1,
+              "min": 10,
               "max": 100000
             },
             {
@@ -618,7 +618,7 @@
               "levels": ["network_security"],
               "kind": "integer",
               "default": 1200,
-              "min": 1,
+              "min": 300,
               "max": 100000
             },
             {
@@ -626,7 +626,7 @@
               "levels": ["network_security"],
               "kind": "integer",
               "default": 120,
-              "min": 1,
+              "min": 30,
               "max": 100000
             },
             {
@@ -634,7 +634,7 @@
               "levels": ["network_security"],
               "kind": "integer",
               "default": 3000,
-              "min": 1,
+              "min": 750,
               "max": 100000
             },
             {
@@ -642,7 +642,7 @@
               "levels": ["network_security"],
               "kind": "integer",
               "default": 300,
-              "min": 1,
+              "min": 75,
               "max": 100000
             },
             {

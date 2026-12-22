@@ -22,7 +22,7 @@ import {
   type TeachingRecord,
 } from "../index.ts";
 
-import { bulkRoute, type BulkAnswer } from "./bulk.ts";
+import { bulkRoute, type AccountOf, type BulkAnswer } from "./bulk.ts";
 
 type ReturnsSent = {
   requestKey: string;
@@ -112,8 +112,10 @@ export function returnedWorksOf(body: unknown): string[] {
 export function createReturnsForRevisionRoute(
   port: Pick<ReturnsForRevision, "returnWorks">,
   recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+  accountOf?: AccountOf,
 ): Route {
   return bulkRoute<ReturnsSent>({
+    accountOf,
     contractId: "teacher.returns-for-revision.post",
     idsOf: (sent) => sent.documentIds,
     canonical: (sent) => [
@@ -163,9 +165,13 @@ export function createReturnsForRevisionRoute(
   });
 }
 
-export function createCommentsPublishRoute(port: CommentsPublishOnWorks): Route {
+export function createCommentsPublishRoute(
+  port: CommentsPublishOnWorks,
+  accountOf?: AccountOf,
+): Route {
   return bulkRoute<PublishSent>({
     contractId: "teacher.comments-publish.post",
+    accountOf,
     idsOf: (sent) => sent.documentIds,
     canonical: (sent) => sent.documentIds,
     async run(token, assignmentId, sent) {

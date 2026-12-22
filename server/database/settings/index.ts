@@ -12,6 +12,7 @@ export {
   IDLE_MINUTES_CACHE_CAPACITY,
   IDLE_MINUTES_CACHE_MS,
 } from "./session-idle.ts";
+export { createRateLimitSettingsReader, type RateLimitSettingsReader } from "./rate-limits.ts";
 export {
   readPersonalSettings,
   writePersonalSettings,

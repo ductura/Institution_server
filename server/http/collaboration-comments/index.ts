@@ -14,6 +14,7 @@ import {
   sendProblem,
   type Route,
 } from "../index.ts";
+import { shownState } from "../shown-state/index.ts";
 
 import { ACTS, execute, type Action } from "./store.ts";
 
@@ -67,6 +68,12 @@ export function createCollaborationCommentsRouteFor(main: { withActor: WithActor
       ) {
         return sendProblem(response, 422, "invalid_input");
       }
+      const fields = request.headersDistinct["ductus-shown-state"];
+      const shown = shownState(fields);
+      // A malformed proof must never downgrade a guarded write to a legacy one.
+      if (fields !== undefined && (!shown || action !== "create" || input.revision === undefined)) {
+        return sendProblem(response, 422, "invalid_input");
+      }
       const body = input.body;
       if (
         typeof body === "string" &&
@@ -91,7 +98,7 @@ export function createCollaborationCommentsRouteFor(main: { withActor: WithActor
         return sendProblem(response, 422, "invalid_input");
       }
       try {
-        const result = await main.withActor(token, (tx) => execute(tx, action, input));
+        const result = await main.withActor(token, (tx) => execute(tx, action, input, shown));
         if (result.status === 204) {
           response.writeHead(204, { "cache-control": "no-store" });
           return void response.end();
