@@ -7,7 +7,7 @@ import {
   RUBRIC_MAX_CRITERIA,
   RubricCriterion,
 } from "./assignment-rubric.ts";
-import { RequestKeyWithConflict } from "./request-key.ts";
+import { requestKeyAnswering, RequestKeyWithConflict } from "./request-key.ts";
 import { ExpectedShownSubmissionId, MUTATION_GUARD, ShownSubmissionId } from "./shared.ts";
 
 // SRV-V17-RUBRIC-LEVEL (Ductus#2055, val 17): the teacher's mark of a level per criterion of the
@@ -336,7 +336,10 @@ export const AssessmentPublication = closed({
 export type AssessmentPublication = Static<typeof AssessmentPublication>;
 
 export const AssessmentDraftsInput = closed({
-  requestKey: RequestKey,
+  requestKey: requestKeyAnswering(
+    "409 conflict",
+    "The same key with the same content writes nothing more and answers with the latest publication of each work. The content includes the caller's own marks at that moment, so a mark changed since then is other content.",
+  ),
   rubricVersion: ExerciseRubricVersion,
   works: Type.Array(closed({ documentId: WorkId, feedback: Note }), { minItems: 1, maxItems: 50 }),
   expectedSubmissionIds: Type.Optional(
