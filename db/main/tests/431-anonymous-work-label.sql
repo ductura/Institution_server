@@ -92,8 +92,17 @@ SELECT is(pg_temp.work('anon', '00000000-0000-4000-8000-00000000dead'), 'ZD401: 
 SELECT is(pg_temp.work('vesna', '00000000-0000-4000-8000-00000000dead'), 'none', 'an unknown label finds nothing');
 
 -- 3. Turned on after a work has begun: that work gets a label, and so does one that begins later.
+-- A label comes from no stored value: turning on is undone and repeated with the same event id, in
+-- the same transaction time, and the same work gets another label.
+SAVEPOINT first_try;
+SELECT pg_temp.set('vesna', 'z1', true) AS first_set \gset
+SELECT label AS first_label, event_id AS first_event FROM collaboration.anonymous_work_label WHERE document_id = 'doc-a' \gset
+ROLLBACK TO SAVEPOINT first_try;
+SELECT setval(pg_get_serial_sequence('collaboration.anonymous_grading_event', 'id'), :first_event, false) AS reset_event \gset
 SELECT is(pg_temp.set('vesna', 'z1', true), 'true', 'Vesna turns Z1 on');
 SELECT is((SELECT string_agg(document_id, ',') FROM collaboration.anonymous_work_label), 'doc-a', 'the work that exists has a label');
+SELECT is((SELECT event_id::text FROM collaboration.anonymous_work_label), :'first_event', 'the repeated event has the same id');
+SELECT isnt((SELECT label::text FROM collaboration.anonymous_work_label), :'first_label', 'and gives the same work another label');
 SELECT pg_temp.begin_work('dora', 'z1', 'doc-dora');
 INSERT INTO label SELECT 'z1-' || d, pg_temp.shown('vesna', 'z1', d) FROM (VALUES ('doc-a'), ('doc-dora')) AS t(d);
 SELECT matches(val, '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$', name || ' has the form of a uuid')
@@ -110,6 +119,9 @@ SELECT is(pg_temp.ask('vesna', format('SELECT count(*)::text FROM collaboration.
   pg_temp.id('z1'))), '0', 'no works, no rows');
 SELECT is(pg_temp.shown('vesna', 'z1', d), 'ZD500: anonymous work label missing', d || ' is no work of Z1: an error, never the id')
   FROM (VALUES ('doc-z2'), ('doc-b'), ('doc-unknown')) AS t(d);
+SELECT is(pg_temp.ask('vesna', format('SELECT count(*)::text FROM collaboration.anonymous_work_shown_ids(%L::uuid, %L)',
+  pg_temp.id('z1'), works)), 'ZD500: anonymous work label missing', 'one work without a label fails the whole list ' || works)
+  FROM (VALUES ('{doc-a,doc-z2}'), ('{doc-z2,doc-a}'), ('{doc-a,doc-dora,doc-unknown}')) AS t(works);
 
 -- 4. Off and on again: new labels, and one from before finds nothing, neither while off nor
 -- afterwards. Turning on what is already on changes nothing.

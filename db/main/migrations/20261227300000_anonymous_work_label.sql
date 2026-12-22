@@ -11,6 +11,10 @@
 --                                            label while the names are hidden from the caller,
 --                                            otherwise the id itself. Only for ids the server read
 --                                            itself, never for one that came with a request.
+--                                            It takes no lock: call it only in the statement that
+--                                            reads the id and the name, or under the shared lock of
+--                                            the assignment. Otherwise anonymous grading may be
+--                                            turned on in between, and a name read before gets a label.
 --   collaboration.anonymous_work_of_label    the way back. While hidden only the label of the
 --                                            latest enabled event finds its work; after the reveal
 --                                            every label does; after anonymous grading was turned
