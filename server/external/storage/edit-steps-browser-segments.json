@@ -1,0 +1,3198 @@
+{
+  "about": "Segments written by the editor capture of ductura/Institution_front_web_chrome (packages/editor-core, EvidenceRecorder) at 43a6b4433d9d. Invented text only.",
+  "recordings": [
+    {
+      "name": "insert image",
+      "schemaVersion": 4,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 5,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+        "finalDocumentHash": "82c20d7326a20d48b44e552e6546065e9a5a75a0ca43e3ec1bd32c88ac868daf",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi drugi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+            "afterDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 11,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    { "attrs": { "nodeId": null, "variantGroup": null }, "type": "paragraph" }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 11
+              },
+              {
+                "from": 12,
+                "slice": {
+                  "content": [
+                    {
+                      "align": "center",
+                      "landscape": false,
+                      "nodeId": null,
+                      "title": "Ogledna slika",
+                      "type": "image",
+                      "widthPercent": 100
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 12
+              },
+              {
+                "attr": "nodeId",
+                "pos": 12,
+                "stepType": "attr",
+                "value": "2c4616a9-f8a9-4de8-be6a-ab21eb6a4d2a"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 13,
+                "stepType": "attr",
+                "value": "930c7b30-8161-4d02-97a4-dc5f79141e8f"
+              }
+            ],
+            "beforeDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "afterDocumentHash": "d1277ea949469d95c711d760098f04c6950ee18a09a78bf38697e3704d533ea3",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 12,
+                "removedSha256": "fc5a5430e755db8ad2d3a499d575ff77633c75702554e4b3deb8f1a4b1a13eb3",
+                "stepType": "replace",
+                "to": 15
+              }
+            ],
+            "beforeDocumentHash": "d1277ea949469d95c711d760098f04c6950ee18a09a78bf38697e3704d533ea3",
+            "afterDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 11,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    {
+                      "align": "center",
+                      "landscape": false,
+                      "nodeId": null,
+                      "title": "Ogledna slika",
+                      "type": "image",
+                      "widthPercent": 100
+                    },
+                    { "attrs": { "nodeId": null, "variantGroup": null }, "type": "paragraph" }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "to": 11
+              },
+              {
+                "attr": "nodeId",
+                "pos": 12,
+                "stepType": "attr",
+                "value": "2c4616a9-f8a9-4de8-be6a-ab21eb6a4d2a"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 13,
+                "stepType": "attr",
+                "value": "930c7b30-8161-4d02-97a4-dc5f79141e8f"
+              }
+            ],
+            "beforeDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "afterDocumentHash": "d1277ea949469d95c711d760098f04c6950ee18a09a78bf38697e3704d533ea3",
+            "source": "editor"
+          },
+          {
+            "sequence": 5,
+            "steps": [
+              {
+                "from": 14,
+                "slice": { "content": [{ "text": "Dalje", "type": "text" }] },
+                "stepType": "replace",
+                "to": 14
+              }
+            ],
+            "beforeDocumentHash": "d1277ea949469d95c711d760098f04c6950ee18a09a78bf38697e3704d533ea3",
+            "afterDocumentHash": "82c20d7326a20d48b44e552e6546065e9a5a75a0ca43e3ec1bd32c88ac868daf",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v4"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi drugi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          {
+            "align": "center",
+            "id": "2c4616a9-f8a9-4de8-be6a-ab21eb6a4d2a",
+            "landscape": false,
+            "title": "Ogledna slika",
+            "type": "image",
+            "widthPercent": 100
+          },
+          {
+            "children": [{ "marks": [], "text": "Dalje", "type": "text" }],
+            "id": "930c7b30-8161-4d02-97a4-dc5f79141e8f",
+            "type": "paragraph"
+          }
+        ],
+        "schemaVersion": 4,
+        "sources": []
+      }
+    },
+    {
+      "name": "insert table",
+      "schemaVersion": 4,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 5,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+        "finalDocumentHash": "c78d818146e4cd17640f9cd8433b02c927b186047e29abb7157bac3891868c92",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi drugi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+            "afterDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 11,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    { "attrs": { "nodeId": null, "variantGroup": null }, "type": "paragraph" }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 11
+              },
+              {
+                "from": 12,
+                "slice": {
+                  "content": [
+                    {
+                      "header": true,
+                      "landscape": false,
+                      "nodeId": null,
+                      "rows": [
+                        ["a", "b"],
+                        ["c", ""]
+                      ],
+                      "stripes": false,
+                      "type": "table"
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 12
+              },
+              {
+                "attr": "nodeId",
+                "pos": 12,
+                "stepType": "attr",
+                "value": "0e4a3e54-9a34-410e-bfb9-bb12b922ec6c"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 13,
+                "stepType": "attr",
+                "value": "8f808990-39a7-4eb6-a302-d200a33598b8"
+              }
+            ],
+            "beforeDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "afterDocumentHash": "b2c69d657031d5dbc720b412ec6a615acc56b29aac1e21d34b969ac6a642b574",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 12,
+                "removedSha256": "45c1bd8ddc39d50c7fcde98adbe9f125d086c70056becaba50de1f924f8079f4",
+                "stepType": "replace",
+                "to": 15
+              }
+            ],
+            "beforeDocumentHash": "b2c69d657031d5dbc720b412ec6a615acc56b29aac1e21d34b969ac6a642b574",
+            "afterDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 11,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    {
+                      "header": true,
+                      "landscape": false,
+                      "nodeId": null,
+                      "rows": [
+                        ["a", "b"],
+                        ["c", ""]
+                      ],
+                      "stripes": false,
+                      "type": "table"
+                    },
+                    { "attrs": { "nodeId": null, "variantGroup": null }, "type": "paragraph" }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "to": 11
+              },
+              {
+                "attr": "nodeId",
+                "pos": 12,
+                "stepType": "attr",
+                "value": "0e4a3e54-9a34-410e-bfb9-bb12b922ec6c"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 13,
+                "stepType": "attr",
+                "value": "8f808990-39a7-4eb6-a302-d200a33598b8"
+              }
+            ],
+            "beforeDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "afterDocumentHash": "b2c69d657031d5dbc720b412ec6a615acc56b29aac1e21d34b969ac6a642b574",
+            "source": "editor"
+          },
+          {
+            "sequence": 5,
+            "steps": [
+              {
+                "from": 14,
+                "slice": { "content": [{ "text": "Dalje", "type": "text" }] },
+                "stepType": "replace",
+                "to": 14
+              }
+            ],
+            "beforeDocumentHash": "b2c69d657031d5dbc720b412ec6a615acc56b29aac1e21d34b969ac6a642b574",
+            "afterDocumentHash": "c78d818146e4cd17640f9cd8433b02c927b186047e29abb7157bac3891868c92",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v4"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi drugi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          {
+            "header": true,
+            "id": "0e4a3e54-9a34-410e-bfb9-bb12b922ec6c",
+            "landscape": false,
+            "rows": [
+              ["a", "b"],
+              ["c", ""]
+            ],
+            "stripes": false,
+            "type": "table"
+          },
+          {
+            "children": [{ "marks": [], "text": "Dalje", "type": "text" }],
+            "id": "8f808990-39a7-4eb6-a302-d200a33598b8",
+            "type": "paragraph"
+          }
+        ],
+        "schemaVersion": 4,
+        "sources": []
+      }
+    },
+    {
+      "name": "insert pageBreak",
+      "schemaVersion": 4,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 5,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+        "finalDocumentHash": "1494bb0fafb275de6531b59e7e0fa7fdac9cae95180e98027cf581655618c8b5",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi drugi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+            "afterDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 11,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    { "attrs": { "nodeId": null, "variantGroup": null }, "type": "paragraph" }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 11
+              },
+              {
+                "from": 12,
+                "slice": { "content": [{ "nodeId": null, "type": "pageBreak" }] },
+                "stepType": "replace",
+                "to": 12
+              },
+              {
+                "attr": "nodeId",
+                "pos": 12,
+                "stepType": "attr",
+                "value": "a42fca17-e1c8-42f1-9363-df344f456341"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 13,
+                "stepType": "attr",
+                "value": "1c64af56-b71d-402d-a3c7-615d7e617ca0"
+              }
+            ],
+            "beforeDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "afterDocumentHash": "d9467ba39fcc00fffad42941a72d323799a033d8eafbfe029571a016cf85ee88",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 12,
+                "removedSha256": "7edc203a6750e0c29c467d812a6b76233748facf951539aace1e4ccbf27d1f71",
+                "stepType": "replace",
+                "to": 15
+              }
+            ],
+            "beforeDocumentHash": "d9467ba39fcc00fffad42941a72d323799a033d8eafbfe029571a016cf85ee88",
+            "afterDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 11,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    { "nodeId": null, "type": "pageBreak" },
+                    { "attrs": { "nodeId": null, "variantGroup": null }, "type": "paragraph" }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "to": 11
+              },
+              {
+                "attr": "nodeId",
+                "pos": 12,
+                "stepType": "attr",
+                "value": "a42fca17-e1c8-42f1-9363-df344f456341"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 13,
+                "stepType": "attr",
+                "value": "1c64af56-b71d-402d-a3c7-615d7e617ca0"
+              }
+            ],
+            "beforeDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "afterDocumentHash": "d9467ba39fcc00fffad42941a72d323799a033d8eafbfe029571a016cf85ee88",
+            "source": "editor"
+          },
+          {
+            "sequence": 5,
+            "steps": [
+              {
+                "from": 14,
+                "slice": { "content": [{ "text": "Dalje", "type": "text" }] },
+                "stepType": "replace",
+                "to": 14
+              }
+            ],
+            "beforeDocumentHash": "d9467ba39fcc00fffad42941a72d323799a033d8eafbfe029571a016cf85ee88",
+            "afterDocumentHash": "1494bb0fafb275de6531b59e7e0fa7fdac9cae95180e98027cf581655618c8b5",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v4"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi drugi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          { "id": "a42fca17-e1c8-42f1-9363-df344f456341", "type": "pageBreak" },
+          {
+            "children": [{ "marks": [], "text": "Dalje", "type": "text" }],
+            "id": "1c64af56-b71d-402d-a3c7-615d7e617ca0",
+            "type": "paragraph"
+          }
+        ],
+        "schemaVersion": 4,
+        "sources": []
+      }
+    },
+    {
+      "name": "insert formula",
+      "schemaVersion": 4,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 5,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+        "finalDocumentHash": "c36bdd79360664bea974f0f6cf1a1f1d61663202aad7b0926f945a16a5757504",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi drugi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+            "afterDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 11,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    { "attrs": { "nodeId": null, "variantGroup": null }, "type": "paragraph" }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 11
+              },
+              {
+                "from": 12,
+                "slice": { "content": [{ "nodeId": null, "tex": "x^{2}", "type": "formula" }] },
+                "stepType": "replace",
+                "to": 12
+              },
+              {
+                "attr": "nodeId",
+                "pos": 12,
+                "stepType": "attr",
+                "value": "500fa1c9-7331-4eb9-8011-3563ad8d5b37"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 13,
+                "stepType": "attr",
+                "value": "cc54497e-37de-4d36-b3a2-ab7ce416e291"
+              }
+            ],
+            "beforeDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "afterDocumentHash": "4ec3c132f1b95e08b66e020da7352da3e54c93abbe918e583751d235584c4074",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 12,
+                "removedSha256": "ab69ead82a7d9218f0565581e8c9e050d041846c9acbf4d4458250bafce50660",
+                "stepType": "replace",
+                "to": 15
+              }
+            ],
+            "beforeDocumentHash": "4ec3c132f1b95e08b66e020da7352da3e54c93abbe918e583751d235584c4074",
+            "afterDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 11,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    { "nodeId": null, "tex": "x^{2}", "type": "formula" },
+                    { "attrs": { "nodeId": null, "variantGroup": null }, "type": "paragraph" }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "to": 11
+              },
+              {
+                "attr": "nodeId",
+                "pos": 12,
+                "stepType": "attr",
+                "value": "500fa1c9-7331-4eb9-8011-3563ad8d5b37"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 13,
+                "stepType": "attr",
+                "value": "cc54497e-37de-4d36-b3a2-ab7ce416e291"
+              }
+            ],
+            "beforeDocumentHash": "a6a72a88d69aa0bfb8e552dc70f1ed7640fb68331192ad8df7a0aa9f1dba6fdd",
+            "afterDocumentHash": "4ec3c132f1b95e08b66e020da7352da3e54c93abbe918e583751d235584c4074",
+            "source": "editor"
+          },
+          {
+            "sequence": 5,
+            "steps": [
+              {
+                "from": 14,
+                "slice": { "content": [{ "text": "Dalje", "type": "text" }] },
+                "stepType": "replace",
+                "to": 14
+              }
+            ],
+            "beforeDocumentHash": "4ec3c132f1b95e08b66e020da7352da3e54c93abbe918e583751d235584c4074",
+            "afterDocumentHash": "c36bdd79360664bea974f0f6cf1a1f1d61663202aad7b0926f945a16a5757504",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v4"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi drugi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          { "id": "500fa1c9-7331-4eb9-8011-3563ad8d5b37", "tex": "x^{2}", "type": "formula" },
+          {
+            "children": [{ "marks": [], "text": "Dalje", "type": "text" }],
+            "id": "cc54497e-37de-4d36-b3a2-ab7ce416e291",
+            "type": "paragraph"
+          }
+        ],
+        "schemaVersion": 4,
+        "sources": []
+      }
+    },
+    {
+      "name": "change image",
+      "schemaVersion": 4,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 4,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+        "finalDocumentHash": "65deb6ac888b306dfde8e09279f7caabc8df2e6fb75f8031f83643a7142950b9",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+            "afterDocumentHash": "75e65b0d4afda676f6a7208cc65ea75fd1f2ab18b8f47cd6612f82a42b0d237a",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 5,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    { "attrs": { "nodeId": null, "variantGroup": null }, "type": "paragraph" }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 5
+              },
+              {
+                "from": 6,
+                "slice": {
+                  "content": [
+                    {
+                      "align": "center",
+                      "landscape": false,
+                      "nodeId": null,
+                      "title": "Ogledna slika",
+                      "type": "image",
+                      "widthPercent": 100
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 6
+              },
+              {
+                "attr": "nodeId",
+                "pos": 6,
+                "stepType": "attr",
+                "value": "a7f5aca9-fb77-4f63-b5a5-098c1e46124d"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 7,
+                "stepType": "attr",
+                "value": "56ecf1bc-80c9-4d12-a58d-ea31876c29fc"
+              }
+            ],
+            "beforeDocumentHash": "75e65b0d4afda676f6a7208cc65ea75fd1f2ab18b8f47cd6612f82a42b0d237a",
+            "afterDocumentHash": "65deb6ac888b306dfde8e09279f7caabc8df2e6fb75f8031f83643a7142950b9",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 6,
+                "removedSha256": "5a9797ca9851cfa923d7734fb48aace5d0717a733a288abf3724d210edd5a2b3",
+                "slice": {
+                  "content": [
+                    {
+                      "align": "center",
+                      "landscape": false,
+                      "nodeId": "a7f5aca9-fb77-4f63-b5a5-098c1e46124d",
+                      "title": "Nova slika",
+                      "type": "image",
+                      "widthPercent": 50
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 7
+              }
+            ],
+            "beforeDocumentHash": "65deb6ac888b306dfde8e09279f7caabc8df2e6fb75f8031f83643a7142950b9",
+            "afterDocumentHash": "b6e979d1a96676aafcd7c36b9a6bc5fe29645fb10733e4470dab1522b25ec414",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 6,
+                "removedSha256": "3761348812c77d1beb72f58f4bb269237e18e15d0ee77101e67ae207dcb18211",
+                "slice": {
+                  "content": [
+                    {
+                      "align": "center",
+                      "landscape": false,
+                      "nodeId": "a7f5aca9-fb77-4f63-b5a5-098c1e46124d",
+                      "title": "Ogledna slika",
+                      "type": "image",
+                      "widthPercent": 100
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 7
+              }
+            ],
+            "beforeDocumentHash": "b6e979d1a96676aafcd7c36b9a6bc5fe29645fb10733e4470dab1522b25ec414",
+            "afterDocumentHash": "65deb6ac888b306dfde8e09279f7caabc8df2e6fb75f8031f83643a7142950b9",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v4"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          {
+            "align": "center",
+            "id": "a7f5aca9-fb77-4f63-b5a5-098c1e46124d",
+            "landscape": false,
+            "title": "Ogledna slika",
+            "type": "image",
+            "widthPercent": 100
+          },
+          { "children": [], "id": "56ecf1bc-80c9-4d12-a58d-ea31876c29fc", "type": "paragraph" }
+        ],
+        "schemaVersion": 4,
+        "sources": []
+      }
+    },
+    {
+      "name": "change table",
+      "schemaVersion": 4,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 4,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+        "finalDocumentHash": "7dac796c01f8eb264903d06b6e7a17b6b32e1a9806b7f207497eba50ea2fc801",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+            "afterDocumentHash": "75e65b0d4afda676f6a7208cc65ea75fd1f2ab18b8f47cd6612f82a42b0d237a",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 5,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    { "attrs": { "nodeId": null, "variantGroup": null }, "type": "paragraph" }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 5
+              },
+              {
+                "from": 6,
+                "slice": {
+                  "content": [
+                    {
+                      "header": true,
+                      "landscape": false,
+                      "nodeId": null,
+                      "rows": [
+                        ["a", "b"],
+                        ["c", ""]
+                      ],
+                      "stripes": false,
+                      "type": "table"
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 6
+              },
+              {
+                "attr": "nodeId",
+                "pos": 6,
+                "stepType": "attr",
+                "value": "addeb1be-b72c-40d5-922a-279db9556531"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 7,
+                "stepType": "attr",
+                "value": "9c2541b2-cb9d-49e7-b72e-cd7d14ce5cb0"
+              }
+            ],
+            "beforeDocumentHash": "75e65b0d4afda676f6a7208cc65ea75fd1f2ab18b8f47cd6612f82a42b0d237a",
+            "afterDocumentHash": "7dac796c01f8eb264903d06b6e7a17b6b32e1a9806b7f207497eba50ea2fc801",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 6,
+                "removedSha256": "b1e8e5897b173797d29ed56b4cc5cf12206e3272acddfa349e18a23d45ba3fb9",
+                "slice": {
+                  "content": [
+                    {
+                      "header": true,
+                      "landscape": false,
+                      "nodeId": "addeb1be-b72c-40d5-922a-279db9556531",
+                      "rows": [["x"]],
+                      "stripes": false,
+                      "title": "Popis",
+                      "type": "table"
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 7
+              }
+            ],
+            "beforeDocumentHash": "7dac796c01f8eb264903d06b6e7a17b6b32e1a9806b7f207497eba50ea2fc801",
+            "afterDocumentHash": "1c6748df13df0ab9f399221a8072df338769fcd6eaf1360e0bcf3ccf112f6861",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 6,
+                "removedSha256": "cacc57fd6c36ddccfb2297916b5da358217b1df65cbf616c4769c1edf3e0e24b",
+                "slice": {
+                  "content": [
+                    {
+                      "header": true,
+                      "landscape": false,
+                      "nodeId": "addeb1be-b72c-40d5-922a-279db9556531",
+                      "rows": [
+                        ["a", "b"],
+                        ["c", ""]
+                      ],
+                      "stripes": false,
+                      "type": "table"
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 7
+              }
+            ],
+            "beforeDocumentHash": "1c6748df13df0ab9f399221a8072df338769fcd6eaf1360e0bcf3ccf112f6861",
+            "afterDocumentHash": "7dac796c01f8eb264903d06b6e7a17b6b32e1a9806b7f207497eba50ea2fc801",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v4"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          {
+            "header": true,
+            "id": "addeb1be-b72c-40d5-922a-279db9556531",
+            "landscape": false,
+            "rows": [
+              ["a", "b"],
+              ["c", ""]
+            ],
+            "stripes": false,
+            "type": "table"
+          },
+          { "children": [], "id": "9c2541b2-cb9d-49e7-b72e-cd7d14ce5cb0", "type": "paragraph" }
+        ],
+        "schemaVersion": 4,
+        "sources": []
+      }
+    },
+    {
+      "name": "change formula",
+      "schemaVersion": 4,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 4,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+        "finalDocumentHash": "4a92274e9400dddc87714b6871bf4872ad70dcf96b8c71f59e19ed8419275c4e",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+            "afterDocumentHash": "75e65b0d4afda676f6a7208cc65ea75fd1f2ab18b8f47cd6612f82a42b0d237a",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 5,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    { "attrs": { "nodeId": null, "variantGroup": null }, "type": "paragraph" }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 5
+              },
+              {
+                "from": 6,
+                "slice": { "content": [{ "nodeId": null, "tex": "x^{2}", "type": "formula" }] },
+                "stepType": "replace",
+                "to": 6
+              },
+              {
+                "attr": "nodeId",
+                "pos": 6,
+                "stepType": "attr",
+                "value": "ef792a60-bd32-4837-9830-1f88d9f59800"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 7,
+                "stepType": "attr",
+                "value": "9d7e41f2-4245-462d-ae25-73043b6ac351"
+              }
+            ],
+            "beforeDocumentHash": "75e65b0d4afda676f6a7208cc65ea75fd1f2ab18b8f47cd6612f82a42b0d237a",
+            "afterDocumentHash": "4a92274e9400dddc87714b6871bf4872ad70dcf96b8c71f59e19ed8419275c4e",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 6,
+                "removedSha256": "f11fb51fe0b9d2edb81b3b029f704e9ebd96677ad84cc6eb2455f765b2a3830e",
+                "slice": {
+                  "content": [
+                    {
+                      "nodeId": "ef792a60-bd32-4837-9830-1f88d9f59800",
+                      "tex": "y",
+                      "type": "formula"
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 7
+              }
+            ],
+            "beforeDocumentHash": "4a92274e9400dddc87714b6871bf4872ad70dcf96b8c71f59e19ed8419275c4e",
+            "afterDocumentHash": "6aa2ff563d9024102a0f4017b8b661035abf007b3dfa951bd0da785b91c22c3b",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 6,
+                "removedSha256": "97a25bd3e6c60902077e30fe11e9bfe7ef74c8ed5587f2498ac2c1b9a7b00c77",
+                "slice": {
+                  "content": [
+                    {
+                      "nodeId": "ef792a60-bd32-4837-9830-1f88d9f59800",
+                      "tex": "x^{2}",
+                      "type": "formula"
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 7
+              }
+            ],
+            "beforeDocumentHash": "6aa2ff563d9024102a0f4017b8b661035abf007b3dfa951bd0da785b91c22c3b",
+            "afterDocumentHash": "4a92274e9400dddc87714b6871bf4872ad70dcf96b8c71f59e19ed8419275c4e",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v4"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          { "id": "ef792a60-bd32-4837-9830-1f88d9f59800", "tex": "x^{2}", "type": "formula" },
+          { "children": [], "id": "9d7e41f2-4245-462d-ae25-73043b6ac351", "type": "paragraph" }
+        ],
+        "schemaVersion": 4,
+        "sources": []
+      }
+    },
+    {
+      "name": "delete box",
+      "schemaVersion": 4,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 5,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+        "finalDocumentHash": "75e65b0d4afda676f6a7208cc65ea75fd1f2ab18b8f47cd6612f82a42b0d237a",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+            "afterDocumentHash": "75e65b0d4afda676f6a7208cc65ea75fd1f2ab18b8f47cd6612f82a42b0d237a",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 5,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    { "attrs": { "nodeId": null, "variantGroup": null }, "type": "paragraph" }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 5
+              },
+              {
+                "attr": "nodeId",
+                "pos": 6,
+                "stepType": "attr",
+                "value": "c9101ed0-19bd-4da7-8192-58d3dc788d48"
+              }
+            ],
+            "beforeDocumentHash": "75e65b0d4afda676f6a7208cc65ea75fd1f2ab18b8f47cd6612f82a42b0d237a",
+            "afterDocumentHash": "7c21286579d8d7a9998cee305a466f7c0a762b580e4cec332808296e1aa2dbde",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 7,
+                "slice": { "content": [{ "text": "U okviru", "type": "text" }] },
+                "stepType": "replace",
+                "to": 7
+              }
+            ],
+            "beforeDocumentHash": "7c21286579d8d7a9998cee305a466f7c0a762b580e4cec332808296e1aa2dbde",
+            "afterDocumentHash": "7bd09355462a967d9cf6c4b3d64d4fa40b3f7ad10413a154059573cc0d0cb0ce",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 6,
+                "gapFrom": 6,
+                "gapTo": 16,
+                "insert": 1,
+                "slice": {
+                  "content": [{ "attrs": { "kind": "theorem", "nodeId": null }, "type": "box" }]
+                },
+                "stepType": "replaceAround",
+                "structure": true,
+                "to": 16
+              },
+              {
+                "attr": "nodeId",
+                "pos": 6,
+                "stepType": "attr",
+                "value": "84028b20-1967-47e8-becb-774003ed4151"
+              }
+            ],
+            "beforeDocumentHash": "7bd09355462a967d9cf6c4b3d64d4fa40b3f7ad10413a154059573cc0d0cb0ce",
+            "afterDocumentHash": "af1857b963ca2e903a5b5de1fee424ba5d710310a17280838ffa5c7eec311893",
+            "source": "editor"
+          },
+          {
+            "sequence": 5,
+            "steps": [
+              {
+                "from": 6,
+                "removedSha256": "dd10dc522439f3acd3f789765f86c3f49ea33dec5bf82870d7b4d107b5161745",
+                "stepType": "replace",
+                "to": 18
+              }
+            ],
+            "beforeDocumentHash": "af1857b963ca2e903a5b5de1fee424ba5d710310a17280838ffa5c7eec311893",
+            "afterDocumentHash": "75e65b0d4afda676f6a7208cc65ea75fd1f2ab18b8f47cd6612f82a42b0d237a",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v4"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          }
+        ],
+        "schemaVersion": 4,
+        "sources": []
+      }
+    },
+    {
+      "name": "undo delete box",
+      "schemaVersion": 4,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 6,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+        "finalDocumentHash": "d18a0338c1aa0819b32327724487cca217c3f074fc60142dee62b941482899be",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "52da86d9b1344b46cf3028d3cf891bbc78a70a860b4c4e481c792a77b66557d5",
+            "afterDocumentHash": "75e65b0d4afda676f6a7208cc65ea75fd1f2ab18b8f47cd6612f82a42b0d237a",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 5,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    { "attrs": { "nodeId": null, "variantGroup": null }, "type": "paragraph" }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 5
+              },
+              {
+                "attr": "nodeId",
+                "pos": 6,
+                "stepType": "attr",
+                "value": "3899d812-d221-4423-b458-ceecaf1095df"
+              }
+            ],
+            "beforeDocumentHash": "75e65b0d4afda676f6a7208cc65ea75fd1f2ab18b8f47cd6612f82a42b0d237a",
+            "afterDocumentHash": "d169744496091b614d7d891215899e7b0cea56e4dfb086f10eed714a8910f51b",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 7,
+                "slice": { "content": [{ "text": "U okviru", "type": "text" }] },
+                "stepType": "replace",
+                "to": 7
+              }
+            ],
+            "beforeDocumentHash": "d169744496091b614d7d891215899e7b0cea56e4dfb086f10eed714a8910f51b",
+            "afterDocumentHash": "eb2e522b7b6e6a266118aba568a8cbcd03042ef65c24a076653318d8da534159",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 6,
+                "gapFrom": 6,
+                "gapTo": 16,
+                "insert": 1,
+                "slice": {
+                  "content": [{ "attrs": { "kind": "theorem", "nodeId": null }, "type": "box" }]
+                },
+                "stepType": "replaceAround",
+                "structure": true,
+                "to": 16
+              },
+              {
+                "attr": "nodeId",
+                "pos": 6,
+                "stepType": "attr",
+                "value": "1450f7c3-278b-4ac0-984b-5fdcdbd8f2f7"
+              }
+            ],
+            "beforeDocumentHash": "eb2e522b7b6e6a266118aba568a8cbcd03042ef65c24a076653318d8da534159",
+            "afterDocumentHash": "d18a0338c1aa0819b32327724487cca217c3f074fc60142dee62b941482899be",
+            "source": "editor"
+          },
+          {
+            "sequence": 5,
+            "steps": [
+              {
+                "from": 6,
+                "removedSha256": "589366a642fe9de292b3165cd8435ea7ef536b20871d3fd18125d6798b5d2fe9",
+                "stepType": "replace",
+                "to": 18
+              }
+            ],
+            "beforeDocumentHash": "d18a0338c1aa0819b32327724487cca217c3f074fc60142dee62b941482899be",
+            "afterDocumentHash": "75e65b0d4afda676f6a7208cc65ea75fd1f2ab18b8f47cd6612f82a42b0d237a",
+            "source": "editor"
+          },
+          {
+            "sequence": 6,
+            "steps": [
+              {
+                "from": 6,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": { "kind": "theorem", "nodeId": null },
+                      "content": [
+                        {
+                          "attrs": {
+                            "nodeId": "3899d812-d221-4423-b458-ceecaf1095df",
+                            "variantGroup": null
+                          },
+                          "content": [{ "text": "U okviru", "type": "text" }],
+                          "type": "paragraph"
+                        }
+                      ],
+                      "type": "box"
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 6
+              },
+              {
+                "attr": "nodeId",
+                "pos": 6,
+                "stepType": "attr",
+                "value": "1450f7c3-278b-4ac0-984b-5fdcdbd8f2f7"
+              }
+            ],
+            "beforeDocumentHash": "75e65b0d4afda676f6a7208cc65ea75fd1f2ab18b8f47cd6612f82a42b0d237a",
+            "afterDocumentHash": "d18a0338c1aa0819b32327724487cca217c3f074fc60142dee62b941482899be",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v4"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          {
+            "children": [
+              {
+                "children": [{ "marks": [], "text": "U okviru", "type": "text" }],
+                "id": "3899d812-d221-4423-b458-ceecaf1095df",
+                "type": "paragraph"
+              }
+            ],
+            "id": "1450f7c3-278b-4ac0-984b-5fdcdbd8f2f7",
+            "kind": "theorem",
+            "type": "box"
+          }
+        ],
+        "schemaVersion": 4,
+        "sources": []
+      }
+    },
+    {
+      "name": "insert image",
+      "schemaVersion": 5,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 5,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+        "finalDocumentHash": "3ff1c46620e675ab23973218aaa2d84c79482dbd0597ff5abcbeba6faaad95c7",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi drugi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+            "afterDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 11,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": 0,
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    {
+                      "attrs": { "align": null, "indent": 0, "nodeId": null, "variantGroup": null },
+                      "type": "paragraph"
+                    }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 11
+              },
+              {
+                "from": 12,
+                "slice": {
+                  "content": [
+                    {
+                      "align": "center",
+                      "landscape": false,
+                      "nodeId": null,
+                      "title": "Ogledna slika",
+                      "type": "image",
+                      "widthPercent": 100
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 12
+              },
+              {
+                "attr": "nodeId",
+                "pos": 12,
+                "stepType": "attr",
+                "value": "d3d3dd8a-743f-43a9-946a-b5f1ed5d6927"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 13,
+                "stepType": "attr",
+                "value": "9e5055da-b5a2-4d4d-a3d5-cb232b21f89f"
+              }
+            ],
+            "beforeDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "afterDocumentHash": "1b385ceda5932003d8258e974417da15c61a71b1f3398f4087c83839ebe676e7",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 12,
+                "removedSha256": "537bfe65cc4c4a5839ee82a7577f108658b06b67b692618cfe0381211ff73bcd",
+                "stepType": "replace",
+                "to": 15
+              }
+            ],
+            "beforeDocumentHash": "1b385ceda5932003d8258e974417da15c61a71b1f3398f4087c83839ebe676e7",
+            "afterDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 11,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": 0,
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    {
+                      "align": "center",
+                      "landscape": false,
+                      "nodeId": null,
+                      "title": "Ogledna slika",
+                      "type": "image",
+                      "widthPercent": 100
+                    },
+                    {
+                      "attrs": { "align": null, "indent": 0, "nodeId": null, "variantGroup": null },
+                      "type": "paragraph"
+                    }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "to": 11
+              },
+              {
+                "attr": "nodeId",
+                "pos": 12,
+                "stepType": "attr",
+                "value": "d3d3dd8a-743f-43a9-946a-b5f1ed5d6927"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 13,
+                "stepType": "attr",
+                "value": "9e5055da-b5a2-4d4d-a3d5-cb232b21f89f"
+              }
+            ],
+            "beforeDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "afterDocumentHash": "1b385ceda5932003d8258e974417da15c61a71b1f3398f4087c83839ebe676e7",
+            "source": "editor"
+          },
+          {
+            "sequence": 5,
+            "steps": [
+              {
+                "from": 14,
+                "slice": { "content": [{ "text": "Dalje", "type": "text" }] },
+                "stepType": "replace",
+                "to": 14
+              }
+            ],
+            "beforeDocumentHash": "1b385ceda5932003d8258e974417da15c61a71b1f3398f4087c83839ebe676e7",
+            "afterDocumentHash": "3ff1c46620e675ab23973218aaa2d84c79482dbd0597ff5abcbeba6faaad95c7",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v5"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi drugi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          {
+            "align": "center",
+            "id": "d3d3dd8a-743f-43a9-946a-b5f1ed5d6927",
+            "landscape": false,
+            "title": "Ogledna slika",
+            "type": "image",
+            "widthPercent": 100
+          },
+          {
+            "children": [{ "marks": [], "text": "Dalje", "type": "text" }],
+            "id": "9e5055da-b5a2-4d4d-a3d5-cb232b21f89f",
+            "type": "paragraph"
+          }
+        ],
+        "schemaVersion": 5,
+        "sources": []
+      }
+    },
+    {
+      "name": "insert table",
+      "schemaVersion": 5,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 5,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+        "finalDocumentHash": "9a544041bffc5a74191a1c01129256980450555b1561dc8db51dd4e481d6cc08",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi drugi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+            "afterDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 11,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": 0,
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    {
+                      "attrs": { "align": null, "indent": 0, "nodeId": null, "variantGroup": null },
+                      "type": "paragraph"
+                    }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 11
+              },
+              {
+                "from": 12,
+                "slice": {
+                  "content": [
+                    {
+                      "header": true,
+                      "landscape": false,
+                      "nodeId": null,
+                      "rows": [
+                        ["a", "b"],
+                        ["c", ""]
+                      ],
+                      "stripes": false,
+                      "type": "table"
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 12
+              },
+              {
+                "attr": "nodeId",
+                "pos": 12,
+                "stepType": "attr",
+                "value": "24c640cf-a1bf-497f-9367-296ff3fd032e"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 13,
+                "stepType": "attr",
+                "value": "24850e7d-5bcc-4f46-b31a-3885c87f5209"
+              }
+            ],
+            "beforeDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "afterDocumentHash": "58ca5ac8a05ec678f96ff6e2c53b23249ef9495383c4c0ec5ca731c7d31f8fb1",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 12,
+                "removedSha256": "83ece7e9e27c0d576a90058c730776a5c780a4ecf5e839636f642a3c0354dc87",
+                "stepType": "replace",
+                "to": 15
+              }
+            ],
+            "beforeDocumentHash": "58ca5ac8a05ec678f96ff6e2c53b23249ef9495383c4c0ec5ca731c7d31f8fb1",
+            "afterDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 11,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": 0,
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    {
+                      "header": true,
+                      "landscape": false,
+                      "nodeId": null,
+                      "rows": [
+                        ["a", "b"],
+                        ["c", ""]
+                      ],
+                      "stripes": false,
+                      "type": "table"
+                    },
+                    {
+                      "attrs": { "align": null, "indent": 0, "nodeId": null, "variantGroup": null },
+                      "type": "paragraph"
+                    }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "to": 11
+              },
+              {
+                "attr": "nodeId",
+                "pos": 12,
+                "stepType": "attr",
+                "value": "24c640cf-a1bf-497f-9367-296ff3fd032e"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 13,
+                "stepType": "attr",
+                "value": "24850e7d-5bcc-4f46-b31a-3885c87f5209"
+              }
+            ],
+            "beforeDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "afterDocumentHash": "58ca5ac8a05ec678f96ff6e2c53b23249ef9495383c4c0ec5ca731c7d31f8fb1",
+            "source": "editor"
+          },
+          {
+            "sequence": 5,
+            "steps": [
+              {
+                "from": 14,
+                "slice": { "content": [{ "text": "Dalje", "type": "text" }] },
+                "stepType": "replace",
+                "to": 14
+              }
+            ],
+            "beforeDocumentHash": "58ca5ac8a05ec678f96ff6e2c53b23249ef9495383c4c0ec5ca731c7d31f8fb1",
+            "afterDocumentHash": "9a544041bffc5a74191a1c01129256980450555b1561dc8db51dd4e481d6cc08",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v5"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi drugi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          {
+            "header": true,
+            "id": "24c640cf-a1bf-497f-9367-296ff3fd032e",
+            "landscape": false,
+            "rows": [
+              ["a", "b"],
+              ["c", ""]
+            ],
+            "stripes": false,
+            "type": "table"
+          },
+          {
+            "children": [{ "marks": [], "text": "Dalje", "type": "text" }],
+            "id": "24850e7d-5bcc-4f46-b31a-3885c87f5209",
+            "type": "paragraph"
+          }
+        ],
+        "schemaVersion": 5,
+        "sources": []
+      }
+    },
+    {
+      "name": "insert pageBreak",
+      "schemaVersion": 5,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 5,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+        "finalDocumentHash": "170a90c0f7a5ad73a79eca61d9f449e5aee1eb345e4d8e447fca665d4e105079",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi drugi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+            "afterDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 11,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": 0,
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    {
+                      "attrs": { "align": null, "indent": 0, "nodeId": null, "variantGroup": null },
+                      "type": "paragraph"
+                    }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 11
+              },
+              {
+                "from": 12,
+                "slice": { "content": [{ "nodeId": null, "type": "pageBreak" }] },
+                "stepType": "replace",
+                "to": 12
+              },
+              {
+                "attr": "nodeId",
+                "pos": 12,
+                "stepType": "attr",
+                "value": "4a404c89-3a40-46a8-8c1e-4af53e3b81b1"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 13,
+                "stepType": "attr",
+                "value": "29b929e9-6d96-4353-9d28-8ce3f3a7ee02"
+              }
+            ],
+            "beforeDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "afterDocumentHash": "c43cb3321164df7897f262806c26b02118bde39327bca196f15fe1d35295eb16",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 12,
+                "removedSha256": "67d2111e9cb1ad454cdf931c918fa29733d1b41fd585767ad1e1ecd7e839a8ab",
+                "stepType": "replace",
+                "to": 15
+              }
+            ],
+            "beforeDocumentHash": "c43cb3321164df7897f262806c26b02118bde39327bca196f15fe1d35295eb16",
+            "afterDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 11,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": 0,
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    { "nodeId": null, "type": "pageBreak" },
+                    {
+                      "attrs": { "align": null, "indent": 0, "nodeId": null, "variantGroup": null },
+                      "type": "paragraph"
+                    }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "to": 11
+              },
+              {
+                "attr": "nodeId",
+                "pos": 12,
+                "stepType": "attr",
+                "value": "4a404c89-3a40-46a8-8c1e-4af53e3b81b1"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 13,
+                "stepType": "attr",
+                "value": "29b929e9-6d96-4353-9d28-8ce3f3a7ee02"
+              }
+            ],
+            "beforeDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "afterDocumentHash": "c43cb3321164df7897f262806c26b02118bde39327bca196f15fe1d35295eb16",
+            "source": "editor"
+          },
+          {
+            "sequence": 5,
+            "steps": [
+              {
+                "from": 14,
+                "slice": { "content": [{ "text": "Dalje", "type": "text" }] },
+                "stepType": "replace",
+                "to": 14
+              }
+            ],
+            "beforeDocumentHash": "c43cb3321164df7897f262806c26b02118bde39327bca196f15fe1d35295eb16",
+            "afterDocumentHash": "170a90c0f7a5ad73a79eca61d9f449e5aee1eb345e4d8e447fca665d4e105079",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v5"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi drugi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          { "id": "4a404c89-3a40-46a8-8c1e-4af53e3b81b1", "type": "pageBreak" },
+          {
+            "children": [{ "marks": [], "text": "Dalje", "type": "text" }],
+            "id": "29b929e9-6d96-4353-9d28-8ce3f3a7ee02",
+            "type": "paragraph"
+          }
+        ],
+        "schemaVersion": 5,
+        "sources": []
+      }
+    },
+    {
+      "name": "insert formula",
+      "schemaVersion": 5,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 5,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+        "finalDocumentHash": "18be05532e1440f37e88cbd67f47b77dee86612e8602b19228861c980197bb27",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi drugi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+            "afterDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 11,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": 0,
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    {
+                      "attrs": { "align": null, "indent": 0, "nodeId": null, "variantGroup": null },
+                      "type": "paragraph"
+                    }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 11
+              },
+              {
+                "from": 12,
+                "slice": { "content": [{ "nodeId": null, "tex": "x^{2}", "type": "formula" }] },
+                "stepType": "replace",
+                "to": 12
+              },
+              {
+                "attr": "nodeId",
+                "pos": 12,
+                "stepType": "attr",
+                "value": "060ce662-fc8e-4bf9-a054-d3124c4a09c8"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 13,
+                "stepType": "attr",
+                "value": "8217a0e2-c75b-400f-98b1-3ae41607356e"
+              }
+            ],
+            "beforeDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "afterDocumentHash": "8eb13c731abac166e209e279a78c5ae0dd626c97713a8e9f25ba67f434b805b5",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 12,
+                "removedSha256": "cdd27036d48abc38d4bea207da727eb8bad5675bea4ee9693721c5e0cb3bfa7b",
+                "stepType": "replace",
+                "to": 15
+              }
+            ],
+            "beforeDocumentHash": "8eb13c731abac166e209e279a78c5ae0dd626c97713a8e9f25ba67f434b805b5",
+            "afterDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 11,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": 0,
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    { "nodeId": null, "tex": "x^{2}", "type": "formula" },
+                    {
+                      "attrs": { "align": null, "indent": 0, "nodeId": null, "variantGroup": null },
+                      "type": "paragraph"
+                    }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "to": 11
+              },
+              {
+                "attr": "nodeId",
+                "pos": 12,
+                "stepType": "attr",
+                "value": "060ce662-fc8e-4bf9-a054-d3124c4a09c8"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 13,
+                "stepType": "attr",
+                "value": "8217a0e2-c75b-400f-98b1-3ae41607356e"
+              }
+            ],
+            "beforeDocumentHash": "8f2d1939b9cb4354728545a6e81cb8ec242af26c9830d403a0aa28ff1f00e26d",
+            "afterDocumentHash": "8eb13c731abac166e209e279a78c5ae0dd626c97713a8e9f25ba67f434b805b5",
+            "source": "editor"
+          },
+          {
+            "sequence": 5,
+            "steps": [
+              {
+                "from": 14,
+                "slice": { "content": [{ "text": "Dalje", "type": "text" }] },
+                "stepType": "replace",
+                "to": 14
+              }
+            ],
+            "beforeDocumentHash": "8eb13c731abac166e209e279a78c5ae0dd626c97713a8e9f25ba67f434b805b5",
+            "afterDocumentHash": "18be05532e1440f37e88cbd67f47b77dee86612e8602b19228861c980197bb27",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v5"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi drugi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          { "id": "060ce662-fc8e-4bf9-a054-d3124c4a09c8", "tex": "x^{2}", "type": "formula" },
+          {
+            "children": [{ "marks": [], "text": "Dalje", "type": "text" }],
+            "id": "8217a0e2-c75b-400f-98b1-3ae41607356e",
+            "type": "paragraph"
+          }
+        ],
+        "schemaVersion": 5,
+        "sources": []
+      }
+    },
+    {
+      "name": "change image",
+      "schemaVersion": 5,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 4,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+        "finalDocumentHash": "cdaeb54c5199207660c04339c66fd19c0100006c57124bf6a2ac5ab034a136a6",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+            "afterDocumentHash": "2dc4491298b12642aa60c7ce45f1b7fb62611adc206ca853836f49222fcd6a10",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 5,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": 0,
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    {
+                      "attrs": { "align": null, "indent": 0, "nodeId": null, "variantGroup": null },
+                      "type": "paragraph"
+                    }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 5
+              },
+              {
+                "from": 6,
+                "slice": {
+                  "content": [
+                    {
+                      "align": "center",
+                      "landscape": false,
+                      "nodeId": null,
+                      "title": "Ogledna slika",
+                      "type": "image",
+                      "widthPercent": 100
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 6
+              },
+              {
+                "attr": "nodeId",
+                "pos": 6,
+                "stepType": "attr",
+                "value": "48521519-a9cb-4fab-aa0b-60c86e84953d"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 7,
+                "stepType": "attr",
+                "value": "208bdcdd-c14f-4eef-bfc2-ce8b8db59ca4"
+              }
+            ],
+            "beforeDocumentHash": "2dc4491298b12642aa60c7ce45f1b7fb62611adc206ca853836f49222fcd6a10",
+            "afterDocumentHash": "cdaeb54c5199207660c04339c66fd19c0100006c57124bf6a2ac5ab034a136a6",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 6,
+                "removedSha256": "bf78ebbae78fd6e8b48fcdfa9d1b56a5efbd6bb4e46d30bb888a3b7deede6675",
+                "slice": {
+                  "content": [
+                    {
+                      "align": "center",
+                      "landscape": false,
+                      "nodeId": "48521519-a9cb-4fab-aa0b-60c86e84953d",
+                      "title": "Nova slika",
+                      "type": "image",
+                      "widthPercent": 50
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 7
+              }
+            ],
+            "beforeDocumentHash": "cdaeb54c5199207660c04339c66fd19c0100006c57124bf6a2ac5ab034a136a6",
+            "afterDocumentHash": "9dc046e5b49f56d8217101873db0614107a956e16ce742d18e0cfd64e83ebfd3",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 6,
+                "removedSha256": "4bbd8cf4a5cdeb7f964423ca5182b51022ae3e00e37e2b9dcf6667583de13181",
+                "slice": {
+                  "content": [
+                    {
+                      "align": "center",
+                      "landscape": false,
+                      "nodeId": "48521519-a9cb-4fab-aa0b-60c86e84953d",
+                      "title": "Ogledna slika",
+                      "type": "image",
+                      "widthPercent": 100
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 7
+              }
+            ],
+            "beforeDocumentHash": "9dc046e5b49f56d8217101873db0614107a956e16ce742d18e0cfd64e83ebfd3",
+            "afterDocumentHash": "cdaeb54c5199207660c04339c66fd19c0100006c57124bf6a2ac5ab034a136a6",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v5"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          {
+            "align": "center",
+            "id": "48521519-a9cb-4fab-aa0b-60c86e84953d",
+            "landscape": false,
+            "title": "Ogledna slika",
+            "type": "image",
+            "widthPercent": 100
+          },
+          { "children": [], "id": "208bdcdd-c14f-4eef-bfc2-ce8b8db59ca4", "type": "paragraph" }
+        ],
+        "schemaVersion": 5,
+        "sources": []
+      }
+    },
+    {
+      "name": "change table",
+      "schemaVersion": 5,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 4,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+        "finalDocumentHash": "76c61294bc44b24a441e82d56020be9da25e706c521cb04b1d128a9e9a0a7c11",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+            "afterDocumentHash": "2dc4491298b12642aa60c7ce45f1b7fb62611adc206ca853836f49222fcd6a10",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 5,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": 0,
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    {
+                      "attrs": { "align": null, "indent": 0, "nodeId": null, "variantGroup": null },
+                      "type": "paragraph"
+                    }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 5
+              },
+              {
+                "from": 6,
+                "slice": {
+                  "content": [
+                    {
+                      "header": true,
+                      "landscape": false,
+                      "nodeId": null,
+                      "rows": [
+                        ["a", "b"],
+                        ["c", ""]
+                      ],
+                      "stripes": false,
+                      "type": "table"
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 6
+              },
+              {
+                "attr": "nodeId",
+                "pos": 6,
+                "stepType": "attr",
+                "value": "9d03190d-990b-4311-bd06-f939bfda9dea"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 7,
+                "stepType": "attr",
+                "value": "3aff911c-24d2-4325-9ff4-2f52a74e750c"
+              }
+            ],
+            "beforeDocumentHash": "2dc4491298b12642aa60c7ce45f1b7fb62611adc206ca853836f49222fcd6a10",
+            "afterDocumentHash": "76c61294bc44b24a441e82d56020be9da25e706c521cb04b1d128a9e9a0a7c11",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 6,
+                "removedSha256": "590dd5b36ea3a8d5fa843161e890bc105108dd7c6b8b40c3e8bfcf247a728a11",
+                "slice": {
+                  "content": [
+                    {
+                      "header": true,
+                      "landscape": false,
+                      "nodeId": "9d03190d-990b-4311-bd06-f939bfda9dea",
+                      "rows": [["x"]],
+                      "stripes": false,
+                      "title": "Popis",
+                      "type": "table"
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 7
+              }
+            ],
+            "beforeDocumentHash": "76c61294bc44b24a441e82d56020be9da25e706c521cb04b1d128a9e9a0a7c11",
+            "afterDocumentHash": "240a6078f0c226e2a983d88689c645e977d2ff661fe131b186d4dcef04a9a403",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 6,
+                "removedSha256": "6d7b581bbf35d1784f460627deb1a5a2a1c8dd34ac256d8f0e7f9f3185c7f270",
+                "slice": {
+                  "content": [
+                    {
+                      "header": true,
+                      "landscape": false,
+                      "nodeId": "9d03190d-990b-4311-bd06-f939bfda9dea",
+                      "rows": [
+                        ["a", "b"],
+                        ["c", ""]
+                      ],
+                      "stripes": false,
+                      "type": "table"
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 7
+              }
+            ],
+            "beforeDocumentHash": "240a6078f0c226e2a983d88689c645e977d2ff661fe131b186d4dcef04a9a403",
+            "afterDocumentHash": "76c61294bc44b24a441e82d56020be9da25e706c521cb04b1d128a9e9a0a7c11",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v5"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          {
+            "header": true,
+            "id": "9d03190d-990b-4311-bd06-f939bfda9dea",
+            "landscape": false,
+            "rows": [
+              ["a", "b"],
+              ["c", ""]
+            ],
+            "stripes": false,
+            "type": "table"
+          },
+          { "children": [], "id": "3aff911c-24d2-4325-9ff4-2f52a74e750c", "type": "paragraph" }
+        ],
+        "schemaVersion": 5,
+        "sources": []
+      }
+    },
+    {
+      "name": "change formula",
+      "schemaVersion": 5,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 4,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+        "finalDocumentHash": "98aecc5061365fcf1854eab97620bd33b12fe5074e132556edb80151da98c05b",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+            "afterDocumentHash": "2dc4491298b12642aa60c7ce45f1b7fb62611adc206ca853836f49222fcd6a10",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 5,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": 0,
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    {
+                      "attrs": { "align": null, "indent": 0, "nodeId": null, "variantGroup": null },
+                      "type": "paragraph"
+                    }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 5
+              },
+              {
+                "from": 6,
+                "slice": { "content": [{ "nodeId": null, "tex": "x^{2}", "type": "formula" }] },
+                "stepType": "replace",
+                "to": 6
+              },
+              {
+                "attr": "nodeId",
+                "pos": 6,
+                "stepType": "attr",
+                "value": "59aae8a0-3441-482a-8f14-56b5c42c3f4a"
+              },
+              {
+                "attr": "nodeId",
+                "pos": 7,
+                "stepType": "attr",
+                "value": "70ebc5d5-e7a6-4260-ba02-a3edd3a85d6b"
+              }
+            ],
+            "beforeDocumentHash": "2dc4491298b12642aa60c7ce45f1b7fb62611adc206ca853836f49222fcd6a10",
+            "afterDocumentHash": "98aecc5061365fcf1854eab97620bd33b12fe5074e132556edb80151da98c05b",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 6,
+                "removedSha256": "479006ed17110bcab8358384df6a8b9455d17197b055eb183179a3b5c04b7881",
+                "slice": {
+                  "content": [
+                    {
+                      "nodeId": "59aae8a0-3441-482a-8f14-56b5c42c3f4a",
+                      "tex": "y",
+                      "type": "formula"
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 7
+              }
+            ],
+            "beforeDocumentHash": "98aecc5061365fcf1854eab97620bd33b12fe5074e132556edb80151da98c05b",
+            "afterDocumentHash": "64b287ff2eb41e55eb07279a58f29beaa3f35280d37f40fad3c0873a9e2b0ef5",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 6,
+                "removedSha256": "60f5a3bd35a2cddaa47a7a7a1eecf3695c8d5ac20d2fe228a046822c6056a04c",
+                "slice": {
+                  "content": [
+                    {
+                      "nodeId": "59aae8a0-3441-482a-8f14-56b5c42c3f4a",
+                      "tex": "x^{2}",
+                      "type": "formula"
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 7
+              }
+            ],
+            "beforeDocumentHash": "64b287ff2eb41e55eb07279a58f29beaa3f35280d37f40fad3c0873a9e2b0ef5",
+            "afterDocumentHash": "98aecc5061365fcf1854eab97620bd33b12fe5074e132556edb80151da98c05b",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v5"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          { "id": "59aae8a0-3441-482a-8f14-56b5c42c3f4a", "tex": "x^{2}", "type": "formula" },
+          { "children": [], "id": "70ebc5d5-e7a6-4260-ba02-a3edd3a85d6b", "type": "paragraph" }
+        ],
+        "schemaVersion": 5,
+        "sources": []
+      }
+    },
+    {
+      "name": "delete box",
+      "schemaVersion": 5,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 5,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+        "finalDocumentHash": "2dc4491298b12642aa60c7ce45f1b7fb62611adc206ca853836f49222fcd6a10",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+            "afterDocumentHash": "2dc4491298b12642aa60c7ce45f1b7fb62611adc206ca853836f49222fcd6a10",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 5,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": 0,
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    {
+                      "attrs": { "align": null, "indent": 0, "nodeId": null, "variantGroup": null },
+                      "type": "paragraph"
+                    }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 5
+              },
+              {
+                "attr": "nodeId",
+                "pos": 6,
+                "stepType": "attr",
+                "value": "5ede691f-ad2a-4555-b5f8-8c3f8e0f4dfb"
+              }
+            ],
+            "beforeDocumentHash": "2dc4491298b12642aa60c7ce45f1b7fb62611adc206ca853836f49222fcd6a10",
+            "afterDocumentHash": "1d30c01a465397c42bd955fa78da67790d481502813c438aba174847402d6e8d",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 7,
+                "slice": { "content": [{ "text": "U okviru", "type": "text" }] },
+                "stepType": "replace",
+                "to": 7
+              }
+            ],
+            "beforeDocumentHash": "1d30c01a465397c42bd955fa78da67790d481502813c438aba174847402d6e8d",
+            "afterDocumentHash": "1fd431aa88dbccafa9265287a87113869af5de189671bffed10428cabf93beeb",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 6,
+                "gapFrom": 6,
+                "gapTo": 16,
+                "insert": 1,
+                "slice": {
+                  "content": [{ "attrs": { "kind": "theorem", "nodeId": null }, "type": "box" }]
+                },
+                "stepType": "replaceAround",
+                "structure": true,
+                "to": 16
+              },
+              {
+                "attr": "nodeId",
+                "pos": 6,
+                "stepType": "attr",
+                "value": "7b3e0bc7-fefc-4bcf-a120-179f74028583"
+              }
+            ],
+            "beforeDocumentHash": "1fd431aa88dbccafa9265287a87113869af5de189671bffed10428cabf93beeb",
+            "afterDocumentHash": "ca7daf11a062f4bbbc7c532281d95b46546c9ca2a54a3a2389e14d51d739e68f",
+            "source": "editor"
+          },
+          {
+            "sequence": 5,
+            "steps": [
+              {
+                "from": 6,
+                "removedSha256": "5ddf101ce00a7719c1917b1531a6fe65123e9de77094ff94862b4debe97ce5da",
+                "stepType": "replace",
+                "to": 18
+              }
+            ],
+            "beforeDocumentHash": "ca7daf11a062f4bbbc7c532281d95b46546c9ca2a54a3a2389e14d51d739e68f",
+            "afterDocumentHash": "2dc4491298b12642aa60c7ce45f1b7fb62611adc206ca853836f49222fcd6a10",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v5"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          }
+        ],
+        "schemaVersion": 5,
+        "sources": []
+      }
+    },
+    {
+      "name": "undo delete box",
+      "schemaVersion": 5,
+      "segment": {
+        "evidenceSchema": "ductus-evidence-segment-v2",
+        "canonicalization": "RFC8785-JCS",
+        "hashAlgorithm": "sha256",
+        "documentId": "rad-izmisljeni",
+        "sessionId": "sesija-izmisljena",
+        "segmentId": "segment-izmisljeni",
+        "sequenceFrom": 1,
+        "sequenceTo": 6,
+        "observedStartedAt": "1970-01-01T00:00:00.000Z",
+        "observedEndedAt": "1970-01-01T00:00:00.000Z",
+        "initialDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+        "finalDocumentHash": "e42fc6805a70185b0547295e8d64924a538d18d72f89a63eae5ced1230476e3d",
+        "predecessorSegmentHash": null,
+        "events": [
+          {
+            "sequence": 1,
+            "steps": [
+              {
+                "from": 1,
+                "slice": { "content": [{ "text": "Prvi", "type": "text" }] },
+                "stepType": "replace",
+                "to": 1
+              }
+            ],
+            "beforeDocumentHash": "f13ed1c53be800bd11a7d111e386241e95aa31220a9b62d9a5d967899d360cba",
+            "afterDocumentHash": "2dc4491298b12642aa60c7ce45f1b7fb62611adc206ca853836f49222fcd6a10",
+            "source": "editor"
+          },
+          {
+            "sequence": 2,
+            "steps": [
+              {
+                "from": 5,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": {
+                        "align": null,
+                        "indent": 0,
+                        "nodeId": "00000000-0000-4000-8000-000000000000",
+                        "variantGroup": null
+                      },
+                      "type": "paragraph"
+                    },
+                    {
+                      "attrs": { "align": null, "indent": 0, "nodeId": null, "variantGroup": null },
+                      "type": "paragraph"
+                    }
+                  ],
+                  "openEnd": 1,
+                  "openStart": 1
+                },
+                "stepType": "replace",
+                "structure": true,
+                "to": 5
+              },
+              {
+                "attr": "nodeId",
+                "pos": 6,
+                "stepType": "attr",
+                "value": "4870739e-0669-4986-923c-1fa83f076855"
+              }
+            ],
+            "beforeDocumentHash": "2dc4491298b12642aa60c7ce45f1b7fb62611adc206ca853836f49222fcd6a10",
+            "afterDocumentHash": "f172b0b19b8e9c4dd58ee3064161cca78e682e7fbcd6a2ba62b8bc244094b3eb",
+            "source": "editor"
+          },
+          {
+            "sequence": 3,
+            "steps": [
+              {
+                "from": 7,
+                "slice": { "content": [{ "text": "U okviru", "type": "text" }] },
+                "stepType": "replace",
+                "to": 7
+              }
+            ],
+            "beforeDocumentHash": "f172b0b19b8e9c4dd58ee3064161cca78e682e7fbcd6a2ba62b8bc244094b3eb",
+            "afterDocumentHash": "0cff14f585f6a370392a7ff19e48ab455b1a28f6492ba88dbbd3d6606f8dc555",
+            "source": "editor"
+          },
+          {
+            "sequence": 4,
+            "steps": [
+              {
+                "from": 6,
+                "gapFrom": 6,
+                "gapTo": 16,
+                "insert": 1,
+                "slice": {
+                  "content": [{ "attrs": { "kind": "theorem", "nodeId": null }, "type": "box" }]
+                },
+                "stepType": "replaceAround",
+                "structure": true,
+                "to": 16
+              },
+              {
+                "attr": "nodeId",
+                "pos": 6,
+                "stepType": "attr",
+                "value": "fe883382-9eb7-451f-b49b-1eb19e485d03"
+              }
+            ],
+            "beforeDocumentHash": "0cff14f585f6a370392a7ff19e48ab455b1a28f6492ba88dbbd3d6606f8dc555",
+            "afterDocumentHash": "e42fc6805a70185b0547295e8d64924a538d18d72f89a63eae5ced1230476e3d",
+            "source": "editor"
+          },
+          {
+            "sequence": 5,
+            "steps": [
+              {
+                "from": 6,
+                "removedSha256": "6e86b926d486e84698a1cc8982545440e1f2fc2dc484c04cccaa8af4a05bb710",
+                "stepType": "replace",
+                "to": 18
+              }
+            ],
+            "beforeDocumentHash": "e42fc6805a70185b0547295e8d64924a538d18d72f89a63eae5ced1230476e3d",
+            "afterDocumentHash": "2dc4491298b12642aa60c7ce45f1b7fb62611adc206ca853836f49222fcd6a10",
+            "source": "editor"
+          },
+          {
+            "sequence": 6,
+            "steps": [
+              {
+                "from": 6,
+                "slice": {
+                  "content": [
+                    {
+                      "attrs": { "kind": "theorem", "nodeId": null },
+                      "content": [
+                        {
+                          "attrs": {
+                            "align": null,
+                            "indent": 0,
+                            "nodeId": "4870739e-0669-4986-923c-1fa83f076855",
+                            "variantGroup": null
+                          },
+                          "content": [{ "text": "U okviru", "type": "text" }],
+                          "type": "paragraph"
+                        }
+                      ],
+                      "type": "box"
+                    }
+                  ]
+                },
+                "stepType": "replace",
+                "to": 6
+              },
+              {
+                "attr": "nodeId",
+                "pos": 6,
+                "stepType": "attr",
+                "value": "fe883382-9eb7-451f-b49b-1eb19e485d03"
+              }
+            ],
+            "beforeDocumentHash": "2dc4491298b12642aa60c7ce45f1b7fb62611adc206ca853836f49222fcd6a10",
+            "afterDocumentHash": "e42fc6805a70185b0547295e8d64924a538d18d72f89a63eae5ced1230476e3d",
+            "source": "editor"
+          }
+        ],
+        "captureContext": {
+          "editorModel": "prosemirror",
+          "transactionFormat": "ductus-edit-steps-v5"
+        },
+        "evidenceProfileId": "profil-izmisljeni"
+      },
+      "document": {
+        "nodes": [
+          {
+            "children": [{ "marks": [], "text": "Prvi", "type": "text" }],
+            "id": "00000000-0000-4000-8000-000000000000",
+            "type": "paragraph"
+          },
+          {
+            "children": [
+              {
+                "children": [{ "marks": [], "text": "U okviru", "type": "text" }],
+                "id": "4870739e-0669-4986-923c-1fa83f076855",
+                "type": "paragraph"
+              }
+            ],
+            "id": "fe883382-9eb7-451f-b49b-1eb19e485d03",
+            "kind": "theorem",
+            "type": "box"
+          }
+        ],
+        "schemaVersion": 5,
+        "sources": []
+      }
+    }
+  ]
+}
