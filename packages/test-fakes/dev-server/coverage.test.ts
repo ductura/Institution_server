@@ -55,6 +55,7 @@ import { seedQualMaterial } from "./qualitative-materials-routes.ts";
 import { seedDeadlineRequest } from "./deadline-request-routes.ts";
 import { seedAssessmentObjection } from "./assessment-objection-routes.ts";
 import { seedSubstitution } from "./mentor-substitution-routes.ts";
+import { silentWav } from "./dictation-routes.ts";
 import { seedVoiceComment } from "./voice-comment-routes.ts";
 import { seedAssessmentPublication } from "./work-rubric-routes.ts";
 import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./testing.ts";
@@ -4891,6 +4892,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { text: "Poruka." },
     },
   },
+  // DIKTAT-GOVOR-SRV: a piece of silence of the student who owns the work.
+  "work.dictation.post": {
+    request: {
+      path: `/api/v1/works/${IDS.document}/dictation`,
+      as: "student",
+      headers: ORIGIN,
+      body: { audioBase64: silentWav(100).toString("base64") },
+    },
+  },
   // GLASOVNI-KOMENTAR-SRV: a teacher's spoken comment on a paragraph of a work.
   "work.voice-comments.get": {
     prepare: (state) => seedVoiceComment(state, IDS.document, IDS.teacher, VOICE_COMMENT_ID),
@@ -6282,9 +6292,31 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  "student.extension-requests-second.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/extension-requests-v2`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "student.extension-request.delete": {
+    prepare: (state) => seedDeadlineRequest(state, PENDING_REQUEST),
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/extension-requests/${PENDING_REQUEST.id}`,
+      as: "student",
+      method: "DELETE",
+    },
+  },
   "teacher.extension-requests.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/extension-requests`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "teacher.extension-requests-second.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/extension-requests-v2`,
       as: "nastavnik",
       method: "GET",
     },

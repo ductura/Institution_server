@@ -1761,6 +1761,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2051:issuecomment-7048423523",
   },
+  // DIKTAT-GOVOR-SRV (Ductus#2077): dictation into a work, recognised on our own servers; Ductus has no such route.
+  "app/api/works/[documentId]/dictation/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7930777982",
+  },
   // GLASOVNI-KOMENTAR-SRV (Ductus#2074, N-04): a teacher's spoken comment on a paragraph of a work; Ductus has no such route.
   "app/api/works/[documentId]/voice-comments/route.ts": {
     methods: ["GET", "POST"],
@@ -2559,6 +2564,20 @@ export const SERVER_SOURCES: Readonly<
   // STU-PRODUZENJE-ZAHTJEV (Ductus#2071): a student's request for a longer deadline with a reason of N-13; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/extension-requests/route.ts": {
     methods: ["GET", "POST"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
+  },
+  // ARH-E1b: both kinds with the kind; the published lists keep their shape.
+  "app/api/student/assignments/[assignmentId]/extension-requests-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
+  },
+  "app/api/teacher/assignments/[assignmentId]/extension-requests-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
+  },
+  // ARH-E1b: the student withdraws an own open request of either kind; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/extension-requests/[requestId]/route.ts": {
+    methods: ["DELETE"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7630360698",
   },
   "app/api/teacher/assignments/[assignmentId]/extension-requests/route.ts": {

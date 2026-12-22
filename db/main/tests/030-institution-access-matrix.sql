@@ -1282,6 +1282,12 @@ SELECT bag_eq(
     'student_deadline_extension_requests(p_assignment_id uuid) definer app',
     'deadline_extension_requests(p_assignment_id uuid) definer app',
     'decide_deadline_extension_request(p_assignment_id uuid, p_request_id uuid, p_decision text, p_reason_id text, p_response text) definer app',
+    -- ARH-E1b: the request of either kind with an optional key, and its withdrawal (344-deadline-extension-request.sql).
+    'request_deadline_extension(p_assignment_id uuid, p_kind text, p_reason_id text, p_note text, p_proposed_at timestamp with time zone, p_request_key uuid) definer app',
+    'withdraw_deadline_extension_request(p_assignment_id uuid, p_request_id uuid) definer app',
+    'student_deadline_extension_requests_v2(p_assignment_id uuid) definer app',
+    'deadline_extension_requests_v2(p_assignment_id uuid) definer app',
+    'decide_deadline_extension_request_v2(p_assignment_id uuid, p_request_id uuid, p_kind text, p_decision text, p_reason_id text, p_response text) definer app',
     -- NF-S-PRODULJ-OBAV: the notifications of a request and of its decision (365-notification-deadline-requests.sql).
     'notify_deadline_request() definer',
     'list_deadline_request_notifications(p_before uuid) definer app',
@@ -5822,6 +5828,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.request_deadline_extension(uuid,text,text,timestamp with time zone)'),
   ('institution.student_deadline_extension_requests(uuid)'), ('institution.deadline_extension_requests(uuid)'),
   ('institution.decide_deadline_extension_request(uuid,uuid,text,text,text)'),
+  ('institution.request_deadline_extension(uuid,text,text,text,timestamp with time zone,uuid)'),
+  ('institution.withdraw_deadline_extension_request(uuid,uuid)'),
+  ('institution.student_deadline_extension_requests_v2(uuid)'), ('institution.deadline_extension_requests_v2(uuid)'),
+  ('institution.decide_deadline_extension_request_v2(uuid,uuid,text,text,text,text)'),
   -- NF-ORIG-SEDMA-VRSTA: every actor and case is in 354-origin-unknown-input.sql.
   ('app.work_origin_composition_v2(text)'), ('app.origin_thresholds_read_v2()'),
   ('app.work_origin_threshold_status_v2(text)'),

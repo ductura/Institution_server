@@ -794,6 +794,7 @@ export {
   createWorkMessagesPostRoute,
   createWorkMessagesRoutesFor,
 } from "./work-messages/index.ts";
+export { createDictationRouteFor, dictationProblems } from "./dictation/index.ts";
 export {
   createVoiceCommentAudioGetRoute,
   createVoiceCommentDeleteRoute,
