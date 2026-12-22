@@ -120127,7 +120127,7 @@
               "institution"
             ],
             "kind": "enum",
-            "default": "institution",
+            "default": "courses_and_mentors",
             "values": [
               "institution",
               "courses_and_mentors",

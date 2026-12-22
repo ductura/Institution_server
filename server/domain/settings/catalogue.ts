@@ -108,7 +108,8 @@ export const SOUND_EVENTS = [
  * start a conversation with a person (messages.allow_from): the whole
  * institution, people of my courses and my mentor or mentee, or staff only.
  * The database applies it when a conversation starts
- * (institution.conversation_opening_allowed, migration 20261225310000), and
+ * (institution.conversation_opening_allowed, migration 20261227520000): the
+ * person's own value, else the institution's, else courses_and_mentors, and
  * no value closes the mandatory paths: a mentor and the own student, a teacher
  * and a student of the same course, and an official message of the
  * administrator or the registry office.
@@ -589,7 +590,8 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // POST-SRV-PORUKE-POSTAVKE (Daniel 12. 12. 2026., settings and sounds): the
   // personal keys of messages, inside what PORUKE-SRV allows. allow_from is
   // applied by the database when a conversation starts (see MESSAGE_ALLOW_FROM);
-  // its default keeps PORUKE-SRV as it was. notify is stored only until the
+  // its default is courses_and_mentors by the owner's decision O7 (ARH-SRV-10),
+  // and the SQL function repeats it. notify is stored only until the
   // message notification reads it: "bez" needs POST-SRV-PORUKE-UTISAJ (it
   // changes the writer of the message's notification) and "sazetak" the digest
   // of POST-SRV-SAZETAK. read_receipts is stored only: nothing shows another
@@ -598,7 +600,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     key: "messages.allow_from",
     levels: INSTITUTION_PRESET_LEVELS,
     kind: "enum",
-    default: "institution",
+    default: "courses_and_mentors",
     values: MESSAGE_ALLOW_FROM,
     group: "messages",
   }),
