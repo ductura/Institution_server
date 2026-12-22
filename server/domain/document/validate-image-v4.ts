@@ -1,18 +1,28 @@
 /**
  * The image and the cover of document v4 (docs/contracts/document-schema-v4.md
- * §5.2 and §7), for `validateDocumentV4`. Same rules as the table: nothing
- * is repaired, and a valid value is copied from known fields only.
+ * §5.2 and §7) and of v5, whose image adds `alt`, `wrap` and `chartSource`
+ * (document-schema-v5.md §2.4, §2.6 and §2.7), for `validateRichDocument`.
+ * Same rules as the table: nothing is repaired, and a valid value is copied
+ * from known fields only.
  */
 
 import { isPlainObject } from "../json/index.ts";
 import {
+  CHART_KINDS,
   COVER_FIELD_MAX,
+  DOCUMENT_SCHEMA_VERSION_V5,
   IMAGE_ALIGNS,
+  MAX_IMAGE_ALT_CODE_POINTS,
+  isCrossReferenceTarget,
   isSourceId,
+  type ChartKind,
+  type ChartSource,
   type DocumentCover,
   type ImageCrop,
   type ImageNode,
+  type ImageNodeV5,
   type NodeId,
+  type RichSchemaVersion,
 } from "./schema.ts";
 import { checkUnknownFields } from "./validate-sources.ts";
 import type { ValidationError } from "./validate.ts";
@@ -30,17 +40,23 @@ export const IMAGE_FIELDS = new Set([
   "title",
   "source",
 ]);
+export const IMAGE_FIELDS_V5 = new Set([...IMAGE_FIELDS, "alt", "wrap", "chartSource"]);
+const CHART_SOURCE_FIELDS = new Set(["kind", "tableId", "tableSha256"]);
 const COVER_FIELDS = new Set(Object.keys(COVER_FIELD_MAX));
 const CROP_SIDES = ["bottom", "left", "right", "top"] as const;
 const SHA256_HEX = /^[0-9a-f]{64}$/;
 
-/** §5.2: the attachment fields come together, a crop only with them. */
+/**
+ * §5.2: the attachment fields come together, a crop only with them. The
+ * fields of v5 are read in v5 only; in v4 they are the caller's UNKNOWN_FIELD.
+ */
 export function validateImage(
   raw: Raw,
   path: string,
+  version: RichSchemaVersion,
   id: NodeId | null,
   errors: ValidationError[],
-): ImageNode | null {
+): ImageNodeV5 | null {
   const before = errors.length;
   const hasId = Object.hasOwn(raw, "attachmentId");
   const hasHash = Object.hasOwn(raw, "attachmentSha256");
@@ -63,6 +79,7 @@ export function validateImage(
   }
   const landscape = flag(raw, "landscape", path, errors);
   const texts = figureTexts(raw, path, errors);
+  const added = version === DOCUMENT_SCHEMA_VERSION_V5 ? imageFieldsV5(raw, path, errors) : {};
   if (id === null || errors.length > before) return null;
   return {
     type: "image",
@@ -75,7 +92,59 @@ export function validateImage(
     align: raw.align as ImageNode["align"],
     landscape,
     ...texts,
+    ...added,
   };
+}
+
+/** v5 §2.4, §2.6 and §2.7; an absent or invalid field is left out. */
+function imageFieldsV5(
+  raw: Raw,
+  path: string,
+  errors: ValidationError[],
+): Pick<ImageNodeV5, "alt" | "wrap" | "chartSource"> {
+  const alt = tidy(raw, "alt", path, MAX_IMAGE_ALT_CODE_POINTS, "IMAGE_ALT_INVALID", errors);
+  // Text runs beside the image, on the side `align` leaves free: a centred
+  // image leaves none, and one on a landscape page stands alone.
+  const hasWrap = Object.hasOwn(raw, "wrap");
+  if (hasWrap && (raw.wrap !== true || raw.align === "center" || raw.landscape === true)) {
+    errors.push({ path: `${path}.wrap`, code: "IMAGE_WRAP_INVALID" });
+  }
+  const chartSource = Object.hasOwn(raw, "chartSource")
+    ? validateChartSource(raw.chartSource, `${path}.chartSource`, errors)
+    : null;
+  return {
+    ...alt,
+    ...(hasWrap ? { wrap: true } : {}),
+    ...(chartSource ? { chartSource } : {}),
+  };
+}
+
+/**
+ * v5 §2.7: a closed object with all three fields. Whether the document holds
+ * the table, and whether its data still has that hash, is not checked: a
+ * changed or removed table is what the field is there to show.
+ */
+function validateChartSource(
+  value: unknown,
+  path: string,
+  errors: ValidationError[],
+): ChartSource | null {
+  if (!isPlainObject(value)) {
+    errors.push({ path, code: "IMAGE_CHART_SOURCE_INVALID" });
+    return null;
+  }
+  checkUnknownFields(value, CHART_SOURCE_FIELDS, path, errors);
+  const { kind, tableId, tableSha256 } = value;
+  if (
+    !(CHART_KINDS as readonly unknown[]).includes(kind) ||
+    !isCrossReferenceTarget(tableId) ||
+    typeof tableSha256 !== "string" ||
+    !SHA256_HEX.test(tableSha256)
+  ) {
+    errors.push({ path, code: "IMAGE_CHART_SOURCE_INVALID" });
+    return null;
+  }
+  return { kind: kind as ChartKind, tableId, tableSha256 };
 }
 
 function validateCrop(value: unknown, path: string, errors: ValidationError[]): ImageCrop | null {

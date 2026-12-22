@@ -32,6 +32,7 @@ import type { ActionRecorder, LogWriter } from "../../log/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
+  isRealDate,
   reportServerError,
   requestIdOf,
   sendJson,
@@ -63,8 +64,8 @@ export function cursorOf(target: string): LiveSessionsCursor | null | undefined 
   const sessionId = params.get("afterSessionId")!;
   if (!INSTANT.test(at) || !UUID.test(sessionId)) return undefined;
   const issuedAt = new Date(at);
-  // 2026-02-30T00:00:00.000Z parses to 2 March: only a real instant passes.
-  if (Number.isNaN(issuedAt.getTime()) || issuedAt.toISOString() !== at) return undefined;
+  // 2026-02-30T00:00:00.000Z parses to 2 March, and PostgreSQL has no year 0000.
+  if (!isRealDate(at)) return undefined;
   return { issuedAt, sessionId };
 }
 
