@@ -13,7 +13,7 @@ SET LOCAL search_path TO pg_catalog, pg_temp, public;
 CREATE EXTENSION IF NOT EXISTS pgtap SCHEMA public;
 SET LOCAL lc_messages TO 'C';
 
-SELECT plan(87);
+SELECT plan(102);
 
 -- Runs `sql` as `who` (NULL: the session's superuser), with
 -- session_replication_role = replica when asked; gives back the SQLSTATE it
@@ -66,9 +66,9 @@ CREATE FUNCTION pg_temp.propose(inst text, actor text, lang text, content text, 
     coalesce(pg_temp.i(inst), 'NULL'), coalesce(pg_temp.i(actor), 'NULL'), coalesce(quote_literal(lang), 'NULL'),
     coalesce(quote_literal(content), 'NULL'), coalesce(quote_literal(effective) || '::timestamptz', 'NULL'))
 $$;
-CREATE FUNCTION pg_temp.decide(id_of text, kind text, approve boolean) RETURNS text LANGUAGE sql AS $$
+CREATE FUNCTION pg_temp.decide(id_of text, kind text, approve boolean, actor text DEFAULT 'lawyer') RETURNS text LANGUAGE sql AS $$
   SELECT format('SELECT * FROM legal.decide_institution_addendum(%s, %s, %s, %s)',
-    coalesce((SELECT value->>'id' FROM pg_temp.got WHERE name = id_of), id_of), pg_temp.i('lawyer'),
+    coalesce((SELECT value->>'id' FROM pg_temp.got WHERE name = id_of), id_of), pg_temp.i(actor),
     coalesce(quote_literal(kind), 'NULL'), coalesce(approve::text, 'NULL'))
 $$;
 
@@ -116,6 +116,17 @@ FROM (VALUES
   (pg_temp.decide('a_hr_1', 'operator', NULL), '22004', 'a decision that is neither is refused'),
   (pg_temp.decide('999999999', 'operator', true), 'P0002', 'an unknown proposal is refused')
 ) d (sql, expected, what);
+-- Two persons: the author may not decide the proposal, in either role.
+SELECT is(pg_temp.app('x', d.sql), d.expected, d.what)
+FROM (VALUES
+  (pg_temp.decide('a_hr_1', 'operator', true, 'admin_a'), 'ZD403', 'the author may not approve it as an operator'),
+  (pg_temp.decide('a_hr_1', 'operator', false, 'admin_a'), 'ZD403', 'nor reject it as an operator'),
+  (pg_temp.decide('a_hr_1', 'app_admin', true, 'admin_a'), 'ZD403', 'nor approve it as an application administrator'),
+  (pg_temp.decide('a_hr_1', 'app_admin', false, 'admin_a'), 'ZD403', 'nor reject it as an application administrator')
+) d (sql, expected, what);
+SELECT ok((SELECT status = 'proposed' AND decided_by IS NULL AND decided_at IS NULL FROM legal.institution_addendum
+           WHERE id = (SELECT (value->>'id')::bigint FROM pg_temp.got WHERE name = 'a_hr_1')),
+  'and it stays open, for another person');
 SELECT is(pg_temp.app('a_hr_1_no', pg_temp.decide('a_hr_1', 'operator', false)), 'ok', 'an operator rejects A''s first proposal');
 SELECT is((SELECT value->>'status' FROM pg_temp.got WHERE name = 'a_hr_1_no'), 'rejected', 'it is rejected');
 SELECT ok((SELECT decided_by = (SELECT value FROM pg_temp.id WHERE name = 'lawyer') AND decided_by_kind = 'operator'
@@ -123,6 +134,8 @@ SELECT ok((SELECT decided_by = (SELECT value FROM pg_temp.id WHERE name = 'lawye
            FROM legal.institution_addendum WHERE id = (SELECT (value->>'id')::bigint FROM pg_temp.got WHERE name = 'a_hr_1')),
   'the rejection keeps who decided, in which role and when, and nothing comes into force');
 SELECT is(pg_temp.app('x', pg_temp.decide('a_hr_1', 'app_admin', true)), 'P0002', 'a rejected proposal cannot be approved after');
+SELECT is(pg_temp.app('x', pg_temp.decide('a_hr_1', 'app_admin', true, 'admin_a')), 'P0002',
+  'nor by its author, who learns only that it is not open');
 SELECT is(pg_temp.app('a_hr_2', pg_temp.propose('inst_a', 'admin_a', 'hr', 'Izmišljeni dodatak ustanove A, inačica 2.', '2026-01-01 00:00+01')),
   'ok', 'after the rejection the administrator proposes again');
 SELECT is((SELECT (value->>'version')::int FROM pg_temp.got WHERE name = 'a_hr_2'), 2, 'as version 2: a rejected number is not given again');
@@ -171,6 +184,31 @@ SELECT is((SELECT array_agg(column_name::text ORDER BY ordinal_position) FROM in
            WHERE table_name = 'a_versions' AND table_schema LIKE 'pg\_temp%'),
   ARRAY['id', 'language', 'version', 'content_sha256', 'effective_at', 'proposed_at', 'status', 'decided_by_kind',
         'decided_at', 'in_force_at'], 'the list gives no text and no account of an author or a decider');
+
+-- The lawyer's list: every open proposal of every institution, with its text.
+CREATE TEMP TABLE open_list AS SELECT row_number() OVER () AS place, p.* FROM legal.open_institution_addendum_proposals('b0000000-0000-4000-8000-0000000000b1', 1000) p;
+SELECT set_eq(
+  'SELECT id, institution_id, language, version, content, content_sha256, proposed_at, effective_at FROM pg_temp.open_list',
+  $$ SELECT id, institution_id, language, version, content, content_sha256, proposed_at, effective_at
+     FROM legal.institution_addendum WHERE status = 'proposed' $$,
+  'the list of open proposals holds each of them, with its text and digest');
+SELECT is((SELECT array_agg(language || version ORDER BY place) FROM pg_temp.open_list),
+  (SELECT array_agg(language || version ORDER BY proposed_at, id) FROM legal.institution_addendum WHERE status = 'proposed'),
+  'the oldest first');
+SELECT is((SELECT count(*)::int FROM pg_temp.open_list o WHERE o.institution_id = 'a0000000-0000-4000-8000-00000000000a'), 0,
+  'and none of A''s, approved or rejected: a decided proposal is not on it');
+SELECT is((SELECT array_agg(column_name::text ORDER BY ordinal_position) FROM information_schema.columns
+           WHERE table_name = 'open_list' AND table_schema LIKE 'pg\_temp%'),
+  ARRAY['place', 'id', 'institution_id', 'language', 'version', 'content', 'content_sha256', 'proposed_at', 'effective_at', 'own_proposal'],
+  'it gives no account of the author');
+SELECT ok((SELECT bool_and(own_proposal) FROM pg_temp.open_list WHERE institution_id = 'b0000000-0000-4000-8000-00000000000b'),
+  'to their author every open proposal of B is marked as their own');
+SELECT ok((SELECT count(*) > 0 AND bool_and(own_proposal IS FALSE)
+           FROM legal.open_institution_addendum_proposals('c0000000-0000-4000-8000-0000000000c1', 1000)),
+  'to the lawyer none is');
+SELECT is((SELECT array_agg(l.id) FROM legal.open_institution_addendum_proposals('c0000000-0000-4000-8000-0000000000c1', 1) l),
+  (SELECT array_agg(o.id) FROM pg_temp.open_list o WHERE o.place = 1 AND (SELECT count(*) > 1 FROM pg_temp.open_list)),
+  'a limit keeps the oldest');
 
 -- 4. Nobody changes or removes a version outside its one decision.
 CREATE TABLE pg_temp.before AS SELECT * FROM legal.institution_addendum;
@@ -231,7 +269,7 @@ CREATE VIEW pg_temp.addendum_right AS
   CROSS JOIN (SELECT oid, proname::text FROM pg_proc WHERE pronamespace = 'legal'::regnamespace
               AND proname LIKE '%institution_addendum%' AND proname <> 'institution_addendum_guard') f
   WHERE NOT r.rolsuper AND r.rolname NOT LIKE 'pg\_%' AND has_function_privilege(r.oid, f.oid, 'EXECUTE');
--- The owner keeps what its functions need; the app runs the four functions
+-- The owner keeps what its functions need; the app runs the five functions
 -- and holds nothing on the table; nobody else holds anything.
 CREATE TABLE pg_temp.expected_right (found text PRIMARY KEY);
 INSERT INTO pg_temp.expected_right
@@ -240,13 +278,13 @@ INSERT INTO pg_temp.expected_right
   UNION ALL
   SELECT r || ': EXECUTE ' || f FROM unnest(ARRAY['ductus_legal_migrator', 'ductus_legal_app']) r,
     unnest(ARRAY['propose_institution_addendum', 'decide_institution_addendum', 'current_institution_addendum',
-                 'institution_addendum_versions']) f;
+                 'institution_addendum_versions', 'open_institution_addendum_proposals']) f;
 CREATE VIEW pg_temp.drift AS
   (SELECT '+' || x.found AS found FROM (SELECT found FROM pg_temp.addendum_right EXCEPT SELECT found FROM pg_temp.expected_right) x)
   UNION ALL
   (SELECT '-' || x.found FROM (SELECT found FROM pg_temp.expected_right EXCEPT SELECT found FROM pg_temp.addendum_right) x);
 SELECT is_empty('SELECT found FROM pg_temp.drift',
-  'the access matrix: the app only runs the four functions, the owner has no DELETE or TRUNCATE, nobody else (PUBLIC, a main role) holds a right');
+  'the access matrix: the app only runs the five functions, the owner has no DELETE or TRUNCATE, nobody else (PUBLIC, a main role) holds a right');
 SELECT ok(NOT has_function_privilege('public', 'legal.propose_institution_addendum(uuid, uuid, text, text, timestamptz)', 'EXECUTE')
           AND NOT has_function_privilege('ductus_app', 'legal.decide_institution_addendum(bigint, uuid, text, boolean)', 'EXECUTE'),
   'PUBLIC and a main role run none of them');
@@ -267,6 +305,10 @@ REVOKE DELETE ON legal.institution_addendum FROM ductus_legal_migrator;
 -- 6. The catalogue.
 SELECT ok(EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '20261118170000'),
   'the institution addendum migration is in the ledger');
+SELECT ok(EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '20261118180000'),
+  'the open proposals migration is in the ledger');
+SELECT ok(EXISTS (SELECT 1 FROM public.schema_migrations WHERE version = '20261118190000'),
+  'the two person migration is in the ledger');
 SELECT is((SELECT relowner::regrole::text FROM pg_class WHERE oid = 'legal.institution_addendum'::regclass),
   'ductus_legal_migrator', 'the migrator owns the table');
 SELECT ok((SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid = 'legal.institution_addendum'::regclass),
@@ -294,8 +336,9 @@ SELECT set_eq(
         'propose_institution_addendum search_path=pg_catalog true ductus_legal_migrator',
         'decide_institution_addendum search_path=pg_catalog true ductus_legal_migrator',
         'current_institution_addendum search_path=pg_catalog true ductus_legal_migrator',
-        'institution_addendum_versions search_path=pg_catalog true ductus_legal_migrator'],
-  'every function has a fixed search path and the migrator owns it; the four the app calls are SECURITY DEFINER');
+        'institution_addendum_versions search_path=pg_catalog true ductus_legal_migrator',
+        'open_institution_addendum_proposals search_path=pg_catalog true ductus_legal_migrator'],
+  'every function has a fixed search path and the migrator owns it; the five the app calls are SECURITY DEFINER');
 SELECT set_eq(
   $$ SELECT pg_get_indexdef(indexrelid) FROM pg_index WHERE indrelid = 'legal.institution_addendum'::regclass AND indisunique $$,
   ARRAY['CREATE UNIQUE INDEX institution_addendum_pkey ON legal.institution_addendum USING btree (id)',

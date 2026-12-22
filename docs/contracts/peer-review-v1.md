@@ -22,17 +22,17 @@ Komentari i dorada postoje samo između nastavnika i studenta; student čita sam
 
 Svaka ima 401 `unauthorized`, 404 `not_found`, 503 `unavailable`; mutacije još `MUTATION_GUARD`, a one s tijelom i 415, 400 `invalid_json` i 422 `invalid_input`; odgovori nose `cache-control: no-store`.
 
-| ID rute                              | Metoda i put                                                          | Pristup            | Tko                                |
-| ------------------------------------ | --------------------------------------------------------------------- | ------------------ | ---------------------------------- |
-| `peer-review.round.put`              | `PUT /api/v1/teacher/assignments/{assignmentId}/peer-review`          | `course_teacher`   | nastavnik zadatka                  |
-| `peer-review.round.get`              | `GET` isti put                                                        | `course_teacher`   | nastavnik zadatka                  |
-| `peer-review.allocate.post`          | `POST …/peer-review/allocations`                                      | `course_teacher`   | nastavnik zadatka                  |
-| `peer-review.teacher-overview.get`   | `GET …/peer-review/overview`                                          | `course_teacher`   | nastavnik zadatka (vidi oba kraja) |
-| `peer-review.review-withdrawal.post` | `POST …/peer-review/reviews/{reviewId}/withdrawal`                    | `course_teacher`   | nastavnik zadatka                  |
-| `student.peer-review-tasks.get`      | `GET /api/v1/student/assignments/{assignmentId}/peer-review/tasks`    | `student_enrolled` | student kolegija                   |
-| `student.peer-review-work.get`       | `GET /api/v1/student/peer-review/tasks/{taskId}/work`                 | `student`          | samo dodijeljeni recenzent         |
-| `student.peer-review.post`           | `POST /api/v1/student/peer-review/tasks/{taskId}/review`              | `student`          | samo dodijeljeni recenzent         |
-| `student.peer-reviews-received.get`  | `GET /api/v1/student/assignments/{assignmentId}/peer-review/received` | `student_enrolled` | student, samo za vlastiti rad      |
+| ID rute                              | Metoda i put                                                          | Pristup            | Tko                                                      |
+| ------------------------------------ | --------------------------------------------------------------------- | ------------------ | -------------------------------------------------------- |
+| `peer-review.round.put`              | `PUT /api/v1/teacher/assignments/{assignmentId}/peer-review`          | `course_teacher`   | nastavnik zadatka                                        |
+| `peer-review.round.get`              | `GET` isti put                                                        | `course_teacher`   | nastavnik zadatka                                        |
+| `peer-review.allocate.post`          | `POST …/peer-review/allocations`                                      | `course_teacher`   | nastavnik zadatka                                        |
+| `peer-review.teacher-overview.get`   | `GET …/peer-review/overview`                                          | `course_teacher`   | nastavnik zadatka (vidi oba kraja, osim za vlastiti rad) |
+| `peer-review.review-withdrawal.post` | `POST …/peer-review/reviews/{reviewId}/withdrawal`                    | `course_teacher`   | nastavnik zadatka                                        |
+| `student.peer-review-tasks.get`      | `GET /api/v1/student/assignments/{assignmentId}/peer-review/tasks`    | `student_enrolled` | student kolegija                                         |
+| `student.peer-review-work.get`       | `GET /api/v1/student/peer-review/tasks/{taskId}/work`                 | `student`          | samo dodijeljeni recenzent                               |
+| `student.peer-review.post`           | `POST /api/v1/student/peer-review/tasks/{taskId}/review`              | `student`          | samo dodijeljeni recenzent                               |
+| `student.peer-reviews-received.get`  | `GET /api/v1/student/assignments/{assignmentId}/peer-review/received` | `student_enrolled` | student, samo za vlastiti rad                            |
 
 Baza provjerava pristup kroz RLS i RPC.
 
@@ -42,6 +42,7 @@ Baza provjerava pristup kroz RLS i RPC.
 - `peer-review.round.get`: `{round|null, state, submittedWorks, minSubmissions}`; `state` je `none`, `not_allocated`, `allocated` (prije `opensAt`), `open` ili `closed` (poslije `dueAt`); `round` nosi i `roundId` i `allocatedAt|null`.
 - `peer-review.allocate.post`: bez tijela, `201 {allocated: n}`. **409 `too_few_submissions`** (premalo predanih radova), **409 `already_allocated`**; krug koji ne postoji je 404.
 - `peer-review.teacher-overview.get`: `{allocations:[{reviewId|null, reviewer:{id, givenName, familyName}, author:{…}, state}]}`; `state` je `pending`, `submitted` ili `withdrawn`; po prezimenu i imenu recenzenta, pa autora. Nema zbroja po studentu ni poretka po kvaliteti. `reviewId` je potreban za povlačenje i `null` je dok recenzija nije napisana.
+- **Nastavnik koji je prije bio student kolegija:** recenzije njegova vlastitog rada i zajedničkog dokumenta tima u kojem jest ili je bio izostavljene su iz `peer-review.teacher-overview.get` i iz podataka o korisnosti, a detalj, odluka i povlačenje za njih su 404. Recenziju koju je sam napisao kao student čita kao i ostale, ali o njoj ne odlučuje: odobrenje, vraćanje i povlačenje su 404. O svima njima odlučuje drugi nastavnik kolegija.
 - `peer-review.review-withdrawal.post`: `{reason}` (1 do 600 točaka koda) → `201 {reviewId}`. Već povučena recenzija je **409 `conflict`**; recenzija koja još nije napisana je 404. Povlačenje se ne poništava.
 
 ### Recenzent i autor (student)
