@@ -456,6 +456,13 @@ export type Operations = {
     success: { status: 200; body: { "appointed": boolean }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable" | "unsupported_media_type" | "invalid_json";
   };
+  "institution.admin-course-handover.post": {
+    params: { "courseId": string };
+    query: undefined;
+    body: { "holderId": string; "expectedHolderId": string | null };
+    success: { status: 200; body: { "courseId": string; "holderId": string; "handedOver": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "conflict" | "unavailable";
+  };
   "institution.admin-course-opening-resolution.post": {
     params: { "courseId": string };
     query: undefined;

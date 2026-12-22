@@ -2730,6 +2730,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "NF-A-NOVA-GODINA-SRV",
   },
+  // ARH-D4 (plan ARHITEKTURA-ULOGA, O8): an administrator hands a course to another teacher.
+  "app/api/institution/admin/courses/[courseId]/handover/route.ts": {
+    methods: ["POST"],
+    source: "ductura/.github#232",
+  },
   // SRV-1109 (Val 11, N-18, C-16, D-286): the Merlin roster and its CSV; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/merlin/roster/route.ts": {
     methods: ["GET"],
