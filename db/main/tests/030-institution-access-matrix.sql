@@ -1387,6 +1387,10 @@ SELECT bag_eq(
     'start_conversation_with_key(p_request_key uuid, p_participants uuid[], p_title text, p_body text, p_course_id uuid, p_work_id text) definer app',
     'post_conversation_message_with_key(p_conversation_id uuid, p_request_key uuid, p_body text) definer app',
     'post_institution_announcement_with_key(p_request_key uuid, p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app',
+    -- ARH-S9b: the records of an institution with the request key (451-request-key-records.sql).
+    'require_open_mentorship(p_mentorship_id uuid)',
+    'require_practice_student(p_placement_id uuid)',
+    'ops_incident_of_key(p_incident_id uuid, p_operator_id uuid)',
     -- ARH-S9b: the records of a student's work with the request key (450-request-key-work-evidence.sql).
     'require_source_proof_author(p_assignment_id uuid, p_source_id uuid)',
     'addin_record_key_id(p_link_id uuid, p_request_key uuid)',
@@ -6338,6 +6342,15 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.start_conversation_with_key(uuid,uuid[],text,text,uuid,text)'),
   ('institution.post_conversation_message_with_key(uuid,uuid,text)'),
   ('institution.post_institution_announcement_with_key(uuid,text,integer,uuid,text,text)'),
+  -- ARH-S9b: actor-level cases are in 451-request-key-records.sql.
+  ('app.place_legal_hold_with_key(uuid,text,text,text)'),
+  ('app.publish_thesis_form_with_key(uuid,text,text,text[],boolean)'),
+  ('app.open_practice_placement_with_key(uuid,uuid,text,date,date)'),
+  ('app.add_practice_entry_with_key(uuid,uuid,date,numeric,text,uuid)'),
+  ('app.manual_questionnaire_response_with_key(uuid,uuid,jsonb)'),
+  ('app.add_peer_review_calibration_sample_with_key(uuid,uuid,text,text,jsonb)'),
+  ('app.operator_ops_incident_open_with_key(uuid,uuid,uuid,text,text,text)'),
+  ('app.operator_ops_incident_update_with_key(uuid,uuid,text,text,text)'),
   -- ARH-S9b: actor-level cases are in 450-request-key-work-evidence.sql.
   ('app.add_submission_note_with_key(uuid,uuid,text)'),
   ('institution.add_source_proof_with_key(uuid,uuid,uuid,text,text,bytea)'),
