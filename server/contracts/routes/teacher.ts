@@ -157,6 +157,37 @@ export const teacherSubmissionsGet = defineRoute({
   errors: [...READ_ERRORS, error(503, "unavailable")],
 });
 
+/**
+ * The second version of teacher.submissions.get: the same rows with the id of
+ * the submission a row's revision belongs to. The first version stays as it is.
+ */
+export const teacherSubmissionsSecondGet = defineRoute({
+  id: "teacher.submissions-second.get",
+  method: "GET",
+  path: "/api/v1/teacher/assignments/{assignmentId}/submissions-v2",
+  inventory: "app/api/teacher/assignments/[assignmentId]/submissions-v2/route.ts",
+  access: "course_teacher",
+  summary:
+    "Which students of an assignment submitted, with the work and the submission each row links to, for the assignment's teacher; one row per student with an open membership, by student id. Anyone else, an unknown or a malformed id gets the same empty list.",
+  request: { params: closed({ assignmentId: Type.String({ minLength: 1 }) }) },
+  responses: [
+    {
+      status: 200,
+      description:
+        "the submissions, possibly none; submissionId belongs to the revision of its row and is null when nothing is submitted or when that revision has no submission to name (withdrawn, or a newer attempt is under way)",
+      body: closed({
+        submissions: Type.Array(
+          Type.Union([
+            closed({ ...NotSubmitted.properties, submissionId: Type.Null() }),
+            closed({ ...Submitted.properties, submissionId: Type.Union([Uuid, Type.Null()]) }),
+          ]),
+        ),
+      }),
+    },
+  ],
+  errors: [...READ_ERRORS, error(503, "unavailable")],
+});
+
 const StudentName = Type.Union([
   closed({
     givenName: Name,
@@ -609,6 +640,7 @@ export const teacherMentorshipRequestDecisionPost = defineRoute({
 export const teacherRoutes = [
   teacherCoursesGet,
   teacherSubmissionsGet,
+  teacherSubmissionsSecondGet,
   teacherSubmissionDetailGet,
   teacherDeclarationGet,
   teacherDeclarationV2Get,

@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type {
   AssignmentSubmission,
+  AssignmentSubmissionIdsOutcome,
   AssignmentSubmissionsOutcome,
   MentoredWorkOutcome,
   MentoredWorksOutcome,
@@ -56,6 +57,7 @@ let access: () => Promise<TeacherAccessResult>;
 let works: MentoredWorksOutcome = { status: "unavailable" };
 let work: MentoredWorkOutcome = { status: "unavailable" };
 let submissions: AssignmentSubmissionsOutcome = { status: "unavailable", reason: "x" };
+let submissionIds: AssignmentSubmissionIdsOutcome = { status: "unavailable", reason: "x" };
 
 async function start() {
   server = await startServer({
@@ -87,6 +89,10 @@ async function start() {
         submissions: async (token, ids) => {
           calls.push(["submissions", token, ids]);
           return submissions;
+        },
+        submissionIds: async (token, assignmentId) => {
+          calls.push(["submission-ids", token, assignmentId]);
+          return submissionIds;
         },
         timeoutMs: 300,
       }),
@@ -207,6 +213,17 @@ const CASES: Case[] = [
     },
   },
   {
+    id: "teacher.submissions-second.get",
+    method: "GET",
+    path: (v) => `/api/v1/teacher/assignments/${v.request.params!.assignmentId}/submissions-v2`,
+    arrange: (v) => {
+      submissionIds =
+        v.response.status === 200
+          ? { status: "ok", submissions: v.response.body.submissions as never }
+          : (failure(v.response.status) as AssignmentSubmissionIdsOutcome);
+    },
+  },
+  {
     id: "teacher.assignment-submissions.post",
     method: "POST",
     path: () => "/api/v1/teacher/assignment-submissions",
@@ -263,6 +280,20 @@ describe("what reaches the readers", () => {
     expect(calls).toEqual([
       ["work", token, "Abc"],
       ["submissions", token, ["nije-uuid"]],
+    ]);
+  });
+
+  it("the second version hands each assignment id to its reader as given", async () => {
+    submissionIds = { status: "ok", submissions: [] };
+    await start();
+    const id = "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01";
+    for (const asked of [id.toUpperCase(), "nije-uuid"]) {
+      const got = await get(`/api/v1/teacher/assignments/${asked}/submissions-v2`);
+      expect([got.status, JSON.parse(got.body)]).toEqual([200, { submissions: [] }]);
+    }
+    expect(calls).toEqual([
+      ["submission-ids", token, id.toUpperCase()],
+      ["submission-ids", token, "nije-uuid"],
     ]);
   });
 

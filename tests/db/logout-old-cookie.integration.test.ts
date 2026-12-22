@@ -4621,6 +4621,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "teacher.submissions-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${ASSIGNMENT}/submissions-v2`,
+    body: () => undefined,
+    live: 200,
+  },
   "teacher.submissions.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${ASSIGNMENT}/submissions`,

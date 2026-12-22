@@ -4,7 +4,11 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
 import { createTestDatabase } from "../../../test-support/database/index.ts";
-import { createAssignmentSubmissionsReader, type WithActor } from "../index.ts";
+import {
+  createAssignmentSubmissionIdsReader,
+  createAssignmentSubmissionsReader,
+  type WithActor,
+} from "../index.ts";
 
 import { createTeacherSubmissionReader } from "./index.ts";
 
@@ -93,6 +97,13 @@ it.each([false, true])("reads the recorded submission with extension=%s", async 
         expect.objectContaining({ studentId: STUDENT, revision: 1, afterDeadline: !extended }),
       );
     }
+
+    const readIds = createAssignmentSubmissionIdsReader(withActor);
+    const withIds = await readIds(teacher, ASSIGNMENT);
+    expect(withIds.status === "ok" && withIds.submissions).toContainEqual(
+      expect.objectContaining({ studentId: STUDENT, revision: 1, submissionId }),
+    );
+    expect(await readIds("B".repeat(43), ASSIGNMENT)).toEqual({ status: "ok", submissions: [] });
 
     const read = createTeacherSubmissionReader(withActor);
     expect(await read(teacher, ASSIGNMENT, STUDENT)).toEqual({

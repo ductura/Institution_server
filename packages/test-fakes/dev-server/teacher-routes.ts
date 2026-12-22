@@ -447,6 +447,19 @@ export const TEACHER_HANDLERS: Handlers = {
     status: 200,
     body: { submissions: submissions(state, account, taught(state, account, params.assignmentId)) },
   }),
+  "teacher.submissions-second.get": ({ state, account, params }) => {
+    const rows = submissions(state, account, taught(state, account, params.assignmentId));
+    return {
+      status: 200,
+      body: {
+        submissions: rows.map((row) => {
+          const work = state.works.find((w) => w.documentId === row.documentId);
+          const submissionId = work?.submissionReceipt?.payload.submissionId ?? null;
+          return row.submitted ? { ...row, submissionId } : { ...row, submissionId: null };
+        }),
+      },
+    };
+  },
   "teacher.submission-detail.get": ({ state, account, params, now }) => {
     if (account === null) return { error: "unauthorized" };
     const assignment = taught(state, account, params.assignmentId);

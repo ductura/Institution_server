@@ -220,6 +220,7 @@ const TEACHER_READ_ROUTES = [
   "teacher.mentorships.get",
   "teacher.mentorship.get",
   "teacher.submissions.get",
+  "teacher.submissions-second.get",
   "teacher.assignment-submissions.post",
 ] as const;
 
@@ -1892,7 +1893,8 @@ describe("CONTRACT_ONLY", () => {
       [
         ...["support.problem-report.post", "projection.process-summary.post"],
         "institution.users.get",
-        ...TEACHER_READ_ROUTES,
+        // Added with its handler, so it was never a contract-only route.
+        ...TEACHER_READ_ROUTES.filter((id) => id !== "teacher.submissions-second.get"),
         ...TEACHER_ROSTER_ROUTES,
         ...SRV_31,
         ...INSTITUTION_COURSE_ROUTES,
