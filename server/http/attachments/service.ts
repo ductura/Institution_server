@@ -5,6 +5,7 @@ import {
   type WithActor,
   type WorkAttachment,
   type WorkAttachmentAdd,
+  type WorkAttachmentRecord,
   WORK_ATTACHMENT_MAX_BYTES,
   WORK_ATTACHMENT_SVG_MAX_BYTES,
 } from "../../database/index.ts";
@@ -36,6 +37,23 @@ function attachmentFields(record: WorkAttachment) {
     pixelWidth: record.pixelWidth,
     pixelHeight: record.pixelHeight,
   };
+}
+
+/**
+ * The bytes for this reader. While the names of an assignment are withheld, a picture is sent
+ * without what its author wrote about it and without the metadata of the file; the hash and the
+ * size then describe the bytes sent. A file with nothing to leave out is sent as stored.
+ * Undefined when it cannot be read well enough to do that.
+ */
+function forReader(record: WorkAttachmentRecord, stored: Buffer) {
+  if (!record.namesWithheld) return { fields: attachmentFields(record), bytes: stored };
+  const bytes =
+    record.mediaType === SVG
+      ? sanitizeSvg(stored, { descriptions: false })?.bytes
+      : withoutMetadata(stored, record.mediaType);
+  if (bytes === undefined) return undefined;
+  const sent = { ...record, byteSize: bytes.length, sha256: sha256(bytes) };
+  return { fields: attachmentFields(sent), bytes };
 }
 
 export function createAttachments(withActor: WithActor, storage: AttachmentStorage) {
@@ -163,13 +181,14 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
       if (result.status !== "read") return result;
       const { mediaType } = result.attachment;
       if (mediaType === SVG) return { status: "not_found" } as const;
-      const bytes = await verifiedBytes(result.attachment);
+      const sent = forReader(result.attachment, await verifiedBytes(result.attachment));
+      if (sent === undefined) return { status: "not_found" } as const;
       return {
         status: "ok",
         body: {
-          ...attachmentFields(result.attachment),
+          ...sent.fields,
           mediaType,
-          imageBase64: bytes.toString("base64"),
+          imageBase64: sent.bytes.toString("base64"),
         },
       } as const;
     },
@@ -185,12 +204,14 @@ export function createAttachments(withActor: WithActor, storage: AttachmentStora
       if (sanitizeSvg(bytes)?.bytes.equals(bytes) !== true) {
         throw new Error("stored SVG is not sanitized");
       }
+      const sent = forReader(result.attachment, bytes);
+      if (sent === undefined) return { status: "not_found" } as const;
       return {
         status: "ok",
         body: {
-          ...attachmentFields(result.attachment),
+          ...sent.fields,
           mediaType: SVG,
-          svgBase64: bytes.toString("base64"),
+          svgBase64: sent.bytes.toString("base64"),
         },
       } as const;
     },

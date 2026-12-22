@@ -8,7 +8,7 @@ Port privitaka rada studenta (SRV-10B; migracija `20261120233000_work_attachment
 
 - `add(token, input)`: student rada bilježi privitak čije je bajtove poslužitelj već pohranio; isti bajtovi (isti SHA-256) u istom radu vraćaju postojeći redak (`created: false`), pa je ponovni pokušaj siguran;
 - `list(token, assignmentId, studentId)`: privitci jednog rada redom upisa; `studentId` prazan za vlastiti rad, inače rad studenta kojemu je pozivatelj čitatelj (nositelj ili suradnik kolegija, nastavnik grupe, mentor);
-- `read(token, attachmentId)`: jedan privitak po id-u, za put koji čita bajtove (prikaz, izvoz, rekonstrukcija); pripadnost radu provjerava se iz odnosa pozivatelja prema radu tog retka, nikad iz dokumenta (C-23).
+- `read(token, attachmentId)`: jedan privitak po id-u, za put koji čita bajtove (prikaz, izvoz, rekonstrukcija); pripadnost radu provjerava se iz odnosa pozivatelja prema radu tog retka, nikad iz dokumenta (C-23). `namesWithheld` kaže jesu li ovom čitatelju imena zadatka skrivena (`namesWithheld` iz `../work-ref`), pa ruta šalje sliku bez opisa i metapodataka.
 
 Privitak se ne mijenja i ne briše (okidač u bazi): spremljena revizija dokumenta ga može imenovati. Granice: do 5 MiB po privitku, do 200 privitaka i 100 MiB po radu. Ishodi su vrijednosti, ne iznimke: ZD401 `unauthorized`, ZD403 `not_found` (jedan odgovor za svako odbijanje), ZD422 `invalid_input`; sve ostalo se baca. Spremljeni redak potvrđuje se unutar transakcije, pa pogrešan odgovor poništava upis. Testovi: `work-attachments.test.ts`; ovlasti i oblik u bazi pokrivaju `db/main/tests/030-institution-access-matrix.sql` (odjeljak 1g) i `156-work-attachment.sql`.
 
@@ -26,6 +26,6 @@ Tablicu `institution.work_attachment` glavne baze, samo kroz `institution.add_wo
 
 ## Što ne smije uvoziti
 
-Ništa osim tipa `WithActor` iz `server/database` (karta servera).
+Ništa osim tipa `WithActor` i `../work-ref` iz `server/database` (karta servera).
 
 SLIKA-SVG-SRV (migracija `20261224800000_work_attachment_svg`): privitak smije biti i `image/svg+xml` do 512 KiB (`WORK_ATTACHMENT_SVG_MAX_BYTES`), koji je poslužitelj prije spremanja sanitizirao. Tablica tu granicu drži i provjerom `work_attachment_svg_size_check`; `add_work_attachment` zadržava potpis, prava i retke matrice pristupa (pgTAP 402).
