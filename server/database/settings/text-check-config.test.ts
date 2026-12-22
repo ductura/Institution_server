@@ -1,6 +1,6 @@
 // SRV-V20-STIL-STUDENT, ARH-E5: the citation style in the text check
 // configuration. The reader runs on a fake withActor; which style holds is the
-// answer of app.my_citation_style (448-citation-style.sql: default, unknown
+// answer of app.my_submitted_citation_style (448-citation-style.sql: default, unknown
 // value, submitted work). The contract package and the migration import nothing
 // from the server, so their lists of styles are read here and kept equal to the
 // settings catalogue.
@@ -21,7 +21,7 @@ function withSettings(rows: Row[], style: unknown, inWorkspace = true) {
     fn({
       async query(sql: string) {
         if (sql.includes("student_workspace")) return { rows: inWorkspace ? [{}] : [] };
-        if (sql.includes("app.my_citation_style")) return { rows: [{ style }] };
+        if (sql.includes("app.my_submitted_citation_style")) return { rows: [{ style }] };
         return { rows };
       },
     })) as never;
@@ -50,8 +50,8 @@ describe("readTextCheckConfig citationStyle", () => {
   });
 
   it("throws when the database gives no style, never a guess", async () => {
-    await expect(read(null)).rejects.toThrow("app.my_citation_style gave no style");
-    await expect(read(7)).rejects.toThrow("app.my_citation_style gave no style");
+    await expect(read(null)).rejects.toThrow("app.my_submitted_citation_style gave no style");
+    await expect(read(7)).rejects.toThrow("app.my_submitted_citation_style gave no style");
   });
 
   it("is null for an assignment outside the workspace, whatever the institution holds", async () => {
@@ -73,15 +73,15 @@ describe("readTextCheckConfig citationStyle", () => {
     expect(styles).toEqual(catalogueStyles());
   });
 
-  it("keeps the styles of the database equal to the settings catalogue", () => {
+  it.each([
+    ["20261227380600_citation_style_resolution.sql", /v\.value #>> '\{\}' IN \(([^)]*)\)/u],
+    ["20261227380700_citation_style_at_submission.sql", /c\.style IN \(([^)]*)\)/u],
+  ])("keeps the styles of %s equal to the settings catalogue", (migration, listed) => {
     const source = readFileSync(
-      new URL(
-        "../../../db/main/migrations/20261227380700_citation_style_at_submission.sql",
-        import.meta.url,
-      ),
+      new URL(`../../../db/main/migrations/${migration}`, import.meta.url),
       "utf8",
     );
-    const list = /c\.style IN \(([^)]*)\)/u.exec(source)?.[1] ?? "";
+    const list = listed.exec(source)?.[1] ?? "";
     const styles = [...list.matchAll(/'([a-z]+)'/gu)].map((match) => match[1]);
     expect(styles).toEqual(catalogueStyles());
   });

@@ -1,6 +1,6 @@
 import { enabledCheckIdsFor, lektaProfileOf } from "../../domain/index.ts";
 
-import { readMyCitationStyle } from "./citation-style.ts";
+import { readMySubmittedCitationStyle } from "./citation-style.ts";
 
 import type { ActorTransaction, WithActor } from "../index.ts";
 
@@ -9,7 +9,7 @@ import type { ActorTransaction, WithActor } from "../index.ts";
 // assignment must be in app.student_workspace() (the access of the work
 // itself), then the institution settings the caller may read
 // (settings.read_institution_values, SRV-7E). Of the caller's work only the time
-// of its live submission is used, by readMyCitationStyle (ARH-E5).
+// of its live submission is used, by readMySubmittedCitationStyle (ARH-E5).
 // INT-31: a mentored assignment (no course) is in the sibling workspace.
 const IN_WORKSPACE = `SELECT 1 FROM app.student_workspace() WHERE assignment_id = $1::uuid
   UNION ALL SELECT 1 FROM app.student_mentored_workspace() WHERE assignment_id = $1::uuid`;
@@ -61,7 +61,7 @@ export async function readTextCheckConfig(
     const profile = await profileIn(tx, assignmentId);
     if (profile === null) return null;
     const { lektaProfileId } = profile;
-    const citationStyle = await readMyCitationStyle(tx, assignmentId);
+    const citationStyle = await readMySubmittedCitationStyle(tx, assignmentId);
     const faculty = await tx.query<{ disabledTextChecks?: unknown }>(DISABLED, [assignmentId]);
     const enabledCheckIds = enabledCheckIdsFor(lektaProfileId, faculty.rows[0]?.disabledTextChecks);
     return { enabledCheckIds, lektaProfileId, citationStyle };

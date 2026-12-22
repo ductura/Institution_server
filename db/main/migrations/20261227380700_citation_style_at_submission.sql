@@ -9,6 +9,9 @@
 -- default of that time. What holds at the moment is the whole order of
 -- 20261227380600 (template, institution, 'fpzg'); a template that can name a
 -- style (step 1b) must be read at the same moment as the setting.
+-- The functions of 20261227380600 stay as they are: two published routes name
+-- the current setting, and they keep doing so. The kept style has functions of
+-- its own, behind the same relations.
 
 -- 1. When the live submission of a student's work was requested; null if there
 -- is none. A team's work is submitted by its holder (20261224040000).
@@ -39,7 +42,9 @@ SET LOCAL ROLE ductus_identity;
 
 -- 2. The institution's style at a moment, or now if p_at is null. The history
 -- is append-only (settings.change): the last change up to the moment names the
--- value; before the first change it is that change's old value. A value without
+-- value; before the first change it is that change's old value. The order is
+-- that of id, given under the lock of settings.set_value; changed_at is when
+-- the statement started, before it waited for that lock. A value without
 -- a history holds from its updated_at. What cannot be told is 'fpzg', the
 -- style shown to everybody before the setting was applied, never a guess.
 CREATE FUNCTION settings.institution_citation_style(p_institution_id uuid, p_at timestamptz) RETURNS text
@@ -57,9 +62,9 @@ AS $$
     SELECT CASE
       WHEN p_at IS NULL THEN (SELECT s.value FROM stored s)
       WHEN EXISTS (SELECT 1 FROM history h WHERE h.changed_at <= p_at) THEN
-        (SELECT h.new_value FROM history h WHERE h.changed_at <= p_at ORDER BY h.changed_at DESC, h.id DESC LIMIT 1)
+        (SELECT h.new_value FROM history h WHERE h.changed_at <= p_at ORDER BY h.id DESC LIMIT 1)
       WHEN EXISTS (SELECT 1 FROM history h) THEN
-        (SELECT h.old_value FROM history h ORDER BY h.changed_at, h.id LIMIT 1)
+        (SELECT h.old_value FROM history h ORDER BY h.id LIMIT 1)
       ELSE (SELECT s.value FROM stored s WHERE s.updated_at <= p_at)
     END #>> '{}' AS style
   )
@@ -83,8 +88,9 @@ $$;
 REVOKE ALL ON FUNCTION app.citation_style_of(uuid, uuid, uuid) FROM PUBLIC;
 
 -- 4. The student of the assignment (course or mentorship) reads the style of
--- her own work; anybody else's assignment is ZD403, as a missing one.
-CREATE OR REPLACE FUNCTION app.my_citation_style(p_assignment_id uuid) RETURNS text
+-- her own work, as app.my_citation_style does; anybody else's assignment is
+-- ZD403, as a missing one.
+CREATE FUNCTION app.my_submitted_citation_style(p_assignment_id uuid) RETURNS text
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
@@ -101,13 +107,15 @@ BEGIN
     app.my_submission_principal(p_assignment_id));
 END
 $$;
+REVOKE ALL ON FUNCTION app.my_submitted_citation_style(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.my_submitted_citation_style(uuid) TO ductus_app;
 
 -- 5. The teacher or mentor of a work reads its style, by the same relation as
 -- every read of a work (audit.reader_role). Null for any other document, so a
 -- foreign one looks like a missing one. Only the style's name is returned; on
 -- an assignment graded anonymously it says nothing the teacher does not
 -- already read (the time of the submission), and never whose the work is.
-CREATE OR REPLACE FUNCTION app.work_citation_style(p_document_id text) RETURNS text
+CREATE FUNCTION app.work_submitted_citation_style(p_document_id text) RETURNS text
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
@@ -126,81 +134,19 @@ BEGIN
   RETURN app.citation_style_of(v_scope.institution_id, v_scope.assignment_id, v_scope.principal_id);
 END
 $$;
-
--- 6. The answers without a moment have no caller left: only the two functions
--- replaced above called them, and only their owner could execute them.
--- squawk-ignore ban-drop-function
-DROP FUNCTION app.citation_style_of(uuid, uuid);
--- squawk-ignore ban-drop-function
-DROP FUNCTION settings.institution_citation_style(uuid);
+REVOKE ALL ON FUNCTION app.work_submitted_citation_style(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.work_submitted_citation_style(text) TO ductus_app;
 
 SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA app, settings FROM ductus_identity;
 
 -- migrate:down
 -- Local only; staging and production only go forward (docs/BACKEND.md §6).
--- The four functions of 20261227380600, word for word.
-SET LOCAL ROLE ductus_migrator;
-GRANT CREATE ON SCHEMA app, settings TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
-CREATE FUNCTION settings.institution_citation_style(p_institution_id uuid) RETURNS text
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
-AS $$
-  SELECT coalesce((
-    SELECT v.value #>> '{}'
-      FROM settings.value v
-     WHERE v.level = 'institution' AND v.institution_id = p_institution_id AND v.key = 'citation.style'
-       AND v.value #>> '{}' IN ('fpzg', 'apa', 'chicago', 'ieee', 'vancouver', 'fusnote')
-  ), 'fpzg')
-$$;
-REVOKE ALL ON FUNCTION settings.institution_citation_style(uuid) FROM PUBLIC;
-
-CREATE FUNCTION app.citation_style_of(p_institution_id uuid, p_assignment_id uuid) RETURNS text
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
-AS $$
-  SELECT settings.institution_citation_style(p_institution_id)
-$$;
-REVOKE ALL ON FUNCTION app.citation_style_of(uuid, uuid) FROM PUBLIC;
-
-CREATE OR REPLACE FUNCTION app.my_citation_style(p_assignment_id uuid) RETURNS text
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
-AS $$
-DECLARE
-  v_actor record;
-BEGIN
-  SELECT * INTO v_actor FROM app.current_actor();
-  IF v_actor.user_id IS NULL OR v_actor.institution_id IS NULL THEN
-    RAISE EXCEPTION 'not authenticated' USING ERRCODE = 'ZD401';
-  END IF;
-  IF institution.actor_assignment_role(p_assignment_id) IS DISTINCT FROM 'student' THEN
-    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
-  END IF;
-  RETURN app.citation_style_of(v_actor.institution_id, p_assignment_id);
-END
-$$;
-
-CREATE OR REPLACE FUNCTION app.work_citation_style(p_document_id text) RETURNS text
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
-AS $$
-DECLARE
-  v_actor record;
-  v_scope record;
-BEGIN
-  SELECT * INTO v_actor FROM app.current_actor();
-  IF v_actor.user_id IS NULL OR v_actor.institution_id IS NULL THEN
-    RAISE EXCEPTION 'not authenticated' USING ERRCODE = 'ZD401';
-  END IF;
-  SELECT * INTO v_scope FROM collaboration.document_scope(p_document_id);
-  IF v_scope.assignment_id IS NULL
-     OR audit.reader_role(v_scope.institution_id, v_scope.assignment_id, v_scope.principal_id) IS NULL THEN
-    RETURN NULL;
-  END IF;
-  RETURN app.citation_style_of(v_scope.institution_id, v_scope.assignment_id);
-END
-$$;
+DROP FUNCTION app.work_submitted_citation_style(text);
+DROP FUNCTION app.my_submitted_citation_style(uuid);
 DROP FUNCTION app.citation_style_of(uuid, uuid, uuid);
 DROP FUNCTION settings.institution_citation_style(uuid, timestamptz);
 SET LOCAL ROLE ductus_evidence;
 DROP FUNCTION app.live_submission_requested_at(uuid, uuid, uuid);
-SET LOCAL ROLE ductus_migrator;
-REVOKE CREATE ON SCHEMA app, settings FROM ductus_identity;
+RESET ROLE;

@@ -541,11 +541,13 @@ export { createSettingsWriter } from "./settings-writer.ts";
 export {
   createIdleMinutesFor,
   readAssignmentCitationStyle,
+  readAssignmentSubmittedCitationStyle,
   readFacultyFormat,
   readPersonalSettings,
   readSettingsValues,
   readTextCheckConfig,
   readWorkCitationStyle,
+  readWorkSubmittedCitationStyle,
   settingsCatalogue,
   writePersonalSettings,
   type CitationStyleOutcome,

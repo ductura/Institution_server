@@ -11,6 +11,7 @@
   - Profil se čita tek nakon raspona riječi, pa tuđi zadatak ne doznaje ništa o paketu ustanove.
   - Tuđi zadatak, mentorski, nepoznat i neispravan id su isti 404 (C-23); upit je 422.
 
-- `GET /api/v1/student/assignments/{assignmentId}/format-rules/v2` (ARH-E5): isti odgovor, ali je `citationStyle` stil koji vrijedi za studentov rad (`app.my_citation_style`): za predani rad onaj koji je vrijedio pri predaji, inače postavka ustanove `citation.style`. Stil se čita tek nakon što zadatak prođe provjeru pristupa. Prva inačica ostaje dok je web koristi i uvijek vraća `fpzg`.
+- `GET /api/v1/student/assignments/{assignmentId}/format-rules/v2` (ARH-E5): isti odgovor, ali je `citationStyle` stil koji vrijedi za studentov rad (`app.my_citation_style`): trenutačna postavka ustanove `citation.style`, i za predani rad. Stil se čita tek nakon što zadatak prođe provjeru pristupa. Prva inačica ostaje dok je web koristi i uvijek vraća `fpzg`.
+- `GET /api/v1/student/assignments/{assignmentId}/format-rules/v3` (ARH-E5, D-332): isti odgovor, ali je `citationStyle` stil studentova rada (`app.my_submitted_citation_style`): za predani rad onaj koji je vrijedio u trenutku predaje, inače trenutačna postavka ustanove. Web koristi ovu inačicu; druga i dalje vraća trenutačnu postavku.
 
 Test: `format-rules.integration.test.ts`.

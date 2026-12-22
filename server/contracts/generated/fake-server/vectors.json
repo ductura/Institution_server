@@ -129833,6 +129833,198 @@
     }
   },
   {
+    "route": "student.assignment-format-rules-third.get",
+    "name": "submitted-style",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000001"
+      },
+      "params": {
+        "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a4b"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "wordMin": 800,
+        "wordMax": 1200,
+        "minSources": 0,
+        "requiredSections": [
+          "Uvod",
+          "Zaključak"
+        ],
+        "citationStyle": "apa",
+        "font": null,
+        "size": null,
+        "spacing": null
+      }
+    }
+  },
+  {
+    "route": "student.assignment-format-rules-third.get",
+    "name": "faculty-package",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000001"
+      },
+      "params": {
+        "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a4c"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "wordMin": 800,
+        "wordMax": 1200,
+        "minSources": 0,
+        "requiredSections": [
+          "Uvod",
+          "Zaključak"
+        ],
+        "citationStyle": "fpzg",
+        "font": "Times New Roman",
+        "size": 12,
+        "spacing": 1.5,
+        "facultyRules": {
+          "profileId": "efzg-zavrsni",
+          "packageVersion": "1.0.0",
+          "citationStyle": null,
+          "rules": [
+            {
+              "ruleId": "efzg-zavrsni--font",
+              "label": "Font",
+              "category": "format",
+              "value": [
+                "Times New Roman",
+                "Arial"
+              ],
+              "status": "verified"
+            },
+            {
+              "ruleId": "efzg-zavrsni--margins",
+              "label": "Margine",
+              "category": "format",
+              "value": {
+                "top": 2.5,
+                "bottom": 2.5,
+                "left": 2.5,
+                "right": 2.5
+              },
+              "status": "verified"
+            },
+            {
+              "ruleId": "efzg-zavrsni--citation-style",
+              "label": "Stil citiranja (harvardski)",
+              "category": "citation",
+              "value": "harvard",
+              "status": "unverified"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "route": "student.assignment-format-rules-third.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a4b"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-001730000001"
+      }
+    }
+  },
+  {
+    "route": "student.assignment-format-rules-third.get",
+    "name": "invalid-input",
+    "request": {
+      "query": {
+        "groupId": "demo"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000001"
+      },
+      "params": {
+        "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a4b"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-001730000002"
+      }
+    }
+  },
+  {
+    "route": "student.assignment-format-rules-third.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000001"
+      },
+      "params": {
+        "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a4b"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-001730000003"
+      }
+    }
+  },
+  {
+    "route": "student.assignment-format-rules-third.get",
+    "name": "not-found",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000001"
+      },
+      "params": {
+        "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a4b"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-001730000004"
+      }
+    }
+  },
+  {
     "route": "student.assignment-format-rules.get",
     "name": "frozen-template",
     "request": {
@@ -240761,6 +240953,119 @@
         "messageKey": "errors.forbidden",
         "status": 403,
         "requestId": "00000000-0000-4000-8000-0000009f30de",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
+    "route": "teacher.work-citation-style-second.get",
+    "name": "submitted-style",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "citationStyle": "apa"
+      }
+    }
+  },
+  {
+    "route": "teacher.work-citation-style-second.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000002010"
+      }
+    }
+  },
+  {
+    "route": "teacher.work-citation-style-second.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-nema"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000002011"
+      }
+    }
+  },
+  {
+    "route": "teacher.work-citation-style-second.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000002012"
+      }
+    }
+  },
+  {
+    "route": "teacher.work-citation-style-second.get",
+    "name": "second-factor-required",
+    "request": {
+      "params": {
+        "documentId": "izmisljeni-rad-0001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000009f300e",
         "reason": "second_factor_required",
         "reasonKey": "adminSettings.secondFactorRequired"
       }
