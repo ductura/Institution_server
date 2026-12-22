@@ -6486,6 +6486,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- NF-S-TIM-DOK-SRV-2: every role, relation and institution cell of the evidence of a team's shared
   -- document is in 348-team-document-evidence.sql; app.evidence_visible_keys serves the evidence read policies.
   ('app.team_document_record(uuid,uuid)'), ('app.evidence_visible_keys(text,text)'),
+  -- NF-S-TIM-DOK-SRV-2: whether the caller's team still has to start its document; every role, relation
+  -- and institution cell is in 442-team-document-start.sql.
+  ('app.team_document_not_started(uuid)'),
   -- NF-S-TIM-DOK-SRV-3: the caller's own confirmations of a team's submission, in 355-team-submission.sql.
   ('app.my_team_submission_confirmations(uuid)'),
   -- NF-S-ARHIVA-SRV: every role, relation and institution cell is in 348-student-archive.sql.

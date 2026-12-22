@@ -1313,6 +1313,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7584924250",
   },
+  // ARH-S9d: the second version of the two logs, with every kind the database
+  // records; no Ductus route.
+  "app/api/institution/admin-actions-v2/page/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7950966133",
+  },
   // MI-ALATI-SRV (Daniel 10. 12. 2026.): the network engineer's tools and their
   // trail; no Ductus route.
   "app/api/network-tools/route.ts": {
@@ -1428,6 +1434,15 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/operator-actions/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7641736910",
+  },
+  // ARH-S9d: the second version of the same log; no Ductus route.
+  "app/api/ops/operator-actions-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7950966133",
+  },
+  "app/api/institution/operator-actions-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7950966133",
   },
   // SRV-INFRA-METRIKE (Daniel 10. 12. 2026.): the infrastructure view behind
   // the permission infrastructure; no Ductus route.
