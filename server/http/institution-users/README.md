@@ -12,4 +12,14 @@ ADM-KOR-1-SRV: popis korisnika ustanove za potvrđenog administratora te ustanov
 - Uspješno čitanje bilježi se jednom kao `log_read` na ustanovi u zapisniku radnji, bez osoba i bez filtra. Odbijanje se ne bilježi.
 - Nije u popisu: administrator aplikacije (osim ako u ustanovi ima i ulogu; tada je naveden samo s tom ulogom) i kandidat iz uvoza koji se nikad nije prijavio (nema račun).
 
-Tvornica `createInstitutionUsersRoutesFor(main, options)` vraća rutu; `server/server.ts` je montira.
+## Pretraga po imenu
+
+`GET /api/v1/institution/users/search` (`institution.users-search.get`) nalazi osobu bez listanja cijelog popisa. Pravo, ustanova, drugi faktor, stanja, uloge, bilježenje i odbijanja isti su kao kod popisa; funkcija je `app.search_institution_users` (migracija 20261227383000, pgTAP 444).
+
+- `name` je obavezan: do 100 znakova, bez kontrolnih znakova, s barem dva znaka osim razmaka i dijakritičkih oznaka. Svaka upisana riječ mora biti dio imena ili prezimena, bilo kojim redom. Tekst je doslovan (`%` i `_` nisu zamjenski znakovi), a velika slova i dijakritici se ne razlikuju.
+- `role` i `state` sužavaju kao kod popisa. `appointable=true` izostavlja one koje bi imenovanje svakako odbilo: osobu koja je otišla i administratora koji pita.
+- Odgovor je jedna lista od najviše 100 osoba, a `more` kaže da ih odgovara još. Stranica nema: tko traži, dopuni ime.
+- `sameName` označuje osobu čije puno ime nosi još netko u ustanovi, a `sameNameAndRoles` da ih ne razlikuju ni uloge i stanje. Oznake gledaju cijelu ustanovu, i kad je imenjak izvan filtra ili popisa.
+- Osoba bez poznatog imena ne može se naći pretragom; vidi se samo u popisu.
+
+Tvornica `createInstitutionUsersRoutesFor(main, options)` vraća obje rute; `server/server.ts` ih montira.

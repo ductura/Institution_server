@@ -618,7 +618,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   {
     // ARH-SRV-8: the users of the institution (ADM-KOR-1-SRV).
     call: "...createInstitutionUsersRoutesFor(databases.main, consoleLog)",
-    ids: ["institution.users.get"],
+    ids: ["institution.users.get", "institution.users-search.get"],
     routes: () => createInstitutionUsersRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -1964,6 +1964,7 @@ describe("routes the entry point mounts itself", () => {
       ...INSTITUTION_COURSE_ROUTES,
       "institution.enrollment-code-state.get",
       "institution.users.get",
+      "institution.users-search.get",
       "institution.role-confirmation.post",
       "institution.role-revocation.post",
       ...NF_A_MENTOR_PRIJENOS,

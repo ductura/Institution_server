@@ -258,6 +258,7 @@ export {
 export {
   createInstitutionUsersRoute,
   createInstitutionUsersRoutesFor,
+  createInstitutionUsersSearchRoute,
 } from "./institution-users/index.ts";
 export { createWorkAccessRoute, createWorkAccessRouteFor } from "./access-log/index.ts";
 export {

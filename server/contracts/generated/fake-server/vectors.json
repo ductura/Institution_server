@@ -69620,6 +69620,528 @@
     }
   },
   {
+    "route": "institution.users-search.get",
+    "name": "found-with-same-names",
+    "request": {
+      "query": {
+        "name": "hor an"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "users": [
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60721",
+            "name": {
+              "givenName": "Ana",
+              "familyName": "Horvat"
+            },
+            "roles": [
+              "admin",
+              "teacher"
+            ],
+            "state": "active",
+            "sameName": true,
+            "sameNameAndRoles": false
+          },
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60726",
+            "name": {
+              "givenName": "Ana",
+              "familyName": "Horvat"
+            },
+            "roles": [
+              "teacher"
+            ],
+            "state": "active",
+            "sameName": true,
+            "sameNameAndRoles": true
+          },
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60727",
+            "name": {
+              "givenName": "Ana",
+              "familyName": "Horvat"
+            },
+            "roles": [
+              "teacher"
+            ],
+            "state": "active",
+            "sameName": true,
+            "sameNameAndRoles": true
+          }
+        ],
+        "more": false
+      }
+    }
+  },
+  {
+    "route": "institution.users-search.get",
+    "name": "case-and-diacritics-ignored",
+    "request": {
+      "query": {
+        "name": "KOVAC"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "users": [
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60722",
+            "name": {
+              "givenName": "Ivo",
+              "familyName": "Kovač"
+            },
+            "roles": [
+              "teacher"
+            ],
+            "state": "active",
+            "sameName": false,
+            "sameNameAndRoles": false
+          }
+        ],
+        "more": false
+      }
+    }
+  },
+  {
+    "route": "institution.users-search.get",
+    "name": "filtered-by-role-and-state",
+    "request": {
+      "query": {
+        "name": "per",
+        "role": "student",
+        "state": "active"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "users": [
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60723",
+            "name": {
+              "givenName": "Marta",
+              "familyName": "Perić"
+            },
+            "roles": [
+              "student"
+            ],
+            "state": "active",
+            "sameName": false,
+            "sameNameAndRoles": false
+          }
+        ],
+        "more": false
+      }
+    }
+  },
+  {
+    "route": "institution.users-search.get",
+    "name": "only-appointable",
+    "request": {
+      "query": {
+        "name": "ana",
+        "state": "active",
+        "appointable": "true"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "users": [
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60726",
+            "name": {
+              "givenName": "Ana",
+              "familyName": "Horvat"
+            },
+            "roles": [
+              "teacher"
+            ],
+            "state": "active",
+            "sameName": true,
+            "sameNameAndRoles": true
+          },
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60727",
+            "name": {
+              "givenName": "Ana",
+              "familyName": "Horvat"
+            },
+            "roles": [
+              "teacher"
+            ],
+            "state": "active",
+            "sameName": true,
+            "sameNameAndRoles": true
+          }
+        ],
+        "more": false
+      }
+    }
+  },
+  {
+    "route": "institution.users-search.get",
+    "name": "left",
+    "request": {
+      "query": {
+        "name": "babić"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "users": [
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60724",
+            "name": {
+              "givenName": "Luka",
+              "familyName": "Babić"
+            },
+            "roles": [],
+            "state": "left",
+            "sameName": false,
+            "sameNameAndRoles": false
+          }
+        ],
+        "more": false
+      }
+    }
+  },
+  {
+    "route": "institution.users-search.get",
+    "name": "more-than-shown",
+    "request": {
+      "query": {
+        "name": "horvat"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "users": [
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60721",
+            "name": {
+              "givenName": "Ana",
+              "familyName": "Horvat"
+            },
+            "roles": [
+              "admin",
+              "teacher"
+            ],
+            "state": "active",
+            "sameName": true,
+            "sameNameAndRoles": false
+          },
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60726",
+            "name": {
+              "givenName": "Ana",
+              "familyName": "Horvat"
+            },
+            "roles": [
+              "teacher"
+            ],
+            "state": "active",
+            "sameName": true,
+            "sameNameAndRoles": true
+          },
+          {
+            "personId": "5b1c2d3e-4f50-4a61-8b72-c3d4e5f60727",
+            "name": {
+              "givenName": "Ana",
+              "familyName": "Horvat"
+            },
+            "roles": [
+              "teacher"
+            ],
+            "state": "active",
+            "sameName": true,
+            "sameNameAndRoles": true
+          }
+        ],
+        "more": true
+      }
+    }
+  },
+  {
+    "route": "institution.users-search.get",
+    "name": "nobody-found",
+    "request": {
+      "query": {
+        "name": "100%"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "users": [],
+        "more": false
+      }
+    }
+  },
+  {
+    "route": "institution.users-search.get",
+    "name": "unauthorized",
+    "request": {
+      "query": {
+        "name": "horvat"
+      },
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000300101"
+      }
+    }
+  },
+  {
+    "route": "institution.users-search.get",
+    "name": "forbidden",
+    "request": {
+      "query": {
+        "name": "horvat"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000300102"
+      }
+    }
+  },
+  {
+    "route": "institution.users-search.get",
+    "name": "name-missing",
+    "request": {
+      "query": {
+        "role": "teacher"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000300103"
+      }
+    }
+  },
+  {
+    "route": "institution.users-search.get",
+    "name": "name-too-short",
+    "request": {
+      "query": {
+        "name": "a"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000300104"
+      }
+    }
+  },
+  {
+    "route": "institution.users-search.get",
+    "name": "name-of-spaces",
+    "request": {
+      "query": {
+        "name": "a   "
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000300105"
+      }
+    }
+  },
+  {
+    "route": "institution.users-search.get",
+    "name": "invalid-role",
+    "request": {
+      "query": {
+        "name": "horvat",
+        "role": "app_admin"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000300106"
+      }
+    }
+  },
+  {
+    "route": "institution.users-search.get",
+    "name": "invalid-appointable",
+    "request": {
+      "query": {
+        "name": "horvat",
+        "appointable": "false"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000300107"
+      }
+    }
+  },
+  {
+    "route": "institution.users-search.get",
+    "name": "page-is-no-parameter",
+    "request": {
+      "query": {
+        "name": "horvat",
+        "page": "1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000300108"
+      }
+    }
+  },
+  {
+    "route": "institution.users-search.get",
+    "name": "unavailable",
+    "request": {
+      "query": {
+        "name": "horvat"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000300109"
+      }
+    }
+  },
+  {
     "route": "institution.users.get",
     "name": "users",
     "request": {
@@ -110117,7 +110639,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.433.0",
+        "apiVersion": "1.438.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -110133,7 +110655,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.433.0",
+        "apiVersion": "1.438.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

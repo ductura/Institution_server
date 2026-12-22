@@ -2361,6 +2361,18 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length <= 0
     )
   }),
+  "institution.users-search.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['name'] === 'string') &&
+      value['name'].length <= 100 &&
+      value['name'].length >= 2 &&
+      (value['role'] !== undefined ? ((((value['role'] === 'admin')) || ((value['role'] === 'network_engineer')) || ((value['role'] === 'teacher')) || ((value['role'] === 'student')))) : true) &&
+      (value['state'] !== undefined ? ((((value['state'] === 'active')) || ((value['state'] === 'pending')) || ((value['state'] === 'left')))) : true) &&
+      (value['appointable'] !== undefined ? ((value['appointable'] === 'true')) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['name', 'role', 'state', 'appointable'].includes(key))
+    )
+  }),
   "institution.users.get:query": (() => {
   const local0 = /^[1-9]\d{0,4}$/;
   return function check(value: Record<string, unknown>): boolean {

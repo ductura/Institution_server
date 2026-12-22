@@ -1020,9 +1020,12 @@ export {
   INSTITUTION_USER_ROLES,
   INSTITUTION_USER_STATES,
   INSTITUTION_USERS_PAGE,
+  INSTITUTION_USERS_SEARCH_NAME_MAX,
   InstitutionUser,
+  InstitutionUserFound,
   institutionUsersGet,
   institutionUsersRoutes,
+  institutionUsersSearchGet,
 } from "./institution-users.ts";
 export {
   FEEDBACK_SNIPPET_MAX_CHARACTERS,

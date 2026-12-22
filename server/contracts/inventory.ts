@@ -1524,6 +1524,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074 (ADM-KOR-1-SRV)",
   },
+  // D1 (Ductus#2077): the search of those users by name; no Ductus route.
+  "app/api/institution/users/search/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (D1)",
+  },
   // PRISTUP-POPIS-SRV: the administrator's monthly review of who holds which access
   // role in the institution, as a list and as a CSV extract; no Ductus route.
   "app/api/institution/access-list/route.ts": {

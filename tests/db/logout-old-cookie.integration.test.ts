@@ -4955,6 +4955,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  // D1: the search of those users by name, refused in the same way.
+  "institution.users-search.get": {
+    method: "GET",
+    path: "/api/v1/institution/users/search?name=an",
+    body: () => undefined,
+    live: 403,
+  },
   // ARH-D1: the appointments of the own institution; the live actor is no administrator (403).
   "institution.appointments.get": {
     method: "GET",

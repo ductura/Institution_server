@@ -6,6 +6,10 @@
 // or with a broken shape makes the whole read "unavailable", never a shorter
 // page. In the same transaction the session's account and institution are
 // read, for the record of the read (log_read).
+//
+// D1 (Ductus#2077): search() is the reader of institution.users-search.get, one
+// call of app.search_institution_users (migration 20261227383000) under the
+// same rules. The 101st row is never a person of the answer, only "more".
 import type { WithActor } from "../index.ts";
 
 export const INSTITUTION_USER_ROLE_ORDER = [
@@ -43,10 +47,40 @@ export type InstitutionUsersResult =
       /** The reader of the page, for the record of the read. */
       viewer: { readonly userId: string; readonly institutionId: string };
     }
-  | { status: "unauthenticated" | "forbidden" | "invalid" | "unavailable" };
+  | Refusal;
+
+export type InstitutionUsersSearchQuery = {
+  readonly name: string;
+  readonly role: Role | null;
+  readonly state: State | null;
+  /** Without those whom an appointment refuses in any case. */
+  readonly appointable: boolean;
+};
+
+export type InstitutionUserFoundRow = {
+  readonly personId: string;
+  readonly name: { readonly givenName: string; readonly familyName: string };
+  readonly roles: readonly Role[];
+  readonly state: State;
+  readonly sameName: boolean;
+  readonly sameNameAndRoles: boolean;
+};
+
+type Refusal = { status: "unauthenticated" | "forbidden" | "invalid" | "unavailable" };
+
+export type InstitutionUsersSearchResult =
+  | {
+      status: "ok";
+      users: InstitutionUserFoundRow[];
+      /** Whether others match beyond users. */
+      more: boolean;
+      viewer: { readonly userId: string; readonly institutionId: string };
+    }
+  | Refusal;
 
 export type InstitutionUsersReader = {
   read(token: string, query: InstitutionUsersQuery): Promise<InstitutionUsersResult>;
+  search(token: string, query: InstitutionUsersSearchQuery): Promise<InstitutionUsersSearchResult>;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
@@ -58,6 +92,14 @@ export const INSTITUTION_USERS_SQL = `SELECT total,
        roles,
        state
   FROM app.institution_users($1, $2, $3)`;
+export const INSTITUTION_USERS_SEARCH_SQL = `SELECT user_id AS "userId",
+       given_name AS "givenName",
+       family_name AS "familyName",
+       roles,
+       state,
+       same_name AS "sameName",
+       same_name_and_roles AS "sameNameAndRoles"
+  FROM app.search_institution_users($1, $2, $3, $4)`;
 const VIEWER_SQL = `SELECT user_id AS "userId", institution_id AS "institutionId" FROM app.current_actor()`;
 
 const text = (value: unknown): value is string => typeof value === "string" && value.length > 0;
@@ -109,7 +151,29 @@ export function institutionUsersPageOf(
   return { users, total };
 }
 
-function refusalOf(error: unknown): InstitutionUsersResult {
+/** The people found, or undefined when any row, the one that only says "more" too, is broken. */
+export function institutionUsersFoundOf(
+  rows: readonly Record<string, unknown>[],
+): { users: InstitutionUserFoundRow[]; more: boolean } | undefined {
+  if (rows.length > INSTITUTION_USERS_PAGE_ROWS + 1) return undefined;
+  const users: InstitutionUserFoundRow[] = [];
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const user = institutionUserRowOf(row);
+    const { sameName, sameNameAndRoles } = row;
+    if (user === undefined || user.name === null || seen.has(user.personId)) return undefined;
+    if (typeof sameName !== "boolean" || typeof sameNameAndRoles !== "boolean") return undefined;
+    if (sameNameAndRoles && !sameName) return undefined;
+    seen.add(user.personId);
+    users.push({ ...user, name: user.name, sameName, sameNameAndRoles });
+  }
+  return {
+    users: users.slice(0, INSTITUTION_USERS_PAGE_ROWS),
+    more: users.length > INSTITUTION_USERS_PAGE_ROWS,
+  };
+}
+
+function refusalOf(error: unknown): Refusal {
   let code: unknown;
   try {
     code = error !== null && typeof error === "object" && "code" in error ? error.code : undefined;
@@ -123,33 +187,52 @@ function refusalOf(error: unknown): InstitutionUsersResult {
 }
 
 export function createInstitutionUsersReader(withActor: WithActor): InstitutionUsersReader {
+  /** The rows of one read and who read them, in one transaction; or why there are none. */
+  async function rowsFor(token: string, sql: string, values: readonly unknown[]) {
+    let rows: readonly Record<string, unknown>[];
+    let viewer: Record<string, unknown> | undefined;
+    try {
+      ({ rows, viewer } = await withActor(token, async (tx) => {
+        const list = await tx.query<Record<string, unknown>>(sql, [...values]);
+        const actor = await tx.query<Record<string, unknown>>(VIEWER_SQL, []);
+        return { rows: list.rows, viewer: actor.rows[0] };
+      }));
+    } catch (error) {
+      return refusalOf(error);
+    }
+    if (viewer === undefined || !uuid(viewer.userId) || !uuid(viewer.institutionId)) {
+      return { status: "unavailable" } as const;
+    }
+    return {
+      status: "ok",
+      rows,
+      viewer: { userId: viewer.userId, institutionId: viewer.institutionId },
+    } as const;
+  }
+
   return {
     async read(token, query) {
-      let rows: readonly Record<string, unknown>[];
-      let viewer: Record<string, unknown> | undefined;
-      try {
-        ({ rows, viewer } = await withActor(token, async (tx) => {
-          const list = await tx.query<Record<string, unknown>>(INSTITUTION_USERS_SQL, [
-            query.page,
-            query.role,
-            query.state,
-          ]);
-          const actor = await tx.query<Record<string, unknown>>(VIEWER_SQL, []);
-          return { rows: list.rows, viewer: actor.rows[0] };
-        }));
-      } catch (error) {
-        return refusalOf(error);
-      }
-      if (viewer === undefined || !uuid(viewer.userId) || !uuid(viewer.institutionId)) {
-        return { status: "unavailable" };
-      }
-      const page = institutionUsersPageOf(rows);
+      const result = await rowsFor(token, INSTITUTION_USERS_SQL, [
+        query.page,
+        query.role,
+        query.state,
+      ]);
+      if (result.status !== "ok") return result;
+      const page = institutionUsersPageOf(result.rows);
       if (page === undefined) return { status: "unavailable" };
-      return {
-        status: "ok",
-        ...page,
-        viewer: { userId: viewer.userId, institutionId: viewer.institutionId },
-      };
+      return { status: "ok", ...page, viewer: result.viewer };
+    },
+    async search(token, query) {
+      const result = await rowsFor(token, INSTITUTION_USERS_SEARCH_SQL, [
+        query.name,
+        query.role,
+        query.state,
+        query.appointable,
+      ]);
+      if (result.status !== "ok") return result;
+      const found = institutionUsersFoundOf(result.rows);
+      if (found === undefined) return { status: "unavailable" };
+      return { status: "ok", ...found, viewer: result.viewer };
     },
   };
 }
