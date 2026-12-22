@@ -27,9 +27,15 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["messages.conversation-messages.post", "422"],
   ["work.messages.post", "422"],
   ["notifications.institution-announcements.post", "422"],
+  ["teacher.defence-questions.post", "422"],
+  ["mentorship.notes.post", "422"],
+  ["work.interview-explanations.post", "422"],
 ] as const);
 
-/** Not decided yet: the next part of ARH-S9b gives each one the key or a reason. Only shrinks. */
+/**
+ * Not decided yet: the next part of ARH-S9b gives each one the key or a reason. Only shrinks: a new
+ * route is decided at once (request-key-coverage.test.ts holds the list it may shrink from).
+ */
 export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "addin.records.post",
   "analysis.runs.post",
@@ -52,7 +58,6 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "lekta.faculty-requests.post",
   "lti.deep-link.post",
   "lti.scores.post",
-  "mentorship.notes.post",
   "mentorship.open.post",
   "mentorship.requests.post",
   "mentorship.substitution.post",
@@ -77,7 +82,6 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "student.practice-feedback.post",
   "student.process-portfolio.post",
   "student.qual-codes.post",
-  "student.qual-materials.post",
   "student.qual-segments.post",
   "student.research-attachments.post",
   "student.source-proofs.post",
@@ -85,30 +89,23 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "student.submission-package-link.post",
   "student.work-drawings.post",
   "student.work-sources.import.post",
-  "support.network-tool-runs.post",
   "support.problem-report.post",
   "support.problem-report-escalations.post",
   "support.problem-reports.post",
   "teacher.agreement.post",
   "teacher.assessment-publication.post",
-  "teacher.comment-bank.post",
-  "teacher.comment-bank-use.post",
   "teacher.consultation-record-confirmation.post",
   "teacher.course-openings.post",
   "teacher.course-week-materials.post",
   "teacher.deadline-extension.post",
   "teacher.defence.post",
-  "teacher.defence-questions.post",
-  "teacher.feedback-snippets.post",
   "teacher.group-guides.post",
   "teacher.late-exception.post",
   "teacher.prep.post",
   "teacher.questionnaire-manual-responses.post",
   "teacher.questionnaires.post",
-  "teacher.reading-note.post",
   "teacher.submissions-bulk-link.post",
   "teacher.team-deadline-grant.post",
-  "teacher.text-notes.post",
   "teacher.two-mentors.post",
   "teacher.work-conclusion-packages.post",
   "teacher.work-conclusion-publish.post",
@@ -120,8 +117,6 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "work.checkpoints.post",
   "work.cloud-imports.milestone-versions.post",
   "work.cloud-imports.versions.post",
-  "work.comment-drafts.post",
-  "work.comment-drafts-second.post",
   "work.consultation-additions.post",
   "work.consultation-confirmation.post",
   "work.consultation-records.post",
@@ -130,14 +125,10 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "work.consultation-tasks.post",
   "work.event-disputes.post",
   "work.event-explanations.post",
-  "work.gdocs-export.post",
   "work.imports.post",
   "work.imports.studio.post",
   "work.input-rhythm.post",
-  "work.interview-explanations.post",
   "work.interview-notes.post",
-  "work.interview-question-suggestions.post",
-  "work.interview-questions.post",
   "work.marked-revision-plans.post",
   "work.milestone-plan.add.post",
   "work.milestone-versions.post",
@@ -149,15 +140,12 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "work.revision-plan-review.post",
   "work.revision-plan-steps.post",
   "work.revision-plans.post",
-  "work.source-annotations.post",
-  "work.source-notes.post",
   "work.studio-assessments.post",
   "work.studio-exchange.post",
-  "work.teacher-notes.post",
   "work.voice-comments.post",
 ]);
 
-/** Without the key on purpose, by the reason a repeat makes no second record. */
+/** Without the key on purpose, by the reason a repeat makes no second record or a harmless one. */
 export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Map([
   [
     "a technical signal, not a record of a person's work",
@@ -345,5 +333,36 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "work.review.post",
       "work.seen.post",
     ],
+  ],
+  [
+    "adds only to the author's own list, which nobody else sees and where the author removes the surplus",
+    [
+      "student.qual-materials.post",
+      "work.comment-drafts.post",
+      "work.comment-drafts-second.post",
+      "work.source-annotations.post",
+      "work.source-notes.post",
+      "work.teacher-notes.post",
+    ],
+  ],
+  [
+    "the teacher sees the surplus beside the first and removes it in one step; no notice goes out, though the student may see a shared, confirmed or invited one until then",
+    ["teacher.reading-note.post", "teacher.text-notes.post", "work.interview-questions.post"],
+  ],
+  [
+    "adds to the teacher's own list without a notice and the author removes the surplus in one step; the course's other teachers see it until then when it is shared",
+    ["teacher.comment-bank.post", "teacher.feedback-snippets.post"],
+  ],
+  [
+    "a count or a log of a run that no person's record depends on",
+    ["support.network-tool-runs.post", "teacher.comment-bank-use.post"],
+  ],
+  [
+    "stores no result, only its cost, which the institution's daily limits bound",
+    ["work.interview-question-suggestions.post"],
+  ],
+  [
+    "writes a file only to the caller's own Drive, where a key of ours cannot prevent the second one",
+    ["work.gdocs-export.post"],
   ],
 ]);

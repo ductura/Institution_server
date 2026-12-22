@@ -1373,7 +1373,10 @@ SELECT bag_eq(
     'post_course_announcement_with_key(p_course_id uuid, p_request_key uuid, p_group_id uuid, p_title text, p_body text, p_corrects_id uuid) definer app',
     'start_conversation_with_key(p_request_key uuid, p_participants uuid[], p_title text, p_body text, p_course_id uuid, p_work_id text) definer app',
     'post_conversation_message_with_key(p_conversation_id uuid, p_request_key uuid, p_body text) definer app',
-    'post_institution_announcement_with_key(p_request_key uuid, p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app'
+    'post_institution_announcement_with_key(p_request_key uuid, p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app',
+    -- ARH-S9b: entries nobody can delete, with the request key (470-request-key-notes.sql).
+    'create_mentor_note_with_key(p_mentorship_id uuid, p_request_key uuid, p_body text) definer app',
+    'add_work_interview_explanation_with_key(p_document_id text, p_request_key uuid, p_question_id uuid, p_text text) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -6249,6 +6252,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.start_conversation_with_key(uuid,uuid[],text,text,uuid,text)'),
   ('institution.post_conversation_message_with_key(uuid,uuid,text)'),
   ('institution.post_institution_announcement_with_key(uuid,text,integer,uuid,text,text)'),
+  -- ARH-S9b: actor-level cases are in 470-request-key-notes.sql.
+  ('collaboration.create_defence_question_with_key(text,uuid,text,jsonb)'),
+  ('institution.create_mentor_note_with_key(uuid,uuid,text)'),
+  ('institution.add_work_interview_explanation_with_key(text,uuid,uuid,text)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
   ('collaboration.read_assessment_publication(text)'),
   -- SRV-PREDANO-4: actor-level cases are in 356-work-conclusion.sql.

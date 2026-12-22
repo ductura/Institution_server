@@ -1467,7 +1467,7 @@ export type Operations = {
   "mentorship.notes.post": {
     params: { "id": string };
     query: undefined;
-    body: { "body": string };
+    body: { "body": string; "requestKey"?: string };
     success: { status: 201; body: { "id": string; "body": string; "createdAt": string }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden";
   };
@@ -4113,7 +4113,7 @@ export type Operations = {
   "teacher.defence-questions.post": {
     params: { "documentId": string };
     query: undefined;
-    body: { "text": string; "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number } | null };
+    body: { "text": string; "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number } | null; "requestKey"?: string };
     success: { status: 201; body: { "id": string; "createdAt": string }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable" | "forbidden";
   };
@@ -5324,7 +5324,7 @@ export type Operations = {
   "work.interview-explanations.post": {
     params: { "documentId": string };
     query: undefined;
-    body: { "questionId"?: string | null; "text": string };
+    body: { "questionId"?: string | null; "text": string; "requestKey"?: string };
     success: { status: 201; body: { "id": string; "questionId": string | null; "text": string; "createdAt": string }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable" | "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "unsupported_media_type" | "invalid_input";
   };

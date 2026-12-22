@@ -44,7 +44,11 @@ const BODY_TIMEOUT_MS = 5_000;
 const BIDI = /[‪-‮⁦-⁩]/u;
 
 type Status = "unauthenticated" | "not_found" | "invalid" | "unavailable";
-type QuestionBody = { text: string; anchor: Record<string, unknown> | null };
+type QuestionBody = {
+  text: string;
+  anchor: Record<string, unknown> | null;
+  requestKey?: string;
+};
 
 /** Answers a closed refusal of the port with its status and problem code. */
 function refusalOf(response: ServerResponse, status: Status): void {
@@ -160,6 +164,7 @@ export function createTeacherDefenceQuestionsRoutes(questions: TeacherDefenceQue
             scope.documentId,
             body.text,
             body.anchor,
+            body.requestKey?.toLowerCase(),
           );
           if (answer.status === "created") {
             return sendJson(response, 201, { id: answer.id, createdAt: answer.createdAt });

@@ -16,6 +16,8 @@ const READ = `SELECT app.current_user_id() IS NOT NULL AS authenticated,
   ORDER BY n.created_at, n.id`;
 const CREATE =
   "SELECT id, body, created_at FROM institution.create_mentor_note($1::uuid, $2::text)";
+const CREATE_WITH_KEY =
+  "SELECT id, body, created_at FROM institution.create_mentor_note_with_key($1::uuid, $2::uuid, $3::text)";
 
 export function createMentorNotesStore(withActor: WithActor) {
   return {
@@ -33,9 +35,12 @@ export function createMentorNotesStore(withActor: WithActor) {
           notes: rows.filter((row) => row.id !== null).map(noteOf),
         } as const;
       }),
-    create: (token: string, id: string, body: string) =>
+    create: (token: string, id: string, body: string, requestKey?: string) =>
       withActor(token, async (tx) => {
-        const { rows } = await tx.query<NoteRow>(CREATE, [id, body]);
+        const { rows } =
+          requestKey === undefined
+            ? await tx.query<NoteRow>(CREATE, [id, body])
+            : await tx.query<NoteRow>(CREATE_WITH_KEY, [id, requestKey, body]);
         if (rows.length !== 1 || !rows[0]) throw new Error("missing created note");
         return noteOf(rows[0]);
       }),

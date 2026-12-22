@@ -7,8 +7,8 @@ import { createWithActor, type ActorTransaction } from "../../server/database/in
 
 import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 
-// ARH-S9b: a message or an announcement sent twice at once is written once. pgTAP
-// (db/main/tests/437) runs in one transaction and cannot race two calls, so here two real
+// ARH-S9b: a message, an announcement or a note sent twice at once is written once. pgTAP
+// (db/main/tests/437 and 470) runs in one transaction and cannot race two calls, so here two real
 // connections do: the second request with the key arrives while the first is still open and waits.
 // Every person, course and text is invented; random ids of one random institution, removed
 // afterwards. Loopback only.
@@ -32,6 +32,8 @@ const institutionId = randomUUID();
 const courseId = randomUUID();
 const assignmentId = randomUUID();
 const conversationId = randomUUID();
+const mentorshipId = randomUUID();
+const interviewId = randomUUID();
 const documentId = `doc-ana-${suffix}`;
 const person = () => ({ id: randomUUID(), token: randomBytes(32).toString("base64url") });
 // Lea stays an administrator: the last one cannot be revoked.
@@ -76,6 +78,27 @@ const WRITES: Write[] = [
     sql: "SELECT id FROM institution.post_institution_announcement_with_key($1, 'students', NULL, NULL, 'Izmisljena objava', $2)",
     values: [],
     table: "institution.institution_announcement",
+  },
+  {
+    from: "vesna",
+    call: "create_defence_question_with_key",
+    sql: "SELECT question_id AS id FROM collaboration.create_defence_question_with_key($3, $1, $2, NULL)",
+    values: [documentId],
+    table: "collaboration.teacher_defence_question",
+  },
+  {
+    from: "vesna",
+    call: "create_mentor_note_with_key",
+    sql: "SELECT id FROM institution.create_mentor_note_with_key($3, $1, $2)",
+    values: [mentorshipId],
+    table: "institution.mentor_note",
+  },
+  {
+    from: "ana",
+    call: "add_work_interview_explanation_with_key",
+    sql: "SELECT institution.add_work_interview_explanation_with_key($3, $1, NULL, $2) ->> 'id' AS id",
+    values: [documentId],
+    table: "institution.work_interview_explanation",
   },
 ];
 
@@ -241,6 +264,17 @@ beforeAll(async () => {
        VALUES ($1, $2, $3), ($1, $2, $4)`,
       [conversationId, institutionId, people.ana.id, people.vesna.id],
     );
+    await client.query(
+      `INSERT INTO institution.mentorship (id, institution_id, mentor_id, student_id, work_type)
+       VALUES ($1, $2, $3, $4, 'master_thesis')`,
+      [mentorshipId, institutionId, people.vesna.id, people.ana.id],
+    );
+    await client.query(
+      `INSERT INTO institution.work_interview
+         (id, institution_id, document_id, assignment_id, student_id, created_by, invited_at)
+       VALUES ($1, $2, $3, $4, $5, $6, now())`,
+      [interviewId, institutionId, documentId, assignmentId, people.ana.id, people.vesna.id],
+    );
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
@@ -277,6 +311,11 @@ async function cleanUp() {
       "institution.course_announcement",
       "institution.institution_announcement",
       "collaboration.work_message",
+      "collaboration.teacher_defence_question",
+      "institution.mentor_note",
+      "institution.mentorship",
+      "institution.work_interview_explanation",
+      "institution.work_interview",
       "audit.teacher_role_event",
       "audit.access_log",
       "evidence.document_revision",
