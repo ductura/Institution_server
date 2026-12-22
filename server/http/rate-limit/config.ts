@@ -4,6 +4,9 @@ import { readEgressPolicy } from "./institution-policy.ts";
 const MIN_LIMIT = 1;
 const MAX_LIMIT = 100_000;
 
+/** `off` keeps the limits on the variables and defaults alone (docs/OPERATIONS.md §2). */
+const SETTINGS_VARIABLE = "DUCTURA_RATE_LIMIT_SETTINGS";
+
 export function readRateLimitConfig(env: NodeJS.ProcessEnv) {
   const problems: string[] = [];
   const read = (key: string, fallback: number): number => {
@@ -31,7 +34,17 @@ export function readRateLimitConfig(env: NodeJS.ProcessEnv) {
     save: readClass("save"),
     default: readClass("default"),
   };
+  // ARH-S5g: whether the stored settings are read at all.
+  const settings = env[SETTINGS_VARIABLE];
+  if (settings !== undefined && settings !== "off") {
+    problems.push(`${SETTINGS_VARIABLE} must be off or unset`);
+  }
   // SRV-NAT-POLITIKA: the egress policy of an institution, read in its own file.
   const egress = readEgressPolicy(env);
-  return { limits, problems: [...problems, ...egress.problems], egress: egress.policy };
+  return {
+    limits,
+    readsSettings: settings !== "off",
+    problems: [...problems, ...egress.problems],
+    egress: egress.policy,
+  };
 }

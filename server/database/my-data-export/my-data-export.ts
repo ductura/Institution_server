@@ -3,7 +3,8 @@
 // 20261225260000). The request runs with the caller's session; the link is
 // used without one, since it alone carries the right, and the package is read
 // by the same database call that uses it. Every part of the package is checked
-// before it leaves this folder; an answer is the port's shape or a closed
+// before it leaves this folder (with the student's Studio notebooks of
+// 20261226200000, STUDIO-UGR-S7); an answer is the port's shape or a closed
 // status, never the driver's text and never a partial package.
 import type { WithActor } from "../index.ts";
 
@@ -47,6 +48,16 @@ export type MyDataContents = {
     conversationKind: "direct" | "group";
     sentAt: string;
     body: string;
+  }[];
+  /**
+   * STUDIO-UGR-S7 (contract T8, S-4): the caller's own private Studio
+   * notebooks, one per work, the state as she saved it.
+   */
+  studioNotebooks: {
+    documentId: string;
+    assignmentId: string;
+    revision: number;
+    state: string;
   }[];
 };
 
@@ -181,6 +192,17 @@ export function myDataContentsOf(value: unknown): MyDataContents {
         sentAt: instant(row.sentAt),
         body: text(row.body),
       };
+    }),
+    studioNotebooks: list(value.studioNotebooks, (row) => {
+      const assignmentId = text(row.assignmentId);
+      if (!UUID.test(assignmentId)) throw new BadPackage("assignmentId");
+      const documentId = text(row.documentId);
+      if (documentId.length === 0 || documentId.length > 256) throw new BadPackage("documentId");
+      const revision = row.revision;
+      if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 1) {
+        throw new BadPackage("revision");
+      }
+      return { documentId, assignmentId, revision, state: text(row.state) };
     }),
   };
 }
