@@ -148,6 +148,7 @@ import { FACULTY_EXAM_TERM_PROPOSAL_HANDLERS } from "./faculty-exam-term-proposa
 import { FACULTY_RULE_HANDLERS } from "./faculty-rule-routes.ts";
 import { ASSISTANT_SETTING_HANDLERS } from "./assistant-setting-routes.ts";
 import { TEACHER_SECOND_FACTOR_HANDLERS } from "./teacher-second-factor-routes.ts";
+import { AI_LEVEL_HANDLERS } from "./ai-level-routes.ts";
 import { INSTITUTION_BRANDING_HANDLERS } from "./institution-branding-routes.ts";
 import { PROFILE_PHOTO_HANDLERS } from "./profile-photo-routes.ts";
 import { INSTITUTION_CONFIG_HANDLERS } from "./institution-config-routes.ts";
@@ -385,6 +386,7 @@ export const DEV_HANDLERS: Handlers = {
   ...FACULTY_EXAM_TERM_PROPOSAL_HANDLERS,
   ...ASSISTANT_SETTING_HANDLERS,
   ...TEACHER_SECOND_FACTOR_HANDLERS,
+  ...AI_LEVEL_HANDLERS,
   ...INSTITUTION_CONFIG_HANDLERS,
   ...INSTITUTION_BRANDING_HANDLERS,
   ...PROFILE_PHOTO_HANDLERS,

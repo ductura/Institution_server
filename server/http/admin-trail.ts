@@ -47,6 +47,10 @@ export const ADMIN_TRAIL_ACTIONS: ReadonlyMap<string, string> = new Map([
   ["institution.assistant-request-limit.put", "change_institution_settings"],
   ["institution.origin-threshold.put", "change_institution_settings"],
   ["institution.origin-threshold.delete", "change_institution_settings"],
+  // AI-RAZINE-FAKULTET-RUTE-SRV: the faculty's AI levels.
+  ["institution.ai-levels.post", "change_institution_settings"],
+  ["institution.ai-level.put", "change_institution_settings"],
+  ["institution.ai-level-retire.post", "change_institution_settings"],
   // ARH-S4: the routes an administrator changed without a record.
   ["institution.origin-threshold-second.put", "change_institution_settings"],
   ["institution.origin-threshold-second.delete", "change_institution_settings"],

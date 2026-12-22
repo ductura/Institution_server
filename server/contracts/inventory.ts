@@ -822,6 +822,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7079306579",
   },
+  // AI-RAZINE-FAKULTET-RUTE-SRV (Daniel 18 Dec 2026): the faculty's own AI levels.
+  "app/api/institution/ai-levels/route.ts": {
+    methods: ["GET", "POST"],
+    source: "AI-RAZINE-FAKULTET-RUTE-SRV",
+  },
+  "app/api/institution/ai-levels/[key]/route.ts": {
+    methods: ["PUT"],
+    source: "AI-RAZINE-FAKULTET-RUTE-SRV",
+  },
+  "app/api/institution/ai-levels/[key]/retire/route.ts": {
+    methods: ["POST"],
+    source: "AI-RAZINE-FAKULTET-RUTE-SRV",
+  },
   "app/api/institution/origin-thresholds/[origin]/route.ts": {
     methods: ["PUT", "DELETE"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7079306579",
@@ -2264,6 +2277,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7153958168",
   },
+  // ARH-C1: the same mark, bound to the submission the teacher saw.
+  "app/api/teacher/works/[documentId]/rubric/[criterionId]/submission/route.ts": {
+    methods: ["PUT"],
+    source: "server/contracts/routes/work-rubric.ts",
+  },
   "app/api/teacher/works/[documentId]/rubric-publication/route.ts": {
     methods: ["PUT"],
     source: "FUN-VJEZBA-RUBRIKA-OBJAVA-SRV",
@@ -3023,6 +3041,10 @@ export const SERVER_SOURCES: Readonly<
   // ARH-D3 (D-301): the institution's legal addendum; no Ductus route.
   "app/api/institution/legal-addendum/route.ts": {
     methods: ["GET", "POST"],
+    source: "ductura/.github#232 (ARH-D3)",
+  },
+  "app/api/institution/legal-addendum/proposals/route.ts": {
+    methods: ["GET"],
     source: "ductura/.github#232 (ARH-D3)",
   },
   "app/api/institution/legal-addendum/[id]/decision/route.ts": {

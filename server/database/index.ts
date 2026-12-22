@@ -17,6 +17,7 @@ import { createRecordLoginStudyStatus, type RecordLoginStudyStatus } from "./stu
 import { createMyAccessLogReader, type MyAccessLogReader } from "./my-access-log.ts";
 import { createWorkOpener, type WorkOpener } from "./open-work.ts";
 import { createOperatorLogReader, type OperatorLogReader } from "./operator-log/index.ts";
+import { createRateLimitSettingsReader, type RateLimitSettingsReader } from "./settings/index.ts";
 import type { ActionLogQuery } from "./action-log/index.ts";
 import { createRegistry, type HealthReport, type Registry } from "./registry.ts";
 import { createWithActor, type WithActor } from "./with-actor.ts";
@@ -548,6 +549,7 @@ export {
   type FacultyFormat,
   type LektaPackage,
   type LektaPackageOf,
+  type RateLimitSettingsReader,
   type TextCheckConfig,
 } from "./settings/index.ts";
 export {
@@ -969,6 +971,7 @@ export {
   type AddinSourceValue,
 } from "./addin-link/index.ts";
 export {
+  createAccountOf,
   createReturnForRevision,
   createReturnsForRevision,
   type ReturnsForRevision,
@@ -1007,10 +1010,12 @@ export {
   type TeacherDeclarationReader,
 } from "./teacher-declaration/index.ts";
 export {
+  createAddendumInstitutionLabels,
   createInstitutionAddendumStore,
   createInstitutionAdminCheck,
   type AddendumDeciderKind,
   type AddendumInForce,
+  type AddendumInstitutionLabels,
   type AddendumLanguage,
   type AddendumVersion,
   type InstitutionAddendumStore,
@@ -1381,6 +1386,15 @@ export {
   type ThresholdOriginWithUnknown,
   type ThresholdState,
 } from "./faculty-thresholds/index.ts";
+export {
+  AI_LEVELS_SQL,
+  createAiLevels,
+  type AiLevel,
+  type AiLevelInput,
+  type AiLevelNames,
+  type AiLevels,
+  type AiLevelWriteOutcome,
+} from "./ai-levels.ts";
 export { createTeacherNotes, TEMPLATE_KINDS } from "./teacher-notes.ts";
 export {
   createTeacherSecondFactorSetting,
@@ -1734,6 +1748,24 @@ export const metricSampleStore = Object.freeze({
  */
 export const legalQuery: LegalQuery = async (text, values) =>
   registry.pool("legal").query(text, values);
+
+/**
+ * How long one read of the stored limits may take. Short: the next refresh
+ * repeats a failed read, and shutdown waits for one still running.
+ */
+const RATE_LIMIT_READ_TIMEOUT_MS = 2_500;
+
+/**
+ * The stored request limits (ARH-S5g): settings.rate_limits() as ductus_app,
+ * without a session. Without APP_DATABASE_URL, or after closePools, it rejects.
+ */
+export const rateLimitSettings: RateLimitSettingsReader = createRateLimitSettingsReader(
+  // async, so a missing variable or a closed registry rejects, never throws.
+  async (text) => {
+    const read = { text, query_timeout: RATE_LIMIT_READ_TIMEOUT_MS };
+    return registry.pool("main").query(read);
+  },
+);
 
 /**
  * The operator's read of the logs database (DAN-843-2): public.operator_log

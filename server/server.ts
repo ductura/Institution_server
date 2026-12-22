@@ -21,6 +21,7 @@ import {
   createAuthRoutes,
   createClientContextRoute,
   createEgressRateLimiter,
+  createLiveRateLimits,
   createClientErrorRoute,
   createCspReportRoutes,
   createDownloadsManifestRoute,
@@ -83,6 +84,7 @@ import {
   createRevisionRestoreRouteFor,
   createFacultyThresholdRoutesFor,
   createTeacherSecondFactorRoutesFor,
+  createAiLevelRoutesFor,
   createTeacherSourceRoutesFor,
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
@@ -406,9 +408,16 @@ const EDGE_IP_KEYS = parseEdgeIpKeys(process.env.DUCTURA_EDGE_IP_KEY);
 // a missing one answers 503 on the TOTP routes that need it.
 const TOTP_KEY = parseTotpKey(process.env.DUCTURA_TOTP_KEY);
 const rateLimitConfig = readRateLimitConfig(process.env);
+// ARH-S5g: the limits in force; the stored settings are read once the server runs.
+const rateLimits = createLiveRateLimits(process.env, rateLimitConfig.limits);
 // SRV-NAT-POLITIKA: one policy for the early check and the route check; no
 // DUCTURA_RATE_LIMIT_EGRESS_POLICY is the base limiter alone.
-const egressLimiter = createEgressRateLimiter(rateLimitConfig.limits, rateLimitConfig.egress);
+const egressLimiter = createEgressRateLimiter(
+  rateLimits.current,
+  rateLimitConfig.egress,
+  undefined,
+  rateLimitConfig.limits,
+);
 const problems = [
   ...environmentProblems(process.env),
   ...listenProblems(process.env),
@@ -574,7 +583,7 @@ async function main(): Promise<void> {
   });
   const reminderCooldown = process.env.DUCTURA_NOTIFICATION_REMINDER_INTERVAL_SECONDS;
   const limitAccount = createAccountRateLimiter(
-    rateLimitConfig.limits,
+    rateLimits.current,
     databases.main.actorReader,
     undefined,
     egressLimiter,
@@ -680,6 +689,7 @@ async function main(): Promise<void> {
       // The thresholds of a faculty per kind of origin and the comparison of a work (SRV-1111, P-1).
       ...createFacultyThresholdRoutesFor(databases.main),
       ...createTeacherSecondFactorRoutesFor(databases.main),
+      ...createAiLevelRoutesFor(databases.main),
       // The guidance of a teacher on sources (SRV-1605, WEB-2133).
       ...createTeacherSourceRoutesFor(databases.main),
       // The teacher's private working criteria of a work (SRV-1107, B-9).
@@ -1223,6 +1233,10 @@ async function main(): Promise<void> {
     store: databases.metricSamples,
   });
   metrics.start();
+  // ARH-S5g: without a main database there is no setting to read, only the variables.
+  if (rateLimitConfig.readsSettings && (process.env.APP_DATABASE_URL ?? "").trim() !== "") {
+    rateLimits.start(databases.rateLimitSettings);
+  }
 
   // 5. Shutdown (S-1B-c). The first SIGTERM or SIGINT: stop accepting, finish
   //    the started requests, end the receipt time stamps (writing their stamps
@@ -1244,6 +1258,7 @@ async function main(): Promise<void> {
       databases,
       timeStamping: submissionDeps.timeStamping,
       actionRecords: consoleLog.record,
+      rateLimits,
     }),
     exit: (code) => process.exit(code),
   });

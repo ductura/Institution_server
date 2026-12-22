@@ -164,6 +164,7 @@ import {
   assessmentObjectionRoutes,
   originThresholdsRoutes,
   teacherSecondFactorRoutes,
+  aiLevelRoutes,
   TOO_MANY_REQUESTS,
   versionsRoutes,
   workExportDocxRoutes,
@@ -452,6 +453,7 @@ export {
 } from "./routes/index.ts";
 // NF-O-ALARMI-SRV: the operator's board of alarms and incidents, for server/http/ops-alarm-board.
 export {
+  LEGAL_ADDENDUM_PROPOSALS_PAGE,
   OPS_BOARD_PAGE,
   opsAlarmAcknowledgmentsPost,
   opsAlarmsGet,
@@ -1207,6 +1209,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...workAccommodationRoutes,
   ...originThresholdsRoutes,
   ...teacherSecondFactorRoutes,
+  ...aiLevelRoutes,
   ...teacherWorkingCriteriaRoutes,
   ...teacherPrivateNotesRoutes,
   ...teacherStudioRoutes,

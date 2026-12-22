@@ -352,7 +352,10 @@ describe("fake server over HTTP", () => {
     // ARH-D3: institution.legal-addendum.post and institution.legal-addendum-decision.post five each.
     // ED-FAK-06-SRV: sources.lookup-url.post five, as the lookup.
     // STUDIO-UGR-S7: student.studio.put five.
-    expect(VECTORS.length - overHttp.length).toBe(2015);
+    // ARH-C1: teacher.work-rubric-mark-for-submission.put five.
+    // AI-RAZINE-FAKULTET-RUTE-SRV: institution.ai-levels.post, institution.ai-level.put and
+    // institution.ai-level-retire.post five each.
+    expect(VECTORS.length - overHttp.length).toBe(2035);
     expect(
       VECTORS.filter(
         (v) =>

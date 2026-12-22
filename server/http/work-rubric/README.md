@@ -8,6 +8,12 @@ Rute `GET /api/v1/teacher/works/{documentId}/rubric` i `PUT .../rubric/{criterio
 - Oznake nema ni u jednom studentskom odgovoru ni izvozu; to čuvaju pgTAP (nema grantova za studenta) i integracijski test.
 - Čitanje i pisanje ne dira dokument, hash lanac ni dnevnik pristupa.
 
+## Oznaka i ocjena vezane uz predaju (ARH-C1)
+
+- `PUT /api/v1/teacher/works/{documentId}/rubric/{criterionId}/submission` (`teacher.work-rubric-mark-for-submission.put`): tijelo `{level, note, expectedSubmissionId}`, odgovor isti kao na ruti oznake. Nova je ruta jer postojeća oznaka nema 409, a novi odgovor na staroj ruti bio bi lomljiva promjena. Stara ruta radi kao prije.
+- `PUT /api/v1/teacher/works/{documentId}/grade` prima neobvezno `expectedSubmissionId`; bez njega radi kao prije.
+- `expectedSubmissionId` je id predaje koju je nastavnik vidio. Ako rad ima noviju predaju, ili je predaja povučena ili vraćena na doradu, odgovor je 409 i ništa se ne upisuje. Prvo se provjerava odnos (403 za ocjenu, 404 za oznaku), pa osoba bez pristupa ne saznaje je li id točan.
+
 ## Objava razina i obrazloženja za ocjenjivani rad (NF-N-OBRAZ-SRV)
 
 - `POST /api/v1/teacher/works/{documentId}/assessment-publication` (`teacher.assessment-publication.post`): nastavnik predanog rada redovnog (ne probnog) zadatka objavljuje odabrane razine po kriteriju i obrazloženje, `{rubricVersion, selectedLevels, feedback}`. Isti sadržaj ponovno ne dodaje ništa; drukčiji sadržaj je ispravak koji u `replaces` upućuje na prethodnu objavu, a ona ostaje nepromijenjena.

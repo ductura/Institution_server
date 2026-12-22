@@ -580,6 +580,7 @@ export {
 } from "./assessment-objections.ts";
 export { originThresholdsRoutes } from "./origin-thresholds.ts";
 export { teacherSecondFactorRoutes } from "./teacher-second-factor.ts";
+export { aiLevelRoutes } from "./ai-levels.ts";
 export { facultyRulesRoutes } from "./faculty-rules.ts";
 export {
   EXAM_TERM_NAME_MAX,
@@ -783,7 +784,10 @@ export { RetentionClassReport, RetentionReport, retentionGet } from "./retention
 export { DEADLINE_EXTENSION_REASONS, deadlineExtensionRoutes } from "./deadline-extensions.ts";
 export { legalHoldRoutes } from "./legal-hold.ts";
 export { workDeletionRoutes } from "./work-deletion.ts";
-export { institutionLegalAddendumRoutes } from "./institution-legal-addendum.ts";
+export {
+  institutionLegalAddendumRoutes,
+  LEGAL_ADDENDUM_PROPOSALS_PAGE,
+} from "./institution-legal-addendum.ts";
 export {
   SignedWithdrawalReceipt,
   submissionsRoutes,
