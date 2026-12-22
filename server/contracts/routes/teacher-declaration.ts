@@ -162,22 +162,42 @@ export const teacherDeclarationV3Get = defineRoute({
 
 // ARH-S8c: while the name is hidden, the answer is built from this list of fields and
 // nothing else: what the student declared, and that a conversation, a file or an AI
-// transfer exists. No stable id, no hash and no exact time; a new field of the payload
-// stays out until it is listed here.
+// transfer exists. No stable id, no hash and no exact time; a new field of the payload,
+// at any level, stays out until it is listed here.
 const Declared = DeclarationPayloadV3.properties;
 const DeclaredAi = Declared.ai.properties;
+const DeclaredForm = Declared.form.properties;
+const DeclaredHelp = Declared.humanHelp.properties;
+const DeclaredHelpEntry = DeclaredHelp.entries.items.properties;
+const DeclaredTool = DeclaredAi.declaredTools.items.properties;
 const [ConversationAttachment, ExternalAttachment] = DeclaredAi.attachments.items.anyOf;
 const WithheldPayload = closed({
   declarationSchema: Declared.declarationSchema,
   assignmentId: Declared.assignmentId,
   assignmentVersion: Declared.assignmentVersion,
   revision: Declared.revision,
-  form: Declared.form,
-  ownWork: Declared.ownWork,
-  humanHelp: Declared.humanHelp,
+  form: closed({
+    formId: DeclaredForm.formId,
+    formVersion: DeclaredForm.formVersion,
+    formSha256: DeclaredForm.formSha256,
+  }),
+  ownWork: closed({ confirmed: Declared.ownWork.properties.confirmed }),
+  humanHelp: closed({
+    received: DeclaredHelp.received,
+    entries: Type.Array(closed({ kind: DeclaredHelpEntry.kind, text: DeclaredHelpEntry.text }), {
+      maxItems: DeclaredHelp.entries.maxItems!,
+    }),
+  }),
   ai: closed({
     use: DeclaredAi.use,
-    declaredTools: DeclaredAi.declaredTools,
+    declaredTools: Type.Array(
+      closed({
+        toolLabel: DeclaredTool.toolLabel,
+        purposeText: DeclaredTool.purposeText,
+        phaseText: DeclaredTool.phaseText,
+      }),
+      { maxItems: DeclaredAi.declaredTools.maxItems! },
+    ),
     hasRecorded: Type.Boolean(),
     attachments: Type.Array(
       Type.Union([
@@ -199,7 +219,7 @@ export const teacherDeclarationV4Get = defineRoute({
   inventory:
     "app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v4/route.ts",
   summary:
-    "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, with what the student declared and whether a conversation, an uploaded file (reason and format) or an AI transfer exists, without their ids, hashes and exact times and with a null declarationSha256 until the names are shown. The server does not send withheld yet; a client accepts it from the start.",
+    "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, with what the student declared and whether a conversation, an uploaded file (reason and format) or an AI transfer exists, without their ids, hashes and exact times and with a null declarationSha256 until the names are shown. bound is not sent while the names are hidden. For such an assignment teacher.declaration.get, teacher.declaration-second.get and teacher.declaration-third.get are to answer 503 unavailable, never none or bound. The server does not send withheld yet; a client accepts it from the start.",
   responses: [
     {
       status: 200,

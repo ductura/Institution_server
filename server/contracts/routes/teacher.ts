@@ -502,9 +502,9 @@ export const teacherSubmissionReceiptGet = defineRoute({
   errors: [...LIST_ERRORS, error(404, "not_found")],
 });
 
-// ARH-S8c: while the name is hidden, the answer carries the day of submission (Europe/Zagreb)
-// and the versions: no id, no hash, no exact time, no deadline. A
-// route of its own: a new member of the closed StudentSubmissionState would be a
+// ARH-S8c: while the name is hidden, the answer carries the versions and the record state:
+// no id, no hash, no day or time of submission, no deadline. ceka and potvrdeno are not sent
+// then. A route of its own: a new member of the closed StudentSubmissionState would be a
 // major release.
 export const teacherSubmissionReceiptV2Get = defineRoute({
   ...teacherSubmissionReceiptGet,
@@ -513,18 +513,18 @@ export const teacherSubmissionReceiptV2Get = defineRoute({
   inventory:
     "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-v2/route.ts",
   summary:
-    "The submission state as teacher.submission-receipt.get reads it, with one more state: zadrzano is a confirmed submission of an assignment whose student names are hidden. Its receipt is withheld until the names are shown, and the answer carries the day of submission (Europe/Zagreb), the versions and the record state only, without ids, the exact time and the deadline. The server does not send zadrzano yet; a client accepts it from the start. The read writes nothing to the access log (P-5).",
+    "The submission state as teacher.submission-receipt.get reads it, with two more states for an assignment whose student names are hidden: zadrzano_ceka is a submission awaiting its receipt and carries the revision only; zadrzano is a confirmed submission and carries the versions and the record state only. Neither has ids, the day or time of submission or the deadline, and the receipt is withheld until the names are shown. ceka and potvrdeno are not sent while the names are hidden. For such an assignment teacher.submission-receipt.get is to answer 503 unavailable, never none, ceka or potvrdeno. The server does not send the two states yet; a client accepts them from the start. The read writes nothing to the access log (P-5).",
   responses: [
     {
       status: 200,
       description: "submission state",
       body: Type.Union([
         ...StudentSubmissionState.anyOf,
+        closed({ state: Type.Literal("zadrzano_ceka"), revision }),
         closed({
           state: Type.Literal("zadrzano"),
           revision,
           assignmentVersion,
-          requestedOn: Type.String({ pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }),
           evidenceRecord: EvidenceRecord,
         }),
       ]),

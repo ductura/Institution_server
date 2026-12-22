@@ -1182,13 +1182,50 @@ describe("the withheld answers", () => {
     ) as { vectors: { response: { body: Body } }[] };
     const { responses } = ROUTES.find((route) => route.id === id)! as RouteContract;
     const schema = (responses.find(({ status }) => status === 200) as { body: TSchema }).body;
-    const { body } = vectors.find(({ response }) => response.body.state === state)!.response;
-    return { body, accepts: (value: Body) => Value.Check(schema, value) };
+    const bodyOf = (name: string) =>
+      vectors.find(({ response }) => response.body.state === name)!.response.body;
+    return {
+      schema,
+      body: bodyOf(state),
+      bodyOf,
+      accepts: (value: Body) => Value.Check(schema, value),
+    };
   };
 
-  it("the submission state has no deadline, no id, no exact time and no receipt", () => {
-    const { body, accepts } = withheld("teacher.submission-receipt-second.get", "zadrzano");
+  // Every key of the state's schema, at all levels: a field added at the source of a
+  // referenced schema changes this list.
+  const keysOf = (schema: TSchema, state: string) => {
+    const paths = new Set<string>();
+    const walk = (node: TSchema, path: string) => {
+      for (const member of (node.anyOf ?? []) as TSchema[]) walk(member, path);
+      if (node.items !== undefined) walk(node.items as TSchema, `${path}[]`);
+      if (node.type === "object") expect(node.additionalProperties, path).toBe(false);
+      for (const [key, value] of Object.entries((node.properties ?? {}) as Body)) {
+        const next = path === "" ? key : `${path}.${key}`;
+        paths.add(next);
+        walk(value as TSchema, next);
+      }
+    };
+    const members = (schema.anyOf as TSchema[]).filter(
+      (member) => (member.properties as { state: TSchema }).state.const === state,
+    );
+    expect(members).toHaveLength(1);
+    walk(members[0]!, "");
+    return [...paths].toSorted();
+  };
+
+  it.each([
+    ["zadrzano_ceka", ["revision", "state"]],
+    ["zadrzano", ["assignmentVersion", "evidenceRecord", "revision", "state"]],
+  ])("%s has no deadline, no id, no day or time and no receipt", (state, keys) => {
+    const { schema, body, bodyOf, accepts } = withheld(
+      "teacher.submission-receipt-second.get",
+      state,
+    );
+    expect(keysOf(schema, state)).toEqual(keys);
     expect(accepts(body)).toBe(true);
+    for (const whole of ["ceka", "potvrdeno"])
+      expect(accepts({ ...bodyOf(whole), state }), whole).toBe(false);
     for (const extra of [
       { dueAt: "2026-12-20T22:59:00.000000Z" },
       { dueAt: null },
@@ -1197,7 +1234,7 @@ describe("the withheld answers", () => {
       { submissionId: "e1000000-0000-4000-8000-000000000003" },
       { documentId: "izmisljeni-rad-1" },
       { requestedAt: "2026-12-20T21:14:05.123456Z" },
-      { requestedOn: "2026-12-20T21:14:05.123456Z" },
+      { requestedOn: "2026-12-20" },
       { payloadDigestSha256: "a".repeat(64) },
       { receipt: null },
     ])
@@ -1205,7 +1242,10 @@ describe("the withheld answers", () => {
   });
 
   describe("the declaration has no id, no hash and no exact time", () => {
-    const { body, accepts } = withheld("teacher.declaration-fourth.get", "withheld");
+    const { schema, body, bodyOf, accepts } = withheld(
+      "teacher.declaration-fourth.get",
+      "withheld",
+    );
     const payload = body.payload as Body & { ai: Body & { attachments: Body[] } };
     const [conversation, external] = payload.ai.attachments as [Body, Body];
     const uuid = "e1000000-0000-4000-8000-000000000002";
@@ -1215,6 +1255,76 @@ describe("the withheld answers", () => {
     const inAi = (extra: Body) => inPayload({ ai: { ...payload.ai, ...extra } });
     const attached = (item: Body, extra: Body = {}) =>
       inAi({ attachments: [{ ...item, ...extra }] });
+
+    const wholeConversation = {
+      conversationId: uuid,
+      throughSeq: 4,
+      messagesSha256: sha256,
+      reason: "student_added",
+    };
+    const wholeExternal = {
+      externalAttachmentId: uuid,
+      format: "text/plain",
+      byteLength: 2048,
+      contentSha256: sha256,
+      reason: "external_upload",
+    };
+    const bound = bodyOf("bound") as Body & { payload: Body & { ai: Body } };
+
+    it("has exactly the listed keys at every level", () => {
+      expect(keysOf(schema, "withheld")).toEqual([
+        "ai",
+        "ai.hasUnbound",
+        "declarationSha256",
+        "payload",
+        "payload.ai",
+        "payload.ai.attachments",
+        "payload.ai.attachments[].format",
+        "payload.ai.attachments[].reason",
+        "payload.ai.declaredTools",
+        "payload.ai.declaredTools[].phaseText",
+        "payload.ai.declaredTools[].purposeText",
+        "payload.ai.declaredTools[].toolLabel",
+        "payload.ai.hasRecorded",
+        "payload.ai.use",
+        "payload.assignmentId",
+        "payload.assignmentVersion",
+        "payload.declarationSchema",
+        "payload.form",
+        "payload.form.formId",
+        "payload.form.formSha256",
+        "payload.form.formVersion",
+        "payload.humanHelp",
+        "payload.humanHelp.entries",
+        "payload.humanHelp.entries[].kind",
+        "payload.humanHelp.entries[].text",
+        "payload.humanHelp.received",
+        "payload.ownWork",
+        "payload.ownWork.confirmed",
+        "payload.revision",
+        "question",
+        "question.questionId",
+        "question.text",
+        "questionAnswer",
+        "questionAnswer.questionId",
+        "questionAnswer.questionText",
+        "questionAnswer.text",
+        "state",
+      ]);
+    });
+
+    it("refuses attachments and a payload that are whole in bound", () => {
+      const inBound = (attachments: Body[]) => ({
+        ...bound,
+        payload: { ...bound.payload, ai: { ...bound.payload.ai, attachments } },
+      });
+      // The same values are valid in bound, so only the withheld state refuses them.
+      expect(accepts(inBound([wholeConversation, wholeExternal]))).toBe(true);
+      expect(accepts(attached(wholeConversation))).toBe(false);
+      expect(accepts(attached(wholeExternal))).toBe(false);
+      expect(accepts({ ...body, payload: bound.payload })).toBe(false);
+      expect(accepts({ ...bound, state: "withheld" })).toBe(false);
+    });
 
     it("accepts the listed fields", () => {
       expect(conversation).toEqual({ reason: "student_added" });

@@ -224597,8 +224597,31 @@
         "state": "zadrzano",
         "revision": 7,
         "assignmentVersion": 2,
-        "evidenceRecord": "continuous",
-        "requestedOn": "2026-12-20"
+        "evidenceRecord": "continuous"
+      }
+    }
+  },
+  {
+    "route": "teacher.submission-receipt-second.get",
+    "name": "zadrzano-ceka",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1",
+        "studentId": "00000000-0000-4000-8000-0000000000e1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "state": "zadrzano_ceka",
+        "revision": 7
       }
     }
   },

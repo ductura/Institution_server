@@ -97,9 +97,9 @@ const urlOf = (base: string, a: string, s: string) =>
 // what the first one does.
 describe("teacher.submission-receipt-second.get", () => {
   const SECOND = vectorsOf("teacher.submission-receipt-second.get");
-  it("has the vectors of the first read and one more, zadrzano", () => {
-    expect(SECOND.slice(0, -1)).toEqual(TEACHER);
-    expect(SECOND.at(-1)!.name).toBe("zadrzano");
+  it("has the vectors of the first read and two more, the withheld states", () => {
+    expect(SECOND.slice(0, -2)).toEqual(TEACHER);
+    expect(SECOND.slice(-2).map((vector) => vector.name)).toEqual(["zadrzano", "zadrzano-ceka"]);
   });
 
   it.each(TEACHER.filter((v) => v.response.status === 200).map((v) => [v.name, v] as const))(

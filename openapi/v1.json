@@ -265117,7 +265117,7 @@
     "/api/v1/teacher/assignments/{assignmentId}/students/{studentId}/declaration-v4": {
       "get": {
         "operationId": "teacher.declaration-fourth.get",
-        "summary": "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, with what the student declared and whether a conversation, an uploaded file (reason and format) or an AI transfer exists, without their ids, hashes and exact times and with a null declarationSha256 until the names are shown. The server does not send withheld yet; a client accepts it from the start.",
+        "summary": "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, with what the student declared and whether a conversation, an uploaded file (reason and format) or an AI transfer exists, without their ids, hashes and exact times and with a null declarationSha256 until the names are shown. bound is not sent while the names are hidden. For such an assignment teacher.declaration.get, teacher.declaration-second.get and teacher.declaration-third.get are to answer 503 unavailable, never none or bound. The server does not send withheld yet; a client accepts it from the start.",
         "x-access": "course_teacher",
         "x-inventory": "app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v4/route.ts",
         "parameters": [
@@ -303376,7 +303376,7 @@
     "/api/v1/teacher/assignments/{assignmentId}/students/{studentId}/submission-v2": {
       "get": {
         "operationId": "teacher.submission-receipt-second.get",
-        "summary": "The submission state as teacher.submission-receipt.get reads it, with one more state: zadrzano is a confirmed submission of an assignment whose student names are hidden. Its receipt is withheld until the names are shown, and the answer carries the day of submission (Europe/Zagreb), the versions and the record state only, without ids, the exact time and the deadline. The server does not send zadrzano yet; a client accepts it from the start. The read writes nothing to the access log (P-5).",
+        "summary": "The submission state as teacher.submission-receipt.get reads it, with two more states for an assignment whose student names are hidden: zadrzano_ceka is a submission awaiting its receipt and carries the revision only; zadrzano is a confirmed submission and carries the versions and the record state only. Neither has ids, the day or time of submission or the deadline, and the receipt is withheld until the names are shown. ceka and potvrdeno are not sent while the names are hidden. For such an assignment teacher.submission-receipt.get is to answer 503 unavailable, never none, ceka or potvrdeno. The server does not send the two states yet; a client accepts them from the start. The read writes nothing to the access log (P-5).",
         "x-access": "course_teacher",
         "x-inventory": "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-v2/route.ts",
         "parameters": [
@@ -303684,7 +303684,23 @@
                     {
                       "additionalProperties": false,
                       "type": "object",
-                      "required": ["state", "revision", "assignmentVersion", "requestedOn", "evidenceRecord"],
+                      "required": ["state", "revision"],
+                      "properties": {
+                        "state": {
+                          "const": "zadrzano_ceka",
+                          "type": "string"
+                        },
+                        "revision": {
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state", "revision", "assignmentVersion", "evidenceRecord"],
                       "properties": {
                         "state": {
                           "const": "zadrzano",
@@ -303699,10 +303715,6 @@
                           "minimum": 1,
                           "maximum": 9007199254740991,
                           "type": "integer"
-                        },
-                        "requestedOn": {
-                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-                          "type": "string"
                         },
                         "evidenceRecord": {
                           "anyOf": [
