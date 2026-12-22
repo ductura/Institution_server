@@ -77582,6 +77582,193 @@
     }
   },
   {
+    "route": "mentorship.assignment.get",
+    "name": "current",
+    "request": {
+      "params": {
+        "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nositelja-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904",
+        "versionNo": 2,
+        "title": "Diplomski rad: kućno kompostiranje",
+        "instructions": "Upute za zadatak.",
+        "workType": "master_thesis",
+        "opensAt": "2026-10-01T06:00:00.000Z",
+        "dueAt": "2027-01-31T22:59:00.000Z",
+        "aiPolicy": "partially_allowed",
+        "aiPurposes": [
+          "proofreading",
+          "literature_search"
+        ],
+        "evidenceProfile": "basic",
+        "importAllowed": false,
+        "wordMin": 1500,
+        "wordMax": 2500,
+        "isPractice": false
+      }
+    }
+  },
+  {
+    "route": "mentorship.assignment.get",
+    "name": "current-with-purpose-reasons",
+    "request": {
+      "params": {
+        "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nositelja-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904",
+        "versionNo": 2,
+        "title": "Diplomski rad: kućno kompostiranje",
+        "instructions": "Upute za zadatak.",
+        "workType": "master_thesis",
+        "opensAt": "2026-10-01T06:00:00.000Z",
+        "dueAt": "2027-01-31T22:59:00.000Z",
+        "aiPolicy": "partially_allowed",
+        "aiPurposes": [
+          "proofreading",
+          "literature_search"
+        ],
+        "evidenceProfile": "basic",
+        "importAllowed": false,
+        "wordMin": 1500,
+        "wordMax": 2500,
+        "aiPurposeReasons": {
+          "translation": "Prijevod je vlastiti rad: \"bez alata\" \\ ž."
+        },
+        "isPractice": false
+      }
+    }
+  },
+  {
+    "route": "mentorship.assignment.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904"
+      },
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000002111"
+      }
+    }
+  },
+  {
+    "route": "mentorship.assignment.get",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nositelja-0000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000002112"
+      }
+    }
+  },
+  {
+    "route": "mentorship.assignment.get",
+    "name": "malformed-id",
+    "request": {
+      "params": {
+        "assignmentId": "nije-uuid"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nositelja-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000002113"
+      }
+    }
+  },
+  {
+    "route": "mentorship.assignment.get",
+    "name": "not-found-or-not-the-mentor",
+    "request": {
+      "params": {
+        "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nositelja-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000002114"
+      }
+    }
+  },
+  {
+    "route": "mentorship.assignment.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nositelja-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000002115"
+      }
+    }
+  },
+  {
     "route": "mentorship.key-dates.get",
     "name": "combined",
     "request": {
@@ -109058,7 +109245,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.429.0",
+        "apiVersion": "1.430.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -109074,7 +109261,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.429.0",
+        "apiVersion": "1.430.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

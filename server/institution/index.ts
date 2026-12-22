@@ -21,7 +21,10 @@ export {
   type AssistantSettingSource,
   type FacultyAssistantSwitch,
 } from "./assistant-setting.ts";
-export { readAssignmentCurrentVersion } from "./assignment-current-version/index.ts";
+export {
+  readAssignmentCurrentVersion,
+  readMentorshipAssignment,
+} from "./assignment-current-version/index.ts";
 export {
   type EnrollmentCodeStateRead,
   readEnrollmentCodeState,

@@ -1099,6 +1099,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "mentorship.key-dates.get": {
     request: { path: `/api/v1/mentorships/${IDS.mentorship}/key-dates`, as: "student" },
   },
+  "mentorship.assignment.get": {
+    request: { path: `/api/v1/mentorship-assignments/${IDS.thesis}`, as: "nastavnik" },
+  },
   "mentorship.notes.get": { request: { path: MENTOR_NOTES, as: "nastavnik" } },
   "mentorship.notes.post": {
     request: {

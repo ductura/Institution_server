@@ -723,7 +723,10 @@ export {
   createInstitutionAssignmentRoutes,
   createInstitutionAssignmentRoutesFor,
 } from "./institution-assignments.ts";
-export { createAssignmentCurrentVersionRouteFor } from "./assignment-current-version.ts";
+export {
+  createAssignmentCurrentVersionRouteFor,
+  createMentorshipAssignmentRouteFor,
+} from "./assignment-current-version.ts";
 export { createEnrollmentCodeStateRouteFor } from "./enrollment-code-state.ts";
 export { createAssignmentGradeRouteFor, excludePracticeAssignment } from "./assignments/index.ts";
 export {

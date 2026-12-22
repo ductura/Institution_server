@@ -28,6 +28,7 @@ import {
   createPublicVerificationRoutesFor,
   createInstitutionAssignmentRoutesFor,
   createAssignmentCurrentVersionRouteFor,
+  createMentorshipAssignmentRouteFor,
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
@@ -658,6 +659,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createAssignmentCurrentVersionRouteFor(databases.main)",
     ids: ["institution.assignment.get"],
     routes: () => [createAssignmentCurrentVersionRouteFor(NO_ACTOR).contract.id],
+  },
+  {
+    // ARH-S9a: the current version of a mentorship's assignment.
+    call: "createMentorshipAssignmentRouteFor(databases.main)",
+    ids: ["mentorship.assignment.get"],
+    routes: () => [createMentorshipAssignmentRouteFor(NO_ACTOR).contract.id],
   },
   {
     call: "createAssignmentGradeRouteFor(databases.main)",
@@ -1958,6 +1965,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.course-assignments.post",
       "institution.assignment-versions.post",
       "institution.assignment.get",
+      "mentorship.assignment.get",
       "teacher.assignment-grade.get",
       "institution.admin-courses.post",
       "institution.roster-imports.post",

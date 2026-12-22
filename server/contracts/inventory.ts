@@ -190,6 +190,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7064828009",
   },
+  // ARH-S9a: the mentor reads the current version of the mentorship's assignment.
+  "app/api/mentorship-assignments/[assignmentId]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7949094351",
+  },
   // SRV-1412 (Plan M2.1 to M2.3): the student starts the own work and reads the own works.
   "app/api/assignments/[assignmentId]/start/route.ts": {
     methods: ["POST"],

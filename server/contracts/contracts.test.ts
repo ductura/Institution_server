@@ -521,6 +521,7 @@ describe("route inventory", () => {
       "institution.course-groups.post: app/api/institution/courses/[courseId]/groups/route.ts is not in the inventory",
       "institution.course-group-teachers.post: app/api/institution/groups/[groupId]/teachers/route.ts is not in the inventory",
       "institution.assignment.get: app/api/institution/assignments/[assignmentId]/route.ts is not in the inventory",
+      "mentorship.assignment.get: app/api/mentorship-assignments/[assignmentId]/route.ts is not in the inventory",
       "teacher.assignment-grade.get: app/api/teacher/assignments/[assignmentId]/grade/route.ts is not in the inventory",
       "institution.enrollment-code-state.get: app/api/institution/courses/[courseId]/enrollment-code/state/route.ts is not in the inventory",
       "institution.admin-courses.get: app/api/institution/admin/courses/route.ts is not in the inventory",
