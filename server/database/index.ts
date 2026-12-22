@@ -1009,10 +1009,12 @@ export {
   type TeacherDeclarationReader,
 } from "./teacher-declaration/index.ts";
 export {
+  createAddendumInstitutionLabels,
   createInstitutionAddendumStore,
   createInstitutionAdminCheck,
   type AddendumDeciderKind,
   type AddendumInForce,
+  type AddendumInstitutionLabels,
   type AddendumLanguage,
   type AddendumVersion,
   type InstitutionAddendumStore,
