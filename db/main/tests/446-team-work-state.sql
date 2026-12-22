@@ -80,8 +80,8 @@ BEGIN
   BEGIN
     FOREACH s IN ARRAY string_to_array(p_steps, ', ') LOOP PERFORM pg_temp.step(s); END LOOP;
     seen := (SELECT string_agg(pg_temp.state(w.who), ' | ' ORDER BY w.who) FROM (VALUES ('ana'), ('dora'), ('nina')) AS w (who));
-    RAISE EXCEPTION USING ERRCODE = 'ZZ443';
-  EXCEPTION WHEN SQLSTATE 'ZZ443' THEN NULL;
+    RAISE EXCEPTION USING ERRCODE = 'ZZ446';
+  EXCEPTION WHEN SQLSTATE 'ZZ446' THEN NULL;
   END;
   RETURN seen;
 END
