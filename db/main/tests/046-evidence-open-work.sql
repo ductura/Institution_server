@@ -162,6 +162,8 @@ SELECT bag_eq(
             ('app.evidence_visible_keys(text,text)'),
             -- NF-S-TIM-DOK-SRV-2: whether the caller's team still has to start its document.
             ('app.team_document_not_started(uuid)'),
+            -- NF-S-TIM-DOK-SRV-2: the state of a team's work for the caller.
+            ('app.my_team_work_state(uuid)'),
             -- NF-S-TIM-DOK-SRV-3: a member's own confirmations of the team's submissions.
             ('app.my_team_submission_confirmations(uuid)'),
             -- IDE-F3-SRV-PREDAJA-BLOK: what the word range of the third submission major counts.
