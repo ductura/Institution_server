@@ -1221,12 +1221,23 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
 
 /**
  * Every block of v5 (§2): those of v4, a paragraph also with `align` and
- * `indent`, which ProseMirror writes as `null` when absent, like `variantGroup`.
+ * `indent`, which ProseMirror writes as `null` when absent, like
+ * `variantGroup`, a table also with `columnWidths`, and an image also with
+ * `alt`, `wrap` and `chartSource`. An absent field of an atom is left out of
+ * the step, as every optional field of an atom in v4; `null` is refused.
  */
 const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV4>([
   ...BLOCKS_V4,
   ["paragraph", { required: [], optional: ["align", "indent", "variantGroup"], content: "inline" }],
+  ["table", withOptional("table", ["columnWidths"])],
+  ["image", withOptional("image", ["alt", "chartSource", "wrap"])],
 ]);
+
+/** The rule of a v4 block with further optional fields. */
+function withOptional(type: string, added: readonly string[]): BlockRuleV4 {
+  const rule = BLOCKS_V4.get(type)!;
+  return { ...rule, optional: [...rule.optional, ...added] };
+}
 
 /** The blocks and the mark order of each rich format. */
 const RICH_RULES: ReadonlyMap<
@@ -1369,12 +1380,13 @@ function blockV4(value: unknown, path: string, budget: Budget): BlockV4 {
   if (rule === undefined) {
     return reject("invalid_node", `${path}.type`);
   }
-  // The browser serializes image atoms with their attributes flat. Adapt
-  // that spelling only for parsing/replay. The original signed bytes stay
-  // untouched, and mixed flat/nested fields still fail the closed reader.
-  if (type === "image" && isPlainObject(value) && !Object.hasOwn(value, "attrs")) {
-    const { type: imageType, ...imageAttrs } = value;
-    value = { type: imageType, attrs: imageAttrs };
+  // The browser writes every atom of a block (`BLOCK_ATOM_TYPES_V4`) with its
+  // attributes flat. Adapt that spelling only for parsing/replay. The original
+  // signed bytes stay untouched, and mixed flat/nested fields still fail the
+  // closed reader.
+  if (rule.content === null && isPlainObject(value) && !Object.hasOwn(value, "attrs")) {
+    const { type: atomType, ...atomAttrs } = value;
+    value = { type: atomType, attrs: atomAttrs };
   }
   const own = fields(value, path, ["type", "attrs"], rule.content === null ? [] : ["content"]);
   spend(budget, MIN_OBJECT_BYTES, path);

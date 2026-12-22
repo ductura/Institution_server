@@ -112,6 +112,8 @@ type BlockShape =
       readonly headerFill?: string;
       readonly cellFills: readonly TableCellFill[];
       readonly merges: readonly TableMerge[];
+      /** v5: the widths of the columns against each other; equal columns when absent. */
+      readonly columnWidths?: readonly number[];
       readonly source?: string;
     }
   | {
@@ -123,6 +125,8 @@ type BlockShape =
       readonly widthPercent: number;
       readonly align: "left" | "center" | "right";
       readonly landscape: boolean;
+      /** v5: what the image shows, for a reader who cannot see it. */
+      readonly alt?: string;
       readonly unavailable: string;
       readonly source?: string;
     }
@@ -394,6 +398,9 @@ export function buildExportModel(
           ...(node.headerFill ? { headerFill: node.headerFill } : {}),
           cellFills: node.cellFills ?? [],
           merges: node.merges ?? [],
+          ...("columnWidths" in node && node.columnWidths
+            ? { columnWidths: node.columnWidths }
+            : {}),
           ...anchored(node.id, labels.table, tables),
           ...(node.source ? { source: `${labels.source} ${node.source}` } : {}),
         });
@@ -410,6 +417,7 @@ export function buildExportModel(
           widthPercent: node.widthPercent,
           align: node.align,
           landscape: node.landscape,
+          ...("alt" in node && node.alt ? { alt: node.alt } : {}),
           unavailable: labels.imageUnavailable,
           ...anchored(node.id, labels.image, images),
           ...(node.source ? { source: `${labels.source} ${node.source}` } : {}),
