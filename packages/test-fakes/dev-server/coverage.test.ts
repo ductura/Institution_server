@@ -2779,6 +2779,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: `/api/v1/public/calendar/${CALENDAR_LINK}`,
     },
   },
+  "teacher.pending-summary.get": {
+    request: { path: "/api/v1/teacher/pending-summary", as: "nastavnik" },
+  },
   "teacher.deadline-calendar.get": {
     request: {
       path: "/api/v1/teacher/deadline-calendar?from=2026-01-01&to=2027-12-31",
@@ -5412,6 +5415,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "ops.status.get": { request: { path: "/api/v1/ops/status", as: "administrator" } },
   "ops.backups.get": { request: { path: "/api/v1/ops/backups", as: "administrator" } },
+  "ops.aps-sign-in.get": {
+    request: {
+      path: "/api/v1/ops/aps-prijava?state=lazno-stanje-aps-0000000000000000000000001",
+      as: "administrator",
+    },
+  },
   "ops.certificates.get": {
     request: { path: "/api/v1/ops/certificates", as: "administrator" },
   },

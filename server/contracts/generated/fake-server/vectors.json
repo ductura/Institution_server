@@ -95499,6 +95499,133 @@
     }
   },
   {
+    "route": "ops.aps-sign-in.get",
+    "name": "redirected",
+    "request": {
+      "query": {
+        "state": "izmisljeno-stanje-aps-000000000000000000000001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 303,
+      "headers": {
+        "location": "https://aps.example.invalid/prijava/operator?code=izmisljeni-kod-aps-000000000000000000000001&state=izmisljeno-stanje-aps-000000000000000000000001"
+      }
+    }
+  },
+  {
+    "route": "ops.aps-sign-in.get",
+    "name": "unauthenticated",
+    "request": {
+      "query": {
+        "state": "izmisljeno-stanje-aps-000000000000000000000001"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthenticated",
+        "code": "unauthenticated",
+        "messageKey": "errors.unauthenticated",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-002320000001"
+      }
+    }
+  },
+  {
+    "route": "ops.aps-sign-in.get",
+    "name": "forbidden",
+    "request": {
+      "query": {
+        "state": "izmisljeno-stanje-aps-000000000000000000000001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-002320000002"
+      }
+    }
+  },
+  {
+    "route": "ops.aps-sign-in.get",
+    "name": "not-configured",
+    "request": {
+      "query": {
+        "state": "izmisljeno-stanje-aps-000000000000000000000001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-002320000003"
+      }
+    }
+  },
+  {
+    "route": "ops.aps-sign-in.get",
+    "name": "state-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-002320000004"
+      }
+    }
+  },
+  {
+    "route": "ops.aps-sign-in.get",
+    "name": "unavailable",
+    "request": {
+      "query": {
+        "state": "izmisljeno-stanje-aps-000000000000000000000001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-002320000005"
+      }
+    }
+  },
+  {
     "route": "ops.backups.get",
     "name": "recorded",
     "request": {
@@ -107212,7 +107339,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.425.0",
+        "apiVersion": "1.427.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -107228,7 +107355,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.425.0",
+        "apiVersion": "1.427.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -218812,6 +218939,216 @@
         "requestId": "00000000-0000-4000-8000-0000009f30a4",
         "reason": "second_factor_required",
         "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
+    "route": "teacher.pending-summary.get",
+    "name": "all-four-lists",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "works": {
+          "total": 2,
+          "late": 1,
+          "items": [
+            {
+              "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+              "title": "Esej o mlinovima",
+              "courseName": "Kolegij A",
+              "documentId": "doc-primjer-1",
+              "student": {
+                "givenName": "Ana",
+                "familyName": "Primjer"
+              },
+              "submittedAt": "2027-03-01T10:00:00.000Z",
+              "afterDeadline": true,
+              "gradeDraft": false
+            },
+            {
+              "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+              "title": "Esej o mlinovima",
+              "courseName": "Kolegij A",
+              "documentId": "doc-primjer-2",
+              "student": null,
+              "submittedAt": "2027-03-02T10:00:00.000Z",
+              "afterDeadline": false,
+              "gradeDraft": true
+            }
+          ]
+        },
+        "deadlineRequests": {
+          "total": 1,
+          "items": [
+            {
+              "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+              "title": "Esej o mlinovima",
+              "courseName": "Kolegij A",
+              "requestId": "00000000-0000-4000-8000-0000000028b1",
+              "kind": "extension",
+              "student": {
+                "givenName": "Ana",
+                "familyName": "Primjer"
+              },
+              "proposedAt": "2027-03-20T22:59:00.000Z",
+              "requestedAt": "2027-03-03T08:00:00.000Z"
+            }
+          ]
+        },
+        "mentorshipRequests": {
+          "total": 1,
+          "items": [
+            {
+              "requestId": "00000000-0000-4000-8000-0000000028c1",
+              "student": {
+                "givenName": "Ana",
+                "familyName": "Primjer"
+              },
+              "workType": "master_thesis",
+              "requestedAt": "2027-03-04T08:00:00.000Z"
+            }
+          ]
+        },
+        "questions": {
+          "total": 1,
+          "items": [
+            {
+              "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+              "title": "Esej o mlinovima",
+              "courseName": null,
+              "documentId": "doc-primjer-3",
+              "student": {
+                "givenName": "Ana",
+                "familyName": "Primjer"
+              },
+              "waitingSince": "2027-03-05T08:00:00.000Z"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "route": "teacher.pending-summary.get",
+    "name": "nothing-waits",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "works": {
+          "total": 0,
+          "late": 0,
+          "items": []
+        },
+        "deadlineRequests": {
+          "total": 0,
+          "items": []
+        },
+        "mentorshipRequests": {
+          "total": 0,
+          "items": []
+        },
+        "questions": {
+          "total": 0,
+          "items": []
+        }
+      }
+    }
+  },
+  {
+    "route": "teacher.pending-summary.get",
+    "name": "unauthorized",
+    "request": {},
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000000019e1"
+      }
+    }
+  },
+  {
+    "route": "teacher.pending-summary.get",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000019e2"
+      }
+    }
+  },
+  {
+    "route": "teacher.pending-summary.get",
+    "name": "a-query",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "query": {
+        "limit": "1"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000019e3"
+      }
+    }
+  },
+  {
+    "route": "teacher.pending-summary.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000000019e4"
       }
     }
   },

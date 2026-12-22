@@ -6,7 +6,7 @@ import { SESSION_IDLE_EXPIRED, type RouteContract } from "../../contracts/index.
 import type { IdleTracker } from "../../identity/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
-import { refuse, type Handler, type Route } from "../index.ts";
+import { isRefused, refuse, type Handler, type Route } from "../index.ts";
 
 /**
  * Routes a session reaches without the idle check: signing out must still end
@@ -26,27 +26,27 @@ export function needsIdleCheck(contract: Pick<RouteContract, "id" | "access">): 
   );
 }
 
-function guarded(handle: Handler, tracker: IdleTracker): Handler {
+function guarded({ handle, refusalRedirect }: Route, tracker: IdleTracker): Handler {
   return async (request, response, params) => {
     // No live session cookie: nothing to check, the route answers 401 itself.
     const token = liveSessionTokenFromCookie(request.headers.cookie);
     if (token === undefined) return handle(request, response, params);
     if ((await tracker.check(token)) === "expired") {
+      if (refusalRedirect?.(request, response, "login_required") === true) return;
       // refuse closes the connection, so an unread body is never read.
       const { status, code } = SESSION_IDLE_EXPIRED.error;
       return refuse(response, status, code);
     }
     await handle(request, response, params);
-    // Only an accepted answer counts: a token the database refuses gets no entry.
-    if (response.statusCode < 400) tracker.touch(token);
+    // Only an accepted answer counts: a token the database refuses gets no entry,
+    // also when the refusal is a redirect.
+    if (response.statusCode < 400 && !isRefused(response)) tracker.touch(token);
   };
 }
 
 /** The routes with the idle check on each route that needs it; the rest unchanged. */
 export function guardIdleSessions(routes: readonly Route[], tracker: IdleTracker): Route[] {
   return routes.map((route) =>
-    needsIdleCheck(route.contract)
-      ? { contract: route.contract, handle: guarded(route.handle, tracker) }
-      : route,
+    needsIdleCheck(route.contract) ? { ...route, handle: guarded(route, tracker) } : route,
   );
 }

@@ -37,6 +37,7 @@ import {
   createEvidenceCommitRouteFor,
   createInstitutionCourseRoutesFor,
   createInternalInstitutionRoutes,
+  createInternalOperatorSignInRoute,
   createMeRouteFor,
   createStaffAffiliationRouteFor,
   createIsvuSyncRouteFor,
@@ -62,6 +63,7 @@ import {
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
+  createTeacherPendingSummaryRouteFor,
   createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
@@ -179,6 +181,9 @@ import {
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
+  apsSignInRefusalRedirect,
+  apsSignInRefusedLine,
+  createOpsApsSignInRoute,
   createOpsCertificatesRouteFor,
   createOpsStatusRouteFor,
   analysisEnabledFor,
@@ -484,6 +489,7 @@ const layersFor = (databases: ReturnType<typeof createDatabases>) =>
     trustedProxies: TRUSTED_PROXIES ?? [],
     edgeIpKeys: EDGE_IP_KEYS ?? [],
     rateLimiter: egressLimiter.limiter,
+    operatorRefusalRedirect: apsSignInRefusalRedirect(process.env),
     ...(logsConfigured(process.env) ? { trafficLog: trafficLogFor(databases.metricSamples) } : {}),
   });
 
@@ -537,6 +543,9 @@ async function main(): Promise<void> {
   // stderr stays empty on a normal start (server-shutdown.integration.test.ts).
   const typedBoundUnset = originTypedBoundUnsetLine(process.env);
   if (typedBoundUnset !== null) console.log(typedBoundUnset);
+  // ARH-S7c: one line, names only, when a variable of the APS sign-in is set but refused.
+  const apsSignInRefused = apsSignInRefusedLine(process.env);
+  if (apsSignInRefused !== null) console.warn(apsSignInRefused);
   const { host, port } = listenAddress(process.env);
   const databases = createDatabases();
   // SRV-USTANOVA-ZNAK: the log service of the institution.branding_updated record, as step 5's.
@@ -976,6 +985,7 @@ async function main(): Promise<void> {
       createUpcomingDeadlinesRouteFor(databases.main),
       // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor, one statement per read.
       createTeacherDeadlineCalendarRouteFor(databases.main),
+      createTeacherPendingSummaryRouteFor(databases.main),
       // STU-KALENDAR-VEZA: the student's calendar link and its public feed (no session, D-09).
       ...createCalendarFeedRoutesFor(databases.main),
       // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the
@@ -1040,6 +1050,9 @@ async function main(): Promise<void> {
       // last failure, last restore proof), from the journal file named by
       // DUCTURA_BACKUP_STATUS_FILE; 404 where none is named.
       createOpsBackupsRouteFor(databases.main, process.env),
+      // ARH-S7c: an operator's one-time code for Aplication_server sign-in;
+      // 404 unless DUCTURA_APS_OPERATOR_LOGIN_URL is set.
+      createOpsApsSignInRoute({ env: process.env }),
       // OPR-CER-1-SRV: the operator's read of TLS expiry, DNS, SPF and DKIM.
       createOpsCertificatesRouteFor(databases.main, APP_ORIGIN),
       // SRV-V15-HTTP (val 15): the stateless statistical analysis, behind a switch that is off.
@@ -1199,6 +1212,9 @@ async function main(): Promise<void> {
       // Provisioning of an institution instance by Aplication_server, server
       // to server (§2): 404 unless DUCTURA_PROVISIONING_TOKEN is set.
       ...createInternalInstitutionRoutes({ env: process.env }),
+      // ARH-S7c: Aplication_server redeems that code, server to server: 404
+      // unless DUCTURA_OPERATOR_EXCHANGE_TOKEN is set.
+      createInternalOperatorSignInRoute({ env: process.env }),
       // Login over AAI@EduHr (S-1E-a; D-09: the fake provider only in development and test).
       ...createAuthRoutes(process.env),
       ...routesOf(AREAS),

@@ -456,7 +456,13 @@ export {
   opsRoutes,
   serviceNoticesGet,
 } from "./ops.ts";
-export { opsBackupsGet, opsCertificatesGet, opsStatus } from "./platform.ts";
+export {
+  APS_SIGN_IN_STATE_PATTERN,
+  opsApsSignInGet,
+  opsBackupsGet,
+  opsCertificatesGet,
+  opsStatus,
+} from "./platform.ts";
 export { webauthnRoutes } from "./webauthn.ts";
 export { totpRoutes } from "./totp.ts";
 export { textCheckConfigRoutes } from "./text-check-config.ts";
@@ -514,6 +520,13 @@ export {
   teacherDeadlineCalendarGet,
   teacherDeadlineCalendarRoutes,
 } from "./teacher-deadline-calendar.ts";
+// NTE-PLO-1-SRV: what waits for a teacher.
+export {
+  PENDING_SUMMARY_LIMITS,
+  PendingSummaryBody,
+  teacherPendingSummaryGet,
+  teacherPendingSummaryRoutes,
+} from "./teacher-pending-summary.ts";
 // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
 export {
   evidenceLogConsistencyGet,

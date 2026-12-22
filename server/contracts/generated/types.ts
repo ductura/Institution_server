@@ -1835,6 +1835,13 @@ export type Operations = {
     success: { status: 200; body: { "change": { "changeId": number; "state": "running" | "stopped"; "message": string | null; "reason": string; "changedAt": string; "actorId": string; "actorInstitutionId": string } }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthenticated" | "forbidden" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "conflict" | "unavailable";
   };
+  "ops.aps-sign-in.get": {
+    params: undefined;
+    query: { "state": string };
+    body: undefined;
+    success: { status: 303; body: undefined; headers: { "location"?: string } };
+    errorCode: "unauthenticated" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
+  };
   "ops.backups.get": {
     params: undefined;
     query: undefined;
@@ -4298,6 +4305,13 @@ export type Operations = {
     body: undefined;
     success: { status: 204; body: undefined; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "not_found" | "unavailable" | "forbidden";
+  };
+  "teacher.pending-summary.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "works": { "total": number; "late": number; "items": ({ "assignmentId": string; "title": string; "courseName": string | null; "documentId": string; "student": { "givenName": string; "familyName": string } | null; "submittedAt": string; "afterDeadline": boolean; "gradeDraft": boolean })[] }; "deadlineRequests": { "total": number; "items": ({ "assignmentId": string; "title": string; "courseName": string | null; "requestId": string; "kind": "extension" | "late_exception"; "student": { "givenName": string; "familyName": string } | null; "proposedAt": string; "requestedAt": string })[] }; "mentorshipRequests": { "total": number; "items": ({ "requestId": string; "student": { "givenName": string; "familyName": string } | null; "workType": "bachelor_thesis" | "master_thesis" | "specialist_thesis" | "doctoral_thesis"; "requestedAt": string })[] }; "questions": { "total": number; "items": ({ "assignmentId": string; "title": string; "courseName": string | null; "documentId": string; "student": { "givenName": string; "familyName": string } | null; "waitingSince": string })[] } }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
   "teacher.practice-feedback.get": {
     params: { "assignmentId": string };

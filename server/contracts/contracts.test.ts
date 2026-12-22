@@ -87,6 +87,7 @@ describe("route inventory", () => {
     expect(checkInventory(ROUTES, INVENTORY, PENDING, FALLBACK_FILE)).toEqual([
       "ops.status.get: app/api/ops/status/route.ts is not in the inventory",
       "ops.backups.get: app/api/ops/backups/route.ts is not in the inventory",
+      "ops.aps-sign-in.get: app/api/ops/aps-prijava/route.ts is not in the inventory",
       "ops.certificates.get: app/api/ops/certificates/route.ts is not in the inventory",
       "client.context.post: app/api/client-context/route.ts is not in the inventory",
       "client.error.post: app/api/client-error/route.ts is not in the inventory",
@@ -848,6 +849,7 @@ describe("route inventory", () => {
       "student.calendar-feed.delete: app/api/student/calendar-feed/route.ts is not in the inventory",
       "public.calendar-feed.get: app/api/public/calendar/[token]/route.ts is not in the inventory",
       "teacher.deadline-calendar.get: app/api/teacher/deadline-calendar/route.ts is not in the inventory",
+      "teacher.pending-summary.get: app/api/teacher/pending-summary/route.ts is not in the inventory",
       "evidence.log-inclusion.get: app/api/evidence/log/inclusion/route.ts is not in the inventory",
       "evidence.log-consistency.get: app/api/evidence/log/consistency/route.ts is not in the inventory",
       "evidence.log-keys.get: app/api/evidence/log/keys/route.ts is not in the inventory",

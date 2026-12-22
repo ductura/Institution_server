@@ -472,6 +472,28 @@ export const OPS_HANDLERS: Handlers = {
       },
     };
   },
+  // ARH-S7c: the operator's sign-in to Aplication_server; the fake keeps no
+  // code, so the code and the address are invented and the administrator
+  // stands in for the operator.
+  "ops.aps-sign-in.get": ({ account, query }) => {
+    if (account === null) return { error: "unauthenticated" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
+    const params = (query as Record<string, unknown> | undefined) ?? {};
+    const state = params.state;
+    if (
+      Object.keys(params).length !== 1 ||
+      typeof state !== "string" ||
+      !/^[A-Za-z0-9_-]{32,128}$/u.test(state)
+    ) {
+      return { error: "invalid_input" };
+    }
+    return {
+      status: 303,
+      headers: {
+        location: `https://aps.example.invalid/prijava/operator?code=lazni-kod-aps-00000000000000000000000000001&state=${state}`,
+      },
+    };
+  },
   // SRV-OP-SESIJE-UZIVO: the live sessions (sessionsLive below).
   "ops.sessions-live.get": (ctx) => {
     const answer = sessionsLive(ctx);
