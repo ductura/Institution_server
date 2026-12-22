@@ -146,6 +146,12 @@ export const MILESTONE_HANDLERS: Handlers = {
     if (body.comment.trim() === "") return { error: "invalid_input" };
     const progress = state.milestoneProgress.get(`${work.documentId}/${milestone.id}`);
     if (progress?.state !== "submitted") return { error: "conflict" };
+    if (
+      body.expectedSubmittedRevisionId !== undefined &&
+      body.expectedSubmittedRevisionId !== progress.submittedRevisionId
+    ) {
+      return { error: "conflict" };
+    }
     progress.state = "revision_requested";
     progress.revisionComment = body.comment;
     progress.revisionDueAt = body.revisionDueAt ?? null;
@@ -164,6 +170,12 @@ export const MILESTONE_HANDLERS: Handlers = {
     if (!mayReview(state, work, account, found.course)) return { error: "forbidden" };
     const progress = state.milestoneProgress.get(`${work.documentId}/${milestone.id}`);
     if (progress?.state !== "submitted") return { error: "conflict" };
+    if (
+      body.expectedSubmittedRevisionId !== undefined &&
+      body.expectedSubmittedRevisionId !== progress.submittedRevisionId
+    ) {
+      return { error: "conflict" };
+    }
     progress.state = "approved";
     progress.approvedAt = new Date().toISOString();
     progress.approvalMessage = body.message ?? null;

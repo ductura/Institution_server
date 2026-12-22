@@ -2,6 +2,8 @@
 
 Zadatak: DAN-895, odluka Daniela 27. 11. 2026. (chat orkestratora: „Da, smiješ”, „sve ove prijedloge ti odobravam”). Opseg je **samo scenarij i skripta** na k6 osnovi iz ISTR-9 ([opterecenje-2611.md](opterecenje-2611.md), [scripts/load/](../../scripts/load/README.md)). **Ništa nije pokrenuto**: ni na stagingu, ni na drugom okruženju, ni lokalno (vidi „Što je provjereno”). Svako stvarno pokretanje odobrava Daniel.
 
+> **Napomena 22. 12. 2026.:** `opt-1000.ts` od danas prije predaje čita i potvrđuje izjavu (`declaration-v2`) i predaje kroz `submission/v3`, istim pomoćnikom kao `scenarij.ts` ([scripts/load/izjava.ts](../../scripts/load/izjava.ts)). `submission/v2` bez izjave odbija predaju. Mjere po ruti dobivaju `declaration-get` i `declaration-put`. Tekst ispod opisuje stanje na dan nalaza i nije prepravljan.
+
 ## Datoteke
 
 | Datoteka                        | Uloga                                                                                            |

@@ -100,6 +100,7 @@ INSERT INTO exit_excluded VALUES
     ('identity.webauthn_credential', 'sign-in credentials of accounts'),
     ('institution.lekta_faculty_request_quota', 'daily counter of requests to Ductura about Lekta: operation, not data of the institution'),
     ('institution.lti_launch', 'the single-use state of an LTI launch, removed after one day; its result is in lti_account_link and lti_resource_link'),
+    ('institution.request_key', 'request keys against a repeated write: a technical record, removed after 24 hours'),
     ('institution.student_task_plan', 'the owner reads only the session row (policy student_task_plan_session_owner)');
 CREATE TEMP VIEW institution_table AS
   SELECT c.oid::regclass::text AS tbl
@@ -118,7 +119,7 @@ SELECT is_empty($$ SELECT tbl FROM exit_excluded EXCEPT SELECT tbl FROM institut
   'every exclusion is a table with an institution_id');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() INTERSECT SELECT tbl FROM exit_excluded $$,
   'no table is both');
-SELECT is((SELECT count(*)::int FROM exit_excluded), 27, 'the exclusions are a fixed number, so a new one shows in review');
+SELECT is((SELECT count(*)::int FROM exit_excluded), 28, 'the exclusions are a fixed number, so a new one shows in review');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() GROUP BY source HAVING count(*) > 1 $$,
   'each source once');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() WHERE data_class NOT BETWEEN 1 AND 30 $$,

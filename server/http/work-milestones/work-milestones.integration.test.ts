@@ -170,6 +170,27 @@ it("approves with an optional message", async () => {
   expect(some.query.mock.calls[0]?.[1]).toEqual(["doc:a", ID, "Dobro."]);
 });
 
+it("sends the version the teacher was shown to the bound decisions", async () => {
+  const approve = `milestones/${ID}/approve`;
+  const revise = `milestones/${ID}/request-revision`;
+  const bound = { expectedSubmittedRevisionId: 7 };
+  const approved = await call("POST", approve, { message: "Dobro.", ...bound });
+  expect(approved.response.status).toBe(200);
+  expect(approved.query.mock.calls[0]?.[0]).toContain("app.approve_work_milestone_for_revision(");
+  expect(approved.query.mock.calls[0]?.[1]).toEqual(["doc:a", ID, 7, "Dobro."]);
+  const sentBack = await call("POST", revise, { comment: "Dopuni uvod.", ...bound });
+  expect(sentBack.response.status).toBe(200);
+  expect(sentBack.query.mock.calls[0]?.[0]).toContain(
+    "app.request_work_milestone_revision_for_revision(",
+  );
+  expect(sentBack.query.mock.calls[0]?.[1]).toEqual(["doc:a", ID, 7, "Dopuni uvod.", null]);
+  for (const expectedSubmittedRevisionId of [null, -1, 1.5, "7"]) {
+    const bad = await call("POST", approve, { expectedSubmittedRevisionId });
+    expect(bad.response.status).toBe(422);
+    expect(bad.query).not.toHaveBeenCalled();
+  }
+});
+
 it("changes the title and deadline through the details route", async () => {
   const { response, query } = await call("PATCH", `milestones/${ID}/details`, {
     title: "Prvi nacrt",

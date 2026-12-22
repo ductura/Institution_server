@@ -31,7 +31,11 @@ type ReturnsSent = {
   comment: string;
   revisionDueAt?: string;
 };
-type PublishSent = { requestKey: string; documentIds: string[] };
+type PublishSent = {
+  requestKey: string;
+  documentIds: string[];
+  expectedSubmissionIds?: (string | null)[];
+};
 
 /** A refusal of the whole request by the port, as its problem. */
 function refused(
@@ -173,9 +177,24 @@ export function createCommentsPublishRoute(
     contractId: "teacher.comments-publish.post",
     accountOf,
     idsOf: (sent) => sent.documentIds,
-    canonical: (sent) => sent.documentIds,
+    // Without the submissions the form is the one of the keys used before ARH-C1.
+    canonical: (sent) =>
+      sent.expectedSubmissionIds === undefined
+        ? sent.documentIds
+        : [sent.documentIds, sent.expectedSubmissionIds],
     async run(token, assignmentId, sent) {
-      const result = await port.publishOnWorks(token, assignmentId, sent.documentIds);
+      if (
+        sent.expectedSubmissionIds !== undefined &&
+        sent.expectedSubmissionIds.length !== sent.documentIds.length
+      ) {
+        return refused("invalid");
+      }
+      const result = await port.publishOnWorks(
+        token,
+        assignmentId,
+        sent.documentIds,
+        sent.expectedSubmissionIds,
+      );
       if (result.status !== "published") return refused(result.status);
       return { status: 200, body: { items: result.items } };
     },

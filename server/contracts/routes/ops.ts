@@ -440,6 +440,17 @@ export const OPERATOR_ACTIONS = [
   "support_access",
   "institution_exit",
 ] as const;
+/**
+ * ARH-S9d: every operator's action the log holds. The published list is
+ * closed (a new value in an answer breaks a client that reads it strictly), so
+ * the whole list is read at the two second routes below.
+ */
+export const OPERATOR_ACTIONS_SECOND = [
+  ...OPERATOR_ACTIONS,
+  "institution_branding",
+  "infrastructure_permission",
+  "app_state",
+] as const;
 export const OPERATOR_ACTION_OUTCOMES = ["succeeded", "refused", "failed"] as const;
 /** The most rows one read of the log gives; truncated says more exist. */
 export const OPERATOR_ACTIONS_PAGE = 1000;
@@ -459,8 +470,25 @@ export const InstitutionOperatorActionEntry = closed({
   ...operatorActionFields,
   institutionId: BoardUuid,
 });
+/** The rows of the second routes: any action the log holds. */
+export const OperatorActionSecondEntry = closed({
+  ...operatorActionFields,
+  action: literalsOf(OPERATOR_ACTIONS_SECOND),
+  institutionId: NullableUuid,
+});
+export const InstitutionOperatorActionSecondEntry = closed({
+  ...operatorActionFields,
+  action: literalsOf(OPERATOR_ACTIONS_SECOND),
+  institutionId: BoardUuid,
+});
 const OPERATOR_LOG_ROW =
   "Each row has the operator's internal account id, the action (institution_onboarding, first_admin, institution_key, alarm, sign_in, support_access, institution_exit), the institution it concerned, the outcome (succeeded, refused, failed) and the time; never a student, a work, a submission or its content. The log is append-only: nothing in it is changed or deleted.";
+// ARH-S9d: what the log really holds. A summary is frozen by contracts:breaking, a description is not.
+const OPERATOR_LOG_KINDS =
+  "institution_onboarding (an institution was created, by the operator or by the platform's internal call), first_admin (its first administrator was appointed), alarm (an alarm was acknowledged), support_access (a problem report was handled), institution_exit (the written request for an institution's exit was recorded, a run of it was started, or, with the outcome failed, a run ended without the package) and sign_in (a one-time administration code was redeemed or refused; it concerns no institution). institution_key is reserved: nothing records it yet";
+const OPERATOR_LOG_RECORDED = `What is recorded: ${OPERATOR_LOG_KINDS}. Not in this answer: a change of an institution's branding, an infrastructure permission granted or revoked and a change of the state of the application, which are in the log and read from the second route (ops.operator-actions-second.get, institution.operator-actions-second.get), and the incidents of the operations journal, which are not in the log. Never the person appointed.`;
+const OPERATOR_LOG_SECOND_ROW = `Each row has the operator's internal account id, the action (${OPERATOR_ACTIONS_SECOND.join(", ")}), the institution it concerned, the outcome (succeeded, refused, failed) and the time; never a student, a work, a submission or its content. The log is append-only: nothing in it is changed or deleted.`;
+const OPERATOR_LOG_SECOND_RECORDED = `What is recorded: ${OPERATOR_LOG_KINDS}; institution_branding (an institution's branding was changed), infrastructure_permission (a permission over the infrastructure was granted or revoked) and app_state (the state of the application was changed). Not in the log: the incidents of the operations journal. Never the person appointed, the branding, the permission or the state itself.`;
 
 export const opsOperatorActionsGet = defineRoute({
   id: "ops.operator-actions.get",
@@ -473,7 +501,7 @@ export const opsOperatorActionsGet = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the log, possibly empty",
+      description: `the log, possibly empty. ${OPERATOR_LOG_RECORDED}`,
       body: closed({
         entries: Type.Array(OperatorActionEntry, { maxItems: OPERATOR_ACTIONS_PAGE }),
         truncated: Type.Boolean(),
@@ -501,9 +529,66 @@ export const institutionOperatorActionsGet = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the institution's rows, possibly none",
+      description: `the institution's rows, possibly none. ${OPERATOR_LOG_RECORDED}`,
       body: closed({
         entries: Type.Array(InstitutionOperatorActionEntry, { maxItems: OPERATOR_ACTIONS_PAGE }),
+        truncated: Type.Boolean(),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(403, "forbidden"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const opsOperatorActionsSecondGet = defineRoute({
+  id: "ops.operator-actions-second.get",
+  method: "GET",
+  path: "/api/v1/ops/operator-actions-v2",
+  inventory: "app/api/ops/operator-actions-v2/route.ts",
+  access: "operator",
+  summary: `ops.operator-actions.get with every action the log holds: the log of the operator's actions across every institution, newest first, at most ${OPERATOR_ACTIONS_PAGE} rows (truncated says more exist). ${OPERATOR_LOG_SECOND_ROW} An action that concerned no institution (an alarm of the platform, a sign-in, a change of the state of the application) has institutionId null. The optional query institutionId (once, a lowercase UUID) gives only that institution's rows; an unknown institution is 404, any other query, a repeated or malformed one is 422. ${BOARD_DOOR}`,
+  request: { query: closed({ institutionId: Type.Optional(BoardUuid) }) },
+  responses: [
+    {
+      status: 200,
+      description: `the log, possibly empty. ${OPERATOR_LOG_SECOND_RECORDED}`,
+      body: closed({
+        entries: Type.Array(OperatorActionSecondEntry, { maxItems: OPERATOR_ACTIONS_PAGE }),
+        truncated: Type.Boolean(),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthenticated"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const institutionOperatorActionsSecondGet = defineRoute({
+  id: "institution.operator-actions-second.get",
+  method: "GET",
+  path: "/api/v1/institution/operator-actions-v2",
+  inventory: "app/api/institution/operator-actions-v2/route.ts",
+  access: "institution_admin",
+  summary: `institution.operator-actions.get with every action the log holds: the rows of the log of the operator's actions that concern the caller's own institution, newest first, at most ${OPERATOR_ACTIONS_PAGE} (truncated says more exist). ${OPERATOR_LOG_SECOND_ROW} Never a row of another institution. A change of the state of the application concerns every institution, so it is given as the caller's own, from the time the institution exists; no other action that concerned no institution is given. The institution is the session's, never an input; a query is 422. Read only; without a live session 401, a cross-site read or a caller who is not a confirmed administrator 403.`,
+  request: { query: NO_QUERY },
+  responses: [
+    {
+      status: 200,
+      description: `the institution's rows, possibly none. ${OPERATOR_LOG_SECOND_RECORDED}`,
+      body: closed({
+        entries: Type.Array(InstitutionOperatorActionSecondEntry, {
+          maxItems: OPERATOR_ACTIONS_PAGE,
+        }),
         truncated: Type.Boolean(),
       }),
       headers: ["cache-control"],
@@ -527,4 +612,6 @@ export const opsRoutes = [
   serviceNoticesGet,
   opsOperatorActionsGet,
   institutionOperatorActionsGet,
+  opsOperatorActionsSecondGet,
+  institutionOperatorActionsSecondGet,
 ] as const;

@@ -160,6 +160,27 @@ it("saves, publishes and exports the closing review, over HTTP on PostgreSQL", a
       const unchanged = (await (await read(draftUrl, TEACHER)).json()) as State;
       expect(unchanged.draft).toMatchObject({ text: text1, rev: rev1 });
 
+      // ARH-C1: only for the submission the teacher was shown; another one writes nothing.
+      const live = (
+        await db.query<{ id: string }>(
+          "SELECT id FROM evidence.submission WHERE submission_request_id = '00000000-0000-4000-8000-000000362e01'",
+        )
+      ).rows[0]!.id;
+      const reviewUrl = `${base}/teacher/works/${WORK}/conclusion/publish/submission`;
+      for (const expectedSubmissionId of ["00000000-0000-4000-8000-00000000c1ff", null]) {
+        const stale = { rev: rev1, expectedSubmissionId };
+        expect((await write("POST", packagesUrl, TEACHER, stale)).status).toBe(409);
+        expect((await write("POST", reviewUrl, TEACHER, { expectedSubmissionId })).status).toBe(
+          409,
+        );
+        expect((await write("POST", packagesUrl, STUDENT, stale)).status).toBe(404);
+        expect((await write("POST", reviewUrl, STUDENT, { expectedSubmissionId })).status).toBe(
+          404,
+        );
+      }
+      expect((await write("POST", reviewUrl, TEACHER, {})).status).toBe(422);
+      expect(await publications()).toBe(0);
+
       // Publishing with the current rev: version 1 with the SHA-256 of the text.
       const made = await publish(rev1);
       expect(made.status).toBe(200);
@@ -170,6 +191,15 @@ it("saves, publishes and exports the closing review, over HTTP on PostgreSQL", a
         contentSha256: sha(text1),
       });
       expect(madeBody.published.id).toBe(madeBody.package.id);
+      expect(await publications()).toBe(1);
+
+      // The same text for the live submission: the same publication on both bound routes.
+      const bound = { expectedSubmissionId: live };
+      const review = await write("POST", reviewUrl, TEACHER, bound);
+      expect(review.status).toBe(200);
+      expect(((await review.json()) as State).published?.text).toBe(text1);
+      const boundPackage = await write("POST", packagesUrl, TEACHER, { rev: rev1, ...bound });
+      expect(((await boundPackage.json()) as { package: Pkg }).package).toEqual(madeBody.package);
       expect(await publications()).toBe(1);
 
       // The same publish again: the same package, no new row.

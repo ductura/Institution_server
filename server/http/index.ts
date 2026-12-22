@@ -222,7 +222,9 @@ export {
   createAdminActionLogRoute,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRoute,
+  createAdminActionLogSecondPageRoute,
   createAdminActionLogPageRouteFor,
+  createAdminActionLogSecondPageRouteFor,
 } from "./admin-action-log/index.ts";
 export { createRetentionRouteFor } from "./retention/index.ts";
 export { createFacultyRuleRoutesFor } from "./faculty-rules/index.ts";
@@ -252,6 +254,11 @@ export {
   createAccessListRoute,
   createAccessListRoutesFor,
 } from "./access-list/index.ts";
+// ADM-KOR-1-SRV: a page of the users of the institution.
+export {
+  createInstitutionUsersRoute,
+  createInstitutionUsersRoutesFor,
+} from "./institution-users/index.ts";
 export { createWorkAccessRoute, createWorkAccessRouteFor } from "./access-log/index.ts";
 export {
   createWorkAccessTrailRoute,
@@ -719,7 +726,10 @@ export {
   createInstitutionAssignmentRoutes,
   createInstitutionAssignmentRoutesFor,
 } from "./institution-assignments.ts";
-export { createAssignmentCurrentVersionRouteFor } from "./assignment-current-version.ts";
+export {
+  createAssignmentCurrentVersionRouteFor,
+  createMentorshipAssignmentRouteFor,
+} from "./assignment-current-version.ts";
 export { createEnrollmentCodeStateRouteFor } from "./enrollment-code-state.ts";
 export { createAssignmentGradeRouteFor, excludePracticeAssignment } from "./assignments/index.ts";
 export {

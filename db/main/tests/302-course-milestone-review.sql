@@ -52,6 +52,26 @@ CREATE FUNCTION pg_temp.approve(p_actor text, p_milestone text, p_message text) 
   SELECT pg_temp.act(p_actor, 'approve_work_milestone', format(', %L::uuid, %L', p_milestone, p_message))
 $$;
 
+-- ARH-C1: the same two for the version the teacher was shown.
+CREATE FUNCTION pg_temp.shown(p_actor text, p_milestone text, p_revision text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.act(p_actor, 'request_work_milestone_revision_for_revision', format(', %L::uuid, %s, %L, NULL', p_milestone, p_revision, 'Doradi.')) || ' / '
+      || pg_temp.act(p_actor, 'approve_work_milestone_for_revision', format(', %L::uuid, %s, NULL', p_milestone, p_revision))
+$$;
+
+-- One call whose change is undone.
+CREATE FUNCTION pg_temp.tried(p_fn text, p_args text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE
+  v_result text;
+BEGIN
+  BEGIN
+    v_result := pg_temp.act('vesna', p_fn, p_args);
+    RAISE EXCEPTION USING ERRCODE = 'ZZ001';
+  EXCEPTION WHEN SQLSTATE 'ZZ001' THEN NULL;
+  END;
+  RETURN v_result;
+END
+$$;
+
 -- Access matrix on Ana's doc-a, before anything is submitted.
 SELECT is(pg_temp.submit('anon', '00000000-0000-4000-8000-000000000402'), 'ZD401: not authenticated', 'submitting needs a session');
 SELECT is(pg_temp.submit('vesna', '00000000-0000-4000-8000-000000000402'), 'ZD403: forbidden', 'the course teacher cannot submit');
@@ -69,6 +89,13 @@ SELECT is(pg_temp.revise('vesna', '00000000-0000-4000-8000-000000000402', 'x'), 
 -- Submit, ask for a revision, submit again, approve.
 SELECT is(pg_temp.submit('ana', '00000000-0000-4000-8000-000000000401'), 'submitted|t|0|-|-', 'Ana submits a course milestone');
 SELECT is(pg_temp.submit('ana', '00000000-0000-4000-8000-000000000401'), 'ZD409: conflict', 'a submitted milestone cannot be submitted again');
+SELECT is(pg_temp.shown('vesna', '00000000-0000-4000-8000-000000000401', r), 'ZD409: conflict / ZD409: conflict', 'another version than the one it was sent with is refused: ' || r)
+  FROM unnest(ARRAY['1', 'NULL']) r;
+SELECT is(pg_temp.shown(a, '00000000-0000-4000-8000-000000000401', r), e || ' / ' || e, a || ' gets the same refusal with version ' || r)
+  FROM (VALUES ('ana', 'ZD403: forbidden'), ('dora', 'ZD404: not found'), ('marko', 'ZD404: not found'), ('petra', 'ZD404: not found')) AS t(a, e), unnest(ARRAY['0', '1']) r;
+SELECT is(pg_temp.tried('approve_work_milestone_for_revision', ', ''00000000-0000-4000-8000-000000000401''::uuid, 0, ''Dobro'''), 'approved|t|0|-|Dobro', 'the version the teacher was shown is approved');
+SELECT is(pg_temp.tried('request_work_milestone_revision_for_revision', ', ''00000000-0000-4000-8000-000000000401''::uuid, 0, ''Doradi.'', NULL'), 'revision_requested|t|0|Doradi.|-', 'or sent back');
+SELECT is((SELECT count(*)::int FROM institution.work_milestone_event WHERE milestone_id = '00000000-0000-4000-8000-000000000401'), 1, 'and only the submission is recorded');
 -- Once submitted, still only the course teacher reviews it.
 SELECT is(pg_temp.revise(a, '00000000-0000-4000-8000-000000000401', 'x'), e, a || ' cannot ask for a revision of the submitted milestone')
   FROM (VALUES ('ana', 'ZD403: forbidden'), ('dora', 'ZD404: not found'), ('marko', 'ZD404: not found'),

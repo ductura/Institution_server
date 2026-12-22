@@ -48,6 +48,53 @@
       }
     },
     {
+      "name": "bound-to-what-was-shown",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-osvrta-0000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "rev": 42,
+          "expectedSubmissionId": "00000000-0000-4000-8000-00000000c101"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "draft": {
+            "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+            "rev": 42,
+            "updatedAt": "2026-12-13T09:30:00.000Z"
+          },
+          "published": {
+            "id": "00000000-0000-4000-8000-000000362a02",
+            "version": 2,
+            "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+            "publishedAt": "2026-12-13T09:45:00.000Z",
+            "contentSha256": "9d20518f50b11bb26b0978acf1aa65a2b25e2a6dccac435f299561a985bc06dc"
+          },
+          "package": {
+            "id": "00000000-0000-4000-8000-000000362a02",
+            "version": 2,
+            "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+            "publishedAt": "2026-12-13T09:45:00.000Z",
+            "contentSha256": "9d20518f50b11bb26b0978acf1aa65a2b25e2a6dccac435f299561a985bc06dc"
+          }
+        }
+      }
+    },
+    {
       "name": "replayed-after-correction",
       "kind": "success",
       "request": {
