@@ -2,17 +2,18 @@
 -- ARH-S8c: while the name is hidden, the answer carries a label per assignment
 -- instead of the person's id. This migration adds the key and the functions.
 --
---   collaboration.anonymous_grading_key         one random 32-byte secret per assignment that has
---                                               been graded anonymously. It never leaves the
---                                               database: no runtime role reads it and no
---                                               function returns it or puts it in an error.
---   collaboration.anonymous_grading_add_key     trigger: turning anonymous grading on makes the
---                                               key; turning it off and on again keeps it, so a
---                                               label stays the same.
+--   collaboration.anonymous_grading_key         one random 32-byte secret per time anonymous grading
+--                                               was turned on. It never leaves the database: no
+--                                               runtime role reads it and no function returns it
+--                                               or puts it in an error.
+--   collaboration.anonymous_grading_add_key     trigger: every enabled event makes its own key.
+--                                               Only the key of the latest one is used, so
+--                                               turning it off and on again gives new labels.
 --   collaboration.anonymous_grading_label_of    the label: a keyed SHA-256 over the assignment
 --                                               and the student in the form of a version 4 uuid.
---                                               The same student has the same label in one
---                                               assignment and another one in every other.
+--                                               The same student has the same label for as long
+--                                               as one assignment stays hidden, and another one
+--                                               in every other assignment.
 --   collaboration.anonymous_grading_shown_ids   what the caller's answer carries for each
 --                                               student: the label while the names are hidden
 --                                               from the caller, otherwise the id itself.
@@ -20,8 +21,10 @@
 --                                               caller was shown. While hidden only a label is
 --                                               known: any other value, a real id too, is null,
 --                                               which the server answers like an unknown id.
---                                               When the names are shown the id is itself, and
---                                               a label from before still finds its student.
+--                                               When the names are shown the id is itself; the
+--                                               last label finds its student after the reveal
+--                                               only, never after anonymous grading was turned
+--                                               off.
 --
 -- Who may comes from relations only (C-23): the functions decide with
 -- collaboration.anonymous_grading_hides, so only a teacher of the assignment gets or resolves a
@@ -34,16 +37,18 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA collaboration TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 
+-- event_id is the enabled event's id. It is written only by the trigger and the backfill below,
+-- and no foreign key says so: one would answer a TRUNCATE of the trail before its own refusal.
 CREATE TABLE collaboration.anonymous_grading_key (
+  event_id bigint PRIMARY KEY,
   assignment_id uuid NOT NULL,
   institution_id uuid NOT NULL,
   secret bytea NOT NULL,
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
-  PRIMARY KEY (assignment_id, institution_id),
   FOREIGN KEY (assignment_id, institution_id) REFERENCES institution.assignment (id, institution_id)
 );
 COMMENT ON TABLE collaboration.anonymous_grading_key IS
-  'Secret of the labels that stand for students while an assignment is graded anonymously (ARH-S8c), append-only, read by no runtime role. Data class 16; retention waits for D-30.';
+  'Secret of the labels that stand for students while an assignment is graded anonymously (ARH-S8c), one per enabled event, append-only, read by no runtime role. Data class 16; retention waits for D-30.';
 CREATE TRIGGER anonymous_grading_key_append_only
   BEFORE UPDATE OR DELETE ON collaboration.anonymous_grading_key
   FOR EACH ROW EXECUTE FUNCTION audit.reject_change();
@@ -57,18 +62,17 @@ CREATE POLICY anonymous_grading_key_owner ON collaboration.anonymous_grading_key
   TO ductus_identity USING (true) WITH CHECK (true);
 REVOKE ALL ON collaboration.anonymous_grading_key FROM PUBLIC, ductus_app, ductus_auth;
 
--- Makes the key of an assignment once. Two random uuids carry 244 random bits; the hash makes
+-- Makes the key of one enabled event. Two random uuids carry 244 random bits; the hash makes
 -- them 32 even bytes. Not callable by any runtime role.
 CREATE FUNCTION collaboration.anonymous_grading_add_key()
 RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
 BEGIN
-  INSERT INTO collaboration.anonymous_grading_key (assignment_id, institution_id, secret)
-  VALUES (NEW.assignment_id, NEW.institution_id,
+  INSERT INTO collaboration.anonymous_grading_key (event_id, assignment_id, institution_id, secret)
+  VALUES (NEW.id, NEW.assignment_id, NEW.institution_id,
           pg_catalog.sha256(pg_catalog.uuid_send(pg_catalog.gen_random_uuid())
-                            || pg_catalog.uuid_send(pg_catalog.gen_random_uuid())))
-  ON CONFLICT (assignment_id, institution_id) DO NOTHING;
+                            || pg_catalog.uuid_send(pg_catalog.gen_random_uuid())));
   RETURN NULL;
 END
 $$;
@@ -80,12 +84,12 @@ CREATE TRIGGER anonymous_grading_event_add_key
 
 -- Assignments graded anonymously before this migration. The trigger above already holds the
 -- table's lock, so no event can come between.
-INSERT INTO collaboration.anonymous_grading_key (assignment_id, institution_id, secret)
-SELECT e.assignment_id, e.institution_id,
+INSERT INTO collaboration.anonymous_grading_key (event_id, assignment_id, institution_id, secret)
+SELECT e.id, e.assignment_id, e.institution_id,
        pg_catalog.sha256(pg_catalog.uuid_send(pg_catalog.gen_random_uuid())
                          || pg_catalog.uuid_send(pg_catalog.gen_random_uuid()))
-  FROM (SELECT DISTINCT assignment_id, institution_id
-          FROM collaboration.anonymous_grading_event WHERE kind = 'enabled') e;
+  FROM collaboration.anonymous_grading_event e
+ WHERE e.kind = 'enabled';
 
 -- Keyed twice, so a label cannot be extended or recomputed without the 32-byte key; the first 16
 -- bytes with the version and variant bits of a version 4 uuid. Not callable by any runtime role.
@@ -119,7 +123,8 @@ BEGIN
     RETURN;
   END IF;
   SELECT k.secret INTO v_secret FROM collaboration.anonymous_grading_key k
-   WHERE k.assignment_id = p_assignment_id;
+   WHERE k.event_id = (SELECT max(e.id) FROM collaboration.anonymous_grading_event e
+                        WHERE e.assignment_id = p_assignment_id AND e.kind = 'enabled');
   IF v_secret IS NULL THEN
     RAISE EXCEPTION 'anonymous grading key missing' USING ERRCODE = 'ZD500';
   END IF;
@@ -138,6 +143,7 @@ AS $$
 DECLARE
   v_rel record;
   v_hides boolean;
+  v_kind text;
   v_secret bytea;
   v_student uuid;
 BEGIN
@@ -149,8 +155,14 @@ BEGIN
     RETURN p_shown_id;
   END IF;
   v_hides := collaboration.anonymous_grading_hides(p_assignment_id);
+  v_kind := (collaboration.anonymous_grading_latest(p_assignment_id, v_rel.institution_id)).kind;
+  IF NOT v_hides AND v_kind IS DISTINCT FROM 'revealed' THEN
+    RETURN p_shown_id;
+  END IF;
   SELECT k.secret INTO v_secret FROM collaboration.anonymous_grading_key k
-   WHERE k.assignment_id = p_assignment_id AND k.institution_id = v_rel.institution_id;
+   WHERE k.event_id = (SELECT max(e.id) FROM collaboration.anonymous_grading_event e
+                        WHERE e.assignment_id = p_assignment_id
+                          AND e.institution_id = v_rel.institution_id AND e.kind = 'enabled');
   IF v_secret IS NULL THEN
     IF v_hides THEN
       RAISE EXCEPTION 'anonymous grading key missing' USING ERRCODE = 'ZD500';

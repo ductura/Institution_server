@@ -103,12 +103,28 @@ SELECT isnt(collaboration.anonymous_grading_label_of(sha256('a'), pg_temp.id('z1
             collaboration.anonymous_grading_label_of(sha256('a'), pg_temp.id('z2'), pg_temp.id('ana')),
   'and so does another assignment');
 
--- 5. Off and on again keeps the key, so the label stays; while off the label still finds its student.
+-- 5. Off and on again makes another key: new labels, and no label from before finds anyone, neither
+-- while off nor afterwards. Turning on what is already on changes nothing.
+INSERT INTO label SELECT 'first-' || s, val FROM (VALUES ('ana'), ('dora')) AS t(s) JOIN label ON name = 'z1-' || s;
+SELECT is(pg_temp.set('vesna', 'z1', true), 'false', 'Z1 is already on');
+SELECT is(pg_temp.shown('vesna', 'z1', 'ana'), (SELECT val FROM label WHERE name = 'first-ana'), 'and the label stays');
 SELECT is(pg_temp.set('vesna', 'z1', false), 'true', 'Vesna turns Z1 off');
 SELECT is(pg_temp.shown('vesna', 'z1', 'ana'), pg_temp.id('ana')::text, 'off shows the id');
-SELECT is(pg_temp.student('vesna', 'z1', (SELECT val FROM label WHERE name = 'z1-ana')), 'ana', 'an earlier label still finds Ana');
+SELECT is(pg_temp.student('vesna', 'z1', pg_temp.id('ana')::text), 'ana', 'and the id is itself');
+SELECT is(pg_temp.student('vesna', 'z1', val), val, 'off, ' || name || ' passes through like an unknown id')
+  FROM label WHERE name LIKE 'first-%';
 SELECT is(pg_temp.set('vesna', 'z1', true), 'true', 'and on again');
-SELECT is(pg_temp.shown('vesna', 'z1', 'ana'), (SELECT val FROM label WHERE name = 'z1-ana'), 'with the same label');
+SELECT is((SELECT count(DISTINCT secret) FROM collaboration.anonymous_grading_key WHERE assignment_id = pg_temp.id('z1')),
+  2::bigint, 'with a key of its own');
+SELECT is((SELECT count(*) FROM collaboration.anonymous_grading_key k JOIN collaboration.anonymous_grading_event e
+             ON e.id = k.event_id AND e.assignment_id = k.assignment_id AND e.institution_id = k.institution_id
+            WHERE e.kind = 'enabled' AND e.assignment_id = pg_temp.id('z1')), 2::bigint, 'one per enabled event');
+UPDATE label SET val = pg_temp.shown('vesna', 'z1', substr(name, 4)) WHERE name IN ('z1-ana', 'z1-dora');
+SELECT is((SELECT count(DISTINCT val) FROM label), 4::bigint, 'every label is another one');
+SELECT is((SELECT count(*) FROM label l JOIN person p ON p.id::text = l.val), 0::bigint, 'and still nobody''s id');
+SELECT is(pg_temp.student('vesna', 'z1', (SELECT val FROM label WHERE name = 'z1-' || s)), s, 'the new label finds ' || s)
+  FROM (VALUES ('ana'), ('dora')) AS t(s);
+SELECT is(pg_temp.student('vesna', 'z1', val), 'none', name || ' is unknown') FROM label WHERE name LIKE 'first-%';
 
 -- 6. Relations (C-23): a group teacher of the course is masked; anyone else gets no label and
 -- cannot resolve one.
@@ -136,7 +152,7 @@ SELECT isnt((SELECT val FROM label WHERE name = 'z2-ana'), (SELECT val FROM labe
   'Ana has another label in Z2');
 SELECT is(pg_temp.student('marko', 'z2', (SELECT val FROM label WHERE name = 'z1-ana')), 'none', 'a label of Z1 is unknown in Z2');
 SELECT is(pg_temp.student('marko', 'z1', (SELECT val FROM label WHERE name = 'z2-ana')), 'none', 'and the other way round');
-SELECT is((SELECT count(DISTINCT secret) FROM collaboration.anonymous_grading_key), 2::bigint, 'two assignments, two keys');
+SELECT is((SELECT count(DISTINCT secret) FROM collaboration.anonymous_grading_key), 3::bigint, 'every key is another one');
 
 -- 8. A student who left the course is still found by the label.
 UPDATE institution.course_member SET member_to = greatest(now(), member_from + interval '1 second')
@@ -144,7 +160,7 @@ UPDATE institution.course_member SET member_to = greatest(now(), member_from + i
    AND course_id = (SELECT course_id FROM institution.assignment WHERE id = pg_temp.id('z1'));
 SELECT is(pg_temp.student('vesna', 'z1', (SELECT val FROM label WHERE name = 'z1-dora')), 'dora', 'the label of a closed membership');
 
--- 9. After the reveal the id is shown again; a label from before finds the same student.
+-- 9. After the reveal the id is shown again; the last label finds the same student.
 SELECT is(pg_temp.ask('vesna', format('SELECT collaboration.reveal_anonymous_grading(%s)::text', pg_temp.u(pg_temp.id('z1')))),
   'true', 'Vesna reveals the names of Z1');
 SELECT is(pg_temp.shown(a, 'z1', 'ana'), pg_temp.id('ana')::text, a || ' is shown the id after the reveal')
@@ -153,6 +169,7 @@ SELECT is(pg_temp.student('vesna', 'z1', pg_temp.id(s)::text), s, 'the id of ' |
   FROM (VALUES ('ana'), ('dora')) AS t(s);
 SELECT is(pg_temp.student('vesna', 'z1', (SELECT val FROM label WHERE name = 'z1-' || s)), s, 'the label from before finds ' || s)
   FROM (VALUES ('ana'), ('dora')) AS t(s);
+SELECT is(pg_temp.student('vesna', 'z1', val), val, name || ' still finds nobody') FROM label WHERE name LIKE 'first-%';
 
 -- 10. The key is never changed or removed.
 SELECT throws_ok($$ UPDATE collaboration.anonymous_grading_key SET secret = sha256('x') $$, 'ZD403', NULL, 'a key is not changed');
