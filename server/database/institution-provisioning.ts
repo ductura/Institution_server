@@ -2,8 +2,12 @@ import type { Pool } from "pg";
 import type { WithActor } from "./with-actor.ts";
 
 // Provisioning of an institution instance (contract Ductus#2028 c.6993786629
-// §2): the port of identity.provision_institution and
-// identity.provisioned_institution. Only the internal routes call it, over the
+// §2, version 2 of ARH-B5): the port of identity.aps_create_institution and
+// identity.provisioned_institution. aps_create_institution is the internal
+// entry into identity.create_institution, the one domain function the
+// operator's /api/v1/ops path also goes through (migration
+// ..._institution_registry.sql): the same validation and the same
+// log row, with source 'aps'. Only the internal routes call it, over the
 // ductus_auth login (the server-to-server pool, as the back-channel logout);
 // the web process login (ductus_app) never holds either function.
 
@@ -16,21 +20,36 @@ export type InstitutionSeats = {
 };
 
 export type InstitutionProvisionInput = {
+  /** The account id of the operator on whose behalf the institution is made. */
+  readonly operatorSubject: string;
   readonly slug: string;
   readonly displayName: string;
   readonly aaiHomeOrg: string;
   readonly oidcIssuer: string;
   readonly seats: InstitutionSeats;
+  /** The operator's request reference, as on /api/v1/ops. */
+  readonly requestRef: string;
 };
+
+/** Why identity.institution_operator refuses an operatorSubject: the DETAIL of its ZD403. */
+export const OPERATOR_REFUSAL_CAUSES = ["no_account", "not_operator", "application_admin"] as const;
+export type OperatorRefusalCause = (typeof OPERATOR_REFUSAL_CAUSES)[number];
 
 /**
  * `created` 201 and `existing` 200 (the same data again) carry the id;
  * `slug_taken` and `domain_taken` are 409, `invalid` input the database
- * refuses (ZD422), which the route answers as 400.
+ * refuses (ZD422) and `invalid_request` a request reference it refuses, both
+ * 400; `forbidden` an operatorSubject that is no operator in force, has no
+ * account or is an application administrator (ZD403), 403. Its cause is for
+ * this server's own record, never for the caller; null when the database names
+ * none of the known ones.
  */
 export type InstitutionProvisionOutcome =
   | { readonly outcome: "created" | "existing"; readonly institutionId: string }
-  | { readonly outcome: "slug_taken" | "domain_taken" | "invalid" };
+  | {
+      readonly outcome: "slug_taken" | "domain_taken" | "invalid" | "invalid_request";
+    }
+  | { readonly outcome: "forbidden"; readonly cause: OperatorRefusalCause | null };
 
 export type ProvisionedInstitution = {
   readonly institutionId: string;
@@ -60,7 +79,7 @@ const PROVISION_SQL = `
 SELECT g.allowed,
        CASE WHEN g.allowed THEN
          (SELECT pg_catalog.row_to_json(p)
-            FROM identity.provision_institution($1, $2, $3, $4, $5, $6, $7, $8) p)
+            FROM identity.aps_create_institution($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) p)
        END AS row
   FROM (SELECT ${IS_AUTH_LOGIN} AS allowed) g`;
 
@@ -78,7 +97,7 @@ SELECT g.allowed,
   FROM (SELECT ${IS_AUTH_LOGIN} AS allowed) g`;
 
 const NOT_AUTH = "institutionProvisioning: the database connection is not a ductus_auth login";
-const OUTCOMES = new Set(["created", "existing", "slug_taken", "domain_taken"]);
+const OUTCOMES = new Set(["created", "existing", "slug_taken", "domain_taken", "invalid_request"]);
 
 type SeatRow = Record<keyof InstitutionSeats, unknown>;
 type ReadRow = SeatRow & {
@@ -127,6 +146,7 @@ export function createInstitutionProvisioning(pool: Pick<Pool, "query">): Instit
           allowed: boolean | null;
           row: { outcome: unknown; institution_id: unknown } | null;
         }>(PROVISION_SQL, [
+          input.operatorSubject,
           input.slug,
           input.displayName,
           input.aaiHomeOrg,
@@ -135,6 +155,7 @@ export function createInstitutionProvisioning(pool: Pick<Pool, "query">): Instit
           input.seats.teacher,
           input.seats.network_engineer,
           input.seats.institution_admin,
+          input.requestRef,
         ]);
         const first = rows[0];
         if (first?.allowed !== true) throw new Error(NOT_AUTH);
@@ -148,10 +169,15 @@ export function createInstitutionProvisioning(pool: Pick<Pool, "query">): Instit
           }
           return { outcome, institutionId: institution_id };
         }
-        return { outcome: outcome as "slug_taken" | "domain_taken" };
+        return { outcome: outcome as "slug_taken" | "domain_taken" | "invalid_request" };
       } catch (error) {
-        // Only the code is read: the message carries no input either way.
-        if ((error as { code?: unknown } | null)?.code === "ZD422") return { outcome: "invalid" };
+        // Only the code and, of ZD403, the closed cause are read, never the message.
+        const { code, detail } = (error ?? {}) as { code?: unknown; detail?: unknown };
+        if (code === "ZD422") return { outcome: "invalid" };
+        if (code === "ZD403") {
+          const cause = OPERATOR_REFUSAL_CAUSES.find((known) => known === detail) ?? null;
+          return { outcome: "forbidden", cause };
+        }
         throw error;
       }
     },
