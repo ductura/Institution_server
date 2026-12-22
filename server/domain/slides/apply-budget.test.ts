@@ -2,7 +2,7 @@
 // event, not once per step, and still gives the verdict `applySlideStep`
 // gives step by step. Invented decks and texts only.
 import fc from "fast-check";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { canonicalizeJcs } from "../forensics/index.ts";
 
@@ -18,6 +18,36 @@ import {
   type SlideStep,
   type SlidesDocument,
 } from "./index.ts";
+
+// What `applySlideSteps` hands to its two costly calls: the JCS text it writes
+// and the text it gives the validator. Counting only; both run unchanged.
+const work = vi.hoisted(() => ({ jcs: 0, validated: 0 }));
+
+vi.mock("../forensics/index.ts", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../forensics/index.ts")>();
+  return {
+    ...original,
+    canonicalizeJcs: (value: Parameters<typeof original.canonicalizeJcs>[0]) => {
+      const text = original.canonicalizeJcs(value);
+      work.jcs += text.length;
+      return text;
+    },
+  };
+});
+
+vi.mock("./model/index.ts", async (importOriginal) => {
+  const original = await importOriginal<typeof import("./model/index.ts")>();
+  return {
+    ...original,
+    validateSlidesDocument: (value: unknown) => {
+      JSON.stringify(value, (_, field: unknown) => {
+        if (typeof field === "string") work.validated += field.length;
+        return field;
+      });
+      return original.validateSlidesDocument(value);
+    },
+  };
+});
 
 const hex = (n: number) => n.toString(16).padStart(12, "0");
 const slideId = (n: number) => `00000000-0000-4000-8000-${hex(n)}`;
@@ -381,14 +411,12 @@ describe("applySlideSteps on a slide of the largest size (F4S-V4-REPLAY)", () =>
         removedSha256: slideTextSha256(k % 2 === 0 ? "𝒜" : "X"),
       })),
     );
-  const fastest = (run: () => void, times: number) => {
-    let best = Number.POSITIVE_INFINITY;
-    for (let k = 0; k < times; k += 1) {
-      const started = performance.now();
-      run();
-      best = Math.min(best, performance.now() - started);
-    }
-    return best;
+  /** The text `applySlideSteps` writes and validates for these steps. */
+  const workOf = (event: readonly SlideStep[]) => {
+    work.jcs = 0;
+    work.validated = 0;
+    expect(applySlideSteps(deck, event).ok).toBe(true);
+    return { ...work };
   };
 
   it("is a deck of about 2 MiB whose slides are each the largest a slide can be", () => {
@@ -401,11 +429,27 @@ describe("applySlideSteps on a slide of the largest size (F4S-V4-REPLAY)", () =>
     const applied = applySlideSteps(deck, many);
     expect(applied.ok).toBe(true);
     if (applied.ok) expect(canonicalizeJcs(applied.doc)).toBe(canonicalizeJcs(deck));
-    const one = fastest(() => applySlideSteps(deck, many.slice(0, 2)), 3);
-    const all = fastest(() => applySlideSteps(deck, many), 2);
-    // Validating and measuring the whole slide after each step made this about 46 times one call.
-    expect(all).toBeLessThan(15 * one);
-    expect(all).toBeLessThan(2_000);
+    const started = performance.now();
+    applySlideSteps(deck, many);
+    expect(performance.now() - started).toBeLessThan(2_000);
+    // Counted, not timed: the difference of two calls is what 998 steps cost,
+    // without the validation done once per call.
+    const two = workOf(many.slice(0, 2));
+    const all = workOf(many);
+    const jcsPerStep = (all.jcs - two.jcs) / 998;
+    const validatedPerStep = (all.validated - two.validated) / 998;
+    const slide = deck.slides[0]!;
+    const paragraph = slide.blocks.find((candidate) => candidate.id === block.blockId)!;
+    if (paragraph.type !== "paragraph") throw new Error("fixture: not a paragraph");
+    // A step measures the block it wrote and the slide's own fields (the notes),
+    // and validates the written text. Twice that is the margin; measuring or
+    // validating the other fifteen paragraphs again is far past it.
+    const written =
+      canonicalizeJcs(paragraph).length + canonicalizeJcs({ ...slide, blocks: [] }).length;
+    expect(jcsPerStep).toBeGreaterThan(canonicalizeJcs(paragraph).length / 2);
+    expect(jcsPerStep).toBeLessThan(2 * written);
+    expect(validatedPerStep).toBeGreaterThan(paragraph.text.length / 2);
+    expect(validatedPerStep).toBeLessThan(2 * paragraph.text.length);
   });
 
   it("refuses a paragraph past its limit at the same index and code as step by step", () => {
