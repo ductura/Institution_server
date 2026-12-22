@@ -64,8 +64,8 @@ export type WorkRubricStore = {
     criterionId: string,
     level: WorkRubricLevel | null,
     note: string | null,
-    /** ARH-C1: the submission the teacher was shown; compared under the lock of the document. */
-    expectedSubmissionId?: string,
+    /** ARH-C1: the submission the teacher was shown; compared under the lock of the document; null: none. */
+    expectedSubmissionId?: string | null,
     /** ARH-C1: the key of a request that may be repeated; only with expectedSubmissionId. */
     requestKey?: string,
   ): Promise<
@@ -92,7 +92,7 @@ const SQL = {
   saveForSubmission:
     "SELECT rubric_version AS version, criterion_id AS id, level, note FROM collaboration.save_work_rubric_mark_for_submission($1, $2::uuid, $3, $4::smallint, $5)",
   saveWithKey:
-    "SELECT collaboration.save_work_rubric_mark_with_key($1, $2::uuid, $3::uuid, $4, $5::smallint, $6) AS replayed",
+    "SELECT collaboration.save_work_rubric_mark_with_key($1, $2::uuid, $3::uuid, $4, $5::smallint, $6) AS written",
 } as const;
 
 const CRITERION_ID = /^[a-z0-9][a-z0-9_-]{0,31}$/u;
@@ -177,14 +177,14 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
             level,
             note,
           ]);
-          const replayed = kept[0]?.replayed;
-          if (kept.length !== 1 || typeof replayed !== "boolean") throw new Malformed();
-          if (!replayed) {
+          const written = kept[0]?.written;
+          if (kept.length !== 1 || typeof written !== "boolean") throw new Malformed();
+          if (written) {
             return {
               status: "saved" as const,
               mark: { criterionId, level, note },
               previousLevel,
-              replayed,
+              replayed: false,
             };
           }
           // A repeat answers with the mark stored now: another key may have changed it since.
@@ -195,7 +195,7 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
           if (stored.length !== 1) throw new Malformed();
           const { mark } = stored[0]!;
           if (mark.criterionId !== criterionId) throw new Malformed();
-          return { status: "saved" as const, mark, previousLevel, replayed };
+          return { status: "saved" as const, mark, previousLevel, replayed: true };
         }
         const rows =
           expectedSubmissionId === undefined

@@ -97,12 +97,12 @@ const grade: Assess = (document, key, submissionId, value) => async (tx) =>
     )
   ).rows[0]!.created;
 const mark: Assess = (document, key, submissionId, value) => async (tx) =>
-  !(
-    await tx.query<{ replayed: boolean }>(
-      "SELECT collaboration.save_work_rubric_mark_with_key($1, $2::uuid, $3::uuid, 'topic', $4::smallint, NULL) AS replayed",
+  (
+    await tx.query<{ written: boolean }>(
+      "SELECT collaboration.save_work_rubric_mark_with_key($1, $2::uuid, $3::uuid, 'topic', $4::smallint, NULL) AS written",
       [document, key, submissionId, value],
     )
-  ).rows[0]!.replayed;
+  ).rows[0]!.written;
 
 /** The recorded submissions of a document, oldest first. */
 const submissions = async (document: string) =>

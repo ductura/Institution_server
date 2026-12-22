@@ -2,7 +2,7 @@ import { Type, type Static } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { MUTATION_GUARD } from "./shared.ts";
+import { MUTATION_GUARD, ShownSubmissionId } from "./shared.ts";
 
 // STUDIO-07-SRV (Ductura Studio 60, functions 11, 12 and 19): the teacher's own aids on one
 // criterion of the rubric of a work, kept like the marks of work-rubric.ts and as private: the
@@ -109,6 +109,40 @@ export const teacherWorkRubricPassagesPut = defineRoute({
   ],
 });
 
+export const teacherWorkRubricPassagesForSubmissionPut = defineRoute({
+  id: "teacher.work-rubric-passages-for-submission.put",
+  method: "PUT",
+  path: "/api/v1/teacher/works/{documentId}/rubric/{criterionId}/passages/submission",
+  inventory: "app/api/teacher/works/[documentId]/rubric/[criterionId]/passages/submission/route.ts",
+  access: "course_teacher",
+  summary:
+    "ARH-C1: teacher.work-rubric-passages.put for the submission the teacher was shown: the same body and answer, with expectedSubmissionId. The link is written only while that is still the live submission of the work, null while it has none; any other is 409 conflict and nothing is written. Only the teacher of the work; the student, another teacher, an unknown work and an unknown criterion read the same 404.",
+  request: {
+    params: closed({ documentId: WorkId, criterionId: CriterionId }),
+    contentType: "application/json",
+    maxBodyBytes: 8 * 1024,
+    body: closed({ passages: Passages, expectedSubmissionId: ShownSubmissionId }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the saved aid",
+      body: WorkRubricAid,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const teacherWorkRubricExamplesPut = defineRoute({
   id: "teacher.work-rubric-examples.put",
   method: "PUT",
@@ -142,8 +176,44 @@ export const teacherWorkRubricExamplesPut = defineRoute({
   ],
 });
 
+export const teacherWorkRubricExamplesForSubmissionPut = defineRoute({
+  id: "teacher.work-rubric-examples-for-submission.put",
+  method: "PUT",
+  path: "/api/v1/teacher/works/{documentId}/rubric/{criterionId}/examples/submission",
+  inventory: "app/api/teacher/works/[documentId]/rubric/[criterionId]/examples/submission/route.ts",
+  access: "course_teacher",
+  summary:
+    "ARH-C1: teacher.work-rubric-examples.put for the submission the teacher was shown: the same body and answer, with expectedSubmissionId. The list is written only while that is still the live submission of the work, null while it has none; any other is 409 conflict and nothing is written. Only the teacher of the work; the student, another teacher, an unknown work and an unknown criterion read the same 404.",
+  request: {
+    params: closed({ documentId: WorkId, criterionId: CriterionId }),
+    contentType: "application/json",
+    maxBodyBytes: 32 * 1024,
+    body: closed({ examples: Examples, expectedSubmissionId: ShownSubmissionId }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the saved aid",
+      body: WorkRubricAid,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const workRubricAidRoutes = [
   teacherWorkRubricAidsGet,
   teacherWorkRubricPassagesPut,
+  teacherWorkRubricPassagesForSubmissionPut,
   teacherWorkRubricExamplesPut,
+  teacherWorkRubricExamplesForSubmissionPut,
 ] as const;

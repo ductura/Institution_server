@@ -95,7 +95,8 @@ Jedan obrazac za cijeli poslužitelj (migracija `20261227380000`): ponovljen zah
 - Ključ vrijedi unutar ustanove, računa i radnje, pa je tuđi ključ nov ključ. Dva istodobna zahtjeva čekaju jedan drugoga na primarnom ključu. Odbijen upis poništava i svoj ključ.
 - Čuva se 24 sata (`institution.request_key_retention()`). Istekao ključ je nov i dok je njegov redak još u tablici. Posao `purge_request_keys` zasad radi kao `dry-run`: samo broji istekle retke, a stvarno brisanje čeka vlasnikovu odluku o roku.
 - U retku nema teksta, ocjene ni oznake, samo SHA-256 sažetak i id nastalog zapisa. Kratak sadržaj, kao što je ocjena, iz sažetka se može pogoditi, pa tablicu ne čita nijedna uloga osim vlasnika funkcija. Iz izvoza ustanove je izuzeta kao tehnički zapis kratkog roka.
-- Nova radnja traži redak u pgTAP testu i test s dvije veze kao `tests/db/request-key-race.integration.test.ts`.
+- Funkcija upisa s ključem koja vraća `boolean` vraća `true` kad je ovaj poziv upisao, a `false` kad je zahtjev ponovljen i ništa nije upisano.
+- Nova radnja traži redak u pgTAP testu i test s dvije veze kao `tests/db/request-key-race.integration.test.ts`. Svako polje sažetka ima svoj redak: isti ključ, promijenjeno samo to polje, ZD409 (primjer je zadnji odjeljak u `db/main/tests/436-request-key.sql`).
 
 ## Što izvozi
 
