@@ -16,6 +16,7 @@
 import {
   createEvidenceChainCheck,
   createProblemReportRetention,
+  createRequestKeyRetention,
   createPushQueue,
   createPendingReceiptObjectSource,
   createPendingReceiptQueue,
@@ -81,6 +82,8 @@ import {
   createReceiptSigningWorker,
   createReconstructionWorker,
   createRetentionWorker,
+  PURGE_REQUEST_KEYS_JOB,
+  purgeRequestKeysJob,
   createSubmissionVerdictWorker,
   type ChainCheckWorker,
   type DailyRootWorker,
@@ -471,14 +474,18 @@ export function createWorkerProcess(
         ? lazyRetentionPool()
         : null;
   const retentionJobs: RetentionJob[] = [];
-  if (retentionPool !== null)
+  if (retentionPool !== null) {
     registerPurgeProblemReports(
       (job) => retentionJobs.push(job),
       createProblemReportRetention(retentionPool),
     );
+    // ARH-C1: the request keys older than 24 hours, a dry run until the owner decides.
+    retentionJobs.push(purgeRequestKeysJob(createRequestKeyRetention(retentionPool)));
+  }
   const retention = createRetentionWorker({
     jobs: retentionJobs,
-    notConfigured: retentionPool === null ? [PURGE_PROBLEM_REPORTS_JOB] : [],
+    notConfigured:
+      retentionPool === null ? [PURGE_PROBLEM_REPORTS_JOB, PURGE_REQUEST_KEYS_JOB] : [],
     log,
   });
 

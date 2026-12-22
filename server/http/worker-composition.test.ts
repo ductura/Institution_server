@@ -720,34 +720,48 @@ describe("the retention worker of the process (PIL-PRIJAVA-PROBLEMA-SRV)", () =>
   }
 
   function fakeRetention() {
+    // What the pool runs by itself is committed; a borrowed connection serves only the dry run.
     const statements: Statement[] = [];
-    const pool = {
-      query: vi.fn(async (text: string, values: unknown[] = []) => {
-        statements.push({ text, values });
+    const borrowed: Statement[] = [];
+    const answer = (into: Statement[]) =>
+      vi.fn(async (text: string, values: unknown[] = []) => {
+        into.push({ text, values });
         return { rows: [{ deleted: 2 }] };
-      }),
-      connect: vi.fn(async () => {
-        throw new Error("the worker never borrows a connection to purge");
-      }),
+      });
+    const pool = {
+      query: answer(statements),
+      connect: vi.fn(async () => ({ query: answer(borrowed), release: vi.fn() })),
     };
-    return { pool, statements };
+    return { pool, statements, borrowed };
   }
 
-  it("registers purge_problem_reports and purges over the retention login, never the worker's", async () => {
-    const { pool, statements } = fakeRetention();
+  it("registers both jobs over the retention login, purges the reports and only counts the keys", async () => {
+    const { pool, statements, borrowed } = fakeRetention();
     const { process, lines, workerStatements } = buildRetention(pool);
-    expect(process.retention.jobs).toEqual(["purge_problem_reports"]);
+    expect(process.retention.jobs).toEqual(["purge_problem_reports", "purge_request_keys"]);
     const runs = await process.retention.runPass();
-    expect(runs).toHaveLength(1);
+    expect(runs).toHaveLength(2);
     const slot = new Date(runs![0]!.slot);
     expect(slot.getTime() % 86_400_000).toBe(0);
     expect(runs![0]).toMatchObject({ job: "purge_problem_reports", mode: "execute", count: 2 });
     // The cut is the slot minus the 180 days of identity.problem_report_retention().
     const cut = new Date(slot.getTime() - 180 * 86_400_000).toISOString();
+    // ARH-C1: once an hour, keys older than 24 hours; counted and rolled back.
+    const hour = new Date(runs![1]!.slot);
+    expect(hour.getTime() % 3_600_000).toBe(0);
+    expect(runs![1]).toMatchObject({ job: "purge_request_keys", mode: "dry-run", count: 2 });
+    const keysCut = new Date(hour.getTime() - 24 * 3_600_000).toISOString();
     expect(statements).toEqual([
       { text: "SELECT identity.purge_problem_reports($1::timestamptz) AS deleted", values: [cut] },
     ]);
-    expect(workerStatements.some((s) => s.text.includes("purge_problem_reports"))).toBe(false);
+    expect(borrowed).toEqual([
+      { text: "BEGIN", values: [] },
+      { text: "SELECT app.purge_request_keys($1::timestamptz) AS deleted", values: [keysCut] },
+      { text: "ROLLBACK", values: [] },
+    ]);
+    expect(
+      workerStatements.some((s) => /purge_(?:problem_reports|request_keys)/u.test(s.text)),
+    ).toBe(false);
     expect(lines.find((l) => l.event === "worker.retention.run")).toMatchObject({
       level: "info",
       fields: { job: "purge_problem_reports", count: 2 },
@@ -777,9 +791,11 @@ describe("the retention worker of the process (PIL-PRIJAVA-PROBLEMA-SRV)", () =>
     expect(lines.find((l) => l.event === "worker.retention.not_configured")).toEqual({
       level: "warn",
       event: "worker.retention.not_configured",
-      fields: { jobs: ["purge_problem_reports"] },
+      fields: { jobs: ["purge_problem_reports", "purge_request_keys"] },
     });
-    expect(workerStatements.some((s) => s.text.includes("purge_problem_reports"))).toBe(false);
+    expect(
+      workerStatements.some((s) => /purge_(?:problem_reports|request_keys)/u.test(s.text)),
+    ).toBe(false);
   });
 
   it("with RETENTION_DATABASE_URL set registers the job over the registry's retention pool", () => {
@@ -788,7 +804,7 @@ describe("the retention worker of the process (PIL-PRIJAVA-PROBLEMA-SRV)", () =>
       [RETENTION_DATABASE_VARIABLE]: "postgres://retention:izmisljeno@localhost:5432/ductura",
     });
     expect(RETENTION_DATABASE_VARIABLE).toBe("RETENTION_DATABASE_URL");
-    expect(process.retention.jobs).toEqual(["purge_problem_reports"]);
+    expect(process.retention.jobs).toEqual(["purge_problem_reports", "purge_request_keys"]);
   });
 });
 

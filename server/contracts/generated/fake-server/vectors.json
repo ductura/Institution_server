@@ -21849,6 +21849,443 @@
     }
   },
   {
+    "route": "institution.admin-actions-second.page.get",
+    "name": "first-page",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [
+          {
+            "at": "2026-12-20T09:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "course_setting_changed",
+            "subjectRole": null,
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-12-19T09:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "mentor_substitution_ended",
+            "subjectRole": null,
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-12-18T09:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "course_group_teacher_assigned",
+            "subjectRole": null,
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-12-17T09:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "course_group_created",
+            "subjectRole": null,
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-12-16T09:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "institution_setting_changed",
+            "subjectRole": null,
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-12-15T09:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "problem_report_status_changed",
+            "subjectRole": null,
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-12-14T09:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "thesis_form_changed",
+            "subjectRole": null,
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-12-13T09:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "thesis_stage_changed",
+            "subjectRole": null,
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-12-12T09:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "role_expiry_cleared",
+            "subjectRole": "teacher",
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-12-11T09:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "role_expiry_set",
+            "subjectRole": "institution_admin",
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-12-10T09:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "person_offboarded",
+            "subjectRole": null,
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-12-09T09:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "institution_announcement_sent",
+            "subjectRole": null,
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-12-08T09:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "teacher_import_confirmed",
+            "subjectRole": "teacher",
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-12-07T09:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "mentorship_transferred",
+            "subjectRole": "teacher",
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-12-06T09:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "tool_repair_completed",
+            "subjectRole": null,
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-12-05T09:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "roster_import_confirmed",
+            "subjectRole": null,
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-11-22T10:30:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "export_approved",
+            "subjectRole": null,
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-11-22T09:00:00.000Z",
+            "actorRole": "registry_clerk",
+            "action": "export_requested",
+            "subjectRole": null,
+            "outcome": "completed",
+            "actorName": "Dora Primjerić"
+          },
+          {
+            "at": "2026-11-21T15:00:00.000Z",
+            "actorRole": "operator",
+            "action": "hold_released",
+            "subjectRole": null,
+            "outcome": "completed",
+            "actorName": null
+          },
+          {
+            "at": "2026-11-18T08:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "role_confirmed",
+            "subjectRole": "network_engineer",
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          },
+          {
+            "at": "2026-11-17T08:00:00.000Z",
+            "actorRole": "operator",
+            "action": "role_confirmed",
+            "subjectRole": "institution_admin",
+            "outcome": "completed",
+            "actorName": null
+          }
+        ],
+        "page": 1,
+        "pageSize": 50,
+        "total": 21
+      }
+    }
+  },
+  {
+    "route": "institution.admin-actions-second.page.get",
+    "name": "filtered-by-action-and-period",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "action": "role_expiry_set",
+        "since": "2026-11-01T00:00:00.000Z",
+        "until": "2026-12-01T00:00:00.000Z",
+        "page": "2"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [
+          {
+            "at": "2026-11-01T08:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "role_expiry_set",
+            "subjectRole": "teacher",
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          }
+        ],
+        "page": 2,
+        "pageSize": 50,
+        "total": 51
+      }
+    }
+  },
+  {
+    "route": "institution.admin-actions-second.page.get",
+    "name": "filtered-by-acting-role-and-name",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "page": "2",
+        "actorRole": "institution_admin",
+        "actorName": "primjeric"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [
+          {
+            "at": "2026-11-01T08:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "role_expiry_set",
+            "subjectRole": "teacher",
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          }
+        ],
+        "page": 2,
+        "pageSize": 50,
+        "total": 51
+      }
+    }
+  },
+  {
+    "route": "institution.admin-actions-second.page.get",
+    "name": "empty",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [],
+        "page": 1,
+        "pageSize": 50,
+        "total": 0
+      }
+    }
+  },
+  {
+    "route": "institution.admin-actions-second.page.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000000e9d01"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-actions-second.page.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000e9d02"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-actions-second.page.get",
+    "name": "page-after-the-last",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "page": "9"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000000e9d03"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-actions-second.page.get",
+    "name": "unknown-action",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "action": "student_named"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000e9d04"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-actions-second.page.get",
+    "name": "actor-name-of-one-character",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "actorName": "i"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000e9d04"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-actions-second.page.get",
+    "name": "since-not-before-until",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "since": "2026-12-01T00:00:00.000Z",
+        "until": "2026-11-01T00:00:00.000Z"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000e9d05"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-actions-second.page.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000000e9d06"
+      }
+    }
+  },
+  {
     "route": "institution.admin-actions.get",
     "name": "log",
     "request": {
@@ -51101,6 +51538,159 @@
     }
   },
   {
+    "route": "institution.operator-actions-second.get",
+    "name": "list",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [
+          {
+            "entryId": "00000000-0000-4000-8000-00000000d005",
+            "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+            "action": "institution_branding",
+            "outcome": "succeeded",
+            "at": "2026-12-11T09:00:00.000Z",
+            "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+          },
+          {
+            "entryId": "00000000-0000-4000-8000-00000000d002",
+            "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+            "action": "first_admin",
+            "outcome": "refused",
+            "at": "2026-12-10T10:00:00.000Z",
+            "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+          },
+          {
+            "entryId": "00000000-0000-4000-8000-00000000d001",
+            "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+            "action": "institution_onboarding",
+            "outcome": "succeeded",
+            "at": "2026-12-10T09:00:00.000Z",
+            "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+          }
+        ],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "route": "institution.operator-actions-second.get",
+    "name": "empty",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "route": "institution.operator-actions-second.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000000e9d0d"
+      }
+    }
+  },
+  {
+    "route": "institution.operator-actions-second.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000e9d0e"
+      }
+    }
+  },
+  {
+    "route": "institution.operator-actions-second.get",
+    "name": "query",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "sec-fetch-site": "same-origin"
+      },
+      "query": {
+        "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a02"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000e9d0f"
+      }
+    }
+  },
+  {
+    "route": "institution.operator-actions-second.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000000e9d10"
+      }
+    }
+  },
+  {
     "route": "institution.operator-actions.get",
     "name": "list",
     "request": {
@@ -77582,6 +78172,193 @@
     }
   },
   {
+    "route": "mentorship.assignment.get",
+    "name": "current",
+    "request": {
+      "params": {
+        "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nositelja-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904",
+        "versionNo": 2,
+        "title": "Diplomski rad: kućno kompostiranje",
+        "instructions": "Upute za zadatak.",
+        "workType": "master_thesis",
+        "opensAt": "2026-10-01T06:00:00.000Z",
+        "dueAt": "2027-01-31T22:59:00.000Z",
+        "aiPolicy": "partially_allowed",
+        "aiPurposes": [
+          "proofreading",
+          "literature_search"
+        ],
+        "evidenceProfile": "basic",
+        "importAllowed": false,
+        "wordMin": 1500,
+        "wordMax": 2500,
+        "isPractice": false
+      }
+    }
+  },
+  {
+    "route": "mentorship.assignment.get",
+    "name": "current-with-purpose-reasons",
+    "request": {
+      "params": {
+        "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nositelja-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904",
+        "versionNo": 2,
+        "title": "Diplomski rad: kućno kompostiranje",
+        "instructions": "Upute za zadatak.",
+        "workType": "master_thesis",
+        "opensAt": "2026-10-01T06:00:00.000Z",
+        "dueAt": "2027-01-31T22:59:00.000Z",
+        "aiPolicy": "partially_allowed",
+        "aiPurposes": [
+          "proofreading",
+          "literature_search"
+        ],
+        "evidenceProfile": "basic",
+        "importAllowed": false,
+        "wordMin": 1500,
+        "wordMax": 2500,
+        "aiPurposeReasons": {
+          "translation": "Prijevod je vlastiti rad: \"bez alata\" \\ ž."
+        },
+        "isPractice": false
+      }
+    }
+  },
+  {
+    "route": "mentorship.assignment.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904"
+      },
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000002111"
+      }
+    }
+  },
+  {
+    "route": "mentorship.assignment.get",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nositelja-0000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000002112"
+      }
+    }
+  },
+  {
+    "route": "mentorship.assignment.get",
+    "name": "malformed-id",
+    "request": {
+      "params": {
+        "assignmentId": "nije-uuid"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nositelja-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000002113"
+      }
+    }
+  },
+  {
+    "route": "mentorship.assignment.get",
+    "name": "not-found-or-not-the-mentor",
+    "request": {
+      "params": {
+        "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nositelja-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000002114"
+      }
+    }
+  },
+  {
+    "route": "mentorship.assignment.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nositelja-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000002115"
+      }
+    }
+  },
+  {
     "route": "mentorship.key-dates.get",
     "name": "combined",
     "request": {
@@ -102767,6 +103544,288 @@
     }
   },
   {
+    "route": "ops.operator-actions-second.get",
+    "name": "list",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [
+          {
+            "entryId": "00000000-0000-4000-8000-00000000d007",
+            "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+            "action": "app_state",
+            "outcome": "succeeded",
+            "at": "2026-12-11T11:00:00.000Z",
+            "institutionId": null
+          },
+          {
+            "entryId": "00000000-0000-4000-8000-00000000d006",
+            "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+            "action": "infrastructure_permission",
+            "outcome": "succeeded",
+            "at": "2026-12-11T10:00:00.000Z",
+            "institutionId": null
+          },
+          {
+            "entryId": "00000000-0000-4000-8000-00000000d005",
+            "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+            "action": "institution_branding",
+            "outcome": "succeeded",
+            "at": "2026-12-11T09:00:00.000Z",
+            "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+          },
+          {
+            "entryId": "00000000-0000-4000-8000-00000000d004",
+            "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+            "action": "alarm",
+            "outcome": "succeeded",
+            "at": "2026-12-10T11:00:00.000Z",
+            "institutionId": null
+          },
+          {
+            "entryId": "00000000-0000-4000-8000-00000000d003",
+            "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+            "action": "support_access",
+            "outcome": "succeeded",
+            "at": "2026-12-10T10:30:00.000Z",
+            "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a02"
+          },
+          {
+            "entryId": "00000000-0000-4000-8000-00000000d002",
+            "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+            "action": "first_admin",
+            "outcome": "refused",
+            "at": "2026-12-10T10:00:00.000Z",
+            "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+          },
+          {
+            "entryId": "00000000-0000-4000-8000-00000000d001",
+            "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+            "action": "institution_onboarding",
+            "outcome": "succeeded",
+            "at": "2026-12-10T09:00:00.000Z",
+            "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+          }
+        ],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "route": "ops.operator-actions-second.get",
+    "name": "one-institution",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "sec-fetch-site": "same-origin"
+      },
+      "query": {
+        "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [
+          {
+            "entryId": "00000000-0000-4000-8000-00000000d005",
+            "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+            "action": "institution_branding",
+            "outcome": "succeeded",
+            "at": "2026-12-11T09:00:00.000Z",
+            "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+          },
+          {
+            "entryId": "00000000-0000-4000-8000-00000000d002",
+            "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+            "action": "first_admin",
+            "outcome": "refused",
+            "at": "2026-12-10T10:00:00.000Z",
+            "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+          },
+          {
+            "entryId": "00000000-0000-4000-8000-00000000d001",
+            "operatorId": "00000000-0000-4000-8000-00000000f0f1",
+            "action": "institution_onboarding",
+            "outcome": "succeeded",
+            "at": "2026-12-10T09:00:00.000Z",
+            "institutionId": "0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a01"
+          }
+        ],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "route": "ops.operator-actions-second.get",
+    "name": "empty",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "route": "ops.operator-actions-second.get",
+    "name": "unauthenticated",
+    "request": {
+      "headers": {
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthenticated",
+        "code": "unauthenticated",
+        "messageKey": "errors.unauthenticated",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000000e9d07"
+      }
+    }
+  },
+  {
+    "route": "ops.operator-actions-second.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000001",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000e9d08"
+      }
+    }
+  },
+  {
+    "route": "ops.operator-actions-second.get",
+    "name": "unknown-institution",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "sec-fetch-site": "same-origin"
+      },
+      "query": {
+        "institutionId": "00000000-0000-4000-8000-0000000000ff"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-0000000e9d09"
+      }
+    }
+  },
+  {
+    "route": "ops.operator-actions-second.get",
+    "name": "malformed-institution",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "sec-fetch-site": "same-origin"
+      },
+      "query": {
+        "institutionId": "FAK-A"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000e9d0a"
+      }
+    }
+  },
+  {
+    "route": "ops.operator-actions-second.get",
+    "name": "unknown-query",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "sec-fetch-site": "same-origin"
+      },
+      "query": {
+        "limit": "5"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000e9d0b"
+      }
+    }
+  },
+  {
+    "route": "ops.operator-actions-second.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-operatera-00000000000000000001",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000000e9d0c"
+      }
+    }
+  },
+  {
     "route": "ops.operator-actions.get",
     "name": "list",
     "request": {
@@ -109058,7 +110117,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.432.0",
+        "apiVersion": "1.433.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -109074,7 +110133,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.432.0",
+        "apiVersion": "1.433.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

@@ -177,6 +177,8 @@ SELECT bag_eq(
             ('collaboration.put_work_grade(text,text,text,boolean,numeric,numeric)'),
             ('collaboration.put_work_grade_for_submission(text,uuid,text,text,boolean,boolean,numeric,numeric)'),
             ('collaboration.save_work_rubric_mark_for_submission(text,uuid,text,smallint,text)'),
+            ('collaboration.put_work_grade_with_key(text,uuid,uuid,text,text,boolean,boolean,numeric,numeric)'),
+            ('collaboration.save_work_rubric_mark_with_key(text,uuid,uuid,text,smallint,text)'),
             ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
             ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])'),
             ('collaboration.hold_shown_submission(text,uuid)'),
