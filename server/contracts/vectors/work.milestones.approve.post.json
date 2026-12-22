@@ -42,6 +42,47 @@
       }
     },
     {
+      "name": "bound-to-what-was-shown",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-a",
+          "milestoneId": "00000000-0000-4000-8000-000000000103"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-etape-000000000000000000000000",
+          "content-type": "application/json",
+          "origin": "https://ductura.example.invalid"
+        },
+        "body": {
+          "message": "Dobro.",
+          "expectedSubmittedRevisionId": 12
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000103",
+          "title": "Nacrt",
+          "description": "Pošaljite nacrt na pregled.",
+          "dueAt": "2026-12-04T12:00:00.000Z",
+          "state": "approved",
+          "everSubmitted": true,
+          "submittedRevisionId": 12,
+          "submittedAt": "2026-12-02T09:30:00.000Z",
+          "revisionComment": null,
+          "revisionDueAt": null,
+          "revisionRequestedAt": null,
+          "approvedAt": "2026-12-05T10:00:00.000Z",
+          "approvalMessage": "Dobro."
+        }
+      }
+    },
+    {
       "name": "unauthorized",
       "kind": "error",
       "code": "unauthorized",

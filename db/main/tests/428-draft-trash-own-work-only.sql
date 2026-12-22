@@ -66,7 +66,7 @@ SELECT is(pg_temp.v('ana', $$ SELECT 1 FROM app.team_action({z1}, 'create', NULL
 SELECT is(pg_temp.v('dora', format($$ SELECT 1 FROM app.team_action({z1}, 'join', %L) $$,
   (SELECT team_id FROM institution.work_team_members_now(pg_temp.id('z1')) WHERE student_id = pg_temp.id('ana')))),
   '1', 'Dora joins it');
-SELECT is(pg_temp.v('ana', $$ SELECT outcome || ' ' || document_id FROM app.open_student_work({z1}, false) $$),
+SELECT is(pg_temp.v('ana', $$ SELECT outcome || ' ' || document_id FROM app.open_student_work({z1}, true) $$),
   'opened doc-a', 'Ana opens her work');
 SELECT is((SELECT count(*) FROM evidence.team_document WHERE document_id = 'doc-a'), 1::bigint, 'which is the team''s now');
 SELECT is((SELECT count(*) FROM evidence.draft_trash WHERE document_id = 'doc-a' AND restored_at IS NULL), 0::bigint,

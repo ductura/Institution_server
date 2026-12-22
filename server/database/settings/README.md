@@ -8,7 +8,7 @@ Koji stil vrijedi za rad određuje baza, a čita ga samo `citation-style.ts` (AR
 
 ## Osobne postavke
 
-`readPersonalSettings` i `writePersonalSettings` (POST-SRV-OSOBNO-TEMELJ) čitaju i pišu pozivateljeve retke razine `personal` u `settings.value`, bez nove tablice. Čitanje je `settings.read_values('personal', NULL)`, koja vraća samo pozivateljeve retke. Pisanje zove `settings.set_value('personal', …)` za svaki ključ u jednoj `withActor` transakciji i zatim isto čitanje; odbijanje bilo kojeg ključa (ZD409, ZD422) vraća transakciju, pa se ne mijenja nijedan ključ.
+`readPersonalSettings` i `writePersonalSettings` (POST-SRV-OSOBNO-TEMELJ) čitaju i pišu pozivateljeve retke razine `personal` u `settings.value`, bez nove tablice. Čitanje je `settings.read_values('personal', NULL)`, koja vraća samo pozivateljeve retke. Za `messages.allow_from` ista transakcija čita i `settings.read_institution_allow_from()` (ARH-SRV-10): vrijednost pozivateljeve ustanove za taj jedan ključ ili `NULL`, pa osoba bez svojeg retka vidi pravilo koje se na nju primjenjuje. Pisanje zove `settings.set_value('personal', …)` za svaki ključ u jednoj `withActor` transakciji i zatim isto čitanje; odbijanje bilo kojeg ključa (ZD409, ZD422) vraća transakciju, pa se ne mijenja nijedan ključ.
 
 ## Prag neaktivnosti sesije
 

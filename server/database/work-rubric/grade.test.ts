@@ -299,10 +299,12 @@ describe("work grade port", () => {
     } as const;
     await port.put("t", "doc", bound);
     await port.put("t", "doc", { ...bound, points: { value: 1, max: 2 } });
+    await port.put("t", "doc", { ...bound, expectedSubmissionId: null }); // shown none
     const writes = calls.filter(({ text }) => text.includes("put_work_grade"));
     expect(writes.map(({ values }) => values)).toEqual([
       ["doc", ID(7), "4", null, false, true, null, null],
       ["doc", ID(7), "4", null, false, false, "1.0", "2.0"],
+      ["doc", null, "4", null, false, true, null, null],
     ]);
     for (const { text } of writes)
       expect(text).toContain("put_work_grade_for_submission($1, $2::uuid");

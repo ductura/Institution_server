@@ -5189,6 +5189,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       headers: ORIGIN,
     },
   },
+  "work.review-second.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: `/api/v1/works/${IDS.document}/review/v2`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { reviewedRevision: 1 },
+    },
+  },
   "work.changes-since-review.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/changes-since-review`, as: "nastavnik" },
@@ -5615,6 +5624,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { assessment: 1, note: "Napomena." },
     },
   },
+  "teacher.working-criterion-for-submission.put": {
+    before: SUBMIT_STEPS,
+    prepare: pinPortableSubmission,
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/working-criteria/sources/submission`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { expectedSubmissionId: PORTABLE_SUBMISSION, assessment: 1, note: "Napomena." },
+    },
+  },
   "teacher.reading-progress.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/reading-progress`, as: "nastavnik" },
   },
@@ -5793,6 +5813,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { text: "Osvrt recenzenta." },
     },
   },
+  "teacher.work-conclusion-for-submission.put": {
+    before: SUBMIT_STEPS,
+    prepare: pinPortableSubmission,
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/conclusion/submission`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { expectedSubmissionId: PORTABLE_SUBMISSION, text: "Osvrt recenzenta." },
+    },
+  },
   "teacher.work-conclusion-publish.post": {
     before: [
       ...SUBMIT_STEPS,
@@ -5809,6 +5840,26 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
       method: "POST",
       headers: ORIGIN,
+    },
+  },
+  "teacher.work-conclusion-publish-for-submission.post": {
+    before: [
+      ...SUBMIT_STEPS,
+      {
+        path: `/api/v1/teacher/works/${IDS.document}/conclusion`,
+        as: "nastavnik",
+        method: "PUT",
+        headers: ORIGIN,
+        body: { text: "Osvrt recenzenta." },
+      },
+    ],
+    prepare: pinPortableSubmission,
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/conclusion/publish/submission`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+      body: { expectedSubmissionId: PORTABLE_SUBMISSION },
     },
   },
   "student.work-conclusion.get": {
@@ -5923,6 +5974,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { level: 1, note: "Napomena.", expectedSubmissionId: PORTABLE_SUBMISSION },
     },
   },
+  "teacher.work-rubric-mark-for-draft.put": {
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/rubric/sources/draft`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { level: 1, note: "Napomena." },
+    },
+  },
   "teacher.work-rubric-aids.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/rubric-aids`, as: "nastavnik" },
   },
@@ -5935,6 +5995,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { passages: ["blok-1", "blok-2"] },
     },
   },
+  "teacher.work-rubric-passages-for-submission.put": {
+    before: SUBMIT_STEPS,
+    prepare: pinPortableSubmission,
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/rubric/sources/passages/submission`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: { expectedSubmissionId: PORTABLE_SUBMISSION, passages: ["blok-1", "blok-2"] },
+    },
+  },
   "teacher.work-rubric-examples.put": {
     request: {
       path: `/api/v1/teacher/works/${IDS.document}/rubric/sources/examples`,
@@ -5942,6 +6013,27 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "PUT",
       headers: ORIGIN,
       body: {
+        examples: [
+          {
+            kind: "good",
+            title: "Izmišljeni navod",
+            text: "Izmišljeni odlomak.",
+            why: "Izmišljeno obrazloženje.",
+          },
+        ],
+      },
+    },
+  },
+  "teacher.work-rubric-examples-for-submission.put": {
+    before: SUBMIT_STEPS,
+    prepare: pinPortableSubmission,
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/rubric/sources/examples/submission`,
+      as: "nastavnik",
+      method: "PUT",
+      headers: ORIGIN,
+      body: {
+        expectedSubmissionId: PORTABLE_SUBMISSION,
         examples: [
           {
             kind: "good",
@@ -7307,6 +7399,21 @@ it("pins individual and batch returns to the submission even when its revision r
   expect(state.workReturns).toHaveLength(2);
 });
 
+it("refuses a grade that expects no submission once the work is submitted (ARH-C1)", async () => {
+  const state = createState();
+  const { request } = SCENARIOS["teacher.work-grade.put"];
+  for (const step of SUBMIT_STEPS) expect((await run(state, step)).status).toBe(200);
+  const work = state.works.find((w) => w.documentId === IDS.document)!;
+  const { submissionId } = work.submissionReceipt!.payload;
+  const body = { grade: "4", reason: null, publish: false };
+  const put = (more: object) => run(state, { ...request, body: { ...body, ...more } });
+  expect((await put({ expectedNoSubmission: true })).status).toBe(409);
+  const both = { expectedNoSubmission: true, expectedSubmissionId: submissionId };
+  expect((await put(both)).status).toBe(422);
+  expect((await put({ expectedSubmissionId: PORTABLE_SUBMISSION })).status).toBe(409);
+  expect((await put({ expectedSubmissionId: submissionId })).status).toBe(200);
+});
+
 it("returns a submitted work for revision and lets the student submit anew (SRV-1606)", async () => {
   const state = createState();
   const scenario = SCENARIOS["work.return-for-revision.post"];
@@ -7372,4 +7479,85 @@ it("binds a grade and a rubric mark to the submission the teacher saw", async ()
   });
   expect((await put(mark, { level: 1, note: null, ...bound })).status).toBe(200);
   expect((await put(mark, { level: 2, note: null, ...stale })).status).toBe(409);
+});
+
+it("binds a publication and a decision on a milestone to what the teacher saw", async () => {
+  const state = createState();
+  const publish = SCENARIOS["teacher.assessment-publication.post"].request;
+  const drafts = SCENARIOS["teacher.assessment-publications.post"].request;
+  const review = SCENARIOS["teacher.work-conclusion-publish-for-submission.post"].request;
+  const pack = SCENARIOS["teacher.work-conclusion-packages.post"].request;
+  const draftMark = SCENARIOS["teacher.work-rubric-mark-for-draft.put"].request;
+  const put = (step: Step, extra: object) =>
+    run(state, { ...step, body: { ...(step.body as object), ...extra } });
+  // No submission yet: a mark for a draft of the work.
+  expect((await run(state, draftMark)).status).toBe(200);
+  for (const step of SUBMIT_STEPS) expect((await run(state, step)).status).toBe(200);
+  for (const step of SCENARIOS["teacher.work-conclusion-packages.post"].before ?? [])
+    if (!SUBMIT_STEPS.includes(step)) expect((await run(state, step)).status).toBe(200);
+  pinPortableSubmission(state);
+  expect((await run(state, draftMark)).status).toBe(409);
+  for (const other of [randomUUID(), null]) {
+    const stale = { expectedSubmissionId: other };
+    expect((await put(publish, stale)).status).toBe(409);
+    expect((await put(drafts, { expectedSubmissionIds: [other] })).status).toBe(409);
+    expect((await put(review, stale)).status).toBe(409);
+    expect((await put(pack, stale)).status).toBe(409);
+  }
+  const bound = { expectedSubmissionId: PORTABLE_SUBMISSION };
+  expect((await put(publish, bound)).status).toBe(200);
+  expect((await put(drafts, { expectedSubmissionIds: [PORTABLE_SUBMISSION, null] })).status).toBe(
+    422,
+  );
+  expect((await put(drafts, { expectedSubmissionIds: [PORTABLE_SUBMISSION] })).status).toBe(200);
+  expect((await put(pack, bound)).status).toBe(200);
+  expect((await put(review, bound)).status).toBe(200);
+});
+
+/** Each route that carries the submission shown, with the route that carries none. */
+const SHOWN_SUBMISSION_ROUTES = [
+  ["teacher.work-rubric-passages-for-submission.put", "teacher.work-rubric-passages.put"],
+  ["teacher.work-rubric-examples-for-submission.put", "teacher.work-rubric-examples.put"],
+  ["teacher.exercise-rubric-publication.put", "teacher.exercise-rubric-publication.put"],
+  ["teacher.work-conclusion-for-submission.put", "teacher.work-conclusion.put"],
+  ["teacher.work-conclusion-draft.put", "teacher.work-conclusion-draft.put"],
+  ["teacher.defence.post", "teacher.defence.post"],
+  ["teacher.working-criterion-for-submission.put", "teacher.working-criterion.put"],
+  ["teacher.comments-publish.post", "teacher.comments-publish.post"],
+] as const;
+
+it.each(SHOWN_SUBMISSION_ROUTES)("%s holds only for the submission shown", async (route, plain) => {
+  const { request, before = [], prepare }: Scenario = SCENARIOS[plain];
+  const many = route === "teacher.comments-publish.post";
+  const showing = (shown: string | null): Step => ({
+    ...request,
+    path: SCENARIOS[route].request.path,
+    body: {
+      ...(request.body as object),
+      ...(many ? { expectedSubmissionIds: [shown] } : { expectedSubmissionId: shown }),
+    },
+  });
+  const status = async (submitted: boolean, step: Step) => {
+    const state = createState();
+    prepare?.(state);
+    for (const done of before) expect((await run(state, done)).status).toBeLessThan(300);
+    if (submitted) {
+      for (const done of SUBMIT_STEPS) expect((await run(state, done)).status).toBe(200);
+      pinPortableSubmission(state);
+    }
+    return (await run(state, step)).status;
+  };
+  // Nothing was submitted: the teacher saw none, or shows one that is not there.
+  const done = await status(false, request);
+  expect(done).toBeLessThan(300);
+  expect(await status(false, showing(null))).toBe(done);
+  expect(await status(false, showing(PORTABLE_SUBMISSION))).toBe(409);
+  // Submitted since: only the submission itself holds; the old request stays unchecked.
+  expect(await status(true, showing(null))).toBe(409);
+  expect(await status(true, showing(randomUUID()))).toBe(409);
+  expect(await status(true, showing(PORTABLE_SUBMISSION))).toBe(await status(true, request));
+  if (many) {
+    const two = { ...(request.body as object), expectedSubmissionIds: [null, null] };
+    expect(await status(false, { ...request, body: two })).toBe(422);
+  }
 });

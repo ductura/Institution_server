@@ -9,6 +9,7 @@ import { randomUUID } from "node:crypto";
 import { publishDraftsOf } from "./comments-routes.ts";
 import type { Handlers } from "./server.ts";
 import { type Account, type State, teachesCourse, visibleStudents } from "./state.ts";
+import { submissionChanged } from "./work-rubric-routes.ts";
 
 type Answer = { readonly fingerprint: string; readonly items: unknown[] };
 const ANSWERS = new WeakMap<State, Map<string, Answer>>();
@@ -192,7 +193,11 @@ export const TEACHER_BULK_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const works = worksOf(state, account, params.assignmentId, body.documentIds);
     if (works === null) return { error: "not_found" };
-    if (new Set(body.documentIds).size !== body.documentIds.length) {
+    const expected = body.expectedSubmissionIds;
+    if (
+      new Set(body.documentIds).size !== body.documentIds.length ||
+      (expected !== undefined && expected.length !== body.documentIds.length)
+    ) {
       return { error: "invalid_input" };
     }
     const again = answeredBefore(state, account.id, body.requestKey, body);
@@ -200,6 +205,9 @@ export const TEACHER_BULK_HANDLERS: Handlers = {
       return again.stored.fingerprint === again.fingerprint
         ? { status: 200, body: { items: again.stored.items as never } }
         : { error: "conflict" };
+    }
+    if (body.documentIds.some((id, at) => submissionChanged(state, id, expected?.[at]))) {
+      return { error: "conflict" };
     }
     const items = works.map((work) => {
       const published = publishDraftsOf(state, account.id, work.documentId);

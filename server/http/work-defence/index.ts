@@ -45,7 +45,7 @@ const BIDI = /[‪-‮⁦-⁩]/u;
 
 type Status = "unauthenticated" | "not_found" | "conflict" | "invalid" | "unavailable";
 type Anchor = Record<string, unknown>;
-type TeacherBody =
+type TeacherBody = { expectedSubmissionId?: string | null } & (
   | { action: "open"; round: number; after: number; question: string; claim: Anchor }
   | {
       action: "follow_up" | "counter";
@@ -54,7 +54,8 @@ type TeacherBody =
       question: string;
       feedback: string | null;
     }
-  | { action: "conclude" | "stop"; round: number; after: number; feedback: string | null };
+  | { action: "conclude" | "stop"; round: number; after: number; feedback: string | null }
+);
 type StudentBody = { round: number; after: number; argument: string; evidence: Anchor };
 
 /** Answers a closed refusal of the port with its status and problem code. */
@@ -173,12 +174,15 @@ export function createWorkDefenceRoutes(defence: WorkDefence): Route[] {
     route: string,
     scope: { token: string; documentId: string },
     act: DefenceAct,
+    expectedSubmissionId?: string | null,
   ) {
     if (!wellFormed(act.body) || !wellFormed(act.feedback)) {
       return sendProblem(response, 422, "invalid_input");
     }
     try {
-      const answer = await defence.act(scope.token, scope.documentId, act);
+      // ARH-C1: the port gets a shown submission only when the request names one (null: none).
+      const shown = expectedSubmissionId === undefined ? [] : [expectedSubmissionId];
+      const answer = await defence.act(scope.token, scope.documentId, act, ...shown);
       if (answer.status !== "written") return refusalOf(response, answer.status);
       return sendJson(response, 201, {
         round: answer.round,
@@ -217,7 +221,13 @@ export function createWorkDefenceRoutes(defence: WorkDefence): Route[] {
         if (scope === null) return;
         const body = (await readBody(request, response, teacherDefencePost)) as TeacherBody | null;
         if (body === null) return;
-        return write(response, teacherDefencePost.id, scope, teacherAct(body));
+        return write(
+          response,
+          teacherDefencePost.id,
+          scope,
+          teacherAct(body),
+          body.expectedSubmissionId,
+        );
       },
     },
     {
