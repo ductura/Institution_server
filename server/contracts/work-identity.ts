@@ -296,6 +296,7 @@ export const WORK_IDENTITY = {
     "teacher.work-conclusion-draft.get",
     "teacher.work-conclusion-draft.put",
     "teacher.work-conclusion-export.get",
+    "teacher.work-citation-style.get",
     "teacher.work-conclusion-for-submission.put",
     "teacher.work-conclusion-packages.post",
     "teacher.work-conclusion-publish-for-submission.post",
