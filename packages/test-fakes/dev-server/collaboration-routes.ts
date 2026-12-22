@@ -328,6 +328,11 @@ export const COLLABORATION_HANDLERS: Handlers = {
               own.find((o) => o.threadId === c.threadId) === c
                 ? (state.threadPlaces.get(c.threadId) ?? [])
                 : [],
+            // ED-OGL-18-MJESTO-SRV: the title or node of the thread, on the opening comment.
+            place:
+              own.find((o) => o.threadId === c.threadId) === c
+                ? (state.threadPlace.get(c.threadId) ?? null)
+                : null,
             // ED-D-PRIJEDLOG-SRV: the thread's suggestion, on the opening comment.
             suggestion: suggestionOf(state, c, own),
           };
@@ -520,6 +525,32 @@ export const COLLABORATION_HANDLERS: Handlers = {
       return { error: "conflict" };
     state.threadPlaces.set(first.threadId, [...places, input.anchor]);
     return { status: 204 };
+  },
+  // ED-OGL-18-MJESTO-SRV: the teacher of the work comments on its title or on a
+  // whole node; the student owner and anybody else 403. The fake does not
+  // check the quote against the title or the text.
+  "collaboration.placed-comment.post": ({ state, account, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === body.documentId);
+    if (work === undefined || readerOf(state, work, account) !== "teacher")
+      return { error: "forbidden" };
+    if (body.revision > work.revision) return { error: "invalid_input" };
+    const threadId = randomUUID();
+    state.comments.push({
+      id: randomUUID(),
+      threadId,
+      documentId: work.documentId,
+      authorId: account.id,
+      body: body.body,
+      anchor: null,
+      kind: body.kind ?? null,
+      revision: body.revision,
+      at: now.toISOString(),
+      deletedAt: null,
+    });
+    state.threads.set(threadId, "open");
+    state.threadPlace.set(threadId, body.place);
+    return { status: 200, body: { id: threadId } };
   },
   // SRV-ED43-DORADA-POSALJI: the next round only when a request was opened or
   // reopened since the previous one; the teacher 403, anybody else 404.
