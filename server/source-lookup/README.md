@@ -15,6 +15,12 @@ Ruta Brzog izvora `POST /api/v1/sources/lookup` prima `kind` i `identifier`.
 Vraća `source`, s vrijednošću `null` kad u katalogu nema zapisa. Istek
 kataloga daje 503 s kodom `timeout`, a ograničenje učestalosti 429 i `Retry-After`.
 
+`POST /api/v1/sources/lookup-url` prima `url` i vraća isto. Poslužitelj adresu
+samo čita kao tekst: iz nje uzima DOI (doi.org, DOI u putanji ili u parametru
+`doi`/`id`) ili ISBN (`/isbn/…`, `?isbn=`, `vid=ISBN…`). Adresa se nikad ne
+otvara i ne šalje katalogu (D-232: provjera proizvoljnog URL-a traži zaseban plan
+napada), pa adresa bez DOI-ja i ISBN-a daje 422.
+
 Za lokalni stog `pnpm lokalno` postavi `SOURCE_LOOKUP_CONTACT` na službenu
 adresu operatera za zaglavlje User-Agent. Pristup zahtijeva razvojni poslužitelj
 s lažnim OIDC-om i aktivnu studentsku sesiju u `demo-fakultet` (D-201, D-232, D-252).
