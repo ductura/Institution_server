@@ -6069,6 +6069,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.return_work_for_revision(text,text,timestamp with time zone,uuid)'),
   ('app.submission_acceptance(text,uuid)'),
   ('app.assignment_submission_ids(uuid)'),
+  -- ARH-S9a: every actor and case is in 428-review-flag-class-facts.sql.
+  ('app.review_flag_class_facts(text)'),
   -- POST-SRV-MOJI-PODACI: every actor, the link and the package are in 403-my-data-export.sql.
   ('app.request_my_data_export(bytea)'), ('app.consume_my_data_export(bytea)'),
   -- IDE-F3-SRV-PREDAJA-BLOK: every actor and case is in 387-submission-word-source.sql.

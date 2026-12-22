@@ -87,6 +87,7 @@ const LOSSES = {
   captionAsText: "a caption, with its number, and a source line come back as paragraphs",
   formulaInLine: "a numbered formula comes back inside a paragraph, its tabs and number as text",
   formulaBraces: "the TeX of a formula gets braces that were not written",
+  formulaTag: "align* comes back as aligned, the tag of a row as text in that row",
   footnoteFormat: "a footnote keeps only its plain text",
   citation: "v4 writes no citation, so it is gone; v5 writes it as text, with the list of sources",
   crossReference: "v4 writes no cross-reference, so it is gone; v5 writes it as text",
@@ -266,6 +267,23 @@ const CASES: readonly Case[] = [
     back: captioned({
       lost: ["formulaInLine", "formulaBraces"],
       out: [p(t(" "), SQUARED_BACK, t(" (1)"))],
+    }),
+  },
+  {
+    name: "aligned formula with tags",
+    nodes: [{ type: "formula", tex: "\\begin{align*}a&=b\\tag{1}\\\\c&=d\\tag{2}\\end{align*}" }],
+    back: captioned({
+      lost: ["formulaInLine", "formulaTag"],
+      out: [
+        p(
+          t(" "),
+          {
+            type: "inlineFormula",
+            tex: "\\begin{aligned} a&=b &&\\text{(1)} \\\\ c&=d &&\\text{(2)} \\end{aligned}",
+          },
+          t(" (1)"),
+        ),
+      ],
     }),
   },
   {
