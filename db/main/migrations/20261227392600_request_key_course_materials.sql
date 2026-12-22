@@ -1,5 +1,5 @@
 -- migrate:up
--- The shared request key (20261227290000) on two actions of a course, where a request sent twice
+-- The shared request key (20261227380000) on two actions of a course, where a request sent twice
 -- leaves two entries: a material of a week and a questionnaire.
 -- Each function wraps the one without the key, which stays as it is for a caller that sends none:
 --   the caller's right to the action, on a repeat too and again after the wait for the key;

@@ -1,5 +1,5 @@
 -- migrate:up
--- The shared request key (20261227290000) on the two routes that send a problem report and on the
+-- The shared request key (20261227380000) on the two routes that send a problem report and on the
 -- request for a faculty's formatting rules, where a request sent twice leaves two entries and counts
 -- twice towards the caller's limit.
 -- Each function wraps the one without the key, which stays as it is for a caller that sends none:
