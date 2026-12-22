@@ -64,8 +64,8 @@ export type WorkRubricStore = {
     criterionId: string,
     level: WorkRubricLevel | null,
     note: string | null,
-    /** ARH-C1: the submission the teacher was shown; compared under the lock of the document. */
-    expectedSubmissionId?: string,
+    /** ARH-C1: the submission the teacher was shown; compared under the lock of the document; null: none. */
+    expectedSubmissionId?: string | null,
     /** ARH-C1: the key of a request that may be repeated; only with expectedSubmissionId. */
     requestKey?: string,
   ): Promise<

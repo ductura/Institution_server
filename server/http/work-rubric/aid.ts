@@ -28,6 +28,12 @@ import {
 const LIST = ROUTES.find((route) => route.id === "teacher.work-rubric-aids.get")!;
 const PASSAGES = ROUTES.find((route) => route.id === "teacher.work-rubric-passages.put")!;
 const EXAMPLES = ROUTES.find((route) => route.id === "teacher.work-rubric-examples.put")!;
+const PASSAGES_FOR_SUBMISSION = ROUTES.find(
+  (route) => route.id === "teacher.work-rubric-passages-for-submission.put",
+)!;
+const EXAMPLES_FOR_SUBMISSION = ROUTES.find(
+  (route) => route.id === "teacher.work-rubric-examples-for-submission.put",
+)!;
 const bodyOf = (route: typeof LIST) => route.responses.find((r) => r.status === 200)!.body!;
 const LIST_BODY = bodyOf(LIST);
 const PASSAGES_BODY = bodyOf(PASSAGES);
@@ -64,6 +70,7 @@ function unavailable(response: Response, id: string, error: unknown) {
 function refusedStatus(response: Response, id: string, status: string) {
   if (status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
   if (status === "not_found") return sendProblem(response, 404, "not_found");
+  if (status === "conflict") return sendProblem(response, 409, "conflict");
   if (status === "invalid") return sendProblem(response, 422, "invalid_input");
   return unavailable(response, id, new Error("work rubric aid unavailable"));
 }
@@ -112,7 +119,14 @@ export function createWorkRubricAidRoutesFor({ withActor }: { withActor: WithAct
         ) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const result = await aids.save(token, documentId, criterionId, change);
+        const { expectedSubmissionId } = json.value as { expectedSubmissionId?: string | null };
+        const result = await aids.save(
+          token,
+          documentId,
+          criterionId,
+          change,
+          expectedSubmissionId,
+        );
         if (result.status !== "saved") return refusedStatus(response, contract.id, result.status);
         const { criterionId: id, passages, examples } = result.aid;
         const body = { criterionId: id, passages, examples };
@@ -150,6 +164,8 @@ export function createWorkRubricAidRoutesFor({ withActor }: { withActor: WithAct
       },
     },
     savingRoute(PASSAGES, PASSAGES_BODY, "passages"),
+    savingRoute(PASSAGES_FOR_SUBMISSION, PASSAGES_BODY, "passages"),
     savingRoute(EXAMPLES, EXAMPLES_BODY, "examples"),
+    savingRoute(EXAMPLES_FOR_SUBMISSION, EXAMPLES_BODY, "examples"),
   ];
 }

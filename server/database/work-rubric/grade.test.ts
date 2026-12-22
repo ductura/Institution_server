@@ -299,13 +299,24 @@ describe("work grade port", () => {
     } as const;
     await port.put("t", "doc", bound);
     await port.put("t", "doc", { ...bound, points: { value: 1, max: 2 } });
+    await port.put("t", "doc", { ...bound, expectedSubmissionId: null }); // shown none
     const writes = calls.filter(({ text }) => text.includes("put_work_grade"));
     expect(writes.map(({ values }) => values)).toEqual([
       ["doc", ID(7), "4", null, false, true, null, null],
       ["doc", ID(7), "4", null, false, false, "1.0", "2.0"],
+      ["doc", null, "4", null, false, true, null, null],
     ]);
     for (const { text } of writes)
       expect(text).toContain("put_work_grade_for_submission($1, $2::uuid");
+
+    // "Shown none" keeps the function that refuses it: the one with a key would not compare it.
+    calls.length = 0;
+    await port.put("t", "doc", { ...bound, expectedSubmissionId: null, requestKey: ID(8) });
+    const none = calls.filter(({ text }) => text.includes("put_work_grade"));
+    expect(none.map(({ values }) => values)).toEqual([
+      ["doc", null, "4", null, false, true, null, null],
+    ]);
+    expect(none[0]?.text).toContain("put_work_grade_for_submission(");
 
     // A request key comes first in the statement, with or without a submission.
     calls.length = 0;
