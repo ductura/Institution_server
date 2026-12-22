@@ -8,12 +8,13 @@ import {
   type EvidenceStepReplayerV2,
 } from "../../domain/index.ts";
 
-import { refuse } from "./edit-steps-v1-rules.ts";
+import { refuse, type RemovedRangeClaim } from "./edit-steps-v1-rules.ts";
 import {
   editStepsV4Canonical,
   editStepsV5Canonical,
   loadEditStepsV4Document,
   loadEditStepsV5Document,
+  olderRemovedRangeForms,
   runEditStepsV4,
   runEditStepsV5,
   type EditStepsV4Document,
@@ -58,7 +59,7 @@ export function createEditStepsV5Replayer(): EvidenceStepReplayerV2<EditStepsV4D
       // Keep the older explicit-zero spelling when that is the signed result.
       try {
         const entered = mapIndent(state, null, 0);
-        const result = mapIndent(applyRun(runEditStepsV5(entered, event), true), 0, null);
+        const result = mapIndent(applyRun(runEditStepsV5(entered, event)), 0, null);
         if (sha256Hex(canonicalizeJcs(editStepsV5Canonical(result))) === event.afterDocumentHash)
           return result;
       } catch {
@@ -71,16 +72,28 @@ export function createEditStepsV5Replayer(): EvidenceStepReplayerV2<EditStepsV4D
 }
 
 /** Runs one event, checking each claim's hash at the point the rules ask for it. */
-function applyRun(run: EditStepsV4Run, browserV5 = false): EditStepsV4Document {
+function applyRun(run: EditStepsV4Run): EditStepsV4Document {
   for (let next = run.next(); ; next = run.next()) {
     if (next.done) {
       return next.value;
     }
-    if (sha256Hex(next.value.canonical) !== next.value.recorded) {
-      if (!browserV5 || !browserRemovedImage(next.value.canonical, next.value.recorded))
-        refuse("removed_range_hash");
+    if (!claimHolds(next.value)) {
+      refuse("removed_range_hash");
     }
   }
+}
+
+/**
+ * The recorded hash is that of the claim, or of the same range as a client
+ * whose schema had fewer optional atom fields wrote it. A missing or another
+ * hash never holds.
+ */
+function claimHolds({ canonical, recorded }: RemovedRangeClaim): boolean {
+  if (sha256Hex(canonical) === recorded) return true;
+  for (const form of olderRemovedRangeForms(canonical)) {
+    if (sha256Hex(form) === recorded) return true;
+  }
+  return false;
 }
 
 function browserParagraphDefaults(event: EvidenceEventV3): boolean {
@@ -118,19 +131,4 @@ function mapIndent(state: EditStepsV4Document, from: 0 | null, to: 0 | null): Ed
     return node.type.create(node.attrs, children, node.marks);
   };
   return { ...state, doc: convert(state.doc) };
-}
-
-// The browser's v5 image schema writes an empty alt attribute into a
-// removed PM slice. This field is absent from both stored documents and
-// older clients. Never accept a missing or unverified removed-range hash.
-function browserRemovedImage(text: string, recorded: unknown): boolean {
-  const slice = JSON.parse(text) as { content?: { type: string; attrs?: Record<string, null> }[] };
-  if (!Array.isArray(slice?.content)) return false;
-  let changed = false;
-  for (const node of slice.content)
-    if (node?.type === "image" && node.attrs && !Object.hasOwn(node.attrs, "alt")) {
-      node.attrs.alt = null;
-      changed = true;
-    }
-  return changed && sha256Hex(canonicalizeJcs(slice)) === recorded;
 }
