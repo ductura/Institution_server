@@ -170,7 +170,7 @@ describe("ductus-edit-steps-v5 reader (§9)", () => {
   });
 });
 
-// ED-POB-64-SRV: the optional table and image fields of v5 (§2.4 to §2.7, §9 t. 6).
+// ED-POB-64-SRV: the optional table and image fields of v5 (§2.4 to §2.7, §9 t. 5).
 const HASH = "0123456789abcdef".repeat(4);
 const CHART = { kind: "bar", tableId: P1, tableSha256: HASH };
 const image = (attrs: object, nodeId: string | null = null) => ({
@@ -201,7 +201,7 @@ const change = (atom: object) => ({
   removedSha256: HASH,
 });
 
-describe("the table and image fields of v5 in a step (§9 t. 6)", () => {
+describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
   it.each(FIELDS)("reads %s on a new atom, with sorted keys", (_field, atom) => {
     const outcome = v5(insert([atom]));
     expect(outcome).toEqual({ ok: true, steps: [insert([atom])] });
