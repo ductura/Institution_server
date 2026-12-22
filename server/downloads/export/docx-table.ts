@@ -20,9 +20,31 @@ export const captionPara = (text: string, seq?: Sequence, anchor?: string): stri
 const sourcePara = (text: string): string =>
   `<w:p><w:pPr><w:pStyle w:val="Caption"/></w:pPr><w:r><w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
 
-/** Table: caption above, grid of equal columns, merged areas, fills and stripes, source below. */
+const sum = (widths: readonly number[]): number => widths.reduce((all, width) => all + width, 0);
+
+/**
+ * The widths of the columns in twips. Widths of the document (v5) are shares of the whole text
+ * width: each edge is rounded, not each width, so the columns always fill it exactly.
+ */
+function gridOf(b: TableBlock, columns: number, textWidthTwips: number): number[] {
+  if (!b.columnWidths) {
+    return new Array<number>(columns).fill(Math.floor(textWidthTwips / columns));
+  }
+  const total = sum(b.columnWidths);
+  let shares = 0;
+  let edge = 0;
+  return b.columnWidths.map((share) => {
+    const start = edge;
+    shares += share;
+    edge = Math.round((textWidthTwips * shares) / total);
+    return edge - start;
+  });
+}
+
+/** Table: caption above, grid of the columns, merged areas, fills and stripes, source below. */
 export function tableXml(b: TableBlock, textWidthTwips: number): string {
   const columns = b.rows[0]?.length ?? 1;
+  const grid = gridOf(b, columns, textWidthTwips);
   const tops = new Map(b.merges.map((m) => [`${m.row},${m.column}`, m]));
   const covered = (r: number, c: number) =>
     b.merges.find(
@@ -51,6 +73,7 @@ export function tableXml(b: TableBlock, textWidthTwips: number): string {
               ? '<w:vMerge w:val="restart"/>'
               : "<w:vMerge/>";
         const props =
+          (b.columnWidths ? `<w:tcW w:w="${sum(grid.slice(c, c + span))}" w:type="dxa"/>` : "") +
           (span > 1 ? `<w:gridSpan w:val="${span}"/>` : "") +
           vMerge +
           (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill.slice(1)}"/>` : "");
@@ -60,14 +83,13 @@ export function tableXml(b: TableBlock, textWidthTwips: number): string {
       return `<w:tr>${isHeader ? "<w:trPr><w:tblHeader/></w:trPr>" : ""}${cells.join("")}</w:tr>`;
     })
     .join("");
-  const width = Math.floor(textWidthTwips / columns);
-  const grid = Array.from({ length: columns }, () => `<w:gridCol w:w="${width}"/>`).join("");
+  const gridCols = grid.map((width) => `<w:gridCol w:w="${width}"/>`).join("");
   const border = (side: string) =>
     `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="808080"/>`;
   const borders = ["top", "left", "bottom", "right", "insideH", "insideV"].map(border).join("");
   return (
     captionPara(b.caption, b.seq, b.anchor) +
-    `<w:tbl><w:tblPr><w:tblW w:w="${width * columns}" w:type="dxa"/><w:tblBorders>${borders}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${grid}</w:tblGrid>${rows}</w:tbl>` +
+    `<w:tbl><w:tblPr><w:tblW w:w="${sum(grid)}" w:type="dxa"/><w:tblBorders>${borders}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${gridCols}</w:tblGrid>${rows}</w:tbl>` +
     (b.source ? sourcePara(b.source) : "<w:p></w:p>")
   );
 }
@@ -117,7 +139,7 @@ export function imageXml(
   const jc = b.align === "center" ? "center" : b.align === "right" ? "right" : "left";
   const drawing =
     `<w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/>` +
-    `<wp:docPr id="${n}" name="Image ${n}" descr="${xmlEscape(b.caption)}"/>` +
+    `<wp:docPr id="${n}" name="Image ${n}" descr="${xmlEscape(b.alt ?? b.caption)}"/>` +
     `<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic>` +
     `<pic:nvPicPr><pic:cNvPr id="${n}" name="image${n}"/><pic:cNvPicPr/></pic:nvPicPr>` +
     `<pic:blipFill><a:blip r:embed="rIdI${rel}"/>${src}<a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +

@@ -946,7 +946,6 @@
     "server/downloads/submission-package/submission-package.test.ts": 623,
     "server/evidence/ai-transfer-links.test.ts": 10,
     "server/evidence/archive-record/renewal.test.ts": 17,
-    "server/evidence/assignment-names.test.ts": 8,
     "server/evidence/assignment-submissions.test.ts": 62,
     "server/evidence/assignment-works.test.ts": 14,
     "server/evidence/check-pending-receipt-object.test.ts": 96,

@@ -1,5 +1,5 @@
 -- migrate:up
--- The shared request key (20261227290000) on the name of a saved point (20261221430000). Without it a
+-- The shared request key (20261227380000) on the name of a saved point (20261221430000). Without it a
 -- request sent again after a lost answer names the next revision too, when the work moved on in
 -- between: a point the student never asked for, and a name is never changed. The function wraps the
 -- one without the key, which stays as it is for a caller that sends none:

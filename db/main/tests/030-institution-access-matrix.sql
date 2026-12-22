@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11410);
+SELECT plan(11422);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -840,6 +840,12 @@ SELECT bag_eq(
     'actor_group_student(p_course_id uuid, p_student_id uuid)',
     'actor_group_work(p_assignment_id uuid, p_student_id uuid)',
     'actor_course_work(p_assignment_id uuid, p_student_id uuid)',
+    -- ARH-S8b: the same boundary for a named teacher, and the open works of the two policies (435-work-relation-on-reads.sql).
+    'user_group_student(p_user uuid, p_course_id uuid, p_student_id uuid)',
+    'user_group_work(p_user uuid, p_assignment_id uuid, p_student_id uuid)',
+    'open_course_teacher(p_user uuid, p_course_id uuid)', 'user_course_documents(p_user uuid, p_course_id uuid)',
+    'user_course_work(p_user uuid, p_assignment_id uuid, p_student_id uuid)',
+    'actor_open_work_keys() definer app',
     'is_course_team_member(p_user_id uuid, p_course_id uuid)',
     'is_course_team_teacher(p_user_id uuid, p_course_id uuid)',
     'set_course_editor(p_course_id uuid, p_editor_id uuid) definer app',
@@ -991,6 +997,12 @@ SELECT bag_eq(
     'lekta_editor_repairs() definer app',
     'my_lekta_editor_repair() definer app',
     'work_source_access(p_assignment_id uuid, p_student_id uuid)',
+    'actor_reads_student(p_assignment_id uuid, p_student_id uuid)',
+    'actor_reads_student_row(p_assignment_id uuid, p_student_id uuid, p_from timestamp with time zone, p_to timestamp with time zone)',
+    'actor_reads_student_row(p_assignment_id uuid, p_student_id uuid, p_from timestamp with time zone, p_to timestamp with time zone, p_works uuid[])',
+    'actor_reads_student_source(p_assignment_id uuid, p_student_id uuid, p_source_id uuid)',
+    'actor_student_works(p_assignment_id uuid, p_student_id uuid)',
+    'student_row_works(p_assignment_id uuid, p_student_id uuid, p_from timestamp with time zone, p_to timestamp with time zone)',
     'guidance_work_role(p_assignment_id uuid, p_student_id uuid)',
     'guidance_course_role(p_course_id uuid)',
     'guidance_instant(p_at timestamp with time zone)',
@@ -2009,6 +2021,26 @@ SELECT is_empty(
 SELECT is(pg_temp.ask(c.actor,
     'SELECT (count(*) > 0)::text FROM app.institution_access_list()'), c.result,
   format('PRISTUP-POPIS-SRV: %s reads the access list: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', 'true'), ('lea', 'true'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('dora', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+-- ADM-KOR-1-SRV: the users of the institution. Only the web role executes it;
+-- a confirmed administrator reads the own institution's people (more than none
+-- here), any other account ZD403, no session ZD401. Rows, states, pages, the
+-- network engineer and the operator are in 433-institution-users.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute app.institution_users'
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     WHERE has_function_privilege(r.rolname, 'app.institution_users(integer, text, text)', 'EXECUTE') $$,
+  'ADM-KOR-1-SRV: only ductus_app and the owner execute the list of users'
+);
+SELECT is(pg_temp.ask(c.actor,
+    'SELECT (count(user_id) > 0)::text FROM app.institution_users(1, NULL, NULL)'), c.result,
+  format('ADM-KOR-1-SRV: %s reads the users of the institution: %s', c.actor, c.result))
 FROM (VALUES
   ('iva', 'true'), ('lea', 'true'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
   ('dora', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
@@ -6075,6 +6107,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.return_work_for_revision(text,text,timestamp with time zone,uuid)'),
   ('app.submission_acceptance(text,uuid)'),
   ('app.assignment_submission_ids(uuid)'),
+  -- ARH-S9a: every actor and case is in 428-review-flag-class-facts.sql.
+  ('app.review_flag_class_facts(text)'),
   -- POST-SRV-MOJI-PODACI: every actor, the link and the package are in 403-my-data-export.sql.
   ('app.request_my_data_export(bytea)'), ('app.consume_my_data_export(bytea)'),
   -- IDE-F3-SRV-PREDAJA-BLOK: every actor and case is in 387-submission-word-source.sql.
@@ -6478,6 +6512,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- ANON-OCJENJIVANJE-SRV: every role, relation, state, input and institution cell is in 420-anonymous-grading.sql.
   ('collaboration.anonymous_grading_state(uuid)'), ('collaboration.set_anonymous_grading(uuid,boolean)'),
   ('collaboration.reveal_anonymous_grading(uuid)'), ('collaboration.anonymous_grading_hides(uuid)'),
+  -- ARH-S8b: every teacher's relation, a student, another course and no session in 435-work-relation-on-reads.sql.
+  ('institution.actor_open_work_keys()'),
   -- NTE-PLO-1-SRV: the teacher, another teacher, another institution, the students, an unconfirmed teacher and no session in 428-teacher-pending-summary.sql.
   ('app.teacher_pending_works()'), ('institution.teacher_pending_deadline_requests()'), ('app.teacher_pending_questions()');
 -- What the application may execute and this file has not called; public is

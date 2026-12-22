@@ -335,6 +335,21 @@ describe("ops.institutions.get", () => {
     expect(statements.every((s) => s.token === TOKEN)).toBe(true);
   });
 
+  // The database counts characters (char_length), so 200 emoji are a name it keeps.
+  it("counts the characters of a display name, not its UTF-16 units", async () => {
+    const displayName = "\u{1F600}".repeat(200);
+    database({ institutions: [institutionRow({ displayName }), institutionRow({ slug: "b2" })] });
+    const res = await get(OPS);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { institutions: { displayName: string }[] };
+    expect(body.institutions.map((i) => i.displayName)).toEqual([
+      displayName,
+      "Izmišljena ustanova",
+    ]);
+    database({ institutions: [institutionRow({ displayName: `${displayName}a` })] });
+    expect((await get(OPS)).status).toBe(503);
+  });
+
   // The web client refuses a whole answer that carries a field it does not know.
   it("answers a log entry with exactly the published fields, never the source", async () => {
     database({ institutions: [], events: [eventRow({ source: "aps" })] });
@@ -438,6 +453,26 @@ describe("ops.institutions.post", () => {
     await settled();
     expect(records()).toEqual([record("create_institution", "succeeded")]);
     await vi.waitFor(() => expect(recordActivity).toHaveBeenCalledWith(TOKEN));
+  });
+
+  it("counts the characters of a sent display name, not its UTF-16 units", async () => {
+    database();
+    const displayName = "\u{1F393}".repeat(200);
+    expect((await post(OPS, { ...INSTITUTION, displayName })).status).toBe(200);
+    expect(called("app.operator_create_institution").map((s) => s.values)).toEqual([
+      expect.arrayContaining([displayName]),
+    ]);
+  });
+
+  it.each([
+    ["letters", "a"],
+    ["emoji", "\u{1F393}"],
+  ])("refuses a display name of 201 %s as 422 before the database", async (_, character) => {
+    database();
+    const response = await post(OPS, { ...INSTITUTION, displayName: character.repeat(201) });
+    expect(response.status).toBe(422);
+    expect(await codeOf(response)).toBe("invalid_input");
+    expect(called("app.operator_create_institution")).toEqual([]);
   });
 
   it("the same data again is created false, still through the trail", async () => {
