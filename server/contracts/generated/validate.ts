@@ -772,10 +772,12 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (value['action'] !== undefined ? ((((value['action'] === 'role_confirmed')) || ((value['action'] === 'role_revoked')) || ((value['action'] === 'rule_published')) || ((value['action'] === 'threshold_changed')) || ((value['action'] === 'hold_placed')) || ((value['action'] === 'hold_released')) || ((value['action'] === 'export_requested')) || ((value['action'] === 'export_approved')) || ((value['action'] === 'roster_import_confirmed')) || ((value['action'] === 'tool_repair_completed')) || ((value['action'] === 'mentorship_transferred')) || ((value['action'] === 'teacher_import_confirmed')) || ((value['action'] === 'institution_announcement_sent')) || ((value['action'] === 'person_offboarded')) || ((value['action'] === 'role_expiry_set')) || ((value['action'] === 'role_expiry_cleared')) || ((value['action'] === 'thesis_stage_changed')) || ((value['action'] === 'thesis_form_changed')) || ((value['action'] === 'problem_report_status_changed')) || ((value['action'] === 'institution_setting_changed')) || ((value['action'] === 'course_group_created')) || ((value['action'] === 'course_group_teacher_assigned')) || ((value['action'] === 'mentor_substitution_ended')) || ((value['action'] === 'course_setting_changed')))) : true) &&
+      (value['actorRole'] !== undefined ? ((((value['actorRole'] === 'institution_admin')) || ((value['actorRole'] === 'registry_clerk')) || ((value['actorRole'] === 'operator')))) : true) &&
+      (value['actorName'] !== undefined ? ((typeof value['actorName'] === 'string') && value['actorName'].length <= 100 && value['actorName'].length >= 2) : true) &&
       (value['since'] !== undefined ? ((typeof value['since'] === 'string') && local0.test(value['since'])) : true) &&
       (value['until'] !== undefined ? ((typeof value['until'] === 'string') && local1.test(value['until'])) : true) &&
       (value['page'] !== undefined ? ((typeof value['page'] === 'string') && local2.test(value['page'])) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['action', 'since', 'until', 'page'].includes(key))
+      Object.getOwnPropertyNames(value).every(key => ['action', 'actorRole', 'actorName', 'since', 'until', 'page'].includes(key))
     )
   }
   })(),

@@ -22078,6 +22078,42 @@
   },
   {
     "route": "institution.admin-actions-second.page.get",
+    "name": "filtered-by-acting-role-and-name",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "page": "2",
+        "actorRole": "institution_admin",
+        "actorName": "primjeric"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "entries": [
+          {
+            "at": "2026-11-01T08:00:00.000Z",
+            "actorRole": "institution_admin",
+            "action": "role_expiry_set",
+            "subjectRole": "teacher",
+            "outcome": "completed",
+            "actorName": "Iva Primjerić"
+          }
+        ],
+        "page": 2,
+        "pageSize": 50,
+        "total": 51
+      }
+    }
+  },
+  {
+    "route": "institution.admin-actions-second.page.get",
     "name": "empty",
     "request": {
       "headers": {
@@ -22168,6 +22204,29 @@
       },
       "query": {
         "action": "student_named"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000e9d04"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-actions-second.page.get",
+    "name": "actor-name-of-one-character",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      },
+      "query": {
+        "actorName": "i"
       }
     },
     "response": {
@@ -109871,7 +109930,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.430.0",
+        "apiVersion": "1.431.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -109887,7 +109946,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.430.0",
+        "apiVersion": "1.431.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

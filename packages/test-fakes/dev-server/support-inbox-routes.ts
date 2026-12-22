@@ -40,7 +40,23 @@ function routedTo(state: State, account: Account, report: FakeProblemReport): Ro
   return course !== undefined && teachesCourse(course, account) ? "course_teacher" : null;
 }
 
-// Shared by both versions of the route; the second takes every query the first does.
+// Names are compared as on the real server: marks and the stroke of đ dropped,
+// lower case, and the part searched for is literal text.
+const STROKED: Readonly<Record<string, string>> = { đ: "d", ð: "d", ł: "l", ø: "o" };
+const folded = (name: string): string =>
+  name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/gu, "")
+    .toLowerCase()
+    .replace(/[đðłø]/gu, (letter) => STROKED[letter] ?? letter);
+
+function isNamePart(value: string): boolean {
+  const letters = value.normalize("NFKD").replace(/[\s\p{M}]/gu, "");
+  return !/\p{Cc}/u.test(value) && [...letters].length >= 2;
+}
+
+// Shared by both versions of the route; the second takes every query the first
+// does and two more, which the contract keeps away from the first.
 const adminActionsPage = ({
   state,
   account,
@@ -54,10 +70,11 @@ const adminActionsPage = ({
   if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
   if (account === null) return { error: "unauthorized" };
   if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
-  const { action, since: from, until: to } = query;
+  const { action, since: from, until: to, actorRole, actorName } = query;
   if (from !== undefined && to !== undefined && Date.parse(from) >= Date.parse(to)) {
     return { error: "invalid_input" };
   }
+  if (actorName !== undefined && !isNamePart(actorName)) return { error: "invalid_input" };
   const page = Number(query.page ?? "1");
   const matching = [...state.adminActions]
     .reverse()
@@ -65,7 +82,10 @@ const adminActionsPage = ({
       (entry) =>
         (action === undefined || entry.action === action) &&
         (from === undefined || Date.parse(entry.at) >= Date.parse(from)) &&
-        (to === undefined || Date.parse(entry.at) < Date.parse(to)),
+        (to === undefined || Date.parse(entry.at) < Date.parse(to)) &&
+        (actorRole === undefined || entry.actorRole === actorRole) &&
+        (actorName === undefined ||
+          (entry.actorName != null && folded(entry.actorName).includes(folded(actorName)))),
     );
   const entries = matching
     .slice((page - 1) * 50, page * 50)

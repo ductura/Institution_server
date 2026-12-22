@@ -1,9 +1,11 @@
+import { Value } from "@sinclair/typebox/value";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 import {
   OPERATOR_ACTION_OUTCOMES,
   OPERATOR_ACTIONS,
   OPERATOR_ACTIONS_SECOND,
+  opsOperatorActionsSecondGet,
 } from "../../contracts/index.ts";
 import {
   OPERATOR_ACTION_KINDS,
@@ -306,4 +308,16 @@ it("the second version refuses as the first does", async () => {
   statements.length = 0;
   expect((await get(`${OPS}-v2`, undefined, closed)).status).toBe(403);
   expect(statements).toEqual([]);
+});
+
+it("the operator reads the second version whole, old and new kinds alike (200)", async () => {
+  const kinds = [...OPERATOR_ACTIONS_SECOND];
+  database({ log: kinds.map((action) => row({ action })) });
+  const first = await get(`${OPS}-v2`);
+  expect(first.status).toBe(200);
+  expect(first.headers.get("cache-control")).toBe("no-store");
+  const body = await bodyOf(first);
+  expect(Value.Check(opsOperatorActionsSecondGet.responses[0]!.body!, body)).toBe(true);
+  expect(body.entries).toMatchObject(kinds.map((action) => ({ action })));
+  expect(body.truncated).toBe(false);
 });

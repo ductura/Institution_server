@@ -3265,7 +3265,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "institution.admin-actions-second.page.get": {
     request: {
-      path: "/api/v1/institution/admin-actions-v2/page?action=role_expiry_set&page=1",
+      path: "/api/v1/institution/admin-actions-v2/page?action=role_expiry_set&actorRole=institution_admin&page=1",
       as: "administrator",
     },
   },

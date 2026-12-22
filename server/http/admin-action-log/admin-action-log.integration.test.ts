@@ -258,7 +258,7 @@ it("the second page answers every new kind and asks for exactly the kinds it pub
   expect(body.entries.map((entry) => entry.action)).toEqual(NEW_KINDS);
   const [token, , params] = query.mock.calls[0]!;
   expect(token).toBe(TOKEN);
-  expect(params).toEqual([null, null, null, 50, 0, [...ADMIN_ACTION_KINDS_SECOND]]);
+  expect(params).toEqual([null, null, null, 50, 0, [...ADMIN_ACTION_KINDS_SECOND], null, null]);
 });
 
 it.each(NEW_KINDS)("%s is a filter of the second page only", async (kind) => {
@@ -292,4 +292,32 @@ it("the second page is 401 and 403 as the first, and 404 after the last page", a
   query.mockResolvedValue({ rows: [] });
   expect((await get(SECOND_PATH)).status).toBe(200);
   expect((await get(`${SECOND_PATH}?page=2`)).status).toBe(404);
+});
+
+it("the second page asks the database for the acting role and the part of a name", async () => {
+  query.mockResolvedValue({ rows: [newRow("person_offboarded")] });
+  const search = new URLSearchParams({ actorRole: "institution_admin", actorName: "IZM%" });
+  expect((await get(`${SECOND_PATH}?${search}`)).status).toBe(200);
+  expect(query.mock.calls[0]![2].slice(6)).toEqual(["institution_admin", "IZM%"]);
+});
+
+it.each(["actorRole=teacher", "actorName=i", "actorName=", "actorName=iv&actorName=iv"])(
+  "%s is 422 on the second page, before the database",
+  async (search) => {
+    expect((await get(`${SECOND_PATH}?${search}`)).status).toBe(422);
+    expect(query).not.toHaveBeenCalled();
+  },
+);
+
+it("the first page takes neither the acting role nor a name (422)", async () => {
+  for (const search of ["actorRole=operator", "actorName=iva"])
+    expect((await get(`${PAGE_PATH}?${search}`)).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+});
+
+it("an answer outside the asked role or without the asked name is a fault (503)", async () => {
+  query.mockResolvedValue({ rows: [newRow("person_offboarded")] });
+  expect((await get(`${SECOND_PATH}?actorRole=operator`)).status).toBe(503);
+  query.mockResolvedValue({ rows: [{ ...newRow("person_offboarded"), actorName: null }] });
+  expect((await get(`${SECOND_PATH}?actorName=iva`)).status).toBe(503);
 });

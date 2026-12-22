@@ -13,7 +13,9 @@
 //
 // GET /api/v1/institution/admin-actions-v2/page (ARH-S9d; contract
 // institution.admin-actions-second.page.get): the same page over every kind of
-// action the log holds. The first two routes keep their closed list of kinds.
+// action the log holds, filtered also by the acting role (actorRole) and by a
+// part of the name of who acted (actorName, literal text). The first two routes
+// keep their closed list of kinds and of parameters.
 import { Value } from "@sinclair/typebox/value";
 
 import {
@@ -22,6 +24,9 @@ import {
   ADMIN_ACTIONS_MAX_PAGE,
   ADMIN_ACTIONS_PAGE,
   ADMIN_ACTIONS_PAGE_SIZE,
+  ADMIN_ACTOR_NAME_QUERY_MAX,
+  ADMIN_ACTOR_NAME_QUERY_MIN,
+  ADMIN_ACTOR_ROLES,
   adminActionsGet,
   adminActionsPageGet,
   adminActionsSecondPageGet,
@@ -47,6 +52,7 @@ import {
 const BODY = adminActionsGet.responses[0]!.body!;
 
 const QUERY_NAMES: ReadonlySet<string> = new Set(["action", "since", "until", "page"]);
+const SECOND_QUERY_NAMES: ReadonlySet<string> = new Set([...QUERY_NAMES, "actorRole", "actorName"]);
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const PAGE = /^[1-9]\d{0,4}$/;
 
@@ -65,19 +71,41 @@ export function pageFilterOf(search: string): AdminActionFilter | undefined {
   return filterOf(search, ADMIN_ACTION_KINDS);
 }
 
-/** pageFilterOf over every kind the log holds. */
+/** pageFilterOf over every kind the log holds, with the acting role and name. */
 export function secondPageFilterOf(search: string): AdminActionSecondFilter | undefined {
-  return filterOf(search, ADMIN_ACTION_KINDS_SECOND);
+  const filter = filterOf(search, ADMIN_ACTION_KINDS_SECOND, SECOND_QUERY_NAMES);
+  if (filter === undefined) return undefined;
+  const params = new URLSearchParams(search);
+  const role = params.get("actorRole");
+  const actorRole = ADMIN_ACTOR_ROLES.find((known) => known === role) ?? null;
+  if (actorRole !== role) return undefined;
+  const actorName = params.get("actorName");
+  if (actorName !== null && !isNamePart(actorName)) return undefined;
+  return { ...filter, actorRole, actorName };
+}
+
+/**
+ * A part of a name the log can be searched by: no control character, and at
+ * least two characters that are not spaces or marks, as marks are dropped
+ * before the comparison and an empty part would match every name.
+ */
+function isNamePart(value: string): boolean {
+  return (
+    value.length <= ADMIN_ACTOR_NAME_QUERY_MAX &&
+    !/\p{Cc}/u.test(value) &&
+    [...value.normalize("NFKD").replace(/[\s\p{M}]/gu, "")].length >= ADMIN_ACTOR_NAME_QUERY_MIN
+  );
 }
 
 function filterOf<K extends string>(
   search: string,
   kinds: readonly K[],
+  names: ReadonlySet<string> = QUERY_NAMES,
 ): AdminActionFilter<K> | undefined {
   const params = new URLSearchParams(search);
   const seen = new Map<string, string>();
   for (const [name, value] of params) {
-    if (!QUERY_NAMES.has(name) || seen.has(name)) return undefined;
+    if (!names.has(name) || seen.has(name)) return undefined;
     seen.set(name, value);
   }
   const action = seen.get("action");

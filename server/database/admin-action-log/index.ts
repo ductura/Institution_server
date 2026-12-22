@@ -82,7 +82,11 @@ export type AdminActionFilter<K extends string = Kind> = {
   readonly limit: number;
 };
 
-export type AdminActionSecondFilter = AdminActionFilter<SecondKind>;
+export type AdminActionSecondFilter = AdminActionFilter<SecondKind> & {
+  readonly actorRole: (typeof ACTOR_ROLES)[number] | null;
+  /** A part of the name of who acted: literal text, any case, with or without diacritics. */
+  readonly actorName: string | null;
+};
 
 type Refused = { status: "unauthenticated" | "forbidden" | "unavailable" };
 
@@ -151,7 +155,7 @@ function entryOf<K extends string>(
 // SRV-ADMIN-2B: the database log also holds the confirmed roster imports
 // (migration 20261217130000), but the published contract of this route is
 // closed against a new kind of action (contracts:breaking), so they are left
-// out here until the owner decides how they are published (docs/contracts/
+// out here; readSecondPage publishes them (docs/contracts/
 // operator-admin-v1.md section 2). The same holds for the completed repairs of
 // the network tools (OP-PRAVA-ALATI, migration 20261222090000), for the
 // transfers of a leaving mentor's work (NF-A-MENTOR-PRIJENOS-SRV, migration 20261223170000), for
@@ -178,14 +182,26 @@ const PAGE_SQL = `SELECT ${COLUMNS}, count(*) OVER () AS "total"
  ORDER BY occurred_at DESC, action, actor_role, subject_role NULLS FIRST, actor_name NULLS FIRST
  LIMIT $4 OFFSET $5`;
 
+// How two names are compared: compatibility forms and marks taken apart and the
+// marks dropped (č, ć → c), the letters that do not come apart replaced (đ → d),
+// then lower case. Used on both sides of strpos, so the searched text is never a
+// pattern.
+const folded = (value: string): string =>
+  `lower(translate(regexp_replace(normalize(${value}, NFKD), '[\\u0300-\\u036F]', '', 'g'), U&'\\0110\\0111\\00D0\\00F0\\0141\\0142\\00D8\\00F8', 'DdDdLlOo'))`;
+
 // ARH-S9d: the second page route names the kinds it publishes, so a kind added
-// to the log later stays out until its contract knows it.
+// to the log later stays out until its contract knows it. The name is searched
+// in what the function already returned to this administrator: a row without a
+// name (the operator's above all) never matches, so the search and its total
+// tell nothing the list would not show.
 const SECOND_PAGE_SQL = `SELECT ${COLUMNS}, count(*) OVER () AS "total"
   FROM app.admin_action_log()
  WHERE action = ANY($6::text[])
    AND ($1::text IS NULL OR action = $1::text)
    AND ($2::timestamptz IS NULL OR occurred_at >= $2::timestamptz)
    AND ($3::timestamptz IS NULL OR occurred_at < $3::timestamptz)
+   AND ($7::text IS NULL OR actor_role = $7::text)
+   AND ($8::text IS NULL OR strpos(${folded("actor_name")}, ${folded("$8::text")}) > 0)
  ORDER BY occurred_at DESC, action, actor_role, subject_role NULLS FIRST, actor_name NULLS FIRST
  LIMIT $4 OFFSET $5`;
 
@@ -212,7 +228,8 @@ export function createAdminActionLog(withActor: WithActor): AdminActionLog {
     filter: AdminActionFilter<K>,
     kinds: readonly K[],
     sql: string,
-    more: readonly unknown[],
+    more: readonly unknown[] = [],
+    asked: (entry: AdminActionRow<K>) => boolean = () => true,
   ): Promise<AdminActionPage<K> | Refused> {
     let rows: readonly Record<string, unknown>[];
     try {
@@ -241,7 +258,8 @@ export function createAdminActionLog(withActor: WithActor): AdminActionLog {
         count === undefined ||
         (total !== null && count !== total) ||
         count < filter.offset + rows.length ||
-        (filter.action !== null && entry.action !== filter.action)
+        (filter.action !== null && entry.action !== filter.action) ||
+        !asked(entry)
       ) {
         return { status: "unavailable" };
       }
@@ -269,10 +287,17 @@ export function createAdminActionLog(withActor: WithActor): AdminActionLog {
       }
       return { status: "ok", entries, truncated: rows.length > limit };
     },
-    readPage: (token, filter) => pageOf(token, filter, ACTIONS, PAGE_SQL, []),
+    readPage: (token, filter) => pageOf(token, filter, ACTIONS, PAGE_SQL),
     readSecondPage: (token, filter) =>
-      pageOf(token, filter, ADMIN_ACTION_LOG_KINDS_SECOND, SECOND_PAGE_SQL, [
-        [...ADMIN_ACTION_LOG_KINDS_SECOND],
-      ]),
+      pageOf(
+        token,
+        filter,
+        ADMIN_ACTION_LOG_KINDS_SECOND,
+        SECOND_PAGE_SQL,
+        [[...ADMIN_ACTION_LOG_KINDS_SECOND], filter.actorRole, filter.actorName],
+        (entry) =>
+          (filter.actorRole === null || entry.actorRole === filter.actorRole) &&
+          (filter.actorName === null || entry.actorName !== null),
+      ),
   };
 }
