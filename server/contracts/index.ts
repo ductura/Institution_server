@@ -657,7 +657,14 @@ export {
   SessionsLive,
   SessionsLiveCursor,
 } from "./routes/index.ts";
-export { opsBackupsGet, opsCertificatesGet, opsEventsGet, opsStatus } from "./routes/index.ts";
+export {
+  APS_SIGN_IN_STATE_PATTERN,
+  opsApsSignInGet,
+  opsBackupsGet,
+  opsCertificatesGet,
+  opsEventsGet,
+  opsStatus,
+} from "./routes/index.ts";
 // NF-A-MENTOR-PRIJENOS-SRV: for server/http/mentorship-transfer and the role revocation.
 export {
   mentorshipTransferRoutes,

@@ -153,6 +153,7 @@ import {
   createInstitutionGroupRoutesFor,
   createInterfaceLocaleRoutesFor,
   createInternalInstitutionRoutes,
+  createInternalOperatorSignInRoute,
   createLiveRoutesFor,
   createLayers,
   createMeRouteFor,
@@ -196,6 +197,7 @@ import {
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
+  createOpsApsSignInRoute,
   createOpsCertificatesRouteFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
@@ -3442,6 +3444,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // ARH-S7c: this server names no Aplication_server address, so a live
+  // session is 404 and the old cookie still 401.
+  "ops.aps-sign-in.get": {
+    method: "GET",
+    path: `/api/v1/ops/aps-prijava?state=${"s".repeat(43)}`,
+    body: () => undefined,
+    live: 404,
+  },
   // OPR-CER-1-SRV: the same door; the lookups are stubbed to "no answer".
   "ops.certificates.get": {
     method: "GET",
@@ -6196,6 +6206,7 @@ const FACTORIES = [
   "createActionLogRoutesFor",
   "createOpsStatusRouteFor",
   "createOpsBackupsRouteFor",
+  "createOpsApsSignInRoute",
   "createOpsCertificatesRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
@@ -6259,6 +6270,7 @@ const FACTORIES = [
   "createTeacherMentorshipRequestRoutesFor",
   "createWorkAccommodationRoutesFor",
   "createInternalInstitutionRoutes",
+  "createInternalOperatorSignInRoute",
   "createAuthRoutes",
   "routesOf",
 ];
@@ -6552,6 +6564,7 @@ const MOUNTED = [
   }),
   // NF-O-KOPIJE-SRV: no journal file is named here, so a live session is 404.
   createOpsBackupsRouteFor(databases.main, {}),
+  createOpsApsSignInRoute({ env: ENV }),
   createOpsCertificatesRouteFor(databases.main, null, { network: NO_NETWORK }),
   ...createAnalysisRoutesFor(databases.main, { enabled: true }),
   ...createProblemReportInboxRoutesFor(databases.main),
@@ -6627,6 +6640,7 @@ const MOUNTED = [
   ...createTeacherMentorshipRequestRoutesFor(databases.main),
   ...createWorkAccommodationRoutesFor(databases.main),
   ...createInternalInstitutionRoutes({ env: ENV }),
+  createInternalOperatorSignInRoute({ env: ENV }),
   ...createAuthRoutes(ENV),
   ...routesOf(AREA_NAMES),
 ];
@@ -6853,6 +6867,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
     expect(MOUNTED.filter(internal).map((r) => r.contract.id)).toEqual([
       "internal.institutions.post",
       "internal.institution.get",
+      "internal.operator-sign-in.post",
     ]);
     // The add-in's records route (PROC-DODATAK-SRV) reads no cookie either: its 401 is a
     // missing, wrong or revoked link token.

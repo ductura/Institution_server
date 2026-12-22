@@ -11,6 +11,7 @@ import {
 } from "./institution-provisioning.ts";
 import { createOpenSession, type OpenSession } from "./open-session.ts";
 import { createConfirmWebAuthnSession, type ConfirmWebAuthnSession } from "./operator-session.ts";
+import { createOperatorApsCodes, type OperatorApsCodes } from "./operator-aps-code.ts";
 import type { LegalQuery } from "./institution-addendum/index.ts";
 import { createTotpAuth, type TotpAuth } from "./totp.ts";
 import { createRecordLoginStudyStatus, type RecordLoginStudyStatus } from "./study-status.ts";
@@ -979,6 +980,12 @@ export {
 export { createWebAuthnCredentials } from "./webauthn-credentials.ts";
 export { createConfirmWebAuthnSession, createOperatorSessionReader } from "./operator-session.ts";
 export type { ConfirmWebAuthnSession, OperatorSessionState } from "./operator-session.ts";
+export { createOperatorApsCodes } from "./operator-aps-code.ts";
+export type {
+  OperatorApsCodeIssue,
+  OperatorApsCodes,
+  OperatorApsRedeemed,
+} from "./operator-aps-code.ts";
 export { createSecondFactorStatusReader, createTotpAuth, TOTP_SQL } from "./totp.ts";
 export type {
   SecondFactorStatus,
@@ -1707,6 +1714,16 @@ export const institutionProvisioning: InstitutionProvisioning = {
   provision: async (input) => provisioningPort().provision(input),
   read: async (slug) => provisioningPort().read(slug),
 };
+
+/**
+ * The one-time code of an operator's sign-in to Aplication_server (ARH-S7c):
+ * issued over the application withActor, redeemed only over the ductus_auth
+ * login, server to server. The pool is asked on every redemption, so that
+ * after closePools nothing reaches it.
+ */
+export const operatorApsCodes: OperatorApsCodes = createOperatorApsCodes(withActor, () =>
+  registry.pool("auth"),
+);
 
 /**
  * The pool of the worker process (WORKER_DATABASE_URL, a login of ductus_worker
