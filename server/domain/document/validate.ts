@@ -128,6 +128,11 @@ export const VALIDATION_ERROR_CODES = [
   // Document v5 (docs/contracts/document-schema-v5.md), appended likewise.
   "PARAGRAPH_ALIGN_INVALID",
   "PARAGRAPH_INDENT_INVALID",
+  // The optional table and image fields of v5 (§2.4 to §2.7), appended likewise.
+  "IMAGE_ALT_INVALID",
+  "TABLE_COLUMN_WIDTHS_INVALID",
+  "IMAGE_WRAP_INVALID",
+  "IMAGE_CHART_SOURCE_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];

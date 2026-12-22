@@ -836,6 +836,12 @@ SELECT bag_eq(
     'actor_group_student(p_course_id uuid, p_student_id uuid)',
     'actor_group_work(p_assignment_id uuid, p_student_id uuid)',
     'actor_course_work(p_assignment_id uuid, p_student_id uuid)',
+    -- ARH-S8b: the same boundary for a named teacher, and the open works of the two policies (435-work-relation-on-reads.sql).
+    'user_group_student(p_user uuid, p_course_id uuid, p_student_id uuid)',
+    'user_group_work(p_user uuid, p_assignment_id uuid, p_student_id uuid)',
+    'open_course_teacher(p_user uuid, p_course_id uuid)', 'user_course_documents(p_user uuid, p_course_id uuid)',
+    'user_course_work(p_user uuid, p_assignment_id uuid, p_student_id uuid)',
+    'actor_open_work_keys() definer app',
     'is_course_team_member(p_user_id uuid, p_course_id uuid)',
     'is_course_team_teacher(p_user_id uuid, p_course_id uuid)',
     'set_course_editor(p_course_id uuid, p_editor_id uuid) definer app',
@@ -987,6 +993,12 @@ SELECT bag_eq(
     'lekta_editor_repairs() definer app',
     'my_lekta_editor_repair() definer app',
     'work_source_access(p_assignment_id uuid, p_student_id uuid)',
+    'actor_reads_student(p_assignment_id uuid, p_student_id uuid)',
+    'actor_reads_student_row(p_assignment_id uuid, p_student_id uuid, p_from timestamp with time zone, p_to timestamp with time zone)',
+    'actor_reads_student_row(p_assignment_id uuid, p_student_id uuid, p_from timestamp with time zone, p_to timestamp with time zone, p_works uuid[])',
+    'actor_reads_student_source(p_assignment_id uuid, p_student_id uuid, p_source_id uuid)',
+    'actor_student_works(p_assignment_id uuid, p_student_id uuid)',
+    'student_row_works(p_assignment_id uuid, p_student_id uuid, p_from timestamp with time zone, p_to timestamp with time zone)',
     'guidance_work_role(p_assignment_id uuid, p_student_id uuid)',
     'guidance_course_role(p_course_id uuid)',
     'guidance_instant(p_at timestamp with time zone)',
@@ -6049,6 +6061,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.return_work_for_revision(text,text,timestamp with time zone,uuid)'),
   ('app.submission_acceptance(text,uuid)'),
   ('app.assignment_submission_ids(uuid)'),
+  -- ARH-S9a: every actor and case is in 428-review-flag-class-facts.sql.
+  ('app.review_flag_class_facts(text)'),
   -- POST-SRV-MOJI-PODACI: every actor, the link and the package are in 403-my-data-export.sql.
   ('app.request_my_data_export(bytea)'), ('app.consume_my_data_export(bytea)'),
   -- IDE-F3-SRV-PREDAJA-BLOK: every actor and case is in 387-submission-word-source.sql.
@@ -6445,6 +6459,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.reveal_anonymous_grading(uuid)'), ('collaboration.anonymous_grading_hides(uuid)'),
   -- ARH-S8c: every role, relation, state and input cell is in 428-anonymous-grading-label.sql.
   ('collaboration.anonymous_grading_shown_ids(uuid,uuid[])'), ('collaboration.anonymous_grading_student(uuid,uuid)'),
+  -- ARH-S8b: every teacher's relation, a student, another course and no session in 435-work-relation-on-reads.sql.
+  ('institution.actor_open_work_keys()'),
   -- NTE-PLO-1-SRV: the teacher, another teacher, another institution, the students, an unconfirmed teacher and no session in 428-teacher-pending-summary.sql.
   ('app.teacher_pending_works()'), ('institution.teacher_pending_deadline_requests()'), ('app.teacher_pending_questions()');
 -- What the application may execute and this file has not called; public is

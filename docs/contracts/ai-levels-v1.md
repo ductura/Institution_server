@@ -192,7 +192,7 @@ Tko pita, određuje sesija, a tko smije, baza (§3). Značenje vrijednosti `true
 
 Pisanja imaju i zajednička odbijanja za izvor zahtjeva i prijenos tijela (`MUTATION_GUARD` u `server/contracts/routes/shared.ts`).
 
-**Znakovi u nazivima i opisima.** Nevidljive i kontrolne znakove odbija baza (ZD422). Znak NUL i nesparene surogate odbija već rukovatelj, istim 422, jer ih PostgreSQL ne može spremiti; baza se tada ne pita. Uzorak je isti kao u obavijestima kolegija (`course-announcements.ts`), ali stoji u rukovatelju, a ne u objavljenoj shemi: `contracts:breaking` novi `pattern` na postojećem polju smatra prijelomnom promjenom. Generirani klijent zato te znakove ne odbija sam, nego dobiva 422 od poslužitelja.
+**Znakovi u nazivima i opisima.** Nevidljive i kontrolne znakove odbija baza (ZD422). Znak NUL i nesparene surogate odbija već zajednička provjera pri čitanju tijela (`server/http/storable-body.ts`), istim 422, jer ih PostgreSQL ne može spremiti; baza se tada ne pita. Provjera ne stoji u objavljenoj shemi: `contracts:breaking` novi `pattern` na postojećem polju smatra prijelomnom promjenom. Generirani klijent zato te znakove ne odbija sam, nego dobiva 422 od poslužitelja.
 
 **Redoslijed.** Oblik zahtjeva provjerava se prije uloge, pa krivo tijelo daje 422 i nastavniku i studentu. Pravila koja zna samo baza (dosljednost, nevidljivi znakovi) provjeravaju se nakon uloge, pa oni za njih dobivaju 403.
 

@@ -1,7 +1,11 @@
 name: CI
 on:
   push: { branches: [main, migracija/kopija-ductus-backend] }
+  # CI-NACRT-BRZO: a draft runs only the leg provjere, so the full run needs
+  # ready_for_review. converted_to_draft runs too: otherwise a pull request put
+  # back to draft would keep the green ci-ok of its last full run.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 permissions:
   contents: read
 # CI-BRZINA: a newer push to a pull request or to the migration base cancels
@@ -73,9 +77,12 @@ jobs:
       # scripts/ci/docs-allowlist.ts changed) checks is one leg, dokumenti: the
       # format check and the document links. Any other profile output, empty
       # included, gives every leg.
+      # CI-NACRT-BRZO: on a draft pull request the one leg is provjere (the
+      # static checks); ci-ok fails on every draft, so what a draft leaves out
+      # always runs before a merge. A push has no draft state: every leg.
       fail-fast: false
       matrix:
-        leg: ${{ fromJSON(needs.scope.outputs.profile == 'docs' && '["dokumenti"]' || '["provjere", "svojstveni", "1/4", "2/4", "3/4", "4/4"]') }}
+        leg: ${{ fromJSON(needs.scope.outputs.profile == 'docs' && '["dokumenti"]' || github.event.pull_request.draft && '["provjere"]' || '["provjere", "svojstveni", "1/4", "2/4", "3/4", "4/4"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -275,7 +282,8 @@ jobs:
     # CI-BRZ-SRV-DB-OPSEG: docs and nodb (only test files the job never loads,
     # pull request into main, not a train) leave it out; ci-ok accepts the skip
     # only for those two profiles. Any other or empty output runs it.
-    if: needs.scope.outputs.profile == 'full'
+    # CI-NACRT-BRZO: a draft leaves it out too, and its ci-ok is always red.
+    if: needs.scope.outputs.profile == 'full' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     strategy:
       # Three legs split the pgTAP files of the main database
@@ -567,7 +575,15 @@ jobs:
         env:
           PROFILE: ${{ needs.scope.outputs.profile }}
           NEEDS: ${{ toJSON(needs) }}
+          EVENT: ${{ github.event_name }}
+          DRAFT: ${{ github.event.pull_request.draft }}
         run: |
+          # A draft ran only the quick checks (CI-NACRT-BRZO), so it is never green,
+          # whatever the jobs say. Only a push, or a literal "false", is not a draft.
+          if [ "${EVENT:-}" != push ] && [ "${DRAFT:-}" != false ]; then
+            echo '::error::nacrt: puni CI nije pokrenut (pokreće se kad PR izađe iz nacrta)'
+            exit 1
+          fi
           if [ -f scripts/ci/ci-ok.ts ] && [ ! -L scripts/ci/ci-ok.ts ]; then
             printf '%s' "$NEEDS" | node scripts/ci/ci-ok.ts
           else

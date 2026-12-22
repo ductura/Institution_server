@@ -28,7 +28,14 @@ import {
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
-import { reportServerError, requestIdOf, sendJson, sendProblem, type Route } from "../index.ts";
+import {
+  isRealDate,
+  reportServerError,
+  requestIdOf,
+  sendJson,
+  sendProblem,
+  type Route,
+} from "../index.ts";
 
 const BODY = adminActionsGet.responses[0]!.body!;
 const PAGE_BODY = adminActionsPageGet.responses[0]!.body!;
@@ -39,7 +46,7 @@ const PAGE = /^[1-9]\d{0,4}$/;
 
 /** A Date.toISOString instant that names a real moment exactly (no 2026-02-30). */
 function instantOf(value: string): number | undefined {
-  if (!INSTANT.test(value)) return undefined;
+  if (!INSTANT.test(value) || !isRealDate(value)) return undefined;
   const time = Date.parse(value);
   return Number.isFinite(time) && new Date(time).toISOString() === value ? time : undefined;
 }

@@ -5,6 +5,7 @@ BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
 SELECT no_plan();
+\ir fixtures/one-join-method.inc
 
 -- Ana's document has revisions up to 10, so the revisions named below exist.
 SET LOCAL ROLE ductus_evidence;
@@ -80,6 +81,22 @@ SELECT is_empty(
   'no runtime role reads or writes due_at directly');
 SELECT ok(NOT has_schema_privilege('ductus_identity', 'collaboration', 'CREATE'),
   'after the migration the identity role keeps no CREATE on the schema');
+
+-- The refusal does not depend on the plan (ARH-S9a): no request exists yet, so a join
+-- that starts from the empty table would never ask who the caller is.
+ANALYZE collaboration.revision_request;
+SELECT is(pg_temp.request_rows(), 0::bigint, 'no request exists yet');
+SELECT is(pg_temp.ask_by(method, who, 'SELECT count(*) FROM collaboration.list_revision_requests_due(''doc-a'')'),
+          'ZD403: forbidden', who || ' is refused over an empty table by ' || method)
+  FROM unnest(ARRAY['nestloop', 'hashjoin', 'mergejoin']) method
+ CROSS JOIN unnest(ARRAY['dora', 'petra', 'boris', 'tomo', 'nina']) who;
+SELECT matches(pg_temp.ask_by(method, who, 'SELECT count(*) FROM collaboration.list_revision_requests_due(''doc-a'')'),
+               '^ZD401', who || ' is not signed in over an empty table by ' || method)
+  FROM unnest(ARRAY['nestloop', 'hashjoin', 'mergejoin']) method
+ CROSS JOIN unnest(ARRAY['anon', 'expired', 'closed', 'unknown']) who;
+SELECT is(pg_temp.ask_by(method, who, 'SELECT count(*) FROM collaboration.list_revision_requests_due(''doc-a'')'),
+          '0', who || ' reads an empty list by ' || method)
+  FROM unnest(ARRAY['nestloop', 'hashjoin', 'mergejoin']) method CROSS JOIN unnest(ARRAY['ana', 'vesna']) who;
 
 -- Setting: the teacher of the assignment, with a whole minute after now.
 INSERT INTO ref SELECT 'r1', pg_temp.create_due('vesna', '{due}');
