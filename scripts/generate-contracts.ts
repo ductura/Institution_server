@@ -297,6 +297,8 @@ export function compileValidator(schema: TSchema, where: string): string {
       /Number\.isInteger\((value\['\w+'\])\)/g,
       "(typeof $1 === 'number' && Number.isInteger($1))",
     )
+    // A closed object without a field: an empty literal is never[], which includes no string (ARH-D2).
+    .replaceAll("[].includes(key)", "([] as string[]).includes(key)")
     // The same for an array item, which is unknown (a bounded gap, PIL-P1-RITAM-SRV).
     .replaceAll(
       "Number.isInteger(value)",

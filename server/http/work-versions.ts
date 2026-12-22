@@ -18,6 +18,7 @@ import { reportServerError } from "./error-catalog.ts";
 import { sendProblem } from "./problem.ts";
 import { requestIdOf } from "./request-id.ts";
 import { type Route, sendJson } from "./router.ts";
+import { shownState } from "./shown-state/index.ts";
 
 const CONTRACT = (() => {
   const found = ROUTES.find((route) => route.id === "work.versions.get");
@@ -55,17 +56,13 @@ export function createWorkVersionsRoute(read: WorkVersionsReader): Route {
         // An optional first-page check, off the live channel. Never echo the
         // hash or add fields to the versions body. A legacy server omits the header.
         const fields = request.headersDistinct["ductus-shown-state"];
-        const match =
-          fields?.length === 1 && !query.has("beforeRevision")
-            ? /^(live|submitted):([0-9a-f]{64})$/.exec(fields[0]!)
-            : null;
-        const snapshot = match
-          ? { submitted: match[1] === "submitted", hash: match[2]! }
-          : undefined;
+        const snapshot = query.has("beforeRevision") ? undefined : shownState(fields);
         const answer = await answerWorkVersions(read, token, documentId, query, snapshot);
         if (answer.status === 200) {
-          if (snapshot)
+          if (snapshot) {
+            response.setHeader("ductus-comment-state", "1");
             response.setHeader("ductus-shown-revision", String(answer.shownRevision ?? "unknown"));
+          }
           return sendJson(response, 200, answer.body);
         }
         if (answer.status === 503) unavailable(response, answer.reason);

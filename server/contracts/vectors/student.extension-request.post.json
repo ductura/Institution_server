@@ -41,6 +41,48 @@
       }
     },
     {
+      "name": "ask-late-exception",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "reasonId": "technical",
+          "note": "Sustav nije radio.",
+          "proposedAt": "2027-01-15T23:00:00.000Z",
+          "kind": "late_exception",
+          "requestKey": "00000000-0000-4000-8000-0000000000c1"
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "request": {
+            "id": "00000000-0000-4000-8000-0000000000b3",
+            "reasonId": "technical",
+            "note": "Sustav nije radio.",
+            "proposedAt": "2027-01-15T23:00:00.000Z",
+            "state": "pending",
+            "response": null,
+            "createdAt": "2026-12-10T09:15:00.000Z",
+            "decidedAt": null,
+            "kind": "late_exception"
+          }
+        }
+      }
+    },
+    {
       "name": "unknown-reason",
       "kind": "error",
       "code": "invalid_input",

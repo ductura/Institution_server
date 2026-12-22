@@ -22,6 +22,13 @@ export const InstitutionRules = closed({
     maxItems: 2,
   }),
   defaultWorkLanguage: Type.Union([Type.Literal("hr"), Type.Literal("en")]),
+  disabledTextChecks: Type.Optional(
+    Type.Array(Type.Union([Type.Literal("lang"), Type.Literal("numcons"), Type.Literal("cite")]), {
+      maxItems: 3,
+      description:
+        "Lekta advice the faculty switched off in the text checks: lang (grammar-hr), numcons (numeric-consistency), cite (submission-lint). Each at most once. A version holds what was sent, so absent or empty means all are on.",
+    }),
+  ),
 });
 export type InstitutionRules = Static<typeof InstitutionRules>;
 

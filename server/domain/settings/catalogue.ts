@@ -86,14 +86,16 @@ const define = (definition: CatalogueEntry): CatalogueEntry =>
   });
 
 // The application's own limits: read before a session, so never per institution.
+// The minimum is a quarter of the default, at least ten: minSettingOf of
+// server/traffic, which this area may not import (rate-limit-catalogue.test.ts).
 const rateLimit = (name: string, value: number): CatalogueEntry =>
   define({
     key: `network.rate_limit_${name}`,
-    reader: NOT_IN_USE,
+    reader: readBy("server/http/rate-limit/live-limits.ts"),
     levels: ["network_security"],
     kind: "integer",
     default: value,
-    min: 1,
+    min: Math.max(10, Math.ceil(value / 4)),
     max: 100_000,
   });
 

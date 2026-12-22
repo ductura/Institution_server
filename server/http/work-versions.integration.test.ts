@@ -153,6 +153,7 @@ it.each(["live", "submitted"])(
     ]);
     const response = await shown(url(), `${mode}:${digest}`);
     expect(response.status).toBe(200);
+    expect(response.headers.get("ductus-comment-state")).toBe("1");
     expect(response.headers.get("ductus-shown-revision")).toBe("7");
     expect(await response.json()).toEqual({
       versions: [
@@ -207,6 +208,7 @@ it("keeps the plain versions read for legacy, malformed, and paginated requests"
   ]) {
     expect(response.status).toBe(200);
     expect(response.headers.has("ductus-shown-revision")).toBe(false);
+    expect(response.headers.has("ductus-comment-state")).toBe(false);
   }
   expect(spy.mock.calls.every(([sql]) => sql.includes("app.read_work_versions("))).toBe(true);
   expect((await shown(url(), `live:${digest}`)).headers.get("ductus-shown-revision")).toBe(
@@ -219,4 +221,5 @@ it("does not add the extra header to a refusal", async () => {
   const response = await shown(url(), `live:${digest}`);
   expect(response.status).toBe(404);
   expect(response.headers.has("ductus-shown-revision")).toBe(false);
+  expect(response.headers.has("ductus-comment-state")).toBe(false);
 });

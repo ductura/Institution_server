@@ -78,6 +78,17 @@ describe("readers of the settings catalogue", () => {
     }
   });
 
+  it("every request limit is read by the live limits of the server", () => {
+    const limits = SETTINGS_CATALOGUE.filter(({ key }) => key.startsWith("network.rate_limit_"));
+    expect(limits).toHaveLength(7);
+    for (const { key } of limits) {
+      expect(SETTING_READERS.get(key), key).toEqual({
+        by: "server",
+        at: "server/http/rate-limit/live-limits.ts",
+      });
+    }
+  });
+
   it("the published catalogue does not carry the marker", () => {
     expect(SETTINGS_CATALOGUE.filter((definition) => "reader" in definition)).toEqual([]);
   });

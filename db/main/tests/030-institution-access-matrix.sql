@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11313);
+SELECT plan(11339);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -802,7 +802,7 @@ SELECT bag_eq(
     'require_legal_hold_admin(OUT user_id uuid, OUT institution_id uuid)',
     'is_confirmed_teacher(p_user_id uuid, p_course_id uuid)',
     'set_course_holder(p_course_id uuid, p_holder_id uuid) definer app',
-    'hand_over_course(p_course_id uuid, p_holder_id uuid) definer app',
+    'hand_over_course(p_course_id uuid, p_holder_id uuid, p_expected_holder_id uuid) definer app',
     'create_seminar_group(p_course_id uuid, p_name text) definer app',
     'assign_group_teacher(p_group_id uuid, p_teacher_id uuid) definer app',
     'assign_group_student(p_group_id uuid, p_student_id uuid) definer app',
@@ -1150,6 +1150,7 @@ SELECT bag_eq(
     'actor_team_work(p_assignment_id uuid, p_team_id uuid)',
     'grant_team_deadline(p_assignment_id uuid, p_team_id uuid, p_kind text, p_at timestamp with time zone, p_reason_id text) definer app',
     'team_deadline_grants(p_assignment_id uuid) definer app',
+    'actor_own_work(p_assignment_id uuid, p_student_id uuid)',
     'peer_review_rubrics_valid(p_rubrics jsonb)',
     'peer_review_labeled(p_rubrics jsonb, p_body jsonb)',
     'reject_peer_review_record_change()',
@@ -1282,6 +1283,12 @@ SELECT bag_eq(
     'student_deadline_extension_requests(p_assignment_id uuid) definer app',
     'deadline_extension_requests(p_assignment_id uuid) definer app',
     'decide_deadline_extension_request(p_assignment_id uuid, p_request_id uuid, p_decision text, p_reason_id text, p_response text) definer app',
+    -- ARH-E1b: the request of either kind with an optional key, and its withdrawal (344-deadline-extension-request.sql).
+    'request_deadline_extension(p_assignment_id uuid, p_kind text, p_reason_id text, p_note text, p_proposed_at timestamp with time zone, p_request_key uuid) definer app',
+    'withdraw_deadline_extension_request(p_assignment_id uuid, p_request_id uuid) definer app',
+    'student_deadline_extension_requests_v2(p_assignment_id uuid) definer app',
+    'deadline_extension_requests_v2(p_assignment_id uuid) definer app',
+    'decide_deadline_extension_request_v2(p_assignment_id uuid, p_request_id uuid, p_kind text, p_decision text, p_reason_id text, p_response text) definer app',
     -- NF-S-PRODULJ-OBAV: the notifications of a request and of its decision (365-notification-deadline-requests.sql).
     'notify_deadline_request() definer',
     'list_deadline_request_notifications(p_before uuid) definer app',
@@ -5135,6 +5142,37 @@ SELECT bag_eq($$ SELECT r.rolname::text FROM pg_roles r
   ARRAY['ductus_identity', 'ductus_app'], 'MAIN-FIX-ISTEK: only the app and the owner execute the idle limit RPC');
 DELETE FROM settings.value WHERE key = 'network.session_idle_minutes';
 
+-- ARH-S5g (Ductus#2077 c.7929043084): the server reads the seven request
+-- limits without a session, so every actor, signed in or not, gets the same
+-- global rows and nothing else: no other key, no other level, no row that
+-- holds only a bound.
+SELECT is(pg_temp.ask(m.actor, $$ SELECT count(*)::text FROM settings.rate_limits() $$), '0',
+          format('ARH-S5g: no stored request limit, %s', m.actor))
+FROM (VALUES ('iva'), ('anon')) AS m(actor);
+INSERT INTO settings.value (level, institution_id, key, value, bound) VALUES
+  ('network_security', NULL, 'network.rate_limit_login_per_ip', '20', '{"min": 1, "max": 100000}'),
+  ('network_security', NULL, 'network.rate_limit_save_per_account', '60', NULL),
+  ('network_security', NULL, 'network.rate_limit_default_per_ip', '"many"', NULL),
+  ('network_security', NULL, 'network.rate_limit_enroll_per_ip', NULL, '{"locked": true}'),
+  ('network_security', NULL, 'network.session_idle_minutes', '60', NULL),
+  ('institution', pg_temp.id('fak_a'), 'network.rate_limit_enroll_per_account', '5', NULL);
+SELECT is(pg_temp.ask(m.actor, $$
+  SELECT string_agg(concat_ws('=', r.key, r.value), ', ' ORDER BY r.key) FROM settings.rate_limits() r $$),
+  'network.rate_limit_default_per_ip="many", network.rate_limit_login_per_ip=20, network.rate_limit_save_per_account=60',
+  format('ARH-S5g: only the stored global request limits, %s', m.actor))
+FROM (VALUES ('iva'), ('ana'), ('vesna'), ('nina'), ('boris'), ('lea'), ('tomo'),
+             ('closed'), ('expired'), ('unknown'), ('anon')) AS m(actor);
+SELECT ok((SELECT prosecdef AND proowner = 'ductus_identity'::regrole AND provolatile = 's'
+                  AND proconfig = ARRAY['search_path=""']::text[] AND pronargs = 0
+                  AND NOT has_function_privilege('public', oid, 'EXECUTE')
+           FROM pg_proc WHERE oid = 'settings.rate_limits()'::regprocedure),
+          'ARH-S5g: the request limits RPC is a confined STABLE definer without a parameter');
+SELECT bag_eq($$ SELECT r.rolname::text FROM pg_roles r
+  WHERE r.rolname LIKE 'ductus\_%' AND NOT r.rolcanlogin
+    AND has_function_privilege(r.oid, 'settings.rate_limits()', 'EXECUTE') $$,
+  ARRAY['ductus_identity', 'ductus_app'], 'ARH-S5g: only the app and the owner execute the request limits RPC');
+DELETE FROM settings.value WHERE key LIKE 'network.%';
+
 -- 5. Removal works at once: no cached decision (plan 19).
 UPDATE institution.course_member SET member_to = now() WHERE user_id = pg_temp.id('ana');
 SELECT is(
@@ -5653,6 +5691,15 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT collaboration.guard_shown_comment('doc-ana-z1', 1, false, repeat('a',64))::text $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD409: conflict'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.guard_shown_comment, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
 -- 8f. 356-teacher-editor-server-state.sql (SRV-ED-1, 20261223420000): the
 -- comment template use count, the revision plans and the agreed task details.
 -- The cells here are the refusals and the reads; the writes that succeed
@@ -5781,6 +5828,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- ARH-S7c: the code for Aplication_server, every account, the session states and the
   -- trail are in 427-operator-aps-code.sql.
   ('app.operator_aps_code_issue(bytea,bytea)'),
+  -- ARH-D3: the names beside the open proposals of the legal addendum, every account and the
+  -- session states are in 428-addendum-institution-labels.sql.
+  ('app.addendum_institution_labels(uuid[])'),
   -- IDE-2FA-SRV: the session status and every state are covered by 390-totp-second-factor.sql.
   ('app.my_second_factor()'),
   -- IDE-2FA-SRV-NASTAVNIK: the administrator, every refused account, the session
@@ -5822,6 +5872,10 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.request_deadline_extension(uuid,text,text,timestamp with time zone)'),
   ('institution.student_deadline_extension_requests(uuid)'), ('institution.deadline_extension_requests(uuid)'),
   ('institution.decide_deadline_extension_request(uuid,uuid,text,text,text)'),
+  ('institution.request_deadline_extension(uuid,text,text,text,timestamp with time zone,uuid)'),
+  ('institution.withdraw_deadline_extension_request(uuid,uuid)'),
+  ('institution.student_deadline_extension_requests_v2(uuid)'), ('institution.deadline_extension_requests_v2(uuid)'),
+  ('institution.decide_deadline_extension_request_v2(uuid,uuid,text,text,text,text)'),
   -- NF-ORIG-SEDMA-VRSTA: every actor and case is in 354-origin-unknown-input.sql.
   ('app.work_origin_composition_v2(text)'), ('app.origin_thresholds_read_v2()'),
   ('app.work_origin_threshold_status_v2(text)'),
@@ -5989,6 +6043,7 @@ INSERT INTO rpc_elsewhere VALUES
   -- ED-D-PRIJEDLOG-SRV: section 8e refuses every actor here; the written suggestion is in 321.
   ('collaboration.create_suggestion_comment(text,text,jsonb,bigint,text,text)'),
   ('collaboration.create_typed_comment(text,text,jsonb,bigint,text,text,text)'),
+  ('collaboration.guard_shown_comment(text,bigint,boolean,text)'),
   ('collaboration.create_revision_request(text,jsonb,text,bigint)'),
   ('collaboration.create_revision_request(text,jsonb,text,bigint,timestamp with time zone)'),
   ('collaboration.create_suggestion(text,jsonb,text,text)'), ('collaboration.create_teacher_note(text,text,jsonb)'),
@@ -6073,6 +6128,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.put_work_grade(text,text,text,boolean)'),
   -- OCJ-BODOVI-SRV: actor-level cases are in 343-work-grade-points.sql.
   ('collaboration.put_work_grade(text,text,text,boolean,numeric,numeric)'),
+  -- ARH-C1: actor-level cases are in 428-assessment-expected-submission.sql.
+  ('collaboration.put_work_grade_for_submission(text,uuid,text,text,boolean,boolean,numeric,numeric)'),
+  ('collaboration.save_work_rubric_mark_for_submission(text,uuid,text,smallint,text)'),
   ('collaboration.put_self_note_key(uuid,integer,integer,bytea,bytea,bytea,bytea,bytea,bytea)'),
   ('collaboration.read_assessment_publication(text)'),
   -- SRV-PREDANO-4: actor-level cases are in 356-work-conclusion.sql.
@@ -6152,7 +6210,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.enroll_with_code(text)'), ('institution.fail_merlin_package(uuid,uuid,text)'),
   ('institution.grant_can(text,text)'),
   ('institution.grant_work_access(uuid,uuid,uuid,text,text[],timestamp with time zone,timestamp with time zone)'),
-  ('institution.hand_over_course(uuid,uuid)'), ('institution.institution_academic_years()'),
+  ('institution.hand_over_course(uuid,uuid,uuid)'), ('institution.institution_academic_years()'),
   ('institution.institution_courses(text)'), ('institution.institution_overview()'),
   ('institution.invite_work_interview(text)'), ('institution.list_mentorship_notifications(uuid)'),
   ('institution.list_message_slot_notifications(uuid)'), ('institution.list_notifications(uuid,integer)'),
