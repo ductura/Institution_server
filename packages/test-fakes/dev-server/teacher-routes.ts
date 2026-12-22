@@ -746,6 +746,12 @@ export const TEACHER_HANDLERS: Handlers = {
     return { status: 200, body: readingProgressBody(next) };
   },
   // SRV-2003: one work by its document id and its neighbours in the assignment, among the works the caller may read.
+  // ARH-E5: the invented institution keeps the catalogue's default style.
+  "teacher.work-citation-style.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    return { status: 200, body: { citationStyle: "fpzg" } };
+  },
   "teacher.work.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
