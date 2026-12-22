@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11422);
+SELECT plan(11433);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -5897,6 +5897,15 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT step_seq::text FROM collaboration.add_revision_plan_step_with_key('doc-ana-z1', '00000000-0000-4000-8000-000000049200',
+         'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeef', 'note', 'revised', NULL) $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD422: invalid input'
+    WHEN 'ana' THEN 'ZD422: invalid input' ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.add_revision_plan_step_with_key, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
     $$ SELECT collaboration.add_consultation_task_v2('doc-ana-z1', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
          'Izmišljeni zadatak.', 'agreement', NULL)::text $$), 1, 40), '-'),
   CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
@@ -6495,6 +6504,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.record_comment_template_use(uuid)'),
   ('collaboration.create_revision_plan(text,bigint,jsonb)'),
   ('collaboration.add_revision_plan_step(text,uuid,uuid,text,text,text)'),
+  ('collaboration.add_revision_plan_step_with_key(text,uuid,uuid,uuid,text,text,text)'),
   ('collaboration.add_consultation_task_v2(text,uuid,text,text,date)'),
   -- SRV-PREDANO-2: every role, relation, input and institution cell is in 357-teacher-defence-question.sql.
   ('collaboration.create_defence_question(text,text,jsonb)'), ('collaboration.list_defence_questions(text)'),

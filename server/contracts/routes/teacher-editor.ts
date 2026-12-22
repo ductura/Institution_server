@@ -19,6 +19,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
+import { RequestKeyWithConflict } from "./request-key.ts";
 
 export const REVISION_PLAN_ITEMS_MAX = 30;
 export const REVISION_PLAN_ITEM_TEXT_MAX = 1000;
@@ -185,7 +186,7 @@ export const revisionPlanStepsPost = defineRoute({
   path: "/api/v1/works/{documentId}/revision-plans/{planId}/items/{itemId}/steps",
   inventory: "app/api/works/[documentId]/revision-plans/[planId]/items/[itemId]/steps/route.ts",
   access: "owner_or_course_teacher",
-  summary: `The next step of an item of a revision plan of the work: {kind, state, text?}, at most 8 KiB. A response (revised or kept, with an optional note) only by the student who owns the work, when the item has no step yet or its last step returned it; a decision (accepted, or returned with a reason) only by the teacher of the work, when the last step is a response. Another order is 409; after accepted nothing follows. The other side, another's work and an item of another plan are 404; a text with accepted, none with returned is 422. Answers 201 with the step.`,
+  summary: `The next step of an item of a revision plan of the work: {kind, state, text?, requestKey?}, at most 8 KiB. A response (revised or kept, with an optional note) only by the student who owns the work, when the item has no step yet or its last step returned it; a decision (accepted, or returned with a reason) only by the teacher of the work, when the last step is a response. Another order is 409; after accepted nothing follows. The other side, another's work and an item of another plan are 404; a text with accepted, none with returned is 422. The same requestKey with the same content answers with the step already written, also after later ones; with other content it is 409. Answers 201 with the step.`,
   request: {
     ...json,
     maxBodyBytes: 8 * 1024,
@@ -194,6 +195,7 @@ export const revisionPlanStepsPost = defineRoute({
       kind: Type.Union([Type.Literal("response"), Type.Literal("decision")]),
       state: Type.Union([ResponseState, DecisionState]),
       text: Type.Optional(Text(REVISION_PLAN_REASON_MAX)),
+      requestKey: RequestKeyWithConflict,
     }),
   },
   responses: [{ status: 201, description: "the step", body: RevisionPlanStep }],

@@ -10,6 +10,7 @@ import {
 } from "../../../server/contracts/index.ts";
 
 import { bankFor, visibleBankOf } from "./comments-routes.ts";
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, type FakeRevisionPlan, type State } from "./state.ts";
 
@@ -151,6 +152,18 @@ export const TEACHER_EDITOR_HANDLERS: Handlers = {
     ) {
       return { error: "invalid_input" };
     }
+    // ARH-S9b: a repeated request answers with the step it wrote, also after later ones.
+    const key = requestKeyOf(state, account.id, "work.revision-plan-steps.post", body.requestKey, [
+      params.documentId,
+      params.planId,
+      params.itemId,
+      body.kind,
+      body.state,
+      text,
+    ]);
+    if (key.use === "other") return { error: "conflict" };
+    const written = item.steps.find((s) => String(s.seq) === key.outcomeId);
+    if (written !== undefined) return { status: 201, body: written };
     const last = item.steps.at(-1);
     const allowed = response
       ? last === undefined || (last.kind === "decision" && last.state === "returned")
@@ -164,6 +177,7 @@ export const TEACHER_EDITOR_HANDLERS: Handlers = {
       createdAt: minuteOf(now),
     };
     item.steps.push(step);
+    key.remember(String(step.seq));
     return { status: 201, body: step };
   },
 };

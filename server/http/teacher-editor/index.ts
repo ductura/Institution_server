@@ -214,14 +214,17 @@ export function createTeacherEditorRoutes(
         if (documentId === null || planId === null || itemId === null) {
           return sendProblem(response, 404, "not_found");
         }
-        const input = body as unknown as StepInput;
+        const { requestKey, ...input } = body as unknown as StepInput & { requestKey?: string };
         if (!isStepShape(input)) return sendProblem(response, 422, "invalid_input");
         try {
-          const answer = await store.addStep(token, documentId, planId, itemId, {
-            kind: input.kind,
-            state: input.state,
-            text: input.text ?? null,
-          });
+          const answer = await store.addStep(
+            token,
+            documentId,
+            planId,
+            itemId,
+            { kind: input.kind, state: input.state, text: input.text ?? null },
+            requestKey?.toLowerCase(),
+          );
           if (answer.status !== "ok") return refusal(response, answer.status);
           sendJson(response, 201, answer.step);
         } catch (error) {

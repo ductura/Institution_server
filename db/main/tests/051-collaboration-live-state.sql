@@ -244,6 +244,7 @@ SELECT bag_eq(
             ('collaboration.list_revision_plans_v2(text)'),
             ('collaboration.create_revision_plan(text,bigint,jsonb)'),
             ('collaboration.add_revision_plan_step(text,uuid,uuid,text,text,text)'),
+            ('collaboration.add_revision_plan_step_with_key(text,uuid,uuid,uuid,text,text,text)'),
             ('collaboration.add_consultation_task_v2(text,uuid,text,text,date)'),
             ('collaboration.list_consultation_task_details(text)'),
             ('collaboration.confirm_consultation_record(text,uuid)'),

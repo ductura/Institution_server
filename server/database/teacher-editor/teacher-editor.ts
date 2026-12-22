@@ -78,6 +78,8 @@ export type TeacherEditorStore = {
     planId: string,
     itemId: string,
     input: StepInput,
+    /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+    requestKey?: string,
   ): Promise<StepAnswer>;
 };
 
@@ -99,6 +101,8 @@ const CREATE = `SELECT plan_id AS "planId", plan_minute AS "planAt", item_id AS 
   FROM collaboration.create_revision_plan($1, $2::bigint, $3::jsonb)`;
 const STEP = `SELECT step_seq AS seq, step_minute AS "stepAt"
   FROM collaboration.add_revision_plan_step($1, $2::uuid, $3::uuid, $4, $5, $6)`;
+const STEP_WITH_KEY = `SELECT step_seq AS seq, step_minute AS "stepAt"
+  FROM collaboration.add_revision_plan_step_with_key($1, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7)`;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const REVISION = /^[1-9][0-9]{0,15}$/u;
@@ -313,11 +317,21 @@ export function createTeacherEditorStore(withActor: WithActor): TeacherEditorSto
         }
         return { status: "ok" as const, plan: { id: planId, revision, createdAt, items } };
       }),
-    addStep: (token, documentId, planId, itemId, input) =>
+    addStep: (token, documentId, planId, itemId, input, requestKey) =>
       guarded(async () => {
         const text = input.text ?? null;
         const { rows } = await withActor(token, (tx) =>
-          tx.query<Row>(STEP, [documentId, planId, itemId, input.kind, input.state, text]),
+          requestKey === undefined
+            ? tx.query<Row>(STEP, [documentId, planId, itemId, input.kind, input.state, text])
+            : tx.query<Row>(STEP_WITH_KEY, [
+                documentId,
+                requestKey,
+                planId,
+                itemId,
+                input.kind,
+                input.state,
+                text,
+              ]),
         );
         const row = rows.length === 1 ? rows[0] : undefined;
         const createdAt = minuteOf(row?.stepAt);

@@ -11583,13 +11583,15 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   })(),
   "work.revision-plan-steps.post:body": (() => {
   const local0 = /^(?=[\s\S]*\S)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,2000}(?![\s\S])/;
+  const local1 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (((value['kind'] === 'response')) || ((value['kind'] === 'decision'))) &&
       (((((value['state'] === 'revised')) || ((value['state'] === 'kept')))) || ((((value['state'] === 'accepted')) || ((value['state'] === 'returned'))))) &&
       (value['text'] !== undefined ? ((typeof value['text'] === 'string') && local0.test(value['text'])) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['kind', 'state', 'text'].includes(key))
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local1.test(value['requestKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['kind', 'state', 'text', 'requestKey'].includes(key))
     )
   }
   })(),
