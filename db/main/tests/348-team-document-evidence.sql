@@ -1,6 +1,6 @@
 -- NF-S-TIM-DOK-SRV-2 (docs/contracts/work-team-v1.md, "Zajednički dokument"):
--- the evidence of a team's shared document. A member of the team opens the
--- team's one document (the first opener's own work becomes it); two members
+-- the evidence of a team's shared document. A member of the team
+-- starts the team's one document explicitly (their own work becomes it); two members
 -- commit into the same chain, and every segment names the member who sent it;
 -- the chain keeps one principal, its holder, in every row and signed receipt;
 -- concurrent members meet the chain's own answers; a member who left, the
@@ -99,8 +99,10 @@ SELECT is(pg_temp.rows('dora'), '0|0|0|0|0', 'Dora reads no row of Ana''s own wo
 SELECT is(pg_temp.ask('vesna', format('SELECT count(*)::text FROM app.team_document_record({z1}, %L)', pg_temp.team_of('ana'))),
   '0', 'the team''s record is empty before the document is opened');
 
--- Opening: the first member's own work becomes the team's one document.
-SELECT is(pg_temp.open('ana'), 'opened doc-a', 'Ana opens her work');
+-- Start: opening alone binds nothing; the member who starts it explicitly makes
+-- their own work the team's one document.
+SELECT is(pg_temp.open('ana'), 'not_started', 'opening without a start leaves the team without a document');
+SELECT is(pg_temp.open('ana', true), 'opened doc-a', 'Ana starts the team''s document with her work');
 SELECT is((SELECT concat_ws('|', document_id, holder_id = pg_temp.id('ana'), team_id = pg_temp.team_of('ana'))
              FROM evidence.team_document), 'doc-a|t|t', 'it is now the document of Ana''s team, held by Ana');
 SELECT is(pg_temp.ask('vesna', format('SELECT count(*) || ''|'' || bool_and(revision IS NULL) FROM app.team_document_record({z1}, %L)',

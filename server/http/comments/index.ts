@@ -70,6 +70,7 @@ const BANK_POST = find("teacher.comment-bank.post");
 const BANK_PUT = find("teacher.comment-bank-entry.put");
 const BANK_DELETE = find("teacher.comment-bank.delete");
 const REVIEW = find("work.review.post");
+const REVIEW_SECOND = find("work.review-second.post");
 const CHANGES = find("work.changes-since-review.get");
 const STRUCTURED_CHANGES = find("work.changes-since-review-structured.get");
 const SUBMITTED_ROUND = find("work.submitted-round.get");
@@ -551,6 +552,31 @@ export function createWorkReviewRoutes(
           return refusalOf(response, answer.status);
         } catch (error) {
           return unavailable(response, REVIEW.id, error);
+        }
+      },
+    },
+    {
+      contract: REVIEW_SECOND,
+      async handle(request, response, params) {
+        const scope = sessionAndWork(request, response, params, true);
+        if (scope === null) return;
+        const body = await readJson<{ reviewedRevision: number }>(request, response, REVIEW_SECOND);
+        if (body === null) return;
+        try {
+          const answer = await delay.markReviewed(
+            scope.token,
+            scope.documentId,
+            body.reviewedRevision,
+          );
+          if (answer.status === "ok") {
+            return sendJson(response, 200, {
+              reviewedRevision: answer.reviewedRevision,
+              reviewedAt: answer.reviewedAt,
+            });
+          }
+          return refusalOf(response, answer.status);
+        } catch (error) {
+          return unavailable(response, REVIEW_SECOND.id, error);
         }
       },
     },
