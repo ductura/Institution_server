@@ -12,6 +12,7 @@
 //      back on any changed selection, including a submission that appeared or disappeared.
 //      Null means the teacher saw no submission and must never trigger a return.
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWorks } from "../work-ref/index.ts";
 
 import type { WorkReturn } from "./index.ts";
 
@@ -138,18 +139,25 @@ export function createReturnsForRevision(withActor: WithActor) {
         return { status: "invalid" };
       }
       try {
-        const { rows } = await withActor(token, (tx) =>
-          tx.query<SubmissionRow>(SUBMISSIONS_SQL, [assignmentId, documentIds]),
+        const { rows, works } = await withWorks(
+          withActor,
+          token,
+          documentIds,
+          async (tx, found) => {
+            const ids = found.map((work) => work.id);
+            const read = await tx.query<SubmissionRow>(SUBMISSIONS_SQL, [assignmentId, ids]);
+            return { rows: read.rows, works: found };
+          },
         );
         const byId = new Map(rows.map((row) => [row.documentId, row]));
         if (
-          rows.length !== documentIds.length ||
-          byId.size !== documentIds.length ||
-          documentIds.some((id) => !byId.has(id))
+          rows.length !== works.length ||
+          byId.size !== works.length ||
+          works.some((work) => !byId.has(work.id))
         )
           return { status: "not_found" };
-        const items = documentIds.map((documentId) => {
-          const { submissionId, revision } = byId.get(documentId)!;
+        const items = works.map(({ id, shownId: documentId }) => {
+          const { submissionId, revision } = byId.get(id)!;
           if ((submissionId === null) !== (revision === null)) throw new ChangedSelection();
           return {
             documentId,

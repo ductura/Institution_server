@@ -1161,6 +1161,7 @@ export {
   shownWorkIds,
   withStudent,
   withWork,
+  withWorks,
   WorkRefMalformed,
   type ResolvedStudent,
   type ResolvedStudentId,

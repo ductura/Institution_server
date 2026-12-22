@@ -104,10 +104,11 @@ type Row = Record<string, unknown>;
 
 function work(n: number, hashes: string[], over: Row = {}): Row {
   return {
-    student_id: STUDENT(n),
+    shown_student_id: STUDENT(n),
     given_name: "Ana",
     family_name: "Testić",
     document_id: `doc-${n}`,
+    shown_document_id: over.document_id ?? `doc-${n}`,
     submitted: false,
     revision: "7",
     evidence_package_id: PACKAGE,
@@ -121,10 +122,11 @@ function work(n: number, hashes: string[], over: Row = {}): Row {
 
 function pending(n: number, over: Row = {}): Row {
   return {
-    student_id: STUDENT(n),
+    shown_student_id: STUDENT(n),
     given_name: "Branka",
     family_name: "Primjer",
     document_id: null,
+    shown_document_id: null,
     submitted: null,
     revision: null,
     evidence_package_id: null,
@@ -399,7 +401,7 @@ describe("readFastPath (B-11c, #757 D1 and D5)", () => {
     ["one name of the pair", pending(2, { given_name: null })],
     ["an empty name", pending(2, { family_name: "" })],
     ["a name over 255 characters", pending(2, { family_name: "x".repeat(256) })],
-    ["a student id that is no UUID", pending(2, { student_id: "ana" })],
+    ["a student id that is no UUID", pending(2, { shown_student_id: "ana" })],
     ["a pending row with a body", pending(2, { body: BODY })],
     ["a revision that is no number", work(1, [], { revision: "-1" })],
     ["an institution that is no UUID", work(1, [], { institution_id: "fak-a" })],
@@ -407,6 +409,9 @@ describe("readFastPath (B-11c, #757 D1 and D5)", () => {
     ["a hash outside the format", work(1, ["AB"], { head_segment_hash: "AB" })],
     ["no submission flag", work(1, [], { submitted: null })],
     ["no body", work(1, [], { body: null })],
+    ["a student without a shown id", pending(2, { shown_student_id: null })],
+    ["a work without a shown id", work(1, [], { shown_document_id: null })],
+    ["a shown work id without a work", pending(2, { shown_document_id: "doc-2" })],
     ["a work id that is not a string", work(1, [], { document_id: 7 })],
     ["an empty work id", work(1, [], { document_id: "" })],
     ["a work id with a control character", work(1, [], { document_id: "doc\u0007" })],
@@ -598,6 +603,21 @@ describe("fast path route (B-11c, #757 D4)", () => {
       [STUDENT(2), null, "notice_pending"],
       [STUDENT(1), "doc-1", "writing"],
     ]);
+  });
+
+  it("answers the shown ids and reads the record by the work's own (ARH-S8c-3c)", async () => {
+    const { store, hashes } = await record("doc-1");
+    const shown = { shown_student_id: STUDENT(9), shown_document_id: STUDENT(8) };
+    const db = database([work(1, hashes, { given_name: null, family_name: null, ...shown })]);
+    const read = await readFastPath(VESNA, ASSIGNMENT, db.withActor, {
+      payloads: store,
+      thresholds: THRESHOLDS,
+    });
+    expect(read).toMatchObject({
+      kind: "ok",
+      students: [{ id: STUDENT(9), documentId: STUDENT(8), work: "writing" }],
+    });
+    expect(JSON.stringify(read)).not.toMatch(new RegExp(`doc-1|${STUDENT(1)}`));
   });
 
   it("keeps each work id with its own student when two works come in either order (#1284)", async () => {

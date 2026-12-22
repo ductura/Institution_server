@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import type { WithActor } from "../index.ts";
-import { shownStudentIds, shownWorkIds, WorkRefMalformed, withStudent, withWork } from "./index.ts";
+import {
+  shownStudentIds,
+  shownWorkIds,
+  WorkRefMalformed,
+  withStudent,
+  withWork,
+  withWorks,
+} from "./index.ts";
 
 type Call = { readonly text: string; readonly values: readonly unknown[] };
 
@@ -61,6 +68,42 @@ describe("withWork", () => {
     const withActor = (async (_token: unknown, fn: (tx: unknown) => Promise<unknown>) =>
       fn({ query: () => Promise.reject(failure) })) as WithActor;
     await expect(withWork(withActor, "token", "a", async () => 1)).rejects.toBe(failure);
+  });
+});
+
+describe("withWorks", () => {
+  const pairs = [
+    { id: "work-2", shown_id: "label-2" },
+    { id: "work-1", shown_id: "label-1" },
+  ];
+
+  it("resolves all references in one first statement and keeps their order", async () => {
+    const { calls, withActor } = fake([pairs]);
+    const works = await withWorks(
+      withActor,
+      "token",
+      ["label-2", "label-1"],
+      async (_tx, found) => found,
+    );
+    expect(works).toEqual([
+      { id: "work-2", shownId: "label-2" },
+      { id: "work-1", shownId: "label-1" },
+    ]);
+    expect(calls.map((call) => call.values)).toEqual([[["label-2", "label-1"]]]);
+    expect(calls[0]!.text).toContain("collaboration.resolve_work_ref(q.ref)");
+  });
+
+  it.each([
+    ["a missing row", pairs.slice(1)],
+    ["a row without an id", [pairs[0]!, { id: null, shown_id: "label-1" }]],
+  ])("does not run the body on %s", async (_name, rows) => {
+    const { withActor } = fake([rows]);
+    let ran = false;
+    const answer = withWorks(withActor, "token", ["label-2", "label-1"], async () => {
+      ran = true;
+    });
+    await expect(answer).rejects.toBeInstanceOf(WorkRefMalformed);
+    expect(ran).toBe(false);
   });
 });
 

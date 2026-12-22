@@ -41,6 +41,8 @@ export class WorkRefMalformed extends Error {
 }
 
 const SQL_WORK = "SELECT r.document_id AS id, r.shown_id FROM collaboration.resolve_work_ref($1) r";
+const SQL_WORKS =
+  "SELECT r.document_id AS id, r.shown_id FROM unnest($1::text[]) WITH ORDINALITY AS q (ref, n) CROSS JOIN LATERAL collaboration.resolve_work_ref(q.ref) r ORDER BY q.n";
 const SQL_STUDENT =
   "SELECT r.student_id::text AS id, r.shown_id::text AS shown_id FROM collaboration.resolve_student_ref($1::uuid, $2::uuid) r";
 const SQL_SHOWN =
@@ -85,6 +87,24 @@ export function withWork<T>(
   return withActor(token, async (tx) => {
     const { id, shownId } = await resolveOne(tx, SQL_WORK, [ref]);
     return fn(tx, { id: id as ResolvedWorkId, shownId });
+  });
+}
+
+/** As withWork, for several works. They are resolved, and given to `fn`, in the order of `refs`. */
+export function withWorks<T>(
+  withActor: WithActor,
+  token: string | null | undefined,
+  refs: readonly string[],
+  fn: (tx: ActorTransaction, works: readonly ResolvedWork[]) => Promise<T>,
+): Promise<T> {
+  return withActor(token, async (tx) => {
+    const { rows } = await tx.query<Pair>(SQL_WORKS, [refs]);
+    if (rows.length !== refs.length) throw new WorkRefMalformed();
+    const works = rows.map((row) => {
+      const { id, shownId } = toPair(row);
+      return { id: id as ResolvedWorkId, shownId };
+    });
+    return fn(tx, works);
   });
 }
 
