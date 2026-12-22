@@ -204,7 +204,10 @@ describe("my assignment work: the state per assignment", () => {
     expect(r.seen).toEqual([
       {
         token: TOKEN,
-        text: `SELECT w.assignment_id, w.document_id, s.state,
+        text: `SELECT w.assignment_id,
+       CASE WHEN s.state = 'none' AND app.team_document_not_started(w.assignment_id)
+            THEN NULL ELSE w.document_id END AS document_id,
+       s.state,
        app.student_late_exception_until(w.assignment_id) AS late_until
   FROM (SELECT assignment_id, document_id FROM app.student_workspace()
         UNION ALL
