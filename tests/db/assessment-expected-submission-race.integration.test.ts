@@ -33,16 +33,20 @@ const withActor = createWithActor(app);
 const institutionId = randomUUID();
 const courseId = randomUUID();
 const assignmentId = randomUUID();
-const names = ["vesna", "ana", "dora", "iva"] as const;
+const names = ["vesna", "marko", "ana", "dora", "iva", "petra", "nika"] as const;
+const teachers: readonly string[] = ["vesna", "marko"];
 type Name = (typeof names)[number];
 const people = Object.fromEntries(
   names.map((name) => [name, { id: randomUUID(), token: randomBytes(32).toString("base64url") }]),
 ) as Record<Name, { id: string; token: string }>;
-// Ana's work races a grade, Dora's a rubric mark, Iva's is assessed before it is returned.
+// Ana's work races a grade, Dora's a rubric mark, Iva's is assessed before it is returned,
+// Petra's is only returned while a grade waits. Marko stops teaching while he marks Nika's.
 const documents = {
   ana: `doc-ana-${suffix}`,
   dora: `doc-dora-${suffix}`,
   iva: `doc-iva-${suffix}`,
+  petra: `doc-petra-${suffix}`,
+  nika: `doc-nika-${suffix}`,
 } as const;
 type Student = keyof typeof documents;
 const TEXT = `{"nodes":[{"children":[{"text":"Izmisljeni tekst ${suffix}.","type":"text"}],"id":"00000000-0000-4000-8000-000000000001","type":"paragraph"}],"schemaVersion":1}`;
@@ -202,10 +206,11 @@ beforeAll(async () => {
         [token, id, institutionId],
       );
     }
-    await client.query(
-      "INSERT INTO institution.institution_role (institution_id, user_id, role, confirmed_at) VALUES ($1, $2, 'teacher', now())",
-      [institutionId, people.vesna.id],
-    );
+    for (const teacher of ["vesna", "marko"] as const)
+      await client.query(
+        "INSERT INTO institution.institution_role (institution_id, user_id, role, confirmed_at) VALUES ($1, $2, 'teacher', now())",
+        [institutionId, people[teacher].id],
+      );
     await client.query(
       `INSERT INTO institution.course (id, institution_id, name, academic_year, ai_policy, created_by)
        VALUES ($1, $2, $3, '2026/2027', 'partially_allowed', $4)`,
@@ -214,7 +219,7 @@ beforeAll(async () => {
     for (const name of names)
       await client.query(
         "INSERT INTO institution.course_member (course_id, institution_id, user_id, role) VALUES ($1, $2, $3, $4)",
-        [courseId, institutionId, people[name].id, name === "vesna" ? "teacher" : "student"],
+        [courseId, institutionId, people[name].id, teachers.includes(name) ? "teacher" : "student"],
       );
     await client.query(
       "INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by) VALUES ($1, $2, $3, 1, $4)",
@@ -349,6 +354,50 @@ describe("an assessment against a new submission, over two real connections", ()
       );
     },
   );
+
+  it("return first, with no new submission: the grade waits on the document, then conflicts", async () => {
+    const document = documents.petra;
+    const shown = await firstSubmission("petra");
+    const change = hold(people.vesna.token, returnWork(document, shown));
+    let assessing: ReturnType<typeof settle<boolean>>;
+    try {
+      expect(await change.answered).toBe("returned");
+      assessing = settle(withActor(people.vesna.token, grade(document, shown)));
+      await waitForBlocked("put_work_grade_for_submission");
+    } finally {
+      change.release();
+    }
+    await change.done;
+    expect(await assessing).toEqual({ value: null, code: "ZD409" });
+    expect(await stored(document)).toEqual({ grades: 0, marks: 0 });
+  });
+
+  it("a teacher whose relation ends while the mark waits is refused, not told of a conflict", async () => {
+    const document = documents.nika;
+    await firstSubmission("nika");
+    const client = await admin.connect();
+    let marking: ReturnType<typeof settle<number>>;
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT 1 FROM evidence.document WHERE id = $1 FOR UPDATE", [document]);
+      const ended = await client.query(
+        "UPDATE institution.course_member SET member_to = now() WHERE course_id = $1 AND user_id = $2",
+        [courseId, people.marko.id],
+      );
+      expect(ended.rowCount).toBe(1);
+      // Not a submission of this work: a comparison that came first would answer ZD409.
+      marking = settle(withActor(people.marko.token, mark(document, randomUUID())));
+      await waitForBlocked("save_work_rubric_mark_for_submission");
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+    expect(await marking).toEqual({ value: null, code: "ZD403" });
+    expect(await stored(document)).toEqual({ grades: 0, marks: 0 });
+  });
 
   it("assessment first: the return waits on the document, and the grade and the mark stay", async () => {
     const document = documents.iva;
