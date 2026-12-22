@@ -43,6 +43,8 @@ const STUDENT = find("student.work-conclusion.get");
 const DRAFT_GET = find("teacher.work-conclusion-draft.get");
 const DRAFT_PUT = find("teacher.work-conclusion-draft.put");
 const PACKAGES = find("teacher.work-conclusion-packages.post");
+// ED-PREDANO-STUDENT-OSVRT-SRV (Ductus#2077): the withdrawal of the package the teacher was shown.
+const WITHDRAW = find("teacher.work-conclusion-withdraw.post");
 const TEACHER_EXPORT = find("teacher.work-conclusion-export.get");
 const STUDENT_EXPORT = find("student.work-conclusion-export.get");
 const bodyOf = (route: typeof GET) => route.responses.find((r) => r.status === 200)!.body!;
@@ -368,6 +370,19 @@ export function createWorkConclusionRoutesFor({ withActor }: { withActor: WithAc
           package: packageBody(made),
         };
         if (sendChecked(response, PACKAGES, body)) {
+          void recordActivity(input.token, withActor).catch(() => undefined);
+        }
+      },
+    },
+    {
+      contract: WITHDRAW,
+      async handle(request, response, params) {
+        const input = await readMutation(request, response, params, WITHDRAW);
+        if (input === null) return;
+        const { expectedPackageId } = input.value as { expectedPackageId: string };
+        const result = await conclusions.withdraw(input.token, input.documentId, expectedPackageId);
+        if (result.status !== "ok") return refusalOf(response, WITHDRAW.id, result);
+        if (sendChecked(response, WITHDRAW, stateBody(result.state))) {
           void recordActivity(input.token, withActor).catch(() => undefined);
         }
       },

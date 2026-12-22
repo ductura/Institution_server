@@ -232,6 +232,15 @@ type RubricChangeNotificationRow = {
   readAt: Date | null;
 };
 
+type WorkConclusionNotificationRow = {
+  id: string;
+  kind: string;
+  targetId: string;
+  documentId: string;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
 type QuestionnaireRow = {
   id: string;
   kind: string;
@@ -545,6 +554,27 @@ export function createNotifications(withActor: WithActor) {
           `SELECT id, kind, target_id AS "targetId", change_id AS "changeId", to_version AS "toVersion",
                   created_at AS "createdAt", read_at AS "readAt"
              FROM institution.list_rubric_change_notifications($1) ORDER BY created_at DESC, id DESC`,
+          [before],
+        );
+        return withStates(
+          tx,
+          result.rows.map(({ createdAt, readAt, ...row }) => ({
+            ...row,
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
+      }),
+    // ED-PREDANO-STUDENT-OSVRT-SRV: the caller's notifications that the closing review of an own
+    // work was published or withdrawn. Identifiers only; institution.list_work_conclusion_notifications
+    // leaves out a publication withdrawn since and a work the caller is no longer the student of. Up
+    // to 51 rows: one more than a page.
+    listWorkConclusions: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const result = await tx.query<WorkConclusionNotificationRow>(
+          `SELECT id, kind, target_id AS "targetId", document_id AS "documentId",
+                  created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_work_conclusion_notifications($1) ORDER BY created_at DESC, id DESC`,
           [before],
         );
         return withStates(

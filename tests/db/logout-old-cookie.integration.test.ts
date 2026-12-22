@@ -3944,6 +3944,12 @@ const SESSION_ROUTES = {
     body: () => ({ expectedSubmissionId: "00000000-0000-4000-8000-00000000c101" }),
     live: 404,
   },
+  "teacher.work-conclusion-withdraw.post": {
+    method: "POST",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion/withdraw",
+    body: () => ({ expectedPackageId: "00000000-0000-4000-8000-00000000c102" }),
+    live: 404,
+  },
   "student.work-conclusion.get": {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/conclusion",
@@ -5314,6 +5320,12 @@ const SESSION_ROUTES = {
   "notifications.rubric-changes.list.get": {
     method: "GET",
     path: "/api/v1/notifications/rubric-changes",
+    body: () => undefined,
+    live: 200,
+  },
+  "notifications.work-conclusions.list.get": {
+    method: "GET",
+    path: "/api/v1/notifications/work-conclusions",
     body: () => undefined,
     live: 200,
   },

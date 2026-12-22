@@ -345,6 +345,41 @@ export const teacherWorkConclusionPackagesPost = defineRoute({
   ],
 });
 
+// ED-PREDANO-STUDENT-OSVRT-SRV (Ductus#2077): bound to the package the teacher was shown, so a
+// stale screen never withdraws a newer review.
+export const teacherWorkConclusionWithdrawPost = defineRoute({
+  id: "teacher.work-conclusion-withdraw.post",
+  method: "POST",
+  path: "/api/v1/teacher/works/{documentId}/conclusion/withdraw",
+  inventory: "app/api/teacher/works/[documentId]/conclusion/withdraw/route.ts",
+  access: "course_teacher",
+  summary:
+    "Withdraws the published closing review: exactly {expectedPackageId}, the id of the published package as teacher.work-conclusion-draft.get answered it, at most 1 KiB, sent as application/json. Afterwards the student reads the same 404 as before the first publication, in the review and in its export, and is told of the withdrawal (notifications.work-conclusions.list.get); the teachers read published null. Every draft keeps its text; a draft that was published as a package takes a new revision, so a late repeat of that publication is 409. Publishing again, the same text included, makes a new package. The same withdrawal again answers the same and adds nothing. Nothing published, another package published since and an unknown id are 409 and nothing is written. A review can be withdrawn also when the submission was withdrawn or returned. Any teacher of the work may withdraw, whoever published; everyone else reads 404.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: closed({ expectedPackageId: Uuid }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the own draft with its revision and no published package",
+      body: TeacherConclusionState,
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 const EXPORT_HEADERS = ["content-disposition", "cache-control"];
 
 export const teacherWorkConclusionExportGet = defineRoute({
@@ -397,6 +432,7 @@ export const workConclusionRoutes = [
   teacherWorkConclusionDraftGet,
   teacherWorkConclusionDraftPut,
   teacherWorkConclusionPackagesPost,
+  teacherWorkConclusionWithdrawPost,
   teacherWorkConclusionExportGet,
   studentWorkConclusionExportGet,
 ] as const;

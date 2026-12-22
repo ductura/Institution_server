@@ -441,3 +441,77 @@ it("saves the draft at a revision only for the submission the teacher saw", asyn
   expect(((await outdated.json()) as { code: string }).code).toBe("conflict");
   expect((await put(draft, { ...input, expectedSubmissionId: "nije-uuid" })).status).toBe(422);
 });
+
+// ED-PREDANO-STUDENT-OSVRT-SRV: the withdrawal of the package the teacher was shown. The rules are
+// pgTAP's (db/main/tests/449-work-conclusion-withdrawal.sql); here the adapter alone.
+it("withdraws the package the teacher was shown and answers the state without one", async () => {
+  const { root, spy } = await fixture(async () => [
+    stateRow({ body: "Nacrt ostaje.", rev: "8", at: T1 }, null),
+  ]);
+  const url = `${root}/teacher/works/${DOCUMENT}/conclusion/withdraw`;
+  const answer = await post(url, { expectedPackageId: ID1 });
+  expect(answer.status).toBe(200);
+  expect(await answer.json()).toEqual({
+    draft: { text: "Nacrt ostaje.", rev: 8, updatedAt: "2026-12-13T08:00:00.000Z" },
+    published: null,
+  });
+  expect(acts(spy)).toEqual([
+    [
+      expect.stringContaining("collaboration.withdraw_work_conclusion($1, $2::uuid)"),
+      [DOCUMENT, ID1],
+    ],
+  ]);
+});
+
+it("refuses a withdrawal without a session, an id or this origin before the database", async () => {
+  const { root, spy } = await fixture(async () => {
+    throw new Error("the database is not reached");
+  });
+  const url = `${root}/teacher/works/${DOCUMENT}/conclusion/withdraw`;
+  const good = { expectedPackageId: ID1 };
+  for (const body of [
+    {},
+    { expectedPackageId: null },
+    { expectedPackageId: "x" },
+    { ...good, reason: "x" },
+  ])
+    expect((await post(url, body)).status, JSON.stringify(body)).toBe(422);
+  const anonymous = { origin: ORIGIN, "content-type": "application/json" };
+  expect((await post(url, good, anonymous)).status).toBe(401);
+  expect(
+    (await post(url, good, { ...HEADERS, origin: "https://drugo.example.invalid" })).status,
+  ).toBe(403);
+  expect((await post(url, good, { cookie: COOKIE, origin: ORIGIN })).status).toBe(415);
+  expect((await post(url, { ...good, pad: "x".repeat(2000) })).status).toBe(413);
+  expect((await post(`${root}/teacher/works/%20/conclusion/withdraw`, good)).status).toBe(404);
+  expect(spy).not.toHaveBeenCalled();
+});
+
+it("maps the refusals of a withdrawal, and an answer that still has a package is 503", async () => {
+  const kept: Pkg = { id: ID1, version: 1, body: "Osvrt.", at: T2, sha: sha("Osvrt.") };
+  const cases: [Query, number][] = [
+    ...(
+      [
+        ["ZD401", 401],
+        ["ZD403", 404],
+        ["ZD409", 409],
+        ["ZD422", 422],
+        ["XX000", 503],
+      ] as const
+    ).map(([code, status]): [Query, number] => [
+      async () => {
+        throw refusal(code);
+      },
+      status,
+    ]),
+    [async () => [stateRow(null, kept)], 503],
+    [async () => [], 503],
+  ];
+  for (const [query, status] of cases) {
+    const { root } = await fixture(query);
+    const url = `${root}/teacher/works/${DOCUMENT}/conclusion/withdraw`;
+    expect((await post(url, { expectedPackageId: ID1 })).status).toBe(status);
+    await running?.close();
+    running = undefined;
+  }
+});

@@ -249,6 +249,31 @@ export const RubricChangeNotificationsPage = closed({
   notifications: Type.Array(RubricChangeNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
   nextBefore: Type.Union([NotificationId, Type.Null()]),
 });
+// ED-PREDANO-STUDENT-OSVRT-SRV (Ductus#2077): the student owner of a work is told that a teacher
+// published or withdrew its closing review. Not in notifications.list.get nor in
+// NOTIFICATION_KINDS(_ALL) (a wider enum breaks clients): their own list. Identifiers only: never
+// the text of the review, the teacher or a reason; the review is read with
+// student.work-conclusion.get.
+//   work_conclusion_published  a review was published (a correction is one more notice)
+//   work_conclusion_withdrawn  the review was withdrawn; the notices of what it withdrew are left out
+const WorkConclusionNotification = closed({
+  id: NotificationId,
+  kind: Type.Union([
+    Type.Literal("work_conclusion_published"),
+    Type.Literal("work_conclusion_withdrawn"),
+  ]),
+  /** The assignment of the work; it carries no access to it. */
+  targetId: NotificationId,
+  /** The caller's own work. */
+  documentId: DocumentId,
+  createdAt: Instant,
+  readAt: Type.Union([Instant, Type.Null()]),
+  ...NotificationState,
+});
+export const WorkConclusionNotificationsPage = closed({
+  notifications: Type.Array(WorkConclusionNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
+  nextBefore: Type.Union([NotificationId, Type.Null()]),
+});
 // NF-A-OBAVIJEST-SRV (Ductus#2071): an administrator's announcement to the whole institution or to
 // part of it. Text only (no attachment), at most INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT an institution
 // in 24 hours; the audience is computed from membership, never from a list of addresses. The kind
@@ -515,6 +540,26 @@ export const notificationsRubricChangesGet = defineRoute({
       status: 200,
       description: "one page of notifications",
       body: RubricChangeNotificationsPage,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [unauthorized, notFound, error(422, "invalid_input"), unavailable],
+});
+
+export const notificationsWorkConclusionsGet = defineRoute({
+  id: "notifications.work-conclusions.list.get",
+  method: "GET",
+  path: "/api/v1/notifications/work-conclusions",
+  inventory: "app/api/notifications/work-conclusions/route.ts",
+  access: "signed_in",
+  summary:
+    "The signed-in student's notifications that a teacher published (work_conclusion_published) or withdrew (work_conclusion_withdrawn) the closing review of an own work, newest first: each with the assignment and the work; never the text of the review, the teacher or a reason (read the review with student.work-conclusion.get). One for each publication and each withdrawal. Once a review is withdrawn, the notices of its publication and its corrections are left out and the notice of the withdrawal stands in their place, so none leads to a review that is gone; a review published afterwards has its own notice. Only the student owner of the work is told, and only while they are its student. Start without a cursor; pass nextBefore as before to continue (a cursor that is not the caller's own of these kinds returns 404, a malformed one 422). Mark one read with notifications.read.post. notifications.list.get leaves these out.",
+  request: { query: closed({ before: Type.Optional(NotificationId) }) },
+  responses: [
+    {
+      status: 200,
+      description: "one page of notifications",
+      body: WorkConclusionNotificationsPage,
       headers: ["cache-control"],
     },
   ],
@@ -843,6 +888,7 @@ export const notificationsRoutes = [
   notificationsRetentionWarningsGet,
   notificationsDeadlineRequestsGet,
   notificationsRubricChangesGet,
+  notificationsWorkConclusionsGet,
   notificationsInstitutionAnnouncementsGet,
   institutionAnnouncementPost,
   notificationsDigestGet,

@@ -1007,3 +1007,62 @@ it("leaves rubric_changed out of the inbox", async () => {
   const body = (await (await get()).json()) as { notifications: unknown[] };
   expect(body.notifications).toEqual([]);
 });
+
+// ED-PREDANO-STUDENT-OSVRT-SRV: the closing review of an own work was published or withdrawn.
+const conclusionRow = (i: number) => ({
+  id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+  kind: i % 2 === 0 ? "work_conclusion_published" : "work_conclusion_withdrawn",
+  targetId: ASSIGNMENT,
+  documentId: "izmisljeni-rad-0001",
+  createdAt: AT,
+  readAt: null,
+  archivedAt: null,
+  snoozedUntil: null,
+});
+const conclusionDbRow = (i: number) => {
+  const { archivedAt, snoozedUntil, createdAt, ...row } = conclusionRow(i);
+  expect([archivedAt, snoozedUntil]).toEqual([null, null]);
+  return { ...row, createdAt: new Date(createdAt) };
+};
+
+it("lists the closing-review notifications, a page of 50 with a cursor", async () => {
+  const rows = Array.from({ length: 51 }, (_, i) => conclusionDbRow(i));
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const response = await get(`/work-conclusions?before=${ID}`);
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({
+    notifications: Array.from({ length: 50 }, (_, i) => conclusionRow(i)),
+    nextBefore: rows[49]?.id,
+  });
+  expect(String(query.mock.calls[0]?.[0])).toContain(
+    "institution.list_work_conclusion_notifications($1)",
+  );
+  expect(query.mock.calls[0]?.[1]).toEqual([ID]);
+});
+
+it("answers the closing-review list like the inbox: session, query, cursor and outage", async () => {
+  expect((await fetch(url("/work-conclusions"))).status).toBe(401);
+  for (const suffix of ["?before=", "?before=wrong", `?before=${ID}&userId=${ID}`])
+    expect((await get(`/work-conclusions${suffix}`)).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+  query.mockRejectedValueOnce(Object.assign(new Error(), { code: "ZD403" }));
+  expect((await get(`/work-conclusions?before=${ID}`)).status).toBe(404);
+  query.mockRejectedValueOnce(new Error("down"));
+  expect((await get("/work-conclusions")).status).toBe(503);
+  // A row outside the contract (the text of the review leaking in) never goes out.
+  query.mockResolvedValueOnce({ rows: [{ ...conclusionDbRow(0), text: "Osvrt." }], rowCount: 1 });
+  expect((await get("/work-conclusions")).status).toBe(503);
+});
+
+it("leaves the closing-review kinds out of the inbox", async () => {
+  const rows = [0, 1].map((i) => ({
+    id: conclusionRow(i).id,
+    targetId: ID,
+    kind: conclusionRow(i).kind,
+    createdAt: new Date(AT),
+    readAt: null,
+  }));
+  query.mockResolvedValueOnce({ rows, rowCount: 2 });
+  const body = (await (await get()).json()) as { notifications: unknown[] };
+  expect(body.notifications).toEqual([]);
+});

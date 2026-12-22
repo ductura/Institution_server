@@ -132,6 +132,7 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["notifications.returned-for-revision.list.get", "none"],
   ["notifications.rubric-changes.list.get", "none"],
   ["notifications.snooze.post", "none"],
+  ["notifications.work-conclusions.list.get", "none"],
   ["ops.action-log.get", "none"],
   ["ops.aps-sign-in.get", "none"],
   ["ops.backups.get", "none"],

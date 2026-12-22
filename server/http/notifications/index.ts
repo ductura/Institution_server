@@ -17,6 +17,7 @@ import {
   notificationsDigestGet,
   DeadlineRequestNotificationsPage,
   RubricChangeNotificationsPage,
+  WorkConclusionNotificationsPage,
   AssessmentObjectionNotificationsPage,
   notificationsAssessmentObjectionsGet,
   notificationsRoutes,
@@ -51,6 +52,9 @@ const DEADLINE_REQUESTS = notificationsRoutes.find(
 )!;
 const RUBRIC_CHANGES = notificationsRoutes.find(
   (route) => route.id === "notifications.rubric-changes.list.get",
+)!;
+const WORK_CONCLUSIONS = notificationsRoutes.find(
+  (route) => route.id === "notifications.work-conclusions.list.get",
 )!;
 // NF-A-OBAVIJEST-SRV: the administrator's announcements have their own list; the post is served by
 // ../institution-announcements.
@@ -97,6 +101,9 @@ const OWN_LIST_KINDS = new Set([
   "notification_digest",
   // RUBRIKA-STATISTIKA-SRV: rubric_changed has one too (RUBRIC_CHANGES).
   "rubric_changed",
+  // ED-PREDANO-STUDENT-OSVRT-SRV: the closing review's two kinds have one too (WORK_CONCLUSIONS).
+  "work_conclusion_published",
+  "work_conclusion_withdrawn",
 ]);
 const MIN_REMINDER_SECONDS = 300;
 const BODY_TIMEOUT_MS = 5_000;
@@ -375,6 +382,31 @@ export function createNotificationsRoutesFor(
           return sendJson(response, 200, body);
         } catch (error) {
           return databaseFailure(response, error, RUBRIC_CHANGES.id);
+        }
+      },
+    },
+    {
+      contract: WORK_CONCLUSIONS,
+      async handle(request, response) {
+        const token = liveSessionTokenFromCookie(request.headers.cookie);
+        if (token === undefined) return sendProblem(response, 401, "unauthorized");
+        const query = new URLSearchParams((request.url ?? "").split("?").slice(1).join("?"));
+        const before = query.get("before");
+        if (
+          query.size > Number(before !== null) ||
+          (before !== null && !Value.Check(NotificationId, before))
+        )
+          return sendProblem(response, 422, "invalid_input");
+        try {
+          const rows = await notifications.listWorkConclusions(token, before);
+          const page = rows.slice(0, NOTIFICATIONS_PAGE_SIZE);
+          const nextBefore = rows.length > page.length ? page.at(-1)?.id : null;
+          const body = { notifications: page, nextBefore };
+          if (!Value.Check(WorkConclusionNotificationsPage, body))
+            throw new Error("work conclusion inbox response outside its contract");
+          return sendJson(response, 200, body);
+        } catch (error) {
+          return databaseFailure(response, error, WORK_CONCLUSIONS.id);
         }
       },
     },

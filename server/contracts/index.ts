@@ -1009,6 +1009,7 @@ export {
   RetentionWarningNotificationsPage,
   DeadlineRequestNotificationsPage,
   RubricChangeNotificationsPage,
+  WorkConclusionNotificationsPage,
   InstitutionAnnouncementNotificationsPage,
   InstitutionAnnouncementInput,
   InstitutionAnnouncementSent,

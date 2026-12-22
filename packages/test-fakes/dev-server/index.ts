@@ -177,6 +177,7 @@ import { SUBMISSIONS_BULK_HANDLERS } from "./submissions-bulk-routes.ts";
 import { DICTATION_HANDLERS } from "./dictation-routes.ts";
 import { VOICE_COMMENT_HANDLERS } from "./voice-comment-routes.ts";
 import type { Handlers } from "./server.ts";
+import { WORK_CONCLUSION_NOTIFICATION_HANDLERS } from "./work-conclusion-notification-routes.ts";
 import { WORK_CONCLUSION_HANDLERS } from "./work-conclusion-routes.ts";
 import { WORK_DELETION_HANDLERS } from "./work-deletion-routes.ts";
 
@@ -337,6 +338,7 @@ export const DEV_HANDLERS: Handlers = {
   ...RETENTION_WARNING_HANDLERS,
   ...DEADLINE_REQUEST_NOTIFICATION_HANDLERS,
   ...RUBRIC_CHANGE_NOTIFICATION_HANDLERS,
+  ...WORK_CONCLUSION_NOTIFICATION_HANDLERS,
   ...INSTITUTION_ANNOUNCEMENT_HANDLERS,
   ...NOTIFICATION_DIGEST_HANDLERS,
   ...EVIDENCE_LOG_HANDLERS,

@@ -58,6 +58,7 @@ import { seedAssessmentObjection } from "./assessment-objection-routes.ts";
 import { seedSubstitution } from "./mentor-substitution-routes.ts";
 import { silentWav } from "./dictation-routes.ts";
 import { seedVoiceComment } from "./voice-comment-routes.ts";
+import { seedConclusionPackage } from "./work-conclusion-routes.ts";
 import { seedAssessmentPublication } from "./work-rubric-routes.ts";
 import { contractProblems, evidenceSegment, send, signIn, type Sent } from "./testing.ts";
 
@@ -122,6 +123,7 @@ const GRADES_PREVIEW = {
   },
 } as const satisfies Step;
 const ADDIN_RECORD = randomUUID();
+const CONCLUSION_PACKAGE = randomUUID();
 const ADDIN_TOKEN = newLink();
 const OPENED_COURSE = "00000000-0000-4000-8000-000000281001";
 const PAIR = example("addin.pair.post", "paired-word");
@@ -4758,6 +4760,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "notifications.rubric-changes.list.get": {
     request: { path: "/api/v1/notifications/rubric-changes", as: "student" },
   },
+  // ED-PREDANO-STUDENT-OSVRT-SRV: likewise empty in the fake.
+  "notifications.work-conclusions.list.get": {
+    request: { path: "/api/v1/notifications/work-conclusions", as: "student" },
+  },
   // NF-A-OBAVIJEST-SRV: the administrator tells every student; the student reads it.
   "notifications.institution-announcements.post": {
     request: {
@@ -5891,6 +5897,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "POST",
       headers: ORIGIN,
       body: { rev: 1 },
+    },
+  },
+  // ED-PREDANO-STUDENT-OSVRT-SRV: a teacher withdraws the package they were shown.
+  "teacher.work-conclusion-withdraw.post": {
+    prepare: (state) => seedConclusionPackage(state, IDS.document, CONCLUSION_PACKAGE),
+    request: {
+      path: `/api/v1/teacher/works/${IDS.document}/conclusion/withdraw`,
+      as: "nastavnik",
+      method: "POST",
+      headers: ORIGIN,
+      body: { expectedPackageId: CONCLUSION_PACKAGE },
     },
   },
   "teacher.work-conclusion-export.get": {
@@ -7540,6 +7557,35 @@ it("binds a publication and a decision on a milestone to what the teacher saw", 
   expect((await put(drafts, { expectedSubmissionIds: [PORTABLE_SUBMISSION] })).status).toBe(200);
   expect((await put(pack, bound)).status).toBe(200);
   expect((await put(review, bound)).status).toBe(200);
+});
+
+it("withdraws the closing review shown and continues its versions with the next one", async () => {
+  const state = createState();
+  const pack = SCENARIOS["teacher.work-conclusion-packages.post"];
+  for (const step of pack.before ?? []) expect((await run(state, step)).status).toBe(200);
+  const first = await run(state, pack.request);
+  const read = SCENARIOS["student.work-conclusion.get"].request;
+  expect((await run(state, read)).status).toBe(200);
+  const withdraw = (id: string) =>
+    run(state, {
+      ...SCENARIOS["teacher.work-conclusion-withdraw.post"].request,
+      body: { expectedPackageId: id },
+    });
+  const { id } = (first.json as { package: { id: string } }).package;
+  expect((await withdraw(randomUUID())).status).toBe(409);
+  const gone = await withdraw(id);
+  expect(gone.json).toMatchObject({
+    draft: { text: "Osvrt recenzenta.", rev: 2 },
+    published: null,
+  });
+  expect((await withdraw(id)).json).toEqual(gone.json);
+  expect((await run(state, read)).status).toBe(404);
+  // A late repeat of the publication never brings the review back.
+  expect((await run(state, pack.request)).status).toBe(409);
+  const again = await run(state, { ...pack.request, body: { rev: 2 } });
+  expect(again.json).toMatchObject({ package: { version: 2, text: "Osvrt recenzenta." } });
+  expect((await withdraw(id)).status).toBe(409);
+  expect((await run(state, read)).status).toBe(200);
 });
 
 /** Each route that carries the submission shown, with the route that carries none. */

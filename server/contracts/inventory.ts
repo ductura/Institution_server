@@ -2297,6 +2297,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7876680164 (RUBRIKA-STATISTIKA-SRV)",
   },
+  "app/api/notifications/work-conclusions/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7967028426",
+  },
   // SRV-TEMPO-PISANJA-RUTA (Ductus#2071): the caller's writing pace on an assignment; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/writing-pace/route.ts": {
     methods: ["GET"],
@@ -2979,6 +2983,10 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/works/[documentId]/conclusion/publish/submission/route.ts": {
     methods: ["POST"],
     source: "server/contracts/routes/work-conclusion.ts",
+  },
+  "app/api/teacher/works/[documentId]/conclusion/withdraw/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7967028426",
   },
   "app/api/works/[documentId]/conclusion/route.ts": {
     methods: ["GET"],

@@ -23,3 +23,12 @@ Dopuna prijedloga LAB-EDITOR (Ductus#2071 c.7667436658). Nove rute stoje uz čet
 - `POST .../conclusion/packages` prima i neobavezni `expectedSubmissionId`, a `POST .../conclusion/publish/submission` točno `{expectedSubmissionId}`. Objava vrijedi samo za predaju koju je nastavnik vidio (`null`: vidio je rad bez predaje); druga predaja ili nijedna daje 409 i ništa se ne upisuje. Tko nije nastavnik rada dobiva isti 404, kakav god id poslao.
 - Druga je ruta nova jer postojeća objava nema tijelo ni 400, 415 i 422, a novi odgovori na staroj ruti bili bi lomljiva promjena.
 - `PUT .../conclusion/submission` (`teacher.work-conclusion-for-submission.put`) sprema nacrt samo za viđenu predaju: tijelo `{text, expectedSubmissionId}`, polje je obavezno, `null` znači rad bez predaje. `PUT .../conclusion/draft` prima isto polje kao neobavezno. Razlika daje 409 i nacrt ostaje kakav je bio.
+
+## Povlačenje objavljenog osvrta (ED-PREDANO-STUDENT-OSVRT-SRV)
+
+- `POST .../conclusion/withdraw` prima točno `{expectedPackageId}`, id paketa koji je nastavnik vidio (`published.id` iz `GET .../conclusion/draft`), i vraća `{draft, published: null}`. Povući može svaki nastavnik rada, neovisno o tome tko je objavio; svi drugi dobivaju isti 404.
+- Nakon toga student dobiva isti 404 kao prije prve objave, i na osvrtu i na izvozu, a nastavnici čitaju `published: null`. Nacrti zadržavaju tekst. Nova objava, i s istim tekstom, novi je paket sa sljedećom verzijom.
+- Isto povlačenje ponovno vraća isto stanje i ne dodaje ništa. Ništa objavljeno, novija objava i nepoznat id daju 409 i ništa se ne upisuje.
+- Nacrt koji je bio objavljen kao paket dobiva novu reviziju (u odgovoru), pa zakašnjelo ponavljanje te objave daje 409 i ne vraća povučeni osvrt.
+- Osvrt se može povući i kad je predaja u međuvremenu povučena ili vraćena, jer ga student i dalje čita.
+- Studentu ide obavijest o svakoj objavi i svakom povlačenju (`GET /api/v1/notifications/work-conclusions`), bez teksta osvrta i bez razloga.

@@ -271,6 +271,7 @@ SELECT bag_eq(
             ('collaboration.save_work_conclusion_draft_rev(text,text,bigint)'),
             ('collaboration.publish_work_conclusion_package(text,bigint)'),
             ('collaboration.student_work_conclusion_package(text)'),
+            ('collaboration.withdraw_work_conclusion(text,uuid)'),
             ('collaboration.create_marked_revision_plan(text,bigint,jsonb)'),
             ('collaboration.list_revision_plan_marks(text)'),
             ('collaboration.list_revision_plan_reviews(text)'),

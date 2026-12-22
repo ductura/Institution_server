@@ -7,6 +7,8 @@
 // a publication is an immutable package (id, version, SHA-256 of the text) and the
 // same revision again answers the same package; the export gives only the
 // published fields of the latest package.
+// ED-PREDANO-STUDENT-OSVRT-SRV: a teacher withdraws the package they were shown; nothing is
+// published after it, the versions go on, and a draft published before it takes a new revision.
 import { createHash, randomUUID } from "node:crypto";
 
 import type { Operations } from "../../contracts/index.ts";
@@ -32,6 +34,8 @@ type Conclusion = {
   /** The packages of each work, oldest first; the last one is the publication shown. */
   readonly packages: Map<string, Package[]>;
   readonly publishedAs: Published;
+  /** The works whose latest package is withdrawn. */
+  readonly withdrawn: Set<string>;
   nextRev: number;
 };
 const CONCLUSIONS = new WeakMap<State, Conclusion>();
@@ -40,14 +44,20 @@ const EXPORT_FORMAT = "ductura.work-conclusion.v1" as const;
 function storeOf(state: State): Conclusion {
   let store = CONCLUSIONS.get(state);
   if (store === undefined) {
-    store = { drafts: new Map(), packages: new Map(), publishedAs: new Map(), nextRev: 1 };
+    store = {
+      drafts: new Map(),
+      packages: new Map(),
+      publishedAs: new Map(),
+      withdrawn: new Set(),
+      nextRev: 1,
+    };
     CONCLUSIONS.set(state, store);
   }
   return store;
 }
 
 const latestOf = (store: Conclusion, documentId: string): Package | null =>
-  store.packages.get(documentId)?.at(-1) ?? null;
+  store.withdrawn.has(documentId) ? null : (store.packages.get(documentId)?.at(-1) ?? null);
 
 function viewOf(store: Conclusion, accountId: string, documentId: string) {
   const draft = store.drafts.get(`${accountId}:${documentId}`);
@@ -79,19 +89,20 @@ function setDraft(store: Conclusion, key: string, text: string, now: Date): void
   store.drafts.set(key, { text, rev: store.nextRev++, updatedAt: now.toISOString() });
 }
 
-/** Appends a package of the text, unless it is the latest one already; answers the package. */
+/** Appends a package of the text, unless it is the published one already; answers the package. */
 function publishText(
   store: Conclusion,
   documentId: string,
   text: string,
   from: string | null,
   now: Date,
+  id: string = randomUUID(),
 ): Package {
   const list = store.packages.get(documentId) ?? [];
-  const latest = list.at(-1);
+  const latest = latestOf(store, documentId);
   if (latest?.text === text) return latest;
   const made: Package = {
-    id: randomUUID(),
+    id,
     version: list.length + 1,
     text,
     publishedAt: now.toISOString(),
@@ -99,7 +110,13 @@ function publishText(
     from,
   };
   store.packages.set(documentId, [...list, made]);
+  store.withdrawn.delete(documentId);
   return made;
+}
+
+/** A published review whose package has a known id, for a scenario that has to name it. */
+export function seedConclusionPackage(state: State, documentId: string, id: string): void {
+  publishText(storeOf(state), documentId, "Osvrt recenzenta.", null, new Date(), id);
 }
 
 function exportOf(documentId: string, p: Package) {
@@ -235,6 +252,23 @@ export const WORK_CONCLUSION_HANDLERS: Handlers = {
       status: 200,
       body: { draft: { ...draft }, published: packageBody(latest), package: packageBody(made) },
     };
+  },
+  "teacher.work-conclusion-withdraw.post": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    const store = storeOf(state);
+    const last = store.packages.get(params.documentId)?.at(-1);
+    if (last?.id !== body.expectedPackageId.toLowerCase()) return { error: "conflict" };
+    if (!store.withdrawn.has(params.documentId)) {
+      store.withdrawn.add(params.documentId);
+      for (const [key, draft] of store.drafts) {
+        const published = store.publishedAs.get(key);
+        if (!key.endsWith(`:${params.documentId}`) || published?.rev !== draft.rev) continue;
+        store.publishedAs.delete(key);
+        store.drafts.set(key, { ...draft, rev: store.nextRev++ });
+      }
+    }
+    return { status: 200, body: stateOf(store, account.id, params.documentId) };
   },
   "teacher.work-conclusion-export.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

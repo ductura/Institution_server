@@ -20,3 +20,5 @@ Obavijesti o novoj poruci u razgovoru (PORUKE-SRV): `GET /api/v1/notifications/c
 `GET /api/v1/notifications/institution-announcements` (NF-A-OBAVIJEST-SRV): obavijesti vrste `institution_announcement`, svakom računu publike kojoj je administrator ustanove poslao obavijest, s naslovom i tekstom. Šalje se na `../institution-announcements`. Opći popis ih izostavlja.
 
 `GET /api/v1/notifications/digest` (POST-SRV-SAZETAK): sažeci obavijesti vrste `notification_digest`, najviše jedan u razdoblju koje je račun izabrao u osobnim postavkama (`notifications.digest` dnevno ili tjedno, od sata `notifications.digest_hour` u svojoj vremenskoj zoni). Sažetak nosi samo broj nepročitanih obavijesti po skupini, nikad tekst; prazan sažetak ne nastaje. Samo u aplikaciji, bez e-pošte. Opći popis ih izostavlja.
+
+`GET /api/v1/notifications/work-conclusions` (ED-PREDANO-STUDENT-OSVRT-SRV): obavijesti vrsta `work_conclusion_published` i `work_conclusion_withdrawn` studentu vlasniku rada, po jedna za svaku objavu i svako povlačenje završnog osvrta, bez teksta osvrta, nastavnika i razloga. Obavijest o objavi koja je u međuvremenu povučena izostaje. Opći popis ih izostavlja.

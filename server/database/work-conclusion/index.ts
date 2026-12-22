@@ -91,6 +91,15 @@ export type WorkConclusions = {
     rev: number,
     expectedSubmissionId?: string | null,
   ): Answer<{ readonly publication: WorkConclusionPublication }>;
+  /**
+   * ED-PREDANO-STUDENT-OSVRT-SRV: withdraws the package expectedPackageId, only while it is the one
+   * the student reads; the state after it has no published package.
+   */
+  withdraw(
+    token: string,
+    documentId: string,
+    expectedPackageId: string,
+  ): Answer<{ readonly state: TeacherWorkConclusionState }>;
   /** SRV-PREDANO-6: the owner's latest package; null before the first publication. */
   packageForStudent(
     token: string,
@@ -112,6 +121,7 @@ const SQL = {
   saveDraftAt: `SELECT ${STATE} FROM collaboration.save_work_conclusion_draft_rev($1, $2, $3)`,
   publishPackage: `SELECT ${STATE}, ${MADE} FROM collaboration.publish_work_conclusion_package($1, $2)`,
   publishPackageForSubmission: `SELECT ${STATE}, ${MADE} FROM collaboration.publish_work_conclusion_package_for_submission($1, $2::uuid, $3)`,
+  withdraw: `SELECT ${STATE} FROM collaboration.withdraw_work_conclusion($1, $2::uuid)`,
   packageForStudent: `SELECT ${PACKAGE} FROM collaboration.student_work_conclusion_package($1)`,
 } as const;
 
@@ -257,6 +267,13 @@ export function createWorkConclusions(withActor: WithActor): WorkConclusions {
         // A publication always answers the draft it published, the latest package and its own.
         if (draft === null || published === null || made === null) throw new Malformed();
         return { status: "ok" as const, publication: { draft, published, package: made } };
+      }),
+    withdraw: (token, documentId, expectedPackageId) =>
+      run(token, async (tx) => {
+        const answer = await state(SQL.withdraw, [documentId, expectedPackageId])(tx);
+        // A withdrawal always leaves the work without a published package.
+        if (answer.state.published !== null) throw new Malformed();
+        return answer;
       }),
     packageForStudent: (token, documentId) =>
       run(token, async (tx) => {
