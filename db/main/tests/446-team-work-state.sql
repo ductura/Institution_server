@@ -58,6 +58,10 @@ BEGIN
   ELSIF act = 'record' THEN
     answer := pg_temp.ask(who, format('SELECT outcome FROM app.record_submission(%L, pg_temp.h(''d''))',
       (SELECT q.id FROM evidence.submission_request q WHERE q.document_id = 'doc-a')));
+  ELSIF act = 'end' THEN
+    UPDATE institution.course_member SET member_to = now()
+     WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id(who) AND member_to IS NULL;
+    answer := CASE WHEN FOUND THEN 'ok' END;
   ELSIF act = 'return' THEN
     INSERT INTO evidence.submission_return
       (submission_id, institution_id, principal_id, assignment_id, document_id, returned_by, comment)
@@ -185,6 +189,9 @@ FROM (VALUES
    'ana found 1 found/f | dora found 0 found/t | nina found 0 found/t'),
   ('teams off after the holder left',
    'ana create, dora join ana, ana start, ana write, ana request, ana record, vesna return, ana leave, vesna off',
+   'ana not_found ZD403 not_found | dora found 0 found/t | nina found 0 found/t'),
+  ('teams off after the holder''s enrolment ended',
+   'ana create, dora join ana, ana start, ana write, ana request, ana record, vesna off, ana end',
    'ana not_found ZD403 not_found | dora found 0 found/t | nina found 0 found/t')
 ) AS c (name, steps, expected);
 
