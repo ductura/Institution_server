@@ -1761,6 +1761,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2051:issuecomment-7048423523",
   },
+  // DIKTAT-GOVOR-SRV (Ductus#2077): dictation into a work, recognised on our own servers; Ductus has no such route.
+  "app/api/works/[documentId]/dictation/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7930777982",
+  },
   // GLASOVNI-KOMENTAR-SRV (Ductus#2074, N-04): a teacher's spoken comment on a paragraph of a work; Ductus has no such route.
   "app/api/works/[documentId]/voice-comments/route.ts": {
     methods: ["GET", "POST"],

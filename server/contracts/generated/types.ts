@@ -4978,6 +4978,13 @@ export type Operations = {
     success: { status: 200; body: { "revision": number; "rounds": ({ "round": number; "state": "open" | "concluded" | "stopped"; "steps": ({ "step": number; "kind": "open" | "reply" | "follow_up" | "counter" | "conclude" | "stop"; "text": string | null; "anchor": { "nodeId": string; "quote": string; "prefix": string; "suffix": string; "startHint": number; "endHint": number } | null; "feedback": string | null; "own": boolean })[] })[] }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
+  "work.dictation.post": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "audioBase64": string };
+    success: { status: 200; body: { "text": string }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "not_accepting" | "too_many_attempts" | "unavailable";
+  };
   "work.direct-edit.get": {
     params: { "documentId": string };
     query: undefined;

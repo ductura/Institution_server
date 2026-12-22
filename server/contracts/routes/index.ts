@@ -111,6 +111,20 @@ export { submissionPackageRoutes } from "./submission-package.ts";
 export { teacherSubmissionsBulkRoutes } from "./teacher-submissions-bulk.ts";
 export { workVersionGet } from "./time-machine.ts";
 export { workMessagesRoutes } from "./work-messages.ts";
+// DIKTAT-GOVOR-SRV: dictation into a work, recognised on our own servers.
+export {
+  DICTATION_AT_ONCE,
+  DICTATION_MAX_BODY_BYTES,
+  DICTATION_MAX_BYTES,
+  DICTATION_MAX_MS,
+  DICTATION_MAX_TEXT,
+  DICTATION_MIN_BYTES,
+  DICTATION_MIN_MS,
+  DICTATION_PER_MINUTE,
+  DICTATION_SAMPLE_RATE,
+  DICTATION_WAV_HEADER_BYTES,
+  workDictationPost,
+} from "./dictation.ts";
 // GLASOVNI-KOMENTAR-SRV: a teacher's spoken comment on a paragraph of a work.
 export {
   VOICE_COMMENT_MAX_BASE64,

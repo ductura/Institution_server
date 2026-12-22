@@ -561,6 +561,7 @@ describe("route inventory", () => {
       "work.version.get: app/api/works/[documentId]/versions/[revision]/route.ts is not in the inventory",
       "work.messages.get: app/api/works/[documentId]/messages/route.ts is not in the inventory",
       "work.messages.post: app/api/works/[documentId]/messages/route.ts is not in the inventory",
+      "work.dictation.post: app/api/works/[documentId]/dictation/route.ts is not in the inventory",
       "work.voice-comments.get: app/api/works/[documentId]/voice-comments/route.ts is not in the inventory",
       "work.voice-comments.post: app/api/works/[documentId]/voice-comments/route.ts is not in the inventory",
       "work.voice-comment-audio.get: app/api/works/[documentId]/voice-comments/[voiceCommentId]/audio/route.ts is not in the inventory",
