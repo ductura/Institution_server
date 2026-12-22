@@ -262,6 +262,7 @@ const ANSWER_THE_LABEL = [
   "teacher.submission-notes.get",
   "teacher.text-notes.get",
   "teacher.two-mentors.get",
+  "teacher.work-citation-style.get",
   "teacher.work-conclusion-draft.get",
   "teacher.work-conclusion.get",
   "teacher.work-grade.get",
@@ -269,6 +270,48 @@ const ANSWER_THE_LABEL = [
   "teacher.work-rubric.get",
   "teacher.work.get",
   "teacher.working-criteria.get",
+  "work.agreements.get",
+  "work.assistant-match.get",
+  "work.autotyper-flag.get",
+  "work.changes-since-review-structured.get",
+  "work.changes-since-review.get",
+  "work.comment-drafts.get",
+  "work.consultation-records.get",
+  "work.consultation-slot-details.get",
+  "work.consultation-slots.get",
+  "work.consultation-tasks.get",
+  "work.defence.get",
+  "work.direct-edit.get",
+  "work.event-disputes.get",
+  "work.event-explanations.get",
+  "work.imports.get",
+  "work.input-rhythm-setting.get",
+  "work.input-rhythm.get",
+  "work.interview.get",
+  "work.messages.get",
+  "work.milestone-plan.get",
+  "work.milestone-states.get",
+  "work.milestone-versions.get",
+  "work.milestones.get",
+  "work.origin-composition-second.get",
+  "work.origin-composition.get",
+  "work.origin-segments.get",
+  "work.origin-thresholds-second.get",
+  "work.origin-thresholds.get",
+  "work.prep.get",
+  "work.reading-notes.get",
+  "work.report-exclusions.get",
+  "work.review-flags.get",
+  "work.revision-due.get",
+  "work.revision-plan-marks.get",
+  "work.revision-plans.get",
+  "work.seen-by-student.get",
+  "work.studio-assessments.get",
+  "work.studio-exchange.get",
+  "work.submission-acceptance.get",
+  "work.teacher-notes.get",
+  "work.versions.get",
+  "work.voice-comments.get",
 ];
 
 let withReal: Seen[];
@@ -361,13 +404,18 @@ describe("the ids in the answers of the real server", () => {
         return { id, status, answer };
       });
     expect(answers(withReal)).toEqual(answers(withUnknown));
-    // The work's language has always refused a work out of reach with 403; the others say 404.
-    expect(
-      idsOf(withReal.filter(({ id, status }) => SWITCHED_READS.includes(id) && status !== 404)),
-    ).toEqual(["institution.work-work-language.get"]);
-    expect(withReal.find(({ id }) => id === "institution.work-work-language.get")?.status).toBe(
-      403,
-    );
+    // These have always refused a work out of reach with 403; the others say 404.
+    const refused = withReal
+      .filter(({ id, status }) => SWITCHED_READS.includes(id) && status !== 404)
+      .map(({ id, status }) => [id, status]);
+    expect(Object.fromEntries(refused)).toEqual({
+      "institution.work-work-language.get": 403,
+      "live.document.get": 403,
+      "work.consultation-slot-details.get": 403,
+      "work.consultation-slots.get": 403,
+      "work.interview-pdf.get": 403,
+      "work.interview.get": 403,
+    });
   });
 
   it("a switched route answers the label of one work with the labels", () => {

@@ -12,6 +12,7 @@ import {
   startServer,
   type Running,
 } from "../../http/index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
 const INSTITUTION = "00000000-0000-4000-8000-000000000001";
@@ -50,7 +51,11 @@ beforeAll(async () => {
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
     routes: [
-      createProcessSummaryDetailsRouteFor({ withActor }, { payloads: { readImmutable } }, {}),
+      createProcessSummaryDetailsRouteFor(
+        { withActor: withRefs(withRefs(withActor)) },
+        { payloads: { readImmutable } },
+        {},
+      ),
     ],
   });
 });

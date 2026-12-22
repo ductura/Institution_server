@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 import { createOriginCompositionRoutesFor } from "./index.ts";
 
@@ -68,7 +69,7 @@ async function start(): Promise<string> {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: createOriginCompositionRoutesFor({ withActor }),
+    routes: createOriginCompositionRoutesFor({ withActor: withRefs(withRefs(withActor)) }),
   });
   return `http://127.0.0.1:${running.port}/api/v1`;
 }

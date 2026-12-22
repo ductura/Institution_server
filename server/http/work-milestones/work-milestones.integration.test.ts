@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 import { createWorkMilestonesRoutesFor } from "./index.ts";
 
@@ -38,7 +39,7 @@ async function serve(answer: object[] | Error) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createWorkMilestonesRoutesFor({ withActor }),
+    routes: createWorkMilestonesRoutesFor({ withActor: withRefs(withRefs(withActor)) }),
   });
   const url = `http://127.0.0.1:${running.port}/api/v1/works/doc%3Aa/milestones`;
   const patch = (body: object, origin = ORIGIN) =>

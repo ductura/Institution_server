@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createStudioExchangeRoutesFor } from "./index.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
@@ -49,7 +50,7 @@ async function fixture(query: Query) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createStudioExchangeRoutesFor({ withActor }),
+    routes: createStudioExchangeRoutesFor({ withActor: withRefs(withRefs(withActor)) }),
   });
   const url = `http://127.0.0.1:${running.port}/api/v1/works/${encodeURIComponent(WORK)}/studio-exchange/`;
   return { url, operation };
