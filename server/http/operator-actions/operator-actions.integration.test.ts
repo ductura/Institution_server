@@ -129,7 +129,9 @@ it("the operator reads every row, newest first (200)", async () => {
     truncated: false,
   });
   // The limit asks one more than the page, to tell more exist.
-  expect(called("app.operator_action_log(").map((s) => s.values)).toEqual([[null, 1001]]);
+  expect(called("app.operator_action_log(").map((s) => s.values)).toEqual([
+    [null, 1001, [...OPERATOR_ACTIONS]],
+  ]);
 });
 
 it("the operator reads one institution's rows (200)", async () => {
@@ -137,7 +139,9 @@ it("the operator reads one institution's rows (200)", async () => {
   const response = await get(`${OPS}?institutionId=${FAK_A}`);
   expect(response.status).toBe(200);
   expect((await bodyOf(response)).entries).toEqual([{ ...row(), at: AT.toISOString() }]);
-  expect(called("app.operator_action_log(").map((s) => s.values)).toEqual([[FAK_A, 1001]]);
+  expect(called("app.operator_action_log(").map((s) => s.values)).toEqual([
+    [FAK_A, 1001, [...OPERATOR_ACTIONS]],
+  ]);
 });
 
 it("a row of another institution in a filtered read is a fault, never shown (503)", async () => {
@@ -165,7 +169,9 @@ it("the administrator reads its own institution's rows (200)", async () => {
     entries: [{ ...row(), at: AT.toISOString() }],
     truncated: false,
   });
-  expect(called("app.institution_operator_action_log(").map((s) => s.values)).toEqual([[1001]]);
+  expect(called("app.institution_operator_action_log(").map((s) => s.values)).toEqual([
+    [1001, [...OPERATOR_ACTIONS]],
+  ]);
 });
 
 it("the administrator never gets a row without an institution, or of two (503)", async () => {

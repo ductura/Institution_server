@@ -4,10 +4,12 @@
 // collaboration; the RPCs decide who may (a teacher of the work, and only the author reads the
 // rows). The answer is a closed status, never a database message or SQLSTATE: ZD401 is
 // unauthenticated, ZD403 not_found (one answer for "not yours", "not there", "no relation" and
-// "no such criterion in the latest rubric version", C-23), ZD422 invalid, anything else
-// unavailable. A row of an unexpected shape is unavailable too. Nothing here reads or writes the
-// work, and no number is computed from an aid.
+// "no such criterion in the latest rubric version", C-23), ZD409 conflict (another submission
+// than the shown one, ARH-C1), ZD422 invalid, anything else unavailable. A row of an unexpected
+// shape is unavailable too. Nothing here reads or writes the work, and no number is computed from
+// an aid.
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { holdShownSubmission } from "../shown-submission/index.ts";
 
 export type WorkRubricAidExample = {
   readonly kind: "good" | "problem";
@@ -23,7 +25,7 @@ export type WorkRubricAidEntry = {
 };
 
 export type WorkRubricAidRefusal = {
-  readonly status: "unauthenticated" | "not_found" | "invalid" | "unavailable";
+  readonly status: "unauthenticated" | "not_found" | "conflict" | "invalid" | "unavailable";
 };
 
 export type WorkRubricAidStore = {
@@ -46,6 +48,8 @@ export type WorkRubricAidStore = {
     change:
       | { readonly kind: "passages"; readonly list: readonly string[] }
       | { readonly kind: "examples"; readonly list: readonly WorkRubricAidExample[] },
+    /** ARH-C1: the submission the teacher was shown (null: none), if given. */
+    expectedSubmissionId?: string | null,
   ): Promise<{ readonly status: "saved"; readonly aid: WorkRubricAidEntry } | WorkRubricAidRefusal>;
 };
 
@@ -73,6 +77,7 @@ function refusal(thrown: unknown): WorkRubricAidRefusal {
   const code = codeOf(thrown);
   if (code === "ZD401") return { status: "unauthenticated" };
   if (code === "ZD403") return { status: "not_found" };
+  if (code === "ZD409") return { status: "conflict" };
   if (code === "ZD422") return { status: "invalid" };
   return { status: "unavailable" };
 }
@@ -135,8 +140,9 @@ export function createWorkRubricAid(withActor: WithActor): WorkRubricAidStore {
           criteria: rows.map((row) => row.entry),
         };
       }),
-    save: (token, documentId, criterionId, change) =>
+    save: (token, documentId, criterionId, change, expectedSubmissionId) =>
       run(token, async (tx) => {
+        await holdShownSubmission(tx, documentId, expectedSubmissionId);
         const rows = await rowsOf(tx, SQL.save, [
           documentId,
           criterionId,

@@ -160,6 +160,24 @@ it("gives 409 to a person writing a key the institution locked, and only there",
       expect((await lock("C", "sound.enabled", null, false)).status).toBe(200);
       expect((await patch("D", "sound.enabled", true)).status).toBe(200);
       expect(await shown("D", "sound.enabled")).toBe("true personal");
+
+      // ARH-SRV-10: messages.allow_from locked on the default of before O7. A person of fak-a
+      // sees the value that holds, a person of fak-b the default; the lock still answers 409.
+      expect(await shown("D", "messages.allow_from")).toBe("courses_and_mentors default");
+      await db.query(
+        `INSERT INTO settings.value (level, institution_id, key, value, bound)
+         VALUES ('institution', pg_temp.id('fak_a'), 'messages.allow_from', '"institution"',
+                 '{"locked": true}')`,
+      );
+      expect(await shown("D", "messages.allow_from")).toBe("institution institution");
+      expect(await shown("A", "messages.allow_from")).toBe("institution institution");
+      expect(await shown("J", "messages.allow_from")).toBe("courses_and_mentors default");
+      expect((await patch("D", "messages.allow_from", "staff")).status).toBe(409);
+      // Removing it brings the default back, and an own value is shown again.
+      expect((await lock("C", "messages.allow_from", null, false)).status).toBe(200);
+      expect(await shown("D", "messages.allow_from")).toBe("courses_and_mentors default");
+      expect((await patch("D", "messages.allow_from", "staff")).status).toBe(200);
+      expect(await shown("D", "messages.allow_from")).toBe("staff personal");
     } finally {
       await server.close();
     }
