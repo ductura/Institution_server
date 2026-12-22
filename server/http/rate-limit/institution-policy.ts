@@ -189,7 +189,7 @@ const LOGIN_STARTS = new WeakMap<IncomingMessage, (state: string, startedAt: num
 
 const hashOf = (value: string): string => createHash("sha256").update(value).digest("base64url");
 
-function pathOf(url: string | undefined): string {
+export function pathOf(url: string | undefined): string {
   const target = typeof url === "string" ? url : "";
   const query = target.indexOf("?");
   return query < 0 ? target : target.slice(0, query);

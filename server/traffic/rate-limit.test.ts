@@ -349,3 +349,47 @@ describe("createRateLimiter", () => {
     ]);
   });
 });
+
+describe("limits that change while the server runs (ARH-S5g)", () => {
+  const withDefault = (perIp: number): RateLimits => ({
+    ...DEFAULT_RATE_LIMITS,
+    default: { perIp, perAccount: 300 },
+  });
+
+  it("applies a new limit to an address already counted", async () => {
+    let limits = withDefault(3);
+    const limiter = createRateLimiter({
+      limits: () => limits,
+      sessionTokenOf: testToken,
+      now: () => 0,
+    });
+    const message = await request();
+    expect(limiter.check(message).allowed).toBe(true);
+    limits = withDefault(1);
+    expect(limiter.check(message).allowed).toBe(true);
+    expect(limiter.check(message).allowed).toBe(false);
+  });
+
+  it("keeps the last valid limits after an invalid answer or a throw", async () => {
+    let source = (): RateLimits => withDefault(2);
+    const limiter = createRateLimiter({
+      limits: () => source(),
+      sessionTokenOf: testToken,
+      now: () => 0,
+    });
+    const message = await request();
+    expect(limiter.check(message).allowed).toBe(true);
+    source = () => withDefault(0);
+    expect(limiter.check(message).allowed).toBe(true);
+    source = () => {
+      throw new Error("synthetic");
+    };
+    expect(limiter.check(message).allowed).toBe(false);
+  });
+
+  it("refuses to start with limits outside their bounds", () => {
+    expect(() =>
+      createRateLimiter({ limits: () => withDefault(0), sessionTokenOf: testToken }),
+    ).toThrow();
+  });
+});
