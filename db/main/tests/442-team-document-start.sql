@@ -60,6 +60,10 @@ CREATE FUNCTION pg_temp.bound(p_student text) RETURNS text LANGUAGE sql AS $$
                      JOIN identity.person_name n ON n.user_id = t.holder_id
                     WHERE t.team_id = pg_temp.team_of(p_student)), '-')
 $$;
+-- Whether the caller's team still has to start its document, as ductus_app reads it.
+CREATE FUNCTION pg_temp.waits(p_actor text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, $q$ SELECT app.team_document_not_started({z1})::text $q$)
+$$;
 CREATE FUNCTION pg_temp.sig() RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
   SELECT jsonb_build_object('algorithm', 'Ed25519', 'keyId', 'key-a', 'keyVersion', '1',
     'signatureEncoding', 'raw', 'signatureBase64Url', repeat('A', 85) || 'A')
@@ -84,6 +88,17 @@ CREATE FUNCTION pg_temp.write_own() RETURNS text LANGUAGE sql AS $$
     FROM evidence.package k WHERE k.document_id = pg_temp.own('boris')
 $$;
 
+-- 0. The question behind the work state: only about the caller, only for the session.
+SELECT is((SELECT string_agg(r.rolname, ' ' ORDER BY r.rolname) FROM pg_catalog.pg_roles r
+                      WHERE r.rolname IN ('ductus_app', 'ductus_auth', 'ductus_worker', 'ductus_identity', 'ductus_migrator')
+                        AND has_function_privilege(r.oid, 'app.team_document_not_started(uuid)', 'EXECUTE')), 'ductus_app', 'only the session role asks it');
+SELECT is((SELECT concat_ws(' ', pg_get_userbyid(p.proowner), p.prosecdef, p.provolatile, p.proconfig::text,
+                            has_function_privilege('public', p.oid, 'EXECUTE'))
+             FROM pg_catalog.pg_proc p WHERE p.oid = 'app.team_document_not_started(uuid)'::regprocedure),
+  'ductus_evidence t s {"search_path=\"\""} f', 'its owner, rights, volatility and search path; nothing for PUBLIC');
+SELECT is(pg_temp.waits(a.who), 'false', format('%s, without a team, waits for no document', a.who))
+FROM (VALUES ('ana'), ('dora'), ('boris'), ('nina'), ('vesna'), ('marko'), ('iva'), ('tomo'), ('lea'), ('petra'), ('anon')) AS a (who);
+
 -- 1. A work never submitted: opening binds nothing, starting binds it.
 SELECT is(pg_temp.open('boris', false), 'not_started', 'Boris, alone, has no work before he starts one');
 SELECT matches(pg_temp.open('boris', true), '^opened ', 'alone, he starts his own work');
@@ -94,12 +109,16 @@ SELECT is(pg_temp.code('nina', format($$ SELECT 1 FROM app.team_action({z1}, 'jo
 SELECT is(pg_temp.open('boris', false), 'not_started', 'in the team, opening answers that nothing is started');
 SELECT is(pg_temp.open('boris', NULL), 'not_started', 'a missing start is no start');
 SELECT is(pg_temp.bound('boris'), '-', 'and the team has no document');
+SELECT is(pg_temp.waits(a.who), a.answer, format('waits for the document: %s %s', a.who, a.answer))
+FROM (VALUES ('boris', 'true'), ('nina', 'true'), ('ana', 'false'), ('dora', 'false'), ('vesna', 'false'), ('marko', 'false'),
+             ('iva', 'false'), ('tomo', 'false'), ('lea', 'false'), ('petra', 'false'), ('anon', 'false')) AS a (who, answer);
 SELECT is(pg_temp.write_own(), 'ZD403: a member writes only into the team''s document',
   'nor could Boris write into that work before the start');
 SELECT is(pg_temp.open('nina', false), 'not_started', 'Nina opens nothing of it');
 SELECT is(pg_temp.open('boris', true), 'opened ' || pg_temp.own('boris'), 'Boris starts the team''s document with his work');
 SELECT is(pg_temp.bound('boris'), pg_temp.own('boris') || ' Boris', 'now it is the team''s, held by Boris');
 SELECT is(pg_temp.write_own(), 'reserved', 'and he writes into it');
+SELECT is(pg_temp.waits(a.who), 'false', format('%s waits for it no more', a.who)) FROM (VALUES ('boris'), ('nina')) AS a (who);
 SELECT is(pg_temp.open(a.who, a.start), 'opened ' || pg_temp.own('boris'), format('%s opens it (start %s)', a.who, a.start))
 FROM (VALUES ('nina', false), ('nina', true), ('boris', false)) AS a (who, start);
 SELECT is(pg_temp.own('nina'), NULL, 'Nina has no work of her own');
@@ -119,6 +138,7 @@ BEGIN
   RETURN NEXT is(pg_temp.open('ana', false), 'not_started', p_state || ': opening binds nothing');
   RETURN NEXT is(pg_temp.open('ana', true), 'not_accepting', p_state || ': nor does a start with that work');
   RETURN NEXT is(pg_temp.bound('ana'), '-', p_state || ': the team has no document');
+  RETURN NEXT is(pg_temp.waits('ana') || ' ' || pg_temp.waits('dora'), 'true true', p_state || ': both wait for it');
   RETURN NEXT is(pg_temp.own('ana'), 'doc-a', p_state || ': Ana has that one work and no other');
   RETURN NEXT is(pg_temp.open('dora', false), 'not_started', p_state || ': Dora opens nothing');
   RETURN NEXT is(pg_temp.reach('dora'), '0|0|unauthorized|-', p_state || ': Dora reads, requests and lists nothing of it');

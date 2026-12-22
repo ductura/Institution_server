@@ -7,6 +7,9 @@
 --   start true, own work with a request not_accepting, nothing is bound
 -- A team that has its document, and a student without a team, read as before.
 -- The shape of the answer, signature, owner and grants stay.
+-- app.team_document_not_started(assignment) is new: whether the caller's team
+-- still has to start its document. The readers of the caller's work state ask
+-- it, so a state says the same as an opening without a start.
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA app TO ductus_evidence;
 SET LOCAL ROLE ductus_evidence;
@@ -188,6 +191,22 @@ BEGIN
   END IF;
 END
 $function$;
+
+-- Only of the caller, from the session; false without a session, without a
+-- team that shares a document, and once the team has its document.
+CREATE FUNCTION app.team_document_not_started(p_assignment_id uuid) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+      FROM (SELECT a.institution_id, app.shared_document_team_of(p_assignment_id, a.user_id) AS team_id
+              FROM app.current_actor() a) c
+     WHERE c.team_id IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM evidence.team_document t
+                        WHERE t.team_id = c.team_id AND t.institution_id = c.institution_id))
+$$;
+REVOKE ALL ON FUNCTION app.team_document_not_started(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.team_document_not_started(uuid) TO ductus_app;
 
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
