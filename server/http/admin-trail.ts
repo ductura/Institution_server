@@ -133,6 +133,30 @@ export const OPERATOR_EXEMPT: ReadonlyMap<string, string> = new Map([
   ["ops.incident-updates.post", "audit.ops_journal holds it, in the action's transaction"],
 ]);
 
+/**
+ * ARH-S9d: every route an administrator shares with teachers, mentors or the
+ * support engineer → the action the administrators' log (app.admin_action_log)
+ * names for it. The route cannot tell who acted, so the database does: it
+ * records or reads the action only when it confirmed the administrator's part
+ * (db/main/tests/429-shared-admin-actions.sql). Which functions let an
+ * administrator in is guarded there too, over the database's catalogue.
+ */
+export const SHARED_ADMIN_RECORDED: ReadonlyMap<string, readonly string[]> = new Map([
+  ["institution.course-groups.post", ["course_group_created"]],
+  ["institution.course-group-teachers.post", ["course_group_teacher_assigned"]],
+  ["mentorship.substitution-end.post", ["mentor_substitution_ended"]],
+  ["work.thesis-stage.put", ["thesis_stage_changed"]],
+  ["work.thesis-form.put", ["thesis_form_changed"]],
+  ["support.problem-report-status.post", ["problem_report_status_changed"]],
+  ["settings.values.put", ["institution_setting_changed", "course_setting_changed"]],
+  ["support.network-tool-runs.post", ["tool_repair_completed"]],
+]);
+
+/** ARH-S9d: the shared routes the administrators' log does not hold, each with why. */
+export const SHARED_ADMIN_EXEMPT: ReadonlyMap<string, string> = new Map([
+  ["institution.legal-addendum-decision.post", "the route writes its own admin.action record"],
+]);
+
 const KNOWN: ReadonlySet<string> = new Set(ROUTES.map((route) => route.id));
 for (const id of ADMIN_TRAIL_ACTIONS.keys()) {
   if (!KNOWN.has(id)) throw new Error(`admin trail: no contract ${id}`);
@@ -143,6 +167,10 @@ for (const id of ADMIN_TRAIL_EXEMPT.keys()) {
 }
 for (const id of [...OPERATOR_RECORDED.keys(), ...OPERATOR_EXEMPT.keys()]) {
   if (!KNOWN.has(id)) throw new Error(`operator records: no contract ${id}`);
+}
+
+for (const id of [...SHARED_ADMIN_RECORDED.keys(), ...SHARED_ADMIN_EXEMPT.keys()]) {
+  if (!KNOWN.has(id)) throw new Error(`shared admin records: no contract ${id}`);
 }
 
 const succeeded = (status: number) => status >= 200 && status < 300;

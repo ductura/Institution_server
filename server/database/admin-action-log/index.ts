@@ -115,8 +115,9 @@ function entryOf(row: Record<string, unknown>): AdminActionRow | undefined {
 // the confirmed teacher imports (NF-A-UVOZ-NASTAVNIKA-SRV, migration 20261223550000) and for the
 // announcements to the institution with their number told (NF-A-OBAVIJEST-SRV, migration 20261223760000)
 // and for the offboardings of a person who leaves (PRISTUP-ODLAZAK-SRV, migration 20261224160000)
-// and for the end dates of roles given or taken away (PRISTUP-ROK-SRV, migration 20261224310000).
-const UNPUBLISHED = `action NOT IN ('roster_import_confirmed', 'tool_repair_completed', 'mentorship_transferred', 'teacher_import_confirmed', 'institution_announcement_sent', 'person_offboarded', 'role_expiry_set', 'role_expiry_cleared')`;
+// and for the end dates of roles given or taken away (PRISTUP-ROK-SRV, migration 20261224310000)
+// and for the actions on routes shared with teachers and mentors (ARH-S9d, migration 20261227270000).
+const UNPUBLISHED = `action NOT IN ('roster_import_confirmed', 'tool_repair_completed', 'mentorship_transferred', 'teacher_import_confirmed', 'institution_announcement_sent', 'person_offboarded', 'role_expiry_set', 'role_expiry_cleared', 'thesis_stage_changed', 'thesis_form_changed', 'problem_report_status_changed', 'institution_setting_changed', 'course_group_created', 'course_group_teacher_assigned', 'mentor_substitution_ended', 'course_setting_changed')`;
 const COLUMNS = `occurred_at AS "at", actor_role AS "actorRole", action, subject_role AS "subjectRole", outcome,
        actor_name AS "actorName"`;
 const SQL = `SELECT ${COLUMNS}
