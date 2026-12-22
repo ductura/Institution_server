@@ -1061,7 +1061,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['workLanguages'].length >= 1 &&
       ((array: unknown[]) => { for(const value of array) if(!(((((value === 'hr')) || ((value === 'en')))))) { return false }; return true; })(value['workLanguages']) &&
       (((value['defaultWorkLanguage'] === 'hr')) || ((value['defaultWorkLanguage'] === 'en'))) &&
-      Object.getOwnPropertyNames(value).length === 4
+      (value['disabledTextChecks'] !== undefined ? (Array.isArray(value['disabledTextChecks']) && value['disabledTextChecks'].length <= 3 && ((array: unknown[]) => { for(const value of array) if(!(((((value === 'lang')) || ((value === 'numcons')) || ((value === 'cite')))))) { return false }; return true; })(value['disabledTextChecks'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['expectedVersion', 'citationStyle', 'workLanguages', 'defaultWorkLanguage', 'disabledTextChecks'].includes(key))
     )
   }),
   "institution.config.get:query": (function check(value: Record<string, unknown>): boolean {
