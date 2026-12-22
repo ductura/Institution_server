@@ -184,14 +184,11 @@ describe("the teacher's switch", () => {
     expect(calls).toEqual([["read", TOKEN, ID]]);
   });
 
-  it("with a form, true makes it required and is set as before", async () => {
+  it("with a form, true goes only through the teacher's set, which records the change", async () => {
     reply = async () => ({ status: "read", required: true, changedAt: null });
     const base = await start(true);
     expect((await put(base, ID, '{"required":true}')).status).toBe(200);
-    expect(calls).toEqual([
-      ["requireForForm", TOKEN, ID],
-      ["set", TOKEN, ID, true],
-    ]);
+    expect(calls).toEqual([["set", TOKEN, ID, true]]);
   });
 
   it("without a form, false is set as before", async () => {

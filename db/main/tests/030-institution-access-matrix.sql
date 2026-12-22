@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11342);
+SELECT plan(11350);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -4527,6 +4527,14 @@ FROM (VALUES
   ('vesna', 'none'), ('marko', 'ZD403'), ('iva', 'ZD403'), ('ana', 'ZD403'), ('dora', 'ZD403'),
   ('tomo', 'ZD403'), ('petra', 'ZD403'), ('anon', 'ZD401')
 ) AS c (actor, result);
+-- AI-IZJAVA-UVIJEK-SRV: the reflection has the readers of the answer.
+SELECT is(
+  substr(pg_temp.ask(c.actor, 'SELECT coalesce(app.teacher_declaration_reflection({z1}, {ana}), ''none'')'), 1, 5),
+  c.result, format('AI-IZJAVA-UVIJEK-SRV: %s reads the reflection of Ana in Z1: %s', c.actor, c.result))
+FROM (VALUES
+  ('vesna', 'none'), ('marko', 'ZD403'), ('iva', 'ZD403'), ('ana', 'ZD403'), ('dora', 'ZD403'),
+  ('tomo', 'ZD403'), ('petra', 'ZD403'), ('anon', 'ZD401')
+) AS c (actor, result);
 
 SELECT is(pg_temp.ask(c.actor, 'SELECT count(*) FROM institution.student_deadline_history({z1})'), c.result,
   format('SRV-1509: %s reads only the own history of Z1: %s', c.actor, c.result))
@@ -6006,8 +6014,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.student_proof_requests(uuid)'), ('app.student_questionnaire(uuid)'), ('app.student_withdrawal_terms(uuid)'),
   ('app.student_workspace()'), ('app.submit_questionnaire_response(uuid,jsonb)'),
   ('app.submit_work_milestone(text,uuid)'), ('app.teacher_assignment_names(uuid)'),
-  -- AI-IZJAVA-UVIJEK-SRV: every actor and case is in 413-declaration-always-reflection.sql.
-  ('app.require_declaration_for_form(uuid)'), ('app.teacher_declaration_reflection(uuid,uuid)'),
+  -- AI-IZJAVA-UVIJEK-SRV: every actor and case is in 413-declaration-always-reflection.sql;
+  -- the submission of a team's document in 355-team-submission.sql.
+  ('app.require_declaration_for_form(uuid)'),
   ('declaration.save_statement_reflected(uuid,jsonb,text,jsonb,text,text)'),
   ('declaration.submission_gate_for_form(text,bigint,boolean)'),
   ('app.teacher_create_team(uuid)'), ('app.teacher_declaration(uuid,uuid)'),

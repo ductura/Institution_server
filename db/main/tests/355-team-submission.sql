@@ -131,6 +131,25 @@ SELECT is(pg_temp.ask('ana', format(
 SELECT is(pg_temp.code('nina', $$ SELECT 1 FROM app.team_action({z1}, 'leave', NULL) $$), 'ok',
   'Nina leaves the team before anything is submitted');
 
+-- AI-IZJAVA-UVIJEK-SRV: with a published form the declaration is required also
+-- when a member who is not the holder submits; the switch starts off.
+CREATE FUNCTION pg_temp.form_gate(p_actor text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, $q$ SELECT declaration.submission_gate_for_form('doc-a', 1, true) $q$)
+$$;
+CREATE FUNCTION pg_temp.declaration_required() RETURNS boolean LANGUAGE sql AS $$
+  SELECT declaration_required FROM institution.assignment WHERE id = pg_temp.id('z1')
+$$;
+SAVEPOINT form_gate;
+SELECT is(pg_temp.declaration_required(), false, 'the switch of the assignment is off');
+SELECT is(pg_temp.form_gate('nina'), 'proceed', 'who left the team takes no step on its document');
+SELECT is(pg_temp.declaration_required(), false, 'and the switch stays off');
+SELECT is(pg_temp.code('dora', $$ SELECT declaration.submission_gate_for_form('doc-a', 1, true) $$), 'ok',
+  'Dora, not the holder, asks to submit the team''s document');
+SELECT is(pg_temp.declaration_required(), true, 'the declaration is now required');
+SELECT matches(pg_temp.request('dora'), '^ZD428', 'and her request without the holder''s declaration is refused');
+SELECT is((SELECT count(*) FROM evidence.submission_request), 0::bigint, 'nothing of it is written');
+ROLLBACK TO SAVEPOINT form_gate;
+
 -- Dora's own extension; the team's document keeps the team's deadline.
 INSERT INTO institution.deadline_extension (institution_id, assignment_id, student_id, previous_due_at, due_at,
                                             reason_id, created_by)

@@ -89,22 +89,27 @@ SET LOCAL ROLE ductus_evidence;
 
 -- declaration.submission_gate with the step of section 1 first when the web
 -- process says the caller's institution has a form. The assignment is the
--- one of the caller's own document, found as the gate finds it; a document
--- that is not the caller's takes no step and the gate answers as before.
+-- one of the document the caller submits: their own, or the shared document of
+-- their current team, which any member submits in the name of its holder
+-- (20261224040000). Any other document takes no step and the gate answers as
+-- before.
 CREATE FUNCTION declaration.submission_gate_for_form(p_document_id text, p_revision bigint, p_form boolean)
 RETURNS text
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
   v_actor record;
+  v_principal uuid;
   v_assignment uuid;
 BEGIN
   IF p_form THEN
     SELECT * INTO v_actor FROM app.current_actor();
+    v_principal := app.team_submission_principal_of_document(p_document_id, v_actor.user_id);
     SELECT pr.assignment_id INTO v_assignment
       FROM evidence.document d
       JOIN evidence.project pr ON pr.id = d.project_id AND pr.institution_id = d.institution_id
      WHERE d.id = p_document_id AND d.institution_id = v_actor.institution_id
-       AND d.principal_id = v_actor.user_id AND pr.principal_id = v_actor.user_id;
+       AND d.principal_id = v_principal AND pr.principal_id = v_principal
+       AND app.team_submission_acts_for(pr.assignment_id, d.principal_id, v_actor.user_id);
     IF v_assignment IS NOT NULL THEN
       PERFORM app.require_declaration_for_form(v_assignment);
     END IF;

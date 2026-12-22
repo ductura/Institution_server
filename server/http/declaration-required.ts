@@ -140,14 +140,11 @@ export function createDeclarationRequiredRoutes(
         if (assignmentId === null) return sendProblem(response, 404, "not_found");
         const { required } = json.value as { required: boolean };
         await guarded(response, SET.contract.id, async () => {
-          if (await formPublished(token)) {
-            if (!required) {
-              // The relation is checked first, so only the teacher learns the rule.
-              const read = await port.read(token, assignmentId);
-              if (read.status !== "read") return send(response, SET, read);
-              return sendProblem(response, 422, "invalid_input");
-            }
-            await port.requireForForm(token, assignmentId);
+          if (!required && (await formPublished(token))) {
+            // The relation is checked first, so only the teacher learns the rule.
+            const read = await port.read(token, assignmentId);
+            if (read.status !== "read") return send(response, SET, read);
+            return sendProblem(response, 422, "invalid_input");
           }
           send(response, SET, await port.set(token, assignmentId, required));
         });
