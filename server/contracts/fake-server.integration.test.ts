@@ -346,9 +346,11 @@ describe("fake server over HTTP", () => {
     // PASTE-IZVOR-SRV: evidence.commit-paste.post three, as evidence.commit-four.post.
     // The submission identity lookup adds five framing vectors.
     // ARH-D1: the three appointment POSTs five each.
+    // ARH-D2: student.work-trash.post, .work-restore.post, .work-deletion-request.post,
+    // institution.deletion-request-approve.post and .deletion-request-reject.post five each.
     // ARH-D3: institution.legal-addendum.post and institution.legal-addendum-decision.post five each.
     // ED-FAK-06-SRV: sources.lookup-url.post five, as the lookup.
-    expect(VECTORS.length - overHttp.length).toBe(1980);
+    expect(VECTORS.length - overHttp.length).toBe(2005);
     expect(
       VECTORS.filter(
         (v) =>

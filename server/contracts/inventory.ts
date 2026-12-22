@@ -2615,6 +2615,39 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052",
   },
+  // ARH-D2 (D-299): trash of drafts and deletion requests; Ductus has no such route.
+  "app/api/student/works/[documentId]/trash/route.ts": {
+    methods: ["POST"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/student/works/[documentId]/restore/route.ts": {
+    methods: ["POST"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/student/trash/route.ts": {
+    methods: ["GET"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/student/works/[documentId]/deletion-requests/route.ts": {
+    methods: ["POST"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/student/deletion-requests/route.ts": {
+    methods: ["GET"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/institution/deletion-requests/route.ts": {
+    methods: ["GET"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/institution/deletion-requests/[requestId]/approve/route.ts": {
+    methods: ["POST"],
+    source: "ductura/institution_server#1871",
+  },
+  "app/api/institution/deletion-requests/[requestId]/reject/route.ts": {
+    methods: ["POST"],
+    source: "ductura/institution_server#1871",
+  },
   // SRV-1308 (plan M10.5): the student data export through the registry office; Ductus has no such route.
   "app/api/institution/student-data-exports/route.ts": {
     methods: ["GET", "POST"],
