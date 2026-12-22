@@ -19,7 +19,8 @@ DECLARE
 BEGIN
   PERFORM 1 FROM institution.require_actor();
   SELECT * INTO v_scope FROM collaboration.import_owner_scope(p_document_id);
-  -- Orders a repeat after the request it repeats.
+  -- Orders a repeat after the request it repeats; the lock on the document is shared and does not.
+  PERFORM pg_advisory_xact_lock(hashtextextended('import_event:' || p_import_id, 0));
   PERFORM collaboration.lock_document_for_write(p_document_id);
   IF collaboration.work_takes_import(p_document_id, v_scope.assignment_id, v_scope.institution_id) THEN
     RETURN QUERY
