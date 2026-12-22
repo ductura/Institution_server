@@ -366,7 +366,10 @@ function keyedMarks() {
     const [, key, , id, level, note] = values ?? [];
     const replayed = taken.has(key);
     taken.add(key);
-    if (!replayed) stored = stored.map((r) => (r.id === id ? { ...r, level, note } : r));
+    if (!replayed)
+      stored = stored.map((r) =>
+        r.id === id ? { ...r, level: level as number | null, note: note as string | null } : r,
+      );
     return [{ replayed }];
   };
   const drop = (id: string) => (stored = stored.filter((r) => r.id !== id));

@@ -359,6 +359,29 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "collaboration.placed-comment.post:body": (() => {
+  const local0 = /^(?=[\s\S]*\S)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,2000}(?![\s\S])/;
+  const local1 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  const local2 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){1,500}(?![\s\S])/;
+  const local3 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/;
+  const local4 = /^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uD800-\uDFFF]){0,500}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+      const nestedPlace = (typeof value === 'object' && value !== null ? value['place'] : undefined) as Record<string, unknown>;
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['body'] === 'string') &&
+      local0.test(value['body']) &&
+      (typeof value['documentId'] === 'string') &&
+      local1.test(value['documentId']) &&
+      (value['kind'] !== undefined ? ((((value['kind'] === 'must')) || ((value['kind'] === 'sugg')) || ((value['kind'] === 'q')) || ((value['kind'] === 'praise')))) : true) &&
+      (((typeof value['place'] === 'object' && value['place'] !== null && !Array.isArray(value['place'])) && (nestedPlace['type'] === 'title') && (typeof nestedPlace['quote'] === 'string') && local2.test(nestedPlace['quote']) && Object.getOwnPropertyNames(value['place']).length === 2) || ((typeof value['place'] === 'object' && value['place'] !== null && !Array.isArray(value['place'])) && (nestedPlace['type'] === 'node') && (typeof nestedPlace['nodeId'] === 'string') && local3.test(nestedPlace['nodeId']) && (typeof nestedPlace['quote'] === 'string') && local4.test(nestedPlace['quote']) && Object.getOwnPropertyNames(value['place']).length === 3)) &&
+      (typeof value['revision'] === 'number' && Number.isInteger(value['revision'])) &&
+      value['revision'] <= 9007199254740991 &&
+      value['revision'] >= 1 &&
+      Object.getOwnPropertyNames(value).every(key => ['body', 'documentId', 'kind', 'place', 'revision'].includes(key))
+    )
+  }
+  })(),
   "collaboration.revision-requests.post:params": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

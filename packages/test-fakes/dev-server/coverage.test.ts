@@ -1900,6 +1900,20 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  // ED-OGL-18-MJESTO-SRV: the comment names revision 1, so the work has one first.
+  "collaboration.placed-comment.post": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: {
+      path: "/api/v1/placed-comments",
+      as: "nastavnik",
+      body: {
+        body: "Komentar na cijeli odlomak.",
+        documentId: IDS.document,
+        place: { type: "node", nodeId: COMMENT_PLACE.nodeId, quote: "Prvi odlomak." },
+        revision: 1,
+      },
+    },
+  },
   "collaboration.revision-requests.post": {
     before: [createRequest],
     request: {
