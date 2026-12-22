@@ -6349,7 +6349,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.anonymous_grading_state(uuid)'), ('collaboration.set_anonymous_grading(uuid,boolean)'),
   ('collaboration.reveal_anonymous_grading(uuid)'), ('collaboration.anonymous_grading_hides(uuid)'),
   -- ARH-S8c: every role, relation, state and input cell is in 428-anonymous-grading-label.sql.
-  ('collaboration.anonymous_grading_shown_ids(uuid,uuid[])'), ('collaboration.anonymous_grading_student(uuid,uuid)');
+  ('collaboration.anonymous_grading_shown_ids(uuid,uuid[])'), ('collaboration.anonymous_grading_student(uuid,uuid)'),
+  -- ARH-S8c: every role, relation, state and input cell is in 431-anonymous-work-label.sql.
+  ('collaboration.anonymous_work_shown_ids(uuid,text[])'), ('collaboration.anonymous_work_of_label(uuid)');
 -- What the application may execute and this file has not called; public is
 -- pgTAP's schema and holds no function of the migrations.
 CREATE TEMP VIEW rpc_without_row AS

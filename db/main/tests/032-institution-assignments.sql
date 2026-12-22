@@ -467,6 +467,7 @@ ALTER TABLE collaboration.revision_plan_review DISABLE TRIGGER revision_plan_rev
 -- The trail of anonymous grading (ANON-OCJENJIVANJE-SRV) references the assignment; it is append only.
 ALTER TABLE collaboration.anonymous_grading_event DISABLE TRIGGER anonymous_grading_event_no_truncate;
 ALTER TABLE collaboration.anonymous_grading_key DISABLE TRIGGER anonymous_grading_key_no_truncate;
+ALTER TABLE collaboration.anonymous_work_label DISABLE TRIGGER anonymous_work_label_no_truncate;
 -- The record of rubric changes (RUBRIKA-STATISTIKA-SRV) is reached by the same cascade; it is append only.
 ALTER TABLE institution.assignment_rubric_change DISABLE TRIGGER assignment_rubric_change_no_truncate;
 SELECT is(
