@@ -85,6 +85,7 @@ export function createReturnForRevision(withActor: WithActor): ReturnForRevision
   };
 }
 
+export { createAccountOf } from "./account.ts";
 export {
   createReturnsForRevision,
   requireWorksOf,
