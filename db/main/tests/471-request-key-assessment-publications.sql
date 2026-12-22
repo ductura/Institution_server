@@ -126,6 +126,26 @@ SELECT is(pg_temp.publish('vesna', '{key2}', pg_temp.works('Viđeno A.', 'Viđen
   FROM unnest(ARRAY['NULL', 'ARRAY[{sd}, NULL]::uuid[]', 'ARRAY[{sa}, {sd}]::uuid[]']) s;
 SELECT is(pg_temp.stored(), 5::bigint, 'each work was published once more');
 
+-- The marks are published with the works but are not in the request.
+CREATE FUNCTION pg_temp.mark(p_level integer) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask('vesna', format(
+    $q$ SELECT level::text FROM collaboration.save_work_rubric_mark('doc-a', 'topic', %s::smallint, 'Privatno.') $q$, p_level))
+$$;
+SELECT is(pg_temp.mark(2), '2', 'Vesna marks one work');
+SELECT is(pg_temp.publish('vesna', '{key2}', pg_temp.works('Viđeno A.', 'Viđeno D.'), 'ARRAY[{sd}, {sa}]::uuid[]'),
+  'ZD409: conflict', 'another content: a mark set since the first request');
+SELECT is(pg_temp.publish('vesna', '{key4}', pg_temp.works('Oznaka A.', 'Oznaka D.')),
+  'doc-d Oznaka D. true, doc-a Oznaka A. true', 'a new key publishes the new mark');
+SELECT is(pg_temp.publish('vesna', '{key4}', pg_temp.works('Oznaka A.', 'Oznaka D.')),
+  'doc-d Oznaka D. false, doc-a Oznaka A. false', 'the same marks are a repeat');
+SELECT is(pg_temp.mark(1), '1', 'the mark changes');
+SELECT is(pg_temp.publish('vesna', '{key4}', pg_temp.works('Oznaka A.', 'Oznaka D.')), 'ZD409: conflict',
+  'another content: another level');
+SELECT is(pg_temp.mark(2), '2', 'the mark is as it was');
+SELECT is(pg_temp.publish('vesna', '{key4}', pg_temp.works('Oznaka A.', 'Oznaka D.')),
+  'doc-d Oznaka D. false, doc-a Oznaka A. false', 'and the request is the same again');
+SELECT is(pg_temp.stored(), 7::bigint, 'only the new key wrote');
+
 -- 6. Input.
 SELECT is(pg_temp.publish('vesna', 'NULL', pg_temp.works('Prvo A.', 'Prvo D.')), 'ZD422: invalid input', 'no key');
 SELECT is(pg_temp.publish('vesna', '{key3}', w), 'ZD422: invalid input', 'works: ' || w) FROM unnest(ARRAY['[]', '{}']) w;
@@ -134,7 +154,7 @@ SELECT is(pg_temp.publish('vesna', '{key3}', w), 'ZD422: invalid input', 'works:
 SELECT is(pg_temp.publish(a, k, pg_temp.works('Prvo A.', 'Prvo D.')), 'ZD403: forbidden', format('%s with %s', a, k))
   FROM unnest(ARRAY['ana', 'dora', 'marko', 'iva', 'boris', 'petra']) a, unnest(ARRAY['{key1}', '{key3}']) k;
 SELECT is(pg_temp.publish('anon', '{key1}', pg_temp.works('Prvo A.', 'Prvo D.')), 'ZD401: not authenticated', 'nobody signed in');
-SELECT is(pg_temp.keys(), 2::bigint, 'refused requests keep no key');
+SELECT is(pg_temp.keys(), 3::bigint, 'refused requests keep no key');
 UPDATE institution.course_member SET member_to = now()
  WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('vesna') AND member_to IS NULL;
 SELECT is(pg_temp.publish('vesna', '{key1}', pg_temp.works('Prvo A.', 'Prvo D.')), 'ZD403: forbidden',

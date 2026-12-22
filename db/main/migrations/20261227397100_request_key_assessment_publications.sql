@@ -6,7 +6,9 @@
 -- migration, collaboration.publish_assessment_drafts_with_key wraps the functions without the key,
 -- which stay as they are:
 --   the caller's relation to every work, on a repeat too, with the assignment and the relation held;
---   the key; a repeat answers the latest publication of each work, created false;
+--   the key; a repeat answers the latest publication of each work, created false. The caller's marks
+--   are published too but do not arrive in the request, so they are part of the content: a mark
+--   changed since the first request is another content, ZD409;
 --   the action itself, by the submissions shown when they are given, all works or none.
 -- NULL for p_expected_submission_ids compares nothing; an array has one entry for each work.
 SET LOCAL ROLE ductus_migrator;
@@ -48,7 +50,16 @@ BEGIN
   END LOOP;
   IF (SELECT t.replayed FROM institution.take_request_key(c_action, p_request_key, pg_catalog.jsonb_build_object(
         'assignment', p_assignment_id, 'rubricVersion', p_rubric_version, 'works', p_items,
-        'submissions', pg_catalog.to_jsonb(p_expected_submission_ids))) t) THEN
+        'submissions', pg_catalog.to_jsonb(p_expected_submission_ids),
+        -- The marks collaboration.publish_assessment_drafts reads, work by work.
+        'levels', (
+          SELECT pg_catalog.jsonb_agg((
+            SELECT pg_catalog.jsonb_object_agg(r.criterion_id, r.level)
+              FROM collaboration.work_rubric_level r
+             WHERE r.document_id = e.item ->> 'documentId' AND r.institution_id = v_actor.institution_id
+               AND r.author_id = v_actor.user_id AND r.rubric_version = p_rubric_version
+               AND r.level IS NOT NULL) ORDER BY e.ord)
+            FROM pg_catalog.jsonb_array_elements(p_items) WITH ORDINALITY AS e(item, ord)))) t) THEN
     -- What the student reads now, also when somebody corrected it since the first request.
     RETURN QUERY
       SELECT p.document_id, p.id, p.rubric_version, p.selected_levels, p.feedback, p.replaces_id,
