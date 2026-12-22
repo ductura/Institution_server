@@ -82,6 +82,8 @@ export type OpsIncidentOpenInput = {
   readonly state: string;
   readonly note: string;
   readonly publicMessage: string | null;
+  /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+  readonly requestKey?: string | undefined;
 };
 
 export type OpsIncidentUpdateInput = {
@@ -89,6 +91,8 @@ export type OpsIncidentUpdateInput = {
   readonly state: string;
   readonly note: string;
   readonly publicMessage: string | null;
+  /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+  readonly requestKey?: string | undefined;
 };
 
 export type OpsAcknowledgment = {
@@ -302,8 +306,13 @@ const INCIDENT_COLUMNS = `incident_id AS "incidentId", institution_id AS "instit
        resolved_at AS "resolvedAt"`;
 const OPEN_SQL = `SELECT ${INCIDENT_COLUMNS}, operator_id AS "operatorId"
   FROM app.operator_ops_incident_open($1, $2, $3, $4, $5)`;
+// With a request key a repeat answers with the incident as it is now and says so in `replayed`.
+const OPEN_WITH_KEY_SQL = `SELECT ${INCIDENT_COLUMNS}, operator_id AS "operatorId", replayed
+  FROM app.operator_ops_incident_open_with_key($1, $2, $3, $4, $5, $6)`;
 const UPDATE_SQL = `SELECT ${INCIDENT_COLUMNS}, operator_id AS "operatorId"
   FROM app.operator_ops_incident_update($1, $2, $3, $4)`;
+const UPDATE_WITH_KEY_SQL = `SELECT ${INCIDENT_COLUMNS}, operator_id AS "operatorId", replayed
+  FROM app.operator_ops_incident_update_with_key($1, $2, $3, $4, $5)`;
 const INCIDENTS_SQL = `SELECT ${INCIDENT_COLUMNS} FROM app.operator_ops_incidents($1)`;
 const JOURNAL_SQL = `SELECT entry_id AS "entryId", kind, alarm_id AS "alarmId", incident_id AS "incidentId",
        state, note, public_message AS "publicMessage", operator_id AS "operatorId", occurred_at AS at
@@ -340,6 +349,10 @@ function changeOf(rows: Rows): OpsIncidentChange | OpsBoardRefusal {
   if (incident === undefined || !isUuid(row.operatorId)) return { status: "unavailable" };
   return { status: "ok", incident, operatorId: row.operatorId };
 }
+
+/** The state a repeated request finds may be a later one; any other answer must have the asked one. */
+const inAskedState = (rows: Rows, state: string): boolean =>
+  rows[0]?.replayed === true || rows[0]?.state === state;
 
 export function createOpsAlarmBoard(withActor: WithActor): OpsAlarmBoard {
   async function query(
@@ -422,20 +435,30 @@ export function createOpsAlarmBoard(withActor: WithActor): OpsAlarmBoard {
       ) {
         return { status: "invalid" };
       }
-      const rows = await query(token, OPEN_SQL, [
+      const { requestKey } = input;
+      const content = [
         input.institutionId,
         input.alarmId,
         input.state,
         input.note,
         input.publicMessage,
-      ]);
-      if (isRefusal(rows)) return rows;
+      ];
+      const rows =
+        requestKey === undefined
+          ? await query(token, OPEN_SQL, content)
+          : await query(token, OPEN_WITH_KEY_SQL, [requestKey, ...content]);
+      if (isRefusal(rows)) {
+        // With a key ZD409 is only the key with other content; the route declares no 409.
+        return requestKey !== undefined && rows.status === "conflict"
+          ? { status: "invalid" }
+          : rows;
+      }
       const change = changeOf(rows);
       if (
         change.status === "ok" &&
         (change.incident.institutionId !== input.institutionId ||
           change.incident.alarmId !== input.alarmId ||
-          change.incident.state !== input.state)
+          !inAskedState(rows, input.state))
       ) {
         return { status: "unavailable" };
       }
@@ -451,17 +474,17 @@ export function createOpsAlarmBoard(withActor: WithActor): OpsAlarmBoard {
       ) {
         return { status: "invalid" };
       }
-      const rows = await query(token, UPDATE_SQL, [
-        input.incidentId,
-        input.state,
-        input.note,
-        input.publicMessage,
-      ]);
+      const { incidentId, requestKey } = input;
+      const content = [input.state, input.note, input.publicMessage];
+      const rows =
+        requestKey === undefined
+          ? await query(token, UPDATE_SQL, [incidentId, ...content])
+          : await query(token, UPDATE_WITH_KEY_SQL, [incidentId, requestKey, ...content]);
       if (isRefusal(rows)) return rows;
       const change = changeOf(rows);
       if (
         change.status === "ok" &&
-        (change.incident.incidentId !== input.incidentId || change.incident.state !== input.state)
+        (change.incident.incidentId !== incidentId || !inAskedState(rows, input.state))
       ) {
         return { status: "unavailable" };
       }

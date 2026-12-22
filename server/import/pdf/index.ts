@@ -20,12 +20,19 @@ export async function preparePdfImport(input: {
   documentId: string;
   fileName: string | null;
   limits: ImportReadLimitsV1;
+  importId?: string;
+  /** ARH-S9b: node ids that repeat for the same request (request-ids.ts); absent, random ones. */
+  idSeed?: string;
 }) {
   const rawSha256 = sha256(input.bytes);
   const rawByteLength = input.bytes.byteLength;
-  const read = await readPdfInWorker({ bytes: input.bytes, limits: input.limits });
+  const read = await readPdfInWorker({
+    bytes: input.bytes,
+    limits: input.limits,
+    ...(input.idSeed === undefined ? {} : { idSeed: input.idSeed }),
+  });
   if (!read.ok) return read;
-  const importId = randomUUID();
+  const importId = input.importId ?? randomUUID();
   const hashes = { rawSha256, rawByteLength, contentSha256: sha256(read.contentCanonical) };
   const manifestText = canonicalImportManifestV1({
     manifestSchema: IMPORT_MANIFEST_SCHEMA_V1,

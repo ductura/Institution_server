@@ -5,6 +5,7 @@ import { randomBytes } from "node:crypto";
 
 import type { Operations } from "../../contracts/index.ts";
 import { successBody } from "./contract.ts";
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { teachesCourse, type Account, type FakeProblemReport, type State } from "./state.ts";
 
@@ -78,19 +79,20 @@ type SentReport = {
   readonly route?: string | null;
   readonly browser?: { family: "chromium" | "firefox" | "safari" | "other"; major: number | null };
   readonly syncState?: FakeProblemReport["syncState"];
+  readonly requestKey?: string;
 };
 
-function submitReport({
-  state,
-  account,
-  body,
-  now,
-}: {
-  state: State;
-  account: Account | null;
-  body: SentReport;
-  now: Date;
-}) {
+type SentReportCall = {
+  readonly state: State;
+  readonly account: Account | null;
+  readonly body: SentReport;
+  readonly now: Date;
+};
+
+function submitReport(
+  action: "support.problem-report.post" | "support.problem-reports.post",
+  { state, account, body, now }: SentReportCall,
+) {
   if (account === null) return { error: "unauthorized" } as const;
   // SRV-ADMIN-1 (OA-7): only a course report names a course, one the fake holds.
   if (
@@ -99,6 +101,11 @@ function submitReport({
   ) {
     return { error: "invalid_input" } as const;
   }
+  // ARH-S9b: a repeat answers with the first reference, past the limit too; each route has its keys.
+  const { requestKey, ...content } = body;
+  const key = requestKeyOf(state, account.id, action, requestKey, [content]);
+  if (key.use === "other") return { error: "invalid_input" } as const;
+  if (key.use === "repeat") return { status: 201, body: { reference: key.outcomeId! } } as const;
   const sent = state.reports.get(account.id) ?? 0;
   if (sent >= MAX_REPORTS) return { error: "too_many_reports" } as const;
   state.reports.set(account.id, sent + 1);
@@ -119,6 +126,7 @@ function submitReport({
     statusChangedById: null,
     reporterId: account.id,
   });
+  key.remember(reference);
   return { status: 201, body: { reference } } as const;
 }
 
@@ -215,6 +223,6 @@ export const SETTINGS_HANDLERS: Handlers = {
     else state.settings.set(name, { value: body.value, bound, updatedAt: now.toISOString() });
     return { status: 200, body: { key: body.key, value: body.value, bound, changed } };
   },
-  "support.problem-report.post": submitReport,
-  "support.problem-reports.post": submitReport,
+  "support.problem-report.post": (call) => submitReport("support.problem-report.post", call),
+  "support.problem-reports.post": (call) => submitReport("support.problem-reports.post", call),
 };

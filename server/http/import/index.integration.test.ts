@@ -209,6 +209,59 @@ it("refuses text that is not standard Base64, another media type and bad JSON", 
   expect(query).not.toHaveBeenCalled();
 });
 
+it.each(["docx", "pdf"] as const)(
+  "ARH-S9b: the same request key prepares the same %s import again",
+  async (format) => {
+    const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+    const fileBase64 = format === "pdf" ? await pdf("text") : docx("Izmišljeni odlomak.");
+    query.mockImplementation((sql) =>
+      Promise.resolve(
+        rows([
+          String(sql).includes("import_gate")
+            ? { outcome: "allowed" }
+            : { outcome: "prepared", baseRevision: "4", preparedAt: AT },
+        ]),
+      ),
+    );
+    const send = async (requestKey?: string) => {
+      const response = await post(
+        base(),
+        JSON.stringify({ fileBase64, fileName: "Rad.docx", requestKey }),
+      );
+      expect(response.status).toBe(201);
+      return (await response.json()) as { importId: string };
+    };
+    const first = await send(KEY);
+    expect(await send(KEY.toLowerCase())).toEqual(first);
+    const [one, two] = query.mock.calls.filter(([sql]) => String(sql).includes("prepare_import"));
+    expect(one![0]).toContain("collaboration.prepare_import_once($1, $2, $3, $4, $5)");
+    // Id, manifest and hash: the database compares them with the stored row.
+    expect(two![1]!.slice(1)).toEqual(one![1]!.slice(1));
+    const other = await send("0f0f0f0f-0000-4000-8000-0000000000ac");
+    expect(other.importId).not.toBe(first.importId);
+    expect((await send()).importId).not.toBe(first.importId);
+    expect(query.mock.calls.at(-1)![0]).toContain("collaboration.prepare_import($1");
+  },
+  20_000,
+);
+
+it("ARH-S9b: another file under a used key is 422; a preview takes no key", async () => {
+  const requestKey = "0f0f0f0f-0000-4000-8000-0000000000ab";
+  const body = { fileBase64: docx("x"), fileName: null };
+  query
+    .mockResolvedValueOnce(rows([{ outcome: "allowed" }]))
+    .mockRejectedValueOnce(Object.assign(new Error("izmišljeno"), { code: "ZD409" }));
+  const refused = await post(base(), JSON.stringify({ ...body, requestKey }));
+  expect(refused.status).toBe(422);
+  expect(await refused.json()).toMatchObject({ error: "invalid_input" });
+  query.mockClear();
+  const malformed = await post(base(), JSON.stringify({ ...body, requestKey: "nije-uuid" }));
+  expect(malformed.status).toBe(422);
+  const preview = await post(`${base()}/preview`, JSON.stringify({ ...body, requestKey }));
+  expect(preview.status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+});
+
 const confirmUrl = (id = IMPORT_ID) => `${base()}/${id}/confirm`;
 const confirm = (body: Record<string, unknown>, id = IMPORT_ID) =>
   post(confirmUrl(id), JSON.stringify(body));

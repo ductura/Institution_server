@@ -9,6 +9,8 @@
 // After the commit, the announcement goes by e-mail to every address the address book has for the
 // accounts told. server/server.ts gives no address book (no address is stored, D-73), so nothing is
 // sent there; a failure of the e-mail never changes the answer, the announcement already stands.
+// With a request key the number sent is recorded, so a repeat sends nothing and answers the number of
+// the first call; while that number is not known, the answer says so (emailCountUnknown).
 // A log line carries the route and the error, never an id, an address or a text.
 import { Value } from "@sinclair/typebox/value";
 
@@ -47,14 +49,19 @@ const REFUSALS = new Map<string, readonly [number, string]>([
   ["invalid_input", [422, "invalid_input"]],
 ]);
 
-type Input =
+type Input = { requestKey?: string } & (
   | { audience: "teachers" | "students"; title: string; body: string }
   | { audience: "study_year"; studyYear: number; title: string; body: string }
-  | { audience: "course"; courseId: string; title: string; body: string };
+  | { audience: "course"; courseId: string; title: string; body: string }
+);
 
 /** The draft, built from named fields of a body the contract accepted. */
 function draftOf(input: Input): InstitutionAnnouncementDraft {
-  const text = { title: input.title, body: input.body };
+  const text = {
+    title: input.title,
+    body: input.body,
+    ...(input.requestKey === undefined ? {} : { requestKey: input.requestKey.toLowerCase() }),
+  };
   switch (input.audience) {
     case "study_year":
       return { audience: "study_year", studyYear: input.studyYear, ...text };
@@ -70,6 +77,8 @@ export type InstitutionAnnouncementRouteOptions = {
     token: string,
     draft: InstitutionAnnouncementDraft,
   ) => Promise<InstitutionAnnouncementPosted>;
+  /** Records the e-mails sent for an announcement with a request key, for a repeat's answer. */
+  readonly recordEmails: (token: string, requestKey: string, sent: number) => Promise<void>;
   readonly email: EmailService;
   /** Null: no address is known, so nothing is sent by e-mail. */
   readonly addressBook: AddressBook | null;
@@ -103,6 +112,30 @@ export function createInstitutionAnnouncementRoutes(
     }
   }
 
+  /** What the answer says of the e-mail: sent and recorded now, or for a repeat as recorded then. */
+  async function emailAnswer(
+    token: string,
+    posted: Extract<InstitutionAnnouncementPosted, { status: "sent" }>,
+    draft: InstitutionAnnouncementDraft,
+    requestId: string,
+  ) {
+    if (posted.repeated !== undefined) {
+      const known = posted.repeated.emailSentCount;
+      return known === null
+        ? { emailSentCount: 0, emailCountUnknown: true as const }
+        : { emailSentCount: known };
+    }
+    const emailSentCount = await emailed(posted.recipientIds, draft, requestId);
+    if (draft.requestKey !== undefined)
+      try {
+        await options.recordEmails(token, draft.requestKey, emailSentCount);
+      } catch (error) {
+        // The e-mail is out and this answer is right; only a repeat will not know the number.
+        reportServerError("route", error, requestId, id);
+      }
+    return { emailSentCount };
+  }
+
   return [
     {
       contract: institutionAnnouncementPost,
@@ -132,7 +165,7 @@ export function createInstitutionAnnouncementRoutes(
         const body = {
           announcementId: posted.announcementId,
           recipientCount: posted.recipientCount,
-          emailSentCount: await emailed(posted.recipientIds, draft, requestIdOf(response)),
+          ...(await emailAnswer(input.token, posted, draft, requestIdOf(response))),
           createdAt: posted.createdAt,
         };
         if (!Value.Check(ANSWER, body)) {
@@ -164,6 +197,8 @@ export function createInstitutionAnnouncementRoutesFor(
   const notifications = createNotifications(main.withActor);
   return createInstitutionAnnouncementRoutes({
     post: (token, draft) => notifications.postInstitutionAnnouncement(token, draft),
+    recordEmails: (token, requestKey, sent) =>
+      notifications.recordInstitutionAnnouncementEmails(token, requestKey, sent),
     email: createEmailServiceFromEnv(env),
     addressBook: null,
     recordActivity: (token) => recordActivity(token, main.withActor),

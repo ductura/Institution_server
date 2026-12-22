@@ -5,6 +5,7 @@
 // app.record_revision_point: one name per revision, the first one stays.
 import { blocksOf, diffBlocks, MAX_COMPARE_BLOCKS } from "../../../server/evidence/index.ts";
 
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import type { Account, State, Work } from "./state.ts";
 import { readerOf } from "./state.ts";
@@ -231,13 +232,29 @@ export const VERSIONS_HANDLERS: Handlers = {
     if (work === undefined || readerOf(state, work, account) !== "owner") {
       return { error: "not_found" };
     }
+    // ARH-S9b: a repeated request answers as the first did, with the revision it named.
+    const key = requestKeyOf(state, account.id, "work.checkpoints.post", body.requestKey, [
+      work.documentId,
+      body.name,
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
+    if (key.outcomeId !== null) {
+      const [outcome, revision] = key.outcomeId.split(" ");
+      return {
+        status: 200,
+        body: {
+          outcome: outcome === "saved" ? ("saved" as const) : ("already_saved" as const),
+          revision: Number(revision),
+        },
+      };
+    }
+    // Nothing is kept yet, so the key stays free.
     if (work.revision < 1) return { status: 200, body: { outcome: "no_saved_revision" } };
     const points = pointsOf(state, work.documentId);
-    if (points.has(work.revision)) {
-      return { status: 200, body: { outcome: "already_saved", revision: work.revision } };
-    }
-    points.set(work.revision, body.name);
-    return { status: 200, body: { outcome: "saved", revision: work.revision } };
+    const outcome = points.has(work.revision) ? ("already_saved" as const) : ("saved" as const);
+    if (outcome === "saved") points.set(work.revision, body.name);
+    key.remember(`${outcome} ${work.revision}`);
+    return { status: 200, body: { outcome, revision: work.revision } };
   },
   // SRV-2004: the owner and the teacher get the same difference; only the teacher is held to sent revisions.
   "work.compare.get": ({ state, account, params, query }) => {

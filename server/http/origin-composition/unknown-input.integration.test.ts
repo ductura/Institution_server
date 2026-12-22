@@ -198,3 +198,18 @@ describe("work.origin-change-explanation.post", () => {
     expect(other.status).toBe(404);
   });
 });
+
+describe("ARH-S9b: the request key of work.origin-changes.post", () => {
+  it("reaches the database lower-cased; other content under it is 422", async () => {
+    const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+    const body = { kind: "unknown_input", characters: 30, requestKey: KEY };
+    answer = () => sqlError("ZD409");
+    const base = await start();
+    expect((await post(base, "origin-changes", body)).status).toBe(422);
+    expect(seen[0]!.text).toContain("app.work_origin_record_with_key(");
+    expect(seen[0]!.values).toEqual([WORK, KEY.toLowerCase(), "unknown_input", 30]);
+    const malformed = { ...body, requestKey: "nije-uuid" };
+    expect((await post(base, "origin-changes", malformed)).status).toBe(422);
+    expect(seen).toHaveLength(1);
+  });
+});

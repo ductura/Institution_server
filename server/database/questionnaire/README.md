@@ -7,3 +7,5 @@
 - **Bez osobe na listu:** list i odgovori nemaju stupac s osobom ni vrijeme, a sudjelovanje nema vezu na list. Adapter čita listove samo kao grupe po slučajnom identifikatoru; izvoz ih slaže domena (`server/domain/questionnaire`) po sažetku identifikatora.
 
 Rute dolaze sa SRV-V18-UPITNIK-AUTOR, -ISPUNJAVANJE i -IZVOZ. Testovi: `questionnaire.test.ts` (nad lažnim `withActor`), pgTAP `db/main/tests/247-questionnaire.sql`.
+
+Uz `requestKey` (ARH-S9b) ručni unos odgovora zove `app.manual_questionnaire_response_with_key`; ponavljanje ne upisuje drugi odgovor. Pravila ključa: [server/database/README.md](../README.md), „Ključ zahtjeva”.

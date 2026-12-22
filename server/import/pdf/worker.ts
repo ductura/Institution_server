@@ -3,11 +3,14 @@ import { isMainThread, parentPort, Worker, workerData } from "node:worker_thread
 
 import type { ImportReadLimitsV1 } from "../../contracts/index.ts";
 
+import { seededUuid } from "../request-ids/index.ts";
+
 import { readPdf, type PdfRead } from "./read-pdf.ts";
 import { processPdfThreadLimit } from "./thread-limit.ts";
 import { waitForPdfWorker } from "./worker-result.ts";
 
-type PdfWorkerInput = { bytes: Uint8Array; limits: ImportReadLimitsV1 };
+/** `idSeed` is text, because a function cannot be sent to a worker. */
+type PdfWorkerInput = { bytes: Uint8Array; limits: ImportReadLimitsV1; idSeed?: string };
 type PdfWorkerData = PdfWorkerInput & { kind: "ductura-pdf-import" };
 
 const PDF_TIMEOUT_MS = 10_000;
@@ -46,5 +49,6 @@ export async function readPdfInWorker(
 
 const input = workerData as PdfWorkerData | undefined;
 if (!isMainThread && parentPort !== null && input?.kind === "ductura-pdf-import") {
-  parentPort.postMessage(await readPdf(input.bytes, input.limits));
+  const uuid = input.idSeed === undefined ? undefined : seededUuid(input.idSeed);
+  parentPort.postMessage(await readPdf(input.bytes, input.limits, uuid));
 }

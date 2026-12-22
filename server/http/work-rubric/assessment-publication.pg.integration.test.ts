@@ -274,7 +274,67 @@ it("publishes a graded work's levels and justification only to its student, afte
     expect((await seen.json()) as Published).toEqual(retry);
     const bound = await publish(TEACHER, { ...next, expectedSubmissionId: live });
     expect(bound.status).toBe(200);
-    expect(await bound.json()).toMatchObject(next);
+    const boundBody = (await bound.json()) as Publication;
+    expect(boundBody).toMatchObject(next);
+
+    // ARH-S9b: a publication the teacher did not see is not replaced, and a repeated request
+    // answers its first publication without bringing it back over a newer one.
+    {
+      const requestKey = "00000000-0000-4000-8000-00000000AB01";
+      const keyed = {
+        ...INPUT,
+        feedback: "Izmišljeno obrazloženje uz ključ.",
+        expectedPublicationId: boundBody.id,
+        requestKey,
+      };
+      for (const expectedPublicationId of [null, "00000000-0000-4000-8000-00000000c1ff"]) {
+        expect((await publish(TEACHER, { ...keyed, expectedPublicationId })).status).toBe(409);
+      }
+      expect((await publish(OTHER_TEACHER, keyed)).status).toBe(403);
+      const keyedFirst = await publish(TEACHER, keyed);
+      expect(keyedFirst.status).toBe(200);
+      const keyedBody = (await keyedFirst.json()) as Publication;
+      expect(keyedBody).toMatchObject({ feedback: keyed.feedback, replaces: boundBody.id });
+      const newer = { ...INPUT, feedback: "Izmišljeno novije obrazloženje." };
+      const newest = await publish(TEACHER, { ...newer, expectedPublicationId: keyedBody.id });
+      expect(newest.status).toBe(200);
+      const again = await publish(TEACHER, keyed);
+      expect(again.status).toBe(200);
+      expect(await again.json()).toEqual(keyedBody);
+      expect((await publish(TEACHER, { ...newer, requestKey })).status).toBe(409);
+      // The same old request without a key is refused by the publication it names.
+      expect((await publish(TEACHER, { ...keyed, requestKey: undefined })).status).toBe(409);
+      expect(await (await read(OWNER)).json()).toMatchObject({ publication: newer });
+    }
+
+    // ARH-S9b: a late repeat with the key does not publish the older justification again.
+    {
+      const requestKey = "0f0e0d0c-0b0a-4000-8000-00000000397a";
+      const keyed = {
+        rubricVersion: 0,
+        works: [{ documentId: "doc-a", feedback: "Izmišljeno obrazloženje s ključem." }],
+        expectedSubmissionIds: [live],
+        requestKey,
+      };
+      const written = (await (await drafts(TEACHER, keyed)).json()) as Published;
+      expect(written.publications).toMatchObject([
+        { created: true, publication: { feedback: "Izmišljeno obrazloženje s ključem." } },
+      ]);
+      const upper = await drafts(TEACHER, { ...keyed, requestKey: requestKey.toUpperCase() });
+      expect(await upper.json()).toEqual({
+        publications: [{ ...written.publications[0], created: false }],
+      });
+      const newest = (await (await publish(TEACHER, corrected)).json()) as Publication;
+      const late = await drafts(TEACHER, keyed);
+      expect(late.status).toBe(200);
+      expect(await late.json()).toEqual({
+        publications: [{ documentId: "doc-a", created: false, publication: newest }],
+      });
+      expect(await (await read(OWNER)).json()).toMatchObject({ publication: { id: newest.id } });
+      expect((await drafts(TEACHER, { ...keyed, works: draftInput.works })).status).toBe(409);
+      expect((await drafts(OTHER_TEACHER, keyed)).status).toBe(403);
+      expect((await drafts(TEACHER, { ...keyed, requestKey: "nije-uuid" })).status).toBe(422);
+    }
 
     // Publishing changed no submission.
     expect(await submissions()).toBe(submissionsBefore);

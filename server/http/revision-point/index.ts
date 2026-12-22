@@ -17,11 +17,11 @@ import {
 } from "../index.ts";
 
 // The name of a saved point over HTTP (SRV-ED-VERZIJA-TOCKA, B74 "Spremi točku"):
-//   POST /api/v1/works/{documentId}/checkpoints  {name}
+//   POST /api/v1/works/{documentId}/checkpoints  {name, requestKey?}
 // The session decides who asks; app.record_revision_point decides whether the
 // caller owns the work and which revision the name is kept against (the one
 // the work is at). Another's, an unknown and a malformed work read the same
-// 404 (C-23). The body names only the name, and the answer is checked against
+// 404 (C-23). The body never names a revision, and the answer is checked against
 // its contract before it leaves.
 const found = ROUTES.find((route) => route.id === "work.checkpoints.post");
 const ANSWER = found?.responses.find((response) => response.status === 200)?.body;
@@ -32,11 +32,13 @@ const SCHEMA = ANSWER;
 
 const BODY_TIMEOUT_MS = 5_000;
 
+type Body = { name: string; requestKey?: string };
+
 /** The JSON body exactly as the contract says, or a refusal already sent. */
 async function bodyOf(
   request: IncomingMessage,
   response: ServerResponse,
-): Promise<{ ok: true; value: { name: string } } | { ok: false }> {
+): Promise<{ ok: true; value: Body } | { ok: false }> {
   const types = request.headersDistinct["content-type"];
   if (types?.length !== 1 || types[0]?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
     refuse(response, 415, "unsupported_media_type");
@@ -56,7 +58,7 @@ async function bodyOf(
     sendProblem(response, 422, "invalid_input");
     return { ok: false };
   }
-  return { ok: true, value: json.value as { name: string } };
+  return { ok: true, value: json.value as Body };
 }
 
 export function createRevisionPointRoute(record: RevisionPoint): Route {
@@ -69,13 +71,14 @@ export function createRevisionPointRoute(record: RevisionPoint): Route {
       if (!parsed.ok) return;
       const id = workIdFromPath(params?.documentId ?? "");
       if (id === null || !isWorkId(id)) return sendProblem(response, 404, "not_found");
-      const result = await record(token, id, parsed.value.name);
+      const { name, requestKey } = parsed.value;
+      const result = await record(token, id, name, requestKey?.toLowerCase());
       if (result.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
       if (result.status === "not_found") return sendProblem(response, 404, "not_found");
       if (result.status === "invalid") return sendProblem(response, 422, "invalid_input");
       // Only the outcome and the revision it names leave. An answer outside the
       // contract is 503 although the name may already be kept; a retry then
-      // reads already_saved for the same revision.
+      // reads already_saved for the same revision, or saved again with its requestKey.
       const body =
         result.status !== "ok"
           ? undefined

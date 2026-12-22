@@ -21,12 +21,31 @@ const routeOf = (id: string) => ROUTES.find((route) => route.id === id)!;
 const FORBIDDEN =
   /key(code|stroke|name)?\b|"keys?"|speed|wpm|cpm|average|"mean"|median|"rate"|velocity|profile|stddev|variance|"content"/i;
 
+// ARH-S9b: the only field with "key" in its name is the id of one sent request, never a pressed key;
+// it leaves this check only as the shared field that the other routes use too.
+const REQUEST_KEY = JSON.stringify(
+  (
+    routeOf("work.origin-changes.post").request.body as unknown as {
+      properties: { requestKey: unknown };
+    }
+  ).properties.requestKey,
+);
+const withoutRequestKey = (schema: unknown) =>
+  JSON.stringify(schema, (name, value: unknown) =>
+    name === "requestKey" && JSON.stringify(value) === REQUEST_KEY ? undefined : value,
+  );
+
 describe("input rhythm contracts", () => {
   it("no request or answer names a key, a content or a derived measure", () => {
     for (const id of IDS) {
       const route = routeOf(id);
-      expect(JSON.stringify([route.request, route.responses]), id).not.toMatch(FORBIDDEN);
+      expect(withoutRequestKey([route.request, route.responses]), id).not.toMatch(FORBIDDEN);
     }
+  });
+
+  it("only the write takes the request key", () => {
+    const taking = IDS.filter((id) => JSON.stringify(routeOf(id).request).includes("requestKey"));
+    expect(taking).toEqual(["work.input-rhythm.post"]);
   });
 
   it("a burst is 1 to 130 whole gaps in milliseconds and nothing else", () => {

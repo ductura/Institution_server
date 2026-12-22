@@ -145,6 +145,16 @@ type AssessmentOutcome =
   | { readonly error: "forbidden" | "conflict" | "invalid_input" }
   | { readonly publication: Omit<Assessment, "criteria">; readonly created: boolean };
 
+/** What a teacher's answer names of a stored publication (the student's read has more fields). */
+const teacherPublication = ({
+  id,
+  rubricVersion,
+  selectedLevels,
+  feedback,
+  replaces,
+  publishedAt,
+}: Assessment) => ({ id, rubricVersion, selectedLevels, feedback, replaces, publishedAt });
+
 /** One work of a graded, submitted assignment that the account teaches; appends a correction. */
 function publishAssessment(
   state: State,
@@ -153,6 +163,7 @@ function publishAssessment(
   rubricVersion: number,
   levels: readonly { criterionId: string; level: 0 | 1 | 2 }[],
   feedback: string | null,
+  expectedPublicationId?: string | null,
 ): AssessmentOutcome {
   const work = state.works.find((w) => w.documentId === documentId);
   const assignment = state.assignments.find(({ id }) => id === work?.assignmentId);
@@ -188,18 +199,11 @@ function publishAssessment(
     latest.feedback === feedback &&
     JSON.stringify(latest.selectedLevels) === JSON.stringify(selectedLevels)
   ) {
-    const { id, rubricVersion: savedVersion, replaces, publishedAt } = latest;
-    return {
-      publication: {
-        id,
-        rubricVersion: savedVersion,
-        selectedLevels: latest.selectedLevels,
-        feedback: latest.feedback,
-        replaces,
-        publishedAt,
-      },
-      created: false,
-    };
+    return { publication: teacherPublication(latest), created: false };
+  }
+  // ARH-S9b: only a new publication is compared with the one the teacher was shown.
+  if (expectedPublicationId !== undefined && expectedPublicationId !== (latest?.id ?? null)) {
+    return { error: "conflict" };
   }
   const publication = {
     id: crypto.randomUUID(),
@@ -493,6 +497,34 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
   "teacher.assessment-publication.post": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
     if (!taughtWork(state, account, params.documentId)) return { error: "forbidden" };
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "teacher.assessment-publication.post",
+      body.requestKey,
+      [
+        params.documentId,
+        body.expectedSubmissionId !== undefined,
+        body.expectedSubmissionId ?? null,
+        body.expectedPublicationId !== undefined,
+        body.expectedPublicationId ?? null,
+        body.rubricVersion,
+        body.selectedLevels,
+        body.feedback,
+      ],
+    );
+    if (key.use === "other") return { error: "conflict" };
+    if (key.use === "repeat") {
+      const first = assessmentPublicationsOf(state, params.documentId).find(
+        ({ id }) => id === key.outcomeId,
+      );
+      if (first === undefined) return { error: "unavailable" };
+      const { id, rubricVersion, selectedLevels, feedback, replaces, publishedAt } = first;
+      return {
+        status: 200,
+        body: { id, rubricVersion, selectedLevels, feedback, replaces, publishedAt },
+      };
+    }
     if (submissionChanged(state, params.documentId, body.expectedSubmissionId))
       return { error: "conflict" };
     const outcome = publishAssessment(
@@ -502,8 +534,10 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       body.rubricVersion,
       body.selectedLevels,
       body.feedback,
+      body.expectedPublicationId,
     );
     if ("error" in outcome) return { error: outcome.error };
+    key.remember(outcome.publication.id);
     return { status: 200, body: outcome.publication };
   },
   "teacher.assessment-publications.post": ({ state, account, params, body }) => {
@@ -524,6 +558,24 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       return { error: "forbidden" };
     if (!ids.every((documentId) => taughtWork(state, account, documentId)))
       return { error: "forbidden" };
+    // ARH-S9b: a repeat writes nothing and answers with what the student reads now.
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "teacher.assessment-publications.post",
+      body.requestKey,
+      [params.assignmentId, body.rubricVersion, body.works, body.expectedSubmissionIds ?? "none"],
+    );
+    if (key.use === "other") return { error: "conflict" };
+    if (key.use === "repeat") {
+      const latest = assessments.get(state.assignments);
+      const publications = ids.map((documentId) => ({
+        documentId,
+        created: false,
+        publication: teacherPublication(latest!.get(documentId)!.at(-1)!),
+      }));
+      return { status: 200, body: { publications } };
+    }
     if (body.expectedSubmissionIds?.some((id, at) => id !== liveSubmission(state, ids[at]!)))
       return { error: "conflict" };
     // All or none: the drafts are checked before anything is stored.
@@ -553,6 +605,7 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       }
       publications.push({ documentId, ...outcome });
     }
+    key.remember();
     return { status: 200, body: { publications } };
   },
   "student.assessment-publication.get": ({ state, account, params }) => {

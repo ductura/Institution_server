@@ -5,6 +5,7 @@
 // values are invented.
 import { randomUUID } from "node:crypto";
 
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
@@ -18,6 +19,13 @@ export const LEGAL_HOLD_HANDLERS: Handlers = {
   "institution.legal-holds.post": ({ state, account, body, now }) => {
     if (account === null) return { error: "unauthorized" };
     if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    const key = requestKeyOf(state, account.id, "institution.legal-holds.post", body.requestKey, [
+      body.subjectType,
+      body.subjectId.toLowerCase(),
+      body.caseReference,
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
+    if (key.use === "repeat") return { status: 201, body: { holdId: key.outcomeId! } };
     const known =
       body.subjectType === "work"
         ? state.works.some((work) => work.documentId === body.subjectId.toLowerCase())
@@ -38,6 +46,7 @@ export const LEGAL_HOLD_HANDLERS: Handlers = {
       releasedBy: null,
       releasedAt: null,
     });
+    key.remember(holdId);
     return { status: 201, body: { holdId } };
   },
   "institution.legal-hold-release.post": ({ state, account, params, now }) => {

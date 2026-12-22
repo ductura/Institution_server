@@ -259,15 +259,25 @@ export type InstitutionAnnouncementAudience =
 export type InstitutionAnnouncementDraft = InstitutionAnnouncementAudience & {
   readonly title: string;
   readonly body: string;
+  /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+  readonly requestKey?: string;
 };
 export type InstitutionAnnouncementPosted =
   | {
       readonly status: "sent";
       readonly announcementId: string;
       readonly recipientCount: number;
-      /** The accounts told, for the server's e-mail only; never sent to the client. */
+      /**
+       * The accounts told, for the server's e-mail only; never sent to the client. Empty for a
+       * repeated request (requestKey): those accounts had their e-mail the first time.
+       */
       readonly recipientIds: readonly string[];
       readonly createdAt: string;
+      /**
+       * Only for a repeated request: the e-mails the first call sent, null while that number is not
+       * known (the first call has not recorded it yet, or never will).
+       */
+      readonly repeated?: { readonly emailSentCount: number | null };
     }
   | { readonly status: "unauthorized" | "forbidden" | "not_found" | "invalid_input" };
 
@@ -279,6 +289,8 @@ const POST_REFUSALS = new Map<
   ["ZD403", "forbidden"],
   ["ZD404", "not_found"],
   ["ZD422", "invalid_input"],
+  // Only the request key with other content; the route declares no 409.
+  ["ZD409", "invalid_input"],
 ]);
 
 type PostedRow = {
@@ -286,10 +298,12 @@ type PostedRow = {
   recipientCount: unknown;
   recipientIds: unknown;
   createdAt: unknown;
+  /** Only from the function with a key. */
+  emailSentCount?: unknown;
 };
 
 /** The one row of post_institution_announcement, checked; anything else is thrown. */
-function postedOf(rows: readonly PostedRow[]): InstitutionAnnouncementPosted {
+function postedOf(rows: readonly PostedRow[], keyed: boolean): InstitutionAnnouncementPosted {
   const row = rows.length === 1 ? rows[0] : undefined;
   if (
     row === undefined ||
@@ -297,10 +311,23 @@ function postedOf(rows: readonly PostedRow[]): InstitutionAnnouncementPosted {
     !Number.isSafeInteger(row.recipientCount) ||
     (row.recipientCount as number) < 1 ||
     !Array.isArray(row.recipientIds) ||
-    row.recipientIds.length !== row.recipientCount ||
+    !(row.recipientIds.length === row.recipientCount || (keyed && row.recipientIds.length === 0)) ||
     !row.recipientIds.every((id) => typeof id === "string") ||
     !(row.createdAt instanceof Date) ||
     !Number.isFinite(row.createdAt.getTime())
+  )
+    throw new Error("unexpected institution announcement result");
+  // A new announcement always has somebody to tell, so no accounts means a repeat.
+  const repeated = row.recipientIds.length === 0;
+  const sent = row.emailSentCount ?? null;
+  if (
+    sent !== null &&
+    !(
+      repeated &&
+      Number.isSafeInteger(sent) &&
+      (sent as number) >= 0 &&
+      sent <= row.recipientCount!
+    )
   )
     throw new Error("unexpected institution announcement result");
   return {
@@ -309,6 +336,7 @@ function postedOf(rows: readonly PostedRow[]): InstitutionAnnouncementPosted {
     recipientCount: row.recipientCount as number,
     recipientIds: row.recipientIds as string[],
     createdAt: row.createdAt.toISOString(),
+    ...(repeated ? { repeated: { emailSentCount: sent as number | null } } : {}),
   };
 }
 
@@ -626,20 +654,26 @@ export function createNotifications(withActor: WithActor) {
     ): Promise<InstitutionAnnouncementPosted> => {
       try {
         const rows = await withActor(token, async (tx) => {
+          const keyed = draft.requestKey !== undefined;
           const result = await tx.query<PostedRow>(
             `SELECT id, recipient_count AS "recipientCount", recipient_ids AS "recipientIds",
-                    created_at AS "createdAt"
-               FROM institution.post_institution_announcement($1, $2, $3::uuid, $4, $5)`,
+                    created_at AS "createdAt"${keyed ? ', email_sent_count AS "emailSentCount"' : ""}
+               FROM institution.${
+                 keyed
+                   ? "post_institution_announcement_with_key($6::uuid, $1, $2, $3::uuid, $4, $5)"
+                   : "post_institution_announcement($1, $2, $3::uuid, $4, $5)"
+               }`,
             [
               draft.audience,
               draft.audience === "study_year" ? draft.studyYear : null,
               draft.audience === "course" ? draft.courseId : null,
               draft.title,
               draft.body,
+              ...(keyed ? [draft.requestKey] : []),
             ],
           );
           // Checked inside the transaction: an answer outside the shape rolls the post back.
-          return postedOf(result.rows);
+          return postedOf(result.rows, keyed);
         });
         return rows;
       } catch (error) {
@@ -648,6 +682,19 @@ export function createNotifications(withActor: WithActor) {
         throw error;
       }
     },
+    // ARH-S9b: the e-mails sent for the announcement under the key, recorded once after the sending,
+    // for the answer to a repeat. Every refusal is thrown: the caller only logs it.
+    recordInstitutionAnnouncementEmails: (
+      token: string,
+      requestKey: string,
+      sent: number,
+    ): Promise<void> =>
+      withActor(token, async (tx) => {
+        await tx.query("SELECT institution.record_institution_announcement_emails($1::uuid, $2)", [
+          requestKey,
+          sent,
+        ]);
+      }),
     markRead: (token: string, id: string) =>
       withActor(token, async (tx) => {
         const result = await tx.query<{ updated: boolean }>(

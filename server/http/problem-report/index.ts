@@ -1,6 +1,6 @@
 import { Value } from "@sinclair/typebox/value";
 
-import { API_VERSION, ProblemReportInput, problemReportsPost } from "../../contracts/index.ts";
+import { API_VERSION, problemReportsPost } from "../../contracts/index.ts";
 import {
   createProblemReportStore,
   PROBLEM_REPORT_INVALID,
@@ -43,11 +43,11 @@ export function createProblemReportsRouteFor({ withActor }: { withActor: WithAct
       if (!raw.ok) return refuse(response, raw.status, raw.reason);
       const json = parseJson(raw.bytes);
       if (!json.ok) return sendProblem(response, 400, "invalid_json");
-      if (!Value.Check(ProblemReportInput, json.value))
+      if (!Value.Check(problemReportsPost.request.body!, json.value))
         return sendProblem(response, 422, "invalid_input");
 
       // SRV-ADMIN-1 (OA-7): only a course report may name a course.
-      const { courseId, ...report } = json.value;
+      const { courseId, requestKey, ...report } = json.value;
       if (courseId !== undefined && report.category !== "course") {
         return sendProblem(response, 422, "invalid_input");
       }
@@ -55,6 +55,9 @@ export function createProblemReportsRouteFor({ withActor }: { withActor: WithAct
         token,
         { ...report, route: null, browserFamily: "other", browserMajor: null, syncState: null },
         courseId,
+        requestKey === undefined
+          ? undefined
+          : { route: "support.problem-reports.post", value: requestKey.toLowerCase() },
       );
       if (!submitted.ok) {
         const { code } = submitted.error;

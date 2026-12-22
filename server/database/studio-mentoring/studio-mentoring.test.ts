@@ -303,3 +303,68 @@ describe("createStudioMentoring", () => {
     await expect(call(scripted(rows).port)).resolves.toEqual({ status: "unavailable" });
   });
 });
+
+describe("the request key (ARH-S9b)", () => {
+  const KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
+
+  it("an agreement goes to the function with the key, and answers the stored row", async () => {
+    const { port, calls } = scripted([{ id: ID, revision: 3 }]);
+    await expect(
+      port.agreements.create("t", "doc-a", {
+        body: "Dogovor.",
+        before: ANCHOR,
+        after: null,
+        requestKey: KEY,
+      }),
+    ).resolves.toEqual({ status: "written", id: ID, revision: 3 });
+    expect(calls).toEqual([
+      {
+        text: "SELECT id, revision FROM collaboration.create_work_agreement_with_key($1, $2::uuid, $3, $4::jsonb, $5::jsonb)",
+        values: ["doc-a", KEY, "Dogovor.", JSON.stringify(ANCHOR), null],
+      },
+    ]);
+  });
+
+  it("a group guide goes to the function with the key", async () => {
+    const { port, calls } = scripted([{ id: ID }]);
+    const steps = [{ title: "Korak", body: "Opis." }] as never;
+    await port.groupGuides.publish("t", ID, {
+      title: "Vodič",
+      group: "G1",
+      intro: "Uvod.",
+      steps,
+      requestKey: KEY,
+    });
+    expect(calls).toEqual([
+      {
+        text: "SELECT collaboration.publish_group_guide_with_key($1, $2::uuid, $3, $4, $5, $6::jsonb) AS id",
+        values: [ID, KEY, "Vodič", "G1", "Uvod.", JSON.stringify(steps)],
+      },
+    ]);
+  });
+
+  it("without a key neither call names it", async () => {
+    const { port, calls } = scripted([{ id: ID, revision: 1 }]);
+    await port.agreements.create("t", "doc-a", { body: "D.", before: ANCHOR, after: null });
+    await port.groupGuides.publish("t", ID, {
+      title: "V",
+      group: "G",
+      intro: "U",
+      steps: [] as never,
+    });
+    expect(calls).toHaveLength(2);
+    for (const { text } of calls) expect(text).not.toContain("_with_key");
+  });
+
+  it("the key with other content is a conflict", async () => {
+    const { port } = scripted([], dbError("ZD409"));
+    await expect(
+      port.agreements.create("t", "doc-a", {
+        body: "Drugo.",
+        before: ANCHOR,
+        after: null,
+        requestKey: KEY,
+      }),
+    ).resolves.toEqual({ status: "conflict" });
+  });
+});

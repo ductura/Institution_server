@@ -21,6 +21,7 @@ Ugovor određuje timove studenata na zadatku (postavka nastavnika, osnivanje, pr
 | `student.work-team.post`                  | `POST` isti put                                                              | `student_enrolled` |
 | `teacher.work-teams.get`                  | `GET /api/v1/teacher/assignments/{assignmentId}/teams`                       | `course_teacher`   |
 | `teacher.work-teams.post`                 | `POST` isti put                                                              | `course_teacher`   |
+| `teacher.work-teams-second.post`          | `POST /api/v1/teacher/assignments/{assignmentId}/teams-v2`                   | `course_teacher`   |
 | `teacher.work-team-member.post`           | `POST /api/v1/teacher/assignments/{assignmentId}/teams/{teamId}/members`     | `course_teacher`   |
 | `student.work-team-contribution.get`      | `GET /api/v1/student/assignments/{assignmentId}/team/contribution`           | `student_enrolled` |
 | `teacher.work-team-contribution.get`      | `GET /api/v1/teacher/assignments/{assignmentId}/teams/{teamId}/contribution` | `course_teacher`   |
@@ -48,6 +49,8 @@ Stanja `none` i `member` nose i `documentMode`. Kad je `shared_document`, nose i
 ### Nastavnik
 
 `teacher.work-teams.get` vraća `{teams:[{teamId, members:[{studentId, givenName, familyName, workState}]}], unassigned:[{studentId, givenName, familyName}]}`. Članovi i nedodijeljeni studenti idu po prezimenu, imenu pa `studentId`; timovi po prvom članu pa `teamId`. `workState` je činjenica: `not_started`, `in_progress` ili `submitted`. Popis traži isti odnos kao izmjena tima (niže): tim i nedodijeljeni student do čijih radova nastavnik nema odnos nisu na popisu.
+
+`teacher.work-teams-second.post` (ARH-S9b) radi isto, uz obavezno tijelo `{requestKey}` (UUID). Tim se ne može obrisati, pa dvostruk zahtjev na staroj ruti, koja nema tijelo i ne može dobiti ključ, ostavlja dva tima. Isti ključ 24 sata vraća isti `teamId` i ne stvara tim, i kad su timovi u međuvremenu isključeni; isti ključ s drugim zadatkom je 409 `conflict`. Klijent koristi ovu rutu; stara ostaje zbog starijih klijenata.
 
 `teacher.work-teams.post` stvara prazan tim (201 `{teamId}`); bez te rute `teacher_assigned` ne bi bio upotrebljiv (vidi Pretpostavke). Uz isključene timove 409 `conflict`. `teacher.work-team-member.post` tijelo `{studentId, action: "add" | "remove"}`, odgovor `{updated: true}`. 409 `conflict`: student je već u timu, tim iznad `maxSize`, timovi isključeni, uklanjanje studenta koji je predao svoj dio. Student koji nije upisan na kolegij, tim drugog zadatka i nepoznat id je 404. Izmjena tima traži isti odnos kao čitanje radova tima: rada svakog sadašnjeg člana i zajedničkog dokumenta, a za `add` i rada studenta koji se dodaje; inače 404 `not_found`. Odnos se utvrđuje u trenutku upisa.
 

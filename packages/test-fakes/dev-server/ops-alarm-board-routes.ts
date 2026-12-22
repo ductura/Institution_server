@@ -7,6 +7,7 @@
 import { randomUUID } from "node:crypto";
 
 import { isOperatorAccount, type State } from "./state.ts";
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 
 /** The one invented institution of the fake (as in ops-routes.ts). */
@@ -18,6 +19,11 @@ const sameOrigin = (site: string | undefined): boolean =>
   site === undefined || site === "same-origin";
 
 type Incident = State["opsIncidents"][number];
+
+/** ARH-S9b: a repeated request answers with the incident as it stands now. */
+function incidentNow(state: State, incidentId: string): Incident {
+  return { ...state.opsIncidents.find((incident) => incident.incidentId === incidentId)! };
+}
 
 export const OPS_ALARM_BOARD_HANDLERS: Handlers = {
   "ops.alarms.get": ({ state, account, header, query }) => {
@@ -82,6 +88,16 @@ export const OPS_ALARM_BOARD_HANDLERS: Handlers = {
   "ops.incidents.post": ({ state, account, body, now }) => {
     if (account === null) return { error: "unauthenticated" };
     if (!isOperator(account)) return { error: "forbidden" };
+    const key = requestKeyOf(state, account.id, "ops.incidents.post", body.requestKey, [
+      body.institutionId,
+      body.alarmId,
+      body.state,
+      body.note,
+      body.publicMessage,
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
+    if (key.use === "repeat")
+      return { status: 200, headers: NO_STORE, body: incidentNow(state, key.outcomeId!) };
     if (body.institutionId !== null && body.institutionId !== FAKE_INSTITUTION) {
       return { error: "not_found" };
     }
@@ -111,11 +127,21 @@ export const OPS_ALARM_BOARD_HANDLERS: Handlers = {
       operatorId: account.id,
       at,
     });
+    key.remember(incident.incidentId);
     return { status: 200, headers: NO_STORE, body: { ...incident } };
   },
   "ops.incident-updates.post": ({ state, account, body, now }) => {
     if (account === null) return { error: "unauthenticated" };
     if (!isOperator(account)) return { error: "forbidden" };
+    const key = requestKeyOf(state, account.id, "ops.incident-updates.post", body.requestKey, [
+      body.incidentId,
+      body.state,
+      body.note,
+      body.publicMessage,
+    ]);
+    if (key.use === "other") return { error: "conflict" };
+    if (key.use === "repeat")
+      return { status: 200, headers: NO_STORE, body: incidentNow(state, key.outcomeId!) };
     const incident = state.opsIncidents.find(
       (candidate) => candidate.incidentId === body.incidentId,
     );
@@ -137,6 +163,7 @@ export const OPS_ALARM_BOARD_HANDLERS: Handlers = {
       operatorId: account.id,
       at,
     });
+    key.remember(incident.incidentId);
     return { status: 200, headers: NO_STORE, body: { ...incident } };
   },
   "platform.service-notices.get": ({ state, account, header, query, now }) => {

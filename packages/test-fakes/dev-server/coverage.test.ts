@@ -2156,6 +2156,15 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [TEAMS_ON_STEP],
     request: { path: TEACHER_TEAMS, as: "nastavnik", headers: ORIGIN, body: {} },
   },
+  "teacher.work-teams-second.post": {
+    before: [TEAMS_ON_STEP],
+    request: {
+      path: `${TEACHER_TEAMS}-v2`,
+      as: "nastavnik",
+      headers: ORIGIN,
+      body: { requestKey: randomUUID() },
+    },
+  },
   "teacher.work-team-member.post": {
     prepare: (state) => {
       state.courses.find((course) => course.id === IDS.course)?.studentIds.push(IDS.student2);
@@ -2488,6 +2497,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "student.assignment-format-rules-second.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/format-rules/v2`, as: "student" },
+  },
+  "student.assignment-format-rules-third.get": {
+    request: { path: `${STUDENT_ASSIGNMENT}/format-rules/v3`, as: "student" },
   },
   "student.work-rules.get": {
     request: { path: `${STUDENT_ASSIGNMENT}/work-rules`, as: "student" },
@@ -5585,6 +5597,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "teacher.work-citation-style.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/citation-style`, as: "nastavnik" },
+  },
+  "teacher.work-citation-style-second.get": {
+    request: { path: `/api/v1/teacher/works/${IDS.document}/citation-style/v2`, as: "nastavnik" },
   },
   "teacher.working-criteria.get": {
     request: { path: `/api/v1/teacher/works/${IDS.document}/working-criteria`, as: "nastavnik" },

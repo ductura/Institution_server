@@ -329,6 +329,7 @@ export function createAddinLinkRoutes(store: AddinLinkStore): Route[] {
       input.kind === "snapshot"
         ? { kind: "snapshot", trigger: input.trigger, text: input.text }
         : { kind: "paste", characters: input.characters },
+      input.requestKey?.toLowerCase(),
     );
     if (result.status !== "ok") return problemOf(result.status);
     return {

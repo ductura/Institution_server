@@ -71,6 +71,9 @@ const FORBIDDEN: Refusals = new Map([
   ["22008", [422, "invalid_input"]],
   ["22009", [422, "invalid_input"]],
 ]);
+/** ARH-S9b: the creates have no 409 of their own; the key with other content is their 422. */
+const withoutConflict = (refusals: Refusals): Refusals =>
+  new Map([...refusals, ["ZD409", [422, "invalid_input"]]]);
 
 type Store = ReturnType<typeof createMentorshipConsultationStore>;
 type Body = {
@@ -85,6 +88,7 @@ type Body = {
   done?: boolean;
   kind?: ConsultationTaskKind | null;
   dueOn?: string | null;
+  requestKey?: string;
 };
 type Call = {
   readonly token: string;
@@ -143,7 +147,7 @@ const SPECS: readonly Spec[] = [
   },
   {
     contract: REQUEST,
-    refusals: FORBIDDEN,
+    refusals: withoutConflict(FORBIDDEN),
     work: true,
     answer: (store, { token, documentId, body }) =>
       store.request(
@@ -152,6 +156,7 @@ const SPECS: readonly Spec[] = [
         body.startsAt!,
         body.topic ?? null,
         body.preparation ?? null,
+        body.requestKey?.toLowerCase(),
       ),
   },
   {
@@ -171,13 +176,17 @@ const SPECS: readonly Spec[] = [
   },
   {
     contract: ADD_TASK,
-    refusals: NOT_FOUND,
+    refusals: withoutConflict(NOT_FOUND),
     work: true,
     answer: (store, { token, documentId, params, body }) =>
-      store.addTask(token, documentId, params.recordId!, body.text!, {
-        kind: body.kind ?? null,
-        dueOn: body.dueOn ?? null,
-      }),
+      store.addTask(
+        token,
+        documentId,
+        params.recordId!,
+        body.text!,
+        { kind: body.kind ?? null, dueOn: body.dueOn ?? null },
+        body.requestKey?.toLowerCase(),
+      ),
   },
   {
     contract: MARK_TASK,

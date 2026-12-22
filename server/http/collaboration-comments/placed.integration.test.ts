@@ -234,3 +234,58 @@ it("quotes every kind of node by one rule", () => {
     undefined,
   ]);
 });
+
+/** The key as a client may write it; the database gets it in lowercase. */
+const REQUEST_KEY = "6A5B4C3D-2E1F-4A0B-9C8D-7E6F5A4B3C99";
+const STORED_KEY = REQUEST_KEY.toLowerCase();
+const TAKE_KEY =
+  "SELECT outcome_id AS id FROM collaboration.take_work_request_key($1, $2, $3::uuid, $4::jsonb)";
+const RECORD_KEY = "SELECT collaboration.record_work_request_key($1, $2, $3::uuid, $4::uuid)";
+
+const KEYED = { ...BODY, requestKey: REQUEST_KEY };
+
+it("a new key is taken before the thread and its outcome recorded after the check (ARH-S9b)", async () => {
+  row({ id: null });
+  row({ id: THREAD });
+  live();
+  row({});
+  const answer = await post(KEYED);
+  expect(answer.status).toBe(200);
+  expect(await answer.json()).toEqual({ id: THREAD });
+  expect(actor.mock.calls).toEqual([[TEACHER]]);
+  const action = "collaboration.placed-comment";
+  expect(query.mock.calls).toEqual([
+    [TAKE_KEY, [action, DOCUMENT, STORED_KEY, expect.any(String)]],
+    [CREATE_PLACED, [DOCUMENT, BODY.body, JSON.stringify(PLACE), 2, null]],
+    [LIVE, [DOCUMENT]],
+    [RECORD_KEY, [action, DOCUMENT, STORED_KEY, THREAD]],
+  ]);
+  expect(JSON.parse(query.mock.calls[0]![1]![3] as string)).toEqual(BODY);
+});
+
+it("a repeat answers the first thread without writing (ARH-S9b)", async () => {
+  row({ id: THREAD });
+  const answer = await post(KEYED);
+  expect(answer.status).toBe(200);
+  expect(await answer.json()).toEqual({ id: THREAD });
+  expect(query.mock.calls.map(([sql]) => sql)).toEqual([TAKE_KEY]);
+});
+
+it("a refused place throws, so the key goes back with the thread (ARH-S9b)", async () => {
+  row({ id: null });
+  row({ id: THREAD });
+  live();
+  expect((await post({ ...KEYED, place: { ...PLACE, nodeId: OTHER } })).status).toBe(409);
+  expect(thrown).toMatchObject({ code: "ZD409" });
+  expect(query).toHaveBeenCalledTimes(3);
+});
+
+it("the key with other content is 409, a bad key 422 unread (ARH-S9b)", async () => {
+  query.mockRejectedValueOnce(Object.assign(new Error("ZD409"), { code: "ZD409" }));
+  const answer = await post(KEYED);
+  expect(answer.status).toBe(409);
+  expect(await codeOf(answer)).toBe("conflict");
+  query.mockReset();
+  expect((await post({ ...KEYED, requestKey: "nije-uuid" })).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+});

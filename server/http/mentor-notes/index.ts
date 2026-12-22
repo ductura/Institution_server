@@ -64,7 +64,12 @@ export function createMentorNotesRoutesFor({ withActor }: { withActor: WithActor
           if (!Value.Check(MentorNoteInput, json.value)) {
             return sendProblem(response, 422, "invalid_input");
           }
-          body = await store.create(token, id, json.value.body);
+          body = await store.create(
+            token,
+            id,
+            json.value.body,
+            json.value.requestKey?.toLowerCase(),
+          );
         }
         const success = contract.responses[0]!;
         if (!Value.Check(success.body!, body)) throw new Error("invalid mentor notes result");
@@ -73,7 +78,8 @@ export function createMentorNotesRoutesFor({ withActor }: { withActor: WithActor
         const code = error instanceof Error && "code" in error ? error.code : undefined;
         if (code === "ZD401") return sendProblem(response, 401, "unauthorized");
         if (code === "ZD403") return sendProblem(response, 404, "not_found");
-        if (contract === mentorNotesPost && code === "ZD422") {
+        // ZD409: the request key was used for another note; the route declares no 409.
+        if (contract === mentorNotesPost && (code === "ZD422" || code === "ZD409")) {
           return sendProblem(response, 422, "invalid_input");
         }
         reportServerError("route", error, requestIdOf(response), contract.id);

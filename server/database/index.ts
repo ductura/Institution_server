@@ -541,11 +541,13 @@ export { createSettingsWriter } from "./settings-writer.ts";
 export {
   createIdleMinutesFor,
   readAssignmentCitationStyle,
+  readAssignmentSubmittedCitationStyle,
   readFacultyFormat,
   readPersonalSettings,
   readSettingsValues,
   readTextCheckConfig,
   readWorkCitationStyle,
+  readWorkSubmittedCitationStyle,
   settingsCatalogue,
   writePersonalSettings,
   type CitationStyleOutcome,
@@ -2017,6 +2019,7 @@ export {
 export {
   createMilestoneCloudSources,
   type CloudMilestoneVersionInput,
+  type KeptCloudMilestoneVersion,
   type MilestoneCloudSources,
   type MilestoneCloudSourceRefusal,
 } from "./milestone-cloud-sources/index.ts";

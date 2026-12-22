@@ -6,6 +6,7 @@
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 
 import { PAIRING_CODE_ALPHABET, PAIRING_CODE_LENGTH } from "../../../server/contracts/index.ts";
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import type { State } from "./state.ts";
 import { studentAssignments } from "./student-routes.ts";
@@ -261,6 +262,20 @@ export const ADDIN_LINK_HANDLERS: Handlers = {
       return { error: "unauthorized" };
     }
     if (body.kind === "snapshot" && !storable(body.text)) return { error: "invalid_input" };
+    // The key belongs to the link, as in the database: the add-in has no session.
+    const key = requestKeyOf(state, link.linkId, "addin.records.post", body.requestKey, [
+      body.kind,
+      ...(body.kind === "snapshot" ? [body.trigger, body.text] : [body.characters]),
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
+    if (key.use === "repeat") {
+      const kept = link.records.find((r) => r.recordId === key.outcomeId);
+      if (kept === undefined) return { error: "unauthorized" };
+      return {
+        status: 201,
+        body: { recordId: kept.recordId, source: kept.source, receivedAt: kept.receivedAt },
+      };
+    }
     if (body.kind === "snapshot") {
       const last = link.records.findLast((r) => r.kind === "snapshot");
       if (last !== undefined && now.getTime() - Date.parse(last.receivedAt) < SNAPSHOT_GAP_MS) {
@@ -289,6 +304,7 @@ export const ADDIN_LINK_HANDLERS: Handlers = {
             receivedAt,
           };
     link.records.push(record);
+    key.remember(record.recordId);
     return {
       status: 201,
       body: { recordId: record.recordId, source: record.source, receivedAt },

@@ -1,6 +1,7 @@
 import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 import { Id, WorkId } from "./comments.ts";
+import { RequestKeyWithConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 const lane = Type.Union([
@@ -56,10 +57,15 @@ const feed = closed({
   ),
 });
 const command = Type.Union([
-  closed({ ...audio, op: Type.Literal("create") }),
-  closed({ ...portfolio, op: Type.Literal("create") }),
-  closed({ ...draft, op: Type.Literal("create") }),
-  closed({ ...mentors, op: Type.Literal("create"), otherId: Id }),
+  closed({ ...audio, op: Type.Literal("create"), requestKey: RequestKeyWithConflict }),
+  closed({ ...portfolio, op: Type.Literal("create"), requestKey: RequestKeyWithConflict }),
+  closed({ ...draft, op: Type.Literal("create"), requestKey: RequestKeyWithConflict }),
+  closed({
+    ...mentors,
+    op: Type.Literal("create"),
+    otherId: Id,
+    requestKey: RequestKeyWithConflict,
+  }),
   closed({
     ...version,
     lane: Type.Union([Type.Literal("audio"), Type.Literal("portfolio")]),

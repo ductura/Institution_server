@@ -95,6 +95,8 @@ export type Suggestions = {
     documentId: string,
     anchor: SuggestionAnchorInput,
     text: string,
+    /** The same key answers the first suggestion again, without a second one. */
+    requestKey?: string,
   ): Promise<
     | { readonly status: "ok"; readonly suggestionId: string; readonly baseHash: string }
     | SuggestionRefusal
@@ -145,6 +147,10 @@ export function applySuggestionToLive(
 
 const SQL = {
   read: "SELECT outcome, content_hash, body FROM collaboration.read_live_state($1, NULL)",
+  takeKey: `SELECT outcome_id::text AS id, base_hash AS "baseHash"
+    FROM collaboration.take_work_request_key('collaboration.suggestions', $1, $2::uuid, $3::jsonb)`,
+  recordKey:
+    "SELECT collaboration.record_work_request_key('collaboration.suggestions', $1, $2::uuid, $3::uuid)",
   create: "SELECT collaboration.create_suggestion($1, $2::jsonb, $3, $4)::text AS id",
   list: `SELECT suggestion_id::text AS "suggestionId", anchor, text, state, is_own AS "isOwn",
     base_hash AS "baseHash", created_window AS "createdWindow", decided_window AS "decidedWindow"
@@ -285,8 +291,20 @@ export function createSuggestions(withActor: WithActor): Suggestions {
         suggestions: (await rowsOf(tx, SQL.list, [documentId])).map(toRow),
       })),
 
-    create: (token, documentId, anchor, text) =>
+    create: (token, documentId, anchor, text, requestKey) =>
       run(token, async (tx) => {
+        if (requestKey !== undefined) {
+          const content = JSON.stringify({ anchor, text });
+          const taken = await rowsOf(tx, SQL.takeKey, [documentId, requestKey, content]);
+          const first = taken.length === 1 ? taken[0]! : undefined;
+          if (first === undefined) throw new Refused("unavailable");
+          if (first.id !== null) {
+            if (typeof first.id !== "string" || typeof first.baseHash !== "string") {
+              throw new Refused("unavailable");
+            }
+            return { status: "ok" as const, suggestionId: first.id, baseHash: first.baseHash };
+          }
+        }
         let read: Record<string, unknown>[];
         try {
           read = await rowsOf(tx, SQL.read, [documentId]);
@@ -318,6 +336,9 @@ export function createSuggestions(withActor: WithActor): Suggestions {
         const document = await liveDocument(live?.content_hash, live?.body);
         if (document === undefined || !isSuggestionAnchorAt(document, anchor)) {
           throw new Refused("conflict");
+        }
+        if (requestKey !== undefined) {
+          await rowsOf(tx, SQL.recordKey, [documentId, requestKey, id]);
         }
         return { status: "ok" as const, suggestionId: id, baseHash: hash };
       }),

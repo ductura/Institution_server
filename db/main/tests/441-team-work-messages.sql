@@ -202,5 +202,27 @@ SELECT is(pg_temp.exported(a.who), a.said, 'the package of ' || a.who)
 SELECT pg_temp.member('dora', 'leave');
 SELECT is(pg_temp.exported('dora'), '1dora', 'the package of a holder who left the team');
 
+-- The variant with a request key (20261227390000) keeps the same rule for a repeat, which writes nothing:
+-- a holder who left the team is refused, and so is a member who does not hold the document.
+SELECT pg_temp.member('dora', 'join');
+CREATE FUNCTION pg_temp.keyed(p_who text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.told(p_who, format('SELECT message_id::text FROM collaboration.create_work_message_with_key(%L, %L, ''z'')',
+    pg_temp.val('doc_dora'), '00000000-0000-4000-8000-000000441001'))
+$$;
+INSERT INTO ref SELECT 'keyed', pg_temp.keyed('dora');
+SELECT matches(pg_temp.val('keyed'), '^[0-9a-f-]{36}$', 'the holder writes with a key');
+SELECT is(pg_temp.keyed('dora'), pg_temp.val('keyed'), 'and the repeat answers the same message');
+SELECT pg_temp.member('dora', 'leave');
+SELECT is(pg_temp.keyed('dora'), 'ZD403', 'a repeat of a holder who left the team is refused');
+SELECT pg_temp.member('dora', 'join');
+SELECT is(pg_temp.keyed('dora'), pg_temp.val('keyed'), 'and answered again once they are back');
+-- As if Boris had written it while holding the document.
+SET LOCAL session_replication_role = replica;
+UPDATE collaboration.work_message SET author_id = pg_temp.id('boris'), owner_id = pg_temp.id('boris') WHERE id = pg_temp.val('keyed')::uuid;
+UPDATE institution.request_key SET user_id = pg_temp.id('boris') WHERE request_key = '00000000-0000-4000-8000-000000441001';
+SET LOCAL session_replication_role = origin;
+SELECT is(pg_temp.keyed('boris'), 'ZD403', 'a repeat of a member who does not hold the document is refused');
+SELECT is((SELECT count(*) FROM collaboration.work_message WHERE body = 'z'), 1::bigint, 'and one message was written in all');
+
 SELECT * FROM finish();
 ROLLBACK;

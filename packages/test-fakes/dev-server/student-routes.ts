@@ -1,7 +1,7 @@
 // Student routes of the dev fake server: own courses and assignments, the
 // state of own works and who opened them (PRODUCT §5 rule 17). Only the
 // caller's own memberships and works are ever read.
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 import { Value } from "@sinclair/typebox/value";
 
@@ -19,6 +19,7 @@ import {
 import type { Operations } from "../../contracts/index.ts";
 import { successBody } from "./contract.ts";
 
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import {
   teachesCourse,
@@ -431,8 +432,17 @@ export const STUDENT_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const assignment = ownAssignment(state, account, body.assignmentId);
     if (assignment === undefined) return { error: "not_found" };
+    const key = requestKeyOf(state, account.id, "student.submission-notes.post", body.requestKey, [
+      assignment.id,
+      body.text,
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
+    const kept = state.submissionNotes.find((n) => n.id === key.outcomeId);
+    if (kept !== undefined)
+      return { status: 201, body: { id: kept.id, text: kept.text, createdAt: kept.createdAt } };
     const note = { id: randomUUID(), text: body.text, createdAt: now.toISOString() };
     state.submissionNotes.push({ ...note, assignmentId: assignment.id, studentId: account.id });
+    key.remember(note.id);
     return { status: 201, body: note };
   },
   // SRV-1101: the dev fake knows no institution profile or style, so it answers as an
@@ -670,7 +680,21 @@ export const STUDENT_HANDLERS: Handlers = {
     const mine = state.sourceProofs.filter(
       (p) => p.studentId === account.id && p.assignmentId === source.assignmentId,
     );
-    if (!jpeg || mine.length >= 200) return { error: "invalid_input" };
+    if (!jpeg) return { error: "invalid_input" };
+    const key = requestKeyOf(state, account.id, "student.source-proofs.post", body.requestKey, [
+      source.assignmentId,
+      source.id,
+      body.page,
+      body.note ?? null,
+      createHash("sha256").update(image).digest("hex"),
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
+    if (key.use === "repeat") {
+      // A proof the student removed since is gone, on a repeat too.
+      const kept = mine.find((p) => p.id === key.outcomeId);
+      return kept === undefined ? { error: "not_found" } : { status: 201, body: proofAnswer(kept) };
+    }
+    if (mine.length >= 200) return { error: "invalid_input" };
     const proof = {
       // In order, so a script can name the proof it attached: …-d00000000001, then …02;
       // counted over every proof ever attached, so a removed one never lends its id.
@@ -683,6 +707,7 @@ export const STUDENT_HANDLERS: Handlers = {
       image,
     };
     state.sourceProofs.push(proof);
+    key.remember(proof.id);
     return { status: 201, body: proofAnswer(proof) };
   },
   // SRV-ED-IZVOR-POTVRDA-UKLONI (C-40): the student removes one proof; the

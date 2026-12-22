@@ -189,6 +189,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     declaration.list_conversations declaration.read_statement declaration.save_statement declaration.save_statement_answer
     declaration.save_statement_explained declaration.save_statement_reflected declaration.submission_gate
     declaration.submission_gate_for_form declaration.upload_attachment identity.submit_course_problem_report identity.submit_problem_report
+    identity.submit_problem_report_with_key identity.submit_support_problem_report_with_key
     institution.acknowledge_notice institution.has_acknowledged_current institution.mark_notice_read
     institution.list_notifications*2 institution.list_mentor_change_notifications institution.list_mentor_substitute_notifications
     institution.list_mentorship_notifications institution.list_retention_warning_notifications institution.list_rubric_change_notifications
@@ -206,7 +207,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.peer_reviews_received app.peer_reviews_received_v2 app.peer_review_usefulness_received app.rate_peer_review_usefulness
     app.respond_peer_review app.peer_review_calibration_samples app.rate_peer_review_calibration $$),
   ('a one-time or public token instead of a session', $$
-    app.addin_pair app.addin_record_add app.consume_my_data_export app.consume_student_data_export institution.calendar_feed_events
+    app.addin_pair app.addin_record_add app.addin_record_add_with_key app.consume_my_data_export app.consume_student_data_export institution.calendar_feed_events
     app.public_receipt_verification app.public_receipt_verification_by_code $$),
   ('settings, form or rubric of an assignment or course, no student named', $$
     app.assignment_institution_config app.assignment_rubric_stats app.assignment_team_document_mode app.assignment_team_setting
@@ -214,9 +215,10 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.read_assignment_rubric_teacher app.publish_assignment_rubric app.read_assignment_milestones app.replace_assignment_milestones
     app.input_rhythm_switch app.input_rhythm_switch_clear app.input_rhythm_switch_read app.lti_deep_link_target app.lti_link_resource
     app.peer_review_round app.peer_review_round_v2 app.set_peer_review_round app.set_peer_review_round_v2 app.allocate_peer_review
-    app.add_peer_review_calibration_sample app.require_declaration_for_form app.teacher_assignment_late_submission
-    app.publish_thesis_form app.read_thesis_forms assistant.read_assignment_tools assistant.set_assignment_tools
-    collaboration.list_group_guides_teacher collaboration.publish_group_guide collaboration.withdraw_group_guide
+    app.add_peer_review_calibration_sample app.add_peer_review_calibration_sample_with_key app.require_declaration_for_form app.teacher_assignment_late_submission
+    app.publish_thesis_form app.publish_thesis_form_with_key app.read_thesis_forms assistant.read_assignment_tools assistant.set_assignment_tools
+    collaboration.list_group_guides_teacher collaboration.publish_group_guide collaboration.publish_group_guide_with_key
+    collaboration.withdraw_group_guide
     institution.assignment_grade_state institution.create_assignment*6 institution.create_assignment_with_groups*2
     institution.publish_assignment_version*2 institution.publish_faculty_rule_version institution.declaration_question_setting
     institution.declaration_required_setting institution.profile_tools_setting institution.submission_withdrawal_setting
@@ -224,14 +226,16 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     institution.set_late_submission_allowed institution.set_profile_tools institution.set_submission_withdrawal
     institution.request_merlin_package $$),
   ('the roster, groups and teams of a course, no work', $$
-    app.action_log_scope app.lti_members_target app.teacher_course_students app.teacher_create_team institution.allow_student_return
+    app.action_log_scope app.lti_members_target app.teacher_course_students app.teacher_create_team app.teacher_create_team_with_key
+    institution.allow_student_return
     institution.remove_student institution.assign_group_student institution.assign_group_teacher institution.course_groups
     institution.replace_teaching_group_members institution.list_teacher_courses $$),
   ('the relation of the mentor or the substitute, asked for in the function', $$
-    app.add_practice_entry app.practice_entries app.practice_placements app.practice_signoffs app.sign_practice_entries
-    app.open_practice_placement app.open_mentorship app.propose_mentor_substitute app.end_mentor_substitution app.mentor_substitutions
+    app.add_practice_entry app.add_practice_entry_with_key app.practice_entries app.practice_placements app.practice_signoffs app.sign_practice_entries
+    app.open_practice_placement app.open_practice_placement_with_key app.open_mentorship app.propose_mentor_substitute app.end_mentor_substitution app.mentor_substitutions
     app.approve_mentorship_request_once app.approve_mentorship_request_with_work app.teacher_mentorship_requests
-    institution.approve_mentorship_request institution.decline_mentorship_request institution.create_mentor_note $$),
+    institution.approve_mentorship_request institution.decline_mentorship_request institution.create_mentor_note
+    institution.create_mentor_note_with_key $$),
   ('the caller''s own mentorship, as its student', $$
     app.student_mentored_workspace app.student_mentorships app.student_mentorship_requests app.student_mentorship_decline_reason
     institution.request_mentorship institution.withdraw_mentorship_request institution.read_mentor_working_style $$),
@@ -241,7 +245,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
   ('the teacher''s own snippets', $$
     institution.feedback_snippets institution.create_feedback_snippet institution.update_feedback_snippet institution.delete_feedback_snippet $$),
   ('the administrator''s duty for the institution, no text of a work', $$
-    app.approve_work_deletion app.reject_work_deletion app.pending_work_deletions app.place_legal_hold app.retention_candidates
+    app.approve_work_deletion app.reject_work_deletion app.pending_work_deletions app.place_legal_hold app.place_legal_hold_with_key app.retention_candidates
     app.decide_mentor_substitution app.mentorship_transfer_preview app.transfer_mentorships app.institution_work_access
     app.institution_live_session_counts app.institution_live_sessions app.institution_mentor_workload app.institution_report_activity
     app.institution_report_mentor_workload app.institution_report_totals app.read_thesis_overview app.read_thesis_report

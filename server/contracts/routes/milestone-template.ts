@@ -2,6 +2,7 @@ import { Type, type Static } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { requestKeyAnswering } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
 import { WorkMilestoneId } from "./work-milestones.ts";
@@ -69,6 +70,10 @@ export const WorkMilestoneAddInput = closed({
   title: Title,
   dueAt: Type.Optional(Instant),
   submits: MilestoneSubmits,
+  requestKey: requestKeyAnswering(
+    "409 conflict",
+    "A repeated requestKey with the same content adds nothing more and answers with the plan as it stands now, not as the first request left it.",
+  ),
 });
 export type WorkMilestoneAddInput = Static<typeof WorkMilestoneAddInput>;
 

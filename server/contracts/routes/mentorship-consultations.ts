@@ -23,6 +23,7 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { NotificationId, NotificationState, NOTIFICATIONS_PAGE_SIZE } from "./notifications.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END, Name } from "./teacher.ts";
 
@@ -266,6 +267,7 @@ export const slotRequestPost = defineRoute({
       startsAt: InputTime,
       topic: Type.Optional(Text(SLOT_TOPIC_MAX)),
       preparation: Type.Optional(Preparation),
+      requestKey: RequestKeyWithoutConflict,
     }),
   },
   responses: [
@@ -380,6 +382,7 @@ export const consultationTasksPost = defineRoute({
       // SRV-ED-1 (NAST-5): an optional kind and deadline, kept with the task.
       kind: Type.Optional(Type.Union([ConsultationTaskKind, Type.Null()])),
       dueOn: Type.Optional(Type.Union([TaskDueOn, Type.Null()])),
+      requestKey: RequestKeyWithoutConflict,
     }),
   },
   responses: [

@@ -28,6 +28,7 @@ import {
 } from "../index.ts";
 import { shownState, type ShownState } from "../shown-state/index.ts";
 
+import { writeOnce } from "./request-key.ts";
 import { readShownText, type VerifiedSnapshot } from "./store.ts";
 
 const CONTRACT = ROUTES.find((route) => route.id === "collaboration.placed-comment.post")!;
@@ -56,6 +57,7 @@ type PlacedInput = {
   kind?: string;
   place: Place;
   revision: number;
+  requestKey?: string;
 };
 type DocumentNode = VerifiedSnapshot["document"]["nodes"][number];
 
@@ -143,6 +145,20 @@ async function create(
   return rows[0];
 }
 
+/** ARH-S9b: with a request key the thread is written once. */
+async function createOnce(
+  tx: ActorTransaction,
+  input: PlacedInput,
+  shown: ShownState | undefined,
+): Promise<unknown> {
+  const { requestKey } = input;
+  if (requestKey === undefined) return create(tx, input, shown);
+  return writeOnce(tx, "collaboration.placed-comment", { ...input, requestKey }, async () => {
+    const thread = await create(tx, input, shown);
+    return thread as { id: string };
+  });
+}
+
 export function createPlacedCommentRouteFor(main: { withActor: WithActor }): Route {
   return {
     contract: CONTRACT,
@@ -174,7 +190,7 @@ export function createPlacedCommentRouteFor(main: { withActor: WithActor }): Rou
         return sendProblem(response, 422, "invalid_input");
       }
       try {
-        const answer = await main.withActor(token, (tx) => create(tx, input, shown));
+        const answer = await main.withActor(token, (tx) => createOnce(tx, input, shown));
         if (Value.Check(SUCCESS, answer)) return sendJson(response, 200, answer);
         reportServerError(
           "route",

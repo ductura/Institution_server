@@ -49,6 +49,8 @@ const ADD_SQL = `SELECT ${FIELDS} FROM app.add_event_dispute($1::uuid, $2::text,
 const LIST_SQL = `SELECT ${FIELDS} FROM app.event_disputes($1::uuid, $2::uuid) ORDER BY created_at, id`;
 
 const ADD_WORK_SQL = `SELECT ${FIELDS} FROM app.add_work_event_dispute($1::text, $2::text, $3::text, $4::text)`;
+/** The same record once per key (ARH-C1); a key with other content is ZD409. */
+const ADD_WORK_WITH_KEY_SQL = `SELECT ${FIELDS} FROM app.add_work_event_dispute_with_key($1::text, $2::uuid, $3::text, $4::text, $5::text)`;
 const LIST_WORK_SQL = `SELECT ${FIELDS} FROM app.work_event_disputes($1::text) ORDER BY created_at, id`;
 
 type Row = { id: unknown; kind: unknown; eventId: unknown; text: unknown; createdAt: unknown };
@@ -104,6 +106,7 @@ export type EventDisputeWorkInput = {
   readonly kind: string;
   readonly eventId: string;
   readonly text: string;
+  readonly requestKey?: string;
 };
 
 export function createEventDisputes(withActor: WithActor) {
@@ -125,7 +128,7 @@ export function createEventDisputes(withActor: WithActor) {
       });
     } catch (error) {
       const code = codeOf(error);
-      if (code === "ZD422") return { status: "invalid_input" } as const;
+      if (code === "ZD422" || code === "ZD409") return { status: "invalid_input" } as const;
       const refusal = refusalOf(code);
       if (refusal !== undefined) return refusal;
       throw error;
@@ -144,7 +147,10 @@ export function createEventDisputes(withActor: WithActor) {
       if (!isKind(input.kind) || !isEventId(input.eventId) || !isText(input.text)) {
         return { status: "invalid_input" };
       }
-      return add(token, ADD_WORK_SQL, [documentId, input.kind, input.eventId, input.text], input);
+      const content = [input.kind, input.eventId, input.text];
+      return input.requestKey === undefined
+        ? add(token, ADD_WORK_SQL, [documentId, ...content], input)
+        : add(token, ADD_WORK_WITH_KEY_SQL, [documentId, input.requestKey, ...content], input);
     },
     /** The records of a work for its owner or a reader of it, oldest first. */
     async listForWork(token: string, documentId: string): Promise<EventDisputeList> {

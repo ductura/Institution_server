@@ -16,4 +16,6 @@ SRV-PREDANO-6 (Ductus#2071 c.7667436658, migracija `20261223630000`): `stateForT
 
 ARH-C1 (migracija `20261227350000`): `publish` i `publishPackage` uz `expectedSubmissionId` zovu `publish_work_conclusion_for_submission` i `publish_work_conclusion_package_for_submission`, koji pod bravom rada usporede predaju prije upisa; druga predaja je `conflict`.
 
+Uz `requestKey` `publish` zove `collaboration.publish_work_conclusion_for_submission_with_key` (migracija `20261227399500`), po obrascu iz [server/database/README.md](../README.md), „Ključ zahtjeva”. Ključ bez `expectedSubmissionId` ne postoji u ugovoru, pa ga adapter odbija bez upita (`unavailable`).
+
 ARH-C1: `saveDraft` i `saveDraftAt` primaju neobavezni zadnji argument, id predaje koju je nastavnik vidio (`null`: bez predaje). Druga predaja daje `conflict` i nacrt se ne mijenja. Pravila su u [shown-submission](../shown-submission/README.md).

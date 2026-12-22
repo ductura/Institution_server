@@ -61,10 +61,15 @@ export type WorkConclusions = {
     text: string | null,
     expectedSubmissionId?: string | null,
   ): Answer<{ readonly view: TeacherWorkConclusion }>;
+  /**
+   * ARH-S9b: requestKey only with expectedSubmissionId. The same key again publishes nothing and
+   * answers the current view, whose draft may be gone by then; with other content it is conflict.
+   */
   publish(
     token: string,
     documentId: string,
     expectedSubmissionId?: string | null,
+    requestKey?: string,
   ): Answer<{ readonly view: TeacherWorkConclusion }>;
   /** The owner's read: null before the first publication. */
   forStudent(
@@ -107,6 +112,7 @@ const SQL = {
   saveDraft: `SELECT ${VIEW} FROM collaboration.save_work_conclusion_draft($1, $2)`,
   publish: `SELECT ${VIEW} FROM collaboration.publish_work_conclusion($1)`,
   publishForSubmission: `SELECT ${VIEW} FROM collaboration.publish_work_conclusion_for_submission($1, $2::uuid)`,
+  publishForSubmissionWithKey: `SELECT ${VIEW} FROM collaboration.publish_work_conclusion_for_submission_with_key($1, $2::uuid, $3::uuid)`,
   forStudent: "SELECT body, published_at FROM collaboration.student_work_conclusion($1)",
   stateForTeacher: `SELECT ${STATE} FROM collaboration.teacher_work_conclusion_package($1)`,
   saveDraftAt: `SELECT ${STATE} FROM collaboration.save_work_conclusion_draft_rev($1, $2, $3)`,
@@ -272,8 +278,20 @@ export function createWorkConclusions(withActor: WithActor): WorkConclusions {
         await holdShownSubmission(tx, documentId, expectedSubmissionId);
         return view(SQL.saveDraft, [documentId, text])(tx);
       }),
-    publish: (token, documentId, expectedSubmissionId) =>
+    publish: (token, documentId, expectedSubmissionId, requestKey) =>
       run(token, async (tx) => {
+        if (requestKey !== undefined) {
+          // A key without the submission would be dropped in silence; no route sends one.
+          if (expectedSubmissionId === undefined) throw new Malformed();
+          const answer = await view(SQL.publishForSubmissionWithKey, [
+            documentId,
+            requestKey,
+            expectedSubmissionId,
+          ])(tx);
+          // A repeat answers what is stored now, and the teacher may have cleared the draft since.
+          if (answer.view.published === null) throw new Malformed();
+          return answer;
+        }
         const answer = await (
           expectedSubmissionId === undefined
             ? view(SQL.publish, [documentId])

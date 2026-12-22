@@ -20,6 +20,7 @@ Dopuna prijedloga LAB-EDITOR (Ductus#2071 c.7667436658). Nove rute stoje uz čet
 
 ## Objava za viđenu predaju (ARH-C1)
 
-- `POST .../conclusion/packages` prima i neobavezni `expectedSubmissionId`, a `POST .../conclusion/publish/submission` točno `{expectedSubmissionId}`. Objava vrijedi samo za predaju koju je nastavnik vidio (`null`: vidio je rad bez predaje); druga predaja ili nijedna daje 409 i ništa se ne upisuje. Tko nije nastavnik rada dobiva isti 404, kakav god id poslao.
+- `POST .../conclusion/packages` prima i neobavezni `expectedSubmissionId`, a `POST .../conclusion/publish/submission` obavezni `expectedSubmissionId`. Objava vrijedi samo za predaju koju je nastavnik vidio (`null`: vidio je rad bez predaje); druga predaja ili nijedna daje 409 i ništa se ne upisuje. Tko nije nastavnik rada dobiva isti 404, kakav god id poslao.
 - Druga je ruta nova jer postojeća objava nema tijelo ni 400, 415 i 422, a novi odgovori na staroj ruti bili bi lomljiva promjena.
+- `POST .../conclusion/publish/submission` prima i neobavezni `requestKey` (UUID, jedan po pritisku gumba, isti pri ponovnom slanju; [server/database/README.md](../../database/README.md), „Ključ zahtjeva”). Isti ključ s istom predajom ne objavljuje ništa, ni noviji nacrt, nego vraća sadašnje stanje, pa `draft` tada može biti `null`. Isti ključ s drugom predajom daje 409. Ključ vrijedi 24 sata, za taj račun i tu radnju. Objava bez tijela (`.../conclusion/publish`) ključ ne prima.
 - `PUT .../conclusion/submission` (`teacher.work-conclusion-for-submission.put`) sprema nacrt samo za viđenu predaju: tijelo `{text, expectedSubmissionId}`, polje je obavezno, `null` znači rad bez predaje. `PUT .../conclusion/draft` prima isto polje kao neobavezno. Razlika daje 409 i nacrt ostaje kakav je bio.

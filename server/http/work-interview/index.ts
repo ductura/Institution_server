@@ -48,6 +48,7 @@ type Input = {
   fileName?: string;
   mediaType?: "text/plain" | "application/pdf";
   contentBase64?: string;
+  requestKey?: string;
 };
 
 const PDF_HEADER = Buffer.from("%PDF-", "latin1");
@@ -104,7 +105,14 @@ export function createWorkInterviewRoutesFor({ withActor }: { withActor: WithAct
       [HELD.id, () => store.markHeld(token, documentId, input.date!)],
       [
         EXPLAIN.id,
-        () => store.addExplanation(token, documentId, input.questionId ?? null, input.text!),
+        () =>
+          store.addExplanation(
+            token,
+            documentId,
+            input.questionId ?? null,
+            input.text!,
+            input.requestKey?.toLowerCase(),
+          ),
       ],
       [
         NOTE.id,
@@ -178,6 +186,11 @@ export function createWorkInterviewRoutesFor({ withActor }: { withActor: WithAct
           } catch (error) {
             const code =
               error && typeof error === "object" && "code" in error ? error.code : undefined;
+            // The explanation declares no 409: a request key used for another explanation is an
+            // input the caller must change. Only the key raises ZD409 on this route.
+            if (contract === EXPLAIN && code === "ZD409") {
+              return sendProblem(response, 422, "invalid_input");
+            }
             const refusal = typeof code === "string" ? REFUSALS.get(code) : undefined;
             if (refusal !== undefined) return sendProblem(response, ...refusal);
             reportServerError("route", error, requestIdOf(response), contract.id);
