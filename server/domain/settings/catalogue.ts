@@ -562,7 +562,7 @@ const ENTRIES: readonly CatalogueEntry[] = Object.freeze([
   }),
   define({
     key: "editor.line_width",
-    reader: NOT_IN_USE,
+    reader: READ_BY_CLIENT,
     levels: ["personal"],
     kind: "enum",
     default: "uobicajeno",
@@ -587,7 +587,7 @@ const ENTRIES: readonly CatalogueEntry[] = Object.freeze([
   }),
   define({
     key: "editor.reading_rate",
-    reader: NOT_IN_USE,
+    reader: READ_BY_CLIENT,
     levels: ["personal"],
     kind: "enum",
     default: "1",

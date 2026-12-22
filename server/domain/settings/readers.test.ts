@@ -78,6 +78,12 @@ describe("readers of the settings catalogue", () => {
     }
   });
 
+  it("the line width and the reading speed of the editor are applied by the client", () => {
+    for (const key of ["editor.line_width", "editor.reading_rate"]) {
+      expect(SETTING_READERS.get(key), key).toEqual({ by: "client" });
+    }
+  });
+
   it("every request limit is read by the live limits of the server", () => {
     const limits = SETTINGS_CATALOGUE.filter(({ key }) => key.startsWith("network.rate_limit_"));
     expect(limits).toHaveLength(7);
