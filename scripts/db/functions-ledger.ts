@@ -24,7 +24,7 @@ import { connectLockClient } from "../../server/database/index.ts";
 import { DIR, readMigrations, versionOf } from "./migrations-ledger.ts";
 
 export const FUNCTIONS_LEDGER = "db/main/functions.sum";
-const LOCAL_URL = "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
+export const LOCAL_URL = "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
 const ROW = /^(\S.*?) {2}([0-9a-f]{64} {2}\S+ {2}\S+)$/;
 const MARKER = /^(<{7}|\|{7}|={7}|>{7})( |$)/;
 const HEADER = `# Written by \`pnpm db:functions\`: <signature>  <sha256 of the definition>  <owner>  <EXECUTE rights>
@@ -35,6 +35,26 @@ const HEADER = `# Written by \`pnpm db:functions\`: <signature>  <sha256 of the 
 /** signature -> "<sha256>  <owner>  <rights>" */
 export type FunctionRows = Map<string, string>;
 
+// The definition of p, and the functions that the ledger covers.
+export const DEFINITION = `
+           CASE WHEN p.prokind = 'a'
+             THEN pg_catalog.jsonb_build_object(
+               'result', p.prorettype::pg_catalog.regtype::text,
+               'aggregate', pg_catalog.to_jsonb(a) - 'aggfnoid')::text
+             ELSE pg_catalog.pg_get_functiondef(p.oid)
+           END`;
+export const APPLICATION_FUNCTIONS = `
+    FROM pg_catalog.pg_proc AS p
+    JOIN pg_catalog.pg_namespace AS n ON n.oid = p.pronamespace
+    LEFT JOIN pg_catalog.pg_aggregate AS a ON a.aggfnoid = p.oid
+   WHERE n.nspname NOT IN ('pg_catalog', 'information_schema')
+     AND n.nspname NOT LIKE 'pg\\_temp\\_%'
+     AND NOT EXISTS (
+       SELECT FROM pg_catalog.pg_depend AS d
+        WHERE d.classid = 'pg_catalog.pg_proc'::pg_catalog.regclass
+          AND d.objid = p.oid
+          AND d.deptype = 'e')`;
+
 // The definition depends on search_path (it qualifies types that are not on
 // it), so readFunctions empties it. The rights are read through acldefault, so
 // an untouched function and one with the same rights granted by hand are equal,
@@ -43,12 +63,7 @@ export type FunctionRows = Map<string, string>;
 const FUNCTIONS_SQL = `
   SELECT p.oid::pg_catalog.regprocedure::text AS signature,
          pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(
-           CASE WHEN p.prokind = 'a'
-             THEN pg_catalog.jsonb_build_object(
-               'result', p.prorettype::pg_catalog.regtype::text,
-               'aggregate', pg_catalog.to_jsonb(a) - 'aggfnoid')::text
-             ELSE pg_catalog.pg_get_functiondef(p.oid)
-           END, 'UTF8')), 'hex') AS digest,
+           ${DEFINITION}, 'UTF8')), 'hex') AS digest,
          pg_catalog.quote_ident(pg_catalog.pg_get_userbyid(p.proowner)) AS owner,
          COALESCE((
            SELECT pg_catalog.string_agg(entry.name, ',' ORDER BY entry.name COLLATE "C")
@@ -61,16 +76,7 @@ const FUNCTIONS_SQL = `
                    COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))) AS acl
              ) AS entry
          ), '-') AS rights
-    FROM pg_catalog.pg_proc AS p
-    JOIN pg_catalog.pg_namespace AS n ON n.oid = p.pronamespace
-    LEFT JOIN pg_catalog.pg_aggregate AS a ON a.aggfnoid = p.oid
-   WHERE n.nspname NOT IN ('pg_catalog', 'information_schema')
-     AND n.nspname NOT LIKE 'pg\\_temp\\_%'
-     AND NOT EXISTS (
-       SELECT FROM pg_catalog.pg_depend AS d
-        WHERE d.classid = 'pg_catalog.pg_proc'::pg_catalog.regclass
-          AND d.objid = p.oid
-          AND d.deptype = 'e')`;
+  ${APPLICATION_FUNCTIONS}`;
 
 type Queryable = Pick<Awaited<ReturnType<typeof connectLockClient>>, "query">;
 

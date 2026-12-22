@@ -29,6 +29,7 @@ pnpm contracts:generate # ponovno generira server/contracts/generated i openapi/
 pnpm contracts:breaking [ref] # ruši se kad ugovor lomi klijente openapi/v1.json na ref (zadano origin/main)
 pnpm db:up              # lokalni PostgreSQL u Dockeru (compose.yaml) i sve migracije; db:up:native bez Dockera; db:seed učitava izmišljene podatke
 pnpm db:functions       # ponovno piše db/main/functions.sum iz lokalne baze; prije toga usporedi tijela (scripts/db/README.md)
+pnpm db:functions:review # nakon spajanja: razlika tijela po funkciji od --base (zadano origin/main), prije pnpm db:functions
 pnpm db:sum             # ponovno računa db/main/migrations.sum (knjiga migracija; ručno se ne uređuje)
 pnpm test:db:main       # pgTAP matrica glavne baze (db/main/tests); test:db:native podiže nativni stog i pokreće je
 pnpm stog:gore          # cijeli lokalni stog (docs/lokalno/STOG.md); stog:dolje gasi, stog:zdravlje provjerava

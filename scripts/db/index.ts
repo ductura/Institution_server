@@ -51,6 +51,17 @@ export {
   renderFunctions,
 } from "./functions-ledger.ts";
 export type { FunctionRows } from "./functions-ledger.ts";
+export {
+  compareMigrations,
+  EDITED,
+  historyOf,
+  renderReview,
+  requireLocalServer,
+  returnedBefore,
+  reviewFunctions,
+  undoneLines,
+} from "./functions-review.ts";
+export type { FunctionState } from "./functions-review.ts";
 export { newMigration, nextVersion, openPrVersions, refVersions } from "./new-migration.ts";
 export type { Runner } from "./new-migration.ts";
 export { planMoves, renumber } from "./renumber-migrations.ts";
