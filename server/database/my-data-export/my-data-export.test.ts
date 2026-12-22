@@ -54,6 +54,14 @@ const PACKAGE = {
       state: '{"dnevnik":["Suziti temu"]}',
     },
   ],
+  workMessages: [
+    {
+      documentId: "doc-a",
+      assignmentId: "33333333-3333-4333-8333-333333333333",
+      sentAt: "2026-12-12T09:00:00+00:00",
+      body: "Predala sam nacrt.",
+    },
+  ],
 };
 
 function fake(answer: (sql: string, token: string | null | undefined) => unknown) {
@@ -133,6 +141,9 @@ describe("consume", () => {
     });
     expect(result.value.contents.messages[0]!.body).toBe("Izmišljena poruka.");
     expect(result.value.contents.studioNotebooks).toEqual(PACKAGE.studioNotebooks);
+    expect(result.value.contents.workMessages).toEqual([
+      { ...PACKAGE.workMessages[0], sentAt: "2026-12-12T09:00:00.000Z" },
+    ]);
   });
 
   it("a used, expired or unknown link is gone; a short hash never reaches the database", async () => {
@@ -203,6 +214,27 @@ describe("myDataContentsOf", () => {
     [
       "an empty notebook work",
       { ...PACKAGE, studioNotebooks: [{ ...PACKAGE.studioNotebooks[0], documentId: "" }] },
+    ],
+    ["no messages about works", { ...PACKAGE, workMessages: undefined }],
+    [
+      "a work message assignment that is not a UUID",
+      { ...PACKAGE, workMessages: [{ ...PACKAGE.workMessages[0], assignmentId: "z1" }] },
+    ],
+    [
+      "an empty work of a message",
+      { ...PACKAGE, workMessages: [{ ...PACKAGE.workMessages[0], documentId: "" }] },
+    ],
+    [
+      "too long a work of a message",
+      { ...PACKAGE, workMessages: [{ ...PACKAGE.workMessages[0], documentId: "d".repeat(257) }] },
+    ],
+    [
+      "a work message without its instant",
+      { ...PACKAGE, workMessages: [{ ...PACKAGE.workMessages[0], sentAt: "jučer" }] },
+    ],
+    [
+      "a work message whose body is not text",
+      { ...PACKAGE, workMessages: [{ ...PACKAGE.workMessages[0], body: null }] },
     ],
   ])("refuses %s", (_name, value) => {
     expect(() => myDataContentsOf(value)).toThrow();
