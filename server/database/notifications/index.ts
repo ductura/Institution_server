@@ -129,6 +129,11 @@ type RevisionRow = {
   createdAt: Date;
   readAt: Date | null;
 };
+/** A notification whose return the caller cannot read: the LEFT JOIN found no row. */
+type UnreadableRevisionRow = Omit<RevisionRow, "documentId" | "comment"> & {
+  documentId: null;
+  comment: null;
+};
 
 type MessageSlotRow = {
   id: string;
@@ -335,20 +340,23 @@ export function createNotifications(withActor: WithActor) {
     // SRV-1607: the notifications of work returned for revision. The inbox rows come from
     // institution.list_revision_notifications (the caller's own); the work, the comment
     // and the due date are read from the return itself with the caller's rights, so only
-    // the student owner reads them. Up to 51 rows: one more than a page.
+    // the student owner reads them. The LEFT JOIN keeps the function in every plan: an inner
+    // join over an empty table skips it, and with it the refusal of a caller who is not signed
+    // in. A row whose return the caller cannot read is left out. Up to 51 rows: one more than a page.
     listReturnedForRevision: (token: string, before: string | null) =>
       withActor(token, async (tx) => {
-        const result = await tx.query<RevisionRow>(
+        const result = await tx.query<RevisionRow | UnreadableRevisionRow>(
           `SELECT n.id, n.target_id AS "targetId", r.document_id AS "documentId", r.comment,
                   r.revision_due_at AS "revisionDueAt", n.created_at AS "createdAt", n.read_at AS "readAt"
              FROM institution.list_revision_notifications($1) n
-             JOIN evidence.submission_return r ON r.id = n.return_id
+             LEFT JOIN evidence.submission_return r ON r.id = n.return_id
             ORDER BY n.created_at DESC, n.id DESC`,
           [before],
         );
+        const readable = result.rows.filter((row): row is RevisionRow => row.documentId !== null);
         return withStates(
           tx,
-          result.rows.map(({ createdAt, readAt, revisionDueAt, ...row }) => ({
+          readable.map(({ createdAt, readAt, revisionDueAt, ...row }) => ({
             ...row,
             revisionDueAt: revisionDueAt === null ? null : revisionDueAt.toISOString(),
             createdAt: createdAt.toISOString(),

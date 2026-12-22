@@ -1,6 +1,6 @@
 import { Type } from "@sinclair/typebox";
 
-import { closed, defineRoute, error } from "../schema/index.ts";
+import { characters, closed, defineRoute, error } from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
 
@@ -67,7 +67,7 @@ const SlugParams = closed({ slug: Type.String({ minLength: 1, maxLength: 64 }) }
 
 export const OpsInstitution = closed({
   slug: InstitutionSlug,
-  displayName: Type.Union([Type.String({ minLength: 1, maxLength: 200 }), Type.Null()]),
+  displayName: Type.Union([characters(1, 200), Type.Null()]),
   aaiHomeOrg: Type.Union([Type.String({ minLength: 1, maxLength: 253 }), Type.Null()]),
   studentSeats: Seats,
   teacherSeats: Seats,

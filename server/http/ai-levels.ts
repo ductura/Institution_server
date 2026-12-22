@@ -1,4 +1,3 @@
-import { Type } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES } from "../contracts/index.ts";
@@ -28,21 +27,6 @@ import { refuse } from "./security-headers.ts";
 // levels' trail (in the database) and the institution's action record
 // (ADMIN_TRAIL_ACTIONS, change_institution_settings).
 const BODY_TIMEOUT_MS = 5_000;
-
-// The texts of a body are also judged here: PostgreSQL cannot store NUL and the
-// driver would turn a lone surrogate into U+FFFD, so both are the same 422 as
-// every other invisible character, which the database refuses (ZD422). The
-// pattern is that of the course announcements; the contract schema is not
-// changed (a changed schema would break clients).
-const CODE_POINT = "[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]";
-const END = "(?![\\s\\S])";
-const Text = Type.String({ pattern: `^(?:${CODE_POINT}|[^\\u0000\\uD800-\\uDFFF])+${END}` });
-const TEXTS = Type.Object({
-  nameHr: Text,
-  nameEn: Text,
-  descriptionHr: Text,
-  descriptionEn: Text,
-});
 
 type Response = Parameters<typeof sendProblem>[0];
 type Request = Parameters<Route["handle"]>[0];
@@ -101,7 +85,7 @@ export function createAiLevelRoutes({
       sendProblem(response, 400, "invalid_json");
       return undefined;
     }
-    if (!Value.Check(contract.request.body!, json.value) || !Value.Check(TEXTS, json.value)) {
+    if (!Value.Check(contract.request.body!, json.value)) {
       sendProblem(response, 422, "invalid_input");
       return undefined;
     }

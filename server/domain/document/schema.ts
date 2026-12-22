@@ -42,8 +42,9 @@ export const DOCUMENT_SCHEMA_VERSION_V3 = 3;
 export const DOCUMENT_SCHEMA_VERSION_V4 = 4;
 
 /**
- * Document v5: v4 with the `strike` mark, paragraph `align` and `indent`, and
- * the list `level` widened to 0..8 (docs/contracts/document-schema-v5.md).
+ * Document v5: v4 with the `strike` mark, paragraph `align` and `indent`, the
+ * list `level` widened to 0..8, `columnWidths` of a table, and `alt`, `wrap`
+ * and `chartSource` of an image (docs/contracts/document-schema-v5.md).
  * Accepted by `validateVersionedDocument` only; no work changes version, and
  * a v4 work stays v4 without conversion.
  */
@@ -682,7 +683,8 @@ export type DocumentCover = { study?: string; place?: string; date?: string };
 
 // ---------------------------------------------------------------------------
 // Document v5 (docs/contracts/document-schema-v5.md): the types of v4 with the
-// `strike` mark, paragraph `align` and `indent`, and the list level 0..8.
+// `strike` mark, paragraph `align` and `indent`, the list level 0..8, and the
+// optional fields of a table and an image (§2.4 to §2.7).
 
 /** Paragraph alignment (v5 §2.1); absent is `left`, and `left` written is kept. */
 export const PARAGRAPH_ALIGNMENTS = ["left", "center", "right", "justify"] as const;
@@ -721,6 +723,33 @@ function isSmallInteger(value: unknown, max: number): boolean {
     value <= max
   );
 }
+
+/** Longest alternative text of an image (v5 §2.4), in code points, as a figure's other texts. */
+export const MAX_IMAGE_ALT_CODE_POINTS = 500;
+
+/**
+ * Column widths of a table (v5 §2.5) are integers of one scale: a column of
+ * equal width is `COLUMN_WIDTH_UNIT`, the widths add up to that unit times the
+ * number of columns, and none is narrower than `MIN_COLUMN_WIDTH`.
+ */
+export const COLUMN_WIDTH_UNIT = 100;
+export const MIN_COLUMN_WIDTH = 10;
+
+/** The chart kinds of an image made from a table (v5 §2.7). */
+export const CHART_KINDS = ["bar", "line"] as const;
+export type ChartKind = (typeof CHART_KINDS)[number];
+
+/**
+ * The table an image was drawn from: its block id, the SHA-256 of the JCS of
+ * its `{header, rows}` when the chart was drawn, and the kind of chart. A
+ * reference like a cross reference: the table may be gone or changed since.
+ */
+export type ChartSource = { kind: ChartKind; tableId: NodeId; tableSha256: string };
+
+/** The table of v5: that of v4, also with `columnWidths` (§2.5). */
+export type TableNodeV5 = TableNode & { columnWidths?: number[] };
+/** The image of v5: that of v4, also with `alt`, `wrap` and `chartSource` (§2.4, §2.6, §2.7). */
+export type ImageNodeV5 = ImageNode & { alt?: string; wrap?: true; chartSource?: ChartSource };
 
 /** The marks of v5: those of v4 and `strike`, a mark without attributes. */
 export type MarkV5 = MarkV4 | "strike";
@@ -789,8 +818,8 @@ export type DocumentNodeV5 =
   | BoxNodeV5
   | FormulaNode
   | PageBreakNode
-  | TableNode
-  | ImageNode;
+  | TableNodeV5
+  | ImageNodeV5;
 
 export type CanonicalDocumentV5 = {
   schemaVersion: typeof DOCUMENT_SCHEMA_VERSION_V5;
