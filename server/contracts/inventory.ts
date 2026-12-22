@@ -582,6 +582,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2077:issuecomment-7951461045",
   },
+  // ARH-E5 (D-332): the same name, for a submitted work as it was at the submission; Ductus has no such route.
+  "app/api/teacher/works/[documentId]/citation-style/v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7964256927",
+  },
   // F4-NAS-R20-SRV (Ductus#2059 c.7213112541, owner decision 27. 11. 2026): the course teacher's read of the submitted revision of a work; work.version.get stays owner_or_mentor.
   "app/api/teacher/works/[documentId]/submitted-versions/[revision]/route.ts": {
     methods: ["GET"],
@@ -2447,6 +2452,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/student/assignments/[assignmentId]/format-rules/v2/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2077:issuecomment-7951461045",
+  },
+  // ARH-E5 (D-332): the same rules, for a submitted work with the style of the submission; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/format-rules/v3/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7964256927",
   },
   // SRV-PRAVILA-FAKULTETA (ED-PRAVILA-FAKULTETA): the student's choice of rules for the own work; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/work-rules/route.ts": {

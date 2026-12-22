@@ -30,7 +30,9 @@ import { CITATION_STYLES } from "./text-check-config.ts";
 //
 // ARH-E5: student.assignment-format-rules-second.get is the same answer with the
 // citation style that holds for the caller's work, any of the six. The first
-// route keeps fpzg until the web client has moved to the second.
+// route keeps fpzg until the web client has moved on. The second gives the current
+// setting for a submitted work too; student.assignment-format-rules-third.get gives a
+// submitted work the style from the moment of submission (D-332).
 
 /** The longest skeleton a template carries (the same bound as the work template). */
 export const FORMAT_RULES_MAX_SECTIONS = 30;
@@ -112,9 +114,28 @@ export type FormatRules = Static<typeof FormatRules>;
 export const FormatRulesV2 = closed({
   ...FormatRules.properties,
   /** The current style of the institution (catalogue key citation.style). */
-  citationStyle: Type.Union(CITATION_STYLES.map((style) => Type.Literal(style))),
+  citationStyle: Type.Union(
+    CITATION_STYLES.map((style) => Type.Literal(style)),
+    {
+      description:
+        "The current setting of the institution (catalogue key citation.style), for a submitted work too; the style from the moment of submission is in student.assignment-format-rules-third.get.",
+    },
+  ),
 });
 export type FormatRulesV2 = Static<typeof FormatRulesV2>;
+
+export const FormatRulesV3 = closed({
+  ...FormatRules.properties,
+  /** The style at the moment of submission, otherwise the current one of the institution. */
+  citationStyle: Type.Union(
+    CITATION_STYLES.map((style) => Type.Literal(style)),
+    {
+      description:
+        "For a submitted work the style in force at the moment of submission, also after the institution changes the setting; otherwise (in progress, withdrawn or returned) the current setting of the institution (catalogue key citation.style); fpzg when none is set.",
+    },
+  ),
+});
+export type FormatRulesV3 = Static<typeof FormatRulesV3>;
 
 export const studentAssignmentFormatRulesGet = defineRoute({
   id: "student.assignment-format-rules.get",
@@ -172,7 +193,36 @@ export const studentAssignmentFormatRulesV2Get = defineRoute({
   ],
 });
 
+export const studentAssignmentFormatRulesV3Get = defineRoute({
+  id: "student.assignment-format-rules-third.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/format-rules/v3",
+  inventory: "app/api/student/assignments/[assignmentId]/format-rules/v3/route.ts",
+  access: "student_enrolled",
+  summary:
+    "The answer of student.assignment-format-rules.get with the citation style that holds for the caller's work: citationStyle is one of the six styles of the catalogue key citation.style. For a submitted work it is the style in force at the moment of submission, also after the institution changes the setting; for a work in progress, withdrawn or returned it is the current setting of the institution; fpzg when none is set. No query. The check built on these rules is advisory and never blocks a submission. An assignment of a course the caller is not a student of, a mentorship assignment, an unknown and a malformed id are the same 404 (C-23).",
+  request: {
+    params: closed({ assignmentId: Type.String({ minLength: 1 }) }),
+    query: Type.Object({}, { maxProperties: 0 }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the format rules",
+      body: FormatRulesV3,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const formatRulesRoutes = [
   studentAssignmentFormatRulesGet,
   studentAssignmentFormatRulesV2Get,
+  studentAssignmentFormatRulesV3Get,
 ] as const;

@@ -114,8 +114,8 @@ SELECT bag_eq(
 SELECT is(
   (SELECT string_agg(p.proname || CASE WHEN p.prosecdef THEN ' definer' ELSE '' END, ', ' ORDER BY p.proname)
    FROM pg_proc p WHERE p.pronamespace = 'settings'::regnamespace),
-  'bound_within, fits, institution_citation_style definer, is_bound, rate_limits definer, read_institution_allow_from definer, read_institution_values definer, read_values definer, refuse_change_rewrite, session_idle_minutes definer, set_value definer',
-  'the writer, five readers and the private citation style reader are the SECURITY DEFINER functions of the settings schema');
+  'bound_within, fits, institution_citation_style definer, institution_citation_style definer, is_bound, rate_limits definer, read_institution_allow_from definer, read_institution_values definer, read_values definer, refuse_change_rewrite, session_idle_minutes definer, set_value definer',
+  'the writer, five readers and the two private citation style readers are the SECURITY DEFINER functions of the settings schema');
 SELECT is_empty(
   $$ SELECT p.oid::regprocedure::text FROM pg_proc p
      WHERE p.prosecdef AND p.pronamespace <> pg_my_temp_schema()
@@ -164,6 +164,14 @@ SELECT is_empty(
                                 WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
                 AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.(value|change)\M', 'g')) = 1
                 AND (SELECT count(*) FROM regexp_matches(p.prosrc, '\mkey = ''citation\.style''', 'g')) = 1)
+       -- ARH-E5 (20261227380700): the same style at a moment reads the same one key in both
+       -- tables, because a submitted work keeps the style of its submission; same rights.
+       AND NOT (p.oid = 'settings.institution_citation_style(uuid,timestamptz)'::regprocedure
+                AND p.provolatile = 's' AND p.proacl IS NOT NULL
+                AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
+                                WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
+                AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.(value|change)\M', 'g')) = 2
+                AND (SELECT count(*) FROM regexp_matches(p.prosrc, '\mkey = ''citation\.style''', 'g')) = 2)
        AND (coalesce(p.prosrc, '') ~* 'settings\.(value|change)\M'
             OR EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid
                          AND d.refobjid IN ('settings.value'::regclass, 'settings.change'::regclass))) $$,

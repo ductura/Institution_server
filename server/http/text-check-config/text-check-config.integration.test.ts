@@ -26,7 +26,7 @@ const COOKIE = (
 type Fake = {
   assignments: string[];
   settings: { key: string | null; value: unknown }[];
-  /** What app.my_citation_style answers (ARH-E5); the database applies the default. */
+  /** What app.my_submitted_citation_style answers (ARH-E5); the database applies the default. */
   style: unknown;
   disabledTextChecks?: string[];
 };
@@ -69,7 +69,8 @@ const withActor = (async (token: string, fn: (tx: unknown) => Promise<unknown>) 
       if (sql.includes("student_workspace"))
         return { rows: fake!.assignments.includes(params[0]!) ? [{ "?column?": 1 }] : [] };
       if (sql.includes("read_institution_values")) return { rows: fake!.settings };
-      if (sql.includes("app.my_citation_style")) return { rows: [{ style: fake!.style }] };
+      if (sql.includes("app.my_submitted_citation_style"))
+        return { rows: [{ style: fake!.style }] };
       if (sql.includes("assignment_institution_config"))
         return { rows: [{ disabledTextChecks: fake!.disabledTextChecks ?? null }] };
       throw new Error(`unexpected sql ${sql}`);

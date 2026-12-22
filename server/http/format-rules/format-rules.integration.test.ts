@@ -37,6 +37,8 @@ type Answer = {
   choice?: object[] | Error;
   /** app.my_citation_style rows (ARH-E5); only the second version of the route reads them. */
   style?: object[] | Error;
+  /** app.my_submitted_citation_style rows (D-332); only the third version reads them. */
+  submittedStyle?: object[] | Error;
 };
 
 /** The word range comes from app.my_assignment_requirements, the skeleton from the template. */
@@ -47,15 +49,18 @@ async function serve(answer: Answer) {
       ? answer.requirements
       : sql.includes("app.my_citation_style")
         ? (answer.style ?? new Error("the first version never reads the style"))
-        : sql.includes("assignment_institution_config")
-          ? []
-          : sql.includes("work_rules_choice_of")
-            ? (answer.choice ?? [{ mode: "unit", profileId: null }])
-            : sql.includes("student_workspace")
-              ? [{}]
-              : sql.includes("read_institution_values")
-                ? (answer.settings ?? [])
-                : answer.template;
+        : sql.includes("app.my_submitted_citation_style")
+          ? (answer.submittedStyle ??
+            new Error("only the third version reads the style of the work"))
+          : sql.includes("assignment_institution_config")
+            ? []
+            : sql.includes("work_rules_choice_of")
+              ? (answer.choice ?? [{ mode: "unit", profileId: null }])
+              : sql.includes("student_workspace")
+                ? [{}]
+                : sql.includes("read_institution_values")
+                  ? (answer.settings ?? [])
+                  : answer.template;
     if (rows instanceof Error) throw rows;
     return rows;
   });
@@ -352,11 +357,15 @@ it("reads an upper-case id as its lower-case form", async () => {
   expect((await send(`/student/assignments/${ID.toUpperCase()}/format-rules`)).status).toBe(200);
 });
 
-// ARH-E5: the second version gives the same rules with the style that holds for the work.
-describe("GET …/format-rules/v2", () => {
-  const SECOND = `${PATH}/v2`;
+// ARH-E5: the later versions give the same rules, v2 with the current style of the
+// institution and v3 (D-332) with the style of the work; each asks its own reader.
+describe.each([
+  ["v2", "app.my_citation_style", "style"],
+  ["v3", "app.my_submitted_citation_style", "submittedStyle"],
+] as const)("GET …/format-rules/%s", (version, reader, answers) => {
+  const LATER = `${PATH}/${version}`;
   const readsStyle = (query: { mock: { calls: string[][] } }) =>
-    query.mock.calls.some(([sql]) => sql!.includes("app.my_citation_style"));
+    query.mock.calls.some(([sql]) => sql!.includes(reader));
 
   it.each(["fpzg", "apa", "chicago", "ieee", "vancouver", "fusnote"])(
     "gives %s as the database resolves it, and the rest as the first version does",
@@ -364,13 +373,13 @@ describe("GET …/format-rules/v2", () => {
       const { send } = await serve({
         requirements: RANGE,
         template: [FROZEN_ROW],
-        style: [{ style }],
+        [answers]: [{ style }],
       });
-      const [first, second] = [await send(PATH), await send(SECOND)];
-      expect([first.status, second.status]).toEqual([200, 200]);
+      const [first, later] = [await send(PATH), await send(LATER)];
+      expect([first.status, later.status]).toEqual([200, 200]);
       const body = (await first.json()) as { citationStyle: string };
       expect(body.citationStyle).toBe("fpzg");
-      expect(await second.json()).toEqual({ ...body, citationStyle: style });
+      expect(await later.json()).toEqual({ ...body, citationStyle: style });
     },
   );
 
@@ -378,9 +387,9 @@ describe("GET …/format-rules/v2", () => {
     const { send, query } = await serve({
       requirements: NOT_ENROLLED,
       template: [],
-      style: [{ style: "apa" }],
+      [answers]: [{ style: "apa" }],
     });
-    const response = await send(SECOND);
+    const response = await send(LATER);
     expect(response.status).toBe(404);
     expect(await response.text()).not.toContain("apa");
     expect(readsStyle(query)).toBe(false);
@@ -393,17 +402,17 @@ describe("GET …/format-rules/v2", () => {
     ["no style", [{ style: null }], 503],
     ["a style outside the list", [{ style: "secret detail" }], 503],
   ])("maps %s", async (_name, style, status) => {
-    const { send } = await serve({ requirements: RANGE, template: [], style });
-    const response = await send(SECOND);
+    const { send } = await serve({ requirements: RANGE, template: [], [answers]: style });
+    const response = await send(LATER);
     expect(response.status).toBe(status);
     expect(await response.text()).not.toContain("secret detail");
   });
 
   it("refuses a query, a malformed id and a missing session before the database", async () => {
     const { send, query } = await serve({ requirements: RANGE, template: [] });
-    expect((await send(`${SECOND}?x=1`)).status).toBe(422);
-    expect((await send("/student/assignments/nije-uuid/format-rules/v2")).status).toBe(404);
-    expect((await send(SECOND, {})).status).toBe(401);
+    expect((await send(`${LATER}?x=1`)).status).toBe(422);
+    expect((await send(`/student/assignments/nije-uuid/format-rules/${version}`)).status).toBe(404);
+    expect((await send(LATER, {})).status).toBe(401);
     expect(query).not.toHaveBeenCalled();
   });
 });

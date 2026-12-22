@@ -2648,6 +2648,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "student.assignment-format-rules-third.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/format-rules/v3`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-PRAVILA-FAKULTETA: the live actor is not the student of an unknown work (404).
   "student.work-rules.get": {
     method: "GET",
@@ -2732,6 +2738,12 @@ const SESSION_ROUTES = {
   "teacher.work-citation-style.get": {
     method: "GET",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/citation-style",
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.work-citation-style-second.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/citation-style/v2",
     body: () => undefined,
     live: 404,
   },
