@@ -12,6 +12,7 @@ import {
   defaultOf,
   fitsDefinition,
   isMutableNotificationKind,
+  isOperatorSettingKey,
   isTeacherSettingKey,
   isReminderDue,
   MANDATORY_NOTIFICATION_KINDS,
@@ -588,6 +589,13 @@ const TEACHER_KEYS = [
   "teacher.submission_notify",
 ];
 
+// POST-SRV-OPERATER-OSOBNO: the network engineer's own keys, in catalogue order.
+const OPERATOR_KEYS = [
+  "operator.alert_levels",
+  "operator.refresh_seconds",
+  "operator.default_view",
+];
+
 const PRIVACY_DEFAULTS = [
   ["privacy.show_presence", true],
   ["privacy.photo_visibility", "institution"],
@@ -668,6 +676,7 @@ describe("personal settings", () => {
       "messages.notify",
       "messages.enter_sends",
       ...TEACHER_KEYS,
+      ...OPERATOR_KEYS,
     ]);
   });
 
@@ -984,6 +993,70 @@ describe("teacher defaults", () => {
       { key: "teacher.default_deadline_hour", value: 24 },
     ]);
     expect(result.ok ? null : result.error.code).toBe("SETTING_INVALID_VALUE");
+  });
+});
+
+// POST-SRV-OPERATER-OSOBNO (Daniel 12. 12. 2026.): the network engineer's own view.
+describe("operator personal settings", () => {
+  it.each([
+    ["operator.alert_levels", "sve", ["kriticno", "upozorenja", "sve"]],
+    ["operator.default_view", "stanje", ["stanje", "dogadaji", "sesije"]],
+  ])("holds %s as a closed enum with its default", (key, fallback, values) => {
+    expect(settingOf(key)).toEqual({
+      key,
+      levels: ["personal"],
+      kind: "enum",
+      default: fallback,
+      values,
+      group: "operator",
+    });
+    for (const value of [...values, null]) expect(personal(key, value)).toBeNull();
+    for (const value of ["", "Sve", "događaji", `${values[0]} `, 1, true, [], {}, undefined])
+      expect(personal(key, value), String(value)).toBe("SETTING_INVALID_VALUE");
+  });
+
+  it("refreshes every 10 to 300 whole seconds", () => {
+    expect(settingOf("operator.refresh_seconds")).toEqual({
+      key: "operator.refresh_seconds",
+      levels: ["personal"],
+      kind: "integer",
+      default: 15,
+      min: 10,
+      max: 300,
+      group: "operator",
+    });
+    for (const value of [10, 15, 300, null])
+      expect(personal("operator.refresh_seconds", value)).toBeNull();
+    for (const value of [9, 301, 0, -10, 10.5, "15", true, Number.NaN, Infinity])
+      expect(personal("operator.refresh_seconds", value), String(value)).toBe(
+        "SETTING_INVALID_VALUE",
+      );
+  });
+
+  it("allows only the personal level, never a bound", () => {
+    for (const key of OPERATOR_KEYS) {
+      const value = defaultOf(key);
+      for (const level of ["course", "institution", "system", "network_security", "x"])
+        expect(codeOf({ level, key, value, bound: null }), `${key} at ${level}`).toBe(
+          "SETTING_LEVEL_NOT_ALLOWED",
+        );
+      expect(codeOf({ level: "personal", key, value, bound: { locked: true } })).toBe(
+        "SETTING_INVALID_BOUND",
+      );
+    }
+  });
+
+  it("marks exactly the operator.* keys as needing the network engineer role", () => {
+    const marked = SETTINGS_CATALOGUE.filter((definition) => isOperatorSettingKey(definition.key));
+    expect(marked.map((definition) => definition.key)).toEqual(OPERATOR_KEYS);
+    for (const definition of SETTINGS_CATALOGUE)
+      expect(definition.group === "operator", definition.key).toBe(
+        isOperatorSettingKey(definition.key),
+      );
+    // Any string of the prefix needs the role, also one outside the catalogue.
+    expect(isOperatorSettingKey("operator.unknown")).toBe(true);
+    for (const key of ["operator", "operators.x", "x.operator.y", "sound.event.operator_alarm", 1])
+      expect(isOperatorSettingKey(key), String(key)).toBe(false);
   });
 });
 
