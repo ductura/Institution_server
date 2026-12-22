@@ -146,7 +146,7 @@ AS $$
     ('app.institution_config', 10, '{}'::text[]),
     ('app.my_data_export', 20, '{token_hash}'::text[]),
     ('app.registry_clerk', 5, '{}'::text[]),
-    ('app.student_data_export', 20, '{token_hash}'::text[]),
+    ('app.student_data_export', 20, '{self_token_hash,token_hash}'::text[]),
     ('assistant.ai_transfer', 24, '{}'::text[]),
     ('assistant.assignment_tool_setting', 9, '{}'::text[]),
     ('assistant.budget_counter', 24, '{}'::text[]),

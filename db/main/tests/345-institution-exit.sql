@@ -129,11 +129,41 @@ SELECT is_empty(
 SELECT set_eq(
   $$ SELECT s.source || ' ' || array_to_string(s.redact, ',') FROM app.institution_exit_sources() s
       WHERE cardinality(s.redact) > 0 $$,
-  ARRAY['app.my_data_export token_hash', 'app.student_data_export token_hash', 'collaboration.live_state write_token',
+  ARRAY['app.my_data_export token_hash', 'app.student_data_export self_token_hash,token_hash', 'collaboration.live_state write_token',
         'identity.session oidc_sid_hash,token_hash', 'institution.addin_link code_hash,token_hash',
         'institution.course_enrollment_code code_hash', 'institution.push_subscription auth,endpoint,p256dh',
         'institution.student_calendar_feed token_sha256'],
   'the keys of sessions, links, codes, feeds, push subscriptions and the live view never leave');
+-- A column whose name says token or hash leaves only if it is named here with
+-- its reason; a new one fails here until it is redacted or placed.
+CREATE TEMP TABLE exit_named_hash (col text PRIMARY KEY, reason text NOT NULL);
+INSERT INTO exit_named_hash
+SELECT v.tbl || '.' || c.col, v.reason
+  FROM (VALUES
+    ('collaboration.live_state', '{content_hash}'::text[], 'fingerprint of the text of the live view'),
+    ('collaboration.revision_request_version', '{accepted_range_hash,observed_range_hash}', 'fingerprint of the passage a revision request is about'),
+    ('collaboration.studio_import', '{package_hash}', 'fingerprint of the imported package'),
+    ('collaboration.studio_import_block', '{block_hash,projection_hash}', 'fingerprint of an imported block'),
+    ('collaboration.suggestion', '{base_hash}', 'fingerprint of the text a suggestion was made on'),
+    ('collaboration.suggestion_application', '{base_hash,result_hash}', 'fingerprint of the text before and after a suggestion'),
+    ('collaboration.teacher_edit', '{content_hash,previous_hash}', 'fingerprint of the text before and after an edit'),
+    ('evidence.document', '{current_content_hash}', 'fingerprint of the text, part of the evidence'),
+    ('evidence.document_checkpoint', '{content_hash}', 'fingerprint of the text, part of the evidence'),
+    ('evidence.document_revision', '{content_hash}', 'fingerprint of the text, part of the evidence'),
+    ('evidence.docx_v4_import_revision_link', '{final_document_hash,initial_document_hash,segment_hash}', 'fingerprints of the evidence chain'),
+    ('evidence.package', '{head_segment_hash}', 'fingerprint of the evidence chain'),
+    ('evidence.reconstruction_checkpoint', '{content_hash,segment_hash}', 'fingerprints of the evidence chain'),
+    ('evidence.segment', '{segment_hash}', 'fingerprint of the evidence chain'),
+    ('evidence.submission', '{artifact_hash}', 'fingerprint of the submitted file, printed on the receipt'),
+    ('evidence.submission_request', '{content_hash}', 'fingerprint of the submitted text'),
+    ('institution.work_team_document_change', '{content_hash}', 'fingerprint of the text of a team document')
+  ) AS v (tbl, cols, reason) CROSS JOIN LATERAL unnest(v.cols) AS c (col);
+SELECT set_eq(
+  $$ SELECT s.source || '.' || a.attname FROM app.institution_exit_sources() s
+       JOIN pg_attribute a ON a.attrelid = s.source::regclass AND a.attnum > 0 AND NOT a.attisdropped
+      WHERE a.attname ~* '(token|hash)' AND a.attname <> ALL (s.redact) $$,
+  'SELECT col FROM exit_named_hash',
+  'a column named token or hash is redacted or named above with its reason');
 SELECT is_empty(
   $$ SELECT s.source FROM app.institution_exit_sources() s JOIN pg_class c ON c.oid = s.source::regclass
       WHERE c.relowner NOT IN ('ductus_identity'::regrole, 'ductus_evidence'::regrole)
@@ -258,6 +288,15 @@ SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.operator_institut
 SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.operator_institution_exit_rows({exit1}, 'institution.course_enrollment_code', NULL, 1000)
                                  WHERE row_data ? 'code_hash' $$),
   '0', 'an enrolment code leaves without its hash');
+INSERT INTO app.student_data_export (institution_id, student_id, status, requested_by, identity_check_ref, approved_at,
+                                     job_ref, source, self_token_hash)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('ana'), 'approved', pg_temp.id('ana'), 'aai', now(), 'self', 'self',
+        sha256('izmisljeni-345'::bytea));
+SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text || ' ' || count(*) FILTER (WHERE row_data ? 'self_token_hash' OR row_data ? 'token_hash')
+                                       || ' ' || bool_and(row_data ? 'student_id' AND row_data ? 'job_ref')::text
+                                  FROM app.operator_institution_exit_rows({exit1}, 'app.student_data_export', NULL, 1000)
+                                 WHERE row_data ->> 'source' = 'self' $$),
+  '1 0 true', 'a student''s own export leaves without its token hashes, with the rest of its columns');
 SELECT is(pg_temp.ask('lea', $$ SELECT count(*)::text FROM app.operator_institution_exit_rows({exit1}, 'evidence.project', NULL, 1000) $$),
   (SELECT count(*)::text FROM evidence.project WHERE institution_id = pg_temp.id('fak_a')),
   'a source of the evidence owner is read through its reader');
