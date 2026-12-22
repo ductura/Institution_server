@@ -20,14 +20,14 @@ Glavnu bazu (PostgreSQL s RLS-om, samo kroz RPC), bazu zapisa i bazu pravnih tek
 
 Tri baze, svaka sa svojim migracijama i pgTAP testovima u `db/<baza>/`. Web proces do njih dolazi samo kroz registar (`registry.ts`), jedan bazen po vezi; nizovi veza su u varijablama okoline i nikad u repou.
 
-| Veza         | Baza           | Varijabla                  | Veza je prijava u grupi               | Bazen | Za što                                                                                                                                                                          |
-| ------------ | -------------- | -------------------------- | ------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `main`       | `ductura`      | `APP_DATABASE_URL`         | `ductus_app`                          | 10    | sav rad web procesa, samo kroz `withActor`                                                                                                                                      |
-| `auth`       | `ductura`      | `AUTH_DATABASE_URL`        | `ductus_auth`                         | 2     | otvaranje sesije, back-channel odjava i potvrda WebAuthna za sesiju (`openSession`, `backchannelLogout`, `confirmWebAuthnSession`)                                              |
-| `logs`       | `ductus_logs`  | `LOGS_DATABASE_URL`        | jedna od grupa `ductus_logs_*` (niže) | 4     | zapisi; vlastiti klaster, pa pad ne dira `main`                                                                                                                                 |
-| `logsReader` | `ductus_logs`  | `LOGS_READER_DATABASE_URL` | `ductus_logs_reader`                  | 2     | samo operatorsko čitanje `operator_log` (DAN-843-2); nije u `health()`, a bez nje čitanje daje 503 i nikad ne ide kroz `logs`                                                   |
-| `retention`  | `ductura`      | `RETENTION_DATABASE_URL`   | `ductus_retention`                    | 1     | samo proces radnika: funkcije zadržavanja (`identity.purge_problem_reports`, PIL-PRIJAVA-PROBLEMA-SRV); neobavezna, bez nje se posao ne registrira i nikad ne ide kroz `worker` |
-| `legal`      | `ductus_legal` | `LEGAL_DATABASE_URL`       | `ductus_legal_app`                    | 2     | pravni tekstovi (tablice dolaze sa S-1N-a); isti klaster kao `main`, odvojen pravima                                                                                            |
+| Veza         | Baza           | Varijabla                  | Veza je prijava u grupi               | Bazen | Za što                                                                                                                                                                                                            |
+| ------------ | -------------- | -------------------------- | ------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `main`       | `ductura`      | `APP_DATABASE_URL`         | `ductus_app`                          | 10    | sav rad web procesa, samo kroz `withActor`                                                                                                                                                                        |
+| `auth`       | `ductura`      | `AUTH_DATABASE_URL`        | `ductus_auth`                         | 2     | otvaranje sesije, back-channel odjava i potvrda WebAuthna za sesiju (`openSession`, `backchannelLogout`, `confirmWebAuthnSession`)                                                                                |
+| `logs`       | `ductus_logs`  | `LOGS_DATABASE_URL`        | jedna od grupa `ductus_logs_*` (niže) | 4     | zapisi; vlastiti klaster, pa pad ne dira `main`                                                                                                                                                                   |
+| `logsReader` | `ductus_logs`  | `LOGS_READER_DATABASE_URL` | `ductus_logs_reader`                  | 2     | samo operatorsko čitanje `operator_log` (DAN-843-2); nije u `health()`, a bez nje čitanje daje 503 i nikad ne ide kroz `logs`                                                                                     |
+| `retention`  | `ductura`      | `RETENTION_DATABASE_URL`   | `ductus_retention`                    | 1     | samo proces radnika: funkcije zadržavanja (`identity.purge_problem_reports`, PIL-PRIJAVA-PROBLEMA-SRV; `app.purge_request_keys`, ARH-C1); neobavezna, bez nje se posao ne registrira i nikad ne ide kroz `worker` |
+| `legal`      | `ductus_legal` | `LEGAL_DATABASE_URL`       | `ductus_legal_app`                    | 2     | pravni tekstovi (tablice dolaze sa S-1N-a); isti klaster kao `main`, odvojen pravima                                                                                                                              |
 
 ### Uloge
 
@@ -81,9 +81,27 @@ Pokreće se kao superkorisnik nad migriranom bazom (pgTAP se stvara u transakcij
 
 `test:db:logs` i `test:db:legal` idu kroz `scripts/db/pgtap.ts`, koji ruši pokretanje kad mapa nema nijedan test, kad `pg_prove` nije pokrenuo svaku datoteku, kad nije bilo nijednog testa ili je datoteka cijela preskočena (`1..0`); sam `pg_prove` tada izlazi s 0. Koraci su u poslu `database`, koji `ci-ok` traži u profilu `full`.
 
+## Ključ zahtjeva (ARH-C1)
+
+Jedan obrazac za cijeli poslužitelj (migracija `20261227380000`): ponovljen zahtjev s istim `requestKey` ne upisuje ponovno. Zajednički su tablica `institution.request_key` i dvije funkcije, koje zove samo funkcija upisa u bazi:
+
+1. provjeri odnos osobe prema zapisu, i pri ponavljanju; tko nema pristup dobiva istu grešku kao bez ključa
+2. zaključaj redak koji upis mijenja; ako se odnos može promijeniti dok se čeka, provjeri ga ponovno
+3. `institution.take_request_key(radnja, ključ, sadržaj)`: vraća `replayed` i `outcome_id`; isti ključ s drugim sadržajem je ZD409
+4. kad je `replayed` istina, ne upisuj ništa i ne šalji obavijest, nego vrati trenutačno stanje ili zapis `outcome_id`
+5. inače usporedi i upiši, pa u istoj transakciji pozovi `institution.record_request_key(radnja, ključ, id zapisa ili NULL)`
+
+- Radnja je id rute, a sadržaj je `jsonb` svega o čemu upis ovisi: zapis iz putanje i sva polja tijela osim ključa.
+- Ključ vrijedi unutar ustanove, računa i radnje, pa je tuđi ključ nov ključ. Dva istodobna zahtjeva čekaju jedan drugoga na primarnom ključu. Odbijen upis poništava i svoj ključ.
+- Čuva se 24 sata (`institution.request_key_retention()`). Istekao ključ je nov i dok je njegov redak još u tablici. Posao `purge_request_keys` zasad radi kao `dry-run`: samo broji istekle retke, a stvarno brisanje čeka vlasnikovu odluku o roku.
+- U retku nema teksta, ocjene ni oznake, samo SHA-256 sažetak i id nastalog zapisa. Kratak sadržaj, kao što je ocjena, iz sažetka se može pogoditi, pa tablicu ne čita nijedna uloga osim vlasnika funkcija. Iz izvoza ustanove je izuzeta kao tehnički zapis kratkog roka.
+- Funkcija upisa s ključem koja vraća `boolean` vraća `true` kad je ovaj poziv upisao, a `false` kad je zahtjev ponovljen i ništa nije upisano.
+- Nova radnja traži redak u pgTAP testu i test s dvije veze kao `tests/db/request-key-race.integration.test.ts`. Svako polje sažetka ima svoj redak: isti ključ, promijenjeno samo to polje, ZD409 (primjer je zadnji odjeljak u `db/main/tests/436-request-key.sql`).
+
 ## Što izvozi
 
 - `problem-report-retention.ts` (PIL-PRIJAVA-PROBLEMA-SRV): `createProblemReportRetention(pool)`, port posla `purge_problem_reports` (`server/support`) u procesu radnika: `purge(before)` je jedna naredba `identity.purge_problem_reports` na poolu, `count(before)` ista naredba na jednoj posuđenoj vezi u transakciji koja se uvijek vraća. Greške su zatvoreni kodovi (`ProblemReportRetentionError`: `invalid_cut`, `invalid_count`, `purge_unavailable`), nikad tekst baze. `retentionDatabase()` (u `index.ts`) daje pool `retention`; zove ga samo sastavljač radnika. Port je izvan `queue/` jer tu mapu ne smije uvesti nijedna produkcijska datoteka (`registry-boundary.test.ts`).
+- `request-key-retention.ts` (ARH-C1): `createRequestKeyRetention(pool)`, isti port (`createRetentionPort`) nad `app.purge_request_keys` za posao `purge_request_keys` u procesu radnika. Baza odbija granicu mlađu od 24 sata.
 - `with-actor.ts`: `createWithActor(pool)`. Svaki poziv je jedna transakcija `READ COMMITTED` u kojoj `app.session_token_hash` (lokalno za transakciju) nosi ključ sesije, SHA-256 tokena, a `app.session_token` je uvijek prazan; identitet nikad nije parametar. Ulazna naredba radi pod `statement_timeout` od `ENTER_TIMEOUT_MS`, a prije prve transakcije `assertNoParameterLogging` (`log-settings.ts`) odbija postavke logiranja koje bi mogle zapisati ključ. Prijava mora biti obični član `ductus_app` (zaključavanje konfiguracije, F-018), dopuštene su samo naredbe nad podacima, ugniježđeni poziv se odbija, a veza se prije povratka u bazen čisti s `DISCARD ALL`.
 - `current-actor.ts`: `createActorReader(withActor)`, port `ActorReader` kojim `server/session` čita osobu, ustanovu i oznaku ustanove iz `app.current_actor()`. Retke pretvara u camelCase (`userId`, `institutionId`, `institutionSlug`), jedno čitanje je jedna naredba u jednoj transakciji; `actorReader` je primjerak nad aplikacijskim `withActor`.
 - `open-session.ts`, `backchannel-logout.ts`: otvaranje sesije pri prijavi i zatvaranje sesija iz back-channel odjave, preko prijave u `ductus_auth`.

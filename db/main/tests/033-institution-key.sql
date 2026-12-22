@@ -147,7 +147,7 @@ SELECT is_empty(
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
                    ORDER BY x.grantee) <@ ARRAY['ductus_identity'::regrole::oid, 'ductus_evidence'::regrole::oid]
        )
-       -- ARH-E5 (20261227600000): the citation style's private helper. The
+       -- ARH-E5 (20261227380600): the citation style's private helper. The
        -- readers app.my_citation_style and app.work_citation_style take no
        -- institution: they pass the one of the admitted relation. Nobody but
        -- the owner may execute it.

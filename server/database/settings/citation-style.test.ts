@@ -5,7 +5,7 @@ import type { WithActor } from "../index.ts";
 import { readAssignmentCitationStyle, readWorkCitationStyle } from "./citation-style.ts";
 
 // ARH-E5: the outcomes of the two reads; which style holds is decided by the
-// database (440-citation-style.sql).
+// database (448-citation-style.sql).
 const ID = "00000000-0000-4000-8000-0000000000a1";
 const actor = (answer: () => object[]) => {
   const calls: [string, readonly unknown[] | undefined][] = [];

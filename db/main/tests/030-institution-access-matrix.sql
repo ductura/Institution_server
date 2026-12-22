@@ -321,7 +321,9 @@ SELECT bag_eq(
         -- NF-S-PRODULJ-SRV: a student's request for a longer deadline; cells in 328-deadline-request.sql.
         'deadline_request',
         -- SRV-STU-PLAN: a student's own plan of steps; cells in 359-student-task-plan.sql.
-        'student_task_plan'],
+        'student_task_plan',
+        -- ARH-C1: the shared request key of a write; every cell in 436-request-key.sql.
+        'request_key'],
   'the institution schema holds exactly the tables of this matrix'
 );
 SELECT is_empty(
@@ -575,7 +577,9 @@ SELECT bag_eq(
     -- NF-S-PRODULJ-SRV: owner only, no policy for ductus_app (328-deadline-request.sql).
     'deadline_request: deadline_request_owner ALL to ductus_identity',
     -- SRV-STU-PLAN: owner only, no policy for ductus_app (359-student-task-plan.sql).
-    'student_task_plan: student_task_plan_session_owner ALL to ductus_identity'
+    'student_task_plan: student_task_plan_session_owner ALL to ductus_identity',
+    -- ARH-C1: owner only, no policy for ductus_app (436-request-key.sql).
+    'request_key: request_key_owner ALL to ductus_identity'
   ],
   'policies: the owner on every table and ductus_app for SELECT on its readable tables'
 );
@@ -1371,7 +1375,11 @@ SELECT bag_eq(
     'notification_kind_group(p_kind text)',
     'list_notification_digests(p_before uuid, p_frequency text, p_hour integer, p_time_zone text, p_week_start text) definer app',
     -- NTE-PLO-1-SRV: the pending deadline requests of the caller as a teacher (428-teacher-pending-summary.sql).
-    'teacher_pending_deadline_requests() definer app'
+    'teacher_pending_deadline_requests() definer app',
+    -- ARH-C1: the shared parts of the request key, called only by the writes that take one (436-request-key.sql).
+    'request_key_retention()',
+    'take_request_key(p_action text, p_key uuid, p_content jsonb)',
+    'record_request_key(p_action text, p_key uuid, p_outcome_id uuid)'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -6063,7 +6071,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.apply_milestone_template_to_work(text)'), ('app.approve_mentorship_request_once(uuid)'),
   ('app.approve_mentorship_request_with_work(uuid)'), ('app.approve_student_data_export(uuid,text)'),
   ('app.approve_work_milestone(text,uuid,text)'), ('app.assignment_institution_config(uuid)'),
-  -- ARH-E5: every actor and case is in 440-citation-style.sql.
+  -- ARH-E5: every actor and case is in 448-citation-style.sql.
   ('app.my_citation_style(uuid)'), ('app.work_citation_style(text)'),
   -- IZVJ-UKLONI-IZVOR-SRV: every actor and case is in 420-report-exclusion.sql.
   ('app.exclude_from_report(text,text,bigint,text,integer,integer,text,uuid,text,text)'),
@@ -6312,6 +6320,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- ARH-C1: actor-level cases are in 428-assessment-expected-submission.sql.
   ('collaboration.put_work_grade_for_submission(text,uuid,text,text,boolean,boolean,numeric,numeric)'),
   ('collaboration.save_work_rubric_mark_for_submission(text,uuid,text,smallint,text)'),
+  -- ARH-C1: every actor, key and case is in 436-request-key.sql.
+  ('collaboration.put_work_grade_with_key(text,uuid,uuid,text,text,boolean,boolean,numeric,numeric)'),
+  ('collaboration.save_work_rubric_mark_with_key(text,uuid,uuid,text,smallint,text)'),
   ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
   ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])'),
   ('collaboration.hold_shown_submission(text,uuid)'),

@@ -7,7 +7,8 @@
 //
 // pisci: every prepared student writes, one save every 15 to 30 s; a tenth of
 //   them lose the connection once and resend the save they were not sure of
-//   (answer `duplicate` is right), then submit through submission/v2.
+//   (answer `duplicate` is right), then confirm the declaration and submit
+//   through submission/v3, as today's web does.
 // zahtjevi: an arrival rate of STOPA requests a second (constant-arrival-rate,
 //   so a slow server cannot slow the generator), reads only: the list of
 //   assignments and the open of the work.
@@ -21,6 +22,7 @@ import { SharedArray } from "k6/data";
 import execution from "k6/execution";
 import http from "k6/http";
 
+import { type DeclarationState, declarationToConfirm } from "./izjava.ts";
 import {
   forwardedFor,
   LOADS,
@@ -59,7 +61,7 @@ const longestChain = Math.max(...Array.from(students, (student) => student.commi
 const FAILED = "http_req_failed";
 const DROPPED = "dropped_iterations";
 const ROUTES: Record<string, string[]> = {
-  pisci: ["commit", "submission"],
+  pisci: ["commit", "declaration-get", "declaration-put", "submission"],
   zahtjevi: ["assignments", "open"],
 };
 const writers = {
@@ -133,6 +135,24 @@ function save(student: Student, index: number, commit: Commit, expected: string)
   });
 }
 
+/** Confirms the declaration for the revision to submit; false stops this student. */
+function declare(student: Student, index: number, revision: number): boolean {
+  const path = `student/assignments/${student.assignmentId}/declaration-v2`;
+  const read = get(student, index, path, "declaration-get");
+  if (!check(read, { "izjava 200": (r) => r.status === 200 })) return false;
+  const body = declarationToConfirm(read.json() as DeclarationState, revision);
+  if (body === null) return true;
+  const response = http.put(`${origin}/api/v1/${path}`, JSON.stringify(body), {
+    headers: headersOf(student, index),
+    tags: { name: "declaration-put" },
+    timeout: `${REQUEST_TIMEOUT_S}s`,
+  });
+  return check(response, {
+    "izjava confirmed": (r) =>
+      r.status === 200 && (r.json() as { state?: string }).state === "confirmed",
+  });
+}
+
 function writer(): void {
   const index = execution.vu.idInTest - 1;
   const student = students[index];
@@ -148,11 +168,13 @@ function writer(): void {
   }
   const last = student.commits.at(-1);
   if (last === undefined) return;
+  const revision = last.baseRevision + 1;
+  if (!declare(student, index, revision)) return;
   const response = post(
     student,
     index,
-    "submission/v2",
-    { documentId: student.documentId, revision: last.baseRevision + 1 },
+    "submission/v3",
+    { documentId: student.documentId, revision },
     "submission",
   );
   check(response, {

@@ -1,4 +1,4 @@
--- ARH-E5, step 1a (20261227600000): one place says which citation style holds.
+-- ARH-E5, step 1a (20261227380600): one place says which citation style holds.
 -- The student of an assignment and the teacher of a work get the same answer,
 -- the current setting of the institution; submitting changes nothing in it.
 -- Without a setting it is 'fpzg'. K1/Z1 (fak-a) and K3/Z3 (fak-b) of institution.inc. Names are invented.

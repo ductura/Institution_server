@@ -1099,6 +1099,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "mentorship.key-dates.get": {
     request: { path: `/api/v1/mentorships/${IDS.mentorship}/key-dates`, as: "student" },
   },
+  "mentorship.assignment.get": {
+    request: { path: `/api/v1/mentorship-assignments/${IDS.thesis}`, as: "nastavnik" },
+  },
   "mentorship.notes.get": { request: { path: MENTOR_NOTES, as: "nastavnik" } },
   "mentorship.notes.post": {
     request: {
@@ -3266,6 +3269,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "administrator",
     },
   },
+  "institution.admin-actions-second.page.get": {
+    request: {
+      path: "/api/v1/institution/admin-actions-v2/page?action=role_expiry_set&actorRole=institution_admin&page=1",
+      as: "administrator",
+    },
+  },
   "institution.work-access.get": {
     request: {
       path: "/api/v1/institution/work-access?since=2026-12-01T00:00:00.000Z&until=2026-12-08T00:00:00.000Z&page=1",
@@ -3496,8 +3505,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "administrator",
     },
   },
+  "ops.operator-actions-second.get": {
+    request: {
+      path: "/api/v1/ops/operator-actions-v2?institutionId=00000000-0000-4000-8000-5e5500000001",
+      as: "administrator",
+    },
+  },
   "institution.operator-actions.get": {
     request: { path: "/api/v1/institution/operator-actions", as: "administrator" },
+  },
+  "institution.operator-actions-second.get": {
+    request: { path: "/api/v1/institution/operator-actions-v2", as: "administrator" },
   },
   "ops.incidents.post": {
     request: {
@@ -7435,6 +7453,54 @@ it("binds a grade and a rubric mark to the submission the teacher saw", async ()
   });
   expect((await put(mark, { level: 1, note: null, ...bound })).status).toBe(200);
   expect((await put(mark, { level: 2, note: null, ...stale })).status).toBe(409);
+});
+
+it("answers a repeated grade and rubric mark by its request key without writing again", async () => {
+  const state = createState();
+  for (const step of SUBMIT_STEPS) expect((await run(state, step)).status).toBe(200);
+  pinPortableSubmission(state);
+  const bound = { expectedSubmissionId: PORTABLE_SUBMISSION };
+  const put = (step: Step, body: object) => run(state, { ...step, body });
+  const [first, second, third] = [randomUUID(), randomUUID(), randomUUID()];
+  const four = { grade: "4", reason: null, publish: false, ...bound, requestKey: first };
+  // A refused write leaves the key free.
+  const stale = { ...four, expectedSubmissionId: randomUUID() };
+  expect((await put(GRADE_WORK, stale)).status).toBe(409);
+  const none = {
+    grade: "4",
+    reason: null,
+    publish: false,
+    requestKey: first,
+    expectedNoSubmission: true,
+  };
+  expect((await put(GRADE_WORK, none)).status).toBe(409);
+  const graded = await put(GRADE_WORK, four);
+  expect(graded.status).toBe(200);
+  const upper = { ...four, requestKey: first.toUpperCase() };
+  expect((await put(GRADE_WORK, upper)).json).toEqual(graded.json);
+  expect((await put(GRADE_WORK, none)).status).toBe(409);
+  const five = { grade: "5", reason: "Ispravak.", publish: false, requestKey: second };
+  const newer = await put(GRADE_WORK, five);
+  expect(newer.status).toBe(200);
+  // The repeat of the older one answers with the present state; other content is refused.
+  expect((await put(GRADE_WORK, four)).json).toEqual(newer.json);
+  expect((await put(GRADE_WORK, { ...four, grade: "3" })).status).toBe(409);
+  expect((await put(GRADE_WORK, { ...four, grade: "3", requestKey: "nije-uuid" })).status).toBe(
+    422,
+  );
+
+  const mark = SCENARIOS["teacher.work-rubric-mark-for-submission.put"].request;
+  // The same key on another action is another request.
+  const two = { level: 2, note: null, ...bound, requestKey: first };
+  expect((await put(mark, two)).json).toMatchObject({ level: 2 });
+  expect((await put(mark, { ...two, level: 1, requestKey: third })).json).toMatchObject({
+    level: 1,
+  });
+  const again = await put(mark, { ...two, requestKey: first.toUpperCase() });
+  expect(again.status).toBe(200);
+  expect(again.json).toMatchObject({ level: 1, note: null });
+  expect((await put(mark, { ...two, level: 0 })).status).toBe(409);
+  expect((await run(state, { ...mark, as: "student", body: two })).status).toBe(404);
 });
 
 it("binds a publication and a decision on a milestone to what the teacher saw", async () => {

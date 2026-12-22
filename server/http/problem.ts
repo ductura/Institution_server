@@ -190,14 +190,16 @@ export function sendBareRefusal(
  * this route's own contract, with a body its schema takes, is answered; any
  * other status, code or body answers 500 internal. Headers are cleared as by
  * sendProblem, and a Retry-After set before is dropped too: a 503 must bring
- * its own (whole seconds) and nothing else may have one.
+ * its own (whole seconds) and nothing else may have one. Null says on purpose
+ * that a repeat cannot succeed: that 503 goes without the header, while one
+ * that only forgot it still answers 500.
  */
 export function sendRouteRefusal(
   response: ServerResponse,
   contract: RouteContract,
   status: number,
   body: { readonly status: string; readonly [field: string]: unknown },
-  headers: { readonly "retry-after"?: string } = {},
+  headers: { readonly "retry-after"?: string | null } = {},
 ): void {
   const spec = contract.errors.find((e) => e.status === status && e.code === body.status);
   const schema = spec?.body;
@@ -207,7 +209,7 @@ export function sendRouteRefusal(
     typeof schema !== "object" ||
     !Value.Check(schema, body) ||
     (status === 503) !== (retry !== undefined) ||
-    (retry !== undefined && !/^[1-9][0-9]{0,3}$/.test(retry))
+    (typeof retry === "string" && !/^[1-9][0-9]{0,3}$/.test(retry))
   ) {
     // A Retry-After set before belongs to no answer of this writer, the 500 included.
     if (!response.headersSent) response.removeHeader("retry-after");
@@ -224,7 +226,7 @@ export function sendRouteRefusal(
   answering.add(response);
   // The id ties the answer to the server's record, as on a problem body.
   requestIdOf(response);
-  writeJson(response, status, body, retry === undefined ? {} : { "retry-after": retry });
+  writeJson(response, status, body, typeof retry === "string" ? { "retry-after": retry } : {});
 }
 
 /**

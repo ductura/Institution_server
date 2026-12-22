@@ -852,7 +852,7 @@ const ENTRIES: readonly CatalogueEntry[] = Object.freeze([
   // C-12; the editor prototype uses these style IDs and defaults to FPZG.
   define({
     key: "citation.style",
-    reader: readBy("db/main/migrations/20261227600000_citation_style_resolution.sql"),
+    reader: readBy("db/main/migrations/20261227380600_citation_style_resolution.sql"),
     levels: ["institution"],
     kind: "enum",
     default: "fpzg",

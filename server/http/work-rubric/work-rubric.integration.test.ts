@@ -353,6 +353,78 @@ it("keeps the old route as it was and refuses a bound mark without the relation 
   expect(spy.mock.calls.length).toBe(before);
 });
 
+// ARH-C1: the request key of a mark. That a taken key is never written again is in
+// db/main/tests/436-request-key.sql and in the race test on two connections.
+const KEY = "00000000-0000-4000-8000-00000000AB01";
+
+// The marks as the database keeps them: a taken key writes nothing and the list gives what is stored.
+function keyedMarks() {
+  const taken = new Set<unknown>();
+  let stored = rows(["tema", "ton"], 3);
+  const query: Query = async (sql, values) => {
+    if (sql.includes("list_work_rubric(")) return stored.filter((r) => r.id === values?.[1]);
+    if (!sql.includes("save_work_rubric_mark_with_key(")) return boundAnswers(sql, values);
+    const [, key, , id, level, note] = values ?? [];
+    const written = !taken.has(key);
+    taken.add(key);
+    if (written)
+      stored = stored.map((r) =>
+        r.id === id ? { ...r, level: level as number | null, note: note as string | null } : r,
+      );
+    return [{ written }];
+  };
+  const drop = (id: string) => (stored = stored.filter((r) => r.id !== id));
+  return { query, drop };
+}
+
+it("answers a repeated mark as the first one and records the teaching action once", async () => {
+  const { one, spy, recordTeaching } = await fixture(keyedMarks().query);
+  const url = `${one("ton")}/submission`;
+  const first = await put(url, { ...BOUND, requestKey: KEY });
+  const again = await put(url, { ...BOUND, requestKey: KEY.toLowerCase() });
+  expect([first.status, again.status]).toEqual([200, 200]);
+  const answer = await first.json();
+  expect(answer).toEqual({ criterionId: "ton", level: 2, note: null });
+  expect(await again.json()).toEqual(answer);
+  const call = [
+    expect.stringContaining("save_work_rubric_mark_with_key("),
+    [DOCUMENT, KEY.toLowerCase(), SEEN, "ton", 2, null],
+  ];
+  expect(saves(spy)).toEqual([call, call]);
+  expect(recordTeaching).toHaveBeenCalledTimes(1);
+});
+
+it("answers a repeat with the mark stored now, and 404 once the criterion has left the rubric", async () => {
+  const marks = keyedMarks();
+  const { one, recordTeaching } = await fixture(marks.query);
+  const url = `${one("ton")}/submission`;
+  const other = KEY.replace("AB01", "AB02");
+  await put(url, { ...BOUND, requestKey: KEY });
+  await put(url, { ...BOUND, level: 1, note: "Kratko.", requestKey: other });
+  const again = await put(url, { ...BOUND, requestKey: KEY });
+  expect(again.status).toBe(200);
+  expect(await again.json()).toEqual({ criterionId: "ton", level: 1, note: "Kratko." });
+  marks.drop("ton");
+  expect((await put(url, { ...BOUND, requestKey: KEY })).status).toBe(404);
+  expect(recordTeaching).toHaveBeenCalledTimes(2);
+});
+
+it("refuses a key taken for other content with 409, a bad key and a key on the old route", async () => {
+  const { one, spy, recordTeaching } = await fixture(async (sql, values) => {
+    if (sql.includes("save_work_rubric_mark")) throw refusal("ZD409");
+    return boundAnswers(sql, values);
+  });
+  const url = `${one("ton")}/submission`;
+  const other = await put(url, { ...BOUND, requestKey: KEY });
+  expect(other.status).toBe(409);
+  expect(await other.json()).toMatchObject({ code: "conflict" });
+  const before = spy.mock.calls.length;
+  expect((await put(url, { ...BOUND, requestKey: "nije-uuid" })).status).toBe(422);
+  expect((await put(one("ton"), { level: 2, note: null, requestKey: KEY })).status).toBe(422);
+  expect(spy.mock.calls.length).toBe(before);
+  expect(recordTeaching).not.toHaveBeenCalled();
+});
+
 it("publishes the exercise rubric only for the submission the teacher saw", async () => {
   const { list, spy } = await fixture(async (sql) => {
     if (sql.includes("hold_shown_submission(")) throw refusal("ZD409");

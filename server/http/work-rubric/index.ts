@@ -210,10 +210,11 @@ export function createWorkRubricRoutesFor(
         if (!Value.Check(contract.request.body!, json.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const { level, note, expectedSubmissionId } = json.value as {
+        const { level, note, expectedSubmissionId, requestKey } = json.value as {
           level: WorkRubricLevel | null;
           note: string | null;
           expectedSubmissionId?: string;
+          requestKey?: string;
         };
         if (!validNoteText(note)) {
           return sendProblem(response, 422, "invalid_input");
@@ -225,6 +226,7 @@ export function createWorkRubricRoutesFor(
           level,
           note,
           contract === SAVE_FOR_DRAFT ? null : expectedSubmissionId,
+          requestKey?.toLowerCase(),
         );
         if (result.status !== "saved") {
           if (result.status === "unauthenticated") {
@@ -243,8 +245,9 @@ export function createWorkRubricRoutesFor(
         sendJson(response, 200, body);
         void recordActivity(token, withActor).catch(() => undefined);
         // KONZ-NASTAVA-SRV: the first level of a criterion is a grade given; any later
-        // change or removal of it a grade changed; a note alone is no grade.
-        const gradeAction = gradeActionOf(result.previousLevel, saved);
+        // change or removal of it a grade changed; a note alone is no grade. A repeated request
+        // (ARH-C1) saved nothing, so it is no second action.
+        const gradeAction = result.replayed ? null : gradeActionOf(result.previousLevel, saved);
         if (gradeAction !== null) recordTeaching(token, response, gradeAction, "work", documentId);
       },
     })),
@@ -460,6 +463,7 @@ export function createWorkRubricRoutesFor(
           points,
           expectedSubmissionId,
           expectedNoSubmission,
+          requestKey,
         } = body.value as Omit<WorkGradeInput, "expectedSubmissionId"> & {
           expectedSubmissionId?: string;
           expectedNoSubmission?: true;
@@ -476,6 +480,7 @@ export function createWorkRubricRoutesFor(
           publish,
           ...(points === undefined ? {} : { points }),
           ...(shown === undefined ? {} : { expectedSubmissionId: shown }),
+          ...(requestKey === undefined ? {} : { requestKey: requestKey.toLowerCase() }),
         };
         const result = await grade.put(token, documentId, input);
         if (result.kind !== "ok") return refusedPublication(response, PUT_GRADE.id, result.kind);

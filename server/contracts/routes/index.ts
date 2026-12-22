@@ -416,17 +416,22 @@ export {
 } from "./problem-report.ts";
 export {
   ADMIN_ACTION_KINDS,
+  ADMIN_ACTION_KINDS_SECOND,
   ADMIN_ACTIONS_MAX_PAGE,
   ADMIN_ACTIONS_PAGE,
   ADMIN_ACTIONS_PAGE_SIZE,
   ADMIN_ACTOR_NAME_MAX,
+  ADMIN_ACTOR_NAME_QUERY_MAX,
+  ADMIN_ACTOR_NAME_QUERY_MIN,
   ADMIN_ACTOR_ROLES,
   ADMIN_SUBJECT_ROLES,
   AdminActionEntry,
   AdminActionPageEntry,
+  AdminActionSecondPageEntry,
   adminActionLogRoutes,
   adminActionsGet,
   adminActionsPageGet,
+  adminActionsSecondPageGet,
 } from "./admin-action-log.ts";
 export { sourceLookupPost, sourceLookupUrlPost, sourceSearchPost } from "./source-lookup.ts";
 export {
@@ -446,11 +451,15 @@ export { enrollmentRoutes } from "./enrollment.ts";
 export { institutionRoutes } from "./institution.ts";
 export {
   institutionOperatorActionsGet,
+  institutionOperatorActionsSecondGet,
   InstitutionOperatorActionEntry,
+  InstitutionOperatorActionSecondEntry,
   OPERATOR_ACTION_OUTCOMES,
   OPERATOR_ACTIONS,
+  OPERATOR_ACTIONS_SECOND,
   OPERATOR_ACTIONS_PAGE,
   OperatorActionEntry,
+  OperatorActionSecondEntry,
   OPS_BOARD_PAGE,
   opsAlarmAcknowledgmentsPost,
   opsAlarmsGet,
@@ -459,6 +468,7 @@ export {
   opsIncidentsPost,
   opsIncidentUpdatesPost,
   opsOperatorActionsGet,
+  opsOperatorActionsSecondGet,
   opsRoutes,
   serviceNoticesGet,
 } from "./ops.ts";

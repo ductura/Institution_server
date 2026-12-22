@@ -93,7 +93,9 @@ describe("server/evidence public interface", () => {
       "verifyEvidenceChainSource",
       "verifyEvidenceExport",
       "verifyVersionedDocumentSnapshot",
+      "verifyWorkSnapshot",
       "witnessVerifierKey",
+      "workKindFields",
     ]);
   });
 

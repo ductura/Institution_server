@@ -156,7 +156,7 @@ SELECT is_empty(
                 AND p.prosrc ~ 'c\.level = ''institution'' AND c\.cause = ''set'' AND c\.institution_id = v_actor\.institution_id'
                 AND p.prosrc !~* '\m(key|old_value|new_value|old_bound|new_bound)\M\s*[,=)]'
                 AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.change\M', 'g')) = 1)
-       -- ARH-E5 (20261227600000): the citation style of an institution reads (STABLE, so it
+       -- ARH-E5 (20261227380600): the citation style of an institution reads (STABLE, so it
        -- cannot write) the one key citation.style; no role but its owner may execute it.
        AND NOT (p.oid = 'settings.institution_citation_style(uuid)'::regprocedure
                 AND p.provolatile = 's' AND p.proacl IS NOT NULL

@@ -32,7 +32,7 @@ export type SheetCommitVerdict =
  * accepts, and a canonical form identical to the received bytes. The hash is
  * that of the received bytes. Same rules as the text and slides snapshots.
  */
-function verifySheetSnapshot(bytes: Uint8Array): SheetCommitVerdict {
+export function verifySheetSnapshot(bytes: Uint8Array): SheetCommitVerdict {
   if (!(bytes instanceof Uint8Array)) return { status: "invalid" };
   if (bytes.byteLength > MAX_SHEET_SNAPSHOT_BYTES) return { status: "too_large" };
   const received = Buffer.from(bytes);
