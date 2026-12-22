@@ -233,6 +233,15 @@ describe.each([
     expect(calls).toHaveLength(1);
   });
 
+  it("a text of 2000 emoji is accepted and one of 2001 is 422", async () => {
+    const base = await start();
+    const answer = (length: number) =>
+      JSON.stringify({ answers: [{ questionId: Q1, value: "😀".repeat(length) }] });
+    expect((await post(base, path, answer(2000))).status).toBe(204);
+    expect((await post(base, path, answer(2001))).status).toBe(422);
+    expect(calls).toHaveLength(1);
+  });
+
   it("no session is 401 and reaches no store", async () => {
     const base = await start();
     expect((await post(base, path, JSON.stringify(ANSWERS), null)).status).toBe(401);

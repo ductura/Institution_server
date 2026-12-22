@@ -455,6 +455,26 @@ describe("ops.institutions.post", () => {
     await vi.waitFor(() => expect(recordActivity).toHaveBeenCalledWith(TOKEN));
   });
 
+  it("counts the characters of a sent display name, not its UTF-16 units", async () => {
+    database();
+    const displayName = "\u{1F393}".repeat(200);
+    expect((await post(OPS, { ...INSTITUTION, displayName })).status).toBe(200);
+    expect(called("app.operator_create_institution").map((s) => s.values)).toEqual([
+      expect.arrayContaining([displayName]),
+    ]);
+  });
+
+  it.each([
+    ["letters", "a"],
+    ["emoji", "\u{1F393}"],
+  ])("refuses a display name of 201 %s as 422 before the database", async (_, character) => {
+    database();
+    const response = await post(OPS, { ...INSTITUTION, displayName: character.repeat(201) });
+    expect(response.status).toBe(422);
+    expect(await codeOf(response)).toBe("invalid_input");
+    expect(called("app.operator_create_institution")).toEqual([]);
+  });
+
   it("the same data again is created false, still through the trail", async () => {
     database({}, "existing");
     const response = await post(OPS, INSTITUTION);
