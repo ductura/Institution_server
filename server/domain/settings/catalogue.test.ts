@@ -609,7 +609,7 @@ const PRIVACY_DEFAULTS = [
   ["sound.set", "meko"],
   ["sound.respect_quiet", true],
   ...SOUND_EVENTS.map((event) => [`sound.event.${event}`, true] as const),
-  ["messages.allow_from", "institution"],
+  ["messages.allow_from", "courses_and_mentors"],
   ["messages.read_receipts", false],
   ["messages.notify", "svaka"],
   ["messages.enter_sends", true],
@@ -747,6 +747,24 @@ describe("personal settings", () => {
     });
     expect(by("display.theme")).toMatchObject({ value: "system", source: "default" });
     expect(personalSettingsOf([]).every((setting) => setting.source === "default")).toBe(true);
+  });
+
+  it("shows the institution's messages.allow_from where the caller has no fitting row", () => {
+    const at = "2026-12-12T10:00:00.000Z";
+    const shown = (own: unknown, institution: string | null) => {
+      const rows = own === null ? [] : [{ key: "messages.allow_from", value: own, updatedAt: at }];
+      const values = personalSettingsOf(rows, institution);
+      // No other key takes the value.
+      expect(values.filter(({ source }) => source === "institution").length).toBeLessThan(2);
+      const { value, source, updatedAt } =
+        values.find(({ key }) => key === "messages.allow_from") ?? {};
+      return [value, source, updatedAt];
+    };
+    expect(shown(null, "institution")).toEqual(["institution", "institution", null]);
+    expect(shown("staff", "institution")).toEqual(["staff", "personal", at]);
+    expect(shown("everyone", "institution")).toEqual(["institution", "institution", null]);
+    expect(shown(null, "everyone")).toEqual(["courses_and_mentors", "default", null]);
+    expect(shown(null, null)).toEqual(["courses_and_mentors", "default", null]);
   });
 
   // POST-SRV-ZADANI-PRIKAZI-KLJUCEVI: the personal defaults of the views.
@@ -1332,8 +1350,8 @@ describe("message keys", () => {
     expect([...MESSAGE_NOTIFY]).toEqual(["svaka", "sazetak", "bez"]);
   });
 
-  it("keeps PORUKE-SRV as it was by default", () => {
-    expect(defaultOf("messages.allow_from")).toBe("institution");
+  it("opens a conversation within courses and mentorships by default (O7), the rest as before", () => {
+    expect(defaultOf("messages.allow_from")).toBe("courses_and_mentors");
     expect(defaultOf("messages.notify")).toBe("svaka");
     expect(defaultOf("messages.read_receipts")).toBe(false);
     expect(defaultOf("messages.enter_sends")).toBe(true);
@@ -1390,17 +1408,20 @@ describe("message keys", () => {
   it("names the same values as the database, which treats any other as the default", () => {
     const migration = readFileSync(
       new URL(
-        "../../../db/main/migrations/20261225310000_conversation_allow_from.sql",
+        "../../../db/main/migrations/20261227520000_conversation_allow_from_default.sql",
         import.meta.url,
       ),
       "utf8",
     );
-    const read = /v\.value #>> '\{\}' IN \(([^)]*)\)/u.exec(migration)?.[1];
-    expect(read?.split(",").map((value) => value.trim().replaceAll("'", ""))).toEqual([
-      ...MESSAGE_ALLOW_FROM,
-    ]);
+    // The person's value, the institution's, and the institution's as shown to the person.
+    const read = [...migration.matchAll(/v\.value #>> '\{\}' IN \(([^)]*)\)/gu)];
+    expect(read).toHaveLength(3);
+    for (const [, list] of read)
+      expect(list?.split(",").map((value) => value.trim().replaceAll("'", ""))).toEqual([
+        ...MESSAGE_ALLOW_FROM,
+      ]);
     expect(migration).toContain(
-      `v_setting := coalesce(v_setting, '${defaultOf("messages.allow_from")}')`,
+      `v_setting := coalesce(v_personal, v_preset, '${defaultOf("messages.allow_from")}')`,
     );
   });
 });
@@ -1444,7 +1465,7 @@ describe("institution locks of personal keys", () => {
     // Sound locked off, e-mail of deadlines locked on, nobody narrower than the institution.
     expect(institution("sound.enabled", false, LOCK)).toBeNull();
     expect(institution("notifications.email.rokovi", true, LOCK)).toBeNull();
-    expect(institution("messages.allow_from", "institution", LOCK)).toBeNull();
+    expect(institution("messages.allow_from", "courses_and_mentors", LOCK)).toBeNull();
   });
 
   it("refuses a value other than the default, which no person's read would show", () => {
@@ -1456,6 +1477,10 @@ describe("institution locks of personal keys", () => {
       "sound.enabled": true,
       "messages.allow_from": "staff",
     };
+    // The default before O7 is now such a value too.
+    expect(institution("messages.allow_from", "institution", LOCK)).toBe(
+      "SETTING_PRESET_NOT_DEFAULT",
+    );
     for (const key of PRESET) {
       expect(institution(key, other[key], LOCK), key).toBe("SETTING_PRESET_NOT_DEFAULT");
       expect(institution(key, other[key], null), key).toBe("SETTING_PRESET_NOT_DEFAULT");

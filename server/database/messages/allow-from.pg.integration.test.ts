@@ -2,7 +2,9 @@
 // person's messages.allow_from, written through the personal settings port, decides who may start a
 // conversation with them through the messages port, on real PostgreSQL. A refused sender gets the
 // same answer as for an account that does not exist; the mandatory paths stay open. Personas of
-// db/main/tests/fixtures/institution.inc; Marko mentors Boris here. Synthetic data only.
+// db/main/tests/fixtures/institution.inc; Marko mentors Boris here. Without
+// an own value the institution's holds, else courses_and_mentors (ARH-SRV-10, migration
+// 20261227520000). Synthetic data only.
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
@@ -121,20 +123,33 @@ it("allow_from decides who starts a conversation; a refusal reads as an unknown 
     expect(await messages.start(as.vesna!, draft([boris!]))).toEqual({ status: "not_found" });
     expect(await messages.start(as.marko!, draft([boris!]))).toMatchObject({ status: "created" });
     expect(await messages.start(as.iva!, draft([boris!]))).toMatchObject({ status: "created" });
-    // Back to the default: Vesna reaches him again.
+    // The whole institution: Vesna reaches him.
+    expect(
+      await writePersonalSettings(withActor, as.boris!, [
+        { key: "messages.allow_from", value: "institution" },
+      ]),
+    ).toMatchObject({ status: "saved" });
+    expect(await messages.start(as.vesna!, draft([boris!]))).toMatchObject({ status: "created" });
+    // Back to the default, courses and mentors: Dora is refused as for an unknown account, and
+    // Vesna's conversation with him still takes her message.
     expect(
       await writePersonalSettings(withActor, as.boris!, [
         { key: "messages.allow_from", value: null },
       ]),
     ).toMatchObject({ status: "saved" });
+    expect(await messages.start(as.dora!, draft([boris!]))).toEqual(refused);
     expect(await messages.start(as.vesna!, draft([boris!]))).toMatchObject({ status: "created" });
 
     // The route checks the catalogue before this port; a value outside the list that reached the
-    // database anyway holds nothing, and the default (the whole institution) holds.
+    // database anyway holds nothing: the default holds, or the institution's value once there is one.
     await expect(
       writePersonalSettings(withActor, as.ana!, [{ key: "messages.allow_from", value: "nobody" }]),
     ).resolves.toMatchObject({ status: "saved" });
+    expect(await messages.start(as.nina!, draft([ana!]))).toEqual(refused);
+    await db.exec(`INSERT INTO settings.value (level, institution_id, key, value)
+      VALUES ('institution', pg_temp.id('fak_a'), 'messages.allow_from', '"institution"')`);
     expect(await messages.start(as.nina!, draft([ana!]))).toMatchObject({ status: "created" });
+    expect(await messages.start(as.dora!, draft([boris!]))).toMatchObject({ status: "created" });
   } finally {
     await db.close();
   }
