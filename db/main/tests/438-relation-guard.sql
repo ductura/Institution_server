@@ -247,6 +247,8 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.read_thesis_report_filtered app.read_work_template app.publish_work_template app.request_student_data_export
     app.student_data_exports institution.institution_courses institution.institution_overview institution.teacher_roles
     settings.read_institution_values $$),
+  ('asks for the role of the institution''s administrator (328 refuses everyone else); its rows say who changed a thesis stage or
+    form and when, never the work, the student or the new value', $$ app.admin_action_log $$),
   ('the operator''s counts and settings, no person named', $$
     app.institution_exit_sources app.institution_usage app.institution_usage_active app.institution_usage_flows
     app.operator_create_institution app.operator_institution_exit_rows app.operator_institutions app.operator_live_session_counts

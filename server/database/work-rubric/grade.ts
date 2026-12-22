@@ -26,8 +26,8 @@ export type WorkGradeInput = {
   readonly publish: boolean;
   /** The points, null for none; undefined keeps the points of the latest entry. */
   readonly points?: WorkPointsValue | null;
-  /** ARH-C1: the submission the teacher was shown; compared under the lock of the document. */
-  readonly expectedSubmissionId?: string;
+  /** ARH-C1: the submission the teacher was shown (null: none); compared under the lock of the document. */
+  readonly expectedSubmissionId?: string | null;
 };
 
 export type WorkGradeEntry = {

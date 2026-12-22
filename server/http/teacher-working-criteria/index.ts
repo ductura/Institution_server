@@ -32,6 +32,9 @@ import {
 // every teacher's criteria, each teacher separately; anyone else reads 404.
 const LIST = ROUTES.find((route) => route.id === "teacher.working-criteria.get")!;
 const SAVE = ROUTES.find((route) => route.id === "teacher.working-criterion.put")!;
+const SAVE_FOR_SUBMISSION = ROUTES.find(
+  (route) => route.id === "teacher.working-criterion-for-submission.put",
+)!;
 const STUDENT = ROUTES.find((route) => route.id === "student.working-criteria.get")!;
 const LIST_BODY = LIST.responses.find((response) => response.status === 200)!.body!;
 const STUDENT_BODY = STUDENT.responses.find((response) => response.status === 200)!.body!;
@@ -126,8 +129,9 @@ export function createTeacherWorkingCriteriaRoutesFor(
         sendJson(response, 200, body);
       },
     },
-    {
-      contract: SAVE,
+    // ARH-C1: the route for the submission shown differs only by the field its body requires.
+    ...[SAVE, SAVE_FOR_SUBMISSION].map((contract): Route => ({
+      contract,
       async handle(request, response, params) {
         const token = liveSessionTokenFromCookie(request.headers.cookie);
         if (token === undefined) return refuse(response, 401, "unauthorized");
@@ -137,7 +141,7 @@ export function createTeacherWorkingCriteriaRoutesFor(
         }
         const raw = await readBodyWithLimit(
           request,
-          SAVE.request.maxBodyBytes ?? 0,
+          contract.request.maxBodyBytes ?? 0,
           BODY_TIMEOUT_MS,
         );
         if (!raw.ok) return refuse(response, raw.status, raw.reason);
@@ -148,12 +152,13 @@ export function createTeacherWorkingCriteriaRoutesFor(
         if (documentId === null || criterionId === undefined) {
           return sendProblem(response, 404, "not_found");
         }
-        if (!Value.Check(SAVE.request.body!, json.value)) {
+        if (!Value.Check(contract.request.body!, json.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const { assessment, note } = json.value as {
+        const { assessment, note, expectedSubmissionId } = json.value as {
           assessment: WorkingCriterionAssessment | null;
           note: string | null;
+          expectedSubmissionId?: string | null;
         };
         if (
           note !== null &&
@@ -164,25 +169,33 @@ export function createTeacherWorkingCriteriaRoutesFor(
         ) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const result = await criteria.save(token, documentId, criterionId, assessment, note);
+        const result = await criteria.save(
+          token,
+          documentId,
+          criterionId,
+          assessment,
+          note,
+          expectedSubmissionId,
+        );
         if (result.status !== "saved") {
           if (result.status === "unauthenticated") {
             return sendProblem(response, 401, "unauthorized");
           }
           if (result.status === "not_found") return sendProblem(response, 404, "not_found");
+          if (result.status === "conflict") return sendProblem(response, 409, "conflict");
           if (result.status === "invalid") return sendProblem(response, 422, "invalid_input");
-          return unavailable(response, SAVE.id, new Error("working criterion unavailable"));
+          return unavailable(response, contract.id, new Error("working criterion unavailable"));
         }
         const { id, label, assessment: saved, note: savedNote } = result.criterion;
         const body = { id, label, assessment: saved, note: savedNote };
         if (!Value.Check(SAVE_BODY, body)) {
-          return unavailable(response, SAVE.id, new Error("invalid working criterion"));
+          return unavailable(response, contract.id, new Error("invalid working criterion"));
         }
         sendJson(response, 200, body);
         void recordActivity(token, withActor).catch(() => undefined);
         // KONZ-NASTAVA-SRV: a working criterion of the work set by its teacher.
         recordTeaching(token, response, "criteria_changed", "work", documentId);
       },
-    },
+    })),
   ];
 }

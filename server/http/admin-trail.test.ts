@@ -7,12 +7,17 @@ import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ROUTES } from "../contracts/index.ts";
+import { OPERATOR_ACTION_KINDS } from "../database/index.ts";
 import { checkEvent } from "../log/index.ts";
 
 import {
   ADMIN_TRAIL_ACCOUNT_KINDS,
   ADMIN_TRAIL_ACTIONS,
   ADMIN_TRAIL_EXEMPT,
+  OPERATOR_EXEMPT,
+  OPERATOR_RECORDED,
+  SHARED_ADMIN_EXEMPT,
+  SHARED_ADMIN_RECORDED,
   withAdminTrail,
 } from "./admin-trail.ts";
 import { createOperatorTrail } from "./operator-trail.ts";
@@ -112,6 +117,56 @@ describe("ADMIN_TRAIL_ACTIONS", () => {
     for (const id of ADMIN_TRAIL_EXEMPT.keys()) {
       expect(contractOf(id).method, id).not.toBe("GET");
       expect(ADMIN_TRAIL_ACTIONS.has(id), id).toBe(false);
+    }
+  });
+
+  it("ARH-S9d: records or exempts every operator's route that changes state, never both", () => {
+    const changing = ROUTES.filter(
+      (route) => route.access === "operator" && route.method !== "GET",
+    ).map((route) => route.id);
+    expect([...OPERATOR_RECORDED.keys(), ...OPERATOR_EXEMPT.keys()].sort()).toEqual(
+      changing.sort(),
+    );
+    for (const [id, why] of OPERATOR_EXEMPT) expect(why, id).not.toBe("");
+  });
+
+  it("ARH-S9d: names for the operator only actions the database's overview reads", () => {
+    const sql = readFileSync(
+      new URL(
+        "../../db/main/migrations/20261227360000_operator_action_sources.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    const read = sql.slice(0, sql.indexOf("-- migrate:down"));
+    for (const [id, action] of OPERATOR_RECORDED) {
+      const known =
+        read.includes(`'${action}'`) ||
+        (OPERATOR_ACTION_KINDS as readonly string[]).includes(action);
+      expect(known, id).toBe(true);
+    }
+  });
+
+  it("ARH-S9d: records or exempts each shared administrator's route, never both", () => {
+    for (const id of [...SHARED_ADMIN_RECORDED.keys(), ...SHARED_ADMIN_EXEMPT.keys()]) {
+      expect(contractOf(id).method, id).not.toBe("GET");
+      expect(["institution_admin", "operator"], id).not.toContain(contractOf(id).access);
+      expect(ADMIN_TRAIL_ACTIONS.has(id), id).toBe(false);
+    }
+    for (const [id, why] of SHARED_ADMIN_EXEMPT) {
+      expect(SHARED_ADMIN_RECORDED.has(id), id).toBe(false);
+      expect(why, id).not.toBe("");
+    }
+  });
+
+  it("ARH-S9d: names for the shared routes only actions the administrators' log reads", () => {
+    const sql = readFileSync(
+      new URL("../../db/main/migrations/20261227370000_shared_admin_actions.sql", import.meta.url),
+      "utf8",
+    );
+    const read = sql.slice(0, sql.indexOf("-- migrate:down"));
+    for (const [id, actions] of SHARED_ADMIN_RECORDED) {
+      for (const action of actions) expect(read.includes(`'${action}'`), id).toBe(true);
     }
   });
 
