@@ -1,0 +1,137 @@
+{
+  "route": "ops.aps-sign-in.get",
+  "vectors": [
+    {
+      "name": "redirected",
+      "kind": "success",
+      "request": {
+        "query": {
+          "state": "izmisljeno-stanje-aps-000000000000000000000001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 303,
+        "headers": {
+          "location": "https://aps.example.invalid/prijava/operator?code=izmisljeni-kod-aps-000000000000000000000001&state=izmisljeno-stanje-aps-000000000000000000000001"
+        }
+      }
+    },
+    {
+      "name": "unauthenticated",
+      "kind": "error",
+      "code": "unauthenticated",
+      "request": {
+        "query": {
+          "state": "izmisljeno-stanje-aps-000000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthenticated",
+          "code": "unauthenticated",
+          "messageKey": "errors.unauthenticated",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-002320000001"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "query": {
+          "state": "izmisljeno-stanje-aps-000000000000000000000001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-002320000002"
+        }
+      }
+    },
+    {
+      "name": "not-configured",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "query": {
+          "state": "izmisljeno-stanje-aps-000000000000000000000001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-002320000003"
+        }
+      }
+    },
+    {
+      "name": "state-missing",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-002320000004"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "query": {
+          "state": "izmisljeno-stanje-aps-000000000000000000000001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-operatera-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-002320000005"
+        }
+      }
+    }
+  ]
+}

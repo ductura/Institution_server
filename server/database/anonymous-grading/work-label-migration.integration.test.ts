@@ -1,4 +1,4 @@
-// The work labels that migration 20261227300000 gives to works begun before it: each work of an
+// The work labels that migration 20261227410000 gives to works begun before it: each work of an
 // assignment whose latest event is `enabled` gets one label of that event, and no other work gets
 // any. Every person and id is invented.
 import { readFileSync } from "node:fs";
@@ -9,7 +9,7 @@ import { createTestDatabase } from "../../../test-support/database/index.ts";
 
 const DB = new URL("../../../db/main/", import.meta.url);
 const [UP = "", DOWN = ""] = readFileSync(
-  new URL("migrations/20261227300000_anonymous_work_label.sql", DB),
+  new URL("migrations/20261227410000_anonymous_work_label.sql", DB),
   "utf8",
 ).split(/^-- migrate:down$/mu);
 const PEOPLE = readFileSync(new URL("tests/fixtures/institution.inc", DB), "utf8").replace(

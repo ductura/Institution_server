@@ -1,5 +1,5 @@
 -- migrate:up
--- ARH-S8c (follows 20261227220000): while a student's name is hidden, an answer carries a label
+-- ARH-S8c (follows 20261227400000): while a student's name is hidden, an answer carries a label
 -- per assignment instead of the person's id. A work has a label of its own in the same way.
 --
 --   collaboration.anonymous_work_label       one label per work and enabled event, random, so

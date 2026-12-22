@@ -2,7 +2,8 @@
 // (institution.ai-levels.get and .post, institution.ai-level.put and
 // institution.ai-level-retire.post). The default template of the three
 // policies until an administrator writes; the fake keeps the levels per state.
-// The real server's database decides the rest (20261226100000).
+// A level is checked as the real server's database checks it (20261226100000):
+// the texts, and that the policy, the purposes and the AI text agree (422).
 import type { Handlers } from "./server.ts";
 import type { State } from "./state.ts";
 
@@ -72,6 +73,30 @@ const TEMPLATE: readonly Level[] = [
   ),
 ];
 
+// As institution.is_plain_label (a name, no line break) and
+// institution.is_level_description (line feeds allowed): no control or invisible
+// character, at least one visible one. NUL and a lone surrogate (\p{Cs}), which
+// the real route refuses before the database, are refused here too.
+const REFUSED_NAME =
+  /[\u0000-\u001F\u007F-\u009F\u00AD\u034F\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB\u{E0000}-\u{E007F}\p{Cs}]/u;
+const REFUSED_DESCRIPTION =
+  /[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB\p{Cs}]/u;
+const VISIBLE =
+  /[^\s\u00A0\u034F\u115F\u1160\u1680\u17B4\u17B5\u180B-\u180D\u2000-\u200A\u202F\u205F\u2800\u3000\u3164\uFE00-\uFE0F\uFFA0\u{E0000}-\u{E0FFF}]/u;
+type Names = Pick<Level, "nameHr" | "nameEn" | "descriptionHr" | "descriptionEn">;
+const textsValid = (l: Names): boolean =>
+  [l.nameHr, l.nameEn].every((t) => !REFUSED_NAME.test(t) && VISIBLE.test(t)) &&
+  [l.descriptionHr, l.descriptionEn].every((t) => !REFUSED_DESCRIPTION.test(t) && VISIBLE.test(t));
+
+/** The policy, the purposes and the AI text of a level agree, as app.ai_level_create asks. */
+const mappingValid = (
+  l: Pick<Level, "aiPolicy" | "aiPurposes" | "aiTextWithDeclaration">,
+): boolean =>
+  l.aiPolicy === "prohibited"
+    ? (l.aiPurposes ?? []).length === 0 && !l.aiTextWithDeclaration
+    : l.aiPurposes === null ||
+      (l.aiPurposes.length > 0 && new Set(l.aiPurposes).size === l.aiPurposes.length);
+
 const LEVELS = new WeakMap<State, Level[]>();
 const stored = (state: State): Level[] => {
   let levels = LEVELS.get(state);
@@ -85,16 +110,21 @@ const stored = (state: State): Level[] => {
 export const AI_LEVEL_HANDLERS: Handlers = {
   "institution.ai-levels.get": ({ state, account, query }) => {
     if (account === null) return { error: "unauthorized" };
+    if (Object.keys(query).length > 0) return { error: "invalid_input" };
     if (!account.roles.includes("institution_admin") && !account.roles.includes("teacher"))
       return { error: "forbidden" };
-    if (Object.keys(query).length > 0) return { error: "invalid_input" };
     return { status: 200, body: { levels: LEVELS.get(state) ?? [...TEMPLATE] } };
   },
   "institution.ai-levels.post": ({ state, account, body }) => {
     if (account === null) return { error: "unauthorized" };
     if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (!textsValid(body) || !mappingValid(body)) return { error: "invalid_input" };
     const levels = stored(state);
-    const purposes = body.aiPurposes === null ? null : [...body.aiPurposes].sort();
+    // A prohibiting level sent with [] is stored with null, as in the database.
+    const purposes =
+      body.aiPurposes === null || body.aiPolicy === "prohibited"
+        ? null
+        : [...body.aiPurposes].sort();
     const old = levels.find((l) => l.key === body.key);
     if (old !== undefined) {
       const same =
@@ -116,6 +146,7 @@ export const AI_LEVEL_HANDLERS: Handlers = {
   "institution.ai-level.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
     if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+    if (!textsValid(body)) return { error: "invalid_input" };
     const level = stored(state).find((l) => l.key === params.key);
     if (level === undefined) return { error: "not_found" };
     const changed = (["nameHr", "nameEn", "descriptionHr", "descriptionEn"] as const).some(

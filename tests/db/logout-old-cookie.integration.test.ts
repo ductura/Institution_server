@@ -139,6 +139,7 @@ import {
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
+  createTeacherPendingSummaryRouteFor,
   createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
@@ -152,6 +153,7 @@ import {
   createInstitutionGroupRoutesFor,
   createInterfaceLocaleRoutesFor,
   createInternalInstitutionRoutes,
+  createInternalOperatorSignInRoute,
   createLiveRoutesFor,
   createLayers,
   createMeRouteFor,
@@ -196,6 +198,7 @@ import {
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
+  createOpsApsSignInRoute,
   createOpsCertificatesRouteFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
@@ -203,6 +206,7 @@ import {
   createOperatorProblemReportRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createInstitutionExitRoutesFor,
   createInstitutionOnboardingRoutesFor,
   onboardingIssuer,
   createOpsAlarmBoardRoutesFor,
@@ -2199,6 +2203,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  // NTE-PLO-1-SRV: what waits for a teacher and mentor.
+  "teacher.pending-summary.get": {
+    method: "GET",
+    path: "/api/v1/teacher/pending-summary",
+    body: () => undefined,
+    // The live actor of this test is no teacher, as for the calendar below.
+    live: 403,
+  },
   // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
   "teacher.deadline-calendar.get": {
     method: "GET",
@@ -3434,6 +3446,14 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // ARH-S7c: this server names no Aplication_server address, so a live
+  // session is 404 and the old cookie still 401.
+  "ops.aps-sign-in.get": {
+    method: "GET",
+    path: `/api/v1/ops/aps-prijava?state=${"s".repeat(43)}`,
+    body: () => undefined,
+    live: 404,
+  },
   // OPR-CER-1-SRV: the same door; the lookups are stubbed to "no answer".
   "ops.certificates.get": {
     method: "GET",
@@ -4665,6 +4685,28 @@ const SESSION_ROUTES = {
   "ops.infrastructure-revocations.post": {
     path: "/api/v1/ops/infrastructure-permissions/revocations",
     body: () => ({ userId: "00000000-0000-4000-8000-00000000c0e1" }),
+    live: 403,
+  },
+  // PRAVO-IZVOZ-USTANOVA: a live session that is no operator lists, records
+  // and starts no exit.
+  "ops.institution-exits.get": {
+    method: "GET",
+    path: "/api/v1/ops/institution-exits",
+    body: () => undefined,
+    live: 403,
+  },
+  "ops.institution-exits.post": {
+    path: "/api/v1/ops/institution-exits",
+    body: () => ({
+      institutionId: "00000000-0000-4000-8000-00000000c0e1",
+      writtenRequestRef: "KLASA 7",
+      recipientLabel: "Primatelj (test)",
+    }),
+    live: 403,
+  },
+  "ops.institution-exit-runs.post": {
+    path: "/api/v1/ops/institution-exits/runs",
+    body: () => ({ exitId: "00000000-0000-4000-8000-00000000c0e1" }),
     live: 403,
   },
   "infrastructure.permission.get": {
@@ -6172,6 +6214,7 @@ const FACTORIES = [
   "createStudentMentoredAssignmentsRouteFor",
   "createUpcomingDeadlinesRouteFor",
   "createTeacherDeadlineCalendarRouteFor",
+  "createTeacherPendingSummaryRouteFor",
   "createCalendarFeedRoutesFor",
   "createEvidenceLogRoutesFor",
   "createStudentAccessLogRouteFor",
@@ -6200,6 +6243,7 @@ const FACTORIES = [
   "createActionLogRoutesFor",
   "createOpsStatusRouteFor",
   "createOpsBackupsRouteFor",
+  "createOpsApsSignInRoute",
   "createOpsCertificatesRouteFor",
   "createAnalysisRoutesFor",
   "createProblemReportInboxRoutesFor",
@@ -6217,6 +6261,7 @@ const FACTORIES = [
   "createRevisionPlanMarksRoutesFor",
   "createLektaFacultyRequestRoutesFor",
   "createLektaEditorRepairRoutesFor",
+  "createInstitutionExitRoutesFor",
   "createOpsAlarmBoardRoutesFor",
   "createInstitutionOnboardingRoutesFor",
   "createOperatorActionRoutesFor",
@@ -6263,6 +6308,7 @@ const FACTORIES = [
   "createTeacherMentorshipRequestRoutesFor",
   "createWorkAccommodationRoutesFor",
   "createInternalInstitutionRoutes",
+  "createInternalOperatorSignInRoute",
   "createAuthRoutes",
   "routesOf",
 ];
@@ -6521,6 +6567,7 @@ const MOUNTED = [
   createStudentMentoredAssignmentsRouteFor(databases.main),
   createUpcomingDeadlinesRouteFor(databases.main),
   createTeacherDeadlineCalendarRouteFor(databases.main),
+  createTeacherPendingSummaryRouteFor(databases.main),
   ...createCalendarFeedRoutesFor(databases.main),
   ...createEvidenceLogRoutesFor(databases.main, evidenceDeps),
   createStudentAccessLogRouteFor(databases.main),
@@ -6556,6 +6603,7 @@ const MOUNTED = [
   }),
   // NF-O-KOPIJE-SRV: no journal file is named here, so a live session is 404.
   createOpsBackupsRouteFor(databases.main, {}),
+  createOpsApsSignInRoute({ env: ENV }),
   createOpsCertificatesRouteFor(databases.main, null, { network: NO_NETWORK }),
   ...createAnalysisRoutesFor(databases.main, { enabled: true }),
   ...createProblemReportInboxRoutesFor(databases.main),
@@ -6570,6 +6618,9 @@ const MOUNTED = [
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
   // SRV-DOPUSTENJE-INFRA: no log here; the session is asked of the real database.
   ...createInfrastructurePermissionRoutesFor(databases.main),
+  // PRAVO-IZVOZ-USTANOVA: the session is asked of the real database; the exit
+  // directory of the test lets the run reach it (no run starts: no operator).
+  ...createInstitutionExitRoutesFor(databases.main, { NODE_ENV: "test" }, process.cwd()),
   createAppAdminRouteFor(databases.main),
   ...createFeedbackSnippetRoutesFor(databases.main),
   ...createTeacherEditorRoutesFor(databases.main),
@@ -6631,6 +6682,7 @@ const MOUNTED = [
   ...createTeacherMentorshipRequestRoutesFor(databases.main),
   ...createWorkAccommodationRoutesFor(databases.main),
   ...createInternalInstitutionRoutes({ env: ENV }),
+  createInternalOperatorSignInRoute({ env: ENV }),
   ...createAuthRoutes(ENV),
   ...routesOf(AREA_NAMES),
 ];
@@ -6857,6 +6909,7 @@ describe("the old session cookie after logout, over real PostgreSQL", () => {
     expect(MOUNTED.filter(internal).map((r) => r.contract.id)).toEqual([
       "internal.institutions.post",
       "internal.institution.get",
+      "internal.operator-sign-in.post",
     ]);
     // The add-in's records route (PROC-DODATAK-SRV) reads no cookie either: its 401 is a
     // missing, wrong or revoked link token.

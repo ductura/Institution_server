@@ -1,4 +1,4 @@
--- ARH-S8c (20261227220000): while the name is hidden, a student has a label per assignment that
+-- ARH-S8c (20261227400000): while the name is hidden, a student has a label per assignment that
 -- stands for the id. The functions only. Personas of institution.inc, all
 -- invented: Vesna teaches K1 (Z1) and Marko K2 (Z2); Ana and Dora are students in K1; Marko
 -- mentors Ana (ZM1); Lea, Petra and Tomo are of fak-b.

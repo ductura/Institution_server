@@ -5,6 +5,8 @@
 import { describe, expect, it } from "vitest";
 
 import type {
+  MyAccountReader,
+  MyAccountResult,
   SettingsWriteOutcome,
   SettingsWriter,
   SettingWriteInput,
@@ -12,7 +14,7 @@ import type {
   TeacherAccessResult,
 } from "../database/index.ts";
 
-import { createSettingsService, teacherKeysCheck } from "./settings-write.ts";
+import { createSettingsService, operatorKeysCheck, teacherKeysCheck } from "./settings-write.ts";
 
 const TOKEN = "izmisljeni-token-postavki-000000000000000001";
 const COURSE = "0b5c1d2e-3f40-4a51-8b62-7c83d94e0a1f";
@@ -43,7 +45,31 @@ function roleReader(answer: TeacherAccessResult = access("denied")) {
   return { reads, read };
 }
 
-function harness(answer?: TeacherAccessResult) {
+const account = (
+  ...roles: Extract<MyAccountResult, { ok: true }>["value"]["roles"]
+): MyAccountResult => ({
+  ok: true,
+  value: {
+    institution: { slug: "izmisljena", displayName: null },
+    roles,
+    displayName: null,
+    unit: null,
+  },
+  userId: USER,
+  institutionId: INSTITUTION,
+});
+
+/** A reader of the caller's own account that counts its reads. */
+function accountReader(answer: MyAccountResult = account()) {
+  const reads: string[] = [];
+  const read: MyAccountReader = async (token) => {
+    reads.push(token);
+    return answer;
+  };
+  return { reads, read };
+}
+
+function harness(answer?: TeacherAccessResult, own?: MyAccountResult) {
   const calls: { token: string; write: SettingWriteInput }[] = [];
   const writer: SettingsWriter = {
     setValue: async (token, write) => {
@@ -52,7 +78,13 @@ function harness(answer?: TeacherAccessResult) {
     },
   };
   const role = roleReader(answer);
-  return { calls, reads: role.reads, service: createSettingsService(writer, role.read) };
+  const caller = accountReader(own);
+  return {
+    calls,
+    reads: role.reads,
+    accountReads: caller.reads,
+    service: createSettingsService(writer, role.read, caller.read),
+  };
 }
 
 const body = (fields: Record<string, unknown> = {}): Record<string, unknown> => ({
@@ -200,7 +232,11 @@ describe("createSettingsService passes a valid write on once", () => {
       { status: "unavailable", reason: "set_value_failed" },
     ];
     for (const outcome of outcomes) {
-      const service = createSettingsService({ setValue: async () => outcome }, roleReader().read);
+      const service = createSettingsService(
+        { setValue: async () => outcome },
+        roleReader().read,
+        accountReader().read,
+      );
       expect(await service.put(TOKEN, body())).toEqual({ ok: true, value: outcome });
     }
   });
@@ -400,5 +436,94 @@ describe("teacher defaults at the write service", () => {
     expect(await teacherKeysCheck(TOKEN, ["teacher.review_start"], closed.read)).toBe(
       "unauthenticated",
     );
+  });
+});
+
+// POST-SRV-OPERATER-OSOBNO (Daniel 12. 12. 2026.): an operator.* key is written
+// only by a caller with the network engineer role in force; every other role is
+// refused before the port, and no other key costs a read of the account.
+describe("operator personal settings at the write service", () => {
+  const operatorKey = (fields: Record<string, unknown> = {}) =>
+    body({ key: "operator.refresh_seconds", value: 30, ...fields });
+  const REFUSED = {
+    ok: false,
+    error: { code: "SETTING_OPERATOR_ROLE_REQUIRED", messageKey: "errors.forbidden" },
+  };
+
+  it.each([
+    ["no role", account()],
+    ["a student", account("student")],
+    ["a teacher", account("teacher")],
+    ["an institution administrator", account("institution_admin", "teacher")],
+  ])("refuses %s, value or removal", async (_name, own) => {
+    for (const input of [operatorKey(), operatorKey({ value: null })]) {
+      const { accountReads, calls, service } = harness(access("allowed"), own);
+      expect(await service.put(TOKEN, input)).toEqual(REFUSED);
+      expect(calls).toEqual([]);
+      expect(accountReads).toEqual([TOKEN]);
+    }
+  });
+
+  it("answers a closed session as unauthenticated, without a write", async () => {
+    const { calls, service } = harness(undefined, { ok: false, reason: "unauthenticated" });
+    expect(await service.put(TOKEN, operatorKey())).toEqual({
+      ok: true,
+      value: { status: "unauthenticated" },
+    });
+    expect(calls).toEqual([]);
+  });
+
+  it("passes a network engineer's write to the port once, unchanged", async () => {
+    const { calls, reads, service } = harness(undefined, account("network_engineer", "student"));
+    expect(await service.put(TOKEN, operatorKey())).toEqual({ ok: true, value: SAVED });
+    expect(reads).toEqual([]);
+    expect(calls).toEqual([
+      {
+        token: TOKEN,
+        write: {
+          level: "personal",
+          course: null,
+          key: "operator.refresh_seconds",
+          value: 30,
+          bound: null,
+        },
+      },
+    ]);
+  });
+
+  it("refuses the catalogue's way first, without a read of the account", async () => {
+    const cases: [Record<string, unknown>, string][] = [
+      [operatorKey({ value: 9 }), "SETTING_INVALID_VALUE"],
+      [operatorKey({ value: 301 }), "SETTING_INVALID_VALUE"],
+      [operatorKey({ level: "institution" }), "SETTING_LEVEL_NOT_ALLOWED"],
+      [operatorKey({ key: "operator.unknown" }), "SETTING_UNKNOWN_KEY"],
+    ];
+    for (const [input, code] of cases) {
+      const { accountReads, calls, service } = harness(undefined, account("network_engineer"));
+      const result = await service.put(TOKEN, input);
+      expect(result.ok ? null : result.error.code).toBe(code);
+      expect(calls).toEqual([]);
+      expect(accountReads).toEqual([]);
+    }
+  });
+
+  it("reads no account for a key outside operator.*, and checks a whole set once", async () => {
+    const { accountReads, service } = harness(access("allowed"));
+    await service.put(TOKEN, body());
+    await service.put(TOKEN, body({ key: "teacher.default_deadline_days", value: 14 }));
+    expect(accountReads).toEqual([]);
+
+    const denied = accountReader(account("institution_admin"));
+    const set = ["notifications.email", "operator.default_view", "operator.alert_levels"];
+    expect(await operatorKeysCheck(TOKEN, set, denied.read)).toEqual(REFUSED);
+    expect(denied.reads).toEqual([TOKEN]);
+    expect(await operatorKeysCheck(TOKEN, ["sound.event.operator_alarm"], denied.read)).toBe(
+      "allowed",
+    );
+    expect(denied.reads).toHaveLength(1);
+    const engineer = accountReader(account("network_engineer"));
+    expect(await operatorKeysCheck(TOKEN, set, engineer.read)).toBe("allowed");
+    const closed = accountReader({ ok: false, reason: "unauthenticated" });
+    expect(await operatorKeysCheck(TOKEN, set, closed.read)).toBe("unauthenticated");
   });
 });
