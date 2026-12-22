@@ -8,7 +8,7 @@ import {
 import type { WithActor } from "../index.ts";
 import { createWorkRules } from "../work-rules/index.ts";
 
-import { readTextCheckConfig } from "./text-check-config.ts";
+import { readLektaProfile } from "./text-check-config.ts";
 
 // SRV-LEKTA-VEZA: the rules package of the Lekta profile the institution of an
 // assignment has set (lekta.profile, SRV-7E; read as SRV-1101 reads it, in the
@@ -30,10 +30,10 @@ export async function readFacultyFormat(
   assignmentId: string,
   packageOf: LektaPackageOf = lektaPackageOf,
 ): Promise<FacultyFormat | null> {
-  const config = await readTextCheckConfig(withActor, token, assignmentId);
-  if (config === null) return null;
+  const profile = await readLektaProfile(withActor, token, assignmentId);
+  if (profile === null) return null;
   const choice = await createWorkRules(withActor).read(token, assignmentId);
-  let profileId = config.lektaProfileId;
+  let profileId = profile.lektaProfileId;
   if (choice.status === "read" && choice.choice.mode === "free") return null;
   if (choice.status === "read" && choice.choice.mode === "other")
     profileId = choice.choice.profileId;

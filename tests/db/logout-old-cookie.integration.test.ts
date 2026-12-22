@@ -2637,6 +2637,13 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  // ARH-E5: a live session that is no student of the assignment's course gets 404.
+  "student.assignment-format-rules-second.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/format-rules/v2`,
+    body: () => undefined,
+    live: 404,
+  },
   // SRV-PRAVILA-FAKULTETA: the live actor is not the student of an unknown work (404).
   "student.work-rules.get": {
     method: "GET",
@@ -2714,6 +2721,13 @@ const SESSION_ROUTES = {
   "student.text-check-config.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${ASSIGNMENT}/text-check-config`,
+    body: () => undefined,
+    live: 404,
+  },
+  // ARH-E5: a live session that teaches no such work gets 404 on its citation style.
+  "teacher.work-citation-style.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/citation-style",
     body: () => undefined,
     live: 404,
   },
