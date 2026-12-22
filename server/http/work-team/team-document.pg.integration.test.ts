@@ -192,7 +192,7 @@ it("two members write the team's one document at once; the chain rebuilds it exa
       tx.query("SELECT app.team_action($1::uuid, 'join', $2::uuid)", [ASSIGNMENT, team]),
     );
 
-    // Both open the same document: the first opener's own work becomes the team's.
+    // Both open the same document: the work of the member who starts it becomes the team's.
     const opener = createWorkOpener(withActor);
     const anaWork = await opener.openWork(ana, ASSIGNMENT, true);
     const doraWork = await opener.openWork(dora, ASSIGNMENT, true);
