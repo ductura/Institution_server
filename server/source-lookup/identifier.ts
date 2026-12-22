@@ -35,8 +35,46 @@ function isbnFrom(input: string): string | null {
   return sum % (ten ? 11 : 10) === 0 ? value : null;
 }
 
+// The page part a publisher adds after the DOI in its own addresses.
+const DOI_PAGE_SUFFIX = /(?:\/(?:full|abstract|pdf|epub|summary|meta|html)|\.pdf)?\/?$/iu;
+
+/**
+ * The DOI or ISBN written in a web address. The address itself is only read as
+ * text: it is never requested and never sent to a catalogue (D-232).
+ */
+function identifierFromUrl(input: string): SourceIdentifier | null {
+  if (/[\p{White_Space}\p{Cc}\p{Cf}\p{Cs}]/u.test(input) || !/^https?:\/\//iu.test(input)) {
+    return null;
+  }
+  let url: URL;
+  let path: string;
+  try {
+    url = new URL(input);
+    path = decodeURIComponent(url.pathname);
+  } catch {
+    return null;
+  }
+  if (url.username !== "" || url.password !== "") return null;
+
+  const written = /^(?:dx\.|www\.)?doi\.org$/u.test(url.hostname)
+    ? path.slice(1)
+    : (url.searchParams.get("doi") ??
+      url.searchParams.get("id") ??
+      /\/(10\.\d{4,9}\/.+)$/u.exec(path)?.[1]?.replace(DOI_PAGE_SUFFIX, ""));
+  const doi = written === undefined ? null : doiFrom(written);
+  if (doi !== null) return { kind: "doi", value: doi };
+
+  const book =
+    url.searchParams.get("isbn") ??
+    /^ISBN:?([0-9Xx-]+)$/u.exec(url.searchParams.get("vid") ?? "")?.[1] ??
+    /\/isbn\/([0-9Xx-]+)(?:\/|$)/iu.exec(path)?.[1];
+  const isbn = book === undefined ? null : isbnFrom(book);
+  return isbn === null ? null : { kind: "isbn", value: isbn };
+}
+
 export function parseSourceIdentifier(kind: unknown, raw: unknown): SourceIdentifier | null {
   if (typeof raw !== "string" || raw.length > SOURCE_IDENTIFIER_MAX_LENGTH) return null;
+  if (kind === "url") return identifierFromUrl(raw.trim());
   if (kind !== "doi" && kind !== "isbn") return null;
   const value = kind === "doi" ? doiFrom(raw.trim()) : isbnFrom(raw.trim());
   return value === null ? null : { kind, value };
