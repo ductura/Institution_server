@@ -92,8 +92,11 @@ SELECT e.id, e.assignment_id, e.institution_id,
  WHERE e.kind = 'enabled';
 
 -- Keyed twice, so a label cannot be extended or recomputed without the 32-byte key; the first 16
--- bytes with the version and variant bits of a version 4 uuid. Not callable by any runtime role.
-CREATE FUNCTION collaboration.anonymous_grading_label_of(p_secret bytea, p_assignment_id uuid, p_student_id uuid)
+-- bytes with the version and variant bits of a version 4 uuid. The purpose names what the id is, so
+-- one key gives unrelated labels for a student and for anything labelled later; it is hashed first to
+-- keep every part of the input at a fixed length. Not callable by any runtime role.
+CREATE FUNCTION collaboration.anonymous_grading_label_of(
+  p_secret bytea, p_purpose bytea, p_assignment_id uuid, p_subject_id uuid)
 RETURNS uuid
 LANGUAGE sql IMMUTABLE STRICT SET search_path = ''
 AS $$
@@ -104,10 +107,11 @@ AS $$
            'hex')::uuid
     FROM (SELECT pg_catalog.substring(
                    pg_catalog.sha256(p_secret || pg_catalog.sha256(
-                     p_secret || pg_catalog.uuid_send(p_assignment_id) || pg_catalog.uuid_send(p_student_id))),
+                     p_secret || pg_catalog.sha256(p_purpose)
+                       || pg_catalog.uuid_send(p_assignment_id) || pg_catalog.uuid_send(p_subject_id))),
                    1, 16) AS b) d
 $$;
-REVOKE ALL ON FUNCTION collaboration.anonymous_grading_label_of(bytea, uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION collaboration.anonymous_grading_label_of(bytea, bytea, uuid, uuid) FROM PUBLIC;
 
 -- One row per distinct student, in no order the caller can rely on: a list is ordered by
 -- shown_id, which follows neither the name nor the enrolment nor the id.
@@ -129,7 +133,7 @@ BEGIN
     RAISE EXCEPTION 'anonymous grading key missing' USING ERRCODE = 'ZD500';
   END IF;
   RETURN QUERY
-    SELECT s.id, collaboration.anonymous_grading_label_of(v_secret, p_assignment_id, s.id)
+    SELECT s.id, collaboration.anonymous_grading_label_of(v_secret, 'student'::bytea, p_assignment_id, s.id)
       FROM (SELECT DISTINCT u.id FROM unnest(p_student_ids) AS u(id) WHERE u.id IS NOT NULL) s;
 END
 $$;
@@ -173,7 +177,7 @@ BEGIN
     FROM (SELECT DISTINCT c.user_id FROM institution.course_member c
            WHERE c.course_id = v_rel.course_id AND c.institution_id = v_rel.institution_id
              AND c.role = 'student') m
-   WHERE collaboration.anonymous_grading_label_of(v_secret, p_assignment_id, m.user_id) = p_shown_id;
+   WHERE collaboration.anonymous_grading_label_of(v_secret, 'student'::bytea, p_assignment_id, m.user_id) = p_shown_id;
   IF v_student IS NULL AND NOT v_hides THEN
     RETURN p_shown_id;
   END IF;
@@ -198,7 +202,7 @@ GRANT CREATE ON SCHEMA collaboration TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 DROP FUNCTION collaboration.anonymous_grading_student(uuid, uuid);
 DROP FUNCTION collaboration.anonymous_grading_shown_ids(uuid, uuid[]);
-DROP FUNCTION collaboration.anonymous_grading_label_of(bytea, uuid, uuid);
+DROP FUNCTION collaboration.anonymous_grading_label_of(bytea, bytea, uuid, uuid);
 DROP TRIGGER anonymous_grading_event_add_key ON collaboration.anonymous_grading_event;
 DROP FUNCTION collaboration.anonymous_grading_add_key();
 DROP TABLE collaboration.anonymous_grading_key;

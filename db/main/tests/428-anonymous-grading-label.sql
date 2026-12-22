@@ -19,7 +19,7 @@ SELECT ok(NOT has_function_privilege(r, f, 'EXECUTE'), r || ' cannot call ' || f
                ('collaboration.anonymous_grading_student(uuid,uuid)')) AS t(f)
   CROSS JOIN (VALUES ('ductus_worker'), ('ductus_auth'), ('public')) AS u(r);
 SELECT ok(NOT has_function_privilege(r, f, 'EXECUTE'), r || ' cannot call ' || f)
-  FROM (VALUES ('collaboration.anonymous_grading_label_of(bytea,uuid,uuid)'),
+  FROM (VALUES ('collaboration.anonymous_grading_label_of(bytea,bytea,uuid,uuid)'),
                ('collaboration.anonymous_grading_add_key()')) AS t(f)
   CROSS JOIN (VALUES ('ductus_app'), ('ductus_worker'), ('ductus_auth'), ('public')) AS u(r);
 SELECT ok(NOT has_table_privilege(r, 'collaboration.anonymous_grading_key', p), r || ' has no ' || p)
@@ -96,12 +96,15 @@ SELECT is((SELECT count(*) FROM person p, label l,
                              (sha256(uuid_send(p.id) || uuid_send(pg_temp.id('z1'))))) AS d(h)
             WHERE substr(encode(d.h, 'hex'), 1, 12) = substr(replace(l.val, '-', ''), 1, 12)), 0::bigint,
   'no unkeyed digest of the ids gives a label');
-SELECT isnt(collaboration.anonymous_grading_label_of(sha256('a'), pg_temp.id('z1'), pg_temp.id('ana')),
-            collaboration.anonymous_grading_label_of(sha256('b'), pg_temp.id('z1'), pg_temp.id('ana')),
+SELECT isnt(collaboration.anonymous_grading_label_of(sha256('a'), 'student', pg_temp.id('z1'), pg_temp.id('ana')),
+            collaboration.anonymous_grading_label_of(sha256('b'), 'student', pg_temp.id('z1'), pg_temp.id('ana')),
   'another key gives another label');
-SELECT isnt(collaboration.anonymous_grading_label_of(sha256('a'), pg_temp.id('z1'), pg_temp.id('ana')),
-            collaboration.anonymous_grading_label_of(sha256('a'), pg_temp.id('z2'), pg_temp.id('ana')),
+SELECT isnt(collaboration.anonymous_grading_label_of(sha256('a'), 'student', pg_temp.id('z1'), pg_temp.id('ana')),
+            collaboration.anonymous_grading_label_of(sha256('a'), 'student', pg_temp.id('z2'), pg_temp.id('ana')),
   'and so does another assignment');
+SELECT isnt(collaboration.anonymous_grading_label_of(sha256('a'), 'student', pg_temp.id('z1'), pg_temp.id('ana')),
+            collaboration.anonymous_grading_label_of(sha256('a'), 'work', pg_temp.id('z1'), pg_temp.id('ana')),
+  'and another purpose, for the same id and the same key');
 
 -- 5. Off and on again makes another key: new labels, and no label from before finds anyone, neither
 -- while off nor afterwards. Turning on what is already on changes nothing.
