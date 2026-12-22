@@ -9509,6 +9509,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   "work.cloud-imports.milestone-versions.post:body": (() => {
   const local0 = /^[A-Za-z0-9!._-]{1,256}(?::[A-Za-z0-9!._-]{1,256})?(?![\s\S])/;
   const local1 = /^[A-Za-z0-9!._:-]{1,256}(?![\s\S])/;
+  const local2 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -9518,7 +9519,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['versionIds'].length <= 10 &&
       value['versionIds'].length >= 1 &&
       ((array: unknown[]) => { for(const value of array) if(!(((typeof value === 'string') && local1.test(value)))) { return false }; return true; })(value['versionIds']) &&
-      Object.getOwnPropertyNames(value).length === 2
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local2.test(value['requestKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['fileRef', 'versionIds', 'requestKey'].includes(key))
     )
   }
   })(),
@@ -9560,6 +9562,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   "work.cloud-imports.versions.post:body": (() => {
   const local0 = /^[A-Za-z0-9!._-]{1,256}(?::[A-Za-z0-9!._-]{1,256})?(?![\s\S])/;
   const local1 = /^[A-Za-z0-9!._:-]{1,256}(?![\s\S])/;
+  const local2 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -9567,7 +9570,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       local0.test(value['fileRef']) &&
       (typeof value['versionId'] === 'string') &&
       local1.test(value['versionId']) &&
-      Object.getOwnPropertyNames(value).length === 2
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local2.test(value['requestKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['fileRef', 'versionId', 'requestKey'].includes(key))
     )
   }
   })(),
@@ -10315,6 +10319,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   })(),
   "work.imports.post:body": (() => {
   const local0 = /^[A-Za-z0-9+/]+={0,2}(?![\s\S])/;
+  const local1 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -10323,7 +10328,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['fileBase64'].length >= 4 &&
       local0.test(value['fileBase64']) &&
       (((typeof value['fileName'] === 'string') && value['fileName'].length <= 1024) || ((value['fileName'] === null))) &&
-      Object.getOwnPropertyNames(value).length === 2
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local1.test(value['requestKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['fileBase64', 'fileName', 'requestKey'].includes(key))
     )
   }
   })(),
@@ -10916,6 +10922,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   })(),
   "work.milestone-versions.post:body": (() => {
   const local0 = /^[A-Za-z0-9+/]+={0,2}(?![\s\S])/;
+  const local1 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -10923,7 +10930,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['fileBase64'].length <= 2796204 &&
       value['fileBase64'].length >= 4 &&
       local0.test(value['fileBase64']) &&
-      Object.getOwnPropertyNames(value).length === 1
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local1.test(value['requestKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['fileBase64', 'requestKey'].includes(key))
     )
   }
   })(),

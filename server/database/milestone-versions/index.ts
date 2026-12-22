@@ -13,7 +13,13 @@ export type MilestoneVersionRefusal = {
 };
 export type MilestoneVersionFormat = "docx" | "odt";
 export type MilestoneVersionPrepared =
-  { readonly status: "prepared"; readonly preparedAt: string } | { readonly status: "not_allowed" };
+  | {
+      readonly status: "prepared";
+      readonly preparedAt: string;
+      /** ARH-S9b: the version was already kept by the first request under this key. */
+      readonly replayed?: true;
+    }
+  | { readonly status: "not_allowed" };
 export type MilestoneVersionConfirmRejection =
   "NOT_FOUND" | "MANIFEST_MISMATCH" | "EXPIRED" | "IMPORT_NOT_ALLOWED";
 export type MilestoneVersionConfirmed =
@@ -48,6 +54,11 @@ export type PrepareMilestoneVersionInput = {
   readonly rawByteLength: number;
   readonly content: string;
   readonly contentSha256: string;
+  /**
+   * ARH-S9b: the version id is read from a request key, so a row already there with
+   * the same content is this same request again; absent, an existing row is refused.
+   */
+  readonly once?: boolean;
 };
 
 export type MilestoneVersions = {
@@ -80,6 +91,8 @@ export type MilestoneVersions = {
 const SQL = {
   prepare:
     'SELECT outcome, prepared_at AS "preparedAt" FROM collaboration.prepare_milestone_version($1, $2, $3, $4, $5, $6, $7)',
+  prepareOnce:
+    'SELECT outcome, prepared_at AS "preparedAt", replayed FROM collaboration.prepare_milestone_version_once($1, $2, $3, $4, $5, $6, $7)',
   confirm:
     'SELECT outcome, confirmed_at AS "confirmedAt" FROM collaboration.confirm_milestone_version($1, $2, $3, $4)',
   share:
@@ -176,7 +189,7 @@ export function createMilestoneVersions(withActor: WithActor): MilestoneVersions
 
   return {
     async prepare(token, input) {
-      const row = await one(token, SQL.prepare, [
+      const row = await one(token, input.once === true ? SQL.prepareOnce : SQL.prepare, [
         input.documentId,
         input.milestoneId,
         input.versionId,
@@ -190,7 +203,11 @@ export function createMilestoneVersions(withActor: WithActor): MilestoneVersions
         return { status: "not_allowed" };
       try {
         if (row.outcome !== "prepared") throw new Malformed();
-        return { status: "prepared", preparedAt: instantOf(row.preparedAt) };
+        return {
+          status: "prepared",
+          preparedAt: instantOf(row.preparedAt),
+          ...(row.replayed === true ? { replayed: true as const } : {}),
+        };
       } catch (thrown) {
         return refusal(thrown);
       }

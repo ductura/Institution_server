@@ -10,6 +10,7 @@ import {
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { ImportContentV2, workImportsPost } from "./import.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { WorkMilestoneId } from "./work-milestones.ts";
 
@@ -205,7 +206,11 @@ export const workCloudImportsVersionsPost = defineRoute({
     params: workParams,
     contentType: "application/json",
     maxBodyBytes: 2048,
-    body: closed({ fileRef: FileRef, versionId: VersionId }),
+    body: closed({
+      fileRef: FileRef,
+      versionId: VersionId,
+      requestKey: RequestKeyWithoutConflict,
+    }),
   },
   responses: [
     {
@@ -285,6 +290,7 @@ export const workCloudImportsMilestoneVersionsPost = defineRoute({
     body: closed({
       fileRef: FileRef,
       versionIds: Type.Array(VersionId, { minItems: 1, maxItems: MAX_CLOUD_MILESTONE_VERSIONS }),
+      requestKey: RequestKeyWithoutConflict,
     }),
   },
   responses: [

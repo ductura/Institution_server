@@ -41,6 +41,8 @@ import {
   prepareDocxImport,
   prepareDocxImportV4,
   preparePdfImport,
+  requestIds,
+  seededUuid,
   type ImageAttachment,
 } from "../../import/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
@@ -73,7 +75,6 @@ const CONFIRM_CONTRACT = find("work.imports.confirm.post");
 const LIST_CONTRACT = find("work.imports.get");
 const PREVIEW_CONTRACT = find("work.imports.preview.post");
 const PREVIEW_IMAGES_CONTRACT = find("work.imports.preview-images.post");
-const POST_BODY = POST_CONTRACT.request.body!;
 const CONFIRM_BODY = CONFIRM_CONTRACT.request.body!;
 const BODY_TIMEOUT_MS = 15_000;
 const UUID_V4 = new RegExp(UUID_V4_PATTERN, "u");
@@ -98,14 +99,16 @@ type ReceivedFile = {
   readonly documentId: string;
   readonly bytes: Buffer;
   readonly fileName: string | null;
+  readonly requestKey: string | undefined;
 };
 
 /**
- * The edge both file routes share: cookie (401), work id (404), media type
+ * The edge the file routes share, each with its own contract: cookie (401), work id (404), media type
  * (415), the bounded body and its shape, standard Base64 and the file limit
  * (413). Nothing when the answer was already sent.
  */
 async function receiveFile(
+  contract: typeof POST_CONTRACT,
   request: Parameters<Route["handle"]>[0],
   response: ServerResponse,
   params: Parameters<Route["handle"]>[2],
@@ -117,21 +120,22 @@ async function receiveFile(
   if (!isJson(request.headersDistinct["content-type"])) {
     return refuse(response, 415, "unsupported_media_type");
   }
-  const raw = await readBodyWithLimit(
-    request,
-    POST_CONTRACT.request.maxBodyBytes!,
-    BODY_TIMEOUT_MS,
-  );
+  const raw = await readBodyWithLimit(request, contract.request.maxBodyBytes!, BODY_TIMEOUT_MS);
   if (!raw.ok) return refuse(response, raw.status, raw.reason);
   const json = parseJson(raw.bytes);
   if (!json.ok) return sendProblem(response, 400, "invalid_json");
-  if (!Value.Check(POST_BODY, json.value)) return sendProblem(response, 422, "invalid_input");
-  const { fileBase64, fileName } = json.value as { fileBase64: string; fileName: string | null };
+  if (!Value.Check(contract.request.body!, json.value))
+    return sendProblem(response, 422, "invalid_input");
+  const { fileBase64, fileName, requestKey } = json.value as {
+    fileBase64: string;
+    fileName: string | null;
+    requestKey?: string;
+  };
   const bytes = Buffer.from(fileBase64, "base64");
   // Standard Base64 only: the bytes must give back exactly the text sent.
   if (bytes.toString("base64") !== fileBase64) return sendProblem(response, 422, "invalid_input");
   if (bytes.length > MAX_IMPORT_RAW_BYTES) return sendProblem(response, 413, "body_too_large");
-  return { token, documentId, bytes, fileName };
+  return { token, documentId, bytes, fileName, requestKey: requestKey?.toLowerCase() };
 }
 
 /**
@@ -163,9 +167,9 @@ export function createImportPostRoute(
   return {
     contract: POST_CONTRACT,
     async handle(request, response, params) {
-      const received = await receiveFile(request, response, params);
+      const received = await receiveFile(POST_CONTRACT, request, response, params);
       if (!received) return;
-      const { token, documentId, bytes, fileName } = received;
+      const { token, documentId, bytes, fileName, requestKey } = received;
       try {
         const gate = await imports.gate(token, documentId);
         if (gate.status === "not_allowed") return sendProblem(response, 403, "import_not_allowed");
@@ -177,9 +181,24 @@ export function createImportPostRoute(
           fileName,
           limits: IMPORT_READ_LIMITS,
         };
+        // ARH-S9b: under a request key the import and its nodes get ids read from the key, so the
+        // file read again gives the manifest the first request stored.
+        const ids =
+          requestKey === undefined
+            ? undefined
+            : requestIds([POST_CONTRACT.id, documentId], requestKey);
+        const importId = ids === undefined ? {} : { importId: ids.id };
         const prepared = hasPdfHeader(input.bytes)
-          ? await preparePdfImport(input)
-          : prepareDocxImport(input);
+          ? await preparePdfImport({
+              ...input,
+              ...importId,
+              ...(ids === undefined ? {} : { idSeed: ids.idSeed }),
+            })
+          : prepareDocxImport({
+              ...input,
+              ...importId,
+              ...(ids === undefined ? {} : { uuid: seededUuid(ids.idSeed) }),
+            });
         if (!prepared.ok) {
           if (prepared.code === "FILE_TOO_LARGE")
             return sendProblem(response, 413, "body_too_large");
@@ -197,6 +216,7 @@ export function createImportPostRoute(
           manifest: preview.manifestText,
           manifestSha256: preview.manifestSha256,
           fileName: preview.fileName,
+          once: ids !== undefined,
         });
         if (stored.status === "not_allowed")
           return sendProblem(response, 403, "import_not_allowed");
@@ -261,7 +281,7 @@ function previewRoute(
   return {
     contract,
     async handle(request, response, params) {
-      const received = await receiveFile(request, response, params);
+      const received = await receiveFile(contract, request, response, params);
       if (!received) return;
       const { token, documentId, bytes, fileName } = received;
       try {

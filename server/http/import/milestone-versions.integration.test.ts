@@ -150,6 +150,64 @@ it("reads an ODT and never passes its author or a file name to the database", as
   expect(sent).not.toMatch(/\.odt|fileName/u);
 });
 
+it("ARH-S9b: the same request key keeps the same version again, and its facts are no failure", async () => {
+  const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+  const file = docx("Izmisljena prva verzija.");
+  const failures = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  let prepares = 0;
+  query.mockImplementation((sql) => {
+    const text = String(sql);
+    if (text.includes("import_gate")) return Promise.resolve(rows([{ outcome: "allowed" }]));
+    if (text.includes("prepare_milestone_version")) {
+      prepares += 1;
+      return Promise.resolve(
+        rows([{ outcome: "prepared", preparedAt: AT, replayed: prepares === 2 }]),
+      );
+    }
+    if (text.includes("file_facts_enabled")) return Promise.resolve(rows([{ enabled: true }]));
+    // The facts of this version are already there.
+    return Promise.reject(refused("ZD409"));
+  });
+  const send = async (requestKey?: string) => {
+    const response = await post(versions(), JSON.stringify({ fileBase64: file, requestKey }));
+    expect(response.status).toBe(201);
+    return (await response.json()) as { versionId: string };
+  };
+  try {
+    const first = await send(KEY);
+    // For a new version a conflict of its facts is reported, never answered.
+    expect(failures).toHaveBeenCalledTimes(1);
+    expect(await send(KEY.toLowerCase())).toEqual(first);
+    expect(failures).toHaveBeenCalledTimes(1);
+    const kept = query.mock.calls.filter(([sql]) => String(sql).includes("prepare_milestone"));
+    expect(kept[0]![0]).toContain("collaboration.prepare_milestone_version_once($1");
+    // Id, content and hash: the database compares them with the stored row.
+    expect(kept[1]![1]).toEqual(kept[0]![1]);
+    expect((await send("0f0f0f0f-0000-4000-8000-0000000000ac")).versionId).not.toBe(
+      first.versionId,
+    );
+    expect((await send()).versionId).not.toBe(first.versionId);
+  } finally {
+    failures.mockRestore();
+  }
+});
+
+it("ARH-S9b: another file under a used key is 422, a malformed key stops before the database", async () => {
+  const requestKey = "0f0f0f0f-0000-4000-8000-0000000000ab";
+  query
+    .mockResolvedValueOnce(rows([{ outcome: "allowed" }]))
+    .mockRejectedValueOnce(refused("ZD422"));
+  const other = await post(versions(), JSON.stringify({ fileBase64: docx("x"), requestKey }));
+  expect(other.status).toBe(422);
+  query.mockClear();
+  const malformed = await post(
+    versions(),
+    JSON.stringify({ fileBase64: docx("x"), requestKey: "nije-uuid" }),
+  );
+  expect(malformed.status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+});
+
 it("refuses a file name in the body, before the database (the route never reads one)", async () => {
   const response = await post(
     versions(),

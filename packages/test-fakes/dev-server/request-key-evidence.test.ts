@@ -6,7 +6,9 @@ import { randomUUID } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
+import { VECTORS } from "../../../server/contracts/generated/fake-server/index.ts";
 import { plantAddinLink } from "./addin-link-routes.ts";
+import { fakeCloudConnect } from "./cloud-import-routes.ts";
 import { createState, IDS } from "./index.ts";
 import { contractProblems, send, signIn } from "./testing.ts";
 
@@ -39,7 +41,57 @@ const proofForm = (page: string, requestKey?: string): Buffer => {
   ]);
 };
 
+// The invented DOCX of the contract; one byte of its end record (the comment) makes it another file.
+const DOCX = (
+  VECTORS.find((v) => v.route === "work.imports.post" && v.name === "preview")!.request.body as {
+    fileBase64: string;
+  }
+).fileBase64;
+const OTHER_DOCX = (() => {
+  const bytes = Buffer.from(DOCX, "base64");
+  const other = Buffer.concat([bytes, Buffer.from("x")]);
+  other.writeUInt16LE(1, bytes.length - 2);
+  return other.toString("base64");
+})();
+const CLOUD = `${WORK}/cloud-imports/google`;
+const CLOUD_FILE = "1izmisljeniDatoteka-0001";
+
 const CASES = [
+  {
+    id: "work.imports.post",
+    as: "student",
+    path: `${WORK}/imports`,
+    body: { fileBase64: DOCX, fileName: "Seminar.docx" },
+    other: { fileBase64: DOCX, fileName: "Drugi.docx" },
+    refusal: 422,
+  },
+  {
+    id: "work.milestone-versions.post",
+    as: "student",
+    path: `${WORK}/milestones/${IDS.milestone}/versions`,
+    body: { fileBase64: DOCX },
+    other: { fileBase64: OTHER_DOCX },
+    refusal: 422,
+  },
+  {
+    id: "work.cloud-imports.versions.post",
+    as: "student",
+    path: `${CLOUD}/versions`,
+    body: { fileRef: CLOUD_FILE, versionId: "izmisljena-verzija-0002" },
+    other: { fileRef: CLOUD_FILE, versionId: "izmisljena-verzija-0001" },
+    refusal: 422,
+  },
+  {
+    id: "work.cloud-imports.milestone-versions.post",
+    as: "student",
+    path: `${CLOUD}/milestones/${IDS.milestone}/versions`,
+    body: {
+      fileRef: CLOUD_FILE,
+      versionIds: ["izmisljena-verzija-0002", "izmisljena-verzija-0001"],
+    },
+    other: { fileRef: CLOUD_FILE, versionIds: ["izmisljena-verzija-0002"] },
+    refusal: 422,
+  },
   {
     id: "student.submission-notes.post",
     as: "student",
@@ -78,7 +130,11 @@ describe("the request key of the evidence of a work", () => {
   it.each(CASES)("$id", async ({ id, as, path, body, other, refusal }) => {
     const state = createState();
     const headers = { ...(await signIn(state, as)), ...ORIGIN };
-    const post = (content: object) => send(state, path, { method: "POST", headers, body: content });
+    const post = (content: object) => {
+      // One connection to the cloud storage serves one request, so every press has its own.
+      if (path.startsWith(CLOUD)) fakeCloudConnect(state, "google");
+      return send(state, path, { method: "POST", headers, body: content });
+    };
     const requestKey = randomUUID();
 
     const first = await post({ ...body, requestKey });

@@ -54,6 +54,11 @@ export type PrepareImportInput = {
   readonly manifestSha256: string;
   /** Normalised (D-292), or null. */
   readonly fileName: string | null;
+  /**
+   * ARH-S9b: the id and the manifest come from a request key, so the same import sent again
+   * answers with the row already stored; the same id with other content is invalid.
+   */
+  readonly once?: boolean;
 };
 
 export type Imports = {
@@ -73,6 +78,8 @@ const SQL = {
   gate: "SELECT outcome FROM collaboration.import_gate($1)",
   prepare:
     'SELECT outcome, base_revision AS "baseRevision", prepared_at AS "preparedAt" FROM collaboration.prepare_import($1, $2, $3, $4, $5)',
+  prepareOnce:
+    'SELECT outcome, base_revision AS "baseRevision", prepared_at AS "preparedAt" FROM collaboration.prepare_import_once($1, $2, $3, $4, $5)',
   confirm: 'SELECT outcome, event_id AS "eventId" FROM collaboration.confirm_import($1, $2, $3)',
   list: `SELECT import_id AS "importId", import_kind AS "importKind", file_format AS "fileFormat",
        raw_byte_length AS "rawByteLength", file_name AS "fileName", base_revision AS "baseRevision",
@@ -195,7 +202,7 @@ export function createImports(withActor: WithActor): Imports {
     },
 
     async prepare(token, input) {
-      const row = await one(token, SQL.prepare, [
+      const row = await one(token, input.once === true ? SQL.prepareOnce : SQL.prepare, [
         input.documentId,
         input.importId,
         input.manifest,

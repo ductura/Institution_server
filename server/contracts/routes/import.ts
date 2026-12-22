@@ -14,6 +14,7 @@ import {
 } from "../import/index.ts";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-1803 (M8.2 and M8.2b, DAN-396; D-282, D-290 to D-292; contract
@@ -88,6 +89,19 @@ export const ImportContentV2 = closed({
 const params = closed({ documentId: WorkId });
 const confirmParams = closed({ documentId: WorkId, importId: ImportId });
 
+/** What the import and both previews take; only the import, which stores a row, takes a key too. */
+const fileFields = {
+  fileBase64: FileBase64,
+  fileName: Type.Union([Type.String({ maxLength: MAX_RAW_FILE_NAME_LENGTH }), Type.Null()]),
+};
+const FILE_BODY_BYTES = MAX_BASE64_LENGTH + MAX_RAW_FILE_NAME_LENGTH * 6 + 64;
+const previewRequest = {
+  params,
+  contentType: "application/json",
+  maxBodyBytes: FILE_BODY_BYTES,
+  body: closed(fileFields),
+} as const;
+
 export const workImportsPost = defineRoute({
   id: "work.imports.post",
   method: "POST",
@@ -99,11 +113,10 @@ export const workImportsPost = defineRoute({
   request: {
     params,
     contentType: "application/json",
-    maxBodyBytes: MAX_BASE64_LENGTH + MAX_RAW_FILE_NAME_LENGTH * 6 + 64,
-    body: closed({
-      fileBase64: FileBase64,
-      fileName: Type.Union([Type.String({ maxLength: MAX_RAW_FILE_NAME_LENGTH }), Type.Null()]),
-    }),
+    // ARH-S9b: unchanged, a new limit breaks clients. The key's 52 bytes fit in the room for a
+    // file name, which counts six bytes for every character.
+    maxBodyBytes: FILE_BODY_BYTES,
+    body: closed({ ...fileFields, requestKey: RequestKeyWithoutConflict }),
   },
   responses: [
     {
@@ -263,7 +276,7 @@ export const workImportsPreviewPost = defineRoute({
   access: "student_owner",
   summary:
     "The student owner sends a DOCX as standard Base64, at most 2 MiB (2 097 152 bytes), with the file name or null, as application/json, the same body as work.imports.post. The server reads it within the import limits into document v4: footnotes as footnote atoms, tables as tables, every text marked imported. 200 is a review that stores nothing: importId and SHA-256 of the canonical manifest ductus-import-manifest-v2, source import, evidenceKind imported, fileFormat docx, content as document v4, the traces, what the content left out as {omittedKind, count} in canonical order (comment, endnote, equation, field, footnote, headerFooter, image, table, textBox), rawByteLength and the normalised file name or null. It cannot be confirmed yet; an import still goes through work.imports.post. A file above the limit is 413 body_too_large, a PDF, an ODT and every other reader refusal 422 invalid_document, an assignment without import allowed or a submitted work 403 import_not_allowed. A teacher, another's, an unknown or a malformed work is 404.",
-  request: workImportsPost.request,
+  request: previewRequest,
   responses: [
     {
       status: 200,
@@ -310,7 +323,7 @@ export const workImportsPreviewImagesPost = defineRoute({
   access: "student_owner",
   summary:
     "As work.imports.preview.post (the same body, gate, limits and refusals), but the PNG and JPEG pictures of the DOCX, each up to 5 MiB, at most 50 different ones and 20 MiB in all, are stored as attachments of the work through the path of the attachment upload (metadata removed, the quota of the work held), and content has an image block after the paragraph that held each: attachmentId, attachmentSha256, widthPercent, align center; the alt text of the DOCX is not carried, as document v4 has no alt field (a decision of the owner). A picture the store does not take stays counted as image in omitted. The only write is the append-only attachment; the same bytes again are the same attachment. Still nothing of the import itself is stored and it cannot be confirmed yet.",
-  request: workImportsPost.request,
+  request: previewRequest,
   responses: [
     {
       status: 200,

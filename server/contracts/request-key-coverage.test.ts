@@ -34,8 +34,14 @@ const takesKey = (id: string) => {
   );
 };
 
+/**
+ * Whether the route has a 409 that can speak of the request key. `cloud_not_connected` cannot: it
+ * asks the client to connect the storage again.
+ */
 const declares409 = (id: string) =>
-  (ROUTES.find((route) => route.id === id)?.errors ?? []).some((answer) => answer.status === 409);
+  (ROUTES.find((route) => route.id === id)?.errors ?? []).some(
+    (answer) => answer.status === 409 && answer.code !== "cloud_not_connected",
+  );
 
 describe("ARH-S9b: every POST route has a decision about the request key", () => {
   it("lists each POST route once and no route that is gone", () => {
@@ -58,7 +64,7 @@ describe("ARH-S9b: every POST route has a decision about the request key", () =>
 
   it("keeps the key optional on the routes that got it later", () => {
     const later = [...REQUEST_KEY_ROUTES].filter(([, answer]) => answer === "422");
-    expect(later).toHaveLength(11);
+    expect(later).toHaveLength(15);
     for (const [id] of later)
       for (const form of formsOf(bodyOf(id)!)) {
         expect(form.properties, id).toHaveProperty("requestKey");
