@@ -16,6 +16,7 @@ const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
 const ASSIGNMENT = "00000000-0000-4000-8000-0000000000a1";
 const OTHER_ASSIGNMENT = "00000000-0000-4000-8000-0000000000a2";
 const STUDENT = "00000000-0000-4000-8000-000000000104";
+const STUDENT_WITHOUT_WORK = "00000000-0000-4000-8000-000000000105";
 const DOCUMENT = '{"nodes":[],"schemaVersion":2}';
 const HASH = createHash("sha256").update(DOCUMENT).digest("hex");
 
@@ -112,6 +113,75 @@ it.each([false, true])("reads the recorded submission with extension=%s", async 
     });
     expect(await read("B".repeat(43), ASSIGNMENT, STUDENT)).toEqual({ status: "not_found" });
     expect(await read(teacher, OTHER_ASSIGNMENT, STUDENT)).toEqual({ status: "not_found" });
+
+    // The attempt ends: the student withdraws before the deadline, or the teacher returns the work.
+    async function currentIds() {
+      const answer = await readIds(teacher, ASSIGNMENT);
+      if (answer.status !== "ok") throw new Error(answer.status);
+      return answer.submissions.map((s) => [s.studentId, s.submitted, s.submissionId]);
+    }
+    const withoutWork = [STUDENT_WITHOUT_WORK, false, null];
+    expect(await currentIds()).toEqual([[STUDENT, true, submissionId], withoutWork]);
+    if (extended) {
+      await db.exec(`
+        SET LOCAL ROLE ductus_evidence;
+        INSERT INTO evidence.signing_key (key_id, key_version, evidence_domain_id, institution_id,
+                                          purpose, algorithm, key_base64url, valid_from)
+        VALUES ('key-a', '1', '00000000-0000-4000-8000-0000000000d1', pg_temp.id('fak_a'), 'receipt',
+                'Ed25519', 'MCowBQYDK2VwAyEA' || repeat('E', 42) || 'A',
+                date_trunc('minute', now()) - interval '1 day');
+        RESET ROLE;
+      `);
+      // Withdrawing needs the bound receipt; a new attempt needs the withdrawal's own.
+      const signature = JSON.stringify({
+        algorithm: "Ed25519",
+        keyId: "key-a",
+        keyVersion: "1",
+        signatureEncoding: "raw",
+        signatureBase64Url: "A".repeat(86),
+      });
+      expect(
+        await ask(
+          "ana",
+          `SELECT a.outcome
+             FROM app.prepare_submission_receipt('${submissionId}'::uuid, 'key-a', '1') p
+            CROSS JOIN LATERAL app.attach_submission_receipt(
+              p.issuance_id, p.payload_digest_sha256, '${signature}'::jsonb) a`,
+        ),
+      ).toBe("attached");
+      expect(
+        await ask(
+          "ana",
+          `SELECT w.outcome || ' ' || a.outcome
+             FROM app.withdraw_submission({z1}::uuid, 'key-a', '1') w
+            CROSS JOIN LATERAL app.attach_withdrawal_receipt(
+              w.withdrawal_id, w.payload_digest_sha256, '${signature}'::jsonb) a`,
+        ),
+      ).toBe("withdrawn attached");
+    } else {
+      expect(
+        await ask(
+          "vesna",
+          `SELECT outcome FROM app.return_work_for_revision(
+        'doc-a', 'Doradi tekst.', clock_timestamp() + interval '1 day', '${submissionId}'::uuid)`,
+        ),
+      ).toBe("returned");
+    }
+    expect(await currentIds()).toEqual([[STUDENT, false, null], withoutWork]);
+
+    expect(await ask("ana", "SELECT outcome FROM app.request_submission('doc-a', 1)")).toBe(
+      "requested",
+    );
+    expect(await currentIds()).toEqual([[STUDENT, false, null], withoutWork]);
+
+    const secondId = await ask(
+      "ana",
+      `SELECT submission_id::text FROM app.record_submission(
+      (SELECT id FROM evidence.submission_request WHERE attempt = 2), '${HASH}')`,
+    );
+    expect(secondId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(secondId).not.toBe(submissionId);
+    expect(await currentIds()).toEqual([[STUDENT, true, secondId], withoutWork]);
   } finally {
     await db.close();
   }

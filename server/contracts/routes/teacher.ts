@@ -174,7 +174,7 @@ export const teacherSubmissionsSecondGet = defineRoute({
     {
       status: 200,
       description:
-        "the submissions, possibly none; submissionId belongs to the revision of its row and is null when nothing is submitted or when that revision has no submission to name (withdrawn, or a newer attempt is under way)",
+        "the submissions, possibly none; submissionId belongs to the revision of its row and is null when nothing is submitted, also after a withdrawal or a return and until a new attempt is recorded; a client accepts null on every row",
       body: closed({
         submissions: Type.Array(
           Type.Union([
