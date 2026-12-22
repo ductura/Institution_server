@@ -184,15 +184,24 @@ export function createTeacherEditorRoutes(
         if (body === null) return;
         const documentId = workOf(params?.documentId);
         if (documentId === null) return sendProblem(response, 404, "not_found");
-        const { revision, items } = body as {
+        const { revision, items, requestKey } = body as {
           revision: number;
+          requestKey?: string;
           items: { text: string; nodeId?: string | null; threadId?: string }[];
         };
         if (!items.every((item) => isCleanText(item.text))) {
           return sendProblem(response, 422, "invalid_input");
         }
         try {
-          const answer = await store.createPlan(token, documentId, revision, items);
+          const answer = await store.createPlan(
+            token,
+            documentId,
+            revision,
+            items,
+            requestKey?.toLowerCase(),
+          );
+          // Only a request key used for other content conflicts here; the route has no 409.
+          if (answer.status === "conflict") return refusal(response, "invalid_input");
           if (answer.status !== "ok") return refusal(response, answer.status);
           sendJson(response, 201, answer.plan);
         } catch (error) {

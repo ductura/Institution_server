@@ -3,6 +3,7 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { SLOT_TOPIC_MAX, Text } from "./mentorship-consultations.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
 
@@ -81,7 +82,11 @@ export const consultationSlotRoutes = [
     request: {
       ...mutation,
       params: closed({ documentId: DocumentId }),
-      body: closed({ startsAt: InputTime, topic: Type.Optional(Text(SLOT_TOPIC_MAX)) }),
+      body: closed({
+        startsAt: InputTime,
+        topic: Type.Optional(Text(SLOT_TOPIC_MAX)),
+        requestKey: RequestKeyWithoutConflict,
+      }),
     },
     responses: [{ status: 201, description: "the requested slot", body: Slot }],
     errors: mutationErrors,

@@ -1385,7 +1385,9 @@ SELECT bag_eq(
     'post_course_announcement_with_key(p_course_id uuid, p_request_key uuid, p_group_id uuid, p_title text, p_body text, p_corrects_id uuid) definer app',
     'start_conversation_with_key(p_request_key uuid, p_participants uuid[], p_title text, p_body text, p_course_id uuid, p_work_id text) definer app',
     'post_conversation_message_with_key(p_conversation_id uuid, p_request_key uuid, p_body text) definer app',
-    'post_institution_announcement_with_key(p_request_key uuid, p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app'
+    'post_institution_announcement_with_key(p_request_key uuid, p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app',
+    -- ARH-S9b: a consultation slot with the request key (460-request-key-consultations.sql).
+    'request_consultation_slot_with_key(p_document_id text, p_request_key uuid, p_starts_at timestamp with time zone, p_topic text, p_preparation_text text, p_changed_paragraphs integer, p_resolved_comments integer) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -6277,6 +6279,20 @@ INSERT INTO rpc_elsewhere VALUES
   -- ARH-C1: every actor, key and case is in 436-request-key.sql.
   ('collaboration.put_work_grade_with_key(text,uuid,uuid,text,text,boolean,boolean,numeric,numeric)'),
   ('collaboration.save_work_rubric_mark_with_key(text,uuid,uuid,text,smallint,text)'),
+  -- ARH-S9b: actor-level cases are in 460-request-key-consultations.sql.
+  ('institution.request_consultation_slot_with_key(text,uuid,timestamp with time zone,text,text,integer,integer)'),
+  ('collaboration.create_consultation_record_with_key(text,uuid,date,bigint,text,text,timestamp with time zone)'),
+  ('collaboration.add_consultation_addition_with_key(text,uuid,uuid,text)'),
+  ('collaboration.add_consultation_task_with_key(text,uuid,uuid,text,text,date)'),
+  -- ARH-S9b (461): comments, replies, suggestions and revision requests with the request key.
+  ('collaboration.take_work_request_key(text,text,uuid,jsonb)'),
+  ('collaboration.record_work_request_key(text,text,uuid,uuid)'),
+  ('collaboration.reply_comment_with_key(uuid,uuid,text)'),
+  ('collaboration.create_revision_request_with_key(text,uuid,jsonb,text,bigint,timestamp with time zone)'),
+  -- ARH-S9b (462): voice comments and revision plans with the request key.
+  ('collaboration.create_voice_comment_with_key(text,uuid,jsonb,bytea,text,integer)'),
+  ('collaboration.create_revision_plan_with_key(text,uuid,bigint,jsonb)'),
+  ('collaboration.create_marked_revision_plan_with_key(text,uuid,bigint,jsonb)'),
   -- ARH-S9b: actor-level cases are in 437-request-key-messages.sql.
   ('collaboration.create_work_message_with_key(text,uuid,text)'),
   ('institution.post_course_announcement_with_key(uuid,uuid,uuid,text,text,uuid)'),

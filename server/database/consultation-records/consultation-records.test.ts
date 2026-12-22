@@ -135,6 +135,8 @@ describe("list", () => {
   });
 });
 
+const REQUEST_KEY = "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c99";
+
 describe("create", () => {
   const input = { heldOn: "2026-11-18", revision: 3, topic: "Tema", agreement: "Dogovor." };
 
@@ -197,6 +199,30 @@ describe("create", () => {
     expect((await fake(coded("ZD403")).port.create(TOKEN, DOCUMENT, input)).status).toBe(
       "not_found",
     );
+  });
+});
+
+describe("the request key (ARH-S9b)", () => {
+  const input = { heldOn: "2026-11-18", revision: 3, topic: "Tema", agreement: "Dogovor." };
+
+  it("sends the key last to the function that takes it", async () => {
+    const record = fake([{ id: R1 }]);
+    await record.port.create(TOKEN, DOCUMENT, input, REQUEST_KEY);
+    expect(record.seen[0]?.sql).toContain("collaboration.create_consultation_record_with_key(");
+    expect(record.seen[0]?.values.at(-1)).toBe(REQUEST_KEY);
+    const addition = fake([{ id: A1, createdAt: MINUTE }]);
+    await addition.port.addAddition(TOKEN, DOCUMENT, R1, "Dopuna.", REQUEST_KEY);
+    expect(addition.seen[0]?.sql).toContain("add_consultation_addition_with_key(");
+    expect(addition.seen[0]?.values).toEqual([DOCUMENT, R1, "Dopuna.", REQUEST_KEY]);
+  });
+
+  it("reads the key with other content as invalid input, not as a conflict", async () => {
+    const { port } = fake(coded("ZD409"));
+    const record = await port.create(TOKEN, DOCUMENT, input, REQUEST_KEY);
+    expect(record).toEqual({ status: "invalid_input" });
+    expect(await port.addAddition(TOKEN, DOCUMENT, R1, "x", REQUEST_KEY)).toEqual({
+      status: "invalid_input",
+    });
   });
 });
 

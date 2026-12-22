@@ -17,3 +17,5 @@ GET with `Prefer: include-plan-sources` requests `linked: true` and the optional
 shape. Only clients that received the flag should publish an optional `threadId`
 with an instruction. It must reference a teacher comment in the same work and
 paragraph at or before the plan revision. Older plans have no inferred source.
+
+Neobvezni `requestKey` (ARH-S9b) čini ponovljeno slanje sigurnim: isti ključ i isti sadržaj vraćaju ishod prvog poziva bez novog zapisa, a isti ključ s drugim sadržajem je 422 `invalid_input`. Vrijedi za `work.revision-plans.post`. Ključ se bazi predaje malim slovima. Obrazac: [server/database/README.md](../../database/README.md), „Ključ zahtjeva”.

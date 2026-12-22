@@ -12534,6 +12534,11 @@
                         "pattern": "^(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){0,2000}(?![\\s\\S])",
                         "description": "ED-D-PRIJEDLOG-SRV: only a teacher of the work, only on a thread with an anchor. The same call writes the thread and a suggestion of this text for the anchor's quote (collaboration.suggestions), bound to the live state the anchor was checked on; the student owner decides it with /api/v1/suggestions/accept or /reject. A student is 403; a text equal to the quote is 422; a submitted work, a live state that changed and the 500th suggestion of the work are 409. Nothing is written on any refusal.",
                         "type": "string"
+                      },
+                      "requestKey": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                        "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 409. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+                        "type": "string"
                       }
                     }
                   },
@@ -12548,6 +12553,11 @@
                       },
                       "threadId": {
                         "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                        "type": "string"
+                      },
+                      "requestKey": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                        "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 409. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
                         "type": "string"
                       }
                     }
@@ -12626,6 +12636,11 @@
                             "type": "string"
                           }
                         ]
+                      },
+                      "requestKey": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                        "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 409. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+                        "type": "string"
                       }
                     }
                   }
@@ -13832,6 +13847,11 @@
                       }
                     ]
                   },
+                  "requestKey": {
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 409. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+                    "type": "string"
+                  },
                   "revision": {
                     "minimum": 1,
                     "maximum": 9007199254740991,
@@ -14545,6 +14565,11 @@
                         "minimum": 0,
                         "maximum": 9007199254740991,
                         "type": "integer"
+                      },
+                      "requestKey": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                        "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 409. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+                        "type": "string"
                       },
                       "dueAt": {
                         "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:00\\.000Z$",
@@ -19716,6 +19741,11 @@
                   },
                   "text": {
                     "pattern": "^(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){0,2000}(?![\\s\\S])",
+                    "type": "string"
+                  },
+                  "requestKey": {
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 409. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
                     "type": "string"
                   }
                 }
@@ -351084,6 +351114,11 @@
                   "text": {
                     "pattern": "^(?=[\\s\\S]*\\S)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){1,2000}(?![\\s\\S])",
                     "type": "string"
+                  },
+                  "requestKey": {
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 422 invalid_input. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+                    "type": "string"
                   }
                 }
               }
@@ -352740,6 +352775,11 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "requestKey": {
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 422 invalid_input. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+                    "type": "string"
                   }
                 }
               }
@@ -354674,6 +354714,11 @@
                         "type": "integer"
                       }
                     }
+                  },
+                  "requestKey": {
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 422 invalid_input. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+                    "type": "string"
                   }
                 }
               }
@@ -355677,6 +355722,11 @@
                   },
                   "topic": {
                     "pattern": "^(?=[\\s\\S]*\\S)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){1,200}(?![\\s\\S])",
+                    "type": "string"
+                  },
+                  "requestKey": {
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 422 invalid_input. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
                     "type": "string"
                   }
                 }
@@ -358152,6 +358202,11 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "requestKey": {
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 422 invalid_input. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+                    "type": "string"
                   }
                 }
               }
@@ -377613,6 +377668,11 @@
                 "type": "object",
                 "required": ["revision", "items"],
                 "properties": {
+                  "requestKey": {
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 422 invalid_input. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+                    "type": "string"
+                  },
                   "revision": {
                     "minimum": 1,
                     "maximum": 9007199254740991,
@@ -405578,6 +405638,11 @@
                 "type": "object",
                 "required": ["revision", "items"],
                 "properties": {
+                  "requestKey": {
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 422 invalid_input. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+                    "type": "string"
+                  },
                   "revision": {
                     "minimum": 1,
                     "maximum": 9007199254740991,
@@ -426102,6 +426167,11 @@
                 "type": "object",
                 "required": ["anchor", "mediaType", "durationMs", "audioBase64"],
                 "properties": {
+                  "requestKey": {
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 422 invalid_input. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+                    "type": "string"
+                  },
                   "anchor": {
                     "additionalProperties": false,
                     "type": "object",

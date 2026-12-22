@@ -71,6 +71,8 @@ export type TeacherEditorStore = {
     documentId: string,
     revision: number,
     items: readonly PlanItemInput[],
+    /** The same key answers the first plan again, without a second one. */
+    requestKey?: string,
   ): Promise<PlanAnswer>;
   addStep(
     token: string,
@@ -97,6 +99,9 @@ const PLANS = `SELECT plan_id AS "planId", plan_revision::text AS revision, plan
 const CREATE = `SELECT plan_id AS "planId", plan_minute AS "planAt", item_id AS "itemId",
     item_position AS position
   FROM collaboration.create_revision_plan($1, $2::bigint, $3::jsonb)`;
+const CREATE_WITH_KEY = `SELECT plan_id AS "planId", plan_minute AS "planAt", item_id AS "itemId",
+    item_position AS position
+  FROM collaboration.create_revision_plan_with_key($1, $2::uuid, $3::bigint, $4::jsonb)`;
 const STEP = `SELECT step_seq AS seq, step_minute AS "stepAt"
   FROM collaboration.add_revision_plan_step($1, $2::uuid, $3::uuid, $4, $5, $6)`;
 
@@ -266,7 +271,7 @@ export function createTeacherEditorStore(withActor: WithActor): TeacherEditorSto
           ? { status: "unavailable" as const }
           : { status: "ok" as const, plans };
       }),
-    createPlan: (token, documentId, revision, input) =>
+    createPlan: (token, documentId, revision, input, requestKey) =>
       guarded(async () => {
         if (!Number.isSafeInteger(revision) || revision < 1) {
           return { status: "invalid_input" as const };
@@ -279,7 +284,9 @@ export function createTeacherEditorStore(withActor: WithActor): TeacherEditorSto
           })),
         );
         const { rows } = await withActor(token, (tx) =>
-          tx.query<Row>(CREATE, [documentId, revision, payload]),
+          requestKey === undefined
+            ? tx.query<Row>(CREATE, [documentId, revision, payload])
+            : tx.query<Row>(CREATE_WITH_KEY, [documentId, requestKey, revision, payload]),
         );
         const planId = rows[0]?.planId;
         const createdAt = minuteOf(rows[0]?.planAt);

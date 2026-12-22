@@ -11,6 +11,7 @@
 // objected with a text), as collaboration.answer_consultation_record.
 import type { Handlers } from "./server.ts";
 import { readerOf, type State } from "./state.ts";
+import { requestKeyOf } from "./request-key.ts";
 
 // SRV-PREDANO-8: the teacher's confirmation of a record keeps a copy of it, as
 // collaboration.confirm_consultation_record; the copy is never changed.
@@ -91,6 +92,24 @@ export const CONSULTATION_HANDLERS: Handlers = {
     ) {
       return { error: "invalid_input" };
     }
+    const minute = heldTime === null ? null : minuteOf(new Date(heldTime));
+    const key = requestKeyOf(state, account.id, "work.consultation-records.post", body.requestKey, [
+      work.documentId,
+      body.heldOn,
+      body.revision,
+      body.topic,
+      body.agreement,
+      minute,
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
+    const before = state.consultations.find((r) => r.id === key.outcomeId);
+    if (before !== undefined) {
+      const { id, heldOn, revision, topic, agreement, additions, heldAt, confirmation } = before;
+      return {
+        status: 201,
+        body: { id, heldOn, revision, topic, agreement, additions, heldAt, confirmation },
+      };
+    }
     const record = {
       id: idOf(0, state.consultations.length + 1),
       heldOn: body.heldOn,
@@ -98,10 +117,11 @@ export const CONSULTATION_HANDLERS: Handlers = {
       topic: body.topic,
       agreement: body.agreement,
       additions: [],
-      heldAt: heldTime === null ? null : minuteOf(new Date(heldTime)),
+      heldAt: minute,
       confirmation: null,
     };
     state.consultations.push({ documentId: work.documentId, authorId: account.id, ...record });
+    key.remember(record.id);
     return { status: 201, body: record };
   },
   "work.consultation-additions.post": ({ state, account, params, body, now }) => {
@@ -115,12 +135,23 @@ export const CONSULTATION_HANDLERS: Handlers = {
     );
     if (record === undefined) return { error: "not_found" };
     if (body.text.trim() === "") return { error: "invalid_input" };
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "work.consultation-additions.post",
+      body.requestKey,
+      [work.documentId, record.id, body.text],
+    );
+    if (key.use === "other") return { error: "invalid_input" };
+    const before = record.additions.find((a) => a.id === key.outcomeId);
+    if (before !== undefined) return { status: 201, body: before };
     const addition = {
       id: idOf(1, state.consultations.reduce((sum, r) => sum + r.additions.length, 0) + 1),
       text: body.text,
       createdAt: minuteOf(now),
     };
     record.additions.push(addition);
+    key.remember(addition.id);
     return { status: 201, body: addition };
   },
   "work.consultation-confirmation.post": ({ state, account, params, body, now }) => {

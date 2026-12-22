@@ -393,3 +393,28 @@ describe("addStep", () => {
     await expect(run("23514")).rejects.toThrow();
   });
 });
+
+describe("createPlan with a request key (ARH-S9b)", () => {
+  const KEY = "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c99";
+  const items = [{ text: "Dopuniti uvod." }];
+
+  it("asks the function that answers a repeat", async () => {
+    const { store, seen } = fake([{ planId: P1, planAt: MINUTE, itemId: I1, position: 1 }]);
+    const answer = await store.createPlan(TOKEN, DOCUMENT, 3, items, KEY);
+    expect(answer).toMatchObject({ status: "ok", plan: { id: P1, items: [{ id: I1 }] } });
+    expect(seen[0]?.sql).toContain(
+      "collaboration.create_revision_plan_with_key($1, $2::uuid, $3::bigint, $4::jsonb)",
+    );
+    expect(seen[0]?.values).toEqual([
+      DOCUMENT,
+      KEY,
+      3,
+      JSON.stringify([{ text: "Dopuniti uvod.", nodeId: null }]),
+    ]);
+  });
+
+  it("is a conflict for the key with other content", async () => {
+    const { store } = fake(Object.assign(new Error("ZD409"), { code: "ZD409" }));
+    expect(await store.createPlan(TOKEN, DOCUMENT, 3, items, KEY)).toEqual({ status: "conflict" });
+  });
+});

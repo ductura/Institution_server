@@ -82,6 +82,14 @@ describe("addTask", () => {
     expect(task).toMatchObject({ id: TASK, kind: "teacher_task", dueOn: "2026-12-20" });
   });
 
+  it("sends the request key last to the function that takes it (ARH-S9b)", async () => {
+    const requestKey = "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c99";
+    const { store, seen } = fake([taskRow()]);
+    await store.addTask(TOKEN, DOCUMENT, RECORD, "Zadatak.", undefined, requestKey);
+    expect(seen[0]?.sql).toContain("collaboration.add_consultation_task_with_key(");
+    expect(seen[0]?.values).toEqual([DOCUMENT, RECORD, "Zadatak.", null, null, requestKey]);
+  });
+
   it("sends nulls for a plain task", async () => {
     const { store, seen } = fake([taskRow()]);
     const task = await store.addTask(TOKEN, DOCUMENT, RECORD, "Zadatak.");

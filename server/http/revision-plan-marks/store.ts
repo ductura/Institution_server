@@ -44,6 +44,9 @@ export type Unavailable = { status: "unavailable" };
 const CREATE = `SELECT plan_id AS "planId", plan_minute AS "planAt", item_id AS "itemId",
     item_position AS position
   FROM collaboration.create_marked_revision_plan($1, $2::bigint, $3::jsonb)`;
+const CREATE_WITH_KEY = `SELECT plan_id AS "planId", plan_minute AS "planAt", item_id AS "itemId",
+    item_position AS position
+  FROM collaboration.create_marked_revision_plan_with_key($1, $2::uuid, $3::bigint, $4::jsonb)`;
 const MARKS = `SELECT plan_id AS "planId", item_id AS "itemId", request_id AS "requestId", label, priority
   FROM collaboration.list_revision_plan_marks($1)`;
 const REVIEWS = `SELECT plan_id AS "planId", round, review_minute AS "reviewAt"
@@ -152,6 +155,7 @@ export async function createMarkedPlan(
   documentId: string,
   revision: number,
   input: readonly MarkedItemInput[],
+  requestKey?: string,
 ): Promise<{ status: "ok"; plan: MarkedPlan } | Unavailable> {
   const payload = JSON.stringify(
     input.map((item) => ({
@@ -162,7 +166,10 @@ export async function createMarkedPlan(
       priority: item.priority,
     })),
   );
-  const { rows } = await tx.query<Row>(CREATE, [documentId, revision, payload]);
+  const { rows } =
+    requestKey === undefined
+      ? await tx.query<Row>(CREATE, [documentId, revision, payload])
+      : await tx.query<Row>(CREATE_WITH_KEY, [documentId, requestKey, revision, payload]);
   const plan = planOf(rows, revision, input);
   return plan === null ? { status: "unavailable" } : { status: "ok", plan };
 }

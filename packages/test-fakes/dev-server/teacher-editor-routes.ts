@@ -10,6 +10,7 @@ import {
 } from "../../../server/contracts/index.ts";
 
 import { bankFor, visibleBankOf } from "./comments-routes.ts";
+import { contentOf, requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, type FakeRevisionPlan, type State } from "./state.ts";
 
@@ -88,7 +89,17 @@ export const TEACHER_EDITOR_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const work = state.works.find((w) => w.documentId === params.documentId);
     if (readerOf(state, work, account) !== "teacher") return { error: "not_found" };
+    const key = requestKeyOf(state, account.id, "work.revision-plans.post", body.requestKey, [
+      params.documentId,
+      ...contentOf(body),
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
     const own = state.revisionPlans.filter((p) => p.documentId === params.documentId);
+    const first = own.find((p) => p.id === key.outcomeId);
+    if (first !== undefined) {
+      const items = first.items.map((item) => ({ ...item, steps: [] }));
+      return { status: 201, body: shown({ ...first, items }) };
+    }
     if (
       body.revision > (work?.revision ?? 0) ||
       body.items.length > REVISION_PLAN_ITEMS_MAX ||
@@ -128,6 +139,7 @@ export const TEACHER_EDITOR_HANDLERS: Handlers = {
         steps: [],
       });
     }
+    key.remember(plan.id);
     return { status: 201, body: shown(plan) };
   },
   "work.revision-plan-steps.post": ({ state, account, params, body, now }) => {
