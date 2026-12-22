@@ -6103,6 +6103,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.teacher_source_guidance(text)'), ('app.teacher_source_recommend(text,jsonb,text,text,text,boolean)'),
   ('app.teacher_source_unrecommend(text,uuid)'), ('app.teacher_submission_history(uuid,uuid)'),
   ('app.teacher_team_member(uuid,uuid,uuid,text)'), ('app.teacher_work_get(text)'),
+  ('app.teacher_work_shown(text)'),
   ('app.team_action(uuid,text,uuid)'), ('app.update_qual_code(uuid,text,text)'),
   ('app.update_questionnaire(uuid,text,jsonb)'), ('app.withdraw_peer_review(uuid,uuid,text)'),
   ('app.withdraw_submission(uuid,text,text)'), ('app.work_document_in_assignment(text,uuid)'),
