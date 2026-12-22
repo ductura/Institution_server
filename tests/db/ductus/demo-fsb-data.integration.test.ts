@@ -40,6 +40,15 @@ SELECT json_build_object(
   'mentorships', (SELECT count(*) FROM institution.mentorship m, f
                    WHERE m.institution_id = f.id AND m.ended_at IS NULL),
   'domains', (SELECT count(*) FROM evidence.domain d, f WHERE d.institution_id = f.id),
+  -- IDE-F1-SRV-USTANOVE-TABLICA: the one row of the seed, still at version 1 after a rerun.
+  'facultyContexts', (SELECT count(*) FROM institution.faculty_context c, f
+                       WHERE c.institution_id = f.id AND c.home_scope = 'fsb.demo.ductus.test'
+                         AND c.faculty_name = 'Fakultet strojarstva i brodogradnje'
+                         AND c.lekta_profile_id = 'fsb-opci-akademski-rad' AND c.lekta_profile_version = '1.0.0'
+                         AND NOT c.profile_confirmed AND c.version = 1
+                         AND c.operator_request_ref = 'lokalni-seed'),
+  'otherFacultyContexts', (SELECT count(*) FROM institution.faculty_context c
+                            WHERE c.institution_id NOT IN (SELECT id FROM f)),
   'openSessions', (SELECT count(*) FROM identity.session s WHERE s.closed_at IS NULL),
   'sessions', (SELECT count(*) FROM identity.session)
 );`;
@@ -66,7 +75,12 @@ it("loads the FSB demo after the seed, and a rerun adds only closed sessions (DE
     .map((line) => JSON.parse(line) as Snapshot);
   if (!before || !first || !second) throw new Error("Expected three DEMO-FSB snapshots");
 
-  expect(before).toMatchObject({ courses: 0, mentorships: 0 });
+  expect(before).toMatchObject({
+    courses: 0,
+    mentorships: 0,
+    facultyContexts: 0,
+    otherFacultyContexts: 0,
+  });
   expect(first).toMatchObject({
     institutions: 1,
     herAccounts: 1,
@@ -79,6 +93,8 @@ it("loads the FSB demo after the seed, and a rerun adds only closed sessions (DE
     seminarRules: 1,
     mentorships: 1,
     domains: 1,
+    facultyContexts: 1,
+    otherFacultyContexts: 0,
     openSessions: before.openSessions,
   });
   // Five sign-ins and sign-outs.

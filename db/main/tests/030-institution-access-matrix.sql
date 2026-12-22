@@ -296,6 +296,8 @@ SELECT bag_eq(
         'assignment_group',
         -- SRV-USTANOVA-ZNAK: the display mark of an institution; cells per actor in 313-institution-branding.sql.
         'branding',
+        -- IDE-F1-SRV-USTANOVE-TABLICA: the faculty context; cells per actor in 413-faculty-context.sql.
+        'faculty_context',
         -- PROC-DODATAK-SRV: the add-in link and what it sent; cells in 326-addin-link.sql.
         'addin_link', 'addin_record',
         -- NF-S-PRODULJ-SRV: a student's request for a longer deadline; cells in 328-deadline-request.sql.
@@ -349,7 +351,8 @@ SELECT bag_eq(
     'ductus_app SELECT work_language_override',
     'ductus_app SELECT work_accommodation',
     'ductus_app SELECT notice_read',
-    'ductus_app SELECT branding'
+    'ductus_app SELECT branding',
+    'ductus_app SELECT faculty_context'
   ],
   'besides the owner only ductus_app holds a privilege on an institution table, and only SELECT'
 );
@@ -537,6 +540,8 @@ SELECT bag_eq(
     'assignment_group: assignment_group_owner ALL to ductus_identity',
     'branding: branding_owner ALL to ductus_identity',
     'branding: branding_read SELECT to ductus_app',
+    'faculty_context: faculty_context_owner ALL to ductus_identity',
+    'faculty_context: faculty_context_read SELECT to ductus_app',
     -- PROC-DODATAK-SRV: owner only, no policy for ductus_app (326-addin-link.sql).
     'addin_link: addin_link_owner ALL to ductus_identity',
     'addin_record: addin_record_owner ALL to ductus_identity',
@@ -1200,6 +1205,9 @@ SELECT bag_eq(
     'create_assignment_with_groups(p_course_id uuid, p_request_id uuid, p_title text, p_instructions text, p_work_type text, p_opens_at timestamp with time zone, p_due_at timestamp with time zone, p_ai_policy text, p_ai_purposes text[], p_evidence_profile text, p_import_allowed boolean, p_word_min integer, p_word_max integer, p_purpose_catalog_version integer, p_is_practice boolean, p_external_tools_allowed boolean, p_ai_summary_only boolean, p_group_ids uuid[], p_document_kind text, p_ai_purpose_reasons jsonb) definer app',
     'publish_assignment_version(p_assignment_id uuid, p_expected_version integer, p_title text, p_instructions text, p_work_type text, p_opens_at timestamp with time zone, p_due_at timestamp with time zone, p_ai_policy text, p_ai_purposes text[], p_evidence_profile text, p_import_allowed boolean, p_word_min integer, p_word_max integer, p_document_kind text, p_ai_purpose_reasons jsonb) definer app',
     'operator_put_institution_branding(p_slug text, p_request_ref text, p_short_label text, p_university_name_hr text, p_university_name_en text, p_logo bytea, p_logo_media_type text, p_logo_width integer, p_logo_height integer, p_source_url text, p_permission_note text, OUT updated_at timestamp with time zone, OUT logo_sha256 text)',
+    -- IDE-F1-SRV-USTANOVE-TABLICA: the operator's write and the one write it shares with app.put_faculty_context (413-faculty-context.sql).
+    'operator_put_faculty_context(p_slug text, p_request_ref text, p_home_scope text, p_university_name text, p_faculty_name text, p_lekta_profile_id text, p_lekta_profile_version text, p_profile_confirmed boolean)',
+    'write_faculty_context(p_target uuid, p_expected_version integer, p_home_scope text, p_university_name text, p_faculty_name text, p_lekta_profile_id text, p_lekta_profile_version text, p_profile_confirmed boolean, p_updated_by uuid, p_request_ref text)',
     -- PROC-DODATAK-SRV: helpers of the add-in link; the RPCs are in the `app` schema (326-addin-link.sql).
     'addin_link_guard()',
     'addin_record_guard()',
@@ -5670,6 +5678,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- SRV-USTANOVA-ZNAK: cells per actor in 313-institution-branding.sql.
   ('app.my_institution_branding()'), ('app.my_institution_logo(text)'),
   ('app.put_institution_branding(text,text,text,bytea,text,integer,integer,text,text)'),
+  -- IDE-F1-SRV-USTANOVE-TABLICA: cells per actor in 413-faculty-context.sql.
+  ('app.put_faculty_context(integer,text,text,text,text,text,boolean)'),
   ('app.add_peer_review(uuid,jsonb,text)'), ('app.add_practice_entry(uuid,date,numeric,text,uuid)'),
   ('app.add_work_event_dispute(text,text,text,text)'),
   -- NF-STUDENT-OBJASNJENJE: every actor and case is in 335-event-explanation.sql.

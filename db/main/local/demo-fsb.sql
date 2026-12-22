@@ -62,6 +62,17 @@ SELECT i.id, 'local' FROM identity.institution i
  WHERE i.slug = 'fsb'
    AND NOT EXISTS (SELECT 1 FROM evidence.domain d WHERE d.institution_id = i.id);
 
+-- IDE-F1-SRV-USTANOVE-TABLICA: the faculty context of fsb, as data. The scope
+-- of the home institution maps to the university, the faculty and the Lekta
+-- profile fsb-opci-akademski-rad of the package server/domain/lekta/paketi
+-- (packageVersion 1.0.0, statusProfila nepotvrdeno, so not confirmed). It is
+-- written through the operator's function with the request reference
+-- 'lokalni-seed'; a rerun with the same values keeps version 1.
+SELECT institution.operator_put_faculty_context(
+  'fsb', 'lokalni-seed', 'fsb.demo.ductus.test', 'Sveučilište u Zagrebu',
+  'Fakultet strojarstva i brodogradnje', 'fsb-opci-akademski-rad', '1.0.0', false) AS faculty_context_version
+\gset
+
 DO $fsb$
 DECLARE
   c_issuer constant text := 'http://localhost:8090';
