@@ -167,8 +167,9 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
     app.approve_mentorship_request_with_work app.consume_my_data_export app.decide_work_thesis_topic
     app.open_mentorship app.request_student_data_export app.set_work_mentor_consent app.set_work_thesis_topic
     identity.submit_course_problem_report identity.submit_problem_report institution.create_course
-    institution.post_course_announcement institution.replace_teaching_group_members
-    institution.start_conversation institution.submit_lekta_faculty_request institution.teacher_open_course'),
+    institution.post_course_announcement institution.post_course_announcement_with_key
+    institution.replace_teaching_group_members institution.start_conversation
+    institution.start_conversation_with_key institution.submit_lekta_faculty_request institution.teacher_open_course'),
   ('no_route', '
     institution.end_group_assignment'),
   ('admin', '
@@ -186,7 +187,8 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
     institution.confirm_faculty_exam_term_proposal institution.confirm_roster_import
     institution.confirm_teacher_import institution.confirm_teacher_role
     institution.load_faculty_exam_term_proposals institution.post_institution_announcement
-    institution.preview_roster_import
+    institution.post_institution_announcement_with_key institution.preview_roster_import
+    institution.record_institution_announcement_emails
     institution.preview_teacher_import institution.publish_faculty_rule_version
     institution.reject_faculty_exam_term_proposal institution.revoke_teacher_role
     institution.set_course_rollout institution.set_lekta_editor_repair institution.withdraw_faculty_exam_term')) c(kind, names);

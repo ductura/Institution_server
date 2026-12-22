@@ -116809,6 +116809,11 @@
                       "maximum": 2147483647,
                       "type": "integer"
                     },
+                    "emailCountUnknown": {
+                      "description": "Only in the answer to a repeated request (requestKey): how many e-mails the first request sent is not known (it is still sending, or stopped before recording it), so emailSentCount is 0 without meaning that none were sent. Nothing is sent again.",
+                      "const": true,
+                      "type": "boolean"
+                    },
                     "createdAt": {
                       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
                       "type": "string"

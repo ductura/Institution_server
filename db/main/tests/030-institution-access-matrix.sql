@@ -1385,7 +1385,8 @@ SELECT bag_eq(
     'post_course_announcement_with_key(p_course_id uuid, p_request_key uuid, p_group_id uuid, p_title text, p_body text, p_corrects_id uuid) definer app',
     'start_conversation_with_key(p_request_key uuid, p_participants uuid[], p_title text, p_body text, p_course_id uuid, p_work_id text) definer app',
     'post_conversation_message_with_key(p_conversation_id uuid, p_request_key uuid, p_body text) definer app',
-    'post_institution_announcement_with_key(p_request_key uuid, p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app'
+    'post_institution_announcement_with_key(p_request_key uuid, p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app',
+    'record_institution_announcement_emails(p_request_key uuid, p_sent integer) definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -6333,6 +6334,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.start_conversation_with_key(uuid,uuid[],text,text,uuid,text)'),
   ('institution.post_conversation_message_with_key(uuid,uuid,text)'),
   ('institution.post_institution_announcement_with_key(uuid,text,integer,uuid,text,text)'),
+  ('institution.record_institution_announcement_emails(uuid,integer)'),
   ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
   ('collaboration.publish_assessment_drafts_for_submissions(uuid,integer,jsonb,uuid[])'),
   ('collaboration.hold_shown_submission(text,uuid)'),

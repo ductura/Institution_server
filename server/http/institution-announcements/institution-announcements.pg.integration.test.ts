@@ -85,6 +85,8 @@ it("tells the audience of the institution's administrator, once each, and refuse
       routes: [
         ...createInstitutionAnnouncementRoutes({
           post: (token, draft) => notifications.postInstitutionAnnouncement(token, draft),
+          recordEmails: (token, requestKey, sent) =>
+            notifications.recordInstitutionAnnouncementEmails(token, requestKey, sent),
           email: createEmailService(transport),
           // Only Ana has an address in this invented book.
           addressBook: async (ids) => (ids.includes(ANA) ? ["ana@fak-a.example.invalid"] : []),
@@ -144,7 +146,12 @@ it("tells the audience of the institution's administrator, once each, and refuse
     expect(transport.outbox()).toEqual([]);
 
     // The audiences, from membership: Iva is never told.
-    const students = await post("iva", { audience: "students", ...text("Studentima") });
+    const keyed = {
+      audience: "students",
+      ...text("Studentima"),
+      requestKey: "00000000-0000-4000-8000-0000000090b1",
+    };
+    const students = await post("iva", keyed);
     expect(students).toEqual({
       status: 200,
       body: expect.objectContaining({ recipientCount: 2, emailSentCount: 1 }),
@@ -157,6 +164,9 @@ it("tells the audience of the institution's administrator, once each, and refuse
         text: "Studentima: izmišljeni tekst.",
       },
     ]);
+    // ARH-S9b: the repeat answers the same, the e-mails of the first one too, and sends none.
+    expect(await post("iva", keyed)).toEqual(students);
+    expect(transport.outbox()).toHaveLength(1);
     expect((await post("iva", { audience: "teachers", ...text("Nastavnicima") })).body).toEqual(
       expect.objectContaining({ recipientCount: 2, emailSentCount: 0 }),
     );
