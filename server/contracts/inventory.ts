@@ -2277,6 +2277,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7153958168",
   },
+  // ARH-C1: the same mark, bound to the submission the teacher saw.
+  "app/api/teacher/works/[documentId]/rubric/[criterionId]/submission/route.ts": {
+    methods: ["PUT"],
+    source: "server/contracts/routes/work-rubric.ts",
+  },
   "app/api/teacher/works/[documentId]/rubric-publication/route.ts": {
     methods: ["PUT"],
     source: "FUN-VJEZBA-RUBRIKA-OBJAVA-SRV",
@@ -3036,6 +3041,10 @@ export const SERVER_SOURCES: Readonly<
   // ARH-D3 (D-301): the institution's legal addendum; no Ductus route.
   "app/api/institution/legal-addendum/route.ts": {
     methods: ["GET", "POST"],
+    source: "ductura/.github#232 (ARH-D3)",
+  },
+  "app/api/institution/legal-addendum/proposals/route.ts": {
+    methods: ["GET"],
     source: "ductura/.github#232 (ARH-D3)",
   },
   "app/api/institution/legal-addendum/[id]/decision/route.ts": {

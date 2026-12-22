@@ -3908,6 +3908,16 @@ const SESSION_ROUTES = {
     body: () => ({ level: 1, note: null }),
     live: 404,
   },
+  "teacher.work-rubric-mark-for-submission.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/submission",
+    body: () => ({
+      level: 1,
+      note: null,
+      expectedSubmissionId: "00000000-0000-4000-8000-00000000c101",
+    }),
+    live: 404,
+  },
   "teacher.work-rubric-aids.get": {
     method: "GET",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric-aids",
@@ -4900,7 +4910,8 @@ const SESSION_ROUTES = {
     live: 403,
   },
   // ARH-D3: a live session that is no admin of its institution may not read or propose the
-  // addendum (403), and one that is neither application admin nor operator may not decide (403).
+  // addendum (403), and one that is neither application admin nor operator may not
+  // read the open proposals or decide (403).
   "institution.legal-addendum.get": {
     method: "GET",
     path: "/api/v1/institution/legal-addendum",
@@ -4914,6 +4925,12 @@ const SESSION_ROUTES = {
       content: "Izmišljeni dodatak uvjetima.",
       effectiveAt: "2027-01-01T00:00:00.000Z",
     }),
+    live: 403,
+  },
+  "institution.legal-addendum-proposals.get": {
+    method: "GET",
+    path: "/api/v1/institution/legal-addendum/proposals",
+    body: () => undefined,
     live: 403,
   },
   "institution.legal-addendum-decision.post": {
