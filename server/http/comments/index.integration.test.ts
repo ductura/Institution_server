@@ -228,6 +228,17 @@ describe("publish-selected", () => {
   });
 
   it.each([
+    ["22P02", 404],
+    ["22P05", 503],
+    ["57P01", 503],
+  ])("answers a lock refused with %s by %i", async (code, status) => {
+    // 22P02: the work's id in the path is no UUID, so there is no such work.
+    query.mockRejectedValueOnce(Object.assign(new Error("x"), { code }));
+    expect((await send("POST", PATH, { draftIds: [ID] })).status).toBe(status);
+    expect(query).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
     ["no ids", { draftIds: [] }],
     ["an id that is no id", { draftIds: ["nije-id"] }],
     ["no body key", {}],
