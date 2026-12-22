@@ -2,7 +2,8 @@
 -- (docs/contracts/work-team-v1.md, "Zajednički dokument"): each present member
 -- reads the state of the team's document, the holder keeps it while teams are
 -- switched off, a former member has nothing started, and nobody else is
--- answered. app.my_submission_state follows the same rule. Personas of
+-- answered. Every reader of the caller's own submission follows the same rule:
+-- state, confirmation code, history and withdrawal terms. Personas of
 -- institution.inc and evidence-acceptance.inc on Z1 of K1 (Vesna): doc-a is
 -- Ana's work, and Ana and Dora are the team. Names and texts are invented.
 BEGIN;
@@ -33,6 +34,14 @@ CREATE FUNCTION pg_temp.state(p_actor text) RETURNS text LANGUAGE sql AS $$
   SELECT concat_ws(' ', p_actor,
     coalesce(pg_temp.ask(p_actor, 'SELECT app.my_team_work_state({z1})'), '-'),
     pg_temp.ask(p_actor, 'SELECT state FROM app.my_submission_state({z1})'))
+$$;
+-- What the other readers of the caller's own submission answer: the confirmation
+-- code, the events of the history (or its refusal), and the withdrawal terms.
+CREATE FUNCTION pg_temp.reads(p_actor text) RETURNS text LANGUAGE sql AS $$
+  SELECT concat_ws(' ', p_actor,
+    pg_temp.ask(p_actor, 'SELECT outcome FROM app.my_submission_confirmation_code({z1})'),
+    split_part(pg_temp.ask(p_actor, 'SELECT count(*)::text FROM app.my_submission_history({z1})'), ':', 1),
+    pg_temp.ask(p_actor, 'SELECT concat_ws(''/'', outcome, allowed) FROM app.my_withdrawal_terms({z1})'))
 $$;
 -- One step of a case, 'who action [whom]'; an unexpected answer ends the test.
 CREATE FUNCTION pg_temp.step(p_step text) RETURNS void LANGUAGE plpgsql AS $f$
@@ -72,14 +81,15 @@ BEGIN
 END
 $f$;
 -- What each student reads after the steps, which are then rolled back.
-CREATE FUNCTION pg_temp.after(p_steps text) RETURNS text LANGUAGE plpgsql AS $f$
+CREATE FUNCTION pg_temp.after(p_steps text, p_view text DEFAULT 'state') RETURNS text LANGUAGE plpgsql AS $f$
 DECLARE
   s text;
   seen text;
 BEGIN
   BEGIN
     FOREACH s IN ARRAY string_to_array(p_steps, ', ') LOOP PERFORM pg_temp.step(s); END LOOP;
-    seen := (SELECT string_agg(pg_temp.state(w.who), ' | ' ORDER BY w.who) FROM (VALUES ('ana'), ('dora'), ('nina')) AS w (who));
+    seen := (SELECT string_agg(CASE p_view WHEN 'state' THEN pg_temp.state(w.who) ELSE pg_temp.reads(w.who) END, ' | ' ORDER BY w.who)
+               FROM (VALUES ('ana'), ('dora'), ('nina')) AS w (who));
     RAISE EXCEPTION USING ERRCODE = 'ZZ446';
   EXCEPTION WHEN SQLSTATE 'ZZ446' THEN NULL;
   END;
@@ -87,18 +97,22 @@ BEGIN
 END
 $f$;
 
--- 0. Who may ask, and as whom the two functions answer.
+-- 0. Who may ask, and as whom the functions answer.
 SELECT is((SELECT string_agg(r.rolname, ' ' ORDER BY r.rolname) FROM pg_catalog.pg_roles r
             WHERE r.rolname IN ('ductus_app', 'ductus_auth', 'ductus_worker', 'ductus_identity', 'ductus_evidence', 'ductus_migrator')
               AND has_function_privilege(r.oid, f.sig, 'EXECUTE')), f.roles, f.sig || ': who executes it')
 FROM (VALUES ('app.my_team_work_state(uuid)', 'ductus_app ductus_evidence'),
-             ('app.work_team_now(uuid,uuid)', 'ductus_evidence ductus_identity')) AS f (sig, roles);
+             ('app.work_team_now(uuid,uuid)', 'ductus_evidence ductus_identity'),
+             ('app.my_submission_principal(uuid)', 'ductus_identity')) AS f (sig, roles);
 SELECT is((SELECT concat_ws(' ', pg_get_userbyid(p.proowner), p.prosecdef, p.provolatile, p.proconfig::text,
                             has_function_privilege('public', p.oid, 'EXECUTE'))
              FROM pg_catalog.pg_proc p WHERE p.oid = f.sig::regprocedure),
   f.owner || ' t s {"search_path=\"\""} f', f.sig || ': owner, rights, volatility and search path; nothing for PUBLIC')
 FROM (VALUES ('app.my_team_work_state(uuid)', 'ductus_evidence'), ('app.work_team_now(uuid,uuid)', 'ductus_identity'),
-             ('app.my_submission_state(uuid)', 'ductus_identity')) AS f (sig, owner);
+             ('app.my_submission_principal(uuid)', 'ductus_identity'), ('app.my_submission_state(uuid)', 'ductus_identity'),
+             ('app.my_submission_confirmation_code(uuid)', 'ductus_identity'),
+             ('app.my_submission_history(uuid)', 'ductus_identity'),
+             ('app.my_withdrawal_terms(uuid)', 'ductus_identity')) AS f (sig, owner);
 
 -- 1. No team: the caller's own work says its state.
 SELECT is(pg_temp.state(a.who), a.who || ' - ' || a.submission, a.who || ' without a team')
@@ -149,17 +163,47 @@ FROM (VALUES
    'ana not_started not_found | dora - none | nina - none')
 ) AS c (name, steps, expected);
 
+-- The other readers of the same submission, in the same places.
+SELECT is(pg_temp.after(c.steps, 'reads'), c.expected, c.name || ': code, history and withdrawal terms')
+FROM (VALUES
+  ('a submitted document', 'ana create, dora join ana, ana start, ana write, ana request, ana record',
+   'ana found 1 found/t | dora found 1 found/t | nina found 0 found/t'),
+  ('the holder left and the team submitted',
+   'ana create, dora join ana, ana start, ana write, ana leave, dora request, dora record',
+   'ana not_found ZD403 not_found | dora found 1 found/t | nina found 0 found/t'),
+  ('another member left after a return',
+   'ana create, dora join ana, ana start, ana write, ana request, ana record, vesna return, dora leave',
+   'ana found 1 found/t | dora found 0 found/t | nina found 0 found/t'),
+  ('the holder in a new team with a document of another member',
+   'ana create, dora join ana, ana start, ana write, ana request, ana record, vesna return, ana leave, ana create, nina join ana, nina start',
+   'ana found 0 found/t | dora found 1 found/t | nina found 0 found/t'),
+  ('teams off after the submission',
+   'ana create, dora join ana, ana start, ana write, ana request, ana record, vesna off',
+   'ana found 1 found/f | dora found 0 found/t | nina found 0 found/t'),
+  ('teams off after a return',
+   'ana create, dora join ana, ana start, ana write, ana request, ana record, vesna return, vesna off',
+   'ana found 1 found/f | dora found 0 found/t | nina found 0 found/t'),
+  ('teams off after the holder left',
+   'ana create, dora join ana, ana start, ana write, ana request, ana record, vesna return, ana leave, vesna off',
+   'ana not_found ZD403 not_found | dora found 0 found/t | nina found 0 found/t')
+) AS c (name, steps, expected);
+
 -- 3. Nobody outside the team learns its state, and no question about another person exists.
 SELECT lives_ok($$ SELECT pg_temp.step(s.step) FROM unnest(ARRAY['ana create', 'dora join ana', 'ana start', 'ana write',
   'ana request', 'ana record']) WITH ORDINALITY AS s (step, n) ORDER BY s.n $$, 'the team submits');
 SELECT is(pg_temp.state(a.who), a.who || ' - ' || a.submission, a.who || ' reads nothing of the submitted team')
 FROM (VALUES ('nina', 'none'), ('vesna', 'not_found'), ('marko', 'not_found'), ('iva', 'not_found'), ('tomo', 'not_found'),
              ('lea', 'not_found'), ('petra', 'not_found')) AS a (who, submission);
+SELECT is(pg_temp.reads(a.who), a.who || ' ' || a.answer, a.who || ' reads no code, history or withdrawal terms of it')
+FROM (SELECT 'nina', 'found 0 found/t'
+      UNION ALL SELECT o.who, 'not_found ZD403 not_found' FROM unnest(ARRAY['vesna', 'marko', 'iva', 'tomo', 'lea', 'petra']) AS o (who)) AS a (who, answer);
 SELECT is(pg_temp.ask('anon', 'SELECT app.my_team_work_state({z1})'), NULL, 'without a session there is no answer');
 SELECT is(pg_temp.ask('ana', 'SELECT app.my_team_work_state(NULL)'), NULL, 'nor without an assignment');
 SELECT is(pg_temp.ask('ana', 'SELECT app.my_team_work_state({z2})'), NULL, 'nor about an assignment without a team document');
 SELECT is(substr(pg_temp.ask('ana', 'SELECT app.work_team_now({z1}, {dora})::text'), 1, 5), '42501',
   'the session role does not ask for the team of a person');
+SELECT is(substr(pg_temp.ask('ana', 'SELECT app.my_submission_principal({z1})::text'), 1, 5), '42501',
+  'nor for the person a submission is stored under');
 
 SELECT * FROM finish();
 ROLLBACK;
