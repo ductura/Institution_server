@@ -4,8 +4,8 @@
 import { Value } from "@sinclair/typebox/value";
 import { describe, expect, it } from "vitest";
 
-import { ROUTES } from "../../contracts/index.ts";
-import { compareStructuredSnapshots } from "../../evidence/index.ts";
+import { ROUTES } from "../../../server/contracts/index.ts";
+import { compareStructuredSnapshots } from "../../../server/evidence/index.ts";
 
 const TABLE_ID = "aaaaaaaa-0000-4000-8000-000000000001";
 const route = ROUTES.find(({ id }) => id === "work.changes-since-review-structured.get")!;
