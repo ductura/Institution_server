@@ -304,6 +304,7 @@ export {
 } from "./milestone-template.ts";
 export {
   WORK_TEMPLATE_TYPES,
+  StyledWorkTemplateInput,
   WorkTemplateInput,
   WorkTemplateType,
   workTemplateRoutes,

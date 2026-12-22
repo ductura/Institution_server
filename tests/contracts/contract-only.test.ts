@@ -1547,12 +1547,21 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     call: "...createWorkTemplateRoutesFor(databases.main)",
-    ids: ["institution.work-template.get", "institution.work-template.put"],
+    ids: [
+      "institution.work-template.get",
+      "institution.work-template.put",
+      "institution.work-template-second.get",
+      "institution.work-template-second.put",
+    ],
     routes: () => createWorkTemplateRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     call: "...createAssignmentTemplateRoutesFor(databases.main)",
-    ids: ["teacher.assignment-template.put", "student.assignment-template.get"],
+    ids: [
+      "teacher.assignment-template.put",
+      "student.assignment-template.get",
+      "student.assignment-template-second.get",
+    ],
     routes: () => createAssignmentTemplateRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -2275,8 +2284,11 @@ describe("routes the entry point mounts itself", () => {
       "teacher.course-work-grades.get",
       "institution.work-template.get",
       "institution.work-template.put",
+      "institution.work-template-second.get",
+      "institution.work-template-second.put",
       "teacher.assignment-template.put",
       "student.assignment-template.get",
+      "student.assignment-template-second.get",
       "student.assignment-format-rules.get",
       "student.assignment-format-rules-second.get",
       "student.work-rules.get",

@@ -3,6 +3,7 @@ import { Type, type Static } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { MUTATION_GUARD } from "./shared.ts";
+import { CITATION_STYLES } from "./text-check-config.ts";
 import { WorkTemplateSection } from "./work-template.ts";
 
 // SRV-V17-TEMPLATE-ASSIGN (val 17, predložak rada): an assignment gets the work template of the
@@ -38,6 +39,15 @@ export const StudentAssignmentTemplate = closed({
   citationStyle: Type.Literal("fpzg"),
 });
 export type StudentAssignmentTemplate = Static<typeof StudentAssignmentTemplate>;
+
+/** ARH-E5: the same template with the style that is in force for the caller's work. */
+export const StyledStudentAssignmentTemplate = closed({
+  version: Type.Integer({ minimum: 1, maximum: 2_147_483_647 }),
+  titlePage: TitlePage,
+  sections: Sections,
+  citationStyle: Type.Union(CITATION_STYLES.map((style) => Type.Literal(style))),
+});
+export type StyledStudentAssignmentTemplate = Static<typeof StyledStudentAssignmentTemplate>;
 
 const params = closed({ assignmentId: Type.String({ minLength: 1 }) });
 
@@ -100,7 +110,33 @@ export const studentAssignmentTemplateGet = defineRoute({
   ],
 });
 
+export const studentAssignmentTemplateSecondGet = defineRoute({
+  id: "student.assignment-template-second.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/template/v2",
+  inventory: "app/api/student/assignments/[assignmentId]/template/v2/route.ts",
+  access: "student_enrolled",
+  summary:
+    "The work template frozen on the assignment as student.assignment-template.get gives it, with the citation style in force for the caller's work on the assignment: the one the frozen template chose, otherwise the institution's setting (catalogue key citation.style), otherwise fpzg; for a submitted work, the one in force when it was submitted. The value is the same as in student.text-check-config.get. No query. An assignment that uses no template, an assignment of a course the caller is not a student of, a mentorship assignment, an unknown and a malformed id are the same 404 (C-23).",
+  request: { params, query: Type.Object({}, { maxProperties: 0 }) },
+  responses: [
+    {
+      status: 200,
+      description: "the frozen template and the style in force",
+      body: StyledStudentAssignmentTemplate,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const assignmentTemplateRoutes = [
   teacherAssignmentTemplatePut,
   studentAssignmentTemplateGet,
+  studentAssignmentTemplateSecondGet,
 ] as const;

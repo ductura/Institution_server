@@ -8,6 +8,7 @@ import { messagesHr } from "../../../locales/index.ts";
 import { writeZip } from "../../../server/downloads/index.ts";
 import type { Operations } from "../../contracts/index.ts";
 import { successBody } from "./contract.ts";
+import { citationStyleOf } from "./assignment-template-routes.ts";
 import type { Handlers } from "./server.ts";
 import {
   fakeJournalScope,
@@ -591,11 +592,12 @@ export const TEACHER_HANDLERS: Handlers = {
     return { status: 200, body: readingProgressBody(next) };
   },
   // SRV-2003: one work by its document id and its neighbours in the assignment, among the works the caller may read.
-  // ARH-E5: the invented institution keeps the catalogue's default style.
+  // ARH-E5: the style of the work's assignment, by its frozen template or the default.
   "teacher.work-citation-style.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
-    return { status: 200, body: { citationStyle: "fpzg" } };
+    const work = state.works.find((w) => w.documentId === params.documentId)!;
+    return { status: 200, body: { citationStyle: citationStyleOf(state, work.assignmentId) } };
   },
   "teacher.work.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

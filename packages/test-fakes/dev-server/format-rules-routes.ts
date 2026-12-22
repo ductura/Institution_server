@@ -1,6 +1,6 @@
 import { facultyFormatOf, lektaPackageOf } from "../../../server/domain/index.ts";
 
-import { pinsOf } from "./assignment-template-routes.ts";
+import { citationStyleOf, pinsOf } from "./assignment-template-routes.ts";
 import type { Context, Handlers } from "./server.ts";
 
 // SRV-V17-FORMAT-RULES: the format rules of an assignment on the dev fake server, composed as
@@ -9,7 +9,7 @@ import type { Context, Handlers } from "./server.ts";
 // institution has no Lekta profile; SRV-PRAVILA-FAKULTETA: a student who chose another
 // faculty's profile (student.work-rules.put, mode other) gets that profile's bundled package,
 // as the real route does.
-// ARH-E5: the v2 route gives the same answer, with the institution's style, here the default.
+// ARH-E5: the v2 route gives the same answer with the assignment's style.
 const formatRules = ({
   state,
   account,
@@ -60,5 +60,10 @@ const formatRules = ({
 
 export const FORMAT_RULES_HANDLERS: Handlers = {
   "student.assignment-format-rules.get": formatRules,
-  "student.assignment-format-rules-second.get": formatRules,
+  "student.assignment-format-rules-second.get": (input) => {
+    const read = formatRules(input);
+    if ("error" in read) return read;
+    const citationStyle = citationStyleOf(input.state, input.params.assignmentId);
+    return { status: 200, body: { ...read.body, citationStyle } };
+  },
 };

@@ -19,6 +19,7 @@ import {
 import type { Operations } from "../../contracts/index.ts";
 import { successBody } from "./contract.ts";
 
+import { citationStyleOf } from "./assignment-template-routes.ts";
 import type { Handlers } from "./server.ts";
 import {
   teachesCourse,
@@ -436,7 +437,8 @@ export const STUDENT_HANDLERS: Handlers = {
     return { status: 201, body: note };
   },
   // SRV-1101: the dev fake knows no institution profile or style, so it answers as an
-  // institution that has set none (the real route reads the institution's setting).
+  // institution that has set none (the real route reads the institution's setting). ARH-E5: a
+  // style named by the assignment's frozen template comes first, as on the real route.
   "student.text-check-config.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
     if (ownAssignment(state, account, params.assignmentId) === undefined)
@@ -446,7 +448,7 @@ export const STUDENT_HANDLERS: Handlers = {
       body: {
         enabledCheckIds: enabledCheckIdsFor(null),
         lektaProfileId: null,
-        citationStyle: "fpzg",
+        citationStyle: citationStyleOf(state, params.assignmentId),
       },
     };
   },

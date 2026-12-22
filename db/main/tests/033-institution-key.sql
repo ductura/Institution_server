@@ -157,6 +157,14 @@ SELECT is_empty(
          AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
                          WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
        )
+       -- 20261227601000: the template's part of the same style, called only by
+       -- app.citation_style_of. Nobody but the owner may execute it.
+       AND NOT (
+         p.oid = 'institution.assignment_template_style(uuid,uuid,timestamptz)'::regprocedure
+         AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
+         AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
+                         WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
+       )
        AND NOT (
          p.oid = 'app.live_submission_requested_at(uuid,uuid,uuid)'::regprocedure
          AND p.proowner = 'ductus_evidence'::regrole AND p.proacl IS NOT NULL

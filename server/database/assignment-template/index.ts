@@ -7,8 +7,9 @@
 // Refusals are outcomes, never thrown: ZD401 unauthorized, ZD403 not_found (one answer for
 // every refusal, C-23), ZD409 conflict (no template of the institution for the work type yet),
 // ZD422 invalid_input. Anything else is thrown.
-import type { WithActor } from "../index.ts";
+import type { ActorTransaction, WithActor } from "../index.ts";
 
+import { readMyCitationStyle } from "../settings/index.ts";
 import type { WorkTemplateSection, WorkTemplateTitleField } from "../work-template/index.ts";
 
 export type AssignmentTemplateRefusal = {
@@ -18,15 +19,15 @@ export type AssignmentTemplateRefusal = {
 export type AssignmentTemplateSetResult =
   { readonly status: "saved"; readonly version: number | null } | AssignmentTemplateRefusal;
 
-export type FrozenAssignmentTemplate = {
+export type FrozenAssignmentTemplate<Style = "fpzg"> = {
   readonly version: number;
   readonly titlePage: WorkTemplateTitleField[];
   readonly sections: WorkTemplateSection[];
-  readonly citationStyle: "fpzg";
+  readonly citationStyle: Style;
 };
 
-export type AssignmentTemplateReadResult =
-  | { readonly status: "found"; readonly template: FrozenAssignmentTemplate }
+export type AssignmentTemplateReadResult<Style = "fpzg"> =
+  | { readonly status: "found"; readonly template: FrozenAssignmentTemplate<Style> }
   | { readonly status: "no_template" }
   | AssignmentTemplateRefusal;
 
@@ -49,14 +50,40 @@ const REFUSALS = new Map<unknown, AssignmentTemplateRefusal>([
   ["ZD422", { status: "invalid_input" }],
 ]);
 
-type FrozenRow = {
-  version: number;
-  titlePage: WorkTemplateTitleField[];
-  sections: WorkTemplateSection[];
-  citationStyle: "fpzg";
-};
+async function frozenIn(
+  tx: ActorTransaction,
+  assignmentId: string,
+): Promise<FrozenAssignmentTemplate | undefined> {
+  const { rows } = await tx.query<FrozenAssignmentTemplate>(
+    `SELECT version, title_page AS "titlePage", sections, citation_style AS "citationStyle"
+       FROM app.read_assignment_template($1::uuid)`,
+    [assignmentId],
+  );
+  if (rows.length > 1) throw new Error("invalid assignment template");
+  return rows[0];
+}
 
 export function createAssignmentTemplate(withActor: WithActor) {
+  async function readWith<Style>(
+    token: string,
+    assignmentId: string,
+    styleOf: (tx: ActorTransaction, template: FrozenAssignmentTemplate) => Promise<Style>,
+  ): Promise<AssignmentTemplateReadResult<Style>> {
+    if (!isId(assignmentId)) return { status: "not_found" };
+    try {
+      return await withActor(token, async (tx): Promise<AssignmentTemplateReadResult<Style>> => {
+        const template = await frozenIn(tx, assignmentId);
+        if (template === undefined) return { status: "no_template" };
+        const citationStyle = await styleOf(tx, template);
+        return { status: "found", template: { ...template, citationStyle } };
+      });
+    } catch (error) {
+      const refusal = REFUSALS.get(codeOf(error));
+      if (refusal !== undefined) return refusal;
+      throw error;
+    }
+  }
+
   return {
     /** Switches the template on (the pinned version) or off (null) for the assignment. */
     async set(
@@ -92,27 +119,12 @@ export function createAssignmentTemplate(withActor: WithActor) {
       }
     },
     /** A student of the course reads the template frozen on the assignment. */
-    async read(token: string, assignmentId: string): Promise<AssignmentTemplateReadResult> {
-      if (!isId(assignmentId)) return { status: "not_found" };
-      try {
-        return await withActor(token, async (tx): Promise<AssignmentTemplateReadResult> => {
-          const { rows } = await tx.query<FrozenRow>(
-            `SELECT version, title_page AS "titlePage", sections, citation_style AS "citationStyle"
-               FROM app.read_assignment_template($1::uuid)`,
-            [assignmentId],
-          );
-          const row = rows[0];
-          if (rows.length === 0) return { status: "no_template" };
-          if (rows.length !== 1 || row === undefined) {
-            throw new Error("invalid assignment template");
-          }
-          return { status: "found", template: row };
-        });
-      } catch (error) {
-        const refusal = REFUSALS.get(codeOf(error));
-        if (refusal !== undefined) return refusal;
-        throw error;
-      }
+    read(token: string, assignmentId: string): Promise<AssignmentTemplateReadResult> {
+      return readWith(token, assignmentId, async (_tx, template) => template.citationStyle);
+    },
+    /** ARH-E5: the same template with the style in force for the caller's work (my_citation_style). */
+    readStyled(token: string, assignmentId: string): Promise<AssignmentTemplateReadResult<string>> {
+      return readWith(token, assignmentId, (tx) => readMyCitationStyle(tx, assignmentId));
     },
   };
 }

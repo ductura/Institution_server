@@ -23,6 +23,7 @@ export {
 } from "./personal.ts";
 export {
   readAssignmentCitationStyle,
+  readMyCitationStyle,
   readWorkCitationStyle,
   type CitationStyleOutcome,
 } from "./citation-style.ts";

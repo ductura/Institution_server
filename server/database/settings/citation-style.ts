@@ -2,7 +2,8 @@ import type { ActorTransaction, WithActor } from "../index.ts";
 
 // ARH-E5: the one reader of which citation style holds (20261227600000). The
 // database resolves it: a submitted work keeps the style it was submitted
-// under, any other follows citation.style of the institution, fpzg when none is set.
+// under, any other follows the assignment's frozen template, then citation.style
+// of the institution, fpzg when none is set.
 const MINE = "SELECT app.my_citation_style($1::uuid) AS style";
 const OF_WORK = "SELECT app.work_citation_style($1) AS style";
 
