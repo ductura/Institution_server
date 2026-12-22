@@ -198,6 +198,9 @@ SELECT is(pg_temp.ask('dora', 'SELECT * FROM app.addin_link_create({z2}, {h_cd1}
 SELECT is(pg_temp.state('ana', 'app.addin_link_current({z1})'), 'paired/addin_word', 'Ana''s link is still paired');
 
 -- 11. An expired code (a link made past the guard, by the owner role) does not pair.
+-- Dora has been on the course for an hour, so the code of twenty minutes ago is of this membership.
+SELECT is(pg_temp.own(format($q$ WITH x AS (UPDATE institution.course_member SET member_from = now() - interval '1 hour' WHERE course_id = %L::uuid AND user_id = %L::uuid RETURNING 1) SELECT count(*)::text FROM x $q$,
+    pg_temp.id('k1'), pg_temp.id('dora'))), '1', 'Dora has been on the course for an hour');
 SELECT is(pg_temp.own(format($q$ WITH x AS (INSERT INTO institution.addin_link (institution_id, assignment_id, student_id, code_hash, created_at, code_expires_at)
     VALUES (%L::uuid, %L::uuid, %L::uuid, %L, now() - interval '20 minutes', now() - interval '10 minutes') RETURNING 1) SELECT count(*)::text FROM x $q$,
     pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora'), (SELECT val FROM ref WHERE name = 'h_cexp'))), '1', 'an expired code is in place');
@@ -237,10 +240,10 @@ SELECT is(pg_temp.ask('anon', 'SELECT * FROM app.addin_record_add({h_td}, ''snap
 SELECT is(pg_temp.ask('dora', 'SELECT * FROM app.addin_link_current({z1})'), 'ZD403: forbidden', 'nor does she read the link');
 SELECT is(pg_temp.ask('dora', 'SELECT * FROM app.addin_records({z1}, 10)'), 'ZD403: forbidden', 'nor the records');
 SELECT is(pg_temp.ask('dora', 'SELECT * FROM app.addin_link_create({z1}, {h_c4})'), 'ZD403: forbidden', 'nor create');
-SELECT is(pg_temp.ask('dora', 'SELECT * FROM app.addin_link_revoke({z1})'), 'ZD403: forbidden', 'nor revoke');
--- A pending code of a student who left, made by the owner after the revocation, does not pair.
-SELECT is(pg_temp.own(format($q$ WITH x AS (UPDATE institution.addin_link SET revoked_at = now() WHERE code_hash = %L RETURNING 1) SELECT count(*)::text FROM x $q$,
-    (SELECT val FROM ref WHERE name = 'h_cd2'))), '1', 'the owner closes Dora''s paired link');
+SELECT is(pg_temp.state('dora', 'app.addin_link_revoke({z1})'), 'revoked/addin_word', 'but she disconnects her own link');
+SELECT is(pg_temp.ask('dora', 'SELECT * FROM app.addin_link_revoke({z1})'), 'ZD403: forbidden', 'and has no other to disconnect');
+-- A pending code of a student who left, made by the owner role, does not pair.
+SELECT isnt((SELECT revoked_at FROM institution.addin_link WHERE code_hash = (SELECT val FROM ref WHERE name = 'h_cd2')), NULL, 'Dora''s paired link is closed');
 SELECT is(pg_temp.own(format($q$ WITH x AS (INSERT INTO institution.addin_link (institution_id, assignment_id, student_id, code_hash, code_expires_at)
     VALUES (%L::uuid, %L::uuid, %L::uuid, %L, now() + interval '10 minutes') RETURNING 1) SELECT count(*)::text FROM x $q$,
     pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora'), (SELECT val FROM ref WHERE name = 'h_clate'))), '1', 'a pending code of Dora is in place');
