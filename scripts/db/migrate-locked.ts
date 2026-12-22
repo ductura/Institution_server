@@ -28,6 +28,7 @@ import { resolveBinary } from "dbmate";
 
 import { connectLockClient } from "../../server/database/index.ts";
 import { databaseNamed, type Database } from "./databases.ts";
+import { isPooledUrl } from "./pooled-url.ts";
 
 /** The one lock key of the Ductus migration runner (a fixed bigint). */
 export const LOCK_KEY = "4207120261031";
@@ -88,6 +89,9 @@ export function urlMismatch(url: string, database: Database): string | null {
   } catch {
     return "the URL is not a valid URL";
   }
+  // The lock is a session's: over a transaction pooler it would stay on a
+  // pooled connection after this run and refuse the next one.
+  if (isPooledUrl(url)) return "the URL is a pooled address; migrations need the direct one";
   const name = decodeURIComponent(parsed.pathname.replace(/^\//, ""));
   if (name !== database.database) {
     return `the URL does not name the database ${database.database} of --database ${database.name}`;
