@@ -59,7 +59,26 @@ export type SettingDefinition = Grouped &
       }
   );
 
-const define = (definition: SettingDefinition): SettingDefinition =>
+/**
+ * Who acts on a stored value of a key (ARH-S5h). A key that nobody reads can
+ * still be saved, without any effect, so every key says which it is:
+ * - server: the file of the server or the migration that reads it;
+ * - client: the interface reads it, the server only stores it;
+ * - none: not in use yet.
+ * Internal: the marker is not part of SETTINGS_CATALOGUE, so not of the contract.
+ */
+export type SettingReader =
+  | { readonly by: "server"; readonly at: string }
+  | { readonly by: "client" }
+  | { readonly by: "none" };
+
+const readBy = (at: string): SettingReader => Object.freeze({ by: "server", at });
+const READ_BY_CLIENT: SettingReader = Object.freeze({ by: "client" });
+const NOT_IN_USE: SettingReader = Object.freeze({ by: "none" });
+
+type CatalogueEntry = SettingDefinition & { readonly reader: SettingReader };
+
+const define = (definition: CatalogueEntry): CatalogueEntry =>
   Object.freeze({
     ...definition,
     levels: Object.freeze([...definition.levels]),
@@ -69,9 +88,10 @@ const define = (definition: SettingDefinition): SettingDefinition =>
 // The application's own limits: read before a session, so never per institution.
 // The minimum is a quarter of the default, at least ten: minSettingOf of
 // server/traffic, which this area may not import (rate-limit-catalogue.test.ts).
-const rateLimit = (name: string, value: number): SettingDefinition =>
+const rateLimit = (name: string, value: number): CatalogueEntry =>
   define({
     key: `network.rate_limit_${name}`,
+    reader: readBy("server/http/rate-limit/live-limits.ts"),
     levels: ["network_security"],
     kind: "integer",
     default: value,
@@ -79,9 +99,10 @@ const rateLimit = (name: string, value: number): SettingDefinition =>
     max: 100_000,
   });
 
-const threshold = (name: string, value: number, max: number): SettingDefinition =>
+const threshold = (name: string, value: number, max: number): CatalogueEntry =>
   define({
     key: `thresholds.${name}`,
+    reader: NOT_IN_USE,
     levels: ["institution"],
     kind: "integer",
     default: value,
@@ -184,10 +205,11 @@ export function isMutableNotificationKind(kind: unknown): boolean {
  */
 const INSTITUTION_PRESET_LEVELS: readonly SettingLevel[] = ["personal", "institution"];
 
-const channelKeys = (channel: "email" | "push"): SettingDefinition[] =>
+const channelKeys = (channel: "email" | "push"): CatalogueEntry[] =>
   NOTIFICATION_GROUPS.map((group) =>
     define({
       key: `notifications.${channel}.${group}`,
+      reader: NOT_IN_USE,
       levels: INSTITUTION_PRESET_LEVELS,
       kind: "boolean",
       default: channel === "email",
@@ -201,10 +223,11 @@ const channelKeys = (channel: "email" | "push"): SettingDefinition[] =>
  * server (@ductura/test-fakes, scripts/release/level.ts). The interface
  * language is not here: it keeps its own route (profile.interface-locale).
  */
-export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
+const ENTRIES: readonly CatalogueEntry[] = Object.freeze([
   // D-298, personal: notifications.
   define({
     key: "notifications.email",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "boolean",
     default: true,
@@ -216,6 +239,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // see reminderDays in ./reminders.ts for the meaning of each value.
   define({
     key: "notifications.reminder_offsets",
+    reader: readBy("server/database/notifications/index.ts"),
     levels: ["personal"],
     kind: "enum",
     default: "1_3",
@@ -227,6 +251,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // person's time zone; an end before the start crosses midnight.
   define({
     key: "notifications.quiet.enabled",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "boolean",
     default: false,
@@ -234,6 +259,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "notifications.quiet.start_minute",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "integer",
     default: 1320,
@@ -243,6 +269,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "notifications.quiet.end_minute",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "integer",
     default: 420,
@@ -252,6 +279,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "notifications.quiet.weekend",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "boolean",
     default: false,
@@ -262,6 +290,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // the day (0 to 23) in the person's time zone at which a period starts.
   define({
     key: "notifications.digest",
+    reader: readBy("server/database/notifications/index.ts"),
     levels: ["personal"],
     kind: "enum",
     default: "off",
@@ -270,6 +299,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "notifications.digest_hour",
+    reader: readBy("server/database/notifications/index.ts"),
     levels: ["personal"],
     kind: "integer",
     default: 8,
@@ -280,6 +310,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // D-298, personal: display.
   define({
     key: "display.reduced_motion",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "boolean",
     default: false,
@@ -294,6 +325,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // personalSettingsOf refuses until it exists; see the PR, "Otvoreno".
   define({
     key: "display.theme",
+    reader: NOT_IN_USE,
     levels: INSTITUTION_PRESET_LEVELS,
     kind: "enum",
     default: "system",
@@ -302,6 +334,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "display.text_size",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "enum",
     default: "100",
@@ -310,6 +343,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "display.contrast",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "enum",
     default: "standard",
@@ -318,6 +352,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "display.spacing",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "enum",
     default: "standard",
@@ -326,6 +361,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "display.density",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "enum",
     default: "standard",
@@ -334,6 +370,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "a11y.underline_links",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "boolean",
     default: false,
@@ -341,6 +378,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "a11y.focus_strong",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "boolean",
     default: false,
@@ -348,6 +386,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "a11y.announce",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "enum",
     default: "important",
@@ -356,6 +395,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "a11y.font",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "enum",
     default: "standard",
@@ -369,6 +409,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // the interface falls back to the default for a value it does not know.
   define({
     key: "view.start_page",
+    reader: READ_BY_CLIENT,
     levels: ["personal"],
     kind: "enum",
     default: "pocetna",
@@ -377,6 +418,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "view.page_size",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "integer",
     default: 25,
@@ -386,6 +428,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "view.works_sort",
+    reader: READ_BY_CLIENT,
     levels: ["personal"],
     kind: "enum",
     default: "rok",
@@ -394,6 +437,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "view.calendar",
+    reader: READ_BY_CLIENT,
     levels: ["personal"],
     kind: "enum",
     default: "tjedan",
@@ -402,6 +446,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "view.show_completed",
+    reader: READ_BY_CLIENT,
     levels: ["personal"],
     kind: "boolean",
     default: true,
@@ -415,6 +460,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // of each key is not here: the catalogue has no kind for a map.
   define({
     key: "shortcuts.enabled",
+    reader: READ_BY_CLIENT,
     levels: ["personal"],
     kind: "boolean",
     default: true,
@@ -422,6 +468,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "shortcuts.single_key",
+    reader: READ_BY_CLIENT,
     levels: ["personal"],
     kind: "boolean",
     default: true,
@@ -429,6 +476,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "shortcuts.preset",
+    reader: READ_BY_CLIENT,
     levels: ["personal"],
     kind: "enum",
     default: "standardni",
@@ -439,6 +487,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // The time zone is read by reminders and quiet hours (timeZoneOf).
   define({
     key: "locale.time_zone",
+    reader: readBy("server/database/notifications/index.ts"),
     levels: INSTITUTION_PRESET_LEVELS,
     kind: "enum",
     default: DEFAULT_TIME_ZONE,
@@ -447,6 +496,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "locale.date_format",
+    reader: READ_BY_CLIENT,
     levels: ["personal"],
     kind: "enum",
     default: "dd.mm.yyyy",
@@ -455,6 +505,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "locale.time_format",
+    reader: READ_BY_CLIENT,
     levels: ["personal"],
     kind: "enum",
     default: "24h",
@@ -463,6 +514,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "locale.week_start",
+    reader: readBy("server/database/notifications/index.ts"),
     levels: ["personal"],
     kind: "enum",
     default: "monday",
@@ -478,6 +530,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // what is seen today.
   define({
     key: "privacy.show_presence",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "boolean",
     default: true,
@@ -485,6 +538,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "privacy.photo_visibility",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "enum",
     default: "institution",
@@ -500,6 +554,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // value it does not know.
   define({
     key: "editor.spellcheck",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "boolean",
     default: true,
@@ -507,6 +562,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "editor.line_width",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "enum",
     default: "uobicajeno",
@@ -515,6 +571,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "editor.focus_default",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "boolean",
     default: false,
@@ -522,6 +579,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "editor.word_count",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "boolean",
     default: true,
@@ -529,6 +587,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "editor.reading_rate",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "enum",
     default: "1",
@@ -548,6 +607,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // personalSettingsOf), and that read is a new right that Daniel decides.
   define({
     key: "sound.enabled",
+    reader: NOT_IN_USE,
     levels: INSTITUTION_PRESET_LEVELS,
     kind: "boolean",
     default: false,
@@ -555,6 +615,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "sound.volume",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "integer",
     default: 60,
@@ -564,6 +625,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "sound.set",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "enum",
     default: "meko",
@@ -572,6 +634,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "sound.respect_quiet",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "boolean",
     default: true,
@@ -580,6 +643,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   ...SOUND_EVENTS.map((event) =>
     define({
       key: `sound.event.${event}`,
+      reader: NOT_IN_USE,
       levels: ["personal"],
       kind: "boolean",
       default: true,
@@ -596,6 +660,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // member's read mark yet, and off keeps that. enter_sends is the interface's.
   define({
     key: "messages.allow_from",
+    reader: readBy("db/main/migrations/20261225310000_conversation_allow_from.sql"),
     levels: INSTITUTION_PRESET_LEVELS,
     kind: "enum",
     default: "institution",
@@ -604,6 +669,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "messages.read_receipts",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "boolean",
     default: false,
@@ -611,6 +677,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "messages.notify",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "enum",
     default: "svaka",
@@ -619,6 +686,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "messages.enter_sends",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "boolean",
     default: true,
@@ -632,6 +700,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // fills a form: every assignment keeps its own deadline and late rule.
   define({
     key: "teacher.default_deadline_days",
+    reader: READ_BY_CLIENT,
     levels: ["personal"],
     kind: "integer",
     default: 7,
@@ -641,6 +710,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "teacher.default_deadline_hour",
+    reader: READ_BY_CLIENT,
     levels: ["personal"],
     kind: "integer",
     default: 23,
@@ -650,6 +720,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "teacher.default_late",
+    reader: READ_BY_CLIENT,
     levels: ["personal"],
     kind: "enum",
     default: "ne_prima",
@@ -658,6 +729,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "teacher.review_start",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "enum",
     default: "prvi_neprocitani",
@@ -666,6 +738,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "teacher.submission_notify",
+    reader: NOT_IN_USE,
     levels: ["personal"],
     kind: "enum",
     default: "svaka",
@@ -714,6 +787,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // session reads its institution's value first (settings.session_idle_minutes).
   define({
     key: "network.session_idle_minutes",
+    reader: readBy("db/main/migrations/20261226330000_network_security_application_admin.sql"),
     levels: ["institution", "network_security"],
     kind: "integer",
     default: 30,
@@ -735,9 +809,16 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // so a setting can shorten how long a copy holds erased data (D-299) but
   // not lengthen it. Destination and encryption are fixed by BACKEND §4.7,
   // not settings: a setting must not send or keep a copy elsewhere.
-  define({ key: "backup.enabled", levels: ["system"], kind: "boolean", default: false }),
+  define({
+    key: "backup.enabled",
+    reader: NOT_IN_USE,
+    levels: ["system"],
+    kind: "boolean",
+    default: false,
+  }),
   define({
     key: "backup.interval_hours",
+    reader: NOT_IN_USE,
     levels: ["system"],
     kind: "integer",
     default: 24,
@@ -746,6 +827,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "backup.copies",
+    reader: NOT_IN_USE,
     levels: ["system"],
     kind: "integer",
     default: 30,
@@ -765,6 +847,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // C-12; the editor prototype uses these style IDs and defaults to FPZG.
   define({
     key: "citation.style",
+    reader: readBy("server/database/settings/text-check-config.ts"),
     levels: ["institution"],
     kind: "enum",
     default: "fpzg",
@@ -772,12 +855,23 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   }),
   define({
     key: "lekta.profile",
+    reader: readBy("server/database/settings/text-check-config.ts"),
     levels: ["institution"],
     kind: "enum",
     default: "fpzg-opci-akademski-rad",
     values: LEKTA_PROFILE_IDS,
   }),
 ]);
+
+/** The published catalogue: every entry without its reader. */
+export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze(
+  ENTRIES.map(({ reader: _reader, ...definition }): SettingDefinition => Object.freeze(definition)),
+);
+
+/** Who reads each key, in the order of the catalogue. */
+export const SETTING_READERS: ReadonlyMap<string, SettingReader> = new Map(
+  ENTRIES.map((entry) => [entry.key, entry.reader]),
+);
 
 const BY_KEY: ReadonlyMap<string, SettingDefinition> = new Map(
   SETTINGS_CATALOGUE.map((definition) => [definition.key, definition]),
