@@ -8,8 +8,8 @@ import type { ActorTransaction, WithActor } from "../index.ts";
 // assignment in the caller's workspace. One withActor transaction: the
 // assignment must be in app.student_workspace() (the access of the work
 // itself), then the institution settings the caller may read
-// (settings.read_institution_values, SRV-7E) and the citation style, read by
-// readMyCitationStyle (ARH-E5).
+// (settings.read_institution_values, SRV-7E). Of the caller's work only the time
+// of its live submission is used, by readMyCitationStyle (ARH-E5).
 // INT-31: a mentored assignment (no course) is in the sibling workspace.
 const IN_WORKSPACE = `SELECT 1 FROM app.student_workspace() WHERE assignment_id = $1::uuid
   UNION ALL SELECT 1 FROM app.student_mentored_workspace() WHERE assignment_id = $1::uuid`;

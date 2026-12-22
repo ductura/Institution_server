@@ -58,7 +58,7 @@ export const teacherWorkCitationStyleGet = defineRoute({
   inventory: "app/api/teacher/works/[documentId]/citation-style/route.ts",
   access: "course_teacher",
   summary:
-    "The name of the citation style that holds for one work, the same the student reads: the current setting of the institution, for a submitted work too, fpzg when none is set. The answer holds only that name, also while the assignment is graded anonymously. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
+    "The name of the citation style that holds for one work, the same the student reads: the style in force when the live submission was requested, otherwise the current setting of the institution, fpzg when none is set. The answer holds only that name, also while the assignment is graded anonymously. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {

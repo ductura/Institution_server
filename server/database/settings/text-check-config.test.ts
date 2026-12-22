@@ -1,7 +1,7 @@
 // SRV-V20-STIL-STUDENT, ARH-E5: the citation style in the text check
 // configuration. The reader runs on a fake withActor; which style holds is the
 // answer of app.my_citation_style (448-citation-style.sql: default, unknown
-// value, change of the setting). The contract package and the migration import nothing
+// value, submitted work). The contract package and the migration import nothing
 // from the server, so their lists of styles are read here and kept equal to the
 // settings catalogue.
 import { readFileSync } from "node:fs";
@@ -76,12 +76,12 @@ describe("readTextCheckConfig citationStyle", () => {
   it("keeps the styles of the database equal to the settings catalogue", () => {
     const source = readFileSync(
       new URL(
-        "../../../db/main/migrations/20261227380600_citation_style_resolution.sql",
+        "../../../db/main/migrations/20261227380700_citation_style_at_submission.sql",
         import.meta.url,
       ),
       "utf8",
     );
-    const list = /v\.value #>> '\{\}' IN \(([^)]*)\)/u.exec(source)?.[1] ?? "";
+    const list = /c\.style IN \(([^)]*)\)/u.exec(source)?.[1] ?? "";
     const styles = [...list.matchAll(/'([a-z]+)'/gu)].map((match) => match[1]);
     expect(styles).toEqual(catalogueStyles());
   });

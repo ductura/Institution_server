@@ -156,14 +156,15 @@ SELECT is_empty(
                 AND p.prosrc ~ 'c\.level = ''institution'' AND c\.cause = ''set'' AND c\.institution_id = v_actor\.institution_id'
                 AND p.prosrc !~* '\m(key|old_value|new_value|old_bound|new_bound)\M\s*[,=)]'
                 AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.change\M', 'g')) = 1)
-       -- ARH-E5 (20261227380600): the citation style of an institution reads (STABLE, so it
-       -- cannot write) the one key citation.style; no role but its owner may execute it.
-       AND NOT (p.oid = 'settings.institution_citation_style(uuid)'::regprocedure
+       -- ARH-E5 (20261227380700): the citation style of an institution at a moment reads
+       -- (STABLE, so it cannot write) the one key citation.style in both tables, because a
+       -- submitted work keeps the style of its submission; no role but its owner may execute it.
+       AND NOT (p.oid = 'settings.institution_citation_style(uuid,timestamptz)'::regprocedure
                 AND p.provolatile = 's' AND p.proacl IS NOT NULL
                 AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
                                 WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
-                AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.(value|change)\M', 'g')) = 1
-                AND (SELECT count(*) FROM regexp_matches(p.prosrc, '\mkey = ''citation\.style''', 'g')) = 1)
+                AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.(value|change)\M', 'g')) = 2
+                AND (SELECT count(*) FROM regexp_matches(p.prosrc, '\mkey = ''citation\.style''', 'g')) = 2)
        AND (coalesce(p.prosrc, '') ~* 'settings\.(value|change)\M'
             OR EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid
                          AND d.refobjid IN ('settings.value'::regclass, 'settings.change'::regclass))) $$,

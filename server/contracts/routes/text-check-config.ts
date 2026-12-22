@@ -8,7 +8,8 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 // server, so the test in server/http/text-check-config keeps them equal to
 // server/domain/settings/text-check-rules.ts. No work content is in the answer.
 // SRV-V20-STIL-STUDENT (Val 20): citationStyle is the citation style of the same
-// institution (the catalogue key citation.style, fpzg when none is set), so a
+// institution (the catalogue key citation.style, fpzg when none is set; a
+// submitted work keeps the style it was submitted under, ARH-E5), so a
 // student can format the bibliography without reading the institution level. It is
 // optional in the schema only because a new required field would break clients
 // (server/contracts/breaking.ts); the server always sends it.
@@ -40,7 +41,7 @@ export const studentTextCheckConfigGet = defineRoute({
             CITATION_STYLES.map((style) => Type.Literal(style)),
             {
               description:
-                "The citation style of the caller's institution (catalogue key citation.style); fpzg when the institution has set none. Always sent.",
+                "The citation style of the caller's work on the assignment: the one its live submission was submitted under, otherwise the current one of the institution (catalogue key citation.style); fpzg when the institution has set none. Always sent.",
             },
           ),
         ),
