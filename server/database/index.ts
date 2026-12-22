@@ -2182,6 +2182,14 @@ export {
   type AccessListResult,
   type AccessListRow,
 } from "./access-list/index.ts";
+// ADM-KOR-1-SRV: a page of the users of the institution, for server/http/institution-users.
+export {
+  createInstitutionUsersReader,
+  type InstitutionUserRow,
+  type InstitutionUsersQuery,
+  type InstitutionUsersReader,
+  type InstitutionUsersResult,
+} from "./institution-users/index.ts";
 // SRV-V15-HTTP: the pure, stateless analysis of val 15, for the HTTP adapter (http may not import domain).
 export {
   ANALYSIS_IDS as ANALYSIS_DOMAIN_IDS,
