@@ -2,7 +2,13 @@ import { createHash } from "node:crypto";
 import { open, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 
-import { parseDeclarationFormFile, type FormReader } from "../../database/index.ts";
+import {
+  createActorReader,
+  parseDeclarationFormFile,
+  type DeclarationFormPublished,
+  type FormReader,
+  type WithActor,
+} from "../../database/index.ts";
 
 /**
  * Where the versioned forms live, relative to the working directory: the
@@ -56,5 +62,21 @@ export function createFormReader(root: string): FormReader {
     } finally {
       await handle.close();
     }
+  };
+}
+
+/**
+ * AI-IZJAVA-UVIJEK-SRV: whether the caller's institution publishes a
+ * declaration form. No institution is false; a form file that cannot be read
+ * throws, so whoever asks fails closed.
+ */
+export function createFormPublished(
+  withActor: WithActor,
+  readForm: FormReader,
+): DeclarationFormPublished {
+  const reader = createActorReader(withActor);
+  return async (token) => {
+    const slug = (await reader.currentActorWithInstitution(token)).institutionSlug;
+    return slug !== null && (await readForm(slug)) !== null;
   };
 }

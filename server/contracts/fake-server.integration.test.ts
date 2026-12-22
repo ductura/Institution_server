@@ -312,6 +312,7 @@ describe("fake server over HTTP", () => {
     // SRV-PLAN-DORADE: work.marked-revision-plans.post and work.revision-plan-review.post five each.
     // SRV-PREDANO-6: teacher.work-conclusion-draft.put and teacher.work-conclusion-packages.post five each.
     // NF-A-OBAVIJEST-SRV: notifications.institution-announcements.post five.
+    // PRAVO-IZVOZ-USTANOVA: ops.institution-exits.post and ops.institution-exit-runs.post five each.
     // teacher.studio.put and work.studio-exchange.post add five framing vectors each.
     // work.submission-acceptance.put adds five framing vectors.
     // SRV-PREDANO-7: teacher.version-reading-progress.put five.
@@ -355,7 +356,7 @@ describe("fake server over HTTP", () => {
     // ARH-C1: teacher.work-rubric-mark-for-submission.put five.
     // AI-RAZINE-FAKULTET-RUTE-SRV: institution.ai-levels.post, institution.ai-level.put and
     // institution.ai-level-retire.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(2035);
+    expect(VECTORS.length - overHttp.length).toBe(2045);
     expect(
       VECTORS.filter(
         (v) =>

@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11339);
+SELECT plan(11377);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -50,6 +50,8 @@ SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_ev
                ('declaration.question_answer', 'question_answer_owner'),
                -- F4-PRE-R02-SRV2: the student's explanation of a mismatch with the record.
                ('declaration.mismatch_explanation', 'mismatch_explanation_owner'),
+               -- AI-IZJAVA-UVIJEK-SRV: the student's reflection on the use of AI.
+               ('declaration.reflection', 'reflection_owner'),
                -- F4-PRE-R02-SRV2: the switch of the mandatory conversations, owner's SQL only.
                ('declaration.mandatory_attachment_setting', 'mandatory_attachment_setting_owner')) t(relation, policy)
   LEFT JOIN pg_class c ON c.oid = to_regclass(t.relation);
@@ -62,7 +64,10 @@ SELECT ok(p.prosecdef AND 'search_path=""' = ANY(p.proconfig)
                ('declaration.upload_attachment(uuid,text,bytea)'),
                ('declaration.save_statement_answer(uuid,jsonb,text,jsonb)'),
                ('declaration.list_conversations(uuid)'),
-               ('declaration.save_statement_explained(uuid,jsonb,text,jsonb,text)')) f(signature)
+               ('declaration.save_statement_explained(uuid,jsonb,text,jsonb,text)'),
+               -- AI-IZJAVA-UVIJEK-SRV: the save with the reflection and the gate with the form.
+               ('declaration.save_statement_reflected(uuid,jsonb,text,jsonb,text,text)'),
+               ('declaration.submission_gate_for_form(text,bigint,boolean)')) f(signature)
   LEFT JOIN pg_proc p ON p.oid = to_regprocedure(f.signature);
 SELECT ok(NOT p.prosecdef AND 'search_path=""' = ANY(p.proconfig)
     AND NOT has_function_privilege('ductus_app', p.oid, 'EXECUTE')
@@ -137,7 +142,7 @@ SELECT bag_eq(
   $$ SELECT c.relname::text FROM pg_class c
      WHERE c.relnamespace = 'declaration'::regnamespace AND c.relkind IN ('r', 'p', 'v', 'm', 'f') $$,
   ARRAY['statement', 'external_attachment', 'conversation_attachment', 'question_answer',
-        'mismatch_explanation', 'mandatory_attachment_setting'],
+        'mismatch_explanation', 'mandatory_attachment_setting', 'reflection'],
   'the declaration schema holds exactly its three tables'
 );
 SELECT bag_eq(
@@ -162,6 +167,10 @@ SELECT bag_eq(
         'declaration.recorded_transfers(uuid,uuid,text,bigint)',
         'declaration.save_statement_explained(uuid,jsonb,text,jsonb,text)',
         'declaration.delete_draft_explanation()',
+        -- AI-IZJAVA-UVIJEK-SRV (413).
+        'declaration.save_statement_reflected(uuid,jsonb,text,jsonb,text,text)',
+        'declaration.submission_gate_for_form(text,bigint,boolean)',
+        'declaration.delete_draft_reflection()', 'declaration.bound_reflection_of(uuid,uuid,uuid)',
         -- SRV-IZJAVA-AI-UNBOUND: the bound transfer records for the teacher's read (291).
         'declaration.bound_ai_transfer_ids(uuid,uuid,text,bigint)'],
   'the declaration schema holds exactly these functions'
@@ -179,6 +188,9 @@ SELECT bag_eq(
         'ductus_app declaration.save_statement_answer(uuid,jsonb,text,jsonb)',
         'ductus_app declaration.list_conversations(uuid)',
         'ductus_app declaration.save_statement_explained(uuid,jsonb,text,jsonb,text)',
+        'ductus_app declaration.save_statement_reflected(uuid,jsonb,text,jsonb,text,text)',
+        'ductus_app declaration.submission_gate_for_form(text,bigint,boolean)',
+        'ductus_identity declaration.bound_reflection_of(uuid,uuid,uuid)',
         'ductus_identity declaration.bound_declaration_of(uuid,uuid,uuid)',
         'ductus_identity declaration.bound_answer_of(uuid,uuid,uuid)',
         'ductus_identity declaration.bound_ai_transfer_ids(uuid,uuid,text,bigint)'],
@@ -211,7 +223,10 @@ SELECT bag_eq(
         'declaration.question_answer question_answer_no_truncate',
         'declaration.statement statement_draft_explanation',
         'declaration.mismatch_explanation mismatch_explanation_immutable',
-        'declaration.mismatch_explanation mismatch_explanation_no_truncate'],
+        'declaration.mismatch_explanation mismatch_explanation_no_truncate',
+        'declaration.statement statement_draft_reflection',
+        'declaration.reflection reflection_immutable',
+        'declaration.reflection reflection_no_truncate'],
   'the declaration tables carry exactly their immutability and payload triggers'
 );
 SELECT ok(NOT has_schema_privilege('ductus_worker', 'declaration', 'USAGE')
@@ -1342,7 +1357,9 @@ SELECT bag_eq(
     'list_institution_announcement_notifications(p_before uuid) definer app',
     -- POST-SRV-SAZETAK: the digest of a person's notifications (404-notification-digest.sql).
     'notification_kind_group(p_kind text)',
-    'list_notification_digests(p_before uuid, p_frequency text, p_hour integer, p_time_zone text, p_week_start text) definer app'
+    'list_notification_digests(p_before uuid, p_frequency text, p_hour integer, p_time_zone text, p_week_start text) definer app',
+    -- NTE-PLO-1-SRV: the pending deadline requests of the caller as a teacher (428-teacher-pending-summary.sql).
+    'teacher_pending_deadline_requests() definer app'
   ],
   'functions: exact signatures, which are SECURITY DEFINER and which ductus_app may call'
 );
@@ -2269,6 +2286,41 @@ SELECT is(pg_temp.ask(a.actor, 'SELECT count(*)::text FROM app.my_app_admin()'),
   CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
   format('APP-ADMIN-PRIJAVA: app.my_app_admin, %s', a.actor))
 FROM (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
+-- PRAVO-IZVOZ-USTANOVA (M10.6-P02): the exit of an institution. Only the web
+-- role executes the five operator RPCs and the constant source list; the
+-- query and the evidence side of the reader stay with the two owners. No
+-- account of this file is an operator, so every account with a session gets
+-- ZD403 (the administrators too), without a session ZD401. The operator, the
+-- reader and the table are in 345-institution-exit.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute ' || f
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin
+             AND rolname NOT IN ('ductus_app', 'ductus_identity', 'ductus_evidence')
+           UNION ALL SELECT 'public') AS r
+     CROSS JOIN unnest(ARRAY['app.operator_institution_exit_request(uuid,text,text)',
+       'app.operator_institution_exits(integer)', 'app.operator_institution_exit_start(uuid)',
+       'app.operator_institution_exit_finish(uuid,timestamptz,text,text)',
+       'app.operator_institution_exit_rows(uuid,text,jsonb,integer)', 'app.institution_exit_sources()',
+       'app.institution_exit_query(uuid,regclass,text[],jsonb,integer)',
+       'app.institution_exit_evidence_rows(uuid,text,jsonb,integer)',
+       'identity.institution_exit_guard()', 'identity.institution_exit_refuse(uuid)']) f
+     WHERE has_function_privilege(r.rolname, f, 'EXECUTE')
+       AND NOT (r.rolname = 'ductus_app' AND (f LIKE 'app.operator\_%' OR f = 'app.institution_exit_sources()')) $$,
+  'PRAVO-IZVOZ-USTANOVA: only ductus_app executes the five RPCs and the source list, the reader''s helpers are private to their owners'
+);
+SELECT is(pg_temp.ask(a.actor, q.sql), CASE WHEN a.actor IN ('closed', 'anon') THEN 'ZD401: not authenticated' ELSE 'ZD403: forbidden' END,
+  format('PRAVO-IZVOZ-USTANOVA: %s, %s', q.fn, a.actor))
+FROM (VALUES
+  ('app.operator_institution_exit_request', $$ SELECT count(*)::text FROM app.operator_institution_exit_request({fak_a}, 'KLASA 1', 'Primatelj') $$),
+  ('app.operator_institution_exits', $$ SELECT count(*)::text FROM app.operator_institution_exits(10) $$),
+  ('app.operator_institution_exit_start', $$ SELECT count(*)::text FROM app.operator_institution_exit_start({nobody}) $$),
+  ('app.operator_institution_exit_finish', $$ SELECT count(*)::text FROM app.operator_institution_exit_finish({nobody}, now(), NULL, 'read_failed') $$),
+  ('app.operator_institution_exit_rows', $$ SELECT count(*)::text FROM app.operator_institution_exit_rows({nobody}, 'institution.course', NULL, 10) $$)
+) AS q (fn, sql)
+CROSS JOIN (VALUES ('iva'), ('vesna'), ('tomo'), ('closed'), ('anon')) AS a (actor);
+SELECT is(pg_temp.ask('tomo', $$ SELECT (count(*) > 0 AND bool_and(source LIKE '%.%'))::text FROM app.institution_exit_sources() $$),
+  'true', 'PRAVO-IZVOZ-USTANOVA: the source list is a constant of table names, the same for anyone, with no row of any institution');
 -- NF-O-ALARMI-SRV: the operator's board of alarms and incidents. Only the web
 -- role executes the seven RPCs, the helpers are the owner's alone. No account
 -- of this file is an operator, so every account with a session gets ZD403 from
@@ -4512,6 +4564,14 @@ FROM (VALUES
   ('vesna', 'none'), ('marko', 'ZD403'), ('iva', 'ZD403'), ('ana', 'ZD403'), ('dora', 'ZD403'),
   ('tomo', 'ZD403'), ('petra', 'ZD403'), ('anon', 'ZD401')
 ) AS c (actor, result);
+-- AI-IZJAVA-UVIJEK-SRV: the reflection has the readers of the answer.
+SELECT is(
+  substr(pg_temp.ask(c.actor, 'SELECT coalesce(app.teacher_declaration_reflection({z1}, {ana}), ''none'')'), 1, 5),
+  c.result, format('AI-IZJAVA-UVIJEK-SRV: %s reads the reflection of Ana in Z1: %s', c.actor, c.result))
+FROM (VALUES
+  ('vesna', 'none'), ('marko', 'ZD403'), ('iva', 'ZD403'), ('ana', 'ZD403'), ('dora', 'ZD403'),
+  ('tomo', 'ZD403'), ('petra', 'ZD403'), ('anon', 'ZD401')
+) AS c (actor, result);
 
 SELECT is(pg_temp.ask(c.actor, 'SELECT count(*) FROM institution.student_deadline_history({z1})'), c.result,
   format('SRV-1509: %s reads only the own history of Z1: %s', c.actor, c.result))
@@ -5851,6 +5911,11 @@ INSERT INTO rpc_elsewhere VALUES
   -- APP-ADMIN-PRIJAVA: the application administrator and its answer are in
   -- 350-app-admin-login.sql; the refusals of every other account are above.
   ('app.my_app_admin()'),
+  -- PRAVO-IZVOZ-USTANOVA: the operator, the reader and every state of an exit are in
+  -- 345-institution-exit.sql; the refusals of every other account are above.
+  ('app.operator_institution_exit_request(uuid,text,text)'), ('app.operator_institution_exits(integer)'),
+  ('app.operator_institution_exit_start(uuid)'), ('app.operator_institution_exit_finish(uuid,timestamp with time zone,text,text)'),
+  ('app.operator_institution_exit_rows(uuid,text,jsonb,integer)'),
   -- NF-O-ALARMI-SRV: the operator, the journal and the notices of either institution are in
   -- 336-ops-alarm-board.sql; the refusals of every other account are above.
   ('app.operator_ops_alarms(integer)'), ('app.operator_ops_alarm_acknowledge(uuid)'),
@@ -5991,6 +6056,11 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.student_proof_requests(uuid)'), ('app.student_questionnaire(uuid)'), ('app.student_withdrawal_terms(uuid)'),
   ('app.student_workspace()'), ('app.submit_questionnaire_response(uuid,jsonb)'),
   ('app.submit_work_milestone(text,uuid)'), ('app.teacher_assignment_names(uuid)'),
+  -- AI-IZJAVA-UVIJEK-SRV: every actor and case is in 413-declaration-always-reflection.sql;
+  -- the submission of a team's document in 355-team-submission.sql.
+  ('app.require_declaration_for_form(uuid)'),
+  ('declaration.save_statement_reflected(uuid,jsonb,text,jsonb,text,text)'),
+  ('declaration.submission_gate_for_form(text,bigint,boolean)'),
   ('app.teacher_create_team(uuid)'), ('app.teacher_declaration(uuid,uuid)'),
   ('app.teacher_declaration_conversation(uuid,uuid,uuid)'), ('app.teacher_literature_seen_put(text)'),
   ('app.teacher_proof_request_close(text,uuid)'),
@@ -6349,7 +6419,9 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.read_assignment_title_page(uuid)'),
   -- ANON-OCJENJIVANJE-SRV: every role, relation, state, input and institution cell is in 420-anonymous-grading.sql.
   ('collaboration.anonymous_grading_state(uuid)'), ('collaboration.set_anonymous_grading(uuid,boolean)'),
-  ('collaboration.reveal_anonymous_grading(uuid)'), ('collaboration.anonymous_grading_hides(uuid)');
+  ('collaboration.reveal_anonymous_grading(uuid)'), ('collaboration.anonymous_grading_hides(uuid)'),
+  -- NTE-PLO-1-SRV: the teacher, another teacher, another institution, the students, an unconfirmed teacher and no session in 428-teacher-pending-summary.sql.
+  ('app.teacher_pending_works()'), ('institution.teacher_pending_deadline_requests()'), ('app.teacher_pending_questions()');
 -- What the application may execute and this file has not called; public is
 -- pgTAP's schema and holds no function of the migrations.
 CREATE TEMP VIEW rpc_without_row AS
