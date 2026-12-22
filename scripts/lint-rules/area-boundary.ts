@@ -52,6 +52,8 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   institution: ["settings", "log", "metrics", "domain", "database"],
   support: ["settings", "log", "metrics", "domain", "database"],
   "source-lookup": [],
+  // DIKTAT-GOVOR-SRV: speech to text in our own network; fetch is injected by http.
+  dictation: ["contracts"],
   // A1-AUTOTIPKAC-ZASTAVICA (C14): pure rule and setting file; only http calls it.
   "review-flags": [],
   // Tests read works with the real text-analysis tools; the code takes the tools as a parameter.
@@ -74,6 +76,7 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
       "institution",
       "support",
       "source-lookup",
+      "dictation",
       "review-flags",
       "public-verification",
       "database",

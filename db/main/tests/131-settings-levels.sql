@@ -104,13 +104,15 @@ SELECT bag_eq(
         'ductus_app_local settings.read_institution_values()',
         -- MAIN-FIX-ISTEK: the idle limit of the caller's session, one integer.
         'ductus_app settings.session_idle_minutes()',
-        'ductus_app_local settings.session_idle_minutes()'],
+        'ductus_app_local settings.session_idle_minutes()',
+        'ductus_app settings.rate_limits()',
+        'ductus_app_local settings.rate_limits()'],
   'only the web process calls the settings write and read functions');
 SELECT is(
   (SELECT string_agg(p.proname || CASE WHEN p.prosecdef THEN ' definer' ELSE '' END, ', ' ORDER BY p.proname)
    FROM pg_proc p WHERE p.pronamespace = 'settings'::regnamespace),
-  'bound_within, fits, is_bound, read_institution_values definer, read_values definer, refuse_change_rewrite, session_idle_minutes definer, set_value definer',
-  'the writer and three readers are the SECURITY DEFINER functions of the settings schema');
+  'bound_within, fits, is_bound, rate_limits definer, read_institution_values definer, read_values definer, refuse_change_rewrite, session_idle_minutes definer, set_value definer',
+  'the writer and four readers are the SECURITY DEFINER functions of the settings schema');
 SELECT is_empty(
   $$ SELECT p.oid::regprocedure::text FROM pg_proc p
      WHERE p.prosecdef AND p.pronamespace <> pg_my_temp_schema()
@@ -118,6 +120,7 @@ SELECT is_empty(
        AND p.oid <> 'settings.read_values(text,uuid)'::regprocedure
        AND p.oid <> 'settings.read_institution_values()'::regprocedure
        AND p.oid <> 'settings.session_idle_minutes()'::regprocedure
+       AND p.oid <> 'settings.rate_limits()'::regprocedure
        -- POST-SRV-MOJI-PODACI: the private package of a person's own data reads (STABLE, so
        -- it cannot write) the person's own rows; no role but its owner may execute it, and
        -- app.consume_my_data_export takes the person from the export row.

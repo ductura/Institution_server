@@ -46,6 +46,14 @@ const PACKAGE = {
       body: "Izmišljena poruka.",
     },
   ],
+  studioNotebooks: [
+    {
+      documentId: "doc-a",
+      assignmentId: "33333333-3333-4333-8333-333333333333",
+      revision: 2,
+      state: '{"dnevnik":["Suziti temu"]}',
+    },
+  ],
 };
 
 function fake(answer: (sql: string, token: string | null | undefined) => unknown) {
@@ -124,6 +132,7 @@ describe("consume", () => {
       changedAt: "2026-12-02T10:00:00.000Z",
     });
     expect(result.value.contents.messages[0]!.body).toBe("Izmišljena poruka.");
+    expect(result.value.contents.studioNotebooks).toEqual(PACKAGE.studioNotebooks);
   });
 
   it("a used, expired or unknown link is gone; a short hash never reaches the database", async () => {
@@ -174,6 +183,27 @@ describe("myDataContentsOf", () => {
       { ...PACKAGE, settingsHistory: [{ ...PACKAGE.settingsHistory[0], byBound: "bound" }] },
     ],
     ["a role that is not text", { ...PACKAGE, profile: { ...PACKAGE.profile, roles: [1] } }],
+    ["no Studio notebooks", { ...PACKAGE, studioNotebooks: undefined }],
+    [
+      "a notebook revision of zero",
+      { ...PACKAGE, studioNotebooks: [{ ...PACKAGE.studioNotebooks[0], revision: 0 }] },
+    ],
+    [
+      "a notebook revision as text",
+      { ...PACKAGE, studioNotebooks: [{ ...PACKAGE.studioNotebooks[0], revision: "2" }] },
+    ],
+    [
+      "a notebook assignment that is not a UUID",
+      { ...PACKAGE, studioNotebooks: [{ ...PACKAGE.studioNotebooks[0], assignmentId: "z1" }] },
+    ],
+    [
+      "a notebook state that is not text",
+      { ...PACKAGE, studioNotebooks: [{ ...PACKAGE.studioNotebooks[0], state: {} }] },
+    ],
+    [
+      "an empty notebook work",
+      { ...PACKAGE, studioNotebooks: [{ ...PACKAGE.studioNotebooks[0], documentId: "" }] },
+    ],
   ])("refuses %s", (_name, value) => {
     expect(() => myDataContentsOf(value)).toThrow();
   });

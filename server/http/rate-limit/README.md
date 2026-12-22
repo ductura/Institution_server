@@ -4,6 +4,25 @@ Server ograničava broj zahtjeva po IP adresi prije usmjeravanja. Za rute koje t
 
 Postavi varijable okruženja `DUCTURA_RATE_LIMIT_<KLASA>_PER_IP` i `DUCTURA_RATE_LIMIT_<KLASA>_PER_ACCOUNT`. Vrijednosti su cijeli brojevi od 1 do 100000. Server odbija pokretanje ako je zadana nevaljana vrijednost.
 
+## Granice iz postavki (ARH-S5g)
+
+Administrator aplikacije sprema granice na razini „Mreža i sigurnost” (`network_security`), ključevima `network.rate_limit_<klasa>_per_ip` i `network.rate_limit_<klasa>_per_account`. `createLiveRateLimits` (`live-limits.ts`) za svaku granicu bira:
+
+1. kad je varijabla okruženja postavljena, manju od varijable i postavke: varijabla je gornja granica koju konzola može suziti, ali ne i proširiti;
+2. bez varijable postavku;
+3. bez postavke varijablu, a bez nje zadanu vrijednost iz tablice niže.
+
+- Limiter čita granice iz memorije, nikad iz baze. Postavke se čitaju pri pokretanju i zatim svakih 30 s (`RATE_LIMIT_REFRESH_MS`), pa promjena vrijedi najkasnije nakon tog razmaka i trajanja jednog čitanja. Do prvog uspješnog čitanja vrijede varijabla i zadana vrijednost.
+- Kad čitanje ne uspije, ostaju zadnje poznate granice. Drugi neuspjeh zaredom piše `rate_limit.settings_unavailable`, a prvo uspješno čitanje nakon njega `rate_limit.settings_restored`. Razlog se ne zapisuje.
+- Najniža vrijednost iz postavke je četvrtina zadane granice tog ključa, a najmanje 10 (`minSettingOf` u `server/traffic`; isti je `min` u katalogu postavki): prijava 10, upis 75 i 10, spremanje 300 i 30, ostalo 750 i 75. Varijabla okruženja smije biti od 1.
+- Vrijednost ispod te granice, iznad 100000 ili koja nije cijeli broj zanemaruje se kao da postavke nema; `rate_limit.setting_ignored` nosi samo ime ključa.
+- `DUCTURA_RATE_LIMIT_SETTINGS=off` isključuje čitanje postavki: vrijede samo varijable i zadane vrijednosti (postupak: [docs/OPERATIONS.md](../../../docs/OPERATIONS.md) §2). Druga postavljena vrijednost zaustavlja pokretanje.
+- `GET /api/v1/health` broji se zasebno i samo granicom `DEFAULT` iz okoline, pa provjera zdravlja ne ovisi o postavkama.
+- Svaki proces ima svoje čitanje i svoje kvote. Kod više instanci promjena stiže do svake u njezinu razmaku, a ukupna je granica zbroj granica po instanci.
+- Politika izlaza ustanove (niže) ne ovisi o ovim postavkama; mijenja se samo bazni prag koji vrijedi izvan njezinih raspona i ondje gdje politika sama upućuje na bazni prag.
+
+## Zadane granice
+
 | Klasa     | Zadano po IP-u | Zadano po računu i operaciji |
 | --------- | -------------: | ---------------------------: |
 | `LOGIN`   |             30 |                            — |

@@ -22,23 +22,24 @@ Cilj je da student ima svoju privatnu bilježnicu Studija po radu, na poslužite
 
 ## Rute
 
-| Ruta                 | Put                                     | Pristup                                                |
-| -------------------- | --------------------------------------- | ------------------------------------------------------ |
-| `student.studio.get` | `GET /api/v1/works/{documentId}/studio` | student kojem je rad njegov (`actor_role` = `student`) |
-| `student.studio.put` | `PUT /api/v1/works/{documentId}/studio` | isto, uz zaštitu promjene (`MUTATION_GUARD`)           |
+| Ruta                 | Put                                     | Pristup                                                                                  |
+| -------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `student.studio.get` | `GET /api/v1/works/{documentId}/studio` | student kojem je rad njegov (`access`: `student_owner`; u bazi `actor_role` = `student`) |
+| `student.studio.put` | `PUT /api/v1/works/{documentId}/studio` | isto, uz zaštitu promjene (`MUTATION_GUARD`)                                             |
 
 Oblik je bajt po bajt kao `teacher.studio.*` (`server/contracts/routes/teacher-studio.ts`):
 
 - Odgovor: `{revision, state, scope}`. `state` je JSON objekt zapisan kao niz, najviše 256 KiB u UTF-8 (`STUDIO_STATE_BYTES`). `scope` je `^[0-9a-f]{64}$`: opseg računa, kao kod nastavnika.
 - Prvo čitanje daje `revision` 0 i `"{}"`.
 - `PUT` šalje `{revision, state, scope}`: zadnju pročitanu reviziju i opseg. Zastarjela revizija ili promijenjen račun daju 409. Tijelo je najviše `2 × 256 KiB + 1024` bajtova.
-- Greške: 401; 404 za tuđ, nepoznat i neispravan rad, uvijek isti; 409; 415; 400; 422; 503; uz `MUTATION_GUARD` za `PUT`.
+- Greške za `GET`: 401; 404 za tuđ, nepoznat i neispravan rad, uvijek isti; 503 (kao `teacher.studio.get`).
+- Greške za `PUT`: iste, uz 409, 415, 400, 422 i `MUTATION_GUARD`.
 
-**Granice stanja (422).** Uz granice nastavničke bilježnice (JSON objekt, 256 KiB) poslužitelj odbija i stanje koje sadrži `data:` URL s base64 sadržajem (zvuk, slika, PDF). Provjera je podniz `;base64,` iza `data:` bilo gdje u nizu. Klijent je već uklanja za `creative.voice` (`core.js`), pa ova provjera samo osigurava da se medij ne spremi tim putem.
+**Granice stanja (422).** Uz granice nastavničke bilježnice (JSON objekt, 256 KiB) poslužitelj odbija i stanje koje sadrži `data:` URL s base64 sadržajem (zvuk, slika, PDF). Provjera je podniz `;base64,` iza `data:` bilo gdje u stanju, nad vrijednostima nakon dekodiranja JSON escapea i bez obzira na velika i mala slova, pa je `data\u003aaudio/webm\u003bbase64,…` također 422. Klijent je već uklanja za `creative.voice` (`core.js`), pa ova provjera samo osigurava da se medij ne spremi tim putem.
 
 ## Baza (implementacijski PR)
 
-- `collaboration.student_studio (institution_id, document_id, assignment_id, owner_id, revision, state)`, s ključem `(document_id, institution_id, owner_id)`. Isti CHECK-ovi kao `teacher_studio`: revizija, `octet_length(state) <= 262144` i `state IS JSON OBJECT`. Dodaje se CHECK bez `data:…;base64,`.
+- `collaboration.student_studio (institution_id, document_id, assignment_id, owner_id, revision, state)`, s ključem `(document_id, institution_id, owner_id)`. `owner_id` je osoba koja radi (`actor.user_id` iz sesije), ne vlasnik rada (`scope.principal_id`): tako svaki član tima ima svoju bilježnicu (S-1), a čišćenje briše sve bilježnice rada po `document_id`. Isti CHECK-ovi kao `teacher_studio`: revizija, `octet_length(state) <= 262144` i `state IS JSON OBJECT`. Dodaje se CHECK bez `data:…;base64,`.
 - Forsirani RLS, samo vlasnikova politika (`ductus_identity`), bez izravnog pristupa za `ductus_app`. Redci idu u pgTAP matricu (002, 030).
 - `collaboration.get_student_studio(text)` i `collaboration.save_student_studio(text, bigint, text)`: `SECURITY DEFINER`, `search_path = ''`, EXECUTE samo za `ductus_app`. Ustanova, rad i vlasnik dolaze iz `document_scope` i sesije (`require_actor`), nikad iz zahtjeva. Usporedba revizije i zapis su atomarni, kao u `save_teacher_studio`.
 - Čuvanje prati rad: `collaboration.delete_student_studio(text, uuid)` za `ductus_retention`. Proširenje `collaboration.purge_orphan_work_data()` treba i ovu tablicu, sa zaštitom za pravni zastoj (legal hold).
@@ -47,17 +48,17 @@ Oblik je bajt po bajt kao `teacher.studio.*` (`server/contracts/routes/teacher-s
 
 ## Testovi koje implementacija mora imati (prije koda)
 
-| Oznaka | Test                                                                                                                                                                                    |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1     | Prvo čitanje: `revision` 0 i `"{}"`; `PUT` s revizijom 0 daje 1; drugi `PUT` s 0 je 409; s 1 daje 2.                                                                                    |
-| T2     | Matrica pristupa: student vlasnik čita i piše. Nastavnik rada, mentor, kolega iz kolegija, administrator ustanove i student druge ustanove dobivaju 404, isti odgovor kao nepoznat rad. |
-| T3     | Nastavnička i studentska bilježnica istog rada ne vide jedna drugu (`teacher.studio.get` ne vraća studentovu i obrnuto).                                                                |
-| T4     | Granice: 256 KiB prolazi, jedan bajt više je 422; niz koji nije JSON objekt je 422; `data:audio/webm;base64,…` bilo gdje u stanju je 422 i ništa se ne zapisuje.                        |
-| T5     | Promijenjen račun (`scope`) je 409.                                                                                                                                                     |
-| T6     | Predaja, evidencija, izvoz rada i sastav podrijetla bajt su isti sa spremljenom bilježnicom i bez nje.                                                                                  |
-| T7     | Brisanje rada i čišćenje siročadi brišu bilježnicu; pravni zastoj je čuva.                                                                                                              |
-| T8     | Izvoz vlastitih podataka sadrži bilježnicu studenta i ničiju drugu.                                                                                                                     |
-| T9     | Vektori ugovora za obje rute sa svim kodovima grešaka; scenarij dev-servera.                                                                                                            |
+| Oznaka | Test                                                                                                                                                                                          |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1     | Prvo čitanje: `revision` 0 i `"{}"`; `PUT` s revizijom 0 daje 1; drugi `PUT` s 0 je 409; s 1 daje 2.                                                                                          |
+| T2     | Matrica pristupa: student vlasnik čita i piše. Nastavnik rada, mentor, kolega iz kolegija, administrator ustanove i student druge ustanove dobivaju 404, isti odgovor kao nepoznat rad.       |
+| T3     | Nastavnička i studentska bilježnica istog rada ne vide jedna drugu (`teacher.studio.get` ne vraća studentovu i obrnuto).                                                                      |
+| T4     | Granice: 256 KiB prolazi, jedan bajt više je 422; niz koji nije JSON objekt je 422; `data:audio/webm;base64,…` bilo gdje u stanju, i u obliku s JSON escapeom, je 422 i ništa se ne zapisuje. |
+| T5     | Promijenjen račun (`scope`) je 409.                                                                                                                                                           |
+| T6     | Predaja, evidencija, izvoz rada i sastav podrijetla bajt su isti sa spremljenom bilježnicom i bez nje.                                                                                        |
+| T7     | Brisanje rada i čišćenje siročadi brišu bilježnicu; pravni zastoj je čuva.                                                                                                                    |
+| T8     | Izvoz vlastitih podataka sadrži bilježnicu studenta i ničiju drugu.                                                                                                                           |
+| T9     | Vektori ugovora za obje rute sa svim kodovima grešaka; scenarij dev-servera.                                                                                                                  |
 
 ## Pitanja za vlasnika i preporuke
 
