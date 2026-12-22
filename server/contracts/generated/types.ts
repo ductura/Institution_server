@@ -1699,7 +1699,7 @@ export type Operations = {
     params: undefined;
     query: undefined;
     body: { "audience": "teachers"; "title": string; "body": string; "requestKey"?: string } | { "audience": "students"; "title": string; "body": string; "requestKey"?: string } | { "audience": "study_year"; "studyYear": number; "title": string; "body": string; "requestKey"?: string } | { "audience": "course"; "courseId": string; "title": string; "body": string; "requestKey"?: string };
-    success: { status: 200; body: { "announcementId": string; "recipientCount": number; "emailSentCount": number; "createdAt": string }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "announcementId": string; "recipientCount": number; "emailSentCount": number; "emailCountUnknown"?: true; "createdAt": string }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "forbidden" | "not_found" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "unavailable";
   };
   "notifications.list.get": {

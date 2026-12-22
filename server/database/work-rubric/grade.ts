@@ -255,9 +255,9 @@ export function createWorkGrade(withActor: WithActor) {
         return Promise.resolve({ kind: "invalid" });
       }
       return run(token, async (tx) => {
-        // "Shown none" (null) goes without the key: there an absent submission is not compared,
-        // and a request that expects none is always refused, so there is nothing to repeat.
         const { rows } =
+          // A key without a submission compares none, so a teacher shown none (null) is compared
+          // first, without the key: that answer is always a conflict and leaves the key free.
           input.requestKey !== undefined && input.expectedSubmissionId !== null
             ? await tx.query<Row>(
                 "SELECT collaboration.put_work_grade_with_key($1, $2::uuid, $3::uuid, $4, $5, $6, $7, $8::numeric, $9::numeric) AS created",

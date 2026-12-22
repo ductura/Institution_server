@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.433.0",
+    "version": "1.436.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -116808,6 +116808,11 @@
                       "minimum": 0,
                       "maximum": 2147483647,
                       "type": "integer"
+                    },
+                    "emailCountUnknown": {
+                      "description": "Only in the answer to a repeated request (requestKey): how many e-mails the first request sent is not known (it is still sending, or stopped before recording it), so emailSentCount is 0 without meaning that none were sent. Nothing is sent again.",
+                      "const": true,
+                      "type": "boolean"
                     },
                     "createdAt": {
                       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",

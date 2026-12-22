@@ -140,10 +140,43 @@ describe("postInstitutionAnnouncement with a request key (ARH-S9b)", () => {
     const replay = [{ ...good, recipientIds: [] }];
     expect(
       await over(posted(replay)).postInstitutionAnnouncement("t", { ...DRAFT, requestKey: KEY }),
-    ).toMatchObject({ status: "sent", recipientCount: 2, recipientIds: [] });
+    ).toMatchObject({
+      status: "sent",
+      recipientCount: 2,
+      recipientIds: [],
+      repeated: { emailSentCount: null },
+    });
     await expect(over(posted(replay)).postInstitutionAnnouncement("t", DRAFT)).rejects.toThrow(
       "unexpected institution announcement result",
     );
+  });
+
+  it("a repeat has the number the first call recorded; a new announcement has none", async () => {
+    const ask = (row: object) =>
+      over(posted([{ ...good, ...row }])).postInstitutionAnnouncement("t", {
+        ...DRAFT,
+        requestKey: KEY,
+      });
+    expect(await ask({ recipientIds: [], emailSentCount: 1 })).toMatchObject({
+      repeated: { emailSentCount: 1 },
+    });
+    expect(await ask({ emailSentCount: null })).not.toHaveProperty("repeated");
+    for (const row of [
+      { recipientIds: [], emailSentCount: 3 },
+      { recipientIds: [], emailSentCount: -1 },
+      { recipientIds: [], emailSentCount: "1" },
+      { emailSentCount: 1 },
+    ])
+      await expect(ask(row)).rejects.toThrow("unexpected institution announcement result");
+  });
+
+  it("records the number sent under the key", async () => {
+    const query = posted([]);
+    await over(query).recordInstitutionAnnouncementEmails("t", KEY, 1);
+    expect(query.mock.calls[0]).toEqual([
+      "SELECT institution.record_institution_announcement_emails($1::uuid, $2)",
+      [KEY, 1],
+    ]);
   });
 
   it("a key still allows no part of the accounts", async () => {

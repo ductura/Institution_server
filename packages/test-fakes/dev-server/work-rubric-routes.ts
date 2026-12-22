@@ -676,10 +676,9 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     }
     const sent = body.points === undefined ? null : checkedPoints(body.points);
     if (sent === undefined) return { error: "invalid_input" };
-    if (body.expectedNoSubmission === true && body.expectedSubmissionId !== undefined) {
-      return { error: "invalid_input" };
+    if (body.expectedNoSubmission === true) {
+      return { error: body.expectedSubmissionId === undefined ? "conflict" : "invalid_input" };
     }
-    if (body.expectedNoSubmission === true) return { error: "conflict" };
     const key = requestKeyOf(state, account.id, "teacher.work-grade.put", body.requestKey, [
       params.documentId,
       body.expectedSubmissionId?.toLowerCase() ?? null,

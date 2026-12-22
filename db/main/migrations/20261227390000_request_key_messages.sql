@@ -7,9 +7,17 @@
 --   the action itself, unchanged; the id of what it wrote, recorded with the key.
 -- The same key with other content is ZD409 from the helper. None of the five raises ZD409 itself, so
 -- the application can answer it as each route's contract allows.
+--
+-- institution.request_key gets email_sent_count: how many e-mails the first call of an institution's
+-- announcement sent, so that a repeat answers the same number. The announcement itself is append-only
+-- and the e-mail goes out after the commit, so the application records the number afterwards
+-- (record_institution_announcement_emails). Null: not known, the first call has not come that far.
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA institution, collaboration TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
+
+ALTER TABLE institution.request_key
+  ADD COLUMN email_sent_count integer CHECK (email_sent_count >= 0);
 
 -- The right to post, as post_course_announcement reads it.
 CREATE FUNCTION institution.require_course_announcement_author(p_course_id uuid, p_group_id uuid) RETURNS void
@@ -142,22 +150,27 @@ AS $$
 DECLARE
   c_action CONSTANT text := 'work.messages.post';
   scope record;
+  v_role text;
   v_user uuid;
   v_key record;
   v_new record;
 BEGIN
   SELECT r.user_id INTO v_user FROM institution.require_actor() r;
   SELECT * INTO scope FROM collaboration.document_scope(p_document_id);
-  IF coalesce(collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id), '')
-       NOT IN ('student', 'teacher') THEN
+  v_role := collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id);
+  -- As in create_work_message: the student side is written by the holder of the work.
+  IF v_role IS NULL OR v_role NOT IN ('student', 'teacher')
+     OR (v_role = 'student' AND v_user IS DISTINCT FROM scope.principal_id) THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
   END IF;
   SELECT * INTO v_key FROM institution.take_request_key(c_action, p_request_key, pg_catalog.jsonb_build_object(
     'document', p_document_id, 'body', p_body));
   IF v_key.replayed THEN
     -- The relation again, after the wait. A message deleted with its work is gone for its author too.
-    IF coalesce(collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id), '')
-         NOT IN ('student', 'teacher') THEN
+    SELECT * INTO scope FROM collaboration.document_scope(p_document_id);
+    v_role := collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id);
+    IF v_role IS NULL OR v_role NOT IN ('student', 'teacher')
+       OR (v_role = 'student' AND v_user IS DISTINCT FROM scope.principal_id) THEN
       RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
     END IF;
     RETURN QUERY SELECT m.id, m.sender_role, m.created_at FROM collaboration.work_message m
@@ -173,25 +186,31 @@ BEGIN
 END
 $$;
 
--- A repeat names no recipients, so the application sends no second e-mail.
+-- A repeat names no recipients, so the application sends no second e-mail; email_sent_count is then the
+-- number the first call recorded, null while it is not known (and always for a new announcement).
 CREATE FUNCTION institution.post_institution_announcement_with_key(
   p_request_key uuid, p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text
-) RETURNS TABLE (id uuid, recipient_count integer, recipient_ids uuid[], created_at timestamptz)
+) RETURNS TABLE (id uuid, recipient_count integer, recipient_ids uuid[], created_at timestamptz,
+                 email_sent_count integer)
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
 #variable_conflict use_column
 DECLARE
   c_action CONSTANT text := 'notifications.institution-announcements.post';
+  v_user uuid;
   v_institution uuid;
   v_key record;
   v_new record;
 BEGIN
-  SELECT a.institution_id INTO v_institution FROM institution.require_transfer_admin() a;
+  SELECT a.user_id, a.institution_id INTO v_user, v_institution FROM institution.require_transfer_admin() a;
   SELECT * INTO v_key FROM institution.take_request_key(c_action, p_request_key, pg_catalog.jsonb_build_object(
     'audience', p_audience, 'year', p_study_year, 'course', p_course_id, 'title', p_title, 'body', p_body));
   IF v_key.replayed THEN
     PERFORM institution.require_transfer_admin();
-    RETURN QUERY SELECT x.id, x.recipient_count, '{}'::uuid[], x.created_at
+    RETURN QUERY SELECT x.id, x.recipient_count, '{}'::uuid[], x.created_at,
+        (SELECT k.email_sent_count FROM institution.request_key k
+          WHERE k.institution_id = v_institution AND k.user_id = v_user
+            AND k.action = c_action AND k.request_key = p_request_key)
       FROM institution.institution_announcement x
       WHERE x.id = v_key.outcome_id AND x.institution_id = v_institution;
     IF NOT FOUND THEN
@@ -202,7 +221,42 @@ BEGIN
   SELECT * INTO STRICT v_new
     FROM institution.post_institution_announcement(p_audience, p_study_year, p_course_id, p_title, p_body);
   PERFORM institution.record_request_key(c_action, p_request_key, v_new.id);
-  RETURN QUERY SELECT v_new.id, v_new.recipient_count, v_new.recipient_ids, v_new.created_at;
+  -- An expired key taken over still has the number of its earlier announcement.
+  UPDATE institution.request_key k SET email_sent_count = NULL
+   WHERE k.institution_id = v_institution AND k.user_id = v_user
+     AND k.action = c_action AND k.request_key = p_request_key AND k.email_sent_count IS NOT NULL;
+  RETURN QUERY SELECT v_new.id, v_new.recipient_count, v_new.recipient_ids, v_new.created_at, NULL::integer;
+END
+$$;
+
+-- The number of e-mails sent for the announcement under the caller's own key, recorded once. A key that
+-- is not the caller's, has no announcement or already has its number is ZD404; a number that is
+-- negative or above the accounts told is ZD422.
+CREATE FUNCTION institution.record_institution_announcement_emails(p_request_key uuid, p_sent integer) RETURNS void
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  c_action CONSTANT text := 'notifications.institution-announcements.post';
+  v_user uuid;
+  v_institution uuid;
+  v_told integer;
+BEGIN
+  SELECT a.user_id, a.institution_id INTO v_user, v_institution FROM institution.require_transfer_admin() a;
+  SELECT x.recipient_count INTO v_told
+    FROM institution.request_key k
+    JOIN institution.institution_announcement x ON x.id = k.outcome_id AND x.institution_id = k.institution_id
+   WHERE k.institution_id = v_institution AND k.user_id = v_user AND k.action = c_action
+     AND k.request_key = p_request_key AND k.email_sent_count IS NULL
+     FOR UPDATE OF k;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
+  END IF;
+  IF p_sent IS NULL OR p_sent < 0 OR p_sent > v_told THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  UPDATE institution.request_key k SET email_sent_count = p_sent
+   WHERE k.institution_id = v_institution AND k.user_id = v_user
+     AND k.action = c_action AND k.request_key = p_request_key;
 END
 $$;
 
@@ -212,11 +266,13 @@ REVOKE ALL ON FUNCTION institution.start_conversation_with_key(uuid, uuid[], tex
 REVOKE ALL ON FUNCTION institution.post_conversation_message_with_key(uuid, uuid, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION collaboration.create_work_message_with_key(text, uuid, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION institution.post_institution_announcement_with_key(uuid, text, integer, uuid, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION institution.record_institution_announcement_emails(uuid, integer) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION institution.post_course_announcement_with_key(uuid, uuid, uuid, text, text, uuid) TO ductus_app;
 GRANT EXECUTE ON FUNCTION institution.start_conversation_with_key(uuid, uuid[], text, text, uuid, text) TO ductus_app;
 GRANT EXECUTE ON FUNCTION institution.post_conversation_message_with_key(uuid, uuid, text) TO ductus_app;
 GRANT EXECUTE ON FUNCTION collaboration.create_work_message_with_key(text, uuid, text) TO ductus_app;
 GRANT EXECUTE ON FUNCTION institution.post_institution_announcement_with_key(uuid, text, integer, uuid, text, text) TO ductus_app;
+GRANT EXECUTE ON FUNCTION institution.record_institution_announcement_emails(uuid, integer) TO ductus_app;
 
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
@@ -226,10 +282,12 @@ RESET ROLE;
 -- migrate:down
 SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
+DROP FUNCTION institution.record_institution_announcement_emails(uuid, integer);
 DROP FUNCTION institution.post_institution_announcement_with_key(uuid, text, integer, uuid, text, text);
 DROP FUNCTION collaboration.create_work_message_with_key(text, uuid, text);
 DROP FUNCTION institution.post_conversation_message_with_key(uuid, uuid, text);
 DROP FUNCTION institution.start_conversation_with_key(uuid, uuid[], text, text, uuid, text);
 DROP FUNCTION institution.post_course_announcement_with_key(uuid, uuid, uuid, text, text, uuid);
 DROP FUNCTION institution.require_course_announcement_author(uuid, uuid);
+ALTER TABLE institution.request_key DROP COLUMN email_sent_count;
 RESET ROLE;

@@ -328,12 +328,16 @@ describe("work grade port", () => {
       requestKey: ID(8),
     });
     await port.put("t", "doc", { ...bound, requestKey: ID(8) });
+    // Shown none: the function with the key would not compare it, so the other one refuses it.
+    await port.put("t", "doc", { ...bound, expectedSubmissionId: null, requestKey: ID(8) });
     const keyed = calls.filter(({ text }) => text.includes("put_work_grade"));
     expect(keyed.map(({ values }) => values)).toEqual([
       ["doc", ID(8), null, "4", null, true, false, "1.0", "2.0"],
       ["doc", ID(8), ID(7), "4", null, false, true, null, null],
+      ["doc", null, "4", null, false, true, null, null],
     ]);
-    for (const { text } of keyed)
+    expect(keyed[2]?.text).toContain("put_work_grade_for_submission($1, $2::uuid");
+    for (const { text } of keyed.slice(0, 2))
       expect(text).toContain("put_work_grade_with_key($1, $2::uuid, $3::uuid");
 
     calls.length = 0;

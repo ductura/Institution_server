@@ -365,13 +365,13 @@ function keyedMarks() {
     if (sql.includes("list_work_rubric(")) return stored.filter((r) => r.id === values?.[1]);
     if (!sql.includes("save_work_rubric_mark_with_key(")) return boundAnswers(sql, values);
     const [, key, , id, level, note] = values ?? [];
-    const replayed = taken.has(key);
+    const written = !taken.has(key);
     taken.add(key);
-    if (!replayed)
+    if (written)
       stored = stored.map((r) =>
         r.id === id ? { ...r, level: level as number | null, note: note as string | null } : r,
       );
-    return [{ replayed }];
+    return [{ written }];
   };
   const drop = (id: string) => (stored = stored.filter((r) => r.id !== id));
   return { query, drop };

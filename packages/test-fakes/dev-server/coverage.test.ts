@@ -7442,10 +7442,19 @@ it("answers a repeated grade and rubric mark by its request key without writing 
   // A refused write leaves the key free.
   const stale = { ...four, expectedSubmissionId: randomUUID() };
   expect((await put(GRADE_WORK, stale)).status).toBe(409);
+  const none = {
+    grade: "4",
+    reason: null,
+    publish: false,
+    requestKey: first,
+    expectedNoSubmission: true,
+  };
+  expect((await put(GRADE_WORK, none)).status).toBe(409);
   const graded = await put(GRADE_WORK, four);
   expect(graded.status).toBe(200);
   const upper = { ...four, requestKey: first.toUpperCase() };
   expect((await put(GRADE_WORK, upper)).json).toEqual(graded.json);
+  expect((await put(GRADE_WORK, none)).status).toBe(409);
   const five = { grade: "5", reason: "Ispravak.", publish: false, requestKey: second };
   const newer = await put(GRADE_WORK, five);
   expect(newer.status).toBe(200);

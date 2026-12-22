@@ -156,8 +156,8 @@ BEGIN
 END
 $$;
 
--- As collaboration.save_work_rubric_mark_for_submission, with the key. The answer is true on a repeat;
--- nothing is written then and the caller reads the mark stored now, which may be a newer one.
+-- As collaboration.save_work_rubric_mark_for_submission, with the key. As above, true when this call
+-- wrote. On a repeat false: the caller reads the mark stored now, which may be a newer one.
 CREATE FUNCTION collaboration.save_work_rubric_mark_with_key(
   p_document_id text, p_request_key uuid, p_expected_submission_id uuid, p_criterion_id text,
   p_level smallint, p_note text
@@ -204,12 +204,12 @@ BEGIN
   IF (SELECT t.replayed FROM institution.take_request_key(c_action, p_request_key, pg_catalog.jsonb_build_object(
         'document', p_document_id, 'submission', p_expected_submission_id, 'criterion', p_criterion_id,
         'level', p_level, 'note', p_note)) t) THEN
-    RETURN true;
+    RETURN false;
   END IF;
   PERFORM collaboration.save_work_rubric_mark_for_submission(
     p_document_id, p_expected_submission_id, p_criterion_id, p_level, p_note);
   PERFORM institution.record_request_key(c_action, p_request_key, NULL);
-  RETURN false;
+  RETURN true;
 END
 $$;
 
