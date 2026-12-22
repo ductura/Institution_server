@@ -32,6 +32,18 @@ SELECT results_eq($$
 INSERT INTO ref SELECT 'key' || n, '00000000-0000-4000-8000-0000004381' || lpad(n::text, 2, '0')
   FROM generate_series(1, 20) n;
 
+-- The work of another student of the same teacher.
+SET CONSTRAINTS ALL DEFERRED;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
+  VALUES ('project-d', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora'));
+INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+  VALUES ('doc-d', pg_temp.id('fak_a'), 'project-d', pg_temp.id('dora'), pg_temp.h('d'));
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
+  VALUES ('doc-d', pg_temp.id('fak_a'), 0, pg_temp.id('dora'), pg_temp.h('d'));
+SET CONSTRAINTS ALL IMMEDIATE;
+RESET ROLE;
+
 CREATE FUNCTION pg_temp.entries(p_lane text) RETURNS bigint LANGUAGE plpgsql AS $$
 DECLARE v_count bigint;
 BEGIN
@@ -73,6 +85,7 @@ SELECT is(pg_temp.enter('vesna', '{key1}', pg_temp.audio('Prva.')), '', 'the sam
 SELECT is(pg_temp.entries('audio'), 1::bigint, 'one recording exists');
 SELECT is(pg_temp.enter('vesna', '{key1}', pg_temp.audio('Druga.')), 'ZD409: conflict', 'another quote is a conflict');
 SELECT is(pg_temp.enter('vesna', '{key1}', pg_temp.audio('Prva.'), 'mentors'), 'ZD409: conflict', 'another lane is a conflict');
+SELECT is(pg_temp.enter('vesna', '{key1}', pg_temp.audio('Prva.'), NULL, 'doc-d'), 'ZD409: conflict', 'another work of the teacher is a conflict');
 SELECT is(pg_temp.enter('vesna', 'NULL', pg_temp.audio('Prva.')), 'ZD422: invalid input', 'no key is invalid');
 SELECT is(pg_temp.enter('vesna', '{key2}', pg_temp.audio('Prva.')), '', 'the same recording under another key is a new one');
 SELECT is(pg_temp.enter('vesna', '{key' || n || '}', pg_temp.audio('Prva.')), '', 'recording ' || n)
@@ -104,6 +117,7 @@ SELECT is(pg_temp.round('vesna', '{key1}', 'Jasnoća'), '', 'the same request an
 SELECT is(pg_temp.rounds(), 1::bigint, 'one round exists');
 SELECT is(pg_temp.round('vesna', '{key1}', 'Izvori'), 'ZD409: conflict', 'another topic is a conflict');
 SELECT is(pg_temp.round('vesna', '{key1}', 'Jasnoća', 'method'), 'ZD409: conflict', 'another kind is a conflict');
+SELECT is(pg_temp.round('vesna', '{key1}', 'Jasnoća', 'rubric', 'open', 'doc-d'), 'ZD409: conflict', 'another work of the teacher is a conflict');
 SELECT is(pg_temp.round('vesna', 'NULL', 'Jasnoća'), 'ZD422: invalid input', 'no key is invalid');
 SELECT is(pg_temp.rounds(), 1::bigint, 'a refusal writes no round');
 

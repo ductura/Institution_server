@@ -25,16 +25,27 @@ SELECT results_eq($$
 
 INSERT INTO ref SELECT 'key' || n, '00000000-0000-4000-8000-0000004382' || lpad(n::text, 2, '0')
   FROM generate_series(1, 20) n;
+-- The second assignment is there for a second work of the same student.
 SET CONSTRAINTS ALL DEFERRED;
+INSERT INTO ref VALUES ('z1b', '00000000-0000-4000-8000-0000000004b1');
+INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
+  SELECT pg_temp.id('z1b'), course_id, institution_id, current_version, created_by
+    FROM institution.assignment WHERE id = pg_temp.id('z1');
+INSERT INTO institution.assignment_version
+  SELECT (jsonb_populate_record(v, jsonb_build_object('assignment_id', pg_temp.id('z1b')))).*
+    FROM institution.assignment_version v WHERE v.assignment_id = pg_temp.id('z1');
 SET LOCAL ROLE ductus_evidence;
 INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id) VALUES
   ('project-a', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('ana')),
+  ('project-b', pg_temp.id('fak_a'), pg_temp.id('z1b'), pg_temp.id('ana')),
   ('project-d', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora'));
 INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash) VALUES
   ('doc-a', pg_temp.id('fak_a'), 'project-a', pg_temp.id('ana'), repeat('a', 64)),
+  ('doc-b', pg_temp.id('fak_a'), 'project-b', pg_temp.id('ana'), repeat('b', 64)),
   ('doc-d', pg_temp.id('fak_a'), 'project-d', pg_temp.id('dora'), repeat('d', 64));
 INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash) VALUES
   ('doc-a', pg_temp.id('fak_a'), 0, NULL, pg_temp.id('ana'), repeat('a', 64)),
+  ('doc-b', pg_temp.id('fak_a'), 0, NULL, pg_temp.id('ana'), repeat('b', 64)),
   ('doc-d', pg_temp.id('fak_a'), 0, NULL, pg_temp.id('dora'), repeat('d', 64));
 SET CONSTRAINTS ALL IMMEDIATE;
 RESET ROLE;
@@ -59,6 +70,7 @@ SELECT is(pg_temp.records('ana'), '1', 'one record exists');
 SELECT is(pg_temp.add('ana', '{key1}', 'Drugo.'), 'ZD409: conflict', 'another text is a conflict');
 SELECT is(pg_temp.add('ana', '{key1}', 'Ovo nije točno.', 'amendment'), 'ZD409: conflict', 'another kind is a conflict');
 SELECT is(pg_temp.add('ana', '{key1}', 'Ovo nije točno.', 'dispute', 'pastes/1'), 'ZD409: conflict', 'another event is a conflict');
+SELECT is(pg_temp.add('ana', '{key1}', 'Ovo nije točno.', 'dispute', 'pastes/0', 'doc-b'), 'ZD409: conflict', 'another work of the student is a conflict');
 SELECT is(pg_temp.add('ana', 'NULL', 'Ovo nije točno.'), 'ZD422: invalid input', 'no key is invalid');
 SELECT is(pg_temp.add('ana', '{key2}', ' '), 'ZD422: invalid input', 'an empty text is invalid');
 SELECT is(pg_temp.records('ana'), '1', 'a refusal writes nothing');

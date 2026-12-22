@@ -11,6 +11,37 @@ SELECT no_plan();
 INSERT INTO ref SELECT 'key' || n, '00000000-0000-4000-8000-0000004380' || lpad(n::text, 2, '0')
   FROM generate_series(1, 20) n;
 
+-- A second assignment in the course.
+-- The assignment and its version name each other.
+SET CONSTRAINTS ALL DEFERRED;
+INSERT INTO ref VALUES ('z1b', '00000000-0000-4000-8000-0000000004b1');
+INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
+  SELECT pg_temp.id('z1b'), course_id, institution_id, current_version, created_by
+    FROM institution.assignment WHERE id = pg_temp.id('z1');
+INSERT INTO institution.assignment_version
+  SELECT (jsonb_populate_record(v, jsonb_build_object('assignment_id', pg_temp.id('z1b')))).*
+    FROM institution.assignment_version v WHERE v.assignment_id = pg_temp.id('z1');
+SET CONSTRAINTS ALL IMMEDIATE;
+
+-- The work of another student of the same teacher.
+SET CONSTRAINTS ALL DEFERRED;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
+  VALUES ('project-d', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora'));
+INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+  VALUES ('doc-d', pg_temp.id('fak_a'), 'project-d', pg_temp.id('dora'), pg_temp.h('d'));
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
+  VALUES ('doc-d', pg_temp.id('fak_a'), 0, pg_temp.id('dora'), pg_temp.h('d'));
+SET CONSTRAINTS ALL IMMEDIATE;
+RESET ROLE;
+
+-- Each case changes one field of the first request, and its key then belongs to other content. The case
+-- with no change shows that the request compared is the first one.
+CREATE FUNCTION pg_temp.varied(p_actor text, p_call text, p_old text, p_new text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, replace(p_call, p_old, p_new))
+$$;
+
 CREATE FUNCTION pg_temp.keys() RETURNS bigint LANGUAGE plpgsql AS $$
 DECLARE v_count bigint;
 BEGIN
@@ -131,6 +162,10 @@ SELECT is(pg_temp.agree('vesna', '{key1}', 'Drugi dogovor.'), 'ZD409: conflict',
 SELECT is(pg_temp.agree('vesna', '{key1}', 'Izmišljeni dogovor.',
   $q$'{"nodeId":"0f0e0d0c-0b0a-4000-8000-000000000001","quote":"60 studenata","prefix":"uzorak od ","suffix":" iz","startHint":10,"endHint":22}'::jsonb$q$),
   'ZD409: conflict', 'so is another place in the text');
+SELECT is(pg_temp.agree('vesna', '{key1}', 'Izmišljeni dogovor.', p_document => 'doc-d'), 'ZD409: conflict', 'and another work of the teacher');
+SELECT is(pg_temp.ask('vesna', $q$SELECT id::text FROM collaboration.create_work_agreement_with_key('doc-a', {key1}, 'Izmišljeni dogovor.',
+  NULL, '{"nodeId":"0f0e0d0c-0b0a-4000-8000-000000000001","quote":"120 studenata","prefix":"uzorak od ","suffix":" iz","startHint":10,"endHint":23}'::jsonb)$q$),
+  'ZD409: conflict', 'the same place in the text after and not before is other content');
 SELECT is(pg_temp.agree('vesna', 'NULL', 'Izmišljeni dogovor.'), 'ZD422: invalid input', 'the variant with a key requires one');
 SELECT is(pg_temp.agree(who, '{key1}', 'Izmišljeni dogovor.'), 'ZD403: forbidden', who || ' learns nothing about a used key')
   FROM unnest(ARRAY['ana', 'dora', 'boris', 'marko', 'petra', 'iva', 'nina']) who;
@@ -152,6 +187,13 @@ SELECT is(pg_temp.guide('vesna', '{key2}', 'Uputa'), (SELECT val FROM ref WHERE 
 SELECT is((SELECT count(*) FROM collaboration.group_guide), 1::bigint, 'and is written once');
 SELECT is(pg_temp.guide('vesna', '{key2}', 'Druga uputa'), 'ZD409: conflict', 'another title under the key is refused');
 SELECT is(pg_temp.guide('vesna', '{key2}', 'Uputa', '["Prvi","Drugi"]'), 'ZD409: conflict', 'so are other steps');
+SELECT is(pg_temp.varied('vesna',
+    $q$SELECT collaboration.publish_group_guide_with_key({z1}, {key2}, 'Uputa', 'Grupa A', 'Izmišljeni uvod.', '["Prvi"]'::jsonb)::text$q$, old, new),
+  coalesce(answer, (SELECT val FROM ref WHERE name = 'gg1')), 'a guide with ' || title)
+  FROM (VALUES ('', '', NULL, 'nothing changed'),
+               ('{z1}', '{z1b}', 'ZD409: conflict', 'another assignment of the teacher'),
+               ('Grupa A', 'Grupa B', 'ZD409: conflict', 'another group'),
+               ('Izmišljeni uvod.', 'Drugi uvod.', 'ZD409: conflict', 'another introduction')) v (old, new, answer, title);
 SELECT is(pg_temp.guide('vesna', 'NULL', 'Uputa'), 'ZD422: invalid input', 'the variant with a key requires one');
 SELECT is(pg_temp.guide(who, '{key2}', 'Uputa'), 'ZD403: forbidden', who || ' does not teach the assignment')
   FROM unnest(ARRAY['ana', 'boris', 'marko', 'petra', 'iva']) who;
@@ -168,6 +210,20 @@ SELECT is((SELECT string_agg(storage_ref::text, ',') FROM institution.course_wee
 SELECT is(pg_temp.file('vesna', '{key3}', '00000000-0000-4000-8000-00000043f102', 'b'), 'ZD409: conflict', 'another file under the key is refused');
 SELECT is(pg_temp.file('vesna', '{key3}', '00000000-0000-4000-8000-00000043f102', 'a', 6), 'ZD409: conflict', 'so is another week');
 SELECT is(pg_temp.file('vesna', 'NULL', '00000000-0000-4000-8000-00000043f102'), 'ZD422: invalid input', 'the variant with a key requires one');
+-- The teacher teaches a second course from here on.
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+  VALUES (pg_temp.id('k2'), pg_temp.id('fak_a'), pg_temp.id('vesna'), 'teacher');
+SELECT is(pg_temp.varied('vesna', format(
+    $q$SELECT id || ' ' || replayed FROM institution.add_course_week_material_with_key({k1}, {key3}, 5, 'presentation', 'Predavanje 5', 'predavanje-5.pdf', 'application/pdf', 1000, %L, '00000000-0000-4000-8000-00000043f102', NULL)$q$,
+    repeat('a', 64)), old, new),
+  coalesce(answer, (SELECT split_part(val, ' ', 1) || ' true' FROM ref WHERE name = 'm1')), 'a material with ' || title)
+  FROM (VALUES ('', '', NULL, 'nothing changed'),
+               ('{k1}', '{k2}', 'ZD409: conflict', 'another course of the teacher'),
+               ('presentation', 'literature', 'ZD409: conflict', 'another kind'),
+               ('Predavanje 5', 'Predavanje 6', 'ZD409: conflict', 'another title'),
+               ('predavanje-5.pdf', 'predavanje-6.pdf', 'ZD409: conflict', 'another file name'),
+               ('application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'ZD409: conflict', 'another type'),
+               (' 1000,', ' 1001,', 'ZD409: conflict', 'another size')) v (old, new, answer, title);
 INSERT INTO ref SELECT 'm2', pg_temp.link('vesna', '{key4}', 'https://izmisljeno.example.invalid/clanak');
 SELECT is(pg_temp.link('vesna', '{key4}', 'https://izmisljeno.example.invalid/clanak'), split_part(val, ' ', 1) || ' true',
   'a repeated link answers the first one') FROM ref WHERE name = 'm2';
@@ -182,6 +238,11 @@ SELECT is(pg_temp.questions('vesna', '{key5}', 'Izmišljeni upitnik'), (SELECT v
 SELECT is((SELECT count(*) FROM institution.questionnaire), 1::bigint, 'and is written once');
 SELECT is(pg_temp.questions('vesna', '{key5}', 'Drugi upitnik'), 'ZD409: conflict', 'another title under the key is refused');
 SELECT is(pg_temp.questions('vesna', '{key5}', 'Izmišljeni upitnik', 'Koliko stranica?'), 'ZD409: conflict', 'so is another question');
+SELECT is(pg_temp.varied('vesna',
+    $q$SELECT app.create_questionnaire_with_key({k1}, {key5}, 'Izmišljeni upitnik', '[{"kind":"number","text":"Koliko sati tjedno?"}]'::jsonb)::text$q$, old, new),
+  coalesce(answer, (SELECT val FROM ref WHERE name = 'q1')), 'a questionnaire with ' || title)
+  FROM (VALUES ('', '', NULL, 'nothing changed'),
+               ('{k1}', '{k2}', 'ZD409: conflict', 'another course of the teacher')) v (old, new, answer, title);
 SELECT is(pg_temp.questions('vesna', 'NULL', 'Izmišljeni upitnik'), 'ZD422: invalid input', 'the variant with a key requires one');
 SELECT matches(pg_temp.questions(who, '{key5}', 'Izmišljeni upitnik'), '^ZD40[34]: ', who || ' does not teach the course')
   FROM unnest(ARRAY['ana', 'boris', 'marko', 'petra', 'iva']) who;
@@ -200,16 +261,6 @@ SELECT is(pg_temp.team(who, '{key6}'), 'ZD404: not found', who || ' does not tea
   FROM unnest(ARRAY['ana', 'boris', 'marko', 'petra', 'iva']) who;
 SELECT is(pg_temp.team('vesna', '{key6}', 'z3'), 'ZD404: not found', 'nor does the teacher another faculty''s');
 SELECT is(pg_temp.team('anon', '{key6}'), 'ZD401: not authenticated', 'nobody signed in');
--- The assignment and its version name each other.
-SET CONSTRAINTS ALL DEFERRED;
-INSERT INTO ref VALUES ('z1b', '00000000-0000-4000-8000-0000000004b1');
-INSERT INTO institution.assignment (id, course_id, institution_id, current_version, created_by)
-  SELECT pg_temp.id('z1b'), course_id, institution_id, current_version, created_by
-    FROM institution.assignment WHERE id = pg_temp.id('z1');
-INSERT INTO institution.assignment_version
-  SELECT (jsonb_populate_record(v, jsonb_build_object('assignment_id', pg_temp.id('z1b')))).*
-    FROM institution.assignment_version v WHERE v.assignment_id = pg_temp.id('z1');
-SET CONSTRAINTS ALL IMMEDIATE;
 SELECT is(pg_temp.team('vesna', '{key6}', 'z1b'), 'ZD409: conflict', 'the key belongs to its assignment');
 
 -- 7. A report to support, by both routes. The two do not share keys.
@@ -219,6 +270,16 @@ SELECT is(pg_temp.report('ana', '{key8}', 'Izmišljeni opis.'), (SELECT val FROM
 SELECT is(pg_temp.reports(), 1::bigint, 'and is written once');
 SELECT is(pg_temp.report('ana', '{key8}', 'Drugi opis.'), 'ZD409: conflict', 'another description under the key is refused');
 SELECT is(pg_temp.report('ana', '{key8}', 'Izmišljeni opis.', 'SAVED_LOCAL'), 'ZD409: conflict', 'so is another state of the device');
+SELECT is(pg_temp.varied('ana',
+    $q$SELECT identity.submit_support_problem_report_with_key({key8}, 'technical', 'Izmišljeni opis.', '/rad/[assignmentId]/predaja', '1.4.0+0a1b2c3', 'firefox', 132, 'SYNCING')$q$, old, new),
+  coalesce(answer, (SELECT val FROM ref WHERE name = 'r1')), 'a report with ' || title)
+  FROM (VALUES ('', '', NULL, 'nothing changed'),
+               ('technical', 'account', 'ZD409: conflict', 'another category'),
+               ('/rad/[assignmentId]/predaja', '/stanje', 'ZD409: conflict', 'another route'),
+               ('1.4.0', '1.4.1', 'ZD409: conflict', 'another version'),
+               ('firefox', 'safari', 'ZD409: conflict', 'another browser'),
+               ('132', '133', 'ZD409: conflict', 'another version of the browser'),
+               ('SYNCING', 'SYNCED', 'ZD409: conflict', 'another state of the device')) v (old, new, answer, title);
 SELECT is(pg_temp.report('ana', 'NULL', 'Izmišljeni opis.'), 'ZD422: invalid input', 'the variant with a key requires one');
 SELECT is(pg_temp.report('anon', '{key8}', 'Izmišljeni opis.'), 'ZD401: not authenticated', 'nobody signed in');
 SELECT isnt(pg_temp.report('dora', '{key8}', 'Izmišljeni opis.'), (SELECT val FROM ref WHERE name = 'r1'), 'the same key of another person is another key');
@@ -227,6 +288,20 @@ SELECT matches((SELECT val FROM ref WHERE name = 'r2'), '^PR-[0-9A-F]{10}$', 'th
 SELECT is(pg_temp.course_report('ana', '{key8}', '{k1}', 'Izmišljeni opis.'), (SELECT val FROM ref WHERE name = 'r2'), 'a repeated report on a course');
 SELECT is(pg_temp.course_report('ana', '{key8}', '{k2}', 'Izmišljeni opis.'), 'ZD422: invalid input', 'a course the reporter is not in stays invalid');
 SELECT is(pg_temp.course_report('boris', '{key8}', '{k1}', 'Izmišljeni opis.'), 'ZD422: invalid input', 'for a person in no course too');
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+  VALUES (pg_temp.id('k2'), pg_temp.id('fak_a'), pg_temp.id('ana'), 'student');
+SELECT is(pg_temp.varied('ana',
+    $q$SELECT identity.submit_problem_report_with_key({key8}, {k1}, 'course_material', 'Izmišljeni opis.', '/rad/[assignmentId]/predaja', '1.4.0+0a1b2c3', 'firefox', 132, 'SYNCING')$q$, old, new),
+  coalesce(answer, (SELECT val FROM ref WHERE name = 'r2')), 'a report on a course with ' || title)
+  FROM (VALUES ('', '', NULL, 'nothing changed'),
+               ('{k1}', '{k2}', 'ZD409: conflict', 'another course of the reporter'),
+               ('course_material', 'technical', 'ZD409: conflict', 'another category'),
+               ('Izmišljeni opis.', 'Drugi opis.', 'ZD409: conflict', 'another description'),
+               ('/rad/[assignmentId]/predaja', '/stanje', 'ZD409: conflict', 'another route'),
+               ('1.4.0', '1.4.1', 'ZD409: conflict', 'another version'),
+               ('firefox', 'safari', 'ZD409: conflict', 'another browser'),
+               ('132', '133', 'ZD409: conflict', 'another version of the browser'),
+               ('SYNCING', 'SAVED_LOCAL', 'ZD409: conflict', 'another state of the device')) v (old, new, answer, title);
 SELECT is(pg_temp.reports(), 3::bigint, 'three reports are written in all');
 UPDATE institution.course_member SET member_to = now() WHERE user_id = pg_temp.id('ana') AND course_id = pg_temp.id('k1');
 SELECT is(pg_temp.course_report('ana', '{key8}', '{k1}', 'Izmišljeni opis.'), 'ZD422: invalid input', 'out of the course a repeat is refused');
