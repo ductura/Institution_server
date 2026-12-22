@@ -1,0 +1,337 @@
+// Owner's refresh of the isolated Neon demo databases (README.md, "Osvježenje"):
+//
+//   node infra/neon-demo/osvjezi.mjs --stanje   state only, changes nothing
+//   node infra/neon-demo/osvjezi.mjs            state, copy, migration, check
+//   --bez-pravne                                leaves ductus_legal as it is
+//
+// Asks for the two owner URLs without echo and keeps them in memory only: they
+// are never printed, written or passed in argv (child processes get the
+// password as PGPASSWORD). Migrating is left to release:migrate and
+// migrate-locked.ts (docs/OPERATIONS.md §4.1); this file only asks, checks the
+// target and orders the steps. A second run continues where the first stopped.
+//
+// Exit 0: done. Exit 1: a step failed. Exit 2: refused, nothing was changed.
+import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { delimiter, join, resolve } from "node:path";
+import { StringDecoder } from "node:string_decoder";
+import { pathToFileURL } from "node:url";
+import { databaseNamed, readMigrations } from "../../scripts/db/index.ts";
+import { processLaunch, splitPassword } from "../../scripts/operations/backup/index.ts";
+import {
+  holdReleaseLock,
+  planRelease,
+  releaseMigrateMain,
+  runMigrateLocked,
+  runPsql,
+  waitReady,
+} from "../../scripts/operations/release-migrate/index.ts";
+import { isAgeRecipient } from "../../server/backup/index.ts";
+
+const ROOT = resolve(import.meta.dirname, "../..");
+/** The one demo project; demo.ts refuses every other host too. */
+const HOST = "ep-quiet-lake-bhkc5p73.c-10.eu-central-1.aws.neon.tech";
+const READY_URL = "https://ductura-staging.vercel.app/api/v1/ready";
+const READY_TIMEOUT_S = 240;
+const mb = (bytes) => (Number(bytes) / 1048576).toFixed(1) + " MB";
+
+/**
+ * The target of a pasted Neon URL, or an error text without the URL. Only the
+ * direct address of the demo project is accepted; the query is replaced
+ * (release:migrate takes sslmode alone, Neon adds channel_binding).
+ */
+export function targetOf(text, name, host = HOST, sslmode = "require") {
+  const database = databaseNamed(name);
+  const split = splitPassword(text.trim());
+  if (split === null) return "to nije valjan URL";
+  const url = new URL(split.url);
+  if (!["postgres:", "postgresql:"].includes(url.protocol)) return "to nije postgresql:// URL";
+  if (url.host.includes("-pooler."))
+    return "to je pooled adresa; u Neonu isključi „Connection pooling” i kopiraj ponovno";
+  if (url.host !== host) return "adresa nije demo projekt na Neonu";
+  if (url.pathname !== "/" + database.database)
+    return "baza u URL-u mora biti " + database.database;
+  if (url.username === "" || split.password === undefined) return "nedostaje korisnik ili lozinka";
+  if (url.username.startsWith("ductura_stg_"))
+    return "to je prijava aplikacije, treba vlasnik baze";
+  url.search = "?sslmode=" + sslmode;
+  const migrate = new URL(url);
+  migrate.searchParams.append("role", database.migrator);
+  return { database, url: url.href, password: split.password, migrateUrl: migrate.href };
+}
+
+/** Reads one line from a terminal without showing it. */
+export function readHidden(question, input = process.stdin, output = process.stdout) {
+  return new Promise((done, fail) => {
+    output.write(question);
+    const decoder = new StringDecoder("utf8");
+    let line = "";
+    const finish = (error) => {
+      input.off("data", onData);
+      input.setRawMode(false);
+      input.pause();
+      output.write("\n");
+      if (error) fail(error);
+      else done(line);
+    };
+    const onData = (chunk) => {
+      // Terminals may wrap a paste in ESC[200~ and ESC[201~.
+      for (const char of decoder.write(chunk).replaceAll(/\x1b\[20[01]~/g, "")) {
+        if (char === "\r" || char === "\n") return finish();
+        if (char === "\x03") return finish(Error("prekinuto"));
+        if (char === "\x7f" || char === "\b") line = line.slice(0, -1);
+        else if (char >= " ") line += char;
+      }
+    };
+    input.setRawMode(true);
+    input.on("data", onData);
+    input.resume();
+  });
+}
+
+async function readVisible(question) {
+  const { createInterface } = await import("node:readline/promises");
+  const lines = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    return (await lines.question(question)).trim();
+  } finally {
+    lines.close();
+  }
+}
+
+/** Directory of psql and pg_dump: the variable, PATH, or the usual Windows place. */
+function pgBinDir(env) {
+  const has = (dir) => ["psql", "psql.exe"].some((file) => existsSync(join(dir, file)));
+  if (env.DUCTURA_PG_BIN_DIR) return env.DUCTURA_PG_BIN_DIR;
+  const inPath = (env.PATH ?? env.Path ?? "").split(delimiter).find((dir) => dir && has(dir));
+  if (inPath) return inPath;
+  return [18, 17, 16].map((v) => `C:/Program Files/PostgreSQL/${v}/bin`).find(has);
+}
+
+/** What the database says about itself, and the plan against this checkout. */
+async function stateOf(target, launch, bin) {
+  const facts = await runPsql(launch, bin, target, [
+    `SELECT pg_catalog.json_build_object(
+       'server', pg_catalog.current_setting('server_version_num')::int / 10000,
+       'bytes', (SELECT pg_catalog.sum(pg_catalog.pg_database_size(d.oid))::text
+                   FROM pg_catalog.pg_database d
+                  WHERE pg_catalog.has_database_privilege(d.oid, 'CONNECT')),
+       'set', pg_catalog.pg_has_role(current_user, '${target.database.migrator}', 'SET'),
+       'admin', pg_catalog.pg_has_role(current_user, '${target.database.migrator}', 'MEMBER WITH ADMIN OPTION'),
+       'groups', (SELECT pg_catalog.count(*)::int FROM pg_catalog.pg_roles g
+                   WHERE g.rolname IN ('ductus_identity', 'ductus_evidence')
+                     AND pg_catalog.pg_has_role('${target.database.migrator}', g.oid, 'SET')),
+       'foreign', (SELECT pg_catalog.count(*)::int FROM pg_catalog.pg_class c
+                     JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+                    WHERE c.relkind IN ('r', 'p') AND c.relowner = r.oid
+                      AND n.nspname IN ('identity', 'institution', 'evidence', 'collaboration', 'audit',
+                        'app', 'settings', 'assistant', 'declaration', 'pgboss', 'legal')),
+       'dump', r.rolsuper OR (r.rolbypassrls AND pg_catalog.pg_has_role(current_user, 'pg_read_all_data', 'USAGE')))
+     FROM pg_catalog.pg_roles r WHERE r.rolname = current_user`,
+  ]);
+  if (facts.code !== 0) {
+    // The server's own words name roles and hosts, never the password.
+    const role = /role "[a-z_]+" does not exist/.exec(facts.stderr)?.[0];
+    return { problem: role ?? "spajanje nije uspjelo (URL, lozinka ili mreža)" };
+  }
+  const fact = JSON.parse(facts.stdout);
+  const { migrator } = target.database;
+  if (!fact.set)
+    return {
+      ...fact,
+      problem:
+        `vlasnik ne smije preuzeti ${migrator}; ` +
+        (fact.admin
+          ? `u Neon SQL Editoru pokreni: GRANT ${migrator} TO CURRENT_USER WITH INHERIT TRUE, SET TRUE;`
+          : "javi orkestratoru"),
+    };
+  if (target.database.name === "main" && fact.groups !== 2)
+    return { ...fact, problem: `${migrator} ne smije preuzeti ductus_identity i ductus_evidence` };
+  if (fact.foreign > 0)
+    return { ...fact, problem: `${fact.foreign} tablica pripada prijavi, a ne ulogama Ducture` };
+  const ledger = await runPsql(launch, bin, target, [
+    `SET ROLE "${target.database.migrator}"`,
+    "SELECT version FROM public.schema_migrations ORDER BY version",
+  ]);
+  if (ledger.code !== 0) return { ...fact, problem: "schema_migrations se ne može pročitati" };
+  const applied = ledger.stdout.split(/\r?\n/).filter(Boolean);
+  const plan = planRelease(
+    readMigrations(join(ROOT, target.database.migrationsDir)),
+    readFileSync(join(ROOT, target.database.ledger), "utf8"),
+    applied,
+    target.database,
+  );
+  return plan.ok
+    ? { ...fact, plan, top: applied.at(-1) }
+    : { ...fact, problem: `${plan.problem} ${plan.details.slice(0, 5).join(", ")}` };
+}
+
+async function toolMajor(launch, command) {
+  return new Promise((done) => {
+    let out = "";
+    const child = launch(command, ["--version"], {});
+    child.stdout.on("data", (chunk) => (out += chunk));
+    child.once("error", () => done(null));
+    child.once("close", () => done(Number(/\) (\d+)/.exec(out)?.[1]) || null));
+  });
+}
+
+/** `io` and `options` are replaced only by a rehearsal against a local cluster. */
+export async function main(argv, env, io = {}, options = {}) {
+  const {
+    hidden = readHidden,
+    visible = readVisible,
+    write = (line) => process.stdout.write(line + "\n"),
+  } = io;
+  const { host = HOST, sslmode = "require", readyUrl = READY_URL } = options;
+  const refuse = (why) => (write("STOP: " + why + ". Ništa nije promijenjeno."), 2);
+  if (argv.some((arg) => arg !== "--stanje" && arg !== "--bez-pravne"))
+    return refuse("dopušteno je samo --stanje i --bez-pravne");
+  const onlyState = argv.includes("--stanje");
+  const names = argv.includes("--bez-pravne") ? ["main"] : ["main", "legal"];
+  if (io.hidden === undefined && !process.stdin.isTTY)
+    return refuse("pokreni u PowerShell prozoru, ne kroz cjevovod");
+
+  const launch = processLaunch(env.PATH ?? env.Path);
+  const bin = pgBinDir(env);
+  if (bin === undefined) return refuse("nema psql-a; postavi DUCTURA_PG_BIN_DIR");
+
+  const targets = [];
+  for (const name of names) {
+    const { database } = databaseNamed(name);
+    const target = targetOf(
+      await hidden(`Vlasnički URL baze ${database} (ne prikazuje se): `),
+      name,
+      host,
+      sslmode,
+    );
+    if (typeof target === "string") return refuse(`${database}: ${target}`);
+    targets.push(target);
+  }
+
+  const states = [];
+  for (const target of targets) {
+    const state = await stateOf(target, launch, bin);
+    states.push(state);
+    const { database } = target.database;
+    if (state.problem) write(`${database}: PROBLEM: ${state.problem}`);
+    else
+      write(
+        `${database}: PostgreSQL ${state.server}, primijenjeno ${state.plan.applied} (vrh ${state.top}), čeka ${state.plan.pending.length}`,
+      );
+  }
+  // Both databases are checked before either is changed.
+  if (states.some((state) => state.problem))
+    return refuse("stanje baza nije kako treba (samo pravna: može se preskočiti s --bez-pravne)");
+  write(`Sve baze projekta zajedno: ${mb(states[0].bytes)}`);
+  if (onlyState) return 0;
+  const work = targets.filter((_, index) => states[index].plan.pending.length > 0);
+  if (work.length === 0) {
+    write("Nema migracija koje čekaju.");
+    return 0;
+  }
+
+  // The Free service and the databases may be asleep.
+  write("Budim probni server i čekam /api/v1/ready (do 4 minute)...");
+  if (!(await waitReady(new URL(readyUrl), READY_TIMEOUT_S)))
+    return refuse("server ne odgovara 200 na /api/v1/ready");
+
+  write("");
+  write(
+    "Povratna točka: Neon > projekt > Branches > Create branch, iz glavne grane, „Current point in time”,",
+  );
+  write("ime prije-2212, bez automatskog brisanja. Grana pokriva i ductura i ductus_legal.");
+  if ((await visible("Kad je grana stvorena upiši prije-2212: ")) !== "prije-2212")
+    return refuse("povratna točka nije potvrđena");
+
+  // The encrypted copy of release:migrate needs an owner that row security
+  // does not filter and a pg_dump not older than the server.
+  let recipient = "";
+  const major = await toolMajor(launch, join(bin, "pg_dump"));
+  if (!states[0].dump) write("Šifrirana kopija se preskače: vlasnik baze nema BYPASSRLS.");
+  else if (major === null || major < states[0].server)
+    write(`Šifrirana kopija se preskače: pg_dump ${major} je stariji od servera.`);
+  else
+    recipient = await visible(
+      "Javni age ključ za dodatnu kopiju (age1..., Enter = samo Neon grana): ",
+    );
+  if (recipient !== "" && !isAgeRecipient(recipient)) return refuse("to nije javni age ključ");
+
+  if ((await visible("Za početak migracije upiši MIGRIRAJ: ")) !== "MIGRIRAJ")
+    return refuse("migracija nije potvrđena");
+
+  for (const target of work) {
+    const { name, database } = target.database;
+    write(`--- ${database}`);
+    let code;
+    if (recipient === "") {
+      const lock = await holdReleaseLock({ ...target, pgBinDir: bin }, launch);
+      if (!lock.ok) {
+        write(`STOP: ${lock.problem}`);
+        return 1;
+      }
+      try {
+        code = await runMigrateLocked(target, launch, write);
+      } finally {
+        await lock.release();
+      }
+    } else {
+      const owner = new URL(target.url);
+      owner.password = encodeURIComponent(target.password);
+      code = await releaseMigrateMain(
+        ["--database", name],
+        {
+          PATH: env.PATH ?? env.Path,
+          DUCTURA_RELEASE_URL: owner.href,
+          DUCTURA_RELEASE_READY_URL: readyUrl,
+          DUCTURA_RELEASE_READY_TIMEOUT_S: String(READY_TIMEOUT_S),
+          DUCTURA_BACKUP_DIR: env.DUCTURA_BACKUP_DIR || join(homedir(), "ductura-kopije-neon-demo"),
+          DUCTURA_BACKUP_AGE_RECIPIENT: recipient,
+          DUCTURA_PG_BIN_DIR: bin,
+        },
+        write,
+        launch,
+      );
+    }
+    if (code !== 0) {
+      write(
+        `STOP: ${database} nije dovršena. Ne objavljuj na Renderu i pošalji ispis orkestratoru.`,
+      );
+      write(
+        "Ponovno pokretanje nastavlja od prve neprimijenjene migracije; povratak je grana prije-2212.",
+      );
+      return 1;
+    }
+  }
+
+  let done = true;
+  for (const target of targets) {
+    const state = await stateOf(target, launch, bin);
+    done &&= !state.problem && state.plan.pending.length === 0;
+    write(
+      `${target.database.database}: ${state.problem ?? `primijenjeno ${state.plan.applied} (vrh ${state.top}), čeka ${state.plan.pending.length}`}`,
+    );
+    if (target === targets.at(-1) && !state.problem)
+      write(`Sve baze projekta zajedno: ${mb(state.bytes)}`);
+  }
+  if (!(await waitReady(new URL(readyUrl), READY_TIMEOUT_S))) {
+    write("Migracije su gotove, ali stari server ne odgovara 200. Nastavi s objavom na Renderu.");
+    return done ? 0 : 1;
+  }
+  write(
+    done ? "GOTOVO. Sada objavi novu granu na Renderu (README.md)." : "STOP: provjera nije prošla.",
+  );
+  return done ? 0 : 1;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  try {
+    process.exitCode = await main(process.argv.slice(2), process.env);
+  } catch (error) {
+    // Never the error itself: it could carry a URL.
+    process.stdout.write(
+      `STOP: ${error?.message === "prekinuto" ? "prekinuto" : "neočekivana greška"}.\n`,
+    );
+    process.exitCode = 1;
+  }
+}
