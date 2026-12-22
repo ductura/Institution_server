@@ -11,10 +11,11 @@
 //   that lies ahead;
 // - only the teacher of the work adds and marks agreed tasks; the student reads.
 import type { Operations } from "../../contracts/index.ts";
-import { slotTime, workRole } from "./consultation-slots.ts";
+import { slotRequestKey, slotTime, workRole } from "./consultation-slots.ts";
 import { stateOf } from "./notification-archive-routes.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, type Account, type Mentorship, type State } from "./state.ts";
+import { requestKeyOf } from "./request-key.ts";
 
 type SlotDetail =
   Operations["work.consultation-slot-details.get"]["success"]["body"]["slots"][number];
@@ -183,11 +184,16 @@ export const MENTORSHIP_CONSULTATION_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     if (workRole(state, params.documentId, account) !== "owner") return { error: "forbidden" };
     const startsAt = slotTime(body.startsAt, now);
+    if (startsAt === null) return { error: "invalid_input" };
+    const key = slotRequestKey(state, account.id, params.documentId, startsAt, body);
+    if (key.use === "other") return { error: "invalid_input" };
+    const before = state.consultationSlots.find(({ slot }) => slot.id === key.outcomeId);
+    if (before !== undefined) return { status: 201, body: detailOf(before) };
     const open = state.consultationSlots.filter(
       ({ documentId, slot, closed }) =>
         documentId === params.documentId && closed === undefined && slot.state !== "confirmed",
     ).length;
-    if (startsAt === null || open >= MAX_OPEN_REQUESTS) return { error: "invalid_input" };
+    if (open >= MAX_OPEN_REQUESTS) return { error: "invalid_input" };
     const entry: Entry = {
       documentId: params.documentId,
       slot: {
@@ -199,6 +205,7 @@ export const MENTORSHIP_CONSULTATION_HANDLERS: Handlers = {
       detail: { topic: body.topic ?? null, preparation: body.preparation ?? null },
     };
     state.consultationSlots.push(entry);
+    key.remember(entry.slot.id);
     return { status: 201, body: detailOf(entry) };
   },
   "work.consultation-slot-close.post": ({ state, account, params, body, now }) => {
@@ -257,6 +264,16 @@ export const MENTORSHIP_CONSULTATION_HANDLERS: Handlers = {
       (r) => r.id === params.recordId && r.documentId === params.documentId,
     );
     if (found.role !== "teacher" || record === undefined) return { error: "not_found" };
+    const key = requestKeyOf(
+      state,
+      account?.id ?? "",
+      "work.consultation-tasks.post",
+      body.requestKey,
+      [params.documentId, record.id, body.text, body.kind ?? null, body.dueOn ?? null],
+    );
+    if (key.use === "other") return { error: "invalid_input" };
+    const before = state.consultationTasks.find((t) => t.id === key.outcomeId);
+    if (before !== undefined) return { status: 201, body: taskOf(before) };
     const position = state.consultationTasks.filter((t) => t.recordId === record.id).length + 1;
     if (body.text.trim() === "" || position > MAX_TASKS) return { error: "invalid_input" };
     // SRV-ED-1: a deadline from the meeting's day to five years after it.
@@ -275,6 +292,7 @@ export const MENTORSHIP_CONSULTATION_HANDLERS: Handlers = {
       marks: [],
     };
     state.consultationTasks.push(task);
+    key.remember(task.id);
     return { status: 201, body: taskOf(task) };
   },
   "work.consultation-task-mark.post": ({ state, account, params, body, now }) => {

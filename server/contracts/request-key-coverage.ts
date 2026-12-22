@@ -63,6 +63,18 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["work.studio-assessments.post", "409"],
   ["lti.scores.post", "409"],
   ["work.event-disputes.post", "422"],
+  ["collaboration.comments.post", "409"],
+  ["collaboration.placed-comment.post", "409"],
+  ["collaboration.revision-requests.post", "409"],
+  ["collaboration.suggestions.post", "409"],
+  ["work.marked-revision-plans.post", "422"],
+  ["work.revision-plans.post", "422"],
+  ["work.voice-comments.post", "422"],
+  ["work.consultation-records.post", "422"],
+  ["work.consultation-additions.post", "422"],
+  ["work.consultation-tasks.post", "422"],
+  ["work.consultation-slots.post", "422"],
+  ["work.consultation-slot-requests.post", "422"],
 ] as const);
 
 /**
@@ -70,10 +82,6 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
  * route is decided at once (request-key-coverage.test.ts holds the list it may shrink from).
  */
 export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
-  "collaboration.comments.post",
-  "collaboration.placed-comment.post",
-  "collaboration.revision-requests.post",
-  "collaboration.suggestions.post",
   // A repeat replaces the first code: the one from the lost answer, or already given to the
   // students, stops working.
   "institution.enrollment-code.post",
@@ -90,15 +98,7 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   // version of the contract, after a check of the real traffic.
   "teacher.work-conclusion-publish.post",
   "work.checkpoints.post",
-  "work.consultation-additions.post",
-  "work.consultation-records.post",
-  "work.consultation-slot-requests.post",
-  "work.consultation-slots.post",
-  "work.consultation-tasks.post",
-  "work.marked-revision-plans.post",
   "work.revision-plan-steps.post",
-  "work.revision-plans.post",
-  "work.voice-comments.post",
 ]);
 
 /** Without the key on purpose, by the reason a repeat makes no second record or a harmless one. */

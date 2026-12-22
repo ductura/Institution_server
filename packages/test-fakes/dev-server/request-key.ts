@@ -9,6 +9,12 @@ type Taken = { readonly fingerprint: string; readonly outcomeId: string | null }
 // Kept by state.assignments, which a reset replaces, as the marks and grades are.
 const TAKEN = new WeakMap<State["assignments"], Map<string, Taken>>();
 
+/** The content of a request: every field of the body but the key itself, in a fixed order. */
+export const contentOf = (body: object): readonly unknown[] =>
+  Object.entries(body)
+    .filter(([field]) => field !== "requestKey")
+    .sort(([a], [b]) => (a < b ? -1 : 1));
+
 export function requestKeyOf(
   state: State,
   accountId: string,

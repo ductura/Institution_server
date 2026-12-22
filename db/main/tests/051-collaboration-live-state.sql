@@ -106,6 +106,19 @@ SELECT bag_eq(
             -- F4 wave 2 #2 (163): the consultation record with the time it was held.
             ('collaboration.create_consultation_record_v2(text,date,bigint,text,text,timestamp with time zone)'),
             ('collaboration.add_consultation_addition(text,uuid,text)'),
+            -- ARH-S9b (460): the consultation record, addition and task with the request key.
+            ('collaboration.create_consultation_record_with_key(text,uuid,date,bigint,text,text,timestamp with time zone)'),
+            ('collaboration.add_consultation_addition_with_key(text,uuid,uuid,text)'),
+            ('collaboration.add_consultation_task_with_key(text,uuid,uuid,text,text,date)'),
+            -- ARH-S9b (461): comments, replies, suggestions and revision requests with the request key.
+            ('collaboration.take_work_request_key(text,text,uuid,jsonb)'),
+            ('collaboration.record_work_request_key(text,text,uuid,uuid)'),
+            ('collaboration.reply_comment_with_key(uuid,uuid,text)'),
+            ('collaboration.create_revision_request_with_key(text,uuid,jsonb,text,bigint,timestamp with time zone)'),
+            -- ARH-S9b (462): voice comments and revision plans with the request key.
+            ('collaboration.create_voice_comment_with_key(text,uuid,jsonb,bytea,text,integer)'),
+            ('collaboration.create_revision_plan_with_key(text,uuid,bigint,jsonb)'),
+            ('collaboration.create_marked_revision_plan_with_key(text,uuid,bigint,jsonb)'),
             ('collaboration.publish_live_state(text,uuid,text)'),
             ('collaboration.read_live_state(text,text)'),
             ('collaboration.create_revision_request(text,jsonb,text,bigint)'),

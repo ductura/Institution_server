@@ -7,6 +7,7 @@
 // and its siblings; this fake keeps the signature and the bounds only.
 import { createHash, randomUUID } from "node:crypto";
 
+import { contentOf, requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, type State } from "./state.ts";
 
@@ -96,8 +97,15 @@ export const VOICE_COMMENT_HANDLERS: Handlers = {
     const work = state.works.find((w) => w.documentId === params.documentId);
     if (work === undefined || readerOf(state, work, account) !== "teacher")
       return { error: "not_found" };
-    const audio = Buffer.from(body.audioBase64, "base64");
     const all = recordingsOf(state, work.documentId);
+    const key = requestKeyOf(state, account.id, "work.voice-comments.post", body.requestKey, [
+      params.documentId,
+      ...contentOf(body),
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
+    const first = all.find((r) => r.id === key.outcomeId);
+    if (first !== undefined) return { status: 201, body: publicOf(first, account.id) };
+    const audio = Buffer.from(body.audioBase64, "base64");
     if (
       audio.length < 16 ||
       audio.length > 2 * 1024 * 1024 ||
@@ -119,6 +127,7 @@ export const VOICE_COMMENT_HANDLERS: Handlers = {
       ).toISOString(),
     };
     all.push(recording);
+    key.remember(recording.id);
     return { status: 201, body: publicOf(recording, account.id) };
   },
   "work.voice-comment-audio.get": ({ state, account, params }) => {

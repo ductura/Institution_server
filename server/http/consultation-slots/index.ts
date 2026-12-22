@@ -30,7 +30,18 @@ const REFUSALS = new Map<string, readonly [number, string]>([
   ["22009", [422, "invalid_input"]],
 ]);
 
-type Input = { action?: "confirm" | "counter" | "accept"; startsAt?: string; topic?: string };
+/** ARH-S9b: the request has no 409 of its own; the key with other content is its 422. */
+const REQUEST_REFUSALS = new Map([
+  ...REFUSALS,
+  ["ZD409", [422, "invalid_input"]] as [string, readonly [number, string]],
+]);
+
+type Input = {
+  action?: "confirm" | "counter" | "accept";
+  startsAt?: string;
+  topic?: string;
+  requestKey?: string;
+};
 
 export function createConsultationSlotRoutesFor({ withActor }: { withActor: WithActor }): Route[] {
   const store = createConsultationSlotStore(withActor);
@@ -80,7 +91,13 @@ export function createConsultationSlotRoutesFor({ withActor }: { withActor: With
           } else {
             const rows =
               contract === REQUEST
-                ? await store.request(token, documentId, input.startsAt!, input.topic ?? null)
+                ? await store.request(
+                    token,
+                    documentId,
+                    input.startsAt!,
+                    input.topic ?? null,
+                    input.requestKey?.toLowerCase(),
+                  )
                 : await store.transition(
                     token,
                     documentId,
@@ -97,7 +114,8 @@ export function createConsultationSlotRoutesFor({ withActor }: { withActor: With
         } catch (error) {
           const code =
             error && typeof error === "object" && "code" in error ? error.code : undefined;
-          const refusal = typeof code === "string" ? REFUSALS.get(code) : undefined;
+          const refusals = contract === REQUEST ? REQUEST_REFUSALS : REFUSALS;
+          const refusal = typeof code === "string" ? refusals.get(code) : undefined;
           if (refusal !== undefined) return sendProblem(response, ...refusal);
           reportServerError("route", error, requestIdOf(response), contract.id);
           return sendProblem(response, 503, "unavailable");

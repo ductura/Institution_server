@@ -3,6 +3,7 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { WorkId } from "./collaboration.ts";
+import { RequestKeyWithConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-ED42-PRIJEDLOZI (Ductus#2058, PITANJE ED-42; owner approval in chat on
@@ -107,7 +108,12 @@ export const suggestionsPost = defineRoute({
   request: {
     contentType: "application/json",
     maxBodyBytes: 16 * 1024,
-    body: closed({ anchor: TextAnchor, documentId: WorkId, text: SuggestionText }),
+    body: closed({
+      anchor: TextAnchor,
+      documentId: WorkId,
+      text: SuggestionText,
+      requestKey: RequestKeyWithConflict,
+    }),
   },
   responses: [
     {

@@ -34,7 +34,7 @@ export const ACTS: Record<Action, Spec> = {
   // database refuses a due date that is not after its present (ZD422).
   create: {
     keys: ["anchor", "documentId", "instruction", "requestedRevision"],
-    optional: ["dueAt"],
+    optional: ["dueAt", "requestKey"],
     id: "documentId",
     sql:
       "SELECT request_id, row_seq, version, state, due_at" +
@@ -220,10 +220,23 @@ function answerOf(action: Action, rows: Row[]): Answer {
   throw new Malformed();
 }
 
+const CREATE_WITH_KEY =
+  "SELECT request_id, row_seq, version, state, due_at" +
+  " FROM collaboration.create_revision_request_with_key($1, $2::uuid, $3::jsonb, $4, $5::bigint, $6::timestamptz)";
+
+/** The call of the action; a create with a request key goes through its own function. */
+function callOf(action: Action, input: Input): readonly [string, unknown[]] {
+  const spec = ACTS[action];
+  const params = spec.params(input);
+  if (action !== "create" || input.requestKey === undefined) return [spec.sql, params];
+  const [documentId, ...content] = params;
+  return [CREATE_WITH_KEY, [documentId, String(input.requestKey).toLowerCase(), ...content]];
+}
+
 /** Runs the action under the actor of the session; a row that is not as the contract says is 503. */
 export async function execute(tx: ActorTransaction, action: Action, input: Input): Promise<Answer> {
-  const spec = ACTS[action];
-  const { rows } = await tx.query<Row>(spec.sql, spec.params(input));
+  const [sql, params] = callOf(action, input);
+  const { rows } = await tx.query<Row>(sql, params);
   try {
     return answerOf(action, rows);
   } catch (error) {

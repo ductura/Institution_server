@@ -19,6 +19,8 @@ Testovi: `teacher-editor.test.ts`.
 
 Samo pet funkcija glavne baze; korisnik i ustanova dolaze iz sesije.
 
+Uz `requestKey` (ARH-S9b) plan stvara `collaboration.create_revision_plan_with_key` (migracija `20261227392100`), po obrascu iz [server/database/README.md](../README.md), „Ključ zahtjeva”. Ponovljen zahtjev ne stvara drugi plan; odgovor nosi plan prvog poziva.
+
 ## Što izvozi
 
 `createTeacherEditorStore`, `plansOf`, `usageOf` i tipove odgovora.
