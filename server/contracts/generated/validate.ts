@@ -8574,7 +8574,6 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   })(),
   "teacher.work-grade.put:body": (() => {
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
       const nestedPoints = (typeof value === 'object' && value !== null ? value['points'] : undefined) as Record<string, unknown>;
     return (
@@ -8584,8 +8583,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['publish'] === 'boolean') &&
       (value['points'] !== undefined ? ((((typeof value['points'] === 'object' && value['points'] !== null && !Array.isArray(value['points'])) && Number.isFinite(nestedPoints['value']) && Number.isFinite(nestedPoints['max']) && Object.getOwnPropertyNames(value['points']).length === 2) || ((value['points'] === null)))) : true) &&
       (value['expectedSubmissionId'] !== undefined ? ((typeof value['expectedSubmissionId'] === 'string') && local0.test(value['expectedSubmissionId'])) : true) &&
-      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local1.test(value['requestKey'])) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['grade', 'reason', 'publish', 'points', 'expectedSubmissionId', 'requestKey'].includes(key))
+      Object.getOwnPropertyNames(value).every(key => ['grade', 'reason', 'publish', 'points', 'expectedSubmissionId'].includes(key))
     )
   }
   })(),
@@ -8652,7 +8650,6 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   })(),
   "teacher.work-rubric-mark-for-submission.put:body": (() => {
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-  const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -8660,8 +8657,7 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (((typeof value['note'] === 'string') && value['note'].length <= 2000 && value['note'].length >= 1) || ((value['note'] === null))) &&
       (typeof value['expectedSubmissionId'] === 'string') &&
       local0.test(value['expectedSubmissionId']) &&
-      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local1.test(value['requestKey'])) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['level', 'note', 'expectedSubmissionId', 'requestKey'].includes(key))
+      Object.getOwnPropertyNames(value).length === 3
     )
   }
   })(),

@@ -36,7 +36,6 @@ import {
 } from "../index.ts";
 
 import { createWorkRubricAidRoutesFor } from "./aid.ts";
-import { createOnce } from "./once.ts";
 
 const LIST = ROUTES.find((route) => route.id === "teacher.work-rubric.get")!;
 const SAVE = ROUTES.find((route) => route.id === "teacher.work-rubric-mark.put")!;
@@ -151,12 +150,6 @@ export function createWorkRubricRoutesFor(
   const publication = createExerciseRubricPublication(withActor);
   const assessment = createAssessmentPublication(withActor);
   const grade = createWorkGrade(withActor);
-  const saveOnce = createOnce<Awaited<ReturnType<typeof rubric.save>>>(
-    (result) => result.status === "saved",
-  );
-  const gradeOnce = createOnce<Awaited<ReturnType<typeof grade.put>>>(
-    (result) => result.kind === "ok",
-  );
   const courseGrades = createCourseWorkGrades(withActor);
   return [
     ...createWorkRubricAidRoutesFor({ withActor }),
@@ -213,28 +206,22 @@ export function createWorkRubricRoutesFor(
         if (!Value.Check(contract.request.body!, json.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const { level, note, expectedSubmissionId, requestKey } = json.value as {
+        const { level, note, expectedSubmissionId } = json.value as {
           level: WorkRubricLevel | null;
           note: string | null;
           expectedSubmissionId?: string;
-          requestKey?: string;
         };
         if (!validNoteText(note)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const answer = await saveOnce(
-          {
-            token,
-            contractId: contract.id,
-            requestKey,
-            sent: [documentId, criterionId, level, note, expectedSubmissionId ?? null],
-          },
-          () => rubric.save(token, documentId, criterionId, level, note, expectedSubmissionId),
+        const result = await rubric.save(
+          token,
+          documentId,
+          criterionId,
+          level,
+          note,
+          expectedSubmissionId,
         );
-        if (answer === "conflict") return sendProblem(response, 409, "conflict");
-        // ARH-C1: a kept answer goes only to a teacher who may still read the marks now.
-        const access = answer.kept ? await rubric.list(token, documentId) : undefined;
-        const result = access === undefined || access.status === "ok" ? answer.result : access;
         if (result.status !== "saved") {
           if (result.status === "unauthenticated") {
             return sendProblem(response, 401, "unauthorized");
@@ -250,7 +237,6 @@ export function createWorkRubricRoutesFor(
           return unavailable(response, contract.id, new Error("invalid work rubric mark"));
         }
         sendJson(response, 200, body);
-        if (answer.kept) return;
         void recordActivity(token, withActor).catch(() => undefined);
         // KONZ-NASTAVA-SRV: the first level of a criterion is a grade given; any later
         // change or removal of it a grade changed; a note alone is no grade.
@@ -462,8 +448,7 @@ export function createWorkRubricRoutesFor(
           publish,
           points,
           expectedSubmissionId,
-          requestKey,
-        } = body.value as WorkGradeInput & { requestKey?: string };
+        } = body.value as WorkGradeInput;
         if (!validNoteText(reason)) return sendProblem(response, 422, "invalid_input");
         // OCJ-BODOVI-SRV: points only when sent; without the field the latest points stay.
         const input = {
@@ -473,26 +458,12 @@ export function createWorkRubricRoutesFor(
           ...(points === undefined ? {} : { points }),
           ...(expectedSubmissionId === undefined ? {} : { expectedSubmissionId }),
         };
-        const sentPoints = points ? [points.value, points.max] : points === null ? "none" : "kept";
-        const answer = await gradeOnce(
-          {
-            token,
-            contractId: PUT_GRADE.id,
-            requestKey,
-            sent: [documentId, value, reason, publish, sentPoints, expectedSubmissionId ?? null],
-          },
-          () => grade.put(token, documentId, input),
-        );
-        if (answer === "conflict") return sendProblem(response, 409, "conflict");
-        // ARH-C1: a kept answer goes only to a teacher who may still read the grade now.
-        const access = answer.kept ? await grade.history(token, documentId) : undefined;
-        const result = access === undefined || access.kind === "ok" ? answer.result : access;
+        const result = await grade.put(token, documentId, input);
         if (result.kind !== "ok") return refusedPublication(response, PUT_GRADE.id, result.kind);
         if (!Value.Check(PUT_GRADE_BODY, result.value)) {
           return unavailable(response, PUT_GRADE.id, new Error("invalid work grade"));
         }
         sendJson(response, 200, result.value);
-        if (answer.kept) return;
         void recordActivity(token, withActor).catch(() => undefined);
       },
     },

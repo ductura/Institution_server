@@ -383,7 +383,7 @@ it("keeps a working grade with its history and shows the student only what was p
     ).toBe(4);
     expect(await submissions()).toBe(submissionsBefore);
 
-    // ARH-C1: a grade bound to the submission the teacher saw, and one retry per requestKey.
+    // ARH-C1: a grade bound to the submission the teacher saw.
     const seen = (
       await db.query<{ id: string }>(
         "SELECT id FROM evidence.submission WHERE submission_request_id = '00000000-0000-4000-8000-000000337e01'",
@@ -408,28 +408,13 @@ it("keeps a working grade with its history and shows the student only what was p
       expect(answers[1]).toEqual(answers[0]);
     }
 
-    const keyed = {
-      ...bound,
-      expectedSubmissionId: seen,
-      requestKey: "00000000-0000-4000-8000-00000000a002",
-    };
-    const accepted = await put(TEACHER, keyed);
+    const accepted = await put(TEACHER, { ...bound, expectedSubmissionId: seen });
     expect(accepted.status).toBe(200);
-    const acceptedBody = (await accepted.json()) as TeacherBody;
-    expect(acceptedBody.current).toMatchObject({ grade: "4", previousGrade: "5" });
-    // Another grade, then the late retry of the first request: the kept answer, nothing written.
-    expect((await put(TEACHER, { ...bound, grade: "5", expectedSubmissionId: seen })).status).toBe(
-      200,
-    );
-    const beforeRetry = gradeQueries;
-    const retried = await put(TEACHER, keyed);
-    expect(retried.status).toBe(200);
-    expect(await retried.json()).toEqual(acceptedBody);
-    expect((await put(TEACHER, { ...keyed, grade: "3" })).status).toBe(409);
-    expect(gradeQueries).toBe(beforeRetry);
-    expect((await entries()).map((entry) => entry.grade)).toEqual(["4", "3", "5", "5", "4", "5"]);
-    // The key belongs to the session: another teacher never gets the kept answer.
-    expect((await put(OTHER_TEACHER, keyed)).status).toBe(403);
+    expect(((await accepted.json()) as TeacherBody).current).toMatchObject({
+      grade: "4",
+      previousGrade: "5",
+    });
+    expect((await entries()).map((entry) => entry.grade)).toEqual(["4", "3", "5", "5", "4"]);
   } finally {
     await running?.close();
     await settled(db);

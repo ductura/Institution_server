@@ -46,24 +46,27 @@ export type BulkAnswer =
   | { readonly status: 200; readonly body: unknown }
   | { readonly status: 401 | 404 | 409 | 422; readonly code: string };
 
-type Entry<Answer> = {
+type Entry = {
   readonly body: string;
-  readonly answer: Promise<Answer>;
+  readonly answer: Promise<BulkAnswer>;
   readonly until: number;
 };
 
-/** Only an answer of status 200 is kept; any other is forgotten, so a retry computes again. */
-export type ReplayCache<Answer extends { readonly status: number } = BulkAnswer> = {
+export type ReplayCache = {
   /** The kept answer of the key, or compute's; conflict when the key answered another body. */
-  run(key: string, body: string, compute: () => Promise<Answer>): Promise<Answer | "conflict">;
+  run(
+    key: string,
+    body: string,
+    compute: () => Promise<BulkAnswer>,
+  ): Promise<BulkAnswer | "conflict">;
 };
 
-export function createReplayCache<Answer extends { readonly status: number } = BulkAnswer>(
+export function createReplayCache(
   now: () => number = Date.now,
   limit = REPLAY_LIMIT,
   ttlMs = REPLAY_TTL_MS,
-): ReplayCache<Answer> {
-  const entries = new Map<string, Entry<Answer>>();
+): ReplayCache {
+  const entries = new Map<string, Entry>();
   return {
     async run(key, body, compute) {
       const at = now();
@@ -79,7 +82,7 @@ export function createReplayCache<Answer extends { readonly status: number } = B
         entries.delete(oldest.value);
       }
       const answer = compute();
-      const entry: Entry<Answer> = { body, answer, until: at + ttlMs };
+      const entry: Entry = { body, answer, until: at + ttlMs };
       entries.set(key, entry);
       const forget = () => {
         if (entries.get(key) === entry) entries.delete(key);

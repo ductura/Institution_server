@@ -307,22 +307,19 @@ const BOUND = { level: 2, note: null, expectedSubmissionId: SEEN };
 const saves = (spy: { mock: { calls: readonly (readonly unknown[])[] } }) =>
   spy.mock.calls.filter(([sql]) => String(sql).includes("save_work_rubric_mark"));
 
-function boundAnswers(state: { readable: boolean }): Query {
-  return async (sql, values) => {
-    if (sql.includes("pg_advisory_xact_lock(")) return [{}];
-    if (sql.includes("list_work_rubric(")) {
-      if (!state.readable) throw refusal("ZD403");
-      const all = rows(["tema", "ton"], 3);
-      return sql.includes("WHERE criterion_id") ? all.filter((r) => r.id === values?.[1]) : all;
-    }
-    return [{ version: 3, id: values?.[2], level: values?.[3], note: values?.[4] }];
-  };
-}
+const boundAnswers: Query = async (sql, values) => {
+  if (sql.includes("pg_advisory_xact_lock(")) return [{}];
+  if (sql.includes("list_work_rubric(")) {
+    const all = rows(["tema", "ton"], 3);
+    return sql.includes("WHERE criterion_id") ? all.filter((r) => r.id === values?.[1]) : all;
+  }
+  return [{ version: 3, id: values?.[2], level: values?.[3], note: values?.[4] }];
+};
 
 it("saves a mark for the submission the teacher saw and refuses another one with 409", async () => {
   const { one, spy, recordTeaching } = await fixture(async (sql, values) => {
     if (sql.includes("save_work_rubric_mark") && values?.[1] !== SEEN) throw refusal("ZD409");
-    return boundAnswers({ readable: true })(sql, values);
+    return boundAnswers(sql, values);
   });
   const url = `${one("ton")}/submission`;
   const saved = await put(url, BOUND);
@@ -340,26 +337,6 @@ it("saves a mark for the submission the teacher saw and refuses another one with
   expect(outdated.status).toBe(409);
   expect(await outdated.json()).toMatchObject({ code: "conflict" });
   expect(recordTeaching).toHaveBeenCalledTimes(1);
-});
-
-it("answers a repeated requestKey without a second save, only while the work is readable", async () => {
-  const state = { readable: true };
-  const { one, spy, recordTeaching } = await fixture(boundAnswers(state));
-  const url = `${one("ton")}/submission`;
-  const keyed = { ...BOUND, requestKey: "00000000-0000-4000-8000-00000000a001" };
-  const first = await (await put(url, keyed)).json();
-  const again = await put(url, keyed);
-  expect(again.status).toBe(200);
-  expect(await again.json()).toEqual(first);
-  expect((await put(url, { ...keyed, level: 1 })).status).toBe(409);
-  expect((await put(`${one("tema")}/submission`, keyed)).status).toBe(409);
-  expect(saves(spy)).toHaveLength(1);
-  expect(recordTeaching).toHaveBeenCalledTimes(1);
-
-  // The relation ended after the save: the kept answer is refused as every other read.
-  state.readable = false;
-  expect((await put(url, keyed)).status).toBe(404);
-  expect(saves(spy)).toHaveLength(1);
 });
 
 it("keeps the old route as it was and refuses a bound mark without the relation or the id", async () => {

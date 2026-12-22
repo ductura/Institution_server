@@ -7050,31 +7050,23 @@ it("confirms a consultation record once and downloads the copy kept then", async
   expect((await run(state, { ...minutes, as: "student" })).status).toBe(404);
 });
 
-it("binds a grade and a rubric mark to the submission and answers a repeated key once", async () => {
+it("binds a grade and a rubric mark to the submission the teacher saw", async () => {
   const state = createState();
   for (const step of SUBMIT_STEPS) expect((await run(state, step)).status).toBe(200);
   pinPortableSubmission(state);
-  const bound = { expectedSubmissionId: PORTABLE_SUBMISSION, requestKey: randomUUID() };
+  const bound = { expectedSubmissionId: PORTABLE_SUBMISSION };
+  const stale = { expectedSubmissionId: randomUUID() };
   const mark = SCENARIOS["teacher.work-rubric-mark-for-submission.put"].request;
   const put = (step: Step, body: object) => run(state, { ...step, body });
-  const four = { grade: "4", reason: null, publish: false, ...bound };
-  const first = await put(GRADE_WORK, four);
-  expect(first.status).toBe(200);
-  const later = { ...four, grade: "5", reason: "Ispravak.", requestKey: randomUUID() };
-  expect((await put(GRADE_WORK, later)).status).toBe(200);
-  // The late copy of the first request answers as then and does not bring the old grade back.
-  expect((await put(GRADE_WORK, four)).json).toEqual(first.json);
+  const four = { grade: "4", reason: null, publish: false };
+  const five = { grade: "5", reason: "Ispravak.", publish: false };
+  expect((await put(GRADE_WORK, { ...four, ...stale })).status).toBe(409);
+  expect((await put(GRADE_WORK, { ...four, ...bound })).status).toBe(200);
+  expect((await put(GRADE_WORK, { ...five, ...bound })).status).toBe(200);
+  expect((await put(GRADE_WORK, { ...four, reason: "Kasno.", ...stale })).status).toBe(409);
   expect((await run(state, SCENARIOS["teacher.work-grade.get"].request)).json).toMatchObject({
     current: { grade: "5" },
   });
-  expect((await put(GRADE_WORK, { ...four, grade: "3" })).status).toBe(409);
-  const marked = await put(mark, { level: 1, note: null, ...bound });
-  expect(marked.status).toBe(200);
-  expect((await put(mark, { level: 1, note: null, ...bound })).json).toEqual(marked.json);
-  expect((await put(mark, { level: 2, note: null, ...bound })).status).toBe(409);
-  const stale = { expectedSubmissionId: randomUUID() };
+  expect((await put(mark, { level: 1, note: null, ...bound })).status).toBe(200);
   expect((await put(mark, { level: 2, note: null, ...stale })).status).toBe(409);
-  expect((await put(GRADE_WORK, { ...later, ...stale, requestKey: randomUUID() })).status).toBe(
-    409,
-  );
 });

@@ -234846,8 +234846,7 @@
       "body": {
         "level": 1,
         "note": "Napomena o izvorima.",
-        "expectedSubmissionId": "00000000-0000-4000-8000-00000000c101",
-        "requestKey": "00000000-0000-4000-8000-00000000c102"
+        "expectedSubmissionId": "00000000-0000-4000-8000-00000000c101"
       }
     },
     "response": {
@@ -235223,8 +235222,7 @@
       "body": {
         "level": 1,
         "note": "Napomena o izvorima.",
-        "expectedSubmissionId": "00000000-0000-4000-8000-00000000c101",
-        "requestKey": "00000000-0000-4000-8000-00000000c102"
+        "expectedSubmissionId": "00000000-0000-4000-8000-00000000c101"
       }
     },
     "response": {

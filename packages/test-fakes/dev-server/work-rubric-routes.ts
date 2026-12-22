@@ -223,24 +223,6 @@ function assignmentOfWork(state: State, documentId: string): string | undefined 
   return state.works.find((work) => work.documentId === documentId)?.assignmentId;
 }
 
-// ARH-C1: answers of a grade or a mark sent with a requestKey, per actor, route and key.
-const answered = new WeakMap<object, Map<string, { sent: string; body: unknown }>>();
-
-function once(state: State, actorId: string, target: string[], sent: { requestKey?: string }) {
-  const all = answered.get(state.assignments) ?? new Map<string, { sent: string; body: unknown }>();
-  answered.set(state.assignments, all);
-  const key = [target[0], actorId, sent.requestKey?.toLowerCase()].join(" ");
-  const fingerprint = JSON.stringify([target, sent]);
-  const stored = sent.requestKey === undefined ? undefined : all.get(key);
-  return {
-    stored,
-    same: stored?.sent === fingerprint,
-    remember: (body: unknown) => {
-      if (sent.requestKey !== undefined) all.set(key, { sent: fingerprint, body });
-    },
-  };
-}
-
 /** The submission the teacher sees now; null while the work is not submitted. */
 function liveSubmission(state: State, documentId: string): string | null {
   const work = state.works.find((entry) => entry.documentId === documentId);
@@ -299,16 +281,10 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
   "teacher.work-rubric-mark-for-submission.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
     if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
-    const again = once(state, account.id, ["mark", params.documentId, params.criterionId], body);
-    if (again.stored !== undefined) {
-      return again.same ? { status: 200, body: again.stored.body as never } : { error: "conflict" };
-    }
     if (body.expectedSubmissionId.toLowerCase() !== liveSubmission(state, params.documentId)) {
       return { error: "conflict" };
     }
-    const reply = saveMark(state, account, params, body);
-    if (reply.body !== undefined) again.remember(reply.body);
-    return reply;
+    return saveMark(state, account, params, body);
   },
   "teacher.work-rubric-aids.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -580,10 +556,6 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const work = gradedWork(state, account, params.documentId);
     if (work === undefined) return { error: "forbidden" };
-    const again = once(state, account.id, ["grade", params.documentId], body);
-    if (again.stored !== undefined) {
-      return again.same ? { status: 200, body: again.stored.body as never } : { error: "conflict" };
-    }
     if (badFeedback(body.reason) || !gradeScale(state, params.documentId).includes(body.grade)) {
       return { error: "invalid_input" };
     }
@@ -606,9 +578,7 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       samePoints(latest.points ?? null, points) &&
       (!body.publish || latest.published)
     ) {
-      const same = teacherGrade(history);
-      again.remember(same);
-      return { status: 200, body: same };
+      return { status: 200, body: teacherGrade(history) };
     }
     const shown = history.findLast(({ published }) => published);
     if (
@@ -635,9 +605,7 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     };
     rows.set(params.documentId, [...history, entry]);
     grades.set(state.assignments, rows);
-    const saved = teacherGrade([...history, entry]);
-    again.remember(saved);
-    return { status: 200, body: saved };
+    return { status: 200, body: teacherGrade([...history, entry]) };
   },
   "student.work-grade.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

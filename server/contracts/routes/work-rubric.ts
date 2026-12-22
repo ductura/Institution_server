@@ -73,13 +73,6 @@ const ExpectedSubmissionId = Type.Optional(
       "ARH-C1: the live submission the teacher was shown. When the work has another one, or none, the answer is 409 conflict and nothing is written. Without the field nothing is compared.",
   }),
 );
-const RequestKey = Type.Optional(
-  Type.String({
-    pattern: UUID,
-    description:
-      "ARH-C1: a key of this one action. The same key with the same body gets the first answer again without writing; with another body it is 409 conflict.",
-  }),
-);
 
 export const teacherWorkRubricMarkPut = defineRoute({
   id: "teacher.work-rubric-mark.put",
@@ -121,7 +114,7 @@ export const teacherWorkRubricMarkForSubmissionPut = defineRoute({
   inventory: "app/api/teacher/works/[documentId]/rubric/[criterionId]/submission/route.ts",
   access: "course_teacher",
   summary:
-    "ARH-C1: teacher.work-rubric-mark.put for the submission the teacher was shown: {level, note, expectedSubmissionId} and optionally requestKey, at most 8 KiB, sent as application/json. The mark is saved only while expectedSubmissionId is the live submission of the work; another one, or none, is 409 conflict and nothing is written. The same requestKey with the same body answers again without writing, with another body it is 409. level, note, the answer and every other refusal are those of teacher.work-rubric-mark.put; whoever is not the teacher of the work reads the same 404 whatever the id. The author comes from the session, never from the body.",
+    "ARH-C1: teacher.work-rubric-mark.put for the submission the teacher was shown: {level, note, expectedSubmissionId}, at most 8 KiB, sent as application/json. The mark is saved only while expectedSubmissionId is the live submission of the work; another one, or none, is 409 conflict and nothing is written. level, note, the answer and every other refusal are those of teacher.work-rubric-mark.put; whoever is not the teacher of the work reads the same 404 whatever the id. The author comes from the session, never from the body.",
   request: {
     params: closed({ documentId: WorkId, criterionId: Type.String({ minLength: 1 }) }),
     contentType: "application/json",
@@ -130,7 +123,6 @@ export const teacherWorkRubricMarkForSubmissionPut = defineRoute({
       level: Level,
       note: Note,
       expectedSubmissionId: Type.String({ pattern: UUID }),
-      requestKey: RequestKey,
     }),
   },
   responses: [
@@ -458,7 +450,6 @@ export const WorkGradeInput = closed({
     }),
   ),
   expectedSubmissionId: ExpectedSubmissionId,
-  requestKey: RequestKey,
 });
 export type WorkGradeInput = Static<typeof WorkGradeInput>;
 
