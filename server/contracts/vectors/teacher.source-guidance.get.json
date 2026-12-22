@@ -59,9 +59,9 @@
                   }
                 ],
                 "year": 2020,
-                "title": "Izmišljena knjiga o izvorima",
+                "title": "Knjiga o izvorima",
                 "place": "Zagreb",
-                "publisher": "Izmišljeni izdavač"
+                "publisher": "Izdavač"
               },
               "doi": "10.1000/izmisljeno-1",
               "isbn": null,
@@ -153,6 +153,32 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "00000000-0000-4000-8000-000016050003"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "dokument-izmisljeni-a1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-0000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f3003",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

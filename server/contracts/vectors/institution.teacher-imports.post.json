@@ -484,7 +484,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "csv": "ime;prezime\r\nAna;Izmišljena\r\n"
+          "csv": "ime;prezime\r\nAna;Perić\r\n"
         }
       },
       "response": {
@@ -511,7 +511,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Izmišljena;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Izmišljeni;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Izmišljena;A\r\n"
+          "csv": "identifikator;ime;prezime;grupa\r\nana.izmisljena@fakultet.invalid;Ana;Perić;A\r\nmarko.izmisljeni@fakultet.invalid;Marko;Jurić;A\r\nnepoznata.osoba@fakultet.invalid;Nepoznata;Osoba;B\r\nbez-domene;Netko;Bezdomeni;B\r\nANA.izmisljena@fakultet.invalid;Ana;Perić;A\r\n"
         }
       },
       "response": {
@@ -538,7 +538,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "csv": "identifikator;ime;prezime\r\n\"ana.izmisljena@fakultet.invalid;Ana;Izmišljena\r\n"
+          "csv": "identifikator;ime;prezime\r\n\"ana.izmisljena@fakultet.invalid;Ana;Perić\r\n"
         }
       },
       "response": {

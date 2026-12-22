@@ -21,6 +21,7 @@ import {
   createEditStepsV1Replayer,
   createEditStepsV3Replayer,
   createEditStepsV4Replayer,
+  createEditStepsV5Replayer,
   type EvidencePayloadLocator,
   type EvidencePayloadPresence,
   type EvidencePayloadStore,
@@ -183,18 +184,23 @@ export const textReplayerOf: NonNullable<EvidenceCommitDependencies["textReplaye
   if (documentSchemaVersion === 2) return createEditStepsV1OnV2Replayer();
   if (documentSchemaVersion === 3) return createEditStepsV3Replayer();
   if (documentSchemaVersion === 4) return createEditStepsV4Replayer();
+  // ED-OGL-POPISI-SRV-2: v5 reads `ductus-edit-steps-v5`.
+  if (documentSchemaVersion === 5) return createEditStepsV5Replayer();
   return null;
 };
 
 /**
  * The commit route over the main database and this process's signer and
- * storage. `segmentFour` is evidence.commit-four.post, the one path that
+ * storage. `segmentFour` is evidence.commit-four.post, the path that
  * accepts a v4 segment (ED-D-AITRANSFER-SRV); absent is evidence.commit.post.
+ * With it, `pasteSource` is evidence.commit-paste.post, which also accepts the
+ * source of a paste (PASTE-IZVOR-SRV).
  */
 export function createEvidenceCommitRouteFor(
   main: Databases["main"],
   deps: EvidenceIngestDependencies,
   segmentFour = false,
+  pasteSource = false,
 ): Route {
   const committer = createEvidenceCommitter(main.withActor, deps.signer);
   return createEvidenceCommitRoute({
@@ -206,9 +212,11 @@ export function createEvidenceCommitRouteFor(
       history: createEvidenceCommitHistory(main.withActor),
       textReplayerOf,
       acceptV4: segmentFour,
+      acceptPasteSource: segmentFour && pasteSource,
     }),
     asyncSigning: deps.asyncSigning === true,
     segmentFour,
+    pasteSource: segmentFour && pasteSource,
   });
 }
 

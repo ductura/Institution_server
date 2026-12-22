@@ -1,7 +1,9 @@
 import {
   EDIT_STEP_FORMAT_V2,
   EDIT_STEP_FORMAT_V4,
+  EDIT_STEP_FORMAT_V5,
   parseEditSteps,
+  isRichSchemaVersion,
   validateVersionedDocument,
   type EditStepSliceV3,
   type EditStepV3,
@@ -84,7 +86,8 @@ type FlatBlock = { id: string; children: readonly InlineChild[] };
 function flatBlocks(document: unknown): FlatBlock[] | "v4" | null {
   const outcome = validateVersionedDocument(document);
   if (!outcome.ok) return null;
-  if (outcome.doc.schemaVersion === 4) return "v4";
+  // v5 is read as v4 (document-schema-v5.md §8): neither is read here yet.
+  if (isRichSchemaVersion(outcome.doc.schemaVersion)) return "v4";
   return (outcome.doc.nodes as readonly { id: string; children: InlineChild[] }[]).map((node) => ({
     id: node.id,
     children: node.children,
@@ -268,8 +271,8 @@ export function computeProvenanceShare(input: ShareInput): ShareResult {
 
   // KR-V4-SRV: provenance share over document v4 waits for its own task
   // (F4-V18-22-R05, after the pilot); its steps stay unsupported here, as
-  // before the v4 parser existed.
-  if (format === null || format === EDIT_STEP_FORMAT_V4) {
+  // before the v4 parser existed; v5 the same (document-schema-v5.md §8).
+  if (format === null || format === EDIT_STEP_FORMAT_V4 || format === EDIT_STEP_FORMAT_V5) {
     return { ok: false, reason: "unsupported_format" };
   }
 

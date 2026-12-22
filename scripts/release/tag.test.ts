@@ -178,9 +178,23 @@ describe("the repo's own versions", () => {
   // 30. 11.: oidc/staging (StagingSettings in FakeOidcOptions, Env changed) is a major
   // by the #92 rule, approved by the owner; 5.0.0 was the floor.
   // 6. 12.: release.yml stopped on test-fakes:major after test-fakes-v5.0.1
-  // (run 47579520392); the owner approved the major, so 6.0.0 is the floor.
-  it("takes test-fakes-v6.0.0 and refuses the 5.x and older lines", () => {
+  // (run 47579520392); the owner approved the major, so 6.0.0 was the floor.
+  // 19. 12.: ED-OGL-POPISI-SRV-2 widens evidence.open.post workSchemaVersion to 5;
+  // the owner approved contracts:major and 6.0.0 (Ductus#2074 c.7859574659), so
+  // 6.0.0 is the floor. 5.0.0 was never tagged.
+  it("keeps contracts tags on the 6.x line", () => {
+    expect(() => checkTag(input("contracts-v4.1.0", real))).toThrow(/version/);
+    expect(() => checkTag(input("contracts-v5.0.0", real))).toThrow(/version/);
+    expect(() => checkTag(input("contracts-v5.1.0", real))).toThrow(/version/);
+    expect(checkTag(input("contracts-v6.0.0", real))).toBe("contracts");
+    expect(checkTag(input("contracts-v6.1.0", real))).toBe("contracts");
+    expect(() => checkTag(input("contracts-v7.0.0", real))).toThrow(/version/);
+  });
+
+  it("takes test-fakes-v7.0.0 and refuses the 6.x and older lines", () => {
     for (const name of [
+      "test-fakes-v6.0.0",
+      "test-fakes-v6.99.0",
       "test-fakes-v5.0.0",
       "test-fakes-v5.0.1",
       "test-fakes-v5.1.0",
@@ -195,10 +209,10 @@ describe("the repo's own versions", () => {
       "test-fakes-v0.2.1",
     ])
       expect(() => checkTag(input(name, real))).toThrow(/version/);
-    expect(() => checkTag(input("test-fakes-v7.0.0", real))).toThrow(/version 7\.0\.0/);
-    expect(checkTag(input("test-fakes-v6.0.0", real))).toBe("test-fakes");
-    expect(checkTag(input("test-fakes-v6.0.1", real))).toBe("test-fakes");
-    expect(checkTag(input("test-fakes-v6.1.0", real))).toBe("test-fakes");
+    expect(() => checkTag(input("test-fakes-v8.0.0", real))).toThrow(/version 8\.0\.0/);
+    expect(checkTag(input("test-fakes-v7.0.0", real))).toBe("test-fakes");
+    expect(checkTag(input("test-fakes-v7.0.1", real))).toBe("test-fakes");
+    expect(checkTag(input("test-fakes-v7.1.0", real))).toBe("test-fakes");
   });
 });
 

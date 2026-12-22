@@ -2013,10 +2013,12 @@ const en = {
     chainConflict:
       "The record of the work on the server differs from the one on this device. Load the work again.",
     challengeInvalid: "The security key request has expired or was already used. Please try again.",
+    codeRefused: "The code was not accepted. Enter a new code from the app and try again.",
     conflict: "The state has changed in the meantime. Load it again.",
     contentLengthInvalid: "The length of the request is not stated correctly.",
     contentLengthMismatch: "The request is not as long as stated.",
     counterNotIncreased: "The security key was not accepted. Contact your administrator.",
+    courseNotTaught: "You can share an entry only with a course you teach.",
     crossSite: "A request from another site is not allowed.",
     documentMismatch: "The text of the work does not match the changes sent. Load the work again.",
     draining: "The server is restarting. Please try again in a few seconds.",
@@ -2134,6 +2136,10 @@ const en = {
   adminSettings: {
     exportAlreadyOpen:
       "There is already an open data export request for this student. Follow its state in the list of requests instead of submitting a new one.",
+    secondFactorRequired:
+      "To do this, confirm your sign-in with a second step: a code from the app or a security key.",
+    secondFactorEnrolmentRequired:
+      "To do this, first set up a second sign-in step: an app that gives sign-in codes, or a security key.",
     retentionPeriod: {
       decided: "The retention period is set.",
       awaitingDecision: "The retention period is not set; the faculty sets it.",
@@ -2172,9 +2178,32 @@ const en = {
     times:
       "The time of each segment is recorded to the minute. The time on the device and the time the server received it are recorded separately, so what was written without a network stays marked as such.",
     contents:
-      "The record holds the segments of changes to the document with the source of each change (typing, pasting, import, transfer from the AI assistant), the server's receipts, the receipt keys and your explanations of events. The time of a single change and your own history of the work are not in the record.",
+      "The record holds the segments of changes to the document with the source of each change (typing, pasting, import, transfer from the AI assistant), the server's receipts, the receipt keys, your explanations of events and your notes beside parts added at once. The time of a single change and your own history of the work are not in the record.",
     check:
       "The record is checked without a network: unpack the file and run the chain check (evidence-verify --chain) on the folder with paket.json, with the keys from kljucevi-potvrda.json.",
+    portfolio: {
+      notice: {
+        contents:
+          "The portfolio holds the works you chose yourself, from every course. For each work the folder radovi/ holds its portable submission record: the signed submission receipt, the receipt key, the submitted text and the receipt PDF. The file manifest.json names every file with its hash (SHA-256), europass.json lists the works for the Projects section of the Europass profile, and dodatak-diplomi.txt gives the same list in lines for the diploma supplement.",
+        owner:
+          "You put the portfolio together and it exists only in this file. Ductura does not keep it, and neither a teacher nor the institution has access to it. You decide whom you give it to.",
+        notIncluded:
+          "The portfolio does not hold the history of the work, earlier versions, the time of a single change, or a teacher's grades, comments and criteria.",
+        signatures:
+          "The signatures and hashes (SHA-256) show only that the record has not been changed since the server received it. They do not show who wrote the text.",
+        check:
+          "The portfolio is checked without Ductura: compare the hash of every file with the one in manifest.json, unpack the portable record of each work and run the record check (evidence-verify --record) on its folder. The receipt of each work can also be checked with the code on its receipt PDF.",
+      },
+      evidenceRecord: {
+        continuous: "the record is complete",
+        with_gaps: "the record has gaps",
+      },
+      europassDescription:
+        "Written work in the course {course} ({year}), submitted {date}. The writing process was recorded in Ductura ({record}); the signed submission record can be checked without Ductura.",
+      supplementHeading: "Works with a signed record of the writing process (Ductura)",
+      supplementLine:
+        "{year} · {course} · “{title}” · submitted {date} · {record} · work hash (SHA-256) {sha256}",
+    },
   },
   ownWorksExport: {
     alreadyOpen:
@@ -2190,6 +2219,50 @@ const en = {
         "The signatures and hashes (SHA-256) show only that the record has not been changed since the server received it. They do not show who wrote the text.",
       check:
         "You can check the signatures without a network with the public keys in kljucevi-potvrda.json; the portable record of each submission has its own checking instructions.",
+    },
+  },
+  myDataExport: {
+    alreadyOpen:
+      "A package of your data is already prepared. Download it with the link you received; the link is valid for 24 hours.",
+    dailyLimit:
+      "You have asked for three packages of your data in the last 24 hours. You can ask for a new package later.",
+    page: {
+      title: "My data",
+      intro:
+        "This is the data Ductura keeps about you, read when you downloaded the package. The same data are in the file moji-podaci.json.",
+      notIncluded:
+        "Your works are not in this package; you download them with the separate export of your works. Messages of other people and their data are not in the package.",
+      none: "No records.",
+      profile: "Profile",
+      name: "Name",
+      institution: "Institution",
+      roles: "Roles",
+      roleStudent: "Student",
+      roleTeacher: "Teacher",
+      roleInstitutionAdmin: "Institution administrator",
+      roleNetworkEngineer: "Network engineer",
+      interfaceLocale: "Interface language",
+      accountCreatedAt: "Account opened",
+      settings: "Personal settings",
+      settingsHistory: "History of setting changes",
+      notifications: "Notifications",
+      messages: "Messages you wrote",
+      key: "Setting",
+      value: "Value",
+      updatedAt: "Changed",
+      oldValue: "Before",
+      newValue: "After",
+      changedBy: "Changed by",
+      changedByMe: "You",
+      changedByBound: "Limit of a higher level",
+      changedAt: "Time of change",
+      kind: "Kind",
+      createdAt: "Received",
+      readAt: "Read",
+      archivedAt: "Archived",
+      conversation: "Conversation",
+      sentAt: "Sent",
+      body: "Text",
     },
   },
   calendarFeed: {

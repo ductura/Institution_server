@@ -1,0 +1,120 @@
+// ED-PAPIR-WORD-SRV: the page shape of an export from the faculty's rules (the rules package of
+// the Lekta profile the work follows, server/domain/lekta). The same reading as the web's
+// derivePageFormat (Institution_front_web_chrome, page-format-of.ts, facultyPageFormat): the
+// margins only from a verified margins rule of 1 to 5 cm on each side, else marginTwips of A4;
+// font, size (8 to 24 pt) and spacing (1 to 3) as the package states them, else Times New
+// Roman, 12 pt and 1.5.
+// With no package the page is A4_PAGE itself, so the file stays byte-equal to an export
+// without it.
+import type { FacultyFormat } from "../../domain/index.ts";
+import { A4_PAGE, type PageSetup } from "./docx.ts";
+
+const TWIPS_PER_CM = 1440 / 2.54;
+const DEFAULT_FONT = "Times New Roman";
+const DEFAULT_SIZE = 12;
+const DEFAULT_SPACING = 1.5;
+
+type Sides = { top: number; right: number; bottom: number; left: number };
+
+const within = (v: unknown, low: number, high: number): v is number =>
+  typeof v === "number" && Number.isFinite(v) && v >= low && v <= high;
+const isMargin = (v: unknown): v is number => within(v, 1, 5);
+
+function marginsOf(format: FacultyFormat): Sides | null {
+  const rule = format.rules.find(
+    (r) => r.status === "verified" && r.ruleId === `${format.profileId}--margins`,
+  );
+  const value = rule?.value;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const { top, right, bottom, left } = value as Record<string, unknown>;
+  if (!isMargin(top) || !isMargin(right) || !isMargin(bottom) || !isMargin(left)) return null;
+  const twips = (cm: number) => Math.round(cm * TWIPS_PER_CM);
+  return { top: twips(top), right: twips(right), bottom: twips(bottom), left: twips(left) };
+}
+
+/** The page of an export: A4_PAGE without the faculty's rules, else A4 with their shape. */
+function dimensions(format: FacultyFormat | null): PageSetup {
+  if (format === null) return A4_PAGE;
+  const margins = marginsOf(format);
+  // Bounded as the margins are: a size of 8 to 24 pt and a spacing of 1 to 3, else the default,
+  // so no zero or negative value reaches w:sz or fo:line-height.
+  const size = within(format.size, 8, 24) ? format.size : DEFAULT_SIZE;
+  const spacing = within(format.spacing, 1, 3) ? format.spacing : DEFAULT_SPACING;
+  return {
+    ...A4_PAGE,
+    ...(margins === null ? {} : { margins }),
+    text: {
+      font: preferredFont(format.font),
+      halfPoints: Math.round(size * 2),
+      line: Math.round(spacing * 240),
+    },
+  };
+}
+
+const record = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+function preferredFont(value: string | null): string {
+  const fonts = value?.split(/[,/]/u)[0]?.trim().split(/\s+/u) ?? [];
+  const or = fonts.indexOf("ili");
+  return fonts.slice(0, or < 0 ? fonts.length : or).join(" ") || DEFAULT_FONT;
+}
+
+/** Preserve the unprofiled historical download. The live preview always has page numbers. */
+export function pageSetupOf(
+  profile: FacultyFormat | null,
+  target: "general" | "word" | "preview" = "general",
+): PageSetup {
+  const page = dimensions(profile);
+  if (target === "general" || (target === "word" && !profile)) return page;
+  const rule = (name: string) =>
+    profile?.rules.find(
+      (r) => r.status === "verified" && r.ruleId === profile.profileId + "--" + name,
+    );
+  const pages = rule("page-numbers");
+  const section = rule("section-surgery-rules")?.value;
+  const main = record(section) ? section.mainMatter : null;
+  const front = record(section) ? section.frontMatter : null;
+  const restart = record(main) && main.numbering === "decimal" && main.startAt === 1;
+  const facts =
+    pages?.value === true
+      ? [pages.label]
+      : typeof pages?.value === "string"
+        ? [pages.label, pages.value]
+        : [];
+  const folded = facts.map((s) =>
+    s
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/gu, ""),
+  );
+  const numbering = folded.filter((s) => /numer|broj|stranic/u.test(s));
+  const fromIntro = numbering.some((s) =>
+    /od uvoda|uvod\w*\s+pocinje|pocinj\w+.{0,40}uvod|prva numerirana.{0,40}uvod/u.test(s),
+  );
+  const all = numbering.some((s) => {
+    const words = s.split(/\s+/u);
+    return words.some((word, i) => {
+      if (word !== "sve") return false;
+      const next = words[i + 1] === "se" ? i + 2 : i + 1;
+      const previous = words[i - 1] === "se" ? i - 2 : i - 1;
+      return (
+        /^stranice.{0,30}numerir/u.test(words.slice(next).join(" ")) ||
+        (words[i + 1]?.startsWith("stranice") && words[previous]?.startsWith("numerir"))
+      );
+    });
+  });
+  const right = folded.some((s) => /desn\w+\s+(kut|ugl)|dolje desno|u podnozju,? desno/u.test(s));
+  const intro = restart || rule("page-number-start-at-intro")?.value === true || fromIntro;
+  return {
+    ...page,
+    text: page.text ?? { font: DEFAULT_FONT, halfPoints: 24, line: 360 },
+    layout: {
+      numberStart: intro ? "intro" : all ? "all" : "body",
+      numberPosition: right ? "right" : "center",
+      romanFront: restart
+        ? record(front) && front.numbering === "roman"
+        : fromIntro && numbering.some((s) => /rimsk/u.test(s)),
+    },
+  };
+}

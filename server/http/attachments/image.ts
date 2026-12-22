@@ -1,5 +1,8 @@
 import type { WorkAttachmentMediaType } from "../../database/index.ts";
 
+/** The raster types read here; an SVG is read by sanitizeSvg (SLIKA-SVG-SRV). */
+export type RasterMediaType = Exclude<WorkAttachmentMediaType, "image/svg+xml">;
+
 const PNG_SIGNATURE = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
 const PNG_END = Buffer.from("0000000049454e44ae426082", "hex");
 const JPEG_FRAMES = new Set([0xc0, 0xc1, 0xc2]);
@@ -82,7 +85,7 @@ export function jpegTooLarge(bytes: Uint8Array): boolean {
 
 export function imageDetails(
   bytes: Buffer,
-): { mediaType: WorkAttachmentMediaType; pixelWidth: number; pixelHeight: number } | undefined {
+): { mediaType: RasterMediaType; pixelWidth: number; pixelHeight: number } | undefined {
   if (bytes.length < 4) return;
   const png = bytes.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE);
   const dimensions = png ? pngDimensions(bytes) : jpegDimensions(bytes);

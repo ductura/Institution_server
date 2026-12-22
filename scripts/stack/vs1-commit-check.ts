@@ -23,6 +23,7 @@ import {
 import {
   createEditStepsV1Replayer,
   createEditStepsV4Replayer,
+  createEditStepsV5Replayer,
 } from "../../server/external/storage/index.ts";
 import { INSTITUTION_SLUG } from "./evidence.ts";
 import {
@@ -127,7 +128,7 @@ SELECT a, :'course', :'inst', 1, :'teacher'
   FROM unnest(ARRAY[:'assignment', :'second', :'control']::uuid[]) AS a;
 INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type,
   opens_at, due_at, ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
-SELECT a, 1, 'Zadatak (test)', 'Upute za izmišljeni zadatak.', 'essay', now(),
+SELECT a, 1, 'Zadatak (test)', 'Upute za probni zadatak.', 'essay', now(),
   now() + interval '30 days', 'partially_allowed', '{proofreading}', 'basic', true, :'teacher'
   FROM unnest(ARRAY[:'assignment', :'second', :'control']::uuid[]) AS a;
 INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
@@ -160,9 +161,14 @@ function commitRequest(opened: Record<string, unknown>, transaction: string) {
   ) as JcsJsonValue & { nodes: { id: string }[] };
   const event = { ...template.events[0], touchedNodeIds: [start.nodes[0]!.id] };
   // KR-V4-SRV: a new text work is v4 (workSchemaVersion 4) and records
-  // ductus-edit-steps-v4; a v1 work keeps ductus-edit-steps-v1.
+  // ductus-edit-steps-v4; a v1 work keeps ductus-edit-steps-v1. ED-OGL-POPISI-SRV-2:
+  // a v5 work records ductus-edit-steps-v5.
   const replayer: EvidenceStepReplayerV2<unknown> =
-    opened.workSchemaVersion === 4 ? createEditStepsV4Replayer() : createEditStepsV1Replayer();
+    opened.workSchemaVersion === 5
+      ? createEditStepsV5Replayer()
+      : opened.workSchemaVersion === 4
+        ? createEditStepsV4Replayer()
+        : createEditStepsV1Replayer();
   const document = canonicalizeJcs(
     replayer.toCanonical(replayer.apply(replayer.load(start), event as never)),
   );

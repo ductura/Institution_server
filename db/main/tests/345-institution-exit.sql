@@ -1,6 +1,6 @@
 -- PRAVO-IZVOZ-USTANOVA, plan M10.6-P02 (Ductus#2071 c.7641121757): the state
 -- of an institution's exit and the one narrow reader of all data of one
--- institution (20261223940000_institution_exit.sql). Only the platform
+-- institution (20261227203000_institution_exit.sql). Only the platform
 -- operator (a row in identity.platform_operator in force; Lea below) records
 -- the written request, starts and finishes the exit and, while it runs, reads
 -- its institution's rows, source by source. All people are invented
@@ -77,11 +77,13 @@ INSERT INTO exit_excluded VALUES
     ('audit.operator_action_log', 'actions of Ductura operators: operation of the platform'),
     ('audit.operator_problem_report_event', 'class 31, outside the 30 classes of ductura-institution-exit-v1'),
     ('collaboration.self_note_key', 'salts of the private notes key: with the ciphertext they allow guessing the phrase'),
+    ('collaboration.student_studio', 'the student''s private Studio notebook: no operator reads it (student-studio-v1, S-2); it is in the student''s own export'),
     ('collaboration.work_self_note', 'encrypted private notes of the student, unreadable to the institution'),
     ('evidence.domain', 'storage domain of the institution: operation, not data of the institution'),
     ('identity.app_admin', 'appointments of Ductura application administrators: operation of the platform'),
     ('identity.institution_exit', 'the state of the exit itself, kept by Ductura'),
     ('identity.institution_issuer', 'OIDC issuer address: configuration of the sign-in, not data'),
+    ('identity.operator_aps_code', 'one-time sign-in codes of an operator: sign-in security, removed a day after they end'),
     ('identity.operator_problem_report', 'class 31, outside the 30 classes of ductura-institution-exit-v1'),
     ('identity.ops_incident', 'platform operation record'),
     ('identity.platform_operator', 'appointments of Ductura operators: operation of the platform'),
@@ -89,10 +91,14 @@ INSERT INTO exit_excluded VALUES
     ('identity.problem_report_status_event', 'class 31, outside the 30 classes of ductura-institution-exit-v1'),
     ('identity.profile_photo', 'the owner reads only the session row (policy profile_photo_session_owner)'),
     ('identity.session_webauthn_confirmation', 'second factor of an operator session: sign-in security, like webauthn_credential'),
+    ('identity.totp_credential', 'sign-in credentials of accounts, like webauthn_credential'),
+    ('identity.totp_recovery_code', 'sign-in credentials of accounts, like webauthn_credential'),
     ('identity.user_pins', 'the owner reads only the session row (policy user_pins_session_owner)'),
     ('identity.user_presence', 'the owner reads only the session row (policy user_presence_session_owner)'),
     ('identity.webauthn_credential', 'sign-in credentials of accounts'),
-    ('institution.lekta_faculty_request_quota', 'daily counter of requests to Ductura about Lekta: operation, not data of the institution');
+    ('institution.lekta_faculty_request_quota', 'daily counter of requests to Ductura about Lekta: operation, not data of the institution'),
+    ('institution.lti_launch', 'the single-use state of an LTI launch, removed after one day; its result is in lti_account_link and lti_resource_link'),
+    ('institution.student_task_plan', 'the owner reads only the session row (policy student_task_plan_session_owner)');
 CREATE TEMP VIEW institution_table AS
   SELECT c.oid::regclass::text AS tbl
     FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -110,7 +116,7 @@ SELECT is_empty($$ SELECT tbl FROM exit_excluded EXCEPT SELECT tbl FROM institut
   'every exclusion is a table with an institution_id');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() INTERSECT SELECT tbl FROM exit_excluded $$,
   'no table is both');
-SELECT is((SELECT count(*)::int FROM exit_excluded), 19, 'the exclusions are a fixed number, so a new one shows in review');
+SELECT is((SELECT count(*)::int FROM exit_excluded), 25, 'the exclusions are a fixed number, so a new one shows in review');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() GROUP BY source HAVING count(*) > 1 $$,
   'each source once');
 SELECT is_empty($$ SELECT source FROM app.institution_exit_sources() WHERE data_class NOT BETWEEN 1 AND 30 $$,
@@ -123,7 +129,7 @@ SELECT is_empty(
 SELECT set_eq(
   $$ SELECT s.source || ' ' || array_to_string(s.redact, ',') FROM app.institution_exit_sources() s
       WHERE cardinality(s.redact) > 0 $$,
-  ARRAY['app.student_data_export token_hash', 'collaboration.live_state write_token',
+  ARRAY['app.my_data_export token_hash', 'app.student_data_export token_hash', 'collaboration.live_state write_token',
         'identity.session oidc_sid_hash,token_hash', 'institution.addin_link code_hash,token_hash',
         'institution.course_enrollment_code code_hash', 'institution.push_subscription auth,endpoint,p256dh',
         'institution.student_calendar_feed token_sha256'],
@@ -260,7 +266,9 @@ SELECT is(pg_temp.ask('lea', format('SELECT count(*)::text FROM app.operator_ins
 FROM unnest(ARRAY['identity.webauthn_credential', 'identity.platform_operator', 'identity.institution_exit',
                   'identity.problem_report', 'collaboration.work_self_note', 'pg_catalog.pg_authid',
                   'institution.course; SELECT 1', 'INSTITUTION.COURSE', 'course', 'evidence.domain',
-                  'identity.app_admin', 'audit.operator_action_log', 'identity.session_webauthn_confirmation']) AS u (s);
+                  'identity.app_admin', 'audit.operator_action_log', 'identity.session_webauthn_confirmation',
+                  'identity.totp_credential', 'identity.totp_recovery_code', 'identity.operator_aps_code',
+                  'collaboration.student_studio', 'institution.student_task_plan', 'institution.lti_launch']) AS u (s);
 -- Every source of the list is read by the reader (first page), so a table
 -- placed on the list that the reader cannot page or reach fails here.
 SELECT is_empty(

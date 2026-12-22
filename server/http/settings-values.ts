@@ -10,17 +10,25 @@
 // record names the account kind the level is for (institution_admin,
 // app_admin): the database lets only that kind write it, so a refused write
 // of another account is a failed record with that account's id. The
-// network_security level has two writers (institution administrator and, since
-// APP-ADMIN-PRIJAVA, application administrator), so its record names the kind
+// network_security level had two writers (institution administrator and, since
+// APP-ADMIN-PRIJAVA, application administrator); since ARH-S5 (O2) the database
+// lets only the application administrator write it, so an institution
+// administrator's attempt is refused and recordWhen keeps no record of it. The
+// record still names the kind
 // the caller holds: app_admin when app.my_app_admin() says so before the
 // write, institution_admin otherwise (the database then lets only that kind
 // write it, and recordWhen keeps the record only for a write it proved).
+// A teacher.* key of a caller without the confirmed teacher role is refused
+// by the service as any other refusal of the catalogue: 422, nothing written
+// (POST-SRV-NASTAVNIK-ZADANO; the contract has no 403 for it).
 import { ROUTES } from "../contracts/index.ts";
 import {
   type AppAdminReader,
   createAppAdminReader,
   type SettingsWriteOutcome,
+  createTeacherAccessReader,
   type SettingsWriter,
+  type TeacherAccessReader,
   type WithActor,
 } from "../database/index.ts";
 import { createSettingsService } from "../roles/index.ts";
@@ -49,6 +57,8 @@ export type SettingsValuesPutOptions = {
   readonly trail: OperatorTrail;
   /** Whether the caller is an application administrator (app.my_app_admin()). */
   readonly appAdmin: AppAdminReader;
+  /** Whether the caller holds the confirmed teacher role, for teacher.* keys. */
+  readonly teacherAccess: TeacherAccessReader;
   /** For tests: a shorter body deadline. */
   readonly timeoutMs?: number;
 };
@@ -110,7 +120,7 @@ function isJson(values: readonly string[] | undefined): boolean {
 }
 
 export function createSettingsValuesPutRoute(options: SettingsValuesPutOptions): Route {
-  const service = createSettingsService(options.writer);
+  const service = createSettingsService(options.writer, options.teacherAccess);
   const timeoutMs = options.timeoutMs ?? SETTINGS_PUT_TIMEOUT_MS;
   return {
     contract,
@@ -185,5 +195,6 @@ export function createSettingsValuesPutRouteFor(
     writer: main.settingsWriter,
     trail,
     appAdmin: createAppAdminReader(main.withActor),
+    teacherAccess: createTeacherAccessReader(main.withActor),
   });
 }

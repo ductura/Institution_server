@@ -15,7 +15,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
           "rev": null
         }
       },
@@ -27,7 +27,7 @@
         },
         "body": {
           "draft": {
-            "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+            "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
             "rev": 42,
             "updatedAt": "2026-12-13T09:30:00.000Z"
           },
@@ -49,7 +49,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
           "rev": 41
         }
       },
@@ -61,16 +61,16 @@
         },
         "body": {
           "draft": {
-            "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+            "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
             "rev": 42,
             "updatedAt": "2026-12-13T09:30:00.000Z"
           },
           "published": {
             "id": "00000000-0000-4000-8000-000000362a01",
             "version": 1,
-            "text": "Izmišljeni osvrt: rad je jasno strukturiran.",
+            "text": "Osvrt: rad je jasno strukturiran.",
             "publishedAt": "2026-12-13T08:00:00.000Z",
-            "contentSha256": "7406e8b175804e6e385b8744970309851a5cea55164a905ece2a824c62b858eb"
+            "contentSha256": "cb21809f62ed396fa4499618a2b774e429173c09d29c7ed133ae43f2f5569dbf"
           }
         }
       }
@@ -104,9 +104,9 @@
           "published": {
             "id": "00000000-0000-4000-8000-000000362a01",
             "version": 1,
-            "text": "Izmišljeni osvrt: rad je jasno strukturiran.",
+            "text": "Osvrt: rad je jasno strukturiran.",
             "publishedAt": "2026-12-13T08:00:00.000Z",
-            "contentSha256": "7406e8b175804e6e385b8744970309851a5cea55164a905ece2a824c62b858eb"
+            "contentSha256": "cb21809f62ed396fa4499618a2b774e429173c09d29c7ed133ae43f2f5569dbf"
           }
         }
       }
@@ -348,7 +348,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
           "rev": 41
         }
       },
@@ -379,7 +379,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
           "rev": 41
         }
       },
@@ -410,7 +410,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
           "rev": 40
         }
       },
@@ -440,7 +440,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "Izmišljeni osvrt."
+        "rawBody": "Kratki osvrt."
       },
       "response": {
         "status": 415,
@@ -497,7 +497,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
           "rev": 41,
           "author": "x"
         }
@@ -529,7 +529,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak."
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak."
         }
       },
       "response": {
@@ -559,7 +559,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
           "rev": -1
         }
       },
@@ -621,7 +621,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
           "rev": 41
         }
       },
@@ -634,6 +634,39 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "00000000-0000-4000-8000-000000362015"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-osvrta-0000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+          "rev": null
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f305c",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

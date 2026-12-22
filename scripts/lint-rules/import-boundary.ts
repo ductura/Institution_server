@@ -29,9 +29,19 @@ export const JSON_IMPORTS: Readonly<Record<string, string | readonly string[]>> 
   "server/contracts/routes/platform.ts": "./error-catalog.json",
   // DAN-1081: where a failed login ends, published as auth/sign-in-failure.json.
   "server/contracts/routes/auth.ts": "./sign-in-failure.json",
+  // ED-OGL-POPISI-SRV: the constants of document v5, published as document/format-v5.json.
+  "server/contracts/routes/document-format.ts": "./document-format-v5.json",
   // SRV-V22-ISVU-PORT: the invented courses and people of the synthetic ISVU source,
   // kept in JSON because server code may not hold text with non-ASCII letters.
   "server/external/isvu/synthetic-isvu.ts": "./synthetic-isvu-data.json",
+  // PITANJA-ZA-NASTAVNIKA-BEZ-AI: the Croatian words the question rules look for,
+  // kept in JSON for the same reason.
+  "server/teacher-questions/triggers.ts": "./lexicon-hr.json",
+  // RAZ-3-MODEL: the learned weights of the sentence-role model, written by
+  // scripts/raz-model/train.ts.
+  "server/text-analysis/model/index.ts": "./weights-v1.json",
+  // RAZ-3-MODEL: the role names, shared with the corpus of RAZ-1.
+  "server/text-analysis/model/features.ts": "./labels.json",
   // SRV-LEKTA-VEZA: the per-profile Lekta rule packages, one named file each
   // (tests/unit/lekta/catalog.test.ts keeps this list equal to paketi/).
   "server/domain/lekta/catalog.ts": Object.freeze([

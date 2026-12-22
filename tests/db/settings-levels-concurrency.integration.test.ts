@@ -68,14 +68,12 @@ beforeAll(async () => {
       [id, institution, `https://issuer-${suffix}.test`, `sub-${name}`, `${name}@it-set.example`],
     );
   }
-  // The higher level is network_security, written by the institution
-  // administrator (OP-PRAVA-POSTAVKE), who comes into office only through the
-  // operator procedure; the cleanup removes its append-only trail with the
-  // triggers off. Both levels go through the same lock and the same two
-  // checks of set_value.
-  await admin.query("SELECT institution.appoint_institution_admin($1, $2)", [
+  // The higher level is network_security, written only by the application
+  // administrator (ARH-S5; permissions table: change_network_security_settings).
+  // Both levels go through the same lock and the same two checks of set_value.
+  await admin.query("INSERT INTO identity.app_admin (user_id, institution_id) VALUES ($1, $2)", [
     administrator,
-    "Zahtjev T/2026",
+    institution,
   ]);
   await admin.query(
     `INSERT INTO identity.session (token_hash, user_id, institution_id, expires_at)
@@ -93,12 +91,7 @@ afterAll(async () => {
     await admin.query("DELETE FROM identity.session WHERE institution_id = $1", [institution]);
     await admin.query("BEGIN");
     await admin.query("SET LOCAL session_replication_role = replica");
-    await admin.query("DELETE FROM audit.teacher_role_event WHERE institution_id = $1", [
-      institution,
-    ]);
-    await admin.query("DELETE FROM institution.institution_role WHERE institution_id = $1", [
-      institution,
-    ]);
+    await admin.query("DELETE FROM identity.app_admin WHERE institution_id = $1", [institution]);
     await admin.query("COMMIT");
     await admin.query("DELETE FROM identity.user_account WHERE institution_id = $1", [institution]);
     await admin.query("DELETE FROM identity.institution WHERE id = $1", [institution]);

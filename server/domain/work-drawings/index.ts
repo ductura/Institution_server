@@ -1,0 +1,23 @@
+// Public interface of server/domain/work-drawings; other folders import only this file.
+export {
+  drawingMediaTypeOfFileName,
+  isDwg,
+  isDxf,
+  isPdf,
+  isWorkDrawingFileName,
+  isWorkDrawingMediaType,
+  isWorkDrawingPreviewType,
+  isWorkDrawingText,
+  WORK_DRAWING_MAX_BYTES,
+  WORK_DRAWING_MAX_DRAWINGS,
+  WORK_DRAWING_MAX_TOTAL_BYTES,
+  WORK_DRAWING_MAX_VERSIONS,
+  WORK_DRAWING_MEDIA_TYPES,
+  WORK_DRAWING_PREVIEW_MAX_BYTES,
+  WORK_DRAWING_PREVIEW_TYPES,
+  WORK_DRAWING_SUMMARY_MAX,
+  WORK_DRAWING_SVG_MAX_BYTES,
+  WORK_DRAWING_TITLE_MAX,
+  type WorkDrawingMediaType,
+  type WorkDrawingPreviewType,
+} from "./file-type.ts";

@@ -1,4 +1,5 @@
 // Public interface of server/downloads/export; other areas import only this file.
+export { texToOmml } from "./omml.ts";
 export { A4_PAGE, renderDocx, type ExportCover, type PageSetup } from "./docx.ts";
 export {
   buildExportModel,
@@ -7,7 +8,18 @@ export {
   type ExportModel,
   type ExportRun,
 } from "./model.ts";
-export { renderWorkDocx, type WorkDocx, type WorkDocxInput } from "./work-docx.ts";
+export {
+  renderSnapshotDocx,
+  renderWorkDocx,
+  renderWorkDocxWithImages,
+  type WorkImageLoader,
+  type WorkDocx,
+  type WorkDocxInput,
+} from "./work-docx.ts";
+// ED-PAPIR-WORD-SRV: the page of the faculty's rules for the DOCX and ODT of a work.
+export { pageSetupOf } from "./faculty-page.ts";
+export { renderOdt, ODT_TYPE } from "./odt.ts";
+export { renderWorkOdt, type WorkOdt } from "./work-odt.ts";
 export {
   renderSheetXlsx,
   sheetXlsxBytes,

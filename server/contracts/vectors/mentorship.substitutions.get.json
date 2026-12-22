@@ -26,12 +26,12 @@
               "workType": "master_thesis",
               "mentorId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a46",
               "mentorName": {
-                "givenName": "Izmišljeni",
+                "givenName": "Ivan",
                 "familyName": "Mentor"
               },
               "substituteId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a47",
               "substituteName": {
-                "givenName": "Izmišljena",
+                "givenName": "Marija",
                 "familyName": "Zamjenica"
               },
               "startsAt": "2026-12-21T08:00:00.000Z",
@@ -50,12 +50,12 @@
               "workType": "master_thesis",
               "mentorId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a46",
               "mentorName": {
-                "givenName": "Izmišljeni",
+                "givenName": "Ivan",
                 "familyName": "Mentor"
               },
               "substituteId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a47",
               "substituteName": {
-                "givenName": "Izmišljena",
+                "givenName": "Marija",
                 "familyName": "Zamjenica"
               },
               "startsAt": "2026-12-21T08:00:00.000Z",
@@ -94,12 +94,12 @@
               "workType": "master_thesis",
               "mentorId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a46",
               "mentorName": {
-                "givenName": "Izmišljeni",
+                "givenName": "Ivan",
                 "familyName": "Mentor"
               },
               "substituteId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a47",
               "substituteName": {
-                "givenName": "Izmišljena",
+                "givenName": "Marija",
                 "familyName": "Zamjenica"
               },
               "startsAt": "2026-12-21T08:00:00.000Z",
@@ -140,7 +140,7 @@
               "mentorName": null,
               "substituteId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a47",
               "substituteName": {
-                "givenName": "Izmišljena",
+                "givenName": "Marija",
                 "familyName": "Zamjenica"
               },
               "startsAt": "2027-02-01T08:00:00.000Z",
@@ -179,12 +179,12 @@
               "workType": "master_thesis",
               "mentorId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a46",
               "mentorName": {
-                "givenName": "Izmišljeni",
+                "givenName": "Ivan",
                 "familyName": "Mentor"
               },
               "substituteId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a47",
               "substituteName": {
-                "givenName": "Izmišljena",
+                "givenName": "Marija",
                 "familyName": "Zamjenica"
               },
               "startsAt": "2026-12-21T08:00:00.000Z",
@@ -203,7 +203,7 @@
               "workType": "master_thesis",
               "mentorId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a46",
               "mentorName": {
-                "givenName": "Izmišljeni",
+                "givenName": "Ivan",
                 "familyName": "Mentor"
               },
               "substituteId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a47",
@@ -224,12 +224,12 @@
               "workType": "master_thesis",
               "mentorId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a46",
               "mentorName": {
-                "givenName": "Izmišljeni",
+                "givenName": "Ivan",
                 "familyName": "Mentor"
               },
               "substituteId": "1e2d3c4b-5a69-4788-9a6b-5c4d3e2f2a47",
               "substituteName": {
-                "givenName": "Izmišljena",
+                "givenName": "Marija",
                 "familyName": "Zamjenica"
               },
               "startsAt": "2026-12-21T08:00:00.000Z",
@@ -278,6 +278,29 @@
           "messageKey": "errors.unauthorized",
           "status": 401,
           "requestId": "00000000-0000-4000-8000-00000230473f"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-mentora-zamjena-00001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "reason": "second_factor_enrolment_required",
+          "reasonKey": "adminSettings.secondFactorEnrolmentRequired",
+          "requestId": "00000000-0000-4000-8000-0000009f2a04"
         }
       }
     },

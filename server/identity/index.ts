@@ -11,3 +11,4 @@ export {
   type IdleTracker,
   type IdleVerdict,
 } from "./session/index.ts";
+export { homeScopeFromClaims, SCOPED_AFFILIATION_VALUES } from "./session/index.ts";

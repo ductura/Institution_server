@@ -24,7 +24,7 @@
             {
               "criterionId": "tema",
               "level": 2,
-              "note": "Izmišljena napomena o temi."
+              "note": "Napomena o temi."
             },
             {
               "criterionId": "izvori",
@@ -155,6 +155,32 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "00000000-0000-4000-8000-000000002012"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f304a",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

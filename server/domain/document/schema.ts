@@ -41,6 +41,14 @@ export const DOCUMENT_SCHEMA_VERSION_V3 = 3;
  */
 export const DOCUMENT_SCHEMA_VERSION_V4 = 4;
 
+/**
+ * Document v5: v4 with the `strike` mark, paragraph `align` and `indent`, and
+ * the list `level` widened to 0..8 (docs/contracts/document-schema-v5.md).
+ * Accepted by `validateVersionedDocument` only; no work changes version, and
+ * a v4 work stays v4 without conversion.
+ */
+export const DOCUMENT_SCHEMA_VERSION_V5 = 5;
+
 declare const nodeIdBrand: unique symbol;
 
 /**
@@ -197,13 +205,37 @@ export const DOCUMENT_BLOCK_TYPES_BY_VERSION: ReadonlyMap<number, ReadonlySet<st
       "pageBreak",
     ]),
   ],
+  // v5 has the blocks of v4; it adds fields and a mark, not blocks (contract v5 §1).
+  [
+    DOCUMENT_SCHEMA_VERSION_V5,
+    new Set<string>([
+      "heading",
+      ...PLAIN_BLOCK_TYPES,
+      "orderedItem",
+      "codeBlock",
+      "box",
+      "table",
+      "image",
+      "formula",
+      "pageBreak",
+    ]),
+  ],
 ]);
 
 export type DocumentSchemaVersion =
   | typeof DOCUMENT_SCHEMA_VERSION
   | typeof DOCUMENT_SCHEMA_VERSION_V2
   | typeof DOCUMENT_SCHEMA_VERSION_V3
-  | typeof DOCUMENT_SCHEMA_VERSION_V4;
+  | typeof DOCUMENT_SCHEMA_VERSION_V4
+  | typeof DOCUMENT_SCHEMA_VERSION_V5;
+
+/** The versions read by the rich validator (`validateRichDocument`): v4 and v5. */
+export type RichSchemaVersion =
+  typeof DOCUMENT_SCHEMA_VERSION_V4 | typeof DOCUMENT_SCHEMA_VERSION_V5;
+
+export function isRichSchemaVersion(value: unknown): value is RichSchemaVersion {
+  return value === DOCUMENT_SCHEMA_VERSION_V4 || value === DOCUMENT_SCHEMA_VERSION_V5;
+}
 
 export function isAcceptedDocumentSchemaVersion(value: unknown): value is DocumentSchemaVersion {
   return typeof value === "number" && DOCUMENT_BLOCK_TYPES_BY_VERSION.has(value);
@@ -352,7 +384,14 @@ export type CanonicalDocumentV2 = {
 
 /** A document of any accepted version. */
 export type VersionedDocument =
-  CanonicalDocument | CanonicalDocumentV2 | CanonicalDocumentV3 | CanonicalDocumentV4;
+  | CanonicalDocument
+  | CanonicalDocumentV2
+  | CanonicalDocumentV3
+  | CanonicalDocumentV4
+  | CanonicalDocumentV5;
+
+/** A document of a rich version, read by `validateRichDocument`. */
+export type RichDocument = CanonicalDocumentV4 | CanonicalDocumentV5;
 
 export function citationNode(sourceId: SourceId, locator?: string): CitationNode {
   return locator === undefined
@@ -433,7 +472,24 @@ export const MAX_CODE_CAPTION_CODE_POINTS = 300;
 /** Longest `href` of a link mark (§3). */
 export const MAX_LINK_HREF_LENGTH = 2048;
 
-export const CODE_LANGUAGES = ["c", "html", "java", "javascript", "python", "r", "sql"] as const;
+/**
+ * Closed list of code block languages (§4.2), alphabetical. `cpp`, `matlab`,
+ * `verilog` and `vhdl` are additive (SHEMA-V4-FORMULA-KOD): a document written
+ * before them never carries them, so it stays valid without migration.
+ */
+export const CODE_LANGUAGES = [
+  "c",
+  "cpp",
+  "html",
+  "java",
+  "javascript",
+  "matlab",
+  "python",
+  "r",
+  "sql",
+  "verilog",
+  "vhdl",
+] as const;
 export type CodeLanguage = (typeof CODE_LANGUAGES)[number];
 
 export const BOX_KINDS = [
@@ -623,3 +679,122 @@ export type ImageNode = {
 };
 
 export type DocumentCover = { study?: string; place?: string; date?: string };
+
+// ---------------------------------------------------------------------------
+// Document v5 (docs/contracts/document-schema-v5.md): the types of v4 with the
+// `strike` mark, paragraph `align` and `indent`, and the list level 0..8.
+
+/** Paragraph alignment (v5 §2.1); absent is `left`, and `left` written is kept. */
+export const PARAGRAPH_ALIGNMENTS = ["left", "center", "right", "justify"] as const;
+export type ParagraphAlignment = (typeof PARAGRAPH_ALIGNMENTS)[number];
+
+export function isParagraphAlignment(value: unknown): value is ParagraphAlignment {
+  return (PARAGRAPH_ALIGNMENTS as readonly unknown[]).includes(value);
+}
+
+/** Deepest paragraph indent (v5 §2.2); absent is 0, and 0 written is kept. */
+export const MAX_PARAGRAPH_INDENT = 5;
+export type ParagraphIndent = 0 | 1 | 2 | 3 | 4 | 5;
+
+/** A JSON integer 0 to `MAX_PARAGRAPH_INDENT`; `-0` is refused as everywhere in v4. */
+export function isParagraphIndent(value: unknown): value is ParagraphIndent {
+  return isSmallInteger(value, MAX_PARAGRAPH_INDENT);
+}
+
+/** Number of list levels in v5 (§2.3): `level` 0 to `LIST_LEVELS - 1`, absent is 0. */
+export const LIST_LEVELS = 9;
+export type ListLevelV5 = ListLevel | 3 | 4 | 5 | 6 | 7 | 8;
+
+/** The list level of `version`: 0 to 2 in v4, 0 to 8 in v5; `-0` refused. */
+export function isListLevelOf(version: RichSchemaVersion, value: unknown): value is ListLevelV5 {
+  return version === DOCUMENT_SCHEMA_VERSION_V5
+    ? isSmallInteger(value, LIST_LEVELS - 1)
+    : isListLevel(value);
+}
+
+function isSmallInteger(value: unknown, max: number): boolean {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    !Object.is(value, -0) &&
+    value >= 0 &&
+    value <= max
+  );
+}
+
+/** The marks of v5: those of v4 and `strike`, a mark without attributes. */
+export type MarkV5 = MarkV4 | "strike";
+
+/** Canonical order of mark types in v5 (§3): `strike` after `underline`. */
+export const MARK_V5_ORDER = [
+  "bold",
+  "italic",
+  "underline",
+  "strike",
+  "sup",
+  "sub",
+  "highlight",
+  "lang",
+  "link",
+  "paste",
+  "imported",
+] as const;
+export type MarkV5Type = (typeof MARK_V5_ORDER)[number];
+
+export function markV5Type(mark: MarkV5): MarkV5Type {
+  return typeof mark === "string" ? mark : mark.type;
+}
+
+export type TextNodeV5 = { type: "text"; text: string; marks: MarkV5[] };
+export type InlineNodeV5 =
+  TextNodeV5 | CitationNodeV3 | FootnoteNodeV4 | CrossReferenceNode | InlineFormulaNode;
+
+export type ParagraphNodeV5 = {
+  type: "paragraph";
+  id: NodeId;
+  children: InlineNodeV5[];
+  variantGroup?: string;
+  align?: ParagraphAlignment;
+  indent?: ParagraphIndent;
+};
+export type HeadingNodeV5 = {
+  type: "heading";
+  id: NodeId;
+  level: HeadingLevel;
+  children: TextNodeV5[];
+};
+export type BulletItemNodeV5 = {
+  type: "bulletItem";
+  id: NodeId;
+  level?: ListLevelV5;
+  children: InlineNodeV5[];
+};
+export type OrderedItemNodeV5 = {
+  type: "orderedItem";
+  id: NodeId;
+  level?: ListLevelV5;
+  children: InlineNodeV5[];
+};
+export type QuoteNodeV5 = { type: "quote"; id: NodeId; children: InlineNodeV5[] };
+/** A box of v5 holds paragraphs of v5, with `align` and `indent` (§2). */
+export type BoxNodeV5 = { type: "box"; id: NodeId; kind: BoxKind; children: ParagraphNodeV5[] };
+
+export type DocumentNodeV5 =
+  | ParagraphNodeV5
+  | HeadingNodeV5
+  | BulletItemNodeV5
+  | OrderedItemNodeV5
+  | QuoteNodeV5
+  | CodeBlockNode
+  | BoxNodeV5
+  | FormulaNode
+  | PageBreakNode
+  | TableNode
+  | ImageNode;
+
+export type CanonicalDocumentV5 = {
+  schemaVersion: typeof DOCUMENT_SCHEMA_VERSION_V5;
+  nodes: DocumentNodeV5[];
+  sources: DocumentSource[];
+  cover?: DocumentCover;
+};

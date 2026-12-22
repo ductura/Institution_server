@@ -3,14 +3,20 @@ import * as area from "./index.ts";
 import type { TrafficService } from "./index.ts";
 
 describe("server/traffic public interface", () => {
-  it("exports the empty routes and schemas and the client IP, IP rules, rate limit steps and rate limit class the traffic recorder, the traffic tally and the traffic summary", () => {
+  it("exports the empty routes and schemas and the client IP, IP rules, rate limit steps and rate limit class the traffic recorder, the traffic tally, the traffic summary, the Cloudflare ranges refresh, the Cloudflare operator guard, the operator IP and the edge IP signing", () => {
     expect(Object.keys(area).sort()).toEqual([
+      "CLOUDFLARE_ENTRY",
+      "CLOUDFLARE_IPS_URL",
+      "CLOUDFLARE_OPERATOR_PROBLEM",
       "DEFAULT_RATE_LIMITS",
+      "EDGE_IP_HEADERS",
       "MAX_ALLOWED_NETWORKS",
       "MAX_ALLOWED_NETWORKS_LENGTH",
       "MAX_DURATION_MS",
       "MAX_ENTRIES",
+      "MAX_LIMIT",
       "MAX_WINDOW_MINUTES",
+      "MIN_LIMIT",
       "NO_ALLOWED_NETWORKS",
       "NO_EDGE_IP_KEYS",
       "NO_TRUSTED_PROXIES",
@@ -24,15 +30,21 @@ describe("server/traffic public interface", () => {
       "classOf",
       "clientIpLayer",
       "clientIpOf",
+      "cloudflareOperatorProblems",
       "createRateLimiter",
       "createTrafficRecorder",
       "createTrafficSummary",
       "createTrafficTally",
+      "edgeIpMessage",
       "isOpsPath",
+      "minSettingOf",
       "networkAllows",
+      "operatorIpOf",
       "parseAllowedNetworks",
       "parseEdgeIpKeys",
       "parseTrustedProxies",
+      "runCloudflareRefresh",
+      "signEdgeIp",
     ]);
     expect(area.TRAFFIC_ROUTES).toEqual([]);
     expect(area.TRAFFIC_SCHEMAS).toEqual({});

@@ -12,6 +12,9 @@ import {
   workInterviewQuestionSuggestionRoutes,
   mentorshipRoutes,
   mentorshipTransferRoutes,
+  personOffboardingRoutes,
+  institutionAppointmentRoutes,
+  roleExpiryRoutes,
   mentorSubstitutionRoutes,
   mentorshipStudentRoutes,
   mentorWorkingStyleRoutes,
@@ -41,6 +44,8 @@ import {
   actionLogRoutes,
   retentionGet,
   accessLogRoutes,
+  accessListRoutes,
+  institutionUsersRoutes,
   downloadsRoutes,
   enrollmentRoutes,
   ERROR_CATALOG_DATA,
@@ -56,6 +61,7 @@ import {
   mePinsRoutes,
   profilePhotoRoutes,
   profilePresenceRoutes,
+  profileAwayRoutes,
   profileSessionsRoutes,
   staffAffiliationRoutes,
   isvuSyncRoutes,
@@ -69,6 +75,7 @@ import {
   SHARED_ERRORS,
   settingsRoutes,
   sourceLookupPost,
+  sourceLookupUrlPost,
   sourceSearchPost,
   citationCheckRoutes,
   studentRoutes,
@@ -79,7 +86,10 @@ import {
   textCheckConfigRoutes,
   deadlineExtensionRoutes,
   legalHoldRoutes,
+  workDeletionRoutes,
+  institutionLegalAddendumRoutes,
   studentDataExportRoutes,
+  myDataExportRoutes,
   submissionsRoutes,
   assignmentCopyRoutes,
   courseCopyRoutes,
@@ -105,16 +115,24 @@ import {
   teacherWorkingCriteriaRoutes,
   teacherPrivateNotesRoutes,
   teacherStudioRoutes,
+  studentStudioRoutes,
   studioExchangeRoutes,
+  studioAssessmentRoutes,
+  workDefenceRoutes,
+  studioMentoringRoutes,
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
+  teacherSubmissionVersionRoutes,
+  teacherConsultationMinutesRoutes,
   assignmentRubricRoutes,
   writingPaceRoutes,
+  studentTaskPlanRoutes,
   assignmentMilestonesRoutes,
   assignmentCodeTestsRoutes,
   questionnaireRoutes,
   workRevisionDueRoutes,
   workRubricRoutes,
+  workRubricAidRoutes,
   teacherSourcesRoutes,
   teacherWorkRoutes,
   teacherWorkSubmittedVersionRoutes,
@@ -123,6 +141,7 @@ import {
   aiTransferRoutes,
   inputRhythmRoutes,
   autotyperFlagRoutes,
+  reviewFlagsRoutes,
   declarationRequiredRoutes,
   assignmentProfileToolsRoutes,
   declarationQuestionRoutes,
@@ -134,6 +153,7 @@ import {
   upcomingDeadlinesRoutes,
   calendarFeedRoutes,
   teacherDeadlineCalendarRoutes,
+  teacherPendingSummaryRoutes,
   evidenceLogRoutes,
   questionnaireResponsesRoutes,
   questionnaireExportRoutes,
@@ -141,11 +161,15 @@ import {
   qualitativeMaterialsRoutes,
   qualitativeSegmentsRoutes,
   researchAttachmentRoutes,
+  workDrawingRoutes,
   assessmentObjectionRoutes,
   originThresholdsRoutes,
+  teacherSecondFactorRoutes,
+  aiLevelRoutes,
   TOO_MANY_REQUESTS,
   versionsRoutes,
   workExportDocxRoutes,
+  workExportOdtRoutes,
   workExportSheetCsvRoutes,
   workExportSheetXlsxRoutes,
   workExportSlidesRoutes,
@@ -154,6 +178,8 @@ import {
   teacherSubmissionsBulkRoutes,
   workVersionGet,
   workMessagesRoutes,
+  workDictationPost,
+  workVoiceCommentsRoutes,
   mentorshipFollowRoutes,
   workPlanRoutes,
   selfNoteSealedRoutes,
@@ -177,8 +203,11 @@ import {
   milestoneTemplateRoutes,
   workTemplateRoutes,
   assignmentTemplateRoutes,
+  assignmentTitlePageRoutes,
+  anonymousGradingRoutes,
   formatRulesRoutes,
   workRulesRoutes,
+  workProfileRoutes,
   returnForRevisionRoutes,
   thesisRoutes,
   thesisRepositoryRoutes,
@@ -193,6 +222,7 @@ import {
   appAdminRoutes,
   feedbackSnippetRoutes,
   lektaFacultyRequestRoutes,
+  lektaEditorRepairRoutes,
   infrastructureMetricsRoutes,
   peerReviewRoutes,
   qualitativeCodesRoutes,
@@ -203,8 +233,12 @@ import {
   facultyRulesRoutes,
   facultyExamTermsRoutes,
   facultyExamTermProposalsRoutes,
+  courseRolloutsRoutes,
   assistantSettingRoutes,
   webauthnRoutes,
+  totpRoutes,
+  reportExclusionRoutes,
+  lti13Routes,
 } from "./routes/index.ts";
 import type { ErrorSpec, RouteContract } from "./schema/index.ts";
 
@@ -219,6 +253,31 @@ export {
   profilePhotoGet,
   profilePhotoImageGet,
   profilePhotoPut,
+} from "./routes/index.ts";
+// DIKTAT-GOVOR-SRV: dictation into a work, for server/dictation and server/http/dictation.
+export {
+  DICTATION_AT_ONCE,
+  DICTATION_MAX_BODY_BYTES,
+  DICTATION_MAX_BYTES,
+  DICTATION_MAX_MS,
+  DICTATION_MAX_TEXT,
+  DICTATION_MIN_BYTES,
+  DICTATION_MIN_MS,
+  DICTATION_PER_MINUTE,
+  DICTATION_SAMPLE_RATE,
+  DICTATION_WAV_HEADER_BYTES,
+  workDictationPost,
+} from "./routes/index.ts";
+// GLASOVNI-KOMENTAR-SRV: a teacher's spoken comment on a paragraph, for server/http/voice-comments.
+export {
+  VOICE_COMMENT_MAX_BYTES,
+  VOICE_COMMENT_MAX_MS,
+  VOICE_COMMENT_MEDIA_TYPES,
+  VoiceComment,
+  workVoiceCommentAudioGet,
+  workVoiceCommentDelete,
+  workVoiceCommentsGet,
+  workVoiceCommentsPost,
 } from "./routes/index.ts";
 // MI-ALATI-SRV: the network engineer's tools, for server/http/network-tools.
 export {
@@ -260,6 +319,7 @@ export {
 export { appAdminGet } from "./routes/index.ts";
 // SRV-PREDANO-6: the format of the export of a published closing review.
 export { WORK_CONCLUSION_EXPORT_FORMAT, WORK_CONCLUSION_MAX_LENGTH } from "./routes/index.ts";
+export { CONSULTATION_MINUTES_FORMAT } from "./routes/index.ts";
 // SRV-PREDANO-1: the mentor's private notes beside a paragraph, for server/http/teacher-private-notes.
 export {
   PRIVATE_NOTES_PER_WORK,
@@ -267,7 +327,46 @@ export {
   teacherPrivateNotesPut,
 } from "./routes/index.ts";
 export { STUDIO_STATE_BYTES, teacherStudioGet, teacherStudioPut } from "./routes/index.ts";
+export { studentStudioGet, studentStudioPut } from "./routes/index.ts";
 export { studioExchangeGet, studioExchangePost } from "./routes/index.ts";
+export { studioAssessmentsGet, studioAssessmentsPost } from "./routes/index.ts";
+export {
+  DEFENCE_ROUNDS_MAX,
+  DEFENCE_STEPS_MAX,
+  studentDefencePost,
+  teacherDefencePost,
+  workDefenceGet,
+} from "./routes/index.ts";
+// STUDIO-13-SRV: preparation, two mentors, reading notes, agreements and group guides.
+export {
+  PREP_ROUNDS_MAX,
+  PREP_STEPS_MAX,
+  PREP_ITEMS_MAX,
+  PREP_ITEM_MAX,
+  TWO_MENTORS_PROPOSALS_MAX,
+  TWO_MENTORS_RETURNS_MAX,
+  READING_NOTES_MAX,
+  AGREEMENTS_MAX,
+  GROUP_GUIDES_MAX,
+  GROUP_GUIDE_STEPS_MAX,
+  GROUP_GUIDE_STEP_MAX,
+  GROUP_GUIDE_TITLE_MAX,
+  GROUP_GUIDE_GROUP_MAX,
+  workPrepGet,
+  teacherPrepPost,
+  studentPrepPost,
+  teacherTwoMentorsGet,
+  teacherTwoMentorsPost,
+  workReadingNotesGet,
+  teacherReadingNotePost,
+  workAgreementsGet,
+  teacherAgreementPost,
+  studentAgreementPost,
+  teacherGroupGuidesGet,
+  teacherGroupGuidesPost,
+  studentGroupGuidesGet,
+  studentGroupGuideStepPost,
+} from "./routes/index.ts";
 export { isClip } from "./studio-audio.ts";
 // SRV-PREDANO-5: notes beside a passage of a submitted revision, for server/http/teacher-private-notes.
 export {
@@ -303,6 +402,48 @@ export {
   appAdminLektaFacultyRequestsGet,
   lektaFacultyRequestsPost,
 } from "./routes/index.ts";
+// IZVJ-UKLONI-IZVOR-SRV: exclusions of items of a work's report, for server/http/report-exclusions.
+export {
+  REPORT_EXCLUSION_MAX_BODY_BYTES,
+  REPORT_EXCLUSION_REASONS,
+  REPORT_EXCLUSION_TEXT_MAX,
+  REPORT_EXCLUSIONS_MAX,
+  ReportExclusion,
+  type ReportExclusionReason,
+  reportExclusionRestorePost,
+  reportExclusionsGet,
+  reportExclusionsPost,
+} from "./routes/index.ts";
+// LTI13-SRV: the LTI 1.3 tool, for server/http/lti13.
+export {
+  LTI_COMMENT_MAX,
+  LTI_FORM_MAX_BYTES,
+  LTI_LAUNCH_PAGE,
+  LTI_MAX_BODY_BYTES,
+  LTI_MEMBERS_MAX,
+  LTI_SCORE_MAX,
+  LtiClaim,
+  ltiDeepLinkPost,
+  ltiJwksGet,
+  ltiLaunchClaimPost,
+  ltiLaunchPost,
+  ltiInitiationGet,
+  ltiInitiationPost,
+  ltiMembersGet,
+  ltiResourceLinkPost,
+  ltiScoresPost,
+} from "./routes/index.ts";
+// LM-POPRAVI-SRV: Lekta's repair in the editor, for server/http/lekta-editor-repair.
+export {
+  LEKTA_EDITOR_REPAIR_LIST_MAX,
+  LektaEditorRepairFaculty,
+  LektaEditorRepairInput,
+  LektaEditorRepairList,
+  LektaEditorRepairState,
+  appAdminLektaEditorRepairGet,
+  appAdminLektaEditorRepairPut,
+  lektaEditorRepairGet,
+} from "./routes/index.ts";
 // SRV-DOPUSTENJE-INFRA: the permission infrastructure, for server/http/infrastructure-permission.
 export {
   INFRASTRUCTURE_PERMISSION,
@@ -330,6 +471,7 @@ export {
 } from "./institution-exit/index.ts";
 // NF-O-ALARMI-SRV: the operator's board of alarms and incidents, for server/http/ops-alarm-board.
 export {
+  LEGAL_ADDENDUM_PROPOSALS_PAGE,
   OPS_BOARD_PAGE,
   opsAlarmAcknowledgmentsPost,
   opsAlarmsGet,
@@ -369,6 +511,11 @@ export {
   mePinsPut,
   PRESENCE_STATUSES,
   ProfilePresence,
+  AWAY_NOTE_MAX,
+  ProfileAway,
+  ProfileAwayInput,
+  profileAwayGet,
+  profileAwayPut,
   OwnSessions,
   OwnSessionsClosed,
   PROFILE_SESSIONS_MAX,
@@ -429,6 +576,10 @@ export {
   messagesConversationsGet,
   messagesConversationsPost,
   messagesReadPost,
+  messagesMutePost,
+  messagesArchivePost,
+  ConversationSetting,
+  ConversationAwayNotice,
   notificationsConversationMessagesGet,
 } from "./routes/index.ts";
 export {
@@ -509,6 +660,7 @@ export {
   OPS_INSTITUTION_BRANDING_MAX_BODY_BYTES,
   opsInstitutionBrandingPut,
   INSTITUTION_ONBOARDING_PAGE,
+  RequestRef,
   institutionOnboardingGet,
   opsInstitutionAdministratorsPost,
   opsInstitutionsGet,
@@ -522,7 +674,14 @@ export {
   SessionsLive,
   SessionsLiveCursor,
 } from "./routes/index.ts";
-export { opsBackupsGet, opsEventsGet, opsStatus } from "./routes/index.ts";
+export {
+  APS_SIGN_IN_STATE_PATTERN,
+  opsApsSignInGet,
+  opsBackupsGet,
+  opsCertificatesGet,
+  opsEventsGet,
+  opsStatus,
+} from "./routes/index.ts";
 // NF-A-MENTOR-PRIJENOS-SRV: for server/http/mentorship-transfer and the role revocation.
 export {
   mentorshipTransferRoutes,
@@ -530,6 +689,12 @@ export {
   MentorChangeNotificationsPage,
   MENTOR_CHANGES_PAGE_SIZE,
 } from "./routes/index.ts";
+// PRISTUP-ODLAZAK-SRV: for server/http/person-offboarding.
+export { OffboardingReason, personOffboardingRoutes } from "./routes/index.ts";
+// ARH-D1: for server/http/institution-appointments.
+export { institutionAppointmentRoutes } from "./routes/index.ts";
+// PRISTUP-ROK-SRV: for server/http/role-expiry.
+export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./routes/index.ts";
 // NF-A-MENTOR-ZAMJENA-SRV: for server/http/mentor-substitution.
 export {
   mentorSubstitutionRoutes,
@@ -537,6 +702,13 @@ export {
   MENTOR_SUBSTITUTIONS_MAX,
   MentorSubstituteNotificationsPage,
   MENTOR_SUBSTITUTE_NOTICES_PAGE_SIZE,
+} from "./routes/index.ts";
+// PRISTUP-POPIS-SRV: the access list and its extract, for server/http/access-list.
+export {
+  ACCESS_LIST_EXPORT_COLUMNS,
+  ACCESS_LIST_ROLES,
+  institutionAccessListExportGet,
+  institutionAccessListGet,
 } from "./routes/index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
 export {
@@ -589,6 +761,14 @@ export {
   OWN_EXPORT_DAILY_LIMIT_KEY,
 } from "./routes/index.ts";
 export {
+  COURSE_NOT_TAUGHT,
+  COURSE_NOT_TAUGHT_KEY,
+  MY_DATA_EXPORT_ALREADY_OPEN,
+  MY_DATA_EXPORT_ALREADY_OPEN_KEY,
+  MY_DATA_EXPORT_DAILY_LIMIT,
+  MY_DATA_EXPORT_DAILY_LIMIT_KEY,
+} from "./routes/index.ts";
+export {
   institutionWorkAccessGet,
   WORK_ACCESS_ROLES,
   WORK_ACCESS_SURFACES,
@@ -636,6 +816,13 @@ export {
   workTemplateRoutes,
   AssignmentTemplateInput,
   assignmentTemplateRoutes,
+  assignmentTitlePageRoutes,
+  studentAssignmentTitlePageGet,
+  AnonymousGradingView,
+  anonymousGradingRoutes,
+  teacherAnonymousGradingGet,
+  teacherAnonymousGradingPut,
+  teacherAnonymousGradingRevealPost,
   FormatRules,
   formatRulesRoutes,
   studentAssignmentFormatRulesGet,
@@ -647,6 +834,15 @@ export {
   WorkRulesChoiceInput,
   WorkRulesMode,
   workRulesRoutes,
+  studentWorkProfileGet,
+  studentWorkProfilePatch,
+  teacherWorkProfileGet,
+  WORK_KINDS,
+  WorkExportSettings,
+  WorkKind,
+  WorkPattern,
+  WorkProfile,
+  WorkProfilePatch,
   ReturnForRevisionInput,
   ReturnForRevisionResult,
   returnForRevisionRoutes,
@@ -672,8 +868,13 @@ export {
   THESIS_REPORT_MIN_GROUP,
   THESIS_REPORT_SMALL,
   institutionThesisOverviewGet,
+  THESIS_REPORT_PROGRAMMES,
+  THESIS_REPORT_TOTALS_COLUMNS,
   institutionThesisReportCsvGet,
+  institutionThesisReportFilteredCsvGet,
+  institutionThesisReportFilteredGet,
   institutionThesisReportGet,
+  institutionThesisReportTotalsCsvGet,
   thesisOverviewRoutes,
   practiceJournalRoutes,
   peerReviewRoutes,
@@ -714,6 +915,9 @@ export {
   DeadlineCalendarBody,
   DeadlineCalendarItem,
   teacherDeadlineCalendarGet,
+  PENDING_SUMMARY_LIMITS,
+  PendingSummaryBody,
+  teacherPendingSummaryGet,
 } from "./routes/index.ts";
 export {
   evidenceLogConsistencyGet,
@@ -738,6 +942,19 @@ export {
   assignmentRubricRoutes,
   RUBRIC_LEVELS,
   RUBRIC_MAX_CRITERIA,
+} from "./routes/index.ts";
+export {
+  studentAssignmentPlanGet,
+  studentAssignmentPlanPut,
+  studentAssignmentPlanSuggestionGet,
+  studentTaskPlanRoutes,
+  TASK_PLAN_MAX_STEPS,
+  TASK_PLAN_STEP_TEXT_MAX,
+  TASK_PLAN_SUGGESTION_MAX_STEPS,
+  TASK_PLAN_WORD_GOAL_MAX,
+  TaskPlan,
+  TaskPlanSuggestion,
+  TaskPlanWrite,
 } from "./routes/index.ts";
 export {
   studentAssignmentWritingPaceGet,
@@ -765,6 +982,7 @@ export {
   QUESTIONNAIRE_MAX_BYTES,
 } from "./routes/index.ts";
 export { workRubricRoutes } from "./routes/index.ts";
+export { workRubricAidRoutes } from "./routes/index.ts";
 export { SignedWithdrawalReceipt, WITHDRAWAL_RECEIPT_SCHEMA } from "./routes/index.ts";
 export {
   NotificationId,
@@ -777,12 +995,15 @@ export {
   CourseAnnouncementNotificationsPage,
   RetentionWarningNotificationsPage,
   DeadlineRequestNotificationsPage,
+  RubricChangeNotificationsPage,
   InstitutionAnnouncementNotificationsPage,
   InstitutionAnnouncementInput,
   InstitutionAnnouncementSent,
   institutionAnnouncementPost,
   notificationsInstitutionAnnouncementsGet,
   INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT,
+  NotificationDigestsPage,
+  notificationsDigestGet,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
   NotificationSnoozeInput,
@@ -815,12 +1036,15 @@ export {
   mentorNotesPost,
 } from "./routes/index.ts";
 export { SIGN_IN_FAILURE, type SignInFailureCode } from "./routes/index.ts";
+export { DOCUMENT_FORMAT_V5, type DocumentFormatV5 } from "./routes/index.ts";
 export { STAFF_AFFILIATION_SOURCES } from "./routes/index.ts";
 export { ProblemReportInput, problemReportsPost } from "./routes/index.ts";
 export {
+  adminCourseHandoverPost,
   adminCourseOpeningResolutionPost,
   adminCourseOpeningsGet,
   COURSE_OPENINGS_PAGE,
+  CourseHandoverInput,
   CourseOpeningInput,
   CourseOpeningResolutionInput,
   teacherCourseOpeningsPost,
@@ -858,9 +1082,20 @@ export {
   OwnProblemReport,
   problemReportEscalationsPost,
 } from "./routes/index.ts";
-export { publicVerificationCodePost, publicVerificationPost, sourceLookupPost, sourceSearchPost };
+export {
+  publicVerificationCodePost,
+  publicVerificationPost,
+  sourceLookupPost,
+  sourceLookupUrlPost,
+  sourceSearchPost,
+};
 export { citationEnrichGet, citationVerifyExistenceGet } from "./routes/index.ts";
-export { workAttachmentGet, workAttachmentPost } from "./routes/index.ts";
+export {
+  workAttachmentGet,
+  workAttachmentPost,
+  workAttachmentSvgGet,
+  workAttachmentSvgPost,
+} from "./routes/index.ts";
 export {
   researchAttachmentGet,
   researchAttachmentRoutes,
@@ -868,6 +1103,15 @@ export {
   studentResearchAttachmentsGet,
   studentResearchAttachmentsPost,
   teacherResearchAttachmentsGet,
+} from "./routes/index.ts";
+export {
+  studentWorkDrawingsGet,
+  studentWorkDrawingsPost,
+  studentWorkDrawingVersionsPost,
+  teacherWorkDrawingsGet,
+  workDrawingFileGet,
+  workDrawingPreviewGet,
+  workDrawingRoutes,
 } from "./routes/index.ts";
 // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
 export {
@@ -937,6 +1181,7 @@ export {
 export * from "./schema/index.ts";
 export {
   checkVectors,
+  SECOND_FACTOR_VECTOR,
   VectorFileSchema,
   type SchemaCheck,
   type Vector,
@@ -960,10 +1205,12 @@ export const ROUTES: readonly RouteContract[] = [
   ...cspReportRoutes,
   ...authRoutes,
   ...webauthnRoutes,
+  ...totpRoutes,
   ...profileRoutes,
   ...mePinsRoutes,
   ...profilePhotoRoutes,
   ...profilePresenceRoutes,
+  ...profileAwayRoutes,
   ...profileSessionsRoutes,
   ...staffAffiliationRoutes,
   ...isvuSyncRoutes,
@@ -983,22 +1230,31 @@ export const ROUTES: readonly RouteContract[] = [
   ...aiTransferRoutes,
   ...inputRhythmRoutes,
   ...autotyperFlagRoutes,
+  ...reviewFlagsRoutes,
   ...declarationRequiredRoutes,
   ...assignmentProfileToolsRoutes,
   ...declarationQuestionRoutes,
   ...workAccommodationRoutes,
   ...originThresholdsRoutes,
+  ...teacherSecondFactorRoutes,
+  ...aiLevelRoutes,
   ...teacherWorkingCriteriaRoutes,
   ...teacherPrivateNotesRoutes,
   ...teacherStudioRoutes,
+  ...studentStudioRoutes,
   ...studioExchangeRoutes,
+  ...studioAssessmentRoutes,
+  ...workDefenceRoutes,
+  ...studioMentoringRoutes,
   ...assignmentRubricRoutes,
   ...writingPaceRoutes,
+  ...studentTaskPlanRoutes,
   ...assignmentMilestonesRoutes,
   ...assignmentCodeTestsRoutes,
   ...questionnaireRoutes,
   ...workRevisionDueRoutes,
   ...workRubricRoutes,
+  ...workRubricAidRoutes,
   courseAggregateGet,
   pilotMetricsGet,
   institutionUsageMetricsGet,
@@ -1018,9 +1274,15 @@ export const ROUTES: readonly RouteContract[] = [
   ...institutionBrandingRoutes,
   ...institutionOnboardingRoutes,
   ...accessLogRoutes,
+  ...accessListRoutes,
+  ...institutionUsersRoutes,
   ...deadlineExtensionRoutes,
   ...legalHoldRoutes,
+  ...workDeletionRoutes,
+  ...institutionLegalAddendumRoutes,
   ...studentDataExportRoutes,
+  // POST-SRV-MOJI-PODACI: the download of the caller's own data.
+  ...myDataExportRoutes,
   ...submissionsRoutes,
   ...assignmentCopyRoutes,
   ...courseCopyRoutes,
@@ -1049,6 +1311,9 @@ export const ROUTES: readonly RouteContract[] = [
   ...workInterviewQuestionSuggestionRoutes,
   ...mentorshipRoutes,
   ...mentorshipTransferRoutes,
+  ...personOffboardingRoutes,
+  ...institutionAppointmentRoutes,
+  ...roleExpiryRoutes,
   ...mentorSubstitutionRoutes,
   ...mentorshipStudentRoutes,
   ...mentorWorkingStyleRoutes,
@@ -1071,11 +1336,13 @@ export const ROUTES: readonly RouteContract[] = [
   ...receiptPdfRoutes,
   ...workExportRoutes,
   sourceLookupPost,
+  sourceLookupUrlPost,
   sourceSearchPost,
   ...citationCheckRoutes,
   ...publicVerificationRoutes,
   ...versionsRoutes,
   ...workExportDocxRoutes,
+  ...workExportOdtRoutes,
   ...workExportSheetCsvRoutes,
   ...workExportSheetXlsxRoutes,
   ...workExportSlidesRoutes,
@@ -1084,6 +1351,8 @@ export const ROUTES: readonly RouteContract[] = [
   ...teacherSubmissionsBulkRoutes,
   workVersionGet,
   ...workMessagesRoutes,
+  workDictationPost,
+  ...workVoiceCommentsRoutes,
   ...mentorshipFollowRoutes,
   ...workPlanRoutes,
   ...selfNoteSealedRoutes,
@@ -1109,13 +1378,17 @@ export const ROUTES: readonly RouteContract[] = [
   ...facultyRulesRoutes,
   ...facultyExamTermsRoutes,
   ...facultyExamTermProposalsRoutes,
+  ...courseRolloutsRoutes,
   ...assistantSettingRoutes,
   ...workMilestonesRoutes,
   ...milestoneTemplateRoutes,
   ...workTemplateRoutes,
   ...assignmentTemplateRoutes,
+  ...assignmentTitlePageRoutes,
+  ...anonymousGradingRoutes,
   ...formatRulesRoutes,
   ...workRulesRoutes,
+  ...workProfileRoutes,
   ...returnForRevisionRoutes,
   ...thesisRoutes,
   ...thesisRepositoryRoutes,
@@ -1130,6 +1403,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...appAdminRoutes,
   ...feedbackSnippetRoutes,
   ...lektaFacultyRequestRoutes,
+  ...lektaEditorRepairRoutes,
   ...infrastructureMetricsRoutes,
   ...peerReviewRoutes,
   ...qualitativeCodesRoutes,
@@ -1142,6 +1416,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...upcomingDeadlinesRoutes,
   ...calendarFeedRoutes,
   ...teacherDeadlineCalendarRoutes,
+  ...teacherPendingSummaryRoutes,
   ...evidenceLogRoutes,
   ...questionnaireResponsesRoutes,
   ...questionnaireExportRoutes,
@@ -1149,8 +1424,13 @@ export const ROUTES: readonly RouteContract[] = [
   ...qualitativeMaterialsRoutes,
   ...qualitativeSegmentsRoutes,
   ...researchAttachmentRoutes,
+  ...workDrawingRoutes,
   ...assessmentObjectionRoutes,
   ...teacherReadingProgressRoutes,
+  ...teacherSubmissionVersionRoutes,
+  ...teacherConsultationMinutesRoutes,
+  ...reportExclusionRoutes,
+  ...lti13Routes,
 ];
 
 /**

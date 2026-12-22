@@ -24,13 +24,13 @@
           "tests": [
             {
               "id": "zbroj",
-              "title": "Izmišljeni zbroj dvaju brojeva",
+              "title": "Zbroj dvaju brojeva",
               "input": [2, 3],
               "expected": 5
             },
             {
               "id": "prazna-lista",
-              "title": "Izmišljeni rubni slučaj",
+              "title": "Rubni slučaj",
               "input": {
                 "brojevi": []
               },

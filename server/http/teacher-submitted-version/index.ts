@@ -2,7 +2,14 @@ import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import { createTeacherSubmittedVersion, type WithActor } from "../../database/index.ts";
 import { verifyVersionedDocumentSnapshot } from "../../evidence/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
-import { reportServerError, requestIdOf, type Route, sendJson, sendProblem } from "../index.ts";
+import {
+  reportServerError,
+  requestIdOf,
+  type Route,
+  sendJson,
+  sendProblem,
+  sendProblemWith,
+} from "../index.ts";
 
 // GET /api/v1/teacher/works/{documentId}/submitted-versions/{revision}
 // (teacher.work.submitted-version.get, F4-NAS-R20-SRV). The edge only: a live
@@ -10,7 +17,11 @@ import { reportServerError, requestIdOf, type Route, sendJson, sendProblem } fro
 // same 404 as another's work, C-23), a revision number (422), then the database
 // decides whether the caller teaches the course and whether the revision is the
 // submitted one. The text is verified against its hash before it is released.
+// A caller who may read the work gets the 404 of a revision that is not the
+// live submission with reason revision_not_submitted; every other 404 has no
+// reason, so it does not say whether the work exists (C-23).
 const CONTRACT = ROUTES.find((route) => route.id === "teacher.work.submitted-version.get")!;
+const NOT_FOUND = CONTRACT.errors.find((e) => e.status === 404 && e.code === "not_found")!;
 
 function revisionOf(value: string): number | null {
   if (!/^[1-9][0-9]{0,15}(?![\s\S])/u.test(value)) return null;
@@ -41,7 +52,11 @@ export function createTeacherSubmittedVersionRoutesFor({
           if (result.status === "unauthenticated") {
             return sendProblem(response, 401, "unauthorized");
           }
-          if (result.status === "not_found") return sendProblem(response, 404, "not_found");
+          if (result.status === "not_found") {
+            return result.reason === undefined
+              ? sendProblem(response, 404, "not_found")
+              : sendProblemWith(response, NOT_FOUND, { reason: result.reason });
+          }
           if (result.status !== "ok") {
             reportServerError(
               "route",

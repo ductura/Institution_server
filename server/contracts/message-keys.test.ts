@@ -11,6 +11,8 @@ import { describe, expect, it } from "vitest";
 import { messagesEn, messagesHr, textOf, type MessageKey } from "../../locales/index.ts";
 import { openapiDocument, toPosix, v1Key } from "../../scripts/index.ts";
 import {
+  ADMIN_FORBIDDEN,
+  COURSE_NOT_TAUGHT_KEY,
   ERROR_MESSAGE_KEYS,
   error,
   FALLBACK,
@@ -63,6 +65,15 @@ describe("ERROR_MESSAGE_KEYS", () => {
   });
 });
 
+/** The keys a declared problem body may send as `reasonKey`, read from its schema. */
+const REASON_KEYS = SERVER_ERRORS.flatMap((spec) => {
+  const schema = (spec.body as Partial<TObject>).properties?.["reasonKey"] as
+    { const?: string; anyOf?: { const?: string }[] } | undefined;
+  return [schema?.const, ...(schema?.anyOf ?? []).map((option) => option.const)].filter(
+    (key) => key !== undefined,
+  );
+});
+
 describe("every message key", () => {
   it.each([...new Set(SERVER_ERRORS.map((spec) => spec.key))])(
     "%s has a text in hr and en",
@@ -72,8 +83,15 @@ describe("every message key", () => {
     },
   );
 
+  it("every reason key a problem may send has a text in hr and en", () => {
+    expect(REASON_KEYS).toContain(COURSE_NOT_TAUGHT_KEY);
+    for (const key of REASON_KEYS)
+      for (const table of [messagesHr, messagesEn])
+        expect(textOf(table, key as MessageKey)).toEqual(expect.stringMatching(/\S/u));
+  });
+
   it("errors in hr and en has no text that no error uses", () => {
-    const used = new Set(SERVER_ERRORS.map((spec) => spec.key));
+    const used = new Set([...SERVER_ERRORS.map((spec) => spec.key), ...REASON_KEYS]);
     for (const table of [messagesHr, messagesEn])
       expect(Object.keys(table.errors).filter((name) => !used.has(`errors.${name}`))).toEqual([]);
   });
@@ -163,7 +181,14 @@ describe("the problem body under a oneOf", () => {
         const problem = ["code", "error", "messageKey", "requestId", "status"];
         // A refusal may carry the context the client recovers with (declaration-v1 §7.3);
         // that context is always present, so the problem fields stay the only optional ones.
-        const context = Object.keys(props).filter((key) => !problem.includes(key));
+        // IDE-2FA-SRV-PROVEDBA: the administrator's 403 alone adds an optional reason,
+        // set only when the second-factor gate refuses (second-factor-gate.ts).
+        const optional = spec === ADMIN_FORBIDDEN ? ["reason", "reasonKey"] : [];
+        if (spec === ADMIN_FORBIDDEN)
+          expect(Object.keys(props), where).toEqual(expect.arrayContaining(optional));
+        const context = Object.keys(props).filter(
+          (key) => !problem.includes(key) && !optional.includes(key),
+        );
         expect(Object.keys(props), where).toEqual(expect.arrayContaining(problem));
         expect(props["error"], where).toMatchObject({ const: spec.code });
         expect([...((spec.body as TObject).required ?? [])].sort(), where).toEqual(

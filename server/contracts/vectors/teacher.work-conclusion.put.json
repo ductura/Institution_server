@@ -15,7 +15,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak."
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak."
         }
       },
       "response": {
@@ -26,7 +26,7 @@
         },
         "body": {
           "draft": {
-            "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+            "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
             "updatedAt": "2026-12-13T09:30:00.000Z"
           },
           "published": null
@@ -59,7 +59,7 @@
         "body": {
           "draft": null,
           "published": {
-            "text": "Izmišljeni osvrt: rad je jasno strukturiran.",
+            "text": "Osvrt: rad je jasno strukturiran.",
             "publishedAt": "2026-12-13T08:00:00.000Z"
           }
         }
@@ -329,7 +329,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak."
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak."
         }
       },
       "response": {
@@ -358,7 +358,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "Izmišljeni osvrt."
+        "rawBody": "Kratki osvrt."
       },
       "response": {
         "status": 415,
@@ -415,7 +415,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak.",
           "grade": 5
         }
       },
@@ -476,7 +476,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "text": "Izmišljeni osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak."
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak."
         }
       },
       "response": {
@@ -488,6 +488,38 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "00000000-0000-4000-8000-000000356012"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-osvrta-0000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "text": "Osvrt: rad je jasno strukturiran, izvori su navedeni.\nPreporuka: proširiti zaključak."
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f3059",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

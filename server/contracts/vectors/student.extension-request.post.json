@@ -16,7 +16,7 @@
         },
         "body": {
           "reasonId": "justified",
-          "note": "Bolest u obitelji, izmi\u0161ljeni primjer.",
+          "note": "Bolest u obitelji.",
           "proposedAt": "2027-01-15T23:00:00.000Z"
         }
       },
@@ -30,12 +30,54 @@
           "request": {
             "id": "00000000-0000-4000-8000-0000000000b1",
             "reasonId": "justified",
-            "note": "Bolest u obitelji, izmi\u0161ljeni primjer.",
+            "note": "Bolest u obitelji.",
             "proposedAt": "2027-01-15T23:00:00.000Z",
             "state": "pending",
             "response": null,
             "createdAt": "2026-12-10T09:15:00.000Z",
             "decidedAt": null
+          }
+        }
+      }
+    },
+    {
+      "name": "ask-late-exception",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "reasonId": "technical",
+          "note": "Sustav nije radio.",
+          "proposedAt": "2027-01-15T23:00:00.000Z",
+          "kind": "late_exception",
+          "requestKey": "00000000-0000-4000-8000-0000000000c1"
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "request": {
+            "id": "00000000-0000-4000-8000-0000000000b3",
+            "reasonId": "technical",
+            "note": "Sustav nije radio.",
+            "proposedAt": "2027-01-15T23:00:00.000Z",
+            "state": "pending",
+            "response": null,
+            "createdAt": "2026-12-10T09:15:00.000Z",
+            "decidedAt": null,
+            "kind": "late_exception"
           }
         }
       }
@@ -56,7 +98,7 @@
         },
         "body": {
           "reasonId": "all",
-          "note": "Bolest u obitelji, izmi\u0161ljeni primjer.",
+          "note": "Bolest u obitelji.",
           "proposedAt": "2027-01-15T23:00:00.000Z"
         }
       },
@@ -152,7 +194,7 @@
         },
         "body": {
           "reasonId": "justified",
-          "note": "Bolest u obitelji, izmi\u0161ljeni primjer.",
+          "note": "Bolest u obitelji.",
           "proposedAt": "2027-01-15"
         }
       },
@@ -184,7 +226,7 @@
         },
         "body": {
           "reasonId": "justified",
-          "note": "Bolest u obitelji, izmi\u0161ljeni primjer.",
+          "note": "Bolest u obitelji.",
           "proposedAt": "2027-01-15T23:00:00.000Z",
           "document": "potvrda.pdf"
         }
@@ -217,7 +259,7 @@
         },
         "body": {
           "reasonId": "justified",
-          "note": "Bolest u obitelji, izmi\u0161ljeni primjer.",
+          "note": "Bolest u obitelji.",
           "proposedAt": "2026-12-11T23:00:00.000Z"
         }
       },
@@ -249,7 +291,7 @@
         },
         "body": {
           "reasonId": "justified",
-          "note": "Bolest u obitelji, izmi\u0161ljeni primjer.",
+          "note": "Bolest u obitelji.",
           "proposedAt": "2027-01-15T23:00:00.000Z"
         }
       },
@@ -281,7 +323,7 @@
         },
         "body": {
           "reasonId": "justified",
-          "note": "Bolest u obitelji, izmi\u0161ljeni primjer.",
+          "note": "Bolest u obitelji.",
           "proposedAt": "2027-01-15T23:00:00.000Z"
         }
       },
@@ -310,7 +352,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, izmi\u0161ljeni primjer.\"}"
+        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
       },
       "response": {
         "status": 403,
@@ -338,7 +380,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, izmi\u0161ljeni primjer.\"}"
+        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
       },
       "response": {
         "status": 403,
@@ -366,7 +408,7 @@
           "sec-fetch-site": "cross-site",
           "content-type": "application/json"
         },
-        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, izmi\u0161ljeni primjer.\"}"
+        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
       },
       "response": {
         "status": 403,
@@ -395,7 +437,7 @@
           "content-type": "application/json",
           "content-length": "4097"
         },
-        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, izmi\u0161ljeni primjer.\"}"
+        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
       },
       "response": {
         "status": 413,
@@ -424,7 +466,7 @@
           "content-type": "application/json",
           "content-length": "130"
         },
-        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, izmi\u0161ljeni primjer.\"}"
+        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
       },
       "response": {
         "status": 408,
@@ -453,7 +495,7 @@
           "content-type": "application/json",
           "content-length": "-1"
         },
-        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, izmi\u0161ljeni primjer.\"}"
+        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
       },
       "response": {
         "status": 400,
@@ -482,7 +524,7 @@
           "content-type": "application/json",
           "content-length": "1"
         },
-        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, izmi\u0161ljeni primjer.\"}"
+        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
       },
       "response": {
         "status": 400,
@@ -511,7 +553,7 @@
           "content-type": "application/json",
           "content-length": "130"
         },
-        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, izmi\u0161ljeni primjer.\"}"
+        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
       },
       "response": {
         "status": 400,
@@ -541,7 +583,7 @@
         },
         "body": {
           "reasonId": "justified",
-          "note": "Bolest u obitelji, izmi\u0161ljeni primjer.",
+          "note": "Bolest u obitelji.",
           "proposedAt": "2027-01-15T23:00:00.000Z"
         }
       },
@@ -571,7 +613,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, izmi\u0161ljeni primjer.\"}"
+        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\"}"
       },
       "response": {
         "status": 415,
@@ -599,7 +641,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji, izmi\u0161ljeni primjer.\""
+        "rawBody": "{\"kind\":\"extension\",\"proposedAt\":\"2027-01-15T23:00:00.000Z\",\"reason\":\"Bolest u obitelji.\""
       },
       "response": {
         "status": 400,
@@ -628,7 +670,7 @@
         },
         "body": {
           "reasonId": "justified",
-          "note": "Bolest u obitelji, izmi\u0161ljeni primjer.",
+          "note": "Bolest u obitelji.",
           "proposedAt": "2027-01-15T23:00:00.000Z"
         }
       },
@@ -660,7 +702,7 @@
         },
         "body": {
           "reasonId": "justified",
-          "note": "Bolest u obitelji, izmi\u0161ljeni primjer.",
+          "note": "Bolest u obitelji.",
           "proposedAt": "2027-01-15T23:00:00.000Z"
         }
       },

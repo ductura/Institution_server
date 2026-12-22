@@ -11,10 +11,12 @@ import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES } from "../../contracts/index.ts";
 import {
+  createAccountOf,
   createDeadlineExtensions,
   createDeadlineExtensionsSome,
   createDeadlineRequests,
   createExtensionRequests,
+  createTeamDeadlineGrants,
   type DeadlineExtensions,
   type WithActor,
 } from "../../database/index.ts";
@@ -36,6 +38,7 @@ import {
 import { createExtensionRequestRoutes } from "./extension-requests.ts";
 import { createDeadlineRequestRoutes } from "./requests.ts";
 import { createDeadlineExtensionSomeRoute } from "./some.ts";
+import { createTeamDeadlineGrantRoutes } from "./team-grants.ts";
 
 const BODY_TIMEOUT_MS = 5_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
@@ -287,12 +290,19 @@ export function createDeadlineExtensionRoutesFor(
     ...createDeadlineExtensionRoutes(createDeadlineExtensions(main.withActor), recordTeaching),
     ...createDeadlineRequestRoutes(createDeadlineRequests(main.withActor), recordTeaching),
     // NF-N-SKUPNO-SRV: the extension for hand-picked students of the assignment (scope some).
-    createDeadlineExtensionSomeRoute(createDeadlineExtensionsSome(main.withActor), recordTeaching),
+    createDeadlineExtensionSomeRoute(
+      createDeadlineExtensionsSome(main.withActor),
+      recordTeaching,
+      createAccountOf(main.withActor),
+    ),
     // STU-PRODUZENJE-ZAHTJEV: the students' requests for a longer deadline, with a reason.
     ...createExtensionRequestRoutes(createExtensionRequests(main.withActor), recordTeaching),
+    // TIM-ROK-IZNIMKA-SRV: a work team's extension or late exception.
+    ...createTeamDeadlineGrantRoutes(createTeamDeadlineGrants(main.withActor), recordTeaching),
   ];
 }
 
 export { createExtensionRequestRoutes } from "./extension-requests.ts";
 export { createDeadlineRequestRoutes } from "./requests.ts";
 export { createDeadlineExtensionSomeRoute } from "./some.ts";
+export { createTeamDeadlineGrantRoutes } from "./team-grants.ts";

@@ -23,98 +23,98 @@
             },
             {
               "key": "notifications.email.rokovi",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": true,
               "group": "notifications"
             },
             {
               "key": "notifications.email.komentari",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": true,
               "group": "notifications"
             },
             {
               "key": "notifications.email.predaje",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": true,
               "group": "notifications"
             },
             {
               "key": "notifications.email.poruke",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": true,
               "group": "notifications"
             },
             {
               "key": "notifications.email.mentorstvo",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": true,
               "group": "notifications"
             },
             {
               "key": "notifications.email.ustanova",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": true,
               "group": "notifications"
             },
             {
               "key": "notifications.email.sustav",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": true,
               "group": "notifications"
             },
             {
               "key": "notifications.push.rokovi",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": false,
               "group": "notifications"
             },
             {
               "key": "notifications.push.komentari",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": false,
               "group": "notifications"
             },
             {
               "key": "notifications.push.predaje",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": false,
               "group": "notifications"
             },
             {
               "key": "notifications.push.poruke",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": false,
               "group": "notifications"
             },
             {
               "key": "notifications.push.mentorstvo",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": false,
               "group": "notifications"
             },
             {
               "key": "notifications.push.ustanova",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": false,
               "group": "notifications"
             },
             {
               "key": "notifications.push.sustav",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "boolean",
               "default": false,
               "group": "notifications"
@@ -128,11 +128,130 @@
               "group": "notifications"
             },
             {
+              "key": "notifications.quiet.enabled",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.quiet.start_minute",
+              "levels": ["personal"],
+              "kind": "integer",
+              "default": 1320,
+              "min": 0,
+              "max": 1439,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.quiet.end_minute",
+              "levels": ["personal"],
+              "kind": "integer",
+              "default": 420,
+              "min": 0,
+              "max": 1439,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.quiet.weekend",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.digest",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "off",
+              "values": ["off", "daily", "weekly"],
+              "group": "notifications"
+            },
+            {
+              "key": "notifications.digest_hour",
+              "levels": ["personal"],
+              "kind": "integer",
+              "default": 8,
+              "min": 0,
+              "max": 23,
+              "group": "notifications"
+            },
+            {
               "key": "display.reduced_motion",
               "levels": ["personal"],
               "kind": "boolean",
               "default": false,
               "group": "display"
+            },
+            {
+              "key": "display.theme",
+              "levels": ["personal", "institution"],
+              "kind": "enum",
+              "default": "system",
+              "values": ["system", "light", "dark"],
+              "group": "display"
+            },
+            {
+              "key": "display.text_size",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "100",
+              "values": ["100", "115", "130", "150"],
+              "group": "display"
+            },
+            {
+              "key": "display.contrast",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "standard",
+              "values": ["standard", "more"],
+              "group": "display"
+            },
+            {
+              "key": "display.spacing",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "standard",
+              "values": ["standard", "wide"],
+              "group": "display"
+            },
+            {
+              "key": "display.density",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "standard",
+              "values": ["compact", "standard", "comfortable"],
+              "group": "display"
+            },
+            {
+              "key": "a11y.underline_links",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "accessibility"
+            },
+            {
+              "key": "a11y.focus_strong",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "accessibility"
+            },
+            {
+              "key": "a11y.announce",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "important",
+              "values": ["all", "important", "off"],
+              "group": "accessibility"
+            },
+            {
+              "key": "a11y.font",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "standard",
+              "values": ["standard", "readable"],
+              "group": "accessibility"
             },
             {
               "key": "view.start_page",
@@ -198,7 +317,7 @@
             },
             {
               "key": "locale.time_zone",
-              "levels": ["personal"],
+              "levels": ["personal", "institution"],
               "kind": "enum",
               "default": "Europe/Zagreb",
               "values": [
@@ -274,8 +393,197 @@
               "group": "privacy"
             },
             {
+              "key": "editor.spellcheck",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "editor"
+            },
+            {
+              "key": "editor.line_width",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "uobicajeno",
+              "values": ["usko", "uobicajeno", "siroko"],
+              "group": "editor"
+            },
+            {
+              "key": "editor.focus_default",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "editor"
+            },
+            {
+              "key": "editor.word_count",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "editor"
+            },
+            {
+              "key": "editor.reading_rate",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "1",
+              "values": ["0.75", "1", "1.25", "1.5"],
+              "group": "editor"
+            },
+            {
+              "key": "sound.enabled",
+              "levels": ["personal", "institution"],
+              "kind": "boolean",
+              "default": false,
+              "group": "sound"
+            },
+            {
+              "key": "sound.volume",
+              "levels": ["personal"],
+              "kind": "integer",
+              "default": 60,
+              "min": 0,
+              "max": 100,
+              "group": "sound"
+            },
+            {
+              "key": "sound.set",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "meko",
+              "values": ["meko", "jasno"],
+              "group": "sound"
+            },
+            {
+              "key": "sound.respect_quiet",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "sound"
+            },
+            {
+              "key": "sound.event.message",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "sound"
+            },
+            {
+              "key": "sound.event.notification",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "sound"
+            },
+            {
+              "key": "sound.event.mention",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "sound"
+            },
+            {
+              "key": "sound.event.submit_success",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "sound"
+            },
+            {
+              "key": "sound.event.error",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "sound"
+            },
+            {
+              "key": "sound.event.deadline_reminder",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "sound"
+            },
+            {
+              "key": "sound.event.operator_alarm",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "sound"
+            },
+            {
+              "key": "messages.allow_from",
+              "levels": ["personal", "institution"],
+              "kind": "enum",
+              "default": "institution",
+              "values": ["institution", "courses_and_mentors", "staff"],
+              "group": "messages"
+            },
+            {
+              "key": "messages.read_receipts",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": false,
+              "group": "messages"
+            },
+            {
+              "key": "messages.notify",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "svaka",
+              "values": ["svaka", "sazetak", "bez"],
+              "group": "messages"
+            },
+            {
+              "key": "messages.enter_sends",
+              "levels": ["personal"],
+              "kind": "boolean",
+              "default": true,
+              "group": "messages"
+            },
+            {
+              "key": "teacher.default_deadline_days",
+              "levels": ["personal"],
+              "kind": "integer",
+              "default": 7,
+              "min": 1,
+              "max": 120,
+              "group": "teacher"
+            },
+            {
+              "key": "teacher.default_deadline_hour",
+              "levels": ["personal"],
+              "kind": "integer",
+              "default": 23,
+              "min": 0,
+              "max": 23,
+              "group": "teacher"
+            },
+            {
+              "key": "teacher.default_late",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "ne_prima",
+              "values": ["ne_prima", "prima_s_oznakom"],
+              "group": "teacher"
+            },
+            {
+              "key": "teacher.review_start",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "prvi_neprocitani",
+              "values": ["prvi_neprocitani", "popis"],
+              "group": "teacher"
+            },
+            {
+              "key": "teacher.submission_notify",
+              "levels": ["personal"],
+              "kind": "enum",
+              "default": "svaka",
+              "values": ["svaka", "sazetak"],
+              "group": "teacher"
+            },
+            {
               "key": "network.session_idle_minutes",
-              "levels": ["network_security"],
+              "levels": ["institution", "network_security"],
               "kind": "integer",
               "default": 30,
               "min": 15,
@@ -286,7 +594,7 @@
               "levels": ["network_security"],
               "kind": "integer",
               "default": 30,
-              "min": 1,
+              "min": 10,
               "max": 100000
             },
             {
@@ -294,7 +602,7 @@
               "levels": ["network_security"],
               "kind": "integer",
               "default": 300,
-              "min": 1,
+              "min": 75,
               "max": 100000
             },
             {
@@ -302,7 +610,7 @@
               "levels": ["network_security"],
               "kind": "integer",
               "default": 10,
-              "min": 1,
+              "min": 10,
               "max": 100000
             },
             {
@@ -310,7 +618,7 @@
               "levels": ["network_security"],
               "kind": "integer",
               "default": 1200,
-              "min": 1,
+              "min": 300,
               "max": 100000
             },
             {
@@ -318,7 +626,7 @@
               "levels": ["network_security"],
               "kind": "integer",
               "default": 120,
-              "min": 1,
+              "min": 30,
               "max": 100000
             },
             {
@@ -326,7 +634,7 @@
               "levels": ["network_security"],
               "kind": "integer",
               "default": 3000,
-              "min": 1,
+              "min": 750,
               "max": 100000
             },
             {
@@ -334,7 +642,7 @@
               "levels": ["network_security"],
               "kind": "integer",
               "default": 300,
-              "min": 1,
+              "min": 75,
               "max": 100000
             },
             {

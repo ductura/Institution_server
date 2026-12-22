@@ -20,6 +20,7 @@ const FLOW = "server/http/auth-flow.ts";
 const RECEIPT = "server/http/receipt-pdf.ts";
 const MERLIN = "server/http/merlin-roster/index.ts";
 const WORK_EXPORT = "server/http/work-export/index.ts";
+const WORK_EXPORT_ODT = "server/http/work-export/odt.ts";
 const PORTABLE_RECORD = "server/http/portable-record/index.ts";
 const SUBMISSION_PACKAGE = "server/http/export/submission-package.ts";
 const SUBMISSIONS_BULK = "server/http/teacher-submissions-bulk/index.ts";
@@ -28,6 +29,7 @@ const WORK_EXPORT_SLIDES = "server/http/work-export-slides/index.ts";
 const STATUS_EXPORT = "server/http/teacher-submissions/status-export.ts";
 const EVIDENCE_EXPORT = "server/http/portable-record/evidence-export.ts";
 const CALENDAR_FEED = "server/http/calendar-feed.ts";
+const MY_DATA_PACKAGE = "server/http/my-data-export/package.ts";
 const FAST_PATH = "server/teacher/fast-path.ts";
 const RULES = ["local/area-boundary", "local/no-dynamic-load"];
 
@@ -48,6 +50,7 @@ describe("the locales imports of the login page and receipt PDF", () => {
       [RECEIPT]: { specifier: "../../locales/index.ts", name: "receiptPdfHr" },
       [MERLIN]: { specifier: "../../../locales/index.ts", name: "merlinHr" },
       [WORK_EXPORT]: { specifier: "../../../locales/index.ts", name: "merlinHr" },
+      [WORK_EXPORT_ODT]: { specifier: "../../../locales/index.ts", name: "merlinHr" },
       [INTERVIEW_PDF]: { specifier: "../../../../locales/index.ts", name: "interviewPdfHr" },
       [WORK_EXPORT_SLIDES]: { specifier: "../../../locales/index.ts", name: "messagesHr" },
       [PORTABLE_RECORD]: { specifier: "../../../locales/index.ts", name: "receiptPdfHr" },
@@ -56,6 +59,7 @@ describe("the locales imports of the login page and receipt PDF", () => {
       [STATUS_EXPORT]: { specifier: "../../../locales/index.ts", name: "messagesHr" },
       [EVIDENCE_EXPORT]: { specifier: "../../../locales/index.ts", name: "messagesHr" },
       [CALENDAR_FEED]: { specifier: "../../locales/index.ts", name: "messagesHr" },
+      [MY_DATA_PACKAGE]: { specifier: "../../../locales/index.ts", name: "messagesHr" },
       [FAST_PATH]: { specifier: "../../locales/index.ts", name: "workExportHr" },
     });
     expect(Object.isFrozen(LOCALE_IMPORT_ALLOWED)).toBe(true);
@@ -106,6 +110,13 @@ describe("the locales imports of the login page and receipt PDF", () => {
     expect(await ruleIds(CALENDAR_FEED, code)).toEqual([]);
     const other = 'import { receiptPdfHr as m } from "../../locales/index.ts";' + use;
     expect(await ruleIds(CALENDAR_FEED, other)).not.toEqual([]);
+  });
+
+  it("allows the interface catalogue in the package of the caller's own data, and nothing else there", async () => {
+    const code = 'import { messagesHr as m } from "../../../locales/index.ts";' + use;
+    expect(await ruleIds(MY_DATA_PACKAGE, code)).toEqual([]);
+    const other = 'import { receiptPdfHr as m } from "../../../locales/index.ts";' + use;
+    expect(await ruleIds(MY_DATA_PACKAGE, other)).not.toEqual([]);
   });
 
   it("allows the Croatian roster labels in the Merlin roster adapter", async () => {

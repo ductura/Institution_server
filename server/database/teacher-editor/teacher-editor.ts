@@ -60,7 +60,10 @@ export type PlanAnswer = Answer<"plan", RevisionPlan>;
 export type StepAnswer = Answer<"step", RevisionPlanStep>;
 
 export type TeacherEditorStore = {
+  /** The counts of the own entries. */
   usage(token: string): Promise<UsageListAnswer>;
+  /** The counts of the own entries and of the ones co-teachers share with the caller. */
+  bankUsage(token: string): Promise<UsageListAnswer>;
   recordUse(token: string, templateId: string): Promise<UseAnswer>;
   plans(token: string, documentId: string): Promise<PlansAnswer>;
   createPlan(
@@ -82,6 +85,8 @@ type Row = Record<string, unknown>;
 
 const USAGE = `SELECT template_id AS id, uses, last_used_minute AS "lastUsedAt"
   FROM collaboration.list_comment_template_usage()`;
+const BANK_USAGE = `SELECT template_id AS id, uses, last_used_minute AS "lastUsedAt"
+  FROM collaboration.list_comment_bank_usage()`;
 const USE = `SELECT uses, last_used_minute AS "lastUsedAt"
   FROM collaboration.record_comment_template_use($1::uuid)`;
 const PLANS = `SELECT plan_id AS "planId", plan_revision::text AS revision, plan_minute AS "planAt",
@@ -231,18 +236,20 @@ async function guarded<T>(work: () => Promise<T>): Promise<T | Refusal> {
 }
 
 export function createTeacherEditorStore(withActor: WithActor): TeacherEditorStore {
+  const usageFrom = (token: string, sql: string): Promise<UsageListAnswer> =>
+    guarded(async () => {
+      const { rows } = await withActor(token, (tx) => tx.query<Row>(sql));
+      const entries: TemplateUsage[] = [];
+      for (const row of rows) {
+        const entry = usageOf(row, row.id);
+        if (entry === null) return { status: "unavailable" as const };
+        entries.push(entry);
+      }
+      return { status: "ok" as const, entries };
+    });
   return {
-    usage: (token) =>
-      guarded(async () => {
-        const { rows } = await withActor(token, (tx) => tx.query<Row>(USAGE));
-        const entries: TemplateUsage[] = [];
-        for (const row of rows) {
-          const entry = usageOf(row, row.id);
-          if (entry === null) return { status: "unavailable" as const };
-          entries.push(entry);
-        }
-        return { status: "ok" as const, entries };
-      }),
+    usage: (token) => usageFrom(token, USAGE),
+    bankUsage: (token) => usageFrom(token, BANK_USAGE),
     recordUse: (token, templateId) =>
       guarded(async () => {
         const { rows } = await withActor(token, (tx) => tx.query<Row>(USE, [templateId]));

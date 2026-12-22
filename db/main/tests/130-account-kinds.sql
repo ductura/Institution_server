@@ -148,7 +148,12 @@ SELECT is_empty(
 -- one source of an institution's exit: the operator's reader reads it, like
 -- every source, only through app.institution_exit_query, an invoker function
 -- with the one dynamic statement, called only by the two reader functions
--- (345 pins them); no SECURITY
+-- (345 pins them), and
+-- app.my_data_export_contents (POST-SRV-MOJI-PODACI), which reads it for the
+-- network engineer role in the person's own data, and app.my_second_factor
+-- (ARH-S2), which reads it for admin_required, and
+-- identity.operator_aps_allowed (ARH-S7c), which reads app_admin to refuse
+-- an application administrator the code for Aplication_server; no SECURITY
 -- DEFINER function runs dynamic SQL, which could name a table without
 -- spelling it; and no view, rule or materialised view reads one. Each
 -- function and table it names is one row, marked "writes" when the source
@@ -175,6 +180,7 @@ CREATE VIEW pg_temp.dynamic_definer AS
 SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
   ARRAY['identity.appoint_network_engineer(uuid) network_engineer_appointment writes',
         'identity.revoke_network_engineer(uuid) network_engineer_appointment writes',
+        'app.offboard_person(uuid,text) network_engineer_appointment writes',
         'identity.session_state(uuid) network_engineer_appointment reads',
         'settings.read_values(text,uuid) network_engineer_appointment reads',
         'app.my_account() network_engineer_appointment reads',
@@ -186,12 +192,20 @@ SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
         'app.institution_usage(text,date) network_engineer_appointment reads',
         'identity.usage_account_role(uuid) network_engineer_appointment reads',
         'app.institution_exit_sources() network_engineer_appointment reads',
+        'app.institution_access_list() network_engineer_appointment reads',
+        'app.my_data_export_contents(uuid) network_engineer_appointment reads',
+        'app.my_second_factor() network_engineer_appointment reads',
         'identity.app_admin_actor() app_admin reads',
         'app.my_app_admin() app_admin reads',
         'settings.set_value(text,uuid,text,jsonb,jsonb) app_admin reads',
         'settings.read_values(text,uuid) app_admin reads',
-        'institution.lekta_faculty_requests() app_admin reads'],
-  'only, since DAN-809 (133), the appointment and revocation, since DAN-827 (135) session_state, since DAN-826-3 (139) read_values, since 142 my_account, since SRV-ADMIN-1 problem_report_reader, since SRV-ADMIN-2 roster_import_ineligible, since SRV-OP-SESIJE-UZIVO live_session_rows and since MI-ALATI-SRV network_tool_actor (328) and since SRV-DOPUSTENJE-INFRA infrastructure_eligible (333) and since NF-O-POTROSNJA-SRV institution_usage (338) and since PIL-KORISTENJE-SRV usage_account_role (339), which only read it, name a new table, and since APP-ADMIN-PRIJAVA app_admin_actor and the three functions that call it (my_app_admin, set_value, read_values) only read app_admin, and since SRV-LEKTA-ZAHTJEV-USTANOVE lekta_faculty_requests, which calls app_admin_actor, and since PRAVO-IZVOZ-USTANOVA institution_exit_sources (345), which only names it as a source');
+        'institution.lekta_faculty_requests() app_admin reads',
+        'institution.set_lekta_editor_repair(text,boolean) app_admin reads',
+        'institution.lekta_editor_repairs() app_admin reads',
+        'app.addendum_institution_labels(uuid[]) app_admin reads',
+        'app.my_second_factor() app_admin reads',
+        'identity.operator_aps_allowed(identity.session,timestamp with time zone) app_admin reads'],
+  'only, since DAN-809 (133), the appointment and revocation, since DAN-827 (135) session_state, since DAN-826-3 (139) read_values, since 142 my_account, since SRV-ADMIN-1 problem_report_reader, since SRV-ADMIN-2 roster_import_ineligible, since SRV-OP-SESIJE-UZIVO live_session_rows and since MI-ALATI-SRV network_tool_actor (328) and since SRV-DOPUSTENJE-INFRA infrastructure_eligible (333) and since NF-O-POTROSNJA-SRV institution_usage (338) and since PIL-KORISTENJE-SRV usage_account_role (339), which only read it, name a new table, and since APP-ADMIN-PRIJAVA app_admin_actor and the three functions that call it (my_app_admin, set_value, read_values) only read app_admin, and since SRV-LEKTA-ZAHTJEV-USTANOVE lekta_faculty_requests, which calls app_admin_actor, and since LM-POPRAVI-SRV set_lekta_editor_repair and lekta_editor_repairs, which call it, and my_second_factor, which reads it for admin_required, and since PRISTUP-ODLAZAK-SRV offboard_person, which revokes the appointment as revoke_network_engineer does, and since PRISTUP-POPIS-SRV institution_access_list, which only reads it for the administrator''s access list, and since POST-SRV-MOJI-PODACI my_data_export_contents, which only reads it for the roles in the person''s own data, and since ARH-S2 my_second_factor, which reads it for admin_required, and since ARH-S7c operator_aps_allowed, which only reads it to refuse an application administrator the code for Aplication_server, and since ARH-D3 addendum_institution_labels, which calls app_admin_actor, and since PRAVO-IZVOZ-USTANOVA institution_exit_sources (345), which only names it as a source');
 SELECT is_empty('SELECT found FROM pg_temp.dynamic_definer',
   'no SECURITY DEFINER function runs dynamic SQL');
 CREATE FUNCTION identity.test_atomic_write(p_institution uuid, p_user uuid, p_by uuid) RETURNS void
@@ -210,6 +224,7 @@ AS $f$ BEGIN EXECUTE format('DELETE FROM identity.%I', p_table); END $f$;
 SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
   ARRAY['identity.appoint_network_engineer(uuid) network_engineer_appointment writes',
         'identity.revoke_network_engineer(uuid) network_engineer_appointment writes',
+        'app.offboard_person(uuid,text) network_engineer_appointment writes',
         'identity.session_state(uuid) network_engineer_appointment reads',
         'settings.read_values(text,uuid) network_engineer_appointment reads',
         'app.my_account() network_engineer_appointment reads',
@@ -221,11 +236,19 @@ SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
         'app.institution_usage(text,date) network_engineer_appointment reads',
         'identity.usage_account_role(uuid) network_engineer_appointment reads',
         'app.institution_exit_sources() network_engineer_appointment reads',
+        'app.institution_access_list() network_engineer_appointment reads',
+        'app.my_data_export_contents(uuid) network_engineer_appointment reads',
+        'app.my_second_factor() network_engineer_appointment reads',
         'identity.app_admin_actor() app_admin reads',
         'app.my_app_admin() app_admin reads',
         'settings.set_value(text,uuid,text,jsonb,jsonb) app_admin reads',
         'settings.read_values(text,uuid) app_admin reads',
         'institution.lekta_faculty_requests() app_admin reads',
+        'institution.set_lekta_editor_repair(text,boolean) app_admin reads',
+        'institution.lekta_editor_repairs() app_admin reads',
+        'app.addendum_institution_labels(uuid[]) app_admin reads',
+        'app.my_second_factor() app_admin reads',
+        'identity.operator_aps_allowed(identity.session,timestamp with time zone) app_admin reads',
         'identity.test_atomic_write(uuid,uuid,uuid) network_engineer_appointment writes',
         'identity.test_plain_read() app_admin reads',
         'identity.test_plain_write() network_engineer_appointment writes'],

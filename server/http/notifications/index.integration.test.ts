@@ -12,7 +12,7 @@ const AT = "2026-11-21T08:00:00.000Z";
 const query = vi.fn<ActorTransaction["query"]>();
 // POST-SRV-OBAVIJESTI-KANALI: the inbox first reads the caller's reminder days (settings), answered
 // here by `days` (no stored value unless a test sets one); every other query goes to `query`.
-let days: { value: unknown }[] = [];
+let days: { key?: string; value: unknown }[] = [];
 const settingsRead = vi.fn((sql: string) => sql.includes("settings.read_values"));
 const withActor: WithActor = (_token, run) =>
   run({
@@ -665,6 +665,102 @@ it("never lets a row outside its contract out of the retention-warnings list", a
   }
 });
 
+// POST-SRV-SAZETAK: the caller's digests, numbers per group only, a list of their own.
+const PERIOD_START = "2026-11-21T07:00:00.000Z";
+const UNREAD = {
+  rokovi: 1,
+  komentari: 2,
+  predaje: 0,
+  poruke: 0,
+  mentorstvo: 0,
+  ustanova: 3,
+  sustav: 0,
+};
+const digestRow = (i: number) => ({
+  id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+  kind: "notification_digest",
+  frequency: "daily",
+  periodStart: PERIOD_START,
+  unread: UNREAD,
+  createdAt: AT,
+  readAt: null,
+  archivedAt: null,
+  snoozedUntil: null,
+});
+const digestDbRow = (i: number) => {
+  const { archivedAt, snoozedUntil, unread, ...row } = digestRow(i);
+  expect([archivedAt, snoozedUntil]).toEqual([null, null]);
+  return { ...row, ...unread, periodStart: new Date(PERIOD_START), createdAt: new Date(AT) };
+};
+
+it("leaves the digest kind out of the inbox but counts it in the page", async () => {
+  const row = (i: number, kind: string) => ({
+    id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+    targetId: ID,
+    kind,
+    createdAt: new Date(AT),
+    readAt: null,
+  });
+  const rows = [row(1, "notification_digest"), row(2, "comment_posted")];
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const body = (await (await get()).json()) as { notifications: { id: string }[] };
+  expect(body.notifications.map((n) => n.id)).toEqual([rows[1]?.id]);
+});
+
+it("lists the digests, a page of 50 with a cursor, with the caller's own schedule", async () => {
+  days = [
+    { key: "notifications.digest", value: "weekly" },
+    { key: "notifications.digest_hour", value: 6 },
+    { key: "locale.time_zone", value: "UTC" },
+    { key: "locale.week_start", value: "sunday" },
+  ];
+  const rows = Array.from({ length: 51 }, (_, i) => digestDbRow(i));
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const response = await get(`/digest?before=${ID}`);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(await response.json()).toEqual({
+    notifications: Array.from({ length: 50 }, (_, i) => digestRow(i)),
+    nextBefore: rows[49]?.id,
+  });
+  expect(String(query.mock.calls[0]?.[0])).toContain(
+    "institution.list_notification_digests($1, $2, $3, $4, $5)",
+  );
+  expect(query.mock.calls[0]?.[1]).toEqual([ID, "weekly", 6, "UTC", "sunday"]);
+});
+
+it("passes the defaults when the caller stored no schedule: off, 8, Zagreb, Monday", async () => {
+  expect((await get("/digest")).status).toBe(200);
+  expect(query.mock.calls[0]?.[1]).toEqual([null, "off", 8, "Europe/Zagreb", "monday"]);
+});
+
+it("answers the digest list like the inbox: session, query, cursor and outage", async () => {
+  expect((await fetch(url("/digest"))).status).toBe(401);
+  for (const suffix of ["?before=", "?before=wrong", `?before=${ID}&userId=${ID}`])
+    expect((await get(`/digest${suffix}`)).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+  query.mockRejectedValueOnce(Object.assign(new Error(), { code: "ZD403" }));
+  expect((await get(`/digest?before=${ID}`)).status).toBe(404);
+  query.mockRejectedValueOnce(Object.assign(new Error(), { code: "ZD401" }));
+  expect((await get("/digest")).status).toBe(401);
+  query.mockRejectedValueOnce(new Error("down"));
+  expect((await get("/digest")).status).toBe(503);
+  query.mockResolvedValueOnce({ rows: [], rowCount: 0 });
+  expect(await (await get("/digest")).json()).toEqual({ notifications: [], nextBefore: null });
+});
+
+it("never lets a row outside its contract out of the digest list", async () => {
+  for (const bad of [
+    { kind: "comment_posted" },
+    { frequency: "off" },
+    { poruke: -1 },
+    { title: "x" },
+  ]) {
+    query.mockResolvedValueOnce({ rows: [{ ...digestDbRow(1), ...bad }], rowCount: 1 });
+    expect((await get("/digest")).status).toBe(503);
+  }
+});
+
 // NF-S-PRODULJ-OBAV: a request for a longer deadline (to the teachers) and its decision (to the
 // student); the request, its kind and state, the proposed time and the student, a list of its own.
 const PROPOSED_AT = "2026-12-22T22:59:00.000Z";
@@ -834,4 +930,64 @@ it("never lets a row outside its contract out of the institution-announcements l
     });
     expect((await get("/institution-announcements")).status).toBe(503);
   }
+});
+
+// RUBRIKA-STATISTIKA-SRV: a rubric changed after grading, told to the student of a graded work.
+const rubricRow = (i: number) => ({
+  id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+  kind: "rubric_changed",
+  targetId: ASSIGNMENT,
+  changeId: `00000000-0000-4000-8000-${String(2000 + i).padStart(12, "0")}`,
+  toVersion: 2,
+  createdAt: AT,
+  readAt: null,
+  archivedAt: null,
+  snoozedUntil: null,
+});
+const rubricDbRow = (i: number) => {
+  const { archivedAt, snoozedUntil, createdAt, ...row } = rubricRow(i);
+  expect([archivedAt, snoozedUntil]).toEqual([null, null]);
+  return { ...row, createdAt: new Date(createdAt) };
+};
+
+it("lists the rubric-change notifications, a page of 50 with a cursor", async () => {
+  const rows = Array.from({ length: 51 }, (_, i) => rubricDbRow(i));
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const response = await get(`/rubric-changes?before=${ID}`);
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({
+    notifications: Array.from({ length: 50 }, (_, i) => rubricRow(i)),
+    nextBefore: rows[49]?.id,
+  });
+  expect(String(query.mock.calls[0]?.[0])).toContain(
+    "institution.list_rubric_change_notifications($1)",
+  );
+  expect(query.mock.calls[0]?.[1]).toEqual([ID]);
+});
+
+it("answers the rubric-changes list like the inbox: session, query, cursor and outage", async () => {
+  expect((await fetch(url("/rubric-changes"))).status).toBe(401);
+  for (const suffix of ["?before=", "?before=wrong", `?before=${ID}&userId=${ID}`])
+    expect((await get(`/rubric-changes${suffix}`)).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+  query.mockRejectedValueOnce(Object.assign(new Error(), { code: "ZD403" }));
+  expect((await get(`/rubric-changes?before=${ID}`)).status).toBe(404);
+  query.mockRejectedValueOnce(new Error("down"));
+  expect((await get("/rubric-changes")).status).toBe(503);
+  // A row outside the contract (a criterion leaking in) never goes out.
+  query.mockResolvedValueOnce({ rows: [{ ...rubricDbRow(0), criterionId: "a" }], rowCount: 1 });
+  expect((await get("/rubric-changes")).status).toBe(503);
+});
+
+it("leaves rubric_changed out of the inbox", async () => {
+  const row = {
+    id: "00000000-0000-4000-8000-000000000001",
+    targetId: ID,
+    kind: "rubric_changed",
+    createdAt: new Date(AT),
+    readAt: null,
+  };
+  query.mockResolvedValueOnce({ rows: [row], rowCount: 1 });
+  const body = (await (await get()).json()) as { notifications: unknown[] };
+  expect(body.notifications).toEqual([]);
 });

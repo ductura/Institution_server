@@ -11,6 +11,8 @@ import {
   anonymousBlocks,
   anonymousReview,
   anonymousRubrics,
+  calibrationCompared,
+  calibrationLevels,
   compareByName,
   type PeerReviewBlockRow,
   type PeerReviewReceivedRow,
@@ -89,6 +91,48 @@ const TASK_INFO = `SELECT ${TASK_COLUMNS} FROM app.peer_review_task_info($1::uui
 const WORK = `SELECT rubrics, ord, kind, body FROM app.peer_review_work($1::uuid)`;
 const ADD_REVIEW = `SELECT app.add_peer_review_v2($1::uuid, $2::jsonb, $3::text, $4::uuid) AS "reviewId"`;
 const RECEIVED = `SELECT ${REVIEW_COLUMNS}, moderated, response FROM app.peer_reviews_received_v2($1::uuid)`;
+
+const ADD_SAMPLE = `SELECT app.add_peer_review_calibration_sample($1::uuid, $2::text, $3::text, $4::jsonb) AS "sampleId"`;
+const SAMPLES = `SELECT sample_id AS "sampleId", ord, title, body, rubrics, own_levels AS "ownLevels",
+  teacher_levels AS "teacherLevels", deviation FROM app.peer_review_calibration_samples($1::uuid)`;
+const RATE_SAMPLE = `SELECT sample_id AS "sampleId", own_levels AS "ownLevels",
+  teacher_levels AS "teacherLevels", deviation FROM app.rate_peer_review_calibration($1::uuid, $2::uuid, $3::jsonb)`;
+const USEFULNESS_RECEIVED = `SELECT task_id AS "taskId", level FROM app.peer_review_usefulness_received($1::uuid)`;
+const RATE_USEFULNESS = `SELECT app.rate_peer_review_usefulness($1::uuid, $2::uuid, $3::integer) AS "reviewId"`;
+const CALIBRATION_OVERVIEW = `SELECT part, sample_id AS "sampleId", ord, title, body,
+  teacher_levels AS "teacherLevels", reviewer_id AS "reviewerId", reviewer_given_name AS "reviewerGivenName",
+  reviewer_family_name AS "reviewerFamilyName", own_levels AS "ownLevels", deviation,
+  review_id AS "reviewId", level FROM app.peer_review_calibration_overview($1::uuid)`;
+
+type SampleRow = {
+  sampleId: string;
+  ord: number;
+  title: string;
+  body: string;
+  rubrics: unknown;
+  ownLevels: unknown;
+  teacherLevels: unknown;
+  deviation: unknown;
+};
+type CalibrationRow = {
+  part: "sample" | "calibration" | "usefulness";
+  sampleId: string | null;
+  title: string | null;
+  body: string | null;
+  teacherLevels: unknown;
+  reviewerId: string | null;
+  reviewerGivenName: string | null;
+  reviewerFamilyName: string | null;
+  ownLevels: unknown;
+  deviation: unknown;
+  reviewId: string | null;
+  level: number | null;
+};
+
+function text(value: string | null, what: string): string {
+  if (value === null) throw new Error(`peer review calibration without ${what}`);
+  return value;
+}
 
 const instant = (value: Date | null, what: string): string => {
   if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
@@ -293,6 +337,142 @@ export function createPeerReviewStore(withActor: WithActor) {
           ...(row.moderated ? { moderated: true, response: row.response } : {}),
         }));
         return { reviews };
+      }),
+    addCalibrationSample: (
+      token: string,
+      assignmentId: string,
+      input: { title: string; text: string; levels: readonly { key: string; level: number }[] },
+    ) =>
+      withActor(token, async (tx) => {
+        const levels = Object.fromEntries(input.levels.map(({ key, level }) => [key, level]));
+        // Repeated keys would silently collapse into one: refuse them as invalid input.
+        if (Object.keys(levels).length !== input.levels.length) {
+          throw Object.assign(new Error("invalid input"), { code: "ZD422" });
+        }
+        const { rows } = await tx.query<{ sampleId: string }>(ADD_SAMPLE, [
+          assignmentId,
+          input.title,
+          input.text,
+          JSON.stringify(levels),
+        ]);
+        return { sampleId: one(rows, "sample").sampleId };
+      }),
+    calibrationOverview: (token: string, assignmentId: string) =>
+      withActor(token, async (tx) => {
+        const round = one((await tx.query<RoundStateRow>(GET_ROUND, [assignmentId])).rows, "round");
+        const rubrics = round.roundId === null ? [] : anonymousRubrics(round.rubrics);
+        const { rows } = await tx.query<CalibrationRow>(CALIBRATION_OVERVIEW, [assignmentId]);
+        const reviewerOf = (row: CalibrationRow) =>
+          personOf(text(row.reviewerId, "reviewer"), row.reviewerGivenName, row.reviewerFamilyName);
+        const teacherOf = new Map(
+          rows
+            .filter((row) => row.part === "sample")
+            .map((row) => [row.sampleId, row.teacherLevels]),
+        );
+        return {
+          rubrics,
+          samples: rows
+            .filter((row) => row.part === "sample")
+            .map((row) => ({
+              sampleId: text(row.sampleId, "sample"),
+              title: text(row.title, "title"),
+              text: text(row.body, "text"),
+              levels: calibrationLevels(rubrics, row.teacherLevels),
+            })),
+          // The order of the database: sample, then the reviewer's name. Never an amount.
+          ratings: rows
+            .filter((row) => row.part === "calibration")
+            .map((row) => ({
+              sampleId: text(row.sampleId, "sample"),
+              reviewer: reviewerOf(row),
+              rated:
+                row.ownLevels === null
+                  ? null
+                  : {
+                      levels: calibrationCompared(
+                        rubrics,
+                        row.ownLevels,
+                        teacherOf.get(row.sampleId),
+                        row.deviation,
+                      ),
+                    },
+            })),
+          usefulness: rows
+            .filter((row) => row.part === "usefulness")
+            .map((row) => ({
+              reviewId: text(row.reviewId, "review"),
+              reviewer: reviewerOf(row),
+              level: row.level,
+            })),
+        };
+      }),
+    calibration: (token: string, assignmentId: string) =>
+      withActor(token, async (tx) => {
+        const { rows } = await tx.query<SampleRow>(SAMPLES, [assignmentId]);
+        const usefulness = (
+          await tx.query<{ taskId: string; level: number }>(USEFULNESS_RECEIVED, [assignmentId])
+        ).rows;
+        return {
+          samples: rows.map((row) => {
+            const rubrics = anonymousRubrics(row.rubrics);
+            return {
+              sampleId: row.sampleId,
+              title: row.title,
+              text: row.body,
+              rubrics,
+              rated:
+                row.ownLevels === null
+                  ? null
+                  : {
+                      levels: calibrationCompared(
+                        rubrics,
+                        row.ownLevels,
+                        row.teacherLevels,
+                        row.deviation,
+                      ),
+                    },
+            };
+          }),
+          usefulness: usefulness.map(({ taskId, level }) => ({ taskId, level })),
+        };
+      }),
+    rateCalibration: (
+      token: string,
+      assignmentId: string,
+      sampleId: string,
+      input: { levels: readonly { key: string; level: number }[] },
+    ) =>
+      withActor(token, async (tx) => {
+        const levels = Object.fromEntries(input.levels.map(({ key, level }) => [key, level]));
+        if (Object.keys(levels).length !== input.levels.length) {
+          throw Object.assign(new Error("invalid input"), { code: "ZD422" });
+        }
+        const row = one(
+          (
+            await tx.query<Omit<SampleRow, "ord" | "title" | "body" | "rubrics">>(RATE_SAMPLE, [
+              assignmentId,
+              sampleId,
+              JSON.stringify(levels),
+            ])
+          ).rows,
+          "calibration rating",
+        );
+        // The levels come back in the order of the keys the caller sent, which the
+        // database has checked to be exactly the rubrics of the round.
+        const rubrics = input.levels.map(({ key }) => ({ key }));
+        return {
+          sampleId: row.sampleId,
+          levels: calibrationCompared(rubrics, row.ownLevels, row.teacherLevels, row.deviation),
+        };
+      }),
+    rateUsefulness: (token: string, assignmentId: string, reviewId: string, rating: number) =>
+      withActor(token, async (tx) => {
+        const { rows } = await tx.query<{ reviewId: string }>(RATE_USEFULNESS, [
+          assignmentId,
+          reviewId,
+          rating,
+        ]);
+        return { reviewId: one(rows, "usefulness").reviewId };
       }),
   };
 }

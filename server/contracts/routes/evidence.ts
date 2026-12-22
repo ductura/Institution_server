@@ -226,8 +226,17 @@ export const open = defineRoute({
         // for a text work, beside schemaVersion for 1 to 3; for a v4 work schemaVersion is
         // absent. The rule for a client: version = workSchemaVersion ?? schemaVersion; a
         // client without this field sees a v4 work as unconfirmed.
+        // ED-OGL-POPISI-SRV-2 (docs/contracts/document-schema-v5.md §11): 5 is a v5 work,
+        // sent like 4 (schemaVersion absent). Widening this union is the owner's
+        // contracts:major (@ductura/contracts 6.0.0, Ductus#2074 c.7859574659).
         workSchemaVersion: Type.Optional(
-          Type.Union([Type.Literal(1), Type.Literal(2), Type.Literal(3), Type.Literal(4)]),
+          Type.Union([
+            Type.Literal(1),
+            Type.Literal(2),
+            Type.Literal(3),
+            Type.Literal(4),
+            Type.Literal(5),
+          ]),
         ),
         revisionZeroHash: Type.Optional(Sha256),
         // SRV-V13-UGOVOR-VRSTA: the kind of the work, fixed at its start; the server always
@@ -370,6 +379,28 @@ export const commitV4 = defineRoute({
   errors: COMMIT_ERRORS,
 });
 
+// PASTE-IZVOR-SRV (docs/contracts/paste-source-v1.md): the source of a paste
+// widens what evidence.commit-four.post accepts, and its summary may not
+// change (scripts/check-breaking.ts), so it is a path of its own. Everything
+// else is evidence.commit-four.post, byte for byte.
+export const commitPaste = defineRoute({
+  id: "evidence.commit-paste.post",
+  method: "POST",
+  path: "/api/v1/evidence/commit/paste",
+  inventory: "app/api/evidence/commit/paste/route.ts",
+  access: "student_owner",
+  summary:
+    "evidence.commit-four.post that also accepts the source of a paste in a v4 segment: a " +
+    "pasteOrigin of kind ductura-document (a Ductura document of the same student by its id, the " +
+    "same work when it is the segment's document) or a pasteExternal (word, web or other, the " +
+    "class of the clipboard). The claim is checked for shape only and never refuses the segment " +
+    "for its source; an import event, a pasteOrigin of another kind, or an unbound transfer is 422 " +
+    "invalid and nothing is stored. The same body, guards, protocols and answers.",
+  request: COMMIT_REQUEST,
+  responses: commitResponses(SignedReceiptV4),
+  errors: COMMIT_ERRORS,
+});
+
 // Port of Ductus 078c780 src/server/evidence/submission-route.ts and submission.ts
 // (B-12): the same guards and {status: <code>} answers as open and commit.
 
@@ -420,7 +451,7 @@ export const SignedSubmissionReceipt = closed({
   hybridSignature: Type.Optional(HybridSignature),
 });
 
-/** The request and the answers of a submission, the same in both majors of the route. */
+/** The request and the answers of a submission, the same in every major of the route. */
 const SUBMIT_SHAPE = {
   request: {
     contentType: "application/json" as const,
@@ -512,6 +543,117 @@ export const submitV2 = defineRoute({
     "declaration and submits again. A retry alone never changes it, so it has no `retry-after`. " +
     "submission.submit.post answers the same case with 503 request.",
   ...SUBMIT_SHAPE,
+  errors: [...SUBMIT_ERRORS, refusal(409, "declaration_required")],
+});
+
+// IDE-F3-SRV-PREDAJA-BLOK (Daniel 18. 12. 2026, Ductus#2074 c.7837637082: "the
+// word range does not block the submission, but shows clearly when there are
+// too few or too many"; it replaces the decision of 17. 12. and keeps C-31,
+// C-42 and D-222): the third major answers a submission as the second and,
+// when the word count of the submitted revision (the editor's count;
+// footnotes are not counted) is outside the word range of the assignment
+// version, adds `warnings` to the 200: each bound not met with the bound and
+// the count. A null bound is none. A range that cannot be read or counted
+// gives no warning and never stops the submission. A new field in the 200
+// breaks the clients of the second major's closed answer
+// (scripts/check-breaking.ts), so it is the next major of the route under its
+// own path; v1 and v2 stay as they were and do not read the range.
+const WordRangeWarning = closed({
+  rule: Type.Union([Type.Literal("word_min"), Type.Literal("word_max")]),
+  required: Positive,
+  actual: Count,
+});
+
+export const submitV3 = defineRoute({
+  id: "submission.submit-third.post",
+  method: "POST",
+  path: "/api/v1/submission/v3",
+  inventory: "app/api/submission/v3/route.ts",
+  access: "student_owner",
+  summary:
+    "The third major of submission.submit.post: the same body, guards, refusals and receipt as " +
+    "submission.submit-second.post. The word range never refuses a submission. When the word " +
+    "count of the submitted revision (footnotes not counted) is below word_min or above word_max " +
+    "of the current assignment version, the 200 also carries `warnings`, each bound not met with " +
+    "the bound and the count. A null bound is none. Without warnings the field is absent; a range " +
+    "that cannot be read gives none and never stops the submission.",
+  ...SUBMIT_SHAPE,
+  responses: [
+    {
+      status: 200,
+      description: "submitted",
+      body: closed({
+        status: Type.Literal("submitted"),
+        receipt: SignedSubmissionReceipt,
+        warnings: Type.Optional(Type.Array(WordRangeWarning, { minItems: 1, maxItems: 2 })),
+      }),
+    },
+  ],
+  errors: [...SUBMIT_ERRORS, refusal(409, "declaration_required")],
+});
+
+// ED-OGL-6-SRV (LAB-EDITOR BLOK, Ductus#2074 c.7825274188): the student's
+// message to the mentor with the submission ("Poruka mentoru"). The body of
+// the earlier majors is at most 1 KiB, and a larger bound on their route
+// breaks their clients (scripts/check-breaking.ts), so the message is the
+// next major of the route under its own path: the third major's body, guards,
+// refusals, receipt and warnings, plus an optional `message` and a 32 KiB
+// body (2000 code points even when every one is sent as an escaped surrogate
+// pair). The server normalizes it: NFC, then trimmed; absent, null or empty
+// after the trim is none. What is left is a revision text (isRevisionText, at
+// most REVISION_TEXT_MAX = 2000 code points), else 422 invalid. It is
+// recorded with the request to submit (evidence.submission_request_message,
+// 20261225470000), and the first click binds it as it binds the revision. The
+// 200 always carries `message`: the one stored with the submission, or null.
+// The message is not part of the signed receipt and never reaches a log.
+// There is no `kind`: sending a revision for review is
+// collaboration.revision-send.post, a submission is always final.
+
+/**
+ * The stored message: a revision text (collaboration.ts RevisionText): 1 to
+ * 2000 code points, no lone surrogate; NFC, trimmed, a visible character, no
+ * control character but newline and tab and no bidi control are the server's.
+ */
+const SubmissionMessage = Type.String({
+  pattern: "^(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\uD800-\\uDFFF]){1,2000}(?![\\s\\S])",
+});
+
+export const submitV4 = defineRoute({
+  id: "submission.submit-fourth.post",
+  method: "POST",
+  path: "/api/v1/submission/v4",
+  inventory: "app/api/submission/v4/route.ts",
+  access: "student_owner",
+  summary:
+    "The fourth major of submission.submit.post: the same guards, refusals, receipt and warnings as " +
+    "submission.submit-third.post, and the student's message to the mentor. The body is " +
+    "{documentId, revision} with an optional `message`, a string or null, at most 32 KiB. The " +
+    "server normalizes the message (NFC, then trimmed); absent, null or empty is none. Over 2000 " +
+    "code points, without a visible character, or with a control character other than newline " +
+    "and tab or a bidi control, it is 422 invalid and nothing is written. The message is recorded " +
+    "with the request to submit and, like the revision, the first click binds it. The 200 always " +
+    "carries `message`, the one stored with the submission or null. It is not in the signed receipt.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 32 * 1024,
+    body: closed({
+      documentId: SUBMIT_SHAPE.request.body.properties.documentId,
+      revision: SUBMIT_SHAPE.request.body.properties.revision,
+      message: Type.Optional(Type.Union([Type.String(), Type.Null()])),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "submitted",
+      body: closed({
+        status: Type.Literal("submitted"),
+        receipt: SignedSubmissionReceipt,
+        warnings: Type.Optional(Type.Array(WordRangeWarning, { minItems: 1, maxItems: 2 })),
+        message: Type.Union([SubmissionMessage, Type.Null()]),
+      }),
+    },
+  ],
   errors: [...SUBMIT_ERRORS, refusal(409, "declaration_required")],
 });
 
@@ -687,4 +829,14 @@ export const replay = defineRoute({
   ],
 });
 
-export const evidenceRoutes = [open, commit, commitV4, submit, submitV2, replay] as const;
+export const evidenceRoutes = [
+  open,
+  commit,
+  commitV4,
+  commitPaste,
+  submit,
+  submitV2,
+  submitV3,
+  submitV4,
+  replay,
+] as const;

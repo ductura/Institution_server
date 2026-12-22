@@ -49,10 +49,17 @@ const CITATION_RENDERING = {
   viaJoiner: workExportHr.citationViaJoiner,
 };
 
+// ANON-OCJENJIVANJE-SRV: while the assignment is graded anonymously
+// (collaboration.anonymous_grading_hides, 20261226150000) the names are null, as for an
+// account without a name pair, so every reader below already handles them.
 const SQL =
-  "SELECT student_id::text, given_name, family_name, document_id, submitted, revision::text, " +
-  "evidence_package_id, head_segment_hash, segment_hashes, body, institution_id::text " +
-  "FROM app.fast_path_works($1::uuid)";
+  "SELECT w.student_id::text, " +
+  "CASE WHEN m.hidden THEN NULL ELSE w.given_name END AS given_name, " +
+  "CASE WHEN m.hidden THEN NULL ELSE w.family_name END AS family_name, " +
+  "w.document_id, w.submitted, w.revision::text, " +
+  "w.evidence_package_id, w.head_segment_hash, w.segment_hashes, w.body, w.institution_id::text " +
+  "FROM app.fast_path_works($1::uuid) w " +
+  "CROSS JOIN (SELECT collaboration.anonymous_grading_hides($1::uuid) AS hidden) m";
 
 export type FastPathRecord = {
   pastesWithoutSource: number;
@@ -123,6 +130,9 @@ function fastPathTextBlocks(document: VersionedDocument): TextBlock[] {
     case 3:
       return textBlocksOf(document, CITATION_RENDERING);
     case 4:
+      return textBlocksOf(document, CITATION_RENDERING);
+    // ED-OGL-POPISI-SRV-2: v5 is read as v4 (document-schema-v5.md §8).
+    case 5:
       return textBlocksOf(document, CITATION_RENDERING);
   }
 }

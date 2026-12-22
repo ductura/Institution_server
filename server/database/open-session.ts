@@ -55,6 +55,14 @@ export type OpenSessionInput = {
    */
   presentedDeviceHash?: Buffer | null;
   newDeviceHash?: Buffer;
+  /**
+   * IDE-F1-SRV-AAI-SCOPE: the scope of the home institution from the
+   * verified eduPersonScopedAffiliation (server/identity/session/home-scope.ts),
+   * kept with the session and the account as an opaque institution tag.
+   * Null or absent stores NULL; the database stores NULL for any value that
+   * is not a lower-case DNS name too, and never refuses the login for it.
+   */
+  homeScope?: string | null;
 };
 
 /**
@@ -80,7 +88,7 @@ SELECT CASE WHEN (SELECT NOT r.rolsuper AND NOT r.rolbypassrls
                          AND NOT pg_catalog.pg_has_role(r.oid, 'ductus_app', 'MEMBER')
                     FROM pg_catalog.pg_roles r
                    WHERE r.rolname = session_user AND session_user = current_user)
-            THEN pg_catalog.to_jsonb(identity.open_session($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13))
+            THEN pg_catalog.to_jsonb(identity.open_session($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14))
        END AS opened`;
 
 /** The source and scope open_session takes (its 9th and 10th arguments); both null for no affiliation. */
@@ -110,6 +118,7 @@ export function createOpenSession(pool: Pick<Pool, "query">): OpenSession {
         input.studentEligible === true,
         input.presentedDeviceHash ?? null,
         input.newDeviceHash ?? randomBytes(32),
+        input.homeScope ?? null,
       ]);
       // The row of the two OUT parameters as JSON; its keys are the database's.
       const opened = (rows[0]?.opened ?? {}) as Record<string, unknown>;

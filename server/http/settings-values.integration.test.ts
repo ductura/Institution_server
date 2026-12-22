@@ -11,14 +11,20 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type {
   AppAdminReader,
+  SecondFactorStatus,
+  SecondFactorStatusReader,
   SettingsWriteOutcome,
   SettingsWriter,
   SettingWriteInput,
+  TeacherAccessReader,
 } from "../database/index.ts";
+
+import { sessionTag } from "../session/index.ts";
 
 import { createDatabases } from "./databases.ts";
 import { createLayers } from "./pipeline.ts";
 import { createOperatorTrail, type OperatorTrail } from "./operator-trail.ts";
+import { withSecondFactorGate } from "./second-factor-gate.ts";
 import { createSettingsValuesPutRoute } from "./settings-values.ts";
 import { type Running, startServer } from "./start.ts";
 
@@ -53,6 +59,34 @@ function outcomeOf(v: Vector): SettingsWriteOutcome {
 const PASS: OperatorTrail = async (_token, _response, _who, run) => ({ ran: await run() });
 /** By default the caller is no application administrator (app.my_app_admin() ZD403). */
 const NOT_APP_ADMIN: AppAdminReader = async () => ({ ok: false, reason: "forbidden" });
+/** The caller's confirmed teacher role (POST-SRV-NASTAVNIK-ZADANO); by default none. */
+const teacherRole =
+  (answer: "allowed" | "denied"): TeacherAccessReader =>
+  async () => ({
+    ok: true,
+    access: answer,
+    userId: "3f405162-7c8d-4e9f-a0b1-c2d3e4f50617",
+    institutionId: "40516273-8d9e-4fa0-b1c2-d3e4f5061728",
+  });
+
+/** The second-factor state server.ts's gate reads (IDE-2FA-SRV-PROVEDBA). */
+const factor =
+  (required: boolean): SecondFactorStatusReader =>
+  async () => ({
+    status: "read",
+    value: {
+      required,
+      adminRequired: required,
+      teacherRequired: false,
+      totp: "none",
+      webauthn: false,
+      confirmed: false,
+      recoveryCodesLeft: 0,
+      locked: false,
+    } satisfies SecondFactorStatus,
+  });
+/** By default no second factor is asked of the caller, so the handler decides. */
+const NO_FACTOR_ASKED = factor(false);
 
 let server: Running | undefined;
 const calls: { token: string; write: SettingWriteInput }[] = [];
@@ -62,6 +96,8 @@ async function start(
   outcome: () => Promise<SettingsWriteOutcome> | SettingsWriteOutcome,
   trail: OperatorTrail = PASS,
   appAdmin: AppAdminReader = NOT_APP_ADMIN,
+  teacherAccess: TeacherAccessReader = teacherRole("denied"),
+  secondFactor: SecondFactorStatusReader = NO_FACTOR_ASKED,
 ) {
   answer = async () => outcome();
   const writer: SettingsWriter = {
@@ -75,7 +111,11 @@ async function start(
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: [createSettingsValuesPutRoute({ writer, trail, appAdmin, timeoutMs: 300 })],
+    // As server.ts mounts it: behind the second-factor gate.
+    routes: withSecondFactorGate(
+      [createSettingsValuesPutRoute({ writer, trail, appAdmin, teacherAccess, timeoutMs: 300 })],
+      secondFactor,
+    ),
   });
 }
 afterEach(async () => {
@@ -133,7 +173,14 @@ describe("every vector of settings.values.put a socket can reach", () => {
   it.each(vectors.filter((v) => !SOCKET_UNREACHABLE.has(v.name)).map((v) => [v.name, v] as const))(
     "%s",
     async (_name, v) => {
-      await start(() => outcomeOf(v));
+      // "forbidden" is the gate's: an administrator without a confirmed second factor.
+      await start(
+        () => outcomeOf(v),
+        PASS,
+        NOT_APP_ADMIN,
+        teacherRole("denied"),
+        factor(v.name === "forbidden"),
+      );
       const headers = v.request.headers;
       const got = await send(request(headers, v.request.rawBody ?? JSON.stringify(v.request.body)));
       expect(got.status).toBe(v.response.status);
@@ -183,6 +230,22 @@ describe("refusals before the port leave it uncalled", () => {
     const got = await put(JSON.stringify(BODY), { cookie });
     expect([got.status, refusal(got).code, calls.length]).toEqual([401, "unauthorized", 0]);
   });
+
+  it.each([
+    ["its own mark", (tag: string) => `ductus-ended-${tag}=1`],
+    ["the older shared mark", (tag: string) => `ductus-ended=${tag}`],
+  ])(
+    "an administrator's session cookie with %s of an ended session is 401 at the gate",
+    async (_name, mark) => {
+      // An administrator without a confirmed second factor (private finding 132).
+      await start(saved, PASS, NOT_APP_ADMIN, teacherRole("denied"), factor(true));
+      const institution = { ...BODY, level: "institution", key: "citation.style", value: "apa" };
+      const got = await put(JSON.stringify(institution), {
+        cookie: `${COOKIE}; ${mark(sessionTag(TOKEN)!)}`,
+      });
+      expect([got.status, refusal(got).code, calls.length]).toEqual([401, "unauthorized", 0]);
+    },
+  );
 
   it.each([
     ["invalid UTF-8", Buffer.from([0x7b, 0xff, 0x7d])],
@@ -431,5 +494,44 @@ describe("the operator trail", () => {
     await start(saved, trail);
     const got = await put(at("institution"));
     expect([got.status, refusal(got).code, calls.length, records()]).toEqual([status, code, 0, []]);
+  });
+});
+
+// POST-SRV-NASTAVNIK-ZADANO (Daniel 12. 12. 2026.): a teacher.* key of a caller
+// without the confirmed teacher role is refused before the port. The contract
+// of this route has no 403 for it (contracts:breaking), so the refusal is the
+// contract's 422, as any key the caller may not hold.
+describe("the teacher's own defaults", () => {
+  // BODY is a personal write with no bound; only the key and value change.
+  const teacherBody = JSON.stringify({
+    ...BODY,
+    key: "teacher.default_late",
+    value: "prima_s_oznakom",
+  });
+
+  it("refuses a student's teacher.* write with 422 and writes nothing", async () => {
+    await start(() => ({ status: "invalid" }));
+    const got = await put(teacherBody);
+    expect(got.status).toBe(422);
+    expect(refusal(got).code).toBe("invalid_input");
+    expect(calls).toEqual([]);
+  });
+
+  it("passes a teacher's write to the port", async () => {
+    await start(
+      () => ({
+        status: "saved",
+        key: "teacher.default_late",
+        value: "prima_s_oznakom",
+        bound: null,
+        changed: true,
+      }),
+      PASS,
+      NOT_APP_ADMIN,
+      teacherRole("allowed"),
+    );
+    const got = await put(teacherBody);
+    expect(got.status).toBe(200);
+    expect(calls.map((call) => call.write.key)).toEqual(["teacher.default_late"]);
   });
 });

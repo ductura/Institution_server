@@ -96,7 +96,15 @@ function runtimeDriverUses(source: string): string[] {
   return found;
 }
 
+// The tree is listed and each file read once per run: the tests below walk it
+// several times, and on a slow CI shard repeated walks exceeded the default
+// 5 s timeout.
+let listedFiles: string[] | undefined;
 function productionFiles(): string[] {
+  listedFiles ??= listProductionFiles();
+  return listedFiles;
+}
+function listProductionFiles(): string[] {
   const listed = execFileSync("git", ["ls-files", "-z", "--", "*.ts"], {
     cwd: ROOT,
     encoding: "utf8",
@@ -105,40 +113,66 @@ function productionFiles(): string[] {
     .split("\0")
     .filter((file) => file.startsWith("server/") && !file.endsWith(".test.ts"));
 }
-const read = (file: string) => readFileSync(resolve(ROOT, file), "utf8");
+const contents = new Map<string, string>();
+const read = (file: string): string => {
+  let text = contents.get(file);
+  if (text === undefined) {
+    text = readFileSync(resolve(ROOT, file), "utf8");
+    contents.set(file, text);
+  }
+  return text;
+};
+/** A search over the whole server tree: parsing every file takes long on CI. */
+const TREE_SEARCH_TIMEOUT_MS = 30_000;
 
 describe("database connections only through the registry", () => {
-  it("finds the driver at runtime nowhere else", () => {
-    const offenders = productionFiles()
-      .filter((file) => !ALLOWED.includes(file) && !WORKER_ONLY.includes(file))
-      .flatMap((file) => runtimeDriverUses(read(file)).map((use) => `${file}: ${use}`));
-    expect(offenders).toEqual([]);
-  });
+  it(
+    "finds the driver at runtime nowhere else",
+    () => {
+      const offenders = productionFiles()
+        .filter((file) => !ALLOWED.includes(file) && !WORKER_ONLY.includes(file))
+        .flatMap((file) => runtimeDriverUses(read(file)).map((use) => `${file}: ${use}`));
+      expect(offenders).toEqual([]);
+    },
+    TREE_SEARCH_TIMEOUT_MS,
+  );
 
-  it("makes or names the registry only in server/database", () => {
-    const makers = productionFiles().filter(
-      (file) => !REGISTRY_MAKERS.includes(file) && /\bcreateRegistry\b/u.test(read(file)),
-    );
-    expect(makers).toEqual([]);
-  });
+  it(
+    "makes or names the registry only in server/database",
+    () => {
+      const makers = productionFiles().filter(
+        (file) => !REGISTRY_MAKERS.includes(file) && /\bcreateRegistry\b/u.test(read(file)),
+      );
+      expect(makers).toEqual([]);
+    },
+    TREE_SEARCH_TIMEOUT_MS,
+  );
 
-  it("still finds the driver in each allowed file, so the list stays honest", () => {
-    for (const file of [...ALLOWED, ...WORKER_ONLY]) {
-      expect(runtimeDriverUses(read(file)), file).not.toEqual([]);
-    }
-  });
+  it(
+    "still finds the driver in each allowed file, so the list stays honest",
+    () => {
+      for (const file of [...ALLOWED, ...WORKER_ONLY]) {
+        expect(runtimeDriverUses(read(file)), file).not.toEqual([]);
+      }
+    },
+    TREE_SEARCH_TIMEOUT_MS,
+  );
 
-  it("keeps the worker's connections out of every other production file", () => {
-    for (const file of WORKER_ONLY) expect(file.startsWith(WORKER_FOLDER), file).toBe(true);
-    // Any mention of the folder by path, from inside server/database or from
-    // another area, would let the web process load it.
-    const importers = productionFiles().filter(
-      (file) =>
-        !file.startsWith(WORKER_FOLDER) &&
-        /(?:database\/queue|\.\/queue)(?:\/|["'])/u.test(read(file)),
-    );
-    expect(importers).toEqual([]);
-  });
+  it(
+    "keeps the worker's connections out of every other production file",
+    () => {
+      for (const file of WORKER_ONLY) expect(file.startsWith(WORKER_FOLDER), file).toBe(true);
+      // Any mention of the folder by path, from inside server/database or from
+      // another area, would let the web process load it.
+      const importers = productionFiles().filter(
+        (file) =>
+          !file.startsWith(WORKER_FOLDER) &&
+          /(?:database\/queue|\.\/queue)(?:\/|["'])/u.test(read(file)),
+      );
+      expect(importers).toEqual([]);
+    },
+    TREE_SEARCH_TIMEOUT_MS,
+  );
 
   it.each([
     'import pg from "pg"; const p = new (pg.Pool)({});',

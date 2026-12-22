@@ -1,4 +1,9 @@
-import { SETTINGS_CATALOGUE } from "../../domain/index.ts";
+import {
+  fitsDefinition,
+  isInstitutionNetworkKey,
+  personalReadHolds,
+  SETTINGS_CATALOGUE,
+} from "../../domain/index.ts";
 
 import type { WithActor } from "../index.ts";
 
@@ -7,6 +12,7 @@ export {
   IDLE_MINUTES_CACHE_CAPACITY,
   IDLE_MINUTES_CACHE_MS,
 } from "./session-idle.ts";
+export { createRateLimitSettingsReader, type RateLimitSettingsReader } from "./rate-limits.ts";
 export {
   readPersonalSettings,
   writePersonalSettings,
@@ -50,15 +56,17 @@ export async function readSettingsValues(
 ) {
   const institution = level === "institution" && course === null;
   let rows: SettingRow[];
+  let above: SettingRow[] = [];
   try {
-    rows = await withActor(
-      token,
-      async (tx) =>
-        (institution
-          ? await tx.query<SettingRow>(READ_INSTITUTION_SQL)
-          : await tx.query<SettingRow>(READ_SQL, [level, course])
-        ).rows,
-    );
+    rows = await withActor(token, async (tx) => {
+      if (!institution) return (await tx.query<SettingRow>(READ_SQL, [level, course])).rows;
+      const own = (await tx.query<SettingRow>(READ_INSTITUTION_SQL)).rows;
+      // ARH-S5: only the institution's administrator is shown the network
+      // keys, and may read the application-wide row they inherit.
+      if (own[0]?.editorOnly === false)
+        above = (await tx.query<SettingRow>(READ_SQL, ["network_security", null])).rows;
+      return own;
+    });
   } catch (error) {
     const status = REFUSALS.get((error as { code?: unknown } | null)?.code);
     if (status === undefined) throw error;
@@ -73,17 +81,27 @@ export async function readSettingsValues(
     (entry) =>
       entry.levels.some((item) => item === level) && (!editorOnly || EDITOR_KEYS.has(entry.key)),
   );
-  // Every current key has one level. A shared key will need a scoped read
-  // of higher values and bounds before its inherited value can be returned.
-  if (definitions.some((entry) => entry.levels.length > 1)) {
+  // A key shared with a higher level needs a scoped read of that level's
+  // values and bounds before its inherited value can be returned. The one
+  // exception is a personal key the institution may also set
+  // (POST-SRV-USTANOVA-ZADANO): the institution holds it only as a lock on the
+  // catalogue's default (checkSettingWrite), so the default is what is
+  // inherited at either level (personalReadHolds). The other is a key shared
+  // with network_security (ARH-S5): the institution inherits the row read
+  // above, and network_security, the highest level, inherits the default.
+  const network = definitions.filter(isInstitutionNetworkKey);
+  if (!personalReadHolds(definitions.filter((entry) => !network.includes(entry)))) {
     throw new Error("settings inheritance requires a read of higher levels");
   }
-  const inherited = definitions.map(({ key, default: value }) => ({
-    key,
-    value,
-    source: "default",
-    bound: null,
-  }));
+  const inherited = definitions.map((definition) => {
+    const { key, default: value } = definition;
+    const row = network.includes(definition) ? above.find((entry) => entry.key === key) : undefined;
+    if (row === undefined) return { key, value, source: "default", bound: null };
+    // A bound may be stored without a value: the default then holds inside it.
+    return fitsDefinition(definition, row.value)
+      ? { key, value: row.value, source: "network_security", bound: row.bound }
+      : { key, value, source: "default", bound: row.bound };
+  });
   const values = rows.flatMap(({ key, value, bound, updated_at: updatedAt }) => {
     // A successful institutional read with no stored values has only a scope row.
     if (institution && key === null && updatedAt === null) return [];

@@ -406,6 +406,49 @@ export const OPS_HANDLERS: Handlers = {
   },
   // NF-O-KOPIJE-SRV: the backups; the fake makes none, so everything is
   // invented and the administrator stands in for the operator.
+  // OPR-CER-1-SRV: invented state of the certificates and records; one host
+  // is within the warning window so the client can show the warning.
+  "ops.certificates.get": ({ account, header, query }) => {
+    const site = header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+    if (account === null) return { error: "unauthenticated" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
+    if (Object.keys((query as object | undefined) ?? {}).length > 0) {
+      return { error: "invalid_input" };
+    }
+    return {
+      status: 200,
+      body: {
+        checkedAt: "2026-12-21T12:00:00.000Z",
+        warnDays: 30,
+        certificates: [
+          {
+            host: "app.example.invalid",
+            state: "ok",
+            validTo: "2027-03-01T12:00:00.000Z",
+            daysLeft: 70,
+          },
+          {
+            host: "www.example.invalid",
+            state: "expiring",
+            validTo: "2027-01-10T12:00:00.000Z",
+            daysLeft: 20,
+          },
+        ],
+        domain: "example.invalid",
+        dns: {
+          state: "ok",
+          addresses: ["192.0.2.10"],
+          mail: [{ priority: 10, exchange: "mx.example.invalid" }],
+          nameservers: ["ns1.example.invalid"],
+          truncated: false,
+        },
+        spf: { state: "ok", record: "v=spf1 include:mail.example.invalid ~all" },
+        dmarc: { state: "ok", policy: "none" },
+        dkim: [{ selector: "zmail", state: "ok", keyBits: 2048 }],
+      },
+    };
+  },
   "ops.backups.get": ({ account, header, query }) => {
     const site = header("sec-fetch-site");
     if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
@@ -426,6 +469,28 @@ export const OPS_HANDLERS: Handlers = {
         offsite: { state: "verified", at: "2026-12-11T03:15:00.000Z" },
         lastFailure: null,
         lastRestore: { at: "2026-12-01T04:00:00.000Z", ok: true, durationMs: 95000 },
+      },
+    };
+  },
+  // ARH-S7c: the operator's sign-in to Aplication_server; the fake keeps no
+  // code, so the code and the address are invented and the administrator
+  // stands in for the operator.
+  "ops.aps-sign-in.get": ({ account, query }) => {
+    if (account === null) return { error: "unauthenticated" };
+    if (!isOperatorAccount(account)) return { error: "forbidden" };
+    const params = (query as Record<string, unknown> | undefined) ?? {};
+    const state = params.state;
+    if (
+      Object.keys(params).length !== 1 ||
+      typeof state !== "string" ||
+      !/^[A-Za-z0-9_-]{32,128}$/u.test(state)
+    ) {
+      return { error: "invalid_input" };
+    }
+    return {
+      status: 303,
+      headers: {
+        location: `https://aps.example.invalid/prijava/operator?code=lazni-kod-aps-00000000000000000000000000001&state=${state}`,
       },
     };
   },

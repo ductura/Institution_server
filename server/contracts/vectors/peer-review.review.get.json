@@ -25,20 +25,20 @@
             {
               "key": "argument",
               "label": "Jasnoća argumenta",
-              "text": "Izmišljena ocjena kriterija argument."
+              "text": "Ocjena kriterija argument."
             },
             {
               "key": "izvori",
               "label": "Korištenje izvora",
-              "text": "Izmišljena ocjena kriterija izvori."
+              "text": "Ocjena kriterija izvori."
             },
             {
               "key": "struktura",
               "label": "Struktura rada",
-              "text": "Izmišljena ocjena kriterija struktura."
+              "text": "Ocjena kriterija struktura."
             }
           ],
-          "general": "Izmišljen opći komentar.",
+          "general": "Opći komentar.",
           "submittedAt": "2026-04-10T11:30:00.000Z",
           "moderation": "awaiting",
           "reason": null,
@@ -70,20 +70,20 @@
             {
               "key": "argument",
               "label": "Jasnoća argumenta",
-              "text": "Izmišljena ocjena kriterija argument."
+              "text": "Ocjena kriterija argument."
             },
             {
               "key": "izvori",
               "label": "Korištenje izvora",
-              "text": "Izmišljena ocjena kriterija izvori."
+              "text": "Ocjena kriterija izvori."
             },
             {
               "key": "struktura",
               "label": "Struktura rada",
-              "text": "Izmišljena ocjena kriterija struktura."
+              "text": "Ocjena kriterija struktura."
             }
           ],
-          "general": "Izmišljen opći komentar.",
+          "general": "Opći komentar.",
           "submittedAt": "2026-04-10T11:30:00.000Z",
           "moderation": "approved",
           "reason": null,
@@ -161,6 +161,33 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "00000000-0000-4000-8000-00000000702b"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-recenzija-00000001"
+        },
+        "params": {
+          "assignmentId": "a5000000-0000-4000-8000-000000000001",
+          "reviewId": "00000000-0000-4000-8000-00000000b201"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f30c8",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

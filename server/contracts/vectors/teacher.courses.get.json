@@ -16,13 +16,14 @@
           "courses": [
             {
               "id": "2c1d0e9f-8a7b-4c6d-9e5f-4a3b2c1d0e01",
-              "name": "Izmišljeni kolegij nastavnika",
+              "name": "Kolegij nastavnika",
               "academicYear": "2026/2027",
               "aiPolicy": "partially_allowed",
+              "aiLevelKey": "jezik-uz-izjavu",
               "assignments": [
                 {
                   "id": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
-                  "title": "Izmišljeni seminar",
+                  "title": "Seminar",
                   "workType": "seminar_paper",
                   "opensAt": "2026-10-01T08:00:00.000Z",
                   "dueAt": "2026-12-15T22:59:00.000Z",
@@ -34,9 +35,10 @@
             },
             {
               "id": "2c1d0e9f-8a7b-4c6d-9e5f-4a3b2c1d0e02",
-              "name": "Izmišljeni stari kolegij",
+              "name": "Stari kolegij",
               "academicYear": "2025/2026",
               "aiPolicy": "prohibited",
+              "aiLevelKey": "prohibited",
               "assignments": []
             }
           ]

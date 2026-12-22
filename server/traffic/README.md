@@ -13,6 +13,7 @@ IP klijenta (`client-ip.ts`, ugovor Ductus#1836 c.6900102277):
 - Unos je IPv4, IPv6, `IPv4:port`, `[IPv6]` ili `[IPv6]:port`, uz razmake i tabove oko njega. Zone ID, vodeće nule, heks, oktalni i skraćeni IPv4 su neispravni.
 - Adrese se uspoređuju kao brojevi (32 ili 128 bita); IPv4-mapped IPv6 je ista IPv4 adresa. IPv6 se zapisuje prema RFC 5952.
 - `TRUSTED_PROXIES` su adrese i CIDR rasponi odvojeni zarezom, najviše 64. Neispravan unos, prazan unos, raspon širi od /8 (IPv4) ili /16 (IPv6), uključujući `/0`, i postavljeni bitovi domaćina zaustavljaju pokretanje. IPv4 raspon napisan kao IPv4-compatible IPv6 (`::192.0.2.0/120`) je IPv6 raspon i ne pokriva IPv4 adrese.
+- Unos `cloudflare` (točno tako, najviše jednom) zamjenjuje sve objavljene Cloudflareove raspone iz snimke `cloudflare-ranges.ts`; rasponi se broje u granicu od 64 (POGON-CLOUDFLARE-PROXY-SRV, runbook [docs/CLOUDFLARE.md](../../docs/CLOUDFLARE.md)). Snimku uspoređuje i prepisuje `pnpm traffic:cloudflare [--write]` (`cloudflare-refresh.ts`, ulaz `scripts/traffic/cloudflare-refresh.ts`): odgovor koji nije točno dva neprazna popisa ispravnih, različitih raspona prave obitelji, najviše 48, odbija se cijeli i ništa se ne piše.
 - Pravilo pretpostavlja da svaki povjerljivi proxy dodaje izravnu adresu na kraj `X-Forwarded-For`. Proxy koji zaglavlje prosljeđuje nepromijenjeno ne smije biti na popisu, jer bi klijent iza njega mogao lažirati adresu.
 - Unos dulji od 53 znaka (nakon skidanja razmaka) je neispravan i ne čita se.
 - Sloj nikad ne odbija ni ne baca. Bez adrese socketa IP je `null`. Nijedna vrijednost zaglavlja ne ide u zapis.
@@ -27,7 +28,8 @@ Potpisana adresa web poslužitelja (`edge-ip.ts` i `signedClientIp` u `client-ip
 IP prava (`ip-rules.ts`, ugovor Ductus#1836, DAN-832-1):
 
 - Popis dopuštenih mreža vrijedi samo za operatorske staze: `/api/v1/ops` i sve ispod. Staza se čita šire od routera: bez sheme i hosta apsolutnog cilja, bez upita i `#`, bez obzira na velika slova i s nizom `/` kao jednim. Ostale staze pravilo ne gleda.
-- Prazan popis (zadano) ne ograničava nikoga. Inače prolazi samo IP iz koraka 2 (`clientIpOf`) koji je u popisu; zahtjev bez IP-a ne prolazi. `X-Forwarded-For` se ovdje ne čita.
+- Prazan popis (zadano) ne ograničava nikoga. Inače prolazi samo operatorski IP iz koraka 2 (`operatorIpOf`) koji je u popisu; zahtjev bez IP-a ne prolazi. `X-Forwarded-For` se ovdje ne čita.
+- Operatorski IP je potpisana adresa kao u `clientIpOf`, a bez nje `X-Forwarded-For` obiđen bez ijednog povjerljivog raspona koji se preklapa s objavljenim Cloudflareovim rasponom (iz unosa `cloudflare` ili upisan ručno; `operatorTrusted`). Bez takvih raspona jednak je `clientIpOf`. Iza Cloudflarea operatorsku stazu otvara samo adresa koju je potpisao web poslužitelj (POGON-CLOUDFLARE-PROXY-SRV).
 - Popis je string: adrese i CIDR rasponi odvojeni zarezom, s ograničenjima kao `TRUSTED_PROXIES` (bez bitova domaćina, ne šire od /8 i /16), oko unosa samo razmaci, najviše 16 unosa i 256 znakova. Svaki drugi znak (tab, CR, LF, NBSP, DEL, `%`, zagrade, port), prazan unos ili ne-string daje `null`.
 - Odluku donosi samo popis koji je napravio `parseAllowedNetworks`; drugo polje ne propušta nikoga. Odbijanje (403 `forbidden`) piše `http`.
 
@@ -36,6 +38,7 @@ Ograničenje broja zahtjeva (`rate-limit.ts`, ugovor Ductus#1836 c.6908215789, p
 - Token bucket po IP-u (iz `clientIpOf`; bez adrese jedan zajednički bucket) i po korisniku (SHA-256 tokena sesije; sesija se ne razrješava). Token čita funkcija `sessionTokenOf` koju daje `http` (`sessionTokenFromCookie` iz `session`), pa limiter i sesija uvijek čitaju isti kolačić. Bez tokena (ili kad funkcija baci) samo bucket po IP-u.
 - Razredi: `login` (`GET`/`HEAD` `/api/v1/auth/login` i `/api/v1/auth/callback`; samo po IP-u), `enroll` (`POST /api/v1/institution/enrollments` i `POST /api/v1/student/enrollments`, staze iz ugovora ruta `institution.enrollments.post` i `student.enrollments.post`; DAN-853-1a, SRV-ENROLL-KLASA), `save` (`POST /api/v1/evidence/commit`) i `default`. Razred je iz metode i točne staze bez upita; svaki drugi oblik staze je `default`.
 - Granica je broj zahtjeva u minuti: bucket ih drži toliko i dopunjuje ih kroz minutu. Zadano (`DEFAULT_RATE_LIMITS`, katalog postavki S-1J-f): login 30 po IP-u; upis 300 po IP-u (zaštita od poplave, dovoljna za učionicu iza istog NAT-a) i 10 po korisniku (zaštita od pogađanja koda); spremanje 1200 i 120; ostalo 3000 i 300. Granica izvan 1 do 100 000 zaustavlja pokretanje.
+- `limits` može biti i funkcija (ARH-S5g): limiter je pita pri svakom zahtjevu, pa nova granica vrijedi odmah i za već brojenu adresu. Kad funkcija baci ili vrati nevaljanu granicu, ostaju zadnje valjane. Najnižu vrijednost iz postavke određuje `minSettingOf`: četvrtina zadane, najmanje 10. Granice iz postavki daje `http` (`server/http/rate-limit/live-limits.ts`).
 - Zahtjev prolazi samo kad svaki bucket koji dira ima token, i tek tada se tokeni uzimaju: odbijen zahtjev ne troši ništa. `retryAfter` su cijele sekunde (1 do 60) do trenutka kad svi kratki bucketi imaju token, pa ponovljeni zahtjev nakon njega prolazi.
 - Sat se ubrizgava; sat koji ide unatrag ne dodaje tokene. Najviše 50 000 bucketa ukupno; preko toga odlazi najdulje nekorišten (i odbijen zahtjev računa se kao korištenje).
 - Odluka nosi samo razred, vrstu bucketa i `retryAfter`, nikad IP, kolačić ni hash. 429 i zapis `traffic.rate_limited` piše `http` (DAN-814 b).
@@ -73,14 +76,16 @@ Brojači ograničenja, brojači metrike prometa i zbrojevi prometa po minuti u m
 - `TRAFFIC_ROUTES`: popis ruta, za sada prazan (`routes.ts`);
 - `TRAFFIC_SCHEMAS`: sheme, za sada prazne (`schemas.ts`);
 - `TrafficService`: tip servisa bez članova (`service.ts`);
-- `parseTrustedProxies`, `NO_TRUSTED_PROXIES`, `TrustedProxies`: popis povjerljivih proxyja (`client-ip.ts`);
-- `parseEdgeIpKeys`, `NO_EDGE_IP_KEYS`, `EdgeIpKeys`: ključevi `DUCTURA_EDGE_IP_KEY` (`edge-ip.ts`);
-- `clientIpLayer`: korak 2 pipelinea (s ključevima iz `DUCTURA_EDGE_IP_KEY` prvo potpisana adresa); `clientIpOf(request)`: IP koji je korak zapisao, za korake 3 do 5 (`client-ip.ts`);
+- `parseTrustedProxies`, `NO_TRUSTED_PROXIES`, `TrustedProxies`, `CLOUDFLARE_ENTRY`: popis povjerljivih proxyja (`client-ip.ts`);
+- `runCloudflareRefresh`, `RefreshDeps`, `CLOUDFLARE_IPS_URL`: osvježavanje snimke Cloudflareovih raspona (`cloudflare-refresh.ts`);
+- `cloudflareOperatorProblems`, `CLOUDFLARE_OPERATOR_PROBLEM`, `CloudflareGuardInput`: pokretanje se odbija za `cloudflare` u `TRUSTED_PROXIES` uz neprazan `OPERATOR_ALLOWED_NETWORKS` bez `DUCTURA_EDGE_IP_KEY` (`cloudflare-guard.ts`);
+- `parseEdgeIpKeys`, `NO_EDGE_IP_KEYS`, `EdgeIpKeys`: ključevi `DUCTURA_EDGE_IP_KEY`; `signEdgeIp`, `edgeIpMessage`, `EDGE_IP_HEADERS`: potpis kao ga piše web poslužitelj, za testove lanca (`edge-ip.ts`);
+- `clientIpLayer`: korak 2 pipelinea (s ključevima iz `DUCTURA_EDGE_IP_KEY` prvo potpisana adresa); `clientIpOf(request)`: IP koji je korak zapisao, za korake 4 i 5; `operatorIpOf(request)`: IP za korak 3 (`client-ip.ts`);
 - `createTrafficRecorder`, `TRAFFIC_METHODS`, `STATUS_CLOSED_EARLY`, `MAX_DURATION_MS` i tipovi: zapis prometa, korak 5 (`traffic-record.ts`);
 - `createTrafficTally` i tipovi `TrafficTally`, `TrafficSample`, `TrafficMetric`: izvor metrike iz zapisa prometa (`traffic-tally.ts`);
 - `createTrafficSummary`, `MAX_WINDOW_MINUTES`, `MAX_ENTRIES`, `TRAFFIC_SUMMARY_ERROR_CODES` i tipovi: zbrojevi prometa po ruti, statusu i prozoru (`traffic-summary.ts`);
 - `parseAllowedNetworks`, `networkAllows`, `isOpsPath`, `NO_ALLOWED_NETWORKS`, `MAX_ALLOWED_NETWORKS`, `MAX_ALLOWED_NETWORKS_LENGTH`, `AllowedNetworks`: IP prava, korak 3 (`ip-rules.ts`);
-- `createRateLimiter`, `checkRateLimits`, `DEFAULT_RATE_LIMITS`, `RATE_LIMIT_CLASSES` i tipovi: ograničenje broja zahtjeva, korak 4 (`rate-limit.ts`).
+- `createRateLimiter`, `checkRateLimits`, `DEFAULT_RATE_LIMITS`, `MIN_LIMIT`, `MAX_LIMIT`, `RATE_LIMIT_CLASSES` i tipovi: ograničenje broja zahtjeva, korak 4 (`rate-limit.ts`).
 
 ## Što ne smije uvoziti
 

@@ -69,7 +69,11 @@ describe(".env.example", () => {
     const names = documented();
     expect(new Set(names).size).toBe(names.length);
     const values = envExample();
-    for (const secret of ["OIDC_CLIENT_SECRET", "DUCTURA_PROVISIONING_TOKEN"]) {
+    for (const secret of [
+      "OIDC_CLIENT_SECRET",
+      "DUCTURA_PROVISIONING_TOKEN",
+      "DUCTURA_OPERATOR_EXCHANGE_TOKEN",
+    ]) {
       expect(values.get(secret), secret).toBe("");
     }
     // Only loopback database hosts; a real URL would name another host.

@@ -22,7 +22,7 @@
           "questionnaires": [
             {
               "id": "00000000-0000-4000-8000-0000000b1801",
-              "title": "Izmišljeno istraživanje: navike kompostiranja",
+              "title": "Istraživanje: navike kompostiranja",
               "state": "open",
               "createdOn": "2026-11-02",
               "questionCount": 3,
@@ -30,7 +30,7 @@
             },
             {
               "id": "00000000-0000-4000-8000-0000000b1802",
-              "title": "Izmišljeni nacrt upitnika",
+              "title": "Nacrt upitnika",
               "state": "draft",
               "createdOn": "2026-11-20",
               "questionCount": 1,
@@ -106,6 +106,32 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "00000000-0000-4000-8000-000000211803"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "courseId": "00000000-0000-4000-8000-0000000a1801"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f3044",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

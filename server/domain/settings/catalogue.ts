@@ -66,13 +66,16 @@ const define = (definition: SettingDefinition): SettingDefinition =>
     ...(definition.kind === "enum" ? { values: Object.freeze([...definition.values]) } : {}),
   });
 
+// The application's own limits: read before a session, so never per institution.
+// The minimum is a quarter of the default, at least ten: minSettingOf of
+// server/traffic, which this area may not import (rate-limit-catalogue.test.ts).
 const rateLimit = (name: string, value: number): SettingDefinition =>
   define({
     key: `network.rate_limit_${name}`,
     levels: ["network_security"],
     kind: "integer",
     default: value,
-    min: 1,
+    min: Math.max(10, Math.ceil(value / 4)),
     max: 100_000,
   });
 
@@ -85,6 +88,35 @@ const threshold = (name: string, value: number, max: number): SettingDefinition 
     min: 1,
     max,
   });
+
+/** The sound sets of POST-SRV-ZVUK-KLJUCEVI: soft and clear. */
+export const SOUND_SETS = ["meko", "jasno"] as const;
+
+/** The events that can have a sound, one key sound.event.<event> each. */
+export const SOUND_EVENTS = [
+  "message",
+  "notification",
+  "mention",
+  "submit_success",
+  "error",
+  "deadline_reminder",
+  "operator_alarm",
+] as const;
+
+/**
+ * POST-SRV-PORUKE-POSTAVKE (Daniel 12. 12. 2026., settings and sounds): who may
+ * start a conversation with a person (messages.allow_from): the whole
+ * institution, people of my courses and my mentor or mentee, or staff only.
+ * The database applies it when a conversation starts
+ * (institution.conversation_opening_allowed, migration 20261225310000), and
+ * no value closes the mandatory paths: a mentor and the own student, a teacher
+ * and a student of the same course, and an official message of the
+ * administrator or the registry office.
+ */
+export const MESSAGE_ALLOW_FROM = ["institution", "courses_and_mentors", "staff"] as const;
+
+/** How a person is told of a new message: each, in the digest, or not at all. */
+export const MESSAGE_NOTIFY = ["svaka", "sazetak", "bez"] as const;
 
 /**
  * POST-SRV-OBAVIJESTI-KANALI (Daniel 12. 12. 2026., settings and sounds): the
@@ -142,11 +174,21 @@ export function isMutableNotificationKind(kind: unknown): boolean {
   );
 }
 
+/**
+ * POST-SRV-USTANOVA-ZADANO (Daniel 12. 12. 2026., settings and sounds): the
+ * levels of a personal key the institution's administrator may also set, so
+ * that a lock of the institution holds for every person of it
+ * (settings.set_value refuses a personal value under the lock with ZD409 and
+ * removes the personal rows the lock breaks). Only the time zone, the theme,
+ * sound on or off, who may start a conversation and the notification channels.
+ */
+const INSTITUTION_PRESET_LEVELS: readonly SettingLevel[] = ["personal", "institution"];
+
 const channelKeys = (channel: "email" | "push"): SettingDefinition[] =>
   NOTIFICATION_GROUPS.map((group) =>
     define({
       key: `notifications.${channel}.${group}`,
-      levels: ["personal"],
+      levels: INSTITUTION_PRESET_LEVELS,
       kind: "boolean",
       default: channel === "email",
       group: "notifications",
@@ -180,6 +222,61 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     values: ["off", "1", "3", "7", "1_3", "1_3_7"],
     group: "notifications",
   }),
+  // POST-SRV-TIHI-SATI (Daniel 12. 12. 2026.): quiet hours, see ./quiet-hours.ts.
+  // start_minute and end_minute are minutes of the day (0 to 1439) in the
+  // person's time zone; an end before the start crosses midnight.
+  define({
+    key: "notifications.quiet.enabled",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "notifications",
+  }),
+  define({
+    key: "notifications.quiet.start_minute",
+    levels: ["personal"],
+    kind: "integer",
+    default: 1320,
+    min: 0,
+    max: 1439,
+    group: "notifications",
+  }),
+  define({
+    key: "notifications.quiet.end_minute",
+    levels: ["personal"],
+    kind: "integer",
+    default: 420,
+    min: 0,
+    max: 1439,
+    group: "notifications",
+  }),
+  define({
+    key: "notifications.quiet.weekend",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "notifications",
+  }),
+  // POST-SRV-SAZETAK (Daniel 12. 12. 2026.): the digest of the person's
+  // notifications, see ./digest.ts. Off by default; digest_hour is the hour of
+  // the day (0 to 23) in the person's time zone at which a period starts.
+  define({
+    key: "notifications.digest",
+    levels: ["personal"],
+    kind: "enum",
+    default: "off",
+    values: ["off", "daily", "weekly"],
+    group: "notifications",
+  }),
+  define({
+    key: "notifications.digest_hour",
+    levels: ["personal"],
+    kind: "integer",
+    default: 8,
+    min: 0,
+    max: 23,
+    group: "notifications",
+  }),
   // D-298, personal: display.
   define({
     key: "display.reduced_motion",
@@ -187,6 +284,83 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     kind: "boolean",
     default: false,
     group: "display",
+  }),
+  // POST-SRV-PRIKAZ-KLJUCEVI (Daniel 12. 12. 2026., settings and sounds): the
+  // personal display and accessibility keys. Numbers are strings of an enum
+  // (the closed list is the whole contract). Personal level only for now: a
+  // value of the institution as the start value (levels personal and
+  // institution) needs a scoped read of that level for every user, which is a
+  // new SECURITY DEFINER function (rights, Daniel) and which
+  // personalSettingsOf refuses until it exists; see the PR, "Otvoreno".
+  define({
+    key: "display.theme",
+    levels: INSTITUTION_PRESET_LEVELS,
+    kind: "enum",
+    default: "system",
+    values: ["system", "light", "dark"],
+    group: "display",
+  }),
+  define({
+    key: "display.text_size",
+    levels: ["personal"],
+    kind: "enum",
+    default: "100",
+    values: ["100", "115", "130", "150"],
+    group: "display",
+  }),
+  define({
+    key: "display.contrast",
+    levels: ["personal"],
+    kind: "enum",
+    default: "standard",
+    values: ["standard", "more"],
+    group: "display",
+  }),
+  define({
+    key: "display.spacing",
+    levels: ["personal"],
+    kind: "enum",
+    default: "standard",
+    values: ["standard", "wide"],
+    group: "display",
+  }),
+  define({
+    key: "display.density",
+    levels: ["personal"],
+    kind: "enum",
+    default: "standard",
+    values: ["compact", "standard", "comfortable"],
+    group: "display",
+  }),
+  define({
+    key: "a11y.underline_links",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "accessibility",
+  }),
+  define({
+    key: "a11y.focus_strong",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "accessibility",
+  }),
+  define({
+    key: "a11y.announce",
+    levels: ["personal"],
+    kind: "enum",
+    default: "important",
+    values: ["all", "important", "off"],
+    group: "accessibility",
+  }),
+  define({
+    key: "a11y.font",
+    levels: ["personal"],
+    kind: "enum",
+    default: "standard",
+    values: ["standard", "readable"],
+    group: "accessibility",
   }),
   // POST-SRV-ZADANI-PRIKAZI-KLJUCEVI (Daniel 12. 12. 2026., settings and
   // sounds): the personal defaults of the views. The server does not check
@@ -265,7 +439,7 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
   // The time zone is read by reminders and quiet hours (timeZoneOf).
   define({
     key: "locale.time_zone",
-    levels: ["personal"],
+    levels: INSTITUTION_PRESET_LEVELS,
     kind: "enum",
     default: DEFAULT_TIME_ZONE,
     values: TIME_ZONES,
@@ -317,13 +491,197 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     values: ["institution", "shared"],
     group: "privacy",
   }),
+  // POST-SRV-EDITOR-KLJUCEVI (Daniel 12. 12. 2026., settings and sounds): the
+  // personal keys of the editor. The reading settings of the editor lived only
+  // in the browser (reading-settings, rate-store.ts); these keys let them move
+  // between devices. The read-aloud speed is an enum of the four steps the
+  // dialog offers, as text ("0.75", "1", "1.25", "1.5"), because the catalogue
+  // has no fractional kind. The interface falls back to the default for a
+  // value it does not know.
+  define({
+    key: "editor.spellcheck",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "editor",
+  }),
+  define({
+    key: "editor.line_width",
+    levels: ["personal"],
+    kind: "enum",
+    default: "uobicajeno",
+    values: ["usko", "uobicajeno", "siroko"],
+    group: "editor",
+  }),
+  define({
+    key: "editor.focus_default",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "editor",
+  }),
+  define({
+    key: "editor.word_count",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "editor",
+  }),
+  define({
+    key: "editor.reading_rate",
+    levels: ["personal"],
+    kind: "enum",
+    default: "1",
+    values: ["0.75", "1", "1.25", "1.5"],
+    group: "editor",
+  }),
+  // POST-SRV-ZVUK-KLJUCEVI (Daniel 12. 12. 2026., settings and sounds): the
+  // personal keys of sound. This only puts the keys in the catalogue; playing
+  // a sound is the interface's. enabled is off until Daniel decides otherwise.
+  // volume is 0 to 100. set is the sound set ("meko" soft, "jasno" clear).
+  // respect_quiet keeps the sound off in the quiet hours of the person
+  // (./quiet-hours.ts). The sound.event.* keys switch a single event on or off
+  // and apply only while enabled is on.
+  // Open: the institution level, so that an institution can lock sound off, is
+  // not here. A key with a second level makes settings.personal.get and
+  // settings.values.get refuse until they read the higher levels first (see
+  // personalSettingsOf), and that read is a new right that Daniel decides.
+  define({
+    key: "sound.enabled",
+    levels: INSTITUTION_PRESET_LEVELS,
+    kind: "boolean",
+    default: false,
+    group: "sound",
+  }),
+  define({
+    key: "sound.volume",
+    levels: ["personal"],
+    kind: "integer",
+    default: 60,
+    min: 0,
+    max: 100,
+    group: "sound",
+  }),
+  define({
+    key: "sound.set",
+    levels: ["personal"],
+    kind: "enum",
+    default: "meko",
+    values: SOUND_SETS,
+    group: "sound",
+  }),
+  define({
+    key: "sound.respect_quiet",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "sound",
+  }),
+  ...SOUND_EVENTS.map((event) =>
+    define({
+      key: `sound.event.${event}`,
+      levels: ["personal"],
+      kind: "boolean",
+      default: true,
+      group: "sound",
+    }),
+  ),
+  // POST-SRV-PORUKE-POSTAVKE (Daniel 12. 12. 2026., settings and sounds): the
+  // personal keys of messages, inside what PORUKE-SRV allows. allow_from is
+  // applied by the database when a conversation starts (see MESSAGE_ALLOW_FROM);
+  // its default keeps PORUKE-SRV as it was. notify is stored only until the
+  // message notification reads it: "bez" needs POST-SRV-PORUKE-UTISAJ (it
+  // changes the writer of the message's notification) and "sazetak" the digest
+  // of POST-SRV-SAZETAK. read_receipts is stored only: nothing shows another
+  // member's read mark yet, and off keeps that. enter_sends is the interface's.
+  define({
+    key: "messages.allow_from",
+    levels: INSTITUTION_PRESET_LEVELS,
+    kind: "enum",
+    default: "institution",
+    values: MESSAGE_ALLOW_FROM,
+    group: "messages",
+  }),
+  define({
+    key: "messages.read_receipts",
+    levels: ["personal"],
+    kind: "boolean",
+    default: false,
+    group: "messages",
+  }),
+  define({
+    key: "messages.notify",
+    levels: ["personal"],
+    kind: "enum",
+    default: "svaka",
+    values: MESSAGE_NOTIFY,
+    group: "messages",
+  }),
+  define({
+    key: "messages.enter_sends",
+    levels: ["personal"],
+    kind: "boolean",
+    default: true,
+    group: "messages",
+  }),
+  // POST-SRV-NASTAVNIK-ZADANO (Daniel 12. 12. 2026., settings and sounds): a
+  // teacher's own defaults, which a new assignment and the review start from.
+  // They are keys of the teacher.* prefix, and only a caller with the confirmed
+  // teacher role writes them (server/roles/settings-write.ts). The deadline
+  // hour is in the caller's own time zone (locale.time_zone). A default only
+  // fills a form: every assignment keeps its own deadline and late rule.
+  define({
+    key: "teacher.default_deadline_days",
+    levels: ["personal"],
+    kind: "integer",
+    default: 7,
+    min: 1,
+    max: 120,
+    group: "teacher",
+  }),
+  define({
+    key: "teacher.default_deadline_hour",
+    levels: ["personal"],
+    kind: "integer",
+    default: 23,
+    min: 0,
+    max: 23,
+    group: "teacher",
+  }),
+  define({
+    key: "teacher.default_late",
+    levels: ["personal"],
+    kind: "enum",
+    default: "ne_prima",
+    values: ["ne_prima", "prima_s_oznakom"],
+    group: "teacher",
+  }),
+  define({
+    key: "teacher.review_start",
+    levels: ["personal"],
+    kind: "enum",
+    default: "prvi_neprocitani",
+    values: ["prvi_neprocitani", "popis"],
+    group: "teacher",
+  }),
+  define({
+    key: "teacher.submission_notify",
+    levels: ["personal"],
+    kind: "enum",
+    default: "svaka",
+    values: ["svaka", "sazetak"],
+    group: "teacher",
+  }),
   // D-298, network and security: session length. 30 is the idle limit the
   // server applies when no value is stored (DEFAULT_SESSION_IDLE_MINUTES,
   // server/identity/session/idle.ts; MAIN-FIX-ISTEK), so the settings show
   // what a session gets. The database keeps its own ceiling of two hours.
+  // ARH-S5: the application admin writes network_security, the institution
+  // admin the institution level, within the bound of network_security; the
+  // session reads its institution's value first (settings.session_idle_minutes).
   define({
     key: "network.session_idle_minutes",
-    levels: ["network_security"],
+    levels: ["institution", "network_security"],
     kind: "integer",
     default: 30,
     min: 15,
@@ -477,7 +835,36 @@ export function checkWriteOf(definition: SettingDefinition, write: SettingWrite)
     )
       return refuse("SETTING_INVALID_BOUND");
   }
+  if (write.level !== "personal" && definition.levels.includes("personal"))
+    return checkPresetOf(definition, write);
   return { ok: true, value: null };
+}
+
+/**
+ * POST-SRV-USTANOVA-ZADANO: what a higher level may hold of a personal key.
+ * A person reads only the own personal rows (settings.read_values, the
+ * person's level), never the institution's, so the person's settings show
+ * the catalogue's default wherever there is no own row
+ * (personalSettingsOf), and the database's other readers of a personal key
+ * (the digest, institution.conversation_opening_allowed) read the same rows.
+ * An institution's value is therefore only ever a lock on the catalogue's
+ * default: every person then gets exactly the default, which is what every
+ * reader already shows and applies, and a personal value gives 409. A value
+ * other than the default, or a value without a lock, would hold for nobody
+ * and is refused (SETTING_PRESET_NOT_DEFAULT); removing the institution's
+ * row (value and bound null) is always allowed. Another default of the
+ * institution needs a read of the institution's value scoped to the person,
+ * which the person does not have.
+ */
+function checkPresetOf(definition: SettingDefinition, write: SettingWrite): Result<null> {
+  if (write.value === null && write.bound === null) return { ok: true, value: null };
+  const locked =
+    isPlainObject(write.bound) &&
+    Object.keys(write.bound).length === 1 &&
+    write.bound.locked === true;
+  return locked && write.value === definition.default
+    ? { ok: true, value: null }
+    : refuse("SETTING_PRESET_NOT_DEFAULT");
 }
 
 /**
@@ -512,6 +899,14 @@ export function boundOfFields(fields: {
   };
 }
 
+/** The prefix of the keys only a caller with the confirmed teacher role writes. */
+export const TEACHER_SETTING_PREFIX = "teacher.";
+
+/** Does writing this key need the confirmed teacher role? Any teacher.* string does. */
+export function isTeacherSettingKey(key: unknown): boolean {
+  return typeof key === "string" && key.startsWith(TEACHER_SETTING_PREFIX);
+}
+
 /** The default of a key, or undefined for a key outside the catalogue. */
 export function defaultOf(key: unknown): boolean | number | string | undefined {
   return settingOf(key)?.default;
@@ -542,17 +937,44 @@ export type PersonalSetting = {
 };
 
 /**
+ * Does a read of one level show the value that holds for every key of these
+ * definitions without reading the levels above it? Yes for a key of one level,
+ * and for a personal key shared with the institution's level alone, whose
+ * institution value is only a lock on the default (checkPresetOf). Any other
+ * shared key needs a scoped read of the higher level first.
+ */
+export function personalReadHolds(definitions: readonly SettingDefinition[]): boolean {
+  return definitions.every(
+    ({ levels }) =>
+      levels.length === 1 ||
+      (levels.length === 2 && levels.includes("personal") && levels.includes("institution")),
+  );
+}
+
+/**
+ * A key of exactly the institution's level and network_security (ARH-S5). A
+ * read of the institution's level shows what holds only together with the
+ * network_security row.
+ */
+export function isInstitutionNetworkKey({ levels }: SettingDefinition): boolean {
+  return (
+    levels.length === 2 && levels.includes("institution") && levels.includes("network_security")
+  );
+}
+
+/**
  * Every personal key with the value that holds for the caller: the caller's
  * own row when it fits the key (source personal), else the default. A row of
  * a key outside the personal catalogue is not shown; a row whose value no
- * longer fits its key holds nothing and the default shows. Every personal key
- * now has the personal level alone, so no institution value or bound can hold
- * for it; a key shared with a higher level needs a scoped read of that
- * level's value and bound first, and until then this refuses, so nothing
- * shows a value the caller does not get.
+ * longer fits its key holds nothing and the default shows. A key the
+ * institution may also set (POST-SRV-USTANOVA-ZADANO) holds there only as a
+ * lock on the default, and the lock removes every personal row it breaks, so
+ * the own row or the default is still the value the caller gets; a key
+ * shared with any other level refuses (personalReadHolds), so nothing shows a
+ * value the caller does not get.
  */
 export function personalSettingsOf(rows: readonly PersonalRow[]): readonly PersonalSetting[] {
-  if (PERSONAL_SETTINGS.some((definition) => definition.levels.length > 1))
+  if (!personalReadHolds(PERSONAL_SETTINGS))
     throw new Error("a shared personal key requires a read of the higher levels");
   const own = new Map(rows.map((row) => [row.key, row]));
   return PERSONAL_SETTINGS.map((definition) => {

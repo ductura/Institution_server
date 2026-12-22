@@ -46,37 +46,37 @@
           "criteria": [
             {
               "id": "tema",
-              "title": "Izmišljena tema i cilj rada",
+              "title": "Tema i cilj rada",
               "levels": [
                 {
                   "label": "Treba doraditi",
-                  "descriptor": "Izmišljeni opis niže razine."
+                  "descriptor": "Opis niže razine."
                 },
                 {
                   "label": "Dobro",
-                  "descriptor": "Izmišljeni opis srednje razine."
+                  "descriptor": "Opis srednje razine."
                 },
                 {
                   "label": "Vrlo dobro",
-                  "descriptor": "Izmišljeni opis više razine."
+                  "descriptor": "Opis više razine."
                 }
               ]
             },
             {
               "id": "izvori",
-              "title": "Izmišljeni izvori i navođenje",
+              "title": "Izvori i navođenje",
               "levels": [
                 {
                   "label": "Treba doraditi",
-                  "descriptor": "Izmišljeni opis niže razine."
+                  "descriptor": "Opis niže razine."
                 },
                 {
                   "label": "Dobro",
-                  "descriptor": "Izmišljeni opis srednje razine."
+                  "descriptor": "Opis srednje razine."
                 },
                 {
                   "label": "Vrlo dobro",
-                  "descriptor": "Izmišljeni opis više razine."
+                  "descriptor": "Opis više razine."
                 }
               ]
             }
@@ -151,6 +151,32 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "00000000-0000-4000-8000-000001710084"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f304d",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

@@ -1,6 +1,6 @@
 {
   "name": "@ductura/test-fakes",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "private": true,
   "description": "Lažne zamjene za testove Ducture (samo lokalno i u CI-ju, D-09)",
   "type": "module",
@@ -19,9 +19,9 @@
     "./tsa": "./tsa/index.ts"
   },
   "dependencies": {
-    "@electric-sql/pglite": "0.6.1",
+    "@electric-sql/pglite": "0.6.3",
     "asn1js": "4.1.0",
-    "oidc-provider": "9.16.0",
+    "oidc-provider": "9.16.1",
     "pkijs": "4.0.1"
   }
 }

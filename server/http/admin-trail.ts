@@ -13,6 +13,7 @@
 // proves nothing, so it leaves no record that would name an account kind the
 // caller may not hold.
 import { ROUTES } from "../contracts/index.ts";
+import type { LogActor } from "../log/index.ts";
 import { sessionTokenFromCookie } from "../session/index.ts";
 
 import type { OperatorTrail } from "./operator-trail.ts";
@@ -32,42 +33,102 @@ export const ADMIN_TRAIL_ACTIONS: ReadonlyMap<string, string> = new Map([
   ["institution.faculty-rules.post", "change_institution_settings"],
   ["institution.faculty-exam-terms.post", "change_institution_settings"],
   ["institution.faculty-exam-terms.delete", "change_institution_settings"],
+  ["institution.course-rollout.put", "change_institution_settings"],
+  ["institution.course-rollout.delete", "change_institution_settings"],
   ["institution.faculty-exam-terms.second.post", "change_institution_settings"],
   ["institution.faculty-exam-term-proposals.post", "change_institution_settings"],
   ["institution.faculty-exam-term-proposals.confirm.post", "change_institution_settings"],
   ["institution.faculty-exam-term-proposals.reject.post", "change_institution_settings"],
   ["institution.milestone-template.put", "change_institution_settings"],
   ["institution.work-template.put", "change_institution_settings"],
+  ["institution.teacher-second-factor.put", "change_institution_settings"],
   ["institution.thesis-forms.post", "change_institution_settings"],
   ["institution.thesis-settings.put", "change_institution_settings"],
   ["institution.assistant-request-limit.put", "change_institution_settings"],
   ["institution.origin-threshold.put", "change_institution_settings"],
   ["institution.origin-threshold.delete", "change_institution_settings"],
+  // AI-RAZINE-FAKULTET-RUTE-SRV: the faculty's AI levels.
+  ["institution.ai-levels.post", "change_institution_settings"],
+  ["institution.ai-level.put", "change_institution_settings"],
+  ["institution.ai-level-retire.post", "change_institution_settings"],
+  // ARH-S4: the routes an administrator changed without a record.
+  ["institution.origin-threshold-second.put", "change_institution_settings"],
+  ["institution.origin-threshold-second.delete", "change_institution_settings"],
+  ["institution.branding.put", "change_institution_settings"],
   // Courses, members and committees.
   ["institution.admin-courses.post", "manage_courses_and_members"],
   ["institution.admin-course-opening-resolution.post", "manage_courses_and_members"],
+  ["institution.admin-course-handover.post", "manage_courses_and_members"],
   ["institution.admin-year-openings.post", "manage_courses_and_members"],
   ["institution.roster-import-confirm.post", "manage_courses_and_members"],
   ["institution.teacher-import-confirm.post", "manage_courses_and_members"],
   ["work.thesis-committee.put", "manage_courses_and_members"],
+  ["mentorship.transfer.post", "manage_courses_and_members"],
+  ["mentorship.substitution-decision.post", "manage_courses_and_members"],
+  ["support.problem-report-escalations.post", "manage_courses_and_members"],
   // Roles.
   ["institution.role-confirmation.post", "assign_student_teacher_roles"],
   ["institution.role-revocation.post", "assign_student_teacher_roles"],
+  ["institution.role-expiry.post", "assign_student_teacher_roles"],
+  ["institution.person-offboarding.post", "assign_student_teacher_roles"],
+  // ARH-D1: administrators and network engineers.
+  ["institution.admin-appointment.post", "assign_admin_network_engineer_roles"],
+  ["institution.network-engineer-appointment.post", "assign_admin_network_engineer_roles"],
+  ["institution.network-engineer-revocation.post", "assign_admin_network_engineer_roles"],
   // Legal holds and the export of a student's data.
   ["institution.legal-holds.post", "place_legal_hold"],
   ["institution.legal-hold-release.post", "release_legal_hold"],
+  // ARH-D3: the institution's legal addendum.
+  ["institution.legal-addendum.post", "edit_institution_legal_addendum"],
   ["institution.student-data-exports-approve.post", "approve_student_data_export"],
+  // The decision on a student's request to delete a submitted work.
+  ["institution.deletion-request-approve.post", "approve_work_deletion"],
+  ["institution.deletion-request-reject.post", "reject_work_deletion"],
+  // ARH-S4: the application administrator changes a faculty's setting.
+  ["app-admin.lekta-editor-repair.put", "change_institution_settings"],
+]);
+
+/**
+ * The account kind a route's record names, where it is not the institution's
+ * administrator: only a success proves the kind, as for every route here.
+ */
+export const ADMIN_TRAIL_ACCOUNT_KINDS: ReadonlyMap<string, LogActor> = new Map([
+  ["app-admin.lekta-editor-repair.put", "app_admin"],
+]);
+
+/**
+ * ARH-S4: every other route of an institution's administrator that changes
+ * state, each with why it leaves no record. A new such route joins one of the
+ * two lists (admin-trail.test.ts), so none is left out by forgetting it.
+ */
+export const ADMIN_TRAIL_EXEMPT: ReadonlyMap<string, string> = new Map([
+  ["institution.roster-imports.post", "a preview: nothing is enrolled until the confirmation"],
+  ["institution.isvu-roster-imports.post", "a preview: nothing is enrolled until the confirmation"],
+  ["institution.teacher-imports.post", "a preview: nobody is imported until the confirmation"],
+  [
+    "institution.admin-year-opening-preview.post",
+    "a preview: nothing opens until the confirmation",
+  ],
+  [
+    "notifications.institution-announcements.post",
+    "the database's own action log of the administrators records the sending",
+  ],
 ]);
 
 const KNOWN: ReadonlySet<string> = new Set(ROUTES.map((route) => route.id));
 for (const id of ADMIN_TRAIL_ACTIONS.keys()) {
   if (!KNOWN.has(id)) throw new Error(`admin trail: no contract ${id}`);
 }
+for (const id of ADMIN_TRAIL_EXEMPT.keys()) {
+  if (!KNOWN.has(id)) throw new Error(`admin trail: no contract ${id}`);
+  if (ADMIN_TRAIL_ACTIONS.has(id)) throw new Error(`admin trail: ${id} both traced and exempt`);
+}
 
 const succeeded = (status: number) => status >= 200 && status < 300;
 
 /** One route with the trail around its handler. */
 function trailed(route: Route, action: string, trail: OperatorTrail): Route {
+  const accountKind = ADMIN_TRAIL_ACCOUNT_KINDS.get(route.contract.id) ?? "institution_admin";
   const handle: Route["handle"] = async (request, response, params) => {
     const token = sessionTokenFromCookie(request.headers.cookie);
     // No session: the handler refuses it as before, and nothing can run.
@@ -78,7 +139,7 @@ function trailed(route: Route, action: string, trail: OperatorTrail): Route {
       traced = await trail(
         token,
         response,
-        { accountKind: "institution_admin", action, recordWhen: succeeded },
+        { accountKind, action, recordWhen: succeeded },
         async () => {
           ran = true;
           await route.handle(request, response, params);

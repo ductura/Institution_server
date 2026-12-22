@@ -49,7 +49,7 @@
             "id": "00000000-0000-4000-8000-000000337d03",
             "grade": "5",
             "previousGrade": "3",
-            "reason": "Izmišljeni ponovni pregled.",
+            "reason": "Ponovni pregled.",
             "published": false,
             "justificationId": null,
             "authorId": "00000000-0000-4000-8000-000000337c01",
@@ -59,7 +59,7 @@
             "id": "00000000-0000-4000-8000-000000337d02",
             "grade": "3",
             "previousGrade": "4",
-            "reason": "Izmišljeni razlog promjene.",
+            "reason": "Razlog promjene.",
             "published": true,
             "justificationId": "00000000-0000-4000-8000-000000337a01",
             "authorId": "00000000-0000-4000-8000-000000337c01",
@@ -80,7 +80,7 @@
               "id": "00000000-0000-4000-8000-000000337d02",
               "grade": "3",
               "previousGrade": "4",
-              "reason": "Izmišljeni razlog promjene.",
+              "reason": "Razlog promjene.",
               "published": true,
               "justificationId": "00000000-0000-4000-8000-000000337a01",
               "authorId": "00000000-0000-4000-8000-000000337c01",
@@ -90,7 +90,7 @@
               "id": "00000000-0000-4000-8000-000000337d03",
               "grade": "5",
               "previousGrade": "3",
-              "reason": "Izmišljeni ponovni pregled.",
+              "reason": "Ponovni pregled.",
               "published": false,
               "justificationId": null,
               "authorId": "00000000-0000-4000-8000-000000337c01",
@@ -167,6 +167,32 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "00000000-0000-4000-8000-000003371007"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        },
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f304e",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

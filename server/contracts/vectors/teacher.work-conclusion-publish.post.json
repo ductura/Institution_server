@@ -22,11 +22,11 @@
         },
         "body": {
           "draft": {
-            "text": "Izmišljeni osvrt: rad je jasno strukturiran.",
+            "text": "Osvrt: rad je jasno strukturiran.",
             "updatedAt": "2026-12-13T08:00:00.000Z"
           },
           "published": {
-            "text": "Izmišljeni osvrt: rad je jasno strukturiran.",
+            "text": "Osvrt: rad je jasno strukturiran.",
             "publishedAt": "2026-12-13T09:30:00.000Z"
           }
         }
@@ -347,6 +347,34 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "00000000-0000-4000-8000-00000035601e"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-osvrta-0000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f305a",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

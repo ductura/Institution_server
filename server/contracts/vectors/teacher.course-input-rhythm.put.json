@@ -26,7 +26,7 @@
           "source": "course",
           "changedBy": {
             "role": "teacher",
-            "name": "Izmišljena Nastavnica"
+            "name": "Katarina Nastavnica"
           },
           "changedAt": "2026-11-22T10:00:00.000Z"
         }
@@ -57,7 +57,7 @@
           "source": "course",
           "changedBy": {
             "role": "teacher",
-            "name": "Izmišljena Nastavnica"
+            "name": "Katarina Nastavnica"
           },
           "changedAt": "2026-11-22T10:05:00.000Z"
         }
@@ -476,6 +476,38 @@
           "messageKey": "errors.invalidInput",
           "status": 422,
           "requestId": "00000000-0000-4000-8000-0000001a0030"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "courseId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "enabled": false
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f301a",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

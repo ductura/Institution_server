@@ -203,6 +203,168 @@
       }
     },
     {
+      "name": "start-direct-about-course",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "participantIds": ["00000000-0000-4000-8000-0000003510a2"],
+          "body": "Imam pitanje o rasporedu kolegija.",
+          "context": {
+            "kind": "course",
+            "courseId": "00000000-0000-4000-8000-0000004120d1"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "body": {
+          "conversation": {
+            "conversationId": "00000000-0000-4000-8000-0000004120c1",
+            "kind": "direct",
+            "title": null,
+            "createdBy": "00000000-0000-4000-8000-0000003510a1",
+            "createdAt": "2026-12-20T09:00:00.000Z",
+            "memberIds": [
+              "00000000-0000-4000-8000-0000003510a1",
+              "00000000-0000-4000-8000-0000003510a2"
+            ],
+            "lastMessage": {
+              "messageId": "00000000-0000-4000-8000-000000412031",
+              "conversationId": "00000000-0000-4000-8000-0000004120c1",
+              "senderId": "00000000-0000-4000-8000-0000003510a1",
+              "body": "Imam pitanje o rasporedu kolegija.",
+              "createdAt": "2026-12-20T09:00:00.000Z"
+            },
+            "unreadCount": 0,
+            "context": {
+              "kind": "course",
+              "courseId": "00000000-0000-4000-8000-0000004120d1"
+            }
+          },
+          "message": {
+            "messageId": "00000000-0000-4000-8000-000000412031",
+            "conversationId": "00000000-0000-4000-8000-0000004120c1",
+            "senderId": "00000000-0000-4000-8000-0000003510a1",
+            "body": "Imam pitanje o rasporedu kolegija.",
+            "createdAt": "2026-12-20T09:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "start-direct-about-work",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "participantIds": ["00000000-0000-4000-8000-0000003510a2"],
+          "body": "Možete li pogledati uvod mojeg rada?",
+          "context": {
+            "kind": "work",
+            "workId": "izmisljeni-rad-0412"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "body": {
+          "conversation": {
+            "conversationId": "00000000-0000-4000-8000-0000004120c2",
+            "kind": "direct",
+            "title": null,
+            "createdBy": "00000000-0000-4000-8000-0000003510a1",
+            "createdAt": "2026-12-20T09:05:00.000Z",
+            "memberIds": [
+              "00000000-0000-4000-8000-0000003510a1",
+              "00000000-0000-4000-8000-0000003510a2"
+            ],
+            "lastMessage": {
+              "messageId": "00000000-0000-4000-8000-000000412032",
+              "conversationId": "00000000-0000-4000-8000-0000004120c2",
+              "senderId": "00000000-0000-4000-8000-0000003510a1",
+              "body": "Možete li pogledati uvod mojeg rada?",
+              "createdAt": "2026-12-20T09:05:00.000Z"
+            },
+            "unreadCount": 0,
+            "context": {
+              "kind": "work",
+              "workId": "izmisljeni-rad-0412"
+            }
+          },
+          "message": {
+            "messageId": "00000000-0000-4000-8000-000000412032",
+            "conversationId": "00000000-0000-4000-8000-0000004120c2",
+            "senderId": "00000000-0000-4000-8000-0000003510a1",
+            "body": "Možete li pogledati uvod mojeg rada?",
+            "createdAt": "2026-12-20T09:05:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "start-with-null-context",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "participantIds": ["00000000-0000-4000-8000-0000003510a2"],
+          "body": "Pozdrav, javljam se bez posebne teme.",
+          "context": null
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "body": {
+          "conversation": {
+            "conversationId": "00000000-0000-4000-8000-0000004120c3",
+            "kind": "direct",
+            "title": null,
+            "createdBy": "00000000-0000-4000-8000-0000003510a1",
+            "createdAt": "2026-12-20T09:10:00.000Z",
+            "memberIds": [
+              "00000000-0000-4000-8000-0000003510a1",
+              "00000000-0000-4000-8000-0000003510a2"
+            ],
+            "lastMessage": {
+              "messageId": "00000000-0000-4000-8000-000000412033",
+              "conversationId": "00000000-0000-4000-8000-0000004120c3",
+              "senderId": "00000000-0000-4000-8000-0000003510a1",
+              "body": "Pozdrav, javljam se bez posebne teme.",
+              "createdAt": "2026-12-20T09:10:00.000Z"
+            },
+            "unreadCount": 0,
+            "context": null
+          },
+          "message": {
+            "messageId": "00000000-0000-4000-8000-000000412033",
+            "conversationId": "00000000-0000-4000-8000-0000004120c3",
+            "senderId": "00000000-0000-4000-8000-0000003510a1",
+            "body": "Pozdrav, javljam se bez posebne teme.",
+            "createdAt": "2026-12-20T09:10:00.000Z"
+          }
+        }
+      }
+    },
+    {
       "name": "origin-missing",
       "kind": "error",
       "code": "origin_missing",
@@ -706,6 +868,167 @@
           "messageKey": "errors.notFound",
           "status": 404,
           "requestId": "00000000-0000-4000-8000-00000035109f"
+        }
+      }
+    },
+    {
+      "name": "context-without-relation",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "participantIds": ["00000000-0000-4000-8000-0000003510a2"],
+          "body": "Imam pitanje o rasporedu kolegija.",
+          "context": {
+            "kind": "course",
+            "courseId": "00000000-0000-4000-8000-0000004120d1"
+          }
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000000412091"
+        }
+      }
+    },
+    {
+      "name": "context-work-id-invalid",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "participantIds": ["00000000-0000-4000-8000-0000003510a2"],
+          "body": "Imam pitanje o rasporedu kolegija.",
+          "context": {
+            "kind": "work",
+            "workId": " izmisljeni-rad-0412"
+          }
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000000412092"
+        }
+      }
+    },
+    {
+      "name": "context-course-and-work",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "participantIds": ["00000000-0000-4000-8000-0000003510a2"],
+          "body": "Imam pitanje o rasporedu kolegija.",
+          "context": {
+            "kind": "course",
+            "courseId": "00000000-0000-4000-8000-0000004120d1",
+            "workId": "izmisljeni-rad-0412"
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000412093"
+        }
+      }
+    },
+    {
+      "name": "context-unknown-kind",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "participantIds": ["00000000-0000-4000-8000-0000003510a2"],
+          "body": "Imam pitanje o rasporedu kolegija.",
+          "context": {
+            "kind": "group",
+            "courseId": "00000000-0000-4000-8000-0000004120d1"
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000412094"
+        }
+      }
+    },
+    {
+      "name": "context-malformed-course",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruke-0000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "participantIds": ["00000000-0000-4000-8000-0000003510a2"],
+          "body": "Imam pitanje o rasporedu kolegija.",
+          "context": {
+            "kind": "course",
+            "courseId": "K1"
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000412095"
         }
       }
     },

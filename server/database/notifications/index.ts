@@ -1,4 +1,4 @@
-import { defaultOf, reminderDays } from "../../domain/index.ts";
+import { defaultOf, digestScheduleOf, reminderDays } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
 
 import { withStates } from "./states.ts";
@@ -6,6 +6,9 @@ import { withStates } from "./states.ts";
 const REMINDER_OFFSETS = "notifications.reminder_offsets";
 const REMINDER_OFFSETS_SQL = `SELECT value FROM settings.read_values('personal', NULL)
   WHERE key = '${REMINDER_OFFSETS}'`;
+// POST-SRV-SAZETAK: the caller's own rows the digest schedule reads (digestScheduleOf).
+const DIGEST_SETTINGS_SQL = `SELECT key, value FROM settings.read_values('personal', NULL)
+  WHERE key IN ('notifications.digest', 'notifications.digest_hour', 'locale.time_zone', 'locale.week_start')`;
 
 // SRV-OBAV-ARHIVA (Ductus#2063; migration 20261221580000): the archive, the snooze and the muted
 // kinds of the caller's own notifications, kept per account so they follow it on every device.
@@ -185,6 +188,22 @@ type RetentionWarningRow = {
   readAt: Date | null;
 };
 
+type DigestRow = {
+  id: string;
+  kind: string;
+  frequency: string;
+  periodStart: Date;
+  rokovi: number;
+  komentari: number;
+  predaje: number;
+  poruke: number;
+  mentorstvo: number;
+  ustanova: number;
+  sustav: number;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
 type DeadlineRequestNotificationRow = {
   id: string;
   kind: string;
@@ -194,6 +213,16 @@ type DeadlineRequestNotificationRow = {
   state: string;
   proposedAt: Date;
   studentId: string;
+  createdAt: Date;
+  readAt: Date | null;
+};
+
+type RubricChangeNotificationRow = {
+  id: string;
+  kind: string;
+  targetId: string;
+  changeId: string;
+  toVersion: number;
   createdAt: Date;
   readAt: Date | null;
 };
@@ -497,6 +526,67 @@ export function createNotifications(withActor: WithActor) {
             createdAt: createdAt.toISOString(),
             readAt: readAt === null ? null : readAt.toISOString(),
           })),
+        );
+      }),
+    // RUBRIKA-STATISTIKA-SRV: the caller's notifications that a rubric was changed after grading.
+    // Identifiers only; institution.list_rubric_change_notifications leaves a row out when the
+    // caller is no longer a student of the assignment. Up to 51 rows: one more than a page.
+    listRubricChanges: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const result = await tx.query<RubricChangeNotificationRow>(
+          `SELECT id, kind, target_id AS "targetId", change_id AS "changeId", to_version AS "toVersion",
+                  created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_rubric_change_notifications($1) ORDER BY created_at DESC, id DESC`,
+          [before],
+        );
+        return withStates(
+          tx,
+          result.rows.map(({ createdAt, readAt, ...row }) => ({
+            ...row,
+            createdAt: createdAt.toISOString(),
+            readAt: readAt === null ? null : readAt.toISOString(),
+          })),
+        );
+      }),
+    // POST-SRV-SAZETAK: the caller's own digests. The caller's notifications.digest,
+    // notifications.digest_hour, locale.time_zone and locale.week_start are read with the caller's
+    // rights in the same transaction (no row is the catalogue's default) and passed to
+    // institution.list_notification_digests, whose first page makes the digest of the current
+    // period when it is due and not empty. Numbers per group only. Up to 51 rows: one more than a
+    // page.
+    listDigests: (token: string, before: string | null) =>
+      withActor(token, async (tx) => {
+        const settings = await tx.query<{ key: string; value: unknown }>(DIGEST_SETTINGS_SQL);
+        const schedule = digestScheduleOf(settings.rows);
+        const result = await tx.query<DigestRow>(
+          `SELECT id, kind, frequency, period_start AS "periodStart", rokovi, komentari, predaje,
+                  poruke, mentorstvo, ustanova, sustav, created_at AS "createdAt", read_at AS "readAt"
+             FROM institution.list_notification_digests($1, $2, $3, $4, $5) ORDER BY created_at DESC, id DESC`,
+          [before, schedule.frequency, schedule.hour, schedule.timeZone, schedule.weekStart],
+        );
+        return withStates(
+          tx,
+          result.rows.map(
+            ({
+              periodStart,
+              createdAt,
+              readAt,
+              rokovi,
+              komentari,
+              predaje,
+              poruke,
+              mentorstvo,
+              ustanova,
+              sustav,
+              ...row
+            }) => ({
+              ...row,
+              periodStart: periodStart.toISOString(),
+              unread: { rokovi, komentari, predaje, poruke, mentorstvo, ustanova, sustav },
+              createdAt: createdAt.toISOString(),
+              readAt: readAt === null ? null : readAt.toISOString(),
+            }),
+          ),
         );
       }),
     // NF-A-OBAVIJEST-SRV: the caller's own notifications of an administrator's announcement to the

@@ -99,3 +99,19 @@ export {
   PURGE_ENDED_SESSIONS_JOB,
   registerPurgeEndedSessions,
 } from "./purge-ended/index.ts";
+export {
+  base32Encode,
+  matchTotp,
+  newRecoveryCodes,
+  newTotpSecret,
+  openTotpSecret,
+  otpauthUri,
+  parseTotpKey,
+  RECOVERY_CODE_COUNT,
+  recoveryCodeHash,
+  sealTotpSecret,
+  type SealedSecret,
+  totpCode,
+  totpKeyProblems,
+  totpStep,
+} from "./totp.ts";

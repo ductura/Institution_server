@@ -894,3 +894,236 @@ describe("a oneOf with a discriminator", () => {
     ]);
   });
 });
+
+// SECOND_FACTOR_REFUSAL (owner's decision of 18 December 2026): a route that
+// declared no 403 may gain the gate's 403 forbidden with its x-errors entry,
+// and nothing else about that status.
+describe("the second-factor refusal on a route that declared no 403", () => {
+  const METRICS = "/api/v1/infrastructure/metrics";
+  const plainForbidden = (e: unknown) => (e as Obj).status === 403;
+  // The published document with the metrics view's 403 removed: a route as it
+  // was before the gate covered it.
+  const without403 = (): Obj => {
+    const doc = structuredClone(openapiDocument()) as Obj;
+    delete responses(doc, METRICS)["403"];
+    const o = op(doc, METRICS);
+    o["x-errors"] = list(o, "x-errors").filter((e) => !plainForbidden(e));
+    return doc;
+  };
+  const withRefusal = (edit: (doc: Obj) => void = () => {}): Obj => {
+    const doc = structuredClone(openapiDocument()) as Obj;
+    node(doc, "info").version = MINOR_UP;
+    edit(doc);
+    return doc;
+  };
+  const reasons = (d: Obj) =>
+    list(
+      node(responses(d, METRICS), "403", "content", JSON_TYPE, "schema", "properties", "reason"),
+      "anyOf",
+    );
+
+  it("the gate's 403 and its x-errors entry are not breaking", () => {
+    expect(breakingChanges(without403(), withRefusal())).toEqual([]);
+  });
+
+  it("a 403 without the second-factor reason is still breaking", () => {
+    const after = withRefusal((d) => {
+      delete node(responses(d, METRICS), "403", "content", JSON_TYPE, "schema", "properties")
+        .reason;
+    });
+    expect(breakingChanges(without403(), after)).toContain(`GET ${METRICS} responses/403: added`);
+  });
+
+  it("a reason other than the gate's is still breaking", () => {
+    const after = withRefusal((d) => reasons(d).push({ const: "other", type: "string" }));
+    expect(breakingChanges(without403(), after)).toContain(`GET ${METRICS} responses/403: added`);
+  });
+
+  it("another new error beside the refusal is still breaking", () => {
+    const after = withRefusal((d) =>
+      list(op(d, METRICS), "x-errors").push({
+        status: 409,
+        code: "conflict",
+        key: "errors.conflict",
+      }),
+    );
+    expect(breakingChanges(without403(), after)).toContain(`GET ${METRICS} x-errors: changed`);
+  });
+
+  it("the refusal without its x-errors entry is still breaking", () => {
+    const after = withRefusal((d) => {
+      const o = op(d, METRICS);
+      o["x-errors"] = list(o, "x-errors").filter((e) => !plainForbidden(e));
+    });
+    expect(breakingChanges(without403(), after)).toContain(`GET ${METRICS} responses/403: added`);
+  });
+
+  // A write already declares the request-origin refusals as a 403 oneOf; the
+  // gate's refusal joins it as one more branch.
+  const SETTINGS = "/api/v1/settings/values";
+  const forbiddenBranch = (b: unknown) =>
+    (node(b, "properties", "error") as Obj).const === "forbidden";
+  const withoutForbiddenBranch = (): Obj => {
+    const doc = structuredClone(openapiDocument()) as Obj;
+    const schema = node(responses(doc, SETTINGS, "put"), "403", "content", JSON_TYPE, "schema");
+    schema.oneOf = list(schema, "oneOf").filter((b) => !forbiddenBranch(b));
+    const o = op(doc, SETTINGS, "put");
+    o["x-errors"] = list(o, "x-errors").filter((e) => (e as Obj).code !== "forbidden");
+    return doc;
+  };
+
+  it("the refusal as a new branch of a write's 403 oneOf is not breaking", () => {
+    expect(breakingChanges(withoutForbiddenBranch(), withRefusal())).toEqual([]);
+  });
+
+  it("a new branch beside a dropped origin refusal is still breaking", () => {
+    const after = withRefusal((d) => {
+      const schema = node(responses(d, SETTINGS, "put"), "403", "content", JSON_TYPE, "schema");
+      schema.oneOf = list(schema, "oneOf").slice(1);
+    });
+    expect(breakingChanges(withoutForbiddenBranch(), after).length).toBeGreaterThan(0);
+  });
+});
+
+// APPROVED_WIDENINGS (owner's decision (A) of 19 December 2026, Ductus#2074
+// c.7859574659; ED-OGL-POPISI-SRV-2): evidence.open.post may send
+// workSchemaVersion 5, and nothing else about that union or route changes.
+describe("the approved widening of evidence.open.post workSchemaVersion", () => {
+  const OPEN = "/api/v1/evidence/open";
+  const FIVE = { const: 5, type: "number" };
+  const union = (d: Obj, field = "workSchemaVersion") =>
+    node(responses(d, OPEN, "post"), "200", "content", JSON_TYPE, "schema", "properties", field);
+  const is = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  // The published document as it was before the widening: 1 to 4.
+  const before = (): Obj => {
+    const doc = structuredClone(openapiDocument()) as Obj;
+    const u = union(doc);
+    u.anyOf = list(u, "anyOf").filter((b) => !is(b, FIVE));
+    return doc;
+  };
+  const after = (edit: (doc: Obj) => void = () => {}): Obj => {
+    const doc = before();
+    node(doc, "info").version = MINOR_UP;
+    edit(doc);
+    return doc;
+  };
+  const where = `POST ${OPEN} ${OK}/properties/workSchemaVersion/anyOf`;
+  const at = `${where}: changed`;
+
+  it("the published union ends in 5", () => {
+    expect(list(union(openapiDocument() as Obj), "anyOf").at(-1)).toEqual(FIVE);
+  });
+
+  it("5 appended to the union is not breaking", () => {
+    expect(
+      breakingChanges(
+        before(),
+        after((d) => list(union(d), "anyOf").push(FIVE)),
+      ),
+    ).toEqual([]);
+  });
+
+  it("another value appended is still breaking", () => {
+    const six = after((d) => list(union(d), "anyOf").push({ const: 6, type: "number" }));
+    expect(breakingChanges(before(), six)).toEqual([at]);
+  });
+
+  it("5 twice, or 5 placed before the old values, is still breaking", () => {
+    const twice = after((d) => list(union(d), "anyOf").push(FIVE, FIVE));
+    const first = after((d) => list(union(d), "anyOf").unshift(FIVE));
+    expect(breakingChanges(before(), twice)).toEqual([at]);
+    expect(breakingChanges(before(), first)).toEqual([at]);
+  });
+
+  it("5 with an old value dropped is still breaking", () => {
+    const dropped = after((d) => {
+      const u = union(d);
+      u.anyOf = [...list(u, "anyOf").slice(1), FIVE];
+    });
+    // Same length, so each changed branch is reported on its own.
+    expect(breakingChanges(before(), dropped)).toContain(`${where}/0/const: changed`);
+  });
+
+  it("the same widening of another field is still breaking", () => {
+    const other = after((d) => list(union(d, "schemaVersion"), "anyOf").push(FIVE));
+    expect(breakingChanges(before(), other)).toEqual([
+      `POST ${OPEN} ${OK}/properties/schemaVersion/anyOf: changed`,
+    ]);
+  });
+});
+
+// APPROVED_RELAXATIONS (ARH-B1b, owner's decision O5 of 21 December 2026): GET
+// /api/v1/me roles may be empty, and nothing else about that schema or route changes.
+describe("the approved relaxation of profile.me.get roles", () => {
+  const ME = "/api/v1/me";
+  const roles = (d: Obj, field = "roles") =>
+    node(responses(d, ME, "get"), "200", "content", JSON_TYPE, "schema", "properties", field);
+  // The published document as it was before the relaxation: at least one role.
+  const before = (): Obj => {
+    const doc = structuredClone(openapiDocument()) as Obj;
+    roles(doc).minItems = 1;
+    return doc;
+  };
+  const after = (edit: (doc: Obj) => void = () => {}): Obj => {
+    const doc = before();
+    node(doc, "info").version = MINOR_UP;
+    edit(doc);
+    return doc;
+  };
+  const where = `GET ${ME} ${OK}/properties/roles`;
+
+  it("the published roles have no lower bound", () => {
+    expect(roles(openapiDocument() as Obj)).not.toHaveProperty("minItems");
+  });
+
+  it("minItems 1 removed from roles is not breaking", () => {
+    expect(
+      breakingChanges(
+        before(),
+        after((d) => delete roles(d).minItems),
+      ),
+    ).toEqual([]);
+  });
+
+  it("another bound removed with it, or a raised bound, is still breaking", () => {
+    const withMax = (d: Obj) => (roles(d).maxItems = 5);
+    const both = (() => {
+      const a = before();
+      withMax(a);
+      return [a, after((d) => delete roles(d).minItems)] as const;
+    })();
+    // Not the approved change alone, so neither removal is let through.
+    expect(breakingChanges(...both)).toEqual([
+      `${where}/maxItems: removed`,
+      `${where}/minItems: removed`,
+    ]);
+    expect(
+      breakingChanges(
+        before(),
+        after((d) => (roles(d).minItems = 2)),
+      ),
+    ).toEqual([`${where}/minItems: changed`]);
+  });
+
+  it("a lower bound other than 1 removed is still breaking", () => {
+    const two = before();
+    roles(two).minItems = 2;
+    expect(
+      breakingChanges(
+        two,
+        after((d) => delete roles(d).minItems),
+      ),
+    ).toEqual([`${where}/minItems: removed`]);
+  });
+
+  it("the same relaxation on another route is still breaking", () => {
+    const doc = structuredClone(openapiDocument()) as Obj;
+    const paths = Object.keys(node(doc, "paths"));
+    const other = paths.find((p) => p !== ME && node(doc, "paths", p).get !== undefined)!;
+    const a = structuredClone(doc);
+    node(responses(a, other, "get"), "200", "content", JSON_TYPE, "schema").minItems = 1;
+    const b = structuredClone(doc);
+    node(b, "info").version = MINOR_UP;
+    expect(breakingChanges(a, b)).toEqual([`GET ${other} ${OK}/minItems: removed`]);
+  });
+});

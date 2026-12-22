@@ -4,6 +4,8 @@ import {
   disclosureModel,
   reportCount,
   shapeReport,
+  shapeReportAndTotals,
+  type ReportCount,
   type ReportRow,
   type ThesisReport,
 } from "./index.ts";
@@ -624,4 +626,153 @@ it("hides the same cells for every order of the rows", () => {
     expect(JSON.stringify([...disclosureModel(shuffled).hidden].sort())).toBe(expectedModel);
   }
   expect(shapeReport([...rows].reverse(), "2026/2027")).toEqual(shapeReport(rows, "2026/2027"));
+});
+
+// SRV-IZVJESCA-USTANOVE-DODATAK (Studio II): the report narrowed by study
+// programme, and its totals. The hiding is decided once over every year, every
+// programme and every total, so a filtered answer, the unfiltered one and the
+// totals compared give no "<5" back.
+const of = (programme: string | null, row: ReportRow): ReportRow => ({ ...row, programme });
+const programmeRows = (): ReportRow[] => [
+  of("graduate", raw(Y, "academic_year", Y, { works: 20, submitted: 12, defended: 6 })),
+  of("undergraduate", raw(Y, "academic_year", Y, { works: 3, submitted: 1 })),
+  of(null, raw(Y, "academic_year", Y, { courses: 7, activeAssignments: 9 })),
+  of("graduate", raw(Y, "work_type", "master_thesis", { works: 20, submitted: 12, defended: 6 })),
+  of("undergraduate", raw(Y, "work_type", "bachelor_thesis", { works: 3, submitted: 1 })),
+  of("graduate", raw(Y, "stage", "none", { works: 8 })),
+  of("graduate", raw(Y, "stage", "submitted_to_office", { works: 6, submitted: 6 })),
+  of("graduate", raw(Y, "stage", "defended", { works: 6, submitted: 6, defended: 6 })),
+  of("undergraduate", raw(Y, "stage", "none", { works: 2 })),
+  of("undergraduate", raw(Y, "stage", "submitted_to_office", { works: 1, submitted: 1 })),
+];
+const narrowed = (rows: ReportRow[], academicYear: string | null, programme: string | null) =>
+  shapeReportAndTotals(rows, { academicYear, programme });
+
+it("a programme below five is <5, and neither the other programme nor all of them give it back", () => {
+  const rows = programmeRows();
+  const all = narrowed(rows, null, null);
+  const graduate = narrowed(rows, null, "graduate");
+  const undergraduate = narrowed(rows, null, "undergraduate");
+  for (const column of ["works", "submitted"] as const) {
+    expect(undergraduate.report.academicYears[0]?.[column]).toBe("<5");
+    expect(undergraduate.totals[column]).toBe("<5");
+    // all = graduate + undergraduate: one of the two numbers must be hidden.
+    const shown = [
+      graduate.report.academicYears[0]?.[column],
+      all.report.academicYears[0]?.[column],
+    ];
+    expect(shown.every((value) => typeof value === "number")).toBe(false);
+    const totals = [graduate.totals[column], all.totals[column]];
+    expect(totals.every((value) => typeof value === "number")).toBe(false);
+  }
+  // The same in the kinds of work: all master theses are graduate ones here,
+  // and the bachelor theses are only undergraduate.
+  expect(undergraduate.report.workTypes).toEqual([
+    { workType: "bachelor_thesis", works: "<5", submitted: "<5", defended: "<5" },
+  ]);
+  expect(attackExhaustive(rows)).toEqual([]);
+});
+
+it("an independent attack on every answer by programme finds no small count", () => {
+  const rows = programmeRows();
+  const answers = [null, "graduate", "undergraduate", "integrated", "unknown"].map((p) =>
+    narrowed(rows, Y, p),
+  );
+  // The reader knows: all programmes are the sum of each, per column of the
+  // year and per kind and stage.
+  const cells = (pick: (a: (typeof answers)[number]) => ReportCount | undefined) =>
+    answers.map((a) => pick(a));
+  const groups: ((a: (typeof answers)[number]) => ReportCount | undefined)[] = [
+    (a) => a.report.academicYears[0]?.works,
+    (a) => a.report.academicYears[0]?.submitted,
+    (a) => a.report.academicYears[0]?.defended,
+    (a) => a.totals.works,
+    ...["master_thesis", "bachelor_thesis"].flatMap((kind) =>
+      (["works", "submitted", "defended"] as const).map(
+        (column) => (a: (typeof answers)[number]) =>
+          a.report.workTypes.find((t) => t.workType === kind)?.[column],
+      ),
+    ),
+    ...["none", "submitted_to_office", "defended"].map(
+      (stage) => (a: (typeof answers)[number]) =>
+        a.report.stages.find((s) => s.stage === stage)?.works,
+    ),
+  ];
+  for (const pick of groups) {
+    // A part that is not in the answer has no work: 0.
+    const [total, ...parts] = cells(pick).map((v) => (v === undefined ? 0 : v));
+    const hidden = [total, ...parts].filter((v) => typeof v !== "number");
+    // With exactly one cell not shown, the sum gives it back: it must not be a small one.
+    if (hidden.length !== 1 || hidden[0] !== "<5") continue;
+    const shownParts = parts.filter((v): v is number => typeof v === "number");
+    const sumOfParts = shownParts.reduce((a, b) => a + b, 0);
+    const solved = typeof total === "number" ? total - sumOfParts : sumOfParts;
+    expect(solved >= 1 && solved <= 4).toBe(false);
+  }
+});
+
+it("courses and active assignments are of the faculty in every programme", () => {
+  const rows = programmeRows();
+  const all = narrowed(rows, Y, null).report.academicYears[0];
+  const graduate = narrowed(rows, Y, "graduate").report.academicYears[0];
+  expect(all?.courses).toBe(7);
+  expect(graduate?.courses).toBe(all?.courses);
+  expect(graduate?.activeAssignments).toBe(all?.activeAssignments);
+});
+
+it("a programme with no work has no kind, stage or term, and its works are <5", () => {
+  const { report, totals } = narrowed(programmeRows(), null, "integrated");
+  expect(report.workTypes).toEqual([]);
+  expect(report.stages).toEqual([]);
+  expect(report.examTerms).toEqual([]);
+  expect(report.academicYears).toEqual([
+    {
+      academicYear: Y,
+      works: "<5",
+      submitted: "<5",
+      defended: "<5",
+      courses: 7,
+      activeAssignments: 9,
+    },
+  ]);
+  expect(totals).toMatchObject({ studyProgramme: "integrated", works: "<5", courses: 7 });
+});
+
+it("the rows of one programme give the report the rows without a programme gave", () => {
+  const before = shapeReport(example);
+  expect(
+    narrowed(
+      example.map((row) => of("graduate", row)),
+      null,
+      null,
+    ).report,
+  ).toEqual(before);
+  expect(
+    narrowed(
+      example.map((row) => of("graduate", row)),
+      null,
+      "graduate",
+    ).report,
+  ).toEqual(before);
+});
+
+it("the totals of all years hide a year below five and the other year together", () => {
+  const rows = [
+    raw("2025/2026", "academic_year", "2025/2026", { works: 3 }),
+    raw("2025/2026", "work_type", "master_thesis", { works: 3 }),
+    raw("2025/2026", "stage", "none", { works: 3 }),
+    raw(Y, "academic_year", Y, { works: 10 }),
+    raw(Y, "work_type", "master_thesis", { works: 10 }),
+    raw(Y, "stage", "none", { works: 10 }),
+  ];
+  const { report, totals } = narrowed(rows, null, null);
+  expect(report.academicYears.map((y) => y.works)).toContain("<5");
+  // 13 - 10 would give the 3 of 2025/2026 back.
+  const tenShown = report.academicYears.some((y) => y.works === 10);
+  expect(tenShown && totals.works === 13).toBe(false);
+  expect(totals.academicYear).toBeNull();
+  expect(narrowed(rows, Y, null).totals.works).toEqual(
+    narrowed(rows, Y, null).report.academicYears[0]?.works,
+  );
+  expect(attackExhaustive(rows)).toEqual([]);
 });

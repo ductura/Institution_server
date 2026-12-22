@@ -30,16 +30,16 @@
             "version": 1,
             "describedAt": "2026-11-20T10:15:00.000Z",
             "description": {
-              "title": "Izmišljeni skup podataka o anketi",
+              "title": "Skup podataka o anketi",
               "authors": ["Horvat, A."],
               "year": 2026,
               "versionLabel": "1.0",
-              "description": "Izmišljeni zbirni odgovori ankete među studentima.",
+              "description": "Zbirni odgovori ankete među studentima.",
               "license": "CC BY 4.0",
               "includeInSubmission": true
             },
             "citation": {
-              "reference": "Horvat, A. (2026). Izmišljeni skup podataka o anketi (verzija 1.0) [Skup podataka].",
+              "reference": "Horvat, A. (2026). Skup podataka o anketi (verzija 1.0) [Skup podataka].",
               "inText": "(Horvat, 2026)"
             }
           },
@@ -122,6 +122,32 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "7d3e9a52-1c4b-4e08-b6f7-2a95d0c81e34"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "attachmentId": "5b1f0c1e-3a7d-4c52-9d6e-8f2a41b7c903"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f30d3",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

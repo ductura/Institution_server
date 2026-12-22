@@ -20,6 +20,7 @@ import {
   type TeachingRecord,
 } from "../index.ts";
 
+import { REPLAY_BOUNDS, type AccountOf } from "./bulk.ts";
 import { createCommentsPublishRoute, createReturnsForRevisionRoute } from "./works.ts";
 
 const TOKEN = "R".repeat(43);
@@ -48,6 +49,7 @@ async function serve(ports: {
   returns?: ReturnsForRevision["returnWorks"];
   publish?: CommentsPublishOnWorks["publishOnWorks"];
   some?: DeadlineExtensionsSome["addForSome"];
+  accountOf?: AccountOf;
 }) {
   const returnWorks = vi.fn(ports.returns ?? (async () => ({ status: "not_found" as const })));
   const publishOnWorks = vi.fn(ports.publish ?? (async () => ({ status: "not_found" as const })));
@@ -59,9 +61,9 @@ async function serve(ports: {
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
     routes: [
-      createReturnsForRevisionRoute({ returnWorks }, recordTeaching),
-      createCommentsPublishRoute({ publishOnWorks }),
-      createDeadlineExtensionSomeRoute({ addForSome }, recordTeaching),
+      createReturnsForRevisionRoute({ returnWorks }, recordTeaching, ports.accountOf),
+      createCommentsPublishRoute({ publishOnWorks }, ports.accountOf),
+      createDeadlineExtensionSomeRoute({ addForSome }, recordTeaching, ports.accountOf),
     ],
   });
   const post = (
@@ -118,6 +120,7 @@ describe("teacher.returns-for-revision.post", () => {
       ["doc-a", "doc-d"],
       "Dopuni uvod.",
       "2026-12-20T12:00:00+01:00",
+      undefined,
     );
     // KONZ-NASTAVA-SRV: one record for the returned work only, not for the skipped one.
     expect(recordedOf(recordTeaching)).toEqual([["submission_returned", "work", ["doc-a"]]]);
@@ -128,10 +131,42 @@ describe("teacher.returns-for-revision.post", () => {
     ["not_found", 404],
     ["invalid", 422],
     ["unauthorized", 401],
+    ["conflict", 409],
   ] as const)("the port's %s is %i for the whole request", async (status, code) => {
     const { post, recordTeaching } = await serve({ returns: async () => ({ status }) });
     expect((await post("returns-for-revision", RETURNS)).status).toBe(code);
     expect(recordTeaching).not.toHaveBeenCalled();
+  });
+
+  it("binds the replay key to the original document and submission pairs", async () => {
+    const { post, returnWorks, recordTeaching } = await serve({
+      returns: async () => ({
+        status: "returned",
+        items: [
+          { documentId: "doc-a", outcome: "returned", return: RETURN },
+          { documentId: "doc-d", outcome: "skipped", reason: "not_submitted" },
+        ],
+      }),
+    });
+    const body = { ...RETURNS, expectedSubmissionIds: [S1, null] };
+    const send = (payload: unknown) => post("returns-for-revision", payload);
+    for (const ids of [[S1], [S1, null, S2], [S1, "invalid"], null]) {
+      expect((await send({ ...RETURNS, expectedSubmissionIds: ids })).status).toBe(422);
+    }
+    expect(returnWorks).not.toHaveBeenCalled();
+    expect((await send(body)).status).toBe(200);
+    expect((await send(body)).status).toBe(200);
+    expect((await send({ ...body, expectedSubmissionIds: [S2, null] })).status).toBe(409);
+    expect((await send(RETURNS)).status).toBe(409);
+    expect(returnWorks).toHaveBeenCalledExactlyOnceWith(
+      TOKEN,
+      A,
+      RETURNS.documentIds,
+      RETURNS.comment,
+      undefined,
+      [S1, null],
+    );
+    expect(recordedOf(recordTeaching)).toEqual([["submission_returned", "work", ["doc-a"]]]);
   });
 
   it("the same requestKey and body ask the port once; another body is 409; another session asks again", async () => {
@@ -316,5 +351,71 @@ describe("the edge of all three", () => {
     expect(outside.status).toBe(503);
     expect(await outside.json()).not.toHaveProperty("items");
     expect(recordTeaching).not.toHaveBeenCalled();
+  });
+});
+
+describe("the kept answers of an account", () => {
+  const keyOf = (n: number) => `00000000-0000-4000-9000-${String(n).padStart(12, "0")}`;
+  const ports = {
+    returns: async () => ({
+      status: "returned" as const,
+      items: [{ documentId: "doc-a", outcome: "returned" as const, return: RETURN }],
+    }),
+    publish: async () => ({
+      status: "published" as const,
+      items: [{ documentId: "doc-a", outcome: "published" as const, published: 1 }],
+    }),
+    some: async () => ({
+      status: "added" as const,
+      items: [{ studentId: S1, outcome: "skipped" as const, reason: "not_later" as const }],
+    }),
+  };
+  const BODIES = {
+    "returns-for-revision": { documentIds: ["doc-a"], comment: "Dopuni uvod." },
+    "comments-publish": { documentIds: ["doc-a"] },
+    "deadline-extensions/some": {
+      scope: "some",
+      studentIds: [S1],
+      dueAt: "2026-12-27T23:00:00.000Z",
+      reasonId: "justified",
+    },
+  } as const;
+  const PATHS = Object.keys(BODIES) as (keyof typeof BODIES)[];
+
+  /** Asks once from TOKEN, fills the bound from OTHER_TOKEN, asks again: how often it computed. */
+  async function askedAfterOthers(path: keyof typeof BODIES, accountOf: AccountOf) {
+    const { post, returnWorks, publishOnWorks, addForSome } = await serve({ ...ports, accountOf });
+    const send = async (n: number, token: string) =>
+      expect((await post(path, { ...BODIES[path], requestKey: keyOf(n) }, { token })).status).toBe(
+        200,
+      );
+    await send(0, TOKEN);
+    for (let n = 1; n <= REPLAY_BOUNDS.keysPerAccount; n += 1) await send(n, OTHER_TOKEN);
+    await send(0, TOKEN);
+    const tokens = [
+      ...returnWorks.mock.calls.map(([token]) => token),
+      ...publishOnWorks.mock.calls.map(([token]) => token),
+      ...addForSome.mock.calls.map(([token]) => token),
+    ];
+    return tokens.filter((token) => token === TOKEN).length;
+  }
+
+  it.each(PATHS)("%s: the sessions of one account share its bound", async (path) => {
+    expect(await askedAfterOthers(path, async () => "vesna")).toBe(2);
+  });
+
+  it.each(PATHS)("%s: another account takes nothing from it", async (path) => {
+    expect(await askedAfterOthers(path, async (token) => token)).toBe(1);
+  });
+
+  it("a failed read of the account leaves the done action 200, and its repeat asks nothing", async () => {
+    const { post, returnWorks } = await serve({
+      ...ports,
+      accountOf: () => Promise.reject(new Error("database down")),
+    });
+    const body = { ...BODIES["returns-for-revision"], requestKey: KEY };
+    expect((await post("returns-for-revision", body)).status).toBe(200);
+    expect((await post("returns-for-revision", body)).status).toBe(200);
+    expect(returnWorks).toHaveBeenCalledTimes(1);
   });
 });

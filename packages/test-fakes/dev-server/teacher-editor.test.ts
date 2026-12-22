@@ -10,6 +10,7 @@ const ORIGIN = { origin: "http://localhost:3000" };
 const BANK = "/api/v1/teacher/comment-bank";
 const PLANS = `/api/v1/works/${IDS.document}/revision-plans`;
 
+const SHARED = { prefer: "include-shared-entries" };
 type Usage = { entries: { id: string; useCount: number; lastUsedAt: string | null }[] };
 type Plan = { id: string; items: { id: string; steps: { seq: number; state: string }[] }[] };
 
@@ -46,6 +47,75 @@ describe("teacher editor state on the dev fake server", () => {
 
     const unknown = `${BANK}/c1700000-0000-4000-8000-0000000000ff/uses`;
     expect((await send(state, unknown, { method: "POST", headers: write })).status).toBe(404);
+  });
+
+  it("shares a bank entry with the co-teachers of one course, and keeps each person's own count", async () => {
+    const state = createState();
+    const owner = { ...(await signIn(state, "nastavnik")), ...ORIGIN };
+    const other = { ...(await signIn(state, "nastavnik-2")), ...ORIGIN };
+    const entry = { text: "Izmišljeno: navedite izvor.", kind: "sugg" };
+    const add = (body: object) =>
+      send(state, BANK, { method: "POST", headers: owner, body: { ...entry, ...body } });
+    const bankOf = async (headers: Record<string, string>) => {
+      const answer = await send(state, BANK, { headers: { ...headers, ...SHARED } });
+      expect(contractProblems("teacher.comment-bank.get", answer)).toEqual([]);
+      return (
+        answer.json as { entries: { id: string; mine: boolean; sharedCourseId: string | null }[] }
+      ).entries.map((e) => [e.id, e.mine, e.sharedCourseId]);
+    };
+    const priv = ((await add({})).json as { id: string }).id;
+    const shared = ((await add({ sharedCourseId: IDS.course })).json as { id: string }).id;
+    const put = (headers: Record<string, string>, body: object) =>
+      send(state, `${BANK}/${shared}`, { method: "PUT", headers, body: { ...entry, ...body } });
+
+    expect(await bankOf(owner)).toEqual([
+      [priv, true, null],
+      [shared, true, IDS.course],
+    ]);
+    expect(await bankOf(other)).toEqual([[shared, false, IDS.course]]);
+    // Without the preference the answer keeps its first shape and holds only the caller's own.
+    const plain = async (headers: Record<string, string>) =>
+      ((await send(state, BANK, { headers })).json as { entries: object[] }).entries;
+    expect(await plain(other)).toEqual([]);
+    expect((await plain(owner)).map((e) => Object.keys(e).sort())).toEqual(
+      [priv, shared].map(() => ["category", "createdAt", "id", "kind", "label", "text"]),
+    );
+    const counted = async (headers: Record<string, string>) =>
+      (
+        (await send(state, `${BANK}-usage`, { headers })).json as { entries: { id: string }[] }
+      ).entries.map((e) => e.id);
+    expect(await counted(other)).toEqual([]);
+    expect(await counted({ ...other, ...SHARED })).toEqual([shared]);
+    expect((await put(other, {})).status).toBe(404);
+    expect(
+      (await send(state, `${BANK}/${shared}`, { method: "DELETE", headers: other })).status,
+    ).toBe(404);
+
+    const use = async (headers: Record<string, string>, id: string) =>
+      send(state, `${BANK}/${id}/uses`, { method: "POST", headers });
+    expect((await use(other, shared)).json).toMatchObject({ useCount: 1 });
+    expect((await use(other, shared)).json).toMatchObject({ useCount: 2 });
+    expect((await use(owner, shared)).json).toMatchObject({ useCount: 1 });
+    expect((await use(other, priv)).status).toBe(404);
+
+    expect((await put(owner, {})).status).toBe(204);
+    expect(await bankOf(other)).toEqual([[shared, false, IDS.course]]);
+    expect((await put(owner, { sharedCourseId: null })).status).toBe(204);
+    expect(await bankOf(other)).toEqual([]);
+    expect((await use(other, shared)).status).toBe(404);
+
+    const unknown = "c1700000-0000-4000-8000-0000000000ff";
+    for (const answer of [
+      await put(owner, { sharedCourseId: unknown }),
+      await add({ sharedCourseId: unknown }),
+    ]) {
+      expect(answer.status).toBe(422);
+      expect(answer.json).toMatchObject({
+        code: "invalid_input",
+        reason: "course_not_taught",
+        reasonKey: "errors.courseNotTaught",
+      });
+    }
   });
 
   it("follows a plan item from response to decision to response, and refuses another order", async () => {

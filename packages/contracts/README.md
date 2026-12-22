@@ -11,6 +11,9 @@ Ugovor API-ja `/api/v1` za klijente (preloader, web), U10 (DAN-742): klijent `cr
   - Klijent oznaku čita samo odavde, a drugu vrijednost parametra smatra nepoznatom.
   - Server to odredište šalje od DAN-1081-Sb.
   - Izvor je [server/contracts/routes/sign-in-failure.json](../../server/contracts/routes/sign-in-failure.json). Oznaka se ne preimenuje i ne briše bez lomljive promjene.
+- Oblik dokumenta v5 (ED-OGL-POPISI-SRV): `@ductura/contracts/document/format-v5.json`, podatak bez koda. `format` je `ductura-document-format-v5`.
+  - `schemaVersion` (5), `stepFormat` (`ductus-edit-steps-v5`), `paragraphAlignments`, `maxParagraphIndent`, `listLevels` i `markOrder` su konstante dokumenta v5 ([ugovor](../../docs/contracts/document-schema-v5.md)).
+  - Izvor je [server/contracts/routes/document-format-v5.json](../../server/contracts/routes/document-format-v5.json); test ga veže za konstante domene. Vrijednost se ne mijenja bez nove verzije sheme.
 - Vektori ruta i lažni server nisu ovdje: to su testne zamjene u `@ductura/test-fakes`.
 - Glavna verzija paketa nije niža od glavne verzije `API_VERSION` (DAN-869). Paket 2.0.0 nosi lomljive promjene TypeScript tipova (`SharedErrorCode`, `SHARED_ERRORS`, novi članovi postojećih tipova); API ostaje v1 (`API_VERSION` 1.x, rute `/api/v1`).
 - Objava: [scripts/release](../../scripts/release/README.md). U repou je paket `private`; objavljuje se samo pripremljena kopija.
@@ -24,6 +27,15 @@ pnpm add https://github.com/ductura/Institution_server/releases/download/contrac
 ```
 
 Tarball je isti onaj koji je `publish.yml` provjerio i objavio; njegov sha256 je u bilješci izdanja.
+
+## Izdanje 6.0.0
+
+Glavno izdanje za rad v5 (ED-OGL-POPISI-SRV-2; vlasnikova odluka (A), Ductus#2074 c.7859574659). API ostaje v1 (`API_VERSION` 1.386.0, rute `/api/v1`).
+
+- `version` u `package.json` je `6.0.0` (dno majora). Izdanje 5.0.0 nije označeno, pa linija 5.x izostaje.
+- Prijelomna promjena: `evidence.open.post`, odgovor 200, `workSchemaVersion` je `1 | 2 | 3 | 4 | 5`. Rad v5 šalje `5` kao što rad v4 šalje `4`, bez `schemaVersion`. Iscrpan `switch` nad tim poljem treba novu granu.
+- `pnpm contracts:breaking` to proširenje propušta samo kao zapisanu iznimku (`APPROVED_WIDENINGS` u `server/contracts/breaking.ts`): točno ta grana dodana na kraj te unije te rute. Svaka druga promjena tog polja i dalje je lomljiva.
+- „Automatsko izdanje” (`release.yml`) na `main`-u staje s `contracts:major`; oznaku `contracts-v6.0.0` stvara samo vlasnik.
 
 ## Izdanje 3.0.0
 

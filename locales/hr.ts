@@ -1995,10 +1995,12 @@ export const hr = {
       "Zapis rada na poslužitelju razlikuje se od onoga na ovom uređaju. Učitajte rad ponovno.",
     challengeInvalid:
       "Zahtjev za sigurnosni ključ je istekao ili je već iskorišten. Pokušajte ponovno.",
+    codeRefused: "Kôd nije prihvaćen. Upišite novi kôd iz aplikacije i pokušajte ponovno.",
     conflict: "Stanje se u međuvremenu promijenilo. Učitajte ga ponovno.",
     contentLengthInvalid: "Duljina zahtjeva nije ispravno navedena.",
     contentLengthMismatch: "Zahtjev nije jednake duljine kao što je navedeno.",
     counterNotIncreased: "Sigurnosni ključ nije prihvaćen. Obratite se administratoru.",
+    courseNotTaught: "Unos možete podijeliti samo s kolegijem koji predajete.",
     crossSite: "Zahtjev s druge stranice nije dopušten.",
     documentMismatch: "Tekst rada ne odgovara poslanim izmjenama. Učitajte rad ponovno.",
     draining: "Poslužitelj se ponovno pokreće. Pokušajte za nekoliko sekundi.",
@@ -2115,6 +2117,10 @@ export const hr = {
   adminSettings: {
     exportAlreadyOpen:
       "Za ovog studenta već postoji otvoren zahtjev za izvoz podataka. Pratite njegovo stanje na popisu zahtjeva umjesto da podnosite novi.",
+    secondFactorRequired:
+      "Za ovu radnju potvrdite prijavu drugim korakom: kôdom iz aplikacije ili sigurnosnim ključem.",
+    secondFactorEnrolmentRequired:
+      "Za ovu radnju najprije postavite drugi korak prijave: aplikaciju za kôdove ili sigurnosni ključ.",
     retentionPeriod: {
       decided: "Rok čuvanja je određen.",
       awaitingDecision: "Rok čuvanja nije određen; određuje ga fakultet.",
@@ -2159,9 +2165,34 @@ export const hr = {
     times:
       "Vrijeme svakog odsječka zapisano je na minutu. Vrijeme na uređaju i vrijeme primitka na poslužitelju zapisani su odvojeno, pa ono što je napisano bez mreže ostaje tako označeno.",
     contents:
-      "U zapisu su odsječci promjena dokumenta s izvorom svake promjene (pisanje, lijepljenje, uvoz, prijenos iz AI pomoćnika), potvrde poslužitelja, ključevi potvrda i Vaša objašnjenja događaja. Vrijeme pojedine promjene i Vaša povijest rada nisu u zapisu.",
+      "U zapisu su odsječci promjena dokumenta s izvorom svake promjene (pisanje, lijepljenje, uvoz, prijenos iz AI pomoćnika), potvrde poslužitelja, ključevi potvrda, Vaša objašnjenja događaja i Vaše bilješke uz dijelove dodane odjednom. Vrijeme pojedine promjene i Vaša povijest rada nisu u zapisu.",
     check:
       "Zapis se provjerava bez mreže: raspakirajte datoteku i pokrenite provjeru lanca (evidence-verify --chain) nad mapom s datotekom paket.json i ključevima iz datoteke kljucevi-potvrda.json.",
+    // NF-PORTFELJ: the words of the student's process portfolio across the whole study
+    // (student.process-portfolio.post, server/http/portable-record/process-portfolio.ts).
+    portfolio: {
+      notice: {
+        contents:
+          "U portfelju su radovi koje ste sami odabrali, iz svih kolegija. Za svaki rad u mapi radovi/ je njegov prenosivi zapis predaje: potpisana potvrda predaje, ključ potvrde, predani tekst i PDF potvrde. Datoteka manifest.json navodi svaku datoteku s njezinim otiskom (SHA-256), europass.json je popis radova za odjeljak „Projekti” profila Europass, a dodatak-diplomi.txt isti popis u retcima za dodatak diplomi.",
+        owner:
+          "Portfelj ste sastavili Vi i postoji samo u ovoj datoteci. Ductura ga ne sprema, a ni nastavnik ni ustanova nemaju pristup njemu. Vi odlučujete kome ćete ga dati.",
+        notIncluded:
+          "U portfelju nisu povijest rada, ranije verzije, vrijeme pojedine promjene ni ocjene, komentari i kriteriji nastavnika.",
+        signatures:
+          "Potpisi i otisci (SHA-256) pokazuju samo da zapis nije mijenjan otkad ga je poslužitelj primio. Ne pokazuju tko je tekst napisao.",
+        check:
+          "Portfelj se provjerava bez Ducture: usporedite otisak svake datoteke s onim u manifest.json, raspakirajte prenosivi zapis svakog rada i pokrenite provjeru zapisa (evidence-verify --record) nad njegovom mapom. Potvrdu svakog rada možete provjeriti i kodom s PDF-a potvrde.",
+      },
+      evidenceRecord: {
+        continuous: "zapis je cjelovit",
+        with_gaps: "zapis ima praznine",
+      },
+      europassDescription:
+        "Pisani rad u kolegiju {course} ({year}), predan {date}. Proces pisanja zabilježen je u Ducturi ({record}); potpisani zapis predaje provjerljiv je bez Ducture.",
+      supplementHeading: "Radovi s potpisanim zapisom procesa pisanja (Ductura)",
+      supplementLine:
+        "{year} · {course} · „{title}” · predano {date} · {record} · otisak rada (SHA-256) {sha256}",
+    },
   },
   // NF-S-IZVOZ-SVE-SRV: the reasons of a refused own export of all works
   // (student.data-exports.post) and the notice file of its package
@@ -2180,6 +2211,52 @@ export const hr = {
         "Potpisi i otisci (SHA-256) pokazuju samo da zapis nije mijenjan otkad ga je poslužitelj primio. Ne pokazuju tko je tekst napisao.",
       check:
         "Potpise možete provjeriti bez mreže javnim ključevima iz datoteke kljucevi-potvrda.json; prenosivi zapis svake predaje ima i vlastite upute za provjeru.",
+    },
+  },
+  // POST-SRV-MOJI-PODACI: the reasons of the refusals of profile.my-data-exports.post and the
+  // words of the readable page in the package (server/http/my-data-export/package.ts).
+  myDataExport: {
+    alreadyOpen:
+      "Već imate pripremljen paket svojih podataka. Preuzmite ga poveznicom koju ste dobili; poveznica vrijedi 24 sata.",
+    dailyLimit:
+      "U posljednja 24 sata zatražili ste tri paketa svojih podataka. Novi paket možete zatražiti kasnije.",
+    page: {
+      title: "Moji podaci",
+      intro:
+        "Ovo su podaci koje Ductura čuva o Vama, pročitani kad ste preuzeli paket. Isti su podaci u datoteci moji-podaci.json.",
+      notIncluded:
+        "Vaši radovi nisu u ovom paketu; njih preuzimate zasebnim izvozom svojih radova. Poruke drugih osoba i njihovi podaci nisu u paketu.",
+      none: "Nema zapisa.",
+      profile: "Profil",
+      name: "Ime i prezime",
+      institution: "Ustanova",
+      roles: "Uloge",
+      roleStudent: "Student",
+      roleTeacher: "Nastavnik",
+      roleInstitutionAdmin: "Administrator ustanove",
+      roleNetworkEngineer: "Mrežni inženjer",
+      interfaceLocale: "Jezik sučelja",
+      accountCreatedAt: "Račun otvoren",
+      settings: "Osobne postavke",
+      settingsHistory: "Povijest promjena postavki",
+      notifications: "Obavijesti",
+      messages: "Poruke koje ste napisali",
+      key: "Postavka",
+      value: "Vrijednost",
+      updatedAt: "Promijenjeno",
+      oldValue: "Prije",
+      newValue: "Poslije",
+      changedBy: "Tko je promijenio",
+      changedByMe: "Vi",
+      changedByBound: "Ograničenje više razine",
+      changedAt: "Vrijeme promjene",
+      kind: "Vrsta",
+      createdAt: "Primljeno",
+      readAt: "Pročitano",
+      archivedAt: "Arhivirano",
+      conversation: "Razgovor",
+      sentAt: "Poslano",
+      body: "Tekst",
     },
   },
   // STU-KALENDAR-VEZA: the words of the student's calendar feed

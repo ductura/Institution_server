@@ -19,6 +19,8 @@ export const SIMULATED_ROLES = Object.freeze({
   student: "student",
   nastavnik: "djelatnik",
 } as const);
+/** The eduPerson affiliation of the scoped member: `student@<domain>`, `employee@<domain>`. */
+const SCOPED_AFFILIATION = { student: "student", nastavnik: "employee" } as const;
 export type SimulatedRole = keyof typeof SIMULATED_ROLES;
 
 export type SimulatedAccount = {
@@ -93,6 +95,8 @@ export function simulatedAccountClaims(account: SimulatedAccount): DemoAccountCl
     hrEduPersonUniqueID: [`${account.user}@${account.domain}`],
     hrEduPersonHomeOrg: [account.domain],
     hrEduPersonAffiliation: [SIMULATED_ROLES[account.role]],
+    // The home scope (IDE-F1-SRV-AAI-SCOPE): without it every account is "unknown".
+    eduPersonScopedAffiliation: [`${SCOPED_AFFILIATION[account.role]}@${account.domain}`],
     ...demoStudyClaims(SIMULATED_ROLES[account.role]),
   };
 }

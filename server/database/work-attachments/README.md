@@ -22,8 +22,10 @@ Tablicu `institution.work_attachment` glavne baze, samo kroz `institution.add_wo
 
 ## Što izvozi
 
-`createWorkAttachments`, `isWorkAttachmentMediaType`, `WORK_ATTACHMENT_MAX_BYTES`, `WORK_ATTACHMENT_MEDIA_TYPES` i tipove `WorkAttachment`, `WorkAttachmentRecord`, `WorkAttachmentInput`, `WorkAttachmentAdd`, `WorkAttachmentList`, `WorkAttachmentRead`, `WorkAttachmentMediaType`, `WorkAttachments`.
+`createWorkAttachments`, `isWorkAttachmentMediaType`, `WORK_ATTACHMENT_MAX_BYTES`, `WORK_ATTACHMENT_SVG_MAX_BYTES`, `WORK_ATTACHMENT_MEDIA_TYPES` i tipove `WorkAttachment`, `WorkAttachmentRecord`, `WorkAttachmentInput`, `WorkAttachmentAdd`, `WorkAttachmentList`, `WorkAttachmentRead`, `WorkAttachmentMediaType`, `WorkAttachments`.
 
 ## Što ne smije uvoziti
 
 Ništa osim tipa `WithActor` iz `server/database` (karta servera).
+
+SLIKA-SVG-SRV (migracija `20261224800000_work_attachment_svg`): privitak smije biti i `image/svg+xml` do 512 KiB (`WORK_ATTACHMENT_SVG_MAX_BYTES`), koji je poslužitelj prije spremanja sanitizirao. Tablica tu granicu drži i provjerom `work_attachment_svg_size_check`; `add_work_attachment` zadržava potpis, prava i retke matrice pristupa (pgTAP 402).

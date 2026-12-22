@@ -30,6 +30,8 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   // F4-PM2-R21-SRV (M8.11): the cloud-drive port; fetch is injected by http.
   "external/cloud-drive": [],
   "external/tsa": [],
+  // LTI13-SRV: the LTI 1.3 tool side; fetch is injected by http.
+  "external/lti13": [],
   // EVID-JAVNO-SIDRO: the publication and witnesses of the daily checkpoint; fetch is injected by http.
   "external/anchor": [],
   traffic: ["settings", "log", "metrics"],
@@ -50,8 +52,14 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   institution: ["settings", "log", "metrics", "domain", "database"],
   support: ["settings", "log", "metrics", "domain", "database"],
   "source-lookup": [],
+  // DIKTAT-GOVOR-SRV: speech to text in our own network; fetch is injected by http.
+  dictation: ["contracts"],
   // A1-AUTOTIPKAC-ZASTAVICA (C14): pure rule and setting file; only http calls it.
   "review-flags": [],
+  // Tests read works with the real text-analysis tools; the code takes the tools as a parameter.
+  "teacher-questions": ["text-analysis"],
+  // RAZ-2-RECENICE-SRV: sentences and a Croatian stemmer, pure; no caller until RAZ-4 (http).
+  "text-analysis": [],
   "public-verification": ["domain", "database"],
   assistant: ["domain", "database"],
   worker: ["log", "database", "evidence", "external/storage"],
@@ -68,6 +76,7 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
       "institution",
       "support",
       "source-lookup",
+      "dictation",
       "review-flags",
       "public-verification",
       "database",
@@ -77,6 +86,7 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
     "external/assistant-tools",
     "external/isvu",
     "external/cloud-drive",
+    "external/lti13",
     // EVID-ZIG-PREDAJE: the composition of the submission receipt stamper; fetch is injected by http.
     // EVID-DNEVNI-ZIG: the worker composition passes the TSA stamper to the daily checkpoint job.
     "external/tsa",
@@ -145,6 +155,11 @@ export const LOCALE_IMPORT_ALLOWED: Readonly<
     specifier: "../../../locales/index.ts",
     name: "merlinHr",
   }),
+  // IZVOZ-ODT-SRV: the ODT of a work prints the same words as its DOCX.
+  "server/http/work-export/odt.ts": Object.freeze({
+    specifier: "../../../locales/index.ts",
+    name: "merlinHr",
+  }),
   // SRV-V13-RUTA-IZVOZ: the words the .pptx of a slides work prints.
   "server/http/work-export-slides/index.ts": Object.freeze({
     specifier: "../../../locales/index.ts",
@@ -183,6 +198,11 @@ export const LOCALE_IMPORT_ALLOWED: Readonly<
   // STU-KALENDAR-VEZA: the words of the student's calendar feed.
   "server/http/calendar-feed.ts": Object.freeze({
     specifier: "../../locales/index.ts",
+    name: "messagesHr",
+  }),
+  // POST-SRV-MOJI-PODACI: the labels of the readable page in the package of the caller's own data.
+  "server/http/my-data-export/package.ts": Object.freeze({
+    specifier: "../../../locales/index.ts",
     name: "messagesHr",
   }),
   // The teacher's fast path also renders citations in excerpts of the saved work.

@@ -65,6 +65,15 @@ export const teacherWorkRubricGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+const UUID = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
+const ExpectedSubmissionId = Type.Optional(
+  Type.String({
+    pattern: UUID,
+    description:
+      "ARH-C1: the live submission the teacher was shown. When the work has another one, or none, the answer is 409 conflict and nothing is written. Without the field nothing is compared.",
+  }),
+);
+
 export const teacherWorkRubricMarkPut = defineRoute({
   id: "teacher.work-rubric-mark.put",
   method: "PUT",
@@ -93,6 +102,44 @@ export const teacherWorkRubricMarkPut = defineRoute({
     error(404, "not_found"),
     error(415, "unsupported_media_type"),
     error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const teacherWorkRubricMarkForSubmissionPut = defineRoute({
+  id: "teacher.work-rubric-mark-for-submission.put",
+  method: "PUT",
+  path: "/api/v1/teacher/works/{documentId}/rubric/{criterionId}/submission",
+  inventory: "app/api/teacher/works/[documentId]/rubric/[criterionId]/submission/route.ts",
+  access: "course_teacher",
+  summary:
+    "ARH-C1: teacher.work-rubric-mark.put for the submission the teacher was shown: {level, note, expectedSubmissionId}, at most 8 KiB, sent as application/json. The mark is saved only while expectedSubmissionId is the live submission of the work; another one, or none, is 409 conflict and nothing is written. level, note, the answer and every other refusal are those of teacher.work-rubric-mark.put; whoever is not the teacher of the work reads the same 404 whatever the id. The author comes from the session, never from the body.",
+  request: {
+    params: closed({ documentId: WorkId, criterionId: Type.String({ minLength: 1 }) }),
+    contentType: "application/json",
+    maxBodyBytes: 8 * 1024,
+    body: closed({
+      level: Level,
+      note: Note,
+      expectedSubmissionId: Type.String({ pattern: UUID }),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the saved mark",
+      body: WorkRubricMark,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(409, "conflict"),
     error(422, "invalid_input"),
     error(503, "unavailable"),
   ],
@@ -217,7 +264,6 @@ export const teacherExerciseRubricDefinitionGet = defineRoute({
 // teacher, a co-mentor by work grant, an administrator, a student, an unknown work) is the same
 // 403, so a work's existence is not revealed (C-23).
 
-const UUID = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
 const PublicationId = Type.String({ pattern: UUID });
 
 export const AssessmentPublicationInput = closed(ExerciseRubricFields);
@@ -403,6 +449,7 @@ export const WorkGradeInput = closed({
         "OCJ-BODOVI-SRV: the points next to the grade, or null for none. Without the field the points of the latest entry stay. The first points need no reason; a change or removal of points needs one, as a change of the grade.",
     }),
   ),
+  expectedSubmissionId: ExpectedSubmissionId,
 });
 export type WorkGradeInput = Static<typeof WorkGradeInput>;
 
@@ -522,9 +569,72 @@ export const studentWorkGradeGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+// SRV-OCJENE-KOLEGIJ-POPIS (Ductus#2077): the working grades already written in one course, for the
+// teacher's ISVU screen and its download, without one call per work. Only a list of what
+// teacher.work-grade.put stored: the latest entry of each work, never a grade the server works out,
+// and no sum, average, distribution or order by grade. A row is a grade next to a name, so an
+// assignment graded anonymously is left out until its names are revealed, and is named in
+// anonymousAssignmentIds so that a client never shows an incomplete list as a complete one.
+const CourseUuid = Type.String({ pattern: UUID });
+const StudentName = Type.String({ minLength: 1, maxLength: 255 });
+export const CourseWorkGrade = Type.Union(
+  (
+    [
+      { givenName: StudentName, familyName: StudentName },
+      { givenName: Type.Null(), familyName: Type.Null() },
+    ] as const
+  ).map((names) =>
+    closed({
+      assignmentId: CourseUuid,
+      /** The current title; null for a seminar group teacher, who may not read the assignment. */
+      assignmentTitle: Type.Union([Type.String({ minLength: 1 }), Type.Null()]),
+      documentId: WorkId,
+      studentId: CourseUuid,
+      ...names,
+      groupName: Type.Union([Type.String({ minLength: 1 }), Type.Null()]),
+      /** The latest entry, published or not, as current of teacher.work-grade.get. */
+      grade: GradeValue,
+      points: Type.Union([WorkPoints, Type.Null()]),
+      /** Whether that latest entry is the one the student sees. */
+      published: Type.Boolean(),
+      recordedAt: ExercisePublishedAt,
+    }),
+  ),
+);
+export type CourseWorkGrade = Static<typeof CourseWorkGrade>;
+
+export const CourseWorkGrades = closed({
+  official: NotOfficial,
+  grades: Type.Array(CourseWorkGrade),
+  /** The assignments left out because their names are hidden (teacher.anonymous-grading.get). */
+  anonymousAssignmentIds: Type.Array(CourseUuid),
+});
+export type CourseWorkGrades = Static<typeof CourseWorkGrades>;
+
+export const teacherCourseWorkGradesGet = defineRoute({
+  id: "teacher.course-work-grades.get",
+  method: "GET",
+  path: "/api/v1/teacher/courses/{courseId}/work-grades",
+  inventory: "app/api/teacher/courses/[courseId]/work-grades/route.ts",
+  access: "course_teacher",
+  summary:
+    "The working grades already written in one course, for its teacher: {official: false, grades, anonymousAssignmentIds}. Not the official grades, which are entered in ISVU, and nothing is sent there by this read. One row per graded work, {assignmentId, assignmentTitle, documentId, studentId, givenName, familyName, groupName, grade, points, published, recordedAt}, with the latest entry of teacher.work-grade.get; a work without a grade has no row. published false is a grade the student does not see. Ordered by the family name, the given name (Croatian collation), the student and the assignment, never by grade; no sum, average or distribution. A course teacher reads the course and a seminar group teacher the own groups, with assignmentTitle null; a work the teacher may not open and a student who left the course have no row. An assignment graded anonymously has no row until its names are revealed and is listed in anonymousAssignmentIds. The teacher of another course, a student, an administrator, another institution, an unknown and a malformed course id all read the same 404. No query parameter is read.",
+  request: { params: closed({ courseId: Type.String({ minLength: 1 }) }) },
+  responses: [
+    {
+      status: 200,
+      description: "the working grades of the course, possibly none",
+      body: CourseWorkGrades,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
 export const workRubricRoutes = [
   teacherWorkRubricGet,
   teacherWorkRubricMarkPut,
+  teacherWorkRubricMarkForSubmissionPut,
   teacherExerciseRubricPublicationPut,
   studentExerciseRubricPublicationGet,
   teacherExerciseRubricDefinitionGet,
@@ -534,4 +644,5 @@ export const workRubricRoutes = [
   teacherWorkGradeGet,
   teacherWorkGradePut,
   studentWorkGradeGet,
+  teacherCourseWorkGradesGet,
 ] as const;

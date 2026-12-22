@@ -103,7 +103,22 @@ it("returns stored rows and the default that applies without them", async () => 
         bound: null,
       })),
       { key: "notifications.reminder_offsets", value: "1_3", source: "default", bound: null },
+      { key: "notifications.quiet.enabled", value: false, source: "default", bound: null },
+      { key: "notifications.quiet.start_minute", value: 1320, source: "default", bound: null },
+      { key: "notifications.quiet.end_minute", value: 420, source: "default", bound: null },
+      { key: "notifications.quiet.weekend", value: false, source: "default", bound: null },
+      { key: "notifications.digest", value: "off", source: "default", bound: null },
+      { key: "notifications.digest_hour", value: 8, source: "default", bound: null },
       { key: "display.reduced_motion", value: false, source: "default", bound: null },
+      { key: "display.theme", value: "system", source: "default", bound: null },
+      { key: "display.text_size", value: "100", source: "default", bound: null },
+      { key: "display.contrast", value: "standard", source: "default", bound: null },
+      { key: "display.spacing", value: "standard", source: "default", bound: null },
+      { key: "display.density", value: "standard", source: "default", bound: null },
+      { key: "a11y.underline_links", value: false, source: "default", bound: null },
+      { key: "a11y.focus_strong", value: false, source: "default", bound: null },
+      { key: "a11y.announce", value: "important", source: "default", bound: null },
+      { key: "a11y.font", value: "standard", source: "default", bound: null },
       { key: "view.start_page", value: "pocetna", source: "default", bound: null },
       { key: "view.page_size", value: 25, source: "default", bound: null },
       { key: "view.works_sort", value: "rok", source: "default", bound: null },
@@ -118,6 +133,31 @@ it("returns stored rows and the default that applies without them", async () => 
       { key: "locale.week_start", value: "monday", source: "default", bound: null },
       { key: "privacy.show_presence", value: true, source: "default", bound: null },
       { key: "privacy.photo_visibility", value: "institution", source: "default", bound: null },
+      { key: "editor.spellcheck", value: true, source: "default", bound: null },
+      { key: "editor.line_width", value: "uobicajeno", source: "default", bound: null },
+      { key: "editor.focus_default", value: false, source: "default", bound: null },
+      { key: "editor.word_count", value: true, source: "default", bound: null },
+      { key: "editor.reading_rate", value: "1", source: "default", bound: null },
+      { key: "sound.enabled", value: false, source: "default", bound: null },
+      { key: "sound.volume", value: 60, source: "default", bound: null },
+      { key: "sound.set", value: "meko", source: "default", bound: null },
+      { key: "sound.respect_quiet", value: true, source: "default", bound: null },
+      { key: "sound.event.message", value: true, source: "default", bound: null },
+      { key: "sound.event.notification", value: true, source: "default", bound: null },
+      { key: "sound.event.mention", value: true, source: "default", bound: null },
+      { key: "sound.event.submit_success", value: true, source: "default", bound: null },
+      { key: "sound.event.error", value: true, source: "default", bound: null },
+      { key: "sound.event.deadline_reminder", value: true, source: "default", bound: null },
+      { key: "sound.event.operator_alarm", value: true, source: "default", bound: null },
+      { key: "messages.allow_from", value: "institution", source: "default", bound: null },
+      { key: "messages.read_receipts", value: false, source: "default", bound: null },
+      { key: "messages.notify", value: "svaka", source: "default", bound: null },
+      { key: "messages.enter_sends", value: true, source: "default", bound: null },
+      { key: "teacher.default_deadline_days", value: 7, source: "default", bound: null },
+      { key: "teacher.default_deadline_hour", value: 23, source: "default", bound: null },
+      { key: "teacher.default_late", value: "ne_prima", source: "default", bound: null },
+      { key: "teacher.review_start", value: "prvi_neprocitani", source: "default", bound: null },
+      { key: "teacher.submission_notify", value: "svaka", source: "default", bound: null },
     ],
   });
   expect(query).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("settings.read_values"), [
@@ -141,6 +181,42 @@ it("returns only editor defaults when an institution has no saved editor setting
       { key: "lekta.profile", value: "fpzg-opci-akademski-rad", source: "default", bound: null },
     ],
   });
+});
+
+// ARH-S5: the administrator's institution level inherits the idle limit from network_security.
+it.each([
+  ["a stored value and bound", 60, { max: 90 }, 60, "network_security"],
+  ["a bound without a value", null, { max: 90 }, 30, "default"],
+  ["a stored value that no longer fits", 5, null, 30, "default"],
+])("shows an administrator what the institution inherits: %s", async (_name, ...row) => {
+  const [value, bound, inheritedValue, source] = row;
+  query.mockResolvedValueOnce({
+    rows: [
+      {
+        editorOnly: false,
+        key: "network.session_idle_minutes",
+        value: 45,
+        bound: null,
+        updated_at: new Date(DATE),
+      },
+    ],
+  });
+  query.mockResolvedValueOnce({
+    rows: [{ key: "network.session_idle_minutes", value, bound, updated_at: new Date(DATE) }],
+  });
+  const response = await get(`${VALUES}?level=institution`);
+  expect(response.status).toBe(200);
+  const body = (await response.json()) as { values: unknown; inherited: { key: string }[] };
+  expect(body.values).toEqual([
+    { key: "network.session_idle_minutes", value: 45, bound: null, updatedAt: DATE },
+  ]);
+  expect(body.inherited.filter(({ key }) => key.startsWith("network."))).toEqual([
+    { key: "network.session_idle_minutes", value: inheritedValue, source, bound },
+  ]);
+  expect(query).toHaveBeenLastCalledWith(expect.stringContaining("settings.read_values"), [
+    "network_security",
+    null,
+  ]);
 });
 
 it.each([

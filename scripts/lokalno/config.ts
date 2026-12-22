@@ -98,6 +98,12 @@ export type LocalSecrets = {
   readonly appPassword: string;
   readonly authPassword: string;
   readonly provisioningToken: string;
+  /**
+   * DUCTURA_TOTP_KEY of the local server (LOK-SRV-TOTP-KLJUC): 32 random bytes
+   * in canonical base64, made here and never a real secret, so an
+   * administrator can enrol and confirm a TOTP factor on the local stack.
+   */
+  readonly totpKey: string;
 };
 
 const SECRETS_FILE = "lokalno-tajne.json";
@@ -128,6 +134,13 @@ export function accountsFileFor(
 
 const SECRET_RE = /^[A-Za-z0-9_-]{32,128}$/u;
 const newSecret = (): string => randomBytes(32).toString("base64url");
+const newTotpKey = (): string => randomBytes(32).toString("base64");
+/** 32 bytes in canonical base64, the form server/session/totp.ts parseTotpKey accepts. */
+const isTotpKey = (text: unknown): text is string =>
+  typeof text === "string" &&
+  /^[A-Za-z0-9+/]{43}=$/u.test(text) &&
+  Buffer.from(text, "base64").length === 32 &&
+  Buffer.from(text, "base64").toString("base64") === text;
 
 function writePrivate(file: string, text: string): void {
   writeFileSync(file, text, { mode: 0o600 });
@@ -137,8 +150,10 @@ function writePrivate(file: string, text: string): void {
 
 /**
  * The secrets of `dir` (.local/), made once and kept: the passwords of the two
- * local logins and DUCTURA_PROVISIONING_TOKEN (at least 32 characters,
- * contract §2). A damaged file stops the start; it is never replaced quietly.
+ * local logins, DUCTURA_PROVISIONING_TOKEN (at least 32 characters,
+ * contract §2) and DUCTURA_TOTP_KEY. A damaged file stops the start; it is
+ * never replaced quietly. A file from before the TOTP key keeps its values
+ * and gains a new key.
  */
 export function ensureSecrets(dir: string): LocalSecrets {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -155,16 +170,21 @@ export function ensureSecrets(dir: string): LocalSecrets {
     const fields = ["appPassword", "authPassword", "provisioningToken"] as const;
     if (!fields.every((name) => typeof value[name] === "string" && SECRET_RE.test(value[name])))
       throw new Error(`${SECRETS_FILE} is damaged; delete it to make new secrets`);
+    if (value.totpKey !== undefined && !isTotpKey(value.totpKey))
+      throw new Error(`${SECRETS_FILE} is damaged; delete it to make new secrets`);
     secrets = {
       appPassword: value.appPassword as string,
       authPassword: value.authPassword as string,
       provisioningToken: value.provisioningToken as string,
+      totpKey: isTotpKey(value.totpKey) ? value.totpKey : newTotpKey(),
     };
+    if (value.totpKey === undefined) writePrivate(file, `${JSON.stringify(secrets, null, 2)}\n`);
   } else {
     secrets = {
       appPassword: newSecret(),
       authPassword: newSecret(),
       provisioningToken: newSecret(),
+      totpKey: newTotpKey(),
     };
     writePrivate(file, `${JSON.stringify(secrets, null, 2)}\n`);
   }
@@ -245,8 +265,8 @@ export type LocalEvidence = EvidenceSetup & {
 };
 
 /**
- * The server's own variables: the fake provider, both logins and the
- * provisioning token; with `evidence` also EVIDENCE_STORAGE_DOMAINS, the S3
+ * The server's own variables: the fake provider, both logins, the
+ * provisioning token and the local TOTP key; with `evidence` also EVIDENCE_STORAGE_DOMAINS, the S3
  * credentials and DUCTUS_DEV_SIGNING_KEY_FILE, so that a commit reaches the
  * storage and the signer instead of answering 503.
  */
@@ -269,6 +289,7 @@ export function serverEnv(
     OIDC_CLIENT_SECRET: LOCAL_OIDC_CLIENT.secret,
     OIDC_REDIRECT_URI: callback(options.origin),
     DUCTURA_PROVISIONING_TOKEN: secrets.provisioningToken,
+    DUCTURA_TOTP_KEY: secrets.totpKey,
     ...(evidence === undefined
       ? {}
       : serverEvidenceEnv(evidence, evidence.s3Port, evidence.credentials)),

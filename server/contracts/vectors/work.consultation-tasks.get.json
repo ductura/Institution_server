@@ -24,7 +24,7 @@
               "id": "00000000-0000-4000-8000-00000000a7c1",
               "recordId": "00000000-0000-4000-8000-00000000a7b1",
               "position": 1,
-              "text": "Dopuniti poglavlje o metodi izmišljenim primjerom.",
+              "text": "Dopuniti poglavlje o metodi primjerom.",
               "done": false,
               "markedAt": null,
               "createdAt": "2026-11-23T12:00:00.000Z",
@@ -135,6 +135,32 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "00000000-0000-4000-8000-000000002a3e"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "doc-izmisljeni-mentorstvo"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-mentor-1-student-000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f307a",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

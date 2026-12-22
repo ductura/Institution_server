@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 import type { Operations } from "../../contracts/index.ts";
 import { REVISION_ZERO_V3_JCS } from "../../../server/domain/index.ts";
+import type { FakeAddendumVersion } from "./legal-addendum-routes.ts";
 import { createReceiptSigner, type ReceiptSigner, type SignedReceipt } from "./receipt-signer.ts";
 
 // The in-memory state of the dev fake server and its invented starting data.
@@ -48,6 +49,8 @@ export type Course = {
   readonly name: string;
   readonly academicYear: string;
   readonly aiPolicy: AiPolicy;
+  /** AI-RAZINE-KOLEGIJ-SRV: the level chosen at creation; absent reads as aiPolicy. */
+  readonly aiLevelKey?: string;
   readonly holderId: string;
   readonly createdBy: string;
   studentIds: string[];
@@ -224,7 +227,7 @@ export type Attachment = {
   readonly id: string;
   readonly documentId: string;
   readonly sha256: string;
-  readonly mediaType: "image/png" | "image/jpeg";
+  readonly mediaType: "image/png" | "image/jpeg" | "image/svg+xml";
   readonly bytes: Buffer;
 };
 
@@ -429,6 +432,8 @@ export type State = {
   accounts: Account[];
   /** Session token -> account id. */
   sessions: Map<string, string>;
+  /** SRV-STU-PLAN: each student's plan of steps per assignment, by "accountId:assignmentId". */
+  taskPlans: Map<string, Operations["student.assignment-plan.get"]["success"]["body"]>;
   courses: Course[];
   assignments: Assignment[];
   works: Work[];
@@ -444,6 +449,8 @@ export type State = {
   })[];
   /** SRV-1306: the institution's legal holds, oldest first. */
   legalHolds: Operations["institution.legal-holds.get"]["success"]["body"]["holds"];
+  /** ARH-D3: the institution's legal addendum, every version with its text, oldest first. */
+  legalAddenda: FakeAddendumVersion[];
   /** SRV-1308: the clerks of the registry office (account ids); the fake's clerk is the account without a role. */
   registryClerks: string[];
   /** SRV-1308: the student data exports; the link token is kept only as its SHA-256 (hex). */
@@ -452,6 +459,15 @@ export type State = {
     requestedBy: string;
     tokenHash: string | null;
   })[];
+  /** POST-SRV-MOJI-PODACI: the downloads of one's own data; the link token is kept only as its SHA-256 (hex). */
+  myDataExports: {
+    exportId: string;
+    userId: string;
+    state: "ready" | "downloaded" | "expired";
+    requestedAt: string;
+    expiresAt: string;
+    tokenHash: string | null;
+  }[];
   /** SRV-1903: each withdrawn submission with its withdrawal receipt, oldest first. */
   submissionWithdrawals: {
     assignmentId: string;
@@ -467,6 +483,11 @@ export type State = {
   workSources: WorkSource[];
   /** SRV-PRAVILA-FAKULTETA: the student's choice of rules by "assignmentId:studentId"; none is unit. */
   workRules: Map<string, Operations["student.work-rules.get"]["success"]["body"]>;
+  /** RAD-PROFIL: the data and profile of a work by "assignmentId:studentId", without the rules. */
+  workProfiles: Map<
+    string,
+    Omit<Operations["student.work-profile.get"]["success"]["body"], "rules">
+  >;
   /** POST-SRV-PREDLOSCI-KOMENTARA: the teachers' feedback snippets, with their owner's account id. */
   feedbackSnippets: FakeFeedbackSnippet[];
   /** How many snippets were ever added: the next id, never reused after a removal. */
@@ -475,6 +496,8 @@ export type State = {
   lektaFacultyRequests: { facultyName: string; studyName: string | null; day: string }[];
   /** How many requests an account sent on a UTC day, by "accountId:day". */
   lektaFacultyRequestQuota: Map<string, number>;
+  /** LM-POPRAVI-SRV: Lekta's repair in the editor of the one faculty; null while never switched. */
+  lektaEditorRepair: { enabled: boolean; changedAt: string } | null;
   sourceNotes: Map<string, Operations["work.source-notes.post"]["success"]["body"][]>;
   sourceAnnotations: Map<string, Operations["work.source-annotations.post"]["success"]["body"][]>;
   sourceProofs: SourceProof[];
@@ -515,7 +538,7 @@ export type State = {
     dueOn: string | null;
     marks: { done: boolean; at: string }[];
   }[];
-  /** SRV-ED-1: how often each own comment-bank entry was used, by entry id; none is unused. */
+  /** SRV-ED-1: how often each comment-bank entry was used, by account and entry id; none is unused. */
   commentBankUses: Map<string, { useCount: number; lastUsedAt: string }>;
   /** SRV-ED-1 (NAST-4): the revision plans, oldest first; plans, items and steps are only added. */
   revisionPlans: FakeRevisionPlan[];
@@ -611,6 +634,15 @@ export type State = {
  * A valid instant as ISO UTC with milliseconds, or null for an impossible
  * date (2027-02-30 passes the contract pattern and Date.parse rolls it over).
  */
+/**
+ * AI-RAZINE-KOLEGIJ-SRV: the level a new course reads as, or null when the key is not usable.
+ * The dev server stores no AI level of its own, so only the template applies: a template key
+ * is usable with the policy of the same name (docs/contracts/ai-levels-v1.md §7).
+ */
+export function courseLevelOf(aiPolicy: AiPolicy, aiLevelKey: string | undefined): string | null {
+  return aiLevelKey === undefined || aiLevelKey === aiPolicy ? aiPolicy : null;
+}
+
 export function parseInstant(text: string): string | null {
   const time = Date.parse(text);
   const date = /^(\d{4})-(\d{2})-(\d{2})T/u.exec(text);
@@ -754,10 +786,11 @@ export function createState(
       account("bez-uloge", IDS.noRole, "Iva", "Neimenić", []),
     ],
     sessions: new Map(),
+    taskPlans: new Map(),
     courses: [
       {
         id: IDS.course,
-        name: "Izmišljeni seminar iz ekologije grada",
+        name: "Seminar iz ekologije grada",
         academicYear: "2026/2027",
         aiPolicy: "partially_allowed",
         holderId: IDS.teacher,
@@ -775,7 +808,7 @@ export function createState(
       },
       {
         id: IDS.emptyCourse,
-        name: "Izmišljeni praktikum iz urbane sociologije",
+        name: "Praktikum iz urbane sociologije",
         academicYear: "2026/2027",
         aiPolicy: "encouraged",
         holderId: IDS.teacher,
@@ -796,7 +829,7 @@ export function createState(
           instructions:
             "Opiši kako kućno kompostiranje u gradskom kućanstvu smanjuje količinu otpada. " +
             "Osloni se na najmanje tri izvora i citiraj ih prema uputama fakulteta.\n\n" +
-            "Kolegij, zadatak i tekst su izmišljeni i služe samo za lokalni demo.",
+            "Kolegij, zadatak i tekst služe samo kao primjer za lokalni demo.",
           workType: "seminar_paper",
           opensAt: "2026-10-01T06:00:00.000Z",
           dueAt: "2027-01-31T22:59:00.000Z",
@@ -838,16 +871,20 @@ export function createState(
     deadlineExtensions: [],
     lateExceptions: [],
     legalHolds: [],
+    legalAddenda: [],
     registryClerks: [IDS.noRole],
     studentDataExports: [],
+    myDataExports: [],
     submissionWithdrawals: [],
     withdrawalSettings: new Map(),
     workSources: [],
     workRules: new Map(),
+    workProfiles: new Map(),
     feedbackSnippets: [],
     feedbackSnippetsAdded: 0,
     lektaFacultyRequests: [],
     lektaFacultyRequestQuota: new Map(),
+    lektaEditorRepair: null,
     sourceNotes: new Map(),
     sourceAnnotations: new Map(),
     sourceProofs: [],
@@ -868,7 +905,7 @@ export function createState(
         mentorId: IDS.teacher,
         studentId: IDS.student,
         assignmentId: IDS.thesis,
-        title: "Završni rad: zelene površine u izmišljenom gradu",
+        title: "Završni rad: zelene površine u gradu",
         dueAt: "2027-05-01T12:00:00.000Z",
         workType: "bachelor_thesis",
         documentId: null,
@@ -990,21 +1027,15 @@ function seedProblemReports(): FakeProblemReport[] {
     report(
       "PR-0A1B2C3D4E",
       "technical",
-      "Izmišljeni opis: stranica se sporo otvara.",
+      "Stranica se sporo otvara.",
       "2026-11-20T08:00:00.000Z",
       null,
     ),
-    report(
-      "PR-3B4C5D6E7F",
-      "account",
-      "Izmišljeni opis: ne vidim svoj kolegij.",
-      "2026-11-21T08:00:00.000Z",
-      null,
-    ),
+    report("PR-3B4C5D6E7F", "account", "Ne vidim svoj kolegij.", "2026-11-21T08:00:00.000Z", null),
     report(
       "PR-2A3B4C5D6E",
       "course",
-      "Izmišljeni opis: ne vidim rok zadatka.",
+      "Ne vidim rok zadatka.",
       "2026-11-22T08:00:00.000Z",
       IDS.course,
     ),
@@ -1028,7 +1059,7 @@ function seedAdminActions(): State["adminActions"] {
       action: "role_confirmed",
       subjectRole: "teacher",
       outcome: "completed",
-      actorName: "Iva Izmišljena",
+      actorName: "Iva Primjerić",
     },
     {
       at: "2026-10-05T10:00:00.000Z",
@@ -1036,7 +1067,7 @@ function seedAdminActions(): State["adminActions"] {
       action: "rule_published",
       subjectRole: null,
       outcome: "completed",
-      actorName: "Iva Izmišljena",
+      actorName: "Iva Primjerić",
     },
   ];
 }
@@ -1050,10 +1081,13 @@ export function accountByKey(state: State, key: AccountKey): Account {
 /** Teachers of a course: its holder and the teachers of its groups. */
 export function courseTeachers(course: Course): string[] {
   const groupTeachers = course.groups.flatMap((g) => g.teacherIds);
+  // Once each: a holder or a teacher of the course may also teach one of its groups.
   return [
-    course.holderId,
-    ...(course.teacherIds ?? []),
-    ...groupTeachers.filter((id) => course.teachingAssistants?.get(id) !== false),
+    ...new Set([
+      course.holderId,
+      ...(course.teacherIds ?? []),
+      ...groupTeachers.filter((id) => course.teachingAssistants?.get(id) !== false),
+    ]),
   ];
 }
 

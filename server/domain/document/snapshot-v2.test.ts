@@ -107,7 +107,8 @@ describe("verifyVersionedDocumentSnapshot", () => {
 
   it.each([
     ["v2 without sources", { schemaVersion: 2, nodes: v1("a").nodes }],
-    ["schemaVersion 5", { ...v2("a"), schemaVersion: 5 }],
+    // 6 is the first version that does not exist (5 is document v5, ED-OGL-POPISI-SRV).
+    ["schemaVersion 6", { ...v2("a"), schemaVersion: 6 }],
     ['schemaVersion "2"', { ...v2("a"), schemaVersion: "2" }],
   ])("refuses %s as invalid", async (_, doc) => {
     expect(await verifyVersionedDocumentSnapshot(encode(doc))).toEqual({

@@ -4,8 +4,11 @@
 // course, student in it), never from a role alone (C-23).
 import { randomBytes, randomUUID } from "node:crypto";
 
+import { NOTICE_TEMPLATE_VERSION } from "../../../server/institution/index.ts";
+
 import type { Handlers } from "./server.ts";
 import {
+  courseLevelOf,
   keptPurposeReasons,
   normalizeCode,
   parseInstant,
@@ -65,17 +68,24 @@ function newCode(): string {
 export const INSTITUTION_HANDLERS: Handlers = {
   "institution.courses.post": ({ state, account, body }) => {
     if (account === null || !account.roles.includes("teacher")) return { error: "forbidden" };
+    const level = courseLevelOf(body.aiPolicy, body.aiLevelKey);
+    if (level === null) return { error: "invalid_input" };
     const same = state.courses.find(
       (c) =>
         c.createdBy === account.id && c.name === body.name && c.academicYear === body.academicYear,
     );
-    if (same !== undefined) return { status: 200, body: { id: same.id } };
+    if (same !== undefined) {
+      if (same.aiPolicy !== body.aiPolicy || (same.aiLevelKey ?? same.aiPolicy) !== level)
+        return { error: "conflict" };
+      return { status: 200, body: { id: same.id } };
+    }
     const id = randomUUID();
     state.courses.push({
       id,
       name: body.name,
       academicYear: body.academicYear,
       aiPolicy: body.aiPolicy,
+      ...(body.aiLevelKey === undefined ? {} : { aiLevelKey: body.aiLevelKey }),
       holderId: account.id,
       createdBy: account.id,
       studentIds: [],
@@ -212,7 +222,7 @@ export const INSTITUTION_HANDLERS: Handlers = {
       body: {
         assignmentId: assignment.id,
         versionNo: assignment.version,
-        templateVersion: 1,
+        templateVersion: NOTICE_TEMPLATE_VERSION,
         ...{ title: c.title, instructions: c.instructions, workType: c.workType },
         ...{ opensAt: c.opensAt, dueAt: c.dueAt, aiPolicy: c.aiPolicy },
         aiPurposes: c.aiPolicy === "prohibited" ? [] : c.aiPurposes,

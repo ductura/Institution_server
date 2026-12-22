@@ -9,6 +9,7 @@ import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
+  createAccountOf,
   createCommentsPublishOnWorks,
   createReturnForRevision,
   createReturnsForRevision,
@@ -28,7 +29,11 @@ import {
   type TeachingRecord,
 } from "../index.ts";
 
-import { createCommentsPublishRoute, createReturnsForRevisionRoute } from "./works.ts";
+import {
+  createCommentsPublishRoute,
+  createReturnsForRevisionRoute,
+  createSubmissionIdsRoute,
+} from "./works.ts";
 
 const BODY_TIMEOUT_MS = 5_000;
 
@@ -66,9 +71,19 @@ export function createReturnForRevisionRoutes(
         if (!Value.Check(input, json.value)) return sendProblem(response, 422, "invalid_input");
         const documentId = workIdFromPath(params?.documentId ?? "");
         if (documentId === null) return sendProblem(response, 404, "not_found");
-        const sent = json.value as { comment: string; revisionDueAt?: string };
+        const sent = json.value as {
+          comment: string;
+          revisionDueAt?: string;
+          expectedSubmissionId?: string;
+        };
         try {
-          const result = await port.returnWork(token, documentId, sent.comment, sent.revisionDueAt);
+          const result = await port.returnWork(
+            token,
+            documentId,
+            sent.comment,
+            sent.revisionDueAt,
+            sent.expectedSubmissionId,
+          );
           switch (result.status) {
             case "unauthorized":
               return sendProblem(response, 401, "unauthorized");
@@ -97,6 +112,9 @@ export function createReturnForRevisionRoutes(
             }
           }
         } catch (error) {
+          if (error && typeof error === "object" && "code" in error && error.code === "ZD409") {
+            return sendProblem(response, 409, "conflict");
+          }
           reportServerError("route", error, requestIdOf(response), contract.id);
         }
         return sendProblem(response, 503, "unavailable");
@@ -113,12 +131,21 @@ export function createReturnForRevisionRoutesFor(
   main: { withActor: WithActor },
   recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
 ): Route[] {
+  const returns = createReturnsForRevision(main.withActor);
+  const accountOf = createAccountOf(main.withActor);
   return [
     ...createReturnForRevisionRoutes(createReturnForRevision(main.withActor), recordTeaching),
-    createReturnsForRevisionRoute(createReturnsForRevision(main.withActor), recordTeaching),
-    createCommentsPublishRoute(createCommentsPublishOnWorks(main.withActor)),
+    createSubmissionIdsRoute(returns),
+    createReturnsForRevisionRoute(returns, recordTeaching, accountOf),
+    createCommentsPublishRoute(createCommentsPublishOnWorks(main.withActor), accountOf),
   ];
 }
 
 export { createCommentsPublishRoute, createReturnsForRevisionRoute } from "./works.ts";
-export { bulkRoute, createReplayCache, type BulkAnswer, type ReplayCache } from "./bulk.ts";
+export {
+  bulkRoute,
+  createReplayCache,
+  type AccountOf,
+  type BulkAnswer,
+  type ReplayCache,
+} from "./bulk.ts";

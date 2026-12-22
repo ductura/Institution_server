@@ -206,7 +206,7 @@ describe("POST /api/v1/public/verification/code", () => {
       match: true,
       submittedAt: payload.requestedAt,
       signedAt: payload.signedAt,
-      keyId: "izmisljeni-kljuc",
+      keyId: "06e3fd8fda29bb60",
     });
     expect(response.headers.get("set-cookie")).toBeNull();
     expect(reads).toEqual([{ token: null, values: [CODE] }]);

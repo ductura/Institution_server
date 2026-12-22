@@ -25,7 +25,7 @@
               "anchor": {
                 "nodeId": "11111111-1111-4111-8111-111111111111",
                 "quote": "tri trga",
-                "prefix": "Izmišljeni grad ima ",
+                "prefix": "Grad ima ",
                 "suffix": " i jednu rijeku.",
                 "startHint": 20,
                 "endHint": 28
@@ -42,7 +42,7 @@
               "anchor": {
                 "nodeId": "11111111-1111-4111-8111-111111111111",
                 "quote": "tri trga",
-                "prefix": "Izmišljeni grad ima ",
+                "prefix": "Grad ima ",
                 "suffix": " i jednu rijeku.",
                 "startHint": 20,
                 "endHint": 28
@@ -449,6 +449,35 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "00000000-0000-4000-8000-0000004a100e"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-prijedloga-0000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f30d1",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

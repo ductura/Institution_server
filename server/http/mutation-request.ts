@@ -87,7 +87,8 @@ export const INTERNAL_PATH_PREFIX = "/internal/v1/";
 
 /**
  * The state-changing server-to-server routes of Aplication_server
- * (internal-institutions.ts, Ductus#2028 c.6993786629 §2), by method and
+ * (internal-institutions.ts, Ductus#2028 c.6993786629 §2; and
+ * internal-operator-sign-in.ts, ARH-S7c), by method and
  * exact path, as PROVIDER_ROUTES: no Origin is sent and no cookie is read;
  * the bearer token is the proof, checked by the route. A closed list, not the
  * prefix, so a later route under INTERNAL_PATH_PREFIX gets the origin check
@@ -96,6 +97,7 @@ export const INTERNAL_PATH_PREFIX = "/internal/v1/";
  */
 export const SERVER_TO_SERVER_ROUTES: ReadonlySet<string> = new Set([
   "POST /internal/v1/institutions",
+  "POST /internal/v1/operator-prijava/iskoristi",
 ]);
 
 /**
@@ -124,6 +126,20 @@ export const CSP_REPORT_ROUTES: ReadonlySet<string> = new Set([
   "POST /api/v1/csp-report-uri",
 ]);
 
+/**
+ * LTI13-SRV: the two posts of an LTI 1.3 platform, by method and exact path, as
+ * ADDIN_ROUTES. The platform's page posts the login initiation and its
+ * authorization endpoint posts the id token, cross-site by design (form_post);
+ * neither route reads a session cookie or opens a session (D-09): the signed
+ * id token, the single-use state and the binding cookie are the proof, checked
+ * by the route. A closed list, held to the contracts by
+ * mutation-request-lti.test.ts.
+ */
+export const LTI_PLATFORM_ROUTES: ReadonlySet<string> = new Set([
+  "POST /api/v1/lti/initiation",
+  "POST /api/v1/lti/launch",
+]);
+
 /** Step 7 of the pipeline; null refuses every state-changing request. */
 export function originLayer(
   expectedOrigin: string | null,
@@ -146,6 +162,10 @@ export function originLayer(
     }
     // The browser's CSP reports, each by name (SIG-OTPORNOST-SRV).
     if (CSP_REPORT_ROUTES.has(`${request.method ?? ""} ${routePath(request.url) ?? ""}`)) {
+      return "next";
+    }
+    // An LTI 1.3 platform's two posts, each by name (LTI13-SRV).
+    if (LTI_PLATFORM_ROUTES.has(`${request.method ?? ""} ${routePath(request.url) ?? ""}`)) {
       return "next";
     }
     const check = checkMutationRequest(request, expectedOrigin);

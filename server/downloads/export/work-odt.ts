@@ -1,0 +1,27 @@
+// The ODT of one stored version of a work (IZVOZ-ODT-SRV): the same frozen export snapshot as
+// the DOCX (work-docx.ts), written as OpenDocument Text, so the same version gives the same
+// bytes and the same fingerprint as its DOCX. The caller has already checked access.
+import type { CanonicalDocumentV4 } from "../../domain/index.ts";
+import { renderOdt } from "./odt.ts";
+import { buildExportModel } from "./model.ts";
+import { freezeWorkSnapshot, type WorkDocxInput } from "./work-docx.ts";
+
+export type WorkOdt =
+  | { readonly status: "rendered"; readonly bytes: Uint8Array; readonly snapshotSha256: string }
+  /** The stored text is not a document the export reads; the reason is a closed code. */
+  | { readonly status: "unreadable"; readonly reason: "body_not_json" | "body_invalid" };
+
+export function renderWorkOdt(input: WorkDocxInput): WorkOdt {
+  const frozen = freezeWorkSnapshot(input);
+  if (frozen.status === "unreadable") return frozen;
+  const { snapshot } = frozen;
+  // Do not lose v5 formatting in a writer that currently supports at most v4.
+  if (snapshot.document.schemaVersion === 5)
+    return { status: "unreadable", reason: "body_invalid" };
+  const model = buildExportModel(snapshot.document as CanonicalDocumentV4, input.labels);
+  return {
+    status: "rendered",
+    bytes: renderOdt(model, snapshot.cover, snapshot.pageSetup),
+    snapshotSha256: snapshot.sha256,
+  };
+}

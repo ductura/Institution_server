@@ -23,6 +23,7 @@ describe("server/roles public interface", () => {
       "loginOf",
       "personalWritesOf",
       "scopeOf",
+      "teacherKeysCheck",
     ]);
     expect(area.ROLES_ROUTES).toEqual([]);
     expect(area.ROLES_SCHEMAS).toEqual({});

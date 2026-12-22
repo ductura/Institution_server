@@ -17,7 +17,7 @@ Operaterski postupak za imenovanje prvog administratora ustanove na stagingu i n
    - `request_ref` je običan tekst, 1 do 200 znakova, bez razmaka na rubovima i bez kontrolnih znakova (`institution.is_plain_label`); drukčiji ulaz funkcija odbija s `ZD422`.
    - U `request_ref` ide samo broj (npr. `URBROJ-2026-0123`), **nikad ime, e-pošta ni OIB**.
 2. **Osoba se barem jednom prijavila preko AAI@EduHr** u aplikaciju te ustanove. Prijavom nastaje redak `identity.user_account`; bez njega nema koga imenovati (`ZD422`). Ako se još nije prijavila, zamoli ustanovu da se osoba prijavi, pa tek onda nastavi.
-3. Ustanova postoji na ciljnom okruženju (provisioning, `identity.provision_institution`) i migracije su primijenjene prema [OPERATIONS.md](OPERATIONS.md) §4.
+3. Ustanova postoji na ciljnom okruženju (osniva je operater platforme preko `POST /api/v1/ops/institutions` ili interne rute; obje idu kroz `identity.create_institution`) i migracije su primijenjene prema [OPERATIONS.md](OPERATIONS.md) §4.
 4. Prije produkcije postoji svježa kopija baze ([pogon/backup.md](pogon/backup.md), `pnpm backup:create`).
 
 ## 2. Priprema ljuske
@@ -141,7 +141,7 @@ Operater zapisuje (u zapis izdanja ili Owner queue, **bez** imena, e-pošte, OIB
 
 ## 6. Povratak
 
-Imenovanje nema „poništi” u aplikaciji. Ako je imenovana pogrešna osoba, opoziv je isto operaterski, na novi pisani zahtjev, funkcijom `institution.revoke_institution_admin(user_id, request_ref)` (smije opozvati i zadnjeg administratora; ustanova tada ostaje bez administratora do novog zahtjeva). Redak traga ostaje (append-only). Migracije se ne vraćaju ([OPERATIONS.md](OPERATIONS.md) §5).
+Imenovanje nema „poništi” u aplikaciji. Ako je imenovana pogrešna osoba, opoziv je isto operaterski, na novi pisani zahtjev, funkcijom `institution.revoke_institution_admin(user_id, request_ref)` (smije opozvati i zadnjeg administratora; ustanova tada ostaje bez administratora do novog zahtjeva). Opoziv može napraviti i administrator ustanove, odlaskom osobe (`POST /api/v1/institution/admin/people/{userId}/offboarding`, PRISTUP-ODLAZAK-SRV), ali ne za sebe, i tada ga `audit.institution_admin_event` bilježi kao `revoked` s tim administratorom. Redak traga ostaje (append-only). Migracije se ne vraćaju ([OPERATIONS.md](OPERATIONS.md) §5).
 
 ## Otvoreno
 

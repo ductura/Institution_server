@@ -302,20 +302,32 @@ ALTER TABLE evidence.event_dispute DISABLE TRIGGER event_dispute_no_truncate;
 ALTER TABLE evidence.event_explanation DISABLE TRIGGER event_explanation_no_truncate;
 -- The kind of origin of a change (SRV-0910) references the assignment and is append-only.
 ALTER TABLE evidence.origin_change DISABLE TRIGGER origin_change_no_truncate;
+-- The trash of a draft and the deletion requests of a work and their trail (D-299) reference the document and are append-only.
+ALTER TABLE evidence.draft_trash DISABLE TRIGGER draft_trash_no_truncate;
+ALTER TABLE evidence.work_deletion_request DISABLE TRIGGER work_deletion_request_no_truncate;
+ALTER TABLE evidence.work_deletion_event DISABLE TRIGGER work_deletion_event_no_truncate;
 -- The findings of the match with the assistant (SRV-1230) reference the assignment and are append-only.
 ALTER TABLE evidence.assistant_match_finding DISABLE TRIGGER assistant_match_finding_no_truncate;
 ALTER TABLE evidence.assistant_match_attachment DISABLE TRIGGER assistant_match_attachment_no_truncate;
 ALTER TABLE evidence.assistant_match_explanation DISABLE TRIGGER assistant_match_explanation_no_truncate;
+-- An exclusion from the report and its restoration (IZVJ-UKLONI-IZVOR-SRV) reference the assignment and are append-only.
+ALTER TABLE evidence.report_exclusion DISABLE TRIGGER report_exclusion_no_truncate;
+ALTER TABLE evidence.report_exclusion_restore DISABLE TRIGGER report_exclusion_restore_no_truncate;
 -- A work's attachment (SRV-10B) references the assignment and is append-only.
 ALTER TABLE institution.work_attachment DISABLE TRIGGER work_attachment_no_truncate;
 -- A research attachment and its descriptions (SRV-PRILOZI-ISTR) reference the assignment and are append-only.
 ALTER TABLE institution.research_attachment DISABLE TRIGGER research_attachment_no_truncate;
 ALTER TABLE institution.research_attachment_version DISABLE TRIGGER research_attachment_version_no_truncate;
+-- A drawing and its versions (PRILOG-CRTEZ-VERZIJE-SRV) reference the assignment and are append-only.
+ALTER TABLE institution.work_drawing DISABLE TRIGGER work_drawing_no_truncate;
+ALTER TABLE institution.work_drawing_version DISABLE TRIGGER work_drawing_version_no_truncate;
 -- A deadline extension (SRV-1108) references the assignment and is append-only.
 ALTER TABLE institution.deadline_extension DISABLE TRIGGER deadline_extension_no_truncate;
 -- A late-submission exception (SRV-NF4-IZNIMKA-ZAPIS) and its audit event reference the assignment and are append-only.
 ALTER TABLE institution.late_submission_exception DISABLE TRIGGER late_submission_exception_no_truncate;
 ALTER TABLE audit.late_submission_exception_event DISABLE TRIGGER late_submission_exception_event_no_truncate;
+-- A deadline grant of a work team (TIM-ROK-IZNIMKA-SRV) references the assignment and its team and is append-only.
+ALTER TABLE institution.team_deadline_grant DISABLE TRIGGER team_deadline_grant_no_truncate;
 -- NF-N-PRIGOVOR-SRV: the trail of an objection references the assignment and is append-only.
 ALTER TABLE audit.assessment_objection_event DISABLE TRIGGER assessment_objection_event_no_truncate;
 -- The Merlin package (SRV-1110) and the record of its downloads reference the assignment and refuse TRUNCATE.
@@ -354,6 +366,8 @@ ALTER TABLE evidence.submission_acceptance DISABLE TRIGGER evidence_submission_a
 -- The record of an import (SRV-1803) references the assignment; it is append only.
 ALTER TABLE collaboration.import_event DISABLE TRIGGER import_event_no_truncate;
 ALTER TABLE collaboration.import_confirmation DISABLE TRIGGER import_confirmation_no_truncate;
+ALTER TABLE collaboration.studio_import DISABLE TRIGGER studio_import_immutable;
+ALTER TABLE collaboration.studio_import_block DISABLE TRIGGER studio_import_block_immutable;
 -- The versions of a milestone (PROC-KT-SRV) reference the assignment and its milestones; append only.
 ALTER TABLE collaboration.milestone_version DISABLE TRIGGER milestone_version_no_truncate;
 ALTER TABLE collaboration.milestone_version_confirmation DISABLE TRIGGER milestone_version_confirmation_no_truncate;
@@ -386,11 +400,20 @@ ALTER TABLE evidence.revision_restore DISABLE TRIGGER revision_restore_no_trunca
 ALTER TABLE evidence.revision_point DISABLE TRIGGER revision_point_no_truncate;
 -- The ranges of origin of a revision (SRV-KARTA-RASPON) reference the revisions of a work; append only.
 ALTER TABLE evidence.origin_segment DISABLE TRIGGER origin_segment_no_truncate;
+-- The Lekta changes of a revision (PODRIJETLO-LEKTA-SRV) reference the revisions of a work; append only.
+ALTER TABLE evidence.lekta_edit DISABLE TRIGGER lekta_edit_no_truncate;
 -- The resolution of a revision committed over a conflict (F4-EDI-R05-SRV) references the revisions and receipts; append only.
 ALTER TABLE evidence.revision_resolution DISABLE TRIGGER revision_resolution_no_truncate;
 -- The evidence of a team's shared document (NF-S-TIM-DOK-SRV-2) references the work; it is append only.
 ALTER TABLE evidence.team_document DISABLE TRIGGER team_document_no_truncate;
 ALTER TABLE evidence.segment_author DISABLE TRIGGER segment_author_no_truncate;
+-- The submission of a team's shared document (NF-S-TIM-DOK-SRV-3) references the submission; it is append only.
+ALTER TABLE evidence.team_submission DISABLE TRIGGER team_submission_no_truncate;
+ALTER TABLE evidence.team_submission_member DISABLE TRIGGER team_submission_member_no_truncate;
+ALTER TABLE evidence.team_submission_withdrawal DISABLE TRIGGER team_submission_withdrawal_no_truncate;
+ALTER TABLE evidence.team_submission_request DISABLE TRIGGER team_submission_request_no_truncate;
+-- The student's message with a request to submit (ED-OGL-6-SRV) references the request; it is append only.
+ALTER TABLE evidence.submission_request_message DISABLE TRIGGER submission_request_message_no_truncate;
 -- The agreed tasks of a consultation record (SRV-MENTOR-1) reference the assignment through the record; they are append only.
 ALTER TABLE collaboration.consultation_task DISABLE TRIGGER consultation_task_no_truncate;
 ALTER TABLE collaboration.consultation_task_mark DISABLE TRIGGER consultation_task_mark_no_truncate;
@@ -411,6 +434,9 @@ ALTER TABLE institution.peer_review_attempt DISABLE TRIGGER peer_review_attempt_
 ALTER TABLE institution.peer_review_decision DISABLE TRIGGER peer_review_decision_no_truncate;
 ALTER TABLE institution.peer_review_response DISABLE TRIGGER peer_review_response_no_truncate;
 ALTER TABLE institution.peer_review_withdrawal DISABLE TRIGGER peer_review_withdrawal_no_truncate;
+ALTER TABLE institution.peer_review_calibration_sample DISABLE TRIGGER peer_review_calibration_sample_no_truncate;
+ALTER TABLE institution.peer_review_calibration_rating DISABLE TRIGGER peer_review_calibration_rating_no_truncate;
+ALTER TABLE institution.peer_review_usefulness DISABLE TRIGGER peer_review_usefulness_no_truncate;
 -- The code tests of an assignment (SRV-V21-KOD-TESTOVI-DB) reference the assignment; they are append only.
 ALTER TABLE institution.assignment_code_tests DISABLE TRIGGER assignment_code_tests_no_truncate;
 -- The add-in links of a work and what they received (PROC-DODATAK-SRV) reference the assignment.
@@ -425,14 +451,23 @@ ALTER TABLE audit.status_export_event DISABLE TRIGGER status_export_event_no_tru
 -- The teacher's grade export to the trial ISVU source (NF-N-ISVU-OCJ-SRV) may name the assignment; it and its trail are fixed.
 ALTER TABLE institution.isvu_grade_export DISABLE TRIGGER isvu_grade_export_no_truncate;
 ALTER TABLE audit.isvu_grade_export_event DISABLE TRIGGER isvu_grade_export_event_no_truncate;
--- The task details and the revision plans of SRV-ED-1 are reached by the cascade; they are append only.
+-- The LTI 1.3 tool (LTI13-SRV) names the assignment and the accounts; its launches, links and trail are fixed.
+ALTER TABLE institution.lti_launch DISABLE TRIGGER lti_launch_no_truncate;
+ALTER TABLE institution.lti_account_link DISABLE TRIGGER lti_account_link_no_truncate;
+ALTER TABLE audit.lti_score_event DISABLE TRIGGER lti_score_event_no_truncate;
+-- The task details and the revision plans of SRV-ED-1 and the teacher confirmations of SRV-PREDANO-8 are reached by the cascade; they are append only.
 ALTER TABLE collaboration.consultation_task_detail DISABLE TRIGGER consultation_task_detail_no_truncate;
+ALTER TABLE collaboration.consultation_teacher_confirmation DISABLE TRIGGER consultation_teacher_confirmation_no_truncate;
 ALTER TABLE collaboration.revision_plan DISABLE TRIGGER revision_plan_no_truncate;
 ALTER TABLE collaboration.revision_plan_item DISABLE TRIGGER revision_plan_item_no_truncate;
 ALTER TABLE collaboration.revision_plan_step DISABLE TRIGGER revision_plan_step_no_truncate;
 -- The marks and reviews of a plan (SRV-PLAN-DORADE) are reached by the same cascade; they are append only.
 ALTER TABLE collaboration.revision_plan_mark DISABLE TRIGGER revision_plan_mark_no_truncate;
 ALTER TABLE collaboration.revision_plan_review DISABLE TRIGGER revision_plan_review_no_truncate;
+-- The trail of anonymous grading (ANON-OCJENJIVANJE-SRV) references the assignment; it is append only.
+ALTER TABLE collaboration.anonymous_grading_event DISABLE TRIGGER anonymous_grading_event_no_truncate;
+-- The record of rubric changes (RUBRIKA-STATISTIKA-SRV) is reached by the same cascade; it is append only.
+ALTER TABLE institution.assignment_rubric_change DISABLE TRIGGER assignment_rubric_change_no_truncate;
 SELECT is(
   pg_temp.try_rolled_back('TRUNCATE institution.assignment_version, institution.assignment CASCADE'),
   'ZT001: went through',
@@ -445,23 +480,37 @@ ALTER TABLE institution.addin_record ENABLE TRIGGER addin_record_no_truncate;
 ALTER TABLE institution.deadline_request ENABLE TRIGGER deadline_request_no_truncate;
 ALTER TABLE audit.deadline_request_event ENABLE TRIGGER deadline_request_event_no_truncate;
 ALTER TABLE evidence.origin_segment ENABLE TRIGGER origin_segment_no_truncate;
+ALTER TABLE evidence.lekta_edit ENABLE TRIGGER lekta_edit_no_truncate;
 ALTER TABLE evidence.revision_resolution ENABLE TRIGGER revision_resolution_no_truncate;
 ALTER TABLE evidence.team_document ENABLE TRIGGER team_document_no_truncate;
 ALTER TABLE evidence.segment_author ENABLE TRIGGER segment_author_no_truncate;
+ALTER TABLE evidence.team_submission ENABLE TRIGGER team_submission_no_truncate;
+ALTER TABLE evidence.team_submission_member ENABLE TRIGGER team_submission_member_no_truncate;
+ALTER TABLE evidence.team_submission_withdrawal ENABLE TRIGGER team_submission_withdrawal_no_truncate;
+ALTER TABLE evidence.team_submission_request ENABLE TRIGGER team_submission_request_no_truncate;
+ALTER TABLE evidence.submission_request_message ENABLE TRIGGER submission_request_message_no_truncate;
 ALTER TABLE evidence.submission_note ENABLE TRIGGER submission_note_no_truncate;
 ALTER TABLE evidence.submission_reconstruction ENABLE TRIGGER submission_reconstruction_no_truncate;
 ALTER TABLE evidence.event_dispute ENABLE TRIGGER event_dispute_no_truncate;
 ALTER TABLE evidence.event_explanation ENABLE TRIGGER event_explanation_no_truncate;
 ALTER TABLE evidence.origin_change ENABLE TRIGGER origin_change_no_truncate;
+ALTER TABLE evidence.draft_trash ENABLE TRIGGER draft_trash_no_truncate;
+ALTER TABLE evidence.work_deletion_request ENABLE TRIGGER work_deletion_request_no_truncate;
+ALTER TABLE evidence.work_deletion_event ENABLE TRIGGER work_deletion_event_no_truncate;
 ALTER TABLE evidence.assistant_match_finding ENABLE TRIGGER assistant_match_finding_no_truncate;
 ALTER TABLE evidence.assistant_match_attachment ENABLE TRIGGER assistant_match_attachment_no_truncate;
 ALTER TABLE evidence.assistant_match_explanation ENABLE TRIGGER assistant_match_explanation_no_truncate;
+ALTER TABLE evidence.report_exclusion ENABLE TRIGGER report_exclusion_no_truncate;
+ALTER TABLE evidence.report_exclusion_restore ENABLE TRIGGER report_exclusion_restore_no_truncate;
 ALTER TABLE institution.work_attachment ENABLE TRIGGER work_attachment_no_truncate;
 ALTER TABLE institution.research_attachment ENABLE TRIGGER research_attachment_no_truncate;
 ALTER TABLE institution.research_attachment_version ENABLE TRIGGER research_attachment_version_no_truncate;
+ALTER TABLE institution.work_drawing ENABLE TRIGGER work_drawing_no_truncate;
+ALTER TABLE institution.work_drawing_version ENABLE TRIGGER work_drawing_version_no_truncate;
 ALTER TABLE institution.deadline_extension ENABLE TRIGGER deadline_extension_no_truncate;
 ALTER TABLE institution.late_submission_exception ENABLE TRIGGER late_submission_exception_no_truncate;
 ALTER TABLE audit.late_submission_exception_event ENABLE TRIGGER late_submission_exception_event_no_truncate;
+ALTER TABLE institution.team_deadline_grant ENABLE TRIGGER team_deadline_grant_no_truncate;
 ALTER TABLE audit.assessment_objection_event ENABLE TRIGGER assessment_objection_event_no_truncate;
 ALTER TABLE assistant.cost_ledger ENABLE TRIGGER cost_ledger_no_truncate;
 ALTER TABLE assistant.assignment_tool_setting ENABLE TRIGGER assignment_tool_setting_no_truncate;
@@ -475,6 +524,8 @@ ALTER TABLE declaration.external_attachment ENABLE TRIGGER attachment_no_truncat
 ALTER TABLE declaration.conversation_attachment ENABLE TRIGGER conversation_attachment_no_truncate;
 ALTER TABLE collaboration.import_event ENABLE TRIGGER import_event_no_truncate;
 ALTER TABLE collaboration.import_confirmation ENABLE TRIGGER import_confirmation_no_truncate;
+ALTER TABLE collaboration.studio_import ENABLE TRIGGER studio_import_immutable;
+ALTER TABLE collaboration.studio_import_block ENABLE TRIGGER studio_import_block_immutable;
 ALTER TABLE collaboration.milestone_version ENABLE TRIGGER milestone_version_no_truncate;
 ALTER TABLE collaboration.milestone_version_confirmation ENABLE TRIGGER milestone_version_confirmation_no_truncate;
 ALTER TABLE collaboration.milestone_version_share ENABLE TRIGGER milestone_version_share_no_truncate;

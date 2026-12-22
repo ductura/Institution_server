@@ -433,6 +433,7 @@
           "origin": "https://ductura.example.invalid"
         },
         "body": {
+          "expectedSubmissionId": "00000000-0000-4000-8000-000000000a05",
           "comment": "Dopuni uvod.",
           "revisionDueAt": "2026-12-10T12:00:00.000Z"
         }

@@ -27,9 +27,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "requirement": "recommended",
           "doi": "10.1000/izmisljeno-1"
@@ -51,9 +51,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "doi": "10.1000/izmisljeno-1",
           "isbn": null,
@@ -90,9 +90,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "requirement": "required"
         }
@@ -113,9 +113,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "doi": null,
           "isbn": null,
@@ -152,9 +152,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "requirement": "recommended",
           "doi": "10.1000/izmisljeno-1"
@@ -199,9 +199,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "requirement": "recommended",
           "doi": "10.1000/izmisljeno-1"
@@ -246,9 +246,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "requirement": "recommended",
           "doi": "10.1000/izmisljeno-1"
@@ -354,9 +354,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "requirement": "recommended",
           "doi": "10.1000/izmisljeno-1"
@@ -402,9 +402,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "requirement": "recommended",
           "doi": "10.1000/izmisljeno-1"
@@ -478,9 +478,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "requirement": "recommended",
           "doi": "10.1000/izmisljeno-1"
@@ -525,9 +525,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "requirement": "recommended",
           "doi": "10.1000/izmisljeno-1"
@@ -572,9 +572,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "requirement": "recommended",
           "doi": "10.1000/izmisljeno-1"
@@ -607,7 +607,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"record\":{\"id\":\"00000000-0000-4000-8000-00000000c5a1\",\"type\":\"book\",\"authors\":[{\"kind\":\"person\",\"family\":\"Horvat\",\"given\":\"Ivan\"}],\"year\":2020,\"title\":\"Izmišljena knjiga o izvorima\",\"place\":\"Zagreb\",\"publisher\":\"Izmišljeni izdavač\"},\"requirement\":\"recommended\",\"doi\":\"10.1000/izmisljeno-1\"}"
+        "rawBody": "{\"record\":{\"id\":\"00000000-0000-4000-8000-00000000c5a1\",\"type\":\"book\",\"authors\":[{\"kind\":\"person\",\"family\":\"Horvat\",\"given\":\"Ivan\"}],\"year\":2020,\"title\":\"Knjiga o izvorima\",\"place\":\"Zagreb\",\"publisher\":\"Izdavač\"},\"requirement\":\"recommended\",\"doi\":\"10.1000/izmisljeno-1\"}"
       },
       "response": {
         "status": 415,
@@ -636,7 +636,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"record\":{\"id\":\"00000000-0000-4000-8000-00000000c5a1\",\"type\":\"book\",\"authors\":[{\"kind\":\"person\",\"family\":\"Horvat\",\"given\":\"Ivan\"}],\"year\":2020,\"title\":\"Izmišljena knjiga o izvorima\",\"place\":\"Zagreb\",\"publisher\":\"Izmišljeni izdavač\"},\"requirement\":\"recommended\",\"doi\":\"10.1000/izmisljeno-1\""
+        "rawBody": "{\"record\":{\"id\":\"00000000-0000-4000-8000-00000000c5a1\",\"type\":\"book\",\"authors\":[{\"kind\":\"person\",\"family\":\"Horvat\",\"given\":\"Ivan\"}],\"year\":2020,\"title\":\"Knjiga o izvorima\",\"place\":\"Zagreb\",\"publisher\":\"Izdavač\"},\"requirement\":\"recommended\",\"doi\":\"10.1000/izmisljeno-1\""
       },
       "response": {
         "status": 400,
@@ -677,9 +677,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "requirement": "recommended",
           "doi": "10.1000/izmisljeno-1",
@@ -725,9 +725,9 @@
               }
             ],
             "year": 2020,
-            "title": "Izmišljena knjiga o izvorima",
+            "title": "Knjiga o izvorima",
             "place": "Zagreb",
-            "publisher": "Izmišljeni izdavač"
+            "publisher": "Izdavač"
           },
           "requirement": "optional"
         }
@@ -741,6 +741,55 @@
           "messageKey": "errors.invalidInput",
           "status": 422,
           "requestId": "00000000-0000-4000-8000-000016050017"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "dokument-izmisljeni-a1",
+          "sourceId": "00000000-0000-4000-8000-00000000c5a1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-0000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "record": {
+            "id": "00000000-0000-4000-8000-00000000c5a1",
+            "type": "book",
+            "authors": [
+              {
+                "kind": "person",
+                "family": "Horvat",
+                "given": "Ivan"
+              }
+            ],
+            "year": 2020,
+            "title": "Knjiga o izvorima",
+            "place": "Zagreb",
+            "publisher": "Izdavač"
+          },
+          "requirement": "recommended",
+          "doi": "10.1000/izmisljeno-1"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f3004",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

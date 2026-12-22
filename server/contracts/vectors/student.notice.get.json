@@ -18,9 +18,9 @@
         "body": {
           "assignmentId": "3c9f0a1e-7b2d-4e5f-8a6b-1c2d3e4f5a60",
           "versionNo": 2,
-          "templateVersion": 1,
+          "templateVersion": 2,
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Izmišljena uputa: opiši jedan izmišljeni pokus kompostiranja u stanu.",
+          "instructions": "Uputa: opiši jedan pokus kompostiranja u stanu.",
           "workType": "seminar_paper",
           "opensAt": "2026-11-02T08:00:00.000Z",
           "dueAt": "2026-12-15T22:59:00.000Z",
@@ -36,7 +36,7 @@
           "previousVersion": {
             "versionNo": 1,
             "title": "Seminarski rad: kućno kompostiranje",
-            "instructions": "Izmišljena uputa: opiši jedan izmišljeni pokus kompostiranja.",
+            "instructions": "Uputa: opiši jedan pokus kompostiranja.",
             "workType": "seminar_paper",
             "opensAt": "2026-11-02T08:00:00.000Z",
             "dueAt": "2026-12-08T22:59:00.000Z",
@@ -46,8 +46,8 @@
             "wordMin": 1500,
             "wordMax": 2500
           },
-          "courseName": "Izmišljeni kolegij: Urbana ekologija",
-          "mentorName": "Izmišljena Mentorica"
+          "courseName": "Kolegij: Urbana ekologija",
+          "mentorName": "Lucija Mentorica"
         }
       }
     },
@@ -68,9 +68,9 @@
         "body": {
           "assignmentId": "3c9f0a1e-7b2d-4e5f-8a6b-1c2d3e4f5a60",
           "versionNo": 2,
-          "templateVersion": 1,
+          "templateVersion": 2,
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Izmišljena uputa: opiši jedan izmišljeni pokus kompostiranja u stanu.",
+          "instructions": "Uputa: opiši jedan pokus kompostiranja u stanu.",
           "workType": "seminar_paper",
           "opensAt": "2026-11-02T08:00:00.000Z",
           "dueAt": "2026-12-15T22:59:00.000Z",
@@ -89,7 +89,7 @@
           "previousVersion": {
             "versionNo": 1,
             "title": "Seminarski rad: kućno kompostiranje",
-            "instructions": "Izmišljena uputa: opiši jedan izmišljeni pokus kompostiranja.",
+            "instructions": "Uputa: opiši jedan pokus kompostiranja.",
             "workType": "seminar_paper",
             "opensAt": "2026-11-02T08:00:00.000Z",
             "dueAt": "2026-12-08T22:59:00.000Z",
@@ -99,8 +99,8 @@
             "wordMin": 1500,
             "wordMax": 2500
           },
-          "courseName": "Izmišljeni kolegij: Urbana ekologija",
-          "mentorName": "Izmišljena Mentorica"
+          "courseName": "Kolegij: Urbana ekologija",
+          "mentorName": "Lucija Mentorica"
         }
       }
     },
@@ -121,9 +121,9 @@
         "body": {
           "assignmentId": "3c9f0a1e-7b2d-4e5f-8a6b-1c2d3e4f5a60",
           "versionNo": 2,
-          "templateVersion": 1,
+          "templateVersion": 2,
           "title": "Seminarski rad: kućno kompostiranje",
-          "instructions": "Izmišljena uputa: opiši jedan izmišljeni pokus kompostiranja u stanu.",
+          "instructions": "Uputa: opiši jedan pokus kompostiranja u stanu.",
           "workType": "seminar_paper",
           "opensAt": "2026-11-02T08:00:00.000Z",
           "dueAt": "2026-12-15T22:59:00.000Z",

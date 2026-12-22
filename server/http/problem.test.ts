@@ -74,6 +74,10 @@ const HTML = new Set([
   "auth.logout-all.post",
   // F4-PM2-R21-SRV: the return from a cloud provider's consent page is a browser navigation too.
   "cloud-imports.callback.get",
+  // LTI13-SRV: an LTI platform's initiation and launch are browser navigations too.
+  "lti.initiation.get",
+  "lti.initiation.post",
+  "lti.launch.post",
 ]);
 const NO_BODY = new Set([
   "auth.backchannel-logout.post 400",
@@ -86,9 +90,15 @@ const CODE_IN_STATUS = new Set([
   "evidence.commit.post",
   // ED-D-AITRANSFER-SRV: the v4 path answers as evidence.commit.post.
   "evidence.commit-four.post",
+  // PASTE-IZVOR-SRV: the paste source path answers as evidence.commit-four.post.
+  "evidence.commit-paste.post",
   "submission.submit.post",
   // PIL-K-IZJAVA-SRV: the second major of the submission answers as the first.
   "submission.submit-second.post",
+  // IDE-F3-SRV-PREDAJA-BLOK: the third major answers as the second.
+  "submission.submit-third.post",
+  // ED-OGL-6-SRV: the fourth major answers as the third.
+  "submission.submit-fourth.post",
   "evidence.replay.post",
 ]);
 

@@ -54,8 +54,8 @@ SELECT CASE
 // once; only sums per milestone leave the query, never a student.
 const INSIGHTS_SQL = `
 WITH course AS MATERIALIZED (
-  SELECT current_setting('ductus.course')::uuid AS id
-   WHERE institution.actor_course_role(current_setting('ductus.course')::uuid) = 'teacher'
+  SELECT $1::uuid AS id
+   WHERE institution.actor_course_role($1::uuid) = 'teacher'
 ), roster AS MATERIALIZED (
   SELECT m.user_id
     FROM course c JOIN institution.course_member m ON m.course_id = c.id
@@ -93,16 +93,6 @@ SELECT assignment_id::text AS "assignmentId", milestone_id::text AS id, min(ord)
   FROM per_student
  GROUP BY assignment_id, milestone_id
  ORDER BY assignment_id, min(ord), milestone_id`;
-
-const INSIGHTS_BLOCK = `
-DO $insights$
-BEGIN
-  PERFORM set_config('ductus.insights',
-    coalesce((SELECT json_agg(q)::text FROM (${INSIGHTS_SQL.trim()}) q), '[]'), true);
-EXCEPTION WHEN SQLSTATE 'ZD404' THEN
-  PERFORM set_config('ductus.insights', '[]', true);
-END
-$insights$`;
 
 type InsightRow = {
   assignmentId: unknown;
@@ -234,31 +224,39 @@ function buildInsights(rows: InsightRow[], published: number[]): CourseInsights 
   };
 }
 
+class MilestoneScopeRefused extends Error {}
+
+async function readCourse(withActor: WithActor, token: string, id: string) {
+  try {
+    return await withActor(token, async (tx) => {
+      const { rows } = await tx.query<Row>(SQL, [id]);
+      if (rows.length !== 1 || rows[0]?.status !== "ok" || rows[0].covered !== true) {
+        return { rows, insightRows: [] };
+      }
+      try {
+        const insights = await tx.query<InsightRow>(INSIGHTS_SQL, [id]);
+        return { rows, insightRows: insights.rows };
+      } catch (error) {
+        if (error instanceof Error && "code" in error && error.code === "ZD404") {
+          throw new MilestoneScopeRefused("course aggregate: milestone outside scope", {
+            cause: error,
+          });
+        }
+        throw error;
+      }
+    });
+  } catch (error) {
+    if (!(error instanceof MilestoneScopeRefused)) throw error;
+    // PostgreSQL aborted the transaction. Recheck session, scope and coverage
+    // on a fresh connection checkout before publishing even the basic counts.
+    const { rows } = await withActor(token, (tx) => tx.query<Row>(SQL, [id]));
+    return { rows, insightRows: [] };
+  }
+}
+
 export function createCourseAggregateReader(withActor: WithActor) {
   return async (token: string, id: string): Promise<Result> => {
-    const { rows, insightRows } = await withActor(token, async (tx) => {
-      const main = await tx.query<Row>(SQL, [id]);
-      const row = main.rows[0];
-      // Insights are read in the same transaction, only for an available course.
-      let insights: InsightRow[] = [];
-      if (main.rows.length === 1 && row!.status === "ok" && row!.covered === true) {
-        // The milestone reader refuses (ZD404) a work whose scope it cannot place,
-        // for example one started before a course teacher joined. That must hide
-        // the insights, never the basic counts, and it must hold in one statement
-        // (a savepoint cannot span the calls of every connection wrapper), so the
-        // block catches the error itself and leaves "[]" in a transaction setting.
-        await tx.query("SELECT set_config('ductus.course', $1, true)", [id]);
-        await tx.query(INSIGHTS_BLOCK);
-        const out = await tx.query<{ insights: unknown }>(
-          "SELECT current_setting('ductus.insights', true) AS insights",
-        );
-        const text = out.rows[0]?.insights;
-        const parsed: unknown = typeof text === "string" && text !== "" ? JSON.parse(text) : [];
-        if (!Array.isArray(parsed)) throw new Error("course aggregate: invalid insights");
-        insights = parsed as InsightRow[];
-      }
-      return { rows: main.rows, insightRows: insights };
-    });
+    const { rows, insightRows } = await readCourse(withActor, token, id);
     if (rows.length !== 1) throw new Error("course aggregate: expected one row");
     const { status, covered, notStarted, inProgress, submitted } = rows[0]!;
     if (status === "unauthenticated" || status === "not_found") return { status };

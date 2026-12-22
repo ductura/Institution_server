@@ -12,6 +12,7 @@ import type { WithActor } from "./with-actor.ts";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ACADEMIC_YEAR = /^[0-9]{4}\/[0-9]{4}$/;
 const AI_POLICIES = ["prohibited", "partially_allowed", "encouraged"] as const;
+const AI_LEVEL_KEY = /^[a-z][a-z0-9_-]{0,39}$/;
 const WORK_TYPES = [
   ...["short_paper", "essay", "seminar_paper", "bachelor_thesis", "master_thesis"],
   ...["specialist_thesis", "doctoral_thesis"],
@@ -34,6 +35,11 @@ export type TeacherCourse = {
   readonly name: string;
   readonly academicYear: string;
   readonly aiPolicy: (typeof AI_POLICIES)[number];
+  /**
+   * AI-RAZINE-KOLEGIJ-SRV: the course's AI level, or its policy (the template
+   * level) for a course created without one.
+   */
+  readonly aiLevelKey: string;
   readonly assignments: TeacherAssignment[];
 };
 
@@ -59,11 +65,13 @@ type Row = Record<string, unknown>;
 // course without an assignment is one row with a null assignment.
 const COURSES_SQL = `SELECT l.course_id::text AS "courseId", l.course_name AS "courseName",
        l.academic_year AS "academicYear", l.ai_policy AS "aiPolicy",
+       coalesce(c.ai_level_key, l.ai_policy) AS "aiLevelKey",
        l.assignment_id::text AS "assignmentId", l.title, l.work_type AS "workType",
        l.opens_at AS "opensAt", l.due_at AS "dueAt", l.current_version AS "currentVersion",
        l.enrolled_students AS "enrolledStudents", k.request_id::text AS "requestKey"
   FROM institution.list_teacher_courses() l
   LEFT JOIN institution.assignment k ON k.id = l.assignment_id
+  LEFT JOIN institution.course c ON c.id = l.course_id
  ORDER BY l.academic_year DESC, l.course_name COLLATE "hr-x-icu", l.course_id,
           l.due_at, l.title COLLATE "hr-x-icu", l.assignment_id`;
 
@@ -91,6 +99,7 @@ export function teacherCoursesOf(rows: readonly Row[]): TeacherCourse[] {
   const courses = new Map<string, TeacherCourse>();
   for (const row of rows) {
     const { courseId: id, courseName: name, academicYear: year, aiPolicy: policy } = row;
+    const level = row.aiLevelKey;
     if (
       typeof id !== "string" ||
       !UUID.test(id) ||
@@ -98,14 +107,28 @@ export function teacherCoursesOf(rows: readonly Row[]): TeacherCourse[] {
       name === "" ||
       typeof year !== "string" ||
       !ACADEMIC_YEAR.test(year) ||
-      !oneOf(AI_POLICIES, policy)
+      !oneOf(AI_POLICIES, policy) ||
+      typeof level !== "string" ||
+      !AI_LEVEL_KEY.test(level)
     )
       malformed();
     let course = courses.get(id);
     if (course === undefined) {
-      course = { id, name, academicYear: year, aiPolicy: policy, assignments: [] };
+      course = {
+        id,
+        name,
+        academicYear: year,
+        aiPolicy: policy,
+        aiLevelKey: level,
+        assignments: [],
+      };
       courses.set(id, course);
-    } else if (course.name !== name || course.academicYear !== year || course.aiPolicy !== policy) {
+    } else if (
+      course.name !== name ||
+      course.academicYear !== year ||
+      course.aiPolicy !== policy ||
+      course.aiLevelKey !== level
+    ) {
       malformed();
     }
     if (row.assignmentId === null) continue;

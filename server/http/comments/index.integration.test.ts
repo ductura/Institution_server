@@ -15,6 +15,7 @@ const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "A".repeat(43);
 const ID = "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e01";
 const ID2 = "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e02";
+const COURSE = "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e0c";
 const AT = new Date("2026-11-21T09:00:00.000Z");
 const ANCHOR = { nodeId: ID, quote: "odlomak", prefix: "", suffix: "", startHint: 0, endHint: 7 };
 
@@ -250,14 +251,34 @@ it("discards a draft with 204 and answers 404 for one that is not the caller's",
   expect((await send("DELETE", "/comment-drafts/nije-id")).status).toBe(404);
 });
 
-it("serves the comment bank: list, save, delete; the text rules apply", async () => {
+it("adds shared entries to the bank only for a client that asks with Prefer", async () => {
   query.mockResolvedValueOnce(
     rows(
-      { templateId: ID, kind: "must", body: "Navedite izvor.", label: "Izvor", createdAt: AT },
-      { templateId: ID2, kind: "q", body: "Zašto?", label: null, createdAt: AT },
+      {
+        templateId: ID,
+        kind: "must",
+        body: "Navedite izvor.",
+        label: "Izvor",
+        category: "citation",
+        sharedCourseId: null,
+        mine: true,
+        createdAt: AT,
+      },
+      {
+        templateId: ID2,
+        kind: "q",
+        body: "Zašto?",
+        label: null,
+        category: null,
+        sharedCourseId: COURSE,
+        mine: false,
+        createdAt: AT,
+      },
     ),
   );
-  const listed = await fetch(`${base()}/teacher/comment-bank`, { headers: cookie });
+  const listed = await fetch(`${base()}/teacher/comment-bank`, {
+    headers: { ...cookie, prefer: "include-shared-entries" },
+  });
   expect(await listed.json()).toEqual({
     entries: [
       {
@@ -265,11 +286,61 @@ it("serves the comment bank: list, save, delete; the text rules apply", async ()
         kind: "must",
         text: "Navedite izvor.",
         label: "Izvor",
+        category: "citation",
+        sharedCourseId: null,
+        mine: true,
         createdAt: AT.toISOString(),
       },
-      { id: ID2, kind: "q", text: "Zašto?", label: null, createdAt: AT.toISOString() },
+      {
+        id: ID2,
+        kind: "q",
+        text: "Zašto?",
+        label: null,
+        category: null,
+        sharedCourseId: COURSE,
+        mine: false,
+        createdAt: AT.toISOString(),
+      },
     ],
   });
+  expect(String(query.mock.lastCall?.[0])).toContain("collaboration.list_comment_bank()");
+});
+
+it.each([undefined, "return=minimal"])(
+  "serves the bank in its first shape without the preference (Prefer: %s)",
+  async (prefer) => {
+    // The deployed web client refuses unknown fields and shows every entry as the caller's own.
+    query.mockResolvedValueOnce(
+      rows({
+        templateId: ID,
+        kind: "must",
+        body: "Navedite izvor.",
+        label: "Izvor",
+        category: "citation",
+        createdAt: AT,
+      }),
+    );
+    const listed = await fetch(`${base()}/teacher/comment-bank`, {
+      headers: { ...cookie, ...(prefer === undefined ? {} : { prefer }) },
+    });
+    expect(listed.status).toBe(200);
+    expect(await listed.json()).toStrictEqual({
+      entries: [
+        {
+          id: ID,
+          kind: "must",
+          text: "Navedite izvor.",
+          label: "Izvor",
+          category: "citation",
+          createdAt: AT.toISOString(),
+        },
+      ],
+    });
+    expect(String(query.mock.lastCall?.[0])).toContain("collaboration.list_comment_templates()");
+  },
+);
+
+it("saves, edits and deletes bank entries; the text rules apply", async () => {
   query.mockResolvedValueOnce(rows({ id: ID, createdAt: AT }));
   const saved = await send("POST", "/teacher/comment-bank", {
     text: "Navedite izvor.",
@@ -295,10 +366,10 @@ it("saves a bank entry with its label, or none", async () => {
     (await send("POST", "/teacher/comment-bank", { text: "Tekst.", kind: "q", label: "Oznaka" }))
       .status,
   ).toBe(201);
-  expect(query.mock.calls.at(-1)![1]).toEqual(["Tekst.", "q", "Oznaka"]);
+  expect(query.mock.calls.at(-1)![1]).toEqual(["Tekst.", "q", "Oznaka", null]);
   query.mockResolvedValueOnce(rows({ id: ID, createdAt: AT }));
   await send("POST", "/teacher/comment-bank", { text: "Tekst.", kind: "q" });
-  expect(query.mock.calls.at(-1)![1]).toEqual(["Tekst.", "q", null]);
+  expect(query.mock.calls.at(-1)![1]).toEqual(["Tekst.", "q", null, null]);
   const before = query.mock.calls.length;
   for (const label of ["", "   ", "x".repeat(41), "a\u0000b", "e\u0301", "a\u202eb", 7]) {
     expect(
@@ -316,12 +387,12 @@ it("replaces a bank entry: the body goes to the database, the answer is 204, ano
     label: "Nova",
   });
   expect(put.status).toBe(204);
-  expect(query.mock.calls.at(-1)![1]).toEqual([ID, "Novi tekst.", "sugg", "Nova"]);
+  expect(query.mock.calls.at(-1)![1]).toEqual([ID, "Novi tekst.", "sugg", "Nova", null]);
   query.mockResolvedValueOnce(rows({}));
   expect((await send("PUT", `/teacher/comment-bank/${ID}`, { text: "T.", kind: "q" })).status).toBe(
     204,
   );
-  expect(query.mock.calls.at(-1)![1]).toEqual([ID, "T.", "q", null]);
+  expect(query.mock.calls.at(-1)![1]).toEqual([ID, "T.", "q", null, null]);
   query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD403" }));
   expect((await send("PUT", `/teacher/comment-bank/${ID}`, { text: "T.", kind: "q" })).status).toBe(
     404,
@@ -344,6 +415,93 @@ it("replaces a bank entry: the body goes to the database, the answer is 204, ano
     (await send("PUT", `/teacher/comment-bank/${ID}`, { text: "T.", kind: "q", label: "" })).status,
   ).toBe(422);
   expect(query.mock.calls.length).toBe(before);
+});
+
+it("shares a bank entry with a course, ends the sharing on null, and leaves it alone when omitted", async () => {
+  const entry = { text: "T.", kind: "q" };
+  const put = (extra: object) => send("PUT", `/teacher/comment-bank/${ID}`, { ...entry, ...extra });
+  query.mockResolvedValueOnce(rows({ id: ID, createdAt: AT }));
+  expect(
+    (await send("POST", "/teacher/comment-bank", { ...entry, sharedCourseId: COURSE })).status,
+  ).toBe(201);
+  expect(query.mock.calls.at(-1)![1]).toEqual(["T.", "q", null, null, COURSE]);
+  for (const sharedCourseId of [COURSE, null]) {
+    query.mockResolvedValueOnce(rows({}));
+    expect((await put({ sharedCourseId })).status).toBe(204);
+    expect(query.mock.calls.at(-1)![1]).toEqual([ID, "T.", "q", null, null, sharedCourseId]);
+  }
+  // Without the field the call has no course argument at all, so an older client changes nothing.
+  query.mockResolvedValueOnce(rows({}));
+  expect((await put({})).status).toBe(204);
+  expect(query.mock.calls.at(-1)![1]).toEqual([ID, "T.", "q", null, null]);
+  // A course the caller does not teach has a reason of its own, apart from invalid input and a full bank.
+  for (const [sqlstate, reason, reasonKey] of [
+    ["ZD404", "course_not_taught", "errors.courseNotTaught"],
+    ["ZD422", undefined, undefined],
+  ]) {
+    for (const [method, path] of [
+      ["POST", "/teacher/comment-bank"],
+      ["PUT", `/teacher/comment-bank/${ID}`],
+    ] as const) {
+      query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: sqlstate }));
+      const answer = await send(method, path, { ...entry, sharedCourseId: COURSE });
+      expect(answer.status).toBe(422);
+      const problem = (await answer.json()) as Record<string, unknown>;
+      expect(problem).toMatchObject({ error: "invalid_input", code: "invalid_input" });
+      expect([problem.reason, problem.reasonKey]).toEqual([reason, reasonKey]);
+    }
+  }
+  const before = query.mock.calls.length;
+  for (const sharedCourseId of ["nije-id", "", 7]) {
+    expect((await put({ sharedCourseId })).status).toBe(422);
+    expect((await send("POST", "/teacher/comment-bank", { ...entry, sharedCourseId })).status).toBe(
+      422,
+    );
+  }
+  expect(query.mock.calls.length).toBe(before);
+});
+
+it("saves and replaces a bank entry with its category (NTE-BAN-1-SRV), or none", async () => {
+  for (const category of ["structure", "citation", "language", "content"]) {
+    query.mockResolvedValueOnce(rows({ id: ID, createdAt: AT }));
+    expect(
+      (await send("POST", "/teacher/comment-bank", { text: "Tekst.", kind: "q", category })).status,
+    ).toBe(201);
+    expect(query.mock.calls.at(-1)![1]).toEqual(["Tekst.", "q", null, category]);
+  }
+  query.mockResolvedValueOnce(rows({ id: ID, createdAt: AT }));
+  await send("POST", "/teacher/comment-bank", { text: "Tekst.", kind: "q", category: null });
+  expect(query.mock.calls.at(-1)![1]).toEqual(["Tekst.", "q", null, null]);
+  query.mockResolvedValueOnce(rows({}));
+  expect(
+    (
+      await send("PUT", `/teacher/comment-bank/${ID}`, {
+        text: "T.",
+        kind: "q",
+        label: "Oznaka",
+        category: "language",
+      })
+    ).status,
+  ).toBe(204);
+  expect(query.mock.calls.at(-1)![1]).toEqual([ID, "T.", "q", "Oznaka", "language"]);
+  const before = query.mock.calls.length;
+  for (const category of ["grammar", "Citation", "", 3, ["content"]]) {
+    expect(
+      (await send("POST", "/teacher/comment-bank", { text: "Tekst.", kind: "q", category })).status,
+    ).toBe(422);
+    expect(
+      (await send("PUT", `/teacher/comment-bank/${ID}`, { text: "T.", kind: "q", category }))
+        .status,
+    ).toBe(422);
+  }
+  expect(query.mock.calls.length).toBe(before);
+});
+
+it("answers 503 for a stored category outside the four, never a value the contract does not allow", async () => {
+  query.mockResolvedValueOnce(
+    rows({ templateId: ID, kind: "q", body: "x", label: null, category: "grammar", createdAt: AT }),
+  );
+  expect((await fetch(`${base()}/teacher/comment-bank`, { headers: cookie })).status).toBe(503);
 });
 
 it("marks a work reviewed with the revision the database gives, never one from the body", async () => {

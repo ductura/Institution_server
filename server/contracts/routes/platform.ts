@@ -165,6 +165,32 @@ export const opsBackupsGet = defineRoute({
   ],
 });
 
+/** The state Aplication_server sends along, echoed back unchanged. */
+export const APS_SIGN_IN_STATE_PATTERN = "^[A-Za-z0-9_-]{32,128}$";
+
+export const opsApsSignInGet = defineRoute({
+  id: "ops.aps-sign-in.get",
+  method: "GET",
+  path: "/api/v1/ops/aps-prijava",
+  inventory: "app/api/ops/aps-prijava/route.ts",
+  // Who passes is decided before the route, by the pipeline: the network
+  // (step 3), then a live session, the operator list and a confirmed second
+  // factor (step 8); the database refuses an account that is an application
+  // administrator.
+  access: "signed_in",
+  summary:
+    "ARH-S7c: the operator's sign-in to Aplication_server. A browser navigation: the server issues a one-time code (60 seconds at most, never longer than the confirmation of the second factor, bound to the state) and answers 303 to the sign-in address of Aplication_server from its own configuration, with the code and the state in the query. Aplication_server redeems the code server to server. A missing or malformed state or another query parameter is 422; a network outside the list, an account that is not an operator, an application administrator or a second factor not confirmed in this session is 403; no live session is 401; a navigation without a session, or of a listed operator without a recent use of the security key or refused by the database, is instead answered 303 to the same configured address with error=login_required, error=second_factor_required or error=access_denied and no code; 404 when this server has no Aplication_server configured; 503 when the code cannot be kept.",
+  request: { query: closed({ state: Type.String({ pattern: APS_SIGN_IN_STATE_PATTERN }) }) },
+  responses: [{ status: 303, description: "to Aplication_server", headers: ["location"] }],
+  errors: [
+    error(401, "unauthenticated"),
+    error(403, "forbidden"),
+    error(404, "not_found"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const ready = defineRoute({
   id: "platform.ready.get",
   method: "GET",
@@ -287,4 +313,108 @@ export const SHARED_ERROR_HEADERS: Readonly<Record<string, readonly string[]>> =
   "429 too_many_requests": TOO_MANY_REQUESTS.headers,
 };
 
-export const platformRoutes = [health, ready, status, opsStatus, opsBackupsGet] as const;
+const RecordState = Type.Union([
+  Type.Literal("ok"),
+  Type.Literal("missing"),
+  Type.Literal("invalid"),
+  Type.Literal("unavailable"),
+]);
+const DnsName = Type.String({ maxLength: 253 });
+
+export const opsCertificatesGet = defineRoute({
+  id: "ops.certificates.get",
+  method: "GET",
+  path: "/api/v1/ops/certificates",
+  inventory: "app/api/ops/certificates/route.ts",
+  // Who passes is decided before the route, by the pipeline: the network
+  // (step 3), then a live session, the operator list and a confirmed second
+  // factor (step 8).
+  access: "signed_in",
+  summary:
+    "OPR-CER-1-SRV: the operator's read, changing nothing, of the TLS certificates of the platform's public hosts and of the DNS, SPF, DKIM and DMARC records of its domain. The names are the server's own; the request takes none. A certificate is ok, expiring (warnDays days or fewer left), expired, untrusted, name_mismatch or unreachable; validTo and daysLeft are null when it did not pass validation or was not reached. A record is ok, missing (the domain publishes none), invalid or unavailable (the name server gave no answer). dns.truncated says a list has more than 32 records. One answer is kept for a minute (checkedAt says of when). A query is 422; a network outside the list or an account that is not an operator is 403; no live session is 401; 503 when the check itself fails.",
+  request: {},
+  responses: [
+    {
+      status: 200,
+      description: "state of the certificates and records",
+      body: closed({
+        checkedAt: Instant,
+        warnDays: Type.Integer({ minimum: 1, maximum: 366 }),
+        certificates: Type.Array(
+          closed({
+            host: DnsName,
+            state: Type.Union([
+              Type.Literal("ok"),
+              Type.Literal("expiring"),
+              Type.Literal("expired"),
+              Type.Literal("untrusted"),
+              Type.Literal("name_mismatch"),
+              Type.Literal("unreachable"),
+            ]),
+            validTo: Type.Union([Instant, Type.Null()]),
+            daysLeft: Type.Union([
+              Type.Integer({ minimum: -100_000, maximum: 100_000 }),
+              Type.Null(),
+            ]),
+          }),
+          { maxItems: 8 },
+        ),
+        domain: DnsName,
+        dns: closed({
+          state: Type.Union([
+            Type.Literal("ok"),
+            Type.Literal("missing"),
+            Type.Literal("unavailable"),
+          ]),
+          addresses: Type.Array(Type.String({ maxLength: 45 }), { maxItems: 32 }),
+          mail: Type.Array(
+            closed({
+              priority: Type.Integer({ minimum: 0, maximum: 65_535 }),
+              exchange: DnsName,
+            }),
+            { maxItems: 32 },
+          ),
+          nameservers: Type.Array(DnsName, { maxItems: 32 }),
+          truncated: Type.Boolean(),
+        }),
+        spf: closed({
+          state: RecordState,
+          record: Type.Union([Type.String({ maxLength: 2048 }), Type.Null()]),
+        }),
+        dmarc: closed({
+          state: RecordState,
+          policy: Type.Union([
+            Type.Literal("none"),
+            Type.Literal("quarantine"),
+            Type.Literal("reject"),
+            Type.Null(),
+          ]),
+        }),
+        dkim: Type.Array(
+          closed({
+            selector: Type.String({ maxLength: 63 }),
+            state: RecordState,
+            keyBits: Type.Union([Type.Integer({ minimum: 1, maximum: 65_536 }), Type.Null()]),
+          }),
+          { maxItems: 8 },
+        ),
+      }),
+    },
+  ],
+  errors: [
+    error(401, "unauthenticated"),
+    error(403, "forbidden"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const platformRoutes = [
+  health,
+  ready,
+  status,
+  opsStatus,
+  opsBackupsGet,
+  opsApsSignInGet,
+  opsCertificatesGet,
+] as const;

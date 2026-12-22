@@ -110,16 +110,16 @@ DECLARE
   -- F4S-V4-STUDENT: the student affiliation, which enrolment as a student needs.
   c_student constant boolean[] := ARRAY[false, false, false, true, true, false, false];
   c_request constant uuid := 'c5ed0000-0000-4000-8000-000000000001';
-  c_course constant text := 'Izmišljeni seminar iz ekologije grada';
-  c_empty_course constant text := 'Izmišljeni praktikum iz urbane sociologije';
-  c_late_course constant text := 'Izmišljeni seminar iz urbane hidrologije';
+  c_course constant text := 'Seminar iz ekologije grada';
+  c_empty_course constant text := 'Praktikum iz urbane sociologije';
+  c_late_course constant text := 'Seminar iz urbane hidrologije';
   c_late_request constant uuid := 'c5ed0000-0000-4000-8000-000000000017';
   c_year constant text := '2026/2027';
   c_title constant text := 'Seminarski rad: kućno kompostiranje';
   c_instructions constant text :=
     'Opiši kako kućno kompostiranje u gradskom kućanstvu smanjuje količinu otpada. '
     || 'Osloni se na najmanje tri izvora i citiraj ih prema uputama fakulteta.' || E'\n\n'
-    || 'Kolegij, zadatak i tekst su izmišljeni i služe samo za lokalni demo.';
+    || 'Kolegij, zadatak i tekst služe samo kao primjer za lokalni demo.';
   v_institution uuid;
   v_tokens text[] := ARRAY[]::text[];
   v_ids uuid[] := ARRAY[]::uuid[];
@@ -296,7 +296,7 @@ BEGIN
   ELSIF NOT EXISTS (SELECT 1 FROM institution.practice_placement p WHERE p.mentorship_id = v_mentorship) THEN
     SET LOCAL ROLE ductus_app;
     PERFORM set_config('app.session_token', v_tokens[2], true);
-    PERFORM app.open_practice_placement(v_mentorship, 'Izmišljena udruga za gradske vrtove',
+    PERFORM app.open_practice_placement(v_mentorship, 'Udruga za gradske vrtove',
                                         DATE '2026-10-01', DATE '2027-06-30');
     RESET ROLE;
   END IF;
@@ -324,8 +324,8 @@ DO $questionnaire$
 DECLARE
   c_issuer constant text := 'http://localhost:8090';
   c_home_org constant text := 'demo.ductus.test';
-  c_course constant text := 'Izmišljeni seminar iz ekologije grada';
-  c_title constant text := 'Izmišljeno istraživanje: navike kompostiranja';
+  c_course constant text := 'Seminar iz ekologije grada';
+  c_title constant text := 'Istraživanje: navike kompostiranja';
   c_questions constant jsonb := $q$[
     {"kind": "single", "text": "Kompostirate li otpad iz kućanstva?", "options": [{"code": "da", "label": "Da"}, {"code": "ne", "label": "Ne"}, {"code": "ponekad", "label": "Ponekad"}]},
     {"kind": "multiple", "text": "Što stavljate u kompost?", "options": [{"code": "voce", "label": "Ostatke voća"}, {"code": "povrce", "label": "Ostatke povrća"}, {"code": "lisce", "label": "Lišće"}, {"code": "kava", "label": "Talog kave"}]},
@@ -379,7 +379,7 @@ BEGIN
     -- Every third sheet leaves the free text empty, as people do.
     IF v_n % 3 <> 0 THEN
       v_answers := v_answers || jsonb_build_array(jsonb_build_object(
-        'questionId', v_ids[8], 'value', 'Izmišljena primjedba broj ' || v_n));
+        'questionId', v_ids[8], 'value', 'Primjedba broj ' || v_n));
     END IF;
     PERFORM app.manual_questionnaire_response(v_id, v_answers);
   END LOOP;
@@ -496,7 +496,7 @@ DECLARE
   c_work_type constant text := 'bachelor_thesis';
   c_anchor constant jsonb := jsonb_build_object(
     'nodeId', 'c5ed0000-0000-4000-8000-0000000000a1', 'quote', 'komposter',
-    'prefix', 'Izmišljeni rad o kućanstvima i ', 'suffix', ' u gradskim četvrtima.',
+    'prefix', 'Rad o kućanstvima i ', 'suffix', ' u gradskim četvrtima.',
     'startHint', 0, 'endHint', 9);
   v_institution uuid;
   v_tokens text[] := ARRAY[]::text[];
@@ -559,12 +559,12 @@ BEGIN
   -- The mentor asks for a revision, with the instruction text.
   PERFORM set_config('app.session_token', v_tokens[1], true);
   SELECT r.request_id INTO STRICT v_item FROM collaboration.create_revision_request(
-    v_document, c_anchor, 'Izmišljena uputa mentora: objasni pojam komposter jednom rečenicom.', 0) r;
+    v_document, c_anchor, 'Uputa mentora: objasni pojam komposter jednom rečenicom.', 0) r;
 
   -- The student opens the request (seen mark) and sends the revision.
   PERFORM set_config('app.session_token', v_tokens[2], true);
   PERFORM collaboration.mark_work_items_seen(v_document, ARRAY['revision_request'], ARRAY[v_item]);
-  PERFORM collaboration.send_revision(v_document, 'Izmišljena poruka studenta: dorada je poslana.');
+  PERFORM collaboration.send_revision(v_document, 'Poruka studenta: dorada je poslana.');
 
   FOR i IN 1 .. 2 LOOP
     PERFORM set_config('app.session_token', v_tokens[i], true);
@@ -592,7 +592,7 @@ DO $import$
 DECLARE
   c_issuer constant text := 'http://localhost:8090';
   c_home_org constant text := 'demo.ductus.test';
-  c_course constant text := 'Izmišljeni seminar iz akademskog pisanja';
+  c_course constant text := 'Seminar iz akademskog pisanja';
   c_request constant uuid := 'c5ed0000-0000-4000-8000-0000000000b1';
   v_institution uuid;
   v_token text;
@@ -621,9 +621,9 @@ BEGIN
   v_course := institution.create_course(c_course, '2026/2027', 'partially_allowed');
   PERFORM institution.set_course_holder(v_course, v_teacher);
   PERFORM institution.create_assignment(
-    v_course, c_request, 'Esej: uvoz izmišljenog teksta',
-    'Uvezi izmišljeni tekst iz datoteke i dovrši ga u uređivaču.' || E'\n\n'
-      || 'Kolegij, zadatak i tekst su izmišljeni i služe samo za lokalni demo.',
+    v_course, c_request, 'Esej: uvoz teksta',
+    'Uvezi tekst iz datoteke i dovrši ga u uređivaču.' || E'\n\n'
+      || 'Kolegij, zadatak i tekst služe samo kao primjer za lokalni demo.',
     'short_paper', '2026-09-01 08:00:00+02', '2027-06-30 23:59:00+02', 'partially_allowed',
     ARRAY['proofreading'], 'basic', true, NULL, NULL, 1);
   RESET ROLE;

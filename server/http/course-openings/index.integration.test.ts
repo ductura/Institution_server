@@ -1,4 +1,4 @@
-// NAS-KOLEGIJ-SRV: the three course-opening routes on a real server with the real pipeline, over
+// NAS-KOLEGIJ-SRV: the four course-opening routes on a real server with the real pipeline, over
 // a fake port: the success and refusal vectors of each contract, what reaches the port (lower
 // case ids, nothing for a body the contract refuses), the 404 of a malformed course before the
 // port and 503 for an answer outside the contract or a refusal the route does not expect. The
@@ -34,6 +34,7 @@ const vectors = (route: string) =>
 const OPEN = vectors("teacher.course-openings.post");
 const LIST = vectors("institution.admin-course-openings.get");
 const RESOLVE = vectors("institution.admin-course-opening-resolution.post");
+const HANDOVER = vectors("institution.admin-course-handover.post");
 const FRAMING = new Set([
   "origin-missing",
   "origin-mismatch",
@@ -47,6 +48,7 @@ const FRAMING = new Set([
 const ORIGIN = "https://ductura.example.invalid";
 const C1 = "00000000-0000-4000-8000-000000281001";
 const C2 = "00000000-0000-4000-8000-000000281002";
+const H0 = "00000000-0000-4000-8000-0000003d4003";
 
 let running: Running | undefined;
 const calls: { fn: string; args: unknown[] }[] = [];
@@ -60,6 +62,7 @@ async function start(): Promise<string> {
     open: record("open"),
     list: record("list"),
     resolve: record("resolve"),
+    handOver: record("handOver"),
   } as unknown as CourseOpenings;
   running = await startServer({
     host: "127.0.0.1",
@@ -124,7 +127,8 @@ describe("teacher.course-openings.post", () => {
   const SHAPED = OPEN.filter((v) => !FRAMING.has(v.name));
 
   it("covers every vector but the framing ones", () => {
-    expect(SHAPED).toHaveLength(14);
+    // AI-RAZINE-KOLEGIJ-SRV: +4, a course opened with a level and three levels the port refuses.
+    expect(SHAPED).toHaveLength(18);
   });
 
   it.each(SHAPED.map((v) => [v.name, v] as const))("vector %s", async (name, v) => {
@@ -140,6 +144,18 @@ describe("teacher.course-openings.post", () => {
     const base = await start();
     await send(`${base}/teacher/course-openings`, v, "POST");
     expect(calls).toEqual([{ fn: "open", args: [expect.any(String), v.request.body] }]);
+  });
+
+  it("AI-RAZINE-KOLEGIJ-SRV: passes the level as sent; one of the wrong form is 422 before the port", async () => {
+    const v = OPEN.find((x) => x.name === "created-with-level")!;
+    answer = answerFor(v, ({ outcome, ...rest }) => ({ status: outcome, ...rest }));
+    const base = await start();
+    await expectVector(await send(`${base}/teacher/course-openings`, v, "POST"), v);
+    expect(calls).toEqual([{ fn: "open", args: [expect.any(String), v.request.body] }]);
+    const wrong = { ...v.request.body, aiLevelKey: "Razina" };
+    const got = await send(`${base}/teacher/course-openings`, v, "POST", wrong);
+    expect(got.status).toBe(422);
+    expect(calls).toHaveLength(1);
   });
 
   it("a refusal the function never gives, or an answer outside the contract, is 503", async () => {
@@ -247,5 +263,65 @@ describe("institution.admin-course-opening-resolution.post", () => {
     answer = async () => ({ status: "resolved", resolution: "dropped" });
     const base = await start();
     expect((await send(url(base, C1), v, "POST")).status).toBe(503);
+  });
+});
+
+describe("institution.admin-course-handover.post", () => {
+  const BEFORE_PORT = [
+    "holder-not-a-uuid",
+    "expected-holder-missing",
+    "expected-holder-not-a-uuid",
+    "extra-field",
+    "invalid-json",
+    "unsupported-media-type",
+    "unauthorized",
+    "malformed-course",
+  ];
+  const SHAPED = HANDOVER.filter((v) => !FRAMING.has(v.name));
+  const url = (base: string, courseId: string) =>
+    `${base}/institution/admin/courses/${courseId}/handover`;
+
+  it("covers every vector but the framing ones", () => {
+    expect(SHAPED).toHaveLength(18);
+  });
+
+  it.each(SHAPED.map((v) => [v.name, v] as const))("vector %s", async (name, v) => {
+    answer = answerFor(v, (body) => ({
+      status: body.handedOver === true ? "handed_over" : "already_holder",
+    }));
+    const base = await start();
+    await expectVector(await send(url(base, v.request.params!.courseId), v, "POST"), v);
+    expect(calls.length).toBe(BEFORE_PORT.includes(name) ? 0 : 1);
+  });
+
+  it("sends the ids in lower case", async () => {
+    const v = HANDOVER.find((x) => x.name === "handed-over")!;
+    answer = async () => ({ status: "handed_over" });
+    const base = await start();
+    const got = await send(url(base, C1.toUpperCase()), v, "POST", {
+      holderId: C2.toUpperCase(),
+      expectedHolderId: H0.toUpperCase(),
+    });
+    expect(await got.json()).toEqual({ courseId: C1, holderId: C2, handedOver: true });
+    expect(calls).toEqual([{ fn: "handOver", args: [expect.any(String), C1, C2, H0] }]);
+  });
+
+  it("sends a course without a holder as null", async () => {
+    const v = HANDOVER.find((x) => x.name === "course-without-a-holder")!;
+    answer = async () => ({ status: "handed_over" });
+    const base = await start();
+    expect((await send(url(base, C1), v, "POST")).status).toBe(200);
+    expect(calls[0]!.args[3]).toBeNull();
+  });
+
+  it("an answer that is not the port's is 503", async () => {
+    const v = HANDOVER.find((x) => x.name === "handed-over")!;
+    for (const result of [{ status: "kept" }, { status: "resolved" }]) {
+      answer = async () => result;
+      const base = await start();
+      expect((await send(url(base, C1), v, "POST")).status).toBe(503);
+      await running?.close();
+      running = undefined;
+    }
   });
 });

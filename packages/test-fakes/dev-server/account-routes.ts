@@ -9,11 +9,28 @@ import { fakeJournalScope, fakeSessionTag, INSTITUTION } from "./state.ts";
 const CHALLENGE = Buffer.alloc(32, 7).toString("base64url");
 const RP_ID = "localhost";
 
+/** IDE-2FA-SRV: an invented TOTP secret and recovery codes; the fake checks no code. */
+const TOTP_SECRET = "A".repeat(32);
+const RECOVERY_CODES = [..."ABCDEFGHIJ"].map((letter) => `ABCD-EFGH-IJKL-MNO${letter}`);
+
 /** SRV-ME-PINS: each account's pinned places, kept as long as the fake runs. */
 const PINS = new WeakMap<object, { href: string; label: string }[]>();
 
 /** SRV-STANJE: each account's presence, kept as long as the fake runs; none until set. */
 const PRESENCE = new WeakMap<object, "online" | "busy" | "away">();
+
+/** POST-SRV-ODSUTNOST: each account's away period, kept as long as the fake runs. */
+type Away = { startsAt: string; endsAt: string; note: string };
+const AWAY = new WeakMap<object, Away>();
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The period while it has not ended, and whether it holds at `now`, as the database answers. */
+function awayState(away: Away | undefined, now: Date) {
+  if (away === undefined || Date.parse(away.endsAt) <= now.getTime()) {
+    return { away: null, active: false };
+  }
+  return { away: { ...away }, active: Date.parse(away.startsAt) <= now.getTime() };
+}
 
 export const ACCOUNT_HANDLERS: Handlers = {
   "platform.health.get": () => ({
@@ -93,6 +110,31 @@ export const ACCOUNT_HANDLERS: Handlers = {
   }),
   "auth.webauthn-registration.post": () => ({ status: 204 }),
   "auth.webauthn-assertion.post": () => ({ status: 204 }),
+  "auth.second-factor.get": () => ({
+    status: 200,
+    body: {
+      required: false,
+      totp: "none",
+      webauthn: false,
+      confirmed: false,
+      recoveryCodesLeft: 0,
+      locked: false,
+    },
+  }),
+  "auth.totp-enrolment.post": () => ({
+    status: 200,
+    body: {
+      secret: TOTP_SECRET,
+      otpauthUri: `otpauth://totp/Ductura?secret=${TOTP_SECRET}&issuer=Ductura`,
+    },
+  }),
+  "auth.totp-enrolment-confirm.post": () => ({
+    status: 200,
+    body: { recoveryCodes: RECOVERY_CODES },
+  }),
+  "auth.totp-verify.post": () => ({ status: 204 }),
+  "auth.totp-recovery.post": () => ({ status: 204 }),
+  "auth.totp-recovery-codes.post": () => ({ status: 200, body: { recoveryCodes: RECOVERY_CODES } }),
 
   "profile.me.get": ({ account, token }) =>
     account === null || token === null
@@ -176,5 +218,31 @@ export const ACCOUNT_HANDLERS: Handlers = {
     if (body.status === null) PRESENCE.delete(account);
     else PRESENCE.set(account, body.status);
     return { status: 200, body: { status: body.status } };
+  },
+  "profile.away.get": ({ account, now }) =>
+    account === null
+      ? { error: "unauthorized" }
+      : { status: 200, body: awayState(AWAY.get(account), now) },
+  "profile.away.put": ({ account, body, now }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (body.away === null) {
+      AWAY.delete(account);
+      return { status: 200, body: awayState(undefined, now) };
+    }
+    const starts = Date.parse(body.away.startsAt);
+    const ends = Date.parse(body.away.endsAt);
+    // The database's bounds: an end after the start and in the future, at most 366 days.
+    if (
+      !(ends > starts) ||
+      ends <= now.getTime() ||
+      ends - starts > 366 * DAY_MS ||
+      ends > now.getTime() + 366 * DAY_MS ||
+      body.away.note.trim() === ""
+    ) {
+      return { error: "invalid_input" };
+    }
+    const away = { startsAt: body.away.startsAt, endsAt: body.away.endsAt, note: body.away.note };
+    AWAY.set(account, away);
+    return { status: 200, body: awayState(away, now) };
   },
 };

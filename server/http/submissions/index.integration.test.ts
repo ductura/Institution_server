@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs";
 
 import { afterEach, describe, expect, it } from "vitest";
 
+import { SECOND_FACTOR_VECTOR } from "../../contracts/index.ts";
 import type { SubmissionWithdrawals } from "../../database/index.ts";
 import type { SigningKeyProvider } from "../../external/keys/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
@@ -33,7 +34,7 @@ const vectorsOf = (id: string): Vector[] =>
     JSON.parse(
       readFileSync(new URL(`../../contracts/vectors/${id}.json`, import.meta.url), "utf8"),
     ) as { vectors: Vector[] }
-  ).vectors;
+  ).vectors.filter((v) => v.name !== SECOND_FACTOR_VECTOR);
 const FRAMING = new Set([
   "origin_missing",
   "origin_mismatch",
@@ -330,6 +331,8 @@ function portEvent(event: Record<string, unknown>) {
           : JSON.stringify(receipt.payload),
     payloadDigestSha256: receipt?.payloadDigestSha256 ?? null,
     signature: receipt?.signature ?? null,
+    // NF-S-TIM-DOK-SRV-3: only the student's history carries it.
+    ...("teamConfirmedAt" in event ? { teamConfirmedAt: event.teamConfirmedAt } : {}),
   };
 }
 

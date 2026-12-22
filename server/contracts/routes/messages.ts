@@ -19,6 +19,28 @@ import { CODE_POINT, END } from "./teacher.ts";
 // good. Every other member is told of a new message (notifications.conversation-messages.list.get),
 // never the author. Bounds per user: 20 messages a minute, 500 in 24 hours, 30 new conversations in
 // 24 hours (429).
+//
+// POST-SRV-PORUKE-UTISAJ (Daniel 12 Dec 2026, settings and sounds): a member mutes a conversation for
+// eight hours, a week or always, and archives it, each for themselves only (migration
+// 20261225290000). A muted conversation makes no notification, so no sound, but its messages stay
+// and count as unread; an archived one stays in the list with archived true, and no message is hidden
+// from anyone. The same two routes undo them (null, false): a mute "always" that could not be undone
+// would leave the feature unusable.
+//
+// POST-SRV-ODSUTNOST (Daniel 12 Dec 2026, settings and sounds; migration 20261225330000): a member
+// who set an away period (profile.away.put) is listed in awayMemberIds of the conversation for the
+// other members while it holds (a state; the words belong to the front), and the first message of
+// a day to them shows their note after it, in awayNotices of the messages page: at most once a day
+// per away member and conversation, never to the away person themselves. Both are optional fields.
+//
+// PAR-POR-KONTEKST-SRV (proposal of Studentska 20 Dec 2026; migration 20261226210000): a
+// conversation may name what it is about when it starts, a course or a work, as the optional field
+// context. Every member, the caller included, must have a relation to it (C-23): a course through
+// an open student membership or its teaching team, a work as its own student or a teacher of it.
+// Otherwise, and for a course or work that is unknown or of another institution, the answer is the
+// same 404 as for an unknown account (as with messages.allow_from) and nothing is written. The
+// context never changes and carries no access of its own; a direct conversation is one per pair
+// and context.
 
 export const MESSAGE_BODY_MAX = 4000;
 export const CONVERSATION_TITLE_MAX = 120;
@@ -40,6 +62,12 @@ const nullable = <T extends Parameters<typeof Type.Union>[0][number]>(schema: T)
 // A text without NUL and without a lone surrogate (PostgreSQL refuses both); every other refused
 // character is the database's 422.
 const PLAIN_TEXT = `^(?:${CODE_POINT}|[^\\u0000\\uD800-\\uDFFF])+${END}`;
+
+/** What a conversation is about: a course, or a work (the id of its document, as the work routes). */
+export const ConversationContext = Type.Union([
+  closed({ kind: Type.Literal("course"), courseId: LowerUuid }),
+  closed({ kind: Type.Literal("work"), workId: Type.String({ minLength: 1, maxLength: 256 }) }),
+]);
 
 /** One message of a conversation. */
 export const ConversationMessage = closed({
@@ -67,7 +95,48 @@ export const Conversation = closed({
   lastMessage: nullable(ConversationMessage),
   /** How many messages of the other members the caller has not read. */
   unreadCount: Type.Integer({ minimum: 0 }),
+  /** The caller's own mute holds now: no notification of a new message (messages.mute.post). */
+  muted: Type.Optional(Type.Boolean()),
+  /** When the caller's mute ends; null when not muted or muted always. */
+  mutedUntil: Type.Optional(nullable(Instant)),
+  /** The caller archived it, for the caller only (messages.archive.post). */
+  archived: Type.Optional(Type.Boolean()),
+  /** The other members whose away period holds now (profile.away.put); never the caller. */
+  awayMemberIds: Type.Optional(Type.Array(LowerUuid, { maxItems: CONVERSATION_MEMBERS_MAX - 1 })),
+  /** What it is about, fixed when it started; null when it names nothing. */
+  context: Type.Optional(nullable(ConversationContext)),
 });
+
+/** The note of an away member, shown after the message that brought it (once a day). */
+export const ConversationAwayNotice = closed({
+  /** The message it follows, one of the page. */
+  messageId: LowerUuid,
+  /** The member who is away; never the reader. */
+  userId: LowerUuid,
+  /** The member's own plain text as it was when shown (never markup to render). */
+  note: Type.String({ minLength: 1, maxLength: 500 }),
+  /** When the member's period ends, as it was when shown. */
+  endsAt: Instant,
+  createdAt: Instant,
+});
+
+/** The caller's own state of one conversation. */
+export const ConversationSetting = closed({
+  conversationId: LowerUuid,
+  /** The mute holds now: a new message makes no notification for the caller. */
+  muted: Type.Boolean(),
+  /** When the mute ends; null when not muted or muted always. */
+  mutedUntil: nullable(Instant),
+  /** Archived for the caller only; every member still reads every message. */
+  archived: Type.Boolean(),
+});
+
+/** eight_hours, week or always from now; null unmutes. */
+export const MUTE_DURATIONS = ["eight_hours", "week", "always"] as const;
+export const ConversationMuteInput = closed({
+  duration: nullable(Type.Union(MUTE_DURATIONS.map((d) => Type.Literal(d)))),
+});
+export const ConversationArchiveInput = closed({ archived: Type.Boolean() });
 
 /** Latest activity first, a page of at most 50; nextBefore is the cursor of the next page or null. */
 export const ConversationsPage = closed({
@@ -80,6 +149,15 @@ export const ConversationMessagesPage = closed({
   conversationId: LowerUuid,
   messages: Type.Array(ConversationMessage, { maxItems: MESSAGES_PAGE_SIZE }),
   nextBefore: nullable(LowerUuid),
+  /**
+   * The away notes shown after the messages of this page, newest first; none about the caller. A
+   * message brings at most one per other member.
+   */
+  awayNotices: Type.Optional(
+    Type.Array(ConversationAwayNotice, {
+      maxItems: MESSAGES_PAGE_SIZE * (CONVERSATION_MEMBERS_MAX - 1),
+    }),
+  ),
 });
 
 const MessageBody = Type.String({ minLength: 1, maxLength: MESSAGE_BODY_MAX, pattern: PLAIN_TEXT });
@@ -93,6 +171,11 @@ export const ConversationInput = closed({
   ),
   /** The first message. */
   body: MessageBody,
+  /**
+   * What it is about: a course or a work every member (the caller included) has a relation to;
+   * absent or null names nothing. A direct conversation is one per pair and context.
+   */
+  context: Type.Optional(nullable(ConversationContext)),
 });
 
 export const ConversationMessageInput = closed({ body: MessageBody });
@@ -273,6 +356,52 @@ export const notificationsConversationMessagesGet = defineRoute({
   ],
 });
 
+const SETTING_ERRORS = [
+  ...MUTATION_GUARD,
+  error(401, "unauthorized"),
+  error(404, "not_found"),
+  error(415, "unsupported_media_type"),
+  error(400, "invalid_json"),
+  error(422, "invalid_input"),
+  error(503, "unavailable"),
+] as const;
+
+export const messagesMutePost = defineRoute({
+  id: "messages.mute.post",
+  method: "POST",
+  path: "/api/v1/conversations/{conversationId}/mute",
+  inventory: "app/api/conversations/[conversationId]/mute/route.ts",
+  access: "signed_in",
+  summary:
+    "A member mutes a conversation for themselves: duration eight_hours, week or always, from now (muting again replaces the end), or null to unmute it. While the mute holds a new message makes no notification for the member, so no sound either; the messages stay, count as unread and are read as before, and the other members are not affected. Answers 200 with the member's state. Anyone who is not a member (another user of the institution, an administrator, anyone of another institution), an unknown and a malformed id return the same 404; a body outside the contract 422; a cross-site request 403.",
+  request: {
+    params: ConversationParams,
+    contentType: "application/json",
+    maxBodyBytes: 256,
+    body: ConversationMuteInput,
+  },
+  responses: [{ status: 200, description: "the member's state", body: ConversationSetting }],
+  errors: SETTING_ERRORS,
+});
+
+export const messagesArchivePost = defineRoute({
+  id: "messages.archive.post",
+  method: "POST",
+  path: "/api/v1/conversations/{conversationId}/archive",
+  inventory: "app/api/conversations/[conversationId]/archive/route.ts",
+  access: "signed_in",
+  summary:
+    "A member archives a conversation for themselves (archived true; again keeps the first time) or takes it back (false). It stays in messages.conversations.get with archived true; no message is hidden from anyone, the other members are not affected, a new message does not take it out of the archive and, unless muted, still makes a notification. Answers 200 with the member's state. Anyone who is not a member, an unknown and a malformed id return the same 404; a body outside the contract 422; a cross-site request 403.",
+  request: {
+    params: ConversationParams,
+    contentType: "application/json",
+    maxBodyBytes: 256,
+    body: ConversationArchiveInput,
+  },
+  responses: [{ status: 200, description: "the member's state", body: ConversationSetting }],
+  errors: SETTING_ERRORS,
+});
+
 export const messagesRoutes = [
   messagesConversationsGet,
   messagesConversationsPost,
@@ -280,4 +409,6 @@ export const messagesRoutes = [
   messagesConversationMessagesPost,
   messagesReadPost,
   notificationsConversationMessagesGet,
+  messagesMutePost,
+  messagesArchivePost,
 ] as const;

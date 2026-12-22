@@ -15,6 +15,8 @@
  */
 import { z } from "zod";
 
+import { ADVICE_CHECK_IDS } from "../../domain/index.ts";
+
 export const FACULTY_RULES_FORMAT = "ductura-faculty-rules-v1";
 /** The `identity.institution.slug` CHECK, matched exactly. */
 export const FACULTY_SLUG_PATTERN = /^[a-z0-9-]{2,32}$/u;
@@ -39,6 +41,12 @@ export const facultyRulesSchema = z
       .max(WORK_LANGUAGES.length)
       .refine((list) => new Set(list).size === list.length, { message: "duplicate" }),
     defaultWorkLanguage: workLanguage,
+    /** LEKTA-SAVJETI-POPIS-SRV: the Lekta advice the faculty switched off; absent: none. */
+    disabledTextChecks: z
+      .array(z.enum(ADVICE_CHECK_IDS))
+      .max(ADVICE_CHECK_IDS.length)
+      .refine((list) => new Set(list).size === list.length, { message: "duplicate" })
+      .optional(),
   })
   .refine((rules) => rules.workLanguages.includes(rules.defaultWorkLanguage), {
     message: "not_offered",

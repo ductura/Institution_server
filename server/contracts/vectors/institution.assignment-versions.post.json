@@ -16,8 +16,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",
@@ -53,8 +53,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",
@@ -95,8 +95,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",
@@ -138,8 +138,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",
@@ -179,8 +179,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",
@@ -220,8 +220,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",
@@ -260,8 +260,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",
@@ -299,7 +299,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"expectedVersion\":1,\"title\":\"Izmišljeni zadatak\",\"instructions\":\"Izmišljene upute za pisanje.\",\"workType\":\"essay\",\"opensAt\":\"2026-11-20T08:00:00Z\",\"dueAt\":\"2026-12-20T23:59:00+01:00\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"formatting\"],\"evidenceProfile\":\"basic\",\"importAllowed\":false,\"wordMin\":1500,\"wordMax\":null}"
+        "rawBody": "{\"expectedVersion\":1,\"title\":\"Zadatak\",\"instructions\":\"Upute za pisanje.\",\"workType\":\"essay\",\"opensAt\":\"2026-11-20T08:00:00Z\",\"dueAt\":\"2026-12-20T23:59:00+01:00\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"formatting\"],\"evidenceProfile\":\"basic\",\"importAllowed\":false,\"wordMin\":1500,\"wordMax\":null}"
       },
       "response": {
         "status": 415,
@@ -328,7 +328,7 @@
           "content-type": "application/json",
           "content-length": "90001"
         },
-        "rawBody": "{\"expectedVersion\":1,\"title\":\"Izmišljeni zadatak\",\"instructions\":\"Izmišljene upute za pisanje.\",\"workType\":\"essay\",\"opensAt\":\"2026-11-20T08:00:00Z\",\"dueAt\":\"2026-12-20T23:59:00+01:00\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"formatting\"],\"evidenceProfile\":\"basic\",\"importAllowed\":false,\"wordMin\":1500,\"wordMax\":null}"
+        "rawBody": "{\"expectedVersion\":1,\"title\":\"Zadatak\",\"instructions\":\"Upute za pisanje.\",\"workType\":\"essay\",\"opensAt\":\"2026-11-20T08:00:00Z\",\"dueAt\":\"2026-12-20T23:59:00+01:00\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"formatting\"],\"evidenceProfile\":\"basic\",\"importAllowed\":false,\"wordMin\":1500,\"wordMax\":null}"
       },
       "response": {
         "status": 413,
@@ -357,7 +357,7 @@
           "content-type": "application/json",
           "content-length": "338"
         },
-        "rawBody": "{\"expectedVersion\":1,\"title\":\"Izmišljeni zadatak\",\"instructions\":\"Izmišljene upute za pisanje.\",\"workType\":\"essay\",\"opensAt\":\"2026-11-20T08:00:00Z\",\"dueAt\":\"2026-12-20T"
+        "rawBody": "{\"expectedVersion\":1,\"title\":\"Zadatak\",\"instructions\":\"Upute za pisanje.\",\"workType\":\"essay\",\"opensAt\":\"2026-11-20T08:00:00Z\",\"dueAt\":\"2026-12-20T"
       },
       "response": {
         "status": 408,
@@ -388,8 +388,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",
@@ -430,8 +430,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",
@@ -498,7 +498,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"expectedVersion\":1,\"title\":\"Izmišljeni zadatak\",\"instructions\":\"Izmišljene upute za pisanje.\",\"workType\":\"essay\",\"opensAt\":\"2026-11-20T08:00:00Z\",\"dueAt\":\"2026-12-20T23:59:00+01:00\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"formatting\"],\"evidenceProfile\":\"basic\",\"importAllowed\":false,\"wordMin\":1500,\"wordMax\":null"
+        "rawBody": "{\"expectedVersion\":1,\"title\":\"Zadatak\",\"instructions\":\"Upute za pisanje.\",\"workType\":\"essay\",\"opensAt\":\"2026-11-20T08:00:00Z\",\"dueAt\":\"2026-12-20T23:59:00+01:00\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"formatting\"],\"evidenceProfile\":\"basic\",\"importAllowed\":false,\"wordMin\":1500,\"wordMax\":null"
       },
       "response": {
         "status": 400,
@@ -528,8 +528,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",
@@ -569,8 +569,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",
@@ -610,8 +610,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",
@@ -651,8 +651,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",
@@ -692,8 +692,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",
@@ -732,8 +732,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",
@@ -770,8 +770,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",
@@ -812,8 +812,8 @@
         },
         "body": {
           "expectedVersion": 1,
-          "title": "Izmišljeni zadatak",
-          "instructions": "Izmišljene upute za pisanje.",
+          "title": "Zadatak",
+          "instructions": "Upute za pisanje.",
           "workType": "essay",
           "opensAt": "2026-11-20T08:00:00Z",
           "dueAt": "2026-12-20T23:59:00+01:00",

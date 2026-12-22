@@ -12,9 +12,10 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
-import type { WithActor } from "../../database/index.ts";
+import { createAccountOf, type WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
 
+import { REPLAY_BOUNDS } from "./bulk.ts";
 import { createReturnForRevisionRoutesFor } from "./index.ts";
 
 const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
@@ -161,6 +162,49 @@ async function draftsOn(documentId: string): Promise<number> {
 }
 
 describe("returns for revision of several works", () => {
+  it("reads one ordered snapshot and rejects stale submissions before returning the selection", async () => {
+    const documentIds = ["doc-d", "doc-a"];
+    const url = `${base}/teacher/assignments/${Z1}/submission-ids`;
+    const snapshot = await fetch(url, {
+      method: "POST",
+      headers: {
+        cookie: `__Host-ductus_session=${await tokenOf("vesna")}`,
+        origin: ORIGIN,
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ documentIds }),
+    });
+    expect(snapshot.status).toBe(200);
+    const id = await ask(
+      "vesna",
+      "SELECT submission_id FROM app.submission_acceptance('doc-a', NULL)",
+    );
+    expect(await snapshot.json()).toEqual({
+      items: [
+        { documentId: "doc-d", submissionId: null, revision: null },
+        { documentId: "doc-a", submissionId: id, revision: 1 },
+      ],
+    });
+    // doc-a is locked first. A mismatch on doc-d must prevent the first write.
+    for (const expectedSubmissionIds of [
+      [NONE, id],
+      [null, NONE],
+      [null, null],
+    ]) {
+      const stale = await returns("vesna", Z1, { documentIds, expectedSubmissionIds });
+      expect(stale.status).toBe(409);
+      expect(await returnCount()).toBe(0);
+    }
+    const fresh = await returns("vesna", Z1, { documentIds, expectedSubmissionIds: [null, id] });
+    expect(fresh.status).toBe(200);
+    expect(fresh.body.items.map((item) => [item.documentId, item.outcome])).toEqual([
+      ["doc-d", "skipped"],
+      ["doc-a", "returned"],
+    ]);
+    expect(await returnCount()).toBe(1);
+  });
+
   it("returns the submitted work and skips the one without a submission, in the order sent", async () => {
     const made = await returns("vesna", Z1, { documentIds: ["doc-d", "doc-a"] });
     expect(made.status).toBe(200);
@@ -261,5 +305,44 @@ describe("publishing the drafts on several works", () => {
     const again = await publish("vesna", Z1, { documentIds: ["doc-a"] });
     expect(again).toEqual(first);
     expect(await draftsOn("doc-a")).toBe(1);
+  });
+});
+
+describe("the kept answers of an account", () => {
+  // A second session of Vesna's account, under the name vesna2.
+  beforeEach(async () => {
+    await db.exec(`
+      INSERT INTO tok VALUES ('vesna2', repeat('W', 43));
+      INSERT INTO identity.session (token_hash, user_id, institution_id, expires_at)
+      SELECT sha256(convert_to(repeat('W', 43), 'UTF8')), id, institution_id, now() + interval '1 hour'
+      FROM person WHERE name = 'vesna';`);
+  });
+
+  it("two sessions of a person are one account, another person is another, no session is none", async () => {
+    const accountOf = createAccountOf(withActor);
+    const vesna = await accountOf(await tokenOf("vesna"));
+    expect(await accountOf(await tokenOf("vesna2"))).toBe(vesna);
+    expect(await accountOf(await tokenOf("marko"))).not.toBe(vesna);
+    await expect(accountOf(await tokenOf("unknown"))).rejects.toThrow();
+  });
+
+  it("the bound of the routes counts both sessions together", async () => {
+    const publish = (person: string, n: number) =>
+      post("comments-publish", person, Z1, {
+        requestKey: `00000000-0000-4000-9000-${String(n).padStart(12, "0")}`,
+        documentIds: ["doc-a"],
+      });
+    const first = await publish("vesna", 0);
+    expect(first.body.items).toEqual([
+      { documentId: "doc-a", outcome: "skipped", reason: "no_drafts" },
+    ]);
+    for (let n = 1; n <= REPLAY_BOUNDS.keysPerAccount; n += 1) {
+      expect((await publish("vesna2", n)).status).toBe(200);
+    }
+    // The first key left, so a draft written since is published under it.
+    await draftOn("doc-a", "Izmišljeni kasniji nacrt.");
+    expect((await publish("vesna", 0)).body.items).toEqual([
+      { documentId: "doc-a", outcome: "published", published: 1 },
+    ]);
   });
 });

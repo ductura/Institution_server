@@ -308,6 +308,8 @@ export const studentDeadlineRequestsGet = defineRoute({
   inventory: "app/api/student/assignments/[assignmentId]/deadline-requests/route.ts",
   access: "student_enrolled",
   summary: `The caller's own requests for a longer deadline or a late submission on the assignment, oldest first, with their state and the teacher's response. Nothing of another student. ${C23_REQUEST}`,
+  description:
+    "Deprecated (ARH-E1): new clients use student.extension-request*, which writes the same table and keeps the reason of N-13; this route stays until every client has moved. The replacement is student.extension-requests.get.",
   request: { params: AssignmentParams },
   responses: [
     {
@@ -330,7 +332,7 @@ export const studentDeadlineRequestPost = defineRoute({
   // The summary above stays as published (contracts:breaking counts a summary change
   // as breaking); the description narrows "of a kind" to the rule that holds.
   description:
-    "At most one request per student and assignment is open at a time, of either kind and through either route (this one or student.extension-request.post): while one is pending, a second of the same or the other kind is 409 conflict. Withdrawing the open one (student.deadline-request.delete) or the teacher's decision frees the place.",
+    "Deprecated (ARH-E1): new clients use student.extension-request*, which writes the same table and keeps the reason of N-13; this route stays until every client has moved. The replacement is student.extension-request.post with kind. At most one request per student and assignment is open at a time, of either kind and through either route (this one or student.extension-request.post): while one is pending, a second of the same or the other kind is 409 conflict. Withdrawing the open one (student.deadline-request.delete) or the teacher's decision frees the place.",
   request: {
     params: AssignmentParams,
     contentType: "application/json",
@@ -364,6 +366,8 @@ export const studentDeadlineRequestDelete = defineRoute({
   inventory: "app/api/student/assignments/[assignmentId]/deadline-requests/[requestId]/route.ts",
   access: "student_enrolled",
   summary: `The student withdraws an own pending request; it is kept as withdrawn and changes nothing else. A request that is no longer pending is 409. ${C23_REQUEST}`,
+  description:
+    "Deprecated (ARH-E1): new clients use student.extension-request*, which writes the same table and keeps the reason of N-13; this route stays until every client has moved. The replacement is student.extension-request.delete.",
   request: { params: RequestParams },
   responses: [
     {
@@ -515,8 +519,9 @@ export const teacherDeadlineExtensionSomePost = defineRoute({
 // deadline with a reason from the closed list of N-13 and a short note, only while the deadline
 // that holds for the student lasts; the teacher of the assignment lists the requests and approves
 // (the extension of SRV-1108 is made, so the deadline in force of SRV-1509 moves) or declines with
-// a note. The same requests as NF-S-PRODULJ-SRV above, kind extension only (one table,
-// institution.deadline_request): withdrawing stays student.deadline-request.delete. At most one
+// a note. The same requests as NF-S-PRODULJ-SRV above (one table, institution.deadline_request).
+// ARH-E1b (20261226480000): both kinds, the reason of N-13 kept for both, an optional requestKey
+// and the withdrawal here; the NF-S-PRODULJ-SRV student routes are deprecated. At most one
 // open request per student and assignment, of either kind. Every request, decision and withdrawal
 // is appended to the request's event trail in the same transaction. Nothing approves or declines
 // a request but a teacher. Database: 20261223010000.
@@ -524,7 +529,8 @@ export const teacherDeadlineExtensionSomePost = defineRoute({
 /** The reasons a student may give: N-13 without "all", which is the teacher's scope, not a reason. */
 export const EXTENSION_REQUEST_REASONS = LATE_EXCEPTION_REASONS;
 
-const OwnExtensionRequest = closed({
+/** The student's view of a request, as every client reads it. */
+const ownExtensionRequest = {
   id: Uuid,
   /** Null on a request made without one (student.deadline-request.post). */
   reasonId: Type.Union([ExceptionReasonId, Type.Null()]),
@@ -535,9 +541,10 @@ const OwnExtensionRequest = closed({
   response: Type.Union([Type.String(), Type.Null()]),
   createdAt: Instant,
   decidedAt: Type.Union([Instant, Type.Null()]),
-});
+};
 
-const ExtensionRequest = closed({
+/** The teacher's view of a request, as every client reads it. */
+const extensionRequest = {
   id: Uuid,
   studentId: Uuid,
   reasonId: Type.Union([ExceptionReasonId, Type.Null()]),
@@ -548,8 +555,33 @@ const ExtensionRequest = closed({
   decidedBy: Type.Union([Uuid, Type.Null()]),
   createdAt: Instant,
   decidedAt: Type.Union([Instant, Type.Null()]),
-  /** The extension an approval made; null otherwise. */
+  /** The extension an approval of an extension request made; null otherwise. */
   extensionId: Type.Union([Uuid, Type.Null()]),
+};
+/** The exception an approval of a late_exception request made; null otherwise (ARH-E1b). */
+const ExceptionId = Type.Union([Uuid, Type.Null()]);
+
+// ARH-E1b: a published client refuses a field it does not know and joins the lists below with
+// those of student.deadline-requests.get and teacher.deadline-requests.get. So the lists stay of the
+// kind extension without the kind, both kinds are read from the -second lists, and an answer to a
+// change carries the new fields only when its body named the kind.
+const OwnExtensionRequest = closed(ownExtensionRequest);
+const ExtensionRequest = closed(extensionRequest);
+const OwnExtensionRequestV2 = closed({ ...ownExtensionRequest, kind: RequestKind });
+const ExtensionRequestV2 = closed({
+  ...extensionRequest,
+  kind: RequestKind,
+  exceptionId: ExceptionId,
+});
+/** The answer of a change: kind (and exceptionId) are there exactly when the body named the kind. */
+const AskedExtensionRequest = closed({
+  ...ownExtensionRequest,
+  kind: Type.Optional(RequestKind),
+});
+const DecidedExtensionRequest = closed({
+  ...extensionRequest,
+  kind: Type.Optional(RequestKind),
+  exceptionId: Type.Optional(ExceptionId),
 });
 
 export const studentExtensionRequestsGet = defineRoute({
@@ -569,6 +601,27 @@ export const studentExtensionRequestsGet = defineRoute({
     },
   ],
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+  description:
+    "The kind extension only. Both kinds, with the kind, are read from student.extension-requests-second.get (ARH-E1b).",
+});
+
+export const studentExtensionRequestsV2Get = defineRoute({
+  id: "student.extension-requests-second.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/extension-requests-v2",
+  inventory: "app/api/student/assignments/[assignmentId]/extension-requests-v2/route.ts",
+  access: "student_enrolled",
+  summary: `The caller's own requests of both kinds on the assignment (ARH-E1b), oldest first: student.extension-requests.get with the late submissions and the kind, a longer deadline (extension) or a late submission (late_exception). A request made through the deprecated student.deadline-request.post has reasonId null. Nothing of another student. ${C23_REQUEST}`,
+  request: { params: AssignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the student's requests, possibly none",
+      body: closed({ requests: Type.Array(OwnExtensionRequestV2) }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
 export const studentExtensionRequestPost = defineRoute({
@@ -582,13 +635,24 @@ export const studentExtensionRequestPost = defineRoute({
     params: AssignmentParams,
     contentType: "application/json",
     maxBodyBytes: 4096,
-    body: closed({ reasonId: ExceptionReasonId, note: RequestText, proposedAt: Instant }),
+    body: closed({
+      reasonId: ExceptionReasonId,
+      note: RequestText,
+      proposedAt: Instant,
+      /** Default extension (ARH-E1b). */
+      kind: Type.Optional(RequestKind),
+      /** Makes the request idempotent (ARH-E1b). */
+      requestKey: Type.Optional(AnyCaseUuid),
+    }),
   },
+  description:
+    "kind (ARH-E1b, default extension): extension asks for a longer deadline as the summary says; late_exception asks for a late submission until proposedAt, which must be later than now, than the deadline that holds for the student and than the student's latest exception (422), and is open also after the deadline (no 409 not_open). The reason of N-13 is kept for both kinds. requestKey: the same requestKey with the same body (kind, reasonId, note, proposedAt) answers the same request again with 201; with another body it is 409 conflict. The answer carries kind exactly when the body did.",
   responses: [
     {
       status: 201,
-      description: "the pending request",
-      body: closed({ request: OwnExtensionRequest }),
+      description:
+        "the pending request; for a repeated requestKey the earlier request in its present state, which may be approved, declined or withdrawn",
+      body: closed({ request: AskedExtensionRequest }),
       headers: ["cache-control"],
     },
   ],
@@ -601,6 +665,31 @@ export const studentExtensionRequestPost = defineRoute({
     error(404, "not_found"),
     error(409, "conflict"),
     error(409, "not_open"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const studentExtensionRequestDelete = defineRoute({
+  id: "student.extension-request.delete",
+  method: "DELETE",
+  path: "/api/v1/student/assignments/{assignmentId}/extension-requests/{requestId}",
+  inventory: "app/api/student/assignments/[assignmentId]/extension-requests/[requestId]/route.ts",
+  access: "student_enrolled",
+  summary: `The student withdraws an own pending request of either kind (ARH-E1b); it is kept as withdrawn, appended to the request's trail and changes nothing else. A request that is no longer pending is 409 conflict. ${C23_REQUEST}`,
+  request: { params: RequestParams },
+  responses: [
+    {
+      status: 200,
+      description: "the withdrawn request",
+      body: closed({ request: OwnExtensionRequestV2 }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(409, "conflict"),
     error(503, "unavailable"),
   ],
 });
@@ -618,6 +707,27 @@ export const teacherExtensionRequestsGet = defineRoute({
       status: 200,
       description: "the requests, possibly none",
       body: closed({ requests: Type.Array(ExtensionRequest) }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+  description:
+    "The kind extension only. Both kinds, with the kind, are read from teacher.extension-requests-second.get (ARH-E1b).",
+});
+
+export const teacherExtensionRequestsV2Get = defineRoute({
+  id: "teacher.extension-requests-second.get",
+  method: "GET",
+  path: "/api/v1/teacher/assignments/{assignmentId}/extension-requests-v2",
+  inventory: "app/api/teacher/assignments/[assignmentId]/extension-requests-v2/route.ts",
+  access: "course_teacher",
+  summary: `The requests of both kinds of the assignment's students inside the teacher's boundary (ARH-E1b), oldest first: teacher.extension-requests.get with the late submissions, the kind and exceptionId, the exception an approval of a late_exception request made. ${C23_REQUEST}`,
+  request: { params: AssignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the requests, possibly none",
+      body: closed({ requests: Type.Array(ExtensionRequestV2) }),
       headers: ["cache-control"],
     },
   ],
@@ -641,18 +751,26 @@ export const teacherExtensionRequestDecisionPost = defineRoute({
         decision: Type.Literal("approve"),
         reasonId: Type.Optional(ExceptionReasonId),
         response: Type.Optional(RequestText),
+        /** The kind of the request (ARH-E1b); without it only an extension is decided. */
+        kind: Type.Optional(RequestKind),
       }),
-      closed({ decision: Type.Literal("decline"), response: Type.Optional(RequestText) }),
+      closed({
+        decision: Type.Literal("decline"),
+        response: Type.Optional(RequestText),
+        kind: Type.Optional(RequestKind),
+      }),
     ]),
   },
   responses: [
     {
       status: 200,
       description: "the decided request",
-      body: closed({ request: ExtensionRequest }),
+      body: closed({ request: DecidedExtensionRequest }),
       headers: ["cache-control"],
     },
   ],
+  description:
+    "kind (ARH-E1b) names the kind of the request: without it only an extension is decided and a late_exception request is 404; with it a request of the other kind is 404. Approving a late_exception request makes the exception of a late submission (teacher.late-exception.post) until proposedAt in the same transaction, under the same rules as above; exceptionId names it. The answer carries kind and exceptionId exactly when the body carried kind.",
   errors: [
     ...MUTATION_GUARD,
     error(401, "unauthorized"),
@@ -665,6 +783,87 @@ export const teacherExtensionRequestDecisionPost = defineRoute({
   ],
 });
 
+// TIM-ROK-IZNIMKA-SRV: the teacher of an assignment gives a whole work team an
+// extension of its deadline or an exception of a late submission, with a
+// reason from the closed list of an extension for one student. A grant is
+// never changed or removed; the submission of the team's shared document
+// honours it, while a member's own extension or exception does not move the
+// team's deadline. A member who joins later has the grant, one who leaves
+// loses it. Database: institution.grant_team_deadline and
+// institution.team_deadline_grants (20261224060000).
+
+const TeamDeadlineGrant = closed({
+  id: Uuid,
+  teamId: Uuid,
+  kind: literals(["extension", "late_exception"]),
+  /** The team's deadline the extension replaced; null on a late exception. */
+  previousAt: Type.Union([Instant, Type.Null()]),
+  /** The team's new deadline, or the end of its late exception. */
+  at: Instant,
+  /** Null on a grant another teacher wrote. */
+  reasonId: Type.Union([ExceptionReasonId, Type.Null()]),
+  createdBy: Uuid,
+  createdAt: Instant,
+});
+
+export const teacherTeamDeadlineGrantsGet = defineRoute({
+  id: "teacher.team-deadline-grants.get",
+  method: "GET",
+  path: "/api/v1/teacher/assignments/{assignmentId}/team-deadline-grants",
+  inventory: "app/api/teacher/assignments/[assignmentId]/team-deadline-grants/route.ts",
+  access: "course_teacher",
+  summary:
+    "The deadline grants of the work teams of an assignment, oldest first, for its teacher. A grant of a team with a current member outside the caller's boundary is left out. reasonId is null on a grant another teacher wrote. An inaccessible, unknown or malformed assignment id returns 404.",
+  request: { params: AssignmentParams },
+  responses: [
+    {
+      status: 200,
+      description: "the grants, possibly none",
+      body: closed({ grants: Type.Array(TeamDeadlineGrant) }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const teacherTeamDeadlineGrantPost = defineRoute({
+  id: "teacher.team-deadline-grant.post",
+  method: "POST",
+  path: "/api/v1/teacher/assignments/{assignmentId}/team-deadline-grants",
+  inventory: "app/api/teacher/assignments/[assignmentId]/team-deadline-grants/route.ts",
+  access: "course_teacher",
+  summary:
+    "The teacher of the assignment gives one work team of it an extension of its deadline until at, or an exception of a late submission until at, with a reason from the closed list. An extension must be later than the team's deadline in force; a late exception later than now, than the team's deadline and than its earlier late exception. The team must have a current member and every current member must be within the caller's boundary. The grant is never changed or removed. Success follows the database commit. An inaccessible assignment or team returns 404; invalid input or a time that is not later 422.",
+  request: {
+    params: AssignmentParams,
+    contentType: "application/json",
+    maxBodyBytes: 4096,
+    body: closed({
+      teamId: AnyCaseUuid,
+      kind: literals(["extension", "late_exception"]),
+      at: Instant,
+      reasonId: ExceptionReasonId,
+    }),
+  },
+  responses: [
+    {
+      status: 201,
+      description: "the recorded grant",
+      body: closed({ grant: TeamDeadlineGrant }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const deadlineExtensionRoutes = [
   teacherDeadlineExtensionsGet,
   teacherDeadlineExtensionPost,
@@ -672,6 +871,8 @@ export const deadlineExtensionRoutes = [
   teacherLateExceptionsGet,
   teacherLateExceptionPost,
   studentLateExceptionsGet,
+  teacherTeamDeadlineGrantsGet,
+  teacherTeamDeadlineGrantPost,
   studentDeadlineRequestsGet,
   studentDeadlineRequestPost,
   studentDeadlineRequestDelete,
@@ -679,7 +880,10 @@ export const deadlineExtensionRoutes = [
   teacherDeadlineRequestDecisionPost,
   teacherDeadlineExtensionSomePost,
   studentExtensionRequestsGet,
+  studentExtensionRequestsV2Get,
   studentExtensionRequestPost,
+  studentExtensionRequestDelete,
   teacherExtensionRequestsGet,
+  teacherExtensionRequestsV2Get,
   teacherExtensionRequestDecisionPost,
 ] as const;

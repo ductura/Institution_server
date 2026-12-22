@@ -8,6 +8,12 @@ Rute `GET /api/v1/teacher/works/{documentId}/rubric` i `PUT .../rubric/{criterio
 - Oznake nema ni u jednom studentskom odgovoru ni izvozu; to čuvaju pgTAP (nema grantova za studenta) i integracijski test.
 - Čitanje i pisanje ne dira dokument, hash lanac ni dnevnik pristupa.
 
+## Oznaka i ocjena vezane uz predaju (ARH-C1)
+
+- `PUT /api/v1/teacher/works/{documentId}/rubric/{criterionId}/submission` (`teacher.work-rubric-mark-for-submission.put`): tijelo `{level, note, expectedSubmissionId}`, odgovor isti kao na ruti oznake. Nova je ruta jer postojeća oznaka nema 409, a novi odgovor na staroj ruti bio bi lomljiva promjena. Stara ruta radi kao prije.
+- `PUT /api/v1/teacher/works/{documentId}/grade` prima neobvezno `expectedSubmissionId`; bez njega radi kao prije.
+- `expectedSubmissionId` je id predaje koju je nastavnik vidio. Ako rad ima noviju predaju, ili je predaja povučena ili vraćena na doradu, odgovor je 409 i ništa se ne upisuje. Prvo se provjerava odnos (403 za ocjenu, 404 za oznaku), pa osoba bez pristupa ne saznaje je li id točan.
+
 ## Objava razina i obrazloženja za ocjenjivani rad (NF-N-OBRAZ-SRV)
 
 - `POST /api/v1/teacher/works/{documentId}/assessment-publication` (`teacher.assessment-publication.post`): nastavnik predanog rada redovnog (ne probnog) zadatka objavljuje odabrane razine po kriteriju i obrazloženje, `{rubricVersion, selectedLevels, feedback}`. Isti sadržaj ponovno ne dodaje ništa; drukčiji sadržaj je ispravak koji u `replaces` upućuje na prethodnu objavu, a ona ostaje nepromijenjena.
@@ -22,5 +28,8 @@ Rute `GET /api/v1/teacher/works/{documentId}/rubric` i `PUT .../rubric/{criterio
 - `GET /api/v1/teacher/works/{documentId}/grade` (`teacher.work-grade.get`): nastavnik rada čita `{official, current, shown, history}`; `history` su svi unosi od najstarijeg, svaki s `grade`, `previousGrade`, `reason`, `published`, `justificationId`, `authorId` i `recordedAt`.
 - `PUT` iste putanje (`teacher.work-grade.put`), tijelo `{grade, reason, publish}`: vrijednost je ocjena s ljestvice kolegija (pravila polaganja, `gradeScale`), a dok je kolegij nema, „1” do „5”. Promjena vrijednosti traži razlog. `publish: true` pokazuje ocjenu studentu i traži objavljeno obrazloženje (`teacher.assessment-publication.post`), inače 409. Isti zahtjev ponovno ne dodaje ništa.
 - `GET /api/v1/works/{documentId}/grade` (`student.work-grade.get`): student vlasnik čita samo objavljene unose, `{official, grade, history}`; prije prve objave `grade: null`. Nacrt i autor se ne vide.
+- `GET /api/v1/teacher/courses/{courseId}/work-grades` (`teacher.course-work-grades.get`, SRV-OCJENE-KOLEGIJ-POPIS): popis već upisanih radnih ocjena kolegija, `{official: false, grades, anonymousAssignmentIds}`, za ISVU ekran i preuzimanje. Jedan redak po ocijenjenom radu, sa zadnjim unosom i oznakom `published`; redoslijed je po prezimenu i imenu, nikad po ocjeni, bez zbroja i prosjeka. Nastavnik kolegija čita cijeli kolegij, nastavnik seminarske grupe samo svoje grupe (`assignmentTitle: null`). Zadatak koji se ocjenjuje anonimno nema redaka do otkrivanja imena, a njegov id je u `anonymousAssignmentIds`. Svi ostali, nepoznat i neispravan kolegij čitaju isti 404. Ruta samo čita i ništa ne šalje u ISVU.
 - Rad koji nije predan je 409; tuđi nastavnik, sumentor, administrator, student i nepoznat ili probni rad dobivaju isti 403 na pisanju i isti 404 na čitanju. Administrator ne vidi vrijednost.
 - Ocjena se nikad ne računa iz rubrike, razina ni evidencije; nema zbroja, prosjeka, rangiranja ni sankcije.
+
+Pomoćna sredstva nastavnika uz kriterij (STUDIO-07-SRV, `aid.ts`): `GET /api/v1/teacher/works/{documentId}/rubric-aids` te `PUT .../rubric/{criterionId}/passages` i `.../examples`. Povezani odlomci (funkcije 11 i 12 Studija) i obrazloženi primjeri (19) privatni su za autora; student, drugi nastavnik, nepoznat rad i nepoznat kriterij čitaju isti 404. Ulaz izvan ugovora je 422 prije baze (ponovljen odlomak, tekst s kontrolnim znakom ili bidi oznakom, naslov u više redaka).

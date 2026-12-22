@@ -20,12 +20,14 @@ import {
   REVISION_ZERO_NODE_ID,
   REVISION_ZERO_SHA256,
   REVISION_ZERO_V4_SHA256,
+  REVISION_ZERO_V5_SHA256,
   type EvidenceStepReplayerV2,
 } from "../../server/domain/index.ts";
 import { noticeFingerprint } from "../../server/domain/notice/index.ts";
 import {
   createEditStepsV1Replayer,
   createEditStepsV4Replayer,
+  createEditStepsV5Replayer,
 } from "../../server/external/storage/index.ts";
 import { SESSION_COOKIE_NAME, sessionTokenFromCookie } from "../../server/session/index.ts";
 
@@ -41,7 +43,7 @@ const SCENARIOS = [
   {
     account: "demo-student-3",
     code: "UPIS2026DEMO",
-    course: "Izmišljeni seminar iz ekologije grada",
+    course: "Seminar iz ekologije grada",
     title: "Seminarski rad: kućno kompostiranje",
     // Paragraph from ductura/.github: prototipovi/editor/samples/primjer-izmisljeni.json.
     text: "Cilj je ovog rada opisati kako se program provodio u tri gradske četvrti i koji su čimbenici povezani s time koliko kućanstava i nakon dvije godine redovito koristi komposter. Rad polazi od pitanja zašto ista ponuda daje različite ishode u četvrtima slične veličine i sastava.",
@@ -50,18 +52,18 @@ const SCENARIOS = [
   {
     account: "demo-student-4",
     code: "HIDRO2026DEMO",
-    course: "Izmišljeni seminar iz urbane hidrologije",
+    course: "Seminar iz urbane hidrologije",
     title: "Kratki osvrt: gradski vrtovi",
-    text: "U izmišljenom Lipovcu gradski vrt upija kišnicu. Vrtlari skupljaju ostatak u spremnik za zalijevanje.",
+    text: "U Lipovcu gradski vrt upija kišnicu. Vrtlari skupljaju ostatak u spremnik za zalijevanje.",
     afterDeadline: true,
   },
   {
     // SEED-PREDANI-RAD: the assignment allows import (db/main/local/seed.sql).
     account: "demo-student-7",
     code: "UVOZ2026DEMO",
-    course: "Izmišljeni seminar iz akademskog pisanja",
-    title: "Esej: uvoz izmišljenog teksta",
-    text: "Izmišljeni esej počinje uvezenim odlomkom o gradskim vrtovima u Lipovcu i nastavlja se vlastitim zaključkom.",
+    course: "Seminar iz akademskog pisanja",
+    title: "Esej: uvoz teksta",
+    text: "Esej počinje uvezenim odlomkom o gradskim vrtovima u Lipovcu i nastavlja se vlastitim zaključkom.",
     afterDeadline: false,
     // SRV-SEED-DOCX-PREGLED: the text arrives as an invented DOCX first.
     importDocx: true,
@@ -207,12 +209,19 @@ export function initialCommit(work: Work, text: string, now: string) {
   const initial = Buffer.from(work.document, "base64").toString("utf8");
   // KR-V4-SRV: a new text work starts at the v4 revision 0 and records
   // ductus-edit-steps-v4; one opened before, at v1, keeps ductus-edit-steps-v1.
+  // ED-OGL-POPISI-SRV-2: one at the v5 revision 0 records ductus-edit-steps-v5.
   const v4 = work.documentHash === REVISION_ZERO_V4_SHA256;
-  if (hash(initial) !== work.documentHash || !(v4 || work.documentHash === REVISION_ZERO_SHA256))
+  const v5 = work.documentHash === REVISION_ZERO_V5_SHA256;
+  if (
+    hash(initial) !== work.documentHash ||
+    !(v4 || v5 || work.documentHash === REVISION_ZERO_SHA256)
+  )
     throw new Error("Neočekivan sadržaj početne revizije.");
-  const replayer: EvidenceStepReplayerV2<unknown> = v4
-    ? createEditStepsV4Replayer()
-    : createEditStepsV1Replayer();
+  const replayer: EvidenceStepReplayerV2<unknown> = v5
+    ? createEditStepsV5Replayer()
+    : v4
+      ? createEditStepsV4Replayer()
+      : createEditStepsV1Replayer();
   const event: EvidenceEventV2 = {
     sequence: 1,
     source: "editor",
@@ -284,7 +293,7 @@ async function importDocx(api: Api, documentId: string, text: string) {
   const file = { fileBase64: docxOf(text), fileName: "Esej-izmisljeni.docx" };
   const preview = await json<{ source: string; content: unknown }>(api, `${imports}/preview`, file);
   if (preview.source !== "import" || !JSON.stringify(preview.content).includes(text))
-    throw new Error("Pregled uvoza nije vratio izmišljeni tekst.");
+    throw new Error("Pregled uvoza nije vratio tekst.");
   const { importId, manifestSha256 } = await json<{ importId: string; manifestSha256: string }>(
     api,
     imports,

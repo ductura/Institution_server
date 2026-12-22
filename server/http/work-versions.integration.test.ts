@@ -131,3 +131,95 @@ it("answers the database's refusals and failures as the contract's", async () =>
   expect(stderr.mock.calls.some(([line]) => String(line).includes("rows_malformed"))).toBe(true);
   stderr.mockRestore();
 });
+
+const digest = "d".repeat(64);
+const shown = (url: string, value: string) =>
+  fetch(url, { headers: { cookie: COOKIE, "ductus-shown-state": value } });
+
+it.each(["live", "submitted"])(
+  "binds only the requested %s snapshot without changing the version body",
+  async (mode) => {
+    const submitted = mode === "submitted";
+    const kind = submitted ? "submission" : "checkpoint";
+    const { url, spy } = await serve([
+      {
+        outcome: "found",
+        kind,
+        revision: "7",
+        savedMinute: MINUTE,
+        afterDeadline: submitted ? false : null,
+        shown: true,
+      },
+    ]);
+    const response = await shown(url(), `${mode}:${digest}`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("ductus-comment-state")).toBe("1");
+    expect(response.headers.get("ductus-shown-revision")).toBe("7");
+    expect(await response.json()).toEqual({
+      versions: [
+        {
+          kind,
+          revision: 7,
+          savedMinute: MINUTE.toISOString(),
+          ...(submitted ? { afterDeadline: false } : {}),
+        },
+      ],
+      nextBeforeRevision: null,
+    });
+    expect(spy).toHaveBeenCalledOnce();
+    expect(spy.mock.calls[0]?.[0]).toContain("app.read_shown_versions(");
+    expect(spy.mock.calls[0]?.[1]).toEqual([DOCUMENT, submitted, digest]);
+  },
+);
+
+it("reports unknown for drift, including a match on an older row, and for a different mode", async () => {
+  const row = { outcome: "found", kind: "checkpoint", savedMinute: MINUTE, afterDeadline: null };
+  const { url } = await serve([
+    { ...row, revision: "2", shown: false },
+    { ...row, revision: "1", shown: true },
+  ]);
+  expect((await shown(url(), `live:${digest}`)).headers.get("ductus-shown-revision")).toBe(
+    "unknown",
+  );
+});
+
+it("never marks a submitted checkpoint as live", async () => {
+  const { url } = await serve([
+    {
+      outcome: "found",
+      kind: "submission",
+      savedMinute: MINUTE,
+      afterDeadline: false,
+      revision: "7",
+      shown: true,
+    },
+  ]);
+  expect((await shown(url(), `live:${digest}`)).headers.get("ductus-shown-revision")).toBe(
+    "unknown",
+  );
+});
+
+it("keeps the plain versions read for legacy, malformed, and paginated requests", async () => {
+  const { url, spy } = await serve([{ outcome: "empty" }]);
+  for (const response of [
+    await get(url()),
+    await shown(url(), "live:abc"),
+    await shown(url(DOCUMENT, "?beforeRevision=5"), `live:${digest}`),
+  ]) {
+    expect(response.status).toBe(200);
+    expect(response.headers.has("ductus-shown-revision")).toBe(false);
+    expect(response.headers.has("ductus-comment-state")).toBe(false);
+  }
+  expect(spy.mock.calls.every(([sql]) => sql.includes("app.read_work_versions("))).toBe(true);
+  expect((await shown(url(), `live:${digest}`)).headers.get("ductus-shown-revision")).toBe(
+    "unknown",
+  );
+});
+
+it("does not add the extra header to a refusal", async () => {
+  const { url } = await serve([{ outcome: "not_found" }]);
+  const response = await shown(url(), `live:${digest}`);
+  expect(response.status).toBe(404);
+  expect(response.headers.has("ductus-shown-revision")).toBe(false);
+  expect(response.headers.has("ductus-comment-state")).toBe(false);
+});

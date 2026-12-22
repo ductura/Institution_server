@@ -1,4 +1,4 @@
-import type { WorkAttachmentMediaType } from "../../database/index.ts";
+import type { RasterMediaType } from "./image.ts";
 
 // Segments and chunks that can carry location, device, author or time data.
 // Everything else is copied byte for byte, so the pixels decode the same.
@@ -149,9 +149,6 @@ function pngWithoutMetadata(bytes: Buffer): Buffer | undefined {
  * Returns the image without metadata segments, or undefined when its structure is
  * broken. A JPEG keeps only its Exif Orientation 2-8, in a new minimal APP1.
  */
-export function withoutMetadata(
-  bytes: Buffer,
-  mediaType: WorkAttachmentMediaType,
-): Buffer | undefined {
+export function withoutMetadata(bytes: Buffer, mediaType: RasterMediaType): Buffer | undefined {
   return mediaType === "image/png" ? pngWithoutMetadata(bytes) : jpegWithoutMetadata(bytes);
 }

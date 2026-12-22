@@ -1,5 +1,16 @@
 export { authRoutes, readSignInFailure, SIGN_IN_FAILURE, type SignInFailureCode } from "./auth.ts";
-export { attachmentRoutes, workAttachmentGet, workAttachmentPost } from "./attachments.ts";
+export {
+  DOCUMENT_FORMAT_V5,
+  readDocumentFormatV5,
+  type DocumentFormatV5,
+} from "./document-format.ts";
+export {
+  attachmentRoutes,
+  workAttachmentGet,
+  workAttachmentPost,
+  workAttachmentSvgGet,
+  workAttachmentSvgPost,
+} from "./attachments.ts";
 export { downloadsRoutes } from "./downloads.ts";
 export { receiptPdfRoutes } from "./receipt-pdf.ts";
 export { workExportRoutes } from "./work-export.ts";
@@ -48,6 +59,17 @@ export {
   profilePresencePut,
   profilePresenceRoutes,
 } from "./profile-presence.ts";
+// POST-SRV-ODSUTNOST: the away period of the signed-in person.
+export {
+  AWAY_MAX_DAYS,
+  AWAY_NOTE_MAX,
+  AwayPeriod,
+  ProfileAway,
+  ProfileAwayInput,
+  profileAwayGet,
+  profileAwayPut,
+  profileAwayRoutes,
+} from "./profile-away.ts";
 // POST-SRV-MOJE-SESIJE: the own sessions of the signed-in person.
 export {
   OwnSession,
@@ -80,6 +102,7 @@ export { teacherRoutes } from "./teacher.ts";
 export { teacherSubmissionNotesGet } from "./teacher-submission-notes.ts";
 export { POINT_NAME_MAX, RESTORE_MAX_FROM_REVISION, versionsRoutes } from "./versions.ts";
 export { workExportDocxRoutes } from "./work-export-docx.ts";
+export { workExportOdtRoutes } from "./work-export-odt.ts";
 export { workExportSheetCsvRoutes } from "./work-export-sheet-csv.ts";
 export { workExportSheetXlsxRoutes } from "./work-export-sheet-xlsx.ts";
 export { workExportSlidesRoutes } from "./work-export-slides.ts";
@@ -88,6 +111,35 @@ export { submissionPackageRoutes } from "./submission-package.ts";
 export { teacherSubmissionsBulkRoutes } from "./teacher-submissions-bulk.ts";
 export { workVersionGet } from "./time-machine.ts";
 export { workMessagesRoutes } from "./work-messages.ts";
+// DIKTAT-GOVOR-SRV: dictation into a work, recognised on our own servers.
+export {
+  DICTATION_AT_ONCE,
+  DICTATION_MAX_BODY_BYTES,
+  DICTATION_MAX_BYTES,
+  DICTATION_MAX_MS,
+  DICTATION_MAX_TEXT,
+  DICTATION_MIN_BYTES,
+  DICTATION_MIN_MS,
+  DICTATION_PER_MINUTE,
+  DICTATION_SAMPLE_RATE,
+  DICTATION_WAV_HEADER_BYTES,
+  workDictationPost,
+} from "./dictation.ts";
+// GLASOVNI-KOMENTAR-SRV: a teacher's spoken comment on a paragraph of a work.
+export {
+  VOICE_COMMENT_MAX_BASE64,
+  VOICE_COMMENT_MAX_BODY_BYTES,
+  VOICE_COMMENT_MAX_BYTES,
+  VOICE_COMMENT_MAX_MS,
+  VOICE_COMMENT_MAX_PER_WORK,
+  VOICE_COMMENT_MEDIA_TYPES,
+  VoiceComment,
+  workVoiceCommentAudioGet,
+  workVoiceCommentDelete,
+  workVoiceCommentsGet,
+  workVoiceCommentsPost,
+  workVoiceCommentsRoutes,
+} from "./voice-comments.ts";
 export {
   WORK_PLAN_DEFINITION_MAX,
   WORK_PLAN_MAX_ITEMS,
@@ -137,12 +189,15 @@ export {
   CourseAnnouncementNotificationsPage,
   RetentionWarningNotificationsPage,
   DeadlineRequestNotificationsPage,
+  RubricChangeNotificationsPage,
   InstitutionAnnouncementNotificationsPage,
   InstitutionAnnouncementInput,
   InstitutionAnnouncementSent,
   institutionAnnouncementPost,
   notificationsInstitutionAnnouncementsGet,
   INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT,
+  NotificationDigestsPage,
+  notificationsDigestGet,
   NOTIFICATIONS_PAGE_SIZE,
   MutedNotificationKinds,
   MutedNotificationKindsAll,
@@ -152,7 +207,7 @@ export {
   NOTIFICATION_SNOOZE_MAX_DAYS,
   notificationsRoutes,
 } from "./notifications.ts";
-export { commentsRoutes } from "./comments.ts";
+export { commentsRoutes, COURSE_NOT_TAUGHT, COURSE_NOT_TAUGHT_KEY } from "./comments.ts";
 // ED-CIJELI-SRV-PRIVATNE-BILJESKE: the mentor's own notes on a work (D-130).
 export { teacherNotesRoutes } from "./teacher-notes.ts";
 // SRV-PREDANO-2: the mentor's own questions for the defence of a work.
@@ -216,6 +271,10 @@ export {
   messagesConversationsGet,
   messagesConversationsPost,
   messagesReadPost,
+  messagesMutePost,
+  messagesArchivePost,
+  ConversationSetting,
+  ConversationAwayNotice,
   messagesRoutes,
   notificationsConversationMessagesGet,
 } from "./messages.ts";
@@ -250,6 +309,17 @@ export {
   workTemplateRoutes,
 } from "./work-template.ts";
 export { AssignmentTemplateInput, assignmentTemplateRoutes } from "./assignment-template.ts";
+export {
+  assignmentTitlePageRoutes,
+  studentAssignmentTitlePageGet,
+} from "./assignment-title-page.ts";
+export {
+  AnonymousGradingView,
+  anonymousGradingRoutes,
+  teacherAnonymousGradingGet,
+  teacherAnonymousGradingPut,
+  teacherAnonymousGradingRevealPost,
+} from "./anonymous-grading.ts";
 export { FormatRules, formatRulesRoutes, studentAssignmentFormatRulesGet } from "./format-rules.ts";
 export {
   LektaProfileId,
@@ -261,6 +331,18 @@ export {
   WorkRulesMode,
   workRulesRoutes,
 } from "./work-rules.ts";
+export {
+  studentWorkProfileGet,
+  studentWorkProfilePatch,
+  teacherWorkProfileGet,
+  WORK_KINDS,
+  WorkExportSettings,
+  WorkKind,
+  WorkPattern,
+  WorkProfile,
+  WorkProfilePatch,
+  workProfileRoutes,
+} from "./work-profile.ts";
 export {
   ReturnForRevisionInput,
   ReturnForRevisionResult,
@@ -298,8 +380,13 @@ export {
   THESIS_REPORT_MIN_GROUP,
   THESIS_REPORT_SMALL,
   institutionThesisOverviewGet,
+  THESIS_REPORT_PROGRAMMES,
+  THESIS_REPORT_TOTALS_COLUMNS,
   institutionThesisReportCsvGet,
+  institutionThesisReportFilteredCsvGet,
+  institutionThesisReportFilteredGet,
   institutionThesisReportGet,
+  institutionThesisReportTotalsCsvGet,
   thesisOverviewRoutes,
 } from "./thesis-overview.ts";
 export { settingsRoutes } from "./settings.ts";
@@ -335,7 +422,7 @@ export {
   adminActionsGet,
   adminActionsPageGet,
 } from "./admin-action-log.ts";
-export { sourceLookupPost, sourceSearchPost } from "./source-lookup.ts";
+export { sourceLookupPost, sourceLookupUrlPost, sourceSearchPost } from "./source-lookup.ts";
 export {
   citationCheckRoutes,
   citationEnrichGet,
@@ -369,8 +456,15 @@ export {
   opsRoutes,
   serviceNoticesGet,
 } from "./ops.ts";
-export { opsBackupsGet, opsStatus } from "./platform.ts";
+export {
+  APS_SIGN_IN_STATE_PATTERN,
+  opsApsSignInGet,
+  opsBackupsGet,
+  opsCertificatesGet,
+  opsStatus,
+} from "./platform.ts";
 export { webauthnRoutes } from "./webauthn.ts";
+export { totpRoutes } from "./totp.ts";
 export { textCheckConfigRoutes } from "./text-check-config.ts";
 export { consultationRecordsRoutes } from "./consultation-records.ts";
 export { eventDisputesRoutes } from "./event-disputes.ts";
@@ -383,6 +477,7 @@ export { assistantMatchRoutes } from "./assistant-match.ts";
 export { aiTransferRoutes, AI_TRANSFER_TEXT_MAX } from "./ai-transfer.ts";
 export { inputRhythmRoutes, RHYTHM_MAX_GAP_MS, RHYTHM_MAX_GAPS } from "./input-rhythm.ts";
 export { autotyperFlagRoutes } from "./autotyper-flag.ts";
+export { reviewFlagsRoutes } from "./review-flags.ts";
 export { declarationRequiredRoutes } from "./declaration-required.ts";
 // SRV-ED-PROFIL-ALATI: the extra editor tools of an assignment's profile.
 export { assignmentProfileToolsRoutes } from "./assignments.ts";
@@ -425,6 +520,13 @@ export {
   teacherDeadlineCalendarGet,
   teacherDeadlineCalendarRoutes,
 } from "./teacher-deadline-calendar.ts";
+// NTE-PLO-1-SRV: what waits for a teacher.
+export {
+  PENDING_SUMMARY_LIMITS,
+  PendingSummaryBody,
+  teacherPendingSummaryGet,
+  teacherPendingSummaryRoutes,
+} from "./teacher-pending-summary.ts";
 // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.
 export {
   evidenceLogConsistencyGet,
@@ -456,6 +558,16 @@ export {
   studentResearchAttachmentsPost,
   teacherResearchAttachmentsGet,
 } from "./research-attachments.ts";
+// PRILOG-CRTEZ-VERZIJE-SRV: the drawings of a work as versioned attachments.
+export {
+  studentWorkDrawingsGet,
+  studentWorkDrawingsPost,
+  studentWorkDrawingVersionsPost,
+  teacherWorkDrawingsGet,
+  workDrawingFileGet,
+  workDrawingPreviewGet,
+  workDrawingRoutes,
+} from "./work-drawings.ts";
 // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
 export {
   ASSESSMENT_OBJECTION_DEFAULT_DAYS,
@@ -480,6 +592,8 @@ export {
   teacherAssessmentObjectionsGet,
 } from "./assessment-objections.ts";
 export { originThresholdsRoutes } from "./origin-thresholds.ts";
+export { teacherSecondFactorRoutes } from "./teacher-second-factor.ts";
+export { aiLevelRoutes } from "./ai-levels.ts";
 export { facultyRulesRoutes } from "./faculty-rules.ts";
 export {
   EXAM_TERM_NAME_MAX,
@@ -488,6 +602,7 @@ export {
   facultyExamTermsRoutes,
 } from "./faculty-exam-terms.ts";
 export { facultyExamTermProposalsRoutes } from "./faculty-exam-term-proposals.ts";
+export { courseRolloutsRoutes } from "./course-rollouts.ts";
 export {
   AssistantSetting,
   assistantSettingGet,
@@ -528,18 +643,38 @@ export {
   teacherStudioPut,
   teacherStudioRoutes,
 } from "./teacher-studio.ts";
+export { studentStudioGet, studentStudioPut, studentStudioRoutes } from "./student-studio.ts";
 export {
   READING_PROGRESS_MAX_CHAPTERS,
   teacherReadingProgressRoutes,
 } from "./teacher-reading-progress.ts";
+export { teacherSubmissionVersionRoutes } from "./teacher-submission-versions.ts";
+export {
+  CONSULTATION_MINUTES_FORMAT,
+  teacherConsultationMinutesRoutes,
+} from "./teacher-consultation-minutes.ts";
 export { workRevisionDueRoutes } from "./work-revision-due.ts";
 export { workRubricRoutes } from "./work-rubric.ts";
+export { workRubricAidRoutes } from "./work-rubric-aid.ts";
 export {
   AssignmentRubricInput,
   assignmentRubricRoutes,
   RUBRIC_LEVELS,
   RUBRIC_MAX_CRITERIA,
 } from "./assignment-rubric.ts";
+export {
+  studentAssignmentPlanGet,
+  studentAssignmentPlanPut,
+  studentAssignmentPlanSuggestionGet,
+  studentTaskPlanRoutes,
+  TASK_PLAN_MAX_STEPS,
+  TASK_PLAN_STEP_TEXT_MAX,
+  TASK_PLAN_SUGGESTION_MAX_STEPS,
+  TASK_PLAN_WORD_GOAL_MAX,
+  TaskPlan,
+  TaskPlanSuggestion,
+  TaskPlanWrite,
+} from "./student-task-plan.ts";
 export {
   studentAssignmentWritingPaceGet,
   WRITING_PACE_HISTORY_DAYS,
@@ -651,9 +786,21 @@ export {
   studentActionLogGet,
   teacherCourseActionLogGet,
 } from "./action-log.ts";
+export {
+  ACCESS_LIST_EXPORT_COLUMNS,
+  ACCESS_LIST_ROLES,
+  accessListRoutes,
+  institutionAccessListExportGet,
+  institutionAccessListGet,
+} from "./access-list.ts";
 export { RetentionClassReport, RetentionReport, retentionGet } from "./retention.ts";
 export { DEADLINE_EXTENSION_REASONS, deadlineExtensionRoutes } from "./deadline-extensions.ts";
 export { legalHoldRoutes } from "./legal-hold.ts";
+export { workDeletionRoutes } from "./work-deletion.ts";
+export {
+  institutionLegalAddendumRoutes,
+  LEGAL_ADDENDUM_PROPOSALS_PAGE,
+} from "./institution-legal-addendum.ts";
 export {
   SignedWithdrawalReceipt,
   submissionsRoutes,
@@ -662,9 +809,11 @@ export {
 export { AssignmentCopyInput, assignmentCopyRoutes } from "./assignment-copy.ts";
 export { CourseAssignmentsCopyInput, courseCopyRoutes } from "./course-copy.ts";
 export {
+  adminCourseHandoverPost,
   adminCourseOpeningResolutionPost,
   adminCourseOpeningsGet,
   COURSE_OPENINGS_PAGE,
+  CourseHandoverInput,
   CourseOpeningInput,
   CourseOpeningResolutionInput,
   courseOpeningRoutes,
@@ -707,6 +856,7 @@ export {
   OpsInstitutionInput,
   OpsFirstAdminInput,
   OpsOnboardingEvent,
+  RequestRef,
   institutionOnboardingGet,
   institutionOnboardingRoutes,
   opsInstitutionAdministratorsPost,
@@ -740,6 +890,11 @@ export {
   MENTOR_SUBSTITUTE_NOTICES_PAGE_SIZE,
 } from "./mentorship.ts";
 export { mentorshipStudentRoutes } from "./mentorship-student.ts";
+// PRISTUP-ODLAZAK-SRV: a person leaves the institution.
+export { OffboardingReason, personOffboardingRoutes } from "./person-offboarding.ts";
+export { institutionAppointmentRoutes } from "./institution-appointments.ts";
+// PRISTUP-ROK-SRV: the end date of a role.
+export { EXPIRY_ROLES, ExpiryInstant, GrantReason, roleExpiryRoutes } from "./role-expiry.ts";
 export {
   MENTOR_WORKING_STYLE_MAX,
   MentorWorkingStyleInput,
@@ -812,6 +967,14 @@ export {
   workAccessGet,
 } from "./access-log.ts";
 export { IDENTITY_CHECKS, studentDataExportRoutes } from "./student-data-export.ts";
+// POST-SRV-MOJI-PODACI: the download of the caller's own data.
+export {
+  MY_DATA_EXPORT_ALREADY_OPEN,
+  MY_DATA_EXPORT_ALREADY_OPEN_KEY,
+  MY_DATA_EXPORT_DAILY_LIMIT,
+  MY_DATA_EXPORT_DAILY_LIMIT_KEY,
+  myDataExportRoutes,
+} from "./my-data-export.ts";
 // PROC-DODATAK-SRV: the reception of the add-in for Word and LibreOffice.
 export {
   ADDIN_PASTE_MAX_CHARACTERS,
@@ -844,6 +1007,14 @@ export {
 } from "./network-tools.ts";
 export { APP_ADMIN_RIGHT_SCOPES, AppAdminRight, appAdminGet, appAdminRoutes } from "./app-admin.ts";
 export {
+  INSTITUTION_USER_ROLES,
+  INSTITUTION_USER_STATES,
+  INSTITUTION_USERS_PAGE,
+  InstitutionUser,
+  institutionUsersGet,
+  institutionUsersRoutes,
+} from "./institution-users.ts";
+export {
   FEEDBACK_SNIPPET_MAX_CHARACTERS,
   FEEDBACK_SNIPPET_MAX_COUNT,
   FeedbackSnippet,
@@ -869,6 +1040,18 @@ export {
   LektaRequestName,
   lektaFacultyRequestRoutes,
 } from "./lekta-faculty-requests.ts";
+export {
+  LEKTA_EDITOR_REPAIR_LIST_MAX,
+  FacultySlug,
+  LektaEditorRepairFaculty,
+  LektaEditorRepairInput,
+  LektaEditorRepairList,
+  LektaEditorRepairState,
+  appAdminLektaEditorRepairGet,
+  appAdminLektaEditorRepairPut,
+  lektaEditorRepairGet,
+  lektaEditorRepairRoutes,
+} from "./lekta-editor-repair.ts";
 export {
   INFRASTRUCTURE_PERMISSION,
   INFRASTRUCTURE_PERMISSION_ACTIONS,
@@ -1028,3 +1211,79 @@ export {
   revisionPlanReviewPost,
 } from "./revision-plan-marks.ts";
 export { studioExchangeGet, studioExchangePost, studioExchangeRoutes } from "./studio-exchange.ts";
+export {
+  studioAssessmentsGet,
+  studioAssessmentsPost,
+  studioAssessmentRoutes,
+} from "./studio-assessment.ts";
+// STUDIO-13-SRV: preparation, two mentors, reading notes, agreements and group guides.
+export {
+  PREP_ROUNDS_MAX,
+  PREP_STEPS_MAX,
+  PREP_ITEMS_MAX,
+  PREP_ITEM_MAX,
+  TWO_MENTORS_PROPOSALS_MAX,
+  TWO_MENTORS_RETURNS_MAX,
+  READING_NOTES_MAX,
+  AGREEMENTS_MAX,
+  GROUP_GUIDES_MAX,
+  GROUP_GUIDE_STEPS_MAX,
+  GROUP_GUIDE_STEP_MAX,
+  GROUP_GUIDE_TITLE_MAX,
+  GROUP_GUIDE_GROUP_MAX,
+  workPrepGet,
+  teacherPrepPost,
+  studentPrepPost,
+  teacherTwoMentorsGet,
+  teacherTwoMentorsPost,
+  workReadingNotesGet,
+  teacherReadingNotePost,
+  workAgreementsGet,
+  teacherAgreementPost,
+  studentAgreementPost,
+  teacherGroupGuidesGet,
+  teacherGroupGuidesPost,
+  studentGroupGuidesGet,
+  studentGroupGuideStepPost,
+  studioMentoringRoutes,
+} from "./studio-mentoring.ts";
+// STUDIO-15-SRV: the live defence of a work between its teachers and its student.
+export {
+  DEFENCE_ROUNDS_MAX,
+  DEFENCE_STEPS_MAX,
+  studentDefencePost,
+  teacherDefencePost,
+  workDefenceGet,
+  workDefenceRoutes,
+} from "./work-defence.ts";
+export {
+  REPORT_EXCLUSION_MAX_BODY_BYTES,
+  REPORT_EXCLUSION_REASONS,
+  REPORT_EXCLUSION_TEXT_MAX,
+  REPORT_EXCLUSIONS_MAX,
+  ReportExclusion,
+  type ReportExclusionReason,
+  reportExclusionRestorePost,
+  reportExclusionRoutes,
+  reportExclusionsGet,
+  reportExclusionsPost,
+} from "./report-exclusions.ts";
+export {
+  LTI_COMMENT_MAX,
+  LTI_FORM_MAX_BYTES,
+  LTI_LAUNCH_PAGE,
+  LTI_MAX_BODY_BYTES,
+  LTI_MEMBERS_MAX,
+  LTI_SCORE_MAX,
+  LtiClaim,
+  lti13Routes,
+  ltiDeepLinkPost,
+  ltiJwksGet,
+  ltiLaunchClaimPost,
+  ltiLaunchPost,
+  ltiInitiationGet,
+  ltiInitiationPost,
+  ltiMembersGet,
+  ltiResourceLinkPost,
+  ltiScoresPost,
+} from "./lti13.ts";

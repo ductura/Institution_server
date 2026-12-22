@@ -24,6 +24,11 @@ it("serves stored values and defaults only in the scope of the live institution 
              ('institution', pg_temp.id('fak_a'), 'thresholds.paste_event_chars', '250', $1)`,
       [DATE],
     );
+    await db.query(
+      `INSERT INTO settings.value (level, key, value, bound, updated_at)
+      VALUES ('network_security', 'network.session_idle_minutes', '60', '{"max": 90}', $1)`,
+      [DATE],
+    );
     // Both fixture writes and reads use the rollback-only test transaction.
     const withActor: WithActor = async (token, run) => {
       await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
@@ -81,6 +86,14 @@ it("serves stored values and defaults only in the scope of the live institution 
       expect(await admin.json()).toMatchObject({
         values: expect.arrayContaining([
           { key: "thresholds.paste_event_chars", value: 250, bound: null, updatedAt: DATE },
+        ]),
+        inherited: expect.arrayContaining([
+          {
+            key: "network.session_idle_minutes",
+            value: 60,
+            source: "network_security",
+            bound: { max: 90 },
+          },
         ]),
       });
       expect((await get("G")).status).toBe(404);

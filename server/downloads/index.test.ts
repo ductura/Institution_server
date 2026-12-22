@@ -4,7 +4,7 @@ import type { DownloadsManifest, DownloadsService } from "./index.ts";
 import type { Result } from "../domain/index.ts";
 
 describe("server/downloads public interface", () => {
-  it("exports the empty routes and schemas, the manifest service and its errors, and the Merlin roster and package, the DOCX export and the student data export", () => {
+  it("exports the empty routes and schemas, the manifest service and its errors, and the Merlin roster and package, the DOCX export, the student data export and the process portfolio files", () => {
     expect(Object.keys(area).sort()).toEqual([
       "A4_PAGE",
       "DOWNLOADS_ERRORS",
@@ -15,12 +15,15 @@ describe("server/downloads public interface", () => {
       "DOWNLOADS_SCHEMAS",
       "MERLIN_PACKAGE_CSV",
       "MERLIN_PACKAGE_FINGERPRINTS",
+      "ODT_TYPE",
       "PACKAGE_KINDS",
       "PACKAGE_LINK_TTL_MS",
       "PENDING_DAILY_ROOT",
       "PORTABLE_RECORD_FILENAME",
       "PORTABLE_RECORD_FILES",
       "PPTX_TYPE",
+      "PROCESS_PORTFOLIO_FILENAME",
+      "PROCESS_PORTFOLIO_FILES",
       "REFERADA_CONFIRMATION_FILENAME",
       "STUDENT_DATA_EXPORT_FILENAME",
       "STUDENT_DATA_EXPORT_FORMAT",
@@ -31,6 +34,7 @@ describe("server/downloads public interface", () => {
       "buildExportModel",
       "buildMerlinPackageZip",
       "buildPortableRecord",
+      "buildProcessPortfolioFiles",
       "buildStudentDataExportPackage",
       "buildSubmissionPackage",
       "checkPackageLink",
@@ -44,8 +48,10 @@ describe("server/downloads public interface", () => {
       "localPdfConverter",
       "localSlidesPdfConverter",
       "merlinRosterCsv",
+      "pageSetupOf",
       "renderDocx",
       "renderInterviewPdf",
+      "renderOdt",
       "renderReceiptPdf",
       "renderSheetCsv",
       "renderSheetCsvOfText",
@@ -53,11 +59,15 @@ describe("server/downloads public interface", () => {
       "renderSlidesExport",
       "renderSlidesPptx",
       "renderWorkDocx",
+      "renderWorkDocxWithImages",
+      "renderWorkOdt",
       "runOwnStudentDataExportPass",
       "runStudentDataExportPass",
       "slidesBodyKind",
       "studentDataExportTokenHash",
+      "texToOmml",
       "verifyPortableRecord",
+      "verifyProcessPortfolio",
       "writeZip",
     ]);
     expect(area.DOWNLOADS_ROUTES).toEqual([]);

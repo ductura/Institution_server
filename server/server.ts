@@ -21,6 +21,7 @@ import {
   createAuthRoutes,
   createClientContextRoute,
   createEgressRateLimiter,
+  createLiveRateLimits,
   createClientErrorRoute,
   createCspReportRoutes,
   createDownloadsManifestRoute,
@@ -36,6 +37,7 @@ import {
   createEvidenceCommitRouteFor,
   createInstitutionCourseRoutesFor,
   createInternalInstitutionRoutes,
+  createInternalOperatorSignInRoute,
   createMeRouteFor,
   createStaffAffiliationRouteFor,
   createIsvuSyncRouteFor,
@@ -49,6 +51,7 @@ import {
   createMessagesRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentArchiveRouteFor,
+  createStudentTaskPlanRoutesFor,
   createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentMaterialsRouteFor,
@@ -60,6 +63,7 @@ import {
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
+  createTeacherPendingSummaryRouteFor,
   createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
@@ -70,18 +74,29 @@ import {
   createTeacherSubmittedVersionRoutesFor,
   createOriginCompositionRoutesFor,
   createAssistantMatchRoutesFor,
+  createReportExclusionRoutesFor,
+  createLti13RoutesFor,
+  lti13ConfigFrom,
+  lti13Problems,
   createAiTransferRoutesFor,
   createInputRhythmRoutesFor,
   createAutotyperFlagRouteFor,
+  createReviewFlagsRouteFor,
   createRevisionPointRouteFor,
   createRevisionRestoreRouteFor,
   createFacultyThresholdRoutesFor,
+  createTeacherSecondFactorRoutesFor,
+  createAiLevelRoutesFor,
   createTeacherSourceRoutesFor,
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
   createTeacherStudioRoutesFor,
+  createStudentStudioRoutesFor,
   createStudioExchangeRoutesFor,
+  createStudioAssessmentRoutesFor,
   createTeacherReadingProgressRoutesFor,
+  createTeacherSubmissionVersionRoutesFor,
+  createTeacherConsultationMinutesRoutesFor,
   createWorkRevisionDueRoutesFor,
   createWorkConclusionRoutesFor,
   createSourceProofRoutesFor,
@@ -92,15 +107,19 @@ import {
   createSourceNotebookRoutesFor,
   createSourceAnnotationRoutesFor,
   createAttachmentRoutesFor,
+  createImportImageStoreFor,
   createResearchAttachmentRoutesFor,
+  createWorkDrawingRoutesFor,
   createPushRoutesFor,
   createWorkVersionsRouteFor,
+  createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createWorkExportSlidesRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
   createPortableRecordRouteFor,
   createEvidenceExportRouteFor,
+  createProcessPortfolioRouteFor,
   createSubmissionPackageRoutesFor,
   createTeacherSubmissionsBulkRoutesFor,
   createWorkVersionRouteFor,
@@ -124,7 +143,7 @@ import {
   createThesisTopicRoutesFor,
   createThesisCommitteeRoutesFor,
   createThesisOverviewRoutesFor,
-  createSourceLookupRouteFor,
+  createSourceLookupRoutesFor,
   createSourceSearchRouteFor,
   createCitationCheckRoutesFor,
   createPublicVerificationRoutesFor,
@@ -152,6 +171,7 @@ import {
   createTeacherEditorRoutesFor,
   createRevisionPlanMarksRoutesFor,
   createLektaFacultyRequestRoutesFor,
+  createLektaEditorRepairRoutesFor,
   createInstitutionOnboardingRoutesFor,
   onboardingIssuer,
   createOpsAlarmBoardRoutesFor,
@@ -162,6 +182,10 @@ import {
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
+  apsSignInRefusalRedirect,
+  apsSignInRefusedLine,
+  createOpsApsSignInRoute,
+  createOpsCertificatesRouteFor,
   createOpsStatusRouteFor,
   analysisEnabledFor,
   createAnalysisRoutesFor,
@@ -170,14 +194,17 @@ import {
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
+  createAccessListRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
+  createCourseRolloutRoutesFor,
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
+  createProfileAwayRoutesFor,
   addinReceptionMounted,
   createAddinLinkRoutesFor,
   createAssistantSettingRouteFor,
@@ -189,7 +216,10 @@ import {
   createDeadlineExtensionRoutesFor,
   createAssessmentObjectionRoutesFor,
   createLegalHoldRoutesFor,
+  createWorkDeletionRoutesFor,
+  createInstitutionLegalAddendumRoutesFor,
   createStudentDataExportRoutesFor,
+  createMyDataExportRoutesFor,
   createSubmissionWithdrawalRoutesFor,
   createStudentDeadlineHistoryRouteFor,
   createAssignmentCopyRouteFor,
@@ -211,6 +241,9 @@ import {
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
+  createPersonOffboardingRoutesFor,
+  createInstitutionAppointmentRoutesFor,
+  createRoleExpiryRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   excludePracticeAssignment,
@@ -231,6 +264,11 @@ import {
   createCommentRoutesFor,
   createTeacherNotesRoutesFor,
   createTeacherDefenceQuestionsRoutesFor,
+  createWorkDefenceRoutesFor,
+  createStudioMentoringRoutesFor,
+  createDictationRouteFor,
+  createVoiceCommentsRoutesFor,
+  dictationProblems,
   createWorkMessagesRoutesFor,
   createMentorshipFollowRoutesFor,
   createWorkPlanRoutesFor,
@@ -258,11 +296,14 @@ import {
   createWorkRubricRoutesFor,
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
+  createAssignmentTitlePageRoutesFor,
+  createAnonymousGradingRoutesFor,
   createFormatRulesRoutesFor,
   createWorkRulesRoutesFor,
   createReturnForRevisionRoutesFor,
   createAcknowledgmentRouteFor,
   createWebAuthnRoutesFor,
+  createTotpRoutesFor,
   createEvidenceOpenRoute,
   createEvidenceReplayRouteFor,
   createSubmissionRouteFor,
@@ -285,10 +326,12 @@ import {
   createSettingsValuesPutRouteFor,
   operatorTrailFor,
   withAdminTrail,
+  withSecondFactorGate,
   evidenceIngestDependencies,
   createLayers,
   createOperatorPolicyFor,
   operatorNetworkProblems,
+  cloudflareOperatorProblems,
   createMetricsSampling,
   createShutdownCoordinator,
   createHealthRoute,
@@ -310,6 +353,8 @@ import {
   createWorkAccommodationRoutesFor,
   actionRecorderFor,
   teachingRecordFor,
+  parseTotpKey,
+  totpKeyProblems,
 } from "./http/index.ts";
 import {
   deploymentProblems,
@@ -360,20 +405,38 @@ installUncaughtCapture(
 //    DUCTUS_KMS_* variable asks for all three, usable (DAN-963).
 //    DUCTURA_EDGE_IP_KEY (one or two keys of at least 32 UTF-8 bytes) is
 //    optional; unset, the web server's signed client address is never read
-//    (SRV-IP-LANAC).
+//    (SRV-IP-LANAC). TRUSTED_PROXIES with cloudflare and a non-empty
+//    OPERATOR_ALLOWED_NETWORKS start only with DUCTURA_EDGE_IP_KEY
+//    (POGON-CLOUDFLARE-PROXY-SRV).
 const TRUSTED_PROXIES = parseTrustedProxies(process.env.TRUSTED_PROXIES);
 const EDGE_IP_KEYS = parseEdgeIpKeys(process.env.DUCTURA_EDGE_IP_KEY);
+// IDE-2FA-SRV: parsed once; a malformed key is a startup problem (below),
+// a missing one answers 503 on the TOTP routes that need it.
+const TOTP_KEY = parseTotpKey(process.env.DUCTURA_TOTP_KEY);
 const rateLimitConfig = readRateLimitConfig(process.env);
+// ARH-S5g: the limits in force; the stored settings are read once the server runs.
+const rateLimits = createLiveRateLimits(process.env, rateLimitConfig.limits);
 // SRV-NAT-POLITIKA: one policy for the early check and the route check; no
 // DUCTURA_RATE_LIMIT_EGRESS_POLICY is the base limiter alone.
-const egressLimiter = createEgressRateLimiter(rateLimitConfig.limits, rateLimitConfig.egress);
+const egressLimiter = createEgressRateLimiter(
+  rateLimits.current,
+  rateLimitConfig.egress,
+  undefined,
+  rateLimitConfig.limits,
+);
 const problems = [
   ...environmentProblems(process.env),
   ...listenProblems(process.env),
   ...shutdownProblems(process.env),
   ...originProblems(process.env),
   ...operatorNetworkProblems(process.env),
+  ...cloudflareOperatorProblems({
+    trustedProxies: process.env.TRUSTED_PROXIES,
+    operatorNetworks: process.env.OPERATOR_ALLOWED_NETWORKS,
+    edgeIpKey: process.env.DUCTURA_EDGE_IP_KEY,
+  }),
   ...cloudImportProblems(process.env),
+  ...dictationProblems(process.env),
   ...metricsIntervalProblems(process.env),
   ...originTypedBoundProblems(process.env),
   ...errorReportProblems(process.env),
@@ -394,6 +457,8 @@ const problems = [
   ...(EDGE_IP_KEYS === null
     ? ["DUCTURA_EDGE_IP_KEY is not one or two keys of at least 32 bytes"]
     : []),
+  ...totpKeyProblems(process.env),
+  ...lti13Problems(process.env),
 ];
 
 // 2. Databases. Building the registry opens nothing: server/database connects
@@ -408,6 +473,9 @@ const problems = [
 // One origin for the pipeline's check and for WebAuthn's client data and rpId
 // (DAN-840-3f1), so the two can never differ.
 const APP_ORIGIN = appOrigin(process.env);
+// LTI13-SRV: the registrations and the tool's key, from the secrets (§6); null keeps the tool off.
+const LTI13_CONFIG =
+  lti13Problems(process.env).length === 0 ? lti13ConfigFrom(process.env, APP_ORIGIN) : null;
 // Step 5 writes traffic.request through the log service into log_entry of the
 // logs database (ductus_logs_writer, the pool of metricSamples); the service
 // never throws and a request never waits for it (DAN-1536).
@@ -422,6 +490,7 @@ const layersFor = (databases: ReturnType<typeof createDatabases>) =>
     trustedProxies: TRUSTED_PROXIES ?? [],
     edgeIpKeys: EDGE_IP_KEYS ?? [],
     rateLimiter: egressLimiter.limiter,
+    operatorRefusalRedirect: apsSignInRefusalRedirect(process.env),
     ...(logsConfigured(process.env) ? { trafficLog: trafficLogFor(databases.metricSamples) } : {}),
   });
 
@@ -475,6 +544,9 @@ async function main(): Promise<void> {
   // stderr stays empty on a normal start (server-shutdown.integration.test.ts).
   const typedBoundUnset = originTypedBoundUnsetLine(process.env);
   if (typedBoundUnset !== null) console.log(typedBoundUnset);
+  // ARH-S7c: one line, names only, when a variable of the APS sign-in is set but refused.
+  const apsSignInRefused = apsSignInRefusedLine(process.env);
+  if (apsSignInRefused !== null) console.warn(apsSignInRefused);
   const { host, port } = listenAddress(process.env);
   const databases = createDatabases();
   // SRV-USTANOVA-ZNAK: the log service of the institution.branding_updated record, as step 5's.
@@ -492,6 +564,11 @@ async function main(): Promise<void> {
   // SIG-OPERATER-TRAG: the audit trail of the operator paths and of the
   // settings of institution, network security and system, one trail for every route that needs it.
   const operatorTrail = operatorTrailFor(databases.main, consoleLog.log);
+  // IDE-2FA-SRV: the TOTP routes; a missing key answers 503 where it is needed.
+  const totpOptions = {
+    key: TOTP_KEY instanceof Buffer ? TOTP_KEY : null,
+    ...(consoleLog.log === undefined ? {} : { log: consoleLog.log }),
+  };
   // KONZ-NASTAVA-SRV: the accepted actions of teaching in the same action record.
   const recordTeaching = teachingRecordFor(
     databases.main.actorReader,
@@ -516,7 +593,7 @@ async function main(): Promise<void> {
   });
   const reminderCooldown = process.env.DUCTURA_NOTIFICATION_REMINDER_INTERVAL_SECONDS;
   const limitAccount = createAccountRateLimiter(
-    rateLimitConfig.limits,
+    rateLimits.current,
     databases.main.actorReader,
     undefined,
     egressLimiter,
@@ -543,6 +620,9 @@ async function main(): Promise<void> {
   hostSampler.start();
   const shutdown = createShutdownCoordinator({ graceMs: shutdownGraceMs(process.env) });
   const draining = () => shutdown.state() !== "running";
+  // UVOZ-SLIKA-SRV: stores the pictures of a previewed DOCX as attachments of the work.
+  const imageStore = { env: process.env, root: process.cwd() };
+  const importImageStore = createImportImageStoreFor(databases.main, process.env, process.cwd());
   const options = {
     host,
     port,
@@ -580,6 +660,7 @@ async function main(): Promise<void> {
       createStudentArchiveRouteFor(databases.main),
       // SRV-TEMPO-PISANJA-RUTA: the caller's writing pace on one assignment.
       createWritingPaceRouteFor(databases.main),
+      ...createStudentTaskPlanRoutesFor(databases.main),
       createStudentEnrollmentsRouteFor(databases.main),
       createStudentMaterialsRouteFor(databases.main),
       ...createStudentNotesRoutesFor(databases.main),
@@ -603,15 +684,22 @@ async function main(): Promise<void> {
       ...createOriginCompositionRoutesFor(databases.main, originTypedBound(process.env)),
       // The match of a segment with the answers of the assistant (SRV-1230, P-1 rule 13).
       ...createAssistantMatchRoutesFor(databases.main),
+      ...createReportExclusionRoutesFor(databases.main),
+      // LTI13-SRV: the LTI 1.3 tool for Merlin and Moodle; off unless its three secrets are set.
+      ...createLti13RoutesFor(databases.main, { config: LTI13_CONFIG }),
       ...createAiTransferRoutesFor(databases.main),
       // The rhythm of typing and the teacher's switch of it (PIL-P1-RITAM-SRV, P-1 rule 4).
       ...createInputRhythmRoutesFor(databases.main),
       // A1-AUTOTIPKAC-ZASTAVICA (C14): the autotyper flag for review, off unless the faculty switches it on.
       createAutotyperFlagRouteFor(databases.main),
+      // IDE-F3-SRV-ZASTAVICE-PRAGOVI: review flags against the institution's thresholds, class average from five.
+      createReviewFlagsRouteFor(databases.main),
       createRevisionRestoreRouteFor(databases.main),
       createRevisionPointRouteFor(databases.main),
       // The thresholds of a faculty per kind of origin and the comparison of a work (SRV-1111, P-1).
       ...createFacultyThresholdRoutesFor(databases.main),
+      ...createTeacherSecondFactorRoutesFor(databases.main),
+      ...createAiLevelRoutesFor(databases.main),
       // The guidance of a teacher on sources (SRV-1605, WEB-2133).
       ...createTeacherSourceRoutesFor(databases.main),
       // The teacher's private working criteria of a work (SRV-1107, B-9).
@@ -619,14 +707,20 @@ async function main(): Promise<void> {
       // The mentor's private notes beside a paragraph of a work (SRV-PREDANO-1).
       ...createTeacherPrivateNotesRoutesFor(databases.main),
       ...createTeacherStudioRoutesFor(databases.main),
+      ...createStudentStudioRoutesFor(databases.main),
       ...createStudioExchangeRoutesFor(databases.main),
+      ...createStudioAssessmentRoutesFor(databases.main),
       // The mentor's reading progress on a work (SRV-PREDANO-3).
       ...createTeacherReadingProgressRoutesFor(databases.main),
+      // An earlier submitted version and the reading progress per version (SRV-PREDANO-7).
+      ...createTeacherSubmissionVersionRoutesFor(databases.main),
+      // The teacher confirms a consultation record and downloads the confirmed minutes (SRV-PREDANO-8).
+      ...createTeacherConsultationMinutesRoutesFor(databases.main),
       // The revision due date of a returned work (F4-NAS-R16-SRV, NAS-R16).
       ...createWorkRevisionDueRoutesFor(databases.main),
       // The mentor's closing review of a submitted work, published to the student (SRV-PREDANO-4).
       ...createWorkConclusionRoutesFor(databases.main),
-      createSourceLookupRouteFor(databases.main, process.env),
+      ...createSourceLookupRoutesFor(databases.main, process.env),
       createSourceSearchRouteFor(databases.main, process.env),
       // Crossref existence check and enrichment of one reference (SRV-CITAT-PROVJERA).
       ...createCitationCheckRoutesFor(databases.main, process.env),
@@ -652,6 +746,10 @@ async function main(): Promise<void> {
       ...createTeacherRoleRoutesFor(databases.main),
       // NF-A-MENTOR-PRIJENOS-SRV: the transfer of a leaving mentor's work and the student's notice.
       ...createMentorshipTransferRoutesFor(databases.main),
+      // PRISTUP-ODLAZAK-SRV: a person leaves the institution.
+      ...createPersonOffboardingRoutesFor(databases.main),
+      // PRISTUP-ROK-SRV: the end date of a role.
+      ...createRoleExpiryRoutesFor(databases.main),
       // NF-A-MENTOR-ZAMJENA-SRV: a mentor's temporary substitute and the student's notice.
       ...createMentorSubstitutionRoutesFor(databases.main),
       // A course's new assignment and an assignment's next version (SRV-14, Ductus#2028).
@@ -681,6 +779,9 @@ async function main(): Promise<void> {
       createRevisionSendRouteFor(databases.main),
       // SRV-1106: the short messages next to a work, one conversation for its student and teachers.
       ...createWorkMessagesRoutesFor(databases.main),
+      // DIKTAT-GOVOR-SRV: speech to text in our own network; off (503) unless DUCTURA_DICTATION_ENABLED is 1.
+      createDictationRouteFor(databases.main, process.env),
+      ...createVoiceCommentsRoutesFor(databases.main),
       // SRV-MENTOR-3: note to self and reading place (MK-9), seen marks (MK-11), the mentor's overview (MK-8).
       ...createMentorshipFollowRoutesFor(databases.main),
       // SRV-F4-PM2-R15: the plan of a work behind the panel Struktura (D-234).
@@ -698,12 +799,17 @@ async function main(): Promise<void> {
       ...createTeacherNotesRoutesFor(databases.main),
       // SRV-PREDANO-2: the mentor's own questions for the defence of a work.
       ...createTeacherDefenceQuestionsRoutesFor(databases.main),
+      // STUDIO-15-SRV: the live defence of a work between its teachers and its student.
+      ...createWorkDefenceRoutesFor(databases.main),
+      // STUDIO-13-SRV: preparation, two mentors, reading notes, agreements and group guides.
+      ...createStudioMentoringRoutesFor(databases.main),
       // SRV-1702: the direct-edit setting of a work; the teacher's edit goes through the live put.
       ...createDirectEditRoutesFor(databases.main),
       // SRV-ED42-PRIJEDLOZI: a teacher's text suggestions; the student owner accepts or rejects.
       ...createSuggestionRoutesFor(databases.main),
       // SRV-1803: a DOCX import into a work and its idempotent confirmation.
-      ...createImportRoutesFor(databases.main),
+      // UVOZ-SLIKA: the pictures of the previewed DOCX are stored as attachments of the work.
+      ...createImportRoutesFor(databases.main, undefined, importImageStore),
       // PROC-KT-SRV: versions of a work written outside Ductura against its milestones.
       ...createMilestoneVersionRoutesFor(databases.main),
       // F4-PM2-R21-SRV (M8.11, D-198 t. 1): saved versions from OneDrive, SharePoint
@@ -739,6 +845,9 @@ async function main(): Promise<void> {
       ...createWorkTemplateRoutesFor(databases.main),
       // SRV-V17-TEMPLATE-ASSIGN: the work template frozen on an assignment.
       ...createAssignmentTemplateRoutesFor(databases.main),
+      // ED-POCETNI-PAPIR-SRV: the title page of the student's own work.
+      ...createAssignmentTitlePageRoutesFor(databases.main),
+      ...createAnonymousGradingRoutesFor(databases.main),
       // SRV-V17-FORMAT-RULES: the format rules of an assignment for the check before submission.
       ...createFormatRulesRoutesFor(databases.main),
       // SRV-PRAVILA-FAKULTETA: the student's choice of rules for the own work (unit, other, free).
@@ -749,6 +858,7 @@ async function main(): Promise<void> {
       createAcknowledgmentRouteFor(databases.main),
       // WebAuthn as the second factor of operators, never a way to sign in (S-1E-g, DAN-840; D-09).
       ...createWebAuthnRoutesFor(databases.main, APP_ORIGIN),
+      ...createTotpRoutesFor(databases.main, totpOptions),
       // B-8: the development signer only under NODE_ENV development or test;
       // storage only from EVIDENCE_STORAGE_DOMAINS (503 otherwise); protocol 2
       // only under DUCTUS_EVIDENCE_ASYNC_SIGNING=1 (DAN-821-3).
@@ -756,12 +866,16 @@ async function main(): Promise<void> {
       // ED-D-AITRANSFER-SRV: the same commit on /api/v1/evidence/commit/v4, the
       // one path that accepts a v4 segment (AI transfer only).
       createEvidenceCommitRouteFor(databases.main, evidenceDeps, true),
+      // PASTE-IZVOR-SRV: the same commit on /api/v1/evidence/commit/paste, the
+      // v4 path that also accepts the source of a paste.
+      createEvidenceCommitRouteFor(databases.main, evidenceDeps, true, true),
       // DAN-818: one replay page, read from the same storage as commit writes.
       createEvidenceReplayRouteFor(databases.main, evidenceDeps),
       // SRV-9A: the versions of a work, the same page for its owner and its teacher.
       createWorkVersionsRouteFor(databases.main),
       // SRV-1310: the DOCX of a saved version of a work, rendered from its export snapshot.
-      createWorkExportRouteFor(databases.main),
+      createWorkExportRouteFor(databases.main, imageStore),
+      createWorkExportOdtRouteFor(databases.main),
       // SRV-V14-SHEET-CSV: the CSV of one sheet of a spreadsheet work, the same readers as the DOCX.
       createSheetCsvRouteFor(databases.main),
       // SRV-V14-SHEET-XLSX: the .xlsx of a saved version of a spreadsheet work, formulas computed again.
@@ -772,10 +886,12 @@ async function main(): Promise<void> {
       createPortableRecordRouteFor(databases.main, APP_ORIGIN),
       // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision, any time.
       createEvidenceExportRouteFor(databases.main, evidenceDeps),
+      // NF-PORTFELJ: the student's process portfolio across the whole study.
+      createProcessPortfolioRouteFor(databases.main, APP_ORIGIN),
       // SRV-1807: the 24 hour link to the export package and the confirmation for the registrar.
       ...createSubmissionPackageRoutesFor(databases.main, APP_ORIGIN),
       excludePracticeAssignment(
-        createWorkPdfRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN),
+        createWorkPdfRouteFor(databases.main, process.env.DUCTURA_PDF_RENDERER_ORIGIN, imageStore),
         databases.main,
       ),
       // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
@@ -815,6 +931,7 @@ async function main(): Promise<void> {
       ...createThesisOverviewRoutesFor(databases.main),
       ...createAttachmentRoutesFor(databases.main, process.env, process.cwd()),
       ...createResearchAttachmentRoutesFor(databases.main, process.env, process.cwd()),
+      ...createWorkDrawingRoutesFor(databases.main, process.env, process.cwd()),
       // SRV-PUSH: Web Push subscriptions and switches, off until PUSH_ENABLED and the VAPID keys.
       ...createPushRoutesFor(databases.main, process.env),
       // B-12 step 4b2 (SRV-18): a student's submission, over the same signer and
@@ -823,6 +940,10 @@ async function main(): Promise<void> {
       createSubmissionRouteFor(databases.main, submissionDeps),
       // PIL-K-IZJAVA-SRV: the second major, with 409 declaration_required, and the teacher's switch.
       createSubmissionRouteFor(databases.main, submissionDeps, 2),
+      // IDE-F3-SRV-PREDAJA-BLOK: the third major, with the word range as a warning in its 200.
+      createSubmissionRouteFor(databases.main, submissionDeps, 3),
+      // ED-OGL-6-SRV: the fourth major, with the student's message to the mentor.
+      createSubmissionRouteFor(databases.main, submissionDeps, 4),
       ...createDeclarationRequiredRoutesFor(databases.main),
       // SRV-ED-PROFIL-ALATI: the extra editor tools of an assignment's profile.
       ...createProfileToolsRoutesFor(databases.main),
@@ -865,6 +986,7 @@ async function main(): Promise<void> {
       createUpcomingDeadlinesRouteFor(databases.main),
       // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor, one statement per read.
       createTeacherDeadlineCalendarRouteFor(databases.main),
+      createTeacherPendingSummaryRouteFor(databases.main),
       // STU-KALENDAR-VEZA: the student's calendar link and its public feed (no session, D-09).
       ...createCalendarFeedRoutesFor(databases.main),
       // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the
@@ -929,6 +1051,11 @@ async function main(): Promise<void> {
       // last failure, last restore proof), from the journal file named by
       // DUCTURA_BACKUP_STATUS_FILE; 404 where none is named.
       createOpsBackupsRouteFor(databases.main, process.env),
+      // ARH-S7c: an operator's one-time code for Aplication_server sign-in;
+      // 404 unless DUCTURA_APS_OPERATOR_LOGIN_URL is set.
+      createOpsApsSignInRoute({ env: process.env }),
+      // OPR-CER-1-SRV: the operator's read of TLS expiry, DNS, SPF and DKIM.
+      createOpsCertificatesRouteFor(databases.main, APP_ORIGIN),
       // SRV-V15-HTTP (val 15): the stateless statistical analysis, behind a switch that is off.
       ...createAnalysisRoutesFor(databases.main, { enabled: ANALYSIS_LOCAL }),
       // SRV-ADMIN-1 (NF-7 OA-7, OA-3): problem reports routed by kind and their
@@ -942,6 +1069,13 @@ async function main(): Promise<void> {
       // NF-A-TRAG-PRISTUPA-SRV: the administrator's trail of the openings of
       // works (audit.access_log), by pages; each read is recorded as log_read.
       createWorkAccessTrailRouteFor(databases.main, consoleLog),
+      // PRISTUP-POPIS-SRV: the monthly access list of the institution and its
+      // CSV extract; each read is recorded as log_read.
+      ...createAccessListRoutesFor(databases.main, consoleLog),
+      // ARH-D1: the administrators and network engineers of the institution,
+      // their appointment and the revocation of a network engineer (D-297);
+      // each read of the list is recorded as log_read.
+      ...createInstitutionAppointmentRoutesFor(databases.main, consoleLog),
       // MI-ALATI-SRV: the network engineer's tools (connection check, cache
       // clear) and their trail; each run is recorded in the database and,
       // when the logs database is set, logged as operator.network_tool_run.
@@ -970,6 +1104,7 @@ async function main(): Promise<void> {
       // SRV-LEKTA-ZAHTJEV-USTANOVE: Lekta's waiting list; any signed-in account
       // sends a request, the database decides who reads the list.
       ...createLektaFacultyRequestRoutesFor(databases.main),
+      ...createLektaEditorRepairRoutesFor(databases.main),
       // PRAVO-IZVOZ-USTANOVA (M10.6-P02): the exit of an institution behind
       // step 8: the operator records the written request and starts the
       // export, which writes the package to the private exit directory.
@@ -1010,6 +1145,7 @@ async function main(): Promise<void> {
       ...createFacultyRuleRoutesFor(databases.main),
       // SRV-ED-ROK-FAKULTETA: the faculty's exam terms, entered and withdrawn by its administrator.
       ...createFacultyExamTermRoutesFor(databases.main),
+      ...createCourseRolloutRoutesFor(databases.main),
       // SRV-ROK-V2: exam terms v2 (periods with an end, written windows) and the student's view.
       ...createFacultyExamTermV2RoutesFor(databases.main),
       // SRV-ROK-PRIJEDLOZI: exam term proposals loaded from a calendar document, confirmed with one click or rejected.
@@ -1017,6 +1153,8 @@ async function main(): Promise<void> {
       ...createMePinsRoutesFor(databases.main),
       ...createProfilePhotoRoutesFor(databases.main),
       ...createProfilePresenceRoutesFor(databases.main),
+      // POST-SRV-ODSUTNOST: the signed-in person's away period and note.
+      ...createProfileAwayRoutesFor(databases.main),
       // PROC-DODATAK-SRV (Ustav v1.13 C-14): the add-in for Word and LibreOffice. Only
       // with invented data until the legal opinion and the DPIA: on in local, CI and
       // staging builds, off (404, no database) in production.
@@ -1036,7 +1174,12 @@ async function main(): Promise<void> {
       ...createAssessmentObjectionRoutesFor(databases.main),
       // SRV-1306 (plan M10.3): legal holds of the institution, for its administrators.
       ...createLegalHoldRoutesFor(databases.main),
+      ...createWorkDeletionRoutesFor(databases.main),
+      // ARH-D3: the institution's legal addendum.
+      ...createInstitutionLegalAddendumRoutesFor(databases, operatorTrail),
       ...createStudentDataExportRoutesFor(databases.main, process.env, process.cwd()),
+      // POST-SRV-MOJI-PODACI: the download of the caller's own data, for every role.
+      ...createMyDataExportRoutesFor(databases.main),
       createStudentDeadlineHistoryRouteFor(databases.main),
       // SRV-1903: withdrawal of a submission, the history and the teacher's switch,
       // signed with the same signer as the submission receipt.
@@ -1074,6 +1217,9 @@ async function main(): Promise<void> {
       // Provisioning of an institution instance by Aplication_server, server
       // to server (§2): 404 unless DUCTURA_PROVISIONING_TOKEN is set.
       ...createInternalInstitutionRoutes({ env: process.env }),
+      // ARH-S7c: Aplication_server redeems that code, server to server: 404
+      // unless DUCTURA_OPERATOR_EXCHANGE_TOKEN is set.
+      createInternalOperatorSignInRoute({ env: process.env }),
       // Login over AAI@EduHr (S-1E-a; D-09: the fake provider only in development and test).
       ...createAuthRoutes(process.env),
       ...routesOf(AREAS),
@@ -1082,7 +1228,13 @@ async function main(): Promise<void> {
   const running = await startServer({
     ...options,
     // SIG-ADMIN-TRAG: every route of an institution's administrator runs through the trail.
-    routes: limitAccount(withAdminTrail(options.routes, operatorTrail)),
+    // IDE-2FA-SRV-PROVEDBA: and, before it, needs a confirmed second factor in this session.
+    routes: limitAccount(
+      withSecondFactorGate(
+        withAdminTrail(options.routes, operatorTrail),
+        databases.main.totp.status,
+      ),
+    ),
     idle: createIdleTracker({ minutesFor: idleMinutesFor }),
   }).catch((error: unknown) => {
     // A system error has a code (EADDRINUSE, EACCES); anything else is a
@@ -1102,6 +1254,10 @@ async function main(): Promise<void> {
     store: databases.metricSamples,
   });
   metrics.start();
+  // ARH-S5g: without a main database there is no setting to read, only the variables.
+  if (rateLimitConfig.readsSettings && (process.env.APP_DATABASE_URL ?? "").trim() !== "") {
+    rateLimits.start(databases.rateLimitSettings);
+  }
 
   // 5. Shutdown (S-1B-c). The first SIGTERM or SIGINT: stop accepting, finish
   //    the started requests, end the receipt time stamps (writing their stamps
@@ -1123,6 +1279,7 @@ async function main(): Promise<void> {
       databases,
       timeStamping: submissionDeps.timeStamping,
       actionRecords: consoleLog.record,
+      rateLimits,
     }),
     exit: (code) => process.exit(code),
   });

@@ -70,6 +70,11 @@ export type SubmissionHistoryEvent = {
   readonly receiptPayload: string | null;
   readonly payloadDigestSha256: string | null;
   readonly signature: unknown;
+  /**
+   * The caller's own history only (NF-S-TIM-DOK-SRV-3): on a submission, the
+   * server time of the caller's confirmation of a team's submission, else null.
+   */
+  readonly teamConfirmedAt?: string | null;
 };
 
 type Refusal = { readonly status: "unauthorized" | "not_found" };
@@ -98,7 +103,15 @@ const EVENT_FIELDS = `kind, event_id::text AS "eventId", attempt, submission_id:
        revision::text AS revision, at, after_deadline AS "afterDeadline", receipt_payload AS "receiptPayload",
        payload_digest_sha256 AS "payloadDigestSha256", signature`;
 const TERMS_SQL = `SELECT outcome, allowed, due_at AS "dueAt" FROM app.my_withdrawal_terms($1::uuid)`;
-const MY_HISTORY_SQL = `SELECT ${EVENT_FIELDS} FROM app.my_submission_history($1::uuid)`;
+// The caller's own history, with the caller's confirmation of a team's
+// submission; the order is the history's own (WITH ORDINALITY).
+const MY_HISTORY_SQL = `SELECT h.kind, h.event_id::text AS "eventId", h.attempt, h.submission_id::text AS "submissionId",
+       h.revision::text AS revision, h.at, h.after_deadline AS "afterDeadline", h.receipt_payload AS "receiptPayload",
+       h.payload_digest_sha256 AS "payloadDigestSha256", h.signature, c.confirmed_at AS "teamConfirmedAt"
+  FROM app.my_submission_history($1::uuid) WITH ORDINALITY AS h(kind, event_id, attempt, submission_id, revision, at,
+       after_deadline, receipt_payload, payload_digest_sha256, signature, n)
+  LEFT JOIN app.my_team_submission_confirmations($1::uuid) c ON h.kind = 'submission' AND c.submission_id = h.submission_id
+ ORDER BY h.n`;
 const TEACHER_HISTORY_SQL = `SELECT ${EVENT_FIELDS} FROM app.teacher_submission_history($1::uuid, $2::uuid)`;
 const SETTING_SQL = `SELECT allowed, changed_at AS "changedAt"
   FROM institution.submission_withdrawal_setting($1::uuid)`;
@@ -191,6 +204,19 @@ function eventOf(row: Row): SubmissionHistoryEvent {
   };
 }
 
+/** An event of the caller's own history: a submission adds the caller's team confirmation, or null. */
+function ownEventOf(row: Row): SubmissionHistoryEvent {
+  const event = eventOf(row);
+  if (event.kind !== "submission") {
+    if (row.teamConfirmedAt !== null) throw new Error("invalid submission history row");
+    return event;
+  }
+  return {
+    ...event,
+    teamConfirmedAt: row.teamConfirmedAt === null ? null : instantOf(row.teamConfirmedAt),
+  };
+}
+
 function settingOf(row: Row): { allowed: boolean; changedAt: string | null } {
   if (typeof row.allowed !== "boolean") throw new Error("invalid withdrawal setting row");
   return {
@@ -265,7 +291,7 @@ export function createSubmissionWithdrawals(withActor: WithActor) {
             status: "read",
             withdrawalAllowed: terms.allowed,
             dueAt: instantOf(terms.dueAt),
-            events: rows.map(eventOf),
+            events: rows.map(ownEventOf),
           };
         });
       } catch (error) {

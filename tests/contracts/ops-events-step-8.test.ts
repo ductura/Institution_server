@@ -25,6 +25,8 @@ import {
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
   createWorkAccessTrailRouteFor,
+  createAccessListRoutesFor,
+  createInstitutionAppointmentRoutesFor,
   createAdminCourseRouteFor,
   createAiTransferRoutesFor,
   createAssignmentCopyRouteFor,
@@ -32,19 +34,25 @@ import {
   createCourseOpeningRoutesFor,
   createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
+  createReviewFlagsRouteFor,
   createAssignmentCurrentVersionRouteFor,
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
+  createPersonOffboardingRoutesFor,
+  createRoleExpiryRoutesFor,
   createMentorSubstitutionRoutesFor,
   createAssignmentGradeRouteFor,
   createAssistantMatchRoutesFor,
+  createReportExclusionRoutesFor,
+  createLti13RoutesFor,
   createAssistantRoutesFor,
   createPracticeFeedbackRoutesFor,
   createInterviewQuestionSuggestionRoutesFor,
   createAssistantSettingRouteFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
+  createWorkDrawingRoutesFor,
   createPushRoutesFor,
   createAuthRoutes,
   createClientContextRoute,
@@ -81,9 +89,11 @@ import {
   createFacultyExamTermRoutesFor,
   createFacultyExamTermV2RoutesFor,
   createFacultyExamTermProposalRoutesFor,
+  createCourseRolloutRoutesFor,
   createMePinsRoutesFor,
   createProfilePhotoRoutesFor,
   createProfilePresenceRoutesFor,
+  createProfileAwayRoutesFor,
   createAddinLinkRoutesFor,
   createFacultyThresholdRoutesFor,
   createHealthRoute,
@@ -98,12 +108,15 @@ import {
   createInstitutionConfigRoutesFor,
   createInstitutionCourseRoutesFor,
   createInstitutionGroupRoutesFor,
+  createInstitutionLegalAddendumRoutesFor,
   createInstitutionReadRoutesFor,
   createInterfaceLocaleRoutesFor,
   createInternalInstitutionRoutes,
+  createInternalOperatorSignInRoute,
   createKeyDatesRoutesFor,
   createLayers,
   createLegalHoldRoutesFor,
+  createWorkDeletionRoutesFor,
   createLiveRoutesFor,
   createMentorNotesRoutesFor,
   createMentorWorkingStyleRoutesFor,
@@ -127,6 +140,8 @@ import {
   createWorkRubricRoutesFor,
   createWorkTemplateRoutesFor,
   createAssignmentTemplateRoutesFor,
+  createAssignmentTitlePageRoutesFor,
+  createAnonymousGradingRoutesFor,
   createFormatRulesRoutesFor,
   createWorkRulesRoutesFor,
   createNotificationsRoutesFor,
@@ -141,6 +156,7 @@ import {
   createTeacherEditorRoutesFor,
   createRevisionPlanMarksRoutesFor,
   createLektaFacultyRequestRoutesFor,
+  createLektaEditorRepairRoutesFor,
   createMentorWorkloadRouteFor,
   createInstitutionReportsRouteFor,
   createInstitutionUsageRouteFor,
@@ -149,10 +165,13 @@ import {
   createOpsEventsRouteFor,
   createActionLogRoutesFor,
   createOpsBackupsRouteFor,
+  createOpsApsSignInRoute,
+  createOpsCertificatesRouteFor,
   createOpsStatusRouteFor,
   createAnalysisRoutesFor,
   createPortableRecordRouteFor,
   createEvidenceExportRouteFor,
+  createProcessPortfolioRouteFor,
   createProblemReportInboxRoutesFor,
   createOperatorProblemReportRoutesFor,
   createNetworkToolsRoutesFor,
@@ -182,7 +201,7 @@ import {
   createSettingsReadRoutes,
   createPersonalSettingsRoutesFor,
   createSettingsValuesPutRouteFor,
-  createSourceLookupRouteFor,
+  createSourceLookupRoutesFor,
   createSourceSearchRouteFor,
   createCitationCheckRoutesFor,
   createSourceNotebookRoutesFor,
@@ -205,15 +224,18 @@ import {
   createMessagesRoutesFor,
   createStudentAssignmentsProgressRouteFor,
   createStudentArchiveRouteFor,
+  createStudentTaskPlanRoutesFor,
   createWritingPaceRouteFor,
   createStudentEnrollmentsRouteFor,
   createStudentMaterialsRouteFor,
   createStudentDataExportRoutesFor,
+  createMyDataExportRoutesFor,
   createStudentDeadlineHistoryRouteFor,
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createCalendarFeedRoutesFor,
   createTeacherDeadlineCalendarRouteFor,
+  createTeacherPendingSummaryRouteFor,
   createEvidenceLogRoutesFor,
   createStudentNotesRoutesFor,
   createStudentNoticeRouteFor,
@@ -230,11 +252,15 @@ import {
   createTeacherDeclarationConversationRouteFor,
   createTeacherNotesRoutesFor,
   createTeacherDefenceQuestionsRoutesFor,
+  createWorkDefenceRoutesFor,
+  createStudioMentoringRoutesFor,
   createTeacherSubmissionNotesRouteFor,
   createTeacherFastPathRouteFor,
   createTeacherMentorshipRequestRoutesFor,
   createTeacherReadRoutesFor,
   createTeacherRosterRoutesFor,
+  createTeacherSecondFactorRoutesFor,
+  createAiLevelRoutesFor,
   createTeacherSourceRoutesFor,
   createTeacherSubmissionDetailRouteFor,
   createStatusExportRoutesFor,
@@ -242,8 +268,12 @@ import {
   createTeacherWorkingCriteriaRoutesFor,
   createTeacherPrivateNotesRoutesFor,
   createTeacherStudioRoutesFor,
+  createStudentStudioRoutesFor,
   createStudioExchangeRoutesFor,
+  createStudioAssessmentRoutesFor,
   createTeacherReadingProgressRoutesFor,
+  createTeacherSubmissionVersionRoutesFor,
+  createTeacherConsultationMinutesRoutesFor,
   createWorkRevisionDueRoutesFor,
   createWorkConclusionRoutesFor,
   createTeacherWorkRoutesFor,
@@ -254,9 +284,11 @@ import {
   createThesisTopicRoutesFor,
   createThesisCommitteeRoutesFor,
   createThesisOverviewRoutesFor,
+  createTotpRoutesFor,
   createWebAuthnRoutesFor,
   createWorkAccessRouteFor,
   createWorkCompareRouteFor,
+  createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -264,6 +296,8 @@ import {
   createWorkInterviewPdfRouteFor,
   createWorkInterviewRoutesFor,
   createWorkMessagesRoutesFor,
+  createDictationRouteFor,
+  createVoiceCommentsRoutesFor,
   createWorkMilestonesRoutesFor,
   createWorkPdfRouteFor,
   createRepositoryPackageRouteFor,
@@ -274,6 +308,7 @@ import {
   createWorkVersionRouteFor,
   createWorkVersionsRouteFor,
   INTERNAL_INSTITUTION_GET,
+  INTERNAL_OPERATOR_SIGN_IN_POST,
   INTERNAL_INSTITUTIONS_POST,
   type OperatorList,
   operatorPolicyLayer,
@@ -283,6 +318,7 @@ import {
   createWorkAccommodationRoutesFor,
   ADDIN_ROUTES,
   CSP_REPORT_ROUTES,
+  LTI_PLATFORM_ROUTES,
 } from "../../server/http/index.ts";
 import { checkEvent } from "../../server/log/index.ts";
 import { newSessionToken, sessionTokenFromCookie } from "../../server/session/index.ts";
@@ -639,7 +675,7 @@ const CONTRACT_PATHS: ReadonlySet<string> = new Set(ROUTES.map((r) => r.path));
  */
 const STAND_IN = {} as never;
 // An ordered list, not a record: the entry point calls one factory twice
-// (createSubmissionRouteFor, protocol 1 and 2). F4-SYNC-SRV: the table of the
+// (createSubmissionRouteFor, protocol 1, 2, 3 and 4). F4-SYNC-SRV: the table of the
 // migration base, where many more areas are mounted than on main.
 const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createHealthRoute", () => [createHealthRoute({ health: STAND_IN, serverVersion: "0.0.0" })]],
@@ -669,6 +705,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ],
   ["createStudentArchiveRouteFor", () => [createStudentArchiveRouteFor(STAND_IN)]],
   ["createWritingPaceRouteFor", () => [createWritingPaceRouteFor(STAND_IN)]],
+  ["createStudentTaskPlanRoutesFor", () => createStudentTaskPlanRoutesFor(STAND_IN)],
   ["createStudentEnrollmentsRouteFor", () => [createStudentEnrollmentsRouteFor(STAND_IN)]],
   ["createStudentMaterialsRouteFor", () => [createStudentMaterialsRouteFor(STAND_IN)]],
   ["createStudentNotesRoutesFor", () => createStudentNotesRoutesFor(STAND_IN)],
@@ -687,21 +724,36 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ],
   ["createOriginCompositionRoutesFor", () => createOriginCompositionRoutesFor(STAND_IN)],
   ["createAssistantMatchRoutesFor", () => createAssistantMatchRoutesFor(STAND_IN)],
+  ["createReportExclusionRoutesFor", () => createReportExclusionRoutesFor(STAND_IN)],
+  ["createLti13RoutesFor", () => createLti13RoutesFor(STAND_IN, { config: null })],
   ["createAiTransferRoutesFor", () => createAiTransferRoutesFor(STAND_IN)],
   ["createInputRhythmRoutesFor", () => createInputRhythmRoutesFor(STAND_IN)],
   ["createAutotyperFlagRouteFor", () => [createAutotyperFlagRouteFor(STAND_IN)]],
+  ["createReviewFlagsRouteFor", () => [createReviewFlagsRouteFor(STAND_IN)]],
   ["createRevisionRestoreRouteFor", () => [createRevisionRestoreRouteFor(STAND_IN)]],
   ["createRevisionPointRouteFor", () => [createRevisionPointRouteFor(STAND_IN)]],
   ["createFacultyThresholdRoutesFor", () => createFacultyThresholdRoutesFor(STAND_IN)],
+  ["createTeacherSecondFactorRoutesFor", () => createTeacherSecondFactorRoutesFor(STAND_IN)],
+  ["createAiLevelRoutesFor", () => createAiLevelRoutesFor(STAND_IN)],
   ["createTeacherSourceRoutesFor", () => createTeacherSourceRoutesFor(STAND_IN)],
   ["createTeacherWorkingCriteriaRoutesFor", () => createTeacherWorkingCriteriaRoutesFor(STAND_IN)],
   ["createTeacherPrivateNotesRoutesFor", () => createTeacherPrivateNotesRoutesFor(STAND_IN)],
   ["createTeacherStudioRoutesFor", () => createTeacherStudioRoutesFor(STAND_IN)],
+  ["createStudentStudioRoutesFor", () => createStudentStudioRoutesFor(STAND_IN)],
   ["createStudioExchangeRoutesFor", () => createStudioExchangeRoutesFor(STAND_IN)],
+  ["createStudioAssessmentRoutesFor", () => createStudioAssessmentRoutesFor(STAND_IN)],
   ["createTeacherReadingProgressRoutesFor", () => createTeacherReadingProgressRoutesFor(STAND_IN)],
+  [
+    "createTeacherSubmissionVersionRoutesFor",
+    () => createTeacherSubmissionVersionRoutesFor(STAND_IN),
+  ],
+  [
+    "createTeacherConsultationMinutesRoutesFor",
+    () => createTeacherConsultationMinutesRoutesFor(STAND_IN),
+  ],
   ["createWorkRevisionDueRoutesFor", () => createWorkRevisionDueRoutesFor(STAND_IN)],
   ["createWorkConclusionRoutesFor", () => createWorkConclusionRoutesFor(STAND_IN)],
-  ["createSourceLookupRouteFor", () => [createSourceLookupRouteFor(STAND_IN, {})]],
+  ["createSourceLookupRoutesFor", () => createSourceLookupRoutesFor(STAND_IN, {})],
   ["createSourceSearchRouteFor", () => [createSourceSearchRouteFor(STAND_IN, {})]],
   ["createCitationCheckRoutesFor", () => createCitationCheckRoutesFor(STAND_IN, {})],
   ["createPublicVerificationRoutesFor", () => createPublicVerificationRoutesFor(STAND_IN)],
@@ -716,6 +768,8 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createEnrollmentCodeStateRouteFor", () => [createEnrollmentCodeStateRouteFor(STAND_IN)]],
   ["createTeacherRoleRoutesFor", () => createTeacherRoleRoutesFor(STAND_IN)],
   ["createMentorshipTransferRoutesFor", () => createMentorshipTransferRoutesFor(STAND_IN)],
+  ["createPersonOffboardingRoutesFor", () => createPersonOffboardingRoutesFor(STAND_IN)],
+  ["createRoleExpiryRoutesFor", () => createRoleExpiryRoutesFor(STAND_IN)],
   ["createMentorSubstitutionRoutesFor", () => createMentorSubstitutionRoutesFor(STAND_IN)],
   ["createInstitutionAssignmentRoutesFor", () => createInstitutionAssignmentRoutesFor(STAND_IN)],
   [
@@ -735,6 +789,8 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createRevisionRequestsRouteFor", () => [createRevisionRequestsRouteFor(STAND_IN)]],
   ["createRevisionSendRouteFor", () => [createRevisionSendRouteFor(STAND_IN)]],
   ["createWorkMessagesRoutesFor", () => createWorkMessagesRoutesFor(STAND_IN)],
+  ["createDictationRouteFor", () => [createDictationRouteFor(STAND_IN, {})]],
+  ["createVoiceCommentsRoutesFor", () => createVoiceCommentsRoutesFor(STAND_IN)],
   ["createMentorshipFollowRoutesFor", () => createMentorshipFollowRoutesFor(STAND_IN)],
   ["createWorkPlanRoutesFor", () => createWorkPlanRoutesFor(STAND_IN)],
   ["createSelfNoteSealedRoutesFor", () => createSelfNoteSealedRoutesFor(STAND_IN)],
@@ -750,6 +806,8 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     "createTeacherDefenceQuestionsRoutesFor",
     () => createTeacherDefenceQuestionsRoutesFor(STAND_IN),
   ],
+  ["createWorkDefenceRoutesFor", () => createWorkDefenceRoutesFor(STAND_IN)],
+  ["createStudioMentoringRoutesFor", () => createStudioMentoringRoutesFor(STAND_IN)],
   ["createDirectEditRoutesFor", () => createDirectEditRoutesFor(STAND_IN)],
   ["createSuggestionRoutesFor", () => createSuggestionRoutesFor(STAND_IN)],
   ["createImportRoutesFor", () => createImportRoutesFor(STAND_IN)],
@@ -790,6 +848,8 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createWorkRubricRoutesFor", () => createWorkRubricRoutesFor(STAND_IN)],
   ["createWorkTemplateRoutesFor", () => createWorkTemplateRoutesFor(STAND_IN)],
   ["createAssignmentTemplateRoutesFor", () => createAssignmentTemplateRoutesFor(STAND_IN)],
+  ["createAssignmentTitlePageRoutesFor", () => createAssignmentTitlePageRoutesFor(STAND_IN)],
+  ["createAnonymousGradingRoutesFor", () => createAnonymousGradingRoutesFor(STAND_IN)],
   ["createFormatRulesRoutesFor", () => createFormatRulesRoutesFor(STAND_IN)],
   ["createWorkRulesRoutesFor", () => createWorkRulesRoutesFor(STAND_IN)],
   ["createReturnForRevisionRoutesFor", () => createReturnForRevisionRoutesFor(STAND_IN)],
@@ -798,12 +858,22 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     "createWebAuthnRoutesFor",
     () => createWebAuthnRoutesFor({ withActor: STAND_IN, webauthnCredentials: STAND_IN }, null),
   ],
+  [
+    "createTotpRoutesFor",
+    () => createTotpRoutesFor({ withActor: STAND_IN, totp: STAND_IN }, { key: null }),
+  ],
   ["createEvidenceCommitRouteFor", () => [createEvidenceCommitRouteFor(STAND_IN, STAND_IN)]],
   // ED-D-AITRANSFER-SRV: the same factory again, for evidence.commit-four.post.
   ["createEvidenceCommitRouteFor", () => [createEvidenceCommitRouteFor(STAND_IN, STAND_IN, true)]],
+  // PASTE-IZVOR-SRV: the same factory again, for evidence.commit-paste.post.
+  [
+    "createEvidenceCommitRouteFor",
+    () => [createEvidenceCommitRouteFor(STAND_IN, STAND_IN, true, true)],
+  ],
   ["createEvidenceReplayRouteFor", () => [createEvidenceReplayRouteFor(STAND_IN, STAND_IN)]],
   ["createWorkVersionsRouteFor", () => [createWorkVersionsRouteFor(STAND_IN)]],
   ["createWorkExportRouteFor", () => [createWorkExportRouteFor(STAND_IN)]],
+  ["createWorkExportOdtRouteFor", () => [createWorkExportOdtRouteFor(STAND_IN)]],
   ["createSheetCsvRouteFor", () => [createSheetCsvRouteFor(STAND_IN)]],
   ["createSheetXlsxRouteFor", () => [createSheetXlsxRouteFor(STAND_IN)]],
   [
@@ -812,6 +882,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ],
   ["createPortableRecordRouteFor", () => [createPortableRecordRouteFor(STAND_IN, STAND_IN)]],
   ["createEvidenceExportRouteFor", () => [createEvidenceExportRouteFor(STAND_IN, STAND_IN)]],
+  ["createProcessPortfolioRouteFor", () => [createProcessPortfolioRouteFor(STAND_IN, STAND_IN)]],
   ["createSubmissionPackageRoutesFor", () => createSubmissionPackageRoutesFor(STAND_IN, STAND_IN)],
   ["createWorkPdfRouteFor", () => [createWorkPdfRouteFor(STAND_IN, undefined)]],
   ["createRepositoryPackageRouteFor", () => [createRepositoryPackageRouteFor(STAND_IN, undefined)]],
@@ -841,10 +912,14 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     "createResearchAttachmentRoutesFor",
     () => createResearchAttachmentRoutesFor(STAND_IN, {}, process.cwd()),
   ],
+  // PRILOG-CRTEZ-VERZIJE-SRV: versioned drawings of a work.
+  ["createWorkDrawingRoutesFor", () => createWorkDrawingRoutesFor(STAND_IN, {}, process.cwd())],
   // SRV-PUSH: Web Push status, subscription and switches; the switch is off.
   ["createPushRoutesFor", () => createPushRoutesFor(STAND_IN, {})],
   ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN)]],
   ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN, 2)]],
+  ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN, 3)]],
+  ["createSubmissionRouteFor", () => [createSubmissionRouteFor(STAND_IN, STAND_IN, 4)]],
   ["createDeclarationRequiredRoutesFor", () => createDeclarationRequiredRoutesFor(STAND_IN)],
   ["createProfileToolsRoutesFor", () => createProfileToolsRoutesFor(STAND_IN)],
   ["createDeclarationQuestionRoutesFor", () => createDeclarationQuestionRoutesFor(STAND_IN)],
@@ -877,6 +952,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     "createTeacherDeadlineCalendarRouteFor",
     () => [createTeacherDeadlineCalendarRouteFor(STAND_IN)],
   ],
+  ["createTeacherPendingSummaryRouteFor", () => [createTeacherPendingSummaryRouteFor(STAND_IN)]],
   ["createCalendarFeedRoutesFor", () => createCalendarFeedRoutesFor(STAND_IN)],
   [
     "createEvidenceLogRoutesFor",
@@ -924,12 +1000,16 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
     ],
   ],
   ["createOpsBackupsRouteFor", () => [createOpsBackupsRouteFor(STAND_IN, {})]],
+  ["createOpsApsSignInRoute", () => [createOpsApsSignInRoute({ env: {} })]],
+  ["createOpsCertificatesRouteFor", () => [createOpsCertificatesRouteFor(STAND_IN, null)]],
   ["createAnalysisRoutesFor", () => createAnalysisRoutesFor(STAND_IN)],
   ["createProblemReportInboxRoutesFor", () => createProblemReportInboxRoutesFor(STAND_IN)],
   ["createOperatorProblemReportRoutesFor", () => createOperatorProblemReportRoutesFor(STAND_IN)],
   ["createAdminActionLogRouteFor", () => [createAdminActionLogRouteFor(STAND_IN)]],
   ["createAdminActionLogPageRouteFor", () => [createAdminActionLogPageRouteFor(STAND_IN)]],
   ["createWorkAccessTrailRouteFor", () => [createWorkAccessTrailRouteFor(STAND_IN)]],
+  ["createAccessListRoutesFor", () => createAccessListRoutesFor(STAND_IN)],
+  ["createInstitutionAppointmentRoutesFor", () => createInstitutionAppointmentRoutesFor(STAND_IN)],
   [
     "createNetworkToolsRoutesFor",
     () => createNetworkToolsRoutesFor(STAND_IN, { health: STAND_IN, caches: [] }),
@@ -943,6 +1023,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createTeacherEditorRoutesFor", () => createTeacherEditorRoutesFor(STAND_IN)],
   ["createRevisionPlanMarksRoutesFor", () => createRevisionPlanMarksRoutesFor(STAND_IN)],
   ["createLektaFacultyRequestRoutesFor", () => createLektaFacultyRequestRoutesFor(STAND_IN)],
+  ["createLektaEditorRepairRoutesFor", () => createLektaEditorRepairRoutesFor(STAND_IN)],
   [
     "createInstitutionExitRoutesFor",
     () => createInstitutionExitRoutesFor(STAND_IN, process.env, process.cwd()),
@@ -964,6 +1045,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createRetentionRouteFor", () => [createRetentionRouteFor(STAND_IN)]],
   ["createFacultyRuleRoutesFor", () => createFacultyRuleRoutesFor(STAND_IN)],
   ["createFacultyExamTermRoutesFor", () => createFacultyExamTermRoutesFor(STAND_IN)],
+  ["createCourseRolloutRoutesFor", () => createCourseRolloutRoutesFor(STAND_IN)],
   ["createFacultyExamTermV2RoutesFor", () => createFacultyExamTermV2RoutesFor(STAND_IN)],
   [
     "createFacultyExamTermProposalRoutesFor",
@@ -972,6 +1054,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createMePinsRoutesFor", () => createMePinsRoutesFor(STAND_IN)],
   ["createProfilePhotoRoutesFor", () => createProfilePhotoRoutesFor(STAND_IN)],
   ["createProfilePresenceRoutesFor", () => createProfilePresenceRoutesFor(STAND_IN)],
+  ["createProfileAwayRoutesFor", () => createProfileAwayRoutesFor(STAND_IN)],
   ["createAddinLinkRoutesFor", () => createAddinLinkRoutesFor(STAND_IN)],
   ["createAssistantSettingRouteFor", () => [createAssistantSettingRouteFor(STAND_IN)]],
   ["createInstitutionConfigRoutesFor", () => createInstitutionConfigRoutesFor(STAND_IN)],
@@ -982,10 +1065,16 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createDeadlineExtensionRoutesFor", () => createDeadlineExtensionRoutesFor(STAND_IN)],
   ["createAssessmentObjectionRoutesFor", () => createAssessmentObjectionRoutesFor(STAND_IN)],
   ["createLegalHoldRoutesFor", () => createLegalHoldRoutesFor(STAND_IN)],
+  ["createWorkDeletionRoutesFor", () => createWorkDeletionRoutesFor(STAND_IN)],
+  [
+    "createInstitutionLegalAddendumRoutesFor",
+    () => createInstitutionLegalAddendumRoutesFor({ main: STAND_IN, legal: STAND_IN }, STAND_IN),
+  ],
   [
     "createStudentDataExportRoutesFor",
     () => createStudentDataExportRoutesFor(STAND_IN, {}, process.cwd()),
   ],
+  ["createMyDataExportRoutesFor", () => createMyDataExportRoutesFor(STAND_IN)],
   ["createStudentDeadlineHistoryRouteFor", () => [createStudentDeadlineHistoryRouteFor(STAND_IN)]],
   [
     "createSubmissionWithdrawalRoutesFor",
@@ -1015,6 +1104,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ],
   ["createWorkAccommodationRoutesFor", () => createWorkAccommodationRoutesFor(STAND_IN)],
   ["createInternalInstitutionRoutes", () => createInternalInstitutionRoutes({ env: {} })],
+  ["createInternalOperatorSignInRoute", () => [createInternalOperatorSignInRoute({ env: {} })]],
   ["createAuthRoutes", () => createAuthRoutes({})],
   ["routesOf", () => routesOf(AREA_NAMES)],
 ];
@@ -1209,7 +1299,12 @@ describe("answerable, for every route of the inventory", () => {
       }
       const own = onPath.find((r) => r.method === method);
       const declared = new Set(own === undefined ? [405] : declaredOf(own));
-      const step7 = !SAFE.includes(method) && !(provider && method === route.method);
+      // An LTI platform's two posts (LTI13-SRV) by method and path: POST /api/v1/lti/initiation
+      // shares its path with the GET of lti.initiation.get.
+      const step7 =
+        !SAFE.includes(method) &&
+        !(provider && method === route.method) &&
+        !LTI_PLATFORM_ROUTES.has(`${method} ${route.path}`);
       for (let status = 100; status < 600; status += 1) {
         const want =
           declared.has(status) ||
@@ -1274,8 +1369,14 @@ describe("answerable, for every route of the inventory", () => {
     expect(entryTable(held).rest).not.toMatch(/^[\s,.]*$/u);
     expect(new Set(ENTRY_IDS).size).toBe(ENTRY_IDS.length);
     // The provisioning routes are server to server and stay out of the public
-    // contract (server/http/internal-institutions.ts); every other one is in it.
-    const internal = [INTERNAL_INSTITUTIONS_POST.id, INTERNAL_INSTITUTION_GET.id];
+    // contract (server/http/internal-institutions.ts), as does the operator's
+    // code exchange (server/http/internal-operator-sign-in.ts); every other
+    // one is in it.
+    const internal = [
+      INTERNAL_INSTITUTIONS_POST.id,
+      INTERNAL_INSTITUTION_GET.id,
+      INTERNAL_OPERATOR_SIGN_IN_POST.id,
+    ];
     for (const id of internal) expect(ENTRY_IDS).toContain(id);
     for (const id of ENTRY_IDS)
       expect(
@@ -1414,6 +1515,72 @@ async function pageProblem(rows: readonly Row[]): Promise<string | undefined> {
   }
   return undefined;
 }
+
+/**
+ * ARH-A3 (ductura/.github docs/plan/ARHITEKTURA-ULOGA.md §4, Faza 1): every
+ * problem of a CONTRACT_ONLY list against all contract routes and the ids the
+ * entry point mounts. tests/contracts/contract-only.test.ts checks only the
+ * frozen task lists; this checks every contract.
+ */
+export function handlerProblems(
+  list: readonly string[],
+  routeIds: readonly string[],
+  mountedIds: readonly string[],
+): string[] {
+  const problems: string[] = [];
+  if (new Set(list).size !== list.length) problems.push("duplicate id in CONTRACT_ONLY");
+  for (const id of list) {
+    if (!routeIds.includes(id)) problems.push(`${id}: in CONTRACT_ONLY without a contract`);
+    if (mountedIds.includes(id)) problems.push(`${id}: in CONTRACT_ONLY with a handler`);
+  }
+  for (const id of routeIds)
+    if (!mountedIds.includes(id) && !list.includes(id))
+      problems.push(`${id}: contract without a handler, not in CONTRACT_ONLY`);
+  return problems;
+}
+
+// The table of the entry point is ENTRY_ROUTES, held equal to server.ts above
+// ("the table is the entry point's"), factory by factory.
+describe("every contract route has a handler in the entry table or is in CONTRACT_ONLY", () => {
+  it("the entry table and CONTRACT_ONLY agree", () => {
+    expect(
+      handlerProblems(
+        CONTRACT_ONLY,
+        ROUTES.map((r) => r.id),
+        ENTRY_IDS,
+      ),
+    ).toEqual([]);
+  });
+
+  // Fixed inputs, not the live ROUTES, so these stay true as contracts change.
+  const routeIds = ["auth.login.get", "institution.users.get", "teacher.courses.get"];
+  const mounted = ["auth.login.get", "teacher.courses.get"];
+
+  it("refuses a contract route with no handler that is not listed", () => {
+    expect(handlerProblems([], routeIds, mounted)).toEqual([
+      "institution.users.get: contract without a handler, not in CONTRACT_ONLY",
+    ]);
+  });
+
+  it("refuses a listed route with a handler, a listed id without a contract and a duplicate", () => {
+    const list = [
+      "institution.users.get",
+      "teacher.courses.get",
+      "live.document.get",
+      "teacher.courses.get",
+    ];
+    expect(handlerProblems(list, routeIds, mounted)).toEqual([
+      "duplicate id in CONTRACT_ONLY",
+      "teacher.courses.get: in CONTRACT_ONLY with a handler",
+      "live.document.get: in CONTRACT_ONLY without a contract",
+      "teacher.courses.get: in CONTRACT_ONLY with a handler",
+    ]);
+  });
+
+  it("accepts a list that is exactly the routes without a handler", () => {
+    expect(handlerProblems(["institution.users.get"], routeIds, mounted)).toEqual([]);
+  });
+});
 
 describe("the page vector is what the log flow writes and operator_log returns", () => {
   const page = vector("page");

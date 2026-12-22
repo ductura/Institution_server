@@ -24,13 +24,13 @@
           "tests": [
             {
               "id": "zbroj",
-              "title": "Izmišljeni zbroj dvaju brojeva",
+              "title": "Zbroj dvaju brojeva",
               "input": [2, 3],
               "expected": 5
             },
             {
               "id": "prazna-lista",
-              "title": "Izmišljeni rubni slučaj",
+              "title": "Rubni slučaj",
               "input": {
                 "brojevi": []
               },
@@ -106,6 +106,32 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "00000000-0000-4000-8000-000002110003"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000a2101"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f3043",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

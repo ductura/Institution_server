@@ -18,7 +18,7 @@
           "revision": 3,
           "items": [
             {
-              "text": "Dopuniti uvod izmišljenim primjerom iz prakse.",
+              "text": "Dopuniti uvod primjerom iz prakse.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21"
             },
             {
@@ -41,7 +41,7 @@
             {
               "id": "00000000-0000-4000-8000-00000000e411",
               "position": 1,
-              "text": "Dopuniti uvod izmišljenim primjerom iz prakse.",
+              "text": "Dopuniti uvod primjerom iz prakse.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
               "steps": []
             },
@@ -73,7 +73,7 @@
           "revision": 3,
           "items": [
             {
-              "text": "Dopuniti uvod izmišljenim primjerom iz prakse.",
+              "text": "Dopuniti uvod primjerom iz prakse.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21"
             },
             {
@@ -112,7 +112,7 @@
           "revision": 3,
           "items": [
             {
-              "text": "Dopuniti uvod izmišljenim primjerom iz prakse.",
+              "text": "Dopuniti uvod primjerom iz prakse.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21"
             },
             {
@@ -151,7 +151,7 @@
           "revision": 3,
           "items": [
             {
-              "text": "Dopuniti uvod izmišljenim primjerom iz prakse.",
+              "text": "Dopuniti uvod primjerom iz prakse.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21"
             },
             {
@@ -189,7 +189,7 @@
           "revision": 3,
           "items": [
             {
-              "text": "Dopuniti uvod izmišljenim primjerom iz prakse.",
+              "text": "Dopuniti uvod primjerom iz prakse.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21"
             },
             {
@@ -228,7 +228,7 @@
           "revision": 3,
           "items": [
             {
-              "text": "Dopuniti uvod izmišljenim primjerom iz prakse.",
+              "text": "Dopuniti uvod primjerom iz prakse.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21"
             },
             {
@@ -326,7 +326,7 @@
           "revision": 3,
           "items": [
             {
-              "text": "Dopuniti uvod izmišljenim primjerom iz prakse.",
+              "text": "Dopuniti uvod primjerom iz prakse.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21"
             },
             {
@@ -366,7 +366,7 @@
           "revision": 3,
           "items": [
             {
-              "text": "Dopuniti uvod izmišljenim primjerom iz prakse.",
+              "text": "Dopuniti uvod primjerom iz prakse.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21"
             },
             {
@@ -493,7 +493,7 @@
           "revision": 3,
           "items": [
             {
-              "text": "Dopuniti uvod izmišljenim primjerom iz prakse.",
+              "text": "Dopuniti uvod primjerom iz prakse.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21"
             },
             {
@@ -532,7 +532,7 @@
           "revision": 3,
           "items": [
             {
-              "text": "Dopuniti uvod izmišljenim primjerom iz prakse.",
+              "text": "Dopuniti uvod primjerom iz prakse.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21"
             },
             {
@@ -571,7 +571,7 @@
           "revision": 3,
           "items": [
             {
-              "text": "Dopuniti uvod izmišljenim primjerom iz prakse.",
+              "text": "Dopuniti uvod primjerom iz prakse.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21"
             },
             {
@@ -589,6 +589,47 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "00000000-0000-4000-8000-00000000e620"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-uredivac-00000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "revision": 3,
+          "items": [
+            {
+              "text": "Dopuniti uvod primjerom iz prakse.",
+              "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21"
+            },
+            {
+              "text": "Ujednačiti popis literature prema pravilima fakulteta."
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f3056",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

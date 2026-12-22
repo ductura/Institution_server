@@ -8,11 +8,14 @@
  * is not ""), and the ordered source list is part of the document (§9.1).
  * In v3 every atom equals only an atom of the same type with the same fields
  * (contract v3 §8), and v3 keeps the sources of v2. In v4 every block,
- * atom, mark and the cover are compared field by field (contract v4 §11).
+ * atom, mark and the cover are compared field by field (contract v4 §11),
+ * and in v5 likewise, `align` and `indent` included: an absent field is not
+ * equal to one written with its default (`align: "left"`, `indent: 0`).
  */
 
 import {
   DOCUMENT_SCHEMA_VERSION,
+  isRichSchemaVersion,
   type DocumentNodeV3,
   type InlineNodeV3,
   type VersionedDocument,
@@ -87,7 +90,10 @@ function sameFrame(a: VersionedDocument, b: VersionedDocument): boolean {
  * because comments, evidence and revisions are anchored to those ids.
  */
 export function documentsEqual(a: VersionedDocument, b: VersionedDocument): boolean {
-  if (a.schemaVersion === 4 || b.schemaVersion === 4) return jsonEqual(a, b);
+  // `schemaVersion` is one of the compared fields, so v4 never equals v5.
+  if (isRichSchemaVersion(a.schemaVersion) || isRichSchemaVersion(b.schemaVersion)) {
+    return jsonEqual(a, b);
+  }
   if (!sameFrame(a, b)) {
     return false;
   }
@@ -109,6 +115,13 @@ export function contentEqual(a: VersionedDocument, b: VersionedDocument): boolea
     return (
       a.schemaVersion === 4 &&
       b.schemaVersion === 4 &&
+      jsonEqual(withoutBlockIdsV4(a), withoutBlockIdsV4(b))
+    );
+  }
+  if (a.schemaVersion === 5 || b.schemaVersion === 5) {
+    return (
+      a.schemaVersion === 5 &&
+      b.schemaVersion === 5 &&
       jsonEqual(withoutBlockIdsV4(a), withoutBlockIdsV4(b))
     );
   }

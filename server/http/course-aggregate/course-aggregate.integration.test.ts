@@ -30,13 +30,10 @@ beforeEach(() => {
 
 // The reader runs the aggregate query, then (for an available course) the insights query.
 const insightsSql = (sql: unknown) => String(sql).includes("read_work_milestone_states");
-const insightsOut = (sql: unknown) => String(sql).includes("current_setting('ductus.insights'");
 function mockCourse(main: unknown, insights: unknown[] = []) {
-  query.mockImplementation(async (_token: string, sql: string) => {
-    if (insightsOut(sql)) return { rows: [{ insights: JSON.stringify(insights) }] };
-    if (insightsSql(sql) || String(sql).includes("set_config")) return { rows: [] };
-    return { rows: [main] };
-  });
+  query.mockImplementation(async (_token: string, sql: string) => ({
+    rows: insightsSql(sql) ? insights : [main],
+  }));
 }
 const EMPTY_INSIGHTS = { milestones: [], timeDistribution: { status: "suppressed" } };
 
@@ -144,6 +141,41 @@ const row = (over: Record<string, unknown>) => ({
   ...over,
 });
 const OK = { status: "ok", covered: true, notStarted: 0, inProgress: 5, submitted: 5 };
+
+const refused = () => Object.assign(new Error("outside scope"), { code: "ZD404" });
+
+it("rechecks the course after a milestone refusal without publishing stale counts", async () => {
+  query
+    .mockResolvedValueOnce({ rows: [OK] })
+    .mockRejectedValueOnce(refused())
+    .mockResolvedValueOnce({ rows: [{ ...OK, inProgress: 10 }] });
+  const result = await get();
+  expect(result.status).toBe(200);
+  expect(await result.json()).toMatchObject({
+    stages: { notStarted: 0, inProgress: 10, submitted: 5 },
+    insights: EMPTY_INSIGHTS,
+  });
+  expect(query.mock.calls.map(([, sql]) => insightsSql(sql))).toEqual([false, true, false]);
+  for (const [token, , args] of query.mock.calls) {
+    expect([token, args]).toEqual([TOKEN, [ID]]);
+  }
+});
+
+it("respects lost course access when recovering from a milestone refusal", async () => {
+  query
+    .mockResolvedValueOnce({ rows: [OK] })
+    .mockRejectedValueOnce(refused())
+    .mockResolvedValueOnce({ rows: [{ status: "not_found" }] });
+  expect((await get()).status).toBe(404);
+});
+
+it("does not recover from a course error or an unrelated milestone error", async () => {
+  query.mockRejectedValueOnce(refused());
+  expect((await get()).status).toBe(503);
+  query.mockResolvedValueOnce({ rows: [OK] }).mockRejectedValueOnce(new Error("offline"));
+  expect((await get()).status).toBe(503);
+  expect(query).toHaveBeenCalledTimes(3);
+});
 
 it("publishes milestone sums and the time distribution without any student field", async () => {
   mockCourse(OK, [

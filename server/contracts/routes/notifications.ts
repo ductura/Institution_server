@@ -228,6 +228,27 @@ export const DeadlineRequestNotificationsPage = closed({
   notifications: Type.Array(DeadlineRequestNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
   nextBefore: Type.Union([NotificationId, Type.Null()]),
 });
+// RUBRIKA-STATISTIKA-SRV: rubric_changed (the student of a work with a published assessment is told
+// that the rubric of the assignment was changed after grading). Not in notifications.list.get nor in
+// NOTIFICATION_KINDS(_ALL) (a wider enum breaks clients): its own list. Identifiers only: the
+// assignment and the change; the criteria are read with student.assignment-rubric-changes.get.
+const RubricChangeNotification = closed({
+  id: NotificationId,
+  kind: Type.Literal("rubric_changed"),
+  /** The assignment; it carries no access to it. */
+  targetId: NotificationId,
+  /** The change in the record of the rubric. */
+  changeId: NotificationId,
+  /** The version of the rubric the change made. */
+  toVersion: Type.Integer({ minimum: 1, maximum: 2_147_483_647 }),
+  createdAt: Instant,
+  readAt: Type.Union([Instant, Type.Null()]),
+  ...NotificationState,
+});
+export const RubricChangeNotificationsPage = closed({
+  notifications: Type.Array(RubricChangeNotification, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
+  nextBefore: Type.Union([NotificationId, Type.Null()]),
+});
 // NF-A-OBAVIJEST-SRV (Ductus#2071): an administrator's announcement to the whole institution or to
 // part of it. Text only (no attachment), at most INSTITUTION_ANNOUNCEMENTS_DAILY_LIMIT an institution
 // in 24 hours; the audience is computed from membership, never from a list of addresses. The kind
@@ -251,6 +272,37 @@ export const InstitutionAnnouncementNotificationsPage = closed({
   notifications: Type.Array(InstitutionAnnouncementNotification, {
     maxItems: NOTIFICATIONS_PAGE_SIZE,
   }),
+  nextBefore: Type.Union([NotificationId, Type.Null()]),
+});
+// POST-SRV-SAZETAK (Daniel 12. 12. 2026., settings and sounds): the digest of the caller's
+// notifications, once in a period the caller chose (personal settings notifications.digest and
+// notifications.digest_hour). The kind notification_digest is not in notifications.list.get nor in
+// NOTIFICATION_KINDS(_ALL) (a wider enum breaks clients): its own list. Numbers per group of the
+// settings only (NOTIFICATION_GROUPS of the catalogue), never any text of a work or a message.
+const UnreadCount = Type.Integer({ minimum: 0, maximum: 2_147_483_647 });
+const NotificationDigest = closed({
+  id: NotificationId,
+  kind: Type.Literal("notification_digest"),
+  /** The frequency the digest was made for. */
+  frequency: Type.Union([Type.Literal("daily"), Type.Literal("weekly")]),
+  /** When its period started: the chosen hour in the caller's time zone. */
+  periodStart: Instant,
+  /** The caller's unread notifications in each group when the digest was made; at least one. */
+  unread: closed({
+    rokovi: UnreadCount,
+    komentari: UnreadCount,
+    predaje: UnreadCount,
+    poruke: UnreadCount,
+    mentorstvo: UnreadCount,
+    ustanova: UnreadCount,
+    sustav: UnreadCount,
+  }),
+  createdAt: Instant,
+  readAt: Type.Union([Instant, Type.Null()]),
+  ...NotificationState,
+});
+export const NotificationDigestsPage = closed({
+  notifications: Type.Array(NotificationDigest, { maxItems: NOTIFICATIONS_PAGE_SIZE }),
   nextBefore: Type.Union([NotificationId, Type.Null()]),
 });
 // A text without NUL and without a lone surrogate (PostgreSQL refuses both); every other refused
@@ -449,6 +501,26 @@ export const notificationsDeadlineRequestsGet = defineRoute({
   errors: [unauthorized, notFound, error(422, "invalid_input"), unavailable],
 });
 
+export const notificationsRubricChangesGet = defineRoute({
+  id: "notifications.rubric-changes.list.get",
+  method: "GET",
+  path: "/api/v1/notifications/rubric-changes",
+  inventory: "app/api/notifications/rubric-changes/route.ts",
+  access: "signed_in",
+  summary:
+    "The signed-in student's notifications that the rubric of an assignment was changed after grading, newest first: each with the assignment, the change and the version it made; never a criterion, a mark or a name (read the change with student.assignment-rubric-changes.get). Only a student whose work in the assignment has a published assessment is told, and only while they are a student of it. Start without a cursor; pass nextBefore as before to continue (a cursor that is not the caller's own of this kind returns 404, a malformed one 422). Mark one read with notifications.read.post. notifications.list.get leaves these out.",
+  request: { query: closed({ before: Type.Optional(NotificationId) }) },
+  responses: [
+    {
+      status: 200,
+      description: "one page of notifications",
+      body: RubricChangeNotificationsPage,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [unauthorized, notFound, error(422, "invalid_input"), unavailable],
+});
+
 export const notificationsRetentionWarningsGet = defineRoute({
   id: "notifications.retention-warnings.list.get",
   method: "GET",
@@ -483,6 +555,26 @@ export const notificationsInstitutionAnnouncementsGet = defineRoute({
       status: 200,
       description: "one page of notifications",
       body: InstitutionAnnouncementNotificationsPage,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [unauthorized, notFound, error(422, "invalid_input"), unavailable],
+});
+
+export const notificationsDigestGet = defineRoute({
+  id: "notifications.digest.list.get",
+  method: "GET",
+  path: "/api/v1/notifications/digest",
+  inventory: "app/api/notifications/digest/route.ts",
+  access: "signed_in",
+  summary:
+    "The signed-in account's notification digests, newest first. A digest is made at most once in each period the account chose in its personal settings (notifications.digest daily or weekly, from the hour notifications.digest_hour in its time zone locale.time_zone; a week starts on locale.week_start), when the first page is read; it carries only the number of the account's unread notifications in each group (not archived, not snoozed, not of a muted kind) at that moment, never any text. A period with nothing unread has no digest, and with notifications.digest off none is made. In the application only, never by e-mail. Only the account itself sees its digests. Start without a cursor; pass nextBefore as before to continue (a cursor that is not the caller's own digest returns 404, a malformed one 422). Mark one read with notifications.read.post; archive, snooze and restore it with the notification routes. notifications.list.get leaves these out.",
+  request: { query: closed({ before: Type.Optional(NotificationId) }) },
+  responses: [
+    {
+      status: 200,
+      description: "one page of digests",
+      body: NotificationDigestsPage,
       headers: ["cache-control"],
     },
   ],
@@ -750,6 +842,8 @@ export const notificationsRoutes = [
   notificationsMutedKindsAllPut,
   notificationsRetentionWarningsGet,
   notificationsDeadlineRequestsGet,
+  notificationsRubricChangesGet,
   notificationsInstitutionAnnouncementsGet,
   institutionAnnouncementPost,
+  notificationsDigestGet,
 ] as const;

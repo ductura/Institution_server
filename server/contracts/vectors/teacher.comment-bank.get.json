@@ -39,9 +39,59 @@
             {
               "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11",
               "kind": "must",
-              "text": "Izmišljeno: navedite izvor.",
+              "text": "Navedite izvor.",
               "createdAt": "2026-11-21T09:00:00.000Z",
-              "label": "Izmišljeno: izvor"
+              "label": "Izvor",
+              "category": null
+            },
+            {
+              "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c12",
+              "kind": "sugg",
+              "text": "Povežite zaključak s pitanjem.",
+              "label": null,
+              "category": "structure",
+              "createdAt": "2026-11-20T09:00:00.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "bank-with-shared-entries",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001",
+          "prefer": "include-shared-entries"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entries": [
+            {
+              "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11",
+              "kind": "must",
+              "text": "Navedite izvor.",
+              "createdAt": "2026-11-21T09:00:00.000Z",
+              "label": "Izvor",
+              "category": null,
+              "sharedCourseId": null,
+              "mine": true
+            },
+            {
+              "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c12",
+              "kind": "sugg",
+              "text": "Povežite zaključak s pitanjem.",
+              "label": null,
+              "category": "structure",
+              "sharedCourseId": "7c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5",
+              "mine": false,
+              "createdAt": "2026-11-20T09:00:00.000Z"
             }
           ]
         }
@@ -84,6 +134,29 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "00000000-0000-4000-8000-00000000c12b"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-poruka-00000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f309b",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

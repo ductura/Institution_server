@@ -31,6 +31,8 @@ export * from "./provenance-share/index.ts";
 // SRV-V19-DNEVNIK-RUTE: the digest and the input checks of the practice journal.
 export * from "./practice-journal/index.ts";
 export * from "./research-attachments/index.ts";
+// PRILOG-CRTEZ-VERZIJE-SRV: the file types and bounds of a work's drawings.
+export * from "./work-drawings/index.ts";
 // SRV-V19-GRUPA-RUTE: order of team members and assembly of the contribution.
 export * from "./work-team/index.ts";
 // SRV-LEKTA-REFERENCA: the verdict on whether a reference exists in a public catalogue.
@@ -43,6 +45,8 @@ export * from "./bibliography-import/index.ts";
 export * from "./peer-review/index.ts";
 // SRV-1230: the deterministic match with an answer of the assistant.
 export * from "./assistant-match/index.ts";
+// SLICNOST-KATEGORIJE-SRV: the categories of a match in a similarity report.
+export * from "./similarity-categories/index.ts";
 export * from "./calendar/index.ts";
 export * from "./retention/index.ts";
 // NF-O-ALARMI-SRV: the alarms of the system and the rules of the operator's board.
@@ -90,16 +94,12 @@ export {
   sheetRevisionZeroDocument,
   type SheetStep,
 } from "./sheet/index.ts";
-// SRV-33B-POTROSACI: the replay projections, for their tests outside the domain.
-export {
-  buildReplayPlayer,
-  buildReplayTimeline,
-  pasteAndDeletionCounts,
-  projectProcessSummary,
-} from "./projection/index.ts";
+// SRV-33B-POTROSACI: the process summary projections, for their tests outside the domain.
+export { pasteAndDeletionCounts, projectProcessSummary } from "./projection/index.ts";
 // SRV-MENTOR-OPTEREC: the shape of the mentor workload for an administrator.
 export * from "./mentor-workload/index.ts";
 // SRV-TEMPO-PISANJA: the scope and deadline as words a day, and the words by day from saved versions.
+export * from "./task-plan/index.ts";
 export * from "./writing-pace/index.ts";
 // SRV-PUSH: Web Push (switch, subscription check, RFC 8291 encryption, RFC 8292 VAPID, outcomes).
 export * from "./push/index.ts";

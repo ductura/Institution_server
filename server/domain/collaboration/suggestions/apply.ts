@@ -10,8 +10,8 @@ import {
   marksV4Key,
   validateVersionedDocument,
   type CanonicalDocument,
-  type DocumentNodeV4,
-  type InlineNodeV4,
+  type DocumentNodeV5,
+  type InlineNodeV5,
   type NodeId,
   type VersionedDocument,
 } from "../../document/index.ts";
@@ -48,7 +48,7 @@ export type ApplyOutcome<T extends VersionedDocument = VersionedDocument> =
       readonly reason: "not_pending" | "missing" | "ambiguous" | "invalid" | "too_large";
     };
 
-type TextBlock = { id: NodeId; children: InlineNodeV4[] };
+type TextBlock = { id: NodeId; children: InlineNodeV5[] };
 
 /** Inline atoms have no text offsets; a box exposes its paragraph ids. */
 function blockOf(document: VersionedDocument, nodeId: string): TextBlock | undefined {
@@ -65,7 +65,7 @@ const textOf = (block: TextBlock) =>
   block.children.map((child) => (child.type === "text" ? child.text : "")).join("");
 
 /** A text replacement cannot consume a citation, footnote, reference or formula. */
-function crossesAtom(children: readonly InlineNodeV4[], start: number, end: number): boolean {
+function crossesAtom(children: readonly InlineNodeV5[], start: number, end: number): boolean {
   let offset = 0;
   for (const child of children) {
     if (child.type === "text") offset += child.text.length;
@@ -99,12 +99,12 @@ export function isSuggestionAnchorAt(
 
 /** [start, end) takes the first removed character's styling, never its paste/import origin. */
 function replaceRange(
-  children: readonly InlineNodeV4[],
+  children: readonly InlineNodeV5[],
   start: number,
   end: number,
   inserted: string,
-): InlineNodeV4[] {
-  const pieces: InlineNodeV4[] = [];
+): InlineNodeV5[] {
+  const pieces: InlineNodeV5[] = [];
   let offset = 0;
   let placed = false;
   for (const child of children) {
@@ -134,7 +134,7 @@ function replaceRange(
     if (to > end) keep(child.text.slice(end - from));
   }
   // Canonical inline form: no empty text, neighbours with the same marks merged.
-  const merged: InlineNodeV4[] = [];
+  const merged: InlineNodeV5[] = [];
   for (const piece of pieces) {
     if (piece.type === "text" && piece.text.length === 0) continue;
     const last = merged.at(-1);
@@ -166,7 +166,7 @@ export function applySuggestion(document: VersionedDocument, suggestion: Suggest
   }
   if (crossesAtom(node.children, place.start, place.end)) return { ok: false, reason: "invalid" };
   const children = replaceRange(node.children, place.start, place.end, suggestion.text);
-  const replace = (block: DocumentNodeV4) =>
+  const replace = (block: DocumentNodeV5) =>
     block.id === node.id ? { ...block, children } : block;
   const nodes = document.nodes.map((each) =>
     each.type === "box" ? { ...each, children: each.children.map(replace) } : replace(each),

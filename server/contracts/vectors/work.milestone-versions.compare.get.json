@@ -30,17 +30,17 @@
               "kind": "heading",
               "level": 1,
               "change": "unchanged",
-              "text": "Izmišljeni naslov"
+              "text": "Naslov"
             },
             {
               "kind": "paragraph",
               "change": "removed",
-              "text": "Izmišljeni odlomak prve verzije."
+              "text": "Odlomak prve verzije."
             },
             {
               "kind": "paragraph",
               "change": "added",
-              "text": "Izmišljeni odlomak druge verzije."
+              "text": "Odlomak druge verzije."
             }
           ]
         }
@@ -152,6 +152,36 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "00000000-0000-4000-8000-000000003036"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-kt-0001"
+        },
+        "query": {
+          "from": "6e2f3a4b-5c6d-4e7f-8a81-92ab3c4d5e6f",
+          "to": "7f3a4b5c-6d7e-4f80-9b92-a3bc4d5e6f70"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-kontrolna-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f30ab",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

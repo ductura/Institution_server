@@ -228,6 +228,25 @@ const ContentV4 = closed({
   sources: Type.Array(closed({}), { maxItems: 0 }),
 });
 
+/**
+ * UVOZ-SLIKA: a picture of the DOCX stored as an attachment of the work (PNG or JPEG), as the
+ * v4 image block; the alt text of the DOCX is not carried (document v4 has no alt field). No crop, title or source.
+ */
+const ImageV4 = closed({
+  type: Type.Literal("image"),
+  id: NodeId,
+  attachmentId: NodeId,
+  attachmentSha256: Sha256,
+  widthPercent: Type.Integer({ minimum: 20, maximum: 100 }),
+  align: Type.Literal("center"),
+  landscape: Type.Boolean(),
+});
+const ContentV4Images = closed({
+  schemaVersion: Type.Literal(4),
+  nodes: Type.Array(Type.Union([ImageV4, ...BlockV4.anyOf]), { minItems: 1 }),
+  sources: Type.Array(closed({}), { maxItems: 0 }),
+});
+
 // UVOZ-DOCX-FUSNOTE-SRV (Daniel's decision of 30. 11. 2026, Ductus#2063; ADR
 // docs/adr/import-manifest-v2.md §5): an additive route beside
 // work.imports.post, which stays as it is. The student owner sends a DOCX;
@@ -274,6 +293,44 @@ export const workImportsPreviewPost = defineRoute({
     error(404, "not_found"),
     error(503, "unavailable"),
   ],
+});
+
+// UVOZ-SLIKA-SRV (Daniel 18. 12. 2026.: "slike se više ne gube"): the same review as
+// work.imports.preview.post, which stays as it is (widening its content is breaking), but the
+// PNG and JPEG pictures of the file are stored as attachments of the work, through the path and
+// bounds of the attachment upload, and come back as image blocks after their paragraph (the alt
+// text of the DOCX is not carried: document v4 has no alt field). A picture the store does not take (another type, over 5 MiB,
+// over 50 pictures or 20 MiB in the file, a bound of the work) stays counted as `image` in omitted.
+// The only write is the attachment, which is append-only; the same bytes again are the same row.
+export const workImportsPreviewImagesPost = defineRoute({
+  id: "work.imports.preview-images.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/imports/preview-images",
+  inventory: "app/api/works/[documentId]/imports/preview-images/route.ts",
+  access: "student_owner",
+  summary:
+    "As work.imports.preview.post (the same body, gate, limits and refusals), but the PNG and JPEG pictures of the DOCX, each up to 5 MiB, at most 50 different ones and 20 MiB in all, are stored as attachments of the work through the path of the attachment upload (metadata removed, the quota of the work held), and content has an image block after the paragraph that held each: attachmentId, attachmentSha256, widthPercent, align center; the alt text of the DOCX is not carried, as document v4 has no alt field (a decision of the owner). A picture the store does not take stays counted as image in omitted. The only write is the append-only attachment; the same bytes again are the same attachment. Still nothing of the import itself is stored and it cannot be confirmed yet.",
+  request: workImportsPost.request,
+  responses: [
+    {
+      status: 200,
+      description:
+        "the review of a DOCX read as document v4 with its pictures stored as attachments of the work",
+      body: closed({
+        importId: ImportId,
+        manifestSha256: Sha256,
+        source: Type.Literal("import"),
+        evidenceKind: Type.Literal("imported"),
+        fileFormat: Type.Literal("docx"),
+        content: ContentV4Images,
+        traces: Type.Array(ImportTraceV1, { maxItems: IMPORT_TRACE_KINDS_V1.length }),
+        omitted: Type.Array(ImportOmittedV2, { maxItems: IMPORT_OMITTED_KINDS_V2.length }),
+        rawByteLength: Type.Integer({ minimum: 1, maximum: MAX_IMPORT_RAW_BYTES }),
+        fileName: ImportFileNameV1,
+      }),
+    },
+  ],
+  errors: workImportsPreviewPost.errors,
 });
 
 /** The most imports of one work the list returns (the newest). */
@@ -323,9 +380,97 @@ export const workImportsGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+const StudioBlockId = Type.String({ pattern: "^blk_[a-f0-9]{32}$" });
+const StudioReceipt = { importId: ImportId, packageHash: Sha256 };
+const StudioIds = Type.Array(StudioBlockId, { maxItems: 500 });
+const StudioMoment = closed({
+  at: Instant,
+  hash: Sha256,
+  timing: Type.Union([
+    Type.Literal("recorded"),
+    Type.Literal("file-mtime"),
+    Type.Literal("estimated"),
+    Type.Literal("sample"),
+  ]),
+});
+export const workImportsStudioPost = defineRoute({
+  id: "work.imports.studio.post",
+  method: "POST",
+  path: "/api/v1/works/{documentId}/imports/studio",
+  inventory: "app/api/works/[documentId]/imports/studio/route.ts",
+  access: "student_owner",
+  summary:
+    "Confirm an explicitly reviewed Studio v1 package in an editable work. Returns a receipt for the package hash and the accepted and skipped block identifiers. A retry in that work returns the same partition. The server stores only provenance, never the ZIP or its attachments.",
+  request: {
+    params,
+    contentType: "application/json",
+    maxBodyBytes: MAX_BASE64_LENGTH + 256,
+    body: closed({ fileBase64: FileBase64, packageHash: Sha256 }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "Studio receipt or the same receipt again",
+      body: closed({
+        ...StudioReceipt,
+        acceptedIds: StudioIds,
+        skippedIds: StudioIds,
+        repeated: Type.Boolean(),
+      }),
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(422, "invalid_document"),
+    error(403, "import_not_allowed"),
+    error(404, "not_found"),
+    error(503, "unavailable"),
+  ],
+});
+export const workImportsStudioGet = defineRoute({
+  id: "work.imports.studio.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/imports/studio/blocks/{blockId}",
+  inventory: "app/api/works/[documentId]/imports/studio/blocks/[blockId]/route.ts",
+  access: "student_owner",
+  summary:
+    "Read the provenance of a Studio block as the student owner only. Client-reported export time is distinct from the server receipt time. No content or project identifiers are returned.",
+  request: { params: closed({ documentId: WorkId, blockId: StudioBlockId }) },
+  responses: [
+    {
+      status: 200,
+      description: "Owner-only Studio block receipt",
+      body: closed({
+        ...StudioReceipt,
+        blockId: StudioBlockId,
+        kind: Type.Union([
+          Type.Literal("text"),
+          Type.Literal("sketch"),
+          Type.Literal("ink"),
+          Type.Literal("model"),
+          Type.Literal("code"),
+          Type.Literal("image"),
+        ]),
+        hash: Sha256,
+        exportedAt: Instant,
+        importedAt: Instant,
+        history: Type.Union([Type.Array(StudioMoment, { maxItems: 50000 }), Type.Null()]),
+      }),
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
 export const importRoutes = [
   workImportsPost,
   workImportsConfirmPost,
   workImportsGet,
   workImportsPreviewPost,
+  workImportsPreviewImagesPost,
+  workImportsStudioPost,
+  workImportsStudioGet,
 ] as const;

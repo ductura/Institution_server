@@ -82,9 +82,11 @@ beforeAll(async () => {
       layers: { ...createLayers({ expectedOrigin: null }), ipRules: throwingLayer },
       databases: {
         main: {} as never,
+        legal: {} as never,
         health: async () => ({ main: "ok", logs: "nedostupno", legal: "ok" }),
         close: async () => {},
         metricSamples: { query: () => Promise.reject(new Error("not used")) },
+        rateLimitSettings: () => Promise.reject(new Error("not used")),
         logsReader: {
           operatorLog: () => Promise.reject(new Error("not used")),
           actionLog: () => Promise.reject(new Error("not used")),

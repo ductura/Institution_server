@@ -104,6 +104,13 @@ export const teacherCoursesGet = defineRoute({
             name: Type.String({ minLength: 1 }),
             academicYear: Type.String({ pattern: "^[0-9]{4}/[0-9]{4}$" }),
             aiPolicy: literals(["prohibited", "partially_allowed", "encouraged"]),
+            aiLevelKey: Type.Optional(
+              Type.String({
+                pattern: "^[a-z][a-z0-9_-]{0,39}$",
+                description:
+                  "AI-RAZINE-KOLEGIJ-SRV: the course's AI level, the key it was created with, or aiPolicy (the template level) for a course created without one.",
+              }),
+            ),
             assignments: Type.Array(TeacherAssignment),
           }),
         ),
@@ -377,6 +384,15 @@ const ListedAssignmentWork = closed({
    */
   title: Type.Optional(AssignmentTitle),
   workType: Type.Optional(WorkType),
+  /**
+   * NTE-KLG-1-SRV: the minute of the latest saved revision of the work, null
+   * without a work; and whether a grade entry of a teacher exists for it
+   * (published or not; false without a work). Optional in the schema so that
+   * adding them breaks no client (scripts/check-breaking.ts); the server
+   * always sends both.
+   */
+  lastActivityAt: Type.Optional(Type.Union([Instant, Type.Null()])),
+  graded: Type.Optional(Type.Boolean()),
 });
 const CourseStudent = Type.Union(
   STUDENT_NAME_FIELDS.map((names) =>

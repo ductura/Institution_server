@@ -17,7 +17,7 @@
         },
         "body": {
           "outcome": "answered",
-          "text": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor."
+          "text": "Izvor nije naveden u popisu."
         }
       },
       "response": {
@@ -32,9 +32,9 @@
             "publicationId": "00000000-0000-4000-8000-000000002101",
             "criterionId": "sources",
             "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
-            "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+            "text": "Smatram da je izvor naveden u popisu literature.",
             "state": "answered",
-            "answer": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.",
+            "answer": "Izvor nije naveden u popisu.",
             "correctedPublicationId": null,
             "createdAt": "2026-12-10T09:15:00.000Z",
             "answeredAt": "2026-12-10T12:00:00.000Z",
@@ -61,7 +61,7 @@
         },
         "body": {
           "outcome": "corrected",
-          "text": "Procjena je ispravljena, izmi\u0161ljeni odgovor.",
+          "text": "Procjena je ispravljena.",
           "correctedPublicationId": "00000000-0000-4000-8000-000000002106"
         }
       },
@@ -77,9 +77,9 @@
             "publicationId": "00000000-0000-4000-8000-000000002101",
             "criterionId": "sources",
             "nodeId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
-            "text": "Smatram da je izvor naveden u popisu literature, izmi\u0161ljeni primjer.",
+            "text": "Smatram da je izvor naveden u popisu literature.",
             "state": "corrected",
-            "answer": "Procjena je ispravljena, izmi\u0161ljeni odgovor.",
+            "answer": "Procjena je ispravljena.",
             "correctedPublicationId": "00000000-0000-4000-8000-000000002106",
             "createdAt": "2026-12-10T09:15:00.000Z",
             "answeredAt": "2026-12-10T12:00:00.000Z",
@@ -107,7 +107,7 @@
         },
         "body": {
           "outcome": "rejected",
-          "text": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor."
+          "text": "Izvor nije naveden u popisu."
         }
       },
       "response": {
@@ -139,7 +139,7 @@
         },
         "body": {
           "outcome": "answered",
-          "text": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.",
+          "text": "Izvor nije naveden u popisu.",
           "correctedPublicationId": "00000000-0000-4000-8000-000000002106"
         }
       },
@@ -172,7 +172,7 @@
         },
         "body": {
           "outcome": "corrected",
-          "text": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor."
+          "text": "Izvor nije naveden u popisu."
         }
       },
       "response": {
@@ -236,7 +236,7 @@
         },
         "body": {
           "outcome": "corrected",
-          "text": "Procjena je ispravljena, izmi\u0161ljeni odgovor.",
+          "text": "Procjena je ispravljena.",
           "correctedPublicationId": "00000000-0000-4000-8000-000000002101"
         }
       },
@@ -269,7 +269,7 @@
         },
         "body": {
           "outcome": "answered",
-          "text": "Drugi izmi\u0161ljeni odgovor."
+          "text": "Drugi odgovor."
         }
       },
       "response": {
@@ -298,7 +298,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
       },
       "response": {
         "status": 403,
@@ -327,7 +327,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
       },
       "response": {
         "status": 403,
@@ -356,7 +356,7 @@
           "sec-fetch-site": "cross-site",
           "content-type": "application/json"
         },
-        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
       },
       "response": {
         "status": 403,
@@ -386,7 +386,7 @@
           "content-type": "application/json",
           "content-length": "16385"
         },
-        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
       },
       "response": {
         "status": 413,
@@ -416,7 +416,7 @@
           "content-type": "application/json",
           "content-length": "111"
         },
-        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
       },
       "response": {
         "status": 408,
@@ -446,7 +446,7 @@
           "content-type": "application/json",
           "content-length": "-1"
         },
-        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
       },
       "response": {
         "status": 400,
@@ -476,7 +476,7 @@
           "content-type": "application/json",
           "content-length": "1"
         },
-        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
       },
       "response": {
         "status": 400,
@@ -506,7 +506,7 @@
           "content-type": "application/json",
           "content-length": "111"
         },
-        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
       },
       "response": {
         "status": 400,
@@ -535,7 +535,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\"}"
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\"}"
       },
       "response": {
         "status": 415,
@@ -564,7 +564,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu, izmi\u0161ljeni odgovor.\""
+        "rawBody": "{\"outcome\":\"answered\",\"text\":\"Izvor nije naveden u popisu.\""
       },
       "response": {
         "status": 400,
@@ -595,7 +595,7 @@
         },
         "body": {
           "outcome": "answered",
-          "text": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor."
+          "text": "Izvor nije naveden u popisu."
         }
       },
       "response": {
@@ -626,7 +626,7 @@
         },
         "body": {
           "outcome": "answered",
-          "text": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor."
+          "text": "Izvor nije naveden u popisu."
         }
       },
       "response": {
@@ -658,7 +658,7 @@
         },
         "body": {
           "outcome": "answered",
-          "text": "Izvor nije naveden u popisu, izmi\u0161ljeni odgovor."
+          "text": "Izvor nije naveden u popisu."
         }
       },
       "response": {
@@ -670,6 +670,40 @@
           "messageKey": "errors.notFound",
           "status": 404,
           "requestId": "00000000-0000-4000-8000-0000000ed013"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-000000002103",
+          "objectionId": "00000000-0000-4000-8000-000000002102"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "outcome": "answered",
+          "text": "Izvor nije naveden u popisu."
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f30d9",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

@@ -1,0 +1,195 @@
+{
+  "route": "teacher.consultation-minutes-export.get",
+  "vectors": [
+    {
+      "name": "exported",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store",
+          "content-disposition": "attachment; filename=\"zapisnik-konzultacija-2026-12-10.json\""
+        },
+        "body": {
+          "format": "ductura.consultation-minutes.v1",
+          "work": "izmisljeni-rad-0001",
+          "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c",
+          "heldOn": "2026-12-10",
+          "heldAt": "2026-12-10T09:00:00.000Z",
+          "revision": 3,
+          "topic": "Tema konzultacije o uvodu",
+          "agreement": "Dogovoreno: dopuniti uvod.",
+          "additions": [
+            {
+              "text": "Dopuna: dodati izvor.",
+              "createdAt": "2026-12-10T09:20:00.000Z"
+            }
+          ],
+          "tasks": [
+            {
+              "text": "Dopuniti uvod",
+              "kind": "student_task",
+              "dueOn": "2026-12-20"
+            },
+            {
+              "text": "Pregledati literaturu",
+              "kind": null,
+              "dueOn": null
+            }
+          ],
+          "teacherConfirmedAt": "2026-12-10T09:30:00.000Z",
+          "studentAnswer": {
+            "state": "objected",
+            "objection": "Rok je prekratak.",
+            "answeredAt": "2026-12-11T08:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "exported-unanswered-empty",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store",
+          "content-disposition": "attachment; filename=\"zapisnik-konzultacija-2026-12-10.json\""
+        },
+        "body": {
+          "format": "ductura.consultation-minutes.v1",
+          "work": "izmisljeni-rad-0001",
+          "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c",
+          "heldOn": "2026-12-10",
+          "heldAt": null,
+          "revision": 3,
+          "topic": "Tema konzultacije o uvodu",
+          "agreement": "Dogovoreno: dopuniti uvod.",
+          "additions": [],
+          "tasks": [],
+          "teacherConfirmedAt": "2026-12-10T09:30:00.000Z",
+          "studentAnswer": null
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+        },
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000003735570"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000003735571"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000003735572"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "recordId": "3f6b2c1e-8a4d-4e2f-8b7c-0d1e2f3a4b5c"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-zapisnika-00000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f30e1",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
+        }
+      }
+    }
+  ]
+}

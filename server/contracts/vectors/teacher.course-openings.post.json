@@ -12,7 +12,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij",
+          "name": "Kolegij",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -26,7 +26,7 @@
         "body": {
           "outcome": "created",
           "courseId": "00000000-0000-4000-8000-000000281001",
-          "name": "Izmišljeni kolegij",
+          "name": "Kolegij",
           "academicYear": "2026/2027",
           "enrollmentCode": "A1B2-C3D4-E5F6-0718",
           "enrollmentCodeValidUntil": "2026-12-30T10:00:00.000Z"
@@ -44,7 +44,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij",
+          "name": "Kolegij",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -58,7 +58,7 @@
         "body": {
           "outcome": "existing",
           "courseId": "00000000-0000-4000-8000-000000281002",
-          "name": "Izmišljeni Kolegij",
+          "name": "Otvoreni Kolegij",
           "academicYear": "2026/2027",
           "isMember": false
         }
@@ -75,7 +75,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "izmišljeni   kolegij",
+          "name": "otvoreni   kolegij",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -89,9 +89,42 @@
         "body": {
           "outcome": "existing",
           "courseId": "00000000-0000-4000-8000-000000281001",
-          "name": "Izmišljeni kolegij",
+          "name": "Kolegij",
           "academicYear": "2026/2027",
           "isMember": true
+        }
+      }
+    },
+    {
+      "name": "created-with-level",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Kolegij s razinom",
+          "academicYear": "2026/2027",
+          "aiPolicy": "partially_allowed",
+          "aiLevelKey": "jezik-uz-izjavu"
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "outcome": "created",
+          "courseId": "00000000-0000-4000-8000-000000281002",
+          "name": "Kolegij s razinom",
+          "academicYear": "2026/2027",
+          "enrollmentCode": "A1B2-C3D4-E5F6-0719",
+          "enrollmentCodeValidUntil": "2026-12-30T10:00:00.000Z"
         }
       }
     },
@@ -106,7 +139,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij",
+          "name": "Kolegij",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -135,7 +168,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij",
+          "name": "Kolegij",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -164,7 +197,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij",
+          "name": "Kolegij",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -193,7 +226,7 @@
           "content-type": "application/json",
           "content-length": "2049"
         },
-        "rawBody": "{\"name\":\"Izmi\\u0161ljeni kolegij\",\"academicYear\":\"2026/2027\",\"aiPolicy\":\"partially_allowed\"}"
+        "rawBody": "{\"name\":\"Kolegij\",\"academicYear\":\"2026/2027\",\"aiPolicy\":\"partially_allowed\"}"
       },
       "response": {
         "status": 413,
@@ -246,7 +279,7 @@
           "content-length": "-1"
         },
         "body": {
-          "name": "Izmišljeni kolegij",
+          "name": "Kolegij",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -276,7 +309,7 @@
           "content-length": "1"
         },
         "body": {
-          "name": "Izmišljeni kolegij",
+          "name": "Kolegij",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -330,7 +363,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "text/plain"
         },
-        "rawBody": "{\"name\":\"Izmi\\u0161ljeni kolegij\",\"academicYear\":\"2026/2027\",\"aiPolicy\":\"partially_allowed\"}"
+        "rawBody": "{\"name\":\"Kolegij\",\"academicYear\":\"2026/2027\",\"aiPolicy\":\"partially_allowed\"}"
       },
       "response": {
         "status": 415,
@@ -355,7 +388,7 @@
           "sec-fetch-site": "same-origin",
           "content-type": "application/json"
         },
-        "rawBody": "{\"name\":\"Izmi\\u0161ljeni kolegij\",\"academicYear\":\"2026/2027\",\"aiPolicy\":\"partially_allowed\""
+        "rawBody": "{\"name\":\"Kolegij\",\"academicYear\":\"2026/2027\",\"aiPolicy\":\"partially_allowed\""
       },
       "response": {
         "status": 400,
@@ -380,7 +413,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij",
+          "name": "Kolegij",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -409,7 +442,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij",
+          "name": "Kolegij",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -438,7 +471,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij",
+          "name": "Kolegij",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed"
         }
@@ -525,7 +558,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij",
+          "name": "Kolegij",
           "academicYear": "2026-2027",
           "aiPolicy": "partially_allowed"
         }
@@ -554,7 +587,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij",
+          "name": "Kolegij",
           "academicYear": "2026/2027",
           "aiPolicy": "allowed"
         }
@@ -583,7 +616,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij",
+          "name": "Kolegij",
           "academicYear": "2026/2027",
           "aiPolicy": "partially_allowed",
           "institutionId": "00000000-0000-4000-8000-000000281003"
@@ -613,7 +646,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "name": "Izmišljeni kolegij",
+          "name": "Kolegij",
           "academicYear": "2026/2027"
         }
       },
@@ -626,6 +659,96 @@
           "messageKey": "errors.invalidInput",
           "status": 422,
           "requestId": "00000000-0000-4000-8000-000000281213"
+        }
+      }
+    },
+    {
+      "name": "level-unknown",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Kolegij s razinom",
+          "academicYear": "2026/2027",
+          "aiPolicy": "partially_allowed",
+          "aiLevelKey": "nepoznata-razina"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000281214"
+        }
+      }
+    },
+    {
+      "name": "level-retired",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Kolegij s razinom",
+          "academicYear": "2026/2027",
+          "aiPolicy": "encouraged",
+          "aiLevelKey": "povucena-razina"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000281215"
+        }
+      }
+    },
+    {
+      "name": "level-policy-mismatch",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Kolegij s razinom",
+          "academicYear": "2026/2027",
+          "aiPolicy": "encouraged",
+          "aiLevelKey": "jezik-uz-izjavu"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000281216"
         }
       }
     }

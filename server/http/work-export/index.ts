@@ -12,8 +12,18 @@
 import type { ServerResponse } from "node:http";
 
 import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
-import { createWorkExportReader, type WorkExportReader } from "../../database/index.ts";
-import { renderWorkDocx } from "../../downloads/index.ts";
+import {
+  createTeacherWork,
+  createWorkAttachments,
+  createWorkExportFormatReader,
+  createWorkExportReader,
+  NO_EXPORT_FORMAT,
+  type WorkExportFormatReader,
+  type WorkExportReader,
+} from "../../database/index.ts";
+import { createAttachmentBytesReaderFor } from "../attachments/index.ts";
+import { workImageLoader, type ScopedImageLoader } from "./images.ts";
+import { pageSetupOf, renderWorkDocxWithImages } from "../../downloads/index.ts";
 import { merlinHr } from "../../../locales/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
@@ -65,7 +75,11 @@ function askedOf(url: string | undefined): Asked {
     : "invalid";
 }
 
-export function createWorkExportRoute(read: WorkExportReader): Route {
+export function createWorkExportRoute(
+  read: WorkExportReader,
+  format: WorkExportFormatReader = NO_EXPORT_FORMAT,
+  images?: ScopedImageLoader,
+): Route {
   return {
     contract: CONTRACT,
     async handle(request, response, params) {
@@ -87,12 +101,18 @@ export function createWorkExportRoute(read: WorkExportReader): Route {
           unavailable(response, source.reason);
           return sendProblem(response, 503, "unavailable");
         }
-        const docx = renderWorkDocx({
-          body: source.body,
-          revision: source.revision,
-          savedAt: source.savedAt,
-          labels: merlinHr.exportLabels,
-        });
+        // Read after the text: app.read_work_export has decided access and logged the read.
+        const pageSetup = pageSetupOf(await format(token, documentId), "word");
+        const docx = await renderWorkDocxWithImages(
+          {
+            body: source.body,
+            revision: source.revision,
+            savedAt: source.savedAt,
+            labels: merlinHr.exportLabels,
+            pageSetup,
+          },
+          images?.(token, documentId),
+        );
         if (docx.status === "unreadable") {
           unavailable(response, docx.reason);
           return sendProblem(response, 503, "unavailable");
@@ -115,9 +135,29 @@ export function createWorkExportRoute(read: WorkExportReader): Route {
   };
 }
 
+export type { ScopedImageLoader };
+
+export function createWorkImageLoaderFor(
+  main: Pick<Databases["main"], "withActor">,
+  storage: { env: NodeJS.ProcessEnv; root: string },
+): ScopedImageLoader {
+  return workImageLoader(
+    createWorkAttachments(main.withActor),
+    createTeacherWork(main.withActor),
+    createAttachmentBytesReaderFor(main, storage.env, storage.root),
+  );
+}
+
 /** The route over main's application withActor. */
-export function createWorkExportRouteFor(main: Pick<Databases["main"], "withActor">): Route {
-  return createWorkExportRoute(createWorkExportReader(main.withActor));
+export function createWorkExportRouteFor(
+  main: Pick<Databases["main"], "withActor">,
+  storage?: { env: NodeJS.ProcessEnv; root: string },
+): Route {
+  return createWorkExportRoute(
+    createWorkExportReader(main.withActor),
+    createWorkExportFormatReader(main.withActor),
+    storage && createWorkImageLoaderFor(main, storage),
+  );
 }
 
 // NF-S-REPOZITORIJ-SRV: the package of a defended thesis for the repository.
@@ -128,3 +168,6 @@ export {
 
 /** NF-S-IZVOZ-SVE-SRV: the words of the DOCX, for the worker's package of all of a person's works. */
 export const WORK_DOCX_LABELS = merlinHr.exportLabels;
+
+// IZVOZ-ODT-SRV: the ODT of a saved version of a work.
+export { createWorkExportOdtRoute, createWorkExportOdtRouteFor } from "./odt.ts";

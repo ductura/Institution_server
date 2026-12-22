@@ -18,13 +18,13 @@
           "revision": 3,
           "items": [
             {
-              "text": "Navedite izvor izmišljene tvrdnje u drugom odlomku.",
+              "text": "Navedite izvor tvrdnje u drugom odlomku.",
               "requestId": "00000000-0000-4000-8000-00000000e501",
               "label": "sources",
               "priority": "required"
             },
             {
-              "text": "Preoblikujte uvod izmišljenim primjerom.",
+              "text": "Preoblikujte uvod konkretnim primjerom.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
               "requestId": "00000000-0000-4000-8000-00000000e502",
               "label": "structure",
@@ -52,7 +52,7 @@
             {
               "id": "00000000-0000-4000-8000-00000000e411",
               "position": 1,
-              "text": "Navedite izvor izmišljene tvrdnje u drugom odlomku.",
+              "text": "Navedite izvor tvrdnje u drugom odlomku.",
               "nodeId": null,
               "requestId": "00000000-0000-4000-8000-00000000e501",
               "label": "sources",
@@ -61,7 +61,7 @@
             {
               "id": "00000000-0000-4000-8000-00000000e412",
               "position": 2,
-              "text": "Preoblikujte uvod izmišljenim primjerom.",
+              "text": "Preoblikujte uvod konkretnim primjerom.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
               "requestId": "00000000-0000-4000-8000-00000000e502",
               "label": "structure",
@@ -97,13 +97,13 @@
           "revision": 3,
           "items": [
             {
-              "text": "Navedite izvor izmišljene tvrdnje u drugom odlomku.",
+              "text": "Navedite izvor tvrdnje u drugom odlomku.",
               "requestId": "00000000-0000-4000-8000-00000000e501",
               "label": "sources",
               "priority": "required"
             },
             {
-              "text": "Preoblikujte uvod izmišljenim primjerom.",
+              "text": "Preoblikujte uvod konkretnim primjerom.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
               "requestId": "00000000-0000-4000-8000-00000000e502",
               "label": "structure",
@@ -147,13 +147,13 @@
           "revision": 3,
           "items": [
             {
-              "text": "Navedite izvor izmišljene tvrdnje u drugom odlomku.",
+              "text": "Navedite izvor tvrdnje u drugom odlomku.",
               "requestId": "00000000-0000-4000-8000-00000000e501",
               "label": "sources",
               "priority": "required"
             },
             {
-              "text": "Preoblikujte uvod izmišljenim primjerom.",
+              "text": "Preoblikujte uvod konkretnim primjerom.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
               "requestId": "00000000-0000-4000-8000-00000000e502",
               "label": "structure",
@@ -197,13 +197,13 @@
           "revision": 3,
           "items": [
             {
-              "text": "Navedite izvor izmišljene tvrdnje u drugom odlomku.",
+              "text": "Navedite izvor tvrdnje u drugom odlomku.",
               "requestId": "00000000-0000-4000-8000-00000000e501",
               "label": "sources",
               "priority": "required"
             },
             {
-              "text": "Preoblikujte uvod izmišljenim primjerom.",
+              "text": "Preoblikujte uvod konkretnim primjerom.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
               "requestId": "00000000-0000-4000-8000-00000000e502",
               "label": "structure",
@@ -246,13 +246,13 @@
           "revision": 3,
           "items": [
             {
-              "text": "Navedite izvor izmišljene tvrdnje u drugom odlomku.",
+              "text": "Navedite izvor tvrdnje u drugom odlomku.",
               "requestId": "00000000-0000-4000-8000-00000000e501",
               "label": "sources",
               "priority": "required"
             },
             {
-              "text": "Preoblikujte uvod izmišljenim primjerom.",
+              "text": "Preoblikujte uvod konkretnim primjerom.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
               "requestId": "00000000-0000-4000-8000-00000000e502",
               "label": "structure",
@@ -296,13 +296,13 @@
           "revision": 3,
           "items": [
             {
-              "text": "Navedite izvor izmišljene tvrdnje u drugom odlomku.",
+              "text": "Navedite izvor tvrdnje u drugom odlomku.",
               "requestId": "00000000-0000-4000-8000-00000000e501",
               "label": "sources",
               "priority": "required"
             },
             {
-              "text": "Preoblikujte uvod izmišljenim primjerom.",
+              "text": "Preoblikujte uvod konkretnim primjerom.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
               "requestId": "00000000-0000-4000-8000-00000000e502",
               "label": "structure",
@@ -405,13 +405,13 @@
           "revision": 3,
           "items": [
             {
-              "text": "Navedite izvor izmišljene tvrdnje u drugom odlomku.",
+              "text": "Navedite izvor tvrdnje u drugom odlomku.",
               "requestId": "00000000-0000-4000-8000-00000000e501",
               "label": "sources",
               "priority": "required"
             },
             {
-              "text": "Preoblikujte uvod izmišljenim primjerom.",
+              "text": "Preoblikujte uvod konkretnim primjerom.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
               "requestId": "00000000-0000-4000-8000-00000000e502",
               "label": "structure",
@@ -456,13 +456,13 @@
           "revision": 3,
           "items": [
             {
-              "text": "Navedite izvor izmišljene tvrdnje u drugom odlomku.",
+              "text": "Navedite izvor tvrdnje u drugom odlomku.",
               "requestId": "00000000-0000-4000-8000-00000000e501",
               "label": "sources",
               "priority": "required"
             },
             {
-              "text": "Preoblikujte uvod izmišljenim primjerom.",
+              "text": "Preoblikujte uvod konkretnim primjerom.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
               "requestId": "00000000-0000-4000-8000-00000000e502",
               "label": "structure",
@@ -644,13 +644,13 @@
           "revision": 3,
           "items": [
             {
-              "text": "Navedite izvor izmišljene tvrdnje u drugom odlomku.",
+              "text": "Navedite izvor tvrdnje u drugom odlomku.",
               "requestId": "00000000-0000-4000-8000-00000000e501",
               "label": "sources",
               "priority": "required"
             },
             {
-              "text": "Preoblikujte uvod izmišljenim primjerom.",
+              "text": "Preoblikujte uvod konkretnim primjerom.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
               "requestId": "00000000-0000-4000-8000-00000000e502",
               "label": "structure",
@@ -694,13 +694,13 @@
           "revision": 3,
           "items": [
             {
-              "text": "Navedite izvor izmišljene tvrdnje u drugom odlomku.",
+              "text": "Navedite izvor tvrdnje u drugom odlomku.",
               "requestId": "00000000-0000-4000-8000-00000000e501",
               "label": "sources",
               "priority": "required"
             },
             {
-              "text": "Preoblikujte uvod izmišljenim primjerom.",
+              "text": "Preoblikujte uvod konkretnim primjerom.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
               "requestId": "00000000-0000-4000-8000-00000000e502",
               "label": "structure",
@@ -744,13 +744,13 @@
           "revision": 3,
           "items": [
             {
-              "text": "Navedite izvor izmišljene tvrdnje u drugom odlomku.",
+              "text": "Navedite izvor tvrdnje u drugom odlomku.",
               "requestId": "00000000-0000-4000-8000-00000000e501",
               "label": "sources",
               "priority": "required"
             },
             {
-              "text": "Preoblikujte uvod izmišljenim primjerom.",
+              "text": "Preoblikujte uvod konkretnim primjerom.",
               "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
               "requestId": "00000000-0000-4000-8000-00000000e502",
               "label": "structure",
@@ -773,6 +773,58 @@
           "messageKey": "errors.unavailable",
           "status": 503,
           "requestId": "00000000-0000-4000-8000-00000000e620"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-uredivac-00000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "revision": 3,
+          "items": [
+            {
+              "text": "Navedite izvor tvrdnje u drugom odlomku.",
+              "requestId": "00000000-0000-4000-8000-00000000e501",
+              "label": "sources",
+              "priority": "required"
+            },
+            {
+              "text": "Preoblikujte uvod konkretnim primjerom.",
+              "nodeId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21",
+              "requestId": "00000000-0000-4000-8000-00000000e502",
+              "label": "structure",
+              "priority": "recommended"
+            },
+            {
+              "text": "Ujednačite interpunkciju.",
+              "label": "language",
+              "priority": "optional"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f305f",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

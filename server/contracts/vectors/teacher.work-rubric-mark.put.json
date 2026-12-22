@@ -17,7 +17,7 @@
         },
         "body": {
           "level": 1,
-          "note": "Izmišljena napomena o izvorima."
+          "note": "Napomena o izvorima."
         }
       },
       "response": {
@@ -29,7 +29,7 @@
         "body": {
           "criterionId": "sources",
           "level": 1,
-          "note": "Izmišljena napomena o izvorima."
+          "note": "Napomena o izvorima."
         }
       }
     },
@@ -81,7 +81,7 @@
         },
         "body": {
           "level": 1,
-          "note": "Izmišljena napomena o izvorima."
+          "note": "Napomena o izvorima."
         }
       },
       "response": {
@@ -113,7 +113,7 @@
         },
         "body": {
           "level": 1,
-          "note": "Izmišljena napomena o izvorima."
+          "note": "Napomena o izvorima."
         }
       },
       "response": {
@@ -145,7 +145,7 @@
         },
         "body": {
           "level": 1,
-          "note": "Izmišljena napomena o izvorima."
+          "note": "Napomena o izvorima."
         }
       },
       "response": {
@@ -238,7 +238,7 @@
         },
         "body": {
           "level": 1,
-          "note": "Izmišljena napomena o izvorima."
+          "note": "Napomena o izvorima."
         }
       },
       "response": {
@@ -271,7 +271,7 @@
         },
         "body": {
           "level": 1,
-          "note": "Izmišljena napomena o izvorima."
+          "note": "Napomena o izvorima."
         }
       },
       "response": {
@@ -331,7 +331,7 @@
         },
         "body": {
           "level": 1,
-          "note": "Izmišljena napomena o izvorima."
+          "note": "Napomena o izvorima."
         }
       },
       "response": {
@@ -363,7 +363,7 @@
         },
         "body": {
           "level": 1,
-          "note": "Izmišljena napomena o izvorima."
+          "note": "Napomena o izvorima."
         }
       },
       "response": {
@@ -395,7 +395,7 @@
         },
         "body": {
           "level": 1,
-          "note": "Izmišljena napomena o izvorima."
+          "note": "Napomena o izvorima."
         }
       },
       "response": {
@@ -562,6 +562,40 @@
           "messageKey": "errors.invalidInput",
           "status": 422,
           "requestId": "00000000-0000-4000-8000-000000002010"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001",
+          "criterionId": "sources"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "level": 1,
+          "note": "Napomena o izvorima."
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f304b",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }
