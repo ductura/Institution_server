@@ -18,6 +18,11 @@
 // app.student_late_exception_until (20261219320000), the bridge the
 // submission request honours; null for none. Only the caller's own record is
 // ever read, so no other student's exception can reach the answer.
+//
+// ARH-SRV-7: a member of a team with a shared document that the team has not
+// started has no document to go on with, as an opening without a start
+// answers. app.team_document_not_started (20261227376500) says so, and own
+// work without a submission then reads as no document: not_started.
 
 import type { AppError, Result } from "../domain/index.ts";
 
@@ -67,7 +72,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 // INT-31 (Ductus#2055): the assignments of the caller's open mentorships come
 // from the sibling app.student_mentored_workspace() (no course), as
 // student.mentored-assignments.get lists them.
-const SQL = `SELECT w.assignment_id, w.document_id, s.state,
+const SQL = `SELECT w.assignment_id,
+       CASE WHEN s.state = 'none' AND app.team_document_not_started(w.assignment_id)
+            THEN NULL ELSE w.document_id END AS document_id,
+       s.state,
        app.student_late_exception_until(w.assignment_id) AS late_until
   FROM (SELECT assignment_id, document_id FROM app.student_workspace()
         UNION ALL

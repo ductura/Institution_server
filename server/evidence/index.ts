@@ -115,6 +115,7 @@ export {
   verifyCanonicalEvidencePayloadV2,
   verifyVersionedDocumentSnapshot,
 } from "../domain/index.ts";
+export { verifyWorkSnapshot, workKindFields } from "./work-snapshot.ts";
 
 // The reconstruction checkpoints the worker writes (SRV-1503, F4-PM2-R02): its
 // reads of the due packages and of one chain, the per-package recorder and the

@@ -513,7 +513,7 @@
               "key": "messages.allow_from",
               "levels": ["personal", "institution"],
               "kind": "enum",
-              "default": "institution",
+              "default": "courses_and_mentors",
               "values": ["institution", "courses_and_mentors", "staff"],
               "group": "messages"
             },

@@ -1,11 +1,14 @@
 // NF-O-DNEVNIK-SRV (Ductus#2071): the log of the operator's actions across
-// every institution, two reads over one store.
+// every institution, the reads over one store.
 //   GET /api/v1/ops/operator-actions[?institutionId=]  the operator reads every
 //       row or one institution's. Operator path: step 3 (network) and step 8
 //       (operator list, second factor) let only an operator reach it, and the
 //       database refuses any account without an operator row in force (403).
 //   GET /api/v1/institution/operator-actions  a confirmed administrator reads
 //       the rows of its own institution (the session's, never an input).
+//   GET /api/v1/ops/operator-actions-v2 and
+//   GET /api/v1/institution/operator-actions-v2 (ARH-S9d)  the same two reads
+//       over every action the log holds; the first two keep their closed list.
 // The handlers add the same-origin read, the query check and the mapping; an
 // answer outside the contract, or a throw, is 503 and the throw is reported.
 // The log is written only by the database's definer function and by the
@@ -14,8 +17,10 @@ import { Value } from "@sinclair/typebox/value";
 
 import {
   institutionOperatorActionsGet,
+  institutionOperatorActionsSecondGet,
   OPERATOR_ACTIONS_PAGE,
   opsOperatorActionsGet,
+  opsOperatorActionsSecondGet,
 } from "../../contracts/index.ts";
 import {
   createOperatorActionLog,
@@ -27,10 +32,17 @@ import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import { reportServerError, requestIdOf, sendJson, sendProblem, type Route } from "../index.ts";
 
-type RouteContract = typeof opsOperatorActionsGet | typeof institutionOperatorActionsGet;
+type RouteContract =
+  | typeof opsOperatorActionsGet
+  | typeof institutionOperatorActionsGet
+  | typeof opsOperatorActionsSecondGet
+  | typeof institutionOperatorActionsSecondGet;
 type Request = Parameters<Route["handle"]>[0];
 type Response = Parameters<Route["handle"]>[1];
-type Page = Extract<Awaited<ReturnType<OperatorActionLog["read"]>>, { status: "ok" }>;
+type Page = Extract<
+  Awaited<ReturnType<OperatorActionLog["read"] | OperatorActionLog["readSecond"]>>,
+  { status: "ok" }
+>;
 
 export type OperatorActionLogOptions = {
   readonly store: OperatorActionLog;
@@ -118,7 +130,7 @@ function route(
   };
 }
 
-/** The two reads over one store; tests pass a fake store. */
+/** The four reads over one store; tests pass a fake store. */
 export function createOperatorActionRoutes(options: OperatorActionLogOptions): Route[] {
   const { store } = options;
   return [
@@ -128,10 +140,16 @@ export function createOperatorActionRoutes(options: OperatorActionLogOptions): R
     route(institutionOperatorActionsGet, "unauthorized", (token) =>
       store.readInstitution(token, OPERATOR_ACTIONS_PAGE),
     ),
+    route(opsOperatorActionsSecondGet, "unauthenticated", (token, query) =>
+      store.readSecond(token, query.institutionId ?? null, OPERATOR_ACTIONS_PAGE),
+    ),
+    route(institutionOperatorActionsSecondGet, "unauthorized", (token) =>
+      store.readInstitutionSecond(token, OPERATOR_ACTIONS_PAGE),
+    ),
   ];
 }
 
-/** The two reads over main's application withActor; server/server.ts mounts them. */
+/** The four reads over main's application withActor; server/server.ts mounts them. */
 export function createOperatorActionRoutesFor(main: { withActor: WithActor }): Route[] {
   return createOperatorActionRoutes({ store: createOperatorActionLog(main.withActor) });
 }

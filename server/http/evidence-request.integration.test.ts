@@ -321,6 +321,8 @@ describe("F. the {status} writer behind the router's gate", () => {
     ["a stage the route does not have", 503, { status: "unavailable", stage: "nowhere" }, {}],
     ["a missing stage", 503, { status: "unavailable" }, {}],
     ["an extra field", 404, { status: "not_found", input: "x" }, {}],
+    ["a 503 that names no Retry-After", 503, { status: "unavailable", stage: "context" }, {}],
+    ["a null Retry-After on a 404", 404, { status: "not_found" }, { "retry-after": null }],
     ["Retry-After on a 404", 404, { status: "not_found" }, { "retry-after": "5" }],
     [
       "a Retry-After that is not seconds",
@@ -356,6 +358,18 @@ describe("F. the {status} writer behind the router's gate", () => {
     const answer = await send(port(), PROBE_PATH, withLength(GOOD, BODY), BODY);
     expect(answer.status).toBe(500);
     expect(JSON.parse(answer.body)).toMatchObject({ code: "internal" });
+  });
+
+  it("a 503 whose repeat cannot succeed goes without Retry-After, one set before included", async () => {
+    probe = (response) => {
+      response.setHeader("Retry-After", "120");
+      const body = { status: "unavailable", stage: "context" };
+      sendRouteRefusal(response, OPEN, 503, body, { "retry-after": null });
+    };
+    const answer = await send(port(), PROBE_PATH, withLength(GOOD, BODY), BODY);
+    expect(answer.status).toBe(503);
+    expect(JSON.parse(answer.body)).toEqual({ status: "unavailable", stage: "context" });
+    expect(answer.head["retry-after"]).toBeUndefined();
   });
 
   it("F2: a Retry-After the handler set before is dropped from an answer that is not 503", async () => {

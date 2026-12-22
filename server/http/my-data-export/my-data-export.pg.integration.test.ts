@@ -139,6 +139,7 @@ it("asks for and hands out one's own data once, and never another person's", asy
       settings: { key: string; value: unknown }[];
       settingsHistory: { key: string; changedByMe: boolean }[];
       messages: { body: string }[];
+      workMessages: unknown[];
     };
     expect(data.exportId).toBe(exportId);
     expect(data.profile.givenName).toBe("Ana");
@@ -150,6 +151,7 @@ it("asks for and hands out one's own data once, and never another person's", asy
       expect.objectContaining({ key: "sound.enabled", changedByMe: true }),
     ]);
     expect(data.messages.map((m) => m.body)).toEqual(["Izmišljena Anina poruka."]);
+    expect(data.workMessages).toEqual([]);
     for (const text of [json, html]) {
       expect(text).toContain("Izmišljena Anina poruka.");
       for (const other of ["Dora", "Tajnović", "dorina-tajna", "Dorina poruka", DORA_ID]) {

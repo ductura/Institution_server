@@ -194,8 +194,10 @@ import {
   createOperatorProblemReportRoutesFor,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
+  createAdminActionLogSecondPageRouteFor,
   createWorkAccessTrailRouteFor,
   createAccessListRoutesFor,
+  createInstitutionUsersRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -239,6 +241,7 @@ import {
   createTeacherMentorshipRequestRoutesFor,
   createInstitutionAssignmentRoutesFor,
   createAssignmentCurrentVersionRouteFor,
+  createMentorshipAssignmentRouteFor,
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
@@ -757,6 +760,7 @@ async function main(): Promise<void> {
       // A course's new assignment and an assignment's next version (SRV-14, Ductus#2028).
       ...createInstitutionAssignmentRoutesFor(databases.main, recordTeaching),
       createAssignmentCurrentVersionRouteFor(databases.main),
+      createMentorshipAssignmentRouteFor(databases.main),
       createAssignmentGradeRouteFor(databases.main),
       // A course's seminar groups and their teachers (SRV-15, Ductus#2028).
       ...createInstitutionGroupRoutesFor(databases.main),
@@ -1071,12 +1075,16 @@ async function main(): Promise<void> {
       createAdminActionLogRouteFor(databases.main),
       // NF-A-DNEVNIK-IMENA-SRV: the same log by pages, filtered, with who acted.
       createAdminActionLogPageRouteFor(databases.main),
+      createAdminActionLogSecondPageRouteFor(databases.main),
       // NF-A-TRAG-PRISTUPA-SRV: the administrator's trail of the openings of
       // works (audit.access_log), by pages; each read is recorded as log_read.
       createWorkAccessTrailRouteFor(databases.main, consoleLog),
       // PRISTUP-POPIS-SRV: the monthly access list of the institution and its
       // CSV extract; each read is recorded as log_read.
       ...createAccessListRoutesFor(databases.main, consoleLog),
+      // ADM-KOR-1-SRV: the users of the institution, by pages; each read is
+      // recorded as log_read.
+      ...createInstitutionUsersRoutesFor(databases.main, consoleLog),
       // ARH-D1: the administrators and network engineers of the institution,
       // their appointment and the revocation of a network engineer (D-297);
       // each read of the list is recorded as log_read.
