@@ -10,6 +10,9 @@ export const MATH_NS = "http://schemas.openxmlformats.org/officeDocument/2006/ma
 
 /** A longer formula is not converted; the caller prints its LaTeX as text (never silently cut). */
 export const MAX_TEX_LENGTH = 4000;
+/** What Temml takes only in display mode, also when the writer asks for an inline `m:oMath`. */
+const DISPLAY_ONLY =
+  /\\tag(?![A-Za-z])|\\begin\s*\{(?:align|alignat|gather|equation|multline|split|CD)\*?\}/;
 const MAX_DEPTH = 64;
 const MAX_NODES = 5000;
 
@@ -251,6 +254,53 @@ function table(node: MathNode): string {
   return wrap("m", rows.join(""));
 }
 
+/** The space before a tag and between two pairs of columns. */
+const GAP = "   ";
+const classesOf = (node: MathNode): string[] => (node.attrs.class ?? "").split(" ");
+/** What Temml writes in the last cell of a row of a tagged table: `\tag`, a counter or nothing. */
+const isTagCell = (cell: MathNode | undefined): boolean =>
+  cell !== undefined &&
+  cell.kids.length === 1 &&
+  isNode(cell.kids[0]!) &&
+  (classesOf(cell.kids[0]).includes("tml-tag") ||
+    (cell.kids[0].tag === "mtext" && textOf(cell.kids[0]) === ""));
+
+/**
+ * The rows of `align`, `gather`, `equation` and the like as Word's equation array, or
+ * `undefined` for another table. As in LaTeX, `&` stands between the columns: every odd one is
+ * where the rows align, every even one parts two pairs of columns. The `\tag` closes its row.
+ */
+function equationRows(node: MathNode): string | undefined {
+  if (node.attrs.displaystyle !== "true") return undefined;
+  const cells = elements(node).map((row) => elements(row));
+  // Temml frames the rows of a table with tags by an empty first cell and a tag cell.
+  const tagged = cells.every(
+    (row) => row.length > 2 && row[0]!.kids.length === 0 && isTagCell(row[row.length - 1]),
+  );
+  const single = cells.length === 1 && cells[0]!.length === 1;
+  if (!tagged && !single && !classesOf(node).includes("tml-jot")) return undefined;
+  // A literal `&` would be read as an align mark; the matrix keeps it.
+  if (cells.length > 1 && textOf(node).includes("&")) return undefined;
+  const rows = cells.map((row) => (tagged ? row.slice(1, -1) : row).map(convert));
+  const tags = cells.map((row) => (tagged ? convert(row[row.length - 1]!) : ""));
+  const gap = mathRun(GAP, "default");
+  if (rows.length === 1) return rows[0]!.join("") + (tags[0] ? gap + tags[0] : "");
+  const mark = mathRun("&", "default");
+  const columns = Math.max(...rows.map((row) => row.length));
+  const lines = rows.map((row, r) => {
+    const tag = tags[r]!;
+    if (columns === 1) return row.join("") + (tag ? gap + tag : "");
+    // The tag is one more pair of columns, so the tags of the rows align as well.
+    const all = [...row];
+    if (tag) {
+      while (all.length < columns + (columns % 2)) all.push("");
+      all.push("", tag);
+    }
+    return all.map((cell, c) => (c === 0 ? "" : c % 2 === 0 ? gap + mark : mark) + cell).join("");
+  });
+  return wrap("eqArr", lines.map((line) => wrap("e", line)).join(""));
+}
+
 /** A group opened by a bracket and closed by one is a Word delimiter object with its content. */
 function delimited(node: MathNode): string | undefined {
   const parts = node.kids.filter(isNode);
@@ -265,7 +315,7 @@ function delimited(node: MathNode): string | undefined {
   if (!isBracket(open) || !isBracket(close)) return undefined;
   const inner = parts.slice(1, -1);
   const body =
-    inner.length === 1 && inner[0]!.tag === "mtable" ? table(inner[0]!) : sequence(inner);
+    inner.length === 1 && inner[0]!.tag === "mtable" ? convert(inner[0]!) : sequence(inner);
   const props = `<m:dPr><m:begChr m:val="${xmlEscape(open)}"/><m:endChr m:val="${xmlEscape(close)}"/></m:dPr>`;
   return wrap("d", `${props}${wrap("e", body)}`);
 }
@@ -347,7 +397,7 @@ function convert(node: MathNode): string {
         : wrap("limUpp", `${arg(kids[0], "e")}${arg(kids[1], "lim")}`);
     }
     case "mtable":
-      return table(node);
+      return equationRows(node) ?? table(node);
     case "mphantom":
       return wrap("phant", wrap("e", sequence(node.kids)));
     case "annotation":
@@ -371,10 +421,11 @@ function wrapNode(tag: string, ...kids: (MathNode | undefined)[]): MathNode {
 export function texToOmml(tex: string, block: boolean): string | null {
   if (tex.trim() === "" || tex.length > MAX_TEX_LENGTH) return null;
   try {
-    const mathMl = temml.renderToString(normalizeUnits(tex), {
+    const source = normalizeUnits(tex);
+    const mathMl = temml.renderToString(source, {
       xml: true,
       throwOnError: true,
-      displayMode: block,
+      displayMode: block || DISPLAY_ONLY.test(source),
       trust: false,
       strict: false,
       maxExpand: 500,
