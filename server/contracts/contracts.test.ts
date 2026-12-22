@@ -532,6 +532,7 @@ describe("route inventory", () => {
       "institution.teacher-import.get: app/api/institution/admin/teacher-imports/[importId]/route.ts is not in the inventory",
       "teacher.submissions-second.get: app/api/teacher/assignments/[assignmentId]/submissions-v2/route.ts is not in the inventory",
       "teacher.submission-detail.get: app/api/teacher/assignments/[assignmentId]/submissions/[studentId]/route.ts is not in the inventory",
+      "teacher.submission-detail-second.get: app/api/teacher/assignments/[assignmentId]/submissions/[studentId]/detail-v2/route.ts is not in the inventory",
       "teacher.declaration.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration/route.ts is not in the inventory",
       "teacher.declaration-second.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v2/route.ts is not in the inventory",
       "teacher.declaration-third.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v3/route.ts is not in the inventory",

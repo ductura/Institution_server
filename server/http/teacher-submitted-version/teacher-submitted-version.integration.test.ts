@@ -9,11 +9,15 @@ import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createTeacherSubmittedVersionRoutesFor } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "E".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
 const DOCUMENT = "izmisljeni-rad-0001";
+/** The label the work goes by while its assignment hides the students. */
+const LABEL = "9b2f0c1d-7e6a-4c3b-8d5e-1f2a3b4c5d6e";
+const LABELS = { [LABEL]: DOCUMENT };
 const STUDENT = "aaaaaaaa-0000-4000-8000-000000000001";
 const ASSIGNMENT = "bbbbbbbb-0000-4000-8000-000000000002";
 const TEXT = JSON.stringify({
@@ -62,7 +66,7 @@ async function fixture(query: Query) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createTeacherSubmittedVersionRoutesFor({ withActor }),
+    routes: createTeacherSubmittedVersionRoutesFor({ withActor: withRefs(withActor, LABELS) }),
   });
   const url = (id: string, revision: string) =>
     `http://127.0.0.1:${running!.port}/api/v1/teacher/works/${id}/submitted-versions/${revision}`;
@@ -124,6 +128,13 @@ it("gives the submitted revision to a teacher of the course", async () => {
   expect(spy).toHaveBeenCalledWith(expect.stringContaining("collaboration.read_live_state("), [
     DOCUMENT,
   ]);
+});
+
+it("reads the work its label names, by its own id", async () => {
+  const { url, spy } = await fixture(database());
+  expect((await get(url(LABEL, "2"))).status).toBe(200);
+  expect(spy).toHaveBeenCalledWith(expect.stringContaining("app.teacher_work_get("), [DOCUMENT]);
+  expect(spy.mock.calls.some(([, values]) => values?.includes(LABEL))).toBe(false);
 });
 
 it("answers 404 for a teacher of another course (the work is not readable)", async () => {

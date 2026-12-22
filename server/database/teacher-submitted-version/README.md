@@ -2,7 +2,7 @@
 
 ## Što radi
 
-Adapter za nastavnikovo čitanje predane revizije rada studenta (F4-NAS-R20-SRV). Jedna transakcija kroz postojeće RPC-e: `app.teacher_work_get` odlučuje smije li pozivatelj čitati rad, `app.assignment_submissions` daje reviziju žive predaje, `collaboration.read_live_state` daje predani tekst i upisuje redak u dnevnik pristupa (`submitted_text`).
+Adapter za nastavnikovo čitanje predane revizije rada studenta (F4-NAS-R20-SRV). Jedna transakcija kroz postojeće RPC-e: rad se najprije nađe prema oznaci iz zahtjeva ([work-ref](../work-ref/README.md)), zatim `app.teacher_work_get` odlučuje smije li pozivatelj čitati rad, `app.assignment_submissions` daje reviziju žive predaje, `collaboration.read_live_state` daje predani tekst i upisuje redak u dnevnik pristupa (`submitted_text`).
 
 ## Tko ga zove
 

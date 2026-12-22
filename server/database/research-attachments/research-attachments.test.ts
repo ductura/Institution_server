@@ -3,6 +3,7 @@
 // shapes and the refusals as outcomes. Every value is invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createResearchAttachments, type ResearchAttachmentInput } from "./research-attachments.ts";
@@ -52,8 +53,10 @@ const ROW = {
 };
 const coded = (code: string) => Object.assign(new Error("izmišljeno"), { code });
 
+const fake = (...answers: (unknown[] | Error)[]) => fakeOf(answers);
+
 /** Each statement is answered from `answers` in order; a throw rolls back. */
-function fake(...answers: (unknown[] | Error)[]) {
+function fakeOf(answers: (unknown[] | Error)[], labels = {}, withheld = false) {
   const seen: { sql: string; values: readonly unknown[] }[] = [];
   let rolledBack = 0;
   const withActor = (async (_token, fn) => {
@@ -71,7 +74,11 @@ function fake(...answers: (unknown[] | Error)[]) {
       throw error;
     }
   }) as WithActor;
-  return { port: createResearchAttachments(withActor), seen, rolledBack: () => rolledBack };
+  return {
+    port: createResearchAttachments(withRefs(withActor, labels, withheld)),
+    seen,
+    rolledBack: () => rolledBack,
+  };
 }
 
 describe("add", () => {
@@ -220,6 +227,21 @@ describe("list", () => {
     }
   });
 
+  it("lists the student a label names, and nobody while the names are withheld", async () => {
+    const student = "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c02";
+    const label = "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c03";
+    const none = [{ state: "none", requestedAt: null, attachments: [] }];
+    const told = fakeOf([[], none], { [label]: student });
+    expect(await told.port.list(TOKEN, ASSIGNMENT, label)).toMatchObject({ status: "read" });
+    expect(told.seen.map((q) => q.values)).toEqual([
+      [ASSIGNMENT, student],
+      [ASSIGNMENT, student],
+    ]);
+    const withheld = fakeOf([], { [label]: student }, true);
+    expect(await withheld.port.list(TOKEN, ASSIGNMENT, label)).toEqual({ status: "not_found" });
+    expect(withheld.seen).toEqual([]);
+  });
+
   it("answers a refusal and a malformed id as not found", async () => {
     expect(await fake(coded("ZD403")).port.list(TOKEN, ASSIGNMENT, null)).toEqual({
       status: "not_found",
@@ -235,6 +257,10 @@ describe("read", () => {
     expect(await port.read(TOKEN, ATTACHMENT)).toMatchObject({
       status: "read",
       attachment: { id: ATTACHMENT, assignmentId: ASSIGNMENT, studentId: owner },
+    });
+    const file = { ...ROW, assignmentId: ASSIGNMENT, studentId: owner };
+    expect(await fakeOf([[file]], {}, true).port.read(TOKEN, ATTACHMENT)).toEqual({
+      status: "not_found",
     });
     const wrong = fake([{ ...ROW, id: ASSIGNMENT, assignmentId: ASSIGNMENT, studentId: owner }]);
     await expect(wrong.port.read(TOKEN, ATTACHMENT)).rejects.toThrow();

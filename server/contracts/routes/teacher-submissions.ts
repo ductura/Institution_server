@@ -43,6 +43,32 @@ export const teacherSubmissionDetailGet = defineRoute({
   ],
 });
 
+/** ARH-S8c: the same read; an assignment that hides the names answers with the label and no lateness. */
+export const teacherSubmissionDetailSecondGet = defineRoute({
+  ...teacherSubmissionDetailGet,
+  id: "teacher.submission-detail-second.get",
+  path: "/api/v1/teacher/assignments/{assignmentId}/submissions/{studentId}/detail-v2",
+  inventory:
+    "app/api/teacher/assignments/[assignmentId]/submissions/[studentId]/detail-v2/route.ts",
+  summary:
+    "The submitted document of a student in the named assignment, as teacher.submission-detail.get answers. While the assignment hides the names, the student is named by the label of the assignment, in the request and in the answer, and late is null; the first version then answers 503. Missing or inaccessible submissions return 404. Opening the submitted document is recorded in the access log.",
+  responses: [
+    {
+      status: 200,
+      description: "the submitted version; late is null while the names are hidden",
+      body: closed({
+        studentId: Uuid,
+        revision: Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+        late: Type.Union([Type.Boolean(), Type.Null()]),
+        document: Type.String({
+          description: "The exact UTF-8 JSON text of the submitted document.",
+        }),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+});
+
 // NF-N-IZVOZ-SRV (Ductus#2064; orkestrator 10. 12. 2026., NAS-R20): the
 // submission state of one assignment or of a whole course as a file for the
 // teacher of the course, the data of teacher.assignment-overview.get and of

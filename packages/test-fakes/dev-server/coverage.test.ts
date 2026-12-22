@@ -6114,6 +6114,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
     },
   },
+  "teacher.submission-detail-second.get": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/submissions/${IDS.student}/detail-v2`,
+      as: "nastavnik",
+    },
+  },
   "teacher.receipt-pdf.get": {
     before: SUBMIT_STEPS,
     request: {

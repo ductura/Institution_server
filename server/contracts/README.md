@@ -77,7 +77,7 @@ Poslužitelj pokrenut tek nakon pokretanja (na zahtjev ili timer) brojač ne vid
 
 ## Oznaka rada i studenta (ARH-S8c-3b)
 
-`work-identity.ts` za svaku rutu koja nosi id rada ili osobe kaže kojim identitetom govori: stvarnim (`own`, `named`, `unrelated`), odbijena je dok je zadatak ocjenjivan anonimno (`refused`) ili govori oznakom (`label`). Skupine iz `TO_SWITCH` su rute koje na oznaku tek prelaze; svaka promjena koja rutu prebaci premješta je u `label`. Oznake se uključuju jednim prekidačem u bazi (`collaboration.work_refs_use_labels()`), zadnjom promjenom, kad su te skupine prazne.
+`work-identity.ts` za svaku rutu koja nosi id rada ili osobe kaže kojim identitetom govori: stvarnim (`own`, `named`, `unrelated`), odbijena je dok je zadatak ocjenjivan anonimno (`refused`), dotad je zatvorena kao za nepoznat rad (`closed`), nosi samo svoj id i sadržaj (`item`), još nema obradu (`unmounted`) ili govori oznakom (`label`). Skupine iz `TO_SWITCH` su rute koje na oznaku tek prelaze; svaka promjena koja rutu prebaci premješta je u `label`. Oznake se uključuju jednim prekidačem u bazi (`collaboration.work_refs_use_labels()`), zadnjom promjenom, kad su te skupine prazne.
 
 - `work-identity.test.ts` takve rute nalazi u `openapi/v1.json`; nova ruta pada dok se ne upiše u točno jednu skupinu.
 - `tests/db/work-identity.integration.test.ts` pokreće stvarni server i u odgovorima ruta za čitanje traži stvarni id rada i studenta. Smiju ga imati samo rute koje popis tako vodi.

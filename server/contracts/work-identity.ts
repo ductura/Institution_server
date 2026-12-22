@@ -115,13 +115,15 @@ export const WORK_IDENTITY = {
     "teacher.work-team-member.post",
     "teacher.work-teams.get",
   ],
-  /** Peer review, which an assignment graded anonymously refuses. */
+  /** Peer review and team work, which an assignment graded anonymously refuses. */
   refused: [
     "peer-review.calibration-overview.get",
     "peer-review.moderation.post",
     "peer-review.review-withdrawal.post",
     "peer-review.review.get",
     "peer-review.teacher-overview.get",
+    "teacher.work-team-contribution.get",
+    "teacher.work-team-document.get",
   ],
   /** Ids or names of other people and files (staff, accounts, materials), never of a work or its student. */
   unrelated: [
@@ -195,6 +197,8 @@ export const WORK_IDENTITY = {
   ],
   /** While the assignment hides the names it speaks the label, or an older version answers 503. */
   label: [
+    "institution.work-work-language.get",
+    "institution.work-work-language.post",
     "teacher.assignment-follow-up-second.get",
     "teacher.assignment-follow-up.get",
     "teacher.assignment-overview-second.get",
@@ -205,32 +209,29 @@ export const WORK_IDENTITY = {
     "teacher.fast-path.post",
     "teacher.pending-summary-second.get",
     "teacher.pending-summary.get",
-    "teacher.submissions-second.get",
-    "teacher.submissions.get",
-  ],
-  /** 3d: one work, one student, author and cover page. */
-  work: [
-    "institution.work-work-language.get",
-    "institution.work-work-language.post",
-    "teacher.declaration-conversation.get",
-    "teacher.note.delete",
-    "teacher.research-attachments.get",
     "teacher.submission-confirmation-code.get",
+    "teacher.submission-detail-second.get",
     "teacher.submission-detail.get",
     "teacher.submission-notes.get",
-    "teacher.work-drawings.get",
-    "teacher.work-profile.get",
-    "teacher.work-team-contribution.get",
-    "teacher.work-team-document.get",
+    "teacher.submissions-second.get",
+    "teacher.submissions.get",
     "teacher.work.get",
     "teacher.work.submission-version.get",
     "teacher.work.submitted-version.get",
-    "work.attachments-svg.get",
-    "work.attachments.get",
+  ],
+  /** While the assignment hides the names its teacher gets the answer for an unknown work. */
+  closed: [
+    "teacher.declaration-conversation.get",
+    "teacher.research-attachments.get",
+    "teacher.work-drawings.get",
     "work.research-attachment.get",
     "work.work-drawing-file.get",
     "work.work-drawing-preview.get",
   ],
+  /** Only its own id and content: a picture in the text of a work, the reader's own note. */
+  item: ["teacher.note.delete", "work.attachments-svg.get", "work.attachments.get"],
+  /** No handler yet; when it gets one, `author` is null while the assignment hides the names. */
+  unmounted: ["teacher.work-profile.get"],
   /** 3e: routes both sides of a work use, bodies, conversations and the live state. */
   shared: [
     "collaboration.comment-place.post",
@@ -513,4 +514,4 @@ export const WORK_IDENTITY = {
   ],
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
-export const TO_SWITCH = ["work", "shared", "outgoing", "receipts"] as const;
+export const TO_SWITCH = ["shared", "outgoing", "receipts"] as const;

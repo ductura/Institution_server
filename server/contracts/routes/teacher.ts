@@ -20,6 +20,7 @@ import {
   teacherAssignmentStatusExportGet,
   teacherCourseStatusExportGet,
   teacherSubmissionDetailGet,
+  teacherSubmissionDetailSecondGet,
 } from "./teacher-submissions.ts";
 
 // Literal port of Ductus 078c780: src/server/institution/teacher-courses.ts
@@ -733,6 +734,7 @@ export const teacherRoutes = [
   teacherSubmissionsGet,
   teacherSubmissionsV2Get,
   teacherSubmissionDetailGet,
+  teacherSubmissionDetailSecondGet,
   teacherDeclarationGet,
   teacherDeclarationV2Get,
   teacherDeclarationV3Get,

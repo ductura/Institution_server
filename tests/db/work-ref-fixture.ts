@@ -1,6 +1,6 @@
 // One synthetic course with a teacher, a student and one begun work for each assignment, for the
 // tests of work references (ARH-S8c-3b). Every id, name and token is random and invented.
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 import type pg from "pg";
 
@@ -127,26 +127,17 @@ export function removeWorld(admin: pg.Pool, world: World, scenes: readonly Scene
       "DELETE FROM institution.assignment_version WHERE assignment_id = ANY ($1::uuid[])",
       [scenes.map(({ assignment }) => assignment)],
     );
-    for (const table of [
-      "collaboration.anonymous_work_label",
-      "collaboration.anonymous_grading_key",
-      "collaboration.anonymous_grading_event",
-      "collaboration.work_message",
-      "audit.access_log",
-      "evidence.submission",
-      "evidence.submission_request",
-      "evidence.document_revision",
-      "evidence.document",
-      "evidence.project",
-      "institution.notice_acknowledgment",
-      "institution.assignment",
-      "institution.course_member",
-      "institution.course",
-      "institution.institution_role",
-      "identity.session",
-      "identity.user_account",
-    ]) {
-      await client.query(`DELETE FROM ${table} WHERE institution_id = $1`, [institution]);
+    // The catalogue, not a list by hand: a request through the server also writes rows of logs and
+    // quotas, and a later file of the same database counts them.
+    const { rows: tables } = await client.query<{ name: string }>(
+      `SELECT c.oid::regclass::text AS name
+       FROM pg_catalog.pg_class c
+       JOIN pg_catalog.pg_attribute a ON a.attrelid = c.oid
+       WHERE a.attname = 'institution_id' AND NOT a.attisdropped
+         AND c.relkind IN ('r', 'p') AND NOT c.relispartition AND c.relpersistence = 'p'`,
+    );
+    for (const { name } of tables) {
+      await client.query(`DELETE FROM ${name} WHERE institution_id = $1`, [institution]);
     }
     await client.query("DELETE FROM identity.institution WHERE id = $1", [institution]);
   });
@@ -163,16 +154,28 @@ export async function useLabels(admin: pg.Pool, on: boolean): Promise<void> {
   );
 }
 
+/** The synthetic text of every submitted work. */
+export const SUBMITTED_TEXT = JSON.stringify({
+  type: "doc",
+  content: [{ type: "paragraph", content: [{ type: "text", text: "Izmišljeni tekst." }] }],
+});
+
 /** Submits the begun work of the scene, as it stands, one minute ago. */
 export function submitWork(admin: pg.Pool, world: World, scene: Scene): Promise<void> {
   return inOneTransaction(admin, async (client) => {
-    const hash = "b".repeat(64);
+    const hash = createHash("sha256").update(SUBMITTED_TEXT).digest("hex");
     await client.query("SET LOCAL session_replication_role = replica");
     await client.query(
       `INSERT INTO evidence.document_revision
          (document_id, institution_id, revision, base_revision, principal_id, content_hash)
        VALUES ($1, $2, 1, 0, $3, $4)`,
       [scene.document, world.institution, world.student.id, hash],
+    );
+    await client.query(
+      `INSERT INTO evidence.document_checkpoint
+         (document_id, institution_id, revision, body, content_hash, created_at)
+       VALUES ($1, $2, 1, $3, $4, now() - interval '1 minute')`,
+      [scene.document, world.institution, SUBMITTED_TEXT, hash],
     );
     await client.query(
       "UPDATE evidence.document SET current_revision = 1, current_content_hash = $2 WHERE id = $1",

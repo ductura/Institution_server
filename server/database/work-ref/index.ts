@@ -50,6 +50,8 @@ const SQL_SHOWN =
 const SQL_SHOWN_STUDENTS =
   "SELECT r.student_id::text AS id, r.shown_id::text AS shown_id FROM collaboration.shown_student_refs($1::uuid, $2::uuid[]) r";
 
+const SQL_WITHHELD = "SELECT collaboration.work_refs_hide($1::uuid) AS withheld";
+
 type Pair = { readonly id: unknown; readonly shown_id: unknown };
 
 function toPair(row: Pair | undefined): { id: string; shownId: string } {
@@ -142,4 +144,17 @@ export async function shownStudentIds(
 ): Promise<ReadonlyMap<string, string>> {
   if (ids.length === 0) return new Map();
   return toMap(await tx.query<Pair>(SQL_SHOWN_STUDENTS, [assignmentId, ids]));
+}
+
+/**
+ * Whether this caller may not be told who wrote the works of the assignment. A route whose answer
+ * would name the author, and that has no form without a name, answers with its `not_found` then.
+ * Ask after the data was read, in a statement of its own: the answer then holds for what was read.
+ * Always false for the student of the work and while the labels are not in use.
+ */
+export async function namesWithheld(tx: ActorTransaction, assignmentId: string): Promise<boolean> {
+  const { rows } = await tx.query<{ readonly withheld: unknown }>(SQL_WITHHELD, [assignmentId]);
+  const withheld = rows[0]?.withheld;
+  if (rows.length !== 1 || typeof withheld !== "boolean") throw new WorkRefMalformed();
+  return withheld;
 }

@@ -4579,6 +4579,13 @@ export type Operations = {
     success: { status: 200; body: { "code": string | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "unavailable" | "not_found";
   };
+  "teacher.submission-detail-second.get": {
+    params: { "assignmentId": string; "studentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "studentId": string; "revision": number; "late": boolean | null; "document": string }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "not_found" | "unavailable";
+  };
   "teacher.submission-detail.get": {
     params: { "assignmentId": string; "studentId": string };
     query: undefined;

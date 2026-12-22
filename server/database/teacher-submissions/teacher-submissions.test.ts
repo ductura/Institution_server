@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 import { expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../index.ts";
 import { createTeacherSubmissionReader } from "./index.ts";
 
@@ -22,7 +23,13 @@ function fixture(late: boolean) {
   };
 }
 
-function setup(...answers: (object[] | Error)[]) {
+type Answers = (object[] | Error)[];
+
+function setup(...answers: Answers) {
+  return setupWith((inner) => withRefs(inner), answers);
+}
+
+function setupWith(refs: (inner: WithActor) => WithActor, answers: Answers) {
   const calls: (readonly unknown[] | undefined)[] = [];
   const withActor: WithActor = async (_token, run) =>
     run({
@@ -34,7 +41,7 @@ function setup(...answers: (object[] | Error)[]) {
         return { rows: found as Row[], rowCount: found.length };
       },
     });
-  return { read: createTeacherSubmissionReader(withActor), calls };
+  return { read: createTeacherSubmissionReader(refs(withActor)), calls };
 }
 
 it.each([true, false])("returns the immutable revision and stored late=%s", async (late) => {
@@ -82,4 +89,20 @@ it.each([
 ])("does not serve bytes outside the recorded artifact", async (row) => {
   const { read } = setup([fixture(false)], [row]);
   expect(await read("session", ASSIGNMENT, STUDENT)).toEqual({ status: "unavailable" });
+});
+
+it("opens the work of a label, answers with the label and withholds the lateness", async () => {
+  const label = "00000000-0000-4000-8000-0000000000c1";
+  const { read, calls } = setupWith(
+    (inner) => withRefs(inner, { [label]: STUDENT }, true),
+    [[fixture(true)], [SUBMITTED_CONTENT]],
+  );
+  expect(await read("session", ASSIGNMENT, label)).toEqual({
+    status: "ok",
+    body: { studentId: label, revision: 4, late: null, document: DOCUMENT },
+  });
+  expect(calls).toEqual([
+    [ASSIGNMENT, STUDENT],
+    ["demo-work", null],
+  ]);
 });

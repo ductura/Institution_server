@@ -1,4 +1,5 @@
 import { type ChildProcess, spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { request as httpRequest } from "node:http";
 import { fileURLToPath } from "node:url";
@@ -194,7 +195,13 @@ type Seen = {
   readonly status: number;
   readonly work: boolean;
   readonly student: boolean;
+  /** The answer without the parts every request has anew. */
+  readonly answer: string;
 };
+
+/** The body after the headers that `get` puts in front, without the id of the request. */
+const bodyOf = (text: string) =>
+  text.slice(text.indexOf("}") + 1).replace(/"requestId":"[^"]*"/u, "");
 
 /** Reads every GET route as the teacher and says which answers carry a real id. */
 async function readAll(course: Course, refs: Refs): Promise<Seen[]> {
@@ -210,6 +217,7 @@ async function readAll(course: Course, refs: Refs): Promise<Seen[]> {
         status,
         work: text.includes(real.document),
         student: text.includes(real.student),
+        answer: bodyOf(text),
       });
     }
   };
@@ -232,9 +240,27 @@ const NEEDS_MORE = [
   "teacher.practice-feedback.get",
 ];
 
+/** The switched reads whose path names one work or one student of the assignment. */
+const SWITCHED_READS: readonly string[] = ROUTES.filter(
+  ({ id, method, path }) =>
+    method === "GET" &&
+    [...WORK_IDENTITY.label, ...WORK_IDENTITY.closed].some((switched) => switched === id) &&
+    /\{(documentId|studentId)\}|works\/\{id\}/u.test(path),
+).map(({ id }) => id);
+
+/** Of them, the ones this scene has something to answer for. */
+const ANSWER_THE_LABEL = [
+  "institution.work-work-language.get",
+  "teacher.submission-confirmation-code.get",
+  "teacher.submission-detail-second.get",
+  "teacher.submission-notes.get",
+  "teacher.work.get",
+];
+
 let withReal: Seen[];
 let withLabels: Seen[];
 let inOpen: Seen[];
+let withUnknown: Seen[];
 
 beforeAll(async () => {
   await useLabels(admin, true);
@@ -260,6 +286,7 @@ beforeAll(async () => {
   withReal = await readAll(hidden, realIds(hidden));
   withLabels = await readAll(hidden, labels);
   inOpen = await readAll(open, realIds(open));
+  withUnknown = await readAll(hidden, { document: randomUUID(), student: randomUUID() });
 }, 120_000);
 
 afterAll(async () => {
@@ -274,7 +301,7 @@ afterAll(async () => {
 
 describe("the ids in the answers of the real server", () => {
   it("every read got an answer of its route", () => {
-    for (const seen of [withReal, withLabels, inOpen]) {
+    for (const seen of [withReal, withLabels, inOpen, withUnknown]) {
       expect(seen.length).toBeGreaterThan(300);
       expect(idsOf(seen.filter(({ status }) => status === 401 || status === 429))).toEqual([]);
       // Every other request was well formed, so the route itself answered.
@@ -311,6 +338,30 @@ describe("the ids in the answers of the real server", () => {
   it("under anonymous grading only a route that is yet to be switched writes a real id", () => {
     expect(idsOf(forbidden(withReal))).toEqual([]);
     expect(idsOf(forbidden(withLabels))).toEqual([]);
+  });
+
+  it("a switched route answers a real id as an id that names nothing", () => {
+    const answers = (seen: readonly Seen[]) =>
+      SWITCHED_READS.map((id) => {
+        const { status, answer } = seen.find((read) => read.id === id)!;
+        return { id, status, answer };
+      });
+    expect(answers(withReal)).toEqual(answers(withUnknown));
+    // The work's language has always refused a work out of reach with 403; the others say 404.
+    expect(
+      idsOf(withReal.filter(({ id, status }) => SWITCHED_READS.includes(id) && status !== 404)),
+    ).toEqual(["institution.work-work-language.get"]);
+    expect(withReal.find(({ id }) => id === "institution.work-work-language.get")?.status).toBe(
+      403,
+    );
+  });
+
+  it("a switched route answers the label of one work with the labels", () => {
+    const answered = withLabels.filter(
+      ({ id, status }) => SWITCHED_READS.includes(id) && status === 200,
+    );
+    expect(idsOf(answered)).toEqual(ANSWER_THE_LABEL);
+    expect(answered.find(({ id }) => id === "teacher.work.get")?.answer).toContain(labels.student);
   });
 
   it("a switched list answers with the labels, and its first version refuses", async () => {

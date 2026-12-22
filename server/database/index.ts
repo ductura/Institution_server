@@ -1075,7 +1075,7 @@ export {
   type TeacherSubmissionNotesReader,
 } from "./teacher-submission-notes/index.ts";
 export { createMentoredWorksReader } from "./mentored-works.ts";
-export { createLiveStates } from "./live-state.ts";
+export { createLiveStates, readLiveState } from "./live-state.ts";
 export { createNoticeAcknowledgments } from "./notice-acknowledgment.ts";
 export {
   createInstitutionEnrollment,

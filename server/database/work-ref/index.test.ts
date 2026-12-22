@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { WithActor } from "../index.ts";
 import {
+  namesWithheld,
   shownStudentIds,
   shownWorkIds,
   WorkRefMalformed,
@@ -155,5 +156,20 @@ describe("shownStudentIds", () => {
     expect(calls[0]!.values).toEqual(["assignment-1", ["a", "b"]]);
     expect((await read([])).size).toBe(0);
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe("namesWithheld", () => {
+  const read = (rows: readonly object[]) =>
+    fake([rows]).withActor("token", (tx) => namesWithheld(tx, "assignment-1"));
+
+  it("answers whether the caller is not told the names of the assignment", async () => {
+    expect(await read([{ withheld: true }])).toBe(true);
+    expect(await read([{ withheld: false }])).toBe(false);
+  });
+
+  it("refuses an answer that is not one boolean", async () => {
+    await expect(read([])).rejects.toBeInstanceOf(WorkRefMalformed);
+    await expect(read([{ withheld: null }])).rejects.toBeInstanceOf(WorkRefMalformed);
   });
 });

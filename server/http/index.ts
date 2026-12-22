@@ -288,7 +288,7 @@ export {
 } from "./year-openings/index.ts";
 export {
   createStatusExportRoutesFor,
-  createTeacherSubmissionDetailRouteFor,
+  createTeacherSubmissionDetailRoutesFor,
 } from "./teacher-submissions/index.ts";
 export {
   createTeacherDeclarationConversationRouteFor,
