@@ -6,8 +6,9 @@
  * fields are refused, nothing is repaired, every error is collected and the
  * result is a fresh copy built from known fields only. One reader serves both
  * versions, parameterised by the version it reads by: v5 adds the `strike`
- * mark, paragraph `align` and `indent`, and the list level 0 to 8; under v4
- * each of them is refused exactly as before v5 existed.
+ * mark, paragraph `align` and `indent`, the list level 0 to 8, and the
+ * optional table and image fields of §2.4 to §2.7; under v4 each of them is
+ * refused exactly as before v5 existed.
  */
 
 import { isPlainObject } from "../json/index.ts";
@@ -52,8 +53,13 @@ import {
   type TextNodeV5,
 } from "./schema.ts";
 import { checkUnknownFields, validateSources } from "./validate-sources.ts";
-import { IMAGE_FIELDS, validateCover, validateImage } from "./validate-image-v4.ts";
-import { TABLE_FIELDS, validateTable } from "./validate-table-v4.ts";
+import {
+  IMAGE_FIELDS,
+  IMAGE_FIELDS_V5,
+  validateCover,
+  validateImage,
+} from "./validate-image-v4.ts";
+import { TABLE_FIELDS, TABLE_FIELDS_V5, validateTable } from "./validate-table-v4.ts";
 import { marksV4Key, validateMarksV4 } from "./validate-marks-v4.ts";
 import {
   validateCitation,
@@ -86,7 +92,7 @@ const BLOCK_FIELDS_V4: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["table", TABLE_FIELDS],
   ["image", IMAGE_FIELDS],
 ]);
-/** v5 (§2): the blocks of v4, a paragraph also with `align` and `indent`. */
+/** v5 (§2): the blocks of v4, a paragraph, a table and an image with more optional fields. */
 const BLOCK_FIELDS: ReadonlyMap<
   RichSchemaVersion,
   ReadonlyMap<string, ReadonlySet<string>>
@@ -97,6 +103,8 @@ const BLOCK_FIELDS: ReadonlyMap<
     new Map([
       ...BLOCK_FIELDS_V4,
       ["paragraph", new Set(["type", "id", "children", "variantGroup", "align", "indent"])],
+      ["table", TABLE_FIELDS_V5],
+      ["image", IMAGE_FIELDS_V5],
     ]),
   ],
 ]);
@@ -199,8 +207,8 @@ function validateBlock(
     );
     return id === null || tex === undefined ? null : { type, id, tex };
   }
-  if (type === "table") return validateTable(raw, path, id, errors);
-  if (type === "image") return validateImage(raw, path, id, errors);
+  if (type === "table") return validateTable(raw, path, version, id, errors);
+  if (type === "image") return validateImage(raw, path, version, id, errors);
   if (type === "box") {
     return validateBox(raw, path, version, id, seenIds, errors);
   }

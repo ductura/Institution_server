@@ -65,7 +65,22 @@ describe("golden vectors of document v5", () => {
     expect(zero.sha256).toBe(REVISION_ZERO_V5_SHA256);
   });
 
-  it("covers align, indent, every list level and strike", () => {
+  it("holds a chart source whose hash is the JCS of the table's header and rows (§2.7)", () => {
+    const vector = VECTORS.documentsV5.find(({ name }) => name === "v5-image-chart-source")!;
+    const [table, image] = (
+      vector.value as {
+        nodes: [
+          { id: string; header: boolean; rows: string[][] },
+          { chartSource: { tableId: string; tableSha256: string } },
+        ];
+      }
+    ).nodes;
+    const data = jcsUtf8Bytes({ header: table.header, rows: table.rows });
+    expect(image.chartSource.tableId).toBe(table.id);
+    expect(image.chartSource.tableSha256).toBe(createHash("sha256").update(data).digest("hex"));
+  });
+
+  it("covers align, indent, every list level, strike and the table and image fields", () => {
     const text = JSON.stringify(VECTORS.documentsV5.map((vector) => vector.value));
     for (const align of ["left", "center", "right", "justify"]) {
       expect(text).toContain(`"align":"${align}"`);
@@ -73,5 +88,8 @@ describe("golden vectors of document v5", () => {
     for (const indent of [0, 5]) expect(text).toContain(`"indent":${indent}`);
     for (let level = 0; level <= 8; level += 1) expect(text).toContain(`"level":${level}`);
     expect(text).toContain('"strike"');
+    for (const field of ["alt", "columnWidths", "wrap", "chartSource"]) {
+      expect(text).toContain(`"${field}":`);
+    }
   });
 });

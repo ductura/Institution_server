@@ -1221,12 +1221,23 @@ const BLOCKS_V4: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV
 
 /**
  * Every block of v5 (§2): those of v4, a paragraph also with `align` and
- * `indent`, which ProseMirror writes as `null` when absent, like `variantGroup`.
+ * `indent`, which ProseMirror writes as `null` when absent, like
+ * `variantGroup`, a table also with `columnWidths`, and an image also with
+ * `alt`, `wrap` and `chartSource`. An absent field of an atom is left out of
+ * the step, as every optional field of an atom in v4; `null` is refused.
  */
 const BLOCKS_V5: ReadonlyMap<unknown, BlockRuleV4> = new Map<unknown, BlockRuleV4>([
   ...BLOCKS_V4,
   ["paragraph", { required: [], optional: ["align", "indent", "variantGroup"], content: "inline" }],
+  ["table", withOptional("table", ["columnWidths"])],
+  ["image", withOptional("image", ["alt", "chartSource", "wrap"])],
 ]);
+
+/** The rule of a v4 block with further optional fields. */
+function withOptional(type: string, added: readonly string[]): BlockRuleV4 {
+  const rule = BLOCKS_V4.get(type)!;
+  return { ...rule, optional: [...rule.optional, ...added] };
+}
 
 /** The blocks and the mark order of each rich format. */
 const RICH_RULES: ReadonlyMap<
