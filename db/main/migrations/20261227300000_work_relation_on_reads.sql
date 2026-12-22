@@ -11,8 +11,11 @@
 --   list_message_slot_notifications, list_work_event_notifications   ask
 --       institution.actor_student_work (20261227205000), measured on the holder
 --       of a shared document.
---   work_source_access   asks for every work the row can belong to
---       (actor_reads_every_work).
+--   the rows of a student (sources with their proofs and requests, attachments,
+--       drawings, research attachments, the profile of the work, submission notes,
+--       disputes)   each row asks for the works it can belong to by its own time
+--       (student_row_works, actor_reads_student_row). work_source_access is the
+--       entry; the lists leave out a row, a single row is refused.
 --   assign_group_teacher, replace_course_assistants   a place in a group is given with its effect or refused.
 -- No contract changes: a work without the relation is absent or "not found".
 SET LOCAL ROLE ductus_migrator;
@@ -36,6 +39,17 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION collaboration.action_log_works(uuid, uuid[]) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION collaboration.action_log_works(uuid, uuid[]) TO ductus_identity;
+
+-- The shared documents of an assignment: whose work each one is and since when.
+CREATE FUNCTION collaboration.team_document_works(p_institution_id uuid, p_assignment_id uuid)
+RETURNS TABLE (team_id uuid, holder_id uuid, shared_at timestamptz)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT t.team_id, t.holder_id, t.created_at FROM evidence.team_document t
+   WHERE t.institution_id = p_institution_id AND t.assignment_id = p_assignment_id
+$$;
+REVOKE ALL ON FUNCTION collaboration.team_document_works(uuid, uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION collaboration.team_document_works(uuid, uuid) TO ductus_identity;
 
 SET LOCAL ROLE ductus_migrator;
 REVOKE USAGE, CREATE ON SCHEMA collaboration FROM ductus_evidence;
@@ -675,27 +689,131 @@ END
 $$;
 
 -- A row of a student names the assignment and the student, not the work it was
--- added to. The reader therefore needs the relation to every work it can belong
--- to: the student's own, and the shared document of each team the student was
--- ever in, also after leaving it.
-CREATE FUNCTION institution.actor_reads_every_work(p_assignment_id uuid, p_student_id uuid) RETURNS boolean
+-- added to, so its work follows from its own time, from p_from (added) to p_to
+-- (last changed); an unknown end is open. The works are:
+--   the shared document of each team the student was in during that time;
+--   the student's own, unless one shared document covers all of that time;
+--   and, for a row outside a shared document, the document of a team the student
+--   joined later without having started an own work before.
+-- A team counts with its document, and only for a student who was in it at or
+-- after the sharing.
+CREATE FUNCTION institution.student_row_works(p_assignment_id uuid, p_student_id uuid, p_from timestamptz, p_to timestamptz)
+RETURNS SETOF uuid
+LANGUAGE plpgsql STABLE SET search_path = ''
+AS $$
+BEGIN
+  RETURN QUERY
+  WITH stay AS MATERIALIZED (
+    SELECT d.holder_id, d.shared_at, j.at AS joined_at, l.at AS left_at
+      FROM app.current_actor() a
+      JOIN institution.work_team_member_event j
+        ON j.assignment_id = p_assignment_id AND j.student_id = p_student_id AND j.institution_id = a.institution_id
+       AND j.action = 'join'
+      JOIN collaboration.team_document_works(a.institution_id, p_assignment_id) d ON d.team_id = j.team_id
+      LEFT JOIN LATERAL (
+        SELECT e.at FROM institution.work_team_member_event e
+         WHERE e.assignment_id = j.assignment_id AND e.student_id = j.student_id AND e.institution_id = j.institution_id
+           AND e.team_id = j.team_id AND e.action = 'leave' AND e.seq > j.seq
+         ORDER BY e.seq LIMIT 1) l ON true
+     WHERE l.at IS NULL OR l.at >= d.shared_at
+  ), span AS (
+    SELECT b.*, EXISTS (SELECT 1 FROM stay s
+                         WHERE s.joined_at < b.since AND s.shared_at < b.since
+                           AND (s.left_at IS NULL OR s.left_at > b.until)) AS covered
+      FROM (SELECT coalesce(p_from, '-infinity') AS since, coalesce(p_to, 'infinity') AS until) b
+  )
+  SELECT p_student_id FROM span WHERE NOT covered
+  UNION
+  SELECT s.holder_id FROM stay s CROSS JOIN span b
+   WHERE (s.joined_at <= b.until AND (s.left_at IS NULL OR s.left_at >= b.since))
+      OR (NOT b.covered AND s.joined_at > b.since
+          AND coalesce((SELECT collaboration.work_started_at(a.institution_id, p_assignment_id, p_student_id)
+                          FROM app.current_actor() a) > s.joined_at, true));
+END
+$$;
+REVOKE ALL ON FUNCTION institution.student_row_works(uuid, uuid, timestamptz, timestamptz) FROM PUBLIC;
+
+-- The works a row of the student can belong to at all, as far as the caller
+-- reads them. A list asks for them once and passes them to every row.
+CREATE FUNCTION institution.actor_student_works(p_assignment_id uuid, p_student_id uuid) RETURNS uuid[]
+LANGUAGE sql STABLE SET search_path = ''
+AS $$
+  SELECT coalesce(array_agg(w.id), '{}')
+    FROM app.current_actor() a
+    CROSS JOIN LATERAL (
+      SELECT p_student_id AS id
+      UNION
+      SELECT d.holder_id FROM collaboration.team_document_works(a.institution_id, p_assignment_id) d
+       WHERE EXISTS (SELECT 1 FROM institution.work_team_member_event e
+                      WHERE e.assignment_id = p_assignment_id AND e.student_id = p_student_id
+                        AND e.institution_id = a.institution_id AND e.team_id = d.team_id)) w
+   WHERE audit.reader_role(a.institution_id, p_assignment_id, w.id) IS NOT NULL
+$$;
+REVOKE ALL ON FUNCTION institution.actor_student_works(uuid, uuid) FROM PUBLIC;
+
+-- The caller reads a row of a student with every work it can belong to.
+CREATE FUNCTION institution.actor_reads_student_row(p_assignment_id uuid, p_student_id uuid, p_from timestamptz, p_to timestamptz, p_works uuid[])
+RETURNS boolean
+LANGUAGE plpgsql STABLE SET search_path = ''
+AS $$
+BEGIN
+  RETURN (SELECT coalesce(bool_and(w.id = ANY (p_works)), false)
+            FROM institution.student_row_works(p_assignment_id, p_student_id, p_from, p_to) w(id));
+END
+$$;
+REVOKE ALL ON FUNCTION institution.actor_reads_student_row(uuid, uuid, timestamptz, timestamptz, uuid[]) FROM PUBLIC;
+
+CREATE FUNCTION institution.actor_reads_student_row(p_assignment_id uuid, p_student_id uuid, p_from timestamptz, p_to timestamptz)
+RETURNS boolean
+LANGUAGE sql STABLE SET search_path = ''
+AS $$
+  SELECT institution.actor_reads_student_row(p_assignment_id, p_student_id, p_from, p_to,
+                                             institution.actor_student_works(p_assignment_id, p_student_id))
+$$;
+REVOKE ALL ON FUNCTION institution.actor_reads_student_row(uuid, uuid, timestamptz, timestamptz) FROM PUBLIC;
+
+-- The same for a source, which its proofs and requests ask for as well.
+CREATE FUNCTION institution.actor_reads_student_source(p_assignment_id uuid, p_student_id uuid, p_source_id uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM institution.work_source w
+     WHERE w.assignment_id = p_assignment_id AND w.student_id = p_student_id AND w.id = p_source_id
+       AND institution.actor_reads_student_row(p_assignment_id, p_student_id, w.created_at, w.updated_at))
+$$;
+REVOKE ALL ON FUNCTION institution.actor_reads_student_source(uuid, uuid, uuid) FROM PUBLIC;
+
+-- The entry to the rows of a student, before the rows themselves are asked: the
+-- caller reads the work the student is in now, the student's own started work,
+-- or the shared document of a team the student was ever in. It opens no row.
+CREATE FUNCTION institution.actor_reads_student(p_assignment_id uuid, p_student_id uuid) RETURNS boolean
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
   SELECT coalesce((
-    SELECT audit.reader_role(a.institution_id, p_assignment_id, p_student_id) IS NOT NULL
-       AND NOT EXISTS (
-         SELECT 1 FROM institution.work_team_member_event mine
-           JOIN institution.work_team_member_event held
-             ON held.team_id = mine.team_id AND held.assignment_id = mine.assignment_id AND held.institution_id = mine.institution_id
-          WHERE mine.assignment_id = p_assignment_id AND mine.student_id = p_student_id AND mine.institution_id = a.institution_id
-            AND held.student_id <> p_student_id
-            AND app.team_document_team(p_assignment_id, held.student_id) = mine.team_id
-            AND audit.reader_role(a.institution_id, p_assignment_id, held.student_id) IS NULL)
+    SELECT EXISTS (
+             SELECT 1 FROM institution.assignment s
+              WHERE s.id = p_assignment_id AND s.institution_id = a.institution_id
+                AND (EXISTS (SELECT 1 FROM institution.course_member m
+                              WHERE m.course_id = s.course_id AND m.institution_id = s.institution_id
+                                AND m.user_id = p_student_id AND m.role = 'student')
+                     OR EXISTS (SELECT 1 FROM institution.mentorship t
+                                 WHERE t.id = s.mentorship_id AND t.institution_id = s.institution_id
+                                   AND t.student_id = p_student_id)))
+       AND (institution.actor_reads_student_row(p_assignment_id, p_student_id, statement_timestamp(), statement_timestamp())
+            OR (collaboration.work_started_at(a.institution_id, p_assignment_id, p_student_id) IS NOT NULL
+                AND audit.reader_role(a.institution_id, p_assignment_id, p_student_id) IS NOT NULL)
+            OR EXISTS (
+              SELECT 1 FROM collaboration.team_document_works(a.institution_id, p_assignment_id) d
+               WHERE EXISTS (SELECT 1 FROM institution.work_team_member_event e
+                              WHERE e.assignment_id = p_assignment_id AND e.student_id = p_student_id
+                                AND e.institution_id = a.institution_id AND e.team_id = d.team_id)
+                 AND audit.reader_role(a.institution_id, p_assignment_id, d.holder_id) IS NOT NULL))
       FROM app.current_actor() a), false)
 $$;
-REVOKE ALL ON FUNCTION institution.actor_reads_every_work(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION institution.actor_reads_student(uuid, uuid) FROM PUBLIC;
 
--- As 20261120180000, but a reader needs every work the row can belong to.
+-- As 20261120180000, but the entry of a reader is actor_reads_student.
 CREATE OR REPLACE FUNCTION institution.work_source_access(p_assignment_id uuid, p_student_id uuid) RETURNS text
 LANGUAGE sql STABLE SET search_path = ''
 AS $$
@@ -703,20 +821,196 @@ AS $$
     WHEN p_assignment_id IS NULL OR p_student_id IS NULL OR a.user_id IS NULL THEN NULL
     WHEN p_student_id = a.user_id THEN
       CASE WHEN collaboration.actor_role(a.institution_id, p_assignment_id, a.user_id) = 'student' THEN 'student' END
-    WHEN institution.actor_reads_every_work(p_assignment_id, p_student_id)
-     AND EXISTS (
-       SELECT 1 FROM institution.assignment s
-        WHERE s.id = p_assignment_id AND s.institution_id = a.institution_id
-          AND (EXISTS (SELECT 1 FROM institution.course_member m
-                        WHERE m.course_id = s.course_id AND m.institution_id = s.institution_id
-                          AND m.user_id = p_student_id AND m.role = 'student')
-               OR EXISTS (SELECT 1 FROM institution.mentorship t
-                           WHERE t.id = s.mentorship_id AND t.institution_id = s.institution_id
-                             AND t.student_id = p_student_id))) THEN 'reader'
+    WHEN institution.actor_reads_student(p_assignment_id, p_student_id) THEN 'reader'
   END
   FROM app.current_actor() a
 $$;
 REVOKE ALL ON FUNCTION institution.work_source_access(uuid, uuid) FROM PUBLIC;
+
+-- The profile of a work keeps when it was made. A profile from before this
+-- column has no known start and is read with every work it can belong to.
+ALTER TABLE institution.work_profile ADD COLUMN created_at timestamptz;
+ALTER TABLE institution.work_profile ALTER COLUMN created_at SET DEFAULT statement_timestamp();
+
+-- The live bodies, each with the condition on the row added. A row of the caller
+-- is read as before; the profile, a new row and a changed one are asked for too.
+DO $do$
+DECLARE
+  v_step record;
+  v_def text;
+BEGIN
+  FOR v_step IN SELECT * FROM (VALUES
+    ('institution.work_sources(uuid,uuid)',
+     $old$WHERE w.institution_id = v_institution AND w.assignment_id = p_assignment_id AND w.student_id = v_student
+$old$,
+     $new$WHERE w.institution_id = v_institution AND w.assignment_id = p_assignment_id AND w.student_id = v_student
+       AND (v_needed = 'student' OR institution.actor_reads_student_row(p_assignment_id, v_student, w.created_at, w.updated_at,
+             (SELECT institution.actor_student_works(p_assignment_id, v_student))))
+$new$),
+    ('institution.work_attachments(uuid,uuid)',
+     $old$WHERE w.institution_id = v_institution AND w.assignment_id = p_assignment_id AND w.student_id = v_student
+$old$,
+     $new$WHERE w.institution_id = v_institution AND w.assignment_id = p_assignment_id AND w.student_id = v_student
+       AND (v_needed = 'student' OR institution.actor_reads_student_row(p_assignment_id, v_student, w.created_at, w.created_at,
+             (SELECT institution.actor_student_works(p_assignment_id, v_student))))
+$new$),
+    ('institution.work_drawings(uuid,uuid)',
+     $old$SELECT * FROM institution.work_drawing_rows(p_assignment_id, v_student);$old$,
+     $new$SELECT * FROM institution.work_drawing_rows(p_assignment_id, v_student) r
+   WHERE v_needed = 'student' OR institution.actor_reads_student_row(p_assignment_id, v_student, r.drawing_created_at, r.created_at,
+             (SELECT institution.actor_student_works(p_assignment_id, v_student)));$new$),
+    ('institution.research_attachments(uuid,uuid)',
+     $old$SELECT * FROM institution.research_attachment_rows(p_assignment_id, v_student);$old$,
+     $new$SELECT * FROM institution.research_attachment_rows(p_assignment_id, v_student) r
+   WHERE v_needed = 'student' OR institution.actor_reads_student_row(p_assignment_id, v_student, r.created_at, r.recorded_at,
+             (SELECT institution.actor_student_works(p_assignment_id, v_student)));$new$),
+    ('institution.research_attachment_package(uuid,uuid)',
+     $old$       AND v.included;$old$,
+     $new$       AND v.included
+       AND (v_needed = 'student' OR institution.actor_reads_student_row(p_assignment_id, v_student, a.created_at, v.recorded_at,
+             (SELECT institution.actor_student_works(p_assignment_id, v_student))));$new$),
+    ('institution.source_proofs(uuid,uuid,uuid)',
+     $old$AND w.student_id = v_student AND w.id = p_source_id) THEN$old$,
+     $new$AND w.student_id = v_student AND w.id = p_source_id)
+     OR (v_needed <> 'student' AND NOT institution.actor_reads_student_source(p_assignment_id, v_student, p_source_id)) THEN$new$),
+    ('institution.source_proofs(uuid,uuid,uuid)',
+     $old$AND s.removed_at IS NULL
+$old$,
+     $new$AND s.removed_at IS NULL
+       AND (v_needed = 'student' OR institution.actor_reads_student_row(p_assignment_id, v_student, s.created_at, s.created_at,
+             (SELECT institution.actor_student_works(p_assignment_id, v_student))))
+$new$),
+    ('institution.read_source_proof_image(uuid,uuid,uuid,uuid)',
+     $old$AND s.removed_at IS NULL;$old$,
+     $new$AND s.removed_at IS NULL
+       AND (v_needed = 'student' OR (institution.actor_reads_student_row(p_assignment_id, v_student, s.created_at, s.created_at,
+             (SELECT institution.actor_student_works(p_assignment_id, v_student)))
+            AND institution.actor_reads_student_source(p_assignment_id, v_student, p_source_id)));$new$),
+    ('institution.read_work_attachment(uuid)',
+     $old$IS DISTINCT FROM v_needed THEN$old$,
+     $new$IS DISTINCT FROM v_needed
+     OR (v_needed <> 'student' AND NOT institution.actor_reads_student_row(v_row.assignment_id, v_row.student_id, v_row.created_at, v_row.created_at)) THEN$new$),
+    ('institution.read_work_drawing_version(uuid)',
+     $old$WHERE r.version_id = p_version_id;$old$,
+     $new$WHERE r.version_id = p_version_id
+     AND (v_needed = 'student' OR institution.actor_reads_student_row(v_row.assignment_id, v_row.student_id, r.drawing_created_at, r.created_at));
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;$new$),
+    ('institution.read_research_attachment(uuid)',
+     $old$v_row.student_id, v_row.id) r;$old$,
+     $new$v_row.student_id, v_row.id) r
+   WHERE v_needed = 'student' OR institution.actor_reads_student_row(v_row.assignment_id, v_row.student_id, r.created_at, r.recorded_at);
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;$new$),
+    ('institution.work_profile_of(uuid,uuid)',
+     $old$IF v_access IS NULL OR v_access NOT IN ('student', 'reader') THEN$old$,
+     $new$IF v_access IS NULL OR v_access NOT IN ('student', 'reader')
+     OR (v_access = 'reader' AND EXISTS (
+       SELECT 1 FROM institution.work_profile f
+        WHERE f.assignment_id = p_assignment_id AND f.student_id = p_student_id
+          AND NOT institution.actor_reads_student_row(p_assignment_id, p_student_id, f.created_at, f.updated_at))) THEN$new$),
+    ('institution.save_teacher_work_source(uuid,uuid,jsonb,text,text,text,boolean)',
+     $old$PERFORM pg_advisory_xact_lock(hashtextextended('work_source:' || p_assignment_id || ':' || p_student_id, 0));
+$old$,
+     $new$PERFORM pg_advisory_xact_lock(hashtextextended('work_source:' || p_assignment_id || ':' || p_student_id, 0));
+  IF NOT institution.actor_reads_student_row(p_assignment_id, p_student_id, coalesce(
+       (SELECT w.created_at FROM institution.work_source w
+         WHERE w.assignment_id = p_assignment_id AND w.student_id = p_student_id AND w.id = v_id),
+       statement_timestamp()), statement_timestamp()) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+$new$),
+    ('institution.delete_teacher_work_source(uuid,uuid,uuid)',
+     $old$     FOR UPDATE;
+$old$,
+     $new$     FOR UPDATE;
+  IF FOUND AND NOT institution.actor_reads_student_source(p_assignment_id, p_student_id, p_source_id) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+$new$),
+    ('app.teacher_source_guidance(text)',
+     $old$AND p.removed_at IS NULL))$old$,
+     $new$AND p.removed_at IS NULL
+                              AND institution.actor_reads_student_row(v_work.assignment_id, v_work.student_id, p.created_at, p.created_at,
+             (SELECT institution.actor_student_works(v_work.assignment_id, v_work.student_id)))))$new$),
+    ('app.teacher_source_guidance(text)',
+     $old$WHERE w.assignment_id = v_work.assignment_id AND w.student_id = v_work.student_id)$old$,
+     $new$WHERE w.assignment_id = v_work.assignment_id AND w.student_id = v_work.student_id
+         AND institution.actor_reads_student_row(v_work.assignment_id, v_work.student_id, w.created_at, w.updated_at,
+             (SELECT institution.actor_student_works(v_work.assignment_id, v_work.student_id))))$new$),
+    ('app.teacher_source_guidance(text)',
+     $old$WHERE r.assignment_id = v_work.assignment_id AND r.student_id = v_work.student_id)$old$,
+     $new$WHERE r.assignment_id = v_work.assignment_id AND r.student_id = v_work.student_id
+         AND institution.actor_reads_student_row(v_work.assignment_id, v_work.student_id, r.created_at, r.created_at,
+             (SELECT institution.actor_student_works(v_work.assignment_id, v_work.student_id)))
+         AND institution.actor_reads_student_source(v_work.assignment_id, v_work.student_id, r.source_id))$new$),
+    ('app.teacher_proof_request_put(text,uuid,text,timestamptz)',
+     $old$AND w.student_id = v_work.student_id AND w.id = p_source_id) THEN$old$,
+     $new$AND w.student_id = v_work.student_id AND w.id = p_source_id)
+     OR NOT institution.actor_reads_student_source(v_work.assignment_id, v_work.student_id, p_source_id) THEN$new$),
+    ('app.teacher_proof_request_put(text,uuid,text,timestamptz)',
+     $old$PERFORM pg_advisory_xact_lock(hashtextextended('source_proof_request:' || v_work.assignment_id || ':' || v_work.student_id, 0));
+$old$,
+     $new$PERFORM pg_advisory_xact_lock(hashtextextended('source_proof_request:' || v_work.assignment_id || ':' || v_work.student_id, 0));
+  IF EXISTS (SELECT 1 FROM institution.source_proof_request r
+              WHERE r.assignment_id = v_work.assignment_id AND r.student_id = v_work.student_id
+                AND r.source_id = p_source_id AND r.closed_at IS NULL
+                AND NOT institution.actor_reads_student_row(v_work.assignment_id, v_work.student_id, r.created_at, statement_timestamp())) THEN
+    RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
+  END IF;
+$new$),
+    ('app.teacher_proof_request_close(text,uuid)',
+     $old$AND r.source_id = p_source_id AND r.closed_at IS NULL;$old$,
+     $new$AND r.source_id = p_source_id AND r.closed_at IS NULL
+     AND institution.actor_reads_student_row(v_work.assignment_id, v_work.student_id, r.created_at, r.created_at,
+             (SELECT institution.actor_student_works(v_work.assignment_id, v_work.student_id)))
+     AND institution.actor_reads_student_source(v_work.assignment_id, v_work.student_id, r.source_id);$new$),
+    ('app.submission_notes(uuid,uuid)',
+     $old$ELSIF audit.reader_role(v_institution, p_assignment_id, v_student) IS NULL
+     OR NOT EXISTS (
+       SELECT 1 FROM institution.assignment s
+        WHERE s.id = p_assignment_id AND s.institution_id = v_institution
+          AND (EXISTS (SELECT 1 FROM institution.course_member m
+                        WHERE m.course_id = s.course_id AND m.institution_id = s.institution_id
+                          AND m.user_id = v_student AND m.role = 'student')
+               OR EXISTS (SELECT 1 FROM institution.mentorship t
+                           WHERE t.id = s.mentorship_id AND t.institution_id = s.institution_id
+                             AND t.student_id = v_student))) THEN$old$,
+     $new$ELSIF NOT institution.actor_reads_student(p_assignment_id, v_student) THEN$new$),
+    ('app.submission_notes(uuid,uuid)',
+     $old$SELECT * FROM app.submission_notes_of(p_assignment_id, v_student);$old$,
+     $new$SELECT * FROM app.submission_notes_of(p_assignment_id, v_student) r
+   WHERE v_student = v_user OR institution.actor_reads_student_row(p_assignment_id, v_student, r.created_at, r.created_at,
+             (SELECT institution.actor_student_works(p_assignment_id, v_student)));$new$),
+    ('app.event_disputes(uuid,uuid)',
+     $old$ELSIF audit.reader_role(v_institution, p_assignment_id, v_student) IS NULL
+     OR NOT EXISTS (
+       SELECT 1 FROM institution.assignment s
+        WHERE s.id = p_assignment_id AND s.institution_id = v_institution
+          AND (EXISTS (SELECT 1 FROM institution.course_member m
+                        WHERE m.course_id = s.course_id AND m.institution_id = s.institution_id
+                          AND m.user_id = v_student AND m.role = 'student')
+               OR EXISTS (SELECT 1 FROM institution.mentorship t
+                           WHERE t.id = s.mentorship_id AND t.institution_id = s.institution_id
+                             AND t.student_id = v_student))) THEN$old$,
+     $new$ELSIF NOT institution.actor_reads_student(p_assignment_id, v_student) THEN$new$),
+    ('app.event_disputes(uuid,uuid)',
+     $old$SELECT * FROM app.event_disputes_of(p_assignment_id, v_student);$old$,
+     $new$SELECT * FROM app.event_disputes_of(p_assignment_id, v_student) r
+   WHERE v_student = v_user OR institution.actor_reads_student_row(p_assignment_id, v_student, r.created_at, r.created_at,
+             (SELECT institution.actor_student_works(p_assignment_id, v_student)));$new$)
+  ) AS step(name, old, new) LOOP
+    v_def := pg_catalog.pg_get_functiondef(v_step.name::regprocedure);
+    IF (pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v_step.old, '')))
+       / pg_catalog.length(v_step.old) <> 1 THEN
+      RAISE EXCEPTION 'ARH-S8b: % does not contain the expected text once', v_step.name;
+    END IF;
+    EXECUTE pg_catalog.replace(v_def, v_step.old, v_step.new);
+  END LOOP;
+END
+$do$;
 
 -- The lists of notifications name a work only to those who reach it.
 -- As 20261220450000.
