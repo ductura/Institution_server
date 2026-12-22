@@ -5713,6 +5713,13 @@ export type Operations = {
     success: { status: 200; body: { "rule": "review-flags-v1"; "flags": ({ "kind": "pasted"; "measured": number | null; "unit": "percent"; "threshold": number | null; "state": "in_line" | "for_review" | "threshold_not_set" | "off"; "classComparison": { "status": "suppressed" } | { "status": "available"; "average": number; "students": number } } | { "kind": "fast_writing"; "measured": number | null; "unit": "inputs_per_minute"; "threshold": number | null; "state": "in_line" | "for_review" | "threshold_not_set" | "off"; "classComparison": { "status": "suppressed" } | { "status": "available"; "average": number; "students": number } } | { "kind": "few_revisions"; "measured": number | null; "unit": "changes"; "threshold": number | null; "state": "in_line" | "for_review" | "threshold_not_set" | "off"; "classComparison": { "status": "suppressed" } | { "status": "available"; "average": number; "students": number } })[] }; headers: {  } };
     errorCode: "unauthorized" | "not_found" | "unavailable" | "forbidden";
   };
+  "work.review-second.post": {
+    params: { "documentId": string };
+    query: undefined;
+    body: { "reviewedRevision": number };
+    success: { status: 200; body: { "reviewedRevision": number; "reviewedAt": string }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable" | "forbidden";
+  };
   "work.review.post": {
     params: { "documentId": string };
     query: undefined;

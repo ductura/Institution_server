@@ -1122,6 +1122,11 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "work.review-second.post": {
+    path: `/api/v1/works/${randomUUID()}/review/v2`,
+    body: () => ({ reviewedRevision: 1 }),
+    live: 404,
+  },
   "work.changes-since-review.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/changes-since-review`,

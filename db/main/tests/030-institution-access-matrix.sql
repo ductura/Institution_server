@@ -6246,6 +6246,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.list_student_text_notes(text,bigint)'),
   ('collaboration.mark_consultation_task(text,uuid,boolean)'),
   ('collaboration.mark_work_items_seen(text,text[],uuid[])'), ('collaboration.mark_work_reviewed(text)'),
+  ('collaboration.mark_work_reviewed_v2(text,bigint)'),
   ('collaboration.mentor_student_overview()'), ('collaboration.prepare_import(text,uuid,text,text,text)'),
   -- NF-N-OBRAZ-SRV: actor-level cases are in 336-assessment-publication.sql.
   ('collaboration.publish_assessment(text,integer,jsonb,text)'),

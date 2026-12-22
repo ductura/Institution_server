@@ -188,6 +188,7 @@ SELECT bag_eq(
             ('collaboration.discard_comment_draft(uuid)'),
             ('collaboration.publish_comments(text)'),
             ('collaboration.mark_work_reviewed(text)'),
+            ('collaboration.mark_work_reviewed_v2(text,bigint)'),
             ('collaboration.get_work_review(text)'),
             ('collaboration.get_work_review_v2(text)'),
             ('collaboration.set_direct_edit(text,text)'),
