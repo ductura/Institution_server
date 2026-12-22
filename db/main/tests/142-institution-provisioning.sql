@@ -1,6 +1,9 @@
 -- Provisioning of an institution instance (contract Ductus#2028 c.6993786629
 -- §2) and app.my_account (§3.3): the access matrix of identity.institution_seat,
--- who may call the three functions, every outcome of provision_institution,
+-- who may call the functions, every outcome of provision_institution (since
+-- ARH-B5 the owner's own step under identity.create_institution, so it runs
+-- here as the owner; the operator, the trail and the APS entry are in
+-- 345-institution-onboarding.sql),
 -- that a provisioned institution takes a login at once, and the roles the
 -- caller reads. Synthetic fixtures only (.test domains, invented names).
 BEGIN;
@@ -9,7 +12,7 @@ SET LOCAL lc_messages TO 'C';
 GRANT USAGE ON SCHEMA public TO ductus_app, ductus_worker, ductus_retention, ductus_auth, ductus_migrator;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO ductus_app, ductus_worker, ductus_retention, ductus_auth, ductus_migrator;
 
-SELECT plan(45);
+SELECT plan(50);
 
 -- The answer of p_sql run as p_role (with p_token as the session, if any):
 -- its text, or the SQLSTATE and message of the refusal.
@@ -32,7 +35,7 @@ $$;
 CREATE FUNCTION pg_temp.provision(p_slug text, p_name text, p_org text, p_issuer text,
                                   p_student int, p_teacher int, p_engineer int, p_admin int)
 RETURNS text LANGUAGE sql AS $$
-  SELECT pg_temp.as_role('ductus_auth', format(
+  SELECT pg_temp.as_role('ductus_identity', format(
     'SELECT outcome || CASE WHEN institution_id IS NULL THEN '' -'' ELSE '' +'' END
        FROM identity.provision_institution(%L, %L, %L, %L, %s, %s, %s, %s)',
     p_slug, p_name, p_org, p_issuer, p_student, p_teacher, p_engineer, p_admin))
@@ -60,10 +63,13 @@ SELECT matches(pg_temp.as_role(r, 'SELECT count(*)::text FROM identity.instituti
           r || ' cannot read institution_seat')
   FROM unnest(ARRAY['ductus_app', 'ductus_auth', 'ductus_worker']) AS r;
 
--- 2. Who may call: provision and read only ductus_auth, my_account only
---    ductus_app; every one SECURITY DEFINER of ductus_identity, empty path.
+-- 2. Who may call: provision no login role (ARH-B5: an institution is created
+--    only through identity.create_institution, by an operator in force), the
+--    APS entry and the read only ductus_auth, my_account only ductus_app;
+--    every one SECURITY DEFINER of ductus_identity, empty path.
 SELECT t FROM unnest(ARRAY[
   'identity.provision_institution(text, text, text, text, integer, integer, integer, integer)',
+  'identity.aps_create_institution(uuid, text, text, text, text, integer, integer, integer, integer, text)',
   'identity.provisioned_institution(text)',
   'app.my_account()']) AS f
 JOIN pg_proc p ON p.oid = f::regprocedure
@@ -76,15 +82,20 @@ SELECT is(
   (SELECT array_agg(r.rolname::text ORDER BY r.rolname) FROM pg_roles r
     WHERE r.rolname LIKE 'ductus\_%' AND r.rolname NOT LIKE '%\_local' AND r.rolname <> 'ductus_identity'
       AND has_function_privilege(r.oid, f::regprocedure, 'EXECUTE')),
-  ARRAY[g], f || ' is executable by ' || g || ' alone')
+  CASE WHEN g IS NULL THEN NULL ELSE ARRAY[g] END, f || ' is executable by ' || coalesce(g, 'no role'))
 FROM (VALUES
-  ('identity.provision_institution(text, text, text, text, integer, integer, integer, integer)', 'ductus_auth'),
+  ('identity.provision_institution(text, text, text, text, integer, integer, integer, integer)', NULL),
+  ('identity.aps_create_institution(uuid, text, text, text, text, integer, integer, integer, integer, text)', 'ductus_auth'),
   ('identity.provisioned_institution(text)', 'ductus_auth'),
   ('app.my_account()', 'ductus_app')) AS x (f, g);
 SELECT is(pg_temp.as_role('ductus_app',
   $$ SELECT outcome FROM identity.provision_institution('pr-x', 'X (test)', 'x.prov.test', 'http://localhost:8090', 1, 1, 1, 1) $$),
   '42501: permission denied for function provision_institution',
   'the web process login cannot provision');
+SELECT is(pg_temp.as_role('ductus_auth',
+  $$ SELECT outcome FROM identity.provision_institution('pr-x', 'X (test)', 'x.prov.test', 'http://localhost:8090', 1, 1, 1, 1) $$),
+  '42501: permission denied for function provision_institution',
+  'ARH-B5: the server-to-server login cannot provision past the operator check');
 
 -- 3. Outcomes.
 SELECT is(pg_temp.provision('pr-a', 'Fakultet A (test)', 'a.prov.test', 'http://localhost:8090', 200, 50, 3, 1),

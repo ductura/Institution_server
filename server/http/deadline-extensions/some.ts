@@ -6,7 +6,7 @@
 // whole request and nothing is written; its invalid_input is 422.
 import type { DeadlineExtensionsSome } from "../../database/index.ts";
 import { NO_TEACHING_RECORD, type Route, type TeachingRecord } from "../index.ts";
-import { bulkRoute } from "../return-for-revision/index.ts";
+import { bulkRoute, type AccountOf } from "../return-for-revision/index.ts";
 
 type SomeSent = {
   requestKey: string;
@@ -30,8 +30,10 @@ const lower = (ids: readonly string[]) => ids.map((id) => id.toLowerCase());
 export function createDeadlineExtensionSomeRoute(
   port: DeadlineExtensionsSome,
   recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
+  accountOf?: AccountOf,
 ): Route {
   return bulkRoute<SomeSent>({
+    accountOf,
     contractId: "teacher.deadline-extension-some.post",
     idsOf: (sent) => lower(sent.studentIds),
     canonical: (sent) => [lower(sent.studentIds), sent.dueAt, sent.reasonId],

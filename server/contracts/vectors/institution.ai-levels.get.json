@@ -1,0 +1,233 @@
+{
+  "route": "institution.ai-levels.get",
+  "vectors": [
+    {
+      "name": "template",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "levels": [
+            {
+              "key": "prohibited",
+              "nameHr": "AI pomoć nije dopuštena",
+              "nameEn": "AI help is not allowed",
+              "descriptionHr": "Primjer opisa razine za studente.",
+              "descriptionEn": "A made-up description of the level for students.",
+              "aiPolicy": "prohibited",
+              "aiPurposes": null,
+              "purposeCatalogVersion": 2,
+              "lektaAllowed": true,
+              "aiTextWithDeclaration": false,
+              "declarationRequired": false,
+              "template": true,
+              "retiredAt": null
+            },
+            {
+              "key": "partially_allowed",
+              "nameHr": "AI pomoć je djelomično dopuštena",
+              "nameEn": "AI help is partly allowed",
+              "descriptionHr": "Primjer opisa razine za studente.",
+              "descriptionEn": "A made-up description of the level for students.",
+              "aiPolicy": "partially_allowed",
+              "aiPurposes": null,
+              "purposeCatalogVersion": 2,
+              "lektaAllowed": true,
+              "aiTextWithDeclaration": false,
+              "declarationRequired": false,
+              "template": true,
+              "retiredAt": null
+            },
+            {
+              "key": "encouraged",
+              "nameHr": "AI pomoć se potiče",
+              "nameEn": "AI help is encouraged",
+              "descriptionHr": "Primjer opisa razine za studente.",
+              "descriptionEn": "A made-up description of the level for students.",
+              "aiPolicy": "encouraged",
+              "aiPurposes": null,
+              "purposeCatalogVersion": 2,
+              "lektaAllowed": true,
+              "aiTextWithDeclaration": true,
+              "declarationRequired": false,
+              "template": true,
+              "retiredAt": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "stored",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "levels": [
+            {
+              "key": "prohibited",
+              "nameHr": "AI pomoć nije dopuštena",
+              "nameEn": "AI help is not allowed",
+              "descriptionHr": "Primjer opisa razine za studente.",
+              "descriptionEn": "A made-up description of the level for students.",
+              "aiPolicy": "prohibited",
+              "aiPurposes": null,
+              "purposeCatalogVersion": 2,
+              "lektaAllowed": true,
+              "aiTextWithDeclaration": false,
+              "declarationRequired": false,
+              "template": true,
+              "retiredAt": null
+            },
+            {
+              "key": "partially_allowed",
+              "nameHr": "AI pomoć je djelomično dopuštena",
+              "nameEn": "AI help is partly allowed",
+              "descriptionHr": "Primjer opisa razine za studente.",
+              "descriptionEn": "A made-up description of the level for students.",
+              "aiPolicy": "partially_allowed",
+              "aiPurposes": null,
+              "purposeCatalogVersion": 2,
+              "lektaAllowed": true,
+              "aiTextWithDeclaration": false,
+              "declarationRequired": false,
+              "template": true,
+              "retiredAt": null
+            },
+            {
+              "key": "encouraged",
+              "nameHr": "AI pomoć se potiče",
+              "nameEn": "AI help is encouraged",
+              "descriptionHr": "Primjer opisa razine za studente.",
+              "descriptionEn": "A made-up description of the level for students.",
+              "aiPolicy": "encouraged",
+              "aiPurposes": null,
+              "purposeCatalogVersion": 2,
+              "lektaAllowed": true,
+              "aiTextWithDeclaration": true,
+              "declarationRequired": false,
+              "template": true,
+              "retiredAt": "2026-12-20T09:15:00.000Z"
+            },
+            {
+              "key": "jezik",
+              "nameHr": "Jezična pomoć",
+              "nameEn": "Language help",
+              "descriptionHr": "Primjer opisa razine za studente.",
+              "descriptionEn": "A made-up description of the level for students.",
+              "aiPolicy": "partially_allowed",
+              "aiPurposes": ["proofreading", "translation"],
+              "purposeCatalogVersion": 2,
+              "lektaAllowed": true,
+              "aiTextWithDeclaration": false,
+              "declarationRequired": true,
+              "template": false,
+              "retiredAt": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {},
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000421000001"
+        }
+      }
+    },
+    {
+      "name": "student-forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-000421000002"
+        }
+      }
+    },
+    {
+      "name": "invalid-input",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "faculty": "demo"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000421000003"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000421000004"
+        }
+      }
+    }
+  ]
+}

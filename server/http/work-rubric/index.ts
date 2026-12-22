@@ -39,6 +39,9 @@ import { createWorkRubricAidRoutesFor } from "./aid.ts";
 
 const LIST = ROUTES.find((route) => route.id === "teacher.work-rubric.get")!;
 const SAVE = ROUTES.find((route) => route.id === "teacher.work-rubric-mark.put")!;
+const SAVE_FOR_SUBMISSION = ROUTES.find(
+  (route) => route.id === "teacher.work-rubric-mark-for-submission.put",
+)!;
 const PUBLISH_EXERCISE = ROUTES.find(
   (route) => route.id === "teacher.exercise-rubric-publication.put",
 )!;
@@ -177,8 +180,9 @@ export function createWorkRubricRoutesFor(
         sendJson(response, 200, body);
       },
     },
-    {
-      contract: SAVE,
+    // ARH-C1: one handler for both contracts; only the second one takes and compares the submission.
+    ...[SAVE, SAVE_FOR_SUBMISSION].map((contract): Route => ({
+      contract,
       async handle(request, response, params) {
         const token = liveSessionTokenFromCookie(request.headers.cookie);
         if (token === undefined) return refuse(response, 401, "unauthorized");
@@ -188,7 +192,7 @@ export function createWorkRubricRoutesFor(
         }
         const raw = await readBodyWithLimit(
           request,
-          SAVE.request.maxBodyBytes ?? 0,
+          contract.request.maxBodyBytes ?? 0,
           BODY_TIMEOUT_MS,
         );
         if (!raw.ok) return refuse(response, raw.status, raw.reason);
@@ -199,29 +203,38 @@ export function createWorkRubricRoutesFor(
         if (documentId === null || !CRITERION_ID.test(criterionId)) {
           return sendProblem(response, 404, "not_found");
         }
-        if (!Value.Check(SAVE.request.body!, json.value)) {
+        if (!Value.Check(contract.request.body!, json.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const { level, note } = json.value as {
+        const { level, note, expectedSubmissionId } = json.value as {
           level: WorkRubricLevel | null;
           note: string | null;
+          expectedSubmissionId?: string;
         };
         if (!validNoteText(note)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const result = await rubric.save(token, documentId, criterionId, level, note);
+        const result = await rubric.save(
+          token,
+          documentId,
+          criterionId,
+          level,
+          note,
+          expectedSubmissionId,
+        );
         if (result.status !== "saved") {
           if (result.status === "unauthenticated") {
             return sendProblem(response, 401, "unauthorized");
           }
           if (result.status === "not_found") return sendProblem(response, 404, "not_found");
+          if (result.status === "conflict") return sendProblem(response, 409, "conflict");
           if (result.status === "invalid") return sendProblem(response, 422, "invalid_input");
-          return unavailable(response, SAVE.id, new Error("work rubric mark unavailable"));
+          return unavailable(response, contract.id, new Error("work rubric mark unavailable"));
         }
         const { criterionId: id, level: saved, note: savedNote } = result.mark;
         const body = { criterionId: id, level: saved, note: savedNote };
         if (!Value.Check(SAVE_BODY, body)) {
-          return unavailable(response, SAVE.id, new Error("invalid work rubric mark"));
+          return unavailable(response, contract.id, new Error("invalid work rubric mark"));
         }
         sendJson(response, 200, body);
         void recordActivity(token, withActor).catch(() => undefined);
@@ -230,7 +243,7 @@ export function createWorkRubricRoutesFor(
         const gradeAction = gradeActionOf(result.previousLevel, saved);
         if (gradeAction !== null) recordTeaching(token, response, gradeAction, "work", documentId);
       },
-    },
+    })),
     {
       contract: PUBLISH_EXERCISE,
       async handle(request, response, params) {
@@ -429,15 +442,23 @@ export function createWorkRubricRoutesFor(
         if (!Value.Check(PUT_GRADE.request.body!, body.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const { grade: value, reason, publish, points } = body.value as WorkGradeInput;
+        const {
+          grade: value,
+          reason,
+          publish,
+          points,
+          expectedSubmissionId,
+        } = body.value as WorkGradeInput;
         if (!validNoteText(reason)) return sendProblem(response, 422, "invalid_input");
         // OCJ-BODOVI-SRV: points only when sent; without the field the latest points stay.
-        const result = await grade.put(token, documentId, {
+        const input = {
           grade: value,
           reason,
           publish,
           ...(points === undefined ? {} : { points }),
-        });
+          ...(expectedSubmissionId === undefined ? {} : { expectedSubmissionId }),
+        };
+        const result = await grade.put(token, documentId, input);
         if (result.kind !== "ok") return refusedPublication(response, PUT_GRADE.id, result.kind);
         if (!Value.Check(PUT_GRADE_BODY, result.value)) {
           return unavailable(response, PUT_GRADE.id, new Error("invalid work grade"));

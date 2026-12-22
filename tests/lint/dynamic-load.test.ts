@@ -55,8 +55,84 @@ const WATCH_CODE = readFileSync(path.join(ROOT, WATCH), "utf8");
 const WT = "node:worker_threads";
 const PDF_WORKER = "server/import/pdf/worker.ts";
 const PDF_IMPORT = `import { Worker } from "${WT}";\n`;
+// OPR-CER-1-SRV (orchestrator decision Ductus#2077 c.7929457547): the operator's
+// network file may import only connect of node:tls and Resolver of
+// node:dns/promises, and exports only the function createNetwork.
+const OPS_NETWORK = "server/http/ops-certificates/network.ts";
+const OPS_NETWORK_CODE = readFileSync(path.join(ROOT, OPS_NETWORK), "utf8");
+const TLS_IMPORT = 'import { connect } from "node:tls";\n';
+const DNS_IMPORT = 'import { Resolver } from "node:dns/promises";\n';
+const OPS_NETWORK_EXPORT = "export function createNetwork(): unknown {\n  return 1;\n}\n";
 
 const failing: Case[] = [
+  // The same code, and each import alone, in any other file.
+  ...[
+    "server/http/ops-certificates/index.ts",
+    "server/http/ops-certificates/Network.ts",
+    "server/http/ops-certificates/network2.ts",
+    "server/http/ops-certificates/sub/network.ts",
+    "server/http/network.ts",
+    PDF_WORKER,
+    WATCH,
+  ].flatMap((file) => at(file, "module", [OPS_NETWORK_CODE, TLS_IMPORT, DNS_IMPORT])),
+  ...at(OPS_NETWORK, "module", [
+    // Other names of the two modules, alone and beside the listed one.
+    'import { createServer } from "node:tls";\nvoid createServer;\n',
+    'import { connect, TLSSocket } from "node:tls";\nvoid [connect, TLSSocket];\n',
+    'import { connect, type TLSSocket } from "node:tls";\nvoid connect;\n',
+    'import { lookup } from "node:dns/promises";\nvoid lookup;\n',
+    'import { Resolver, setServers } from "node:dns/promises";\nvoid [Resolver, setServers];\n',
+    // A listed name of the other module.
+    'import { Resolver } from "node:tls";\nvoid Resolver;\n',
+    'import { connect } from "node:dns/promises";\nvoid connect;\n',
+    // Aliases.
+    'import { connect as open } from "node:tls";\nvoid open;\n',
+    'import { "connect" as connect } from "node:tls";\nvoid connect;\n',
+    'import { createServer as connect } from "node:tls";\nvoid connect;\n',
+    'import { Resolver as Names } from "node:dns/promises";\nvoid Names;\n',
+    // Namespace, default, bare and re-exporting forms.
+    ...importForms("node:tls"),
+    ...importForms("node:dns/promises"),
+    'import tls, { connect } from "node:tls";\nvoid [tls, connect];\n',
+    'export { connect } from "node:tls";\n',
+    'export { Resolver } from "node:dns/promises";\n',
+    'export * as tls from "node:tls";\n',
+    // Neighbouring modules and other spellings.
+    'import { Resolver } from "node:dns";\nvoid Resolver;\n',
+    'import { connect } from "tls";\nvoid connect;\n',
+    'import { Resolver } from "dns/promises";\nvoid Resolver;\n',
+    'import { request } from "node:https";\nvoid request;\n',
+    'import { workerData } from "node:worker_threads";\nvoid workerData;\n',
+  ]),
+  ...at(OPS_NETWORK, "dynamicImport", ['void import("node:tls");\n']),
+  ...at(OPS_NETWORK, "nodeExport", [
+    ...[
+      "export { connect };\n",
+      "export { connect as createNetwork };\n",
+      "export default connect;\n",
+      "export const createNetwork = connect;\n",
+      "export const createNetwork = () => connect;\n",
+      "export function other(): unknown {\n  return connect;\n}\n",
+      "function createNetwork(): unknown {\n  return connect;\n}\nexport { createNetwork };\n",
+      "export default function createNetwork(): unknown {\n  return connect;\n}\n",
+      "export async function createNetwork(): Promise<unknown> {\n  return connect;\n}\n",
+      "export function* createNetwork(): Generator {\n  yield connect;\n}\n",
+      "export class createNetwork {\n  open = connect;\n}\n",
+      "export = connect;\n",
+      // Beside the allowed export.
+      `${OPS_NETWORK_EXPORT}export const TIMEOUT_MS = 1;\n`,
+      `${OPS_NETWORK_EXPORT}export type T = number;\n`,
+      `${OPS_NETWORK_EXPORT}export * from "./rules.ts";\n`,
+    ].map((rest) => TLS_IMPORT + rest),
+    `${DNS_IMPORT}export { Resolver };\n`,
+    // Without a listed import the file still has the one export only.
+    "export const TIMEOUT_MS = 1;\n",
+  ]),
+  // The export's name is no exemption in the other listed files.
+  ...at(PDF_WORKER, "nodeExport", [PDF_IMPORT + OPS_NETWORK_EXPORT]),
+  ...at(WATCH, "nodeExport", [
+    `import { workerData } from "${WT}";\nvoid workerData;\n${OPS_NETWORK_EXPORT}`,
+  ]),
   ...at("server/import/pdf/other.ts", "module", [PDF_IMPORT]),
   ...at("server/import/pdf/Worker.ts", "module", [PDF_IMPORT]),
   ...at(PDF_WORKER, "nodeExport", [
@@ -439,6 +515,7 @@ const failing: Case[] = [
 
 const passing: Case[] = [
   ...at(WATCH, "", [WATCH_CODE]),
+  ...at(OPS_NETWORK, "", [OPS_NETWORK_CODE, TLS_IMPORT + DNS_IMPORT + OPS_NETWORK_EXPORT]),
   ...at(ENV, "", [
     "export function f(env = process.env): unknown {\n  return env;\n}\n",
     "export const p = process.env.PORT ?? process.env?.HOST;\n",

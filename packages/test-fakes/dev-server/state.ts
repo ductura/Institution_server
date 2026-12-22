@@ -538,7 +538,7 @@ export type State = {
     dueOn: string | null;
     marks: { done: boolean; at: string }[];
   }[];
-  /** SRV-ED-1: how often each own comment-bank entry was used, by entry id; none is unused. */
+  /** SRV-ED-1: how often each comment-bank entry was used, by account and entry id; none is unused. */
   commentBankUses: Map<string, { useCount: number; lastUsedAt: string }>;
   /** SRV-ED-1 (NAST-4): the revision plans, oldest first; plans, items and steps are only added. */
   revisionPlans: FakeRevisionPlan[];
@@ -1078,10 +1078,13 @@ export function accountByKey(state: State, key: AccountKey): Account {
 /** Teachers of a course: its holder and the teachers of its groups. */
 export function courseTeachers(course: Course): string[] {
   const groupTeachers = course.groups.flatMap((g) => g.teacherIds);
+  // Once each: a holder or a teacher of the course may also teach one of its groups.
   return [
-    course.holderId,
-    ...(course.teacherIds ?? []),
-    ...groupTeachers.filter((id) => course.teachingAssistants?.get(id) !== false),
+    ...new Set([
+      course.holderId,
+      ...(course.teacherIds ?? []),
+      ...groupTeachers.filter((id) => course.teachingAssistants?.get(id) !== false),
+    ]),
   ];
 }
 
