@@ -10,20 +10,27 @@
 // filtered by kind of action and period, each entry with the name of the
 // account that acted. A repeated, unknown or malformed parameter, or since not
 // before until, is 422; a page after the last is 404.
+//
+// GET /api/v1/institution/admin-actions-v2/page (ARH-S9d; contract
+// institution.admin-actions-second.page.get): the same page over every kind of
+// action the log holds. The first two routes keep their closed list of kinds.
 import { Value } from "@sinclair/typebox/value";
 
 import {
   ADMIN_ACTION_KINDS,
+  ADMIN_ACTION_KINDS_SECOND,
   ADMIN_ACTIONS_MAX_PAGE,
   ADMIN_ACTIONS_PAGE,
   ADMIN_ACTIONS_PAGE_SIZE,
   adminActionsGet,
   adminActionsPageGet,
+  adminActionsSecondPageGet,
 } from "../../contracts/index.ts";
 import {
   createAdminActionLog,
   type AdminActionFilter,
   type AdminActionLog,
+  type AdminActionSecondFilter,
   type WithActor,
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
@@ -38,7 +45,6 @@ import {
 } from "../index.ts";
 
 const BODY = adminActionsGet.responses[0]!.body!;
-const PAGE_BODY = adminActionsPageGet.responses[0]!.body!;
 
 const QUERY_NAMES: ReadonlySet<string> = new Set(["action", "since", "until", "page"]);
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
@@ -56,6 +62,18 @@ function instantOf(value: string): number | undefined {
  * unknown name, a malformed value, or since not before until.
  */
 export function pageFilterOf(search: string): AdminActionFilter | undefined {
+  return filterOf(search, ADMIN_ACTION_KINDS);
+}
+
+/** pageFilterOf over every kind the log holds. */
+export function secondPageFilterOf(search: string): AdminActionSecondFilter | undefined {
+  return filterOf(search, ADMIN_ACTION_KINDS_SECOND);
+}
+
+function filterOf<K extends string>(
+  search: string,
+  kinds: readonly K[],
+): AdminActionFilter<K> | undefined {
   const params = new URLSearchParams(search);
   const seen = new Map<string, string>();
   for (const [name, value] of params) {
@@ -63,7 +81,7 @@ export function pageFilterOf(search: string): AdminActionFilter | undefined {
     seen.set(name, value);
   }
   const action = seen.get("action");
-  if (action !== undefined && !(ADMIN_ACTION_KINDS as readonly string[]).includes(action)) {
+  if (action !== undefined && !(kinds as readonly string[]).includes(action)) {
     return undefined;
   }
   const from = seen.get("since");
@@ -77,7 +95,7 @@ export function pageFilterOf(search: string): AdminActionFilter | undefined {
   const page = Number(pageText);
   if (page > ADMIN_ACTIONS_MAX_PAGE) return undefined;
   return {
-    action: (action ?? null) as AdminActionFilter["action"],
+    action: (action ?? null) as K | null,
     from: from ?? null,
     to: to ?? null,
     offset: (page - 1) * ADMIN_ACTIONS_PAGE_SIZE,
@@ -127,9 +145,17 @@ export function createAdminActionLogRouteFor(main: { withActor: WithActor }): Ro
   return createAdminActionLogRoute(createAdminActionLog(main.withActor));
 }
 
-export function createAdminActionLogPageRoute(log: AdminActionLog): Route {
+function pageRoute<F extends { readonly offset: number }>(
+  contract: typeof adminActionsPageGet | typeof adminActionsSecondPageGet,
+  parse: (search: string) => F | undefined,
+  read: (
+    token: string,
+    filter: F,
+  ) => ReturnType<AdminActionLog["readPage"]> | ReturnType<AdminActionLog["readSecondPage"]>,
+): Route {
+  const pageBody = contract.responses[0]!.body!;
   return {
-    contract: adminActionsPageGet,
+    contract,
     async handle(request, response) {
       const site = request.headersDistinct["sec-fetch-site"];
       if (site !== undefined && (site.length !== 1 || site[0] !== "same-origin")) {
@@ -139,10 +165,10 @@ export function createAdminActionLogPageRoute(log: AdminActionLog): Route {
       if (token === undefined) return sendProblem(response, 401, "unauthorized");
       const target = request.url ?? "";
       const queryAt = target.indexOf("?");
-      const filter = pageFilterOf(queryAt >= 0 ? target.slice(queryAt + 1) : "");
+      const filter = parse(queryAt >= 0 ? target.slice(queryAt + 1) : "");
       if (filter === undefined) return sendProblem(response, 422, "invalid_input");
       try {
-        const result = await log.readPage(token, filter);
+        const result = await read(token, filter);
         if (result.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
         if (result.status === "forbidden") return sendProblem(response, 403, "forbidden");
         if (result.status === "ok") {
@@ -156,23 +182,40 @@ export function createAdminActionLogPageRoute(log: AdminActionLog): Route {
             pageSize: ADMIN_ACTIONS_PAGE_SIZE,
             total: result.total ?? 0,
           };
-          if (Value.Check(PAGE_BODY, answer)) return sendJson(response, 200, answer);
+          if (Value.Check(pageBody, answer)) return sendJson(response, 200, answer);
           reportServerError(
             "route",
             new Error("answer outside the contract"),
             requestIdOf(response),
-            adminActionsPageGet.id,
+            contract.id,
           );
         }
       } catch (error) {
-        reportServerError("route", error, requestIdOf(response), adminActionsPageGet.id);
+        reportServerError("route", error, requestIdOf(response), contract.id);
       }
       return sendProblem(response, 503, "unavailable");
     },
   };
 }
 
+export function createAdminActionLogPageRoute(log: AdminActionLog): Route {
+  return pageRoute(adminActionsPageGet, pageFilterOf, (token, filter) =>
+    log.readPage(token, filter),
+  );
+}
+
+export function createAdminActionLogSecondPageRoute(log: AdminActionLog): Route {
+  return pageRoute(adminActionsSecondPageGet, secondPageFilterOf, (token, filter) =>
+    log.readSecondPage(token, filter),
+  );
+}
+
 /** The page route over main's application withActor; server/server.ts mounts it. */
 export function createAdminActionLogPageRouteFor(main: { withActor: WithActor }): Route {
   return createAdminActionLogPageRoute(createAdminActionLog(main.withActor));
+}
+
+/** The second page route over main's application withActor; server/server.ts mounts it. */
+export function createAdminActionLogSecondPageRouteFor(main: { withActor: WithActor }): Route {
+  return createAdminActionLogSecondPageRoute(createAdminActionLog(main.withActor));
 }

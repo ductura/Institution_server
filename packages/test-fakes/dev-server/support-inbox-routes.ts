@@ -8,7 +8,7 @@
 // student or an account without a role gets 403. No answer names who sent a
 // report. All values are invented.
 import { teachesCourse, type Account, type FakeProblemReport, type State } from "./state.ts";
-import type { Handlers } from "./server.ts";
+import type { Context, Handlers, Reply } from "./server.ts";
 
 type RoutedTo = "network_engineer" | "course_teacher" | "institution_admin";
 
@@ -39,6 +39,40 @@ function routedTo(state: State, account: Account, report: FakeProblemReport): Ro
   const course = state.courses.find((c) => c.id === report.courseId);
   return course !== undefined && teachesCourse(course, account) ? "course_teacher" : null;
 }
+
+// Shared by both versions of the route; the second takes every query the first does.
+const adminActionsPage = ({
+  state,
+  account,
+  header,
+  query,
+}: Pick<
+  Context<"institution.admin-actions-second.page.get">,
+  "state" | "account" | "header" | "query"
+>): Reply<"institution.admin-actions.page.get"> => {
+  const site = header("sec-fetch-site");
+  if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
+  if (account === null) return { error: "unauthorized" };
+  if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
+  const { action, since: from, until: to } = query;
+  if (from !== undefined && to !== undefined && Date.parse(from) >= Date.parse(to)) {
+    return { error: "invalid_input" };
+  }
+  const page = Number(query.page ?? "1");
+  const matching = [...state.adminActions]
+    .reverse()
+    .filter(
+      (entry) =>
+        (action === undefined || entry.action === action) &&
+        (from === undefined || Date.parse(entry.at) >= Date.parse(from)) &&
+        (to === undefined || Date.parse(entry.at) < Date.parse(to)),
+    );
+  const entries = matching
+    .slice((page - 1) * 50, page * 50)
+    .map((entry) => ({ ...entry, actorName: entry.actorName ?? null }));
+  if (page > 1 && entries.length === 0) return { error: "not_found" };
+  return { status: 200, body: { entries, page, pageSize: 50, total: matching.length } };
+};
 
 export const SUPPORT_INBOX_HANDLERS: Handlers = {
   "support.problem-reports.get": ({ state, account, header, query }) => {
@@ -114,30 +148,10 @@ export const SUPPORT_INBOX_HANDLERS: Handlers = {
   // NF-A-DNEVNIK-IMENA-SRV: the same log by pages of 50, filtered by kind of
   // action and period (the shape of the query is checked by the fake's
   // validator), each entry with who acted; a page after the last is 404.
-  "institution.admin-actions.page.get": ({ state, account, header, query }) => {
-    const site = header("sec-fetch-site");
-    if (site !== undefined && site !== "same-origin") return { error: "forbidden" };
-    if (account === null) return { error: "unauthorized" };
-    if (!account.roles.includes("institution_admin")) return { error: "forbidden" };
-    const { action, since: from, until: to } = query;
-    if (from !== undefined && to !== undefined && Date.parse(from) >= Date.parse(to)) {
-      return { error: "invalid_input" };
-    }
-    const page = Number(query.page ?? "1");
-    const matching = [...state.adminActions]
-      .reverse()
-      .filter(
-        (entry) =>
-          (action === undefined || entry.action === action) &&
-          (from === undefined || Date.parse(entry.at) >= Date.parse(from)) &&
-          (to === undefined || Date.parse(entry.at) < Date.parse(to)),
-      );
-    const entries = matching
-      .slice((page - 1) * 50, page * 50)
-      .map((entry) => ({ ...entry, actorName: entry.actorName ?? null }));
-    if (page > 1 && entries.length === 0) return { error: "not_found" };
-    return { status: 200, body: { entries, page, pageSize: 50, total: matching.length } };
-  },
+  "institution.admin-actions.page.get": adminActionsPage,
+  // ARH-S9d: the second version, whose filter takes every kind; the fake makes
+  // no row of the kinds only it names.
+  "institution.admin-actions-second.page.get": adminActionsPage,
   // NF-A-TRAG-PRISTUPA-SRV: the administrator's trail of the openings of
   // works. The fake keeps no access log, so every valid query is an empty
   // page (the shape of the query is checked by the fake's validator).

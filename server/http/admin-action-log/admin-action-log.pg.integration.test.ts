@@ -13,7 +13,11 @@ import { createTestDatabase, exclusive, settled } from "../../../test-support/da
 import type { WithActor } from "../../database/index.ts";
 
 import { createDatabases, createLayers, startServer } from "../index.ts";
-import { createAdminActionLogPageRouteFor, createAdminActionLogRouteFor } from "./index.ts";
+import {
+  createAdminActionLogPageRouteFor,
+  createAdminActionLogRouteFor,
+  createAdminActionLogSecondPageRouteFor,
+} from "./index.ts";
 
 const institution = readFileSync(
   new URL("../../../db/main/tests/fixtures/institution.inc", import.meta.url),
@@ -71,6 +75,11 @@ it("pages and filters the log and names who acted, never whom", async () => {
       "SELECT institution.publish_faculty_rule_version('essay', 0, 'prohibited', '{}', 'basic', false)",
     );
 
+    // ARH-S9d: a kind only the second version of the page publishes.
+    await asIva(
+      "SELECT app.set_role_expiry((SELECT id FROM person WHERE name = 'vesna'), 'teacher', now() + interval '30 days', 'Ugovor na određeno')",
+    );
+
     const server = await startServer({
       host: "127.0.0.1",
       port: 0,
@@ -79,6 +88,7 @@ it("pages and filters the log and names who acted, never whom", async () => {
       routes: [
         createAdminActionLogRouteFor({ withActor }),
         createAdminActionLogPageRouteFor({ withActor }),
+        createAdminActionLogSecondPageRouteFor({ withActor }),
       ],
     });
     try {
@@ -120,6 +130,24 @@ it("pages and filters the log and names who acted, never whom", async () => {
       const past = await get(IVA, `${PATH}?until=2000-01-01T00:00:00.000Z`);
       expect(past.body.total).toBe(0);
       expect((await get(IVA, `${PATH}?page=2`)).status).toBe(404);
+
+      // The second version: the same log and the kind the first leaves out.
+      const SECOND = "/api/v1/institution/admin-actions-v2/page";
+      const all = await get(IVA, SECOND);
+      expect([all.status, all.body.total]).toEqual([200, 6]);
+      expect((await get(IVA, `${PATH}?action=role_expiry_set`)).status).toBe(422);
+      const expiry = await get(IVA, `${SECOND}?action=role_expiry_set`);
+      expect(expiry.body.entries).toMatchObject([
+        {
+          actorRole: "institution_admin",
+          action: "role_expiry_set",
+          subjectRole: "teacher",
+          actorName: "Iva Izmišljena",
+        },
+      ]);
+      expect(JSON.stringify(all.body)).not.toMatch(/Boris|Mrežić|Marko|Nastavnić|određeno/u);
+      expect((await get(LEA, SECOND)).body.total).toBe(2);
+      expect((await get(VESNA, SECOND)).status).toBe(403);
 
       // The first route carries the same names.
       const list = await fetch(`http://127.0.0.1:${server.port}/api/v1/institution/admin-actions`, {

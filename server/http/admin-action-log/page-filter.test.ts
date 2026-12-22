@@ -3,12 +3,13 @@ import { describe, expect, it } from "vitest";
 
 import {
   ADMIN_ACTION_KINDS,
+  ADMIN_ACTION_KINDS_SECOND,
   AdminActionEntry,
   AdminActionPageEntry,
   adminActionsPageGet,
 } from "../../contracts/index.ts";
 
-import { pageFilterOf } from "./index.ts";
+import { pageFilterOf, secondPageFilterOf } from "./index.ts";
 
 // NF-A-DNEVNIK-IMENA-SRV: the query of institution.admin-actions.page.get and
 // the shape of an entry with who acted. Every name is invented.
@@ -36,6 +37,15 @@ describe("pageFilterOf", () => {
       expect(pageFilterOf(`action=${kind}`)?.action).toBe(kind);
     expect(pageFilterOf("action=roster_import_confirmed")).toBeUndefined();
     expect(pageFilterOf("action=")).toBeUndefined();
+  });
+
+  it("the second version takes every kind of the log, the first refuses the new ones", () => {
+    for (const kind of ADMIN_ACTION_KINDS_SECOND) {
+      expect(secondPageFilterOf(`action=${kind}`)?.action).toBe(kind);
+      const published = (ADMIN_ACTION_KINDS as readonly string[]).includes(kind);
+      expect(pageFilterOf(`action=${kind}`)?.action).toBe(published ? kind : undefined);
+    }
+    expect(secondPageFilterOf("action=student_named")).toBeUndefined();
   });
 
   it("takes since or until alone", () => {

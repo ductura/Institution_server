@@ -764,6 +764,21 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "institution.admin-actions-second.page.get:query": (() => {
+  const local0 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  const local1 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  const local2 = /^[1-9]\d{0,4}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['action'] !== undefined ? ((((value['action'] === 'role_confirmed')) || ((value['action'] === 'role_revoked')) || ((value['action'] === 'rule_published')) || ((value['action'] === 'threshold_changed')) || ((value['action'] === 'hold_placed')) || ((value['action'] === 'hold_released')) || ((value['action'] === 'export_requested')) || ((value['action'] === 'export_approved')) || ((value['action'] === 'roster_import_confirmed')) || ((value['action'] === 'tool_repair_completed')) || ((value['action'] === 'mentorship_transferred')) || ((value['action'] === 'teacher_import_confirmed')) || ((value['action'] === 'institution_announcement_sent')) || ((value['action'] === 'person_offboarded')) || ((value['action'] === 'role_expiry_set')) || ((value['action'] === 'role_expiry_cleared')) || ((value['action'] === 'thesis_stage_changed')) || ((value['action'] === 'thesis_form_changed')) || ((value['action'] === 'problem_report_status_changed')) || ((value['action'] === 'institution_setting_changed')) || ((value['action'] === 'course_group_created')) || ((value['action'] === 'course_group_teacher_assigned')) || ((value['action'] === 'mentor_substitution_ended')) || ((value['action'] === 'course_setting_changed')))) : true) &&
+      (value['since'] !== undefined ? ((typeof value['since'] === 'string') && local0.test(value['since'])) : true) &&
+      (value['until'] !== undefined ? ((typeof value['until'] === 'string') && local1.test(value['until'])) : true) &&
+      (value['page'] !== undefined ? ((typeof value['page'] === 'string') && local2.test(value['page'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['action', 'since', 'until', 'page'].includes(key))
+    )
+  }
+  })(),
   "institution.admin-actions.get:query": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -1783,6 +1798,12 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }),
   "institution.onboarding.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
+  "institution.operator-actions-second.get:query": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       Object.getOwnPropertyNames(value).length <= 0
@@ -3520,6 +3541,16 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['requestRef'].length >= 1 &&
       local3.test(value['requestRef']) &&
       Object.getOwnPropertyNames(value).length === 8
+    )
+  }
+  })(),
+  "ops.operator-actions-second.get:query": (() => {
+  const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['institutionId'] !== undefined ? ((typeof value['institutionId'] === 'string') && local0.test(value['institutionId'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['institutionId'].includes(key))
     )
   }
   })(),

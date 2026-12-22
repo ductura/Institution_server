@@ -3263,6 +3263,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "administrator",
     },
   },
+  "institution.admin-actions-second.page.get": {
+    request: {
+      path: "/api/v1/institution/admin-actions-v2/page?action=role_expiry_set&page=1",
+      as: "administrator",
+    },
+  },
   "institution.work-access.get": {
     request: {
       path: "/api/v1/institution/work-access?since=2026-12-01T00:00:00.000Z&until=2026-12-08T00:00:00.000Z&page=1",
@@ -3493,8 +3499,17 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "administrator",
     },
   },
+  "ops.operator-actions-second.get": {
+    request: {
+      path: "/api/v1/ops/operator-actions-v2?institutionId=00000000-0000-4000-8000-5e5500000001",
+      as: "administrator",
+    },
+  },
   "institution.operator-actions.get": {
     request: { path: "/api/v1/institution/operator-actions", as: "administrator" },
+  },
+  "institution.operator-actions-second.get": {
+    request: { path: "/api/v1/institution/operator-actions-v2", as: "administrator" },
   },
   "ops.incidents.post": {
     request: {

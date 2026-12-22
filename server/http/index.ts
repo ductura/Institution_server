@@ -222,7 +222,9 @@ export {
   createAdminActionLogRoute,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRoute,
+  createAdminActionLogSecondPageRoute,
   createAdminActionLogPageRouteFor,
+  createAdminActionLogSecondPageRouteFor,
 } from "./admin-action-log/index.ts";
 export { createRetentionRouteFor } from "./retention/index.ts";
 export { createFacultyRuleRoutesFor } from "./faculty-rules/index.ts";

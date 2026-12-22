@@ -905,7 +905,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     call: "...createOperatorActionRoutesFor(databases.main)",
-    ids: ["ops.operator-actions.get", "institution.operator-actions.get"],
+    ids: [
+      "ops.operator-actions.get",
+      "institution.operator-actions.get",
+      "ops.operator-actions-second.get",
+      "institution.operator-actions-second.get",
+    ],
     routes: () => createOperatorActionRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
@@ -2032,6 +2037,8 @@ describe("routes the entry point mounts itself", () => {
       "profile.sessions-close-others.post",
       "ops.operator-actions.get",
       "institution.operator-actions.get",
+      "ops.operator-actions-second.get",
+      "institution.operator-actions-second.get",
       "platform.app-state.get",
       "ops.app-state.get",
       "ops.app-state.put",

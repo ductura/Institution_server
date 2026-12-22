@@ -1,11 +1,25 @@
 import { Value } from "@sinclair/typebox/value";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
-import { adminActionsGet, adminActionsPageGet } from "../../contracts/index.ts";
-import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import {
+  ADMIN_ACTION_KINDS,
+  ADMIN_ACTION_KINDS_SECOND,
+  adminActionsGet,
+  adminActionsPageGet,
+  adminActionsSecondPageGet,
+} from "../../contracts/index.ts";
+import {
+  ADMIN_ACTION_LOG_KINDS_SECOND,
+  type ActorTransaction,
+  type WithActor,
+} from "../../database/index.ts";
 
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
-import { createAdminActionLogPageRouteFor, createAdminActionLogRouteFor } from "./index.ts";
+import {
+  createAdminActionLogPageRouteFor,
+  createAdminActionLogRouteFor,
+  createAdminActionLogSecondPageRouteFor,
+} from "./index.ts";
 
 // NF-A-DNEVNIK-IMENA-SRV: GET /api/v1/institution/admin-actions/page and the
 // actorName of GET /api/v1/institution/admin-actions over the real HTTP
@@ -14,6 +28,7 @@ import { createAdminActionLogPageRouteFor, createAdminActionLogRouteFor } from "
 // Every name is invented.
 const PAGE_PATH = "/api/v1/institution/admin-actions/page";
 const LIST_PATH = "/api/v1/institution/admin-actions";
+const SECOND_PATH = "/api/v1/institution/admin-actions-v2/page";
 const TOKEN = "A".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
 const query = vi.fn();
@@ -30,6 +45,7 @@ beforeAll(async () => {
     routes: [
       createAdminActionLogRouteFor({ withActor }),
       createAdminActionLogPageRouteFor({ withActor }),
+      createAdminActionLogSecondPageRouteFor({ withActor }),
     ],
   });
 });
@@ -209,4 +225,71 @@ it("the first route keeps its shape and now says who acted", async () => {
   expect(query.mock.calls[0]![2]).toEqual([501]);
   // Its query stays closed: the filter belongs to the page route.
   expect((await get(`${LIST_PATH}?action=role_confirmed`)).status).toBe(422);
+});
+
+// ARH-S9d: the second version publishes every kind the log holds; the first
+// one keeps the kinds of its closed contract.
+const NEW_KINDS = ADMIN_ACTION_KINDS_SECOND.filter(
+  (kind) => !(ADMIN_ACTION_KINDS as readonly string[]).includes(kind),
+);
+const ABOUT_A_ROLE: readonly string[] = [
+  "role_expiry_set",
+  "role_expiry_cleared",
+  "mentorship_transferred",
+  "teacher_import_confirmed",
+];
+const newRow = (action: string, total = 1) => ({
+  ...row("2026-11-23T08:00:00.000Z", "institution_admin", action, "Iva Izmišljena", total),
+  subjectRole: ABOUT_A_ROLE.includes(action) ? "teacher" : null,
+});
+
+it("the second contract and the adapter know the same kinds", () => {
+  expect([...ADMIN_ACTION_LOG_KINDS_SECOND]).toEqual([...ADMIN_ACTION_KINDS_SECOND]);
+  expect(NEW_KINDS).toHaveLength(16);
+});
+
+it("the second page answers every new kind and asks for exactly the kinds it publishes", async () => {
+  query.mockResolvedValue({ rows: NEW_KINDS.map((kind) => newRow(kind, NEW_KINDS.length)) });
+  const response = await get(SECOND_PATH);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  const body = (await response.json()) as { entries: { action: string }[] };
+  expect(Value.Check(adminActionsSecondPageGet.responses[0]!.body!, body)).toBe(true);
+  expect(body.entries.map((entry) => entry.action)).toEqual(NEW_KINDS);
+  const [token, , params] = query.mock.calls[0]!;
+  expect(token).toBe(TOKEN);
+  expect(params).toEqual([null, null, null, 50, 0, [...ADMIN_ACTION_KINDS_SECOND]]);
+});
+
+it.each(NEW_KINDS)("%s is a filter of the second page only", async (kind) => {
+  query.mockResolvedValue({ rows: [newRow(kind)] });
+  expect((await get(`${PAGE_PATH}?action=${kind}`)).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+  expect((await get(`${SECOND_PATH}?action=${kind}`)).status).toBe(200);
+  expect(query.mock.calls[0]![2][0]).toBe(kind);
+});
+
+it("the second page is 422 for an unknown kind, before the database", async () => {
+  expect((await get(`${SECOND_PATH}?action=student_named`)).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["a role on an action about none", { ...newRow("person_offboarded"), subjectRole: "teacher" }],
+  ["no role on an action about one", { ...newRow("role_expiry_set"), subjectRole: null }],
+  ["a kind the contract does not know", newRow("student_named")],
+])("the second page answers 503 for %s", async (_name, answer) => {
+  query.mockResolvedValue({ rows: [answer] });
+  expect((await get(SECOND_PATH)).status).toBe(503);
+});
+
+it("the second page is 401 and 403 as the first, and 404 after the last page", async () => {
+  expect((await get(SECOND_PATH, {})).status).toBe(401);
+  query.mockRejectedValueOnce(dbError("ZD401"));
+  expect((await get(SECOND_PATH)).status).toBe(401);
+  query.mockRejectedValueOnce(dbError("ZD403"));
+  expect((await get(SECOND_PATH)).status).toBe(403);
+  query.mockResolvedValue({ rows: [] });
+  expect((await get(SECOND_PATH)).status).toBe(200);
+  expect((await get(`${SECOND_PATH}?page=2`)).status).toBe(404);
 });

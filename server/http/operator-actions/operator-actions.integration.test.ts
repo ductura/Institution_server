@@ -1,8 +1,13 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
-import { OPERATOR_ACTION_OUTCOMES, OPERATOR_ACTIONS } from "../../contracts/index.ts";
+import {
+  OPERATOR_ACTION_OUTCOMES,
+  OPERATOR_ACTIONS,
+  OPERATOR_ACTIONS_SECOND,
+} from "../../contracts/index.ts";
 import {
   OPERATOR_ACTION_KINDS,
+  OPERATOR_ACTION_KINDS_SECOND,
   OPERATOR_ACTION_RESULTS,
   type ActorTransaction,
   type WithActor,
@@ -113,6 +118,7 @@ function get(path: string, headers: Record<string, string> = { cookie: COOKIE },
 
 it("the contract, the adapter and the database know the same actions and outcomes", () => {
   expect([...OPERATOR_ACTION_KINDS]).toEqual([...OPERATOR_ACTIONS]);
+  expect([...OPERATOR_ACTION_KINDS_SECOND]).toEqual([...OPERATOR_ACTIONS_SECOND]);
   expect([...OPERATOR_ACTION_RESULTS]).toEqual([...OPERATOR_ACTION_OUTCOMES]);
 });
 
@@ -260,4 +266,44 @@ it.each([
   database({ log: answer, institution: answer });
   expect((await get(OPS)).status).toBe(503);
   expect((await get(INSTITUTION)).status).toBe(503);
+});
+
+// ARH-S9d: the second version of both routes publishes every kind the log
+// holds; the first keeps the kinds of its closed contract.
+const NEW_KINDS = OPERATOR_ACTIONS_SECOND.filter(
+  (kind) => !(OPERATOR_ACTIONS as readonly string[]).includes(kind),
+);
+
+it.each(NEW_KINDS)("%s is published by the second version only", async (action) => {
+  database({ log: [row({ action })], institution: [row({ action })] });
+  for (const path of [OPS, INSTITUTION]) {
+    expect((await get(path)).status).toBe(503);
+    const response = await get(`${path}-v2`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect((await bodyOf(response)).entries).toMatchObject([{ action }]);
+  }
+});
+
+it("the second version asks the database for exactly the kinds it publishes", async () => {
+  database();
+  await get(`${OPS}-v2?institutionId=${FAK_A}`);
+  await get(`${INSTITUTION}-v2`);
+  expect(NEW_KINDS).toHaveLength(3);
+  expect(statements.map((s) => s.values)).toEqual([
+    [FAK_A, 1001, [...OPERATOR_ACTIONS_SECOND]],
+    [1001, [...OPERATOR_ACTIONS_SECOND]],
+  ]);
+});
+
+it("the second version refuses as the first does", async () => {
+  database({ log: coded("ZD403"), institution: coded("ZD403") });
+  for (const path of [`${OPS}-v2`, `${INSTITUTION}-v2`]) {
+    expect((await get(path, {})).status).toBe(401);
+    expect((await get(path)).status).toBe(403);
+    expect((await get(`${path}?od=1`)).status).toBe(422);
+  }
+  statements.length = 0;
+  expect((await get(`${OPS}-v2`, undefined, closed)).status).toBe(403);
+  expect(statements).toEqual([]);
 });
