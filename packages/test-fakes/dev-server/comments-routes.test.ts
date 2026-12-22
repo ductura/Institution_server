@@ -55,3 +55,68 @@ describe("dev fake server: publishing the drafts the teacher saw", () => {
     expect((await publish(state, headers, [seen])).status).toBe(409);
   });
 });
+
+describe("dev fake server: marking the revision the teacher saw", () => {
+  const JSON_TYPE = { "content-type": "application/json" };
+
+  async function teacherAtRevision(revision: number) {
+    const state = createState();
+    const headers = await signIn(state, "nastavnik");
+    state.works.find((w) => w.documentId === IDS.document)!.revision = revision;
+    const review = async (raw?: string, type: Record<string, string> = JSON_TYPE) => {
+      const sent = raw === undefined ? { method: "POST" } : { method: "POST", raw };
+      const answer = await send(state, `/api/v1/works/${IDS.document}/review`, {
+        ...sent,
+        headers: { ...headers, ...ORIGIN, ...(raw === undefined ? {} : type) },
+      });
+      return [answer.status, answer.json] as const;
+    };
+    const marked = async () => {
+      const path = `/api/v1/works/${IDS.document}/changes-since-review`;
+      const answer = await send(state, path, { headers });
+      expect(answer.status).toBe(200);
+      return (answer.json as { reviewedRevision: number | null }).reviewedRevision;
+    };
+    return { review, marked };
+  }
+
+  it("marks the current revision without a body and for an empty JSON object", async () => {
+    for (const raw of [undefined, "{}"]) {
+      const { review, marked } = await teacherAtRevision(3);
+      expect((await review(raw))[0]).toBe(200);
+      expect(await marked()).toBe(3);
+    }
+  });
+
+  it("marks the seen revision and never moves the mark back", async () => {
+    const { review, marked } = await teacherAtRevision(3);
+    const [status, standing] = await review('{"reviewedRevision":2}');
+    expect([status, standing]).toEqual([200, expect.objectContaining({ reviewedRevision: 2 })]);
+    // An older seen revision answers the mark that stands, its instant included.
+    expect(await review('{"reviewedRevision":1}')).toEqual([200, standing]);
+    expect(await marked()).toBe(2);
+    expect((await review('{"reviewedRevision":3}'))[0]).toBe(200);
+    expect(await marked()).toBe(3);
+  });
+
+  it("answers 409 and marks nothing for what the real route refuses", async () => {
+    const { review, marked } = await teacherAtRevision(3);
+    for (const raw of [
+      '{"reviewedRevision":4}',
+      '{"reviewedRevision":0}',
+      '{"reviewedRevision":1.5}',
+      '{"reviewedRevision":"2"}',
+      '{"reviewedRevision":null}',
+      '{"reviewedRevision":2,"other":1}',
+      "[]",
+      "null",
+      "{",
+    ]) {
+      expect((await review(raw))[0], raw).toBe(409);
+    }
+    for (const type of [{}, { "content-type": "text/plain" }]) {
+      expect((await review("{}", type))[0]).toBe(409);
+    }
+    expect(await marked()).toBeNull();
+  });
+});

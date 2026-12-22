@@ -564,6 +564,16 @@ it("answers 409 for a body that names no usable seen revision, before the mark i
       })
     ).status,
   ).toBe(409);
+  // {} marks the current revision only as JSON; under another type or none it is refused too.
+  // Bytes and not a string: fetch adds a type of its own to a string.
+  for (const type of [{ "content-type": "text/plain" }, {}]) {
+    const response = await fetch(`${base()}/works/izmisljeni-rad/review`, {
+      method: "POST",
+      headers: { origin: ORIGIN, ...cookie, ...type },
+      body: new TextEncoder().encode("{}"),
+    });
+    expect(response.status).toBe(409);
+  }
   expect(query.mock.calls.length).toBe(before);
 });
 

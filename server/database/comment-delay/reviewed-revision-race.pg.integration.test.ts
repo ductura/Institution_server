@@ -185,4 +185,28 @@ describe("two marks of seen revisions at once, two real connections", () => {
     expect(await waiting).toBe(2);
     expect(await stored()).toEqual([{ revision: 2 }]);
   });
+
+  it("refuses a revision that is not yet committed and marks it once it is", async () => {
+    const writer = await admin.connect();
+    try {
+      await writer.query("BEGIN");
+      await writer.query(
+        `INSERT INTO evidence.document_revision
+           (document_id, institution_id, revision, base_revision, principal_id, content_hash)
+         SELECT document_id, institution_id, 4, 3, principal_id, content_hash
+           FROM evidence.document_revision WHERE document_id = $1 AND revision = 3`,
+        [work],
+      );
+      await writer.query("UPDATE evidence.document SET current_revision = 4 WHERE id = $1", [work]);
+      await expect(mark(4)).rejects.toMatchObject({ code: "ZD409" });
+      expect(await mark(3)).toBe(3);
+      await writer.query("COMMIT");
+      expect(await mark(4)).toBe(4);
+      expect(await stored()).toEqual([{ revision: 4 }]);
+    } finally {
+      // Without effect after the commit; a failed step leaves nothing open.
+      await writer.query("ROLLBACK");
+      writer.release();
+    }
+  });
 });

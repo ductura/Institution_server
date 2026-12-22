@@ -435,7 +435,7 @@ export const workReviewPost = defineRoute({
   summary:
     "Records the current revision of the work as the one the caller has just reviewed (N-05); a later review moves it on. The revision comes from the record, never from the body (there is none). The mark is the teacher's own and the student never reads it. A work with no revision yet is 409. Only a teacher of the work may; every other caller gets 404.",
   description:
-    'Optional JSON body (Content-Type: application/json) of the form {"reviewedRevision": n}: the revision the teacher has seen, which is then marked instead of the current one. It must hold 1 <= n <= current revision; any other value, an unknown field or a body that is not such JSON is 409 conflict and marks nothing. The mark never goes back: when n is older than the mark, the answer is the mark that stands, with its instant. Without a body, or with {}, the current revision is marked, as the summary says.',
+    'Optional JSON body (Content-Type: application/json) of the form {"reviewedRevision": n}, an object with that one field: the integer revision the teacher has seen, which is then marked instead of the current one. It must hold 1 <= n <= current revision. An invalid body is 409 conflict and marks nothing: any other value (null and a string included), an unknown field, a body that is not a JSON object, or any non-empty body, {} included, sent without Content-Type: application/json. The mark never goes back: when n is older than the mark, the answer is the mark that stands, with its instant. Without a body, or with {}, the current revision is marked, as the summary says.',
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {

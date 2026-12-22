@@ -123,6 +123,26 @@ export const bankFor = (state: State, account: Account, prefer: string | null | 
   visibleBankOf(state, account).filter(
     (entry) => entry.mine || prefer === "include-shared-entries",
   );
+/**
+ * The seen revision of a review: undefined without one (no body, or {}), null for
+ * a body the real route refuses. The contract declares no body, so the raw one is read.
+ */
+function seenRevisionOf(raw: Uint8Array, contentType: string | undefined) {
+  if (raw.length === 0) return undefined;
+  if (contentType?.split(";")[0]?.trim().toLowerCase() !== "application/json") return null;
+  let body: unknown;
+  try {
+    body = JSON.parse(Buffer.from(raw).toString("utf8"));
+  } catch {
+    return null;
+  }
+  if (typeof body !== "object" || body === null || Array.isArray(body)) return null;
+  const { reviewedRevision: seen, ...unknown } = body as { reviewedRevision?: unknown };
+  if (Object.keys(unknown).length > 0) return null;
+  if (!("reviewedRevision" in body)) return undefined;
+  return typeof seen === "number" && Number.isSafeInteger(seen) && seen >= 1 ? seen : null;
+}
+
 const reviewsOf = (state: State) => {
   let all = REVIEWS.get(state);
   if (all === undefined) REVIEWS.set(state, (all = new Map()));
@@ -328,15 +348,25 @@ export const COMMENTS_HANDLERS: Handlers = {
     bank.splice(at, 1);
     return { status: 204 };
   },
-  "work.review.post": ({ state, account, params, now }) => {
+  "work.review.post": ({ state, account, params, rawBody, header, now }) => {
     if (account === null) return { error: "unauthorized" };
     const work = state.works.find((w) => w.documentId === params.documentId);
     if (work === undefined || readerOf(state, work, account) !== "teacher") {
       return { error: "not_found" };
     }
-    if (work.revision < 1) return { error: "conflict" };
-    const mark = { revision: work.revision, at: now.toISOString() };
-    reviewsOf(state).set(`${account.id}:${work.documentId}`, mark);
+    const seen = seenRevisionOf(rawBody, header("content-type"));
+    if (seen === null || work.revision < 1 || (seen ?? 1) > work.revision) {
+      return { error: "conflict" };
+    }
+    const key = `${account.id}:${work.documentId}`;
+    const standing = reviewsOf(state).get(key);
+    const revision = seen ?? work.revision;
+    // The mark never goes back: an older seen revision answers the mark that stands.
+    const mark =
+      standing !== undefined && standing.revision > revision
+        ? standing
+        : { revision, at: now.toISOString() };
+    reviewsOf(state).set(key, mark);
     return { status: 200, body: { reviewedRevision: mark.revision, reviewedAt: mark.at } };
   },
   "work.submitted-round.get": ({ state, account, params }) => {
