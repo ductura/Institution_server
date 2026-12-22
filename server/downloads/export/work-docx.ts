@@ -109,7 +109,11 @@ function renderFrozen(
   labels: ExportLabels,
   images?: ExportImages,
 ): Extract<WorkDocx, { status: "rendered" }> {
-  const model = buildExportModel(snapshot.document as RichDocument, labels);
+  const model = buildExportModel(
+    snapshot.document as RichDocument,
+    labels,
+    snapshot.pageSetup.layout,
+  );
   return {
     status: "rendered",
     bytes: renderDocx(model, snapshot.cover, snapshot.pageSetup, images),
