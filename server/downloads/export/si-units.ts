@@ -11,8 +11,8 @@
 const THIN = "\\,";
 const MACRO = /\\(SI|num|unit)(?![A-Za-z])/y;
 const NUMBER = /^([+-]?)(\d+)(?:[.,](\d+))?(?:[eE]([+-]?\d+))?$/;
-// A unit factor: letters (incl. µ Ω °), optionally ^n or ^{n} with n an integer.
-const FACTOR = /^([A-Za-zµμΩ°%]+)(?:\^(?:(-?\d+)|\{(-?\d+)\}))?$/;
+// A unit factor: letters (incl. micro \u00b5 or \u03bc, ohm \u03a9, degree \u00b0), optionally ^n or ^{n} with n an integer.
+const FACTOR = /^([A-Za-z\u00b5\u03bc\u03a9\u00b0%]+)(?:\^(?:(-?\d+)|\{(-?\d+)\}))?$/;
 
 /** The content of the brace group that opens at `at`, and the position after it. */
 function brace(src: string, at: number): { body: string; end: number } | null {
@@ -38,7 +38,7 @@ export function formatNumber(raw: string): string | null {
 function unitName(name: string): string {
   if (name === "%") return "\\%";
   if (name === "°") return "^{\\circ}";
-  return name.replace(/[µμ]/g, "\\upmu ").replace(/Ω/g, "\\Omega ");
+  return name.replace(/[\u00b5\u03bc]/g, "\\upmu ").replace(/\u03a9/g, "\\Omega ");
 }
 
 /**
