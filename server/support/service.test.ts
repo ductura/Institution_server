@@ -269,3 +269,54 @@ describe("support service: a valid report reaches the port once", () => {
     for (const spy of spies) expect(spy).not.toHaveBeenCalled();
   });
 });
+
+describe("the request key (ARH-S9b)", () => {
+  const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+  const recorded = () => {
+    const calls: unknown[][] = [];
+    const store: ProblemReportStore = {
+      submit: async (...args) => {
+        calls.push(args);
+        return { ok: true, value: REFERENCE };
+      },
+    };
+    return { service: createSupportService({ store }), calls };
+  };
+  const report = parseProblemReport(VALID);
+
+  it("reaches the port lower-cased, outside the report", async () => {
+    const { service, calls } = recorded();
+    const body = encode(canonicalizeJcs({ ...VALID, requestKey: KEY }));
+    await expect(service.submitProblemReport(TOKEN, body)).resolves.toEqual({
+      ok: true,
+      value: REFERENCE,
+    });
+    expect(calls).toEqual([
+      [
+        TOKEN,
+        report,
+        undefined,
+        { route: "support.problem-report.post", value: KEY.toLowerCase() },
+      ],
+    ]);
+  });
+
+  it("without a key the port gets the token and the report alone", async () => {
+    const { service, calls } = recorded();
+    await service.submitProblemReport(TOKEN, encode(CANONICAL));
+    expect(calls).toEqual([[TOKEN, report]]);
+  });
+
+  it.each([["nije-uuid"], [""], [null], [7], [`${KEY}\n`]])(
+    "%j is refused before the port",
+    async (requestKey) => {
+      const { service, calls } = recorded();
+      const body = encode(canonicalizeJcs({ ...VALID, requestKey }));
+      await expect(service.submitProblemReport(TOKEN, body)).resolves.toEqual({
+        ok: false,
+        error: PROBLEM_REPORT_INVALID_BODY,
+      });
+      expect(calls).toEqual([]);
+    },
+  );
+});

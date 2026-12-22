@@ -27,12 +27,15 @@ const formsOf = (schema: Schema): readonly Schema[] =>
     ? [schema]
     : [...(schema.anyOf ?? []), ...(schema.allOf ?? [])].flatMap(formsOf);
 
-const takesKey = (id: string) => {
+/** The forms of the body that take the key. */
+const keyedForms = (id: string): readonly Schema[] => {
   const body = bodyOf(id);
-  return (
-    body !== undefined && formsOf(body).some((form) => "requestKey" in (form.properties ?? {}))
-  );
+  return body === undefined
+    ? []
+    : formsOf(body).filter((form) => "requestKey" in (form.properties ?? {}));
 };
+
+const takesKey = (id: string) => keyedForms(id).length > 0;
 
 const declares409 = (id: string) =>
   (ROUTES.find((route) => route.id === id)?.errors ?? []).some((answer) => answer.status === 409);
@@ -58,11 +61,23 @@ describe("ARH-S9b: every POST route has a decision about the request key", () =>
 
   it("keeps the key optional on the routes that got it later", () => {
     const later = [...REQUEST_KEY_ROUTES].filter(([, answer]) => answer === "422");
-    expect(later).toHaveLength(5);
+    expect(later).toHaveLength(9);
     for (const [id] of later)
       for (const form of formsOf(bodyOf(id)!)) {
         expect(form.properties, id).toHaveProperty("requestKey");
         expect(form.required ?? [], id).not.toContain("requestKey");
       }
+  });
+
+  it("keeps the key optional on the routes of the teacher and the support", () => {
+    for (const id of [
+      "teacher.agreement.post",
+      "teacher.group-guides.post",
+      "lekta.faculty-requests.post",
+    ]) {
+      const forms = keyedForms(id);
+      expect(forms, id).toHaveLength(1);
+      expect(forms[0]!.required ?? [], id).not.toContain("requestKey");
+    }
   });
 });

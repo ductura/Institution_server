@@ -343,3 +343,52 @@ describe("createCourseWeeklyPlanPort invalid answers", () => {
     },
   );
 });
+
+describe("addMaterial with a request key (ARH-S9b)", () => {
+  const KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
+  const keyed = { ...FILE, requestKey: KEY };
+
+  it("sends the key after the course and stores the bytes of the first request", async () => {
+    let stored = 0;
+    const { port, seen } = over({ add: [{ id: MATERIAL, replayed: false }] });
+    expect(await port.addMaterial("t", COURSE, 2, keyed, async () => void stored++)).toEqual(READ);
+    expect(stored).toBe(1);
+    expect(seen[0]?.text).toContain("institution.add_course_week_material_with_key($1::uuid");
+    expect(seen[0]?.values).toEqual([
+      COURSE,
+      KEY,
+      2,
+      "presentation",
+      "Predavanje 1",
+      "predavanje-1.pdf",
+      "application/pdf",
+      38,
+      "a".repeat(64),
+      FILE.file?.storageRef,
+      null,
+    ]);
+  });
+
+  it("a repeated request stores no bytes and answers the plan", async () => {
+    let stored = 0;
+    const { port } = over({ add: [{ id: MATERIAL, replayed: true }] });
+    expect(await port.addMaterial("t", COURSE, 2, keyed, async () => void stored++)).toEqual(READ);
+    expect(stored).toBe(0);
+  });
+
+  it("a row that does not say whether it is a repeat is an error, and stores nothing", async () => {
+    let stored = 0;
+    const { port } = over({ add: [{ id: MATERIAL }] });
+    await expect(
+      port.addMaterial("t", COURSE, 2, keyed, async () => void stored++),
+    ).rejects.toThrow();
+    expect(stored).toBe(0);
+  });
+
+  it("the key with other content is invalid input, as the route declares no 409", async () => {
+    const { port } = over({ fail: { on: "add", error: refusal("ZD409") } });
+    expect(await port.addMaterial("t", COURSE, 2, keyed, async () => {})).toEqual({
+      status: "invalid_input",
+    });
+  });
+});

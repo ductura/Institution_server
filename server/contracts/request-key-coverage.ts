@@ -8,9 +8,10 @@
 export type OtherContent = "409" | "422" | "first";
 
 /**
- * The body takes the key. A route that declared no 409 before the key answers 422 invalid_input,
- * because a status an existing client does not know would break the contract. "first": the route is
- * older than this rule and answers as the first time.
+ * The body takes the key. A route that declared no 409 before
+ * the key answers 422 invalid_input, because a status an existing client does not know would break
+ * the contract. "first" answers as the first time: teacher.merlin-packages.post is older than this
+ * rule, and lekta.faculty-requests.post is anonymous, so its content is not kept next to the key.
  */
 export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["teacher.deadline-extension-some.post", "409"],
@@ -27,6 +28,13 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["messages.conversation-messages.post", "422"],
   ["work.messages.post", "422"],
   ["notifications.institution-announcements.post", "422"],
+  ["teacher.agreement.post", "409"],
+  ["teacher.group-guides.post", "409"],
+  ["teacher.course-week-materials.post", "422"],
+  ["teacher.questionnaires.post", "422"],
+  ["support.problem-report.post", "422"],
+  ["support.problem-reports.post", "422"],
+  ["lekta.faculty-requests.post", "first"],
 ] as const);
 
 /** Not decided yet: the next part of ARH-S9b gives each one the key or a reason. Only shrinks. */
@@ -49,7 +57,6 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "institution.legal-holds.post",
   "institution.student-data-exports.post",
   "institution.thesis-forms.post",
-  "lekta.faculty-requests.post",
   "lti.deep-link.post",
   "lti.scores.post",
   "mentorship.notes.post",
@@ -86,25 +93,19 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "student.work-drawings.post",
   "student.work-sources.import.post",
   "support.network-tool-runs.post",
-  "support.problem-report.post",
   "support.problem-report-escalations.post",
-  "support.problem-reports.post",
-  "teacher.agreement.post",
   "teacher.assessment-publication.post",
   "teacher.comment-bank.post",
   "teacher.comment-bank-use.post",
   "teacher.consultation-record-confirmation.post",
   "teacher.course-openings.post",
-  "teacher.course-week-materials.post",
   "teacher.deadline-extension.post",
   "teacher.defence.post",
   "teacher.defence-questions.post",
   "teacher.feedback-snippets.post",
-  "teacher.group-guides.post",
   "teacher.late-exception.post",
   "teacher.prep.post",
   "teacher.questionnaire-manual-responses.post",
-  "teacher.questionnaires.post",
   "teacher.reading-note.post",
   "teacher.submissions-bulk-link.post",
   "teacher.team-deadline-grant.post",

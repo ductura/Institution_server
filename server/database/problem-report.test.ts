@@ -351,3 +351,37 @@ describe("problem report port: the API version", () => {
     expect(() => createProblemReportStore(withActor, "1.288.0")).not.toThrow();
   });
 });
+
+describe("submit with a request key (ARH-S9b)", () => {
+  const KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
+  const COURSE = "00000000-0000-4000-8000-0000000c0001";
+  const SUPPORT = { route: "support.problem-report.post", value: KEY } as const;
+  const SETTINGS = { route: "support.problem-reports.post", value: KEY } as const;
+
+  it("each route goes to its own function, the key first", async () => {
+    const { port, calls } = store({ rows: [{ reference: REFERENCE }] });
+    const sent = { ok: true, value: REFERENCE };
+    await expect(port.submit(TOKEN, REPORT, undefined, SUPPORT)).resolves.toEqual(sent);
+    await expect(port.submit(TOKEN, REPORT, COURSE, SETTINGS)).resolves.toEqual(sent);
+    await expect(port.submit(TOKEN, REPORT, undefined, SETTINGS)).resolves.toEqual(sent);
+    const settings =
+      "SELECT identity.submit_problem_report_with_key($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8::integer, $9) AS reference";
+    expect(calls.queries).toEqual([
+      {
+        text: "SELECT identity.submit_support_problem_report_with_key($1::uuid, $2, $3, $4, $5, $6, $7::integer, $8) AS reference",
+        values: [KEY, ...IN_ORDER],
+        token: TOKEN,
+      },
+      { text: settings, values: [KEY, COURSE, ...IN_ORDER], token: TOKEN },
+      { text: settings, values: [KEY, null, ...IN_ORDER], token: TOKEN },
+    ]);
+    expect(calls.settings.map((s) => s.before)).toEqual([0, 1, 2]);
+  });
+
+  it.each(["ZD409", "ZD404"])("%s of the key is invalid input", async (code) => {
+    const { port } = store({ throws: dbError(code) });
+    await expect(port.submit(TOKEN, REPORT, undefined, SUPPORT)).resolves.toEqual(
+      fail(PROBLEM_REPORT_INVALID),
+    );
+  });
+});

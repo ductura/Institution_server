@@ -66,6 +66,20 @@ describe("send", () => {
     expect(query.mock.calls[1]?.[1]).toEqual(["F", "S"]);
   });
 
+  it("passes the request key before the names (ARH-S9b)", async () => {
+    const key = "0f0f0f0f-0000-4000-8000-0000000000ab";
+    const { query, requests } = fake([{}]);
+    await expect(requests.send(TOKEN, { facultyName: "F", requestKey: key })).resolves.toEqual({
+      status: "sent",
+    });
+    expect(query.mock.calls).toEqual([
+      [
+        "SELECT institution.submit_lekta_faculty_request_with_key($1::uuid, $2::text, $3::text)",
+        [key, "F", null],
+      ],
+    ]);
+  });
+
   it.each([
     ["ZD401", "unauthorized"],
     ["ZD422", "invalid_input"],

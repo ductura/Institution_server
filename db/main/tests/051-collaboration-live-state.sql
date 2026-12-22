@@ -140,6 +140,8 @@ SELECT bag_eq(
             ('collaboration.update_comment_template(uuid,text,text,text,text,uuid)'),
             ('collaboration.create_work_message(text,text)'),
             ('collaboration.create_work_message_with_key(text,uuid,text)'),
+            ('collaboration.create_work_agreement_with_key(text,uuid,text,jsonb,jsonb)'),
+            ('collaboration.publish_group_guide_with_key(uuid,uuid,text,text,text,jsonb)'),
             ('collaboration.list_work_messages(text)'),
             ('collaboration.create_voice_comment(text,jsonb,bytea,text,integer)'), ('collaboration.list_voice_comments(text)'),
             ('collaboration.voice_comment_audio(text,uuid)'), ('collaboration.delete_voice_comment(uuid)'),
