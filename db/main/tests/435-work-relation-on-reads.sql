@@ -415,7 +415,8 @@ INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
 VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('mia'), 'student');
 SELECT pg_temp.add_work('mia');
 INSERT INTO ref SELECT 'mia_' || s.w, gen_random_uuid()::text
-  FROM (VALUES ('ana_1'), ('ana_2'), ('dora_1'), ('dora_2'), ('own')) AS s (w);
+  FROM (VALUES ('ana_1'), ('ana_2'), ('dora_1'), ('dora_2'), ('dora_3'), ('own')) AS s (w);
+INSERT INTO ref VALUES ('proof_ana', gen_random_uuid()::text), ('proof_dora', gen_random_uuid()::text);
 -- The writer of the guidance is the holder of the course; here Nina, until the end of this part.
 INSERT INTO institution.course_holder (course_id, institution_id, user_id, assigned_by)
 VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('nina'), pg_temp.id('iva'));
@@ -442,11 +443,18 @@ CREATE FUNCTION pg_temp.guidance(p_who text) RETURNS text LANGUAGE sql AS $$
                  FROM ref r WHERE r.name LIKE 'mia\_%') END
     FROM (SELECT pg_temp.ask(p_who, 'SELECT app.teacher_source_guidance({doc_mia})::text') AS said) g
 $$;
+-- A proof of the source from Ana's team, added at the time of the call.
+CREATE FUNCTION pg_temp.add_proof(p_name text) RETURNS void LANGUAGE sql AS $$
+  INSERT INTO institution.source_proof (id, institution_id, assignment_id, student_id, source_id, page, image, byte_size, sha256)
+  VALUES (pg_temp.id(p_name), pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('mia'), pg_temp.id('mia_ana_2'), '1', '\xffd8ffe0', 4, encode(sha256('\xffd8ffe0'), 'hex'))
+$$;
 SELECT pg_temp.mia_team('team_ana', 'join');
 SELECT is(pg_temp.writes('nina', 'save', s.w), 'ok', 'in Ana''s team Nina adds a source, ' || s.w) FROM (VALUES ('ana_1'), ('ana_2')) AS s (w);
+SELECT pg_temp.add_proof('proof_ana');
 SELECT pg_temp.mia_team('team_ana', 'leave');
 SELECT pg_temp.mia_team('team_dora', 'join');
-SELECT is(pg_temp.writes('vesna', 'save', s.w), 'ok', 'in Dora''s team Vesna adds a source, ' || s.w) FROM (VALUES ('dora_1'), ('dora_2')) AS s (w);
+SELECT is(pg_temp.writes('vesna', 'save', s.w), 'ok', 'in Dora''s team Vesna adds a source, ' || s.w) FROM (VALUES ('dora_1'), ('dora_2'), ('dora_3')) AS s (w);
+SELECT pg_temp.add_proof('proof_dora');
 INSERT INTO institution.source_proof_request (institution_id, assignment_id, student_id, source_id, instruction, due_at, requested_by)
 SELECT pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('mia'), pg_temp.val('mia_' || s.w)::uuid, 'Priloži stranicu.', now() + interval '7 days', pg_temp.id('vesna')
   FROM (VALUES ('ana_2'), ('dora_1')) AS s (w);
@@ -458,20 +466,34 @@ SELECT is(pg_temp.writes(a.who, a.what, a.source), a.said, format('in Dora''s te
                (11, 'iva', 'delete', 'ana_1', 'ZD403'), (12, 'ana', 'delete', 'ana_1', 'ZD403'), (13, 'anon', 'delete', 'ana_1', 'ZD401'),
                (14, 'vesna', 'save', 'ana_1', 'ok')) AS a (n, who, what, source, said);
 SELECT is(pg_temp.guidance(a.who), a.said, 'the sources and requests of Mia for ' || a.who || ': ' || a.said)
-  FROM (VALUES ('vesna', 'ana_1,ana_2,dora_1,dora_2 | ana_2,dora_1'), ('nina', 'ana_2 | -'), ('karlo', 'ana_2 | -'),
+  FROM (VALUES ('vesna', 'ana_1,ana_2,dora_1,dora_2,dora_3 | ana_2,dora_1'), ('nina', 'ana_2 | -'), ('karlo', 'ana_2 | -'),
                ('marko', 'ZD403'), ('iva', 'ZD403'), ('anon', 'ZD401')) AS a (who, said);
+-- A proof is a row of its own: a reader of the source still needs the work the proof was added in.
+SELECT is(concat_ws(' | ',
+            pg_temp.ask(a.who, 'SELECT count(*)::text FROM institution.source_proofs({z1}, {mia_ana_2}, {mia})'),
+            regexp_replace(pg_temp.ask(a.who, 'SELECT ''ok'' FROM institution.read_source_proof_image({z1}, {mia_ana_2}, {proof_ana}, {mia})'), '^([0-9A-Z]{5}): .*$', '\1'),
+            regexp_replace(pg_temp.ask(a.who, 'SELECT ''ok'' FROM institution.read_source_proof_image({z1}, {mia_ana_2}, {proof_dora}, {mia})'), '^([0-9A-Z]{5}): .*$', '\1'),
+            pg_temp.ask(a.who, 'SELECT g ->> ''proofCount'' FROM jsonb_array_elements(app.teacher_source_guidance({doc_mia}) -> ''sources'') g WHERE g ->> ''id'' = {mia_ana_2}::text')),
+          a.said, 'the proofs of one source from two times for ' || a.who || ': ' || a.said)
+  FROM (VALUES ('vesna', '2 | ok | ok | 2'), ('nina', '1 | ok | ZD403 | 1'), ('karlo', '1 | ok | ZD403 | 1')) AS a (who, said);
 SELECT is(regexp_replace(pg_temp.ask(a.who, 'SELECT ''ok'' FROM institution.work_profile_of({z1}, {mia})'), '^([0-9A-Z]{5}): .*$', '\1'), 'ok',
           'no profile yet, nothing to refuse: ' || a.who)
   FROM (VALUES ('vesna'), ('nina')) AS a (who);
 INSERT INTO institution.work_profile (institution_id, assignment_id, student_id, title)
 VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('mia'), 'Izmišljen naslov');
 SELECT pg_temp.mia_team('team_dora', 'leave');
+-- A request made now does not open a source from Dora's team.
+SELECT is(pg_temp.writes('nina', 'ask for a proof', 'dora_3'), 'ZD403', 'after both teams, nina: a new request for dora_3 is ZD403');
+INSERT INTO institution.source_proof_request (institution_id, assignment_id, student_id, source_id, instruction, due_at, requested_by)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('mia'), pg_temp.id('mia_dora_3'), 'Priloži stranicu.', now() + interval '7 days', pg_temp.id('vesna'));
+SELECT is(pg_temp.writes('nina', 'close the request', 'dora_3'), 'false', 'after both teams, nina: close the request dora_3 is false');
 SELECT is(pg_temp.writes(a.who, a.what, a.source), a.said, format('after both teams, %s: %s %s is %s', a.who, a.what, a.source, a.said))
   FROM (VALUES (1, 'nina', 'save', 'own', 'ok'), (2, 'nina', 'ask for a proof', 'own', 'ok'), (3, 'nina', 'ask for a proof', 'ana_2', 'ZD403'),
                (4, 'nina', 'close the request', 'ana_2', 'false'), (5, 'nina', 'save', 'dora_2', 'ZD403'), (6, 'nina', 'delete', 'dora_2', 'ZD403'),
                (7, 'nina', 'delete', 'ana_1', 'ZD403'), (8, 'vesna', 'delete', 'dora_2', 'true'), (9, 'nina', 'delete', 'dora_2', 'false'))
        AS a (n, who, what, source, said);
-SELECT is(pg_temp.guidance('nina'), 'ana_2,own | own', 'after both teams Nina reads her own sources and request');
+SELECT is(pg_temp.guidance(a.who), a.said, 'after both teams, the sources and requests for ' || a.who || ': ' || a.said)
+  FROM (VALUES ('nina', 'ana_2,own | own'), ('vesna', 'ana_1,ana_2,dora_1,dora_3,own | ana_2,dora_1,dora_3,own')) AS a (who, said);
 SELECT is(pg_temp.writes(a.who, a.what, a.source), a.said, format('at the end, %s: %s %s is %s', a.who, a.what, a.source, a.said))
   FROM (VALUES (1, 'nina', 'close the request', 'own', 'true'), (2, 'nina', 'delete', 'own', 'true'), (3, 'nina', 'delete', 'ana_2', 'true'))
        AS a (n, who, what, source, said);
