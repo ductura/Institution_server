@@ -96,7 +96,7 @@ SELECT is(pg_temp.states(), 'Anić:not_started, Babić:not_started, Horvat:in_pr
   'before the team''s document is opened only Ana, with her own work, is in progress');
 
 -- 1. The state of a member's part is the team's document.
-SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.open_student_work({z1}, false) $$), 'opened', 'Ana opens her work');
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome FROM app.open_student_work({z1}, true) $$), 'opened', 'Ana opens her work');
 SELECT is(pg_temp.states(), 'Anić:not_started, Babić:in_progress, Horvat:in_progress',
   'once it is the team''s document, Dora''s part is in progress too, without a work of her own');
 SELECT is((SELECT count(*)::integer FROM evidence.project WHERE principal_id = pg_temp.id('dora')), 0,

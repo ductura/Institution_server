@@ -182,6 +182,12 @@ describe("consume", () => {
 });
 
 describe("myDataContentsOf", () => {
+  it("leaves out a part it does not know, so the database may add one first", () => {
+    expect(myDataContentsOf({ ...PACKAGE, futurePart: [{ body: "Izmišljeno." }] })).toEqual(
+      myDataContentsOf(PACKAGE),
+    );
+  });
+
   it.each([
     ["no profile", { ...PACKAGE, profile: null }],
     ["a list that is not a list", { ...PACKAGE, settings: {} }],
