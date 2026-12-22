@@ -161,8 +161,21 @@ export const teacherDeclarationV3Get = defineRoute({
 });
 
 // ARH-S8c: while the name is hidden, the answer carries what the student declared
-// and neither the person's id nor the hash, which covers that id.
-const { principalId: PrincipalId, ...WithheldPayload } = DeclarationPayloadV3.properties;
+// without the person's id, the hash, which covers that id, and the hash of an
+// uploaded file.
+const { principalId: PrincipalId, ...PayloadRest } = DeclarationPayloadV3.properties;
+const [ConversationAttachment, ExternalAttachment] =
+  PayloadRest.ai.properties.attachments.items.anyOf;
+const { contentSha256: ContentSha256, ...WithheldExternal } = ExternalAttachment.properties;
+const WithheldPayload = closed({
+  ...PayloadRest,
+  ai: closed({
+    ...PayloadRest.ai.properties,
+    attachments: Type.Array(Type.Union([ConversationAttachment, closed(WithheldExternal)]), {
+      maxItems: PayloadRest.ai.properties.attachments.maxItems!,
+    }),
+  }),
+});
 
 export const teacherDeclarationV4Get = defineRoute({
   ...teacherDeclarationV3Get,
@@ -171,7 +184,7 @@ export const teacherDeclarationV4Get = defineRoute({
   inventory:
     "app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v4/route.ts",
   summary:
-    "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, without principalId and with a null declarationSha256 until the names are shown. The server does not send withheld yet; a client accepts it from the start.",
+    "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, without principalId, without contentSha256 on an uploaded file and with a null declarationSha256 until the names are shown. The server does not send withheld yet; a client accepts it from the start.",
   responses: [
     {
       status: 200,
@@ -181,7 +194,7 @@ export const teacherDeclarationV4Get = defineRoute({
         BoundV3,
         closed({
           state: Type.Literal("withheld"),
-          payload: closed(WithheldPayload),
+          payload: WithheldPayload,
           declarationSha256: Type.Null(),
           ...Unbound,
           ...Question,

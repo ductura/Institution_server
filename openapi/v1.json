@@ -265117,7 +265117,7 @@
     "/api/v1/teacher/assignments/{assignmentId}/students/{studentId}/declaration-v4": {
       "get": {
         "operationId": "teacher.declaration-fourth.get",
-        "summary": "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, without principalId and with a null declarationSha256 until the names are shown. The server does not send withheld yet; a client accepts it from the start.",
+        "summary": "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, without principalId, without contentSha256 on an uploaded file and with a null declarationSha256 until the names are shown. The server does not send withheld yet; a client accepts it from the start.",
         "x-access": "course_teacher",
         "x-inventory": "app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v4/route.ts",
         "parameters": [
@@ -265850,7 +265850,7 @@
                                       {
                                         "additionalProperties": false,
                                         "type": "object",
-                                        "required": ["externalAttachmentId", "format", "byteLength", "contentSha256", "reason"],
+                                        "required": ["externalAttachmentId", "format", "byteLength", "reason"],
                                         "properties": {
                                           "externalAttachmentId": {
                                             "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
@@ -265872,10 +265872,6 @@
                                             "minimum": 1,
                                             "maximum": 2097152,
                                             "type": "integer"
-                                          },
-                                          "contentSha256": {
-                                            "pattern": "^[0-9a-f]{64}$",
-                                            "type": "string"
                                           },
                                           "reason": {
                                             "const": "external_upload",
@@ -303453,7 +303449,7 @@
     "/api/v1/teacher/assignments/{assignmentId}/students/{studentId}/submission-v2": {
       "get": {
         "operationId": "teacher.submission-receipt-second.get",
-        "summary": "The submission state as teacher.submission-receipt.get reads it, with one more state: zadrzano is a confirmed submission of an assignment whose student names are hidden. Its receipt is withheld until the names are shown, and the answer carries the receipt's times, versions and record state only. The server does not send zadrzano yet; a client accepts it from the start. The read writes nothing to the access log (P-5).",
+        "summary": "The submission state as teacher.submission-receipt.get reads it, with one more state: zadrzano is a confirmed submission of an assignment whose student names are hidden. Its receipt is withheld until the names are shown, and the answer carries the time of submission, the versions and the record state only, without the deadline. The server does not send zadrzano yet; a client accepts it from the start. The read writes nothing to the access log (P-5).",
         "x-access": "course_teacher",
         "x-inventory": "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-v2/route.ts",
         "parameters": [
@@ -303761,7 +303757,7 @@
                     {
                       "additionalProperties": false,
                       "type": "object",
-                      "required": ["state", "submissionId", "documentId", "revision", "assignmentVersion", "requestedAt", "dueAt", "afterDeadline", "evidenceRecord"],
+                      "required": ["state", "submissionId", "documentId", "revision", "assignmentVersion", "requestedAt", "evidenceRecord"],
                       "properties": {
                         "state": {
                           "const": "zadrzano",
@@ -303790,13 +303786,6 @@
                         "requestedAt": {
                           "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
                           "type": "string"
-                        },
-                        "dueAt": {
-                          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
-                          "type": "string"
-                        },
-                        "afterDeadline": {
-                          "type": "boolean"
                         },
                         "evidenceRecord": {
                           "anyOf": [

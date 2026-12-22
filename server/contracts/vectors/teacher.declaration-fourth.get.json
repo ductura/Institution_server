@@ -402,7 +402,14 @@
               "use": "not_used",
               "declaredTools": [],
               "recorded": [],
-              "attachments": []
+              "attachments": [
+                {
+                  "reason": "external_upload",
+                  "externalAttachmentId": "e1000000-0000-4000-8000-000000000001",
+                  "format": "text/plain",
+                  "byteLength": 2048
+                }
+              ]
             },
             "confirmedAt": "2026-11-20T10:00:00.000000Z"
           },

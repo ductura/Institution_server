@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { Type } from "@sinclair/typebox";
+import { type TSchema, Type } from "@sinclair/typebox";
+import { Value } from "@sinclair/typebox/value";
 import { describe, expect, it } from "vitest";
 
 import { generate, OUT_DIR, toPosix } from "../../scripts/index.ts";
@@ -1169,5 +1170,49 @@ describe("generated client", () => {
     expect(f.calls[0]?.init.headers).toEqual({
       "content-type": "application/x-www-form-urlencoded",
     });
+  });
+});
+
+// ARH-S8c: while the name is hidden, the answer takes only the fields listed for it.
+describe("the withheld answers", () => {
+  type Body = Record<string, unknown>;
+  const withheld = (id: string, state: string) => {
+    const { vectors } = JSON.parse(
+      readFileSync(new URL(`./vectors/${id}.json`, import.meta.url), "utf8"),
+    ) as { vectors: { response: { body: Body } }[] };
+    const { responses } = ROUTES.find((route) => route.id === id)! as RouteContract;
+    const schema = (responses.find(({ status }) => status === 200) as { body: TSchema }).body;
+    const { body } = vectors.find(({ response }) => response.body.state === state)!.response;
+    return { body, accepts: (value: Body) => Value.Check(schema, value) };
+  };
+
+  it("the submission state has no deadline, no person and no receipt", () => {
+    const { body, accepts } = withheld("teacher.submission-receipt-second.get", "zadrzano");
+    expect(accepts(body)).toBe(true);
+    for (const extra of [
+      { dueAt: "2026-12-20T22:59:00.000000Z" },
+      { dueAt: null },
+      { afterDeadline: false },
+      { principalId: "e1000000-0000-4000-8000-000000000002" },
+      { payloadDigestSha256: "a".repeat(64) },
+      { receipt: null },
+    ])
+      expect(accepts({ ...body, ...extra }), JSON.stringify(extra)).toBe(false);
+  });
+
+  it("the declaration has no person, no hash and no hash of an uploaded file", () => {
+    const { body, accepts } = withheld("teacher.declaration-fourth.get", "withheld");
+    const payload = body.payload as Body & { ai: Body & { attachments: Body[] } };
+    const attachment = payload.ai.attachments.find(({ reason }) => reason === "external_upload")!;
+    const attached = (item: Body) => ({
+      ...body,
+      payload: { ...payload, ai: { ...payload.ai, attachments: [item] } },
+    });
+    expect(accepts(body)).toBe(true);
+    expect(accepts(attached(attachment))).toBe(true);
+    expect(accepts(attached({ ...attachment, contentSha256: "a".repeat(64) }))).toBe(false);
+    expect(accepts({ ...body, declarationSha256: "a".repeat(64) })).toBe(false);
+    const principalId = "e1000000-0000-4000-8000-000000000002";
+    expect(accepts({ ...body, payload: { ...payload, principalId } })).toBe(false);
   });
 });

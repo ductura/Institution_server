@@ -223,8 +223,6 @@
           "revision": 7,
           "assignmentVersion": 2,
           "requestedAt": "2026-12-20T21:14:05.123456Z",
-          "dueAt": "2026-12-20T22:59:00.000000Z",
-          "afterDeadline": false,
           "evidenceRecord": "continuous"
         }
       }
