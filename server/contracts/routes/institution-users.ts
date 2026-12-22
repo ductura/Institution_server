@@ -13,8 +13,10 @@ import { END, Name } from "./teacher.ts";
 // Fixed by the contract:
 // * The institution and the caller come only from the session (rule U1); a person of another
 //   institution is never in the list.
-// * The application administrator is not in the list (it belongs to no institution, as in
-//   institution.access-list.get). No e-mail address, no OIB and no AAI identifier (D-09, D-16).
+// * An application administrator is in the list only while they also hold a role of the
+//   institution or are enrolled in a course, and only with those roles: the application role is
+//   never shown. No e-mail address, no OIB and no AAI identifier (D-09, D-16).
+// * The list is of accounts: an imported teacher who has not signed in yet has none and is not in it.
 // * The state is read from the accounts and roles alone: no activity tracking is added for it.
 // * lastSignInAt: DAN-581 (c.6674436818) decided that no login time is shown until a new
 //   decision. The field is therefore always present and null until that decision; the contract
@@ -26,9 +28,9 @@ export const INSTITUTION_USER_ROLES = ["admin", "network_engineer", "teacher", "
 
 /**
  * active: the account can sign in and holds a role in force or is enrolled in a course.
- * pending: the account is a candidate (an imported teacher or a role waiting for confirmation) and
- * holds nothing in force yet. left: the person was offboarded (institution.person-offboarding.post)
- * or every role of theirs ended, and they are in no course.
+ * pending: the account holds nothing in force yet: a role waits for confirmation, or it never had
+ * a role or a course. left: the person was offboarded (institution.person-offboarding.post) or every
+ * role of theirs ended, and they are in no course.
  */
 export const INSTITUTION_USER_STATES = ["active", "pending", "left"] as const;
 

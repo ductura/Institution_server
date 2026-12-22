@@ -186,5 +186,26 @@ SELECT ok((SELECT array_agg(u.id ORDER BY u.ord) = array_agg(u.id ORDER BY u.id)
              FROM unnest(string_to_array(pg_temp.ids(2), ',')) WITH ORDINALITY AS u (id, ord)
             WHERE u.id LIKE '%-00000001____'), 'people of one name stand by id');
 
+-- 9. Every table is read a fixed number of times, not once for each person: right after a large import
+-- the planner has no statistics, and a query that joins these tables then takes minutes. The scans of
+-- one call are counted, so the test does not depend on the speed of the machine.
+CREATE FUNCTION pg_temp.scans() RETURNS bigint
+LANGUAGE sql AS $$
+  SELECT sum(coalesce(seq_scan, 0) + coalesce(idx_scan, 0))::bigint FROM pg_stat_xact_all_tables
+   WHERE (schemaname, relname) IN (('identity', 'user_account'), ('identity', 'person_name'), ('identity', 'app_admin'),
+     ('identity', 'network_engineer_appointment'), ('institution', 'institution_role'), ('institution', 'course_member'),
+     ('institution', 'person_offboarding'))
+$$;
+CREATE FUNCTION pg_temp.scans_of(p_args text) RETURNS bigint
+LANGUAGE plpgsql AS $$
+DECLARE
+  v_before bigint := pg_temp.scans();
+BEGIN
+  PERFORM pg_temp.ask('iva', format('SELECT count(user_id)::text FROM app.institution_users(%s)', p_args));
+  RETURN pg_temp.scans() - v_before;
+END $$;
+SELECT cmp_ok(pg_temp.scans_of(c.args), '<', 40::bigint, format('a fixed number of scans for more than 200 people: %s', c.args))
+FROM (VALUES ('1, NULL, NULL'), ($$1, 'student', NULL$$), ($$1, NULL, 'active'$$), ($$1, NULL, 'left'$$)) AS c (args);
+
 SELECT * FROM finish();
 ROLLBACK;

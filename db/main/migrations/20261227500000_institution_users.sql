@@ -1,7 +1,7 @@
 -- migrate:up
 -- ADM-KOR-1-SRV (institution.users.get): an administrator of the institution reads one page of the
--- people of their institution: who each one is, in which roles, and in what state. A new right to
--- read accounts, so it waits for the decision of the owner before it is merged.
+-- people of their institution: who each one is, in which roles, and in what state. A right of its own to
+-- read accounts, granted by the owner on 22. 12. 2026. (Ductus#2077, c.7947097906).
 --
 --   app.institution_users(page, role, state)   100 people a page; the total is on every row, and a
 --                                              page without people is one row with the total alone
@@ -59,56 +59,56 @@ BEGIN
   END IF;
 
   RETURN QUERY
-  WITH held AS (
-    SELECT u.id,
+  WITH fact AS (
+    -- One row for each thing known about a person, then one GROUP BY: every table is read once and
+    -- nothing is joined, so the time does not depend on what the planner knows of the tables. After
+    -- a large import it knows nothing yet, and a join of these tables is then a nested loop.
+    SELECT u.id AS user_id, 'account' AS kind, NULL::text AS given_name, NULL::text AS family_name
+      FROM identity.user_account u WHERE u.institution_id = v_actor.institution_id
+    UNION ALL
+    SELECT n.user_id, 'name', n.given_name, n.family_name
+      FROM identity.person_name n WHERE n.institution_id = v_actor.institution_id
+    UNION ALL
+    SELECT r.user_id,
+           CASE WHEN institution.role_in_force(r) THEN r.role
+                WHEN r.confirmed_at IS NOT NULL THEN 'ended'
+                WHEN r.revoked_at IS NULL AND (r.expires_at IS NULL OR r.expires_at > pg_catalog.now()) THEN 'waiting'
+           END, NULL, NULL
+      FROM institution.institution_role r WHERE r.institution_id = v_actor.institution_id
+    UNION ALL
+    SELECT e.user_id, CASE WHEN e.revoked_at IS NULL THEN 'network_engineer' ELSE 'ended' END, NULL, NULL
+      FROM identity.network_engineer_appointment e WHERE e.institution_id = v_actor.institution_id
+    UNION ALL
+    SELECT m.user_id, CASE WHEN m.member_to IS NULL THEN 'student' ELSE 'ended' END, NULL, NULL
+      FROM institution.course_member m WHERE m.institution_id = v_actor.institution_id AND m.role = 'student'
+    UNION ALL
+    SELECT o.user_id, 'ended', NULL, NULL
+      FROM institution.person_offboarding o WHERE o.institution_id = v_actor.institution_id
+    UNION ALL
+    SELECT x.user_id, 'app_admin', NULL, NULL
+      FROM identity.app_admin x WHERE x.institution_id = v_actor.institution_id AND x.revoked_at IS NULL
+  ), held AS (
+    -- person_name has one row a person, so max() is that name.
+    SELECT f.user_id AS id, max(f.given_name) AS given_name, max(f.family_name) AS family_name,
            array_remove(ARRAY[
-             CASE WHEN EXISTS (SELECT 1 FROM institution.institution_role r
-                                WHERE r.institution_id = u.institution_id AND r.user_id = u.id
-                                  AND r.role = 'admin' AND institution.role_in_force(r))
-                  THEN 'admin' END,
-             CASE WHEN EXISTS (SELECT 1 FROM identity.network_engineer_appointment e
-                                WHERE e.institution_id = u.institution_id AND e.user_id = u.id
-                                  AND e.revoked_at IS NULL)
-                  THEN 'network_engineer' END,
-             CASE WHEN EXISTS (SELECT 1 FROM institution.institution_role r
-                                WHERE r.institution_id = u.institution_id AND r.user_id = u.id
-                                  AND r.role = 'teacher' AND institution.role_in_force(r))
-                  THEN 'teacher' END,
-             CASE WHEN EXISTS (SELECT 1 FROM institution.course_member m
-                                WHERE m.institution_id = u.institution_id AND m.user_id = u.id
-                                  AND m.role = 'student' AND m.member_to IS NULL)
-                  THEN 'student' END
-           ], NULL) AS roles
-      FROM identity.user_account u
-     WHERE u.institution_id = v_actor.institution_id
+             CASE WHEN bool_or(f.kind = 'admin') THEN 'admin' END,
+             CASE WHEN bool_or(f.kind = 'network_engineer') THEN 'network_engineer' END,
+             CASE WHEN bool_or(f.kind = 'teacher') THEN 'teacher' END,
+             CASE WHEN bool_or(f.kind = 'student') THEN 'student' END
+           ], NULL) AS roles,
+           bool_or(f.kind = 'waiting') AS waiting, bool_or(f.kind = 'ended') AS ended,
+           bool_or(f.kind = 'app_admin') AS app_admin
+      FROM fact f
+     GROUP BY f.user_id
+    HAVING bool_or(f.kind = 'account')
   ), person AS (
-    SELECT h.id, n.given_name, n.family_name, h.roles,
-           CASE
-             WHEN cardinality(h.roles) > 0 THEN 'active'
-             WHEN EXISTS (SELECT 1 FROM institution.institution_role r
-                           WHERE r.institution_id = v_actor.institution_id AND r.user_id = h.id
-                             AND r.confirmed_at IS NULL AND r.revoked_at IS NULL
-                             AND (r.expires_at IS NULL OR r.expires_at > pg_catalog.now()))
-               THEN 'pending'
-             WHEN EXISTS (SELECT 1 FROM institution.person_offboarding o
-                           WHERE o.institution_id = v_actor.institution_id AND o.user_id = h.id)
-               OR EXISTS (SELECT 1 FROM institution.institution_role r
-                           WHERE r.institution_id = v_actor.institution_id AND r.user_id = h.id
-                             AND r.confirmed_at IS NOT NULL)
-               OR EXISTS (SELECT 1 FROM identity.network_engineer_appointment e
-                           WHERE e.institution_id = v_actor.institution_id AND e.user_id = h.id)
-               OR EXISTS (SELECT 1 FROM institution.course_member m
-                           WHERE m.institution_id = v_actor.institution_id AND m.user_id = h.id
-                             AND m.role = 'student')
-               THEN 'left'
-             ELSE 'pending'
-           END AS state
+    SELECT h.id, h.given_name, h.family_name, h.roles,
+           CASE WHEN cardinality(h.roles) > 0 THEN 'active'
+                WHEN h.waiting THEN 'pending'
+                WHEN h.ended THEN 'left'
+                ELSE 'pending' END AS state
       FROM held h
-      LEFT JOIN identity.person_name n ON n.user_id = h.id AND n.institution_id = v_actor.institution_id
-     WHERE cardinality(h.roles) > 0
-        OR NOT EXISTS (SELECT 1 FROM identity.app_admin x
-                        WHERE x.user_id = h.id AND x.institution_id = v_actor.institution_id
-                          AND x.revoked_at IS NULL)
+     WHERE cardinality(h.roles) > 0 OR NOT h.app_admin
   ), matching AS (
     SELECT p.* FROM person p
      WHERE (p_role IS NULL OR p_role = ANY (p.roles)) AND (p_state IS NULL OR p.state = p_state)
