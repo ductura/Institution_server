@@ -146,6 +146,16 @@ SELECT is_empty(
          AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
                    ORDER BY x.grantee) <@ ARRAY['ductus_identity'::regrole::oid, 'ductus_evidence'::regrole::oid]
+       )
+       -- ARH-E5 (20261227380600): the citation style's private helper. The
+       -- readers app.my_citation_style and app.work_citation_style take no
+       -- institution: they pass the one of the admitted relation. Nobody but
+       -- the owner may execute it.
+       AND NOT (
+         p.oid = 'app.citation_style_of(uuid,uuid)'::regprocedure
+         AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
+         AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
+                         WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
        ) $$,
   'only the private submitted-round bridge has an institution among its input parameters'
 );

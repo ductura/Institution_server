@@ -362,7 +362,8 @@ describe("fake server over HTTP", () => {
     // AI-RAZINE-FAKULTET-RUTE-SRV: institution.ai-levels.post, institution.ai-level.put and
     // institution.ai-level-retire.post five each.
     // ARH-C1: work.review-second.post five.
-    expect(VECTORS.length - overHttp.length).toBe(2098);
+    // S9b: teacher.work-teams-second.post five.
+    expect(VECTORS.length - overHttp.length).toBe(2090);
     expect(
       VECTORS.filter(
         (v) =>

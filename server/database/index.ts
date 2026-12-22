@@ -540,12 +540,15 @@ export type {
 export { createSettingsWriter } from "./settings-writer.ts";
 export {
   createIdleMinutesFor,
+  readAssignmentCitationStyle,
   readFacultyFormat,
   readPersonalSettings,
   readSettingsValues,
   readTextCheckConfig,
+  readWorkCitationStyle,
   settingsCatalogue,
   writePersonalSettings,
+  type CitationStyleOutcome,
   type PersonalSettingWrite,
   type FacultyFormat,
   type LektaPackage,
