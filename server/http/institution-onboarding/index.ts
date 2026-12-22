@@ -18,6 +18,7 @@
 // unknown institution (404).
 import { createHash } from "node:crypto";
 
+import { Type } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 
 import {
@@ -58,6 +59,23 @@ type RouteContract =
   | typeof opsInstitutionAdministratorsPost
   | typeof opsInstitutionBrandingPut
   | typeof institutionOnboardingGet;
+
+// The contract bounds a display name with maxLength 200, which TypeBox counts in
+// UTF-16 units; OpenAPI and the database (institution.is_plain_label) count
+// characters. The body is therefore checked with room for 200 characters of two
+// units each, and createRoute counts the characters itself (same error, 422).
+// The published contract is not changed.
+const DISPLAY_NAME_CHARACTERS = 200;
+const CREATE_BODY = Type.Object(
+  {
+    ...opsInstitutionsPost.request.body.properties,
+    displayName: Type.String({
+      ...opsInstitutionsPost.request.body.properties.displayName,
+      maxLength: 2 * DISPLAY_NAME_CHARACTERS,
+    }),
+  },
+  { additionalProperties: false },
+);
 
 const SLUG = /^[a-z0-9-]{2,32}$/u;
 /** The CHECK of identity.institution_issuer.oidc_issuer. */
@@ -226,7 +244,10 @@ function createRoute(options: InstitutionOnboardingOptions): Route {
     async handle(request, response) {
       const read = await readBody(request, response, contract.request.maxBodyBytes, timeoutMs);
       if (read === null) return;
-      if (!Value.Check(contract.request.body, read.value)) {
+      if (
+        !Value.Check(CREATE_BODY, read.value) ||
+        [...read.value.displayName].length > DISPLAY_NAME_CHARACTERS
+      ) {
         return sendProblem(response, 422, "invalid_input");
       }
       const input = read.value;
