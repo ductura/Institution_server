@@ -165,6 +165,7 @@ import {
   createProfileSessionsRoutesFor,
   createNetworkToolsRoutesFor,
   createInfrastructurePermissionRoutesFor,
+  createInstitutionExitRoutesFor,
   createAppAdminRouteFor,
   createFeedbackSnippetRoutesFor,
   createTeacherEditorRoutesFor,
@@ -1104,6 +1105,10 @@ async function main(): Promise<void> {
       // sends a request, the database decides who reads the list.
       ...createLektaFacultyRequestRoutesFor(databases.main),
       ...createLektaEditorRepairRoutesFor(databases.main),
+      // PRAVO-IZVOZ-USTANOVA (M10.6-P02): the exit of an institution behind
+      // step 8: the operator records the written request and starts the
+      // export, which writes the package to the private exit directory.
+      ...createInstitutionExitRoutesFor(databases.main, process.env, process.cwd()),
       // NF-O-ALARMI-SRV: the operator's board of alarms and incidents behind
       // step 8, each acknowledgment, opening and update in the database's
       // journal; any signed-in account reads its institution's public messages.
