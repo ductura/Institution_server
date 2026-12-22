@@ -43,9 +43,13 @@ export type RosterParse =
  * "@", then "@" and a domain in lower case (institution.preview_roster_import).
  */
 const IDENTIFIER = /^[\x21-\x3f\x41-\x7e]{1,128}@[a-z0-9.-]{1,126}$/;
-/** institution.is_plain_label: no control, bidirectional or zero-width character. */
+/**
+ * institution.is_plain_label: no control, bidirectional or zero-width character.
+ * NUL and half of a surrogate pair are here too: PostgreSQL cannot read them, so
+ * one such row would fail the whole file instead of being ruled out by itself.
+ */
 const NOT_PLAIN =
-  /[\u0001-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/u;
+  /[\p{Surrogate}\u0000-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/u;
 const HEADERS: Readonly<Record<string, "identifier" | "givenName" | "familyName">> = {
   identifikator: "identifier",
   ime: "givenName",
