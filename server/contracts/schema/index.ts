@@ -8,6 +8,7 @@ import {
   type SecondFactorClass,
 } from "./second-factor-class.ts";
 
+export { characters } from "./characters.ts";
 export { ERROR_MESSAGE_KEYS, messageKeyOf } from "./message-keys.ts";
 export { Origin, ORIGIN_MAX_LENGTH } from "./origin.ts";
 export {
