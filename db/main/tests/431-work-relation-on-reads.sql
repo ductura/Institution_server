@@ -73,6 +73,8 @@ END $$;
 
 SELECT pg_temp.add_team('team_ana', ARRAY['ana', 'lena']);
 SELECT pg_temp.add_team('team_dora', ARRAY['dora', 'boris']);
+-- No one of this team has started a document.
+SELECT pg_temp.add_team('team_lena', ARRAY['lena']);
 SELECT pg_temp.add_work('dora');
 SELECT pg_temp.add_work('karlo');
 SELECT pg_temp.share('team_dora', 'dora');
@@ -82,7 +84,8 @@ SELECT is(pg_temp.ask('vesna', format($$ SELECT count(institution.set_work_langu
 
 -- Karlo and Lena stop being students; with Nina they teach K1 from now on.
 INSERT INTO institution.work_team_member_event (institution_id, assignment_id, team_id, student_id, action, actor_id, actor_role)
-VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.val('team_ana')::uuid, pg_temp.id('lena'), 'leave', pg_temp.id('vesna'), 'teacher');
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.val('team_ana')::uuid, pg_temp.id('lena'), 'leave', pg_temp.id('vesna'), 'teacher'),
+       (pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.val('team_lena')::uuid, pg_temp.id('lena'), 'leave', pg_temp.id('vesna'), 'teacher');
 SELECT pg_temp.tick();
 UPDATE institution.course_member SET member_to = now()
  WHERE course_id = pg_temp.id('k1') AND user_id IN (pg_temp.id('karlo'), pg_temp.id('lena'));
@@ -117,8 +120,8 @@ $$;
 CREATE FUNCTION pg_temp.log(p_actor text) RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.reads(p_actor, $q$ SELECT array_to_string(subjects, ',') FROM app.action_log_scope('course', {k1}) $q$)
 $$;
-CREATE FUNCTION pg_temp.closed(p_actor text) RETURNS text LANGUAGE sql AS $$
-  SELECT pg_temp.reads(p_actor, $q$ SELECT array_to_string(institution.actor_closed_work_keys(), ',') $q$)
+CREATE FUNCTION pg_temp.open_works(p_actor text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.reads(p_actor, $q$ SELECT array_to_string(institution.actor_open_work_keys(), ',') $q$)
 $$;
 -- 'rows' or the refusal, for the record and the changes of a team's document.
 CREATE FUNCTION pg_temp.team_doc(p_actor text, p_team text) RETURNS text LANGUAGE sql AS $$
@@ -149,6 +152,20 @@ SELECT is(pg_temp.log(a.who), a.said, 'the action log of K1 for ' || a.who || ':
                ('marko', 'ZD404'), ('ana', 'ZD404'), ('anon', 'ZD401')) AS a (who, said);
 SELECT is(pg_temp.ask('nina', $$ SELECT ({k1}::text = ANY (subjects) AND {z1}::text = ANY (subjects))::text FROM app.action_log_scope('course', {k1}) $$),
           'true', 'the course and its assignments stay in the log of every teacher');
+
+-- A later teacher who also has a place in a group reads the works of that group.
+INSERT INTO ref VALUES ('g431', '00000000-0000-4000-8000-000000043101');
+INSERT INTO institution.seminar_group (id, course_id, institution_id, name, created_by)
+VALUES (pg_temp.id('g431'), pg_temp.id('k1'), pg_temp.id('fak_a'), 'Skupina 431', pg_temp.id('vesna'));
+INSERT INTO institution.seminar_group_member (group_id, course_id, institution_id, user_id, assigned_by, valid_from)
+SELECT pg_temp.id('g431'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id(s.who), pg_temp.id('vesna'), now() - interval '1 day'
+  FROM (VALUES ('dora'), ('boris')) AS s (who);
+INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by, valid_from)
+VALUES (pg_temp.id('g431'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('nina'), pg_temp.id('vesna'), now() - interval '1 day');
+SELECT is(concat_ws(' | ', pg_temp.log('nina'), pg_temp.open_works('nina'), pg_temp.talks('nina')), 'ana,dora | ana,dora | ana,dora',
+          'Nina with a place in Dora''s group: the log, the open works and the conversations');
+UPDATE institution.seminar_group_teacher SET valid_to = now() WHERE group_id = pg_temp.id('g431');
+SELECT is(pg_temp.log('nina'), 'ana', 'and without it as before');
 
 -- 5. Only who reaches the work grants it, and a grant lasts while they do.
 SELECT is(pg_temp.grants(a.who, a.student, a.grantee), a.said, a.who || ' grants the work of ' || a.student || ': ' || a.said)
@@ -184,8 +201,8 @@ SELECT is(pg_temp.reads(a.who, 'SELECT string_agg(student_id::text, '','') FROM 
           'grants ' || a.who || ' reads: ' || a.said)
   FROM (VALUES ('vesna', 'ana,dora'), ('nina', 'ana'), ('karlo', 'ana'), ('lena', '-'), ('marko', 'ana,dora'),
                ('ana', 'ana'), ('dora', 'dora'), ('boris', '-'), ('iva', '-')) AS a (who, said);
-SELECT is(pg_temp.closed(a.who), a.said, 'closed works of ' || a.who || ': ' || a.said)
-  FROM (VALUES ('vesna', '-'), ('nina', 'dora,karlo'), ('karlo', 'dora,karlo'), ('lena', 'ana,dora,karlo'), ('marko', '-'),
+SELECT is(pg_temp.open_works(a.who), a.said, 'open works of ' || a.who || ': ' || a.said)
+  FROM (VALUES ('vesna', 'ana,dora,karlo'), ('nina', 'ana'), ('karlo', 'ana'), ('lena', '-'), ('marko', '-'),
                ('ana', '-'), ('iva', '-'), ('anon', '-')) AS a (who, said);
 
 -- 7. A conversation about a work, for the named person.
@@ -218,17 +235,50 @@ SELECT is(pg_temp.team_doc(a.who, 'team_dora'), a.said, 'the document of the tea
   FROM (VALUES ('vesna', 'ok+ok'), ('nina', 'ZD404+ZD404'), ('karlo', 'ZD404+ZD404'), ('lena', 'ZD404+ZD404'), ('marko', 'ZD404+ZD404'),
                ('boris', 'ok+ok')) AS a (who, said);
 
+INSERT INTO institution.work_team_member_event (institution_id, assignment_id, team_id, student_id, action, actor_id, actor_role)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.val('team_dora')::uuid, pg_temp.id('boris'), 'leave', pg_temp.id('vesna'), 'teacher'),
+       (pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.val('team_ana')::uuid, pg_temp.id('ana'), 'leave', pg_temp.id('vesna'), 'teacher');
+SELECT is(pg_temp.team_doc(a.who, a.team), a.said, 'the document of a team without members, ' || a.team || ': ' || a.who || ' ' || a.said)
+  FROM (VALUES ('vesna', 'team_dora', 'ok+ok'), ('nina', 'team_dora', 'ZD404+ZD404'), ('karlo', 'team_dora', 'ZD404+ZD404'),
+               ('lena', 'team_dora', 'ZD404+ZD404'), ('marko', 'team_dora', 'ZD404+ZD404'),
+               ('vesna', 'team_ana', 'ok+ok'), ('nina', 'team_ana', 'ok+ok'), ('lena', 'team_ana', 'ZD404+ZD404'),
+               -- Without a holder only the membership of Lena decides.
+               ('nina', 'team_lena', 'ok+ok'), ('lena', 'team_lena', 'ZD404+ZD404')) AS a (who, team, said);
+
 -- After the course is handed over (ARH-D4) the new holder reads the works that
 -- had started, and the previous holder none.
 SELECT is(pg_temp.ask('vesna', $$ SELECT 'ok' FROM institution.set_course_holder({k1}, {vesna}) $$), 'ok', 'Vesna holds K1');
+-- She was an assistant once.
+INSERT INTO institution.course_assistant (course_id, institution_id, user_id)
+VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('vesna'));
 SELECT matches(pg_temp.ask('iva', $$ SELECT institution.hand_over_course({k1}, {marko}, {vesna})::text $$), '^[0-9a-f-]{36}$', 'Iva hands K1 over to Marko');
 SELECT is(concat_ws(' | ', pg_temp.team_doc(a.who, 'team_dora'), pg_temp.log(a.who),
                     pg_temp.reads(a.who, 'SELECT string_agg(student_id::text, '','') FROM institution.work_language_override WHERE assignment_id = {z1}'),
-                    pg_temp.closed(a.who), pg_temp.talks(a.who), pg_temp.grants(a.who, 'dora', 'nina')), a.said,
+                    pg_temp.open_works(a.who), pg_temp.talks(a.who), pg_temp.grants(a.who, 'dora', 'nina')), a.said,
           'after the handover ' || a.who || ' reads: ' || a.said)
-  FROM (VALUES ('marko', 'ok+ok | ana,dora,karlo | ana,dora,karlo | - | ana,dora,karlo | ok'),
+  FROM (VALUES ('marko', 'ok+ok | ana,dora,karlo | ana,dora,karlo | ana,dora,karlo | ana,dora,karlo | ok'),
                ('vesna', 'ZD404+ZD404 | ZD404 | - | - | - | ZD403'),
-               ('nina', 'ZD404+ZD404 | ana | ana | dora,karlo | ana | ZD403')) AS a (who, said);
+               ('nina', 'ZD404+ZD404 | ana | ana | ana | ana | ZD403')) AS a (who, said);
+
+-- A place in a group is given with its effect or refused, never without either:
+-- only the holder takes back an assistant whose place ended. The new place opens
+-- the works started after it.
+CREATE FUNCTION pg_temp.places(p_who text) RETURNS text LANGUAGE sql AS $$
+  SELECT concat_ws(' | ', (SELECT count(*) FROM institution.seminar_group_teacher t
+                            WHERE t.group_id = pg_temp.id('g431') AND t.user_id = pg_temp.id(p_who) AND t.valid_to IS NULL),
+                   (SELECT x.revoked_at IS NULL FROM institution.course_assistant x WHERE x.course_id = pg_temp.id('k1') AND x.user_id = pg_temp.id(p_who)))
+$$;
+SELECT is(pg_temp.ask('iva', 'SELECT institution.assign_group_teacher({g431}, {vesna})::text'), 'ZD422: the assistant place has ended',
+          'the administrator gives no place that would open nothing');
+SELECT is(pg_temp.places('vesna'), '0 | f', 'and none is written');
+SELECT is(pg_temp.ask('marko', 'SELECT institution.assign_group_teacher({g431}, {vesna})::text'), 'true', 'the holder gives it');
+SELECT is(pg_temp.places('vesna'), '1 | t', 'with the place of the assistant');
+SELECT is(pg_temp.ask('iva', 'SELECT institution.assign_group_teacher({g431}, {vesna})::text'), 'false', 'a second time changes nothing');
+SELECT pg_temp.tick();
+INSERT INTO ref VALUES ('doc_boris', '00000000-0000-4000-8000-0000000d0e04');
+SELECT pg_temp.add_work('boris');
+SELECT is(pg_temp.can('vesna', pg_temp.val('doc_' || a.who)), a.said, 'Vesna in the group of ' || a.who || ': ' || a.said)
+  FROM (VALUES ('boris', 'read,comment,open_fast_path,propose'), ('dora', '-')) AS a (who, said);
 
 -- Karlo and Nina stop teaching K1: a relation that ended is no relation, not
 -- even for the newer work, although the boundary alone refuses them nothing. The

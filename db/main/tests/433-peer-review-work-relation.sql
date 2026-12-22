@@ -80,6 +80,32 @@ SELECT is((SELECT count(*) FROM institution.peer_review_decision), 0::bigint, 'a
 SELECT is((SELECT count(*) FROM institution.peer_review_withdrawal), 0::bigint, 'and no withdrawal');
 SELECT is(pg_temp.act(a.who, 'detail', 'o'), 'ok', a.who || ' reads the review of a work they reach') FROM (VALUES ('vesna'), ('nina'), ('x')) AS a (who);
 SELECT is(pg_temp.act('vesna', 'detail', r.role), 'ok', 'Vesna reads the review of ' || r.role) FROM (VALUES ('x'), ('e')) AS r (role);
+-- Nina also takes a group with "e": the review of that work opens, no other.
+-- An act is undone, for the checks below.
+CREATE FUNCTION pg_temp.tried(p_call text, p_role text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v_said text;
+BEGIN
+  v_said := pg_temp.act('nina', p_call, p_role);
+  RAISE EXCEPTION USING ERRCODE = 'ZZ433';
+EXCEPTION WHEN SQLSTATE 'ZZ433' THEN RETURN v_said;
+END
+$$;
+CREATE FUNCTION pg_temp.place(p_open boolean) RETURNS void LANGUAGE sql AS $$
+  UPDATE institution.seminar_group_teacher SET valid_to = CASE WHEN p_open THEN NULL ELSE now() END WHERE group_id = pg_temp.id('g433')
+$$;
+INSERT INTO ref VALUES ('g433', '00000000-0000-4000-8000-000000043301');
+INSERT INTO institution.seminar_group (id, course_id, institution_id, name, created_by)
+VALUES (pg_temp.id('g433'), pg_temp.id('k1'), pg_temp.id('fak_a'), 'Skupina 433', pg_temp.id('vesna'));
+INSERT INTO institution.seminar_group_member (group_id, course_id, institution_id, user_id, assigned_by, valid_from)
+VALUES (pg_temp.id('g433'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id(pg_temp.who('e')), pg_temp.id('vesna'), now() - interval '3 hours');
+INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by, valid_from)
+VALUES (pg_temp.id('g433'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('nina'), pg_temp.id('vesna'), now() - interval '3 hours');
+SELECT is(pg_temp.listed('nina', f), 'e,o', 'with a place in the group Nina lists e,o: ' || f)
+  FROM (VALUES ('peer_review_overview'), ('peer_review_overview_v2')) AS v (f);
+SELECT is(pg_temp.tried(c.call, r.role), r.said, format('with a place in the group: %s of the review of %s', c.call, r.role))
+  FROM (VALUES ('detail'), ('approve'), ('return')) AS c (call) CROSS JOIN (VALUES ('e', 'ok'), ('x', 'ZD404: not found')) AS r (role, said);
+SELECT pg_temp.place(false);
+
 SELECT is(pg_temp.act('nina', 'approve', 'o'), 'ok', 'Nina approves the review of a work she reaches');
 SELECT is(pg_temp.act('vesna', 'approve', r.role), 'ok', 'Vesna approves the review of ' || r.role) FROM (VALUES ('x'), ('e')) AS r (role);
 
@@ -94,6 +120,11 @@ SELECT is(pg_temp.useful(a.who), a.said, a.who || ' reads the usefulness of ' ||
   FROM (VALUES ('vesna', 're,ro,rx'), ('nina', 'ro'), ('x', 'ro')) AS a (who, said);
 SELECT is(pg_temp.act(a.who, 'withdraw', r.role), 'ZD404: not found', format('%s: no withdrawal of the review of %s', a.who, r.role))
   FROM (VALUES ('nina'), ('x')) AS a (who) CROSS JOIN (VALUES ('x'), ('e')) AS r (role);
+SELECT pg_temp.place(true);
+SELECT is(pg_temp.useful('nina'), 're,ro', 'with a place in the group Nina reads the usefulness of re,ro');
+SELECT is(pg_temp.tried('withdraw', r.role), r.said, 'with a place in the group: withdraw of the review of ' || r.role)
+  FROM (VALUES ('e', 'ok'), ('x', 'ZD404: not found')) AS r (role, said);
+SELECT pg_temp.place(false);
 SELECT is(pg_temp.act('nina', 'withdraw', 'o'), 'ok', 'Nina withdraws the review of a work she reaches');
 
 -- ARH-D4: the holder the course is handed to reaches the started works.

@@ -8,6 +8,7 @@
 --   team_document_record, team_document_changes, action_log_scope('course'),
 --   work_grant_read, work_language_override_read, grant_can, grant_work_access,
 --   conversation_context_member and the five functions of peer review.
+--   assign_group_teacher   a place in a group is given with its effect or refused.
 -- No contract changes: a work without the relation is absent or "not found".
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA institution, app TO ductus_identity;
@@ -130,7 +131,13 @@ BEGIN
            NOT institution.actor_team_work(p_assignment_id, p_team_id)
            OR EXISTS (SELECT 1 FROM institution.work_team_member_event e
                        WHERE e.assignment_id = p_assignment_id AND e.team_id = p_team_id
-                         AND e.student_id = v_user))) THEN
+                         AND e.student_id = v_user)
+           -- The holder of the document too, also when they are no longer a member.
+           OR EXISTS (SELECT 1 FROM institution.work_team_member_event h
+                       WHERE h.assignment_id = p_assignment_id AND h.team_id = p_team_id
+                         AND app.team_document_team(p_assignment_id, h.student_id) = p_team_id
+                         AND NOT (institution.actor_course_work(p_assignment_id, h.student_id)
+                                  OR institution.actor_group_work(p_assignment_id, h.student_id))))) THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
   RETURN QUERY
@@ -168,7 +175,13 @@ BEGIN
            NOT institution.actor_team_work(p_assignment_id, p_team_id)
            OR EXISTS (SELECT 1 FROM institution.work_team_member_event e
                        WHERE e.assignment_id = p_assignment_id AND e.team_id = p_team_id
-                         AND e.student_id = v_user))) THEN
+                         AND e.student_id = v_user)
+           -- The holder of the document too, also when they are no longer a member.
+           OR EXISTS (SELECT 1 FROM institution.work_team_member_event h
+                       WHERE h.assignment_id = p_assignment_id AND h.team_id = p_team_id
+                         AND app.team_document_team(p_assignment_id, h.student_id) = p_team_id
+                         AND NOT (institution.actor_course_work(p_assignment_id, h.student_id)
+                                  OR institution.actor_group_work(p_assignment_id, h.student_id))))) THEN
     RAISE EXCEPTION 'not found' USING ERRCODE = 'ZD404';
   END IF;
   RETURN QUERY
@@ -242,9 +255,9 @@ $$;
 REVOKE ALL ON FUNCTION app.action_log_scope(text, uuid) FROM PUBLIC;
 
 -- The works of the caller's assignments with a grant or a language override that
--- the caller does not read, as 'assignment:student'. One array per statement for the two
+-- the caller reads, as 'assignment:student'. One array per statement for the two
 -- policies below (20261108140000: no function of a row).
-CREATE FUNCTION institution.actor_closed_work_keys() RETURNS text[]
+CREATE FUNCTION institution.actor_open_work_keys() RETURNS text[]
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   SELECT coalesce(pg_catalog.array_agg(x.assignment_id || ':' || x.student_id), '{}')
@@ -254,23 +267,23 @@ AS $$
     SELECT o.assignment_id, o.student_id FROM institution.work_language_override o
   ) x
   WHERE x.assignment_id = ANY ((SELECT institution.actor_assignment_ids('{teacher}'))::uuid[])
-    AND NOT (institution.actor_course_work(x.assignment_id, x.student_id)
-             OR institution.actor_group_work(x.assignment_id, x.student_id))
+    AND (institution.actor_course_work(x.assignment_id, x.student_id)
+         OR institution.actor_group_work(x.assignment_id, x.student_id))
 $$;
-REVOKE ALL ON FUNCTION institution.actor_closed_work_keys() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION institution.actor_closed_work_keys() TO ductus_app;
+REVOKE ALL ON FUNCTION institution.actor_open_work_keys() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION institution.actor_open_work_keys() TO ductus_app;
 
 ALTER POLICY work_grant_read ON institution.work_grant
   USING (institution_id = (SELECT app.current_institution_id())
          AND (grantee_id = (SELECT app.current_user_id())
               OR student_id = (SELECT app.current_user_id())
               OR (assignment_id = ANY ((SELECT institution.actor_assignment_ids('{teacher}'))::uuid[])
-                  AND (assignment_id || ':' || student_id) <> ALL ((SELECT institution.actor_closed_work_keys())::text[]))));
+                  AND (assignment_id || ':' || student_id) = ANY ((SELECT institution.actor_open_work_keys())::text[]))));
 ALTER POLICY work_language_override_read ON institution.work_language_override
   USING (institution_id = (SELECT app.current_institution_id())
          AND (student_id = (SELECT app.current_user_id())
               OR (assignment_id = ANY ((SELECT institution.actor_assignment_ids('{teacher}'))::uuid[])
-                  AND (assignment_id || ':' || student_id) <> ALL ((SELECT institution.actor_closed_work_keys())::text[]))));
+                  AND (assignment_id || ':' || student_id) = ANY ((SELECT institution.actor_open_work_keys())::text[]))));
 
 -- As 20261224320000, but the one who granted must reach the work now.
 CREATE OR REPLACE FUNCTION institution.grant_can(p_action text, p_document_id text) RETURNS boolean
@@ -485,6 +498,69 @@ BEGIN
   END LOOP;
 END
 $do$;
+
+-- A place in a group is given with its effect or not at all.
+CREATE OR REPLACE FUNCTION institution.assign_group_teacher(p_group_id uuid, p_teacher_id uuid) RETURNS boolean
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  actor record;
+  v_course uuid;
+  v_students uuid[];
+  v_last timestamptz;
+  v_from timestamptz;
+BEGIN
+  SELECT g.course_id INTO v_course FROM institution.seminar_group g WHERE g.id = p_group_id;
+  SELECT * INTO actor FROM institution.require_group_manager(v_course, false);
+  IF NOT institution.is_confirmed_teacher(p_teacher_id, v_course) THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended('institution.seminar_group:' || v_course, 0));
+  -- Again as it is now: a handover holds this lock until it commits.
+  SELECT * INTO actor FROM institution.require_group_manager(v_course, false);
+  PERFORM 1 FROM institution.seminar_group g WHERE g.id = p_group_id FOR NO KEY UPDATE;
+  PERFORM 1
+     FROM (SELECT m.id
+             FROM institution.course_member m
+             JOIN institution.seminar_group_member s ON s.course_id = m.course_id AND s.user_id = m.user_id
+            WHERE s.group_id = p_group_id AND s.valid_to IS NULL
+              AND m.course_id = v_course AND m.role = 'student' AND m.member_to IS NULL
+            ORDER BY m.id
+              FOR UPDATE OF m) l;
+  -- A place in a group opens nothing to an assistant whose place in the team
+  -- ended. The holder, who alone names the assistants, takes them back with it,
+  -- as institution.replace_course_assistants does; anyone else is refused. The
+  -- lock above also covers the holder and the assistants.
+  IF EXISTS (SELECT 1 FROM institution.course_assistant x
+              WHERE x.course_id = v_course AND x.user_id = p_teacher_id AND x.revoked_at IS NOT NULL) THEN
+    IF NOT EXISTS (SELECT 1 FROM institution.course_holder h
+                    WHERE h.course_id = v_course AND h.user_id = actor.user_id AND h.valid_to IS NULL) THEN
+      RAISE EXCEPTION 'the assistant place has ended' USING ERRCODE = 'ZD422',
+        HINT = 'Only the holder of the course can restore it.';
+    END IF;
+    UPDATE institution.seminar_group_teacher t SET valid_to = greatest(now(), t.valid_from)
+     WHERE t.course_id = v_course AND t.user_id = p_teacher_id AND t.valid_to IS NULL;
+    UPDATE institution.course_assistant x SET revoked_at = NULL
+     WHERE x.course_id = v_course AND x.user_id = p_teacher_id;
+  END IF;
+  -- The boundary covers every open place of the group, also of a student
+  -- removed from the course after this transaction began: a work started
+  -- before that removal stays theirs when they return (Codex, #1372).
+  v_students := ARRAY(SELECT s.user_id FROM institution.seminar_group_member s
+                       WHERE s.group_id = p_group_id AND s.valid_to IS NULL);
+  v_last := collaboration.works_started_last(
+              actor.institution_id,
+              ARRAY(SELECT a.id FROM institution.assignment a
+                     WHERE a.course_id = v_course AND a.institution_id = actor.institution_id),
+              v_students);
+  v_from := CASE WHEN v_last > now() THEN v_last + interval '1 microsecond' ELSE now() END;
+  INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by, valid_from)
+  VALUES (p_group_id, v_course, actor.institution_id, p_teacher_id, actor.user_id, v_from)
+  ON CONFLICT (group_id, user_id) WHERE valid_to IS NULL DO NOTHING;
+  -- The course's group lock above makes this the answer for the committed state.
+  RETURN FOUND;
+END
+$$;
 
 SET LOCAL ROLE ductus_migrator;
 REVOKE CREATE ON SCHEMA institution, app FROM ductus_identity;
