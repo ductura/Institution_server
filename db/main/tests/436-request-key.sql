@@ -205,9 +205,9 @@ UPDATE institution.course_member SET member_to = now() WHERE user_id = pg_temp.i
    AND course_id = (SELECT course_id FROM institution.assignment WHERE id = pg_temp.id('z1'));
 SELECT is(pg_temp.mark('marko', 'k-mark', 's1', 1, 'Drugo.'), 'ZD403: forbidden', 'a teacher whose relation ended gets no repeat');
 
--- 8. What is kept: no text, no grade, no mark.
+-- 8. What is kept: no text, no grade, no mark. email_sent_count is a number of e-mails (437), never of a person.
 SELECT columns_are('institution', 'request_key', ARRAY['institution_id', 'user_id', 'action', 'request_key',
-  'content_digest', 'outcome_id', 'recorded_at', 'created_at'], 'the row has no column for a content');
+  'content_digest', 'outcome_id', 'recorded_at', 'created_at', 'email_sent_count'], 'the row has no column for a content');
 SELECT is(pg_temp.ask_as('ductus_identity', 'vesna', $$SELECT count(*)::text FROM institution.request_key
   WHERE recorded_at IS NOT NULL AND outcome_id IS NULL AND octet_length(content_digest) = 32$$),
   '8', 'every key has its outcome recorded, and none of these two actions keeps an id');

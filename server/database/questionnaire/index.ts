@@ -67,6 +67,8 @@ type FormRow = {
 };
 
 const CREATE = "SELECT app.create_questionnaire($1::uuid, $2::text, $3::jsonb) AS id";
+const CREATE_WITH_KEY =
+  "SELECT app.create_questionnaire_with_key($1::uuid, $2::uuid, $3::text, $4::jsonb) AS id";
 const UPDATE = "SELECT app.update_questionnaire($1::uuid, $2::text, $3::jsonb) AS id";
 const SET_STATE = "SELECT app.set_questionnaire_state($1::uuid, $2::text) AS state";
 const LIST = `SELECT id, title, state, to_char(created_on, 'YYYY-MM-DD') AS "createdOn",
@@ -82,6 +84,8 @@ const STUDENT_FORM = `SELECT questionnaire_id AS "questionnaireId", course_id AS
   FROM app.student_questionnaire($1::uuid) ORDER BY ord`;
 const SUBMIT = "SELECT app.submit_questionnaire_response($1::uuid, $2::jsonb)";
 const MANUAL = "SELECT app.manual_questionnaire_response($1::uuid, $2::jsonb)";
+const MANUAL_WITH_KEY =
+  "SELECT app.manual_questionnaire_response_with_key($1::uuid, $2::uuid, $3::jsonb)";
 const ANSWER_ROWS = `SELECT response_id AS "responseId", question_id AS "questionId", value
   FROM app.questionnaire_answer_rows($1::uuid)`;
 const SHEET_IDS = `SELECT response_id AS "responseId" FROM app.questionnaire_response_ids($1::uuid)`;
@@ -127,10 +131,14 @@ export function createQuestionnaireStore(withActor: WithActor) {
       courseId: string,
       title: string,
       questions: QuestionDefinition[],
+      /** ARH-S9b: one per press of the button; a repeated request writes nothing more. */
+      requestKey?: string,
     ) => {
       if (!isTitle(title) || !isQuestionList(questions)) return invalidInput();
       return withActor(token, (tx) =>
-        idOf(tx, CREATE, [courseId, title, JSON.stringify(questions)]),
+        requestKey === undefined
+          ? idOf(tx, CREATE, [courseId, title, JSON.stringify(questions)])
+          : idOf(tx, CREATE_WITH_KEY, [courseId, requestKey, title, JSON.stringify(questions)]),
       );
     },
     update: async (token: string, id: string, title: string, questions: QuestionDefinition[]) => {
@@ -162,10 +170,19 @@ export function createQuestionnaireStore(withActor: WithActor) {
       withActor(token, async (tx) => {
         await tx.query(SUBMIT, [id, JSON.stringify(answers)]);
       }),
-    /** A sheet a teacher enters by hand; no person, no participation. */
-    enterByHand: (token: string, id: string, answers: { questionId: string; value: unknown }[]) =>
+    /**
+     * A sheet a teacher enters by hand; no person, no participation. ARH-S9b: `requestKey` is the
+     * key of one press of the button, in lower case; absent means a new sheet.
+     */
+    enterByHand: (
+      token: string,
+      id: string,
+      answers: { questionId: string; value: unknown }[],
+      requestKey?: string,
+    ) =>
       withActor(token, async (tx) => {
-        await tx.query(MANUAL, [id, JSON.stringify(answers)]);
+        if (requestKey === undefined) await tx.query(MANUAL, [id, JSON.stringify(answers)]);
+        else await tx.query(MANUAL_WITH_KEY, [id, requestKey, JSON.stringify(answers)]);
       }),
     /**
      * questionnaire-export-v1 of one questionnaire, read in one transaction

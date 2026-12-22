@@ -124,24 +124,24 @@ export function createConsultationRecordRoutes(records: ConsultationRecords): Ro
         if (body === null) return;
         const documentId = workOf(params?.documentId);
         if (documentId === null) return sendProblem(response, 404, "not_found");
-        const { heldOn, revision, topic, agreement, heldAt } = body as {
+        const { heldOn, revision, topic, agreement, heldAt, requestKey } = body as {
           heldOn: string;
           revision: number;
           topic: string;
           agreement: string;
           heldAt?: string | null;
+          requestKey?: string;
         };
         if (!isCleanText(topic) || !isCleanText(agreement)) {
           return sendProblem(response, 422, "invalid_input");
         }
         try {
-          const answer = await records.create(token, documentId, {
-            heldOn,
-            revision,
-            topic,
-            agreement,
-            heldAt: heldAt ?? null,
-          });
+          const answer = await records.create(
+            token,
+            documentId,
+            { heldOn, revision, topic, agreement, heldAt: heldAt ?? null },
+            requestKey?.toLowerCase(),
+          );
           if (answer.status !== "ok") return refusal(response, answer.status);
           sendJson(response, 201, answer.record);
         } catch (error) {
@@ -161,10 +161,16 @@ export function createConsultationRecordRoutes(records: ConsultationRecords): Ro
         if (documentId === null || recordId === undefined || !UUID.test(recordId)) {
           return sendProblem(response, 404, "not_found");
         }
-        const text = body.text as string;
+        const { text, requestKey } = body as { text: string; requestKey?: string };
         if (!isCleanText(text)) return sendProblem(response, 422, "invalid_input");
         try {
-          const answer = await records.addAddition(token, documentId, recordId, text);
+          const answer = await records.addAddition(
+            token,
+            documentId,
+            recordId,
+            text,
+            requestKey?.toLowerCase(),
+          );
           if (answer.status !== "ok") return refusal(response, answer.status);
           sendJson(response, 201, answer.addition);
         } catch (error) {

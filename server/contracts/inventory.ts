@@ -152,6 +152,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7147669559",
   },
+  "app/api/teacher/assignments/[assignmentId]/teams-v2/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7952305638 (ARH-S9b)",
+  },
   "app/api/teacher/assignments/[assignmentId]/teams/[teamId]/members/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7147669559",

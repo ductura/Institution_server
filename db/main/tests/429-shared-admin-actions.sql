@@ -167,8 +167,10 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
     app.approve_mentorship_request_with_work app.consume_my_data_export app.decide_work_thesis_topic
     app.open_mentorship app.request_student_data_export app.set_work_mentor_consent app.set_work_thesis_topic
     identity.submit_course_problem_report identity.submit_problem_report institution.create_course
-    institution.post_course_announcement institution.replace_teaching_group_members
-    institution.start_conversation institution.submit_lekta_faculty_request institution.teacher_open_course'),
+    institution.post_course_announcement institution.post_course_announcement_with_key
+    institution.replace_teaching_group_members institution.start_conversation
+    institution.start_conversation_with_key institution.submit_lekta_faculty_request
+    institution.submit_lekta_faculty_request_with_key institution.teacher_open_course'),
   ('no_route', '
     institution.end_group_assignment'),
   ('admin', '
@@ -177,7 +179,8 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
     app.approve_student_data_export app.decide_mentor_substitution app.escalate_problem_report
     app.institution_report_activity app.institution_report_mentor_workload app.institution_report_totals
     app.offboard_person app.origin_threshold_clear app.origin_threshold_put app.publish_institution_config
-    app.publish_milestone_template app.publish_thesis_form app.publish_work_template app.set_role_expiry
+    app.place_legal_hold_with_key app.publish_milestone_template app.publish_thesis_form app.publish_thesis_form_with_key
+    app.publish_work_template app.set_role_expiry
     app.set_thesis_setting app.set_work_thesis_committee app.teacher_second_factor_put
     app.transfer_mentorships identity.appoint_network_engineer identity.revoke_network_engineer
     institution.add_faculty_exam_term institution.add_faculty_exam_term_v2 institution.admin_appoint_admin
@@ -186,7 +189,8 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
     institution.confirm_faculty_exam_term_proposal institution.confirm_roster_import
     institution.confirm_teacher_import institution.confirm_teacher_role
     institution.load_faculty_exam_term_proposals institution.post_institution_announcement
-    institution.preview_roster_import
+    institution.post_institution_announcement_with_key institution.preview_roster_import
+    institution.record_institution_announcement_emails
     institution.preview_teacher_import institution.publish_faculty_rule_version
     institution.reject_faculty_exam_term_proposal institution.revoke_teacher_role
     institution.set_course_rollout institution.set_lekta_editor_repair institution.withdraw_faculty_exam_term')) c(kind, names);

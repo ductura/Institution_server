@@ -172,9 +172,16 @@ describe("teacher.defence-questions.post", () => {
     expect(calls).toEqual([
       {
         method: "create",
-        args: [TOKEN, WORK, "Pitanje: koga uzorak ne obuhvaća?", null],
+        args: [TOKEN, WORK, "Pitanje: koga uzorak ne obuhvaća?", null, undefined],
       },
     ]);
+  });
+
+  it("hands the request key on in lower case", async () => {
+    const v = vector(POST, "created");
+    const requestKey = "0B6E1D52-3C47-4F8A-9D10-5E2F7A8B9C0D";
+    await post(await start(), v, JSON.stringify({ text: "Izmišljeno.", anchor: null, requestKey }));
+    expect(calls[0]!.args).toEqual([TOKEN, WORK, "Izmišljeno.", null, requestKey.toLowerCase()]);
   });
 
   it("passes a text anchor as it came", async () => {

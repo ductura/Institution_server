@@ -38,27 +38,31 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 // changed (a changed schema would break clients).
 const CODE_POINT = "[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]";
 const END = "(?![\\s\\S])";
-const BODY = Type.Object(
+const ANSWERS = Type.Array(
+  Type.Object(
+    {
+      questionId: Type.String({
+        pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      }),
+      value: Type.Union([
+        Type.String({ pattern: `^(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){1,2000}${END}` }),
+        Type.Number(),
+        Type.Array(Type.String({ minLength: 1, maxLength: 40 }), {
+          minItems: 1,
+          maxItems: 20,
+        }),
+      ]),
+    },
+    { additionalProperties: false },
+  ),
+  { minItems: 1, maxItems: 40 },
+);
+const BODY = Type.Object({ answers: ANSWERS }, { additionalProperties: false });
+/** The manual entry also takes the shared request key (ARH-S9b), in either case. */
+const MANUAL_BODY = Type.Object(
   {
-    answers: Type.Array(
-      Type.Object(
-        {
-          questionId: Type.String({
-            pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-          }),
-          value: Type.Union([
-            Type.String({ pattern: `^(?:${CODE_POINT}|[^\\uD800-\\uDFFF]){1,2000}${END}` }),
-            Type.Number(),
-            Type.Array(Type.String({ minLength: 1, maxLength: 40 }), {
-              minItems: 1,
-              maxItems: 20,
-            }),
-          ]),
-        },
-        { additionalProperties: false },
-      ),
-      { minItems: 1, maxItems: 40 },
-    ),
+    answers: ANSWERS,
+    requestKey: Type.Optional(Type.RegExp(UUID)),
   },
   { additionalProperties: false },
 );
@@ -140,12 +144,13 @@ function sameOrigin(request: IncomingMessage): boolean {
   return site === undefined || (site.length === 1 && site[0] === "same-origin");
 }
 
-type Answers = { answers: { questionId: string; value: unknown }[] };
+type Answers = { answers: { questionId: string; value: unknown }[]; requestKey?: string };
 
 /** The write handler of both POST routes: guard, body, contract, then `store`. */
 function writeRoute(
   contract: typeof SUBMIT,
-  store: (token: string, id: string, answers: Answers["answers"]) => Promise<void>,
+  body: typeof BODY | typeof MANUAL_BODY,
+  store: (token: string, id: string, sent: Answers) => Promise<void>,
 ): Route {
   return {
     contract,
@@ -166,11 +171,11 @@ function writeRoute(
       if (!raw.ok) return refuse(response, raw.status, raw.reason);
       const json = parseJson(raw.bytes);
       if (!json.ok) return sendProblem(response, 400, "invalid_json");
-      if (!Value.Check(BODY, json.value)) {
+      if (!Value.Check(body, json.value)) {
         return sendProblem(response, 422, "invalid_input");
       }
       await guarded(response, contract.id, async () => {
-        await store(token, id, (json.value as Answers).answers);
+        await store(token, id, json.value as Answers);
         response.writeHead(204, { "cache-control": "no-store" });
         response.end();
       });
@@ -218,8 +223,12 @@ export function createQuestionnaireResponsesRoutes(port: QuestionnaireResponsesP
         });
       },
     },
-    writeRoute(SUBMIT, (token, id, answers) => port.submit(token, id, answers)),
-    writeRoute(MANUAL, (token, id, answers) => port.enterByHand(token, id, answers)),
+    writeRoute(SUBMIT, BODY, (token, id, sent) => port.submit(token, id, sent.answers)),
+    writeRoute(MANUAL, MANUAL_BODY, (token, id, sent) =>
+      sent.requestKey === undefined
+        ? port.enterByHand(token, id, sent.answers)
+        : port.enterByHand(token, id, sent.answers, sent.requestKey.toLowerCase()),
+    ),
   ];
 }
 

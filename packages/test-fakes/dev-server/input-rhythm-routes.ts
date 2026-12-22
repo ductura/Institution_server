@@ -10,6 +10,7 @@
 // teacher of the assignment clears it to give the course back.
 import { randomUUID } from "node:crypto";
 
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, teachesCourse, type Account, type State } from "./state.ts";
 
@@ -70,8 +71,17 @@ export const INPUT_RHYTHM_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const work = workOf(state, account, params.documentId, true);
     if (work === null) return { error: "not_found" };
-    if (!switchOf(state, work.assignmentId).enabled)
+    const key = requestKeyOf(state, account.id, "work.input-rhythm.post", body.requestKey, [
+      work.documentId,
+      ...body.gapsMs,
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
+    // A repeat answers what the first request did, also when the switch has changed since.
+    if (key.use === "repeat") return { status: 200, body: { recorded: key.outcomeId !== null } };
+    if (!switchOf(state, work.assignmentId).enabled) {
+      key.remember();
       return { status: 200, body: { recorded: false } };
+    }
     const list = BURSTS.get(state) ?? [];
     BURSTS.set(state, list);
     list.push({
@@ -80,6 +90,7 @@ export const INPUT_RHYTHM_HANDLERS: Handlers = {
       recordedAt: now.toISOString(),
       documentId: work.documentId,
     });
+    key.remember(work.assignmentId);
     return { status: 200, body: { recorded: true } };
   },
   "work.input-rhythm.get": ({ state, account, params }) => {

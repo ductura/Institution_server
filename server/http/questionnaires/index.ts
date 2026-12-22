@@ -40,6 +40,7 @@ const ERRORS = new Map<unknown, readonly [number, string]>([
 type Sent = {
   title: string;
   questions: Parameters<ReturnType<typeof createQuestionnaireStore>["create"]>[3];
+  requestKey?: string;
 };
 
 export function createQuestionnaireRoutesFor(main: { withActor: WithActor }): Route[] {
@@ -81,7 +82,11 @@ export function createQuestionnaireRoutesFor(main: { withActor: WithActor }): Ro
         } catch (error) {
           const code =
             error && typeof error === "object" && "code" in error ? error.code : undefined;
-          const refusal = ERRORS.get(code);
+          const refusal =
+            contract.id === "teacher.questionnaires.post" && code === "ZD409"
+              ? // Only the request key with other content; the route declares no 409.
+                ERRORS.get("ZD422")
+              : ERRORS.get(code);
           if (refusal !== undefined) return sendProblem(response, ...refusal);
           reportServerError("route", error, requestIdOf(response), contract.id);
           return sendProblem(response, 503, "unavailable");
@@ -104,9 +109,9 @@ async function run(
       return { questionnaires: await store.listForCourse(token, id) };
     case "teacher.questionnaires.post": {
       const sent = json as Sent;
-      return shown(
-        await store.read(token, await store.create(token, id, sent.title, sent.questions)),
-      );
+      const key = sent.requestKey?.toLowerCase();
+      const made = await store.create(token, id, sent.title, sent.questions, key);
+      return shown(await store.read(token, made));
     }
     case "teacher.questionnaire.get":
       return shown(await store.read(token, id));

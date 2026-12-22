@@ -229,6 +229,7 @@ describe("work.revision-plans.post", () => {
           DOCUMENT,
           3,
           [{ text: "Dopuniti uvod." }, { text: "Popraviti izvore.", nodeId: NODE }],
+          undefined,
         ],
       },
     ]);
@@ -303,7 +304,13 @@ describe("work.revision-plans.post", () => {
     expect(calls).toEqual([]);
   });
 
-  it.each(REFUSALS)("reads %s of the store as %i", async (status, code) => {
+  // Only a used request key conflicts here, and this route has no 409 in the contract.
+  const CREATE_REFUSALS = REFUSALS.map(([status, code]): [string, number] => [
+    status,
+    status === "conflict" ? 422 : code,
+  ]);
+
+  it.each(CREATE_REFUSALS)("reads %s of the store as %i", async (status, code) => {
     const { api } = await serve({ status });
     expect((await post(`${api}/works/${DOCUMENT}/revision-plans`, body)).status).toBe(code);
   });
@@ -326,8 +333,26 @@ describe("work.revision-plan-steps.post", () => {
     expect(calls).toEqual([
       {
         method: "addStep",
-        args: [TOKEN, DOCUMENT, PLAN, ITEM, { kind: "response", state: "revised", text: null }],
+        args: [
+          TOKEN,
+          DOCUMENT,
+          PLAN,
+          ITEM,
+          { kind: "response", state: "revised", text: null },
+          undefined,
+        ],
       },
+    ]);
+  });
+
+  it("ARH-S9b: passes the request key lower-cased, beside the step", async () => {
+    const { api, calls } = await serve();
+    const requestKey = "0F0F0F0F-0000-4000-8000-0000000000AB";
+    const response = await post(at(api), { kind: "response", state: "revised", requestKey });
+    expect(response.status).toBe(201);
+    expect(calls[0]?.args.slice(4)).toEqual([
+      { kind: "response", state: "revised", text: null },
+      requestKey.toLowerCase(),
     ]);
   });
 
@@ -370,6 +395,7 @@ describe("work.revision-plan-steps.post", () => {
       { kind: "other", state: "revised" },
       { kind: "response", state: "revised", extra: 1 },
       { kind: "response", state: "revised", text: null },
+      { kind: "response", state: "revised", requestKey: "nije-uuid" },
       { kind: "response", state: "revised", text: "  " },
       { kind: "response", state: "revised", text: "x".repeat(2001) },
       // Agree with the contract, not with each other.
@@ -439,5 +465,35 @@ describe("isStepShape", () => {
     expect(isStepShape({ kind: "decision", state: "revised" })).toBe(false);
     expect(isStepShape({ kind: "response", state: "returned", text: "x" })).toBe(false);
     expect(isStepShape({ kind: "response", state: "kept", text: "a‮b" })).toBe(false);
+  });
+});
+
+/** The key as a client may write it; the database gets it in lowercase. */
+const REQUEST_KEY = "6A5B4C3D-2E1F-4A0B-9C8D-7E6F5A4B3C99";
+const STORED_KEY = REQUEST_KEY.toLowerCase();
+
+describe("work.revision-plans.post with a request key (ARH-S9b)", () => {
+  const items = [{ text: "Dopuniti uvod." }];
+
+  it("hands the key to the store in lowercase", async () => {
+    const { api, calls } = await serve();
+    const body = { revision: 3, items, requestKey: REQUEST_KEY };
+    const response = await post(`${api}/works/${DOCUMENT}/revision-plans`, body);
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual(PLAN_BODY);
+    expect(calls).toEqual([
+      { method: "createPlan", args: [TOKEN, DOCUMENT, 3, items, STORED_KEY] },
+    ]);
+  });
+
+  it("is 422 for the key with other content and for a bad key, unread", async () => {
+    const { api, calls } = await serve({ status: "conflict" });
+    const url = `${api}/works/${DOCUMENT}/revision-plans`;
+    const used = await post(url, { revision: 3, items, requestKey: REQUEST_KEY });
+    expect(used.status).toBe(422);
+    expect(((await used.json()) as { code: string }).code).toBe("invalid_input");
+    expect(calls).toHaveLength(1);
+    expect((await post(url, { revision: 3, items, requestKey: "nije-uuid" })).status).toBe(422);
+    expect(calls).toHaveLength(1);
   });
 });

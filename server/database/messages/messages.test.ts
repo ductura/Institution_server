@@ -13,6 +13,7 @@ const OTHER = "00000000-0000-4000-8000-000000000102";
 const CONVERSATION = "00000000-0000-4000-8000-0000003510c1";
 const MESSAGE = "00000000-0000-4000-8000-0000003510a1";
 const AT = new Date("2026-12-12T08:00:00.123Z");
+const KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
 const idOf = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
 
 const conversationRow = (over: Record<string, unknown> = {}) => ({
@@ -605,5 +606,49 @@ describe("mute and archive (POST-SRV-PORUKE-UTISAJ)", () => {
       const port = createMessagesPort(fakeWithActor(() => rows));
       await expect(port.mute("t", CONVERSATION, "always")).rejects.toThrow();
     }
+  });
+});
+
+describe("writes with a request key (ARH-S9b)", () => {
+  const answers: Answer = (sql) =>
+    sql.includes("start_conversation")
+      ? [{ conversationId: CONVERSATION, messageId: MESSAGE }]
+      : sql.includes("post_conversation_message")
+        ? [{ id: MESSAGE }]
+        : sql.includes("conversation_messages")
+          ? [messageRow(1, { id: MESSAGE })]
+          : [conversationRow()];
+  const DRAFT = { participantIds: [OTHER], title: null, body: "x" };
+
+  it("start asks the function with the key, the key first", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(fakeWithActor(answers, seen));
+    expect((await port.start("t", { ...DRAFT, requestKey: KEY })).status).toBe("created");
+    expect(seen[0]?.sql).toContain("institution.start_conversation_with_key(");
+    expect(seen[0]?.args).toEqual([KEY, [OTHER], null, "x", null, null]);
+  });
+
+  it("post asks the function with the key, the key after the conversation", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(fakeWithActor(answers, seen));
+    expect((await port.post("t", CONVERSATION, "x", KEY)).status).toBe("created");
+    expect(seen[0]?.sql).toContain("institution.post_conversation_message_with_key(");
+    expect(seen[0]?.args).toEqual([CONVERSATION, KEY, "x"]);
+  });
+
+  it("without a key both ask the functions they asked before", async () => {
+    const seen: { sql: string; args: readonly unknown[] }[] = [];
+    const port = createMessagesPort(fakeWithActor(answers, seen));
+    await port.start("t", DRAFT);
+    await port.post("t", CONVERSATION, "x");
+    expect(seen.filter(({ sql }) => sql.includes("with_key"))).toEqual([]);
+  });
+
+  it("a key with other content (ZD409) is invalid_input; the routes declare no 409", async () => {
+    const port = createMessagesPort(failing("ZD409"));
+    expect(await port.start("t", { ...DRAFT, requestKey: KEY })).toEqual({
+      status: "invalid_input",
+    });
+    expect(await port.post("t", CONVERSATION, "x", KEY)).toEqual({ status: "invalid_input" });
   });
 });

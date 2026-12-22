@@ -340,3 +340,52 @@ it("a due date row that is not a whole minute is 503, never passed on", async ()
   });
   expect((await post("create", bodyOf("created"))).status).toBe(503);
 });
+
+/** The key as a client may write it; the database gets it in lowercase. */
+const REQUEST_KEY = "6A5B4C3D-2E1F-4A0B-9C8D-7E6F5A4B3C99";
+const STORED_KEY = REQUEST_KEY.toLowerCase();
+
+const keyedBody = (requestKey: string) =>
+  canonical({ ...vector("created").request.body, requestKey });
+
+it("a create with a key goes to the function that answers a repeat (ARH-S9b)", async () => {
+  const { response, request } = vector("created");
+  query.mockResolvedValueOnce({
+    rows: [
+      {
+        request_id: response.body.request_id,
+        row_seq: "1",
+        version: 1,
+        state: "open",
+        due_at: null,
+      },
+    ],
+    rowCount: 1,
+  });
+  const answer = await post("create", keyedBody(REQUEST_KEY));
+  expect(answer.status).toBe(200);
+  expect(await answer.json()).toEqual({ ...response.body, due_at: null });
+  const [sql, params] = query.mock.calls[0]!;
+  expect(sql).toContain(
+    "collaboration.create_revision_request_with_key($1, $2::uuid, $3::jsonb, $4, $5::bigint, $6::timestamptz)",
+  );
+  const sent = request.body!;
+  expect(params).toEqual([
+    sent.documentId,
+    STORED_KEY,
+    canonical(sent.anchor),
+    sent.instruction,
+    sent.requestedRevision,
+    null,
+  ]);
+});
+
+it("the key with other content is 409, a bad key 422 unread (ARH-S9b)", async () => {
+  query.mockRejectedValueOnce(Object.assign(new Error("ZD409"), { code: "ZD409" }));
+  const answer = await post("create", keyedBody(REQUEST_KEY));
+  expect(answer.status).toBe(409);
+  expect(((await answer.json()) as { code: string }).code).toBe("not_allowed");
+  query.mockReset();
+  expect((await post("create", keyedBody("nije-uuid"))).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+});

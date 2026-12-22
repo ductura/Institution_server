@@ -169,7 +169,13 @@ export function createSuggestionRoutesFor(main: { withActor: WithActor }): Route
       ) {
         return sendProblem(response, 422, "invalid_input");
       }
-      const result = await store.create(read.token, input.documentId as string, anchor, input.text);
+      const result = await store.create(
+        read.token,
+        input.documentId as string,
+        anchor,
+        input.text,
+        (input.requestKey as string | undefined)?.toLowerCase(),
+      );
       if (result.status !== "ok") return answerRefusal(response, POST, result);
       return answer(response, POST, {
         suggestionId: result.suggestionId,

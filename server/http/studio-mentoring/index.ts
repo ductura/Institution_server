@@ -263,7 +263,13 @@ type NoteBody =
   | { action: "visibility"; id: string; visibility: "private" | "shared" }
   | { action: "withdraw"; id: string };
 type AgreementBody =
-  | { action: "create"; text: string; before: Anchor; after: Anchor | null }
+  | {
+      action: "create";
+      text: string;
+      before: Anchor;
+      after: Anchor | null;
+      requestKey?: string;
+    }
   | {
       action: "update";
       id: string;
@@ -272,7 +278,14 @@ type AgreementBody =
       after?: Anchor;
     };
 type GuideBody =
-  | { action: "publish"; title: string; group: string; intro: string; steps: string[] }
+  | {
+      action: "publish";
+      title: string;
+      group: string;
+      intro: string;
+      steps: string[];
+      requestKey?: string;
+    }
   | { action: "withdraw"; id: string };
 
 export function createStudioMentoringRoutes(port: StudioMentoring): Route[] {
@@ -511,6 +524,7 @@ export function createStudioMentoringRoutes(port: StudioMentoring): Route[] {
                 body: body.text,
                 before: body.before,
                 after: body.after,
+                requestKey: body.requestKey?.toLowerCase(),
               })
             : port.agreements.update(scope.token, scope.documentId, body.id, body.revision, {
                 state: body.state ?? null,
@@ -562,6 +576,7 @@ export function createStudioMentoringRoutes(port: StudioMentoring): Route[] {
                 group: body.group,
                 intro: body.intro,
                 steps: body.steps,
+                requestKey: body.requestKey?.toLowerCase(),
               })
             : port.groupGuides.withdraw(scope.token, scope.assignmentId, body.id),
         (a: { id: string }) => ({ id: a.id }),

@@ -498,6 +498,7 @@ export function createLti13RoutesFor(
           scoreGiven: number;
           scoreMaximum: number;
           comment?: string;
+          requestKey?: string;
         };
         if (
           input.scoreGiven > input.scoreMaximum ||
@@ -510,14 +511,28 @@ export function createLti13RoutesFor(
         if (config === null) return sendProblem(response, 503, "unavailable");
         // 1. The pending events commit first: a score a platform takes is never
         // without its record. 2. Each platform is called with no transaction
-        // open. 3. Each outcome is recorded in its own transaction.
-        const begun = await store.beginScore(token, assignmentId, input.studentId);
+        // open. 3. Each outcome is recorded in its own transaction. A repeated key
+        // ends after the first step: nothing is sent again (ARH-S9b).
+        const begun =
+          input.requestKey === undefined
+            ? await store.beginScore(token, assignmentId, input.studentId)
+            : await store.beginScore(token, assignmentId, input.studentId, {
+                requestKey: input.requestKey,
+                scoreGiven: input.scoreGiven,
+                scoreMaximum: input.scoreMaximum,
+                comment: input.comment ?? null,
+              });
         if (begun.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
         if (begun.status === "not_found" || begun.status === "not_linked") {
           return sendProblem(response, 404, "not_found");
         }
         if (begun.status === "invalid") return sendProblem(response, 422, "invalid_input");
         if (begun.status === "conflict") return sendProblem(response, 409, "conflict");
+        if (begun.status === "repeated") {
+          return begun.confirmed
+            ? sendJson(response, 200, { sent: begun.sent })
+            : unavailable(response, ltiScoresPost.id, new Error("lti13 repeated"));
+        }
         if (begun.status !== "ok") {
           return unavailable(response, ltiScoresPost.id, new Error(begun.status));
         }

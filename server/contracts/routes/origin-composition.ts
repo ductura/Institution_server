@@ -4,6 +4,7 @@ import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { SegmentRef } from "./assistant-match.ts";
 import { WorkId } from "./collaboration.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-0910 (Ductus#2052; P-1, rules 1 and 8, C-6): the composition of a work by
@@ -334,6 +335,7 @@ export const originChangesPost = defineRoute({
     body: closed({
       kind: RecordedKind,
       characters: Type.Integer({ minimum: 1, maximum: ORIGIN_CHANGE_CHARACTERS_MAX }),
+      requestKey: RequestKeyWithoutConflict,
     }),
   },
   responses: [

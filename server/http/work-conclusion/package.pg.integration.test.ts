@@ -307,6 +307,27 @@ it("saves, publishes and exports the closing review, over HTTP on PostgreSQL", a
       expect((await publish(rev2, OTHER_TENANT)).status).toBe(404);
       expect((await publish(rev2, STUDENT)).status).toBe(404);
       expect(await publications()).toBe(2);
+
+      // ARH-S9b: one publication per request key; the repeat does not publish a newer draft.
+      const requestKey = "00000000-0000-4000-8000-00000000AB01";
+      const current = ((await (await read(draftUrl, TEACHER)).json()) as State).draft!.rev!;
+      const third = await save("Treći osvrt.", current);
+      expect(third.status).toBe(200);
+      const rev3 = ((await third.json()) as State).draft!.rev!;
+      const keyed = await write("POST", reviewUrl, TEACHER, { ...bound, requestKey });
+      expect(keyed.status).toBe(200);
+      expect(await publications()).toBe(3);
+      expect((await save("Četvrti osvrt.", rev3)).status).toBe(200);
+      const repeated = await write("POST", reviewUrl, TEACHER, { ...bound, requestKey });
+      expect(repeated.status).toBe(200);
+      expect(await repeated.json()).toMatchObject({
+        draft: { text: "Četvrti osvrt." },
+        published: { text: "Treći osvrt." },
+      });
+      const otherContent = { expectedSubmissionId: null, requestKey };
+      expect((await write("POST", reviewUrl, TEACHER, otherContent)).status).toBe(409);
+      expect((await write("POST", reviewUrl, STUDENT, { ...bound, requestKey })).status).toBe(404);
+      expect(await publications()).toBe(3);
     } finally {
       await server.close();
     }

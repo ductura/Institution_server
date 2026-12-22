@@ -8,6 +8,7 @@ import {
   LEKTA_FACULTY_REQUEST_LIST_MAX,
 } from "../../../server/contracts/index.ts";
 
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 
 /** Trimmed, with runs of white space made one space, as the database stores a name. */
@@ -19,12 +20,23 @@ export const LEKTA_FACULTY_REQUEST_HANDLERS: Handlers = {
     const facultyName = stored(body.facultyName);
     const studyName = body.studyName == null ? null : stored(body.studyName);
     if (facultyName === "" || studyName === "") return { error: "invalid_input" };
+    // ARH-S9b: the request is anonymous, so its key keeps no trace of the names: a repeat with other
+    // names is a repeat too.
+    const requestKey = requestKeyOf(
+      state,
+      account.id,
+      "lekta.faculty-requests.post",
+      body.requestKey,
+      [],
+    );
+    if (requestKey.use !== "new") return { status: 204 };
     const day = now.toISOString().slice(0, 10);
     const key = `${account.id}:${day}`;
     const sent = state.lektaFacultyRequestQuota.get(key) ?? 0;
     if (sent >= LEKTA_FACULTY_REQUEST_DAILY_LIMIT) return { error: "too_many_attempts" };
     state.lektaFacultyRequestQuota.set(key, sent + 1);
     state.lektaFacultyRequests.push({ facultyName, studyName, day });
+    requestKey.remember();
     return { status: 204 };
   },
   "app-admin.lekta-faculty-requests.get": ({ state, account, header }) => {

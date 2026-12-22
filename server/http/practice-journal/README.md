@@ -6,3 +6,5 @@
 - Montira ih `server/server.ts` (`createPracticeJournalRoutesFor(databases.main)`).
 - Testovi: `index.integration.test.ts` (rute nad skriptiranom bazom) i `tests/db/practice-journal.pg.integration.test.ts` (prava baza: student, mentor, tuđi, JCS sažetak jednak onom iz domene).
 - Ništa ne ocjenjuje, ne rangira i ne ulazi u ocjenu ni izvoz; mentorove privatne bilješke nisu dio nijednog odgovora.
+
+`practice.placements.post` i `practice.entries.post` primaju neobvezni `requestKey` (UUID): jedan po pritisku gumba, isti pri ponovnom slanju istog zahtjeva. Isti ključ s istim sadržajem ne upisuje ništa novo, isti ključ s drugim sadržajem je 422 za praksu, 409 za unos; pravo se provjerava prije ključa i ponovno pri ponavljanju. Vrijedi 24 sata, za taj račun i tu radnju.

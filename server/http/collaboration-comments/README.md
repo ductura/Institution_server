@@ -53,3 +53,5 @@ Nastavnik rada pri otvaranju niti s poljem `revision` može dodati `kind` (`must
 U jednoj transakciji ruta zaključava prikazano stanje ako je klijent poslao zaglavlje `ductus-shown-state`, zatim poziva `collaboration.create_placed_comment` (migracija `20261227280000_comment_named_place.sql`), a čvor provjerava prema trenutačnom tekstu rada (`nodeQuote`). Baza odlučuje odnos (svi osim nastavnika rada 403) i naslov (409 ako rad nema taj naslov). Čvor koji nije u tekstu ili ima drugi tekst baca grešku, pa se nit vraća s transakcijom (409).
 
 `list` na prvom komentaru takve niti vraća `place`, a `anchor` je `null`; na ostalim komentarima i nitima `place` je `null`. Ugovor: `docs/contracts/comment-named-place-v1.md`.
+
+Neobvezni `requestKey` (ARH-S9b) čini ponovljeno slanje sigurnim: isti ključ i isti sadržaj vraćaju ishod prvog poziva bez novog zapisa, a isti ključ s drugim sadržajem je 409. Vrijedi za komentar, odgovor na komentar i komentar na naslov ili čvor. Ključ se bazi predaje malim slovima. Obrazac: [server/database/README.md](../../database/README.md), „Ključ zahtjeva”.

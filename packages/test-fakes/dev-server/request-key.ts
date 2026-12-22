@@ -4,8 +4,16 @@
 // remember the key only once the write has succeeded: a refused write leaves the key free.
 import type { State } from "./state.ts";
 
+type Taken = { readonly fingerprint: string; readonly outcomeId: string | null };
+
 // Kept by state.assignments, which a reset replaces, as the marks and grades are.
-const TAKEN = new WeakMap<State["assignments"], Map<string, string>>();
+const TAKEN = new WeakMap<State["assignments"], Map<string, Taken>>();
+
+/** The content of a request: every field of the body but the key itself, in a fixed order. */
+export const contentOf = (body: object): readonly unknown[] =>
+  Object.entries(body)
+    .filter(([field]) => field !== "requestKey")
+    .sort(([a], [b]) => (a < b ? -1 : 1));
 
 export function requestKeyOf(
   state: State,
@@ -13,16 +21,22 @@ export function requestKeyOf(
   action: string,
   requestKey: string | undefined,
   content: readonly unknown[],
-): { readonly use: "new" | "repeat" | "other"; readonly remember: () => void } {
-  if (requestKey === undefined) return { use: "new", remember: () => undefined };
-  const all = TAKEN.get(state.assignments) ?? new Map<string, string>();
+): {
+  readonly use: "new" | "repeat" | "other";
+  /** What the first request wrote, when it was remembered with an id. */
+  readonly outcomeId: string | null;
+  readonly remember: (outcomeId?: string) => void;
+} {
+  if (requestKey === undefined) return { use: "new", outcomeId: null, remember: () => undefined };
+  const all = TAKEN.get(state.assignments) ?? new Map<string, Taken>();
   const key = `${accountId}:${action}:${requestKey.toLowerCase()}`;
   const fingerprint = JSON.stringify(content);
   const kept = all.get(key);
   return {
-    use: kept === undefined ? "new" : kept === fingerprint ? "repeat" : "other",
-    remember: () => {
-      all.set(key, fingerprint);
+    use: kept === undefined ? "new" : kept.fingerprint === fingerprint ? "repeat" : "other",
+    outcomeId: kept?.outcomeId ?? null,
+    remember: (outcomeId) => {
+      all.set(key, { fingerprint, outcomeId: outcomeId ?? null });
       TAKEN.set(state.assignments, all);
     },
   };

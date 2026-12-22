@@ -526,3 +526,63 @@ describe("collaboration.suggestion-origins.post", () => {
     }
   });
 });
+
+/** The key as a client may write it; the database gets it in lowercase. */
+const REQUEST_KEY = "6A5B4C3D-2E1F-4A0B-9C8D-7E6F5A4B3C99";
+const STORED_KEY = REQUEST_KEY.toLowerCase();
+
+describe("collaboration.suggestions.post with a request key (ARH-S9b)", () => {
+  const input = { anchor: ANCHOR, text: "četiri trga" };
+  const keyed = { ...input, documentId: WORK, requestKey: REQUEST_KEY };
+
+  it("takes a new key first and records the suggestion under it", async () => {
+    answers = {
+      takeWorkRequestKey: [{ id: null, baseHash: null }],
+      readLiveState: LIVE,
+      createSuggestion: [{ id: ID }],
+      recordWorkRequestKey: [{}],
+    };
+    const response = await post("", keyed);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ suggestionId: ID, baseHash: HASH });
+    expect(calls).toEqual([
+      "takeWorkRequestKey",
+      "readLiveState",
+      "createSuggestion",
+      "recordWorkRequestKey",
+    ]);
+    expect(query.mock.calls[0]![1]).toEqual([WORK, STORED_KEY, JSON.stringify(input)]);
+    expect(query.mock.calls[3]![1]).toEqual([WORK, STORED_KEY, ID]);
+  });
+
+  it("answers a repeat with the first suggestion and its text, without writing", async () => {
+    answers = { takeWorkRequestKey: [{ id: ID, baseHash: HASH }] };
+    const response = await post("", keyed);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ suggestionId: ID, baseHash: HASH });
+    expect(calls).toEqual(["takeWorkRequestKey"]);
+  });
+
+  it("rolls the key back with a suggestion whose anchor no longer stands", async () => {
+    answers = {
+      takeWorkRequestKey: [{ id: null, baseHash: null }],
+      readLiveState: LIVE,
+      createSuggestion: [{ id: ID }],
+    };
+    const moved = { ...keyed, anchor: { ...ANCHOR, quote: "dva trga" } };
+    expect(await codeOf(await post("", moved))).toEqual([409, "conflict"]);
+    expect(rolledBack).toHaveLength(1);
+    expect(calls).not.toContain("recordWorkRequestKey");
+  });
+
+  it("other content is 409, a lost relation 404, a bad key 422 unread", async () => {
+    answers = { takeWorkRequestKey: refusal("ZD409") };
+    expect(await codeOf(await post("", keyed))).toEqual([409, "conflict"]);
+    answers = { takeWorkRequestKey: refusal("ZD404") };
+    expect(await codeOf(await post("", keyed))).toEqual([404, "not_found"]);
+    calls.length = 0;
+    const bad = { ...keyed, requestKey: "nije-uuid" };
+    expect(await codeOf(await post("", bad))).toEqual([422, "invalid_input"]);
+    expect(calls).toEqual([]);
+  });
+});

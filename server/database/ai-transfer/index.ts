@@ -7,6 +7,8 @@
 // canonical text and that text. ZD401 is unauthenticated, ZD403 (another's or
 // an unknown work or answer, one answer, C-23) not_found, ZD422 invalid,
 // anything else unavailable; a row of an unexpected shape is unavailable too.
+// ARH-S9b: with a request key it calls assistant.create_ai_transfer_with_key
+// (20261227393000); a repeat of the request answers the record of the first.
 // Reading the record against its contract is the route's.
 import type { WithActor } from "../index.ts";
 
@@ -26,6 +28,8 @@ export type AiTransfers = {
     documentId: string,
     responseId: string,
     text: string,
+    /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+    requestKey?: string,
   ): Promise<AiTransferCreateOutcome>;
 };
 
@@ -47,6 +51,8 @@ function failureOf(thrown: unknown): Exclude<AiTransferCreateOutcome, { status: 
   const code = codeOf(thrown);
   if (code === "ZD401") return { status: "unauthenticated" };
   if (code === "ZD403") return { status: "not_found" };
+  // ZD409 is only the request key with other content; the route declares no 409.
+  if (code === "ZD409") return { status: "invalid" };
   if (code === "ZD422") return { status: "invalid" };
   return { status: "unavailable" };
 }
@@ -66,16 +72,24 @@ function createdOf(row: Record<string, unknown>): AiTransferCreated {
   return { transferId, recordSha256, recordText };
 }
 
+const COLUMNS =
+  'transfer_id::text AS "transferId", record_sha256 AS "recordSha256", record_text AS "recordText"';
+
 export function createAiTransfers(withActor: WithActor): AiTransfers {
   return {
-    async create(token, documentId, responseId, text) {
+    async create(token, documentId, responseId, text, requestKey) {
       try {
         return await withActor(token, async (tx): Promise<AiTransferCreateOutcome> => {
           const rows = (
-            await tx.query<Record<string, unknown>>(
-              'SELECT transfer_id::text AS "transferId", record_sha256 AS "recordSha256", record_text AS "recordText" FROM assistant.create_ai_transfer($1, $2::uuid, $3)',
-              [documentId, responseId, text],
-            )
+            requestKey === undefined
+              ? await tx.query<Record<string, unknown>>(
+                  `SELECT ${COLUMNS} FROM assistant.create_ai_transfer($1, $2::uuid, $3)`,
+                  [documentId, responseId, text],
+                )
+              : await tx.query<Record<string, unknown>>(
+                  `SELECT ${COLUMNS} FROM assistant.create_ai_transfer_with_key($1, $2::uuid, $3::uuid, $4)`,
+                  [documentId, requestKey, responseId, text],
+                )
           ).rows;
           if (rows.length !== 1) throw new Malformed();
           return { status: "ok", ...createdOf(rows[0]!) };

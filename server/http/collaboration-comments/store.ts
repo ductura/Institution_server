@@ -2,6 +2,7 @@ import { isSuggestionAnchorAt, type ActorTransaction } from "../../database/inde
 import { verifyVersionedDocumentSnapshot } from "../../evidence/index.ts";
 
 import type { ShownState } from "../shown-state/index.ts";
+import { writeOnce } from "./request-key.ts";
 
 const LIST = `SELECT thread_id AS "threadId", comment_id AS "commentId",
   comment_position AS position, author_role AS "authorRole", is_own AS "isOwn",
@@ -18,8 +19,15 @@ const CREATE_WITH_SUGGESTION =
 const CREATE_WITH_KIND =
   "SELECT collaboration.create_typed_comment($1, $2, $3::jsonb, $4, $5, $6, $7) AS id";
 export const ACTS = {
-  create: { keys: ["documentId", "body", "anchor"], optional: ["revision", "suggestion", "kind"] },
-  reply: { keys: ["threadId", "body"], sql: "SELECT collaboration.reply_comment($1, $2) AS id" },
+  create: {
+    keys: ["documentId", "body", "anchor"],
+    optional: ["revision", "suggestion", "kind", "requestKey"],
+  },
+  reply: {
+    keys: ["threadId", "body"],
+    optional: ["requestKey"],
+    sql: "SELECT collaboration.reply_comment($1, $2) AS id",
+  },
   resolve: { keys: ["threadId"], sql: "SELECT collaboration.resolve_thread($1)" },
   reopen: { keys: ["threadId"], sql: "SELECT collaboration.reopen_thread($1)" },
   delete: { keys: ["commentId"], sql: "SELECT collaboration.delete_comment($1)" },
@@ -184,6 +192,75 @@ async function submittedRevisions(
 const iso = (value: unknown) =>
   value instanceof Date && Number.isFinite(value.getTime()) ? value.toISOString() : value;
 
+const REPLY_WITH_KEY = "SELECT collaboration.reply_comment_with_key($1, $2::uuid, $3) AS id";
+
+async function createThread(
+  tx: ActorTransaction,
+  input: Record<string, unknown>,
+  shown: ShownState | undefined,
+): Promise<Answer> {
+  const { documentId, body, anchor } = input;
+  const revision = input.revision ?? null;
+  if (input.kind !== undefined && revision === null) return { status: 422 };
+  let hash: string | undefined;
+  let canSuggest = false;
+  if (anchor !== null) {
+    const checked = await checkAnchorAt(tx, documentId, anchor as Anchor);
+    if (checked.status !== 200) return { status: checked.status };
+    hash = checked.hash;
+    canSuggest = checked.canSuggest;
+  }
+  const params = [documentId, body, anchor === null ? null : JSON.stringify(anchor), revision];
+  // The contract allows a suggestion only with an anchor; an empty text is one.
+  if (input.suggestion !== undefined) {
+    if (hash === undefined) return { status: 422 };
+    // The exact selection must be replaceable without consuming inline atoms.
+    if (!canSuggest) return { status: 409 };
+  }
+  if (shown) {
+    // Validate the same bytes as the anchor. Then lock the current pair until
+    // the write commits, including general comments and typed suggestions.
+    if (hash !== undefined && hash !== shown.hash) return { status: 409 };
+    const { rows } = await tx.query(
+      "SELECT collaboration.guard_shown_comment($1, $2, $3, $4) AS matched",
+      [documentId, revision, shown.submitted, shown.hash],
+    );
+    if (rows.length !== 1 || rows[0]?.matched !== true) return { status: 503 };
+  }
+  if (input.kind !== undefined) {
+    const { rows } = await tx.query(CREATE_WITH_KIND, [
+      ...params,
+      input.kind,
+      input.suggestion ?? null,
+      input.suggestion === undefined ? null : hash,
+    ]);
+    return { status: 200, body: rows[0] };
+  }
+  if (input.suggestion !== undefined) {
+    const { rows } = await tx.query(CREATE_WITH_SUGGESTION, [...params, input.suggestion, hash]);
+    return { status: 200, body: rows[0] };
+  }
+  const { rows } = await tx.query(CREATE, params);
+  return { status: 200, body: rows[0] };
+}
+
+/** ARH-S9b: a refused creation has to throw, so the transaction gives the key back. */
+async function createKeyedThread(
+  tx: ActorTransaction,
+  input: Record<string, unknown>,
+  shown: ShownState | undefined,
+): Promise<Answer> {
+  const keyed = input as { documentId: string; requestKey: string };
+  const body = await writeOnce(tx, "collaboration.comments.create", keyed, async () => {
+    const answer = await createThread(tx, input, shown);
+    if (answer.status !== 200) {
+      throw Object.assign(new Error("comment refused"), { code: `ZD${answer.status}` });
+    }
+    return answer.body as { id: string };
+  });
+  return { status: 200, body };
+}
+
 export async function execute(
   tx: ActorTransaction,
   action: Action,
@@ -191,48 +268,16 @@ export async function execute(
   shown?: ShownState,
 ): Promise<Answer> {
   if (action === "create") {
-    const { documentId, body, anchor } = input;
-    const revision = input.revision ?? null;
-    if (input.kind !== undefined && revision === null) return { status: 422 };
-    let hash: string | undefined;
-    let canSuggest = false;
-    if (anchor !== null) {
-      const checked = await checkAnchorAt(tx, documentId, anchor as Anchor);
-      if (checked.status !== 200) return { status: checked.status };
-      hash = checked.hash;
-      canSuggest = checked.canSuggest;
-    }
-    const params = [documentId, body, anchor === null ? null : JSON.stringify(anchor), revision];
-    // The contract allows a suggestion only with an anchor; an empty text is one.
-    if (input.suggestion !== undefined) {
-      if (hash === undefined) return { status: 422 };
-      // The exact selection must be replaceable without consuming inline atoms.
-      if (!canSuggest) return { status: 409 };
-    }
-    if (shown) {
-      // Validate the same bytes as the anchor. Then lock the current pair until
-      // the write commits, including general comments and typed suggestions.
-      if (hash !== undefined && hash !== shown.hash) return { status: 409 };
-      const { rows } = await tx.query(
-        "SELECT collaboration.guard_shown_comment($1, $2, $3, $4) AS matched",
-        [documentId, revision, shown.submitted, shown.hash],
-      );
-      if (rows.length !== 1 || rows[0]?.matched !== true) return { status: 503 };
-    }
-    if (input.kind !== undefined) {
-      const { rows } = await tx.query(CREATE_WITH_KIND, [
-        ...params,
-        input.kind,
-        input.suggestion ?? null,
-        input.suggestion === undefined ? null : hash,
-      ]);
-      return { status: 200, body: rows[0] };
-    }
-    if (input.suggestion !== undefined) {
-      const { rows } = await tx.query(CREATE_WITH_SUGGESTION, [...params, input.suggestion, hash]);
-      return { status: 200, body: rows[0] };
-    }
-    const { rows } = await tx.query(CREATE, params);
+    return input.requestKey === undefined
+      ? createThread(tx, input, shown)
+      : createKeyedThread(tx, input, shown);
+  }
+  if (action === "reply" && input.requestKey !== undefined) {
+    const { rows } = await tx.query(REPLY_WITH_KEY, [
+      input.threadId,
+      String(input.requestKey).toLowerCase(),
+      input.body,
+    ]);
     return { status: 200, body: rows[0] };
   }
   const { keys, sql } = ACTS[action];

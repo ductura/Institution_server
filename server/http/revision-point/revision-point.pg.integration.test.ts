@@ -91,6 +91,13 @@ it("names the saved point of the owner and shows it to the owner and the teacher
     }
     expect(await point("anon", "doc-a", "Točka")).toEqual({ status: "unauthenticated" });
 
+    // ARH-S9b: the key answers for the name it was sent with, and only for that one.
+    const key = "0f0f0f0f-0000-4000-8000-0000000000ab";
+    const kept = { status: "ok", outcome: "already_saved", revision: 2 };
+    expect(await point("ana", "doc-a", "Drugi naziv", key)).toEqual(kept);
+    expect(await point("ana", "doc-a", "Drugi naziv", key)).toEqual(kept);
+    expect(await point("vesna", "doc-a", "Drugi naziv", key)).toEqual({ status: "not_found" });
+
     const owner = await list("ana", "doc-a", null);
     expect(owner).toMatchObject({
       status: "found",

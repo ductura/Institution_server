@@ -149,6 +149,7 @@ type MaterialBody = {
   fileName: string | null;
   fileBase64: string | null;
   url: string | null;
+  requestKey?: string;
 };
 
 export function createCourseWeeklyPlanRoutes(
@@ -220,7 +221,12 @@ export function createCourseWeeklyPlanRoutes(
               token,
               courseId,
               weekNumber,
-              { kind: body.kind, title: body.title, url: body.url! },
+              {
+                kind: body.kind,
+                title: body.title,
+                url: body.url!,
+                requestKey: body.requestKey?.toLowerCase(),
+              },
               async () => {},
             ),
           ),
@@ -250,6 +256,7 @@ export function createCourseWeeklyPlanRoutes(
             {
               kind: body.kind,
               title: body.title,
+              requestKey: body.requestKey?.toLowerCase(),
               file: {
                 fileName: body.fileName!,
                 mediaType,

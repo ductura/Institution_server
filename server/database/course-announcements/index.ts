@@ -32,6 +32,8 @@ export type CourseAnnouncementDraft = {
   readonly body: string;
   readonly groupId: string | null;
   readonly correctsId: string | null;
+  /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+  readonly requestKey?: string;
 };
 
 export type Refusal = {
@@ -66,6 +68,8 @@ export type CourseAnnouncementsPort = {
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const POST_SQL =
   "SELECT institution.post_course_announcement($1::uuid, $2::uuid, $3::text, $4::text, $5::uuid) AS id";
+const POST_WITH_KEY_SQL = `SELECT institution.post_course_announcement_with_key(
+  $1::uuid, $2::uuid, $3::uuid, $4::text, $5::text, $6::uuid) AS id`;
 const COLUMNS = `id, group_id AS "groupId", title, body, author_id AS "authorId",
   corrects_id AS "correctsId", created_at AS "createdAt"`;
 const TEACHER_SQL = `SELECT ${COLUMNS} FROM institution.teacher_course_announcements($1::uuid, $2::uuid)`;
@@ -84,7 +88,8 @@ function refusalOf(error: unknown, writing: boolean): Refusal | undefined {
   if (code === "ZD401") return { status: "unauthorized" };
   if (code === "ZD403") return { status: "forbidden" };
   if (code === "ZD404") return { status: "not_found" };
-  if (code === "ZD422") return { status: "invalid_input" };
+  // ZD409 is only the request key with other content; the route declares no 409.
+  if (code === "ZD422" || code === "ZD409") return { status: "invalid_input" };
   if (writing && typeof code === "string" && INPUT_REFUSALS.has(code)) {
     return { status: "invalid_input" };
   }
@@ -172,20 +177,23 @@ export function createCourseAnnouncementsPort(withActor: WithActor): CourseAnnou
       }
       try {
         const announcement = await withActor(token, async (tx) => {
-          const { rows } = await tx.query<Row>(POST_SQL, [
-            courseId,
-            draft.groupId,
-            draft.title,
-            draft.body,
-            draft.correctsId,
-          ]);
+          const content = [draft.groupId, draft.title, draft.body, draft.correctsId];
+          const { rows } =
+            draft.requestKey === undefined
+              ? await tx.query<Row>(POST_SQL, [courseId, ...content])
+              : await tx.query<Row>(POST_WITH_KEY_SQL, [courseId, draft.requestKey, ...content]);
           const id = rows.length === 1 ? rows[0]?.id : undefined;
           if (typeof id !== "string" || !LOWER_UUID.test(id)) throw invalid();
-          // The row just written is the newest of the course; read it back with the teacher's rule.
-          const { announcements } = await pageOf(tx, TEACHER_SQL, courseId, null);
-          const created = announcements.find((a) => a.announcementId === id);
-          if (created === undefined) throw invalid();
-          return created;
+          // Read back with the teacher's rule. A row just written is on the first page; the one of a
+          // repeated request may be further back.
+          let before: string | null = null;
+          do {
+            const page = await pageOf(tx, TEACHER_SQL, courseId, before);
+            const stored = page.announcements.find((a) => a.announcementId === id);
+            if (stored !== undefined) return stored;
+            before = page.nextBefore;
+          } while (before !== null && draft.requestKey !== undefined);
+          throw invalid();
         });
         return { status: "created", announcement };
       } catch (error) {

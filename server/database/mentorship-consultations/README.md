@@ -8,3 +8,5 @@ SRV-MENTOR-1 (NF-6: MK-7, MK-3, MK-10, MK-5). RPC-i glavne baze iz migracije `20
 - `collaboration.list_consultation_tasks`, `add_consultation_task`, `mark_consultation_task`: dogovoreni zadaci zapisnika; upisuje ih i označava samo nastavnik rada, student čita; ništa se ne mijenja ni ne briše.
 
 Pisanje vraća redak koji za upisani zapis daje odgovarajuće čitanje, u istoj transakciji.
+
+Uz `requestKey` (ARH-S9b) zovu se `institution.request_consultation_slot_with_key` i `collaboration.add_consultation_task_with_key` (migracija `20261227391000`), po obrascu iz [server/database/README.md](../README.md), „Ključ zahtjeva”. Ponovljen zahtjev ne upisuje ništa; odgovor nosi termin ili zadatak prvog poziva kakav je sada.

@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithConflict } from "./request-key.ts";
 import { ExpectedShownSubmissionId, MUTATION_GUARD, ShownSubmissionId } from "./shared.ts";
 
 // SRV-PREDANO-4 (Ductus#2071, LAB-EDITOR proposal c.7667121802, approved by the
@@ -158,11 +159,16 @@ export const teacherWorkConclusionPublishForSubmissionPost = defineRoute({
   access: "course_teacher",
   summary:
     "ARH-C1: teacher.work-conclusion-publish.post for the submission the teacher was shown: exactly {expectedSubmissionId}, at most 1 KiB, sent as application/json. The draft is published only while expectedSubmissionId is the live submission of the work; another one, or none, is 409 conflict and nothing is written. null says that the teacher was shown no submission, which is always 409, as only a submitted work has a closing review. The answer and every other refusal are those of teacher.work-conclusion-publish.post; whoever is not a teacher of the work reads the same 404 whatever the id.",
+  description:
+    "The body also takes an optional requestKey (ARH-S9b). The same requestKey with the same content publishes nothing again, whatever the draft says by then, and answers the draft and the publication as they stand now; with other content it is 409.",
   request: {
     params: closed({ documentId: WorkId }),
     contentType: "application/json",
     maxBodyBytes: 1024,
-    body: closed({ expectedSubmissionId: ShownSubmissionId }),
+    body: closed({
+      expectedSubmissionId: ShownSubmissionId,
+      requestKey: RequestKeyWithConflict,
+    }),
   },
   responses: [
     {

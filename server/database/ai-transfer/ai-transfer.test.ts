@@ -35,11 +35,25 @@ describe("ai transfer port", () => {
     );
   });
 
+  it("ARH-S9b: with a request key asks the function with the key", async () => {
+    const KEY = "00000000-0000-4000-8000-0000000000d1";
+    const query = vi.fn().mockResolvedValue({ rows: [ROW] });
+    expect(
+      await portWith(query).create(TOKEN, "izmisljeni-rad-0001", ROW.transferId, "Lorem", KEY),
+    ).toEqual({ status: "ok", ...ROW });
+    expect(query).toHaveBeenCalledWith(
+      TOKEN,
+      expect.stringContaining("assistant.create_ai_transfer_with_key($1, $2::uuid, $3::uuid, $4)"),
+      ["izmisljeni-rad-0001", KEY, ROW.transferId, "Lorem"],
+    );
+  });
+
   it.each([
     ["ZD401", "unauthenticated"],
     ["ZD403", "not_found"],
     ["ZD422", "invalid"],
-    ["ZD409", "unavailable"],
+    // ARH-S9b: a key with other content; the route declares no 409.
+    ["ZD409", "invalid"],
     ["57014", "unavailable"],
   ])("%s is %s", async (code, status) => {
     const query = vi.fn(async () => {

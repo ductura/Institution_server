@@ -505,6 +505,7 @@ describe("route inventory", () => {
       "student.work-team.post: app/api/student/assignments/[assignmentId]/team/route.ts is not in the inventory",
       "teacher.work-teams.get: app/api/teacher/assignments/[assignmentId]/teams/route.ts is not in the inventory",
       "teacher.work-teams.post: app/api/teacher/assignments/[assignmentId]/teams/route.ts is not in the inventory",
+      "teacher.work-teams-second.post: app/api/teacher/assignments/[assignmentId]/teams-v2/route.ts is not in the inventory",
       "teacher.work-team-member.post: app/api/teacher/assignments/[assignmentId]/teams/[teamId]/members/route.ts is not in the inventory",
       "student.work-team-contribution.get: app/api/student/assignments/[assignmentId]/team/contribution/route.ts is not in the inventory",
       "teacher.work-team-contribution.get: app/api/teacher/assignments/[assignmentId]/teams/[teamId]/contribution/route.ts is not in the inventory",

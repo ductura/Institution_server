@@ -265,3 +265,32 @@ describe.each([
     expect((await post(base, path, JSON.stringify(ANSWERS))).status).toBe(503);
   });
 });
+
+// ARH-S9b: a key as a client may write it, and as it reaches the port or the query.
+const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+const STORED_KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
+
+describe("ARH-S9b: the request key of a paper sheet", () => {
+  const manual = `/teacher/questionnaires/${ID}/responses/manual`;
+  const keyed = (requestKey: string) => JSON.stringify({ ...ANSWERS, requestKey });
+
+  it("reaches the store in lower case", async () => {
+    const base = await start();
+    expect((await post(base, manual, keyed(KEY))).status).toBe(204);
+    expect(calls).toEqual([["enterByHand", TOKEN, ID, ANSWERS.answers, STORED_KEY]]);
+  });
+
+  it("with other answers is 409", async () => {
+    const base = await start();
+    reply = async () => Promise.reject(refusal("ZD409"));
+    expect((await post(base, manual, keyed(KEY))).status).toBe(409);
+  });
+
+  it("of another shape is 422, and the student's own submit takes no key", async () => {
+    const base = await start();
+    expect((await post(base, manual, keyed("nije-uuid"))).status).toBe(422);
+    const own = `/student/questionnaires/${ID}/responses`;
+    expect((await post(base, own, keyed(KEY))).status).toBe(422);
+    expect(calls).toEqual([]);
+  });
+});
