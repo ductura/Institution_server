@@ -165,6 +165,27 @@ describe("request key on the records of teachers, administrators and operators",
     expect(state.opsJournal).toHaveLength(before + 2);
   });
 
+  it("ops: a repeat answers with the incident as it stands now, not as the first request left it", async () => {
+    const { post } = await poster("administrator", "/api/v1/ops/incidents/updates");
+    const first = { ...INCIDENT_UPDATE, requestKey: randomUUID() };
+    expect((await post(first)).json).toMatchObject({ state: INCIDENT_UPDATE.state });
+    const later = { ...INCIDENT_UPDATE, state: "identified", note: "Treća bilješka." };
+    expect((await post(later)).status).toBe(200);
+    expect(await post(first)).toMatchObject({ status: 200, json: { state: "identified" } });
+
+    const { state, headers, post: open } = await poster("administrator", "/api/v1/ops/incidents");
+    const opening = CASES.find(({ id }) => id === "ops.incidents.post")!.body;
+    const keyed = { ...opening, requestKey: randomUUID() };
+    const { incidentId } = (await open(keyed)).json as { incidentId: string };
+    const moved = { ...INCIDENT_UPDATE, incidentId, state: "identified" };
+    const update = { method: "POST", headers, body: moved };
+    expect((await send(state, "/api/v1/ops/incidents/updates", update)).status).toBe(200);
+    expect(await open(keyed)).toMatchObject({
+      status: 200,
+      json: { incidentId, state: "identified" },
+    });
+  });
+
   it("teacher.questionnaire-manual-responses.post adds one sheet", async () => {
     const id = "teacher.questionnaire-manual-responses.post";
     const form = "/api/v1/teacher/questionnaires/b0000000-0000-4000-8000-000000000001";

@@ -333,6 +333,17 @@ export const opsIncidentsGet = defineRoute({
   errors: BOARD_READ_ERRORS,
 });
 
+/** ARH-S9b: unlike other routes, a repeat here answers with the live incident: the operator acts on it. */
+const INCIDENT_REPEAT =
+  "A repeated requestKey with the same content writes nothing more and answers with the incident as it stands now, not as the first request left it.";
+const incidentKey = (key: typeof RequestKeyWithConflict, refusal: string) =>
+  Type.Optional(
+    Type.String({
+      pattern: key.pattern!,
+      description: `ARH-S9b: one key per press of the button, repeated when the same request is sent again. ${INCIDENT_REPEAT} With other content it is ${refusal}. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.`,
+    }),
+  );
+
 export const opsIncidentsPost = defineRoute({
   id: "ops.incidents.post",
   method: "POST",
@@ -349,13 +360,13 @@ export const opsIncidentsPost = defineRoute({
       state: literalsOf(OPS_INCIDENT_OPEN_STATES),
       note: Note,
       publicMessage: Type.Union([PublicMessage, Type.Null()]),
-      requestKey: RequestKeyWithoutConflict,
+      requestKey: incidentKey(RequestKeyWithoutConflict, "422 invalid_input"),
     }),
   },
   responses: [
     {
       status: 200,
-      description: "the incident opened",
+      description: `the incident opened. ${INCIDENT_REPEAT}`,
       body: OpsIncident,
       headers: ["cache-control"],
     },
@@ -378,13 +389,13 @@ export const opsIncidentUpdatesPost = defineRoute({
       state: IncidentState,
       note: Note,
       publicMessage: Type.Union([PublicMessage, Type.Null()]),
-      requestKey: RequestKeyWithConflict,
+      requestKey: incidentKey(RequestKeyWithConflict, "409 conflict"),
     }),
   },
   responses: [
     {
       status: 200,
-      description: "the incident as updated",
+      description: `the incident as updated. ${INCIDENT_REPEAT}`,
       body: OpsIncident,
       headers: ["cache-control"],
     },

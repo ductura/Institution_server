@@ -127246,7 +127246,7 @@
                   },
                   "requestKey": {
                     "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-                    "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 409 conflict. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+                    "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. A repeated requestKey with the same content writes nothing more and answers with the incident as it stands now, not as the first request left it. With other content it is 409 conflict. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
                     "type": "string"
                   }
                 }
@@ -127257,7 +127257,7 @@
         "x-max-body-bytes": 16384,
         "responses": {
           "200": {
-            "description": "the incident as updated",
+            "description": "the incident as updated. A repeated requestKey with the same content writes nothing more and answers with the incident as it stands now, not as the first request left it.",
             "headers": {
               "cache-control": {
                 "schema": {
@@ -128417,7 +128417,7 @@
                   },
                   "requestKey": {
                     "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-                    "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers with what was stored the first time; with other content it is 422 invalid_input. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+                    "description": "ARH-S9b: one key per press of the button, repeated when the same request is sent again. A repeated requestKey with the same content writes nothing more and answers with the incident as it stands now, not as the first request left it. With other content it is 422 invalid_input. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
                     "type": "string"
                   }
                 }
@@ -128428,7 +128428,7 @@
         "x-max-body-bytes": 16384,
         "responses": {
           "200": {
-            "description": "the incident opened",
+            "description": "the incident opened. A repeated requestKey with the same content writes nothing more and answers with the incident as it stands now, not as the first request left it.",
             "headers": {
               "cache-control": {
                 "schema": {

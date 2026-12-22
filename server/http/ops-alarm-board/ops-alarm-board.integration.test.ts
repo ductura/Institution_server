@@ -455,6 +455,19 @@ it("a row outside its shape or a failing database is 503", async () => {
 const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
 const STORED_KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
 
+it("ARH-S9b: a repeat is 200 with the incident as it stands now, not as it was opened", async () => {
+  const now = { ...incidentRow({ state: "monitoring" }), operatorId: OPERATOR, replayed: true };
+  database({ open: [now] as never, update: [now] as never });
+  for (const [path, body] of [
+    [INCIDENTS, OPEN],
+    [UPDATES, UPDATE],
+  ] as const) {
+    const repeated = await post(path, { ...body, requestKey: KEY });
+    expect(repeated.status).toBe(200);
+    expect(await repeated.json()).toMatchObject({ incidentId: INCIDENT, state: "monitoring" });
+  }
+});
+
 it("ARH-S9b: opens and updates an incident with the request key (200)", async () => {
   database();
   expect((await post(INCIDENTS, { ...OPEN, requestKey: KEY })).status).toBe(200);

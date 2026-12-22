@@ -49,6 +49,8 @@ const people = {
   // Two more administrators: the last one of an institution cannot be removed.
   jura: person(),
   petra: person(),
+  // A second teacher of the course: each of the two loses it in a test of their own.
+  nora: person(),
 };
 type Name = keyof typeof people;
 
@@ -243,7 +245,7 @@ beforeAll(async () => {
     await client.query(
       `WITH appointed AS (
          INSERT INTO institution.institution_role (institution_id, user_id, role, confirmed_at)
-         VALUES ($1, $2, 'teacher', now()), ($1, $3, 'teacher', now()),
+         VALUES ($1, $2, 'teacher', now()), ($1, $3, 'teacher', now()), ($1, $7, 'teacher', now()),
                 ($1, $4, 'admin', now()), ($1, $5, 'admin', now()), ($1, $6, 'admin', now())
          RETURNING id, institution_id, user_id, role
        )
@@ -258,6 +260,7 @@ beforeAll(async () => {
         people.iva.id,
         people.jura.id,
         people.petra.id,
+        people.nora.id,
       ],
     );
     await client.query(
@@ -271,8 +274,8 @@ beforeAll(async () => {
     );
     await client.query(
       `INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
-       VALUES ($1, $2, $3, 'teacher'), ($1, $2, $4, 'student')`,
-      [courseId, institutionId, people.vesna.id, people.ana.id],
+       VALUES ($1, $2, $3, 'teacher'), ($1, $2, $4, 'student'), ($1, $2, $5, 'teacher')`,
+      [courseId, institutionId, people.vesna.id, people.ana.id, people.nora.id],
     );
     await client.query(
       `INSERT INTO institution.mentorship (id, institution_id, mentor_id, student_id, work_type)
@@ -432,6 +435,9 @@ describe.each(WRITES)("$call over two real connections", (write) => {
   });
 });
 
+const LEAVES_COURSE =
+  "UPDATE institution.course_member SET member_to = now() WHERE user_id = $1 AND role = 'teacher'";
+
 describe("access that ends while the repeat waits", () => {
   const ends: [string, string, string, string, () => string][] = [
     [
@@ -455,14 +461,35 @@ describe("access that ends while the repeat waits", () => {
       "UPDATE identity.platform_operator SET revoked_at = now() WHERE user_id = $1",
       () => people.lea.id,
     ],
+    [
+      "manual_questionnaire_response_with_key",
+      "a former teacher of the course",
+      "ZD404",
+      LEAVES_COURSE,
+      () => people.vesna.id,
+    ],
   ];
   it.each(ends)("%s: refuses %s", async (call, _who, code, sql, id) => {
     const write = WRITES.find((candidate) => candidate.call === call)!;
+    const before = await written(write);
     const { first, outcome } = await race(write, "Izmisljeni tekst.", "commit", async () => {
       await admin.query(sql, [id()]);
     });
     expect(first).not.toBeNull();
     expect(outcome).toEqual({ answer: null, code });
+    expect(await written(write)).toHaveLength(before.length + 1);
+  });
+
+  // The first request leaves no sheet and no key, so the waiting one would be the one that writes.
+  it("manual_questionnaire_response_with_key: a former teacher writes nothing after a rollback", async () => {
+    const paper = WRITES.find(({ call }) => call === "manual_questionnaire_response_with_key")!;
+    const write: Write = { ...paper, from: "nora" };
+    const before = await written(write);
+    const { outcome } = await race(write, "Izmisljeni tekst.", "rollback", async () => {
+      await admin.query(LEAVES_COURSE, [people.nora.id]);
+    });
+    expect(outcome).toEqual({ answer: null, code: "ZD404" });
+    expect(await written(write)).toHaveLength(before.length);
   });
 
   // Its check locks the role, so the role cannot end under a hold that is being written.
