@@ -223,9 +223,6 @@ export type {
 } from "./institution-members.ts";
 export type {
   AssignmentSubmission,
-  AssignmentSubmissionIdsOutcome,
-  AssignmentSubmissionIdsReader,
-  AssignmentSubmissionWithId,
   AssignmentSubmissionsOutcome,
   AssignmentSubmissionsReader,
 } from "./assignment-submissions.ts";
@@ -1006,12 +1003,7 @@ export type {
 export { createInstitutionCourses } from "./institution-courses.ts";
 export { createInstitutionMembers } from "./institution-members.ts";
 export { createWorkLanguages } from "./work-language.ts";
-export {
-  createAssignmentSubmissionIdsReader,
-  createAssignmentSubmissionsReader,
-  submissionOf,
-  submissionWithIdOf,
-} from "./assignment-submissions.ts";
+export { createAssignmentSubmissionsReader, submissionOf } from "./assignment-submissions.ts";
 export {
   createTeacherSubmissionReader,
   type TeacherSubmissionReader,

@@ -391,11 +391,6 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus@4eaa776:src/server/evidence/assignment-submissions.ts",
   },
-  // The second version of the submissions with the submission id of each row (Ductus#2077); Ductus has no such route.
-  "app/api/teacher/assignments/[assignmentId]/submissions-v2/route.ts": {
-    methods: ["GET"],
-    source: "danielrisavi77-create/Ductus#2077:issuecomment-7964744877",
-  },
   "app/api/teacher/assignments/[assignmentId]/submissions/[studentId]/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7063450904",

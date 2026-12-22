@@ -4670,13 +4670,6 @@ export type Operations = {
     success: { status: 200; body: undefined; headers: { "content-disposition"?: string; "cache-control"?: string; "x-content-sha256"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "not_allowed" | "unavailable";
   };
-  "teacher.submissions-second.get": {
-    params: { "assignmentId": string };
-    query: undefined;
-    body: undefined;
-    success: { status: 200; body: { "submissions": ({ "studentId": string; "documentId": string | null; "submitted": false; "revision": null; "requestedMinute": null; "afterDeadline": null; "submissionId": null } | { "studentId": string; "documentId": string | null; "submitted": true; "revision": number; "requestedMinute": string; "afterDeadline": boolean; "submissionId": string | null })[] }; headers: {  } };
-    errorCode: "unauthorized" | "forbidden" | "unavailable";
-  };
   "teacher.submissions.get": {
     params: { "assignmentId": string };
     query: undefined;

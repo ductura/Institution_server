@@ -174,7 +174,7 @@ SELECT is_empty(
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
                    ORDER BY x.grantee) = ARRAY['ductus_identity'::regrole::oid]
        )
-       -- 20261227450000: the template's part of the same style, called only by
+       -- 20261227462000: the template's part of the same style, called only by
        -- app.citation_style_of. Nobody but the owner may execute it.
        AND NOT (
          p.oid = 'institution.assignment_template_style(uuid,uuid,timestamptz)'::regprocedure

@@ -5,9 +5,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { ROUTES, workIdFromPath } from "../contracts/index.ts";
 import {
-  type AssignmentSubmissionIdsReader,
   type AssignmentSubmissionsReader,
-  createAssignmentSubmissionIdsReader,
   createAssignmentSubmissionsReader,
   createMentoredWorksReader,
   createTeacherAccessReader,
@@ -91,7 +89,6 @@ export function createTeacherAccessRoute(read: TeacherAccessReader): Route {
 export type TeacherReadOptions = {
   readonly mentored: MentoredWorksReader;
   readonly submissions: AssignmentSubmissionsReader;
-  readonly submissionIds: AssignmentSubmissionIdsReader;
   /** For tests: a shorter body deadline. */
   readonly timeoutMs?: number;
 };
@@ -180,14 +177,6 @@ export function createTeacherReadRoutes(options: TeacherReadOptions): Route[] {
           }
         : { ok: false, status: read.status };
     }),
-    getRoute("teacher.submissions-second.get", async (token, params) => {
-      // As in the first version: a malformed id is the empty list without asking.
-      const assignmentId = workIdFromPath(params?.assignmentId ?? "") ?? "";
-      const read = await options.submissionIds(token, assignmentId);
-      return read.status === "ok"
-        ? { ok: true, body: { submissions: read.submissions } }
-        : { ok: false, status: read.status };
-    }),
     {
       contract: many,
       async handle(request, response) {
@@ -226,7 +215,6 @@ export function createTeacherReadRoutesFor(main: Pick<Databases["main"], "withAc
     ...createTeacherReadRoutes({
       mentored: createMentoredWorksReader(main.withActor),
       submissions: createAssignmentSubmissionsReader(main.withActor),
-      submissionIds: createAssignmentSubmissionIdsReader(main.withActor),
     }),
   ];
 }

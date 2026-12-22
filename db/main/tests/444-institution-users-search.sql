@@ -1,5 +1,5 @@
 -- D1 (institution.users-search.get): people of the institution by a part of the name
--- (20261227383000_institution_users_search.sql). The right, the institution, the roles and the state are
+-- (20261227461000_institution_users_search.sql). The right, the institution, the roles and the state are
 -- those of app.institution_users (test 433); section 3 holds the two together.
 -- Every person and name is invented (fixtures/institution.inc).
 BEGIN;

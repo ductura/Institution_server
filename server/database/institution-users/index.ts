@@ -8,7 +8,7 @@
 // read, for the record of the read (log_read).
 //
 // D1 (Ductus#2077): search() is the reader of institution.users-search.get, one
-// call of app.search_institution_users (migration 20261227383000) under the
+// call of app.search_institution_users (migration 20261227461000) under the
 // same rules. The 101st row is never a person of the answer, only "more".
 import type { WithActor } from "../index.ts";
 

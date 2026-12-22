@@ -2,11 +2,7 @@
 // mapping and order of the rows, and every refusal. All values are invented.
 import { describe, expect, it } from "vitest";
 
-import {
-  createAssignmentSubmissionIdsReader,
-  createAssignmentSubmissionsReader,
-  submissionOf,
-} from "./assignment-submissions.ts";
+import { createAssignmentSubmissionsReader, submissionOf } from "./assignment-submissions.ts";
 import { createMentoredWorksReader, mentoredWorkOf } from "./mentored-works.ts";
 import {
   createTeacherAccessReader,
@@ -391,55 +387,5 @@ describe("assignment submissions", () => {
         reason: "row_malformed",
       });
     }
-  });
-});
-
-describe("assignment submissions with their submission ids", () => {
-  const read = (...rows: Parameters<typeof fakeReads>) => {
-    const { withActor, seen } = fakeReads(...rows);
-    return { ask: createAssignmentSubmissionIdsReader(withActor), seen };
-  };
-
-  it("names the submission of a row, or null, and asks once with the lower-case id", async () => {
-    const { ask, seen } = read([
-      submitted(2, { submission_id: id(7) }),
-      submitted(3, { submission_id: null }),
-      { ...open(4), submission_id: null },
-    ]);
-    const got = await ask(TOKEN, id(1).toUpperCase());
-    expect(seen.map((s) => s.values)).toEqual([[id(1)]]);
-    expect(
-      got.status === "ok" && got.submissions.map((s) => [s.studentId, s.submitted, s.submissionId]),
-    ).toEqual([
-      [id(2), true, id(7)],
-      [id(3), true, null],
-      [id(4), false, null],
-    ]);
-  });
-
-  it.each<[string, Record<string, unknown>[]]>([
-    ["an id that is no UUID", [submitted(2, { submission_id: "nije-uuid" })]],
-    ["no id column", [submitted(2)]],
-    ["an id on an open row", [{ ...open(3), submission_id: id(7) }]],
-    [
-      "a student twice",
-      [submitted(2, { submission_id: id(7) }), submitted(2, { submission_id: id(7) })],
-    ],
-  ])("refuses the whole read for %s", async (_name, rows) => {
-    expect(await read(rows).ask(TOKEN, id(1))).toEqual({
-      status: "unavailable",
-      reason: "row_malformed",
-    });
-  });
-
-  it("a malformed id asks nothing; ZD401 is unauthenticated; another error is unavailable", async () => {
-    const none = read();
-    expect(await none.ask(TOKEN, "nije-uuid")).toEqual({ status: "ok", submissions: [] });
-    expect(none.seen).toEqual([]);
-    expect(await read(coded("ZD401")).ask(TOKEN, id(1))).toEqual({ status: "unauthenticated" });
-    expect(await read(coded("57014")).ask(TOKEN, id(1))).toEqual({
-      status: "unavailable",
-      reason: "database_error",
-    });
   });
 });

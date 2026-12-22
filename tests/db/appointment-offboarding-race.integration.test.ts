@@ -7,7 +7,7 @@ import { createWithActor } from "../../server/database/index.ts";
 
 import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 
-// Who has left is not appointed (migration 20261227382000, pgTAP 445). pgTAP runs in one
+// Who has left is not appointed (migration 20261227460000, pgTAP 445). pgTAP runs in one
 // transaction and cannot hold two open, so here two real connections race an offboarding against
 // each of the two appointments. (a) The offboarding runs first and stays uncommitted: the
 // appointment must wait for it and is then refused, leaving no office and no event. (b) The

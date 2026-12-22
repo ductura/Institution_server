@@ -1,4 +1,4 @@
--- ARH-E5, step 1b (20261227450000): a work template may name the citation style.
+-- ARH-E5, step 1b (20261227462000): a work template may name the citation style.
 -- The template's style goes in front of the institution's; a submitted work
 -- keeps the template version it was submitted under, also after the template is
 -- removed, until it is withdrawn or returned; the older functions keep naming

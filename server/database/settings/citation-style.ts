@@ -2,7 +2,7 @@ import type { ActorTransaction, WithActor } from "../index.ts";
 
 // ARH-E5: the one reader of which citation style holds; the database resolves
 // it: the style of the assignment's template, then citation.style of the
-// institution, fpzg when neither names one (20261227450000). Two answers: what
+// institution, fpzg when neither names one (20261227462000). Two answers: what
 // holds now, for a submitted work too (20261227380600), and the style of a
 // work, which a live submission freezes at the value of its moment
 // (20261227380700, D-332).
