@@ -65,6 +65,7 @@ export const LOADER_GLOBALS: readonly string[] = [
 /** The pseudo-global of MetaProperty `import.meta`. */
 export const IMPORT_META = "import.meta";
 const PDF_WORKER = "server/import/pdf/worker.ts";
+const OPS_NETWORK = "server/http/ops-certificates/network.ts";
 const PDF_WORKER_URLS: readonly string[] = ["./worker.ts", "./pdf-import-worker.js"];
 
 /**
@@ -167,6 +168,9 @@ export const NODE_IMPORTS_ALLOWED: Readonly<
   "server/database/queue/attempt-fence-watch.ts": { "node:worker_threads": ["workerData"] },
   // ADR import-contract D4: isolate untrusted PDFs behind time and heap limits.
   [PDF_WORKER]: { "node:worker_threads": ["isMainThread", "parentPort", "Worker", "workerData"] },
+  // The operator's read of TLS expiry and mail records: one handshake a host and
+  // DNS lookups (OPR-CER-1-SRV, orchestrator decision Ductus#2077 c.7929457547).
+  [OPS_NETWORK]: { "node:dns/promises": ["Resolver"], "node:tls": ["connect"] },
 };
 
 // An own property only, so a key of Object.prototype is never an entry.
@@ -329,6 +333,20 @@ export const noDynamicLoad: Rule.RuleModule = {
       );
     }
 
+    // The one export of the operator's network file: `export function createNetwork`.
+    function isOpsNetworkExport(node: Node): boolean {
+      const named = node as unknown as Loose;
+      const declaration = named.declaration;
+      return (
+        file === OPS_NETWORK &&
+        named.type === "ExportNamedDeclaration" &&
+        declaration?.type === "FunctionDeclaration" &&
+        declaration.id?.name === "createNetwork" &&
+        declaration.async !== true &&
+        declaration.generator !== true
+      );
+    }
+
     function reportGlobal(node: Loose, name: string): void {
       if (inTypeQuery(node) || allowedUse(node, name)) return;
       context.report({ node: node as Node, messageId: "global", data: { name } });
@@ -392,9 +410,10 @@ export const noDynamicLoad: Rule.RuleModule = {
 
     return {
       "Program:exit"() {
-        if (listedImports.size > 0 || file === PDF_WORKER)
+        if (listedImports.size > 0 || file === PDF_WORKER || file === OPS_NETWORK)
           for (const node of exportNodes)
-            if (!isPdfWorkerExport(node)) context.report({ node, messageId: "nodeExport" });
+            if (!isPdfWorkerExport(node) && !isOpsNetworkExport(node))
+              context.report({ node, messageId: "nodeExport" });
         const globalScope = context.sourceCode.scopeManager?.globalScope;
         if (!globalScope) return;
         for (const reference of globalScope.through) {

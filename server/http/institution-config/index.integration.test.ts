@@ -151,6 +151,19 @@ describe("institution.config-versions.post", () => {
     ]);
   });
 
+  it("passes the switched off text checks to the store and refuses any other id", async () => {
+    versions = async () => ({ status: "ok", versions: [STORED(1)] });
+    const base = await url();
+    const body = first.request.body as Record<string, unknown>;
+    expect((await withBody(base, first, { ...body, disabledTextChecks: ["cite"] })).status).toBe(
+      201,
+    );
+    expect(published[0]?.[2]).toMatchObject({ disabledTextChecks: ["cite"] });
+    for (const list of [["hole"], "cite"])
+      expect((await withBody(base, first, { ...body, disabledTextChecks: list })).status).toBe(422);
+    expect(published).toHaveLength(1);
+  });
+
   it.each([
     ["conflict", "conflict", 409],
     ["forbidden", "forbidden", 403],

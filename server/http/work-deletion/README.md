@@ -1,0 +1,3 @@
+# work-deletion
+
+HTTP sloj nad košem nacrta i odlučenim brisanjem predanog rada (ARH-D2, D-299; migracije `20261226380000` i `20261226485000`). Student stavlja vlastiti nacrt u koš, vraća ga i čita koš, traži brisanje predanog rada i čita svoje zahtjeve; administrator ustanove čita zahtjeve koji čekaju te ih odobrava ili odbija. Vlasništvo, ustanovu i ulogu odlučuje baza; ovdje su samo okvir zahtjeva i prijevod odgovora u problem+json. Tuđi i nepostojeći rad daju isti 404, a isto tako i timski rad, svakom članu: dok ne postoji pravilo za tim, ne može u koš ni u zahtjev za brisanje. Predajom nacrt izlazi iz koša. Nijedna ruta ne briše podatke: odobrenje je samo odluka i trag.

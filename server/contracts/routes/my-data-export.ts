@@ -12,7 +12,8 @@ import { MUTATION_GUARD } from "./shared.ts";
 // once within 24 hours. Nothing waits for a worker: the package is read from
 // the database when the link is used. It holds the profile, the personal
 // settings, the history of their changes, the metadata of the person's own
-// notifications and the messages the person wrote, never another person's
+// notifications and the messages the person wrote, and a student's own
+// Studio notebooks (STUDIO-UGR-S7, contract T8), never another person's
 // data; the works (student.data-exports.post) are not in it.
 
 /** Lowercase UUID, as PostgreSQL writes uuid. */

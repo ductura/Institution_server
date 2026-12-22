@@ -30,8 +30,9 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["infrastructure.metrics.get", "admin"],
   ["infrastructure.permission.get", "admin"],
   ["institution.action-log-export.get", "admin"],
-  // ARH-D3: the platform's lawyer decides an institution's legal addendum.
+  // ARH-D3: the platform's lawyer reads and decides legal addendum proposals.
   ["institution.legal-addendum-decision.post", "admin"],
+  ["institution.legal-addendum-proposals.get", "admin"],
   ["institution.action-log.get", "admin"],
   ["institution.student-data-export-students.get", "admin"],
   ["institution.student-data-exports.get", "admin"],
@@ -44,6 +45,9 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   // Administrator's routes that a course's teaching team uses too: either setting
   // asks. The settings values and the mentor substitutions declared no 403
   // either: the gate adds its refusal.
+  // AI-RAZINE-FAKULTET-RUTE-SRV: the faculty's AI levels, read by its administrator and by a
+  // teacher who opens a course.
+  ["institution.ai-levels.get", "admin_and_teacher"],
   ["mentorship.substitution-end.post", "admin_and_teacher"],
   ["mentorship.substitutions.get", "admin_and_teacher"],
   ["settings.values.get", "admin_and_teacher"],
@@ -131,6 +135,7 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["ops.action-log.get", "none"],
   ["ops.aps-sign-in.get", "none"],
   ["ops.backups.get", "none"],
+  ["ops.certificates.get", "none"],
   ["ops.events.get", "none"],
   ["ops.status.get", "none"],
   ["platform.service-notices.get", "none"],
@@ -161,6 +166,7 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["settings.personal.get", "none"],
   ["settings.personal.patch", "none"],
   ["sources.lookup.post", "none"],
+  ["sources.lookup-url.post", "none"],
   ["sources.search.post", "none"],
   ["student.action-log.get", "none"],
   ["student.archive.get", "none"],

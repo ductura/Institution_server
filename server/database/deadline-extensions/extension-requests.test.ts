@@ -19,6 +19,7 @@ const AT = new Date("2026-12-10T09:15:00.000Z");
 
 const ownRow = (over: Record<string, unknown> = {}) => ({
   id: R,
+  kind: "extension",
   reasonId: "justified",
   note: "Izmišljena napomena.",
   proposedAt: new Date(PROPOSED),
@@ -28,11 +29,23 @@ const ownRow = (over: Record<string, unknown> = {}) => ({
   decidedAt: null,
   ...over,
 });
+/** The own answer of a caller that names no kind: the published fields only (ARH-E1b). */
+const PUBLISHED_OWN = {
+  id: R,
+  reasonId: "justified",
+  note: "Izmišljena napomena.",
+  proposedAt: PROPOSED,
+  state: "pending",
+  response: null,
+  createdAt: AT.toISOString(),
+  decidedAt: null,
+};
 const teacherRow = (over: Record<string, unknown> = {}) => ({
   ...ownRow(),
   studentId: S,
   decidedBy: null,
   extensionId: null,
+  exceptionId: null,
   ...over,
 });
 
@@ -86,19 +99,47 @@ describe("ask", () => {
     const { port: p, seen } = port([ownRow()]);
     expect(await p.ask(TOKEN, ask)).toEqual({
       status: "created",
-      request: {
-        id: R,
-        reasonId: "justified",
-        note: "Izmišljena napomena.",
-        proposedAt: PROPOSED,
-        state: "pending",
-        response: null,
-        createdAt: AT.toISOString(),
-        decidedAt: null,
-      },
+      request: PUBLISHED_OWN,
+    });
+    // A named kind is answered with the kind (ARH-E1b).
+    expect(await p.ask(TOKEN, { ...ask, kind: "extension" })).toEqual({
+      status: "created",
+      request: { ...PUBLISHED_OWN, kind: "extension" },
     });
     expect(seen[0]?.text).toContain("institution.request_deadline_extension(");
-    expect(seen[0]?.values).toEqual([A, "justified", "Napomena.", PROPOSED]);
+    expect(seen[0]?.values).toEqual([A, "extension", "justified", "Napomena.", PROPOSED, null]);
+  });
+
+  it("sends the kind and the request key in lower case; a replayed key may answer any state", async () => {
+    const KEY = "0000000A-0000-4000-8000-0000000000D1";
+    const late = { ...ask, kind: "late_exception", requestKey: KEY };
+    const { port: p, seen } = port([ownRow({ kind: "late_exception", state: "approved" })]);
+    expect(await p.ask(TOKEN, late)).toMatchObject({
+      status: "created",
+      request: { kind: "late_exception", state: "approved" },
+    });
+    expect(seen[0]?.values).toEqual([
+      A,
+      "late_exception",
+      "justified",
+      "Napomena.",
+      PROPOSED,
+      KEY.toLowerCase(),
+    ]);
+    for (const bad of [
+      { ...ask, kind: "sve" },
+      { ...ask, requestKey: "nije-kljuc" },
+      { ...ask, requestKey: 7 as never },
+    ]) {
+      const refused = port([ownRow()]);
+      expect(await refused.port.ask(TOKEN, bad)).toEqual({ status: "invalid_input" });
+      expect(refused.seen).toEqual([]);
+    }
+    // Without a key only a pending row of the asked kind confirms the request.
+    await expect(port([ownRow({ kind: "late_exception" })]).port.ask(TOKEN, ask)).rejects.toThrow(
+      "unconfirmed",
+    );
+    await expect(port([ownRow({ kind: "sve" })]).port.ask(TOKEN, late)).rejects.toThrow();
   });
 
   it("maps the refusals and throws anything else, or a row that is not the request", async () => {
@@ -130,6 +171,11 @@ describe("the lists", () => {
       },
     );
     expect(await port([]).port.listOwn(TOKEN, A)).toEqual({ status: "read", requests: [] });
+    // The kind of a row never reaches a caller of this list.
+    const own = port([ownRow()]);
+    expect(await own.port.listOwn(TOKEN, A)).toEqual({ status: "read", requests: [PUBLISHED_OWN] });
+    expect(own.seen[0]?.text).toContain("institution.student_deadline_extension_requests(");
+    expect(own.seen[0]?.text).not.toContain("kind");
     expect(await port(sqlError("ZD403")).port.listOwn(TOKEN, A)).toEqual({ status: "not_found" });
     expect(await port([]).port.listOwn(TOKEN, "NIJE")).toEqual({ status: "not_found" });
     await expect(port(sqlError("ZD409")).port.listOwn(TOKEN, A)).rejects.toThrow();
@@ -144,8 +190,76 @@ describe("the lists", () => {
     });
     expect(seen[0]?.text).toContain("institution.deadline_extension_requests(");
     expect(await port(sqlError("ZD401")).port.list(TOKEN, A)).toEqual({ status: "unauthorized" });
+    const answer = {
+      ...PUBLISHED_OWN,
+      studentId: S,
+      decidedBy: null,
+      extensionId: null,
+    };
+    expect(await p.list(TOKEN, A)).toEqual({ status: "read", requests: [answer] });
+    expect(seen[0]?.text).not.toMatch(/kind|exception_id/u);
     await expect(port([teacherRow({ studentId: "x" })]).port.list(TOKEN, A)).rejects.toThrow();
     await expect(port([teacherRow({ extensionId: "x" })]).port.list(TOKEN, A)).rejects.toThrow();
+  });
+});
+
+describe("the lists of both kinds (ARH-E1b)", () => {
+  it("read the second functions and carry the kind and the exception", async () => {
+    const own = port([ownRow({ kind: "late_exception", reasonId: null })]);
+    expect(await own.port.listOwnOfBothKinds(TOKEN, A)).toEqual({
+      status: "read",
+      requests: [{ ...PUBLISHED_OWN, reasonId: null, kind: "late_exception" }],
+    });
+    expect(own.seen[0]?.text).toContain("institution.student_deadline_extension_requests_v2(");
+    const all = port([teacherRow({ kind: "late_exception", exceptionId: X })]);
+    expect(await all.port.listOfBothKinds(TOKEN, A)).toMatchObject({
+      requests: [{ studentId: S, kind: "late_exception", extensionId: null, exceptionId: X }],
+    });
+    expect(all.seen[0]?.text).toContain("institution.deadline_extension_requests_v2(");
+    expect(await port([]).port.listOfBothKinds(TOKEN, "NIJE")).toEqual({ status: "not_found" });
+    expect(await port(sqlError("ZD403")).port.listOwnOfBothKinds(TOKEN, A)).toEqual({
+      status: "not_found",
+    });
+    for (const bad of [{ kind: "sve" }, { exceptionId: "x" }]) {
+      await expect(port([teacherRow(bad)]).port.listOfBothKinds(TOKEN, A)).rejects.toThrow();
+    }
+    await expect(
+      port([ownRow({ kind: "sve" })]).port.listOwnOfBothKinds(TOKEN, A),
+    ).rejects.toThrow();
+  });
+});
+
+describe("withdraw", () => {
+  it("withdraws an own pending request and maps the refusals", async () => {
+    const { port: p, seen } = port([ownRow({ state: "withdrawn" })]);
+    expect(await p.withdraw(TOKEN, A, R)).toMatchObject({
+      status: "withdrawn",
+      request: { id: R, state: "withdrawn" },
+    });
+    expect(seen[0]?.text).toContain("institution.withdraw_deadline_extension_request(");
+    expect(seen[0]?.values).toEqual([A, R]);
+    for (const [a, r] of [
+      ["NIJE", R],
+      [A, "NIJE"],
+    ]) {
+      const refused = port([]);
+      expect(await refused.port.withdraw(TOKEN, a as string, r as string)).toEqual({
+        status: "not_found",
+      });
+      expect(refused.seen).toEqual([]);
+    }
+    for (const [code, status] of [
+      ["ZD401", "unauthorized"],
+      ["ZD403", "not_found"],
+      ["ZD409", "conflict"],
+    ] as const) {
+      expect(await port(sqlError(code)).port.withdraw(TOKEN, A, R)).toEqual({ status });
+    }
+    await expect(port(sqlError("ZD410")).port.withdraw(TOKEN, A, R)).rejects.toThrow();
+    await expect(port([ownRow()]).port.withdraw(TOKEN, A, R)).rejects.toThrow("unconfirmed");
+    await expect(
+      port([ownRow({ id: X, state: "withdrawn" })]).port.withdraw(TOKEN, A, R),
+    ).rejects.toThrow("unconfirmed");
   });
 });
 
@@ -156,6 +270,7 @@ describe("decide", () => {
       { ...approve, decision: "decline" as const },
       { ...approve, decision: "maybe" as never },
       { ...approve, response: "x".repeat(501) },
+      { ...approve, kind: "sve" },
     ]) {
       const { port: p, seen } = port([teacherRow()]);
       expect(await p.decide(TOKEN, bad)).toEqual({ status: "invalid_input" });
@@ -197,6 +312,36 @@ describe("decide", () => {
     expect(await port(sqlError("ZD403")).port.decide(TOKEN, approve)).toEqual({
       status: "not_found",
     });
+    // An approved late_exception names its exception and never an extension.
+    const lateApproved = teacherRow({
+      kind: "late_exception",
+      state: "approved",
+      decidedBy: T,
+      decidedAt: AT,
+      exceptionId: X,
+    });
+    const late = { ...approve, kind: "late_exception" };
+    const named = port([lateApproved]);
+    expect(await named.port.decide(TOKEN, late)).toMatchObject({
+      request: { kind: "late_exception", exceptionId: X, extensionId: null },
+    });
+    expect(named.seen[0]?.text).toContain("institution.decide_deadline_extension_request_v2(");
+    expect(named.seen[0]?.values).toEqual([A, R, "late_exception", "approve", "technical", null]);
+    // Without a kind the published function decides, and the answer has neither new field.
+    const plain = port([approved]);
+    const answer = await plain.port.decide(TOKEN, approve);
+    expect(plain.seen[0]?.text).toContain("institution.decide_deadline_extension_request(");
+    expect(Object.keys("request" in answer ? answer.request : {}).sort()).toEqual(
+      [...Object.keys(PUBLISHED_OWN), "decidedBy", "extensionId", "studentId"].sort(),
+    );
+    // The row must be of the named kind.
+    await expect(port([approved]).port.decide(TOKEN, late)).rejects.toThrow("unconfirmed");
+    await expect(
+      port([{ ...lateApproved, extensionId: X }]).port.decide(TOKEN, late),
+    ).rejects.toThrow("unconfirmed");
+    await expect(
+      port([{ ...lateApproved, exceptionId: null }]).port.decide(TOKEN, late),
+    ).rejects.toThrow("unconfirmed");
     // not_open is the student's ask, never a decision.
     await expect(port(sqlError("ZD410")).port.decide(TOKEN, approve)).rejects.toThrow();
   });

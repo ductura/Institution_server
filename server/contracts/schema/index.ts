@@ -283,6 +283,10 @@ export const SIGNED_IN_TEACHER_EXEMPT: ReadonlyMap<string, string> = new Map([
     "institution.legal-addendum-decision.post",
     "the platform lawyer's decision on a legal addendum; the administrator's gate covers it",
   ],
+  [
+    "institution.legal-addendum-proposals.get",
+    "the platform lawyer's list of open legal addendum proposals; the administrator's gate covers it",
+  ],
   // Private finding 135: a member's own conversations and inbox, the same for
   // every role; whether a teacher's conversations join the teacher setting is
   // the owner's decision, and until then they stay open, named here.

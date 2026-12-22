@@ -5,7 +5,7 @@
 // answer below is invented; the signer is a throwaway Ed25519 key.
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   DailyRootError,
@@ -387,7 +387,7 @@ describe("daily root worker", () => {
       },
     });
     const running = t.worker.runPass();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await vi.waitFor(() => expect(seen).not.toBeNull());
     const stopped = t.worker.stop();
     expect(seen!.aborted).toBe(true);
     release();

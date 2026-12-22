@@ -10,7 +10,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // one route that comes while the other's transaction is still open waits for it, then sees its request
 // and answers ZD409 (409 conflict). pgTAP runs in one connection; this test holds two app connections
 // open at once, in both orders: the first route keeps its transaction open, the second must wait on
-// the lock (seen in pg_stat_activity), and only then does the first commit. Every institution,
+// the lock (seen in pg_stat_activity), and only then does the first commit. ARH-E1b: the form of
+// request_deadline_extension with a kind and a request key, the one the server calls, takes the
+// same lock; two calls with one key at once answer one request. Every institution,
 // person, course, assignment and token is random and synthetic.
 const ADMIN_URL =
   process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
@@ -21,17 +23,23 @@ const institution = randomUUID();
 const teacher = randomUUID();
 const course = randomUUID();
 const assignment = randomUUID();
-const students = { first: randomUUID(), second: randomUUID() };
-const tokens = {
-  first: randomBytes(32).toString("base64url"),
-  second: randomBytes(32).toString("base64url"),
-};
+/** One student per race, so no race meets a request of another. */
+const NAMES = ["first", "second", "third", "fourth", "fifth", "sixth"] as const;
+type Name = (typeof NAMES)[number];
+const each = (value: () => string) =>
+  Object.fromEntries(NAMES.map((name) => [name, value()])) as Record<Name, string>;
+const students = each(randomUUID);
+const tokens = each(() => randomBytes(32).toString("base64url"));
 
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 1 });
 const app = new pg.Pool({ connectionString: APP_URL, max: 3 });
 
 const NEW_ROUTE = `SELECT id FROM institution.request_deadline_extension($1, 'technical', 'Kvar računala.',
                      now() + interval '40 days')`;
+/** The form with a kind and a key (ARH-E1b); the time is fixed so that a repeat has the same body. */
+const keyed = (kind: "extension" | "late_exception", key: string | null) =>
+  `SELECT id FROM institution.request_deadline_extension($1, '${kind}', 'technical', 'Kvar računala.',
+     date_trunc('day', now()) + interval '42 days', ${key === null ? "NULL" : `'${key}'`})`;
 const OLD_ROUTE = `SELECT id FROM institution.request_deadline_change($1, 'late_exception',
                      now() + interval '45 days', 'Kasnim.')`;
 
@@ -59,15 +67,18 @@ async function waitUntilBlocked(pid: number): Promise<void> {
 const pidOf = async (client: pg.PoolClient) =>
   (await client.query<{ pid: number }>("SELECT pg_catalog.pg_backend_pid() AS pid")).rows[0]!.pid;
 
-/** The first route asks and holds its transaction; the second must wait, then is refused. */
+/**
+ * The first call asks and holds its transaction; the second must wait. Answers the SQLSTATE of the
+ * second's refusal, or how its request relates to the first's.
+ */
 async function race(token: string, first: string, second: string): Promise<string | undefined> {
   const holder = await begin(token);
   const waiter = await begin(token);
   try {
-    await holder.query(first, [assignment]);
+    const made = (await holder.query<{ id: string }>(first, [assignment])).rows[0]!.id;
     const pid = await pidOf(waiter);
-    const answer = waiter.query(second, [assignment]).then(
-      () => "ok",
+    const answer = waiter.query<{ id: string }>(second, [assignment]).then(
+      ({ rows }) => (rows[0]?.id === made ? "same request" : "another request"),
       (error: { code?: string }) => error.code,
     );
     await waitUntilBlocked(pid);
@@ -99,8 +110,7 @@ beforeAll(async () => {
   ]);
   for (const [id, name] of [
     [teacher, "nastavnik"],
-    [students.first, "student-1"],
-    [students.second, "student-2"],
+    ...NAMES.map((name) => [students[name], `student-${name}`] as const),
   ] as const)
     await admin.query(
       `INSERT INTO identity.user_account (id, institution_id, oidc_issuer, oidc_subject, hr_edu_person_unique_id)
@@ -113,14 +123,11 @@ beforeAll(async () => {
         `${name}@it-rokz-${suffix}.example`,
       ],
     );
-  for (const [id, token] of [
-    [students.first, tokens.first],
-    [students.second, tokens.second],
-  ] as const)
+  for (const name of NAMES)
     await admin.query(
       `INSERT INTO identity.session (token_hash, user_id, institution_id, expires_at)
        VALUES (sha256(convert_to($1, 'UTF8')), $2, $3, now() + interval '1 hour')`,
-      [token, id, institution],
+      [tokens[name], students[name], institution],
     );
   await admin.query(
     `INSERT INTO institution.course (id, institution_id, name, academic_year, ai_policy, created_by)
@@ -129,8 +136,8 @@ beforeAll(async () => {
   );
   await admin.query(
     `INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
-     VALUES ($1, $2, $3, 'student'), ($1, $2, $4, 'student')`,
-    [course, institution, students.first, students.second],
+     SELECT $1, $2, s, 'student' FROM unnest($3::uuid[]) s`,
+    [course, institution, Object.values(students)],
   );
   // The assignment names its current version, so both go in one transaction.
   await admin.query("BEGIN");
@@ -185,5 +192,27 @@ describe("one open deadline request across both routes, under concurrency", () =
   it("a late-submission request of the old route holds off an extension request of the new one", async () => {
     expect(await race(tokens.second, OLD_ROUTE, NEW_ROUTE)).toBe("ZD409");
     expect(await pending(students.second)).toEqual(["late_exception"]);
+  });
+
+  it("the form with a kind holds off a request of the old route", async () => {
+    expect(await race(tokens.third, keyed("extension", null), OLD_ROUTE)).toBe("ZD409");
+    expect(await pending(students.third)).toEqual(["extension"]);
+  });
+
+  it("a request of the old route holds off the form with a kind", async () => {
+    expect(await race(tokens.fourth, OLD_ROUTE, keyed("extension", null))).toBe("ZD409");
+    expect(await pending(students.fourth)).toEqual(["late_exception"]);
+  });
+
+  it("two requests of the form with a kind, of different kinds: the second is refused", async () => {
+    const [first, second] = [keyed("extension", null), keyed("late_exception", null)];
+    expect(await race(tokens.fifth, first, second)).toBe("ZD409");
+    expect(await pending(students.fifth)).toEqual(["extension"]);
+  });
+
+  it("two calls with one request key at once answer one request", async () => {
+    const same = keyed("late_exception", randomUUID());
+    expect(await race(tokens.sixth, same, same)).toBe("same request");
+    expect(await pending(students.sixth)).toEqual(["late_exception"]);
   });
 });

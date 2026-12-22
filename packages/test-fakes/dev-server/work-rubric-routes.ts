@@ -5,7 +5,7 @@ import { hidesNames } from "./anonymous-grading-routes.ts";
 import type { Handlers } from "./server.ts";
 import { storedPassingRules } from "./teacher-course-passing-rules-routes.ts";
 import { taughtWork } from "./teacher-routes.ts";
-import { courseOfWork, teachesCourse, visibleStudents, type State } from "./state.ts";
+import { courseOfWork, teachesCourse, visibleStudents, type Account, type State } from "./state.ts";
 
 // SRV-V17-RUBRIC-LEVEL: the teacher's marks of a level per rubric criterion on the dev fake
 // server. Only a teacher of the work reads and writes her own marks, bound to the latest rubric
@@ -223,6 +223,39 @@ function assignmentOfWork(state: State, documentId: string): string | undefined 
   return state.works.find((work) => work.documentId === documentId)?.assignmentId;
 }
 
+/** The submission the teacher sees now; null while the work is not submitted. */
+function liveSubmission(state: State, documentId: string): string | null {
+  const work = state.works.find((entry) => entry.documentId === documentId);
+  return work?.state === "submitted"
+    ? (work.submissionReceipt?.payload.submissionId ?? null)
+    : null;
+}
+
+function saveMark(
+  state: State,
+  account: Account | null,
+  params: { documentId: string; criterionId: string },
+  body: Mark,
+) {
+  if (account === null) return { error: "unauthorized" as const };
+  const assignmentId = assignmentOfWork(state, params.documentId);
+  if (assignmentId === undefined || !taughtWork(state, account, params.documentId)) {
+    return { error: "not_found" as const };
+  }
+  const { version, ids } = latestRubricIds(state, assignmentId);
+  if (!ids.includes(params.criterionId)) return { error: "not_found" as const };
+  if (body.note !== null && body.note.trim() === "") return { error: "invalid_input" as const };
+  const all = marks.get(state.assignments) ?? new Map<string, Mark>();
+  const key = keyOf(account.id, params.documentId, version, params.criterionId);
+  if (body.level === null && body.note === null) all.delete(key);
+  else all.set(key, { level: body.level, note: body.note });
+  marks.set(state.assignments, all);
+  return {
+    status: 200 as const,
+    body: { criterionId: params.criterionId, level: body.level, note: body.note },
+  };
+}
+
 export const WORK_RUBRIC_HANDLERS: Handlers = {
   "teacher.work-rubric.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -243,24 +276,15 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       },
     };
   },
-  "teacher.work-rubric-mark.put": ({ state, account, params, body }) => {
+  "teacher.work-rubric-mark.put": ({ state, account, params, body }) =>
+    saveMark(state, account, params, body),
+  "teacher.work-rubric-mark-for-submission.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
-    const assignmentId = assignmentOfWork(state, params.documentId);
-    if (assignmentId === undefined || !taughtWork(state, account, params.documentId)) {
-      return { error: "not_found" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    if (body.expectedSubmissionId.toLowerCase() !== liveSubmission(state, params.documentId)) {
+      return { error: "conflict" };
     }
-    const { version, ids } = latestRubricIds(state, assignmentId);
-    if (!ids.includes(params.criterionId)) return { error: "not_found" };
-    if (body.note !== null && body.note.trim() === "") return { error: "invalid_input" };
-    const all = marks.get(state.assignments) ?? new Map<string, Mark>();
-    const key = keyOf(account.id, params.documentId, version, params.criterionId);
-    if (body.level === null && body.note === null) all.delete(key);
-    else all.set(key, { level: body.level, note: body.note });
-    marks.set(state.assignments, all);
-    return {
-      status: 200,
-      body: { criterionId: params.criterionId, level: body.level, note: body.note },
-    };
+    return saveMark(state, account, params, body);
   },
   "teacher.work-rubric-aids.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -538,6 +562,12 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     const sent = body.points === undefined ? null : checkedPoints(body.points);
     if (sent === undefined) return { error: "invalid_input" };
     if (work.state !== "submitted") return { error: "conflict" };
+    if (
+      body.expectedSubmissionId !== undefined &&
+      body.expectedSubmissionId.toLowerCase() !== liveSubmission(state, params.documentId)
+    ) {
+      return { error: "conflict" };
+    }
     const rows = grades.get(state.assignments) ?? new Map<string, GradeEntry[]>();
     const history = rows.get(params.documentId) ?? [];
     const latest = history.at(-1);
