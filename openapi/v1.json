@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.415.0",
+    "version": "1.416.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -120296,6 +120296,460 @@
             "status": 404,
             "code": "not_found",
             "key": "errors.not_found"
+          },
+          {
+            "status": 422,
+            "code": "invalid_input",
+            "key": "errors.invalid_input"
+          },
+          {
+            "status": 503,
+            "code": "unavailable",
+            "key": "errors.unavailable"
+          }
+        ]
+      }
+    },
+    "/api/v1/ops/certificates": {
+      "get": {
+        "operationId": "ops.certificates.get",
+        "summary": "OPR-CER-1-SRV: the operator's read, changing nothing, of the TLS certificates of the platform's public hosts and of the DNS, SPF, DKIM and DMARC records of its domain. The names are the server's own; the request takes none. A certificate is ok, expiring (warnDays days or fewer left), expired, untrusted, name_mismatch or unreachable; validTo and daysLeft are null when it did not pass validation or was not reached. A record is ok, missing (the domain publishes none), invalid or unavailable (the name server gave no answer). dns.truncated says a list has more than 32 records. One answer is kept for a minute (checkedAt says of when). A query is 422; a network outside the list or an account that is not an operator is 403; no live session is 401; 503 when the check itself fails.",
+        "x-access": "signed_in",
+        "x-inventory": "app/api/ops/certificates/route.ts",
+        "responses": {
+          "200": {
+            "description": "state of the certificates and records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["checkedAt", "warnDays", "certificates", "domain", "dns", "spf", "dmarc", "dkim"],
+                  "properties": {
+                    "checkedAt": {
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                      "type": "string"
+                    },
+                    "warnDays": {
+                      "minimum": 1,
+                      "maximum": 366,
+                      "type": "integer"
+                    },
+                    "certificates": {
+                      "maxItems": 8,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": ["host", "state", "validTo", "daysLeft"],
+                        "properties": {
+                          "host": {
+                            "maxLength": 253,
+                            "type": "string"
+                          },
+                          "state": {
+                            "anyOf": [
+                              {
+                                "const": "ok",
+                                "type": "string"
+                              },
+                              {
+                                "const": "expiring",
+                                "type": "string"
+                              },
+                              {
+                                "const": "expired",
+                                "type": "string"
+                              },
+                              {
+                                "const": "untrusted",
+                                "type": "string"
+                              },
+                              {
+                                "const": "name_mismatch",
+                                "type": "string"
+                              },
+                              {
+                                "const": "unreachable",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "validTo": {
+                            "anyOf": [
+                              {
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "daysLeft": {
+                            "anyOf": [
+                              {
+                                "minimum": -100000,
+                                "maximum": 100000,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "domain": {
+                      "maxLength": 253,
+                      "type": "string"
+                    },
+                    "dns": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state", "addresses", "mail", "nameservers", "truncated"],
+                      "properties": {
+                        "state": {
+                          "anyOf": [
+                            {
+                              "const": "ok",
+                              "type": "string"
+                            },
+                            {
+                              "const": "missing",
+                              "type": "string"
+                            },
+                            {
+                              "const": "unavailable",
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "addresses": {
+                          "maxItems": 32,
+                          "type": "array",
+                          "items": {
+                            "maxLength": 45,
+                            "type": "string"
+                          }
+                        },
+                        "mail": {
+                          "maxItems": 32,
+                          "type": "array",
+                          "items": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": ["priority", "exchange"],
+                            "properties": {
+                              "priority": {
+                                "minimum": 0,
+                                "maximum": 65535,
+                                "type": "integer"
+                              },
+                              "exchange": {
+                                "maxLength": 253,
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "nameservers": {
+                          "maxItems": 32,
+                          "type": "array",
+                          "items": {
+                            "maxLength": 253,
+                            "type": "string"
+                          }
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "spf": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state", "record"],
+                      "properties": {
+                        "state": {
+                          "anyOf": [
+                            {
+                              "const": "ok",
+                              "type": "string"
+                            },
+                            {
+                              "const": "missing",
+                              "type": "string"
+                            },
+                            {
+                              "const": "invalid",
+                              "type": "string"
+                            },
+                            {
+                              "const": "unavailable",
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "record": {
+                          "anyOf": [
+                            {
+                              "maxLength": 2048,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "dmarc": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state", "policy"],
+                      "properties": {
+                        "state": {
+                          "anyOf": [
+                            {
+                              "const": "ok",
+                              "type": "string"
+                            },
+                            {
+                              "const": "missing",
+                              "type": "string"
+                            },
+                            {
+                              "const": "invalid",
+                              "type": "string"
+                            },
+                            {
+                              "const": "unavailable",
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "policy": {
+                          "anyOf": [
+                            {
+                              "const": "none",
+                              "type": "string"
+                            },
+                            {
+                              "const": "quarantine",
+                              "type": "string"
+                            },
+                            {
+                              "const": "reject",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "dkim": {
+                      "maxItems": 8,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": ["selector", "state", "keyBits"],
+                        "properties": {
+                          "selector": {
+                            "maxLength": 63,
+                            "type": "string"
+                          },
+                          "state": {
+                            "anyOf": [
+                              {
+                                "const": "ok",
+                                "type": "string"
+                              },
+                              {
+                                "const": "missing",
+                                "type": "string"
+                              },
+                              {
+                                "const": "invalid",
+                                "type": "string"
+                              },
+                              {
+                                "const": "unavailable",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "keyBits": {
+                            "anyOf": [
+                              {
+                                "minimum": 1,
+                                "maximum": 65536,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unauthenticated",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unauthenticated",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unauthenticated",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 401,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.forbidden",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 403,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "invalid_input",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "invalid_input",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.invalidInput",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 422,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unavailable",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 503,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          {
+            "status": 401,
+            "code": "unauthenticated",
+            "key": "errors.unauthenticated"
+          },
+          {
+            "status": 403,
+            "code": "forbidden",
+            "key": "errors.forbidden"
           },
           {
             "status": 422,
@@ -241498,6 +241952,7 @@
       "put": {
         "operationId": "teacher.comment-bank-entry.put",
         "summary": "Replaces text, kind and label of an entry of the caller's bank: {text, kind, label?} as when saving; a missing label or null leaves the entry without one. The creation time stays. Another teacher's entry and one that is not there answer 404 (an invalid body is refused first, as when saving); at most 4 KiB, sent as application/json.",
+        "description": "An absent sharedCourseId leaves the sharing as it is, null ends it, and a course shares the entry with it instead; a course the caller does not teach (any more), one of another institution and an unknown one are the same 422 invalid_input with the reason course_not_taught. Only the owner changes an entry: a shared one of a co-teacher answers 404.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/comment-bank/[entryId]/route.ts",
         "parameters": [
@@ -241577,6 +242032,17 @@
                             "type": "string"
                           }
                         ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "sharedCourseId": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -242055,6 +242521,16 @@
                     "requestId": {
                       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
                       "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only when sharedCourseId names a course the caller does not teach, one of another institution or an unknown one; absent for an invalid body and a full bank.",
+                      "const": "course_not_taught",
+                      "type": "string"
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "const": "errors.courseNotTaught",
+                      "type": "string"
                     }
                   }
                 }
@@ -242177,6 +242653,7 @@
       "delete": {
         "operationId": "teacher.comment-bank.delete",
         "summary": "Removes an entry of the caller's bank. Another teacher's entry and one that is not there answer 404.",
+        "description": "Only the owner removes an entry: a shared one of a co-teacher answers 404. A removed entry is gone for the co-teachers too.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/comment-bank/[entryId]/route.ts",
         "parameters": [
@@ -242670,6 +243147,7 @@
       "get": {
         "operationId": "teacher.comment-bank-usage.get",
         "summary": "How often each entry of the caller's comment bank was used, the most used first (then the latest use, then the oldest entry): {id, useCount, lastUsedAt}. Only the caller's own entries; an entry never used has 0 and null. No one else, a student included, reads it.",
+        "description": "The entries are the ones teacher.comment-bank.get lists for the same header: the caller's own alone, and with Prefer: include-shared-entries also the ones a co-teacher shares. Every count is the caller's own: what others used is never in it.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/comment-bank-usage/route.ts",
         "responses": {
@@ -242870,6 +243348,7 @@
       "post": {
         "operationId": "teacher.comment-bank-use.post",
         "summary": "Counts one use of an entry of the caller's comment bank, after a comment made from it was added; no body. Answers the new count and the minute of this use. Another teacher's entry and one that is not there answer 404.",
+        "description": "An entry a co-teacher shares with a course both teach can be used too. The use is counted for the caller alone and does not change the owner's count.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/comment-bank/[entryId]/uses/route.ts",
         "parameters": [
@@ -243394,6 +243873,7 @@
       "get": {
         "operationId": "teacher.comment-bank.get",
         "summary": "The caller's own comment bank (N-03): saved comments, oldest first, at most 200. It belongs to its author alone (D-130); no one else, a student included, reads or lists it, and it is not part of any view of a work.",
+        "description": "Without the header Prefer: include-shared-entries the answer has the caller's own entries alone, with neither sharedCourseId nor mine. With it an entry its owner shares with a course is also listed for the other open teachers of that course, for as long as both teach it; a student never sees one. mine is false on such an entry, and nothing says whose it is. sharedCourseId is the course, null for a private entry. The caller's own entries come first and are never left out; shared ones follow, oldest first, up to 200 entries together.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/comment-bank/route.ts",
         "responses": {
@@ -243479,6 +243959,20 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "sharedCourseId": {
+                            "anyOf": [
+                              {
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "mine": {
+                            "type": "boolean"
                           },
                           "createdAt": {
                             "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z(?![\\s\\S])",
@@ -243642,6 +244136,7 @@
       "post": {
         "operationId": "teacher.comment-bank.post",
         "summary": "Saves a comment in the caller's bank: {text, kind}, kind one of must, sugg, q, praise; the text is as a comment's; at most 4 KiB, sent as application/json. At most 200 entries (422). Only a teacher whose role is confirmed may; every other caller gets 404.",
+        "description": "sharedCourseId shares the entry with one course the caller is an open teacher of; absent or null keeps it private. A course the caller does not teach, one of another institution and an unknown one are the same 422 invalid_input with the reason course_not_taught. Only the caller's own entries count towards the 200.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/comment-bank/route.ts",
         "requestBody": {
@@ -243710,6 +244205,17 @@
                             "type": "string"
                           }
                         ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "sharedCourseId": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -244206,6 +244712,16 @@
                     },
                     "requestId": {
                       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only when sharedCourseId names a course the caller does not teach, one of another institution or an unknown one; absent for an invalid body and a full bank.",
+                      "const": "course_not_taught",
+                      "type": "string"
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "const": "errors.courseNotTaught",
                       "type": "string"
                     }
                   }
@@ -274038,6 +274554,7 @@
       "delete": {
         "operationId": "teacher.feedback-snippets.delete",
         "summary": "The owner removes an own snippet; co-teachers no longer see it. Answers 204. A snippet of another teacher (a shared one included), one already removed, an unknown and a malformed id are the same 404, as for anybody without a confirmed teacher role.",
+        "description": "Deprecated: use teacher.comment-bank.delete. The comment bank is the one bank of saved comments and can be shared with a course; this route still works as before.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/feedback-snippets/[snippetId]/route.ts",
         "parameters": [
@@ -274529,6 +275046,7 @@
       "put": {
         "operationId": "teacher.feedback-snippets.put",
         "summary": "The owner replaces the text and the sharing of an own snippet: the body of teacher.feedback-snippets.post, an absent sharedCourseId makes it private. Answers the changed snippet. A snippet of another teacher (a shared one included), an unknown and a malformed id are the same 404, as for anybody without a confirmed teacher role; a course the caller does not teach or a text outside the bounds is 422.",
+        "description": "Deprecated: use teacher.comment-bank-entry.put. The comment bank is the one bank of saved comments and can be shared with a course; this route still works as before.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/feedback-snippets/[snippetId]/route.ts",
         "parameters": [
@@ -275203,6 +275721,7 @@
       "get": {
         "operationId": "teacher.feedback-snippets.get",
         "summary": "The caller's feedback snippets and the ones co-teachers share with a course the caller teaches: {snippets}, own first, then by the latest change. A shared snippet is listed while both its owner and the caller are open teachers of that course. Only a teacher with a confirmed role; anyone else, a student included, is 403. A request from another site is 403.",
+        "description": "Deprecated: use teacher.comment-bank.get. The comment bank is the one bank of saved comments and can be shared with a course; this route still works as before.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/feedback-snippets/route.ts",
         "responses": {
@@ -275418,6 +275937,7 @@
       "post": {
         "operationId": "teacher.feedback-snippets.post",
         "summary": "Adds a feedback snippet: exactly {text, sharedCourseId?}, text 1 to 2000 characters, not only white space, no control character but tab and line feed; sharedCourseId a course the caller is an open teacher of, absent or null for a private snippet. Answers 201 with the snippet. A course the caller does not teach, of another institution or unknown is 422, as is any text outside the bounds. The 201st snippet of one teacher is 409 conflict. Only a teacher with a confirmed role; anyone else is 403.",
+        "description": "Deprecated: use teacher.comment-bank.post. The comment bank is the one bank of saved comments and can be shared with a course; this route still works as before.",
         "x-access": "teacher",
         "x-inventory": "app/api/teacher/feedback-snippets/route.ts",
         "requestBody": {

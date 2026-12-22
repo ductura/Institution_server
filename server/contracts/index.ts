@@ -621,6 +621,7 @@ export {
   OPS_INSTITUTION_BRANDING_MAX_BODY_BYTES,
   opsInstitutionBrandingPut,
   INSTITUTION_ONBOARDING_PAGE,
+  RequestRef,
   institutionOnboardingGet,
   opsInstitutionAdministratorsPost,
   opsInstitutionsGet,
@@ -634,7 +635,7 @@ export {
   SessionsLive,
   SessionsLiveCursor,
 } from "./routes/index.ts";
-export { opsBackupsGet, opsEventsGet, opsStatus } from "./routes/index.ts";
+export { opsBackupsGet, opsCertificatesGet, opsEventsGet, opsStatus } from "./routes/index.ts";
 // NF-A-MENTOR-PRIJENOS-SRV: for server/http/mentorship-transfer and the role revocation.
 export {
   mentorshipTransferRoutes,
@@ -714,6 +715,8 @@ export {
   OWN_EXPORT_DAILY_LIMIT_KEY,
 } from "./routes/index.ts";
 export {
+  COURSE_NOT_TAUGHT,
+  COURSE_NOT_TAUGHT_KEY,
   MY_DATA_EXPORT_ALREADY_OPEN,
   MY_DATA_EXPORT_ALREADY_OPEN_KEY,
   MY_DATA_EXPORT_DAILY_LIMIT,

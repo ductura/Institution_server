@@ -1,5 +1,7 @@
 # Predlošci povratne informacije
 
+> Zastarjelo (ARH-E7, odluka vlasnika 21. 12. 2026.): za nove unose koristi se banka komentara (`server/database/teacher-notes.ts`), koja ima isto neobavezno dijeljenje s kolegijem. Ponašanje je nepromijenjeno i ništa se ne uklanja.
+
 Port nastavnikovih predložaka povratne informacije (POST-SRV-PREDLOSCI-KOMENTARA; migracija `20261223310000_feedback_snippet.sql`; odluka vlasnika 12. 12. 2026.).
 
 `createFeedbackSnippets(withActor)` daje četiri poziva, svaki u jednoj transakciji kroz RPC, nikad izravno u tablicu:

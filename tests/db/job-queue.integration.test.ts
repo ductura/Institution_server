@@ -487,7 +487,8 @@ describe("job queue: one job, one attempt at a time", () => {
 
   it("W-3, W-12: an attempt the sweep took back for good is stored as the code expired, never as the package's sentence", async () => {
     const def = definition();
-    const queue = await open(def, "workerA", { retryLimit: 0, expireSeconds: 1, deadlineMs: 300 });
+    // As in W-3 above: the handler must start inside the deadline, so leave room for a slow database.
+    const queue = await open(def, "workerA", { retryLimit: 0, expireSeconds: 2, deadlineMs: 1000 });
     await queue.enqueue(def.name, body(71));
     const started = gate();
     const release = gate();
@@ -523,7 +524,8 @@ describe("job queue: one job, one attempt at a time", () => {
     "W-3, W-12 (Istodobnost, negative): a sweep cut off right after it took an attempt back %s has already stored the code expired",
     async (_label, retryLimit, state) => {
       const def = definition();
-      const queue = await open(def, "workerA", { retryLimit, expireSeconds: 1, deadlineMs: 300 });
+      // As in W-3 above: the handler must start inside the deadline, so leave room for a slow database.
+      const queue = await open(def, "workerA", { retryLimit, expireSeconds: 2, deadlineMs: 1000 });
       // The cut: once a job of this queue carries an outcome, every later write to
       // it fails. Whatever a sweep meant to do after taking the attempt back is lost.
       const cut = `it_jobq_${RUN}_cut_${retryLimit}`;

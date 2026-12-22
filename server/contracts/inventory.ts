@@ -1543,6 +1543,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7628079958",
   },
+  // OPR-CER-1-SRV (Ductus#2077): the operator's read of certificates and mail
+  // records; no Ductus route.
+  "app/api/ops/certificates/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7926355950",
+  },
   // SRV-1406: the versioned rules of the institution; no Ductus route.
   "app/api/institution/config/route.ts": {
     methods: ["GET"],
