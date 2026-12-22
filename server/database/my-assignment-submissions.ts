@@ -8,7 +8,7 @@
 // student.submission.get (storedStateOf), and the receipt text is handed on as
 // stored: server/institution/student-assignment-submissions-route.ts binds it.
 // A former member of a team holds nothing of the team's work: not_found there,
-// with not_started from app.my_team_work_state (20261227379500), is no
+// with not_started from app.my_team_work_state (20261227380500), is no
 // submission. Any other row the port cannot vouch for, not_found among them,
 // makes the whole answer ROW_MALFORMED; the list is never partial. The errors are those of
 // my-submission-state.ts, whose texts are in locales/hr.json under mySubmissionState.

@@ -22,7 +22,7 @@ export type MyAssignmentsReader = (token: string) => Promise<MyAssignmentsRead>;
 // Own work of a member whose team has not started its shared document is
 // not_started, as an opening without a start answers; a recorded submission
 // and a return keep their own state. Where the work belongs to a team,
-// app.my_team_work_state (20261227379500) answers for it before the caller's
+// app.my_team_work_state (20261227380500) answers for it before the caller's
 // own submissions are compared: those rows are the holder's, not the member's.
 export const MY_ASSIGNMENTS_SQL = `SELECT a.assignment_id AS "assignmentId", a.title, a.course_id AS "courseId",
   a.course_name AS "courseName", a.opens_at AS "opensAt",

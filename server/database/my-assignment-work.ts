@@ -23,7 +23,7 @@
 // started has no document to go on with, as an opening without a start
 // answers. app.team_document_not_started (20261227376500) says so, and own
 // work without a submission then reads as no document: not_started. Where the
-// work belongs to a team, app.my_team_work_state (20261227379500) names its
+// work belongs to a team, app.my_team_work_state (20261227380500) names its
 // state for the caller, and the submission state has to agree with it: a former
 // member, whose submission state is not_found, has not_started.
 
