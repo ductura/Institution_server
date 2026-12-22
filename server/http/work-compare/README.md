@@ -2,7 +2,7 @@
 
 ## Što radi
 
-`GET /api/v1/works/{documentId}/compare?from=&to=` (`work.compare.get`, SRV-2004) vraća razliku po blokovima između dviju revizija rada, u obliku razlike iz `work.versions.get` (klijent `time-machine` u webu). Tekst obiju revizija server rekonstruira iz evidencije (`server/evidence/compare`), ne iz spremljenih tekstova. Rubna razina: kolačić (401), neispravan id (404), točno upit `from` i `to` s `from < to` (422), ishod usporedbe u status. Ni djelomičan odgovor: nepročitan zapis ili prevelika usporedba je 503.
+`GET /api/v1/works/{documentId}/compare?from=&to=` (`work.compare.get`, SRV-2004) vraća razliku po blokovima između dviju revizija rada, u obliku razlike iz `work.versions.get` (klijent `time-machine` u webu). Tekst obiju revizija server rekonstruira iz evidencije (`server/evidence/compare`), ne iz spremljenih tekstova. Rubna razina: kolačić (401), neispravan id (404), točno upit `from` i `to` s `from < to` (422), rad sa slajdovima ili tablicom (422, usporedba postoji samo za tekst), ishod usporedbe u status. Ni djelomičan odgovor: nepročitan zapis ili prevelika usporedba je 503.
 
 ## Tko ga zove
 

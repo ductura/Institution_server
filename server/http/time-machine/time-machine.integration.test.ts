@@ -187,5 +187,8 @@ it.each(KINDS)("has no block comparison for two versions of a %s work", async (.
     status: "found",
     snapshots: [stored(body), stored(body)],
   }));
-  expect((await get("2?compareFrom=1")).status).toBe(503);
+  const answer = await get("2?compareFrom=1");
+  // Refused, not unavailable: asking again would not help.
+  expect(answer.status).toBe(422);
+  expect(await answer.json()).toMatchObject({ code: "invalid_input" });
 });

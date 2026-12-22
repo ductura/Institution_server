@@ -50,7 +50,9 @@ import {
   createSheetXlsxRouteFor,
   createStudentSubmissionRoutesFor,
   createSubmissionRouteFor,
+  createTeacherSubmissionVersionRoutesFor,
   createTeacherSubmittedVersionRoutesFor,
+  createWorkCompareRouteFor,
   createWorkExportSlidesRoute,
   createWorkVersionRouteFor,
   type Running,
@@ -237,6 +239,8 @@ beforeAll(async () => {
       createSheetCsvRouteFor(main),
       createWorkVersionRouteFor(main, { payloads }),
       ...createTeacherSubmittedVersionRoutesFor(main),
+      ...createTeacherSubmissionVersionRoutesFor(main),
+      createWorkCompareRouteFor(main, { payloads }),
       // No image in these decks, and no converter: only the .pptx is asked for.
       createWorkExportSlidesRoute(createWorkExportReader(withActor), async () => null, undefined),
     ],
@@ -669,6 +673,21 @@ describe("a slides work, from the first open to the export (F4-V13-R04-SRV)", ()
     const refused = await get(`/api/v1/works/${work.documentId}/versions/${revision}`, "vesna");
     expect(refused.status).toBe(404);
     expect((await get(teacherPath, "cvita")).status).toBe(404);
+    // The same version read by its revision, as the teacher picks it from the history.
+    const versionPath = `/api/v1/teacher/works/${work.documentId}/submission-versions/${revision}`;
+    const version = await get(versionPath, "vesna");
+    expect(version.status, version.text).toBe(200);
+    expect(version.body).toEqual({ revision, round: 1, current: true, document, ...kind });
+    expect((await get(versionPath, "cvita")).status).toBe(404);
+  });
+
+  it("refuses a comparison of two versions, and only to who may read the work", async () => {
+    const [from, to] = [work.revisions.at(-2)!, work.revisions.at(-1)!];
+    const path = `/api/v1/works/${work.documentId}/compare?from=${from}&to=${to}`;
+    const own = await get(path, "ana");
+    expect(own.status, own.text).toBe(422);
+    expect(own.body).toMatchObject({ code: "invalid_input" });
+    expect((await get(path, "cvita")).status).toBe(404);
   });
 
   it("exports the .pptx of the committed deck", async () => {
@@ -811,6 +830,21 @@ describe("a spreadsheet work, from the first open to the export (F4-V13-R04-SRV)
     const refused = await get(`/api/v1/works/${work.documentId}/versions/${revision}`, "vesna");
     expect(refused.status).toBe(404);
     expect((await get(teacherPath, "cvita")).status).toBe(404);
+    // The same version read by its revision, as the teacher picks it from the history.
+    const versionPath = `/api/v1/teacher/works/${work.documentId}/submission-versions/${revision}`;
+    const version = await get(versionPath, "vesna");
+    expect(version.status, version.text).toBe(200);
+    expect(version.body).toEqual({ revision, round: 1, current: true, document, ...kind });
+    expect((await get(versionPath, "cvita")).status).toBe(404);
+  });
+
+  it("refuses a comparison of two versions, and only to who may read the work", async () => {
+    const [from, to] = [work.revisions.at(-2)!, work.revisions.at(-1)!];
+    const path = `/api/v1/works/${work.documentId}/compare?from=${from}&to=${to}`;
+    const own = await get(path, "bruno");
+    expect(own.status, own.text).toBe(422);
+    expect(own.body).toMatchObject({ code: "invalid_input" });
+    expect((await get(path, "cvita")).status).toBe(404);
   });
 
   it("exports the .xlsx with the formula computed again over the committed cells", async () => {

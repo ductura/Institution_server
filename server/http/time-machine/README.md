@@ -4,7 +4,7 @@
 
 Vraća provjerenu snimku revizije i razliku između dviju poslanih revizija. Za predani rad jedna revizija nosi i `sameAsSubmitted`: ima li isti kanonski tekst kao predana (PRIKAZ-RADA-SRV-POLJA). Klijent popis dobiva iz postojeće rute `work.versions.get`.
 
-Snimka se provjerava prema vrsti rada (`verifyWorkSnapshot`). Slajdovi nose `documentKind` i `workKind`, tablica samo `workKind`, a tekstualni rad nema nijedno od tih polja (bez polja znači tekst). Usporedba postoji samo za tekst: za slajdove i tablice je 503, jer ugovor razlike poznaje samo blokove teksta.
+Snimka se provjerava prema vrsti rada (`verifyWorkSnapshot`). Slajdovi nose `documentKind` i `workKind`, tablica samo `workKind`, a tekstualni rad nema nijedno od tih polja (bez polja znači tekst). Usporedba postoji samo za tekst: za slajdove i tablice je 422 `invalid_input`, jer ugovor razlike poznaje samo blokove teksta.
 
 ## Tko ga zove
 

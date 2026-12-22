@@ -79,8 +79,12 @@ export function createWorkVersionRoute(read: TimeMachineStore["read"]): Route {
         }
         if (from === null || versions.length !== 2)
           return sendProblem(response, 503, "unavailable");
-        // The comparison has blocks of text only; the versions of a deck or of a
-        // spreadsheet have none, so theirs is unavailable.
+        // The comparison has blocks of text only, so there is none to give for the
+        // versions of a deck or of a spreadsheet: the request is refused, and the
+        // 503 stays for a record the server could not read.
+        if (versions.some(({ kind }) => Object.keys(workKindFields(kind)).length !== 0)) {
+          return sendProblem(response, 422, "invalid_input");
+        }
         const before = blocksOf(versions[0]!.text);
         const after = blocksOf(versions[1]!.text);
         if (before === null || after === null) return sendProblem(response, 503, "unavailable");
