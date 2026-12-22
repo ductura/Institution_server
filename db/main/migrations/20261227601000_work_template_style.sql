@@ -11,6 +11,14 @@
 -- "the institution's style". So every version stored so far inherits, and the
 -- first read and publish of a template keep answering as they did.
 --
+-- One source of truth: of the two columns only chosen_citation_style is read for
+-- the style of a work.
+-- No style is resolved from citation_style: it only fills the field of the first
+-- routes (app.read_work_template, app.publish_work_template and
+-- app.read_assignment_template), which can say nothing but 'fpzg'. The column
+-- goes, in a migration of its own, once the web uses the second routes and the
+-- first ones are retired.
+--
 --   institution.work_template_version.chosen_citation_style  the style chosen, NULL inherits
 --   institution.assignment_template_pin_change               when an assignment got or lost its
 --                                                            template; append only
