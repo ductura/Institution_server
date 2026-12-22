@@ -199,7 +199,8 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     institution.student_deadline_history institution.student_deadline_requests institution.student_faculty_exam_terms_v2
     institution.student_faculty_rule_versions institution.student_late_submission_exceptions institution.student_mentored_assignments
     institution.student_nearest_faculty_exam_term institution.student_profile_tools institution.student_writing_pace$$),
-  ('the caller''s own team', $$ app.student_team app.team_action app.team_document_record_change app.team_document_not_started $$),
+  ('the caller''s own team', $$ app.student_team app.team_action app.team_document_record_change app.team_document_not_started
+    app.my_team_work_state $$),
   ('the caller''s own part in a peer review', $$
     app.add_peer_review app.add_peer_review_v2 app.peer_review_task_info app.peer_review_tasks app.peer_review_tasks_v2 app.peer_review_work
     app.peer_reviews_received app.peer_reviews_received_v2 app.peer_review_usefulness_received app.rate_peer_review_usefulness
@@ -249,6 +250,8 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     settings.read_institution_values $$),
   ('asks for the role of the institution''s administrator (328 refuses everyone else); its rows say who changed a thesis stage or
     form and when, never the work, the student or the new value', $$ app.admin_action_log $$),
+  ('asks institution.actor_assignment_role for the caller as the student of the assignment; returns only the name of a citation style, never a work or a person',
+   $$ app.my_citation_style $$),
   ('the operator''s counts and settings, no person named', $$
     app.institution_exit_sources app.institution_usage app.institution_usage_active app.institution_usage_flows
     app.operator_create_institution app.operator_institution_exit_rows app.operator_institutions app.operator_live_session_counts

@@ -6071,6 +6071,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.apply_milestone_template_to_work(text)'), ('app.approve_mentorship_request_once(uuid)'),
   ('app.approve_mentorship_request_with_work(uuid)'), ('app.approve_student_data_export(uuid,text)'),
   ('app.approve_work_milestone(text,uuid,text)'), ('app.assignment_institution_config(uuid)'),
+  -- ARH-E5: every actor and case is in 448-citation-style.sql.
+  ('app.my_citation_style(uuid)'), ('app.work_citation_style(text)'),
   -- IZVJ-UKLONI-IZVOR-SRV: every actor and case is in 420-report-exclusion.sql.
   ('app.exclude_from_report(text,text,bigint,text,integer,integer,text,uuid,text,text)'),
   ('app.restore_to_report(text,uuid,text)'), ('app.report_exclusions(text)'),
@@ -6489,6 +6491,9 @@ INSERT INTO rpc_elsewhere VALUES
   -- NF-S-TIM-DOK-SRV-2: whether the caller's team still has to start its document; every role, relation
   -- and institution cell is in 442-team-document-start.sql.
   ('app.team_document_not_started(uuid)'),
+  -- NF-S-TIM-DOK-SRV-2: the state of a team's work for the caller; every role, relation and
+  -- institution cell is in 446-team-work-state.sql.
+  ('app.my_team_work_state(uuid)'),
   -- NF-S-TIM-DOK-SRV-3: the caller's own confirmations of a team's submission, in 355-team-submission.sql.
   ('app.my_team_submission_confirmations(uuid)'),
   -- NF-S-ARHIVA-SRV: every role, relation and institution cell is in 348-student-archive.sql.
