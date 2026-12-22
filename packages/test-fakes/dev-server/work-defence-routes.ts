@@ -8,6 +8,7 @@ import type { Operations } from "../../contracts/index.ts";
 
 import type { Handlers } from "./server.ts";
 import { readerOf, type State } from "./state.ts";
+import { submissionChanged } from "./work-rubric-routes.ts";
 
 type Anchor = Operations["student.defence.post"]["body"]["evidence"];
 type Kind = "open" | "reply" | "follow_up" | "counter" | "conclude" | "stop";
@@ -90,6 +91,9 @@ export const WORK_DEFENCE_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const work = state.works.find((w) => w.documentId === params.documentId);
     if (readerOf(state, work, account) !== "teacher") return { error: "not_found" };
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId)) {
+      return { error: "conflict" };
+    }
     const text = "question" in body ? body.question : null;
     if (text !== null && text.trim() === "") return { error: "invalid_input" };
     return act(

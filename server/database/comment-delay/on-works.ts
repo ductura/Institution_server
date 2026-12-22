@@ -11,6 +11,7 @@
 // The work is first named by the reference of the request (../work-ref).
 import type { WithActor } from "../index.ts";
 import { requireWorksOf, validBatch, WorkBatchRefused } from "../return-for-revision/index.ts";
+import { holdShownSubmission } from "../shown-submission/index.ts";
 import { withWorks } from "../work-ref/index.ts";
 
 /** The most works of one request. */
@@ -47,6 +48,8 @@ export function createCommentsPublishOnWorks(withActor: WithActor) {
       token: string,
       assignmentId: string,
       documentIds: readonly string[],
+      /** ARH-C1: the submission shown of each work, in the same order (null: none), if given. */
+      expectedSubmissionIds?: readonly (string | null)[],
     ): Promise<CommentsPublishResult> {
       if (!validBatch(assignmentId, documentIds, COMMENTS_PUBLISH_LIMIT)) {
         return { status: "not_found" };
@@ -57,6 +60,11 @@ export function createCommentsPublishOnWorks(withActor: WithActor) {
           // Two references of one work are the same work twice: refused as a repeated id is.
           if (new Set(ids).size !== ids.length) throw new WorkBatchRefused("not_found");
           await requireWorksOf(tx, assignmentId, ids);
+          // Every work is compared before anything is published, in one order for all requests.
+          const shown = ids.map((id, index) => [id, expectedSubmissionIds?.[index]] as const);
+          for (const [id, submission] of shown.toSorted(([a], [b]) => (a < b ? -1 : 1))) {
+            await holdShownSubmission(tx, id, submission);
+          }
           const out: CommentsPublishItem[] = [];
           for (const { id, shownId: documentId } of works) {
             await tx.query(LOCK_SQL, [id]);

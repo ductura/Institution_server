@@ -26,12 +26,14 @@ const row = (
   document: unknown = null,
   state: unknown = "none",
   lateUntil: unknown = null,
+  team: unknown = null,
 ): object =>
   Object.fromEntries([
     ["assignment_id", id],
     ["document_id", document],
     ["state", state],
     ["late_until", lateUntil],
+    ["team_state", team],
   ]);
 
 function reader(answer: unknown) {
@@ -189,6 +191,24 @@ describe("my assignment work: refusals", () => {
     ["repeated rows with different states", [row(A, "d1", "ceka"), row(A, "d2", "potvrdeno")]],
     ["repeated rows with and without submission", [row(A, "d1", "ceka"), row(A, "d2")]],
     ["repeated rows with and without a work", [row(A, "d1"), row(A)]],
+    ["no team_state column", [Object.fromEntries(Object.entries(row(A)).slice(0, -1))]],
+    ...(
+      [
+        ["not_started", "none"],
+        ["not_started", "ceka"],
+        ["in_progress", "not_found"],
+        ["in_progress", "potvrdeno"],
+        ["returned", "ceka"],
+        ["submitted", "none"],
+        ["submitted", "not_found"],
+        ["", "none"],
+        ["disabled", "none"],
+        [true, "none"],
+      ] as unknown[][]
+    ).map(([team, state]): [string, unknown] => [
+      `team_state ${JSON.stringify(team)} with ${JSON.stringify(state)}`,
+      [row(A, "d", state, null, team)],
+    ]),
   ];
   it.each(bad)("answers row_malformed for the whole list: %s", async (_name, rows) => {
     const r = reader(Array.isArray(rows) ? [row(B), ...rows] : rows);
@@ -204,7 +224,11 @@ describe("my assignment work: the state per assignment", () => {
     expect(r.seen).toEqual([
       {
         token: TOKEN,
-        text: `SELECT w.assignment_id, w.document_id, s.state,
+        text: `SELECT w.assignment_id,
+       CASE WHEN s.state = 'none' AND app.team_document_not_started(w.assignment_id)
+            THEN NULL ELSE w.document_id END AS document_id,
+       s.state,
+       app.my_team_work_state(w.assignment_id) AS team_state,
        app.student_late_exception_until(w.assignment_id) AS late_until
   FROM (SELECT assignment_id, document_id FROM app.student_workspace()
         UNION ALL
@@ -213,6 +237,27 @@ describe("my assignment work: the state per assignment", () => {
         values: [],
       },
     ]);
+  });
+
+  it.each([
+    ["not_started", "not_found", "not_started"],
+    ["in_progress", "none", "in_progress"],
+    ["returned", "none", "in_progress"],
+    ["submitted", "ceka", "submitted"],
+    ["submitted", "potvrdeno", "submitted"],
+  ])("a team's work that is %s, with %s, reads %s", async (team, state, workState) => {
+    // The document is the holder's, so a member's own row may name none.
+    for (const document of [null, "d"]) {
+      expect(
+        await reader([row(B, document, state, null, team), row(A, "e")]).work.read(TOKEN),
+      ).toEqual({
+        ok: true,
+        value: [
+          { assignmentId: A, workState: "in_progress" },
+          { assignmentId: B, workState },
+        ],
+      });
+    }
   });
 
   it("gives one state per assignment, ordered by assignmentId", async () => {

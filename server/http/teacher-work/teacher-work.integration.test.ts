@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
@@ -145,4 +145,49 @@ it("maps ZD401, other errors and malformed rows", async () => {
   expect((await get(url(DOCUMENT))).status).toBe(503);
   mode = "other-doc";
   expect((await get(url(DOCUMENT))).status).toBe(503);
+});
+
+// ARH-E5: the style of one work, for a teacher or mentor of it.
+describe("GET …/citation-style", () => {
+  const styleUrl = (url: (id: string) => string, id = DOCUMENT) => `${url(id)}/citation-style`;
+
+  it("gives the name of the style and nothing else, whatever else the row holds", async () => {
+    const { url, spy } = await fixture(async () => [row({ style: "apa" })]);
+    const response = await get(styleUrl(url));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ citationStyle: "apa" });
+    expect(spy.mock.calls).toEqual([
+      [expect.stringContaining("app.work_citation_style("), [DOCUMENT]],
+    ]);
+  });
+
+  it("answers one and the same 404 for a work without a relation and a malformed id", async () => {
+    const { url, spy } = await fixture(async () => [{ style: null }]);
+    expect((await get(styleUrl(url))).status).toBe(404);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect((await get(styleUrl(url, `${DOCUMENT}%00`))).status).toBe(404);
+    expect((await get(styleUrl(url), false)).status).toBe(401);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it("maps ZD401, ZD403, other errors and a value outside the list", async () => {
+    let answer: () => object[] = () => {
+      throw refusal("ZD401");
+    };
+    const { url } = await fixture(async () => answer());
+    const status = async () => (await get(styleUrl(url))).status;
+    expect(await status()).toBe(401);
+    answer = () => {
+      throw refusal("ZD403");
+    };
+    expect(await status()).toBe(404);
+    answer = () => {
+      throw refusal("XX000");
+    };
+    expect(await status()).toBe(503);
+    for (const rows of [[], [{ style: 7 }], [{ style: "bogus" }]]) {
+      answer = () => rows;
+      expect(await status()).toBe(503);
+    }
+  });
 });

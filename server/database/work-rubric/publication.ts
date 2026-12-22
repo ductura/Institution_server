@@ -1,5 +1,6 @@
 // The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { holdShownSubmission } from "../shown-submission/index.ts";
 import { withWork } from "../work-ref/index.ts";
 
 type Selection = { readonly criterionId: string; readonly level: 0 | 1 | 2 };
@@ -104,8 +105,15 @@ export function createExerciseRubricPublication(withActor: WithActor) {
   }
 
   return {
-    publish(token: string, documentId: string, input: ExerciseRubricPublicationInput) {
+    publish(
+      token: string,
+      documentId: string,
+      input: ExerciseRubricPublicationInput,
+      /** ARH-C1: the submission the teacher was shown (null: none), if given. */
+      expectedSubmissionId?: string | null,
+    ) {
       return run(token, documentId, async (tx, workId) => {
+        await holdShownSubmission(tx, workId, expectedSubmissionId);
         const { rows } = await tx.query<Row>(
           "SELECT rubric_version AS version, selected_levels AS levels, feedback, published_at AS published FROM collaboration.publish_exercise_rubric($1, $2, $3::jsonb, $4)",
           [workId, input.rubricVersion, JSON.stringify(input.selectedLevels), input.feedback],

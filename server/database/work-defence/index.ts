@@ -10,6 +10,7 @@
 // unavailable too.
 // The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { holdShownSubmission } from "../shown-submission/index.ts";
 import { withWork } from "../work-ref/index.ts";
 
 export const DEFENCE_KINDS = ["open", "reply", "follow_up", "counter", "conclude", "stop"] as const;
@@ -49,6 +50,8 @@ export type WorkDefence = {
     token: string,
     documentId: string,
     act: DefenceAct,
+    /** ARH-C1: the submission the teacher was shown (null: none), if given. */
+    expectedSubmissionId?: string | null,
   ): Promise<
     | {
         readonly status: "written";
@@ -141,8 +144,9 @@ export function createWorkDefence(withActor: WithActor): WorkDefence {
         status: "ok" as const,
         events: (await rowsOf(tx, SQL.read, [workId])).map(toEvent),
       })),
-    act: (token, documentId, act) =>
+    act: (token, documentId, act, expectedSubmissionId) =>
       run(token, documentId, async (tx, workId) => {
+        await holdShownSubmission(tx, workId, expectedSubmissionId);
         const rows = await rowsOf(tx, SQL.act, [
           workId,
           act.round,

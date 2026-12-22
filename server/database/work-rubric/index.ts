@@ -66,14 +66,18 @@ export type WorkRubricStore = {
     criterionId: string,
     level: WorkRubricLevel | null,
     note: string | null,
-    /** ARH-C1: the submission the teacher was shown; compared under the lock of the document. */
-    expectedSubmissionId?: string,
+    /** ARH-C1: the submission the teacher was shown; compared under the lock of the document; null: none. */
+    expectedSubmissionId?: string | null,
+    /** ARH-C1: the key of a request that may be repeated; only with expectedSubmissionId. */
+    requestKey?: string,
   ): Promise<
     | {
         readonly status: "saved";
         readonly mark: WorkRubricMark;
         /** KONZ-NASTAVA-SRV: the author's level of the criterion just before, in the same transaction. */
         readonly previousLevel: WorkRubricLevel | null;
+        /** ARH-C1: true when the key was already used for this content and nothing was saved. */
+        readonly replayed: boolean;
       }
     | WorkRubricRefusal
   >;
@@ -89,6 +93,8 @@ const SQL = {
   save: "SELECT rubric_version AS version, criterion_id AS id, level, note FROM collaboration.save_work_rubric_mark($1, $2, $3::smallint, $4)",
   saveForSubmission:
     "SELECT rubric_version AS version, criterion_id AS id, level, note FROM collaboration.save_work_rubric_mark_for_submission($1, $2::uuid, $3, $4::smallint, $5)",
+  saveWithKey:
+    "SELECT collaboration.save_work_rubric_mark_with_key($1, $2::uuid, $3::uuid, $4, $5::smallint, $6) AS written",
 } as const;
 
 const CRITERION_ID = /^[a-z0-9][a-z0-9_-]{0,31}$/u;
@@ -157,7 +163,7 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
           marks: rows.map((row) => row.mark),
         };
       }),
-    save: (token, documentId, criterionId, level, note, expectedSubmissionId) =>
+    save: (token, documentId, criterionId, level, note, expectedSubmissionId, requestKey) =>
       run(token, documentId, async (tx, workId) => {
         // The level before this save, for the action record: a first level is a grade given,
         // a later change or removal a grade changed (http/work-rubric).
@@ -165,6 +171,35 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
         const before = (await rowsOf(tx, SQL.previous, [workId, criterionId])).map(toRow);
         if (before.length > 1) throw new Malformed();
         const previousLevel = before[0]?.mark.level ?? null;
+        if (requestKey !== undefined) {
+          const kept = await rowsOf(tx, SQL.saveWithKey, [
+            workId,
+            requestKey,
+            expectedSubmissionId ?? null,
+            criterionId,
+            level,
+            note,
+          ]);
+          const written = kept[0]?.written;
+          if (kept.length !== 1 || typeof written !== "boolean") throw new Malformed();
+          if (written) {
+            return {
+              status: "saved" as const,
+              mark: { criterionId, level, note },
+              previousLevel,
+              replayed: false,
+            };
+          }
+          // A repeat answers with the mark stored now: another key may have changed it since.
+          // The save has waited for the locks, so this statement sees the last committed one.
+          const stored = (await rowsOf(tx, SQL.previous, [workId, criterionId])).map(toRow);
+          // The criterion has left the rubric since: the same answer as a new save of it gives.
+          if (stored.length === 0) return { status: "not_found" as const };
+          if (stored.length !== 1) throw new Malformed();
+          const { mark } = stored[0]!;
+          if (mark.criterionId !== criterionId) throw new Malformed();
+          return { status: "saved" as const, mark, previousLevel, replayed: true };
+        }
         const rows =
           expectedSubmissionId === undefined
             ? await rowsOf(tx, SQL.save, [workId, criterionId, level, note])
@@ -178,7 +213,7 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
         if (rows.length !== 1) throw new Malformed();
         const { mark } = toRow(rows[0]!);
         if (mark.criterionId !== criterionId) throw new Malformed();
-        return { status: "saved" as const, mark, previousLevel };
+        return { status: "saved" as const, mark, previousLevel, replayed: false };
       }),
   };
 }

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -14,6 +14,7 @@ import {
   createTeacherSubmittedVersion,
   createTeacherWork,
   createWithActor,
+  createWorkAttachments,
   createWorkDrawings,
   createWorkLanguages,
 } from "../../server/database/index.ts";
@@ -77,6 +78,7 @@ const codes = createMySubmissionConfirmationCodeReader(withActor);
 const attachments = createResearchAttachments(withActor);
 const drawings = createWorkDrawings(withActor);
 const conversation = createTeacherDeclarationConversationReader(withActor);
+const images = createWorkAttachments(withActor);
 
 /** Every read of one work, by the reference the caller holds. */
 const READS: Record<string, (at: Scene, refs: Refs) => Promise<unknown>> = {
@@ -115,6 +117,26 @@ afterAll(async () => {
     await Promise.all([app.end(), admin.end()]);
   }
 });
+
+/** An image the student put in the text of the scene's work; its bytes are not read here. */
+async function addImage({ assignment }: Scene): Promise<string> {
+  const outcome = await images.add(student.token, {
+    assignmentId: assignment,
+    mediaType: "image/png",
+    byteSize: 100,
+    sha256: createHash("sha256").update(randomUUID()).digest("hex"),
+    storageRef: `test/${randomUUID()}`,
+  });
+  if (outcome.status !== "added") throw new Error(`the image was refused: ${outcome.status}`);
+  return outcome.attachment.id;
+}
+
+/** Whether the reader's copy of the image has to leave out what names its author. */
+async function imageWithheld(reader: string, image: string): Promise<boolean> {
+  const outcome = await images.read(reader, image);
+  if (outcome.status !== "read") throw new Error(`the image was refused: ${outcome.status}`);
+  return outcome.attachment.namesWithheld;
+}
 
 /** Reads that open the work of a label. */
 const OPEN_BY_LABEL = [
@@ -181,13 +203,23 @@ it.each(["research attachments", "drawings"])("opens in an open assignment: %s",
   expect(await read(name, open, real(open))).toMatchObject({ status: "read" });
 });
 
+it("withholds the author of an image from the teacher while the names are hidden", async () => {
+  const image = await addImage(hidden);
+  expect(await imageWithheld(teacher.token, image)).toBe(true);
+  expect(await imageWithheld(student.token, image)).toBe(false);
+  expect(await imageWithheld(teacher.token, await addImage(open))).toBe(false);
+});
+
 it("answers the real id again once the names are revealed", async () => {
   const label = await shownIn(waiting);
   expect(label.document).not.toBe(waiting.document);
   expect(await read("drawings", waiting, label)).toEqual({ status: "not_found" });
+  const image = await addImage(waiting);
+  expect(await imageWithheld(teacher.token, image)).toBe(true);
 
   await asTeacher("SELECT collaboration.reveal_anonymous_grading($1::uuid)", [waiting.assignment]);
 
+  expect(await imageWithheld(teacher.token, image)).toBe(false);
   for (const refs of [label, real(waiting)]) {
     expect(await read("work", waiting, refs)).toMatchObject({
       status: "ok",

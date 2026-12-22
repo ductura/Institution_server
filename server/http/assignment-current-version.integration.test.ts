@@ -9,6 +9,7 @@ import {
   createAssignmentCurrentVersionRouteFor,
   createDatabases,
   createLayers,
+  createMentorshipAssignmentRouteFor,
   startServer,
 } from "./index.ts";
 
@@ -54,7 +55,10 @@ beforeAll(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
     databases: createDatabases(),
-    routes: [createAssignmentCurrentVersionRouteFor({ withActor })],
+    routes: [
+      createAssignmentCurrentVersionRouteFor({ withActor }),
+      createMentorshipAssignmentRouteFor({ withActor }),
+    ],
   });
 });
 afterAll(async () => server?.close());
@@ -146,3 +150,61 @@ it.each([
   expect(response.status).toBe(status);
   expect(await response.json()).toMatchObject({ code });
 });
+
+// ARH-S9a: the same handler for a mentorship's assignment, without a course and groups.
+const MENTORSHIP_BODY: Partial<typeof BODY> = { ...BODY };
+delete MENTORSHIP_BODY.courseId;
+const MENTORSHIP_ROW = { ...ROW, courseId: null };
+
+function getMentorship(id: string, headers: Record<string, string> = {}) {
+  return fetch(`http://127.0.0.1:${server.port}/api/v1/mentorship-assignments/${id}`, {
+    headers: { cookie: `${SESSION_COOKIE_NAME}=${TOKEN}`, ...headers },
+  });
+}
+
+it("returns a mentorship's assignment without a course, in one query", async () => {
+  query.mockClear();
+  query.mockResolvedValueOnce({ rows: [MENTORSHIP_ROW], rowCount: 1 });
+  const response = await getMentorship(ID.toUpperCase());
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(await response.json()).toEqual(MENTORSHIP_BODY);
+  expect(query).toHaveBeenCalledTimes(1);
+  expect(query).toHaveBeenCalledWith(expect.stringContaining("a.mentorship_id IS NOT NULL"), [ID]);
+});
+
+it.each([
+  { name: "no session", rows: [], status: 401, code: "unauthorized" },
+  { name: "no assignment", rows: [{ assignmentId: null }], status: 404, code: "not_found" },
+  { name: "a row with a course", rows: [ROW], status: 503, code: "unavailable" },
+  {
+    name: "another id",
+    rows: [{ ...MENTORSHIP_ROW, assignmentId: "a04d5e6f-7081-4c93-9da4-e5f607182999" }],
+    status: 503,
+    code: "unavailable",
+  },
+  {
+    name: "content outside the contract",
+    rows: [{ ...MENTORSHIP_ROW, versionNo: 0 }],
+    status: 503,
+    code: "unavailable",
+  },
+])("answers $status for a mentorship's assignment: $name", async ({ rows, status, code }) => {
+  query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+  const response = await getMentorship(ID);
+  expect(response.status).toBe(status);
+  expect(await response.json()).toMatchObject({ code });
+});
+
+it.each<{ id: string; headers: Record<string, string>; status: number }>([
+  { id: ID, headers: { "sec-fetch-site": "cross-site" }, status: 403 },
+  { id: ID, headers: { cookie: "" }, status: 401 },
+  { id: "nije-uuid", headers: {}, status: 422 },
+])(
+  "refuses a mentorship read with $status before the database",
+  async ({ id, headers, status }) => {
+    query.mockClear();
+    expect((await getMentorship(id, headers)).status).toBe(status);
+    expect(query).not.toHaveBeenCalled();
+  },
+);

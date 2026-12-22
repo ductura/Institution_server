@@ -60,7 +60,7 @@ export const workAttachmentGet = defineRoute({
   inventory: "app/api/work-attachments/[attachmentId]/route.ts",
   access: "owner_or_course_teacher",
   summary:
-    "Read an attachment as standard Base64 after authorization against the work that owns the attachment and verification of the stored bytes. An unknown or inaccessible attachment returns 404.",
+    "Read an attachment as standard Base64 after authorization against the work that owns the attachment and verification of the stored bytes. An unknown or inaccessible attachment returns 404. While the names of an assignment are withheld from the reader, the picture is sent without the metadata of the file; the hash and the size describe the bytes sent.",
   request: { params: closed({ attachmentId: AttachmentFields.attachmentId }) },
   responses: [
     {
@@ -129,7 +129,7 @@ export const workAttachmentSvgGet = defineRoute({
   inventory: "app/api/work-attachments/[attachmentId]/svg/route.ts",
   access: "owner_or_course_teacher",
   summary:
-    "Read a sanitized SVG attachment as standard Base64 after authorization against the work that owns it and verification of the stored bytes. A PNG or JPEG attachment, an unknown or an inaccessible one returns 404.",
+    "Read a sanitized SVG attachment as standard Base64 after authorization against the work that owns it and verification of the stored bytes. A PNG or JPEG attachment, an unknown or an inaccessible one returns 404. While the names of an assignment are withheld from the reader, the picture is sent without its title and description; the hash and the size describe the bytes sent.",
   request: { params: closed({ attachmentId: AttachmentFields.attachmentId }) },
   responses: [
     {

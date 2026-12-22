@@ -225,6 +225,28 @@ describe("roundsOf", () => {
 });
 
 describe("teacher.defence.post", () => {
+  // ARH-C1: without the field the port is called as before (every other test here).
+  it("passes the submission the teacher saw, or null for none", async () => {
+    port.act = async (...args) => (calls.push({ method: "act", args }), refusal("conflict"));
+    const v = vector(TEACHER, "written");
+    const base = await start();
+    const send = (expectedSubmissionId: unknown) =>
+      post(
+        base,
+        { ...v, request: { ...v.request, body: { ...v.request.body, expectedSubmissionId } } },
+        teacherPath(),
+      );
+    const seen = "00000000-0000-4000-8000-000000000a01";
+    for (const shown of [seen, null]) {
+      const got = await send(shown);
+      expect(got.status).toBe(409);
+      expect(await problem(got)).toBe("conflict");
+    }
+    expect(calls.map(({ args }) => args[3])).toEqual([seen, null]);
+    expect((await send("nije-uuid")).status).toBe(422);
+    expect(calls).toHaveLength(2);
+  });
+
   it("answers the written vector and maps open to question as body and claim as anchor", async () => {
     const v = vector(TEACHER, "written");
     port.act = async (...args) => (

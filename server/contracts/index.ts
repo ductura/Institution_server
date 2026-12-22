@@ -483,12 +483,17 @@ export {
 // NF-O-DNEVNIK-SRV: the log of the operator's actions, for server/http/operator-log.
 export {
   institutionOperatorActionsGet,
+  institutionOperatorActionsSecondGet,
   InstitutionOperatorActionEntry,
+  InstitutionOperatorActionSecondEntry,
   OPERATOR_ACTION_OUTCOMES,
   OPERATOR_ACTIONS,
+  OPERATOR_ACTIONS_SECOND,
   OPERATOR_ACTIONS_PAGE,
   OperatorActionEntry,
+  OperatorActionSecondEntry,
   opsOperatorActionsGet,
+  opsOperatorActionsSecondGet,
 } from "./routes/index.ts";
 // PROC-DODATAK-SRV: the add-in for Word and LibreOffice, for server/http/addin-link.
 export {
@@ -710,6 +715,8 @@ export {
   institutionAccessListExportGet,
   institutionAccessListGet,
 } from "./routes/index.ts";
+// ADM-KOR-1-SRV: the people of the institution, for server/http/institution-users.
+export { institutionUsersGet } from "./routes/index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
 export {
   ACTION_LOG_ACTIONS,
@@ -824,8 +831,11 @@ export {
   teacherAnonymousGradingPut,
   teacherAnonymousGradingRevealPost,
   FormatRules,
+  FormatRulesV2,
   formatRulesRoutes,
   studentAssignmentFormatRulesGet,
+  studentAssignmentFormatRulesV2Get,
+  teacherWorkCitationStyleGet,
   LektaProfileId,
   studentWorkRulesGet,
   studentWorkRulesPut,
@@ -1060,16 +1070,21 @@ export {
 } from "./routes/index.ts";
 export {
   ADMIN_ACTION_KINDS,
+  ADMIN_ACTION_KINDS_SECOND,
   ADMIN_ACTIONS_MAX_PAGE,
   ADMIN_ACTIONS_PAGE,
   ADMIN_ACTIONS_PAGE_SIZE,
   ADMIN_ACTOR_NAME_MAX,
+  ADMIN_ACTOR_NAME_QUERY_MAX,
+  ADMIN_ACTOR_NAME_QUERY_MIN,
   ADMIN_ACTOR_ROLES,
   ADMIN_SUBJECT_ROLES,
   AdminActionEntry,
   AdminActionPageEntry,
+  AdminActionSecondPageEntry,
   adminActionsGet,
   adminActionsPageGet,
+  adminActionsSecondPageGet,
   PROBLEM_REPORTS_PAGE,
   problemReportStatusPost,
   problemReportsGet,

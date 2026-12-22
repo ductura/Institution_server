@@ -304,3 +304,54 @@ it("lets the student rubric carry no assessment, working note or mark", () => {
     /assessment|working|note|mark|points|score|grade/iu,
   );
 });
+
+// ARH-C1: the route for the submission the teacher saw. The comparison under the lock is in
+// db/main/tests/428-assessment-expected-submission.sql and in the race tests.
+const SEEN = "00000000-0000-4000-8000-000000000a01";
+/** The calls of the act itself, without the session's touch that follows a successful answer. */
+const acts = (spy: {
+  readonly mock: { readonly calls: readonly (readonly [string, ...unknown[]])[] };
+}) => spy.mock.calls.filter(([sql]) => !sql.includes("touch_current_session("));
+const BOUND = { assessment: 1, note: null, expectedSubmissionId: SEEN };
+
+it("saves a criterion for the submission the teacher saw, or for a work shown without one", async () => {
+  const { one, spy, recordTeaching } = await fixture(async (sql, values) => {
+    if (sql.includes("hold_shown_submission(")) {
+      if (values?.[1] !== SEEN && values?.[1] !== null) throw refusal("ZD409");
+      return [{}];
+    }
+    return [{ id: values?.[1], assessment: values?.[2], note: values?.[3] }];
+  });
+  const url = `${one("sources")}/submission`;
+  for (const expectedSubmissionId of [SEEN, null]) {
+    spy.mockClear();
+    const saved = await put(url, { ...BOUND, expectedSubmissionId });
+    expect(saved.status).toBe(200);
+    expect(await saved.json()).toMatchObject({ id: "sources", assessment: 1, note: null });
+    expect(acts(spy)).toEqual([
+      [expect.stringContaining("hold_shown_submission("), [DOCUMENT, expectedSubmissionId]],
+      [expect.stringContaining("save_working_criterion("), [DOCUMENT, "sources", 1, null]],
+    ]);
+  }
+  expect(recordTeaching).toHaveBeenCalledTimes(2);
+
+  spy.mockClear();
+  const outdated = await put(url, { ...BOUND, expectedSubmissionId: SEEN.replace("a01", "a02") });
+  expect(outdated.status).toBe(409);
+  expect(await outdated.json()).toMatchObject({ code: "conflict" });
+  expect(acts(spy)).toHaveLength(1);
+  expect(recordTeaching).toHaveBeenCalledTimes(2);
+});
+
+it("keeps the old criterion route as it was and requires the id on the new one", async () => {
+  const { one, spy } = await fixture(async () => {
+    throw refusal("ZD403");
+  });
+  const url = `${one("sources")}/submission`;
+  expect((await put(url, BOUND)).status).toBe(404);
+  spy.mockClear();
+  expect((await put(one("sources"), BOUND)).status).toBe(422);
+  expect((await put(url, { assessment: 1, note: null })).status).toBe(422);
+  expect((await put(url, { ...BOUND, expectedSubmissionId: "nije-uuid" })).status).toBe(422);
+  expect(spy).not.toHaveBeenCalled();
+});

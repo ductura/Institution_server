@@ -23,6 +23,11 @@
 // SRV-V21-REVIEWEDAT: the state is read through get_work_review_v2
 // (20261223360000), get_work_review's body with the instant of the mark
 // added; the revision and its instant are both there or both null.
+//
+// ARH-C1: a mark may name the revision the teacher has seen
+// (mark_work_reviewed_v2, 20261227346000): 1 <= seen <= current, else conflict.
+// The mark never goes back; the answer is the mark that stands. Without a seen
+// revision the call is the one it was and marks the current revision.
 // The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { withWork } from "../work-ref/index.ts";
@@ -106,6 +111,7 @@ export type CommentDelay = {
   markReviewed(
     token: string,
     documentId: string,
+    seenRevision?: number,
   ): Promise<CommentDelayResult<{ reviewedRevision: number; reviewedAt: string }>>;
   reviewState(token: string, documentId: string): Promise<CommentDelayResult<WorkReviewState>>;
   submittedRound(
@@ -133,6 +139,8 @@ const SQL = {
     "SELECT pg_advisory_xact_lock(hashtextextended('comment_draft:' || $1::uuid || app.current_user_id(), 0))",
   markReviewed:
     'SELECT reviewed_revision::text AS "reviewedRevision", reviewed_at AS "reviewedAt" FROM collaboration.mark_work_reviewed($1)',
+  markSeenReviewed:
+    'SELECT reviewed_revision::text AS "reviewedRevision", reviewed_at AS "reviewedAt" FROM collaboration.mark_work_reviewed_v2($1, $2::bigint)',
   reviewState:
     'SELECT reviewed_revision::text AS "reviewedRevision", reviewed_at AS "reviewedAt", current_revision::text AS "currentRevision" FROM collaboration.get_work_review_v2($1)',
   work: 'SELECT assignment_id::text AS "assignmentId", student_id::text AS "studentId" FROM app.teacher_work_get($1)',
@@ -343,9 +351,12 @@ export function createCommentDelay(withActor: WithActor): CommentDelay {
         if (count !== own.size) throw new Conflict();
         return { status: "ok" as const, published: count };
       }),
-    markReviewed: (token, documentId) =>
+    markReviewed: (token, documentId, seenRevision) =>
       run(token, documentId, async (tx, workId) => {
-        const row = await one(tx, SQL.markReviewed, [workId]);
+        const row =
+          seenRevision === undefined
+            ? await one(tx, SQL.markReviewed, [workId])
+            : await one(tx, SQL.markSeenReviewed, [workId, seenRevision]);
         const reviewedRevision = revision(row.reviewedRevision);
         if (reviewedRevision < 1) throw new Malformed();
         return { status: "ok" as const, reviewedRevision, reviewedAt: instant(row.reviewedAt) };

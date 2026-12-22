@@ -407,3 +407,38 @@ it("never puts the draft or its revision into the teacher's export", async () =>
     'attachment; filename="zavrsni-osvrt-v2.json"',
   );
 });
+
+// ARH-C1: the route for the submission the teacher saw. The comparison under the lock is in
+// db/main/tests/428-assessment-expected-submission.sql and in the race tests.
+const SEEN = "00000000-0000-4000-8000-000000000a01";
+/** The calls of the act itself, without the session's touch that follows a successful answer. */
+const acts = (spy: {
+  readonly mock: { readonly calls: readonly (readonly [string, ...unknown[]])[] };
+}) => spy.mock.calls.filter(([sql]) => !sql.includes("touch_current_session("));
+
+it("saves the draft at a revision only for the submission the teacher saw", async () => {
+  const { draft, spy } = await fixture(async (sql, values) => {
+    if (sql.includes("hold_shown_submission(")) {
+      if (values?.[1] !== SEEN && values?.[1] !== null) throw refusal("ZD409");
+      return [{}];
+    }
+    return [stateRow({ body: "Izmišljeno.", rev: "1", at: T1 }, null)];
+  });
+  const input = { text: "Izmišljeno.", rev: null };
+  for (const expectedSubmissionId of [SEEN, null]) {
+    spy.mockClear();
+    expect((await put(draft, { ...input, expectedSubmissionId })).status).toBe(200);
+    expect(acts(spy).map(([, values]) => values)).toEqual([
+      [DOCUMENT, expectedSubmissionId],
+      [DOCUMENT, "Izmišljeno.", null],
+    ]);
+  }
+  spy.mockClear();
+  expect((await put(draft, input)).status).toBe(200);
+  expect(acts(spy)).toHaveLength(1); // a client that names no submission: as before
+  const other = SEEN.replace("a01", "a02");
+  const outdated = await put(draft, { ...input, expectedSubmissionId: other });
+  expect(outdated.status).toBe(409);
+  expect(((await outdated.json()) as { code: string }).code).toBe("conflict");
+  expect((await put(draft, { ...input, expectedSubmissionId: "nije-uuid" })).status).toBe(422);
+});

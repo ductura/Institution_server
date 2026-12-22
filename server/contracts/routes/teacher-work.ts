@@ -3,6 +3,7 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { WorkId } from "./collaboration.ts";
+import { CITATION_STYLES } from "./text-check-config.ts";
 
 // SRV-2003 (Ductus#2052; Ductus#2028 c.7024185874, wweb34 item 3): the teacher's
 // read of one work by its document id, for the header of the page of the work
@@ -48,4 +49,27 @@ export const teacherWorkGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
-export const teacherWorkRoutes = [teacherWorkGet] as const;
+// ARH-E5: the name of the citation style of the work and nothing else, so on an
+// anonymously graded assignment it tells nothing about the student.
+export const teacherWorkCitationStyleGet = defineRoute({
+  id: "teacher.work-citation-style.get",
+  method: "GET",
+  path: "/api/v1/teacher/works/{documentId}/citation-style",
+  inventory: "app/api/teacher/works/[documentId]/citation-style/route.ts",
+  access: "course_teacher",
+  summary:
+    "The name of the citation style that holds for one work, the same the student reads: the current setting of the institution, for a submitted work too, fpzg when none is set. The answer holds only that name, also while the assignment is graded anonymously. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the citation style of the work",
+      body: closed({
+        citationStyle: Type.Union(CITATION_STYLES.map((style) => Type.Literal(style))),
+      }),
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
+export const teacherWorkRoutes = [teacherWorkGet, teacherWorkCitationStyleGet] as const;

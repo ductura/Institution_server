@@ -4,7 +4,12 @@
 // db/main/tests/345-operator-action-log.sql.
 import { describe, expect, it } from "vitest";
 
-import { createOperatorActionLog, OPERATOR_ACTION_LOG_LIMIT } from "./operator-actions.ts";
+import {
+  createOperatorActionLog,
+  OPERATOR_ACTION_KINDS,
+  OPERATOR_ACTION_KINDS_SECOND,
+  OPERATOR_ACTION_LOG_LIMIT,
+} from "./operator-actions.ts";
 
 type Answer = { rows: unknown[] } | Error;
 
@@ -123,8 +128,8 @@ describe("read", () => {
         { ...row({ institutionId: FAK_B }), at: "2026-12-10T09:00:00.123Z" },
       ],
     });
-    expect(calls[0]!.sql).toContain("app.operator_action_log($1, $2)");
-    expect(calls[0]!.values).toEqual([null, 11]);
+    expect(calls[0]!.sql).toContain("app.operator_action_log($1, $2, $3)");
+    expect(calls[0]!.values).toEqual([null, 11, [...OPERATOR_ACTION_KINDS]]);
   });
 
   it("says truncated when the database has one more", async () => {
@@ -215,8 +220,8 @@ describe("readInstitution", () => {
       "support_access",
       "institution_onboarding",
     ]);
-    expect(calls[0]!.sql).toContain("app.institution_operator_action_log($1)");
-    expect(calls[0]!.values).toEqual([11]);
+    expect(calls[0]!.sql).toContain("app.institution_operator_action_log($1, $2)");
+    expect(calls[0]!.values).toEqual([11, [...OPERATOR_ACTION_KINDS]]);
   });
 
   it.each([
@@ -235,5 +240,25 @@ describe("readInstitution", () => {
     await expect(log.readInstitution(TOKEN, 10)).resolves.toEqual({ status: "forbidden" });
     await expect(log.readInstitution(TOKEN, 0)).resolves.toEqual({ status: "invalid" });
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe("the second version (ARH-S9d)", () => {
+  it("asks for every kind the log holds, in both reads", async () => {
+    const { withActor, calls } = fakeWithActor(() => ({ rows: [] }));
+    const log = createOperatorActionLog(withActor);
+    await log.readSecond(TOKEN, null, 5);
+    await log.readInstitutionSecond(TOKEN, 5);
+    expect(calls.map((call) => call.values)).toEqual([
+      [null, 6, [...OPERATOR_ACTION_KINDS_SECOND]],
+      [6, [...OPERATOR_ACTION_KINDS_SECOND]],
+    ]);
+  });
+
+  it("reads a kind the first version treats as unavailable", async () => {
+    const { withActor } = fakeWithActor(() => ({ rows: [row({ action: "app_state" })] }));
+    const log = createOperatorActionLog(withActor);
+    expect((await log.readInstitutionSecond(TOKEN, 5)).status).toBe("ok");
+    expect((await log.readInstitution(TOKEN, 5)).status).toBe("unavailable");
   });
 });

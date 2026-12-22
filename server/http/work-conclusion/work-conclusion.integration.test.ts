@@ -269,3 +269,46 @@ it("maps the database refusals to closed answers and a malformed row to 503", as
   ]);
   expect((await fetch(student, { headers: { cookie: COOKIE } })).status).toBe(503);
 });
+
+// ARH-C1: the route for the submission the teacher saw. The comparison under the lock is in
+// db/main/tests/428-assessment-expected-submission.sql and in the race tests.
+const SEEN = "00000000-0000-4000-8000-000000000a01";
+/** The calls of the act itself, without the session's touch that follows a successful answer. */
+const acts = (spy: {
+  readonly mock: { readonly calls: readonly (readonly [string, ...unknown[]])[] };
+}) => spy.mock.calls.filter(([sql]) => !sql.includes("touch_current_session("));
+
+it("saves the draft for the submission the teacher saw, or for a work shown without one", async () => {
+  const text = "Izmišljeni osvrt.";
+  const { teacher, spy } = await fixture(async (sql, values) => {
+    if (sql.includes("hold_shown_submission(")) {
+      if (values?.[1] !== SEEN && values?.[1] !== null) throw refusal("ZD409");
+      return [{}];
+    }
+    return [view([text, T1], null)];
+  });
+  const url = `${teacher}/submission`;
+  for (const expectedSubmissionId of [SEEN, null]) {
+    spy.mockClear();
+    const saved = await put(url, { text, expectedSubmissionId });
+    expect(saved.status).toBe(200);
+    expect(await saved.json()).toMatchObject({ draft: { text }, published: null });
+    expect(acts(spy)).toEqual([
+      [expect.stringContaining("hold_shown_submission("), [DOCUMENT, expectedSubmissionId]],
+      [expect.stringContaining("save_work_conclusion_draft("), [DOCUMENT, text]],
+    ]);
+  }
+
+  spy.mockClear();
+  const other = SEEN.replace("a01", "a02");
+  const outdated = await put(url, { text, expectedSubmissionId: other });
+  expect(outdated.status).toBe(409);
+  expect(((await outdated.json()) as { code: string }).code).toBe("conflict");
+  expect(acts(spy)).toHaveLength(1);
+
+  spy.mockClear();
+  expect((await put(teacher, { text, expectedSubmissionId: SEEN })).status).toBe(422);
+  expect((await put(url, { text })).status).toBe(422);
+  expect((await put(url, { text, expectedSubmissionId: "nije-uuid" })).status).toBe(422);
+  expect(spy).not.toHaveBeenCalled();
+});

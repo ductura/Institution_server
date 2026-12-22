@@ -47,7 +47,7 @@ Stanja `none` i `member` nose i `documentMode`. Kad je `shared_document`, nose i
 
 ### Nastavnik
 
-`teacher.work-teams.get` vraća `{teams:[{teamId, members:[{studentId, givenName, familyName, workState}]}], unassigned:[{studentId, givenName, familyName}]}`. Članovi i nedodijeljeni studenti idu po prezimenu, imenu pa `studentId`; timovi po prvom članu pa `teamId`. `workState` je činjenica: `not_started`, `in_progress` ili `submitted`.
+`teacher.work-teams.get` vraća `{teams:[{teamId, members:[{studentId, givenName, familyName, workState}]}], unassigned:[{studentId, givenName, familyName}]}`. Članovi i nedodijeljeni studenti idu po prezimenu, imenu pa `studentId`; timovi po prvom članu pa `teamId`. `workState` je činjenica: `not_started`, `in_progress` ili `submitted`. Popis traži isti odnos kao izmjena tima (niže): tim i nedodijeljeni student do čijih radova nastavnik nema odnos nisu na popisu.
 
 `teacher.work-teams.post` stvara prazan tim (201 `{teamId}`); bez te rute `teacher_assigned` ne bi bio upotrebljiv (vidi Pretpostavke). Uz isključene timove 409 `conflict`. `teacher.work-team-member.post` tijelo `{studentId, action: "add" | "remove"}`, odgovor `{updated: true}`. 409 `conflict`: student je već u timu, tim iznad `maxSize`, timovi isključeni, uklanjanje studenta koji je predao svoj dio. Student koji nije upisan na kolegij, tim drugog zadatka i nepoznat id je 404. Izmjena tima traži isti odnos kao čitanje radova tima: rada svakog sadašnjeg člana i zajedničkog dokumenta, a za `add` i rada studenta koji se dodaje; inače 404 `not_found`. Odnos se utvrđuje u trenutku upisa.
 
@@ -62,21 +62,22 @@ Isto tijelo za studenta i nastavnika (bajt-jednako, student vidi isto što nasta
 
 ## Zajednički dokument (NF-S-TIM-DOK-SRV-2)
 
-Tim sa zajedničkim dokumentom piše **jedan lanac evidencije po radu**. To je vlastiti rad člana koji ga je prvi otvorio (nositelj). Nova ruta za pisanje ne postoji:
+Tim sa zajedničkim dokumentom piše **jedan lanac evidencije po radu**. To je vlastiti rad člana koji ga je izričito započeo (nositelj). Nova ruta za pisanje ne postoji:
 
-- **Otvaranje i pisanje.** Član otvara dokument rutom `evidence.open.post`, a piše rutom `evidence.commit.post`, kao svaki rad. Svaki sadašnji član dobiva isti `documentId`. Rad prvog člana koji otvori dokument postaje dokument tima. Ostali članovi ne dobivaju zaseban rad.
+- **Otvaranje i pisanje.** Član otvara dokument rutom `evidence.open.post`, a piše rutom `evidence.commit.post`, kao svaki rad. Svaki sadašnji član dobiva isti `documentId`. Dokument tima nastaje samo izričitim početkom (`start: true`): rad člana koji ga prvi započne postaje dokument tima. Dok ga nitko nije započeo, otvaranje bez `start` je `409 not_started` i ništa ne mijenja, i kad član već ima vlastiti rad. `workState` u `student.my-assignments.get` i `student.assignment-work.get` tada je za svoj nepredani rad `not_started`; predan i vraćen rad zadržavaju svoje stanje. Ostali članovi ne dobivaju zaseban rad.
 - **Autor.** Lanac zadržava jednog principala, nositelja, u svakom retku i svakoj potpisanoj potvrdi (`principalId`). Zato rekonstrukcija rada, izvoz i provjera bez mreže ostaju nepromijenjeni. Autor svakog odsječka je konkretni član čija ga je sesija poslala (pravilo 8). Baza ga upisuje pri prihvaćanju i nikad ga ne uzima od klijenta.
 - **Sukobi.** Dva člana koja istodobno pišu dobivaju odgovore lanca kao i dva uređaja istog studenta: `409 stale_base` ili `chain_conflict` sa stanjem, odnosno `keep_local` uz razrješenje. Uživo dobivaju odgovor kanala: token pisanja i `conflict`, isti mehanizam kao izravne izmjene nastavnika. Ništa se ne spaja automatski.
-- **Stari vlastiti rad.** Sadašnji član ne piše ni u jedan drugi rad zadatka, uključujući vlastiti rad započet prije ulaska u tim (commit je `404 not_found`). Jedan lanac je dokument tima.
+- **Stari vlastiti rad.** Sadašnji član ne piše ni u jedan drugi rad zadatka, uključujući vlastiti rad započet prije ulaska u tim (commit je `404 not_found`). Jedan lanac je dokument tima. Rad za koji je predaja ikad zatražena, i kad je kasnije povučena, ostaje samo autorov i ne postaje dokument tima: početak s njim je `409 not_accepting` (na `student-work.start.post` `409 conflict`). Dokument tada započinje drugi član, a ovaj ga potom otvara kao i ostali.
 - **Bivši član.** Član koji izađe iz tima, uključujući nositelja, više ne otvara, ne čita i ne šalje ništa od dokumenta. Commit mu je `404 not_found`. Njegove ranije promjene ostaju pripisane njemu.
 - **AI prijenos.** Zapis prijenosa iz asistenta u dokument tima pripada članu koji ga šalje: tekst se uzima iz njegova razgovora na zadatku, a zapis nosi njega, ne nositelja. Odsječak smije povezati samo zapis svog autora. Bivši član ne bilježi prijenos.
 - **Stanje dijela.** Dio sadašnjeg člana je dokument tima. U `teacher.work-teams.get` `workState` zato svakog sadašnjeg člana čita iz dokumenta tima: `in_progress` čim je dokument otvoren, `submitted` dok predaja dokumenta nije povučena. To je stanje zajedničkog rada, isto za sve članove, a ne mjera tko je koliko napisao (pravilo 2). Kad je dokument predan, član više ne izlazi iz tima i nastavnik ga ne uklanja (`409 conflict`, kao za predan vlastiti dio).
+- **Stanje zadatka.** `student.my-assignments.get`, `student.assignment-work.get` i `student.assignment-submissions.get` za isti zadatak daju isto stanje. Svakom sadašnjem članu to je stanje dokumenta tima: `in_progress`, `submitted` ili `returned` (na `student.assignment-work.get` vraćen je rad `in_progress`). Bivšem članu, uključujući nositelja, zadatak je `not_started` i bez predaje. Kad nastavnik isključi timove, nositelj koji je još u timu zadržava stanje dokumenta. Uz isto pravilo čita i svoju predaju: stanje, povijest te potvrdu s kodom (i PDF). Povući je ni izvesti kao prenosivi zapis tada ne može (`withdrawalAllowed` je `false`); drugi član predaju tada nema.
 - **Nastavnik.** Nastavnik kolegija čita dokument uživo i u reprodukciji kao rad nositelja (po `documentId`). Isti je to rad, nema posebne rute.
 
 `student.work-team-document.get` i `teacher.work-team-document.get` vraćaju isto tijelo, uniju po `state`:
 
 - `disabled`: timovi su isključeni ili tim radi u odvojenim dijelovima;
-- `none`: student nije u timu ili dokument još nitko nije otvorio;
+- `none`: student nije u timu ili dokument još nitko nije započeo;
 - `ready`: `{documentId, changes:[{revision, author:{givenName, familyName}, acceptedAt}], notice: "not_authorship_evidence"}`. Svaka prihvaćena promjena navedena je redom lanca, uz minutu prihvaćanja (nikad sekundu). Dokument otvoren bez ijedne promjene je `ready` s praznim `changes`, pa nastavnik ima njegov `documentId` i prije prve promjene. Najviše `WORK_TEAM_DOCUMENT_CHANGES_MAX` (20 000) promjena; više od toga je 503.
 
 Tko je poslao promjenu znači mjesto i izvor promjene, a ne tvrdnju o autorstvu (pravilo 1), pa je napomena obvezna. Zapis ne broji, ne uspoređuje i ne rangira članove. Studentu ga daje samo dok je sadašnji član.
