@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11388);
+SELECT plan(11410);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -5777,6 +5777,27 @@ FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), 
              (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
 ORDER BY a.k;
 
+-- A comment on the title or on a whole node (ED-OGL-18-MJESTO-SRV, 20261227280000)
+-- and the list with it: the teacher alone writes, and stops here at the
+-- revision; the two sides of the work read. The details are in 431.
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT collaboration.create_placed_comment('doc-ana-z1', 'Izmišljeni komentar.',
+         '{"type":"node","nodeId":"aaaaaaaa-0000-4000-8000-000000000003","quote":"Prvi"}'::jsonb, 1, 'q')::text $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ZD422: invalid input'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.create_placed_comment, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+SELECT is(coalesce(substr(pg_temp.ask(a.actor,
+    $$ SELECT 'ok' FROM (SELECT count(*) FROM collaboration.list_comments_v3('doc-ana-z1')) AS n $$), 1, 40), '-'),
+  CASE a.actor WHEN 'anon' THEN 'ZD401: not authenticated' WHEN 'vesna' THEN 'ok' WHEN 'ana' THEN 'ok'
+    ELSE 'ZD403: forbidden' END,
+  format('F4S-PRISTUP: collaboration.list_comments_v3, %s', a.actor))
+FROM (VALUES (1, 'ana'), (2, 'dora'), (3, 'boris'), (4, 'vesna'), (5, 'marko'), (6, 'iva'), (7, 'nina'),
+             (8, 'petra'), (9, 'tomo'), (10, 'lea'), (11, 'anon')) AS a (k, actor)
+ORDER BY a.k;
+
 -- 8f. 356-teacher-editor-server-state.sql (SRV-ED-1, 20261223420000): the
 -- comment template use count, the revision plans and the agreed task details.
 -- The cells here are the refusals and the reads; the writes that succeed
@@ -6133,6 +6154,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('collaboration.create_suggestion_comment(text,text,jsonb,bigint,text,text)'),
   ('collaboration.create_typed_comment(text,text,jsonb,bigint,text,text,text)'),
   ('collaboration.guard_shown_comment(text,bigint,boolean,text)'),
+  -- ED-OGL-18-MJESTO-SRV: section 8e; the written thread is in 431.
+  ('collaboration.create_placed_comment(text,text,jsonb,bigint,text)'),
   ('collaboration.create_revision_request(text,jsonb,text,bigint)'),
   ('collaboration.create_revision_request(text,jsonb,text,bigint,timestamp with time zone)'),
   ('collaboration.create_suggestion(text,jsonb,text,text)'), ('collaboration.create_teacher_note(text,text,jsonb)'),
