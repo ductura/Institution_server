@@ -5,6 +5,7 @@
 // every other statement. So a NUL, half a surrogate pair or a day the calendar
 // does not have must be refused before the database.
 import { type ChildProcess, spawn } from "node:child_process";
+import { createECDH, generateKeyPairSync } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -26,7 +27,9 @@ const STAND_IN = `
 export function withLogCheck() {
   return (token, fn) => fn({ query: async (text, values = []) => {
     const sent = values.map((v) => typeof v === "string" ? v : JSON.stringify(v) ?? "").join(" ");
-    if (/\\u0000|\\\\u0000|\\p{Surrogate}|\\\\ud800|2026-02-30|0000-\\d\\d-\\d\\d/u.test(sent))
+    // The live state is kept as text: the six characters of a JSON escape are stored as they are.
+    const asText = text.includes("collaboration.publish_live_state(");
+    if ((asText ? /\\u0000|\\p{Surrogate}/u : /\\u0000|\\\\u0000|\\p{Surrogate}|\\\\ud800|2026-02-30|0000-\\d\\d-\\d\\d/u).test(sent))
       console.error("UNSTORABLE " + Number(token));
     if (text.includes("app.my_second_factor()")) return { rowCount: 1, rows: [{ status: {
       required: false, admin_required: false, teacher_required: false, totp: "none",
@@ -34,6 +37,12 @@ export function withLogCheck() {
     if (text.startsWith("SELECT user_id, institution_id")) return { rowCount: 1, rows: [{
       user_id: "00000000-0000-4000-8000-" + token.slice(-12),
       institution_id: "00000000-0000-4000-8000-000000000001", institution_slug: "izmisljena" }] };
+    if (text.startsWith("SELECT institution.preview_")) return { rowCount: 1, rows: [{ answer: {
+      import_id: "00000000-0000-4000-8000-000000000002", expires_at: "2026-10-01T08:00:00.000Z",
+      statuses: JSON.parse(values.at(-1)).map(() => "new") } }] };
+    if (asText) return { rowCount: 1, rows: [{ outcome: "accepted",
+      write_token: "00000000-0000-4000-8000-000000000003" }] };
+    if (/FROM institution\\.work_sources\\(|pg_advisory_xact_lock|FROM app\\.lti_attempt_take\\(|SELECT content_hash FROM evidence\\.document_revision/u.test(text)) return { rowCount: 0, rows: [] };
     throw Object.assign(new Error("stand-in"), { code: "22021" });
   } });
 }`;
@@ -49,8 +58,43 @@ const standIn: Plugin = {
       loader: "ts",
       resolveDir: dirname(path),
     }));
+    // Push is off in the code until the owner turns it on; here its body is judged.
+    build.onLoad({ filter: /server[\\/]domain[\\/]push[\\/]switch\.ts$/ }, () => ({
+      contents: "export const PUSH_ENABLED = true;",
+      loader: "ts",
+    }));
   },
 };
+
+/** The settings of push, LTI and the login; every key is made here and never kept. */
+function configured(): Record<string, string> {
+  const push = createECDH("prime256v1");
+  push.generateKeys();
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const lms = "https://lms.example.invalid";
+  const privatePart = Buffer.from(push.getPrivateKey("hex").padStart(64, "0"), "hex");
+  return {
+    ...Object.fromEntries([
+      ["PUSH_VAPID_PUBLIC_KEY", push.getPublicKey().toString("base64url")],
+      ["PUSH_VAPID_PRIVATE_KEY", privatePart.toString("base64url")],
+      ["PUSH_VAPID_SUBJECT", "mailto:push@example.invalid"],
+    ]),
+    DUCTURA_LTI13_PLATFORMS: JSON.stringify([
+      {
+        institution: "izmisljena",
+        issuer: lms,
+        clientId: "klijent-1",
+        authorizationEndpoint: `${lms}/auth`,
+        jwksUri: `${lms}/jwks`,
+        tokenEndpoint: `${lms}/token`,
+        deploymentIds: ["postava-1"],
+        aaiIdentityClaim: "ext_user_username",
+      },
+    ]),
+    DUCTURA_LTI13_TOOL_KEY: privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
+    DUCTURA_LTI13_TOOL_KEY_ID: "alat-1",
+  };
+}
 
 type Json = Record<string, unknown>;
 type VectorRequest = {
@@ -123,6 +167,7 @@ beforeAll(async () => {
       APP_DATABASE_URL: "postgres://app:izmisljeno@db.invalid:5432/ductura",
       APP_ORIGIN: ORIGIN,
       OIDC_CLIENT_SECRET: "izmisljeno",
+      ...configured(),
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -130,7 +175,7 @@ beforeAll(async () => {
   started.stderr.on("data", (chunk: Buffer) => (errors += String(chunk)));
   port = await new Promise<number>((resolve, reject) => {
     let output = "";
-    started.once("exit", () => reject(new Error("the server ended")));
+    started.once("exit", () => reject(new Error(`the server ended: ${errors}`)));
     started.stdout.on("data", (chunk: Buffer) => {
       output += String(chunk);
       const line = output.split("\n").find((l) => l.includes("server.listening"));
@@ -146,6 +191,7 @@ afterAll(() => {
 
 let sessions = 0;
 async function answerOf({ route, request, body }: Case) {
+  const type = route.request.contentType ?? "application/json";
   const session = (sessions += 1);
   const path = route.path.replace(/\{(\w+)\}/gu, (_, name: string) =>
     encodeURIComponent(request.params?.[name] ?? "x"),
@@ -156,12 +202,16 @@ async function answerOf({ route, request, body }: Case) {
     headers: {
       ...request.headers,
       origin: ORIGIN,
-      ...(body === undefined
-        ? {}
-        : { "content-type": route.request.contentType ?? "application/json" }),
+      ...(body === undefined ? {} : { "content-type": type }),
       cookie: `__Host-ductus_session=${String(session).padStart(43, "0")}`,
     },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    ...(body === undefined
+      ? {}
+      : {
+          body: type.endsWith("urlencoded")
+            ? new URLSearchParams(body as Record<string, string>).toString()
+            : JSON.stringify(body),
+        }),
     redirect: "manual",
   });
   await answer.arrayBuffer();
@@ -187,29 +237,17 @@ async function seenOf(cases: readonly Case[]): Promise<Seen[]> {
 }
 const idsOf = (seen: readonly Seen[]) => [...new Set(seen.map(({ id }) => id))].sort();
 
-// These answer 503 here to every body, the clean one too, and no such value is
-// in what they send: the first four read the work or the institution before
-// their own reader judges the body, the others are not configured in this server.
-const BEFORE_THE_BODY = [
-  "institution.roster-imports.post",
-  "institution.teacher-imports.post",
-  "live.document.put",
-  "student.work-sources.import.post",
-];
-const NOT_CONFIGURED = [
-  "auth.backchannel-logout.post",
-  "lti.initiation.post",
-  "lti.launch.post",
-  "push.subscription.put",
-];
+// Answers 503 here to every body, the clean one too, so nothing is proved of it:
+// the back-channel logout needs an identity provider it can reach to read the
+// keys of the token, and its settings take no invented host. Its body is one
+// signed token; the values of a token whose signature fails are never used.
+const NOT_JUDGED_HERE = ["auth.backchannel-logout.post"];
 
 it("no operation with a body sends the database a value it could not store", async () => {
   const cases = routes.filter((r) => r.request.body !== undefined).flatMap(casesOf);
   const seen = await seenOf(cases);
   expect(seen.filter(({ reached }) => reached)).toEqual([]);
-  expect(idsOf(seen.filter(({ status }) => status === 503))).toEqual(
-    [...BEFORE_THE_BODY, ...NOT_CONFIGURED].sort(),
-  );
+  expect(idsOf(seen.filter(({ status }) => status === 503))).toEqual(NOT_JUDGED_HERE);
   // The guard is worth something only while it has cases and they are refused.
   expect(idsOf(seen).length).toBeGreaterThan(170);
   expect(idsOf(seen.filter(({ status }) => status === 422)).length).toBeGreaterThan(150);
