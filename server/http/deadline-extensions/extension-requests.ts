@@ -1,12 +1,15 @@
-// STU-PRODUZENJE-ZAHTJEV: the four routes of a student's request for a longer deadline
-// (student.extension-requests.get, student.extension-request.post,
-// teacher.extension-requests.get, teacher.extension-request-decision.post). The HTTP edge only;
-// the rules are the database's (server/database/deadline-extensions/extension-requests,
-// migration 20261223010000). The origin layer checks a state-changing request before it gets
-// here. A malformed, refused or unknown id is the same 404 (C-23); a body the contract does not
-// accept is 422; an open request, or a request that is no longer pending, is 409 conflict; a
-// deadline that has passed or none is 409 not_open; an answer outside the contract, or a throw,
-// is 503 and the throw is reported, never a partial answer.
+// STU-PRODUZENJE-ZAHTJEV, ARH-E1: the seven routes of a student's request for a longer deadline
+// or a late exception (student.extension-requests.get, student.extension-requests-second.get,
+// student.extension-request.post, student.extension-request.delete,
+// teacher.extension-requests.get, teacher.extension-requests-second.get,
+// teacher.extension-request-decision.post). The lists that are not -second, and a change whose body
+// names no kind, answer as before ARH-E1b: extensions only, no kind and no exceptionId. The HTTP
+// edge only; the rules are the database's (server/database/deadline-extensions/extension-requests,
+// migrations 20261223010000 and 20261226480000). The origin layer checks a state-changing request
+// before it gets here. A malformed, refused or unknown id is the same 404 (C-23); a body the
+// contract does not accept is 422; an open request, or a request that is no longer pending, is 409
+// conflict; a deadline that has passed or none is 409 not_open; an answer outside the contract, or
+// a throw, is 503 and the throw is reported, never a partial answer.
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { Value } from "@sinclair/typebox/value";
@@ -136,12 +139,20 @@ async function jsonBody(
   return { value: json.value };
 }
 
+/** A change without a body: anything sent is refused unread. */
+async function noBody(request: IncomingMessage, response: ServerResponse): Promise<boolean> {
+  const raw = await readBodyWithLimit(request, 0, BODY_TIMEOUT_MS);
+  if (raw.ok) return true;
+  refuse(response, raw.status, raw.reason);
+  return false;
+}
+
 const idOf = (params: Params, name: string): string | undefined => {
   const id = params?.[name] ?? "";
   return UUID.test(id) ? id.toLowerCase() : undefined;
 };
 
-/** The four extension request routes over one port. */
+/** The seven extension request routes over one port. */
 export function createExtensionRequestRoutes(
   port: ExtensionRequests,
   recordTeaching: TeachingRecord = NO_TEACHING_RECORD,
@@ -149,15 +160,27 @@ export function createExtensionRequestRoutes(
   const askContract = contractOf("student.extension-request.post").contract;
   const decideContract = contractOf("teacher.extension-request-decision.post").contract;
 
-  const listOwn = route("student.extension-requests.get", async (request, response, params) => {
-    const token = reader(request, response);
-    if (token === undefined) return undefined;
-    const assignmentId = idOf(params, "assignmentId");
-    if (assignmentId === undefined) return problemOf("not_found");
-    const result = await port.listOwn(token, assignmentId);
-    if (result.status !== "read") return problemOf(result.status);
-    return { body: { requests: result.requests } };
-  });
+  type List = (
+    token: string,
+    assignmentId: string,
+  ) => Promise<
+    { readonly status: "read"; readonly requests: readonly unknown[] } | { readonly status: string }
+  >;
+  /** A list of requests over one read of the port. */
+  const listRoute = (id: string, read: List) =>
+    route(id, async (request, response, params) => {
+      const token = reader(request, response);
+      if (token === undefined) return undefined;
+      const assignmentId = idOf(params, "assignmentId");
+      if (assignmentId === undefined) return problemOf("not_found");
+      const result = await read(token, assignmentId);
+      if (!("requests" in result)) return problemOf(result.status);
+      return { body: { requests: result.requests } };
+    });
+  const listOwn = listRoute("student.extension-requests.get", port.listOwn);
+  const listOwnBoth = listRoute("student.extension-requests-second.get", port.listOwnOfBothKinds);
+  const list = listRoute("teacher.extension-requests.get", port.list);
+  const listBoth = listRoute("teacher.extension-requests-second.get", port.listOfBothKinds);
 
   const ask = route("student.extension-request.post", async (request, response, params) => {
     const token = writer(request, response);
@@ -167,9 +190,17 @@ export function createExtensionRequestRoutes(
     if (!Value.Check(askContract.request.body!, json.value)) return problemOf("invalid_input");
     const assignmentId = idOf(params, "assignmentId");
     if (assignmentId === undefined) return problemOf("not_found");
-    const sent = json.value as { reasonId: string; note: string; proposedAt: string };
+    const sent = json.value as {
+      reasonId: string;
+      note: string;
+      proposedAt: string;
+      kind?: string;
+      requestKey?: string;
+    };
     const result = await port.ask(token, {
       assignmentId,
+      kind: sent.kind,
+      requestKey: sent.requestKey,
       reasonId: sent.reasonId,
       note: sent.note,
       proposedAt: sent.proposedAt,
@@ -178,14 +209,15 @@ export function createExtensionRequestRoutes(
     return { body: { request: result.request } };
   });
 
-  const list = route("teacher.extension-requests.get", async (request, response, params) => {
-    const token = reader(request, response);
-    if (token === undefined) return undefined;
+  const withdraw = route("student.extension-request.delete", async (request, response, params) => {
+    const token = writer(request, response);
+    if (token === undefined || !(await noBody(request, response))) return undefined;
     const assignmentId = idOf(params, "assignmentId");
-    if (assignmentId === undefined) return problemOf("not_found");
-    const result = await port.list(token, assignmentId);
-    if (result.status !== "read") return problemOf(result.status);
-    return { body: { requests: result.requests } };
+    const requestId = idOf(params, "requestId");
+    if (assignmentId === undefined || requestId === undefined) return problemOf("not_found");
+    const result = await port.withdraw(token, assignmentId, requestId);
+    if (result.status !== "withdrawn") return problemOf(result.status);
+    return { body: { request: result.request } };
   });
 
   const decide = route(
@@ -205,10 +237,12 @@ export function createExtensionRequestRoutes(
         decision: "approve" | "decline";
         reasonId?: string;
         response?: string;
+        kind?: string;
       };
       const result = await port.decide(token, {
         assignmentId,
         requestId,
+        kind: sent.kind,
         decision: sent.decision,
         reasonId: sent.decision === "approve" ? (sent.reasonId ?? null) : null,
         response: sent.response ?? null,
@@ -226,5 +260,5 @@ export function createExtensionRequestRoutes(
     },
   );
 
-  return [listOwn, ask, list, decide];
+  return [listOwn, listOwnBoth, ask, withdraw, list, listBoth, decide];
 }

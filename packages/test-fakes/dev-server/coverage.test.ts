@@ -6282,9 +6282,31 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  "student.extension-requests-second.get": {
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/extension-requests-v2`,
+      as: "student",
+      method: "GET",
+    },
+  },
+  "student.extension-request.delete": {
+    prepare: (state) => seedDeadlineRequest(state, PENDING_REQUEST),
+    request: {
+      path: `/api/v1/student/assignments/${IDS.assignment}/extension-requests/${PENDING_REQUEST.id}`,
+      as: "student",
+      method: "DELETE",
+    },
+  },
   "teacher.extension-requests.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/extension-requests`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "teacher.extension-requests-second.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/extension-requests-v2`,
       as: "nastavnik",
       method: "GET",
     },

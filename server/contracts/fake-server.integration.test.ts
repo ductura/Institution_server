@@ -279,6 +279,7 @@ describe("fake server over HTTP", () => {
     // PRILOG-CRTEZ-VERZIJE-SRV: student.work-drawings.post and student.work-drawing-versions.post five each.
     // SRV-LIT-UVOZ: student.work-sources.import.post five.
     // STU-PRODUZENJE-ZAHTJEV: student.extension-request.post and teacher.extension-request-decision.post five each.
+    // ARH-E1b: student.extension-request.delete five.
     // STU-KALENDAR-VEZA: student.calendar-feed.post and .delete five each.
     // NF-N-PRIGOVOR-SRV: student.assessment-objection.post and teacher.assessment-objection-answer.post five each.
     // NF-O-USTANOVE-SRV: ops.institutions.post, ops.institution-administrators.post and
@@ -346,7 +347,7 @@ describe("fake server over HTTP", () => {
     // ARH-D1: the three appointment POSTs five each.
     // ARH-D3: institution.legal-addendum.post and institution.legal-addendum-decision.post five each.
     // ED-FAK-06-SRV: sources.lookup-url.post five, as the lookup.
-    expect(VECTORS.length - overHttp.length).toBe(1970);
+    expect(VECTORS.length - overHttp.length).toBe(1975);
     expect(
       VECTORS.filter(
         (v) =>

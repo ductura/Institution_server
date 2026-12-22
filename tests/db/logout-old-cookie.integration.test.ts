@@ -4987,6 +4987,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "student.extension-requests-second.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/extension-requests-v2`,
+    body: () => undefined,
+    live: 404,
+  },
   "student.extension-request.post": {
     path: `/api/v1/student/assignments/${randomUUID()}/extension-requests`,
     body: () => ({
@@ -4996,9 +5002,21 @@ const SESSION_ROUTES = {
     }),
     live: 404,
   },
+  "student.extension-request.delete": {
+    method: "DELETE",
+    path: `/api/v1/student/assignments/${randomUUID()}/extension-requests/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
   "teacher.extension-requests.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/extension-requests`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.extension-requests-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/extension-requests-v2`,
     body: () => undefined,
     live: 404,
   },
