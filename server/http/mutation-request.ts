@@ -14,6 +14,7 @@ import { failureHtml } from "./auth-flow.ts";
 import { sendHtmlProblem } from "./problem.ts";
 import { routePath } from "./router.ts";
 import { applySecurityHeaders, refuse } from "./security-headers.ts";
+import { storableBody } from "./storable-body.ts";
 
 /** An allow-list: any other method name is state-changing. */
 export const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
@@ -194,6 +195,7 @@ export type LimitedBodyResult =
   | { ok: true; bytes: Uint8Array }
   | { ok: false; status: 413; reason: "body_too_large" }
   | { ok: false; status: 408; reason: "body_timeout" }
+  | { ok: false; status: 422; reason: "invalid_input" }
   | {
       ok: false;
       status: 400;
@@ -224,6 +226,7 @@ const refusedBody = {
   stream: { ok: false, status: 400, reason: "body_stream_error" },
   large: { ok: false, status: 413, reason: "body_too_large" },
   timeout: { ok: false, status: 408, reason: "body_timeout" },
+  unstorable: { ok: false, status: 422, reason: "invalid_input" },
 } as const satisfies Record<string, LimitedBodyResult>;
 
 /**
@@ -231,7 +234,8 @@ const refusedBody = {
  * over the limit is refused without reading; an undeclared (chunked) body is
  * cut off at the first chunk past the limit. A body that fails mid-read
  * (client gone) or was already read is body_stream_error, never a throw, and
- * no partial bytes leave this function. There is no default time limit: a
+ * no partial bytes leave this function. A JSON body the database could not
+ * store is 422 invalid_input (storable-body.ts). There is no default time limit: a
  * route that accepts a streamed body passes timeoutMs, an absolute deadline.
  */
 // setTimeout fires at once above this (TimeoutOverflowWarning).
@@ -297,8 +301,9 @@ export async function readBodyWithLimit(
       size = next;
     };
     const onEnd = (): void => {
-      if (declared !== null && declared !== size) finish(refusedBody.mismatch);
-      else finish({ ok: true, bytes: new Uint8Array(buffer.subarray(0, size)) });
+      if (declared !== null && declared !== size) return finish(refusedBody.mismatch);
+      const bytes = new Uint8Array(buffer.subarray(0, size));
+      finish(storableBody(request, bytes) ? { ok: true, bytes } : refusedBody.unstorable);
     };
     // "close" before "end" is a body the client never finished.
     const onFail = (): void => finish(refusedBody.stream);
