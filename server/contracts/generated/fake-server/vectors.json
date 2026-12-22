@@ -198136,9 +198136,7 @@
             "attachments": [
               {
                 "reason": "external_upload",
-                "externalAttachmentId": "e1000000-0000-4000-8000-000000000001",
-                "format": "text/plain",
-                "byteLength": 2048
+                "format": "text/plain"
               }
             ]
           },

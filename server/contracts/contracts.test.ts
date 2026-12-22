@@ -1200,7 +1200,7 @@ describe("the withheld answers", () => {
       expect(accepts({ ...body, ...extra }), JSON.stringify(extra)).toBe(false);
   });
 
-  it("the declaration has no person, no hash and no hash of an uploaded file", () => {
+  it("the declaration has no person, no hash and only the format of an uploaded file", () => {
     const { body, accepts } = withheld("teacher.declaration-fourth.get", "withheld");
     const payload = body.payload as Body & { ai: Body & { attachments: Body[] } };
     const attachment = payload.ai.attachments.find(({ reason }) => reason === "external_upload")!;
@@ -1210,7 +1210,12 @@ describe("the withheld answers", () => {
     });
     expect(accepts(body)).toBe(true);
     expect(accepts(attached(attachment))).toBe(true);
-    expect(accepts(attached({ ...attachment, contentSha256: "a".repeat(64) }))).toBe(false);
+    for (const extra of [
+      { externalAttachmentId: "e1000000-0000-4000-8000-000000000001" },
+      { byteLength: 2048 },
+      { contentSha256: "a".repeat(64) },
+    ])
+      expect(accepts(attached({ ...attachment, ...extra })), JSON.stringify(extra)).toBe(false);
     expect(accepts({ ...body, declarationSha256: "a".repeat(64) })).toBe(false);
     const principalId = "e1000000-0000-4000-8000-000000000002";
     expect(accepts({ ...body, payload: { ...payload, principalId } })).toBe(false);

@@ -161,17 +161,20 @@ export const teacherDeclarationV3Get = defineRoute({
 });
 
 // ARH-S8c: while the name is hidden, the answer carries what the student declared
-// without the person's id, the hash, which covers that id, and the hash of an
-// uploaded file.
+// without the person's id and the hash, which covers that id. An uploaded file
+// is listed by its allowed fields only: that it was uploaded, and its format.
 const { principalId: PrincipalId, ...PayloadRest } = DeclarationPayloadV3.properties;
 const [ConversationAttachment, ExternalAttachment] =
   PayloadRest.ai.properties.attachments.items.anyOf;
-const { contentSha256: ContentSha256, ...WithheldExternal } = ExternalAttachment.properties;
+const WithheldExternal = closed({
+  reason: ExternalAttachment.properties.reason,
+  format: ExternalAttachment.properties.format,
+});
 const WithheldPayload = closed({
   ...PayloadRest,
   ai: closed({
     ...PayloadRest.ai.properties,
-    attachments: Type.Array(Type.Union([ConversationAttachment, closed(WithheldExternal)]), {
+    attachments: Type.Array(Type.Union([ConversationAttachment, WithheldExternal]), {
       maxItems: PayloadRest.ai.properties.attachments.maxItems!,
     }),
   }),
@@ -184,7 +187,7 @@ export const teacherDeclarationV4Get = defineRoute({
   inventory:
     "app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v4/route.ts",
   summary:
-    "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, without principalId, without contentSha256 on an uploaded file and with a null declarationSha256 until the names are shown. The server does not send withheld yet; a client accepts it from the start.",
+    "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, without principalId, with only reason and format on an uploaded file and with a null declarationSha256 until the names are shown. The server does not send withheld yet; a client accepts it from the start.",
   responses: [
     {
       status: 200,

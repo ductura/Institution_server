@@ -265117,7 +265117,7 @@
     "/api/v1/teacher/assignments/{assignmentId}/students/{studentId}/declaration-v4": {
       "get": {
         "operationId": "teacher.declaration-fourth.get",
-        "summary": "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, without principalId, without contentSha256 on an uploaded file and with a null declarationSha256 until the names are shown. The server does not send withheld yet; a client accepts it from the start.",
+        "summary": "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, without principalId, with only reason and format on an uploaded file and with a null declarationSha256 until the names are shown. The server does not send withheld yet; a client accepts it from the start.",
         "x-access": "course_teacher",
         "x-inventory": "app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v4/route.ts",
         "parameters": [
@@ -265850,10 +265850,10 @@
                                       {
                                         "additionalProperties": false,
                                         "type": "object",
-                                        "required": ["externalAttachmentId", "format", "byteLength", "reason"],
+                                        "required": ["reason", "format"],
                                         "properties": {
-                                          "externalAttachmentId": {
-                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                                          "reason": {
+                                            "const": "external_upload",
                                             "type": "string"
                                           },
                                           "format": {
@@ -265867,15 +265867,6 @@
                                                 "type": "string"
                                               }
                                             ]
-                                          },
-                                          "byteLength": {
-                                            "minimum": 1,
-                                            "maximum": 2097152,
-                                            "type": "integer"
-                                          },
-                                          "reason": {
-                                            "const": "external_upload",
-                                            "type": "string"
                                           }
                                         }
                                       }
