@@ -416,9 +416,17 @@ it("keeps a working grade with its history and shows the student only what was p
     });
     expect((await entries()).map((entry) => entry.grade)).toEqual(["4", "3", "5", "5", "4"]);
 
-    // One request key: the same request again answers the same and adds nothing.
     const requestKey = "6f1f7c1e-0000-4000-8000-000000337e01";
     const keyed = { grade: "2", reason: "Izmišljena ispravka.", publish: false, requestKey };
+    // A key does not replace the check of the submission: shown none, or another one, is refused.
+    for (const shown of [{ expectedNoSubmission: true }, { expectedSubmissionId: older }]) {
+      const refused = await put(TEACHER, { ...keyed, ...shown });
+      expect(refused.status).toBe(409);
+      expect(await refused.json()).toMatchObject({ code: "conflict" });
+    }
+    expect(await entries()).toHaveLength(5);
+
+    // The refused key is still free. The same request again answers the same and adds nothing.
     const keptOnce = await put(TEACHER, keyed);
     expect(keptOnce.status).toBe(200);
     const keptBody = await keptOnce.json();
@@ -432,6 +440,8 @@ it("keeps a working grade with its history and shows the student only what was p
     expect(late.status).toBe(200);
     expect(((await late.json()) as TeacherBody).current).toMatchObject({ grade: "3" });
     expect(await entries()).toHaveLength(7);
+    // A used key does not hide that the teacher now says there was no submission.
+    expect((await put(TEACHER, { ...keyed, expectedNoSubmission: true })).status).toBe(409);
     const reused = await put(TEACHER, { ...keyed, grade: "1" });
     expect(reused.status).toBe(409);
     expect(await reused.json()).toMatchObject({ code: "conflict" });

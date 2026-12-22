@@ -1,5 +1,5 @@
 -- migrate:up
--- The shared request key (20261227290000) on six actions around a student's work, where a request
+-- The shared request key (20261227380000) on six actions around a student's work, where a request
 -- sent twice leaves a second entry in the record. Each function wraps the one without the key, which
 -- stays as it is for a caller that sends none:
 --   the caller's right to the action, on a repeat too and again after the wait for the key;

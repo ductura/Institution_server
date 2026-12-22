@@ -26,8 +26,8 @@ export type WorkGradeInput = {
   readonly publish: boolean;
   /** The points, null for none; undefined keeps the points of the latest entry. */
   readonly points?: WorkPointsValue | null;
-  /** ARH-C1: the submission the teacher was shown; compared under the lock of the document. */
-  readonly expectedSubmissionId?: string;
+  /** ARH-C1: the submission the teacher was shown (null: none); compared under the lock of the document. */
+  readonly expectedSubmissionId?: string | null;
   /** ARH-C1: the key of the request, lowercase; a repeated one writes no second entry. */
   readonly requestKey?: string;
 };
@@ -256,7 +256,9 @@ export function createWorkGrade(withActor: WithActor) {
       }
       return run(token, async (tx) => {
         const { rows } =
-          input.requestKey !== undefined
+          // A key without a submission compares none, so a teacher shown none (null) is compared
+          // first, without the key: that answer is always a conflict and leaves the key free.
+          input.requestKey !== undefined && input.expectedSubmissionId !== null
             ? await tx.query<Row>(
                 "SELECT collaboration.put_work_grade_with_key($1, $2::uuid, $3::uuid, $4, $5, $6, $7, $8::numeric, $9::numeric) AS created",
                 [

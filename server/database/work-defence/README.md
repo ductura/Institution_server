@@ -6,3 +6,5 @@ Priključak baze za obranu uživo (STUDIO-15-SRV, Ductus#2074, paket „Ductura 
 - Korak druge strane, korak izvan reda ili iz zastarjele kartice je `conflict` i ništa ne mijenja. Tko nema odnos s radom, nepoznat rad i druga ustanova dobivaju isti `not_found` (C-23).
 - Odgovor je zatvoren status, nikad poruka ni SQLSTATE baze. Redak neočekivanog oblika je `unavailable`.
 - Ništa ne dira dokument, hash lanac ni dnevnik pristupa. Koraci odlaze s radom (`delete_work_defence` i `purge_orphan_work_data`, samo uloga zadržavanja).
+
+ARH-C1: `act` prima neobavezni zadnji argument, id predaje koju je nastavnik vidio (`null`: bez predaje). Druga predaja daje `conflict` i korak se ne upisuje. Pravila su u [shown-submission](../shown-submission/README.md).

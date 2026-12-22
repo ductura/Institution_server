@@ -1,6 +1,6 @@
 -- migrate:up
 -- A record of the add-in that is sent twice is kept once. The add-in has a token and no session, so
--- the shared request key (20261227290000), which belongs to an actor, does not fit; the record's own
+-- the shared request key (20261227380000), which belongs to an actor, does not fit; the record's own
 -- primary key does. The id is derived from the link and the request key, so a repeat meets the row it
 -- already wrote, under the lock on the link and before the limit of one snapshot in ten seconds.
 --   Other content under the same key is ZD409.

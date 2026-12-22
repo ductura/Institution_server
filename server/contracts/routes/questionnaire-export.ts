@@ -1,6 +1,6 @@
 import { Type } from "@sinclair/typebox";
 
-import { closed, defineRoute, error } from "../schema/index.ts";
+import { characters, closed, defineRoute, error } from "../schema/index.ts";
 
 // SRV-V18-UPITNIK-IZVOZ (Ductus#2058; val 18, docs/nalazi/val18-razlika.md
 // V18-1, V18-4, V18-6): the author of a questionnaire reads its answers as
@@ -22,9 +22,10 @@ const Uuid = Type.String({
 });
 
 // The limits are those of server/domain/questionnaire (definition.ts, answers.ts).
+// Texts are measured in characters, as there and in the database.
 const Option = closed({
   code: Type.String({ pattern: "^[a-z0-9][a-z0-9-]{0,39}$" }),
-  label: Type.String({ minLength: 1, maxLength: 120 }),
+  label: characters(1, 120),
 });
 const Variable = closed({
   questionId: Uuid,
@@ -36,11 +37,11 @@ const Variable = closed({
     Type.Literal("number"),
     Type.Literal("text"),
   ]),
-  label: Type.String({ minLength: 1, maxLength: 500 }),
+  label: characters(1, 500),
   options: Type.Array(Option, { maxItems: 20 }),
 });
 const Value = Type.Union([
-  Type.String({ minLength: 1, maxLength: 2000 }),
+  characters(1, 2000),
   Type.Number(),
   Type.Array(Type.String({ minLength: 1, maxLength: 40 }), { minItems: 1, maxItems: 20 }),
   Type.Null(),
