@@ -11,3 +11,5 @@ Funkcija `createPeerReviewRoutesFor(databases.main)` registrira rute [anonimne r
 - **Zapis pogreške** sadrži samo klasu pogreške, bez teksta recenzije, razloga ili odgovora.
 - **Stanje `disabled`:** nema fakultetskog prekidača ni u bazi ni u kodu, pa ga rute zasad ne vraćaju.
 - **Kalibracija (1.395.0):** pet ruta (uzorak, pregled nastavnika, uzorci i ocjena recenzenta, korisnost autora). Student prije ocjenjivanja uzorka ne dobiva razine nastavnika, a ocjena korisnosti ide recenzentu bez autora. Opis je u `docs/contracts/peer-review-v1.md`.
+
+`peer-review.calibration-sample.post` prima neobvezni `requestKey` (UUID): jedan po pritisku gumba, isti pri ponovnom slanju istog zahtjeva. Isti ključ s istim sadržajem ne upisuje ništa novo, isti ključ s drugim sadržajem je 409; pravo se provjerava prije ključa i ponovno pri ponavljanju. Vrijedi 24 sata, za taj račun i tu radnju.
