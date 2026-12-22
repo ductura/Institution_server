@@ -198,6 +198,9 @@ SELECT is(pg_temp.ask('dora', 'SELECT * FROM app.addin_link_create({z2}, {h_cd1}
 SELECT is(pg_temp.state('ana', 'app.addin_link_current({z1})'), 'paired/addin_word', 'Ana''s link is still paired');
 
 -- 11. An expired code (a link made past the guard, by the owner role) does not pair.
+-- Dora has been on the course for an hour, so the code of twenty minutes ago is of this membership.
+SELECT is(pg_temp.own(format($q$ WITH x AS (UPDATE institution.course_member SET member_from = now() - interval '1 hour' WHERE course_id = %L::uuid AND user_id = %L::uuid RETURNING 1) SELECT count(*)::text FROM x $q$,
+    pg_temp.id('k1'), pg_temp.id('dora'))), '1', 'Dora has been on the course for an hour');
 SELECT is(pg_temp.own(format($q$ WITH x AS (INSERT INTO institution.addin_link (institution_id, assignment_id, student_id, code_hash, created_at, code_expires_at)
     VALUES (%L::uuid, %L::uuid, %L::uuid, %L, now() - interval '20 minutes', now() - interval '10 minutes') RETURNING 1) SELECT count(*)::text FROM x $q$,
     pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora'), (SELECT val FROM ref WHERE name = 'h_cexp'))), '1', 'an expired code is in place');
