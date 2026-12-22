@@ -287,6 +287,8 @@ describe("the body before the port", () => {
   const headers = Object.entries(v.request.headers);
   it.each([
     ["an empty document id", '{"documentId":"","revision":1}'],
+    ["a document id with a NUL", '{"documentId":"rad\\u0000","revision":1}'],
+    ["a document id with half a pair", '{"documentId":"rad\\ud800","revision":1}'],
     ["a revision as text", '{"documentId":"rad","revision":"1"}'],
     ["a fractional revision", '{"documentId":"rad","revision":1.5}'],
     ["a revision past 2^53", '{"documentId":"rad","revision":9007199254740992}'],

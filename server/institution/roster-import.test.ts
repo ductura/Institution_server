@@ -53,6 +53,10 @@ describe("parseRosterCsv", () => {
       "c@f.invalid;Cvita;I",
       "C@F.INVALID;Cvita;I",
       "d@f.invalid;Dora",
+      "e@f.invalid;Ema\u0000;I",
+      "g@f.invalid;Goran;\ud800",
+      "h@f.invalid;Hana;\u{1F600}",
+      "\u0000i@f.invalid;Iva;I",
     ].join("\n");
     expect(rowsOf(text).map((row) => row.problem)).toEqual([
       "invalid_identifier",
@@ -63,6 +67,11 @@ describe("parseRosterCsv", () => {
       null,
       "duplicate",
       "missing_name",
+      // ARH-S9c: what PostgreSQL cannot store rules out its own row; a whole pair stays.
+      "missing_name",
+      "missing_name",
+      null,
+      "invalid_identifier",
     ]);
   });
 
