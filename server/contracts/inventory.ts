@@ -391,6 +391,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus@4eaa776:src/server/evidence/assignment-submissions.ts",
   },
+  // The second version of the submissions with the submission id of each row (Ductus#2077); Ductus has no such route.
+  "app/api/teacher/assignments/[assignmentId]/submissions-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7964744877",
+  },
   "app/api/teacher/assignments/[assignmentId]/submissions/[studentId]/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7063450904",
@@ -1537,6 +1542,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/users/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074 (ADM-KOR-1-SRV)",
+  },
+  // D1 (Ductus#2077): the search of those users by name; no Ductus route.
+  "app/api/institution/users/search/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (D1)",
   },
   // PRISTUP-POPIS-SRV: the administrator's monthly review of who holds which access
   // role in the institution, as a list and as a CSV extract; no Ductus route.

@@ -2277,6 +2277,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "institution.users.get": {
     request: { path: "/api/v1/institution/users", as: "administrator" },
   },
+  // D1: and finds them by a part of the name.
+  "institution.users-search.get": {
+    request: { path: "/api/v1/institution/users/search?name=an", as: "administrator" },
+  },
   // PRISTUP-ODLAZAK-SRV: the administrator offboards the second teacher.
   "institution.person-offboarding.post": {
     request: {
@@ -6220,6 +6224,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "teacher.submissions.get": {
     before: SUBMIT_STEPS,
     request: { path: `/api/v1/teacher/assignments/${IDS.assignment}/submissions`, as: "nastavnik" },
+  },
+  "teacher.submissions-second.get": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/submissions-v2`,
+      as: "nastavnik",
+    },
   },
   "teacher.submission-detail.get": {
     before: SUBMIT_STEPS,

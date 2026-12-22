@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11495);
+SELECT plan(11507);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -808,6 +808,8 @@ SELECT bag_eq(
     'refuse_acknowledgment_change()',
     'notice_acknowledgment_binding_fill()',
     'has_acknowledged_current(p_assignment_id uuid) definer app',
+    'has_left(p_user_id uuid)',
+    'folded_name(p_value text)',
     'list_teacher_courses() app',
     'actor_mentorship_role(p_mentorship_id uuid) definer app',
     'create_mentor_note(p_mentorship_id uuid, p_body text) definer app',
@@ -2059,6 +2061,25 @@ SELECT is_empty(
 SELECT is(pg_temp.ask(c.actor,
     'SELECT (count(user_id) > 0)::text FROM app.institution_users(1, NULL, NULL)'), c.result,
   format('ADM-KOR-1-SRV: %s reads the users of the institution: %s', c.actor, c.result))
+FROM (VALUES
+  ('iva', 'true'), ('lea', 'true'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
+  ('dora', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),
+  ('closed', 'ZD401: not authenticated'), ('anon', 'ZD401: not authenticated')
+) AS c (actor, result);
+-- D1: the search of those people by name, with the same right. The iva and the
+-- lea of this file have no released name, so the search answers nobody or
+-- somebody; who is found and in what order is in 444-institution-users-search.sql.
+SELECT is_empty(
+  $$ SELECT r.rolname || ' may execute app.search_institution_users'
+     FROM (SELECT rolname::text FROM pg_roles
+           WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_app', 'ductus_identity')
+           UNION ALL SELECT 'public') AS r
+     WHERE has_function_privilege(r.rolname, 'app.search_institution_users(text, text, text, boolean)', 'EXECUTE') $$,
+  'D1: only ductus_app and the owner execute the search of users'
+);
+SELECT is(pg_temp.ask(c.actor,
+    'SELECT (count(user_id) >= 0)::text FROM app.search_institution_users(''an'', NULL, NULL, false)'), c.result,
+  format('D1: %s searches the users of the institution: %s', c.actor, c.result))
 FROM (VALUES
   ('iva', 'true'), ('lea', 'true'), ('vesna', 'ZD403: forbidden'), ('marko', 'ZD403: forbidden'), ('ana', 'ZD403: forbidden'),
   ('dora', 'ZD403: forbidden'), ('nina', 'ZD403: forbidden'), ('petra', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'),

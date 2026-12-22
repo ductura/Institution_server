@@ -220,6 +220,7 @@ const TEACHER_READ_ROUTES = [
   "teacher.mentorships.get",
   "teacher.mentorship.get",
   "teacher.submissions.get",
+  "teacher.submissions-second.get",
   "teacher.assignment-submissions.post",
 ] as const;
 
@@ -619,7 +620,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   {
     // ARH-SRV-8: the users of the institution (ADM-KOR-1-SRV).
     call: "...createInstitutionUsersRoutesFor(databases.main, consoleLog)",
-    ids: ["institution.users.get"],
+    ids: ["institution.users.get", "institution.users-search.get"],
     routes: () => createInstitutionUsersRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -1897,7 +1898,8 @@ describe("CONTRACT_ONLY", () => {
       [
         ...["support.problem-report.post", "projection.process-summary.post"],
         "institution.users.get",
-        ...TEACHER_READ_ROUTES,
+        // Added with its handler, so it was never a contract-only route.
+        ...TEACHER_READ_ROUTES.filter((id) => id !== "teacher.submissions-second.get"),
         ...TEACHER_ROSTER_ROUTES,
         ...SRV_31,
         ...INSTITUTION_COURSE_ROUTES,
@@ -1969,6 +1971,7 @@ describe("routes the entry point mounts itself", () => {
       ...INSTITUTION_COURSE_ROUTES,
       "institution.enrollment-code-state.get",
       "institution.users.get",
+      "institution.users-search.get",
       "institution.role-confirmation.post",
       "institution.role-revocation.post",
       ...NF_A_MENTOR_PRIJENOS,

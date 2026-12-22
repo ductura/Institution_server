@@ -4652,6 +4652,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "teacher.submissions-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${ASSIGNMENT}/submissions-v2`,
+    body: () => undefined,
+    live: 200,
+  },
   "teacher.submissions.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${ASSIGNMENT}/submissions`,
@@ -4983,6 +4989,13 @@ const SESSION_ROUTES = {
   "institution.users.get": {
     method: "GET",
     path: "/api/v1/institution/users",
+    body: () => undefined,
+    live: 403,
+  },
+  // D1: the search of those users by name, refused in the same way.
+  "institution.users-search.get": {
+    method: "GET",
+    path: "/api/v1/institution/users/search?name=an",
     body: () => undefined,
     live: 403,
   },

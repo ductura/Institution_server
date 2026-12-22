@@ -1275,6 +1275,13 @@ export type Operations = {
     success: { status: 200; body: { "asOf": string; "minimumGroup": 5; "active": ({ "day": string; "byRole": ({ "role": "institution_admin" | "network_engineer" | "mentor" | "teacher" | "student" | "none"; "users": 0 | number | null })[] })[]; "flows": { "student": ({ "step": "signed_in" | "opened_assignment" | "writing" | "submitted"; "reached": 0 | number | null; "stoppedAfter": 0 | number | null })[]; "teacher": ({ "step": "submitted" | "reviewed" | "feedback" | "graded"; "reached": 0 | number | null; "stoppedAfter": 0 | number | null })[] } }; headers: {  } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
+  "institution.users-search.get": {
+    params: undefined;
+    query: { "name": string; "role"?: "admin" | "network_engineer" | "teacher" | "student"; "state"?: "active" | "pending" | "left"; "appointable"?: "true" };
+    body: undefined;
+    success: { status: 200; body: { "users": ({ "personId": string; "name": { "givenName": string; "familyName": string }; "roles": ("admin" | "network_engineer" | "teacher" | "student")[]; "state": "active" | "pending" | "left"; "sameName": boolean; "sameNameAndRoles": boolean })[]; "more": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "institution.users.get": {
     params: undefined;
     query: { "page"?: string; "role"?: "admin" | "network_engineer" | "teacher" | "student"; "state"?: "active" | "pending" | "left" };
@@ -4641,6 +4648,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: undefined; headers: { "content-disposition"?: string; "cache-control"?: string; "x-content-sha256"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "not_allowed" | "unavailable";
+  };
+  "teacher.submissions-second.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "submissions": ({ "studentId": string; "documentId": string | null; "submitted": false; "revision": null; "requestedMinute": null; "afterDeadline": null; "submissionId": null } | { "studentId": string; "documentId": string | null; "submitted": true; "revision": number; "requestedMinute": string; "afterDeadline": boolean; "submissionId": string | null })[] }; headers: {  } };
+    errorCode: "unauthorized" | "forbidden" | "unavailable";
   };
   "teacher.submissions.get": {
     params: { "assignmentId": string };
