@@ -323,6 +323,46 @@ describe("a cloud import against a milestone", () => {
     expect(query).not.toHaveBeenCalled();
   });
 
+  it("ARH-S9b: a used key with another file or other versions is 422 and reads nothing", async () => {
+    const both = ["izmisljena-2", "izmisljena-1"];
+    const requestKey = "0f0f0f0f-0000-4000-8000-0000000000ab";
+    await connect();
+    // As the database does: the first digest stays with the key, another one is refused.
+    let kept: unknown;
+    query.mockImplementation((async (sql: string, values: unknown[]) => {
+      if (sql.includes("read_cloud_milestone_import(")) {
+        if (kept !== undefined && kept !== values[3])
+          throw Object.assign(new Error("izmisljeno"), { code: "ZD409" });
+        return rows([]);
+      }
+      if (sql.includes("keep_cloud_milestone_import_key(")) {
+        kept = values[3];
+        return rows([]);
+      }
+      if (sql.includes("prepare_cloud_milestone_version_once("))
+        return rows([{ outcome: "prepared", preparedAt: AT, replayed: false }]);
+      return rows([{ outcome: "allowed" }]);
+    }) as never);
+    const send = (body: object) => post(importPath(), { requestKey, ...body });
+    expect((await send({ fileRef: FILE, versionIds: both })).status).toBe(201);
+    expect(kept).toMatch(/^[0-9a-f]{64}$/u);
+
+    const calls = fake.calls.length;
+    for (const changed of [
+      { fileRef: "1izmisljeniDatoteka0002", versionIds: both },
+      { fileRef: FILE, versionIds: ["izmisljena-2", "izmisljena-0"] },
+      { fileRef: FILE, versionIds: [...both].reverse() },
+      { fileRef: FILE, versionIds: both.slice(0, 1) },
+    ]) {
+      const refused = await send(changed);
+      expect(refused.status).toBe(422);
+      expect(await refused.json()).toMatchObject({ error: "invalid_input" });
+    }
+    // The same request is not refused: with no stored answer it only lacks a connection.
+    expect((await send({ fileRef: FILE, versionIds: both })).status).toBe(409);
+    expect(fake.calls).toHaveLength(calls);
+  });
+
   it("revokes the token and keeps nothing when the provider does not show a version", async () => {
     await connect();
     allowed();
