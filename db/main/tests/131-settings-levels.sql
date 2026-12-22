@@ -337,6 +337,17 @@ SELECT is(pg_temp.put('ana', 'personal', NULL, 'network.limit', NULL), 'ok', 're
 SELECT is(pg_temp.put('iva', 'institution', NULL, 's.cite', '"apa"', '{"locked": true}'), 'ok', 'Iva locks s.cite at "apa"');
 SELECT is(pg_temp.put('vesna', 'course', 'k1', 's.cite', '"mla"'), 'ZD409: crosses a higher bound', 'K1 cannot change it');
 
+-- 6b. The locks a person sees are those of the person's own institution. Each institution holds
+-- the key the other one locked without a lock (fak-a citation.style without a bound, fak-b s.cite
+-- with a range), and network.limit is locked at the network_security level alone.
+SELECT is(pg_temp.put('iva', 'institution', NULL, 'citation.style', '"mla"'), 'ok', 'Iva sets citation.style without a lock');
+SELECT is(pg_temp.put('lea', 'institution', NULL, 's.cite', NULL, '{"max": 4}'), 'ok', 'Lea bounds s.cite without a lock');
+SELECT is(pg_temp.ask_as('ductus_app', l.who, $$SELECT coalesce(string_agg(k, ', ' ORDER BY k), '-') FROM settings.read_institution_locks() AS k$$),
+  l.keys, format('%s sees only what the own institution locked: %s', l.who, l.keys))
+FROM (VALUES ('ana', 's.cite'), ('iva', 's.cite'), ('petra', 'citation.style')) AS l (who, keys);
+SELECT matches(pg_temp.ask_as('ductus_app', 'anon', 'SELECT k FROM settings.read_institution_locks() AS k'), '^ZD401: ',
+  'without a live session: ZD401');
+
 -- 7. History: author, time, old and new value, for every change; removing a
 -- value is a change too. Nothing changes when the value is the same.
 SELECT is(pg_temp.put('dora', 'personal', NULL, 'h.k', '"a"'), 'ok', 'Dora sets h.k');
