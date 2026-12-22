@@ -83,7 +83,7 @@ Pokreće se kao superkorisnik nad migriranom bazom (pgTAP se stvara u transakcij
 
 ## Ključ zahtjeva (ARH-C1)
 
-Jedan obrazac za cijeli poslužitelj (migracija `20261227240000`): ponovljen zahtjev s istim `requestKey` ne upisuje ponovno. Zajednički su tablica `institution.request_key` i dvije funkcije, koje zove samo funkcija upisa u bazi:
+Jedan obrazac za cijeli poslužitelj (migracija `20261227290000`): ponovljen zahtjev s istim `requestKey` ne upisuje ponovno. Zajednički su tablica `institution.request_key` i dvije funkcije, koje zove samo funkcija upisa u bazi:
 
 1. provjeri odnos osobe prema zapisu, i pri ponavljanju; tko nema pristup dobiva istu grešku kao bez ključa
 2. zaključaj redak koji upis mijenja; ako se odnos može promijeniti dok se čeka, provjeri ga ponovno

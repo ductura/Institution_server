@@ -1,4 +1,4 @@
--- ARH-C1: one request key for the whole server (migration 20261227240000): a repeated grade or
+-- ARH-C1: one request key for the whole server (migration 20261227290000): a repeated grade or
 -- rubric mark with the same key writes once, another content under the key is ZD409, and nobody
 -- without the relation to the work learns whether a key was used (C-23). Two open connections are in
 -- tests/db/request-key-race.integration.test.ts. All data here is invented.
@@ -240,6 +240,23 @@ SELECT is(pg_temp.shared($$ SELECT institution.record_request_key('test.action',
 SELECT is(pg_temp.shared($$ SELECT institution.record_request_key('test.action', {other}::uuid, NULL)::text $$), 'ZD409: conflict', 'and only for a key that was taken');
 SELECT is(pg_temp.shared(format('SELECT t::text FROM institution.take_request_key(%s) t', v)), 'ZD422: invalid input', 'invalid: ' || v)
   FROM unnest(ARRAY[$$NULL, {k-new}::uuid, '{}'$$, $$'test.action', NULL, '{}'$$, $$'test.action', {k-new}::uuid, NULL$$]) v;
+
+-- 12. A teacher of the group of the student, without a place in the course, marks and repeats; the
+-- end of the group place closes the repeat as well.
+INSERT INTO institution.seminar_group (id, course_id, institution_id, name, created_by)
+SELECT '00000000-0000-4000-8000-000000436b01', a.course_id, a.institution_id, 'Izmišljena grupa', pg_temp.id('vesna')
+  FROM institution.assignment a WHERE a.id = pg_temp.id('z1');
+INSERT INTO institution.seminar_group_member (group_id, course_id, institution_id, user_id, assigned_by)
+SELECT g.id, g.course_id, g.institution_id, pg_temp.id('ana'), pg_temp.id('vesna')
+  FROM institution.seminar_group g WHERE g.id = '00000000-0000-4000-8000-000000436b01';
+INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by)
+SELECT g.id, g.course_id, g.institution_id, pg_temp.id('marko'), pg_temp.id('vesna')
+  FROM institution.seminar_group g WHERE g.id = '00000000-0000-4000-8000-000000436b01';
+SELECT is(pg_temp.mark('marko', 'k-new', 's1', 1), 'false', 'the teacher of the group marks with a key');
+SELECT is(pg_temp.mark('marko', 'k-new', 's1', 1), 'true', 'and the repeat is a repeat');
+UPDATE institution.seminar_group_teacher SET valid_to = now() WHERE user_id = pg_temp.id('marko')
+   AND group_id = '00000000-0000-4000-8000-000000436b01';
+SELECT is(pg_temp.mark('marko', 'k-new', 's1', 1), 'ZD403: forbidden', 'a group teacher whose place ended gets no repeat');
 
 SELECT * FROM finish();
 ROLLBACK;

@@ -157,7 +157,7 @@ END
 $$;
 
 -- As collaboration.save_work_rubric_mark_for_submission, with the key. The answer is true on a repeat;
--- the mark is then the one of the request, whose content the digest has just compared.
+-- nothing is written then and the caller reads the mark stored now, which may be a newer one.
 CREATE FUNCTION collaboration.save_work_rubric_mark_with_key(
   p_document_id text, p_request_key uuid, p_expected_submission_id uuid, p_criterion_id text,
   p_level smallint, p_note text
@@ -166,9 +166,10 @@ LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
   c_action CONSTANT text := 'teacher.work-rubric-mark-for-submission.put';
+  actor record;
   scope record;
 BEGIN
-  PERFORM institution.require_actor();
+  SELECT * INTO actor FROM institution.require_actor();
   SELECT * INTO scope FROM collaboration.document_scope(p_document_id);
   IF collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id) IS DISTINCT FROM 'teacher' THEN
     RAISE EXCEPTION 'forbidden' USING ERRCODE = 'ZD403';
@@ -179,6 +180,22 @@ BEGIN
   PERFORM 1 FROM institution.assignment a
     WHERE a.id = scope.assignment_id AND a.institution_id = scope.institution_id
     FOR SHARE OF a;
+  -- Assignment, then relation, as in work_grade_teacher: the relation is held until the write, so it
+  -- cannot end while a repeat waits on the key.
+  IF NOT institution.lock_assignment_teacher(scope.assignment_id)
+     OR NOT institution.actor_course_work(scope.assignment_id, scope.principal_id) THEN
+    PERFORM institution.lock_teacher_role(actor.user_id);
+    PERFORM 1
+      FROM institution.seminar_group_teacher t
+      JOIN institution.seminar_group_member m
+        ON m.group_id = t.group_id AND m.course_id = t.course_id AND m.institution_id = t.institution_id
+      JOIN institution.assignment a ON a.course_id = t.course_id AND a.institution_id = t.institution_id
+     WHERE a.id = scope.assignment_id AND t.institution_id = scope.institution_id
+       AND t.user_id = actor.user_id AND t.valid_to IS NULL
+       AND m.user_id = scope.principal_id AND m.valid_to IS NULL
+     FOR SHARE OF t, m;
+    PERFORM institution.lock_assignment_student(scope.assignment_id, scope.principal_id);
+  END IF;
   PERFORM collaboration.lock_document_for_write(p_document_id);
   -- A relation that ended while this waited must not learn from the key.
   IF collaboration.actor_role(scope.institution_id, scope.assignment_id, scope.principal_id) IS DISTINCT FROM 'teacher' THEN

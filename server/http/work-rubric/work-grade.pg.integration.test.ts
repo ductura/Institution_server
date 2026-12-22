@@ -447,6 +447,42 @@ it("keeps a working grade with its history and shows the student only what was p
       expect(answers[1]).toEqual(answers[0]);
     }
     expect(await entries()).toHaveLength(7);
+
+    // The same key rules for a rubric mark: a repeat writes nothing and answers with what is stored.
+    const markKey = "6f1f7c1e-0000-4000-8000-000000337e03";
+    const newerKey = "6f1f7c1e-0000-4000-8000-000000337e04";
+    const putMark = (token: string, body: object) =>
+      send("PUT", "/teacher/works/doc-a/rubric/topic/submission", token, {
+        level: 2,
+        note: "Izmišljena bilješka.",
+        expectedSubmissionId: seen,
+        requestKey: markKey,
+        ...body,
+      });
+    const markedOnce = await putMark(TEACHER, {});
+    expect(markedOnce.status).toBe(200);
+    const markBody = await markedOnce.json();
+    expect(markBody).toEqual({ criterionId: "topic", level: 2, note: "Izmišljena bilješka." });
+    const markedAgain = await putMark(TEACHER, { requestKey: markKey.toUpperCase() });
+    expect(markedAgain.status).toBe(200);
+    expect(await markedAgain.json()).toEqual(markBody);
+    // After a newer mark the repeat of the older one leaves it and answers with it.
+    expect((await putMark(TEACHER, { level: 1, note: null, requestKey: newerKey })).status).toBe(
+      200,
+    );
+    const lateMark = await putMark(TEACHER, {});
+    expect(lateMark.status).toBe(200);
+    expect(await lateMark.json()).toEqual({ criterionId: "topic", level: 1, note: null });
+    const reusedMark = await putMark(TEACHER, { level: 0 });
+    expect(reusedMark.status).toBe(409);
+    expect(await reusedMark.json()).toMatchObject({ code: "conflict" });
+    for (const token of [OTHER_TEACHER, ADMIN, OWNER, CO_MENTOR, OTHER_INSTITUTION]) {
+      for (const key of [markKey, "6f1f7c1e-0000-4000-8000-000000337e05"]) {
+        const refused = await putMark(token, { requestKey: key });
+        expect(refused.status).toBe(404);
+        expect(await refused.json()).toMatchObject({ code: "not_found" });
+      }
+    }
   } finally {
     await running?.close();
     await settled(db);

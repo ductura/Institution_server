@@ -356,14 +356,25 @@ it("keeps the old route as it was and refuses a bound mark without the relation 
 // db/main/tests/436-request-key.sql and in the race test on two connections.
 const KEY = "00000000-0000-4000-8000-00000000AB01";
 
-it("answers a repeated mark as the first one and records the teaching action once", async () => {
-  let taken = false;
-  const { one, spy, recordTeaching } = await fixture(async (sql, values) => {
+// The marks as the database keeps them: a taken key writes nothing and the list gives what is stored.
+function keyedMarks() {
+  const taken = new Set<unknown>();
+  let stored = rows(["tema", "ton"], 3);
+  const query: Query = async (sql, values) => {
+    if (sql.includes("list_work_rubric(")) return stored.filter((r) => r.id === values?.[1]);
     if (!sql.includes("save_work_rubric_mark_with_key(")) return boundAnswers(sql, values);
-    const replayed = taken;
-    taken = true;
+    const [, key, , id, level, note] = values ?? [];
+    const replayed = taken.has(key);
+    taken.add(key);
+    if (!replayed) stored = stored.map((r) => (r.id === id ? { ...r, level, note } : r));
     return [{ replayed }];
-  });
+  };
+  const drop = (id: string) => (stored = stored.filter((r) => r.id !== id));
+  return { query, drop };
+}
+
+it("answers a repeated mark as the first one and records the teaching action once", async () => {
+  const { one, spy, recordTeaching } = await fixture(keyedMarks().query);
   const url = `${one("ton")}/submission`;
   const first = await put(url, { ...BOUND, requestKey: KEY });
   const again = await put(url, { ...BOUND, requestKey: KEY.toLowerCase() });
@@ -377,6 +388,21 @@ it("answers a repeated mark as the first one and records the teaching action onc
   ];
   expect(saves(spy)).toEqual([call, call]);
   expect(recordTeaching).toHaveBeenCalledTimes(1);
+});
+
+it("answers a repeat with the mark stored now, and 404 once the criterion has left the rubric", async () => {
+  const marks = keyedMarks();
+  const { one, recordTeaching } = await fixture(marks.query);
+  const url = `${one("ton")}/submission`;
+  const other = KEY.replace("AB01", "AB02");
+  await put(url, { ...BOUND, requestKey: KEY });
+  await put(url, { ...BOUND, level: 1, note: "Kratko.", requestKey: other });
+  const again = await put(url, { ...BOUND, requestKey: KEY });
+  expect(again.status).toBe(200);
+  expect(await again.json()).toEqual({ criterionId: "ton", level: 1, note: "Kratko." });
+  marks.drop("ton");
+  expect((await put(url, { ...BOUND, requestKey: KEY })).status).toBe(404);
+  expect(recordTeaching).toHaveBeenCalledTimes(2);
 });
 
 it("refuses a key taken for other content with 409, a bad key and a key on the old route", async () => {

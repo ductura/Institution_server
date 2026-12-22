@@ -179,12 +179,23 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
           ]);
           const replayed = kept[0]?.replayed;
           if (kept.length !== 1 || typeof replayed !== "boolean") throw new Malformed();
-          return {
-            status: "saved" as const,
-            mark: { criterionId, level, note },
-            previousLevel,
-            replayed,
-          };
+          if (!replayed) {
+            return {
+              status: "saved" as const,
+              mark: { criterionId, level, note },
+              previousLevel,
+              replayed,
+            };
+          }
+          // A repeat answers with the mark stored now: another key may have changed it since.
+          // The save has waited for the locks, so this statement sees the last committed one.
+          const stored = (await rowsOf(tx, SQL.previous, [documentId, criterionId])).map(toRow);
+          // The criterion has left the rubric since: the same answer as a new save of it gives.
+          if (stored.length === 0) return { status: "not_found" as const };
+          if (stored.length !== 1) throw new Malformed();
+          const { mark } = stored[0]!;
+          if (mark.criterionId !== criterionId) throw new Malformed();
+          return { status: "saved" as const, mark, previousLevel, replayed };
         }
         const rows =
           expectedSubmissionId === undefined

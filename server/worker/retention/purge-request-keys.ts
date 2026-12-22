@@ -1,5 +1,5 @@
 // ARH-C1: the retention job that removes a request key 24 hours after it was taken. Once an hour it
-// calls app.purge_request_keys (migration 20261227240000), which only the retention role may
+// calls app.purge_request_keys (migration 20261227290000), which only the retention role may
 // execute. The cut is the slot's start minus the 24 hours, never the clock at the time the job
 // runs. An expired key that is still stored is new for the write functions, so a late run changes
 // no answer.

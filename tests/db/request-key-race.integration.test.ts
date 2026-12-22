@@ -31,8 +31,21 @@ const withActor = createWithActor(app);
 
 const institutionId = randomUUID();
 const courseId = randomUUID();
+const groupId = randomUUID();
 const assignmentId = randomUUID();
-const names = ["vesna", "marko", "ana", "dora", "iva", "luka", "petra", "nika", "maja"] as const;
+const names = [
+  "vesna",
+  "marko",
+  "ana",
+  "dora",
+  "iva",
+  "luka",
+  "petra",
+  "nika",
+  "maja",
+  "lea",
+  "tena",
+] as const;
 const teachers: readonly string[] = ["vesna", "marko"];
 type Name = (typeof names)[number];
 const people = Object.fromEntries(
@@ -47,6 +60,8 @@ const documents = {
   petra: `doc-petra-${suffix}`,
   nika: `doc-nika-${suffix}`,
   maja: `doc-maja-${suffix}`,
+  lea: `doc-lea-${suffix}`,
+  tena: `doc-tena-${suffix}`,
 } as const;
 type Student = keyof typeof documents;
 const TEXT = `{"nodes":[{"children":[{"text":"Izmisljeni tekst ${suffix}.","type":"text"}],"id":"00000000-0000-4000-8000-000000000001","type":"paragraph"}],"schemaVersion":1}`;
@@ -295,6 +310,9 @@ async function cleanUp() {
     ]);
     for (const table of [
       "institution.assignment",
+      "institution.seminar_group_teacher",
+      "institution.seminar_group_member",
+      "institution.seminar_group",
       "institution.course_member",
       "institution.course",
       "institution.institution_role",
@@ -341,6 +359,34 @@ async function race(
   if (how === "commit") await first.done;
   else await expect(first.done).rejects.toBe(ROLLED_BACK);
   return { key, outcome: await repeating };
+}
+
+/** Marko's repeated mark waits on his open first one; `end` ($1 course, $2 Marko) has to wait too. */
+async function expectHeldWhileRepeating(student: Student, end: string) {
+  const document = documents[student];
+  const shown = await firstSubmission(student);
+  const key = randomUUID();
+  const first = hold(people.marko.token, mark(document, key, shown, 2));
+  let repeating: ReturnType<typeof settle<boolean>>;
+  const client = await admin.connect();
+  try {
+    expect(await first.answered).toBe(true);
+    repeating = settle(withActor(people.marko.token, mark(document, key, shown, 2)));
+    await waitForBlocked(MARK.call);
+    await client.query("BEGIN");
+    await client.query("SET LOCAL lock_timeout = '300ms'");
+    // 55P03: the open marks hold the relation, so its end waits for them.
+    await expect(client.query(end, [courseId, people.marko.id])).rejects.toMatchObject({
+      code: "55P03",
+    });
+  } finally {
+    await client.query("ROLLBACK");
+    client.release();
+    first.end("commit");
+  }
+  await first.done;
+  expect(await repeating).toEqual({ value: false, code: null });
+  expect(await stored(document)).toEqual(marks(2));
 }
 
 describe("one request key, over two real connections", () => {
@@ -398,10 +444,18 @@ describe("one request key, over two real connections", () => {
     },
   );
 
+  it("the place of a teacher in the course cannot end while a repeated mark waits on the key", async () => {
+    await expectHeldWhileRepeating(
+      "lea",
+      "UPDATE institution.course_member SET member_to = now() WHERE course_id = $1 AND user_id = $2",
+    );
+  });
+
   it("a teacher whose relation ends while a repeated mark waits is refused, not given the outcome", async () => {
     const document = documents.nika;
     const shown = await firstSubmission("nika");
     const key = randomUUID();
+    const before = await keysOf("marko");
     expect(await withActor(people.marko.token, mark(document, key, shown, 2))).toBe(true);
     const client = await admin.connect();
     let repeating: ReturnType<typeof settle<boolean>>;
@@ -424,6 +478,27 @@ describe("one request key, over two real connections", () => {
     }
     expect(await repeating).toEqual({ value: null, code: "ZD403" });
     expect(await stored(document)).toEqual(marks(2));
-    expect(await keysOf("marko")).toBe(1);
+    expect(await keysOf("marko")).toBe(before + 1);
+  });
+
+  // After the test above Marko has no place in the course, only the one in Tena's group.
+  // That place is older than her work: a group teacher does not reach work begun before it.
+  it("nor can the place of a teacher of a group", async () => {
+    await admin.query(
+      "INSERT INTO institution.seminar_group (id, course_id, institution_id, name, created_by) VALUES ($1, $2, $3, 'Izmisljena grupa', $4)",
+      [groupId, courseId, institutionId, people.vesna.id],
+    );
+    for (const [table, name] of [
+      ["seminar_group_member", "tena"],
+      ["seminar_group_teacher", "marko"],
+    ] as const)
+      await admin.query(
+        `INSERT INTO institution.${table} (group_id, course_id, institution_id, user_id, assigned_by, valid_from) VALUES ($1, $2, $3, $4, $5, now() - interval '1 day')`,
+        [groupId, courseId, institutionId, people[name].id, people.vesna.id],
+      );
+    await expectHeldWhileRepeating(
+      "tena",
+      "UPDATE institution.seminar_group_teacher SET valid_to = now() WHERE course_id = $1 AND user_id = $2",
+    );
   });
 });
