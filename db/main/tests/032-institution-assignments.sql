@@ -394,6 +394,7 @@ ALTER TABLE audit.declaration_question_event DISABLE TRIGGER declaration_questio
 ALTER TABLE audit.assistant_practice_feedback_event DISABLE TRIGGER assistant_practice_feedback_event_no_truncate;
 ALTER TABLE declaration.question_answer DISABLE TRIGGER question_answer_no_truncate;
 ALTER TABLE declaration.mismatch_explanation DISABLE TRIGGER mismatch_explanation_no_truncate;
+ALTER TABLE declaration.reflection DISABLE TRIGGER reflection_no_truncate;
 -- The record of a restore (INT-21) references the revisions of a work; it is append only.
 ALTER TABLE evidence.revision_restore DISABLE TRIGGER revision_restore_no_truncate;
 -- The names of saved points (SRV-ED-VERZIJA-TOCKA) reference the checkpoints of a work; append only.
@@ -540,6 +541,7 @@ ALTER TABLE audit.declaration_question_event ENABLE TRIGGER declaration_question
 ALTER TABLE audit.assistant_practice_feedback_event ENABLE TRIGGER assistant_practice_feedback_event_no_truncate;
 ALTER TABLE declaration.question_answer ENABLE TRIGGER question_answer_no_truncate;
 ALTER TABLE declaration.mismatch_explanation ENABLE TRIGGER mismatch_explanation_no_truncate;
+ALTER TABLE declaration.reflection ENABLE TRIGGER reflection_no_truncate;
 ALTER TABLE assistant.message ENABLE TRIGGER message_no_truncate;
 ALTER TABLE assistant.request ENABLE TRIGGER request_no_truncate;
 ALTER TABLE assistant.interview_suggestion_request ENABLE TRIGGER interview_suggestion_request_no_truncate;

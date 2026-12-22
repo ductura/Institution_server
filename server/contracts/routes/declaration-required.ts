@@ -14,6 +14,13 @@ import { MUTATION_GUARD } from "./shared.ts";
 // (audit.declaration_required_event). Database:
 // institution.declaration_required_setting, institution.set_declaration_required
 // (20261214110000).
+//
+// AI-IZJAVA-UVIJEK-SRV (Daniel 18. 12. 2026, replaces OD-6 where the
+// institution publishes a declaration form; 20261227200000): for such an
+// institution GET reads true and PUT with false answers 422 invalid_input to
+// the teacher of the assignment (anyone else still 404) and changes nothing.
+// The summaries stay as they were, because the contract guard counts their
+// change as breaking.
 
 const Uuid = Type.String({
   pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",

@@ -91,14 +91,12 @@ describe("infra/backup/Dockerfile", () => {
     expect(apt).toMatch(/\bage\b/u);
     expect(apt).toContain("/usr/lib/postgresql/17/bin/pg_dump --version | grep -Eq");
     expect(apt).toContain("17\\.");
-    // The major of the managed databases in both blueprints.
-    for (const blueprint of ["render.yaml", "render.staging.yaml"]) {
-      const majors = [...read(blueprint).matchAll(/postgresMajorVersion: "(\d+)"/gu)].map(
-        (m) => m[1],
-      );
-      expect(majors.length, blueprint).toBeGreaterThan(0);
-      expect(new Set(majors), blueprint).toEqual(new Set(["17"]));
-    }
+    // The major of the managed databases: Neon in production (POGON-NEON-PRIPREMA), Render in staging.
+    expect(read("docs/DEPLOY.md").split("\n## Baza na Neonu\n")[1]).toContain("PostgreSQL **17**");
+    const majors = [...read("render.staging.yaml").matchAll(/postgresMajorVersion: "(\d+)"/gu)].map(
+      (m) => m[1],
+    );
+    expect(majors).toEqual(["17", "17"]);
   });
 
   it("sets only the run folder and the tools of major 17, and names no secret", () => {

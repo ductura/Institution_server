@@ -28,9 +28,10 @@ type Database = {
   postgresMajorVersion: string;
 };
 type Blueprint = { services: Service[]; databases: Database[] };
+type ProductionBlueprint = { services: Service[]; databases?: Database[] };
 
 const staging = parse(read("render.staging.yaml")) as Blueprint;
-const production = parse(read("render.yaml")) as Blueprint;
+const production = parse(read("render.yaml")) as ProductionBlueprint;
 const SERVER = "ductura-institution-server-staging";
 /** STG-OIDC: the fake OIDC provider of the staging, its own service (U9). */
 const FAKE_OIDC = "ductura-fake-oidc-staging";
@@ -92,12 +93,12 @@ describe("render.staging.yaml", () => {
 
   it("has its own databases, in the service's region, on the PostgreSQL major of CI", () => {
     const ci = read(".github/workflows/ci.yml").match(/postgresql\/(\d+)\/bin/u)?.[1];
-    expect(staging.databases.map((d) => d.databaseName)).toEqual(
-      production.databases.map((d) => d.databaseName),
-    );
-    const productionNames = new Set(production.databases.map((d) => d.name));
+    expect(staging.databases.map((d) => d.databaseName)).toEqual(["ductura", "ductus_logs"]);
+    // Production makes none on Render (POGON-NEON-PRIPREMA); a name without the
+    // suffix would be that of its former database, kept there for the way back.
+    expect(production.databases).toBeUndefined();
     for (const database of staging.databases) {
-      expect(productionNames.has(database.name)).toBe(false);
+      expect(database.name).toMatch(/-staging$/u);
       expect(database.region).toBe(service.region);
       expect(database.postgresMajorVersion).toBe(ci);
     }

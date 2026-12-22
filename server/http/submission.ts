@@ -48,6 +48,8 @@
 // asked. The submission records it with the request (the first click binds)
 // and the 200 carries the stored one, or null. The message is never logged:
 // a failure reports only the route and a closed code. v1 to v3 are unchanged.
+import { resolve } from "node:path";
+
 import { ROUTES } from "../contracts/index.ts";
 import {
   type ActorReader,
@@ -89,6 +91,11 @@ import {
 } from "./evidence-request.ts";
 import { requestIdOf } from "./request-id.ts";
 import { type Route, sendJson } from "./router.ts";
+import {
+  createFormPublished,
+  createFormReader,
+  DECLARATION_FORMS_ROOT,
+} from "./statement/index.ts";
 import { storableText } from "./storable-body.ts";
 
 export const SUBMISSION_MAX_BYTES = 1024;
@@ -381,7 +388,10 @@ export function createSubmissionRouteFor(
   const submit = submissionPortFor(
     major,
     {
-      gate: createSubmissionDeclarationGate(main.withActor),
+      gate: createSubmissionDeclarationGate(
+        main.withActor,
+        createFormPublished(main.withActor, createFormReader(resolve(DECLARATION_FORMS_ROOT))),
+      ),
       wordRange: createSubmissionWordRangeReader(main.withActor),
     },
     work,

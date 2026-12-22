@@ -20,18 +20,23 @@
 // write it, and recordWhen keeps the record only for a write it proved).
 // A teacher.* key of a caller without the confirmed teacher role is refused
 // by the service as any other refusal of the catalogue: 422, nothing written
-// (POST-SRV-NASTAVNIK-ZADANO; the contract has no 403 for it).
+// (POST-SRV-NASTAVNIK-ZADANO; the contract had no 403 for it then). An
+// operator.* key of a caller who is no network engineer is 403 forbidden,
+// which the contract of this route has, and nothing is written
+// (POST-SRV-OPERATER-OSOBNO).
 import { ROUTES } from "../contracts/index.ts";
 import {
   type AppAdminReader,
   createAppAdminReader,
+  createMyAccountReader,
+  type MyAccountReader,
   type SettingsWriteOutcome,
   createTeacherAccessReader,
   type SettingsWriter,
   type TeacherAccessReader,
   type WithActor,
 } from "../database/index.ts";
-import { createSettingsService } from "../roles/index.ts";
+import { createSettingsService, OPERATOR_ROLE_REQUIRED } from "../roles/index.ts";
 import { sessionTokenFromCookie } from "../session/index.ts";
 
 import { reportServerError } from "./error-catalog.ts";
@@ -59,6 +64,8 @@ export type SettingsValuesPutOptions = {
   readonly appAdmin: AppAdminReader;
   /** Whether the caller holds the confirmed teacher role, for teacher.* keys. */
   readonly teacherAccess: TeacherAccessReader;
+  /** The caller's own account and its roles, for operator.* keys. */
+  readonly readAccount: MyAccountReader;
   /** For tests: a shorter body deadline. */
   readonly timeoutMs?: number;
 };
@@ -120,7 +127,7 @@ function isJson(values: readonly string[] | undefined): boolean {
 }
 
 export function createSettingsValuesPutRoute(options: SettingsValuesPutOptions): Route {
-  const service = createSettingsService(options.writer, options.teacherAccess);
+  const service = createSettingsService(options.writer, options.teacherAccess, options.readAccount);
   const timeoutMs = options.timeoutMs ?? SETTINGS_PUT_TIMEOUT_MS;
   return {
     contract,
@@ -167,7 +174,10 @@ export function createSettingsValuesPutRoute(options: SettingsValuesPutOptions):
           }
           result = traced.ran;
         }
-        if (!result.ok) return sendProblem(response, 422, "invalid_input");
+        if (!result.ok)
+          return result.error.code === OPERATOR_ROLE_REQUIRED
+            ? sendProblem(response, 403, "forbidden")
+            : sendProblem(response, 422, "invalid_input");
         outcome = result.value;
       } catch (error) {
         reportServerError("route", error, requestIdOf(response), contract.id);
@@ -196,5 +206,6 @@ export function createSettingsValuesPutRouteFor(
     trail,
     appAdmin: createAppAdminReader(main.withActor),
     teacherAccess: createTeacherAccessReader(main.withActor),
+    readAccount: createMyAccountReader(main.withActor),
   });
 }

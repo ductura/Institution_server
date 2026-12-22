@@ -4,6 +4,9 @@ export { ROLES_SCHEMAS } from "./schemas.ts";
 export type { RolesService } from "./service.ts";
 export {
   createSettingsService,
+  OPERATOR_ROLE_REQUIRED,
+  operatorKeysCheck,
+  type OperatorKeysCheck,
   personalWritesOf,
   type SettingsService,
   teacherKeysCheck,

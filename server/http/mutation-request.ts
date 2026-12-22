@@ -88,7 +88,8 @@ export const INTERNAL_PATH_PREFIX = "/internal/v1/";
 
 /**
  * The state-changing server-to-server routes of Aplication_server
- * (internal-institutions.ts, Ductus#2028 c.6993786629 §2), by method and
+ * (internal-institutions.ts, Ductus#2028 c.6993786629 §2; and
+ * internal-operator-sign-in.ts, ARH-S7c), by method and
  * exact path, as PROVIDER_ROUTES: no Origin is sent and no cookie is read;
  * the bearer token is the proof, checked by the route. A closed list, not the
  * prefix, so a later route under INTERNAL_PATH_PREFIX gets the origin check
@@ -97,6 +98,7 @@ export const INTERNAL_PATH_PREFIX = "/internal/v1/";
  */
 export const SERVER_TO_SERVER_ROUTES: ReadonlySet<string> = new Set([
   "POST /internal/v1/institutions",
+  "POST /internal/v1/operator-prijava/iskoristi",
 ]);
 
 /**
