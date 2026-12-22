@@ -273,6 +273,27 @@ describe("aligned equations and tags", () => {
     expect(lines(xml)).toEqual(["a", `b${GAP}(2)`]);
   });
 
+  it("writes aligned inside a brace as an array inside the delimiter", () => {
+    const xml = texToOmml("\\left\\{\\begin{aligned}a&=b\\\\c&=d\\end{aligned}\\right.", false)!;
+    expect(xml).toMatch(/<m:begChr m:val="\{"\/>.*<m:eqArr>.*<\/m:eqArr><\/m:e><\/m:d>/);
+    expect(texts(xml)).toBe("a&amp;=bc&amp;=d");
+    expect(wellFormed(xml)).toBe(true);
+  });
+
+  it.each([
+    "\\begin{align}a&=b\\\\c&=d\\end{align}",
+    "\\begin{alignat*}{2}a&=b&c&=d\\\\e&=f&g&=h\\end{alignat*}",
+    "\\begin{equation}a=b\\end{equation}",
+    "\\begin{multline*}a\\\\b\\end{multline*}",
+    "\\begin{split}a&=b\\\\&=c\\end{split}",
+    "\\begin{CD}A@>>>B\\end{CD}",
+  ])("writes the display environment %s as an equation", (source) => {
+    const xml = texToOmml(source, false);
+    expect(xml).not.toBeNull();
+    expect(texts(xml!)).not.toContain("\\");
+    expect(wellFormed(xml!)).toBe(true);
+  });
+
   it("leaves matrices and cases a matrix object", () => {
     for (const env of ["pmatrix", "cases", "dcases"]) {
       const xml = texToOmml(`\\begin{${env}}1&2\\\\3&4\\end{${env}}`, false)!;
