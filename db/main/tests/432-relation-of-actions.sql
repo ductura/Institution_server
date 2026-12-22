@@ -183,6 +183,12 @@ SELECT is(pg_temp.sends(t), 'ZD401: not authenticated', 'after the end the token
 SELECT is(pg_temp.ask('anon', 'SELECT source FROM app.addin_pair({h_c3}, {h_t3}, ''addin_word'')'), 'ZD404: not found', 'nor does the waiting code pair');
 SELECT is(pg_temp.ask(c.who, format('SELECT state FROM app.addin_link_create({%s}, {h_c4})', c.z)), 'ZD403: forbidden', c.who || ' asks for a new link on ' || c.z || ' and is refused, not told of a conflict')
 FROM (VALUES ('dora', 'z1'), ('ana', 'zm1'), ('ana', 'z1')) AS c (who, z);
+-- What was received stays the student's own to read, on the course and in the mentorship.
+SELECT is(pg_temp.ask(c.who, format('SELECT total::text FROM app.addin_records({%s}, 10) LIMIT 1', c.z)), c.want, c.who || ' still reads the records of ' || c.z)
+FROM (VALUES ('dora', 'z1', '1'), ('ana', 'zm1', '2')) AS c (who, z, want);
+SELECT is(pg_temp.ask('dora', format('SELECT characters::text FROM app.addin_record_read({z1}, %L)',
+    (SELECT r.id FROM institution.addin_record r JOIN institution.addin_link l ON l.id = r.link_id WHERE l.student_id = pg_temp.id('dora')))), '7', 'and each of them');
+SELECT is(pg_temp.ask('jana', 'SELECT total::text FROM app.addin_records({zm1}, 10)'), 'ZD403: forbidden', 'nobody reads those of another');
 
 -- A student who returns: the old token stays dead, and the old link is not in the way.
 INSERT INTO institution.course_member (course_id, institution_id, user_id, role, member_from)
@@ -197,7 +203,7 @@ SELECT is(pg_temp.ask('dora', 'SELECT state FROM app.addin_link_create({z1}, {h_
 UPDATE institution.course_member SET member_to = clock_timestamp()
  WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('dora') AND role = 'student' AND member_to IS NULL;
 SELECT is(pg_temp.ask('dora', 'SELECT state FROM app.addin_link_revoke({z1})'), 'revoked', 'Dora, off the course again, disconnects her link');
-SELECT is(pg_temp.ask('dora', 'SELECT state FROM app.addin_link_revoke({z1})'), 'ZD403: forbidden', 'and there is no other of hers');
+SELECT is(pg_temp.ask('dora', 'SELECT state FROM app.addin_link_revoke({z1})'), 'ZD404: not found', 'and there is no other of hers');
 SELECT is(pg_temp.ask('jana', 'SELECT state FROM app.addin_link_revoke({zm1})'), 'ZD403: forbidden', 'nobody disconnects a link of another');
 
 SELECT * FROM finish();

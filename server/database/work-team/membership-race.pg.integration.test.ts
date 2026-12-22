@@ -5,14 +5,19 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createWithActor } from "../index.ts";
 
-// ARH-S8a: a change of a team and the sending of a score are answered from the
+// ARH-S8a: a change of a team, the sending of a score and the preview of the
+// grades of an assignment are answered from the
 // caller's membership as it is when they are written. pgTAP
 // (432-relation-of-actions.sql) runs in one transaction and cannot hold two
 // open, so here two real connections race. (a) A change of a team waits for
 // another change of the teams of the assignment, and the caller's membership
 // ends while it waits: ZD404, and nothing is written. (b) A change of a team
 // and (c) a score run while the end of the membership is not committed: they
-// wait for it and are refused with ZD404, and nothing is written.
+// wait for it and are refused with ZD404, and nothing is written. (d) What the
+// caller's membership reaches narrows while a change of a team waits for it. (e)
+// The membership ends between the two reads of the preview. (f) Three
+// transactions at once, one of them a handover of the course, end without a
+// deadlock.
 // Loopback only; random synthetic rows, removed afterwards. Every person,
 // course and faculty here is invented.
 const SAFE_ADMIN_URL: string =
@@ -46,15 +51,34 @@ const people = {
   waiting: person(),
   leaving: person(),
   scoring: person(),
+  narrowed: person(),
+  previewing: person(),
+  second: person(),
+  third: person(),
+  administrator: person(),
   studentA: person(),
   studentB: person(),
+  studentC: person(),
+  studentD: person(),
 };
 type Name = keyof typeof people;
-const teachers: Name[] = ["holder", "waiting", "leaving", "scoring"];
+const teachers: Name[] = [
+  "holder",
+  "waiting",
+  "leaving",
+  "scoring",
+  "narrowed",
+  "previewing",
+  "second",
+  "third",
+];
+const students: Name[] = ["studentA", "studentB", "studentC", "studentD"];
 const names = Object.keys(people) as Name[];
 
 const ADD = "SELECT app.teacher_team_member($1, $2, $3, 'add')";
 const SCORE = "SELECT app.lti_score_begin($1, $2)";
+const PREVIEW = "SELECT app.isvu_grade_export_preview($1, $2, $3::uuid[])";
+const HAND_OVER = "SELECT institution.hand_over_course($1, $2, $3)";
 const END_MEMBERSHIP = `UPDATE institution.course_member SET member_to = clock_timestamp()
   WHERE course_id = $1 AND user_id = $2 AND role = 'teacher' AND member_to IS NULL`;
 
@@ -88,6 +112,14 @@ const written = async () => ({
       [assignment],
     )
   ).rows,
+  previews: Number(
+    (
+      await admin.query(
+        "SELECT count(*) FROM institution.isvu_grade_export WHERE institution_id = $1",
+        [faculty],
+      )
+    ).rows[0].count,
+  ),
   scores: Number(
     (
       await admin.query("SELECT count(*) FROM audit.lti_score_event WHERE institution_id = $1", [
@@ -132,7 +164,15 @@ beforeAll(async () => {
      VALUES ($1, $2, 'Izmisljeni kolegij timovi', '2026/2027', 'partially_allowed', $3)`,
     [course, faculty, people.holder.id],
   );
-  for (const name of names)
+  await admin.query("SELECT institution.appoint_institution_admin($1, $2)", [
+    people.administrator.id,
+    `Zahtjev ${suffix}/2026`,
+  ]);
+  await admin.query(
+    "INSERT INTO institution.course_holder (course_id, institution_id, user_id, assigned_by) VALUES ($1, $2, $3, $3)",
+    [course, faculty, people.holder.id],
+  );
+  for (const name of [...teachers, ...students])
     await admin.query(
       "INSERT INTO institution.course_member (course_id, institution_id, user_id, role) VALUES ($1, $2, $3, $4)",
       [course, faculty, people[name].id, teachers.includes(name) ? "teacher" : "student"],
@@ -170,35 +210,34 @@ beforeAll(async () => {
      VALUES ($1, 'https://lms.invalid', $2, $3)`,
     [faculty, `user-${suffix}`, people.studentB.id],
   );
+  await admin.query(
+    `WITH text AS (SELECT encode(sha256(convert_to('Prvi odlomak.', 'UTF8')), 'hex') AS hash),
+     project AS (INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
+                 VALUES ($1, $2, $3, $4)),
+     document AS (INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+                  SELECT $1, $2, $1, $4, hash FROM text)
+     INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
+     SELECT $1, $2, 0, $4, hash FROM text`,
+    [`doc-${suffix}`, faculty, assignment, people.studentC.id],
+  );
 });
 
 afterAll(async () => {
   await app.end();
-  // The records are append-only; only a replica session removes this file's own.
+  // Some of the records are append-only; only a replica session removes this faculty's own.
   const cleaner = await admin.connect();
   try {
     await cleaner.query("BEGIN");
     await cleaner.query("SET LOCAL session_replication_role = replica");
-    for (const table of [
-      "audit.lti_score_event",
-      "audit.course_member_event",
-      "institution.lti_account_link",
-      "institution.lti_resource_link",
-      "institution.work_team_member_event",
-      "institution.work_team",
-      "institution.assignment_team_setting",
-      "institution.course_member",
-      "institution.institution_role",
-      "institution.institution_settings",
-      "identity.session",
-    ])
-      await cleaner.query(`DELETE FROM ${table} WHERE institution_id = $1`, [faculty]);
-    await cleaner.query("DELETE FROM institution.assignment_version WHERE assignment_id = $1", [
-      assignment,
-    ]);
-    await cleaner.query("DELETE FROM institution.assignment WHERE id = $1", [assignment]);
-    await cleaner.query("DELETE FROM institution.course WHERE id = $1", [course]);
-    await cleaner.query("DELETE FROM identity.user_account WHERE institution_id = $1", [faculty]);
+    const tables = await cleaner.query<{ name: string }>(
+      `SELECT format('%I.%I', c.table_schema, c.table_name) AS name
+         FROM information_schema.columns c
+         JOIN information_schema.tables t USING (table_schema, table_name)
+        WHERE c.column_name = 'institution_id' AND c.data_type = 'uuid' AND t.table_type = 'BASE TABLE'
+          AND c.table_schema IN ('institution', 'identity', 'evidence', 'audit')`,
+    );
+    for (const { name } of tables.rows)
+      await cleaner.query(`DELETE FROM ${name} WHERE institution_id = $1`, [faculty]);
     await cleaner.query("DELETE FROM identity.institution WHERE id = $1", [faculty]);
     await cleaner.query("COMMIT");
   } finally {
@@ -270,6 +309,106 @@ describe("a change of a team and a score racing the end of the caller's membersh
       }
       expect(await outcome).toBe("ZD404 not found");
       expect(await written()).toEqual(before);
+    },
+  );
+
+  it("answers a change of a team from what the membership reaches after the wait for it", async () => {
+    const before = await written();
+    const narrowing = await admin.connect();
+    let outcome: Promise<string>;
+    try {
+      await narrowing.query("BEGIN");
+      // As a teacher who joined after the student's work was started.
+      await narrowing.query(
+        "UPDATE institution.course_member SET member_from = clock_timestamp() WHERE course_id = $1 AND user_id = $2",
+        [course, people.narrowed.id],
+      );
+      outcome = outcomeOf("narrowed", ADD, [assignment, team, people.studentC.id]);
+      try {
+        await waitForBlocked("%teacher_team_member%");
+      } finally {
+        await narrowing.query("COMMIT");
+      }
+    } finally {
+      narrowing.release();
+    }
+    expect(await outcome).toBe("ZD404 not found");
+    expect(await written()).toEqual(before);
+  });
+
+  it("refuses a preview of grades when the membership ends after its first read", async () => {
+    const preview = [course, assignment, [people.studentC.id]];
+    expect(await outcomeOf("holder", PREVIEW, preview)).toBe("committed");
+    const before = await written();
+    expect(before.previews).toBe(1);
+    const holding = await admin.connect();
+    let outcome: Promise<string>;
+    try {
+      await holding.query("BEGIN");
+      // The course is read first; the read of the assignment waits here.
+      await holding.query("LOCK TABLE institution.assignment IN ACCESS EXCLUSIVE MODE");
+      outcome = outcomeOf("previewing", PREVIEW, preview);
+      try {
+        await waitForBlocked("%isvu_grade_export_preview%");
+        expect((await admin.query(END_MEMBERSHIP, [course, people.previewing.id])).rowCount).toBe(
+          1,
+        );
+      } finally {
+        await holding.query("COMMIT");
+      }
+    } finally {
+      holding.release();
+    }
+    expect(await outcome).toBe("ZD404 not found");
+    expect(await written()).toEqual(before);
+  });
+
+  // The other action is one that locks the assignment and then the rows of its
+  // own teacher, who takes the course over meanwhile.
+  it.each([
+    { call: "lti_score_begin", from: "holder", to: "second", sql: SCORE, team: false },
+    { call: "teacher_team_member", from: "second", to: "third", sql: ADD, team: true },
+  ] as const)(
+    "$call, an action that holds the assignment and a handover end without a deadlock",
+    async ({ call, from, to, sql, team: ofTeam }) => {
+      const other = await admin.connect();
+      let outcomes: Promise<string>[];
+      let otherOutcome: string;
+      try {
+        await other.query("BEGIN");
+        await other.query("SELECT 1 FROM institution.assignment WHERE id = $1 FOR UPDATE", [
+          assignment,
+        ]);
+        const action = outcomeOf(
+          from,
+          sql,
+          ofTeam ? [assignment, team, people.studentD.id] : [assignment, people.studentB.id],
+        );
+        // It waits for the assignment, or needs nothing of it.
+        await Promise.race([action, waitForBlocked(`%${call}%`)]);
+        const handover = outcomeOf("administrator", HAND_OVER, [
+          course,
+          people[to].id,
+          people[from].id,
+        ]);
+        await Promise.race([handover, waitForBlocked("%hand_over_course%")]);
+        outcomes = [action, handover];
+        otherOutcome = await other
+          .query(
+            "SELECT 1 FROM institution.course_member WHERE course_id = $1 AND user_id = $2 AND member_to IS NULL FOR SHARE",
+            [course, people[to].id],
+          )
+          .then(
+            () => "read",
+            (error: { code?: string }) => String(error.code),
+          );
+        await other.query("COMMIT");
+      } finally {
+        other.release();
+      }
+      const [action, handover] = await Promise.all(outcomes);
+      expect({ otherOutcome, handover }).toEqual({ otherOutcome: "read", handover: "committed" });
+      expect(["committed", "ZD404 not found"]).toContain(action);
     },
   );
 });
