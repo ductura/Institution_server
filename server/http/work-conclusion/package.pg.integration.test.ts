@@ -163,7 +163,7 @@ it("saves, publishes and exports the closing review, over HTTP on PostgreSQL", a
       // ARH-C1: only for the submission the teacher was shown; another one writes nothing.
       const live = (
         await db.query<{ id: string }>(
-          "SELECT id FROM evidence.submission WHERE NOT evidence.submission_withdrawn(id)",
+          "SELECT id FROM evidence.submission WHERE submission_request_id = '00000000-0000-4000-8000-000000362e01'",
         )
       ).rows[0]!.id;
       const reviewUrl = `${base}/teacher/works/${WORK}/conclusion/publish/submission`;
