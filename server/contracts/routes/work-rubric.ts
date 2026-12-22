@@ -65,6 +65,15 @@ export const teacherWorkRubricGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+const UUID = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
+const ExpectedSubmissionId = Type.Optional(
+  Type.String({
+    pattern: UUID,
+    description:
+      "ARH-C1: the live submission the teacher was shown. When the work has another one, or none, the answer is 409 conflict and nothing is written. Without the field nothing is compared.",
+  }),
+);
+
 export const teacherWorkRubricMarkPut = defineRoute({
   id: "teacher.work-rubric-mark.put",
   method: "PUT",
@@ -93,6 +102,44 @@ export const teacherWorkRubricMarkPut = defineRoute({
     error(404, "not_found"),
     error(415, "unsupported_media_type"),
     error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const teacherWorkRubricMarkForSubmissionPut = defineRoute({
+  id: "teacher.work-rubric-mark-for-submission.put",
+  method: "PUT",
+  path: "/api/v1/teacher/works/{documentId}/rubric/{criterionId}/submission",
+  inventory: "app/api/teacher/works/[documentId]/rubric/[criterionId]/submission/route.ts",
+  access: "course_teacher",
+  summary:
+    "ARH-C1: teacher.work-rubric-mark.put for the submission the teacher was shown: {level, note, expectedSubmissionId}, at most 8 KiB, sent as application/json. The mark is saved only while expectedSubmissionId is the live submission of the work; another one, or none, is 409 conflict and nothing is written. level, note, the answer and every other refusal are those of teacher.work-rubric-mark.put; whoever is not the teacher of the work reads the same 404 whatever the id. The author comes from the session, never from the body.",
+  request: {
+    params: closed({ documentId: WorkId, criterionId: Type.String({ minLength: 1 }) }),
+    contentType: "application/json",
+    maxBodyBytes: 8 * 1024,
+    body: closed({
+      level: Level,
+      note: Note,
+      expectedSubmissionId: Type.String({ pattern: UUID }),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the saved mark",
+      body: WorkRubricMark,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(409, "conflict"),
     error(422, "invalid_input"),
     error(503, "unavailable"),
   ],
@@ -217,7 +264,6 @@ export const teacherExerciseRubricDefinitionGet = defineRoute({
 // teacher, a co-mentor by work grant, an administrator, a student, an unknown work) is the same
 // 403, so a work's existence is not revealed (C-23).
 
-const UUID = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
 const PublicationId = Type.String({ pattern: UUID });
 
 export const AssessmentPublicationInput = closed(ExerciseRubricFields);
@@ -403,6 +449,7 @@ export const WorkGradeInput = closed({
         "OCJ-BODOVI-SRV: the points next to the grade, or null for none. Without the field the points of the latest entry stay. The first points need no reason; a change or removal of points needs one, as a change of the grade.",
     }),
   ),
+  expectedSubmissionId: ExpectedSubmissionId,
 });
 export type WorkGradeInput = Static<typeof WorkGradeInput>;
 
@@ -587,6 +634,7 @@ export const teacherCourseWorkGradesGet = defineRoute({
 export const workRubricRoutes = [
   teacherWorkRubricGet,
   teacherWorkRubricMarkPut,
+  teacherWorkRubricMarkForSubmissionPut,
   teacherExerciseRubricPublicationPut,
   studentExerciseRubricPublicationGet,
   teacherExerciseRubricDefinitionGet,

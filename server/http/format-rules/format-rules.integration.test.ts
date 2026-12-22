@@ -43,13 +43,15 @@ async function serve(answer: Answer) {
   const query = vi.fn(async (sql: string) => {
     const rows = sql.includes("my_assignment_requirements")
       ? answer.requirements
-      : sql.includes("work_rules_choice_of")
-        ? (answer.choice ?? [{ mode: "unit", profileId: null }])
-        : sql.includes("student_workspace")
-          ? [{}]
-          : sql.includes("read_institution_values")
-            ? (answer.settings ?? [])
-            : answer.template;
+      : sql.includes("assignment_institution_config")
+        ? []
+        : sql.includes("work_rules_choice_of")
+          ? (answer.choice ?? [{ mode: "unit", profileId: null }])
+          : sql.includes("student_workspace")
+            ? [{}]
+            : sql.includes("read_institution_values")
+              ? (answer.settings ?? [])
+              : answer.template;
     if (rows instanceof Error) throw rows;
     return rows;
   });

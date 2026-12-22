@@ -257,7 +257,7 @@ INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
 VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('marko'), 'teacher');
 SELECT is(pg_temp.run('vesna', $$ institution.set_course_holder({k1}, {marko}) $$), 'ZD403: forbidden',
   'T050: the course teacher no longer replaces the holder');
-SELECT is(pg_temp.ask('iva', $$ SELECT (institution.hand_over_course({k1}, {marko}) IS NOT NULL)::text $$), 'true',
+SELECT is(pg_temp.ask('iva', $$ SELECT (institution.hand_over_course({k1}, {marko}, {vesna}) IS NOT NULL)::text $$), 'true',
   'T050: Iva hands K1 over to Marko');
 SELECT is(
   (SELECT string_agg(p.name || CASE WHEN h.valid_to IS NULL THEN '' ELSE '(ended)' END, ' ' ORDER BY h.valid_to IS NULL, p.name)
@@ -297,7 +297,7 @@ SELECT is(pg_temp.ask('iva', $$ SELECT institution.assign_group_teacher({gb}, {v
   'T058: Iva gives Vesna group B again');
 UPDATE institution.course_holder SET valid_from = now() + interval '1 minute'
  WHERE course_id = pg_temp.id('k1') AND valid_to IS NULL;
-SELECT is(pg_temp.ask('iva', $$ SELECT (institution.hand_over_course({k1}, {vesna}) IS NOT NULL)::text $$), 'true',
+SELECT is(pg_temp.ask('iva', $$ SELECT (institution.hand_over_course({k1}, {vesna}, {marko}) IS NOT NULL)::text $$), 'true',
   'T058: a holder opened later is still replaced');
 SELECT is(
   (SELECT string_agg(p.name || ':' || (h.valid_from >= now() + interval '1 minute')::text

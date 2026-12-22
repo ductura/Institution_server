@@ -64,6 +64,8 @@ export type CourseOpeningResolution = "kept" | "merged";
 export type ResolutionResult =
   { readonly status: "resolved"; readonly resolution: CourseOpeningResolution } | Refusal;
 
+export type HandoverResult = { readonly status: "handed_over" | "already_holder" } | Refusal;
+
 type Refusal = {
   readonly status: "unauthorized" | "forbidden" | "not_found" | "conflict" | "invalid_input";
 };
@@ -82,6 +84,16 @@ const LIST_SQL = `SELECT t.course_id AS "courseId", t.course_name AS "courseName
  ORDER BY t.n LIMIT $1::integer`;
 const RESOLVE_SQL =
   "SELECT institution.admin_resolve_teacher_course($1::uuid, $2::text, $3::uuid) AS resolution";
+
+// Who is asking, read first in the same transaction: hand_over_course answers ZD403 alike for an
+// actor who is not an administrator, for a handover to themself and for a course outside their
+// institution, and the route tells these apart (403, 422, 404).
+const HANDOVER_ACTOR_SQL = `SELECT a.user_id IS NOT NULL AS authenticated,
+       institution.actor_has_role('admin') AS admin,
+       a.user_id = $1::uuid AS self
+  FROM app.current_actor() a`;
+const HANDOVER_SQL =
+  "SELECT institution.hand_over_course($1::uuid, $2::uuid, $3::uuid) AS handover";
 
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const CODE = /^[0-9A-F]{4}(?:-[0-9A-F]{4}){3}$/u;
@@ -257,6 +269,59 @@ export function createCourseOpenings(withActor: WithActor) {
           return { status: "resolved", resolution } as const;
         }),
       );
+    },
+
+    /**
+     * ARH-D4 (O8): the administrator hands the course over to holderId, any teacher of the
+     * institution. expectedHolderId is the holder they were shown (null: none); another one now is
+     * a conflict.
+     */
+    handOver(
+      token: string,
+      courseId: string,
+      holderId: string,
+      expectedHolderId: string | null,
+    ): Promise<HandoverResult> {
+      if (!isId(courseId)) return Promise.resolve({ status: "not_found" });
+      if (!isId(holderId) || (expectedHolderId !== null && !isId(expectedHolderId))) {
+        return Promise.resolve({ status: "invalid_input" });
+      }
+      const work = withActor(token, async (tx) => {
+        const actor = await tx.query<{ authenticated: unknown; admin: unknown; self: unknown }>(
+          HANDOVER_ACTOR_SQL,
+          [holderId],
+        );
+        const who = actor.rows[0];
+        if (
+          actor.rows.length !== 1 ||
+          typeof who!.authenticated !== "boolean" ||
+          typeof who!.admin !== "boolean"
+        ) {
+          throw malformed("handover actor");
+        }
+        // No live session (one closed by logout included) is 401, as require_actor in the RPCs.
+        if (!who!.authenticated) return { status: "unauthorized" } as const;
+        if (!who!.admin) return { status: "forbidden" } as const;
+        if (who!.self === true) return { status: "invalid_input" } as const;
+        const { rows } = await tx.query<{ handover: unknown }>(HANDOVER_SQL, [
+          courseId,
+          holderId,
+          expectedHolderId,
+        ]);
+        const handover = rows[0]?.handover;
+        if (rows.length !== 1 || (handover !== null && !isId(handover))) {
+          throw malformed("course handover");
+        }
+        return { status: handover === null ? "already_holder" : "handed_over" } as const;
+      });
+      // The actor was an administrator when asked, so a ZD403 from hand_over_course is a course
+      // outside their institution (or a role revoked meanwhile): the same 404 (C-23).
+      return work.catch((error: unknown) => {
+        if (codeOf(error) === "ZD403") return { status: "not_found" } as const;
+        const refusal = REFUSALS.get(codeOf(error));
+        if (refusal !== undefined) return refusal;
+        throw error;
+      });
     },
   };
 }
