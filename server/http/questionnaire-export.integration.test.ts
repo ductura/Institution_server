@@ -15,6 +15,10 @@ import {
 const ORIGIN = "https://ductura.example.invalid";
 const ID = "00000000-0000-4000-8000-0000000000b1";
 const Q1 = "00000000-0000-4000-8000-0000000000f1";
+// The limits of server/domain/questionnaire (definition.ts), in code points.
+const MAX_TEXT_ANSWER_LENGTH = 2000;
+const MAX_QUESTION_LENGTH = 500;
+const MAX_OPTION_LABEL_LENGTH = 120;
 const TOKEN = "izmisljeni-token-nastavnika-000000000000001";
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
 
@@ -81,6 +85,28 @@ describe("teacher questionnaire export", () => {
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(await response.json()).toEqual(EXPORT.export);
     expect(calls).toEqual([["exportOf", TOKEN, ID, false]]);
+  });
+
+  // The database counts code points, and so must the contract: one long answer
+  // of emoji must not fail the whole export.
+  it("returns the longest texts, all of them emoji", async () => {
+    const base = await start();
+    const text = "😀".repeat(MAX_TEXT_ANSWER_LENGTH);
+    const label = "😀".repeat(MAX_OPTION_LABEL_LENGTH);
+    const emoji = {
+      ...EXPORT.export,
+      variables: EXPORT.export.variables.map((variable) => ({
+        ...variable,
+        label: "😀".repeat(MAX_QUESTION_LENGTH),
+        options: variable.options.map((option) => ({ ...option, label })),
+      })),
+      rows: EXPORT.export.rows.map(({ n }) => ({ n, values: { [Q1]: text } })),
+      includesText: true,
+    };
+    reply = async () => ({ ok: true, export: emoji });
+    const response = await get(base, `/teacher/questionnaires/${ID}/export?includeText=true`);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(emoji);
   });
 
   it("passes includeText=true and includeText=false exactly as asked", async () => {

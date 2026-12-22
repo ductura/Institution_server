@@ -1,4 +1,4 @@
--- ARH-C1: one request key for the whole server (migration 20261227290000): a repeated grade or
+-- ARH-C1: one request key for the whole server (migration 20261227380000): a repeated grade or
 -- rubric mark with the same key writes once, another content under the key is ZD409, and nobody
 -- without the relation to the work learns whether a key was used (C-23). Two open connections are in
 -- tests/db/request-key-race.integration.test.ts. All data here is invented.
@@ -16,6 +16,7 @@ INSERT INTO ref VALUES
   ('q1', '00000000-0000-4000-8000-000000436e01'), ('q2', '00000000-0000-4000-8000-000000436e02'),
   ('k-grade', '00000000-0000-4000-8000-000000436a01'), ('k-refused', '00000000-0000-4000-8000-000000436a02'),
   ('k-points', '00000000-0000-4000-8000-000000436a03'), ('k-mark', '00000000-0000-4000-8000-000000436a04'),
+  ('k-work', '00000000-0000-4000-8000-000000436a05'), ('k-second', '00000000-0000-4000-8000-000000436a06'),
   ('k-new', '00000000-0000-4000-8000-000000436aff'),
   ('other', '00000000-0000-4000-8000-000000436eff');
 
@@ -257,6 +258,28 @@ SELECT is(pg_temp.mark('marko', 'k-new', 's1', 1), 'true', 'and the repeat is a 
 UPDATE institution.seminar_group_teacher SET valid_to = now() WHERE user_id = pg_temp.id('marko')
    AND group_id = '00000000-0000-4000-8000-000000436b01';
 SELECT is(pg_temp.mark('marko', 'k-new', 's1', 1), 'ZD403: forbidden', 'a group teacher whose place ended gets no repeat');
+
+-- 13. The work is part of the content: Vesna's key from Ana's work is no key for Dora's, even when no
+-- submission is named and the rest is equal.
+SET CONSTRAINTS ALL DEFERRED;
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
+VALUES ('project-d', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora'));
+INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+VALUES ('doc-d', pg_temp.id('fak_a'), 'project-d', pg_temp.id('dora'), pg_temp.h('d'));
+INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
+VALUES ('doc-d', pg_temp.id('fak_a'), 0, pg_temp.id('dora'), pg_temp.h('d'));
+RESET ROLE;
+CREATE FUNCTION pg_temp.grade_of(p_document text, p_key text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask('vesna', format(
+    'SELECT collaboration.put_work_grade_with_key(%L, %L::uuid, NULL, ''4'', ''Izmišljeni razlog.'', false, true, NULL, NULL)::text',
+    p_document, (SELECT val FROM ref WHERE name = p_key)))
+$$;
+SELECT is(pg_temp.grade_of('doc-a', 'k-work'), 'true', 'a grade of the first work, no submission named');
+SELECT is(pg_temp.grade_of('doc-a', 'k-work'), 'false', 'its repeat');
+SELECT is(pg_temp.grade_of('doc-d', 'k-work'), 'ZD409: conflict', 'the same key and content on another work');
+SELECT is((SELECT count(*) FROM collaboration.work_grade WHERE document_id = 'doc-d'), 0::bigint, 'writes nothing there');
+SELECT is(pg_temp.grade_of('doc-d', 'k-second'), 'ZD409: not submitted', 'a key of its own is taken and only the missing submission stops it');
 
 SELECT * FROM finish();
 ROLLBACK;

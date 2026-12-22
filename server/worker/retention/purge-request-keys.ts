@@ -1,6 +1,6 @@
 // ARH-C1: the retention job for request keys older than 24 hours. It is a dry run until the owner
 // decides on the retention: once an hour it counts what app.purge_request_keys (migration
-// 20261227290000, only the retention role may execute it) would remove, and removes nothing. The
+// 20261227380000, only the retention role may execute it) would remove, and removes nothing. The
 // cut is the slot's start minus the 24 hours, never the clock at the time the job runs. An expired
 // key that is still stored is new for the write functions, so this changes no answer.
 import type { RetentionJob } from "./retention-worker.ts";
