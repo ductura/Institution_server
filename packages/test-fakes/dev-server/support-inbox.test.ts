@@ -74,3 +74,42 @@ describe("dev fake server: problem reports and the operator", () => {
     expect(report?.statusChangedByRole).toBe("institution_admin");
   });
 });
+
+// ARH-S9d: the second version of the log's page filters by who acted, as the
+// real server does; the first version knows no such parameter.
+describe("dev fake server: the administrators' log by who acted", () => {
+  const SECOND = "/api/v1/institution/admin-actions-v2/page";
+  type LogPage = { entries: { actorRole: string; actorName: string | null }[]; total: number };
+  async function log(path: string, search: Record<string, string>) {
+    const state = createState();
+    const headers = await signIn(state, "administrator");
+    const answer = await send(state, `${path}?${new URLSearchParams(search)}`, { headers });
+    return { status: answer.status, page: answer.json as LogPage };
+  }
+
+  it("finds a part of the shown name in any case and without marks", async () => {
+    for (const actorName of ["Primjerić", "PRIMJERIC", "a pri"]) {
+      const { page } = await log(SECOND, { actorName });
+      expect(page.total, actorName).toBe(2);
+      expect(page.entries.map((e) => e.actorName)).toEqual(["Iva Primjerić", "Iva Primjerić"]);
+    }
+    for (const actorName of ["%%", "I_a", "operator"])
+      expect((await log(SECOND, { actorName })).page.total, actorName).toBe(0);
+  });
+
+  it("filters by the acting role", async () => {
+    const { page } = await log(SECOND, { actorRole: "operator" });
+    expect(page.entries.map((e) => [e.actorRole, e.actorName])).toEqual([["operator", null]]);
+    expect((await log(SECOND, { actorRole: "institution_admin" })).page.total).toBe(2);
+  });
+
+  it("refuses a bad part of a name or role, and both on the first version", async () => {
+    for (const search of [{ actorName: "i" }, { actorName: "  " }, { actorRole: "teacher" }])
+      expect((await log(SECOND, search as Record<string, string>)).status).toBe(422);
+    for (const search of [{ actorName: "iva" }, { actorRole: "operator" }])
+      expect(
+        (await log("/api/v1/institution/admin-actions/page", search as Record<string, string>))
+          .status,
+      ).toBe(422);
+  });
+});

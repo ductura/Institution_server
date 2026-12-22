@@ -1,6 +1,6 @@
 import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import { createTeacherSubmittedVersion, type WithActor } from "../../database/index.ts";
-import { verifyVersionedDocumentSnapshot } from "../../evidence/index.ts";
+import { verifyWorkSnapshot, workKindFields } from "../../evidence/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 import {
   reportServerError,
@@ -16,7 +16,7 @@ import {
 // session cookie (401), a path id decoded once (an id that is not one is the
 // same 404 as another's work, C-23), a revision number (422), then the database
 // decides whether the caller teaches the course and whether the revision is the
-// submitted one. The text is verified against its hash before it is released.
+// submitted one. The version is verified as its own kind and against its hash before it is released.
 // A caller who may read the work gets the 404 of a revision that is not the
 // live submission with reason revision_not_submitted; every other 404 has no
 // reason, so it does not say whether the work exists (C-23).
@@ -66,11 +66,15 @@ export function createTeacherSubmittedVersionRoutesFor({
             );
             return sendProblem(response, 503, "unavailable");
           }
-          const checked = await verifyVersionedDocumentSnapshot(Buffer.from(result.body, "utf8"));
+          const checked = await verifyWorkSnapshot(Buffer.from(result.body, "utf8"));
           if (!checked.ok || checked.sha256 !== result.hash) {
             return sendProblem(response, 503, "unavailable");
           }
-          return sendJson(response, 200, { revision: result.revision, document: checked.text });
+          return sendJson(response, 200, {
+            revision: result.revision,
+            document: checked.text,
+            ...workKindFields(checked.kind),
+          });
         } catch (error) {
           reportServerError("route", error, requestIdOf(response), CONTRACT.id);
           return sendProblem(response, 503, "unavailable");

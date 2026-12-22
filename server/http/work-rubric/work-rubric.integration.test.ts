@@ -254,6 +254,7 @@ it("keeps private marks out of every student-facing and export contract", () => 
     "teacher.work-rubric.get",
     "teacher.work-rubric-mark.put",
     "teacher.work-rubric-mark-for-submission.put",
+    "teacher.work-rubric-mark-for-draft.put",
   ];
   const found = ROUTES.filter((route) => !ids.includes(route.id))
     .filter((route) => route.access !== "course_teacher" && route.access !== "teacher")
@@ -350,4 +351,123 @@ it("keeps the old route as it was and refuses a bound mark without the relation 
   expect((await put(url, { level: 2, note: null })).status).toBe(422);
   expect((await put(url, { ...BOUND, expectedSubmissionId: "nije-uuid" })).status).toBe(422);
   expect(spy.mock.calls.length).toBe(before);
+});
+
+// ARH-C1: the request key of a mark. That a taken key is never written again is in
+// db/main/tests/436-request-key.sql and in the race test on two connections.
+const KEY = "00000000-0000-4000-8000-00000000AB01";
+
+// The marks as the database keeps them: a taken key writes nothing and the list gives what is stored.
+function keyedMarks() {
+  const taken = new Set<unknown>();
+  let stored = rows(["tema", "ton"], 3);
+  const query: Query = async (sql, values) => {
+    if (sql.includes("list_work_rubric(")) return stored.filter((r) => r.id === values?.[1]);
+    if (!sql.includes("save_work_rubric_mark_with_key(")) return boundAnswers(sql, values);
+    const [, key, , id, level, note] = values ?? [];
+    const written = !taken.has(key);
+    taken.add(key);
+    if (written)
+      stored = stored.map((r) =>
+        r.id === id ? { ...r, level: level as number | null, note: note as string | null } : r,
+      );
+    return [{ written }];
+  };
+  const drop = (id: string) => (stored = stored.filter((r) => r.id !== id));
+  return { query, drop };
+}
+
+it("answers a repeated mark as the first one and records the teaching action once", async () => {
+  const { one, spy, recordTeaching } = await fixture(keyedMarks().query);
+  const url = `${one("ton")}/submission`;
+  const first = await put(url, { ...BOUND, requestKey: KEY });
+  const again = await put(url, { ...BOUND, requestKey: KEY.toLowerCase() });
+  expect([first.status, again.status]).toEqual([200, 200]);
+  const answer = await first.json();
+  expect(answer).toEqual({ criterionId: "ton", level: 2, note: null });
+  expect(await again.json()).toEqual(answer);
+  const call = [
+    expect.stringContaining("save_work_rubric_mark_with_key("),
+    [DOCUMENT, KEY.toLowerCase(), SEEN, "ton", 2, null],
+  ];
+  expect(saves(spy)).toEqual([call, call]);
+  expect(recordTeaching).toHaveBeenCalledTimes(1);
+});
+
+it("answers a repeat with the mark stored now, and 404 once the criterion has left the rubric", async () => {
+  const marks = keyedMarks();
+  const { one, recordTeaching } = await fixture(marks.query);
+  const url = `${one("ton")}/submission`;
+  const other = KEY.replace("AB01", "AB02");
+  await put(url, { ...BOUND, requestKey: KEY });
+  await put(url, { ...BOUND, level: 1, note: "Kratko.", requestKey: other });
+  const again = await put(url, { ...BOUND, requestKey: KEY });
+  expect(again.status).toBe(200);
+  expect(await again.json()).toEqual({ criterionId: "ton", level: 1, note: "Kratko." });
+  marks.drop("ton");
+  expect((await put(url, { ...BOUND, requestKey: KEY })).status).toBe(404);
+  expect(recordTeaching).toHaveBeenCalledTimes(2);
+});
+
+it("refuses a key taken for other content with 409, a bad key and a key on the old route", async () => {
+  const { one, spy, recordTeaching } = await fixture(async (sql, values) => {
+    if (sql.includes("save_work_rubric_mark")) throw refusal("ZD409");
+    return boundAnswers(sql, values);
+  });
+  const url = `${one("ton")}/submission`;
+  const other = await put(url, { ...BOUND, requestKey: KEY });
+  expect(other.status).toBe(409);
+  expect(await other.json()).toMatchObject({ code: "conflict" });
+  const before = spy.mock.calls.length;
+  expect((await put(url, { ...BOUND, requestKey: "nije-uuid" })).status).toBe(422);
+  expect((await put(one("ton"), { level: 2, note: null, requestKey: KEY })).status).toBe(422);
+  expect(spy.mock.calls.length).toBe(before);
+  expect(recordTeaching).not.toHaveBeenCalled();
+});
+
+it("publishes the exercise rubric only for the submission the teacher saw", async () => {
+  const { list, spy } = await fixture(async (sql) => {
+    if (sql.includes("hold_shown_submission(")) throw refusal("ZD409");
+    throw refusal("ZD403");
+  });
+  const url = list.replace(/rubric$/u, "rubric-publication");
+  const input = {
+    rubricVersion: 1,
+    selectedLevels: [{ criterionId: "ton", level: 2 }],
+    feedback: null,
+  };
+  for (const expectedSubmissionId of [SEEN, null]) {
+    spy.mockClear();
+    const outdated = await put(url, { ...input, expectedSubmissionId });
+    expect(outdated.status).toBe(409);
+    expect(await outdated.json()).toMatchObject({ code: "conflict" });
+    expect(spy.mock.calls).toEqual([
+      [expect.stringContaining("hold_shown_submission("), [DOCUMENT, expectedSubmissionId]],
+    ]);
+  }
+  spy.mockClear();
+  expect((await put(url, input)).status).toBe(404); // names no submission: as before
+  expect(spy.mock.calls.some(([sql]) => sql.includes("hold_shown_submission("))).toBe(false);
+  spy.mockClear();
+  expect((await put(url, { ...input, expectedSubmissionId: "nije-uuid" })).status).toBe(422);
+  expect(spy).not.toHaveBeenCalled();
+});
+
+it("refuses a grade that expects no submission with 409, and with an id as well with 422", async () => {
+  const { list, spy } = await fixture(async (sql, values) => {
+    if (sql.includes("put_work_grade_for_submission(") && values?.[1] === null) {
+      throw refusal("ZD409");
+    }
+    return [];
+  });
+  const url = list.replace(/rubric$/u, "grade");
+  const input = { grade: "4", reason: null, publish: false };
+  const refused = await put(url, { ...input, expectedNoSubmission: true });
+  expect(refused.status).toBe(409);
+  expect(await refused.json()).toMatchObject({ code: "conflict" });
+  spy.mockClear();
+  const both = { ...input, expectedNoSubmission: true, expectedSubmissionId: SEEN };
+  expect((await put(url, both)).status).toBe(422);
+  expect((await put(url, { ...input, expectedNoSubmission: false })).status).toBe(422);
+  expect(spy).not.toHaveBeenCalled();
 });

@@ -15,3 +15,7 @@ Stanja `not_submitted`, `submitted`, `revision_requested`, `approved` vraćaju n
 - `DELETE .../milestones/{milestoneId}`: 204; etapa koja je ikad poslana vraća 409.
 
 Rokovi (etape i dorade) su podsjetnik: nijedna ruta ne zaključava pisanje ni predaju. Svaki prijelaz je događaj u `institution.work_milestone_event` (samo dodavanje).
+
+## Odluka za viđenu verziju (ARH-C1)
+
+`approve` i `request-revision` primaju i neobavezni `expectedSubmittedRevisionId`: `submittedRevisionId` etape kako ju je nastavnik vidio. Ako je etapa u međuvremenu poslana s drugom verzijom, odgovor je 409 i ništa se ne upisuje. Bez polja se ne uspoređuje.

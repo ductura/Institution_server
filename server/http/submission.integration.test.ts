@@ -315,7 +315,7 @@ describe("the body before the port", () => {
 // requires a declaration, the port runs only after the gate's pass; nothing is
 // requested otherwise. The second major answers 409 declaration_required; the
 // first has no such answer (a new 409 branch breaks its clients), so it keeps
-// its 503 request.
+// its 503 request, without retry-after: only a confirmed declaration helps.
 describe("the declaration gate", () => {
   const v = VECTORS.find((x) => x.name === "submitted")!;
   const headers = Object.entries(v.request.headers);
@@ -328,7 +328,7 @@ describe("the declaration gate", () => {
     await start();
     const got = await send(raw(PATH, headers, JSON.stringify(v.request.body)));
     expect([got.status, JSON.parse(got.body)]).toEqual(unavailableRequest);
-    expect(got.head["retry-after"]).toBe("5");
+    expect(got.head["retry-after"]).toBeUndefined();
     expect(gated).toEqual([[token, v.request.body]]);
     expect(calls).toEqual([]);
     expect(activity).toEqual([]);
@@ -342,6 +342,7 @@ describe("the declaration gate", () => {
     await start();
     const got = await send(raw(PATH, headers, JSON.stringify(v.request.body)));
     expect([got.status, JSON.parse(got.body)]).toEqual(unavailableRequest);
+    expect(got.head["retry-after"]).toBe("5");
     expect(calls).toEqual([]);
     expect(activity).toEqual([]);
   });
@@ -387,10 +388,11 @@ describe("the declaration gate", () => {
     await start();
     const got = await send(raw(SECOND_PATH, headers, JSON.stringify(v.request.body)));
     expect([got.status, JSON.parse(got.body)]).toEqual(unavailableRequest);
+    expect(got.head["retry-after"]).toBe("5");
     expect(calls).toEqual([]);
   });
 
-  it("the closed mapping: 409 on the second major, 503 request on the first", () => {
+  it("the closed mapping: 409 on the second major, 503 request on the first, retry-after on neither", () => {
     const refused = { status: "declaration_required" } as const;
     expect(submissionAnswer(refused, 2)).toEqual({
       status: 409,
@@ -399,7 +401,7 @@ describe("the declaration gate", () => {
     expect(submissionAnswer(refused, 1)).toEqual({
       status: 503,
       body: { status: "unavailable", stage: "request" },
-      headers: { "retry-after": "5" },
+      headers: { "retry-after": null },
     });
   });
 });

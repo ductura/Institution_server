@@ -18,6 +18,7 @@ import type {
 import {
   AREA_NAMES,
   createInstitutionCourseRoutesFor,
+  createInstitutionUsersRoutesFor,
   createInterfaceLocaleRoutesFor,
   createDownloadsManifestRoute,
   createWorkPdfRouteFor,
@@ -27,6 +28,7 @@ import {
   createPublicVerificationRoutesFor,
   createInstitutionAssignmentRoutesFor,
   createAssignmentCurrentVersionRouteFor,
+  createMentorshipAssignmentRouteFor,
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
@@ -636,6 +638,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => [createEnrollmentCodeStateRouteFor(NO_ACTOR).contract.id],
   },
   {
+    // ARH-SRV-8: the users of the institution (ADM-KOR-1-SRV).
+    call: "...createInstitutionUsersRoutesFor(databases.main, consoleLog)",
+    ids: ["institution.users.get"],
+    routes: () => createInstitutionUsersRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     // SRV-ULOGA-POTVRDA-OPOZIV: the administrator confirms and revokes a teacher role.
     call: "createTeacherRoleRoutesFor(databases.main)",
     ids: ["institution.role-confirmation.post", "institution.role-revocation.post"],
@@ -673,6 +681,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     call: "createAssignmentCurrentVersionRouteFor(databases.main)",
     ids: ["institution.assignment.get"],
     routes: () => [createAssignmentCurrentVersionRouteFor(NO_ACTOR).contract.id],
+  },
+  {
+    // ARH-S9a: the current version of a mentorship's assignment.
+    call: "createMentorshipAssignmentRouteFor(databases.main)",
+    ids: ["mentorship.assignment.get"],
+    routes: () => [createMentorshipAssignmentRouteFor(NO_ACTOR).contract.id],
   },
   {
     call: "createAssignmentGradeRouteFor(databases.main)",
@@ -927,7 +941,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     call: "...createOperatorActionRoutesFor(databases.main)",
-    ids: ["ops.operator-actions.get", "institution.operator-actions.get"],
+    ids: [
+      "ops.operator-actions.get",
+      "institution.operator-actions.get",
+      "ops.operator-actions-second.get",
+      "institution.operator-actions-second.get",
+    ],
     routes: () => createOperatorActionRoutesFor(NO_ACTOR).map((r) => r.contract.id),
   },
   {
@@ -1550,10 +1569,13 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     ids: [
       "teacher.work-rubric-aids.get",
       "teacher.work-rubric-passages.put",
+      "teacher.work-rubric-passages-for-submission.put",
       "teacher.work-rubric-examples.put",
+      "teacher.work-rubric-examples-for-submission.put",
       "teacher.work-rubric.get",
       "teacher.work-rubric-mark.put",
       "teacher.work-rubric-mark-for-submission.put",
+      "teacher.work-rubric-mark-for-draft.put",
       "teacher.exercise-rubric-publication.put",
       "student.exercise-rubric-publication.get",
       "teacher.exercise-rubric-definition.get",
@@ -1892,6 +1914,7 @@ describe("CONTRACT_ONLY", () => {
       // of events (DAN-843-2) are missing too.
       [
         ...["support.problem-report.post", "projection.process-summary.post"],
+        "institution.users.get",
         ...TEACHER_READ_ROUTES,
         ...TEACHER_ROSTER_ROUTES,
         ...SRV_31,
@@ -1964,6 +1987,7 @@ describe("routes the entry point mounts itself", () => {
       "support.problem-reports.post",
       ...INSTITUTION_COURSE_ROUTES,
       "institution.enrollment-code-state.get",
+      "institution.users.get",
       "institution.role-confirmation.post",
       "institution.role-revocation.post",
       ...NF_A_MENTOR_PRIJENOS,
@@ -1973,6 +1997,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.course-assignments.post",
       "institution.assignment-versions.post",
       "institution.assignment.get",
+      "mentorship.assignment.get",
       "teacher.assignment-grade.get",
       "institution.admin-courses.post",
       "institution.roster-imports.post",
@@ -2056,6 +2081,8 @@ describe("routes the entry point mounts itself", () => {
       "profile.sessions-close-others.post",
       "ops.operator-actions.get",
       "institution.operator-actions.get",
+      "ops.operator-actions-second.get",
+      "institution.operator-actions-second.get",
       "platform.app-state.get",
       "ops.app-state.get",
       "ops.app-state.put",
@@ -2283,10 +2310,13 @@ describe("routes the entry point mounts itself", () => {
       "teacher.questionnaire-state.post",
       "teacher.work-rubric-aids.get",
       "teacher.work-rubric-passages.put",
+      "teacher.work-rubric-passages-for-submission.put",
       "teacher.work-rubric-examples.put",
+      "teacher.work-rubric-examples-for-submission.put",
       "teacher.work-rubric.get",
       "teacher.work-rubric-mark.put",
       "teacher.work-rubric-mark-for-submission.put",
+      "teacher.work-rubric-mark-for-draft.put",
       "teacher.exercise-rubric-publication.put",
       "student.exercise-rubric-publication.get",
       "teacher.exercise-rubric-definition.get",

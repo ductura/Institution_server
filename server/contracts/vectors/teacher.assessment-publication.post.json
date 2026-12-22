@@ -47,6 +47,52 @@
       }
     },
     {
+      "name": "bound-to-what-was-shown",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "rubricVersion": 0,
+          "selectedLevels": [
+            {
+              "criterionId": "sources",
+              "level": 1
+            }
+          ],
+          "feedback": "Obrazloženje razina.",
+          "expectedSubmissionId": "00000000-0000-4000-8000-00000000c101"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": "00000000-0000-4000-8000-000000336a01",
+          "rubricVersion": 0,
+          "selectedLevels": [
+            {
+              "criterionId": "sources",
+              "level": 1
+            }
+          ],
+          "feedback": "Obrazloženje razina.",
+          "replaces": null,
+          "publishedAt": "2026-12-01T10:00:00.000Z"
+        }
+      }
+    },
+    {
       "name": "feedback-only",
       "kind": "success",
       "request": {

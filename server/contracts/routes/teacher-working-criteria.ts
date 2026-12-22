@@ -2,7 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { MUTATION_GUARD } from "./shared.ts";
+import { MUTATION_GUARD, ShownSubmissionId } from "./shared.ts";
 import { END, Name } from "./teacher.ts";
 
 // SRV-1107 (Ductus#2051, wave 11): the six criteria of the mentor's rubric
@@ -91,6 +91,34 @@ export const teacherWorkingCriterionPut = defineRoute({
   ],
 });
 
+export const teacherWorkingCriterionForSubmissionPut = defineRoute({
+  id: "teacher.working-criterion-for-submission.put",
+  method: "PUT",
+  path: "/api/v1/teacher/works/{documentId}/working-criteria/{criterionId}/submission",
+  inventory:
+    "app/api/teacher/works/[documentId]/working-criteria/[criterionId]/submission/route.ts",
+  access: "course_teacher",
+  summary:
+    "ARH-C1: teacher.working-criterion.put for the submission the teacher was shown: the same body and answer, with expectedSubmissionId. The criterion is written only while that is still the live submission of the work, null while it has none; any other is 409 conflict and nothing is written. Only the teacher of the work; the student, another teacher, an unknown work and an unknown criterion read the same 404.",
+  request: {
+    params: closed({ documentId: WorkId, criterionId: Type.String({ minLength: 1 }) }),
+    contentType: "application/json",
+    maxBodyBytes: 8 * 1024,
+    body: closed({ assessment: Assessment, note: Note, expectedSubmissionId: ShownSubmissionId }),
+  },
+  responses: [{ status: 200, description: "the saved criterion", body: Criterion }],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 /** Lowercase UUID, as the database returns it. */
 const TeacherId = Type.String({
   pattern: `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}${END}`,
@@ -132,5 +160,6 @@ export const studentWorkingCriteriaGet = defineRoute({
 export const teacherWorkingCriteriaRoutes = [
   teacherWorkingCriteriaGet,
   teacherWorkingCriterionPut,
+  teacherWorkingCriterionForSubmissionPut,
   studentWorkingCriteriaGet,
 ] as const;
