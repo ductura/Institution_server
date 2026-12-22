@@ -2,7 +2,7 @@
 
 ## Što radi
 
-`GET /api/v1/teacher/works/{documentId}/submitted-versions/{revision}` (`teacher.work.submitted-version.get`): nastavnik kolegija čita predanu reviziju rada studenta. Ruta `work.version.get` ostaje nepromijenjena.
+`GET /api/v1/teacher/works/{documentId}/submitted-versions/{revision}` (`teacher.work.submitted-version.get`): nastavnik kolegija čita predanu reviziju rada studenta: tekst, slajdove ili tablicu. Vrsta je u `documentKind` i `workKind` kao u `work.version.get`; bez tih polja rad je tekst. Nastavnik kolegija koji nije mentor na `work.version.get` dobiva 404, pa predanu verziju čita ovdje.
 
 Revizija koja nije živa predaja je 404 `not_found` s poljem `reason: "revision_not_submitted"`, ali samo za pozivatelja koji smije čitati rad. Bez prava, za nepostojeći rad i za neispravan ID odgovor je 404 bez polja `reason`, pa ne otkriva postoji li rad (C-23). Novi kod ili status lomio bi v1 (`pnpm contracts:breaking`), kao kod `mentorship.requests.post`.
 
