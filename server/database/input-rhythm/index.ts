@@ -10,7 +10,8 @@
 // PIL-P1-RITAM-PREDMET-SRV (20261214120000): the switch also exists per course;
 // the assignment's, if set, holds before the course's, else the course's, else
 // on. Every state names the level it comes from (source).
-import type { WithActor } from "../index.ts";
+import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 /** The most values the server keeps of one burst; longer bursts are thinned. */
 export const RHYTHM_MAX_GAPS_PER_BURST = 130;
@@ -134,17 +135,18 @@ function toSwitch(row: Record<string, unknown>): RhythmSwitch {
 }
 
 export function createInputRhythm(withActor: WithActor): InputRhythm {
+  async function switchOf(tx: ActorTransaction, text: string, values: readonly unknown[]) {
+    const rows = (await tx.query<Record<string, unknown>>(text, [...values])).rows;
+    if (rows.length !== 1) throw new Malformed();
+    return { status: "ok" as const, ...toSwitch(rows[0]!) };
+  }
   async function oneSwitch(
     token: string,
     text: string,
     values: readonly unknown[],
   ): Promise<SwitchOutcome> {
     try {
-      return await withActor(token, async (tx) => {
-        const rows = (await tx.query<Record<string, unknown>>(text, [...values])).rows;
-        if (rows.length !== 1) throw new Malformed();
-        return { status: "ok" as const, ...toSwitch(rows[0]!) };
-      });
+      return await withActor(token, (tx) => switchOf(tx, text, values));
     } catch (thrown) {
       return failureOf(thrown);
     }
@@ -152,16 +154,16 @@ export function createInputRhythm(withActor: WithActor): InputRhythm {
   return {
     async record(token, documentId, gapsMs, requestKey) {
       try {
-        return await withActor(token, async (tx) => {
+        return await withWork(withActor, token, documentId, async (tx, { id }) => {
           const rows = (
             requestKey === undefined
               ? await tx.query<Record<string, unknown>>(
                   "SELECT app.input_rhythm_record($1, $2::integer[]) AS recorded",
-                  [documentId, [...gapsMs]],
+                  [id, [...gapsMs]],
                 )
               : await tx.query<Record<string, unknown>>(
                   "SELECT recorded FROM app.input_rhythm_record_with_key($1, $2::uuid, $3::integer[])",
-                  [documentId, requestKey, [...gapsMs]],
+                  [id, requestKey, [...gapsMs]],
                 )
           ).rows;
           const recorded = rows[0]?.recorded;
@@ -196,15 +198,22 @@ export function createInputRhythm(withActor: WithActor): InputRhythm {
       oneSwitch(token, `SELECT ${SWITCH_COLUMNS} FROM app.input_rhythm_course_switch_read($1)`, [
         courseId,
       ]),
-    state: (token, documentId) =>
-      oneSwitch(token, `SELECT ${SWITCH_COLUMNS} FROM app.input_rhythm_state($1)`, [documentId]),
+    async state(token, documentId) {
+      try {
+        return await withWork(withActor, token, documentId, (tx, { id }) =>
+          switchOf(tx, `SELECT ${SWITCH_COLUMNS} FROM app.input_rhythm_state($1)`, [id]),
+        );
+      } catch (thrown) {
+        return failureOf(thrown);
+      }
+    },
     async remove(token, documentId) {
       try {
-        return await withActor(token, async (tx) => {
+        return await withWork(withActor, token, documentId, async (tx, { id }) => {
           const rows = (
             await tx.query<Record<string, unknown>>(
               "SELECT app.input_rhythm_delete($1) AS deleted",
-              [documentId],
+              [id],
             )
           ).rows;
           const deleted = rows[0]?.deleted;
@@ -217,11 +226,11 @@ export function createInputRhythm(withActor: WithActor): InputRhythm {
     },
     async read(token, documentId) {
       try {
-        return await withActor(token, async (tx) => {
+        return await withWork(withActor, token, documentId, async (tx, work) => {
           const rows = (
             await tx.query<Record<string, unknown>>(
               "SELECT id::text AS id, gaps_ms, recorded_at FROM app.input_rhythm_read($1)",
-              [documentId],
+              [work.id],
             )
           ).rows;
           return { status: "ok" as const, bursts: rows.map(toBurst) };

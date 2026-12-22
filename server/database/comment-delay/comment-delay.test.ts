@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { WithActor } from "../index.ts";
 
 import { createCommentDelay } from "./comment-delay.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const ID = "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e01";
 const AT = new Date("2026-11-21T09:00:00.000Z");
@@ -22,7 +23,7 @@ function scripted(rows: Record<string, unknown>[], error?: unknown) {
         return { rows, rowCount: rows.length };
       },
     } as never)) as WithActor;
-  return { port: createCommentDelay(withActor), calls };
+  return { port: createCommentDelay(withRefs(withActor)), calls };
 }
 /** A transaction that answers each query with the next list of rows. */
 function sequenced(...answers: Record<string, unknown>[][]) {
@@ -35,7 +36,7 @@ function sequenced(...answers: Record<string, unknown>[][]) {
         return { rows, rowCount: rows.length };
       },
     } as never)) as WithActor;
-  return { port: createCommentDelay(withActor), calls };
+  return { port: createCommentDelay(withRefs(withActor)), calls };
 }
 const ASSIGNMENT = "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e0a";
 const STUDENT = "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e0b";
@@ -298,7 +299,7 @@ describe("createCommentDelay", () => {
             return { rows, rowCount: rows.length };
           },
         } as never)) as WithActor;
-      return { port: createCommentDelay(withActor), calls, values };
+      return { port: createCommentDelay(withRefs(withActor)), calls, values };
     }
     const drafts = [DRAFT, { ...DRAFT, commentId: ID2, position: 2 }];
 

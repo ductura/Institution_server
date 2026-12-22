@@ -4,6 +4,7 @@ import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createTeacherReadingProgressRoutesFor } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 // SRV-PREDANO-3: the HTTP adapter of the mentor's reading progress over a fake
 // transaction. The relation itself is the RPC's (db/main/tests/356-*.sql).
@@ -41,7 +42,7 @@ async function fixture(query: Query) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createTeacherReadingProgressRoutesFor({ withActor }),
+    routes: createTeacherReadingProgressRoutesFor({ withActor: withRefs(withActor) }),
   });
   const url = `http://127.0.0.1:${running.port}/api/v1/teacher/works/${DOCUMENT}/reading-progress`;
   return { url, spy };

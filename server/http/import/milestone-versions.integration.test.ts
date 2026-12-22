@@ -11,6 +11,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 import { createMilestoneVersionRoutesFor } from "./index.ts";
 
@@ -78,7 +79,7 @@ beforeEach(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: createMilestoneVersionRoutesFor({ withActor }),
+    routes: createMilestoneVersionRoutesFor({ withActor: withRefs(withRefs(withActor)) }),
   });
 });
 afterEach(() => server.close());

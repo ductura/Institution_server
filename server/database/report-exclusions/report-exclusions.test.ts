@@ -5,6 +5,7 @@
 // are invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createReportExclusions } from "./index.ts";
@@ -51,7 +52,7 @@ function port(answer: (sql: string) => unknown) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createReportExclusions(withActor), seen };
+  return { port: createReportExclusions(withRefs(withActor)), seen };
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 

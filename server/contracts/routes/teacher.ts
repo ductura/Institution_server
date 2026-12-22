@@ -12,11 +12,15 @@ import {
   teacherDeclarationV3Get,
   teacherDeclarationV4Get,
 } from "./teacher-declaration.ts";
-import { teacherAssignmentFollowUpGet } from "./teacher-follow-up.ts";
+import {
+  teacherAssignmentFollowUpGet,
+  teacherAssignmentFollowUpV2Get,
+} from "./teacher-follow-up.ts";
 import {
   teacherAssignmentStatusExportGet,
   teacherCourseStatusExportGet,
   teacherSubmissionDetailGet,
+  teacherSubmissionDetailSecondGet,
 } from "./teacher-submissions.ts";
 
 // Literal port of Ductus 078c780: src/server/institution/teacher-courses.ts
@@ -156,6 +160,45 @@ export const teacherSubmissionsGet = defineRoute({
     },
   ],
   errors: [...READ_ERRORS, error(503, "unavailable")],
+});
+
+/** While the assignment hides the names: labels, and neither the minute nor the deadline. */
+const SubmittedWithheld = closed({
+  studentId: Uuid,
+  documentId: Type.Union([WorkId, Type.Null()]),
+  submitted: Type.Literal(true),
+  revision: Count(0),
+  requestedMinute: Type.Null(),
+  afterDeadline: Type.Null(),
+});
+const ShownSubmissions = Type.Array(Type.Union([NotSubmitted, Submitted, SubmittedWithheld]));
+
+/** The submission of the row's revision: an id, or its label while the names are hidden. */
+const ShownSubmissionId = { submissionId: Type.Union([Uuid, Type.Null()]) };
+const ShownSubmissionsWithId = Type.Array(
+  Type.Union([
+    closed({ ...NotSubmitted.properties, submissionId: Type.Null() }),
+    closed({ ...Submitted.properties, ...ShownSubmissionId }),
+    closed({ ...SubmittedWithheld.properties, ...ShownSubmissionId }),
+  ]),
+);
+
+// ARH-S8c: teacher.submissions.get for an assignment graded anonymously too. A route of its own:
+// a new member of a closed response union would be a major release.
+export const teacherSubmissionsV3Get = defineRoute({
+  ...teacherSubmissionsGet,
+  id: "teacher.submissions-third.get",
+  path: "/api/v1/teacher/assignments/{assignmentId}/submissions-v3",
+  inventory: "app/api/teacher/assignments/[assignmentId]/submissions-v3/route.ts",
+  summary:
+    "teacher.submissions.get that also answers while the assignment hides the names. studentId and documentId are then labels of that assignment, not permanent ids: they change at each enabling and the routes that take an id of a work or student take the label. The rows are ordered by studentId as sent, and a submitted row has requestedMinute and afterDeadline null. submissionId is the submission of the row's revision, which the routes that take an expected submission accept as sent; it is a label too while the names are hidden, and null when nothing is submitted, also after a withdrawal or a return for revision. For every other assignment the other fields are those of teacher.submissions.get. For an assignment that hides the names teacher.submissions.get is to answer 503 unavailable.",
+  responses: [
+    {
+      status: 200,
+      description: "the submissions, possibly none",
+      body: closed({ submissions: ShownSubmissionsWithId }),
+    },
+  ],
 });
 
 const StudentName = Type.Union([
@@ -343,6 +386,30 @@ export const teacherAssignmentSubmissionsPost = defineRoute({
   errors: teacherFastPathPost.errors,
 });
 
+// ARH-S8c: the rows of teacher.submissions-third.get without submissionId, for many assignments.
+export const teacherAssignmentSubmissionsV2Post = defineRoute({
+  ...teacherAssignmentSubmissionsPost,
+  id: "teacher.assignment-submissions-second.post",
+  path: "/api/v1/teacher/assignment-submissions-v2",
+  inventory: "app/api/teacher/assignment-submissions-v2/route.ts",
+  summary:
+    "teacher.assignment-submissions.post whose rows are those of teacher.submissions-third.get without submissionId, so it also answers for assignments that hide the names. The body, the limits and the errors are the same. When one of the assignments asked for hides the names teacher.assignment-submissions.post is to answer 503 unavailable.",
+  responses: [
+    {
+      status: 200,
+      description: "an entry per assignment, possibly with no rows",
+      body: closed({
+        assignments: Type.Array(
+          closed({
+            assignmentId: Uuid,
+            submissions: ShownSubmissions,
+          }),
+        ),
+      }),
+    },
+  ],
+});
+
 // DAN-903-2: Ductus 4eaa776 src/components/teacher/teacher-access.ts
 // (teacherPageRead, B-7), which Ductus reads in its teacher pages, not in a route.
 export const teacherAccessGet = defineRoute({
@@ -467,6 +534,39 @@ export const teacherAssignmentOverviewGet = defineRoute({
     },
   ],
   errors: LIST_ERRORS,
+});
+
+// ARH-S8c: the same list, also while the assignment hides the names. A route of its own: a new
+// member of a closed response union would be a major release.
+const WithheldOverviewStudent = closed({
+  studentId: Uuid,
+  givenName: Type.Null(),
+  familyName: Type.Null(),
+  groupName: Type.Null(),
+  submitted: Type.Literal(true),
+  requestedMinute: Type.Null(),
+  afterDeadline: Type.Null(),
+  evidenceRecord: Type.Union([EvidenceRecord, Type.Null()]),
+});
+export const teacherAssignmentOverviewV2Get = defineRoute({
+  ...teacherAssignmentOverviewGet,
+  id: "teacher.assignment-overview-second.get",
+  path: "/api/v1/teacher/assignments/{assignmentId}/overview-v2",
+  inventory: "app/api/teacher/assignments/[assignmentId]/overview-v2/route.ts",
+  summary:
+    "teacher.assignment-overview.get that also answers while the assignment hides the names. studentId is then a label of that assignment, not a permanent id: it changes at each enabling and the routes that take an id of a student take the label. The rows are ordered by studentId as sent, the names and groupName are null, and a submitted row has requestedMinute and afterDeadline null. For every other assignment the answer is the one of teacher.assignment-overview.get. For an assignment that hides the names teacher.assignment-overview.get is to answer 503 unavailable.",
+  responses: [
+    {
+      status: 200,
+      description: "students, possibly none",
+      body: closed({
+        students: Type.Array(
+          Type.Union([...AssignmentOverviewStudent.anyOf, WithheldOverviewStudent]),
+        ),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
 });
 
 const { revision, requestedAt, assignmentVersion } =
@@ -642,7 +742,9 @@ export const teacherMentorshipRequestDecisionPost = defineRoute({
 export const teacherRoutes = [
   teacherCoursesGet,
   teacherSubmissionsGet,
+  teacherSubmissionsV3Get,
   teacherSubmissionDetailGet,
+  teacherSubmissionDetailSecondGet,
   teacherDeclarationGet,
   teacherDeclarationV2Get,
   teacherDeclarationV3Get,
@@ -652,10 +754,13 @@ export const teacherRoutes = [
   teacherMentorshipGet,
   teacherFastPathPost,
   teacherAssignmentSubmissionsPost,
+  teacherAssignmentSubmissionsV2Post,
   teacherAccessGet,
   teacherCourseStudentsGet,
   teacherAssignmentOverviewGet,
+  teacherAssignmentOverviewV2Get,
   teacherAssignmentFollowUpGet,
+  teacherAssignmentFollowUpV2Get,
   teacherSubmissionReceiptGet,
   teacherSubmissionReceiptV2Get,
   teacherSubmissionConfirmationCodeGet,

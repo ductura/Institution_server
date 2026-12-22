@@ -4,6 +4,7 @@ import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createTeacherConsultationMinutesRoutesFor } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 // SRV-PREDANO-8: the HTTP adapter of the teacher's confirmation of a consultation
 // record and of the confirmed minutes, over a fake transaction (so the port and the
@@ -43,7 +44,7 @@ async function fixture(query: Query) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createTeacherConsultationMinutesRoutesFor({ withActor }),
+    routes: createTeacherConsultationMinutesRoutesFor({ withActor: withRefs(withActor) }),
   });
   const root = `http://127.0.0.1:${running.port}/api/v1/teacher/works`;
   return {

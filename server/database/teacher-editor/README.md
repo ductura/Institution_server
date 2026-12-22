@@ -2,6 +2,8 @@
 
 Poslužiteljska pohrana onoga što je paket nastavničkog editora držao u pregledniku (SRV-ED-1, Ductus#2071; LAB-EDITOR §3).
 
+Rad se u istoj transakciji nalazi po oznaci iz zahtjeva (`withWork`, [work-ref](../work-ref/README.md)); dok su imena skrivena, stvarni id daje isti odgovor kao nepoznat.
+
 ## Što radi
 
 `createTeacherEditorStore(withActor)` daje, svaki u jednoj transakciji:

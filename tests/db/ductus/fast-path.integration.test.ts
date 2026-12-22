@@ -28,6 +28,7 @@ import { processSummarySource } from "./process-summary-source.ts";
 import { handleFastPathRequest, type FastPathRead } from "../../../server/teacher/fast-path.ts";
 
 import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
+import { inOneTransaction, useLabels } from "../work-ref-fixture.ts";
 
 // B-11c (#757, DAN-308): the teacher's fast path over the real
 // app.fast_path_works under withActor and the payloads stored in the local S3
@@ -366,6 +367,15 @@ async function removeFixture() {
     await admin.query("DELETE FROM evidence.fast_path_window WHERE institution_id = $1", [
       institutionId,
     ]);
+    for (const table of [
+      "anonymous_work_label",
+      "anonymous_grading_key",
+      "anonymous_grading_event",
+    ]) {
+      await admin.query(`DELETE FROM collaboration.${table} WHERE institution_id = $1`, [
+        institutionId,
+      ]);
+    }
     await admin.query("DELETE FROM evidence.receipt WHERE evidence_package_id = $1", [packageId]);
     await admin.query("DELETE FROM evidence.segment WHERE evidence_package_id = $1", [packageId]);
     await admin.query("DELETE FROM evidence.package WHERE id = $1", [packageId]);
@@ -548,5 +558,46 @@ describe("teacher fast path over the API and app.fast_path_works (B-11c, #757)",
     const response = await fastPath(closedToken);
     expect(response.status).toBe(401);
     expect(await response.json()).toStrictEqual({ error: "unauthorized" });
+  });
+
+  it("shows Vesna labels in place of the ids while names are hidden, with the same record (ARH-S8c-3c)", async () => {
+    await inOneTransaction(admin, async (client) => {
+      await client.query("SELECT pg_catalog.set_config('app.session_token', $1, true)", [
+        tokens.vesna,
+      ]);
+      await client.query("SELECT collaboration.set_anonymous_grading($1::uuid, true)", [
+        assignmentId,
+      ]);
+    });
+    const summary = await processSummary(tokens.ana);
+    if (summary.status !== "ok") throw new Error("Expected the process summary");
+    await useLabels(admin, true);
+    try {
+      const response = await fastPath(tokens.vesna);
+      expect(response.status).toBe(200);
+      const text = await response.text();
+      for (const id of [people.ana, people.dora, documentId, "Testić"]) {
+        expect(text).not.toContain(id);
+      }
+      const read = JSON.parse(text) as FastPathRead;
+      if (read.kind !== "ok") throw new Error("Expected the list");
+      // The order is the one of the shown ids, so the place in the list says nothing either.
+      const ids = read.students.map((student) => student.id);
+      expect(ids).toStrictEqual([...ids].sort());
+      expect(new Set(ids).size).toBe(2);
+      expect(read.students.map((s) => [s.givenName, s.surname])).toStrictEqual([
+        [null, null],
+        [null, null],
+      ]);
+      const work = read.students.find((student) => student.documentId !== null);
+      expect(canonicalizeJcs(work!.record!.summary)).toBe(summary.body);
+      const label = await admin.query<{ document_id: string }>(
+        "SELECT document_id FROM collaboration.anonymous_work_label WHERE label = $1::uuid",
+        [work!.documentId],
+      );
+      expect(label.rows).toStrictEqual([{ document_id: documentId }]);
+    } finally {
+      await useLabels(admin, false);
+    }
   });
 });

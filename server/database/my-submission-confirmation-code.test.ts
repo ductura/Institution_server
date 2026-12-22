@@ -4,6 +4,7 @@
 // Every token and id below is invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../test-support/work-ref/index.ts";
 import { createMySubmissionConfirmationCodeReader } from "./my-submission-confirmation-code.ts";
 import {
   MY_SUBMISSION_STATE_DATABASE_ERROR,
@@ -18,7 +19,7 @@ const A = "00000000-0000-4000-8000-0000000000a1";
 const S = "00000000-0000-4000-8000-0000000000b1";
 const CODE = "DK7M-4Q9P-X2HT-R8VN";
 
-function reader(answer: unknown) {
+function reader(answer: unknown, refs?: Parameters<typeof withRefs>[1], withheld = false) {
   let calls = 0;
   const withActor = (async (_token, fn) => {
     calls += 1;
@@ -30,7 +31,10 @@ function reader(answer: unknown) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createMySubmissionConfirmationCodeReader(withActor), calls: () => calls };
+  return {
+    port: createMySubmissionConfirmationCodeReader(withRefs(withActor, refs, withheld)),
+    calls: () => calls,
+  };
 }
 const found = (code: unknown) => [{ outcome: "found", code }];
 
@@ -138,6 +142,18 @@ describe("createMySubmissionConfirmationCodeReader", () => {
       expect(await reader(found("IK7M-4Q9P-X2HT-R8VN")).port.teacherRead(TOKEN, A, S)).toEqual({
         ok: false,
         error: MY_SUBMISSION_STATE_ROW_MALFORMED,
+      });
+    });
+
+    it("finds the student by the reference and gives no code while the names are withheld", async () => {
+      const label = "00000000-0000-4000-8000-0000000000c1";
+      expect(
+        await reader(found(CODE), { [label]: S }, true).port.teacherRead(TOKEN, A, label),
+      ).toEqual({ ok: true, value: null });
+      const refused = Object.assign(new Error("x"), { code: "ZD403" });
+      expect(await reader(refused, {}, true).port.teacherRead(TOKEN, A, S)).toEqual({
+        ok: false,
+        error: MY_SUBMISSION_STATE_NOT_FOUND,
       });
     });
   });

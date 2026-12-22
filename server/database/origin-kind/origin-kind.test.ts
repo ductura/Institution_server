@@ -5,6 +5,7 @@
 // invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createOriginKind, ORIGIN_KINDS, type TypedBound } from "./index.ts";
@@ -27,7 +28,7 @@ function port(answer: unknown, typedBound: TypedBound = null) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createOriginKind(withActor, typedBound), seen };
+  return { port: createOriginKind(withRefs(withActor), typedBound), seen };
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 /** The paragraph of the saved bodies: the BLOCK of the ranges below. */

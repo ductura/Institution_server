@@ -1,4 +1,5 @@
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type SourceNoteFields = Partial<Record<"quote" | "page" | "note", string | null>>;
 type Operation = "GET" | "POST" | "PATCH" | "DELETE";
@@ -14,16 +15,10 @@ export function createSourceNotebook(withActor: WithActor) {
     acceptsResult: (result: unknown) => boolean,
   ) => {
     try {
-      return await withActor(token, async (tx) => {
+      return await withWork(withActor, token, documentId, async (tx, { id }) => {
         const { rows } = await tx.query<{ result: unknown }>(
           "SELECT institution.source_notes($1::text, $2::uuid, $3::text, $4::uuid, $5::jsonb) AS result",
-          [
-            documentId,
-            sourceId,
-            operation,
-            noteId,
-            fields === null ? null : JSON.stringify(fields),
-          ],
+          [id, sourceId, operation, noteId, fields === null ? null : JSON.stringify(fields)],
         );
         const result = rows[0]?.result;
         if (rows.length !== 1 || !acceptsResult(result))

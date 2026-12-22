@@ -41,6 +41,8 @@ export class WorkRefMalformed extends Error {
 }
 
 const SQL_WORK = "SELECT r.document_id AS id, r.shown_id FROM collaboration.resolve_work_ref($1) r";
+const SQL_WORKS =
+  "SELECT r.document_id AS id, r.shown_id FROM unnest($1::text[]) WITH ORDINALITY AS q (ref, n) CROSS JOIN LATERAL collaboration.resolve_work_ref(q.ref) r ORDER BY q.n";
 const SQL_STUDENT =
   "SELECT r.student_id::text AS id, r.shown_id::text AS shown_id FROM collaboration.resolve_student_ref($1::uuid, $2::uuid) r";
 const SQL_SHOWN =
@@ -48,12 +50,18 @@ const SQL_SHOWN =
 const SQL_SHOWN_STUDENTS =
   "SELECT r.student_id::text AS id, r.shown_id::text AS shown_id FROM collaboration.shown_student_refs($1::uuid, $2::uuid[]) r";
 
+const SQL_WITHHELD = "SELECT collaboration.work_refs_hide($1::uuid) AS withheld";
+
 type Pair = { readonly id: unknown; readonly shown_id: unknown };
 
 function toPair(row: Pair | undefined): { id: string; shownId: string } {
   if (typeof row?.id !== "string" || typeof row.shown_id !== "string") throw new WorkRefMalformed();
   return { id: row.id, shownId: row.shown_id };
 }
+
+const SQL_SUBMISSION = "SELECT collaboration.resolve_submission_ref($1, $2::uuid)::text AS id";
+const SQL_SHOWN_SUBMISSIONS =
+  "SELECT r.submission_id::text AS id, r.shown_id::text AS shown_id FROM collaboration.shown_submission_refs($1::uuid, $2::uuid[]) r";
 
 function toMap({ rows }: { readonly rows: readonly Pair[] }): ReadonlyMap<string, string> {
   return new Map(
@@ -88,6 +96,24 @@ export function withWork<T>(
   });
 }
 
+/** As withWork, for several works. They are resolved, and given to `fn`, in the order of `refs`. */
+export function withWorks<T>(
+  withActor: WithActor,
+  token: string | null | undefined,
+  refs: readonly string[],
+  fn: (tx: ActorTransaction, works: readonly ResolvedWork[]) => Promise<T>,
+): Promise<T> {
+  return withActor(token, async (tx) => {
+    const { rows } = await tx.query<Pair>(SQL_WORKS, [refs]);
+    if (rows.length !== refs.length) throw new WorkRefMalformed();
+    const works = rows.map((row) => {
+      const { id, shownId } = toPair(row);
+      return { id: id as ResolvedWorkId, shownId };
+    });
+    return fn(tx, works);
+  });
+}
+
 /** As withWork, for a student named within an assignment. */
 export function withStudent<T>(
   withActor: WithActor,
@@ -114,6 +140,33 @@ export async function shownWorkIds(
   return toMap(await tx.query<Pair>(SQL_SHOWN, [ids]));
 }
 
+/**
+ * The submission of `workId` (a resolved id) that the teacher was shown as `shown`. A reference
+ * that names no submission the caller may name gives an id no submission has, so the comparison
+ * that follows refuses it as a changed submission. null, no submission shown, stays null.
+ */
+export async function resolveSubmissionRef(
+  tx: ActorTransaction,
+  workId: string,
+  shown: string | null,
+): Promise<string | null> {
+  if (shown === null) return null;
+  const { rows } = await tx.query<{ readonly id: unknown }>(SQL_SUBMISSION, [workId, shown]);
+  const id = rows[0]?.id;
+  if (rows.length !== 1 || typeof id !== "string") throw new WorkRefMalformed();
+  return id;
+}
+
+/** As shownWorkIds, for submissions of one assignment. */
+export async function shownSubmissionIds(
+  tx: ActorTransaction,
+  assignmentId: string,
+  ids: readonly string[],
+): Promise<ReadonlyMap<string, string>> {
+  if (ids.length === 0) return new Map();
+  return toMap(await tx.query<Pair>(SQL_SHOWN_SUBMISSIONS, [assignmentId, ids]));
+}
+
 /** As shownWorkIds, for students of one assignment. */
 export async function shownStudentIds(
   tx: ActorTransaction,
@@ -122,4 +175,28 @@ export async function shownStudentIds(
 ): Promise<ReadonlyMap<string, string>> {
   if (ids.length === 0) return new Map();
   return toMap(await tx.query<Pair>(SQL_SHOWN_STUDENTS, [assignmentId, ids]));
+}
+
+/**
+ * Whether this caller may not be told who wrote the works of the assignment. A route whose answer
+ * would name the author, and that has no form without a name, answers with its `not_found` then.
+ * Ask after the data was read, in a statement of its own: the answer then holds for what was read.
+ * Always false for the student of the work and while the labels are not in use.
+ */
+export async function namesWithheld(tx: ActorTransaction, assignmentId: string): Promise<boolean> {
+  const { rows } = await tx.query<{ readonly withheld: unknown }>(SQL_WITHHELD, [assignmentId]);
+  const withheld = rows[0]?.withheld;
+  if (rows.length !== 1 || typeof withheld !== "boolean") throw new WorkRefMalformed();
+  return withheld;
+}
+
+/**
+ * As namesWithheld, for a work the caller was already allowed to read in this transaction. For a
+ * port that knows the work and not its assignment, and has to leave out what may name the author.
+ */
+export async function workNamesWithheld(
+  tx: ActorTransaction,
+  id: ResolvedWorkId,
+): Promise<boolean> {
+  return (await shownWorkIds(tx, [id])).get(id) !== id;
 }

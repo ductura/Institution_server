@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 
 import type { WithActor } from "../../database/index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import {
   InMemoryEvidencePayloadStore,
   type InstitutionEvidencePayloadReader,
@@ -18,6 +19,7 @@ const SUBMISSION = {
   savedMinute: SAVED_MINUTE,
   afterDeadline: false,
 };
+const LABEL = "oznaka-rada-0001";
 const CHECKPOINT = {
   outcome: "found",
   kind: "checkpoint",
@@ -46,7 +48,10 @@ function storeWithPayloads(
         return { rows, rowCount: rows.length };
       },
     });
-  return { store: createTimeMachineStore(withActor, payloads), query };
+  return {
+    store: createTimeMachineStore(withRefs(withActor, { [LABEL]: DOCUMENT }), payloads),
+    query,
+  };
 }
 
 it("denies draft snapshots to a mentor and rejects an unrelated reader before version reads", async () => {
@@ -179,7 +184,7 @@ async function chainEndingAt(finals: [string, string], keep = 2) {
   }
   return { store, hashes };
 }
-async function mentorReadsEarlierVersion(finals: [string, string], keep = 2) {
+async function mentorReadsEarlierVersion(finals: [string, string], keep = 2, ref = DOCUMENT) {
   const { store: payloads, hashes } = await chainEndingAt(finals, keep);
   const earlier = { body: "Izmišljena verzija za pregled.", hash: finals[0] };
   const { store, query } = storeWithPayloads(
@@ -199,7 +204,7 @@ async function mentorReadsEarlierVersion(finals: [string, string], keep = 2) {
     [{ content_hash: earlier.hash, body: earlier.body }],
     [{ viewer: "mentor" }],
   );
-  return { result: await store.read("synthetic-mentor", DOCUMENT, [1]), earlier, query };
+  return { result: await store.read("synthetic-mentor", ref, [1]), earlier, query };
 }
 
 it("gives the mentor's earlier version the submitted hash from the chain when the text is the same", async () => {
@@ -213,6 +218,12 @@ it("gives the mentor's earlier version the submitted hash from the chain when th
   // No read of the submitted text: only the source, the one checkpoint and the recheck.
   expect(query.mock.calls.map(([sql]) => sql).join("\n")).not.toContain("outcome = 'submitted'");
   expect(query).toHaveBeenCalledTimes(6);
+});
+
+it("gives the same earlier version for the label of the work", async () => {
+  const same = "c".repeat(64);
+  const { result, earlier } = await mentorReadsEarlierVersion([same, same], 2, LABEL);
+  expect(result).toStrictEqual({ status: "found", snapshots: [earlier], submittedHash: same });
 });
 
 it("gives the mentor's earlier version the submitted revision's own hash when the text differs", async () => {

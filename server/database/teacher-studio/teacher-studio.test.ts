@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { createTeacherStudio, isTeacherStudioState } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 function storeFor(rows: unknown[]) {
   const calls: unknown[] = [];
@@ -12,7 +13,7 @@ function storeFor(rows: unknown[]) {
         return { rows, rowCount: rows.length };
       },
     } as ActorTransaction);
-  return { store: createTeacherStudio(withActor), calls };
+  return { store: createTeacherStudio(withRefs(withActor)), calls };
 }
 
 describe("teacher Studio", () => {

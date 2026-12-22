@@ -11,6 +11,7 @@ import {
 } from "../index.ts";
 
 import { createWorkRubricRoutesFor, gradeActionOf } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 // SRV-V17-RUBRIC-LEVEL: the HTTP edge of the teacher's marks of a level per criterion of the
 // assignment's rubric on a work. The database is a stand-in that answers as the RPCs do; the
@@ -48,7 +49,7 @@ async function fixture(query: Query) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createWorkRubricRoutesFor({ withActor }, recordTeaching),
+    routes: createWorkRubricRoutesFor({ withActor: withRefs(withActor) }, recordTeaching),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1/teacher/works/${DOCUMENT}/rubric`;
   return { list: base, one: (id: string) => `${base}/${id}`, spy, recordTeaching };

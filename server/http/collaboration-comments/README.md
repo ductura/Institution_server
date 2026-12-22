@@ -54,4 +54,6 @@ U jednoj transakciji ruta zaključava prikazano stanje ako je klijent poslao zag
 
 `list` na prvom komentaru takve niti vraća `place`, a `anchor` je `null`; na ostalim komentarima i nitima `place` je `null`. Ugovor: `docs/contracts/comment-named-place-v1.md`.
 
+Rad se u istoj transakciji nalazi po oznaci iz zahtjeva (`withWork`, [work-ref](../../database/work-ref/README.md)); dok su imena skrivena, stvarni id daje isti odgovor kao nepoznat.
+
 Neobvezni `requestKey` (ARH-S9b) čini ponovljeno slanje sigurnim: isti ključ i isti sadržaj vraćaju ishod prvog poziva bez novog zapisa, a isti ključ s drugim sadržajem je 409. Vrijedi za komentar, odgovor na komentar i komentar na naslov ili čvor. Ključ se bazi predaje malim slovima. Obrazac: [server/database/README.md](../../database/README.md), „Ključ zahtjeva”.

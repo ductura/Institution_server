@@ -110117,7 +110117,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.437.0",
+        "apiVersion": "1.438.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -110133,7 +110133,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.437.0",
+        "apiVersion": "1.438.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -186572,6 +186572,198 @@
     }
   },
   {
+    "route": "teacher.assignment-follow-up-second.get",
+    "name": "assignment-follow-up",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "students": [
+          {
+            "studentId": "00000000-0000-4000-8000-0000000000e1",
+            "noticeReadAt": "2026-12-01T08:02:00.000Z",
+            "noticeAcknowledgedAt": "2026-12-01T08:03:00.000Z",
+            "noticeVersionNo": 2,
+            "revisionState": "open",
+            "revisionChangedAt": "2026-12-10T09:15:00.000Z",
+            "openRevisionCount": 2
+          },
+          {
+            "studentId": "00000000-0000-4000-8000-0000000000e2",
+            "noticeReadAt": "2026-12-01T10:41:00.000Z",
+            "noticeAcknowledgedAt": "2026-12-01T10:41:00.000Z",
+            "noticeVersionNo": 1,
+            "revisionState": "responded",
+            "revisionChangedAt": "2026-12-11T14:30:00.000Z",
+            "openRevisionCount": 0
+          },
+          {
+            "studentId": "00000000-0000-4000-8000-0000000000e3",
+            "noticeReadAt": "2026-12-02T07:00:00.000Z",
+            "noticeAcknowledgedAt": null,
+            "noticeVersionNo": null,
+            "revisionState": "closed",
+            "revisionChangedAt": "2026-12-12T16:05:00.000Z",
+            "openRevisionCount": 0
+          },
+          {
+            "studentId": "00000000-0000-4000-8000-0000000000e4",
+            "noticeReadAt": null,
+            "noticeAcknowledgedAt": null,
+            "noticeVersionNo": null,
+            "revisionState": null,
+            "revisionChangedAt": null,
+            "openRevisionCount": 0
+          },
+          {
+            "studentId": "00000000-0000-4000-8000-0000000000e5",
+            "noticeReadAt": null,
+            "noticeAcknowledgedAt": "2026-12-03T12:20:00.000Z",
+            "noticeVersionNo": 1,
+            "revisionState": "withdrawn",
+            "revisionChangedAt": "2026-12-13T08:55:00.000Z",
+            "openRevisionCount": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-follow-up-second.get",
+    "name": "assignment-follow-up-withheld",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "students": [
+          {
+            "studentId": "00000000-0000-4000-8000-0000000000f1",
+            "withheld": true,
+            "revisionState": null,
+            "openRevisionCount": 0
+          },
+          {
+            "studentId": "00000000-0000-4000-8000-0000000000f2",
+            "withheld": true,
+            "revisionState": "open",
+            "openRevisionCount": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-follow-up-second.get",
+    "name": "empty-follow-up",
+    "request": {
+      "params": {
+        "assignmentId": "nije-uuid"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "students": []
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-follow-up-second.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000000002"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-follow-up-second.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "sec-fetch-site": "cross-site"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000000003"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-follow-up-second.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000000004"
+      }
+    }
+  },
+  {
     "route": "teacher.assignment-follow-up.get",
     "name": "assignment-follow-up",
     "request": {
@@ -187777,6 +187969,201 @@
         "requestId": "00000000-0000-4000-8000-0000009f3042",
         "reason": "second_factor_required",
         "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-overview-second.get",
+    "name": "assignment-overview",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "students": [
+          {
+            "studentId": "00000000-0000-4000-8000-0000000000e1",
+            "givenName": "Demo",
+            "familyName": "Kompost",
+            "groupName": "Grupa A",
+            "submitted": true,
+            "requestedMinute": "2026-12-20T21:14:00.000Z",
+            "afterDeadline": false,
+            "evidenceRecord": "continuous"
+          },
+          {
+            "studentId": "00000000-0000-4000-8000-0000000000e2",
+            "givenName": null,
+            "familyName": null,
+            "groupName": "Grupa B",
+            "submitted": true,
+            "requestedMinute": "2026-12-20T21:14:00.000Z",
+            "afterDeadline": true,
+            "evidenceRecord": "with_gaps"
+          },
+          {
+            "studentId": "00000000-0000-4000-8000-0000000000e3",
+            "givenName": "Demo",
+            "familyName": "Vrt",
+            "groupName": "Grupa B",
+            "submitted": true,
+            "requestedMinute": "2026-12-20T21:14:00.000Z",
+            "afterDeadline": false,
+            "evidenceRecord": null
+          },
+          {
+            "studentId": "00000000-0000-4000-8000-0000000000e4",
+            "givenName": null,
+            "familyName": null,
+            "groupName": null,
+            "submitted": false,
+            "requestedMinute": null,
+            "afterDeadline": null,
+            "evidenceRecord": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-overview-second.get",
+    "name": "assignment-overview-withheld",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "students": [
+          {
+            "studentId": "00000000-0000-4000-8000-0000000000f1",
+            "givenName": null,
+            "familyName": null,
+            "groupName": null,
+            "submitted": false,
+            "requestedMinute": null,
+            "afterDeadline": null,
+            "evidenceRecord": null
+          },
+          {
+            "studentId": "00000000-0000-4000-8000-0000000000f2",
+            "givenName": null,
+            "familyName": null,
+            "groupName": null,
+            "submitted": true,
+            "requestedMinute": null,
+            "afterDeadline": null,
+            "evidenceRecord": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-overview-second.get",
+    "name": "empty-overview",
+    "request": {
+      "params": {
+        "assignmentId": "nije-uuid"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "students": []
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-overview-second.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000000002"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-overview-second.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "sec-fetch-site": "cross-site"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000000003"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-overview-second.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "params": {
+        "assignmentId": "00000000-0000-4000-8000-0000000000a1"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000000004"
       }
     }
   },
@@ -190793,6 +191180,568 @@
         "messageKey": "errors.forbidden",
         "status": 403,
         "requestId": "00000000-0000-4000-8000-00000c091010",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "submissions",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "assignmentIds": [
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+          "3A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C02",
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "assignments": [
+          {
+            "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+            "submissions": [
+              {
+                "studentId": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d01",
+                "documentId": "izmisljeni-rad-0001",
+                "submitted": true,
+                "revision": 42,
+                "requestedMinute": "2026-12-15T21:30:00.000Z",
+                "afterDeadline": false
+              },
+              {
+                "studentId": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d02",
+                "documentId": "izmisljeni-rad-0002",
+                "submitted": false,
+                "revision": null,
+                "requestedMinute": null,
+                "afterDeadline": null
+              },
+              {
+                "studentId": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d03",
+                "documentId": null,
+                "submitted": false,
+                "revision": null,
+                "requestedMinute": null,
+                "afterDeadline": null
+              }
+            ]
+          },
+          {
+            "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c02",
+            "submissions": [
+              {
+                "studentId": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d02",
+                "documentId": "izmisljeni-rad-0002",
+                "submitted": false,
+                "revision": null,
+                "requestedMinute": null,
+                "afterDeadline": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "names-hidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "assignmentIds": [
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+          "3A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C02",
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "assignments": [
+          {
+            "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+            "submissions": [
+              {
+                "studentId": "7c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e01",
+                "documentId": "8d2e3f4a-5b6c-4d7e-9f80-1a2b3c4d5e01",
+                "submitted": true,
+                "revision": 7,
+                "requestedMinute": null,
+                "afterDeadline": null
+              },
+              {
+                "studentId": "7c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e02",
+                "documentId": "8d2e3f4a-5b6c-4d7e-9f80-1a2b3c4d5e02",
+                "submitted": false,
+                "revision": null,
+                "requestedMinute": null,
+                "afterDeadline": null
+              },
+              {
+                "studentId": "7c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e03",
+                "documentId": null,
+                "submitted": false,
+                "revision": null,
+                "requestedMinute": null,
+                "afterDeadline": null
+              }
+            ]
+          },
+          {
+            "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c02",
+            "submissions": [
+              {
+                "studentId": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d02",
+                "documentId": "izmisljeni-rad-0002",
+                "submitted": false,
+                "revision": null,
+                "requestedMinute": null,
+                "afterDeadline": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "none-or-not-the-teacher",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "assignmentIds": [
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c99"
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "assignments": [
+          {
+            "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c99",
+            "submissions": []
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "assignmentIds": [
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+          "3A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C02",
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000000010"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "assignmentIds": [
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+          "3A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C02",
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000000011"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "assignmentIds": [
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+          "3A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C02",
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000000012"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "unauthorized",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "assignmentIds": [
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+          "3A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C02",
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+        ]
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000000013"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"assignmentIds\":[\"3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01\",\"3A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C02\",\"3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01\"]}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-000000000014"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "32769"
+      },
+      "rawBody": "{\"assignmentIds\":[\"3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01\",\"3A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C02\",\"3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01\"]}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000000000015"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "136"
+      },
+      "rawBody": "{\"assignmentIds\":[\"3a1b2c3d-4e"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000000000016"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "assignmentIds": [
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+          "3A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C02",
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+        ]
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000000017"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "186"
+      },
+      "body": {
+        "assignmentIds": [
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+          "3A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C02",
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+        ]
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000000018"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "136"
+      },
+      "rawBody": "{\"ass"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000000019"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"assignmentIds\":[\"3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01\",\"3A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C02\",\"3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01\"]"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000000020"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "invalid-input",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "assignmentIds": [
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+          "nije-uuid"
+        ],
+        "role": "teacher"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000000030"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "assignmentIds": [
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+          "3A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C02",
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+        ]
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000000031"
+      }
+    }
+  },
+  {
+    "route": "teacher.assignment-submissions-second.post",
+    "name": "second-factor-required",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "assignmentIds": [
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+          "3A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C02",
+          "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000009f3087",
         "reason": "second_factor_required",
         "reasonKey": "adminSettings.secondFactorRequired"
       }
@@ -222688,6 +223637,308 @@
     }
   },
   {
+    "route": "teacher.pending-summary-second.get",
+    "name": "all-four-lists",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "works": {
+          "total": 2,
+          "late": 1,
+          "items": [
+            {
+              "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+              "title": "Esej o mlinovima",
+              "courseName": "Kolegij A",
+              "documentId": "doc-primjer-1",
+              "student": {
+                "givenName": "Ana",
+                "familyName": "Primjer"
+              },
+              "submittedAt": "2027-03-01T10:00:00.000Z",
+              "afterDeadline": true,
+              "gradeDraft": false
+            },
+            {
+              "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+              "title": "Esej o mlinovima",
+              "courseName": "Kolegij A",
+              "documentId": "doc-primjer-2",
+              "student": null,
+              "submittedAt": "2027-03-02T10:00:00.000Z",
+              "afterDeadline": false,
+              "gradeDraft": true
+            }
+          ]
+        },
+        "deadlineRequests": {
+          "total": 1,
+          "items": [
+            {
+              "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+              "title": "Esej o mlinovima",
+              "courseName": "Kolegij A",
+              "requestId": "00000000-0000-4000-8000-0000000028b1",
+              "kind": "extension",
+              "student": {
+                "givenName": "Ana",
+                "familyName": "Primjer"
+              },
+              "proposedAt": "2027-03-20T22:59:00.000Z",
+              "requestedAt": "2027-03-03T08:00:00.000Z"
+            }
+          ]
+        },
+        "mentorshipRequests": {
+          "total": 1,
+          "items": [
+            {
+              "requestId": "00000000-0000-4000-8000-0000000028c1",
+              "student": {
+                "givenName": "Ana",
+                "familyName": "Primjer"
+              },
+              "workType": "master_thesis",
+              "requestedAt": "2027-03-04T08:00:00.000Z"
+            }
+          ]
+        },
+        "questions": {
+          "total": 1,
+          "items": [
+            {
+              "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+              "title": "Esej o mlinovima",
+              "courseName": null,
+              "documentId": "doc-primjer-3",
+              "student": {
+                "givenName": "Ana",
+                "familyName": "Primjer"
+              },
+              "waitingSince": "2027-03-05T08:00:00.000Z"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "route": "teacher.pending-summary-second.get",
+    "name": "names-withheld",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "works": {
+          "total": 2,
+          "late": 1,
+          "items": [
+            {
+              "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+              "title": "Esej o mlinovima",
+              "courseName": "Kolegij A",
+              "documentId": "doc-primjer-1",
+              "student": {
+                "givenName": "Ana",
+                "familyName": "Primjer"
+              },
+              "submittedAt": "2027-03-01T10:00:00.000Z",
+              "afterDeadline": true,
+              "gradeDraft": false
+            },
+            {
+              "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+              "title": "Esej o mlinovima",
+              "courseName": "Kolegij A",
+              "documentId": "00000000-0000-4000-8000-0000000028d1",
+              "student": null,
+              "submittedAt": null,
+              "afterDeadline": null,
+              "gradeDraft": true
+            }
+          ]
+        },
+        "deadlineRequests": {
+          "total": 1,
+          "items": [
+            {
+              "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+              "title": "Esej o mlinovima",
+              "courseName": "Kolegij A",
+              "requestId": "00000000-0000-4000-8000-0000000028b1",
+              "kind": "extension",
+              "student": {
+                "givenName": "Ana",
+                "familyName": "Primjer"
+              },
+              "proposedAt": "2027-03-20T22:59:00.000Z",
+              "requestedAt": "2027-03-03T08:00:00.000Z"
+            }
+          ]
+        },
+        "mentorshipRequests": {
+          "total": 1,
+          "items": [
+            {
+              "requestId": "00000000-0000-4000-8000-0000000028c1",
+              "student": {
+                "givenName": "Ana",
+                "familyName": "Primjer"
+              },
+              "workType": "master_thesis",
+              "requestedAt": "2027-03-04T08:00:00.000Z"
+            }
+          ]
+        },
+        "questions": {
+          "total": 1,
+          "items": [
+            {
+              "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+              "title": "Esej o mlinovima",
+              "courseName": null,
+              "documentId": "00000000-0000-4000-8000-0000000028d1",
+              "student": null,
+              "waitingSince": null
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "route": "teacher.pending-summary-second.get",
+    "name": "nothing-waits",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "works": {
+          "total": 0,
+          "late": 0,
+          "items": []
+        },
+        "deadlineRequests": {
+          "total": 0,
+          "items": []
+        },
+        "mentorshipRequests": {
+          "total": 0,
+          "items": []
+        },
+        "questions": {
+          "total": 0,
+          "items": []
+        }
+      }
+    }
+  },
+  {
+    "route": "teacher.pending-summary-second.get",
+    "name": "unauthorized",
+    "request": {},
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-0000000019f1"
+      }
+    }
+  },
+  {
+    "route": "teacher.pending-summary-second.get",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "sec-fetch-site": "cross-site"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000000019f2"
+      }
+    }
+  },
+  {
+    "route": "teacher.pending-summary-second.get",
+    "name": "a-query",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "query": {
+        "limit": "1"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-0000000019f3"
+      }
+    }
+  },
+  {
+    "route": "teacher.pending-summary-second.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-0000000019f4"
+      }
+    }
+  },
+  {
     "route": "teacher.pending-summary.get",
     "name": "all-four-lists",
     "request": {
@@ -234437,6 +235688,151 @@
     }
   },
   {
+    "route": "teacher.submission-detail-second.get",
+    "name": "submitted-version",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "params": {
+        "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+        "studentId": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d01"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "studentId": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d01",
+        "revision": 42,
+        "late": false,
+        "document": "{\"nodes\":[],\"schemaVersion\":2}"
+      }
+    }
+  },
+  {
+    "route": "teacher.submission-detail-second.get",
+    "name": "names-hidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "params": {
+        "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+        "studentId": "7c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e01"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "studentId": "7c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e01",
+        "revision": 42,
+        "late": null,
+        "document": "{\"nodes\":[],\"schemaVersion\":2}"
+      }
+    }
+  },
+  {
+    "route": "teacher.submission-detail-second.get",
+    "name": "not-found",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "params": {
+        "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+        "studentId": "00000000-0000-4000-8000-0000000000c2"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000000002"
+      }
+    }
+  },
+  {
+    "route": "teacher.submission-detail-second.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+        "studentId": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d01"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000000003"
+      }
+    }
+  },
+  {
+    "route": "teacher.submission-detail-second.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "sec-fetch-site": "cross-site"
+      },
+      "params": {
+        "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+        "studentId": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d01"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000000004"
+      }
+    }
+  },
+  {
+    "route": "teacher.submission-detail-second.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "params": {
+        "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01",
+        "studentId": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d01"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000000005"
+      }
+    }
+  },
+  {
     "route": "teacher.submission-detail.get",
     "name": "submitted-version",
     "request": {
@@ -236728,6 +238124,186 @@
         "messageKey": "errors.unavailable",
         "status": 503,
         "requestId": "00000000-0000-4000-8000-000000001914"
+      }
+    }
+  },
+  {
+    "route": "teacher.submissions-third.get",
+    "name": "submissions",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "params": {
+        "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "submissions": [
+          {
+            "studentId": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d01",
+            "documentId": "izmisljeni-rad-0001",
+            "submitted": true,
+            "submissionId": "6f5e4d3c-2b1a-4f9e-8d8c-7b6a5f4e3d01",
+            "revision": 42,
+            "requestedMinute": "2026-12-15T21:30:00.000Z",
+            "afterDeadline": false
+          },
+          {
+            "studentId": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d02",
+            "documentId": "izmisljeni-rad-0002",
+            "submitted": false,
+            "submissionId": null,
+            "revision": null,
+            "requestedMinute": null,
+            "afterDeadline": null
+          },
+          {
+            "studentId": "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d03",
+            "documentId": null,
+            "submitted": false,
+            "submissionId": null,
+            "revision": null,
+            "requestedMinute": null,
+            "afterDeadline": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.submissions-third.get",
+    "name": "names-hidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "params": {
+        "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "submissions": [
+          {
+            "studentId": "7c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e01",
+            "documentId": "8d2e3f4a-5b6c-4d7e-9f80-1a2b3c4d5e01",
+            "submitted": true,
+            "submissionId": "9e3f4a5b-6c7d-4e8f-8a91-2b3c4d5e6f01",
+            "revision": 7,
+            "requestedMinute": null,
+            "afterDeadline": null
+          },
+          {
+            "studentId": "7c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e02",
+            "documentId": "8d2e3f4a-5b6c-4d7e-9f80-1a2b3c4d5e02",
+            "submitted": false,
+            "submissionId": null,
+            "revision": null,
+            "requestedMinute": null,
+            "afterDeadline": null
+          },
+          {
+            "studentId": "7c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e03",
+            "documentId": null,
+            "submitted": false,
+            "submissionId": null,
+            "revision": null,
+            "requestedMinute": null,
+            "afterDeadline": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "teacher.submissions-third.get",
+    "name": "none-or-not-the-teacher",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "params": {
+        "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "submissions": []
+      }
+    }
+  },
+  {
+    "route": "teacher.submissions-third.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000000002"
+      }
+    }
+  },
+  {
+    "route": "teacher.submissions-third.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "sec-fetch-site": "cross-site"
+      },
+      "params": {
+        "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000000003"
+      }
+    }
+  },
+  {
+    "route": "teacher.submissions-third.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "params": {
+        "assignmentId": "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000000004"
       }
     }
   },

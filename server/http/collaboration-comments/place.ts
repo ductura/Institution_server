@@ -13,7 +13,7 @@
 import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES } from "../../contracts/index.ts";
-import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import { withWork, type ActorTransaction, type WithActor } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
@@ -76,7 +76,9 @@ export function createCommentPlaceRouteFor(main: { withActor: WithActor }): Rout
       if (!Value.Check(BODY, json.value)) return sendProblem(response, 422, "invalid_input");
       const input = json.value as PlaceInput;
       try {
-        await main.withActor(token, (tx) => addPlace(tx, input));
+        await withWork(main.withActor, token, input.documentId, (tx, { id }) =>
+          addPlace(tx, { ...input, documentId: id }),
+        );
         response.writeHead(204, { "cache-control": "no-store" });
         return void response.end();
       } catch (error) {

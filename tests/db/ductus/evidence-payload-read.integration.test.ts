@@ -195,6 +195,7 @@ describe("evidence payload read against the local object store (B-8i, B2)", () =
         source: {
           readSource: async () => ({
             status: "found",
+            documentId: chain.segments[0]!.segment.documentId,
             institutionId: FAK_A,
             evidencePackageId: chain.evidencePackageId,
             head: chain.head,

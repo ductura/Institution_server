@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { withRefs } from "../../test-support/work-ref/index.ts";
 import { InMemoryEvidencePayloadStore } from "../external/storage/in-memory-evidence-payload-store.ts";
 import { EDIT_STEP_FORMAT_V1 } from "../domain/document/edit-step.ts";
 import { sha256WebCrypto } from "../domain/forensics/crypto.ts";
@@ -25,6 +26,7 @@ const ORIGIN = "http://localhost:3000";
 const ANA = "A".repeat(43);
 const VESNA = "V".repeat(43);
 const DOCUMENT = "doc-ana-z1";
+const LABEL = "oznaka-rada-0001";
 const PACKAGE = "pkg-ana-z1";
 const FAK_A = "11111111-1111-4111-8111-111111111111";
 const FAK_B = "22222222-2222-4222-8222-222222222222";
@@ -99,7 +101,8 @@ function database(rows: Record<string, unknown>[] | Error) {
     };
     return fn(tx);
   }) as unknown as WithActor;
-  return { withActor, tokens, queries };
+  const shown = vi.fn(withRefs(withActor, { [LABEL]: DOCUMENT })) as unknown as WithActor;
+  return { withActor: shown, tokens, queries };
 }
 
 function post(body: unknown, headers: Record<string, string> = {}, method = "POST") {
@@ -161,6 +164,29 @@ describe("process summary route: one body for the owner and the teacher (B-13, D
     });
     // Who asks reaches the database only as the session token.
     expect(db.tokens).toStrictEqual([ANA, VESNA]);
+    expect(db.queries).toStrictEqual([[DOCUMENT], [DOCUMENT]]);
+  });
+
+  it("returns the same bytes for the label of the work as for its own id", async () => {
+    const { store, hashes } = await record();
+    const row = Object.fromEntries([
+      ["outcome", "found"],
+      ["institution_id", FAK_A],
+      ["evidence_package_id", PACKAGE],
+      ["segment_hashes", hashes],
+    ]);
+    const db = database([row]);
+    const bodies: string[] = [];
+    for (const documentId of [DOCUMENT, LABEL]) {
+      const answer = await handleProcessSummaryRequest(
+        post({ documentId }),
+        deps({ withActor: db.withActor, payloads: store, sessionToken: VESNA }),
+      );
+      expect(answer.status).toBe(200);
+      bodies.push(await answer.text());
+    }
+    expect(bodies[1]).toBe(bodies[0]);
+    expect(bodies[1]).not.toContain(DOCUMENT);
     expect(db.queries).toStrictEqual([[DOCUMENT], [DOCUMENT]]);
   });
 

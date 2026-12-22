@@ -7,6 +7,7 @@
 // refusal of access and an unknown work are one not_found (ZD403). The answer is a closed
 // status, never a database message; no person, e-mail, file name or rsid value reaches it.
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 /**
  * The facts as the database keeps them, by the names of the contract (MilestoneFileFactsRow in
@@ -122,6 +123,24 @@ export function createMilestoneFileFacts(withActor: WithActor): MilestoneFileFac
       return refusal(thrown);
     }
   }
+  /** The rows of a read that also a teacher asks for: the work first, then the other parameters. */
+  async function rowsOfWork(
+    token: string,
+    sql: string,
+    documentId: string,
+    rest: readonly unknown[] = [],
+  ): Promise<Record<string, unknown>[] | MilestoneFileFactsRefusal> {
+    try {
+      return await withWork(
+        withActor,
+        token,
+        documentId,
+        async (tx, { id }) => (await tx.query<Record<string, unknown>>(sql, [id, ...rest])).rows,
+      );
+    } catch (thrown) {
+      return refusal(thrown);
+    }
+  }
 
   return {
     async enabled(token, documentId) {
@@ -152,7 +171,7 @@ export function createMilestoneFileFacts(withActor: WithActor): MilestoneFileFac
     },
 
     async read(token, documentId, versionId) {
-      const rows = await rowsOf(token, SQL.read, [documentId, versionId]);
+      const rows = await rowsOfWork(token, SQL.read, documentId, [versionId]);
       if (!Array.isArray(rows)) return rows;
       if (rows.length === 0) return { status: "read", facts: null };
       try {

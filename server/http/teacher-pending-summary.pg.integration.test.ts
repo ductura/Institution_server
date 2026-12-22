@@ -88,7 +88,7 @@ it("gives the teacher the waiting question and request, the mentor the late thes
       mentorshipRequests: none,
       questions: none,
     };
-    expect(await read("vesna")).toEqual({ status: "ok", summary: empty });
+    expect(await read("vesna")).toEqual({ status: "ok", summary: empty, withheld: false });
 
     await db.query(
       `SELECT pg_temp.ask('ana', $$ SELECT count(*) FROM
@@ -115,7 +115,7 @@ it("gives the teacher the waiting question and request, the mentor the late thes
     // No text of the message or the request, and no account id of a student.
     expect(JSON.stringify(answer.summary)).not.toMatch(/pitanje|razlog|studentId/iu);
 
-    expect(await read("marko")).toEqual({ status: "ok", summary: empty });
+    expect(await read("marko")).toEqual({ status: "ok", summary: empty, withheld: false });
     // The mentor gets the late thesis; the teacher of the course does not.
     await db.exec(LATE_THESIS);
     const mentor = await read("marko");

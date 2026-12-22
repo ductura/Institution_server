@@ -2,6 +2,8 @@
 
 `createReportExclusions(withActor)` ima tri radnje nad migracijom `20261226110000`:
 
+Rad se u istoj transakciji nalazi po oznaci iz zahtjeva (`withWork`, [work-ref](../work-ref/README.md)); dok su imena skrivena, stvarni id daje isti odgovor kao nepoznat.
+
 - `list(token, documentId)` čita `app.report_exclusions`: sva isključenja rada s vraćanjima, isto za studenta vlasnika i nastavnike rada;
 - `exclude(token, documentId, { target, reason, text })` zove `app.exclude_from_report` i u istoj transakciji čita upisani zapis;
 - `restore(token, documentId, exclusionId, text)` zove `app.restore_to_report` i čita zapis s vraćanjem.

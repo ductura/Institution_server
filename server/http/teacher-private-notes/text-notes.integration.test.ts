@@ -21,6 +21,7 @@ import { createDatabases, createLayers, startServer, type Running } from "../ind
 
 import { createTeacherPrivateNotesRoutesFor } from "./index.ts";
 import { quoteIsOnRange } from "./text-notes.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "E".repeat(43);
@@ -132,7 +133,7 @@ async function fixture(query: Query) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createTeacherPrivateNotesRoutesFor({ withActor }),
+    routes: createTeacherPrivateNotesRoutesFor({ withActor: withRefs(withActor) }),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1`;
   return {

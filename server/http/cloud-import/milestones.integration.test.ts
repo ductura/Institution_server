@@ -25,6 +25,7 @@ import {
   institutionImportSourcesOf,
 } from "../../external/cloud-drive/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 import { createCloudImportRoutes, createCloudSessionStore } from "./index.ts";
 
@@ -101,8 +102,8 @@ async function start(grantedScope?: string) {
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
     routes: createCloudImportRoutes({
-      imports: createImports(withActor),
-      milestones: createMilestoneCloudSources(withActor),
+      imports: createImports(withRefs(withActor)),
+      milestones: createMilestoneCloudSources(withRefs(withActor)),
       actors,
       sources,
       drive: createCloudDrive(cloudDriveConfigOf(ENV), troubled),

@@ -2,6 +2,7 @@
 // class's, the owner's and a refused work's 404, and a row the port cannot vouch for.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createReviewFlagsReader, factsOfRow } from "./index.ts";
@@ -19,7 +20,7 @@ function fake(answers: (sql: string) => Answer) {
         return { rows: answer as Row[], rowCount: answer.length };
       },
     } as ActorTransaction);
-  return { read: createReviewFlagsReader(withActor), seen };
+  return { read: createReviewFlagsReader(withRefs(withActor)), seen };
 }
 
 const coded = (code: string) => Object.assign(new Error(code), { code });

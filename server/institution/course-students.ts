@@ -156,6 +156,13 @@ type OverviewStudent = GroupStudent &
         afterDeadline: boolean;
         evidenceRecord: EvidenceRecord;
       }
+    // Withheld: the student is a label, so neither the minute nor the lateness is told.
+    | {
+        submitted: true;
+        requestedMinute: null;
+        afterDeadline: null;
+        evidenceRecord: EvidenceRecord;
+      }
   );
 
 // Keep each authorized student, including one without a visible assignment.
@@ -194,17 +201,39 @@ SELECT r.student_id::text AS student_id, r.given_name, r.family_name, r.group_na
     ON v.assignment_id = a.id AND v.version_no = a.current_version
  ORDER BY r.student_id, w.assignment_id`;
 
+// ARH-S8c: a list of one assignment as a teacher is shown it. While the assignment hides the names
+// and the labels are in use (collaboration.work_refs_hide) "withheld" is true and the student is a
+// label; the order is by the shown id. One statement: the state, the rows and the labels are of one
+// snapshot. A student without a label gives a null id, which no parser below accepts.
+const shownList = (rows: string, columns: string) => `WITH gate AS MATERIALIZED (
+  SELECT collaboration.anonymous_grading_hides($1::uuid) AS unnamed,
+         collaboration.work_refs_hide($1::uuid) AS withheld
+), listed AS MATERIALIZED (
+  SELECT l.*, g.unnamed, g.withheld FROM ${rows}($1::uuid) l CROSS JOIN gate g
+), student AS (
+  SELECT r.student_id, r.shown_id
+    FROM (SELECT array_agg(student_id) AS ids FROM listed WHERE withheld) g
+    CROSS JOIN LATERAL collaboration.shown_student_refs($1::uuid, g.ids) r
+)
+SELECT x.id::text AS student_id, l.withheld, ${columns}
+  FROM listed l
+  LEFT JOIN student s ON s.student_id = l.student_id
+  CROSS JOIN LATERAL (SELECT CASE WHEN l.withheld THEN s.shown_id ELSE l.student_id END AS id) x
+ ORDER BY x.id`;
+
 // ANON-OCJENJIVANJE-SRV: while the assignment is graded anonymously
 // (collaboration.anonymous_grading_hides, 20261226150000) the names are null, as for an
-// account without a name pair, so every reader below already handles them.
-const OVERVIEW_SQL = `SELECT o.student_id::text AS student_id,
-       CASE WHEN m.hidden THEN NULL ELSE o.given_name END AS given_name,
-       CASE WHEN m.hidden THEN NULL ELSE o.family_name END AS family_name,
-       o.group_name AS "groupName", o.submitted, o.requested_minute AS "requestedMinute",
-       o.after_deadline AS "afterDeadline", o.evidence_record AS "evidenceRecord"
-  FROM app.assignment_overview($1::uuid) o
- CROSS JOIN (SELECT collaboration.anonymous_grading_hides($1::uuid) AS hidden) m
- ORDER BY o.student_id`;
+// account without a name pair, so every reader below already handles them. A withheld row also
+// has no group, no minute and no "after the deadline".
+const OVERVIEW_SQL = shownList(
+  "app.assignment_overview",
+  `CASE WHEN NOT l.unnamed THEN l.given_name END AS given_name,
+       CASE WHEN NOT l.unnamed THEN l.family_name END AS family_name,
+       CASE WHEN NOT l.withheld THEN l.group_name END AS "groupName", l.submitted,
+       CASE WHEN NOT l.withheld THEN l.requested_minute END AS "requestedMinute",
+       CASE WHEN NOT l.withheld THEN l.after_deadline END AS "afterDeadline",
+       l.evidence_record AS "evidenceRecord"`,
+);
 
 function groupStudentOf(row: Row): GroupStudent | null {
   const student = namedStudentOf(row);
@@ -296,6 +325,8 @@ function overviewStudentOf(row: Row): OverviewStudent | null {
   const student = groupStudentOf(row);
   const { submitted, requestedMinute, afterDeadline, evidenceRecord } = row;
   if (student === null || !isEvidenceRecord(evidenceRecord)) return null;
+  if (typeof row.withheld !== "boolean") return null;
+  if (row.withheld && (student.givenName !== null || student.groupName !== null)) return null;
   if (
     submitted === false &&
     requestedMinute === null &&
@@ -303,6 +334,11 @@ function overviewStudentOf(row: Row): OverviewStudent | null {
     evidenceRecord === null
   ) {
     return { ...student, submitted, requestedMinute, afterDeadline, evidenceRecord };
+  }
+  if (row.withheld) {
+    return submitted === true && requestedMinute === null && afterDeadline === null
+      ? { ...student, submitted, requestedMinute, afterDeadline, evidenceRecord }
+      : null;
   }
   if (
     submitted !== true ||
@@ -327,8 +363,28 @@ export function readTeacherRoster(token: string, withActor: WithActor, courseId:
   );
 }
 
+type ShownRead<Student> =
+  { kind: "ok"; students: Student[]; withheld: boolean } | { kind: "unauthorized" | "unavailable" };
+
+/** As readStudents for a shownList statement; "withheld" says that its rows carry labels. */
+async function readShown<Student>(
+  token: string,
+  withActor: WithActor,
+  assignmentId: string,
+  sql: string,
+  failure: ReadFailure,
+  parse: (rows: Row[]) => Student[] | null,
+): Promise<ShownRead<Student>> {
+  let withheld = false;
+  const read = await readStudents(token, withActor, assignmentId, sql, failure, (rows) => {
+    withheld = rows.some((row) => row.withheld === true);
+    return parse(rows);
+  });
+  return read.kind === "ok" ? { ...read, withheld } : read;
+}
+
 export function readAssignmentOverview(token: string, withActor: WithActor, assignmentId: string) {
-  return readStudents(
+  return readShown(
     token,
     withActor,
     assignmentId,
@@ -338,20 +394,27 @@ export function readAssignmentOverview(token: string, withActor: WithActor, assi
   );
 }
 
-type FollowUpStudent = {
-  studentId: string;
-  noticeReadAt: string | null;
-  noticeAcknowledgedAt: string | null;
-  noticeVersionNo: number | null;
-  revisionState: "open" | "responded" | "closed" | "withdrawn" | null;
-  revisionChangedAt: string | null;
-  openRevisionCount: number;
-};
+type RevisionState = "open" | "responded" | "closed" | "withdrawn" | null;
+type FollowUpStudent =
+  | {
+      studentId: string;
+      noticeReadAt: string | null;
+      noticeAcknowledgedAt: string | null;
+      noticeVersionNo: number | null;
+      revisionState: RevisionState;
+      revisionChangedAt: string | null;
+      openRevisionCount: number;
+    }
+  | { studentId: string; withheld: true; revisionState: RevisionState; openRevisionCount: number };
 
-const FOLLOW_UP_SQL = `SELECT student_id::text AS student_id, notice_read_minute, notice_acknowledged_minute,
-       notice_version_no, revision_state, revision_changed_window, open_revision_count
-  FROM app.assignment_follow_up($1::uuid)
- ORDER BY student_id`;
+const FOLLOW_UP_SQL = shownList(
+  "app.assignment_follow_up",
+  `CASE WHEN NOT l.withheld THEN l.notice_read_minute END AS notice_read_minute,
+       CASE WHEN NOT l.withheld THEN l.notice_acknowledged_minute END AS notice_acknowledged_minute,
+       CASE WHEN NOT l.withheld THEN l.notice_version_no END AS notice_version_no, l.revision_state,
+       CASE WHEN NOT l.withheld THEN l.revision_changed_window END AS revision_changed_window,
+       l.open_revision_count`,
+);
 
 const REVISION_STATES = new Set(["open", "responded", "closed", "withdrawn"]);
 
@@ -383,17 +446,24 @@ function followUpStudentOf(row: Row): FollowUpStudent | null {
     changedAt === undefined ||
     (acknowledgedAt === null) !== (versionNo === null) ||
     (versionNo !== null && !isCount(versionNo, 1)) ||
-    (changedAt === null) !== (state === null) ||
+    typeof row.withheld !== "boolean" ||
+    (!row.withheld && (changedAt === null) !== (state === null)) ||
     (state !== null && (typeof state !== "string" || !REVISION_STATES.has(state))) ||
     !isCount(openCount, 0)
   )
     return null;
+  const revisionState = state as RevisionState;
+  if (row.withheld) {
+    return readAt === null && acknowledgedAt === null && changedAt === null
+      ? { studentId, withheld: true, revisionState, openRevisionCount: openCount }
+      : null;
+  }
   return {
     studentId,
     noticeReadAt: readAt,
     noticeAcknowledgedAt: acknowledgedAt,
     noticeVersionNo: versionNo as number | null,
-    revisionState: state as FollowUpStudent["revisionState"],
+    revisionState,
     revisionChangedAt: changedAt,
     openRevisionCount: openCount,
   };
@@ -401,7 +471,7 @@ function followUpStudentOf(row: Row): FollowUpStudent | null {
 
 /** SRV-NF4-POTVRDE-DORADE: notice and revision follow-up of the overview's students. */
 export function readAssignmentFollowUp(token: string, withActor: WithActor, assignmentId: string) {
-  return readStudents(
+  return readShown(
     token,
     withActor,
     assignmentId,

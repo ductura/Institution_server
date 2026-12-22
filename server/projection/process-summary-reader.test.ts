@@ -109,6 +109,7 @@ function found(record: Stored, count = record.hashes.length): Found {
   const segmentHashes = record.hashes.slice(0, count);
   return {
     status: "found",
+    documentId: DOCUMENT,
     institutionId: INSTITUTION,
     evidencePackageId: PACKAGE,
     head: count === 0 ? null : { segmentHash: segmentHashes[count - 1]!, segmentCount: count },

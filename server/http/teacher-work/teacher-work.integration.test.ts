@@ -19,15 +19,24 @@ afterEach(async () => {
   running = undefined;
 });
 
+// What the server's own lookup of the id in the path answers: the work and the id to show.
+const resolved = (id: string, shownId = id) => [
+  Object.fromEntries([
+    ["id", id],
+    ["shown_id", shownId],
+  ]),
+];
+
 type Query = (sql: string, values?: readonly unknown[]) => Promise<object[]>;
 
-async function fixture(query: Query) {
+async function fixture(query: Query, work = resolved(DOCUMENT)) {
   const spy = vi.fn(query);
   const withActor: WithActor = async (token, run) => {
     expect(token).toBe(TOKEN);
     return run({
       async query<Row>(sql: string, values?: readonly unknown[]) {
-        const rows = await spy(sql, values);
+        const lookup = sql.includes("collaboration.resolve_work_ref(");
+        const rows = lookup ? work : await spy(sql, values);
         return { rows: rows as Row[], rowCount: rows.length };
       },
     });
@@ -73,7 +82,25 @@ it("reads the work with its neighbours and a joined name", async () => {
     prevDocumentId: "izmisljeni-rad-0000",
     nextDocumentId: null,
   });
-  expect(spy).toHaveBeenCalledWith(expect.stringContaining("app.teacher_work_get("), [DOCUMENT]);
+  expect(spy).toHaveBeenCalledWith(expect.stringContaining("app.teacher_work_shown("), [DOCUMENT]);
+});
+
+it("looks the work up by the id it stands for and answers with the id to show", async () => {
+  const shown = "cccccccc-0000-4000-8000-000000000003";
+  const { url, spy } = await fixture(
+    async () => [row(Object.fromEntries([["document_id", shown]]))],
+    resolved(DOCUMENT, shown),
+  );
+  const response = await get(url(shown));
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ documentId: shown });
+  expect(spy.mock.calls.map(([, values]) => values)).toEqual([[DOCUMENT]]);
+});
+
+it("refuses a row that names the work by an id the caller may not be told", async () => {
+  const shown = "cccccccc-0000-4000-8000-000000000003";
+  const { url } = await fixture(async () => [row()], resolved(DOCUMENT, shown));
+  expect((await get(url(shown))).status).toBe(503);
 });
 
 it("gives a null name when the account has none", async () => {

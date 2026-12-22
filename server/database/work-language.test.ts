@@ -6,11 +6,15 @@ import { describe, expect, it } from "vitest";
 
 import type { ActorTransaction, WithActor } from "./with-actor.ts";
 import { createWorkLanguages } from "./work-language.ts";
+import { withRefs } from "../../test-support/work-ref/index.ts";
 
 const TOKEN = "izmisljeni-token-ustanove-0000000000000001";
 const ASSIGNMENT = "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01";
 const STUDENT = "5e4d3c2b-1a09-4f8e-8d7c-6b5a4f3e2d01";
 const DOCUMENT = "izmisljeni-rad-0001";
+/** The label the work goes by while its assignment hides the students. */
+const LABEL = "9b2f0c1d-7e6a-4c3b-8d5e-1f2a3b4c5d6e";
+const LABELS = { [LABEL]: DOCUMENT };
 
 type Seen = { token: unknown; sql: string; values: readonly unknown[] };
 
@@ -30,7 +34,11 @@ function fake(...answers: (unknown[] | Error)[]) {
     } as unknown as ActorTransaction;
     return fn(tx);
   }) as WithActor;
-  return { port: createWorkLanguages(withActor), seen, transactions: () => transactions };
+  return {
+    port: createWorkLanguages(withRefs(withActor, LABELS)),
+    seen,
+    transactions: () => transactions,
+  };
 }
 const coded = (code: string) => Object.assign(new Error("izmišljeno"), { code });
 
@@ -117,7 +125,7 @@ describe("setWorkLanguage", () => {
 describe("setWorkLanguageForDocument", () => {
   it("names the work's student and sets the language in one transaction", async () => {
     const { port, seen, transactions } = fake([{ student_id: STUDENT }], [{ language: "en" }]);
-    expect(await port.setWorkLanguageForDocument(TOKEN, ASSIGNMENT, DOCUMENT, "en")).toEqual({
+    expect(await port.setWorkLanguageForDocument(TOKEN, ASSIGNMENT, LABEL, "en")).toEqual({
       status: "updated",
       language: "en",
     });
@@ -185,6 +193,14 @@ describe("readWorkLanguageForDocument", () => {
     });
     expect(transactions()).toBe(1);
     expect(seen[1]!.values).toEqual([ASSIGNMENT, DOCUMENT]);
+  });
+
+  it("reads the work its label names", async () => {
+    const f = fake([{ user_id: STUDENT }], [row()]);
+    expect(await f.port.readWorkLanguageForDocument(TOKEN, ASSIGNMENT, LABEL)).toMatchObject({
+      status: "read",
+    });
+    expect(f.seen[1]!.values).toEqual([ASSIGNMENT, DOCUMENT]);
   });
 
   it("answers the exception when the work has one", async () => {

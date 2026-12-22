@@ -3,7 +3,9 @@
 // assignment and the document locks a submission takes, and compares the live submission with
 // the shown one. It runs first in the transaction of the action, so a submission that arrives
 // later waits for the action to commit. ZD409 is the conflict of the calling port.
+// The shown submission is first named by its reference (../work-ref).
 import type { ActorTransaction } from "../index.ts";
+import { resolveSubmissionRef } from "../work-ref/index.ts";
 
 const HOLD_SQL = "SELECT collaboration.hold_shown_submission($1, $2::uuid)";
 
@@ -13,5 +15,6 @@ export async function holdShownSubmission(
   documentId: string,
   shown: string | null | undefined,
 ): Promise<void> {
-  if (shown !== undefined) await tx.query(HOLD_SQL, [documentId, shown]);
+  if (shown === undefined) return;
+  await tx.query(HOLD_SQL, [documentId, await resolveSubmissionRef(tx, documentId, shown)]);
 }

@@ -13,7 +13,8 @@ import {
   MY_SUBMISSION_STATE_ROW_MALFORMED,
   MY_SUBMISSION_STATE_UNAUTHENTICATED,
 } from "./my-submission-state.ts";
-import type { WithActor } from "./with-actor.ts";
+import type { ActorTransaction, WithActor } from "./with-actor.ts";
+import { namesWithheld, withStudent } from "./work-ref/index.ts";
 
 export type MySubmissionConfirmationCodeReader = {
   /** The code, or null before the receipt is bound; not_found for anyone else's assignment. */
@@ -21,6 +22,7 @@ export type MySubmissionConfirmationCodeReader = {
   /**
    * Dizajn 27. 11., 1.1: the same code of `studentId` for a reader of that student's work
    * (app.teacher_submission_confirmation_code); every refusal (ZD403) is not_found.
+   * The code names one submission for good, so it is null while the names are withheld.
    */
   teacherRead(
     token: string | undefined,
@@ -66,7 +68,7 @@ async function readCode(
   withActor: WithActor,
   token: string | undefined,
   ids: readonly string[],
-  sql: string,
+  ask: (withActor: WithActor, token: string) => Promise<unknown>,
 ): Promise<Result<string | null>> {
   if (token === undefined || !TOKEN.test(token)) {
     return { ok: false, error: MY_SUBMISSION_STATE_UNAUTHENTICATED };
@@ -74,7 +76,7 @@ async function readCode(
   if (!ids.every((id) => UUID.test(id))) return { ok: false, error: MY_SUBMISSION_STATE_NOT_FOUND };
   let rows: unknown;
   try {
-    rows = await withActor(token, async (tx) => (await tx.query(sql, [...ids])).rows);
+    rows = await ask(withActor, token);
   } catch (thrown) {
     const code = codeOf(thrown);
     if (code === "ZD401") return { ok: false, error: MY_SUBMISSION_STATE_UNAUTHENTICATED };
@@ -91,12 +93,29 @@ async function readCode(
   }
 }
 
+async function teacherCode(
+  tx: ActorTransaction,
+  assignmentId: string,
+  studentId: string,
+): Promise<unknown> {
+  const { rows } = await tx.query(TEACHER_SQL, [assignmentId, studentId]);
+  // Asked after the reader's check, so a refusal stays the same refusal.
+  return (await namesWithheld(tx, assignmentId)) ? [{ outcome: "found", code: null }] : rows;
+}
+
 export function createMySubmissionConfirmationCodeReader(
   withActor: WithActor,
 ): MySubmissionConfirmationCodeReader {
   return {
-    read: (token, assignmentId) => readCode(withActor, token, [assignmentId], SQL),
+    read: (token, assignmentId) =>
+      readCode(withActor, token, [assignmentId], (actor, session) =>
+        actor(session, async (tx) => (await tx.query(SQL, [assignmentId])).rows),
+      ),
     teacherRead: (token, assignmentId, studentId) =>
-      readCode(withActor, token, [assignmentId, studentId], TEACHER_SQL),
+      readCode(withActor, token, [assignmentId, studentId], (actor, session) =>
+        withStudent(actor, session, { assignmentId, ref: studentId }, (tx, student) =>
+          teacherCode(tx, assignmentId, student.id),
+        ),
+      ),
   };
 }

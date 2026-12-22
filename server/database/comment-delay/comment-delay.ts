@@ -28,7 +28,9 @@
 // (mark_work_reviewed_v2, 20261227346000): 1 <= seen <= current, else conflict.
 // The mark never goes back; the answer is the mark that stands. Without a seen
 // revision the call is the one it was and marks the current revision.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type CommentDraft = {
   readonly threadId: string;
@@ -213,18 +215,21 @@ function toDraft(row: Record<string, unknown>): CommentDraft {
 }
 
 export function createCommentDelay(withActor: WithActor): CommentDelay {
-  async function run<T>(
-    token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
-  ): Promise<T | CommentDelayRefusal> {
+  async function settled<T>(work: () => Promise<T>): Promise<T | CommentDelayRefusal> {
     try {
-      return await withActor(token, fn);
+      return await work();
     } catch (thrown) {
       if (thrown instanceof Conflict) return { status: "conflict" };
       if (thrown instanceof NoWork) return { status: "not_found" };
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
   }
+  /** One call on the work the reference of the request names. */
+  const run = <T>(
+    token: string,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
+  ) => settled(() => withWork(withActor, token, documentId, (tx, { id }) => fn(tx, id)));
   const rowsOf = async (tx: ActorTransaction, sql: string, params: unknown[]) =>
     (await tx.query<Record<string, unknown>>(sql, params)).rows;
   const one = async (tx: ActorTransaction, sql: string, params: unknown[]) => {
@@ -282,19 +287,17 @@ export function createCommentDelay(withActor: WithActor): CommentDelay {
 
   return {
     createDraft: (token, documentId, body, anchor) =>
-      run(token, async (tx) => ({
+      run(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
-        threadId: text(
-          (await one(tx, SQL.createDraft, [documentId, body, JSON.stringify(anchor)])).id,
-        ),
+        threadId: text((await one(tx, SQL.createDraft, [workId, body, JSON.stringify(anchor)])).id),
       })),
     createDraftWithKind: (token, documentId, body, anchor, kind) =>
-      run(token, async (tx) => ({
+      run(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
         threadId: text(
           (
             await one(tx, SQL.createDraftWithKind, [
-              documentId,
+              workId,
               body,
               anchor === null ? null : JSON.stringify(anchor),
               kind,
@@ -303,37 +306,39 @@ export function createCommentDelay(withActor: WithActor): CommentDelay {
         ),
       })),
     replyDraft: (token, documentId, threadId, body) =>
-      run(token, async (tx) => ({
+      run(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
-        commentId: text((await one(tx, SQL.replyDraft, [documentId, threadId, body])).id),
+        commentId: text((await one(tx, SQL.replyDraft, [workId, threadId, body])).id),
       })),
     listDrafts: (token, documentId) =>
-      run(token, async (tx) => ({
+      run(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
-        drafts: (await rowsOf(tx, SQL.listDrafts, [documentId])).map(toDraft),
+        drafts: (await rowsOf(tx, SQL.listDrafts, [workId])).map(toDraft),
       })),
     discardDraft: (token, commentId) =>
-      run(token, async (tx) => {
-        await rowsOf(tx, SQL.discardDraft, [commentId]);
-        return { status: "ok" as const };
-      }),
+      settled(() =>
+        withActor(token, async (tx) => {
+          await rowsOf(tx, SQL.discardDraft, [commentId]);
+          return { status: "ok" as const };
+        }),
+      ),
     publish: (token, documentId) =>
-      run(token, async (tx) => ({
+      run(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
-        published: await published(tx, documentId),
+        published: await published(tx, workId),
       })),
     // The list and the publish run under the advisory lock the draft functions
     // take, so a discard and a new draft cannot fall between them; a count
     // other than the list still rolls everything back.
     publishListed: (token, documentId, draftIds) =>
-      run(token, async (tx) => {
+      run(token, documentId, async (tx, workId) => {
         // The lock is the only call here that casts the work id itself: 22P02 is a
         // path that is no id (404), and any other error of the lock stays 503.
-        await rowsOf(tx, SQL.lockDrafts, [documentId]).catch((thrown: unknown) => {
+        await rowsOf(tx, SQL.lockDrafts, [workId]).catch((thrown: unknown) => {
           throw codeOf(thrown) === "22P02" ? new NoWork() : thrown;
         });
         const seen = new Set(draftIds.map((id) => id.toLowerCase()));
-        const drafts = (await rowsOf(tx, SQL.listDrafts, [documentId])).map(toDraft);
+        const drafts = (await rowsOf(tx, SQL.listDrafts, [workId])).map(toDraft);
         const own = new Set(drafts.map((d) => d.commentId.toLowerCase()));
         if (
           seen.size !== draftIds.length ||
@@ -342,23 +347,23 @@ export function createCommentDelay(withActor: WithActor): CommentDelay {
         ) {
           throw new Conflict();
         }
-        const count = await published(tx, documentId);
+        const count = await published(tx, workId);
         if (count !== own.size) throw new Conflict();
         return { status: "ok" as const, published: count };
       }),
     markReviewed: (token, documentId, seenRevision) =>
-      run(token, async (tx) => {
+      run(token, documentId, async (tx, workId) => {
         const row =
           seenRevision === undefined
-            ? await one(tx, SQL.markReviewed, [documentId])
-            : await one(tx, SQL.markSeenReviewed, [documentId, seenRevision]);
+            ? await one(tx, SQL.markReviewed, [workId])
+            : await one(tx, SQL.markSeenReviewed, [workId, seenRevision]);
         const reviewedRevision = revision(row.reviewedRevision);
         if (reviewedRevision < 1) throw new Malformed();
         return { status: "ok" as const, reviewedRevision, reviewedAt: instant(row.reviewedAt) };
       }),
     submittedRound: (token, documentId) =>
-      run(token, async (tx) => {
-        const row = await one(tx, SQL.submittedRound, [documentId]);
+      run(token, documentId, async (tx, workId) => {
+        const row = await one(tx, SQL.submittedRound, [workId]);
         const fromRevision = row.fromRevision === null ? null : revision(row.fromRevision);
         const toRevision = row.toRevision === null ? null : revision(row.toRevision);
         if (
@@ -371,17 +376,17 @@ export function createCommentDelay(withActor: WithActor): CommentDelay {
         return { status: "ok" as const, fromRevision, toRevision };
       }),
     reviewState: (token, documentId) =>
-      run(token, async (tx) => {
+      run(token, documentId, async (tx, workId) => {
         // First: it refuses everybody but a teacher of the work (ZD403).
-        const first = await reviewRow(tx, documentId);
-        const submitted = await submissionsOf(tx, documentId);
+        const first = await reviewRow(tx, workId);
+        const submitted = await submissionsOf(tx, workId);
         if (submitted === null) return { status: "ok" as const, ...first, submittedRevisions: [] };
         // READ COMMITTED: each statement has its own snapshot, so a submission
         // recorded after the first read may already be in the history. The state
         // is read again after the history: revisions only grow, so every
         // submission the history saw is at or below this current revision, and
         // one above it is a record the server cannot vouch for.
-        const state = await reviewRow(tx, documentId);
+        const state = await reviewRow(tx, workId);
         if (submitted.some((at) => at > state.currentRevision)) throw new Malformed();
         return { status: "ok" as const, ...state, submittedRevisions: submitted };
       }),

@@ -12,6 +12,7 @@ import { connect } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ActorReader, ActorTransaction, WithActor } from "../database/index.ts";
+import { withRefs } from "../../test-support/work-ref/index.ts";
 import { InMemoryEvidencePayloadStore } from "../external/storage/index.ts";
 
 import { createDatabases } from "./databases.ts";
@@ -215,7 +216,7 @@ beforeAll(async () => {
     routes: [
       createEvidenceReplayRoute({
         actorReader: actors,
-        withActor,
+        withActor: withRefs(withActor),
         payloads: store,
         timeoutMs: 300,
       }),

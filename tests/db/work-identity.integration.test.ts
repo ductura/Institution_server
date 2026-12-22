@@ -1,4 +1,5 @@
 import { type ChildProcess, spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { request as httpRequest } from "node:http";
 import { fileURLToPath } from "node:url";
@@ -194,7 +195,13 @@ type Seen = {
   readonly status: number;
   readonly work: boolean;
   readonly student: boolean;
+  /** The answer without the parts every request has anew. */
+  readonly answer: string;
 };
+
+/** The body after the headers that `get` puts in front, without the id of the request. */
+const bodyOf = (text: string) =>
+  text.slice(text.indexOf("}") + 1).replace(/"requestId":"[^"]*"/u, "");
 
 /** Reads every GET route as the teacher and says which answers carry a real id. */
 async function readAll(course: Course, refs: Refs): Promise<Seen[]> {
@@ -210,6 +217,7 @@ async function readAll(course: Course, refs: Refs): Promise<Seen[]> {
         status,
         work: text.includes(real.document),
         student: text.includes(real.student),
+        answer: bodyOf(text),
       });
     }
   };
@@ -232,9 +240,85 @@ const NEEDS_MORE = [
   "teacher.practice-feedback.get",
 ];
 
+/** The switched reads whose path names one work or one student of the assignment. */
+const SWITCHED_READS: readonly string[] = ROUTES.filter(
+  ({ id, method, path }) =>
+    method === "GET" &&
+    [...WORK_IDENTITY.label, ...WORK_IDENTITY.closed].some((switched) => switched === id) &&
+    /\{(documentId|studentId)\}|works\/\{id\}/u.test(path),
+).map(({ id }) => id);
+
+/** Of them, the ones this scene has something to answer for. */
+const ANSWER_THE_LABEL = [
+  "institution.work-work-language.get",
+  "teacher.consultation-record-confirmations.get",
+  "teacher.defence-questions.get",
+  "teacher.private-notes.get",
+  "teacher.reading-progress.get",
+  "teacher.source-guidance.get",
+  "teacher.studio.get",
+  "teacher.submission-confirmation-code.get",
+  "teacher.submission-detail-second.get",
+  "teacher.submission-notes.get",
+  "teacher.text-notes.get",
+  "teacher.two-mentors.get",
+  "teacher.work-citation-style-second.get",
+  "teacher.work-citation-style.get",
+  "teacher.work-conclusion-draft.get",
+  "teacher.work-conclusion.get",
+  "teacher.work-grade.get",
+  "teacher.work-rubric-aids.get",
+  "teacher.work-rubric.get",
+  "teacher.work.get",
+  "teacher.working-criteria.get",
+  "work.agreements.get",
+  "work.assistant-match.get",
+  "work.autotyper-flag.get",
+  "work.changes-since-review-structured.get",
+  "work.changes-since-review.get",
+  "work.comment-drafts.get",
+  "work.consultation-records.get",
+  "work.consultation-slot-details.get",
+  "work.consultation-slots.get",
+  "work.consultation-tasks.get",
+  "work.defence.get",
+  "work.direct-edit.get",
+  "work.event-disputes.get",
+  "work.event-explanations.get",
+  "work.imports.get",
+  "work.input-rhythm-setting.get",
+  "work.input-rhythm.get",
+  "work.interview.get",
+  "work.messages.get",
+  "work.milestone-plan.get",
+  "work.milestone-states.get",
+  "work.milestone-versions.get",
+  "work.milestones.get",
+  "work.origin-composition-second.get",
+  "work.origin-composition.get",
+  "work.origin-segments.get",
+  "work.origin-thresholds-second.get",
+  "work.origin-thresholds.get",
+  "work.prep.get",
+  "work.reading-notes.get",
+  "work.report-exclusions.get",
+  "work.review-flags.get",
+  "work.revision-due.get",
+  "work.revision-plan-marks.get",
+  "work.revision-plans.get",
+  "work.seen-by-student.get",
+  "work.studio-assessments.get",
+  "work.studio-exchange.get",
+  "work.submission-acceptance.get",
+  "work.teacher-notes.get",
+  "work.versions.get",
+  "work.voice-comments.get",
+];
+
 let withReal: Seen[];
 let withLabels: Seen[];
 let inOpen: Seen[];
+let withUnknown: Seen[];
 
 beforeAll(async () => {
   await useLabels(admin, true);
@@ -260,6 +344,7 @@ beforeAll(async () => {
   withReal = await readAll(hidden, realIds(hidden));
   withLabels = await readAll(hidden, labels);
   inOpen = await readAll(open, realIds(open));
+  withUnknown = await readAll(hidden, { document: randomUUID(), student: randomUUID() });
 }, 120_000);
 
 afterAll(async () => {
@@ -274,7 +359,7 @@ afterAll(async () => {
 
 describe("the ids in the answers of the real server", () => {
   it("every read got an answer of its route", () => {
-    for (const seen of [withReal, withLabels, inOpen]) {
+    for (const seen of [withReal, withLabels, inOpen, withUnknown]) {
       expect(seen.length).toBeGreaterThan(300);
       expect(idsOf(seen.filter(({ status }) => status === 401 || status === 429))).toEqual([]);
       // Every other request was well formed, so the route itself answered.
@@ -287,16 +372,21 @@ describe("the ids in the answers of the real server", () => {
     expect(idsOf(inOpen.filter(({ work }) => work))).toEqual(
       expect.arrayContaining([
         "teacher.course-students.get",
+        "teacher.pending-summary-second.get",
         "teacher.pending-summary.get",
+        "teacher.submissions-third.get",
         "teacher.submissions.get",
         "teacher.work.get",
       ]),
     );
     expect(idsOf(inOpen.filter(({ student }) => student))).toEqual(
       expect.arrayContaining([
+        "teacher.assignment-follow-up-second.get",
         "teacher.assignment-follow-up.get",
+        "teacher.assignment-overview-second.get",
         "teacher.assignment-overview.get",
         "teacher.course-students.get",
+        "teacher.submissions-third.get",
         "teacher.submissions.get",
         "teacher.work.get",
       ]),
@@ -306,5 +396,63 @@ describe("the ids in the answers of the real server", () => {
   it("under anonymous grading only a route that is yet to be switched writes a real id", () => {
     expect(idsOf(forbidden(withReal))).toEqual([]);
     expect(idsOf(forbidden(withLabels))).toEqual([]);
+  });
+
+  it("a switched route answers a real id as an id that names nothing", () => {
+    const answers = (seen: readonly Seen[]) =>
+      SWITCHED_READS.map((id) => {
+        const { status, answer } = seen.find((read) => read.id === id)!;
+        return { id, status, answer };
+      });
+    expect(answers(withReal)).toEqual(answers(withUnknown));
+    // These have always refused a work out of reach with 403; the others say 404.
+    const refused = withReal
+      .filter(({ id, status }) => SWITCHED_READS.includes(id) && status !== 404)
+      .map(({ id, status }) => [id, status]);
+    expect(Object.fromEntries(refused)).toEqual({
+      "institution.work-work-language.get": 403,
+      "live.document.get": 403,
+      "work.consultation-slot-details.get": 403,
+      "work.consultation-slots.get": 403,
+      "work.interview-pdf.get": 403,
+      "work.interview.get": 403,
+    });
+  });
+
+  it("a switched route answers the label of one work with the labels", () => {
+    const answered = withLabels.filter(
+      ({ id, status }) => SWITCHED_READS.includes(id) && status === 200,
+    );
+    expect(idsOf(answered)).toEqual(ANSWER_THE_LABEL);
+    expect(answered.find(({ id }) => id === "teacher.work.get")?.answer).toContain(labels.student);
+  });
+
+  it("a switched list answers with the labels, and its first version refuses", async () => {
+    const { world, scene } = hidden;
+    const read = (path: string) =>
+      get(`/api/v1/teacher/assignments/${scene.assignment}/${path}`, world.teacher.token);
+    const shown = await read("submissions-v3");
+    expect(shown.status).toBe(200);
+    expect(shown.text).toContain(labels.document);
+    expect(shown.text).toContain(labels.student);
+    // The submission has a label as well: a value for the actions, not a permanent id.
+    const { rows } = await admin.query<{ id: string }>(
+      "SELECT id FROM evidence.submission WHERE assignment_id = $1",
+      [scene.assignment],
+    );
+    expect(rows).toHaveLength(1);
+    expect(shown.text).toMatch(/"submissionId":"[0-9a-f-]{36}"/u);
+    expect(shown.text).not.toContain(rows[0]!.id);
+    expect((await read("submissions")).status).toBe(503);
+    for (const list of ["overview", "follow-up"]) {
+      const second = await read(`${list}-v2`);
+      expect(second.status).toBe(200);
+      expect(second.text).toContain(labels.student);
+      expect((await read(list)).status).toBe(503);
+    }
+    const pending = await get("/api/v1/teacher/pending-summary-v2", world.teacher.token);
+    expect(pending.status).toBe(200);
+    expect(pending.text).toContain(labels.document);
+    expect((await get("/api/v1/teacher/pending-summary", world.teacher.token)).status).toBe(503);
   });
 });

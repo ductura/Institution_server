@@ -295,7 +295,7 @@ export {
 } from "./year-openings/index.ts";
 export {
   createStatusExportRoutesFor,
-  createTeacherSubmissionDetailRouteFor,
+  createTeacherSubmissionDetailRoutesFor,
 } from "./teacher-submissions/index.ts";
 export {
   createTeacherDeclarationConversationRouteFor,
@@ -761,8 +761,8 @@ export {
   createTeacherDeadlineCalendarRouteFor,
 } from "./teacher-deadline-calendar.ts";
 export {
-  createTeacherPendingSummaryRoute,
-  createTeacherPendingSummaryRouteFor,
+  createTeacherPendingSummaryRoutes,
+  createTeacherPendingSummaryRoutesFor,
 } from "./teacher-pending-summary.ts";
 // STU-KALENDAR-VEZA: the student's calendar link and its public feed.
 export {

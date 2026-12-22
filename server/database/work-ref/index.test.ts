@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
 
 import type { WithActor } from "../index.ts";
-import { shownStudentIds, shownWorkIds, WorkRefMalformed, withStudent, withWork } from "./index.ts";
+import {
+  namesWithheld,
+  shownStudentIds,
+  shownWorkIds,
+  WorkRefMalformed,
+  type ResolvedWorkId,
+  withStudent,
+  withWork,
+  withWorks,
+  workNamesWithheld,
+} from "./index.ts";
 
 type Call = { readonly text: string; readonly values: readonly unknown[] };
 
@@ -64,6 +74,42 @@ describe("withWork", () => {
   });
 });
 
+describe("withWorks", () => {
+  const pairs = [
+    { id: "work-2", shown_id: "label-2" },
+    { id: "work-1", shown_id: "label-1" },
+  ];
+
+  it("resolves all references in one first statement and keeps their order", async () => {
+    const { calls, withActor } = fake([pairs]);
+    const works = await withWorks(
+      withActor,
+      "token",
+      ["label-2", "label-1"],
+      async (_tx, found) => found,
+    );
+    expect(works).toEqual([
+      { id: "work-2", shownId: "label-2" },
+      { id: "work-1", shownId: "label-1" },
+    ]);
+    expect(calls.map((call) => call.values)).toEqual([[["label-2", "label-1"]]]);
+    expect(calls[0]!.text).toContain("collaboration.resolve_work_ref(q.ref)");
+  });
+
+  it.each([
+    ["a missing row", pairs.slice(1)],
+    ["a row without an id", [pairs[0]!, { id: null, shown_id: "label-1" }]],
+  ])("does not run the body on %s", async (_name, rows) => {
+    const { withActor } = fake([rows]);
+    let ran = false;
+    const answer = withWorks(withActor, "token", ["label-2", "label-1"], async () => {
+      ran = true;
+    });
+    await expect(answer).rejects.toBeInstanceOf(WorkRefMalformed);
+    expect(ran).toBe(false);
+  });
+});
+
 describe("withStudent", () => {
   it("resolves the student within the assignment", async () => {
     const { calls, withActor } = fake([[{ id: "student-1", shown_id: "label-1" }]]);
@@ -112,5 +158,34 @@ describe("shownStudentIds", () => {
     expect(calls[0]!.values).toEqual(["assignment-1", ["a", "b"]]);
     expect((await read([])).size).toBe(0);
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe("namesWithheld", () => {
+  const read = (rows: readonly object[]) =>
+    fake([rows]).withActor("token", (tx) => namesWithheld(tx, "assignment-1"));
+
+  it("answers whether the caller is not told the names of the assignment", async () => {
+    expect(await read([{ withheld: true }])).toBe(true);
+    expect(await read([{ withheld: false }])).toBe(false);
+  });
+
+  it("refuses an answer that is not one boolean", async () => {
+    await expect(read([])).rejects.toBeInstanceOf(WorkRefMalformed);
+    await expect(read([{ withheld: null }])).rejects.toBeInstanceOf(WorkRefMalformed);
+  });
+});
+
+describe("workNamesWithheld", () => {
+  const read = (rows: readonly object[]) =>
+    fake([rows]).withActor("token", (tx) => workNamesWithheld(tx, "work-1" as ResolvedWorkId));
+
+  it("tells by whether the actor may see the id of the work itself", async () => {
+    await expect(read([{ id: "work-1", shown_id: "work-1" }])).resolves.toBe(false);
+    await expect(read([{ id: "work-1", shown_id: "label-1" }])).resolves.toBe(true);
+  });
+
+  it("withholds the names of a work the actor has no relation to", async () => {
+    await expect(read([])).resolves.toBe(true);
   });
 });

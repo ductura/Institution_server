@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 import { createMilestoneTemplateRoutesFor } from "./index.ts";
 
@@ -65,7 +66,7 @@ async function serve(answer: Answer) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createMilestoneTemplateRoutesFor({ withActor }),
+    routes: createMilestoneTemplateRoutesFor({ withActor: withRefs(withRefs(withActor)) }),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1`;
   const send = (

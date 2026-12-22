@@ -4,6 +4,7 @@
 // db/main/tests/164-work-message-access.sql.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../index.ts";
 
 import { createWorkMessages } from "./work-messages.ts";
@@ -22,7 +23,7 @@ function scripted(rows: Record<string, unknown>[], error?: unknown) {
         return { rows, rowCount: rows.length };
       },
     } as never)) as WithActor;
-  return { port: createWorkMessages(withActor), calls };
+  return { port: createWorkMessages(withRefs(withActor)), calls };
 }
 const dbError = (code: string) => Object.assign(new Error("izmišljena greška"), { code });
 const ROW = { id: ID, senderRole: "teacher", text: "Izmišljena poruka.", createdAt: AT };

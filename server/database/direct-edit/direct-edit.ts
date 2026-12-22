@@ -10,6 +10,7 @@
 // invalid, anything else unavailable. A row of an unexpected shape is
 // unavailable too. The text of the work never reaches a log or an error.
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type DirectEditMode = "suggestions" | "direct";
 
@@ -136,16 +137,27 @@ export function createDirectEdits(withActor: WithActor): DirectEdits {
       return refusal(thrown);
     }
   }
+  async function runOfWork<T>(
+    token: string,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
+  ): Promise<T | DirectEditRefusal> {
+    try {
+      return await withWork(withActor, token, documentId, (tx, work) => fn(tx, work.id));
+    } catch (thrown) {
+      return refusal(thrown);
+    }
+  }
   const rowsOf = async (tx: ActorTransaction, sql: string, params: unknown[]) =>
     (await tx.query<Record<string, unknown>>(sql, params)).rows;
 
   return {
     read: (token, documentId) =>
-      run(token, async (tx) => {
-        const setting = await rowsOf(tx, SQL.setting, [documentId]);
+      runOfWork(token, documentId, async (tx, workId) => {
+        const setting = await rowsOf(tx, SQL.setting, [workId]);
         const row = setting.length === 1 ? setting[0]! : undefined;
         if (row === undefined || !isMode(row.mode)) throw new Malformed();
-        const record = (await rowsOf(tx, SQL.record, [documentId])).map(toEntry);
+        const record = (await rowsOf(tx, SQL.record, [workId])).map(toEntry);
         return {
           status: "ok" as const,
           mode: row.mode,
@@ -174,8 +186,8 @@ export function createDirectEdits(withActor: WithActor): DirectEdits {
       }),
 
     async publishTeacherEdit(token, documentId, expectedHash, text) {
-      return run(token, async (tx): Promise<TeacherEditOutcome> => {
-        const rows = await rowsOf(tx, SQL.publish, [documentId, expectedHash, text]);
+      return runOfWork(token, documentId, async (tx, workId): Promise<TeacherEditOutcome> => {
+        const rows = await rowsOf(tx, SQL.publish, [workId, expectedHash, text]);
         const row = rows.length === 1 ? rows[0]! : undefined;
         if (row?.outcome === "conflict" && row.token === null) {
           return { status: "conflict", token: null };

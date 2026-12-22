@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createCommentsPublishOnWorks } from "../comment-delay/index.ts";
 import type { WithActor } from "../index.ts";
 import { createTeacherWorkingCriteria } from "../teacher-working-criteria/index.ts";
@@ -10,6 +11,9 @@ import { createExerciseRubricPublication, createWorkRubricAid } from "../work-ru
 // ARH-C1: one act of a teacher binds only the submission that teacher was shown. The comparison
 // itself is in db/main/tests/428-assessment-expected-submission.sql and in the race tests.
 const DOCUMENT = "izmisljeni-rad-0001";
+/** The teacher names the work by its label; the statements get the work itself. */
+const LABEL = "oznaka-rada-0001";
+const LABELS = { [LABEL]: DOCUMENT, "oznaka-1": "b", "oznaka-2": "a" };
 const ASSIGNMENT = "00000000-0000-4000-8000-0000000000c1";
 const SEEN = "00000000-0000-4000-8000-000000000a01";
 const HOLD = "collaboration.hold_shown_submission($1, $2::uuid)";
@@ -27,7 +31,7 @@ function recorder(answer: (text: string) => object[] = () => []) {
         return { rows, rowCount: rows.length };
       },
     });
-  return { calls, withActor };
+  return { calls, withActor: withRefs(withActor, LABELS) };
 }
 
 const refusal = (code: string) => Object.assign(new Error("refused"), { code });
@@ -39,7 +43,7 @@ const ACTS: readonly [string, (withActor: WithActor, shown: Shown) => Promise<un
     (withActor, shown) =>
       createWorkDefence(withActor).act(
         "t",
-        DOCUMENT,
+        LABEL,
         {
           round: 1,
           after: 0,
@@ -61,19 +65,19 @@ const ACTS: readonly [string, (withActor: WithActor, shown: Shown) => Promise<un
   [
     "a conclusion draft",
     (withActor, shown) =>
-      createWorkConclusions(withActor).saveDraft("t", DOCUMENT, "Izmišljeni osvrt.", shown),
+      createWorkConclusions(withActor).saveDraft("t", LABEL, "Izmišljeni osvrt.", shown),
   ],
   [
     "a conclusion draft at a revision",
     (withActor, shown) =>
-      createWorkConclusions(withActor).saveDraftAt("t", DOCUMENT, "Izmišljeni osvrt.", null, shown),
+      createWorkConclusions(withActor).saveDraftAt("t", LABEL, "Izmišljeni osvrt.", null, shown),
   ],
   [
     "the passages of a rubric criterion",
     (withActor, shown) =>
       createWorkRubricAid(withActor).save(
         "t",
-        DOCUMENT,
+        LABEL,
         "ton",
         { kind: "passages", list: ["blok-1"] },
         shown,
@@ -82,14 +86,14 @@ const ACTS: readonly [string, (withActor: WithActor, shown: Shown) => Promise<un
   [
     "a working criterion",
     (withActor, shown) =>
-      createTeacherWorkingCriteria(withActor).save("t", DOCUMENT, "sources", 1, null, shown),
+      createTeacherWorkingCriteria(withActor).save("t", LABEL, "sources", 1, null, shown),
   ],
   [
     "an exercise rubric publication",
     (withActor, shown) =>
       createExerciseRubricPublication(withActor).publish(
         "t",
-        DOCUMENT,
+        LABEL,
         { rubricVersion: 1, selectedLevels: [{ criterionId: "ton", level: 2 }], feedback: null },
         shown,
       ),
@@ -125,7 +129,12 @@ describe.each(ACTS)("%s", (_name, act) => {
 
 describe("comments published on several works", () => {
   const publish = (withActor: WithActor, shown?: readonly (string | null)[]) =>
-    createCommentsPublishOnWorks(withActor).publishOnWorks("t", ASSIGNMENT, ["b", "a"], shown);
+    createCommentsPublishOnWorks(withActor).publishOnWorks(
+      "t",
+      ASSIGNMENT,
+      ["oznaka-1", "oznaka-2"],
+      shown,
+    );
   const works = () => [{ assignmentId: ASSIGNMENT, state: "submitted" }];
 
   it("compares every work in one order before the first one is published", async () => {

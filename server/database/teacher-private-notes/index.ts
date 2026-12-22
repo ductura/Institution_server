@@ -6,7 +6,9 @@
 // is unauthenticated, ZD403 not_found (one answer for "not yours", "not there"
 // and "no relation", C-23), ZD422 invalid, anything else unavailable. A row of
 // an unexpected shape is unavailable too. Nothing here reads or writes the work.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type PrivateNote = {
   /** The node id of the paragraph, a lowercase UUID. */
@@ -87,10 +89,11 @@ function toNote(row: Record<string, unknown>): PrivateNote {
 export function createTeacherPrivateNotes(withActor: WithActor): TeacherPrivateNotes {
   async function run<T>(
     token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
   ): Promise<T | Refusal> {
     try {
-      return await withActor(token, fn);
+      return await withWork(withActor, token, documentId, (tx, { id }) => fn(tx, id));
     } catch (thrown) {
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
@@ -100,16 +103,16 @@ export function createTeacherPrivateNotes(withActor: WithActor): TeacherPrivateN
 
   return {
     list: (token, documentId) =>
-      run(token, async (tx) => {
-        const notes = (await rowsOf(tx, SQL.list, [documentId])).map(toNote);
+      run(token, documentId, async (tx, workId) => {
+        const notes = (await rowsOf(tx, SQL.list, [workId])).map(toNote);
         if (new Set(notes.map((note) => note.paragraphId)).size !== notes.length) {
           throw new Malformed();
         }
         return { status: "ok" as const, notes };
       }),
     save: (token, documentId, paragraphId, text) =>
-      run(token, async (tx) => {
-        const rows = await rowsOf(tx, SQL.save, [documentId, paragraphId, text]);
+      run(token, documentId, async (tx, workId) => {
+        const rows = await rowsOf(tx, SQL.save, [workId, paragraphId, text]);
         if (rows.length !== 1) throw new Malformed();
         const row = rows[0]!;
         if (paragraphOf(row) !== paragraphId) throw new Malformed();

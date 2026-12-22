@@ -2,6 +2,8 @@
 
 SRV-MENTOR-1 (NF-6: MK-7, MK-3, MK-10, MK-5). RPC-i glavne baze iz migracije `20261216130000_mentorship_opening_consultations.sql`; identitet dolazi iz sesije vezane uz transakciju, a funkcije odlučuju tko smije (pristup iz odnosa, C-23).
 
+Rad se u istoj transakciji nalazi po oznaci iz zahtjeva (`withWork`, [work-ref](../work-ref/README.md)); dok su imena skrivena, stvarni id daje isti odgovor kao nepoznat.
+
 - `app.open_mentorship`: nastavnik otvara mentorstvo studentu svoje ustanove (vrsta rada, neobavezna tema); student dobiva obavijest vrste `mentorship_opened`.
 - `app.student_mentorships` i `institution.list_mentorship_notifications`: studentova otvorena mentorstva i njegove obavijesti o otvaranju. SRV-OBAV-ARHIVA-MENTOR: svaka obavijest nosi `archivedAt` i `snoozedUntil`, pročitane jednim pozivom `institution.notification_states` u istoj transakciji (`withStates` iz `../notifications/states.ts`, po ID-u obavijesti); greška tog čitanja je greška poslužitelja (503), nikad prazan popis.
 - `institution.consultation_slot_details`, `request_consultation_slot_detail`, `close_consultation_slot`: termin s temom, pripremom (zapis o unosu, ne o autorstvu) i radnjama povlačenja, odbijanja i otkazivanja.

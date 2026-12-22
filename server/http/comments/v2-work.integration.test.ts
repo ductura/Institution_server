@@ -10,6 +10,7 @@ import { buildV2Work, type V2Work } from "../../../test-support/v2-work/index.ts
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
 
 import { createCommentRoutesFor } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const COOKIE = `__Host-ductus_session=${"C".repeat(43)}`;
 const DOC = "izmisljeni-rad-v2";
@@ -74,7 +75,7 @@ async function serve(work: V2Work, route = "changes-since-review") {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: createCommentRoutesFor({ withActor }, { payloads: store }),
+    routes: createCommentRoutesFor({ withActor: withRefs(withActor) }, { payloads: store }),
   });
   return () =>
     fetch(`http://127.0.0.1:${running!.port}/api/v1/works/${DOC}/${route}`, {

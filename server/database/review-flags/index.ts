@@ -20,6 +20,7 @@
 // queries, so a DO block and a SAVEPOINT are refused. The function asks the readers
 // about each work and leaves out the one they refuse (ZD403/ZD404).
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type ReviewFlagFacts = {
   /** The share pasted from an unknown source, 0 to 100; null while no text is recorded. */
@@ -98,23 +99,29 @@ export function factsOfRow(row: Record<string, unknown>): ReviewFlagFacts {
 export function createReviewFlagsReader(withActor: WithActor): ReviewFlagsReader {
   return async (token, documentId) => {
     try {
-      return await withActor(token, async (tx): Promise<ReviewFlagsRead> => {
-        const access = (await tx.query<Record<string, unknown>>(ACCESS_SQL, [documentId])).rows;
-        if (access.length !== 1) return { status: "not_found" };
-        const { assignmentId, isOwner } = access[0]!;
-        if (typeof isOwner !== "boolean" || typeof assignmentId !== "string") throw new Malformed();
-        // The flags are the teacher's (the Lab's contract, c.7817683731).
-        if (isOwner) return { status: "not_found" };
-        const own = (await tx.query<Record<string, unknown>>(OWN_SQL, [documentId])).rows;
-        if (own.length !== 1) throw new Malformed();
-        const classRows = await tx.query<Record<string, unknown>>(CLASS_SQL, [documentId]);
-        return {
-          status: "ok",
-          own: factsOfRow(own[0]!),
-          pastedThresholdPercent: numberOf(own[0]!.threshold, 0, 100),
-          classmates: classRows.rows.map(factsOfRow),
-        };
-      });
+      return await withWork(
+        withActor,
+        token,
+        documentId,
+        async (tx, { id }): Promise<ReviewFlagsRead> => {
+          const access = (await tx.query<Record<string, unknown>>(ACCESS_SQL, [id])).rows;
+          if (access.length !== 1) return { status: "not_found" };
+          const { assignmentId, isOwner } = access[0]!;
+          if (typeof isOwner !== "boolean" || typeof assignmentId !== "string")
+            throw new Malformed();
+          // The flags are the teacher's (the Lab's contract, c.7817683731).
+          if (isOwner) return { status: "not_found" };
+          const own = (await tx.query<Record<string, unknown>>(OWN_SQL, [id])).rows;
+          if (own.length !== 1) throw new Malformed();
+          const classRows = await tx.query<Record<string, unknown>>(CLASS_SQL, [id]);
+          return {
+            status: "ok",
+            own: factsOfRow(own[0]!),
+            pastedThresholdPercent: numberOf(own[0]!.threshold, 0, 100),
+            classmates: classRows.rows.map(factsOfRow),
+          };
+        },
+      );
     } catch (thrown) {
       if (thrown instanceof Malformed) return { status: "unavailable" };
       const code = codeOf(thrown);

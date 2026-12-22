@@ -5,6 +5,7 @@
 // refuse a step out of order with ZD409. Nothing here updates or deletes a
 // plan: a plan, an item and a step are only added.
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type TemplateUsage = {
   readonly id: string;
@@ -269,7 +270,9 @@ export function createTeacherEditorStore(withActor: WithActor): TeacherEditorSto
       }),
     plans: (token, documentId) =>
       guarded(async () => {
-        const { rows } = await withActor(token, (tx) => tx.query<Row>(PLANS, [documentId]));
+        const { rows } = await withWork(withActor, token, documentId, (tx, { id }) =>
+          tx.query<Row>(PLANS, [id]),
+        );
         const plans = plansOf(rows);
         return plans === null
           ? { status: "unavailable" as const }
@@ -287,10 +290,10 @@ export function createTeacherEditorStore(withActor: WithActor): TeacherEditorSto
             threadId: item.threadId,
           })),
         );
-        const { rows } = await withActor(token, (tx) =>
+        const { rows } = await withWork(withActor, token, documentId, (tx, { id }) =>
           requestKey === undefined
-            ? tx.query<Row>(CREATE, [documentId, revision, payload])
-            : tx.query<Row>(CREATE_WITH_KEY, [documentId, requestKey, revision, payload]),
+            ? tx.query<Row>(CREATE, [id, revision, payload])
+            : tx.query<Row>(CREATE_WITH_KEY, [id, requestKey, revision, payload]),
         );
         const planId = rows[0]?.planId;
         const createdAt = minuteOf(rows[0]?.planAt);
@@ -327,11 +330,11 @@ export function createTeacherEditorStore(withActor: WithActor): TeacherEditorSto
     addStep: (token, documentId, planId, itemId, input, requestKey) =>
       guarded(async () => {
         const text = input.text ?? null;
-        const { rows } = await withActor(token, (tx) =>
+        const { rows } = await withWork(withActor, token, documentId, (tx, { id }) =>
           requestKey === undefined
-            ? tx.query<Row>(STEP, [documentId, planId, itemId, input.kind, input.state, text])
+            ? tx.query<Row>(STEP, [id, planId, itemId, input.kind, input.state, text])
             : tx.query<Row>(STEP_WITH_KEY, [
-                documentId,
+                id,
                 requestKey,
                 planId,
                 itemId,

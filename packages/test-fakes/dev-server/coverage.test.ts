@@ -2814,6 +2814,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "teacher.pending-summary.get": {
     request: { path: "/api/v1/teacher/pending-summary", as: "nastavnik" },
   },
+  "teacher.pending-summary-second.get": {
+    request: { path: "/api/v1/teacher/pending-summary-v2", as: "nastavnik" },
+  },
   "teacher.deadline-calendar.get": {
     request: {
       path: "/api/v1/teacher/deadline-calendar?from=2026-01-01&to=2027-12-31",
@@ -5205,6 +5208,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { assignmentIds: [IDS.assignment] },
     },
   },
+  "teacher.assignment-submissions-second.post": {
+    request: {
+      path: "/api/v1/teacher/assignment-submissions-v2",
+      as: "nastavnik",
+      body: { assignmentIds: [IDS.assignment] },
+    },
+  },
   "teacher.courses.get": { request: { path: "/api/v1/teacher/courses", as: "nastavnik-2" } },
   "institution.config.get": {
     request: { path: "/api/v1/institution/config", as: "administrator" },
@@ -6221,10 +6231,24 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: SUBMIT_STEPS,
     request: { path: `/api/v1/teacher/assignments/${IDS.assignment}/submissions`, as: "nastavnik" },
   },
+  "teacher.submissions-third.get": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/submissions-v3`,
+      as: "nastavnik",
+    },
+  },
   "teacher.submission-detail.get": {
     before: SUBMIT_STEPS,
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/submissions/${IDS.student}`,
+      as: "nastavnik",
+    },
+  },
+  "teacher.submission-detail-second.get": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/submissions/${IDS.student}/detail-v2`,
       as: "nastavnik",
     },
   },
@@ -6242,8 +6266,18 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: SUBMIT_STEPS,
     request: { path: `/api/v1/teacher/assignments/${IDS.assignment}/overview`, as: "nastavnik" },
   },
+  "teacher.assignment-overview-second.get": {
+    before: SUBMIT_STEPS,
+    request: { path: `/api/v1/teacher/assignments/${IDS.assignment}/overview-v2`, as: "nastavnik" },
+  },
   "teacher.assignment-follow-up.get": {
     request: { path: `/api/v1/teacher/assignments/${IDS.assignment}/follow-up`, as: "nastavnik" },
+  },
+  "teacher.assignment-follow-up-second.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/follow-up-v2`,
+      as: "nastavnik",
+    },
   },
   "teacher.submission-receipt.get": {
     before: SUBMIT_STEPS,

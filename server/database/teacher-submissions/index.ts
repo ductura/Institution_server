@@ -1,4 +1,5 @@
-import { createLiveStates, submissionOf, type WithActor } from "../index.ts";
+import { readLiveState, submissionOf, type ActorTransaction, type WithActor } from "../index.ts";
+import { namesWithheld, withStudent, type ResolvedStudent } from "../work-ref/index.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -13,9 +14,11 @@ const SQL = `SELECT s.student_id, w.document_id, s.submitted, s.revision::text A
    WHERE p.state IN ('ceka', 'potvrdeno') AND s.submitted`;
 
 type SubmissionDetail = {
+  /** The id the caller may be told, which is not the student's own while the names are withheld. */
   studentId: string;
   revision: number;
-  late: boolean;
+  /** Null while the names are withheld. */
+  late: boolean | null;
   document: string;
 };
 
@@ -28,54 +31,60 @@ export type TeacherSubmissionReader = (
   | { status: "unauthenticated" | "not_found" | "unavailable" }
 >;
 
+type Outcome = Awaited<ReturnType<TeacherSubmissionReader>>;
+const UNAVAILABLE: Outcome = { status: "unavailable" };
+
+async function readDetail(
+  tx: ActorTransaction,
+  assignmentId: string,
+  student: ResolvedStudent,
+): Promise<Outcome> {
+  const { rows } = await tx.query<Record<string, unknown>>(SQL, [assignmentId, student.id]);
+  if (rows.length === 0) return { status: "not_found" };
+  const row = rows.length === 1 ? submissionOf(rows[0]!) : null;
+  if (
+    row === null ||
+    row.studentId !== student.id ||
+    row.documentId === null ||
+    row.revision === null ||
+    row.afterDeadline === null
+  ) {
+    return UNAVAILABLE;
+  }
+
+  // This repeats the relationship check and logs the opening. It validates
+  // the bytes against the hash of the recorded submission in PostgreSQL.
+  const content = await readLiveState(tx, row.documentId, null);
+  if (content.status !== "state" || !content.submitted) return UNAVAILABLE;
+  return {
+    status: "ok",
+    body: {
+      studentId: student.shownId,
+      revision: row.revision,
+      late: (await namesWithheld(tx, assignmentId)) ? null : row.afterDeadline,
+      document: Buffer.from(content.bytes).toString("utf8"),
+    },
+  };
+}
+
 export function createTeacherSubmissionReader(withActor: WithActor): TeacherSubmissionReader {
-  const live = createLiveStates(withActor);
   return async (token, assignmentId, studentId) => {
     assignmentId = assignmentId.toLowerCase();
     studentId = studentId.toLowerCase();
     if (!UUID.test(assignmentId) || !UUID.test(studentId)) return { status: "not_found" };
 
-    let rows: Record<string, unknown>[];
+    // One transaction from the reference to the bytes: a reference resolved in
+    // another one could name somebody else by the time the work is opened.
     try {
-      rows = (
-        await withActor(token, (tx) =>
-          tx.query<Record<string, unknown>>(SQL, [assignmentId, studentId]),
-        )
-      ).rows;
+      return await withStudent(withActor, token, { assignmentId, ref: studentId }, (tx, student) =>
+        readDetail(tx, assignmentId, student),
+      );
     } catch (error) {
       const code = error instanceof Error && "code" in error ? error.code : undefined;
       if (code === "ZD401") return { status: "unauthenticated" };
       if (code === "ZD403") return { status: "not_found" };
-      return { status: "unavailable" };
+      return UNAVAILABLE;
     }
-    if (rows.length === 0) return { status: "not_found" };
-    const row = rows.length === 1 ? submissionOf(rows[0]!) : null;
-    if (
-      row === null ||
-      row.studentId !== studentId ||
-      row.documentId === null ||
-      row.revision === null ||
-      row.afterDeadline === null
-    ) {
-      return { status: "unavailable" };
-    }
-
-    // This repeats the relationship check and logs the opening. It validates
-    // the bytes against the hash of the recorded submission in PostgreSQL.
-    const content = await live.read(token, row.documentId, null);
-    if (content.status === "not_found" || content.status === "unauthenticated") {
-      return { status: content.status };
-    }
-    if (content.status !== "state" || !content.submitted) return { status: "unavailable" };
-    return {
-      status: "ok",
-      body: {
-        studentId,
-        revision: row.revision,
-        late: row.afterDeadline,
-        document: Buffer.from(content.bytes).toString("utf8"),
-      },
-    };
   };
 }
 

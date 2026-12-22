@@ -25,7 +25,8 @@ import {
   type WorkDrawingMediaType,
   type WorkDrawingPreviewType,
 } from "../../domain/index.ts";
-import type { WithActor } from "../index.ts";
+import type { ActorTransaction, WithActor } from "../index.ts";
+import { namesWithheld, withStudent } from "../work-ref/index.ts";
 
 /** One stored file: a drawing's file or the image shown for it. */
 export type WorkDrawingStored<T extends string> = {
@@ -284,6 +285,15 @@ function writtenOf(rows: Row[], upload: WorkDrawingUpload, drawingId?: string): 
   return { status: "recorded", drawing, created };
 }
 
+async function listOf(
+  tx: ActorTransaction,
+  assignmentId: string,
+  studentId: string | null,
+): Promise<WorkDrawingList> {
+  const { rows } = await tx.query<Row>(LIST_SQL, [assignmentId, studentId]);
+  return { status: "read", drawings: drawingsOf(rows) };
+}
+
 export function createWorkDrawings(withActor: WithActor) {
   return {
     /** The student of the work records a new drawing whose bytes are stored, with its first version. */
@@ -351,7 +361,7 @@ export function createWorkDrawings(withActor: WithActor) {
         throw error;
       }
     },
-    /** The drawings of one work: the caller's own (studentId null) or, for a reader, a student's. */
+    /** The drawings of one work: the caller's own (studentId null) or, for a reader, a student's; not found for a reader who is not told the names. */
     async list(
       token: string,
       assignmentId: string,
@@ -361,17 +371,25 @@ export function createWorkDrawings(withActor: WithActor) {
         return { status: "not_found" };
       }
       try {
-        return await withActor(token, async (tx) => {
-          const { rows } = await tx.query<Row>(LIST_SQL, [assignmentId, studentId]);
-          return { status: "read", drawings: drawingsOf(rows) };
-        });
+        if (studentId === null) {
+          return await withActor(token, (tx) => listOf(tx, assignmentId, null));
+        }
+        return await withStudent(
+          withActor,
+          token,
+          { assignmentId, ref: studentId },
+          async (tx, student): Promise<WorkDrawingList> =>
+            (await namesWithheld(tx, assignmentId))
+              ? { status: "not_found" }
+              : listOf(tx, assignmentId, student.id),
+        );
       } catch (error) {
         const refusal = refusalOf(codeOf(error));
         if (refusal !== undefined) return refusal;
         throw error;
       }
     },
-    /** One version by id, for the student of its work or a reader of it. */
+    /** One version by id, for the student of its work or a reader of it who may be told the names. */
     async read(token: string, versionId: string): Promise<WorkDrawingRead> {
       if (!isId(versionId)) return { status: "not_found" };
       try {
@@ -389,6 +407,7 @@ export function createWorkDrawings(withActor: WithActor) {
           ) {
             throw new Error("invalid work drawing row");
           }
+          if (await namesWithheld(tx, row.assignmentId)) return { status: "not_found" };
           return {
             status: "read",
             record: {

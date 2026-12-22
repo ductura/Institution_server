@@ -1,4 +1,5 @@
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 type SlotRow = {
   id: string;
@@ -55,7 +56,7 @@ async function written(
 export function createConsultationSlotStore(withActor: WithActor) {
   return {
     list: (token: string, documentId: string) =>
-      withActor(token, (tx) => read(tx, LIST_SQL, [documentId])),
+      withWork(withActor, token, documentId, (tx, { id }) => read(tx, LIST_SQL, [id])),
     request: (
       token: string,
       documentId: string,
@@ -63,12 +64,12 @@ export function createConsultationSlotStore(withActor: WithActor) {
       topic: string | null,
       requestKey?: string,
     ) =>
-      withActor(token, async (tx) => {
+      withWork(withActor, token, documentId, async (tx, { id }) => {
         if (requestKey === undefined) {
-          return written(tx, documentId, REQUEST_SQL, [documentId, startsAt, topic]);
+          return written(tx, id, REQUEST_SQL, [id, startsAt, topic]);
         }
-        const values = [documentId, requestKey, startsAt, topic];
-        const rows = await written(tx, documentId, REQUEST_WITH_KEY_SQL, values, ANY_SQL);
+        const values = [id, requestKey, startsAt, topic];
+        const rows = await written(tx, id, REQUEST_WITH_KEY_SQL, values, ANY_SQL);
         // This contract has no closed state: a slot closed since then reads as it was requested.
         return rows.map((row) =>
           OPEN_STATES.has(row.state) ? row : { ...row, state: "requested" },
@@ -81,8 +82,8 @@ export function createConsultationSlotStore(withActor: WithActor) {
       action: SlotAction,
       startsAt: string | null,
     ) =>
-      withActor(token, (tx) =>
-        written(tx, documentId, TRANSITION_SQL, [documentId, slotId, action, startsAt]),
+      withWork(withActor, token, documentId, (tx, { id }) =>
+        written(tx, id, TRANSITION_SQL, [id, slotId, action, startsAt]),
       ),
   };
 }

@@ -5,6 +5,7 @@
 import { afterEach, expect, it } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { InMemoryEvidencePayloadStore } from "../../external/storage/index.ts";
 import { buildV2Work, type V2Work } from "../../../test-support/v2-work/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
@@ -51,7 +52,7 @@ async function serve(work: V2Work) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: [createWorkCompareRouteFor({ withActor }, { payloads: store })],
+    routes: [createWorkCompareRouteFor({ withActor: withRefs(withActor) }, { payloads: store })],
   });
   return (query: string) =>
     fetch(`http://127.0.0.1:${running!.port}/api/v1/works/${DOC}/compare${query}`, {

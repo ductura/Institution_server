@@ -4,6 +4,7 @@
 // passed on. All values are invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createAssistantMatch } from "./index.ts";
@@ -27,7 +28,7 @@ function port(answer: (text: string) => unknown) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createAssistantMatch(withActor), seen };
+  return { port: createAssistantMatch(withRefs(withActor)), seen };
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 const answers = (text = ANSWER) => [

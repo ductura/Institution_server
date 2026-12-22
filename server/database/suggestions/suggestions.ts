@@ -33,6 +33,7 @@ import {
   type TextAnchor,
 } from "../../domain/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export { isSuggestionAnchorAt } from "../../domain/index.ts";
 
@@ -281,21 +282,32 @@ export function createSuggestions(withActor: WithActor): Suggestions {
       return refusal(thrown);
     }
   }
+  async function runOfWork<T>(
+    token: string,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
+  ): Promise<T | SuggestionRefusal> {
+    try {
+      return await withWork(withActor, token, documentId, (tx, work) => fn(tx, work.id));
+    } catch (thrown) {
+      return refusal(thrown);
+    }
+  }
   const rowsOf = async (tx: ActorTransaction, sql: string, params: unknown[]) =>
     (await tx.query<Record<string, unknown>>(sql, params)).rows;
 
   return {
     list: (token, documentId) =>
-      run(token, async (tx) => ({
+      runOfWork(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
-        suggestions: (await rowsOf(tx, SQL.list, [documentId])).map(toRow),
+        suggestions: (await rowsOf(tx, SQL.list, [workId])).map(toRow),
       })),
 
     create: (token, documentId, anchor, text, requestKey) =>
-      run(token, async (tx) => {
+      runOfWork(token, documentId, async (tx, workId) => {
         if (requestKey !== undefined) {
           const content = JSON.stringify({ anchor, text });
-          const taken = await rowsOf(tx, SQL.takeKey, [documentId, requestKey, content]);
+          const taken = await rowsOf(tx, SQL.takeKey, [workId, requestKey, content]);
           const first = taken.length === 1 ? taken[0]! : undefined;
           if (first === undefined) throw new Refused("unavailable");
           if (first.id !== null) {
@@ -307,7 +319,7 @@ export function createSuggestions(withActor: WithActor): Suggestions {
         }
         let read: Record<string, unknown>[];
         try {
-          read = await rowsOf(tx, SQL.read, [documentId]);
+          read = await rowsOf(tx, SQL.read, [workId]);
         } catch (thrown) {
           // read_live_state answers "no relation" with ZD403: the same as a missing work.
           if (codeOf(thrown) === "ZD403") throw new Refused("not_found");
@@ -324,12 +336,7 @@ export function createSuggestions(withActor: WithActor): Suggestions {
           outcome === "state" && typeof live?.content_hash === "string"
             ? live.content_hash
             : "0".repeat(64);
-        const created = await rowsOf(tx, SQL.create, [
-          documentId,
-          JSON.stringify(anchor),
-          text,
-          hash,
-        ]);
+        const created = await rowsOf(tx, SQL.create, [workId, JSON.stringify(anchor), text, hash]);
         const id = created.length === 1 ? created[0]!.id : undefined;
         if (typeof id !== "string" || !UUID.test(id)) throw new Refused("unavailable");
         // Only the verified document whose replaceable anchor still stands takes the suggestion.
@@ -338,7 +345,7 @@ export function createSuggestions(withActor: WithActor): Suggestions {
           throw new Refused("conflict");
         }
         if (requestKey !== undefined) {
-          await rowsOf(tx, SQL.recordKey, [documentId, requestKey, id]);
+          await rowsOf(tx, SQL.recordKey, [workId, requestKey, id]);
         }
         return { status: "ok" as const, suggestionId: id, baseHash: hash };
       }),
@@ -388,9 +395,9 @@ export function createSuggestions(withActor: WithActor): Suggestions {
       }),
 
     origins: (token, documentId, revision) =>
-      run(token, async (tx) => ({
+      runOfWork(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
-        ranges: (await rowsOf(tx, SQL.origins, [documentId, revision])).map(toRange),
+        ranges: (await rowsOf(tx, SQL.origins, [workId, revision])).map(toRange),
       })),
   };
 }

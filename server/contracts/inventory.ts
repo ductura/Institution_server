@@ -961,6 +961,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2077:issuecomment-7927634492",
   },
+  // ARH-S8c: the same list, with the works whose names are withheld.
+  "app/api/teacher/pending-summary-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
+  },
   // EVID-KLIJENT-PROVJERA-SRV (Ductus#2063 c.7426274361): inclusion and consistency proofs of the
   // evidence log (RFC 9162) and the public signing keys; Ductus has no such routes.
   "app/api/evidence/log/inclusion/route.ts": {
@@ -2614,6 +2619,26 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-7009405737",
+  },
+  "app/api/teacher/assignments/[assignmentId]/submissions/[studentId]/detail-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/submissions-v3/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/overview-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/follow-up-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
+  },
+  "app/api/teacher/assignment-submissions-v2/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
   },
   "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-v2/route.ts": {
     methods: ["GET"],

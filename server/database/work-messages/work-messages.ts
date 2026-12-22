@@ -9,6 +9,7 @@
 // and "no relation", C-23), ZD422 invalid, anything else unavailable. A row
 // of an unexpected shape is unavailable too.
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type WorkMessage = {
   readonly id: string;
@@ -80,10 +81,11 @@ function toMessage(row: Record<string, unknown>): WorkMessage {
 export function createWorkMessages(withActor: WithActor): WorkMessages {
   async function run<T>(
     token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
+    documentId: string,
+    fn: (tx: ActorTransaction, id: string) => Promise<T>,
   ): Promise<T | WorkMessageRefusal> {
     try {
-      return await withActor(token, fn);
+      return await withWork(withActor, token, documentId, (tx, { id }) => fn(tx, id));
     } catch (thrown) {
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
@@ -93,18 +95,18 @@ export function createWorkMessages(withActor: WithActor): WorkMessages {
 
   return {
     create: (token, documentId, text, requestKey) =>
-      run(token, async (tx) => {
+      run(token, documentId, async (tx, id) => {
         const rows =
           requestKey === undefined
-            ? await rowsOf(tx, SQL.create, [documentId, text])
-            : await rowsOf(tx, SQL.createWithKey, [documentId, requestKey, text]);
+            ? await rowsOf(tx, SQL.create, [id, text])
+            : await rowsOf(tx, SQL.createWithKey, [id, requestKey, text]);
         if (rows.length !== 1) throw new Malformed();
         return { status: "created" as const, message: toMessage(rows[0]!) };
       }),
     list: (token, documentId) =>
-      run(token, async (tx) => ({
+      run(token, documentId, async (tx, id) => ({
         status: "ok" as const,
-        messages: (await rowsOf(tx, SQL.list, [documentId])).map(toMessage),
+        messages: (await rowsOf(tx, SQL.list, [id])).map(toMessage),
       })),
   };
 }

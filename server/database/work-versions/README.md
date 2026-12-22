@@ -2,6 +2,8 @@
 
 Port popisa verzija jednog rada (SRV-9A, Ductus#2028): spremljene točke dokumenta i predaja, najnovije prvo, stranicu po stranicu. Popis je ulaz za usporedbu i reprodukciju (Ductus `docs/PRODUCT.md` §5 pravilo 7, N-11 u `docs/design/ductura/m7-reference-b`); student rada i nastavnik zadatka dobivaju isti popis (pravilo 5).
 
+Rad se u istoj transakciji nalazi po oznaci iz zahtjeva (`withWork`, [work-ref](../work-ref/README.md)); dok su imena skrivena, stvarni id daje isti odgovor kao nepoznat.
+
 ## Što radi
 
 `createWorkVersionsReader(withActor)` daje čitača `(token, documentId, beforeRevision)` koji u jednoj transakciji poziva `app.read_work_versions($1, $2::bigint)`:

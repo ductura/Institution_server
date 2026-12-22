@@ -4,6 +4,7 @@
 // db/main/tests/208-import-event.sql.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../index.ts";
 
 import { createImports } from "./imports.ts";
@@ -25,7 +26,7 @@ function scripted(results: (Row[] | Error)[]) {
         return { rows: next, rowCount: next.length };
       },
     } as never)) as WithActor;
-  return { port: createImports(withActor), calls };
+  return { port: createImports(withRefs(withActor)), calls };
 }
 const dbError = (code: string) => Object.assign(new Error("izmišljena greška"), { code });
 
@@ -212,6 +213,20 @@ describe("createImports.list", () => {
           eventId: null,
         }),
       ],
+    });
+  });
+
+  it("leaves out the file name while the names are withheld, and nothing else", async () => {
+    const inner = (async (_token: unknown, run: (tx: unknown) => Promise<unknown>) =>
+      run({ query: async () => ({ rows: [confirmed] }) })) as WithActor;
+    const list = (ref: string, labels: Record<string, string>) =>
+      createImports(withRefs(inner, labels)).list("t", ref);
+    const open = await list("doc-a", {});
+    if (open.status !== "listed") throw new Error("the list was expected");
+    expect(open.imports[0]!.fileName).toBe("izmisljeni-esej.docx");
+    expect(await list("label-a", { "label-a": "doc-a" })).toEqual({
+      status: "listed",
+      imports: [{ ...open.imports[0], fileName: null }],
     });
   });
 

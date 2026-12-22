@@ -1,4 +1,5 @@
-import type { WithActor } from "../index.ts";
+import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 type LegacyRow = {
   id: string;
@@ -49,30 +50,38 @@ function milestoneOf(row: MilestoneRow) {
   };
 }
 
+async function milestoneFrom(tx: ActorTransaction, sql: string, values: readonly unknown[]) {
+  const { rows } = await tx.query<MilestoneRow>(`SELECT ${COLUMNS} FROM ${sql}`, values);
+  const [row] = rows;
+  if (rows.length !== 1 || row === undefined) throw new Error("Expected one work milestone");
+  return milestoneOf(row);
+}
+
 export function createWorkMilestones(withActor: WithActor) {
   function one(token: string, sql: string, values: unknown[]) {
-    return withActor(token, async (tx) => {
-      const { rows } = await tx.query<MilestoneRow>(`SELECT ${COLUMNS} FROM ${sql}`, values);
-      const [row] = rows;
-      if (rows.length !== 1 || row === undefined) throw new Error("Expected one work milestone");
-      return milestoneOf(row);
-    });
+    return withActor(token, (tx) => milestoneFrom(tx, sql, values));
+  }
+  /** A change of the teacher's side: the work first, then the other parameters. */
+  function oneOfWork(token: string, sql: string, documentId: string, rest: readonly unknown[]) {
+    return withWork(withActor, token, documentId, (tx, { id }) =>
+      milestoneFrom(tx, sql, [id, ...rest]),
+    );
   }
   return {
     list(token: string, documentId: string) {
-      return withActor(token, async (tx) => {
+      return withWork(withActor, token, documentId, async (tx, work) => {
         const { rows } = await tx.query<LegacyRow>(
           'SELECT id, title, description, due_at AS "dueAt", state FROM app.read_work_milestones($1)',
-          [documentId],
+          [work.id],
         );
         return rows.map(legacyOf);
       });
     },
     changeDueAt(token: string, documentId: string, milestoneId: string, dueAt: string) {
-      return withActor(token, async (tx) => {
+      return withWork(withActor, token, documentId, async (tx, work) => {
         const { rows } = await tx.query<LegacyRow>(
           'SELECT id, title, description, due_at AS "dueAt", state FROM app.set_work_milestone_due($1, $2, $3)',
-          [documentId, milestoneId, dueAt],
+          [work.id, milestoneId, dueAt],
         );
         const [row] = rows;
         if (rows.length !== 1 || row === undefined) throw new Error("Expected one work milestone");
@@ -80,10 +89,10 @@ export function createWorkMilestones(withActor: WithActor) {
       });
     },
     listStates(token: string, documentId: string) {
-      return withActor(token, async (tx) => {
+      return withWork(withActor, token, documentId, async (tx, { id }) => {
         const { rows } = await tx.query<MilestoneRow>(
           `SELECT ${COLUMNS} FROM app.read_work_milestone_states($1)`,
-          [documentId],
+          [id],
         );
         return rows.map(milestoneOf);
       });
@@ -94,8 +103,7 @@ export function createWorkMilestones(withActor: WithActor) {
       milestoneId: string,
       change: { title?: string | undefined; dueAt?: string | undefined },
     ) {
-      return one(token, "app.change_work_milestone($1, $2, $3, $4)", [
-        documentId,
+      return oneOfWork(token, "app.change_work_milestone($1, $2, $3, $4)", documentId, [
         milestoneId,
         change.title ?? null,
         change.dueAt ?? null,
@@ -114,16 +122,14 @@ export function createWorkMilestones(withActor: WithActor) {
       expectedRevision?: number,
     ) {
       if (expectedRevision !== undefined) {
-        return one(token, "app.request_work_milestone_revision_for_revision($1, $2, $3, $4, $5)", [
+        return oneOfWork(
+          token,
+          "app.request_work_milestone_revision_for_revision($1, $2, $3, $4, $5)",
           documentId,
-          milestoneId,
-          expectedRevision,
-          comment,
-          revisionDueAt ?? null,
-        ]);
+          [milestoneId, expectedRevision, comment, revisionDueAt ?? null],
+        );
       }
-      return one(token, "app.request_work_milestone_revision($1, $2, $3, $4)", [
-        documentId,
+      return oneOfWork(token, "app.request_work_milestone_revision($1, $2, $3, $4)", documentId, [
         milestoneId,
         comment,
         revisionDueAt ?? null,
@@ -138,22 +144,21 @@ export function createWorkMilestones(withActor: WithActor) {
       expectedRevision?: number,
     ) {
       if (expectedRevision !== undefined) {
-        return one(token, "app.approve_work_milestone_for_revision($1, $2, $3, $4)", [
+        return oneOfWork(
+          token,
+          "app.approve_work_milestone_for_revision($1, $2, $3, $4)",
           documentId,
-          milestoneId,
-          expectedRevision,
-          message ?? null,
-        ]);
+          [milestoneId, expectedRevision, message ?? null],
+        );
       }
-      return one(token, "app.approve_work_milestone($1, $2, $3)", [
-        documentId,
+      return oneOfWork(token, "app.approve_work_milestone($1, $2, $3)", documentId, [
         milestoneId,
         message ?? null,
       ]);
     },
     async remove(token: string, documentId: string, milestoneId: string) {
-      await withActor(token, (tx) =>
-        tx.query("SELECT app.delete_work_milestone($1, $2)", [documentId, milestoneId]),
+      await withWork(withActor, token, documentId, (tx, { id }) =>
+        tx.query("SELECT app.delete_work_milestone($1, $2)", [id, milestoneId]),
       );
     },
   };

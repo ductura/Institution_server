@@ -19,6 +19,7 @@
 // the versions read and its cut at the submission.
 import type { WithActor } from "../index.ts";
 import { isPointName } from "../revision-point/index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 /** The most versions in one page; the function returns one more to tell that more follow. */
 export const WORK_VERSIONS_PAGE_SIZE = 200;
@@ -201,10 +202,14 @@ export function createWorkVersionsReader(withActor: WithActor): WorkVersionsRead
   return async (token, documentId, beforeRevision, snapshot) => {
     if (!isBeforeRevision(beforeRevision)) return { status: "invalid_input" };
     const probe = beforeRevision === null ? snapshot : undefined;
-    const values = probe ? [documentId, probe.submitted, probe.hash] : [documentId, beforeRevision];
+    const rest = probe ? [probe.submitted, probe.hash] : [beforeRevision];
     let rows: Row[];
     try {
-      rows = (await withActor(token, (tx) => tx.query<Row>(statement(!!probe), values))).rows;
+      rows = (
+        await withWork(withActor, token, documentId, (tx, { id }) =>
+          tx.query<Row>(statement(!!probe), [id, ...rest]),
+        )
+      ).rows;
     } catch (error) {
       // ZD401: no open session (DAN-85). Anything else is the route's 503.
       if (codeOf(error) === "ZD401") return { status: "unauthenticated" };

@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { WithActor } from "../index.ts";
 
 import { createAssessmentObjections } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const DOC = "izmisljeni-rad-prigovor";
 const PUB = "00000000-0000-4000-8000-000000002101";
@@ -66,7 +67,11 @@ const kindOf = (text: string): Kind =>
             ? "answer"
             : "trail";
 
-function over(answers: Partial<Record<Kind, unknown[]>> = {}, fail?: { on: Kind; error: unknown }) {
+function over(
+  answers: Partial<Record<Kind, unknown[]>> = {},
+  fail?: { on: Kind; error: unknown },
+  labels: Readonly<Record<string, string>> = {},
+) {
   const seen: { token: string; kind: Kind; values: readonly unknown[] | undefined }[] = [];
   const withActor = (async (token: string, run: (tx: unknown) => unknown) =>
     run({
@@ -78,7 +83,7 @@ function over(answers: Partial<Record<Kind, unknown[]>> = {}, fail?: { on: Kind;
         return { rows, rowCount: rows.length };
       },
     })) as unknown as WithActor;
-  return { port: createAssessmentObjections(withActor), seen };
+  return { port: createAssessmentObjections(withRefs(withActor, labels)), seen };
 }
 
 const refusal = (code: string) => Object.assign(new Error("odbijeno"), { code });
@@ -377,5 +382,29 @@ describe("trail", () => {
     await expect(
       over({ trail: [{ ...event(1), action: "rejected" }] }).port.trail("t", null),
     ).rejects.toThrow();
+  });
+});
+
+describe("references of the work", () => {
+  const WORK_LABEL = "00000000-0000-4000-8000-00000000a001";
+  const STUDENT_LABEL = "00000000-0000-4000-8000-00000000a002";
+  const labels = { [WORK_LABEL]: DOC, [STUDENT_LABEL]: STUDENT };
+
+  it("reads and files on the work the label names", async () => {
+    const { port, seen } = over({ file: [ownRow()] }, undefined, labels);
+    await port.readOwn("t", WORK_LABEL);
+    await port.file("t", { ...FILE, documentId: WORK_LABEL });
+    expect(seen.map(({ values }) => values?.[0])).toEqual([DOC, DOC, DOC]);
+  });
+
+  it("the teacher's list carries the labels, never the ids", async () => {
+    const { port } = over({ teacher: [teacherRow()] }, undefined, labels);
+    const answer = await port.listForTeacher("t", ASSIGNMENT);
+    expect(answer).toMatchObject({
+      status: "read",
+      objections: [{ documentId: WORK_LABEL, studentId: STUDENT_LABEL }],
+    });
+    expect(JSON.stringify(answer)).not.toContain(DOC);
+    expect(JSON.stringify(answer)).not.toContain(STUDENT);
   });
 });

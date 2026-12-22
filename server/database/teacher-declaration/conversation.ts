@@ -4,7 +4,9 @@
 // every refusal (ZD403: unattached, foreign, unknown, no live submission, a
 // reader who is not the course teacher) is the same 404, and a stored
 // conversation that no longer matches the confirmed hash (ZD409) is unavailable.
+// While the names of the assignment are withheld it is not found either.
 import type { WithActor } from "../index.ts";
+import { namesWithheld, withStudent } from "../work-ref/index.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
@@ -47,12 +49,18 @@ export function createTeacherDeclarationConversationReader(
     }
     let rows: Record<string, unknown>[];
     try {
-      rows = await withActor(
+      const read = await withStudent(
+        withActor,
         token,
-        async (tx) =>
-          (await tx.query<Record<string, unknown>>(SQL, [assignmentId, studentId, conversationId]))
-            .rows,
+        { assignmentId, ref: studentId },
+        async (tx, student) => {
+          if (await namesWithheld(tx, assignmentId)) return null;
+          const values = [assignmentId, student.id, conversationId];
+          return (await tx.query<Record<string, unknown>>(SQL, values)).rows;
+        },
       );
+      if (read === null) return { status: "not_found" };
+      rows = read;
     } catch (error) {
       const code = error instanceof Error && "code" in error ? error.code : undefined;
       if (code === "ZD401") return { status: "unauthenticated" };

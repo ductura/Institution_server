@@ -2,6 +2,7 @@
 // parameters, the refusals as outcomes, every row checked. Every value is invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { createTeacherEditorStore, plansOf, usageOf } from "./teacher-editor.ts";
 
@@ -29,7 +30,7 @@ function fake(answer: unknown[] | Error) {
         return { rows: answer, rowCount: answer.length };
       },
     } as unknown as ActorTransaction)) as WithActor;
-  return { store: createTeacherEditorStore(withActor), seen };
+  return { store: createTeacherEditorStore(withRefs(withActor)), seen };
 }
 
 const planRow = (over: Record<string, unknown> = {}) => ({

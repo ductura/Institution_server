@@ -13,7 +13,7 @@
 import { Value } from "@sinclair/typebox/value";
 
 import { isWorkId, ROUTES } from "../../contracts/index.ts";
-import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import { withWork, type ActorTransaction, type WithActor } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
@@ -110,8 +110,11 @@ export function createRevisionSendRouteFor(main: { withActor: WithActor }): Rout
       }
 
       try {
-        const answer = await main.withActor(token, (tx) =>
-          send(tx, input.documentId as string, input.message as string | null),
+        const answer = await withWork(
+          main.withActor,
+          token,
+          input.documentId as string,
+          (tx, { id }) => send(tx, id, input.message as string | null),
         );
         if (answer !== undefined && Value.Check(SUCCESS, answer)) {
           return sendJson(response, 200, answer);

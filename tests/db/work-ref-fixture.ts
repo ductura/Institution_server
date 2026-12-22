@@ -1,6 +1,6 @@
 // One synthetic course with a teacher, a student and one begun work for each assignment, for the
 // tests of work references (ARH-S8c-3b). Every id, name and token is random and invented.
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 import type pg from "pg";
 
@@ -154,16 +154,28 @@ export async function useLabels(admin: pg.Pool, on: boolean): Promise<void> {
   );
 }
 
+/** The synthetic text of every submitted work. */
+export const SUBMITTED_TEXT = JSON.stringify({
+  type: "doc",
+  content: [{ type: "paragraph", content: [{ type: "text", text: "Izmišljeni tekst." }] }],
+});
+
 /** Submits the begun work of the scene, as it stands, one minute ago. */
 export function submitWork(admin: pg.Pool, world: World, scene: Scene): Promise<void> {
   return inOneTransaction(admin, async (client) => {
-    const hash = "b".repeat(64);
+    const hash = createHash("sha256").update(SUBMITTED_TEXT).digest("hex");
     await client.query("SET LOCAL session_replication_role = replica");
     await client.query(
       `INSERT INTO evidence.document_revision
          (document_id, institution_id, revision, base_revision, principal_id, content_hash)
        VALUES ($1, $2, 1, 0, $3, $4)`,
       [scene.document, world.institution, world.student.id, hash],
+    );
+    await client.query(
+      `INSERT INTO evidence.document_checkpoint
+         (document_id, institution_id, revision, body, content_hash, created_at)
+       VALUES ($1, $2, 1, $3, $4, now() - interval '1 minute')`,
+      [scene.document, world.institution, SUBMITTED_TEXT, hash],
     );
     await client.query(
       "UPDATE evidence.document SET current_revision = 1, current_content_hash = $2 WHERE id = $1",

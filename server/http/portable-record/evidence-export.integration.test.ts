@@ -21,6 +21,7 @@ import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { EVIDENCE_EXPORT_FILES, verifyEvidenceExport } from "../../evidence/index.ts";
 import type { InstitutionEvidencePayloadReader } from "../../external/storage/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 import { createEvidenceExportRouteFor } from "./evidence-export.ts";
 
@@ -118,7 +119,7 @@ async function start() {
     layers: createLayers({ expectedOrigin: ORIGIN }),
     routes: [
       createEvidenceExportRouteFor(
-        { withActor: fakeDatabase(record) },
+        { withActor: withRefs(fakeDatabase(record)) },
         { payloads: storeOf(record) },
       ),
     ],

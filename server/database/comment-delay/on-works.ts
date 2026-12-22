@@ -8,9 +8,11 @@
 //      of the work: the whole request is not_found), and if there is none the work is skipped
 //      with no_drafts; otherwise collaboration.publish_comments publishes them all at one instant
 //      (D-51) and must publish exactly the listed number, or the request is a conflict.
+// The work is first named by the reference of the request (../work-ref).
 import type { WithActor } from "../index.ts";
 import { requireWorksOf, validBatch, WorkBatchRefused } from "../return-for-revision/index.ts";
 import { holdShownSubmission } from "../shown-submission/index.ts";
+import { withWorks } from "../work-ref/index.ts";
 
 /** The most works of one request. */
 export const COMMENTS_PUBLISH_LIMIT = 200;
@@ -53,24 +55,25 @@ export function createCommentsPublishOnWorks(withActor: WithActor) {
         return { status: "not_found" };
       }
       try {
-        const items = await withActor(token, async (tx) => {
-          await requireWorksOf(tx, assignmentId, documentIds);
+        const items = await withWorks(withActor, token, documentIds, async (tx, works) => {
+          const ids: string[] = works.map(({ id }) => id);
+          // Two references of one work are the same work twice: refused as a repeated id is.
+          if (new Set(ids).size !== ids.length) throw new WorkBatchRefused("not_found");
+          await requireWorksOf(tx, assignmentId, ids);
           // Every work is compared before anything is published, in one order for all requests.
-          const shown = documentIds.map(
-            (id, index) => [id, expectedSubmissionIds?.[index]] as const,
-          );
+          const shown = ids.map((id, index) => [id, expectedSubmissionIds?.[index]] as const);
           for (const [id, submission] of shown.toSorted(([a], [b]) => (a < b ? -1 : 1))) {
             await holdShownSubmission(tx, id, submission);
           }
           const out: CommentsPublishItem[] = [];
-          for (const documentId of documentIds) {
-            await tx.query(LOCK_SQL, [documentId]);
-            const drafts = (await tx.query(DRAFTS_SQL, [documentId])).rows.length;
+          for (const { id, shownId: documentId } of works) {
+            await tx.query(LOCK_SQL, [id]);
+            const drafts = (await tx.query(DRAFTS_SQL, [id])).rows.length;
             if (drafts === 0) {
               out.push({ documentId, outcome: "skipped", reason: "no_drafts" });
               continue;
             }
-            const { rows } = await tx.query<{ published: unknown }>(PUBLISH_SQL, [documentId]);
+            const { rows } = await tx.query<{ published: unknown }>(PUBLISH_SQL, [id]);
             const published = rows[0]?.published;
             if (rows.length !== 1 || published !== drafts) throw new Conflict();
             out.push({ documentId, outcome: "published", published: drafts });
