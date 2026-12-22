@@ -186,6 +186,14 @@ UPDATE collaboration.student_studio SET assignment_id = pg_temp.id('z1') WHERE d
 SELECT is(pg_temp.save_studio('ana','doc-a',4,'{"a":1}'), '5', 'back in scope the revision continues');
 
 -- S-1: in a team's shared document each current member has her own notebook.
+-- Fixture only: the submission of S-5 is taken back out (its rows are append-only,
+-- hence the replica role), because a work with a submission request stays its
+-- author's own and does not become the team's document (442).
+SET LOCAL session_replication_role = replica;
+DELETE FROM evidence.submission_request_message WHERE request_id IN (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a');
+DELETE FROM evidence.submission WHERE submission_request_id IN (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-a');
+DELETE FROM evidence.submission_request WHERE document_id = 'doc-a';
+SET LOCAL session_replication_role = origin;
 INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
 VALUES (pg_temp.id('z1'), 2, pg_temp.id('dora'), pg_temp.id('fak_a'));
 SET LOCAL ROLE ductus_identity;
@@ -197,7 +205,7 @@ SELECT ok(pg_temp.ask('ana', $$ SELECT 1 FROM app.team_action({z1}, 'create', NU
 SELECT ok(pg_temp.ask('dora', format($$ SELECT 1 FROM app.team_action({z1}, 'join', %L) $$,
   (SELECT team_id FROM institution.work_team_members_now(pg_temp.id('z1')) WHERE student_id = pg_temp.id('ana')))) = '1',
   'Dora joins it');
-SELECT is(pg_temp.ask('ana', $$ SELECT outcome || ' ' || document_id FROM app.open_student_work({z1}, false) $$),
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome || ' ' || document_id FROM app.open_student_work({z1}, true) $$),
   'opened doc-a', 'Ana''s work becomes the team''s document');
 SELECT is(pg_temp.studio('dora','doc-a'), '0:{}', 'a team member starts with her own empty notebook');
 SELECT is(pg_temp.save_studio('dora','doc-a',0,'{"dora":"Moje bilješke"}'), '1', 'she writes her own');

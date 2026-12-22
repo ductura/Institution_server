@@ -309,7 +309,7 @@ it("answers for a team's work as for a missing one, also to who opened it first 
       await value(`SELECT team_id::text AS v FROM institution.work_team_members_now('${z1}')
       WHERE student_id = pg_temp.id('ana')`);
     expect(await team("dora", "join", `'${id}'`)).toBe("1");
-    expect(await ask("ana", `SELECT outcome FROM app.open_student_work('${z1}', false)`)).toBe(
+    expect(await ask("ana", `SELECT outcome FROM app.open_student_work('${z1}', true)`)).toBe(
       "opened",
     );
     for (const actor of [ANA, DORA]) expect(await every(actor, "doc-a")).toEqual(missing);
