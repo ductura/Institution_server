@@ -38,6 +38,7 @@ type Sent = {
   citationStyle: "fpzg";
   workLanguages: ("hr" | "en")[];
   defaultWorkLanguage: "hr" | "en";
+  disabledTextChecks?: ("lang" | "numcons" | "cite")[];
 };
 
 const shown = (v: InstitutionConfigVersion) => ({
@@ -129,6 +130,7 @@ export function createInstitutionConfigRoutes({
           citationStyle: sent.citationStyle,
           workLanguages: sent.workLanguages,
           defaultWorkLanguage: sent.defaultWorkLanguage,
+          ...(sent.disabledTextChecks && { disabledTextChecks: sent.disabledTextChecks }),
         });
         if (outcome.status !== "ok") {
           switch (outcome.status) {

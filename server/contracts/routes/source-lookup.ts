@@ -61,6 +61,23 @@ export const sourceLookupPost = defineRoute({
   ],
 });
 
+export const sourceLookupUrlPost = defineRoute({
+  id: "sources.lookup-url.post",
+  method: "POST",
+  path: "/api/v1/sources/lookup-url",
+  inventory: "app/api/sources/lookup-url/route.ts",
+  access: "signed_in",
+  summary:
+    "Find bibliographic metadata for the DOI or ISBN written in a web address, for synthetic students in local development. The address is never opened: only the DOI or ISBN in it is looked up, and an address without one returns 422.",
+  request: {
+    contentType: "application/json",
+    maxBodyBytes: 4096,
+    body: closed({ url: Type.String({ minLength: 1, maxLength: 512 }) }),
+  },
+  responses: sourceLookupPost.responses,
+  errors: sourceLookupPost.errors,
+});
+
 export const sourceSearchPost = defineRoute({
   id: "sources.search.post",
   method: "POST",

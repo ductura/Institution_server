@@ -345,7 +345,8 @@ describe("fake server over HTTP", () => {
     // The submission identity lookup adds five framing vectors.
     // ARH-D1: the three appointment POSTs five each.
     // ARH-D3: institution.legal-addendum.post and institution.legal-addendum-decision.post five each.
-    expect(VECTORS.length - overHttp.length).toBe(1965);
+    // ED-FAK-06-SRV: sources.lookup-url.post five, as the lookup.
+    expect(VECTORS.length - overHttp.length).toBe(1970);
     expect(
       VECTORS.filter(
         (v) =>

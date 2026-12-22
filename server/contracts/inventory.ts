@@ -1659,6 +1659,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-7036755565",
   },
+  // ED-FAK-06-SRV (Ductus#2077 c.7926348255): the DOI or ISBN written in a web address; Ductus has no such route.
+  "app/api/sources/lookup-url/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7926348255",
+  },
   // SRV-ED-IZVORI-PRETRAGA (ED-CIJELI stavka 14, C-48, N-10, Ductus#2063 c.7379913976): free-text search beside the lookup; Ductus has no such route.
   "app/api/sources/search/route.ts": {
     methods: ["POST"],
