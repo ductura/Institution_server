@@ -199,6 +199,7 @@ describe("route inventory", () => {
       "teacher.course-input-rhythm.put: app/api/teacher/courses/[courseId]/input-rhythm/route.ts is not in the inventory",
       "work.autotyper-flag.get: app/api/works/[documentId]/autotyper-flag/route.ts is not in the inventory",
       "work.review-flags.get: app/api/works/[documentId]/review-flags/route.ts is not in the inventory",
+      "work.sentence-roles.get: app/api/works/[documentId]/sentence-roles/route.ts is not in the inventory",
       "teacher.declaration-required.get: app/api/teacher/assignments/[assignmentId]/declaration-required/route.ts is not in the inventory",
       "teacher.declaration-required.put: app/api/teacher/assignments/[assignmentId]/declaration-required/route.ts is not in the inventory",
       "teacher.assignment-profile-tools.get: app/api/teacher/assignments/[assignmentId]/profile-tools/route.ts is not in the inventory",

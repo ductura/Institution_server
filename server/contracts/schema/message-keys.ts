@@ -112,6 +112,8 @@ export const ERROR_MESSAGE_KEYS: ReadonlyMap<string, string> = new Map([
   // PROC-RAZGOVOR-SRV: suggested questions for the conversation about a submitted work.
   ["work_not_submitted", "errors.workNotSubmitted"],
   ["ai_budget_exceeded", "errors.aiBudgetExceeded"],
+  // RAZ-4-ULOGE-UGOVOR-SRV: no released model of the sentence roles.
+  ["model_not_released", "errors.modelNotReleased"],
   // NF-N-ISVU-OCJ-SRV: the teacher's grade export to the trial ISVU source.
   ["already_confirmed", "errors.alreadyConfirmed"],
   ["disabled", "errors.disabled"],

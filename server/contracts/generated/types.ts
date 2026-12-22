@@ -5811,6 +5811,13 @@ export type Operations = {
     success: { status: 200; body: { "note": { "text": string; "place": { "nodeId": string; "offset": number } | null; "updatedAt": string } | null; "readingPlace": { "place": { "nodeId": string; "offset": number }; "updatedAt": string } | null }; headers: {  } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "unavailable";
   };
+  "work.sentence-roles.get": {
+    params: { "documentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "revision": number; "modelVersion": string; "sentences": ({ "block": number; "start": number; "end": number; "role": "thesis" | "definition" | "method" | "result" | "claim_with_source" | "claim_without_source" | "limitation" | "conclusion" | "other" })[] }; headers: {  } };
+    errorCode: "unauthorized" | "not_found" | "work_not_submitted" | "model_not_released" | "unavailable" | "forbidden";
+  };
   "work.source-annotations.delete": {
     params: { "id": string; "sourceId": string };
     query: { "annotationId": string };

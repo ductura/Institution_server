@@ -484,6 +484,10 @@ const ARH_A3: readonly string[] = [
   "teacher.work-profile.get",
 ];
 
+// RAZ-4-ULOGE-UGOVOR-SRV (Ductus#2077 c.7926643672): the contract alone; the
+// handler follows with RAZ-4-ULOGE-SRV. Frozen the same way.
+const RAZ_4: readonly string[] = ["work.sentence-roles.get"];
+
 /** Every route a task has put on the list; nothing else may be there. */
 const FROZEN: readonly string[] = [
   ...[...DAN_803, ...DAN_806, ...DAN_840, ...DAN_903, ...DAN_904],
@@ -492,6 +496,7 @@ const FROZEN: readonly string[] = [
   ...SRV_27,
   ...DAN_843,
   ...ARH_A3,
+  ...RAZ_4,
 ];
 
 // Routes the entry point mounts itself, over a database the areas cannot be
