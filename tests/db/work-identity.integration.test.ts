@@ -288,6 +288,7 @@ describe("the ids in the answers of the real server", () => {
       expect.arrayContaining([
         "teacher.course-students.get",
         "teacher.pending-summary.get",
+        "teacher.submissions-second.get",
         "teacher.submissions.get",
         "teacher.work.get",
       ]),
@@ -297,6 +298,7 @@ describe("the ids in the answers of the real server", () => {
         "teacher.assignment-follow-up.get",
         "teacher.assignment-overview.get",
         "teacher.course-students.get",
+        "teacher.submissions-second.get",
         "teacher.submissions.get",
         "teacher.work.get",
       ]),
@@ -306,5 +308,16 @@ describe("the ids in the answers of the real server", () => {
   it("under anonymous grading only a route that is yet to be switched writes a real id", () => {
     expect(idsOf(forbidden(withReal))).toEqual([]);
     expect(idsOf(forbidden(withLabels))).toEqual([]);
+  });
+
+  it("a switched list answers with the labels, and its first version refuses", async () => {
+    const { world, scene } = hidden;
+    const read = (path: string) =>
+      get(`/api/v1/teacher/assignments/${scene.assignment}/${path}`, world.teacher.token);
+    const shown = await read("submissions-v2");
+    expect(shown.status).toBe(200);
+    expect(shown.text).toContain(labels.document);
+    expect(shown.text).toContain(labels.student);
+    expect((await read("submissions")).status).toBe(503);
   });
 });

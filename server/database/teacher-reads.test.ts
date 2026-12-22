@@ -2,7 +2,12 @@
 // mapping and order of the rows, and every refusal. All values are invented.
 import { describe, expect, it } from "vitest";
 
-import { createAssignmentSubmissionsReader, submissionOf } from "./assignment-submissions.ts";
+import {
+  createAssignmentSubmissionsReader,
+  createShownSubmissionsReader,
+  shownSubmissionOf,
+  submissionOf,
+} from "./assignment-submissions.ts";
 import { createMentoredWorksReader, mentoredWorkOf } from "./mentored-works.ts";
 import {
   createTeacherAccessReader,
@@ -386,6 +391,92 @@ describe("assignment submissions", () => {
         status: "unavailable",
         reason: "row_malformed",
       });
+    }
+  });
+});
+
+describe("the submissions as a teacher is shown them", () => {
+  const shown = { hidden: false, unlabelled: false };
+  const withheld = (student: number, extra: Record<string, unknown> = {}) => ({
+    ...submitted(student),
+    requested_minute: null,
+    after_deadline: null,
+    unlabelled: false,
+    hidden: true,
+    ...extra,
+  });
+
+  it("is the plain row while the names are shown, and a revision only while they are hidden", () => {
+    expect(shownSubmissionOf({ ...submitted(2), ...shown })).toEqual(submissionOf(submitted(2)));
+    expect(shownSubmissionOf({ ...open(3), ...shown })).toEqual(submissionOf(open(3)));
+    expect(shownSubmissionOf({ ...open(3), ...shown, hidden: true })).toEqual(
+      submissionOf(open(3)),
+    );
+    expect(shownSubmissionOf(withheld(2))).toEqual({
+      studentId: id(2),
+      documentId: "rad",
+      submitted: true,
+      revision: 42,
+      requestedMinute: null,
+      afterDeadline: null,
+    });
+  });
+
+  it.each<[string, Record<string, unknown>]>([
+    [
+      "a row that does not say whether the names are hidden",
+      { ...submitted(2), unlabelled: false },
+    ],
+    ["a work without a label", withheld(2, { document_id: null, unlabelled: true })],
+    ["a student without a label", withheld(2, { student_id: null })],
+    ["an open row of a student without a label", { ...open(3), ...shown, student_id: null }],
+    ["a minute", withheld(2, { requested_minute: new Date("2026-12-15T21:30:00Z") })],
+    ["a deadline flag", withheld(2, { after_deadline: false })],
+    ["no revision", withheld(2, { revision: null })],
+    ["a document id with a control character", withheld(2, { document_id: "a\u0007" })],
+    ["no minute while the names are shown", withheld(2, { hidden: false })],
+  ])("refuses %s", (_name, row) => {
+    expect(shownSubmissionOf(row)).toBeNull();
+  });
+
+  it("asks once, keeps an entry for each id and names the assignments that hide the names", async () => {
+    const { withActor, seen } = fakeReads([
+      withheld(2),
+      { ...submitted(3), ...shown, assignment_id: id(4) },
+    ]);
+    const read = await createShownSubmissionsReader(withActor)(TOKEN, [
+      id(1).toUpperCase(),
+      "nije-uuid",
+      id(4),
+      id(5),
+      id(1),
+    ]);
+    expect(seen.map((s) => s.values)).toEqual([[[id(1), id(4), id(5)]]]);
+    if (read.status !== "ok") throw new Error(read.status);
+    expect([...read.submissions].map(([key, rows]) => [key, rows.length])).toEqual([
+      [id(1), 1],
+      [id(4), 1],
+      [id(5), 0],
+    ]);
+    expect([...read.withheld]).toEqual([id(1)]);
+  });
+
+  it("no valid id asks nothing; ZD401 is unauthenticated; any other failure is unavailable", async () => {
+    let { withActor, seen } = fakeReads();
+    expect(await createShownSubmissionsReader(withActor)(TOKEN, ["x"])).toEqual({
+      status: "ok",
+      submissions: new Map(),
+      withheld: new Set(),
+    });
+    expect(seen).toEqual([]);
+    for (const [answer, outcome] of [
+      [coded("ZD401"), { status: "unauthenticated" }],
+      [coded("ZD500"), { status: "unavailable", reason: "database_error" }],
+      [[withheld(2), withheld(2)], { status: "unavailable", reason: "row_malformed" }],
+      [[withheld(2, { unlabelled: true })], { status: "unavailable", reason: "row_malformed" }],
+    ] as const) {
+      ({ withActor } = fakeReads(answer as Error | unknown[]));
+      expect(await createShownSubmissionsReader(withActor)(TOKEN, [id(1)])).toEqual(outcome);
     }
   });
 });

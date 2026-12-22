@@ -181,14 +181,18 @@ export const WORK_IDENTITY = {
     "teacher.course-week.put",
     "teacher.course-weekly-plan.get",
   ],
-  /** Speaks the label while the assignment hides the names. */
-  label: [],
+  /** While the assignment hides the names it speaks the label, or an older version answers 503. */
+  label: [
+    "teacher.assignment-submissions-second.post",
+    "teacher.assignment-submissions.post",
+    "teacher.submissions-second.get",
+    "teacher.submissions.get",
+  ],
   /** 3c: lists, overview and their order. */
   lists: [
     "teacher.assignment-follow-up.get",
     "teacher.assignment-overview.get",
     "teacher.assignment-submission-ids.post",
-    "teacher.assignment-submissions.post",
     "teacher.course-students.get",
     "teacher.course-work-grades.get",
     "teacher.deadline-extensions.get",
@@ -198,7 +202,6 @@ export const WORK_IDENTITY = {
     "teacher.fast-path.post",
     "teacher.late-exceptions.get",
     "teacher.pending-summary.get",
-    "teacher.submissions.get",
     "teacher.work-teams.get",
   ],
   /** 3d: one work, one student, author and cover page. */

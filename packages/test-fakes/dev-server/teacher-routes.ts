@@ -453,6 +453,10 @@ export const TEACHER_HANDLERS: Handlers = {
     status: 200,
     body: { submissions: submissions(state, account, taught(state, account, params.assignmentId)) },
   }),
+  "teacher.submissions-second.get": ({ state, account, params }) => ({
+    status: 200,
+    body: { submissions: submissions(state, account, taught(state, account, params.assignmentId)) },
+  }),
   "teacher.submission-detail.get": ({ state, account, params, now }) => {
     if (account === null) return { error: "unauthorized" };
     const assignment = taught(state, account, params.assignmentId);
@@ -483,6 +487,14 @@ export const TEACHER_HANDLERS: Handlers = {
     };
   },
   "teacher.assignment-submissions.post": ({ state, account, body }) => {
+    const ids = [...new Set(body.assignmentIds.map((id) => id.toLowerCase()))];
+    const assignments = ids.map((assignmentId) => ({
+      assignmentId,
+      submissions: submissions(state, account, taught(state, account, assignmentId)),
+    }));
+    return { status: 200, body: { assignments } };
+  },
+  "teacher.assignment-submissions-second.post": ({ state, account, body }) => {
     const ids = [...new Set(body.assignmentIds.map((id) => id.toLowerCase()))];
     const assignments = ids.map((assignmentId) => ({
       assignmentId,

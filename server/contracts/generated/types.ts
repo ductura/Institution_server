@@ -3753,6 +3753,13 @@ export type Operations = {
     success: { status: 200; body: { "items": ({ "documentId": string; "submissionId": string; "revision": number } | { "documentId": string; "submissionId": null; "revision": null })[] }; headers: { "cache-control"?: string } };
     errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "not_found" | "conflict" | "unavailable" | "forbidden";
   };
+  "teacher.assignment-submissions-second.post": {
+    params: undefined;
+    query: undefined;
+    body: { "assignmentIds": (string)[] };
+    success: { status: 200; body: { "assignments": ({ "assignmentId": string; "submissions": ({ "studentId": string; "documentId": string | null; "submitted": false; "revision": null; "requestedMinute": null; "afterDeadline": null } | { "studentId": string; "documentId": string | null; "submitted": true; "revision": number; "requestedMinute": string; "afterDeadline": boolean } | { "studentId": string; "documentId": string | null; "submitted": true; "revision": number; "requestedMinute": null; "afterDeadline": null })[] })[] }; headers: {  } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "unauthorized" | "unsupported_media_type" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "invalid_json" | "invalid_input" | "unavailable" | "forbidden";
+  };
   "teacher.assignment-submissions.post": {
     params: undefined;
     query: undefined;
@@ -4613,6 +4620,13 @@ export type Operations = {
     body: undefined;
     success: { status: 200; body: undefined; headers: { "content-disposition"?: string; "cache-control"?: string; "x-content-sha256"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "not_allowed" | "unavailable";
+  };
+  "teacher.submissions-second.get": {
+    params: { "assignmentId": string };
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "submissions": ({ "studentId": string; "documentId": string | null; "submitted": false; "revision": null; "requestedMinute": null; "afterDeadline": null } | { "studentId": string; "documentId": string | null; "submitted": true; "revision": number; "requestedMinute": string; "afterDeadline": boolean } | { "studentId": string; "documentId": string | null; "submitted": true; "revision": number; "requestedMinute": null; "afterDeadline": null })[] }; headers: {  } };
+    errorCode: "unauthorized" | "forbidden" | "unavailable";
   };
   "teacher.submissions.get": {
     params: { "assignmentId": string };

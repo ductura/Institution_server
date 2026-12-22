@@ -6450,6 +6450,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- ARH-S8c-3b: every role, relation, state and input cell is in 433-work-ref.sql.
   ('collaboration.resolve_work_ref(text)'), ('collaboration.resolve_student_ref(uuid,uuid)'),
   ('collaboration.shown_work_refs(text[])'), ('collaboration.shown_student_refs(uuid,uuid[])'),
+  -- ARH-S8c-3c: every cell is in 434-work-refs-hide.sql.
+  ('collaboration.work_refs_hide(uuid)'),
   -- NTE-PLO-1-SRV: the teacher, another teacher, another institution, the students, an unconfirmed teacher and no session in 428-teacher-pending-summary.sql.
   ('app.teacher_pending_works()'), ('institution.teacher_pending_deadline_requests()'), ('app.teacher_pending_questions()');
 -- What the application may execute and this file has not called; public is

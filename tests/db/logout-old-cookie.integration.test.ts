@@ -4586,6 +4586,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "teacher.submissions-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${ASSIGNMENT}/submissions-v2`,
+    body: () => undefined,
+    live: 200,
+  },
   "teacher.submission-detail.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${ASSIGNMENT}/submissions/${randomUUID()}`,
@@ -5500,6 +5506,11 @@ const SESSION_ROUTES = {
   },
   "teacher.assignment-submissions.post": {
     path: "/api/v1/teacher/assignment-submissions",
+    body: () => ({ assignmentIds: [ASSIGNMENT] }),
+    live: 200,
+  },
+  "teacher.assignment-submissions-second.post": {
+    path: "/api/v1/teacher/assignment-submissions-v2",
     body: () => ({ assignmentIds: [ASSIGNMENT] }),
     live: 200,
   },

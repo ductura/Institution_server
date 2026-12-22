@@ -2547,6 +2547,14 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-7009405737",
   },
+  "app/api/teacher/assignments/[assignmentId]/submissions-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
+  },
+  "app/api/teacher/assignment-submissions-v2/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
+  },
   "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-v2/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",

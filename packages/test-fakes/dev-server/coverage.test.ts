@@ -5163,6 +5163,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { assignmentIds: [IDS.assignment] },
     },
   },
+  "teacher.assignment-submissions-second.post": {
+    request: {
+      path: "/api/v1/teacher/assignment-submissions-v2",
+      as: "nastavnik",
+      body: { assignmentIds: [IDS.assignment] },
+    },
+  },
   "teacher.courses.get": { request: { path: "/api/v1/teacher/courses", as: "nastavnik-2" } },
   "institution.config.get": {
     request: { path: "/api/v1/institution/config", as: "administrator" },
@@ -6089,6 +6096,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "teacher.submissions.get": {
     before: SUBMIT_STEPS,
     request: { path: `/api/v1/teacher/assignments/${IDS.assignment}/submissions`, as: "nastavnik" },
+  },
+  "teacher.submissions-second.get": {
+    before: SUBMIT_STEPS,
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/submissions-v2`,
+      as: "nastavnik",
+    },
   },
   "teacher.submission-detail.get": {
     before: SUBMIT_STEPS,

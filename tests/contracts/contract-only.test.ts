@@ -221,6 +221,18 @@ const TEACHER_READ_ROUTES = [
   "teacher.assignment-submissions.post",
 ] as const;
 
+/** ARH-S8c: the same reads with their second versions, in the order of their factory. */
+const TEACHER_READ_FACTORY = [
+  "teacher.courses.get",
+  "teacher.access.get",
+  "teacher.mentorships.get",
+  "teacher.mentorship.get",
+  "teacher.submissions.get",
+  "teacher.submissions-second.get",
+  "teacher.assignment-submissions.post",
+  "teacher.assignment-submissions-second.post",
+] as const;
+
 const TEACHER_ROSTER_ROUTES = [
   "teacher.course-students.get",
   "teacher.assignment-overview.get",
@@ -704,7 +716,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   {
     // SRV-13: the teacher's courses and access over the main database.
     call: "createTeacherReadRoutesFor(databases.main)",
-    ids: [...TEACHER_READ_ROUTES],
+    ids: [...TEACHER_READ_FACTORY],
     routes: () => createTeacherReadRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -1966,7 +1978,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.course-groups.get",
       "institution.course-groups.post",
       "institution.course-group-teachers.post",
-      ...TEACHER_READ_ROUTES,
+      ...TEACHER_READ_FACTORY,
       "course.aggregate.get",
       "institution.faculty-rules.get",
       "institution.faculty-rules.post",
@@ -2347,7 +2359,7 @@ describe("routes the entry point mounts itself", () => {
     expect(CONTRACT_ONLY).not.toContain("support.problem-report.post");
     expect(mounted()).toContain("downloads.manifest.get");
     expect(CONTRACT_ONLY).not.toContain("downloads.manifest.get");
-    for (const id of [...INSTITUTION_COURSE_ROUTES, ...TEACHER_READ_ROUTES]) {
+    for (const id of [...INSTITUTION_COURSE_ROUTES, ...TEACHER_READ_FACTORY]) {
       expect(mounted()).toContain(id);
       expect(CONTRACT_ONLY).not.toContain(id);
     }

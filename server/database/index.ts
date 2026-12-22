@@ -225,6 +225,8 @@ export type {
   AssignmentSubmission,
   AssignmentSubmissionsOutcome,
   AssignmentSubmissionsReader,
+  ShownSubmissionsOutcome,
+  ShownSubmissionsReader,
 } from "./assignment-submissions.ts";
 export type {
   NoticeAcknowledgmentOutcome,
@@ -998,7 +1000,12 @@ export type {
 export { createInstitutionCourses } from "./institution-courses.ts";
 export { createInstitutionMembers } from "./institution-members.ts";
 export { createWorkLanguages } from "./work-language.ts";
-export { createAssignmentSubmissionsReader, submissionOf } from "./assignment-submissions.ts";
+export {
+  createAssignmentSubmissionsReader,
+  createShownSubmissionsReader,
+  shownSubmissionOf,
+  submissionOf,
+} from "./assignment-submissions.ts";
 export {
   createTeacherSubmissionReader,
   type TeacherSubmissionReader,

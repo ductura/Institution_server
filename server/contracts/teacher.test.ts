@@ -147,8 +147,13 @@ describe("work id and name patterns hold the Ductus rules exactly", () => {
 });
 
 // DAN-903-1: readAssignmentSubmissionsMany as a route (Ductus#1836 c.6947962506).
-describe("teacher.assignment-submissions.post", () => {
-  const id = "teacher.assignment-submissions.post";
+describe.each([
+  ["teacher.assignment-submissions.post", ["submissions", "none-or-not-the-teacher"]],
+  [
+    "teacher.assignment-submissions-second.post",
+    ["submissions", "names-hidden", "none-or-not-the-teacher"],
+  ],
+])("%s", (id, successes) => {
   const A = "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01";
   const body = (assignmentIds: unknown) => validateInput(id, "body", { assignmentIds });
 
@@ -202,9 +207,46 @@ describe("teacher.assignment-submissions.post", () => {
 
   it("an empty entry is the only vector of an assignment the teacher does not have", () => {
     const vectors = VECTORS.filter((v) => v.route === id && v.response.status === 200);
-    expect(vectors.map((v) => v.name)).toEqual(["submissions", "none-or-not-the-teacher"]);
-    const none = vectors[1]?.response.body as { assignments: { submissions: unknown[] }[] };
+    expect(vectors.map((v) => v.name)).toEqual(successes);
+    const none = vectors.at(-1)?.response.body as { assignments: { submissions: unknown[] }[] };
     expect(none.assignments.map((a) => a.submissions)).toEqual([[]]);
+  });
+});
+
+// ARH-S8c: the form of a submitted row while the assignment hides the names.
+describe("a submitted row without the minute and the deadline", () => {
+  const A = "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01";
+  const row = {
+    studentId: "7c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e01",
+    documentId: "8d2e3f4a-5b6c-4d7e-9f80-1a2b3c4d5e01",
+    submitted: true,
+    revision: 7,
+    requestedMinute: null,
+    afterDeadline: null,
+  };
+  const answers = (list: string, many: string, submission: object) => [
+    Value.Check(success(list), { submissions: [submission] }),
+    Value.Check(success(many), { assignments: [{ assignmentId: A, submissions: [submission] }] }),
+  ];
+  const first = (submission: object) =>
+    answers("teacher.submissions.get", "teacher.assignment-submissions.post", submission);
+  const second = (submission: object) =>
+    answers(
+      "teacher.submissions-second.get",
+      "teacher.assignment-submissions-second.post",
+      submission,
+    );
+
+  it("is an answer of the second versions only", () => {
+    expect(first(row)).toEqual([false, false]);
+    expect(second(row)).toEqual([true, true]);
+  });
+
+  it("carries neither one of the two alone nor anything more", () => {
+    expect(second({ ...row, afterDeadline: false })).toEqual([false, false]);
+    expect(second({ ...row, requestedMinute: "2026-12-15T21:30:00.000Z" })).toEqual([false, false]);
+    expect(second({ ...row, revision: null })).toEqual([false, false]);
+    expect(second({ ...row, name: "Izmišljena osoba" })).toEqual([false, false]);
   });
 });
 

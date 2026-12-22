@@ -158,6 +158,35 @@ export const teacherSubmissionsGet = defineRoute({
   errors: [...READ_ERRORS, error(503, "unavailable")],
 });
 
+/** While the assignment hides the names: labels, and neither the minute nor the deadline. */
+const SubmittedWithheld = closed({
+  studentId: Uuid,
+  documentId: Type.Union([WorkId, Type.Null()]),
+  submitted: Type.Literal(true),
+  revision: Count(0),
+  requestedMinute: Type.Null(),
+  afterDeadline: Type.Null(),
+});
+const ShownSubmissions = Type.Array(Type.Union([NotSubmitted, Submitted, SubmittedWithheld]));
+
+// ARH-S8c: teacher.submissions.get for an assignment graded anonymously too. A route of its own:
+// a new member of a closed response union would be a major release.
+export const teacherSubmissionsV2Get = defineRoute({
+  ...teacherSubmissionsGet,
+  id: "teacher.submissions-second.get",
+  path: "/api/v1/teacher/assignments/{assignmentId}/submissions-v2",
+  inventory: "app/api/teacher/assignments/[assignmentId]/submissions-v2/route.ts",
+  summary:
+    "teacher.submissions.get that also answers while the assignment hides the names. studentId and documentId are then labels of that assignment, not permanent ids: they change at each enabling and the routes that take an id of a work or student take the label. The rows are ordered by studentId as sent, and a submitted row has requestedMinute and afterDeadline null. For every other assignment the answer is the one of teacher.submissions.get. For an assignment that hides the names teacher.submissions.get is to answer 503 unavailable.",
+  responses: [
+    {
+      status: 200,
+      description: "the submissions, possibly none",
+      body: closed({ submissions: ShownSubmissions }),
+    },
+  ],
+});
+
 const StudentName = Type.Union([
   closed({
     givenName: Name,
@@ -341,6 +370,30 @@ export const teacherAssignmentSubmissionsPost = defineRoute({
     },
   ],
   errors: teacherFastPathPost.errors,
+});
+
+// ARH-S8c: the same as teacher.submissions-second.get, for many assignments.
+export const teacherAssignmentSubmissionsV2Post = defineRoute({
+  ...teacherAssignmentSubmissionsPost,
+  id: "teacher.assignment-submissions-second.post",
+  path: "/api/v1/teacher/assignment-submissions-v2",
+  inventory: "app/api/teacher/assignment-submissions-v2/route.ts",
+  summary:
+    "teacher.assignment-submissions.post whose rows are those of teacher.submissions-second.get, so it also answers for assignments that hide the names. The body, the limits and the errors are the same. When one of the assignments asked for hides the names teacher.assignment-submissions.post is to answer 503 unavailable.",
+  responses: [
+    {
+      status: 200,
+      description: "an entry per assignment, possibly with no rows",
+      body: closed({
+        assignments: Type.Array(
+          closed({
+            assignmentId: Uuid,
+            submissions: ShownSubmissions,
+          }),
+        ),
+      }),
+    },
+  ],
 });
 
 // DAN-903-2: Ductus 4eaa776 src/components/teacher/teacher-access.ts
@@ -642,6 +695,7 @@ export const teacherMentorshipRequestDecisionPost = defineRoute({
 export const teacherRoutes = [
   teacherCoursesGet,
   teacherSubmissionsGet,
+  teacherSubmissionsV2Get,
   teacherSubmissionDetailGet,
   teacherDeclarationGet,
   teacherDeclarationV2Get,
@@ -652,6 +706,7 @@ export const teacherRoutes = [
   teacherMentorshipGet,
   teacherFastPathPost,
   teacherAssignmentSubmissionsPost,
+  teacherAssignmentSubmissionsV2Post,
   teacherAccessGet,
   teacherCourseStudentsGet,
   teacherAssignmentOverviewGet,
