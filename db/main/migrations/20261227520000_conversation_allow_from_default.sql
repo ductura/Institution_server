@@ -12,6 +12,12 @@
 -- The lock of the institution needs no rule here: settings.set_value removes the personal rows of
 -- a locked key and refuses new ones (ZD409), so under a lock step 2 is what is left.
 --
+-- The narrower default also needs two relations 20261225310000 did not count:
+--   - the live substitute of a mentor (institution.live_substitute), a teacher in force, writes with
+--     the mentor's student either way, whatever the setting, as the mentor does
+--   - a teacher of a seminar group alone, who has no course_member row, is one of the people of the
+--     course (institution.is_course_team_member), as its students and its teachers are
+--
 -- institution.conversation_opening_allowed is as 20261225310000 in everything else: the mandatory
 -- paths (mentor and student, teacher and student of a course, an official message) pass whatever
 -- the setting, every relation and now both levels are read for every call, and a refusal is false
@@ -56,11 +62,19 @@ BEGIN
    WHERE v.level = 'institution' AND v.institution_id = v_institution
      AND v.key = 'messages.allow_from';
   v_setting := coalesce(v_personal, v_preset, 'courses_and_mentors');
-  -- A mentor and the mentor's own student, either way.
+  -- A mentor, or the mentor's live substitute, and the mentor's own student, either way. The
+  -- substitute's teacher role is checked here, as live_substitute asks of its callers.
   v_mentor := EXISTS (SELECT 1 FROM institution.mentorship m
                        WHERE m.institution_id = v_institution AND m.ended_at IS NULL
                          AND ((m.mentor_id = p_sender AND m.student_id = p_recipient)
-                              OR (m.mentor_id = p_recipient AND m.student_id = p_sender)));
+                              OR (m.mentor_id = p_recipient AND m.student_id = p_sender)))
+           OR EXISTS (SELECT 1 FROM institution.mentorship m
+                        JOIN institution.institution_role r ON r.institution_id = m.institution_id
+                       WHERE m.institution_id = v_institution AND m.ended_at IS NULL
+                         AND r.role = 'teacher' AND institution.role_in_force(r)
+                         AND ((m.student_id = p_recipient AND r.user_id = p_sender)
+                              OR (m.student_id = p_sender AND r.user_id = p_recipient))
+                         AND institution.live_substitute(m.id, r.user_id));
   -- A teacher of a course and a student of the same course, either way.
   v_teaching := EXISTS (SELECT 1 FROM institution.course_member s
                          WHERE s.institution_id = v_institution AND s.role = 'student'
@@ -76,13 +90,19 @@ BEGIN
              OR EXISTS (SELECT 1 FROM app.registry_clerk c
                          WHERE c.institution_id = v_institution AND c.user_id = p_sender
                            AND c.revoked_at IS NULL);
-  -- Both have an open membership of the same course, whatever their roles in it.
-  v_course := EXISTS (SELECT 1 FROM institution.course_member a
-                        JOIN institution.course_member b ON b.course_id = a.course_id
-                       WHERE a.institution_id = v_institution AND a.user_id = p_sender
-                         AND a.member_to IS NULL
-                         AND b.institution_id = v_institution AND b.user_id = p_recipient
-                         AND b.member_to IS NULL);
+  -- Both are people of the same course: an open membership, whatever the role in it, or an open
+  -- teacher of one of its seminar groups who is a team member of the course.
+  v_course := EXISTS (
+    WITH person AS (
+      SELECT c.user_id, c.course_id FROM institution.course_member c
+       WHERE c.institution_id = v_institution AND c.user_id IN (p_sender, p_recipient)
+         AND c.member_to IS NULL
+      UNION
+      SELECT t.user_id, t.course_id FROM institution.seminar_group_teacher t
+       WHERE t.institution_id = v_institution AND t.user_id IN (p_sender, p_recipient)
+         AND t.valid_to IS NULL AND institution.is_course_team_member(t.user_id, t.course_id))
+    SELECT 1 FROM person a JOIN person b ON b.course_id = a.course_id
+     WHERE a.user_id = p_sender AND b.user_id = p_recipient);
   -- Staff: a teacher or administrator role in force.
   v_staff := EXISTS (SELECT 1 FROM institution.institution_role r
                       WHERE r.institution_id = v_institution AND r.user_id = p_sender

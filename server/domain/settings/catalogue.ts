@@ -110,9 +110,9 @@ export const SOUND_EVENTS = [
  * The database applies it when a conversation starts
  * (institution.conversation_opening_allowed, migration 20261227520000): the
  * person's own value, else the institution's, else courses_and_mentors, and
- * no value closes the mandatory paths: a mentor and the own student, a teacher
- * and a student of the same course, and an official message of the
- * administrator or the registry office.
+ * no value closes the mandatory paths: a mentor (or the mentor's live
+ * substitute) and the own student, a teacher and a student of the same course,
+ * and an official message of the administrator or the registry office.
  */
 export const MESSAGE_ALLOW_FROM = ["institution", "courses_and_mentors", "staff"] as const;
 

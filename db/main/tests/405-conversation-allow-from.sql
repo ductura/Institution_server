@@ -94,6 +94,81 @@ SELECT is(pg_temp.cell(c.actor, 'ana'), 'ok', format('allow_from institution: %s
 SELECT ok(pg_temp.allow('ana', NULL) ~ '^[0-9]+$', 'Ana removes her row');
 SELECT is(pg_temp.cell('ana', 'petra'), 'ZD404', 'another institution stays unknown');
 
+-- 1b. The default and two relations the fixture has none of: a substitute of the mentor
+-- (20261223600000) stands in the mentor's place while the substitution lasts, and a teacher of a
+-- seminar group alone belongs to the course as its other teachers do. Vesna substitutes Marko for
+-- Boris; Marko teaches a group of K1, where he is no member. Facts and cells are rolled back.
+INSERT INTO ref SELECT 'm405', id::text FROM institution.mentorship WHERE mentor_id = pg_temp.id('marko');
+INSERT INTO ref VALUES ('g405', '00000000-0000-4000-8000-00000040500a');
+-- The cells of p_pairs ('a>b c>d') after p_facts, in order.
+CREATE FUNCTION pg_temp.under(p_facts text, p_pairs text) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+  BEGIN
+    EXECUTE p_facts;
+    RAISE EXCEPTION USING ERRCODE = 'P0098', MESSAGE = (
+      SELECT string_agg(pg_temp.cell(split_part(x, '>', 1), split_part(x, '>', 2)), ' ' ORDER BY n)
+        FROM unnest(string_to_array(p_pairs, ' ')) WITH ORDINALITY AS u (x, n));
+  EXCEPTION WHEN SQLSTATE 'P0098' THEN
+    RETURN SQLERRM;
+  END;
+END
+$$;
+-- Vesna as the substitute from p_from to p_to; p_decision null is a proposal nobody decided on.
+CREATE FUNCTION pg_temp.substitution(p_from interval, p_to interval, p_decision text) RETURNS void LANGUAGE sql AS $$
+  INSERT INTO institution.mentor_substitution (institution_id, mentorship_id, mentor_id, substitute_id,
+                                               starts_at, ends_at, proposed_at, decision, decided_at, decided_by)
+  VALUES (pg_temp.id('fak_a'), pg_temp.id('m405'), pg_temp.id('marko'), pg_temp.id('vesna'),
+          now() + p_from, now() + p_to, now() - interval '3 days', p_decision,
+          CASE WHEN p_decision IS NOT NULL THEN now() END, CASE WHEN p_decision IS NOT NULL THEN pg_temp.id('iva') END)
+$$;
+CREATE FUNCTION pg_temp.group_teacher(p_teacher text) RETURNS void LANGUAGE sql AS $$
+  INSERT INTO institution.seminar_group (id, course_id, institution_id, name, created_by)
+  VALUES (pg_temp.id('g405'), pg_temp.id('k1'), pg_temp.id('fak_a'), 'Izmišljena grupa', pg_temp.id('vesna'))
+  ON CONFLICT DO NOTHING;
+  INSERT INTO institution.seminar_group_teacher (group_id, course_id, institution_id, user_id, assigned_by)
+  VALUES (pg_temp.id('g405'), pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id(p_teacher), pg_temp.id('vesna'))
+$$;
+CREATE TEMP TABLE relations (note text, facts text, pairs text, result text);
+INSERT INTO relations VALUES
+  ('a live substitute and the student', $f$ SELECT pg_temp.substitution('-1 hour', '2 days', 'confirmed') $f$,
+   'vesna>boris boris>vesna marko>boris boris>marko', 'ok ok ok ok'),
+  ('whoever allows staff only: the path is mandatory', $f$ SELECT pg_temp.substitution('-1 hour', '2 days', 'confirmed'),
+     pg_temp.allow('vesna', '"staff"') $f$, 'boris>vesna', 'ok'),
+  ('a live substitute is nobody to the mentor and to other people of the student',
+   $f$ SELECT pg_temp.substitution('-1 hour', '2 days', 'confirmed') $f$,
+   'vesna>marko marko>vesna ana>boris', 'ZD404 ZD404 ZD404'),
+  ('a substitution that is over', $f$ SELECT pg_temp.substitution('-2 days', '-1 second', 'confirmed') $f$,
+   'vesna>boris boris>vesna', 'ZD404 ZD404'),
+  ('a substitution that has not begun', $f$ SELECT pg_temp.substitution('1 day', '2 days', 'confirmed') $f$,
+   'vesna>boris boris>vesna', 'ZD404 ZD404'),
+  ('a substitution ended early', $f$ SELECT pg_temp.substitution('-1 hour', '2 days', 'confirmed');
+     UPDATE institution.mentor_substitution SET ended_at = now(), ended_by = pg_temp.id('marko') $f$,
+   'vesna>boris boris>vesna marko>boris', 'ZD404 ZD404 ok'),
+  ('a substitution nobody confirmed', $f$ SELECT pg_temp.substitution('-1 hour', '2 days', NULL) $f$,
+   'vesna>boris boris>vesna', 'ZD404 ZD404'),
+  ('a substitution declined', $f$ SELECT pg_temp.substitution('-1 hour', '2 days', 'declined') $f$,
+   'vesna>boris boris>vesna', 'ZD404 ZD404'),
+  ('a substitute of a mentorship that ended', $f$ SELECT pg_temp.substitution('-1 hour', '2 days', 'confirmed');
+     UPDATE institution.mentorship SET ended_at = now() WHERE id = pg_temp.id('m405') $f$,
+   'vesna>boris boris>vesna', 'ZD404 ZD404'),
+  ('a substitute whose teacher role was revoked', $f$ SELECT pg_temp.substitution('-1 hour', '2 days', 'confirmed');
+     UPDATE institution.institution_role SET revoked_at = now() WHERE user_id = pg_temp.id('vesna') $f$,
+   'vesna>boris boris>vesna', 'ZD404 ZD404'),
+  ('a teacher of a group alone, the students and the teacher of the course', $f$ SELECT pg_temp.group_teacher('marko') $f$,
+   'marko>ana ana>marko marko>vesna vesna>marko', 'ok ok ok ok'),
+  ('two teachers of a group alone', $f$ SELECT pg_temp.group_teacher('marko'), pg_temp.group_teacher('nina');
+     UPDATE institution.institution_role SET confirmed_by = pg_temp.id('iva'), confirmed_at = now()
+      WHERE user_id = pg_temp.id('nina') $f$, 'marko>nina nina>marko', 'ok ok'),
+  ('a teacher of a group no more', $f$ SELECT pg_temp.group_teacher('marko');
+     UPDATE institution.seminar_group_teacher SET valid_to = now() $f$,
+   'marko>ana ana>marko marko>vesna vesna>marko', 'ZD404 ZD404 ZD404 ZD404'),
+  ('a teacher of a group whose teacher role was revoked', $f$ SELECT pg_temp.group_teacher('marko');
+     UPDATE institution.institution_role SET revoked_at = now() WHERE user_id = pg_temp.id('marko') $f$,
+   'marko>ana ana>marko marko>vesna vesna>marko', 'ZD404 ZD404 ZD404 ZD404');
+SELECT is(pg_temp.under(facts, pairs), result, format('no setting, %s: %s', note, pairs)) FROM relations;
+SELECT is((SELECT count(*)::int FROM institution.mentor_substitution) + (SELECT count(*)::int FROM institution.seminar_group_teacher),
+          0, 'the relations left nothing behind');
+
 -- 2. The matrix: the recipient's setting × the sender's relation to the recipient. Ana is a student
 -- of K1 (Vesna teaches it, Dora studies it); Boris is in no course and Marko's mentee; Vesna is the
 -- teacher of Ana and Dora; Marko is Boris's mentor.
