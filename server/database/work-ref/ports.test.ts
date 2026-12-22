@@ -35,6 +35,7 @@ import { createStudioAssessments } from "../studio-assessment/index.ts";
 import { createStudioExchange } from "../studio-exchange/index.ts";
 import { createSuggestions } from "../suggestions/index.ts";
 import { createTeacherEditorStore } from "../teacher-editor/index.ts";
+import { createThesisStore } from "../thesis/index.ts";
 import { createVoiceComments } from "../voice-comments/index.ts";
 import { createWorkInterviewStore } from "../work-interview/index.ts";
 import { createWorkMessages } from "../work-messages/index.ts";
@@ -201,6 +202,7 @@ const ACTS: readonly Act[] = [
     create: (s) => s.createNote("t", LABEL, "Izmišljena bilješka.", null, undefined),
     list: (s) => s.listNotes("t", LABEL),
   }),
+  ...port("thesis", createThesisStore, { acceptance: (s) => s.acceptance("t", LABEL, null) }),
   ...port("voice comments", createVoiceComments, {
     create: (s) =>
       s.create("t", LABEL, {

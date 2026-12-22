@@ -30,6 +30,7 @@ const vector = (id: string, name: string) => load(id).find((entry) => entry.name
 const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "P".repeat(43);
 const WORK = "izmisljeni-rad-0001";
+const LABEL = "oznaka-rada-0001";
 const PLAN = "00000000-0000-4000-8000-00000000e401";
 
 const query = vi.fn<ActorTransaction["query"]>();
@@ -48,7 +49,7 @@ beforeEach(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: createRevisionPlanMarksRoutes(withRefs(withActor)),
+    routes: createRevisionPlanMarksRoutes(withRefs(withActor, { [LABEL]: WORK })),
   });
 });
 afterEach(() => server.close());
@@ -109,6 +110,21 @@ describe("work.marked-revision-plans.post", () => {
         })),
       ),
     ]);
+  });
+
+  it("confirms the plan on the work a label names", async () => {
+    rows(
+      ...answer.items.map((item, at) => ({
+        planId: PLAN,
+        planAt: minute(answer.createdAt),
+        itemId: item.id,
+        position: at + 1,
+      })),
+    );
+    const result = await call(`/api/v1/works/${LABEL}/marked-revision-plans`, request.body);
+    expect(result.status).toBe(201);
+    expect(await result.text()).not.toContain(WORK);
+    expect(query.mock.calls[0]![1]![0]).toBe(WORK);
   });
 
   it.each([

@@ -14,6 +14,7 @@ const TEACHER = "B".repeat(43);
 const ID = "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01";
 const NODE = "0f1e2d3c-4b5a-4968-8776-655443322110";
 const TEXT = "📚 Izmišljeni odlomak rada";
+const LABEL = "oznaka-rada-0001";
 const SNAPSHOT = JSON.stringify({
   nodes: [{ children: [{ marks: [], text: TEXT, type: "text" }], id: NODE, type: "paragraph" }],
   schemaVersion: 1,
@@ -73,7 +74,11 @@ beforeEach(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: [createCollaborationCommentsRouteFor({ withActor: withRefs(withActor) })],
+    routes: [
+      createCollaborationCommentsRouteFor({
+        withActor: withRefs(withActor, { [LABEL]: INPUT.documentId }),
+      }),
+    ],
   });
 });
 afterEach(() => server.close());
@@ -110,6 +115,25 @@ it.each(["state", "submitted"])(
     ]);
   },
 );
+
+it("creates a comment on the work a label names, without the work's own id in the answer", async () => {
+  query
+    .mockResolvedValueOnce({
+      rows: [{ outcome: "state", hash: HASH, body: SNAPSHOT }],
+      rowCount: 1,
+    })
+    .mockResolvedValueOnce({ rows: [{ id: ID }], rowCount: 1 });
+  const result = await post("create", { ...INPUT, documentId: LABEL, revision: 3 });
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual({ id: ID });
+  expect(query.mock.calls).toEqual([
+    [expect.stringContaining("collaboration.read_live_state("), [INPUT.documentId]],
+    [
+      expect.stringContaining("collaboration.create_revision_comment("),
+      [INPUT.documentId, INPUT.body, JSON.stringify(INPUT.anchor), 3],
+    ],
+  ]);
+});
 
 it("checks a V4 submitted anchor on text after an inline atom inside a box", async () => {
   query

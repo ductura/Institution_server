@@ -15,6 +15,7 @@ const ORIGIN = "https://ductura.example.invalid";
 const TEACHER = "B".repeat(43);
 const THREAD = "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01";
 const DOCUMENT = "izmisljeni-rad-0001";
+const LABEL = "oznaka-rada-0001";
 const NODE = "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3b";
 const OTHER = "7b1c2d3e-4f50-4a61-8b72-9c8d0e1f2a3c";
 const TEXT = "Izmišljeni odlomak rada.";
@@ -50,7 +51,9 @@ beforeEach(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: [createPlacedCommentRouteFor({ withActor: withRefs(withActor) })],
+    routes: [
+      createPlacedCommentRouteFor({ withActor: withRefs(withActor, { [LABEL]: DOCUMENT }) }),
+    ],
   });
 });
 afterEach(() => server.close());
@@ -79,6 +82,18 @@ it("writes the thread first, then checks the node against the text", async () =>
   expect(answer.status).toBe(200);
   expect(await answer.json()).toEqual({ id: THREAD });
   expect(actor.mock.calls).toEqual([[TEACHER]]);
+  expect(query.mock.calls).toEqual([
+    [CREATE_PLACED, [DOCUMENT, BODY.body, JSON.stringify(PLACE), 2, "must"]],
+    [LIVE, [DOCUMENT]],
+  ]);
+});
+
+it("places a comment on the work a label names", async () => {
+  row({ id: THREAD });
+  live();
+  const answer = await post({ ...BODY, documentId: LABEL, kind: "must" });
+  expect(answer.status).toBe(200);
+  expect(await answer.json()).toEqual({ id: THREAD });
   expect(query.mock.calls).toEqual([
     [CREATE_PLACED, [DOCUMENT, BODY.body, JSON.stringify(PLACE), 2, "must"]],
     [LIVE, [DOCUMENT]],

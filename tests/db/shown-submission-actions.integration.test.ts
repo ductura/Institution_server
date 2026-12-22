@@ -97,8 +97,7 @@ async function told(answer: Promise<unknown>): Promise<unknown> {
   try {
     return { answer: await answer };
   } catch (error) {
-    const { message } = error as Error;
-    return { message, ...(error as Error) };
+    return Object.assign({ message: (error as Error).message }, error);
   }
 }
 
