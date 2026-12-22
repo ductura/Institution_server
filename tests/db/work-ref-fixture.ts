@@ -131,6 +131,7 @@ export function removeWorld(admin: pg.Pool, world: World, scenes: readonly Scene
       "collaboration.anonymous_work_label",
       "collaboration.anonymous_grading_key",
       "collaboration.anonymous_grading_event",
+      "collaboration.work_message",
       "audit.access_log",
       "evidence.submission",
       "evidence.submission_request",

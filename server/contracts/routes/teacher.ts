@@ -12,7 +12,10 @@ import {
   teacherDeclarationV3Get,
   teacherDeclarationV4Get,
 } from "./teacher-declaration.ts";
-import { teacherAssignmentFollowUpGet } from "./teacher-follow-up.ts";
+import {
+  teacherAssignmentFollowUpGet,
+  teacherAssignmentFollowUpV2Get,
+} from "./teacher-follow-up.ts";
 import {
   teacherAssignmentStatusExportGet,
   teacherCourseStatusExportGet,
@@ -522,6 +525,39 @@ export const teacherAssignmentOverviewGet = defineRoute({
   errors: LIST_ERRORS,
 });
 
+// ARH-S8c: the same list, also while the assignment hides the names. A route of its own: a new
+// member of a closed response union would be a major release.
+const WithheldOverviewStudent = closed({
+  studentId: Uuid,
+  givenName: Type.Null(),
+  familyName: Type.Null(),
+  groupName: Type.Null(),
+  submitted: Type.Literal(true),
+  requestedMinute: Type.Null(),
+  afterDeadline: Type.Null(),
+  evidenceRecord: Type.Union([EvidenceRecord, Type.Null()]),
+});
+export const teacherAssignmentOverviewV2Get = defineRoute({
+  ...teacherAssignmentOverviewGet,
+  id: "teacher.assignment-overview-second.get",
+  path: "/api/v1/teacher/assignments/{assignmentId}/overview-v2",
+  inventory: "app/api/teacher/assignments/[assignmentId]/overview-v2/route.ts",
+  summary:
+    "teacher.assignment-overview.get that also answers while the assignment hides the names. studentId is then a label of that assignment, not a permanent id: it changes at each enabling and the routes that take an id of a student take the label. The rows are ordered by studentId as sent, the names and groupName are null, and a submitted row has requestedMinute and afterDeadline null. For every other assignment the answer is the one of teacher.assignment-overview.get. For an assignment that hides the names teacher.assignment-overview.get is to answer 503 unavailable.",
+  responses: [
+    {
+      status: 200,
+      description: "students, possibly none",
+      body: closed({
+        students: Type.Array(
+          Type.Union([...AssignmentOverviewStudent.anyOf, WithheldOverviewStudent]),
+        ),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+});
+
 const { revision, requestedAt, assignmentVersion } =
   SignedSubmissionReceipt.properties.payload.properties;
 export const StudentSubmissionState = Type.Union([
@@ -710,7 +746,9 @@ export const teacherRoutes = [
   teacherAccessGet,
   teacherCourseStudentsGet,
   teacherAssignmentOverviewGet,
+  teacherAssignmentOverviewV2Get,
   teacherAssignmentFollowUpGet,
+  teacherAssignmentFollowUpV2Get,
   teacherSubmissionReceiptGet,
   teacherSubmissionReceiptV2Get,
   teacherSubmissionConfirmationCodeGet,

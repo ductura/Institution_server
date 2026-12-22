@@ -287,6 +287,7 @@ describe("the ids in the answers of the real server", () => {
     expect(idsOf(inOpen.filter(({ work }) => work))).toEqual(
       expect.arrayContaining([
         "teacher.course-students.get",
+        "teacher.pending-summary-second.get",
         "teacher.pending-summary.get",
         "teacher.submissions-second.get",
         "teacher.submissions.get",
@@ -295,7 +296,9 @@ describe("the ids in the answers of the real server", () => {
     );
     expect(idsOf(inOpen.filter(({ student }) => student))).toEqual(
       expect.arrayContaining([
+        "teacher.assignment-follow-up-second.get",
         "teacher.assignment-follow-up.get",
+        "teacher.assignment-overview-second.get",
         "teacher.assignment-overview.get",
         "teacher.course-students.get",
         "teacher.submissions-second.get",
@@ -319,5 +322,15 @@ describe("the ids in the answers of the real server", () => {
     expect(shown.text).toContain(labels.document);
     expect(shown.text).toContain(labels.student);
     expect((await read("submissions")).status).toBe(503);
+    for (const list of ["overview", "follow-up"]) {
+      const second = await read(`${list}-v2`);
+      expect(second.status).toBe(200);
+      expect(second.text).toContain(labels.student);
+      expect((await read(list)).status).toBe(503);
+    }
+    const pending = await get("/api/v1/teacher/pending-summary-v2", world.teacher.token);
+    expect(pending.status).toBe(200);
+    expect(pending.text).toContain(labels.document);
+    expect((await get("/api/v1/teacher/pending-summary", world.teacher.token)).status).toBe(503);
   });
 });

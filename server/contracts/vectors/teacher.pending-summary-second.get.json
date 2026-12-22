@@ -1,0 +1,311 @@
+{
+  "route": "teacher.pending-summary-second.get",
+  "vectors": [
+    {
+      "name": "all-four-lists",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "works": {
+            "total": 2,
+            "late": 1,
+            "items": [
+              {
+                "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+                "title": "Esej o mlinovima",
+                "courseName": "Kolegij A",
+                "documentId": "doc-primjer-1",
+                "student": {
+                  "givenName": "Ana",
+                  "familyName": "Primjer"
+                },
+                "submittedAt": "2027-03-01T10:00:00.000Z",
+                "afterDeadline": true,
+                "gradeDraft": false
+              },
+              {
+                "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+                "title": "Esej o mlinovima",
+                "courseName": "Kolegij A",
+                "documentId": "doc-primjer-2",
+                "student": null,
+                "submittedAt": "2027-03-02T10:00:00.000Z",
+                "afterDeadline": false,
+                "gradeDraft": true
+              }
+            ]
+          },
+          "deadlineRequests": {
+            "total": 1,
+            "items": [
+              {
+                "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+                "title": "Esej o mlinovima",
+                "courseName": "Kolegij A",
+                "requestId": "00000000-0000-4000-8000-0000000028b1",
+                "kind": "extension",
+                "student": {
+                  "givenName": "Ana",
+                  "familyName": "Primjer"
+                },
+                "proposedAt": "2027-03-20T22:59:00.000Z",
+                "requestedAt": "2027-03-03T08:00:00.000Z"
+              }
+            ]
+          },
+          "mentorshipRequests": {
+            "total": 1,
+            "items": [
+              {
+                "requestId": "00000000-0000-4000-8000-0000000028c1",
+                "student": {
+                  "givenName": "Ana",
+                  "familyName": "Primjer"
+                },
+                "workType": "master_thesis",
+                "requestedAt": "2027-03-04T08:00:00.000Z"
+              }
+            ]
+          },
+          "questions": {
+            "total": 1,
+            "items": [
+              {
+                "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+                "title": "Esej o mlinovima",
+                "courseName": null,
+                "documentId": "doc-primjer-3",
+                "student": {
+                  "givenName": "Ana",
+                  "familyName": "Primjer"
+                },
+                "waitingSince": "2027-03-05T08:00:00.000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "names-withheld",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "works": {
+            "total": 2,
+            "late": 1,
+            "items": [
+              {
+                "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+                "title": "Esej o mlinovima",
+                "courseName": "Kolegij A",
+                "documentId": "doc-primjer-1",
+                "student": {
+                  "givenName": "Ana",
+                  "familyName": "Primjer"
+                },
+                "submittedAt": "2027-03-01T10:00:00.000Z",
+                "afterDeadline": true,
+                "gradeDraft": false
+              },
+              {
+                "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+                "title": "Esej o mlinovima",
+                "courseName": "Kolegij A",
+                "documentId": "00000000-0000-4000-8000-0000000028d1",
+                "student": null,
+                "submittedAt": null,
+                "afterDeadline": null,
+                "gradeDraft": true
+              }
+            ]
+          },
+          "deadlineRequests": {
+            "total": 1,
+            "items": [
+              {
+                "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+                "title": "Esej o mlinovima",
+                "courseName": "Kolegij A",
+                "requestId": "00000000-0000-4000-8000-0000000028b1",
+                "kind": "extension",
+                "student": {
+                  "givenName": "Ana",
+                  "familyName": "Primjer"
+                },
+                "proposedAt": "2027-03-20T22:59:00.000Z",
+                "requestedAt": "2027-03-03T08:00:00.000Z"
+              }
+            ]
+          },
+          "mentorshipRequests": {
+            "total": 1,
+            "items": [
+              {
+                "requestId": "00000000-0000-4000-8000-0000000028c1",
+                "student": {
+                  "givenName": "Ana",
+                  "familyName": "Primjer"
+                },
+                "workType": "master_thesis",
+                "requestedAt": "2027-03-04T08:00:00.000Z"
+              }
+            ]
+          },
+          "questions": {
+            "total": 1,
+            "items": [
+              {
+                "assignmentId": "00000000-0000-4000-8000-0000000028a1",
+                "title": "Esej o mlinovima",
+                "courseName": null,
+                "documentId": "00000000-0000-4000-8000-0000000028d1",
+                "student": null,
+                "waitingSince": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "nothing-waits",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "works": {
+            "total": 0,
+            "late": 0,
+            "items": []
+          },
+          "deadlineRequests": {
+            "total": 0,
+            "items": []
+          },
+          "mentorshipRequests": {
+            "total": 0,
+            "items": []
+          },
+          "questions": {
+            "total": 0,
+            "items": []
+          }
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {},
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-0000000019f1"
+        }
+      }
+    },
+    {
+      "name": "cross-site",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "sec-fetch-site": "cross-site"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000000019f2"
+        }
+      }
+    },
+    {
+      "name": "a-query",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        },
+        "query": {
+          "limit": "1"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-0000000019f3"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-0000000019f4"
+        }
+      }
+    }
+  ]
+}

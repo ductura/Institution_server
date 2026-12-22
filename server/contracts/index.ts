@@ -917,7 +917,9 @@ export {
   teacherDeadlineCalendarGet,
   PENDING_SUMMARY_LIMITS,
   PendingSummaryBody,
+  PendingSummaryV2Body,
   teacherPendingSummaryGet,
+  teacherPendingSummaryV2Get,
 } from "./routes/index.ts";
 export {
   evidenceLogConsistencyGet,

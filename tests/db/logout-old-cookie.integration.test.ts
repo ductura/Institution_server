@@ -140,7 +140,7 @@ import {
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
-  createTeacherPendingSummaryRouteFor,
+  createTeacherPendingSummaryRoutesFor,
   createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
@@ -2221,6 +2221,13 @@ const SESSION_ROUTES = {
     path: "/api/v1/teacher/pending-summary",
     body: () => undefined,
     // The live actor of this test is no teacher, as for the calendar below.
+    live: 403,
+  },
+  // ARH-S8c: the same list, with the works whose names are withheld.
+  "teacher.pending-summary-second.get": {
+    method: "GET",
+    path: "/api/v1/teacher/pending-summary-v2",
+    body: () => undefined,
     live: 403,
   },
   // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
@@ -4623,9 +4630,21 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "teacher.assignment-overview-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${ASSIGNMENT}/overview-v2`,
+    body: () => undefined,
+    live: 200,
+  },
   "teacher.assignment-follow-up.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${ASSIGNMENT}/follow-up`,
+    body: () => undefined,
+    live: 200,
+  },
+  "teacher.assignment-follow-up-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${ASSIGNMENT}/follow-up-v2`,
     body: () => undefined,
     live: 200,
   },
@@ -6238,7 +6257,7 @@ const FACTORIES = [
   "createStudentMentoredAssignmentsRouteFor",
   "createUpcomingDeadlinesRouteFor",
   "createTeacherDeadlineCalendarRouteFor",
-  "createTeacherPendingSummaryRouteFor",
+  "createTeacherPendingSummaryRoutesFor",
   "createCalendarFeedRoutesFor",
   "createEvidenceLogRoutesFor",
   "createStudentAccessLogRouteFor",
@@ -6592,7 +6611,7 @@ const MOUNTED = [
   createStudentMentoredAssignmentsRouteFor(databases.main),
   createUpcomingDeadlinesRouteFor(databases.main),
   createTeacherDeadlineCalendarRouteFor(databases.main),
-  createTeacherPendingSummaryRouteFor(databases.main),
+  ...createTeacherPendingSummaryRoutesFor(databases.main),
   ...createCalendarFeedRoutesFor(databases.main),
   ...createEvidenceLogRoutesFor(databases.main, evidenceDeps),
   createStudentAccessLogRouteFor(databases.main),

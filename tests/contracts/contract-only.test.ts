@@ -176,7 +176,7 @@ import {
   createStudentAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
-  createTeacherPendingSummaryRouteFor,
+  createTeacherPendingSummaryRoutesFor,
   createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentWriteRoutesFor,
@@ -237,6 +237,15 @@ const TEACHER_ROSTER_ROUTES = [
   "teacher.course-students.get",
   "teacher.assignment-overview.get",
   "teacher.assignment-follow-up.get",
+];
+
+/** The same routes as their factory gives them, with the second versions of ARH-S8c. */
+const TEACHER_ROSTER_FACTORY = [
+  "teacher.course-students.get",
+  "teacher.assignment-overview.get",
+  "teacher.assignment-overview-second.get",
+  "teacher.assignment-follow-up.get",
+  "teacher.assignment-follow-up-second.get",
 ];
 
 export const DAN_803: readonly string[] = [
@@ -984,7 +993,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     call: "createTeacherRosterRoutesFor(databases.main)",
-    ids: TEACHER_ROSTER_ROUTES,
+    ids: TEACHER_ROSTER_FACTORY,
     routes: () => createTeacherRosterRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -1745,9 +1754,9 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     // NTE-PLO-1-SRV: what waits for a teacher ("Što danas").
-    call: "createTeacherPendingSummaryRouteFor(databases.main)",
-    ids: ["teacher.pending-summary.get"],
-    routes: () => [createTeacherPendingSummaryRouteFor(NO_ACTOR).contract.id],
+    call: "...createTeacherPendingSummaryRoutesFor(databases.main)",
+    ids: ["teacher.pending-summary.get", "teacher.pending-summary-second.get"],
+    routes: () => createTeacherPendingSummaryRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // STU-KALENDAR-VEZA: the student's calendar link and its public feed.
@@ -2062,7 +2071,7 @@ describe("routes the entry point mounts itself", () => {
       "ops.certificates.get",
       "institution.retention.get",
       "work.access.get",
-      ...TEACHER_ROSTER_ROUTES,
+      ...TEACHER_ROSTER_FACTORY,
       "teacher.submission-detail.get",
       "teacher.deadline-extensions.get",
       "teacher.deadline-extension.post",
@@ -2340,6 +2349,7 @@ describe("routes the entry point mounts itself", () => {
       "profile.upcoming-deadlines.get",
       "teacher.deadline-calendar.get",
       "teacher.pending-summary.get",
+      "teacher.pending-summary-second.get",
       "student.calendar-feed.get",
       "student.calendar-feed.post",
       "student.calendar-feed.delete",

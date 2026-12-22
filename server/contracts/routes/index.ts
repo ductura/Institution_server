@@ -524,7 +524,9 @@ export {
 export {
   PENDING_SUMMARY_LIMITS,
   PendingSummaryBody,
+  PendingSummaryV2Body,
   teacherPendingSummaryGet,
+  teacherPendingSummaryV2Get,
   teacherPendingSummaryRoutes,
 } from "./teacher-pending-summary.ts";
 // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the keys.

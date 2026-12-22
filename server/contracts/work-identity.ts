@@ -183,15 +183,19 @@ export const WORK_IDENTITY = {
   ],
   /** While the assignment hides the names it speaks the label, or an older version answers 503. */
   label: [
+    "teacher.assignment-follow-up-second.get",
+    "teacher.assignment-follow-up.get",
+    "teacher.assignment-overview-second.get",
+    "teacher.assignment-overview.get",
     "teacher.assignment-submissions-second.post",
     "teacher.assignment-submissions.post",
+    "teacher.pending-summary-second.get",
+    "teacher.pending-summary.get",
     "teacher.submissions-second.get",
     "teacher.submissions.get",
   ],
   /** 3c: lists, overview and their order. */
   lists: [
-    "teacher.assignment-follow-up.get",
-    "teacher.assignment-overview.get",
     "teacher.assignment-submission-ids.post",
     "teacher.course-students.get",
     "teacher.course-work-grades.get",
@@ -201,7 +205,6 @@ export const WORK_IDENTITY = {
     "teacher.extension-requests.get",
     "teacher.fast-path.post",
     "teacher.late-exceptions.get",
-    "teacher.pending-summary.get",
     "teacher.work-teams.get",
   ],
   /** 3d: one work, one student, author and cover page. */
