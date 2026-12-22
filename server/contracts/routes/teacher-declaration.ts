@@ -106,6 +106,41 @@ export const teacherDeclarationV2Get = defineRoute({
     error(503, "unavailable"),
   ],
 });
+
+// SRV-IZJAVA-AI-UNBOUND: beside the payload, outside its hash. Optional only
+// so older clients keep validating.
+const Unbound = {
+  ai: Type.Optional(
+    closed({
+      unbound: Type.Array(
+        closed({
+          aiTransferId: Type.String({ pattern: REQUEST_ID_PATTERN }),
+          aiTransferSha256: DeclarationSha256,
+        }),
+        {
+          maxItems: MAX_RECORDED_TRANSFERS,
+          description:
+            "The student's transfer records of the declared document that no evidence revision up to the declared one binds, ordered by aiTransferId: the complement of payload.ai.recorded. A transfer bound only by a later revision stays here.",
+        },
+      ),
+    }),
+  ),
+};
+
+const NoneV3 = closed({
+  state: Type.Literal("none"),
+  payload: Type.Null(),
+  declarationSha256: Type.Null(),
+  ...Question,
+});
+const BoundV3 = closed({
+  state: Type.Literal("bound"),
+  payload: DeclarationPayloadV3,
+  declarationSha256: DeclarationSha256,
+  ...Unbound,
+  ...Question,
+});
+
 // AI-RECORDED-5000: the same read with up to 5000 recorded transfers.
 export const teacherDeclarationV3Get = defineRoute({
   ...teacherDeclarationV2Get,
@@ -119,34 +154,36 @@ export const teacherDeclarationV3Get = defineRoute({
     {
       status: 200,
       description: "the bound declaration with its hash, or none",
+      body: Type.Union([NoneV3, BoundV3]),
+      headers: ["cache-control"],
+    },
+  ],
+});
+
+// ARH-S8c: while the name is hidden, the answer carries what the student declared
+// and neither the person's id nor the hash, which covers that id.
+const { principalId: PrincipalId, ...WithheldPayload } = DeclarationPayloadV3.properties;
+
+export const teacherDeclarationV4Get = defineRoute({
+  ...teacherDeclarationV3Get,
+  id: "teacher.declaration-fourth.get",
+  path: "/api/v1/teacher/assignments/{assignmentId}/students/{studentId}/declaration-v4",
+  inventory:
+    "app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v4/route.ts",
+  summary:
+    "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, without principalId and with a null declarationSha256 until the names are shown. The server does not send withheld yet; a client accepts it from the start.",
+  responses: [
+    {
+      status: 200,
+      description: "the bound declaration with its hash, the withheld declaration, or none",
       body: Type.Union([
+        NoneV3,
+        BoundV3,
         closed({
-          state: Type.Literal("none"),
-          payload: Type.Null(),
+          state: Type.Literal("withheld"),
+          payload: closed(WithheldPayload),
           declarationSha256: Type.Null(),
-          ...Question,
-        }),
-        closed({
-          state: Type.Literal("bound"),
-          payload: DeclarationPayloadV3,
-          declarationSha256: DeclarationSha256,
-          // SRV-IZJAVA-AI-UNBOUND: beside the payload, outside its hash. Optional
-          // only so older clients keep validating.
-          ai: Type.Optional(
-            closed({
-              unbound: Type.Array(
-                closed({
-                  aiTransferId: Type.String({ pattern: REQUEST_ID_PATTERN }),
-                  aiTransferSha256: DeclarationSha256,
-                }),
-                {
-                  maxItems: MAX_RECORDED_TRANSFERS,
-                  description:
-                    "The student's transfer records of the declared document that no evidence revision up to the declared one binds, ordered by aiTransferId: the complement of payload.ai.recorded. A transfer bound only by a later revision stays here.",
-                },
-              ),
-            }),
-          ),
+          ...Unbound,
           ...Question,
         }),
       ]),

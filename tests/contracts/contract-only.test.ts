@@ -463,6 +463,7 @@ const SRV_27 = [
   "teacher.assignment-overview.get",
   "teacher.assignment-follow-up.get",
   "teacher.submission-receipt.get",
+  "teacher.submission-receipt-second.get",
   ...SRV_31,
 ] as const;
 
@@ -1614,6 +1615,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "student.submission.get",
       "student.assignment-requirements.get",
       "teacher.submission-receipt.get",
+      "teacher.submission-receipt-second.get",
       // SRV-NF1-PREDANO: the same states for every own assignment at once.
       "student.assignment-submissions.get",
       "student.submission-confirmation-code.get",
@@ -1850,6 +1852,7 @@ describe("CONTRACT_ONLY", () => {
         "institution.assignment.get",
         ...["student.submission.get", "student.assignment-requirements.get"],
         "teacher.submission-receipt.get",
+        "teacher.submission-receipt-second.get",
         "student.notice.get",
         "student.submission-notes.get",
         "student.submission-notes.post",
@@ -2252,6 +2255,7 @@ describe("routes the entry point mounts itself", () => {
       "student.submission.get",
       "student.assignment-requirements.get",
       "teacher.submission-receipt.get",
+      "teacher.submission-receipt-second.get",
       "student.assignment-submissions.get",
       "student.submission-confirmation-code.get",
       "teacher.submission-confirmation-code.get",

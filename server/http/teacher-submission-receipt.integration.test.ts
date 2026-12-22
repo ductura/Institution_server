@@ -57,7 +57,11 @@ async function start(): Promise<string> {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: [...createStudentSubmissionRoutes(reader), createTeacherSubmissionReceiptRoute(reader)],
+    routes: [
+      ...createStudentSubmissionRoutes(reader),
+      createTeacherSubmissionReceiptRoute(reader),
+      createTeacherSubmissionReceiptRoute(reader, "teacher.submission-receipt-second.get"),
+    ],
   });
   return `http://127.0.0.1:${running.port}/api/v1`;
 }
@@ -88,6 +92,28 @@ function storedOf(body: Record<string, unknown>): StoredSubmissionState {
 
 const urlOf = (base: string, a: string, s: string) =>
   `${base}/teacher/assignments/${a}/students/${s}/submission`;
+
+// ARH-S8c: until the withheld state is turned on, the second read answers exactly
+// what the first one does.
+describe("teacher.submission-receipt-second.get", () => {
+  const SECOND = vectorsOf("teacher.submission-receipt-second.get");
+  it("has the vectors of the first read and one more, zadrzano", () => {
+    expect(SECOND.slice(0, -1)).toEqual(TEACHER);
+    expect(SECOND.at(-1)!.name).toBe("zadrzano");
+  });
+
+  it.each(TEACHER.filter((v) => v.response.status === 200).map((v) => [v.name, v] as const))(
+    "answers vector %s as the first read does",
+    async (_name, v) => {
+      stored = async () => ({ ok: true, value: storedOf(v.response.body) });
+      const base = await start();
+      const got = await fetch(`${urlOf(base, A, S)}-v2`, { headers: { cookie: COOKIE } });
+      expect(got.status).toBe(200);
+      expect(await got.json()).toEqual(v.response.body);
+      expect(calls).toEqual([["teacherState", TOKEN, A, S]]);
+    },
+  );
+});
 
 describe("teacher.submission-receipt.get", () => {
   it.each(TEACHER.map((v) => [v.name, v] as const))("vector %s", async (_name, v) => {

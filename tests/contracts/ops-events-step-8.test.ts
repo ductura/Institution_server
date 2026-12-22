@@ -244,6 +244,7 @@ import {
   createTeacherDeclarationRouteFor,
   createTeacherDeclarationV2RouteFor,
   createTeacherDeclarationV3RouteFor,
+  createTeacherDeclarationV4RouteFor,
   createTeacherDeclarationConversationRouteFor,
   createTeacherNotesRoutesFor,
   createTeacherDefenceQuestionsRoutesFor,
@@ -959,6 +960,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createTeacherDeclarationRouteFor", () => [createTeacherDeclarationRouteFor(STAND_IN)]],
   ["createTeacherDeclarationV2RouteFor", () => [createTeacherDeclarationV2RouteFor(STAND_IN)]],
   ["createTeacherDeclarationV3RouteFor", () => [createTeacherDeclarationV3RouteFor(STAND_IN)]],
+  ["createTeacherDeclarationV4RouteFor", () => [createTeacherDeclarationV4RouteFor(STAND_IN)]],
   [
     "createTeacherDeclarationConversationRouteFor",
     () => [createTeacherDeclarationConversationRouteFor(STAND_IN)],

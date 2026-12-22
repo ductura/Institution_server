@@ -418,6 +418,7 @@ Baza zapisuje do 5000 prijenosa po izjavi (`assistant.ai_transfer_max()`), a tij
 | `student.declaration-second.put` | `student.declaration-third.put` | `PUT /api/v1/student/assignments/{assignmentId}/declaration-v3`                      |
 | `teacher.declaration-second.get` | `teacher.declaration-third.get` | `GET /api/v1/teacher/assignments/{assignmentId}/students/{studentId}/declaration-v3` |
 
+- **`declaration-v4` (samo nastavnik).** `teacher.declaration-fourth.get` čita isto što i v3 i dodaje stanje `withheld`: dok zadatak skriva imena, izjava dolazi bez `principalId`, a `declarationSha256` je `null`, jer sažetak obuhvaća i taj id. Nakon prikaza imena odgovor je opet `bound`. Klijent to stanje prihvaća od početka. Isto vrijedi za `teacher.submission-receipt-second.get` i stanje `zadrzano`.
 - **Razlog 503 na v2.** Izjava s više od 500 zapisanih prijenosa ne stane u tijelo v2, pa ruta v2 odgovara zajedničkim 503 `unavailable` umjesto da vrati odrezan popis (student potvrđuje točno ono što je vidio, a nastavnik ne smije dobiti polovičnu izjavu). To je dokumentirano stanje, a ne kvar: poslužitelj ga ne bilježi kao `server_error`. Klijent tada čita rutu v3.
 - **Spremanje na v2.** `student.declaration-second.put` takvu izjavu ipak spremi (RPC se izvrši), a samo odgovor je 503; ponovno čitanje ide kroz v3.
 - **Iznad 5000.** Odgovor izvan svakog ugovora daje 503 i bilježi se kao `server_error` na studentskim rutama, kao svaki odgovor izvan ugovora.

@@ -330,6 +330,33 @@ function criterionKey(state: State, account: Account, documentId: string, id: st
   return `${account.id}:${documentId}:${id}`;
 }
 
+const submissionReceipt: NonNullable<Handlers["teacher.submission-receipt.get"]> = ({
+  state,
+  account,
+  params,
+}) => {
+  if (account === null) return { error: "unauthorized" };
+  const assignment = taught(state, account, params.assignmentId);
+  const studentId = params.studentId.toLowerCase();
+  if (assignment === null || !studentsOf(state, account, assignment).includes(studentId))
+    return { error: "not_found" };
+  const work = state.works.find(
+    (item) => item.assignmentId === assignment.id && item.studentId === studentId,
+  );
+  if (work === undefined || work.submittedAt === null)
+    return { status: 200, body: { state: "none" } };
+  if (work.submissionReceipt === null)
+    return {
+      status: 200,
+      body: {
+        state: "ceka",
+        revision: work.revision,
+        requestedAt: `${work.submittedAt.slice(0, -1)}000Z`,
+      },
+    };
+  return { status: 200, body: { state: "potvrdeno", receipt: work.submissionReceipt } };
+};
+
 export const TEACHER_HANDLERS: Handlers = {
   "course.aggregate.get": ({ state, account, params, header }) => {
     const site = header("sec-fetch-site");
@@ -845,28 +872,8 @@ export const TEACHER_HANDLERS: Handlers = {
     return { status: 200, body: { students } };
   },
   // P-5 (c.7010418731): no work content, so this read writes no access log.
-  "teacher.submission-receipt.get": ({ state, account, params }) => {
-    if (account === null) return { error: "unauthorized" };
-    const assignment = taught(state, account, params.assignmentId);
-    const studentId = params.studentId.toLowerCase();
-    if (assignment === null || !studentsOf(state, account, assignment).includes(studentId))
-      return { error: "not_found" };
-    const work = state.works.find(
-      (item) => item.assignmentId === assignment.id && item.studentId === studentId,
-    );
-    if (work === undefined || work.submittedAt === null)
-      return { status: 200, body: { state: "none" } };
-    if (work.submissionReceipt === null)
-      return {
-        status: 200,
-        body: {
-          state: "ceka",
-          revision: work.revision,
-          requestedAt: `${work.submittedAt.slice(0, -1)}000Z`,
-        },
-      };
-    return { status: 200, body: { state: "potvrdeno", receipt: work.submissionReceipt } };
-  },
+  "teacher.submission-receipt.get": submissionReceipt,
+  "teacher.submission-receipt-second.get": (ctx) => submissionReceipt({ ...ctx }),
   // Dizajn 27. 11., 1.1: the same code the student reads, for the same readers as the receipt.
   "teacher.submission-confirmation-code.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

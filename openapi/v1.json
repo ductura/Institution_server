@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.415.0",
+    "version": "1.418.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -264332,6 +264332,1064 @@
         ]
       }
     },
+    "/api/v1/teacher/assignments/{assignmentId}/students/{studentId}/declaration-v4": {
+      "get": {
+        "operationId": "teacher.declaration-fourth.get",
+        "summary": "The declaration as teacher.declaration-third.get reads it, with one more state: withheld is a bound declaration of an assignment whose student names are hidden, without principalId and with a null declarationSha256 until the names are shown. The server does not send withheld yet; a client accepts it from the start.",
+        "x-access": "course_teacher",
+        "x-inventory": "app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v4/route.ts",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the bound declaration with its hash, the withheld declaration, or none",
+            "headers": {
+              "cache-control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state", "payload", "declarationSha256"],
+                      "properties": {
+                        "state": {
+                          "const": "none",
+                          "type": "string"
+                        },
+                        "payload": {
+                          "type": "null"
+                        },
+                        "declarationSha256": {
+                          "type": "null"
+                        },
+                        "question": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["questionId", "text"],
+                              "properties": {
+                                "questionId": {
+                                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                  "type": "string"
+                                },
+                                "text": {
+                                  "minLength": 1,
+                                  "maxLength": 1000,
+                                  "description": "Up to 500 Unicode code points.",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "questionAnswer": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["questionId", "questionText", "text"],
+                              "properties": {
+                                "questionId": {
+                                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                  "type": "string"
+                                },
+                                "questionText": {
+                                  "minLength": 1,
+                                  "maxLength": 1000,
+                                  "description": "Up to 500 Unicode code points.",
+                                  "type": "string"
+                                },
+                                "text": {
+                                  "minLength": 1,
+                                  "maxLength": 4000,
+                                  "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state", "payload", "declarationSha256"],
+                      "properties": {
+                        "state": {
+                          "const": "bound",
+                          "type": "string"
+                        },
+                        "payload": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["declarationSchema", "declarationId", "declarationVersion", "principalId", "assignmentId", "assignmentVersion", "documentId", "revision", "form", "ownWork", "humanHelp", "ai", "confirmedAt"],
+                          "properties": {
+                            "declarationSchema": {
+                              "const": "ductura-declaration-v1",
+                              "type": "string"
+                            },
+                            "declarationId": {
+                              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                              "type": "string"
+                            },
+                            "declarationVersion": {
+                              "minimum": 1,
+                              "maximum": 9007199254740991,
+                              "type": "integer"
+                            },
+                            "principalId": {
+                              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                              "type": "string"
+                            },
+                            "assignmentId": {
+                              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                              "type": "string"
+                            },
+                            "assignmentVersion": {
+                              "minimum": 1,
+                              "maximum": 9007199254740991,
+                              "type": "integer"
+                            },
+                            "documentId": {
+                              "minLength": 1,
+                              "maxLength": 256,
+                              "type": "string"
+                            },
+                            "revision": {
+                              "minimum": 1,
+                              "maximum": 9007199254740991,
+                              "type": "integer"
+                            },
+                            "form": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["formId", "formVersion", "formSha256"],
+                              "properties": {
+                                "formId": {
+                                  "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+                                  "type": "string"
+                                },
+                                "formVersion": {
+                                  "minimum": 1,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                "formSha256": {
+                                  "pattern": "^[0-9a-f]{64}$",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "ownWork": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["confirmed"],
+                              "properties": {
+                                "confirmed": {
+                                  "const": true,
+                                  "type": "boolean"
+                                }
+                              }
+                            },
+                            "humanHelp": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["received", "entries"],
+                              "properties": {
+                                "received": {
+                                  "type": "boolean"
+                                },
+                                "entries": {
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": ["kind", "text"],
+                                    "properties": {
+                                      "kind": {
+                                        "anyOf": [
+                                          {
+                                            "const": "language",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "const": "structure",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "const": "sources",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "const": "content",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "const": "technical",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "const": "other",
+                                            "type": "string"
+                                          }
+                                        ]
+                                      },
+                                      "text": {
+                                        "minLength": 1,
+                                        "maxLength": 4000,
+                                        "description": "Up to 2000 Unicode code points.",
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "ai": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["use", "declaredTools", "recorded", "attachments"],
+                              "properties": {
+                                "use": {
+                                  "anyOf": [
+                                    {
+                                      "const": "used",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "not_used",
+                                      "type": "string"
+                                    }
+                                  ]
+                                },
+                                "declaredTools": {
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": ["toolLabel", "purposeText", "phaseText"],
+                                    "properties": {
+                                      "toolLabel": {
+                                        "minLength": 1,
+                                        "maxLength": 400,
+                                        "description": "Up to 200 Unicode code points.",
+                                        "type": "string"
+                                      },
+                                      "purposeText": {
+                                        "minLength": 1,
+                                        "maxLength": 400,
+                                        "description": "Up to 200 Unicode code points.",
+                                        "type": "string"
+                                      },
+                                      "phaseText": {
+                                        "minLength": 1,
+                                        "maxLength": 400,
+                                        "description": "Up to 200 Unicode code points.",
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                },
+                                "recorded": {
+                                  "maxItems": 5000,
+                                  "type": "array",
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": ["aiTransferId", "aiTransferSha256"],
+                                    "properties": {
+                                      "aiTransferId": {
+                                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                                        "type": "string"
+                                      },
+                                      "aiTransferSha256": {
+                                        "pattern": "^[0-9a-f]{64}$",
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                },
+                                "attachments": {
+                                  "maxItems": 510,
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["conversationId", "throughSeq", "messagesSha256", "reason"],
+                                        "properties": {
+                                          "conversationId": {
+                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                                            "type": "string"
+                                          },
+                                          "throughSeq": {
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "type": "integer"
+                                          },
+                                          "messagesSha256": {
+                                            "pattern": "^[0-9a-f]{64}$",
+                                            "type": "string"
+                                          },
+                                          "reason": {
+                                            "anyOf": [
+                                              {
+                                                "const": "transferred_deleted",
+                                                "type": "string"
+                                              },
+                                              {
+                                                "const": "transferred",
+                                                "type": "string"
+                                              },
+                                              {
+                                                "const": "pasted_known",
+                                                "type": "string"
+                                              },
+                                              {
+                                                "const": "student_added",
+                                                "type": "string"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["externalAttachmentId", "format", "byteLength", "contentSha256", "reason"],
+                                        "properties": {
+                                          "externalAttachmentId": {
+                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                                            "type": "string"
+                                          },
+                                          "format": {
+                                            "anyOf": [
+                                              {
+                                                "const": "application/pdf",
+                                                "type": "string"
+                                              },
+                                              {
+                                                "const": "text/plain",
+                                                "type": "string"
+                                              }
+                                            ]
+                                          },
+                                          "byteLength": {
+                                            "minimum": 1,
+                                            "maximum": 2097152,
+                                            "type": "integer"
+                                          },
+                                          "contentSha256": {
+                                            "pattern": "^[0-9a-f]{64}$",
+                                            "type": "string"
+                                          },
+                                          "reason": {
+                                            "const": "external_upload",
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            },
+                            "confirmedAt": {
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "declarationSha256": {
+                          "pattern": "^[0-9a-f]{64}$",
+                          "type": "string"
+                        },
+                        "ai": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["unbound"],
+                          "properties": {
+                            "unbound": {
+                              "maxItems": 5000,
+                              "description": "The student's transfer records of the declared document that no evidence revision up to the declared one binds, ordered by aiTransferId: the complement of payload.ai.recorded. A transfer bound only by a later revision stays here.",
+                              "type": "array",
+                              "items": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": ["aiTransferId", "aiTransferSha256"],
+                                "properties": {
+                                  "aiTransferId": {
+                                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                                    "type": "string"
+                                  },
+                                  "aiTransferSha256": {
+                                    "pattern": "^[0-9a-f]{64}$",
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "question": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["questionId", "text"],
+                              "properties": {
+                                "questionId": {
+                                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                  "type": "string"
+                                },
+                                "text": {
+                                  "minLength": 1,
+                                  "maxLength": 1000,
+                                  "description": "Up to 500 Unicode code points.",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "questionAnswer": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["questionId", "questionText", "text"],
+                              "properties": {
+                                "questionId": {
+                                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                  "type": "string"
+                                },
+                                "questionText": {
+                                  "minLength": 1,
+                                  "maxLength": 1000,
+                                  "description": "Up to 500 Unicode code points.",
+                                  "type": "string"
+                                },
+                                "text": {
+                                  "minLength": 1,
+                                  "maxLength": 4000,
+                                  "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state", "payload", "declarationSha256"],
+                      "properties": {
+                        "state": {
+                          "const": "withheld",
+                          "type": "string"
+                        },
+                        "payload": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["declarationSchema", "declarationId", "declarationVersion", "assignmentId", "assignmentVersion", "documentId", "revision", "form", "ownWork", "humanHelp", "ai", "confirmedAt"],
+                          "properties": {
+                            "declarationSchema": {
+                              "const": "ductura-declaration-v1",
+                              "type": "string"
+                            },
+                            "declarationId": {
+                              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                              "type": "string"
+                            },
+                            "declarationVersion": {
+                              "minimum": 1,
+                              "maximum": 9007199254740991,
+                              "type": "integer"
+                            },
+                            "assignmentId": {
+                              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                              "type": "string"
+                            },
+                            "assignmentVersion": {
+                              "minimum": 1,
+                              "maximum": 9007199254740991,
+                              "type": "integer"
+                            },
+                            "documentId": {
+                              "minLength": 1,
+                              "maxLength": 256,
+                              "type": "string"
+                            },
+                            "revision": {
+                              "minimum": 1,
+                              "maximum": 9007199254740991,
+                              "type": "integer"
+                            },
+                            "form": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["formId", "formVersion", "formSha256"],
+                              "properties": {
+                                "formId": {
+                                  "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+                                  "type": "string"
+                                },
+                                "formVersion": {
+                                  "minimum": 1,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                "formSha256": {
+                                  "pattern": "^[0-9a-f]{64}$",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "ownWork": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["confirmed"],
+                              "properties": {
+                                "confirmed": {
+                                  "const": true,
+                                  "type": "boolean"
+                                }
+                              }
+                            },
+                            "humanHelp": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["received", "entries"],
+                              "properties": {
+                                "received": {
+                                  "type": "boolean"
+                                },
+                                "entries": {
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": ["kind", "text"],
+                                    "properties": {
+                                      "kind": {
+                                        "anyOf": [
+                                          {
+                                            "const": "language",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "const": "structure",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "const": "sources",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "const": "content",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "const": "technical",
+                                            "type": "string"
+                                          },
+                                          {
+                                            "const": "other",
+                                            "type": "string"
+                                          }
+                                        ]
+                                      },
+                                      "text": {
+                                        "minLength": 1,
+                                        "maxLength": 4000,
+                                        "description": "Up to 2000 Unicode code points.",
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "ai": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["use", "declaredTools", "recorded", "attachments"],
+                              "properties": {
+                                "use": {
+                                  "anyOf": [
+                                    {
+                                      "const": "used",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "not_used",
+                                      "type": "string"
+                                    }
+                                  ]
+                                },
+                                "declaredTools": {
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": ["toolLabel", "purposeText", "phaseText"],
+                                    "properties": {
+                                      "toolLabel": {
+                                        "minLength": 1,
+                                        "maxLength": 400,
+                                        "description": "Up to 200 Unicode code points.",
+                                        "type": "string"
+                                      },
+                                      "purposeText": {
+                                        "minLength": 1,
+                                        "maxLength": 400,
+                                        "description": "Up to 200 Unicode code points.",
+                                        "type": "string"
+                                      },
+                                      "phaseText": {
+                                        "minLength": 1,
+                                        "maxLength": 400,
+                                        "description": "Up to 200 Unicode code points.",
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                },
+                                "recorded": {
+                                  "maxItems": 5000,
+                                  "type": "array",
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": ["aiTransferId", "aiTransferSha256"],
+                                    "properties": {
+                                      "aiTransferId": {
+                                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                                        "type": "string"
+                                      },
+                                      "aiTransferSha256": {
+                                        "pattern": "^[0-9a-f]{64}$",
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                },
+                                "attachments": {
+                                  "maxItems": 510,
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["conversationId", "throughSeq", "messagesSha256", "reason"],
+                                        "properties": {
+                                          "conversationId": {
+                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                                            "type": "string"
+                                          },
+                                          "throughSeq": {
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "type": "integer"
+                                          },
+                                          "messagesSha256": {
+                                            "pattern": "^[0-9a-f]{64}$",
+                                            "type": "string"
+                                          },
+                                          "reason": {
+                                            "anyOf": [
+                                              {
+                                                "const": "transferred_deleted",
+                                                "type": "string"
+                                              },
+                                              {
+                                                "const": "transferred",
+                                                "type": "string"
+                                              },
+                                              {
+                                                "const": "pasted_known",
+                                                "type": "string"
+                                              },
+                                              {
+                                                "const": "student_added",
+                                                "type": "string"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["externalAttachmentId", "format", "byteLength", "contentSha256", "reason"],
+                                        "properties": {
+                                          "externalAttachmentId": {
+                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                                            "type": "string"
+                                          },
+                                          "format": {
+                                            "anyOf": [
+                                              {
+                                                "const": "application/pdf",
+                                                "type": "string"
+                                              },
+                                              {
+                                                "const": "text/plain",
+                                                "type": "string"
+                                              }
+                                            ]
+                                          },
+                                          "byteLength": {
+                                            "minimum": 1,
+                                            "maximum": 2097152,
+                                            "type": "integer"
+                                          },
+                                          "contentSha256": {
+                                            "pattern": "^[0-9a-f]{64}$",
+                                            "type": "string"
+                                          },
+                                          "reason": {
+                                            "const": "external_upload",
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            },
+                            "confirmedAt": {
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "declarationSha256": {
+                          "type": "null"
+                        },
+                        "ai": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["unbound"],
+                          "properties": {
+                            "unbound": {
+                              "maxItems": 5000,
+                              "description": "The student's transfer records of the declared document that no evidence revision up to the declared one binds, ordered by aiTransferId: the complement of payload.ai.recorded. A transfer bound only by a later revision stays here.",
+                              "type": "array",
+                              "items": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": ["aiTransferId", "aiTransferSha256"],
+                                "properties": {
+                                  "aiTransferId": {
+                                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                                    "type": "string"
+                                  },
+                                  "aiTransferSha256": {
+                                    "pattern": "^[0-9a-f]{64}$",
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "question": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["questionId", "text"],
+                              "properties": {
+                                "questionId": {
+                                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                  "type": "string"
+                                },
+                                "text": {
+                                  "minLength": 1,
+                                  "maxLength": 1000,
+                                  "description": "Up to 500 Unicode code points.",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "questionAnswer": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["questionId", "questionText", "text"],
+                              "properties": {
+                                "questionId": {
+                                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                  "type": "string"
+                                },
+                                "questionText": {
+                                  "minLength": 1,
+                                  "maxLength": 1000,
+                                  "description": "Up to 500 Unicode code points.",
+                                  "type": "string"
+                                },
+                                "text": {
+                                  "minLength": 1,
+                                  "maxLength": 4000,
+                                  "description": "Up to 2000 Unicode code points, NFC, no leading or trailing space, no control character but the line feed.",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unauthorized",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 401,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.forbidden",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 403,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                      "anyOf": [
+                        {
+                          "const": "second_factor_required",
+                          "type": "string"
+                        },
+                        {
+                          "const": "second_factor_enrolment_required",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "anyOf": [
+                        {
+                          "const": "adminSettings.secondFactorRequired",
+                          "type": "string"
+                        },
+                        {
+                          "const": "adminSettings.secondFactorEnrolmentRequired",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.notFound",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 404,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unavailable",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 503,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          {
+            "status": 401,
+            "code": "unauthorized",
+            "key": "errors.unauthorized"
+          },
+          {
+            "status": 403,
+            "code": "forbidden",
+            "key": "errors.forbidden"
+          },
+          {
+            "status": 404,
+            "code": "not_found",
+            "key": "errors.not_found"
+          },
+          {
+            "status": 503,
+            "code": "unavailable",
+            "key": "errors.unavailable"
+          }
+        ]
+      }
+    },
     "/api/v1/teacher/assignments/{assignmentId}/declaration-question": {
       "get": {
         "operationId": "teacher.declaration-question.get",
@@ -301606,6 +302664,560 @@
             "status": 503,
             "code": "unavailable",
             "key": "errors.unavailable"
+          }
+        ]
+      }
+    },
+    "/api/v1/teacher/assignments/{assignmentId}/students/{studentId}/submission-v2": {
+      "get": {
+        "operationId": "teacher.submission-receipt-second.get",
+        "summary": "The submission state as teacher.submission-receipt.get reads it, with one more state: zadrzano is a confirmed submission of an assignment whose student names are hidden. Its receipt is withheld until the names are shown, and the answer carries the receipt's times, versions and record state only. The server does not send zadrzano yet; a client accepts it from the start. The read writes nothing to the access log (P-5).",
+        "x-access": "course_teacher",
+        "x-inventory": "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-v2/route.ts",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "submission state",
+            "headers": {
+              "cache-control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state"],
+                      "properties": {
+                        "state": {
+                          "const": "none",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state", "revision", "requestedAt"],
+                      "properties": {
+                        "state": {
+                          "const": "ceka",
+                          "type": "string"
+                        },
+                        "revision": {
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
+                        },
+                        "requestedAt": {
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state", "receipt"],
+                      "properties": {
+                        "state": {
+                          "const": "potvrdeno",
+                          "type": "string"
+                        },
+                        "receipt": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": ["payload", "payloadDigestSha256", "signature"],
+                          "properties": {
+                            "payload": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["receiptSchema", "submissionId", "evidenceDomainId", "principalId", "assignmentId", "assignmentVersion", "documentId", "evidencePackageId", "revision", "artifactSha256", "evidenceHeadSegmentHash", "evidenceRecord", "requestedAt", "dueAt", "afterDeadline", "signedAt"],
+                              "properties": {
+                                "receiptSchema": {
+                                  "const": "ductus-submission-receipt-v2",
+                                  "type": "string"
+                                },
+                                "submissionId": {
+                                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                  "type": "string"
+                                },
+                                "evidenceDomainId": {
+                                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                                  "type": "string"
+                                },
+                                "principalId": {
+                                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                                  "type": "string"
+                                },
+                                "assignmentId": {
+                                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                                  "type": "string"
+                                },
+                                "assignmentVersion": {
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991,
+                                  "type": "integer"
+                                },
+                                "documentId": {
+                                  "minLength": 1,
+                                  "maxLength": 256,
+                                  "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF])+(?<!\\s)$",
+                                  "type": "string"
+                                },
+                                "evidencePackageId": {
+                                  "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$",
+                                  "type": "string"
+                                },
+                                "revision": {
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991,
+                                  "type": "integer"
+                                },
+                                "artifactSha256": {
+                                  "pattern": "^[0-9a-f]{64}$",
+                                  "type": "string"
+                                },
+                                "evidenceHeadSegmentHash": {
+                                  "pattern": "^[0-9a-f]{64}$",
+                                  "type": "string"
+                                },
+                                "evidenceRecord": {
+                                  "anyOf": [
+                                    {
+                                      "const": "continuous",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "with_gaps",
+                                      "type": "string"
+                                    }
+                                  ]
+                                },
+                                "requestedAt": {
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+                                  "type": "string"
+                                },
+                                "dueAt": {
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+                                  "type": "string"
+                                },
+                                "afterDeadline": {
+                                  "type": "boolean"
+                                },
+                                "signedAt": {
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "payloadDigestSha256": {
+                              "pattern": "^[0-9a-f]{64}$",
+                              "type": "string"
+                            },
+                            "signature": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["algorithm", "keyId", "keyVersion", "signatureEncoding", "signatureBase64Url"],
+                              "properties": {
+                                "algorithm": {
+                                  "const": "Ed25519",
+                                  "type": "string"
+                                },
+                                "keyId": {
+                                  "minLength": 1,
+                                  "maxLength": 2048,
+                                  "pattern": "\\S",
+                                  "type": "string"
+                                },
+                                "keyVersion": {
+                                  "minLength": 1,
+                                  "maxLength": 256,
+                                  "pattern": "\\S",
+                                  "type": "string"
+                                },
+                                "signatureEncoding": {
+                                  "const": "raw",
+                                  "type": "string"
+                                },
+                                "signatureBase64Url": {
+                                  "pattern": "^[A-Za-z0-9_-]{86}$",
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "hybridSignature": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": ["hybridSchema", "algorithm", "components"],
+                              "properties": {
+                                "hybridSchema": {
+                                  "const": "ductura-hybrid-signature-v1",
+                                  "type": "string"
+                                },
+                                "algorithm": {
+                                  "minItems": 2,
+                                  "maxItems": 2,
+                                  "uniqueItems": true,
+                                  "description": "Exactly [\"Ed25519\", \"ML-DSA-65\"], in this order.",
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "const": "Ed25519",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "ML-DSA-65",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "components": {
+                                  "minItems": 2,
+                                  "maxItems": 2,
+                                  "description": "One envelope per entry of algorithm, in the same order: Ed25519, then ML-DSA-65.",
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["algorithm", "keyId", "keyVersion", "signatureEncoding", "signatureBase64Url"],
+                                        "properties": {
+                                          "algorithm": {
+                                            "const": "Ed25519",
+                                            "type": "string"
+                                          },
+                                          "keyId": {
+                                            "minLength": 1,
+                                            "maxLength": 2048,
+                                            "pattern": "\\S",
+                                            "type": "string"
+                                          },
+                                          "keyVersion": {
+                                            "minLength": 1,
+                                            "maxLength": 256,
+                                            "pattern": "\\S",
+                                            "type": "string"
+                                          },
+                                          "signatureEncoding": {
+                                            "const": "raw",
+                                            "type": "string"
+                                          },
+                                          "signatureBase64Url": {
+                                            "pattern": "^[A-Za-z0-9_-]{86}$",
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": ["algorithm", "keyId", "keyVersion", "signatureEncoding", "signatureBase64Url"],
+                                        "properties": {
+                                          "algorithm": {
+                                            "const": "ML-DSA-65",
+                                            "type": "string"
+                                          },
+                                          "keyId": {
+                                            "minLength": 1,
+                                            "maxLength": 2048,
+                                            "pattern": "\\S",
+                                            "type": "string"
+                                          },
+                                          "keyVersion": {
+                                            "minLength": 1,
+                                            "maxLength": 256,
+                                            "pattern": "\\S",
+                                            "type": "string"
+                                          },
+                                          "signatureEncoding": {
+                                            "const": "raw",
+                                            "type": "string"
+                                          },
+                                          "signatureBase64Url": {
+                                            "pattern": "^[A-Za-z0-9_-]{4412}$",
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": ["state", "submissionId", "documentId", "revision", "assignmentVersion", "requestedAt", "dueAt", "afterDeadline", "evidenceRecord"],
+                      "properties": {
+                        "state": {
+                          "const": "zadrzano",
+                          "type": "string"
+                        },
+                        "submissionId": {
+                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                          "type": "string"
+                        },
+                        "documentId": {
+                          "minLength": 1,
+                          "maxLength": 256,
+                          "pattern": "^(?!\\s)(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^\\u0000-\\u001f\\u007f-\\u009f\\uD800-\\uDFFF])+(?<!\\s)$",
+                          "type": "string"
+                        },
+                        "revision": {
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
+                        },
+                        "assignmentVersion": {
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
+                        },
+                        "requestedAt": {
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+                          "type": "string"
+                        },
+                        "dueAt": {
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$",
+                          "type": "string"
+                        },
+                        "afterDeadline": {
+                          "type": "boolean"
+                        },
+                        "evidenceRecord": {
+                          "anyOf": [
+                            {
+                              "const": "continuous",
+                              "type": "string"
+                            },
+                            {
+                              "const": "with_gaps",
+                              "type": "string"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unauthorized",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 401,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.forbidden",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 403,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                      "anyOf": [
+                        {
+                          "const": "second_factor_required",
+                          "type": "string"
+                        },
+                        {
+                          "const": "second_factor_enrolment_required",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "anyOf": [
+                        {
+                          "const": "adminSettings.secondFactorRequired",
+                          "type": "string"
+                        },
+                        {
+                          "const": "adminSettings.secondFactorEnrolmentRequired",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.notFound",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 404,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unavailable",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 503,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          {
+            "status": 401,
+            "code": "unauthorized",
+            "key": "errors.unauthorized"
+          },
+          {
+            "status": 403,
+            "code": "forbidden",
+            "key": "errors.forbidden"
+          },
+          {
+            "status": 503,
+            "code": "unavailable",
+            "key": "errors.unavailable"
+          },
+          {
+            "status": 404,
+            "code": "not_found",
+            "key": "errors.not_found"
           }
         ]
       }
