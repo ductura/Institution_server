@@ -139,6 +139,39 @@
       }
     },
     {
+      "name": "current-of-a-mentorship",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nositelja-0000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "assignmentId": "a04d5e6f-7081-4c93-9da4-e5f607182904",
+          "courseId": null,
+          "versionNo": 2,
+          "title": "Diplomski rad: kućno kompostiranje",
+          "instructions": "Upute za zadatak.",
+          "workType": "master_thesis",
+          "opensAt": "2026-10-01T06:00:00.000Z",
+          "dueAt": "2027-01-31T22:59:00.000Z",
+          "aiPolicy": "partially_allowed",
+          "aiPurposes": ["proofreading", "literature_search"],
+          "evidenceProfile": "basic",
+          "importAllowed": false,
+          "wordMin": 1500,
+          "wordMax": 2500,
+          "isPractice": false
+        }
+      }
+    },
+    {
       "name": "unauthorized",
       "kind": "error",
       "code": "unauthorized",
