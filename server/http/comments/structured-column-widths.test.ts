@@ -4,11 +4,12 @@
 import { Value } from "@sinclair/typebox/value";
 import { describe, expect, it } from "vitest";
 
-import { workChangesSinceReviewStructuredGet } from "../../contracts/routes/comments.ts";
+import { ROUTES } from "../../contracts/index.ts";
 import { compareStructuredSnapshots } from "../../evidence/index.ts";
 
 const TABLE_ID = "aaaaaaaa-0000-4000-8000-000000000001";
-const response = workChangesSinceReviewStructuredGet.responses[0]!.body!;
+const route = ROUTES.find(({ id }) => id === "work.changes-since-review-structured.get")!;
+const response = route.responses[0]!.body!;
 
 const version = (columnWidths?: unknown) =>
   JSON.stringify({
