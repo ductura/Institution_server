@@ -8,7 +8,7 @@ import { createWithActor } from "../index.ts";
 // ARH-C1: one teacher marks two seen revisions of a work at once, from two
 // devices; the same with the mark that names no revision (mark_work_reviewed);
 // and two teachers of the work, whose marks are their own. pgTAP
-// (433-reviewed-revision-seen.sql) runs in one transaction and cannot hold two
+// (437-reviewed-revision-seen.sql) runs in one transaction and cannot hold two
 // open, so here two real connections race, in both orders. The second call of
 // one teacher waits for the first; the mark that stays is the newer revision.
 // Loopback only; random synthetic rows, removed afterwards. Every person,

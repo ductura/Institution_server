@@ -1,4 +1,4 @@
--- ARH-C1 (20261227510000): a teacher marks the revision they have seen, not the
+-- ARH-C1 (20261227346000): a teacher marks the revision they have seen, not the
 -- newest one. 1 <= seen <= current, else ZD409; the mark never goes back; the
 -- relation is the one of mark_work_reviewed. Every person and document below is
 -- invented and is of the shared fixture.

@@ -25,7 +25,7 @@
 // added; the revision and its instant are both there or both null.
 //
 // ARH-C1: a mark may name the revision the teacher has seen
-// (mark_work_reviewed_v2, 20261227510000): 1 <= seen <= current, else conflict.
+// (mark_work_reviewed_v2, 20261227346000): 1 <= seen <= current, else conflict.
 // The mark never goes back; the answer is the mark that stands. Without a seen
 // revision the call is the one it was and marks the current revision.
 import type { ActorTransaction, WithActor } from "../index.ts";
