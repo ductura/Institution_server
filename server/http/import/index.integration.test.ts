@@ -250,7 +250,7 @@ it("ARH-S9b: another file under a used key is 422; a preview takes no key", asyn
   const body = { fileBase64: docx("x"), fileName: null };
   query
     .mockResolvedValueOnce(rows([{ outcome: "allowed" }]))
-    .mockRejectedValueOnce(Object.assign(new Error("izmišljeno"), { code: "ZD422" }));
+    .mockRejectedValueOnce(Object.assign(new Error("izmišljeno"), { code: "ZD409" }));
   const refused = await post(base(), JSON.stringify({ ...body, requestKey }));
   expect(refused.status).toBe(422);
   expect(await refused.json()).toMatchObject({ error: "invalid_input" });

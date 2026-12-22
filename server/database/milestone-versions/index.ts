@@ -129,7 +129,8 @@ function refusal(thrown: unknown): MilestoneVersionRefusal {
   const code = codeOf(thrown);
   if (code === "ZD401") return { status: "unauthenticated" };
   if (code === "ZD403") return { status: "not_found" };
-  if (code === "ZD422") return { status: "invalid" };
+  // ZD409 is only the id of an earlier request with other content; the routes declare no 409.
+  if (code === "ZD422" || code === "ZD409") return { status: "invalid" };
   return { status: "unavailable" };
 }
 

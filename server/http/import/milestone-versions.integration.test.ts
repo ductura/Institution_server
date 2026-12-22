@@ -196,7 +196,7 @@ it("ARH-S9b: another file under a used key is 422, a malformed key stops before 
   const requestKey = "0f0f0f0f-0000-4000-8000-0000000000ab";
   query
     .mockResolvedValueOnce(rows([{ outcome: "allowed" }]))
-    .mockRejectedValueOnce(refused("ZD422"));
+    .mockRejectedValueOnce(refused("ZD409"));
   const other = await post(versions(), JSON.stringify({ fileBase64: docx("x"), requestKey }));
   expect(other.status).toBe(422);
   query.mockClear();

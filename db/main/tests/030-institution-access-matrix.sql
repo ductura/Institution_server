@@ -1375,7 +1375,7 @@ SELECT bag_eq(
     'start_conversation_with_key(p_request_key uuid, p_participants uuid[], p_title text, p_body text, p_course_id uuid, p_work_id text) definer app',
     'post_conversation_message_with_key(p_conversation_id uuid, p_request_key uuid, p_body text) definer app',
     'post_institution_announcement_with_key(p_request_key uuid, p_audience text, p_study_year integer, p_course_id uuid, p_title text, p_body text) definer app',
-    -- ARH-S9b: the records of a student's work with the request key (438-request-key-work-evidence.sql).
+    -- ARH-S9b: the records of a student's work with the request key (450-request-key-work-evidence.sql).
     'require_source_proof_author(p_assignment_id uuid, p_source_id uuid)',
     'addin_record_key_id(p_link_id uuid, p_request_key uuid)',
     'add_source_proof_with_key(p_assignment_id uuid, p_request_key uuid, p_source_id uuid, p_page text, p_note text, p_image bytea) definer app'
@@ -6254,7 +6254,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.start_conversation_with_key(uuid,uuid[],text,text,uuid,text)'),
   ('institution.post_conversation_message_with_key(uuid,uuid,text)'),
   ('institution.post_institution_announcement_with_key(uuid,text,integer,uuid,text,text)'),
-  -- ARH-S9b: actor-level cases are in 438-request-key-work-evidence.sql.
+  -- ARH-S9b: actor-level cases are in 450-request-key-work-evidence.sql.
   ('app.add_submission_note_with_key(uuid,uuid,text)'),
   ('institution.add_source_proof_with_key(uuid,uuid,uuid,text,text,bytea)'),
   ('app.work_origin_record_with_key(text,uuid,text,integer)'),

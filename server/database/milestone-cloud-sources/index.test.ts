@@ -105,6 +105,7 @@ describe("prepareAll", () => {
       ["ZD401", "unauthenticated"],
       ["ZD403", "not_found"],
       ["ZD422", "invalid"],
+      ["ZD409", "invalid"],
       ["XX000", "unavailable"],
     ] as const) {
       const { ends, port } = scripted([[{ outcome: "prepared", preparedAt: AT }], zd(code)]);

@@ -160,7 +160,7 @@ export function createInputRhythm(withActor: WithActor): InputRhythm {
                   [documentId, [...gapsMs]],
                 )
               : await tx.query<Record<string, unknown>>(
-                  "SELECT app.input_rhythm_record_with_key($1, $2::uuid, $3::integer[]) AS recorded",
+                  "SELECT recorded FROM app.input_rhythm_record_with_key($1, $2::uuid, $3::integer[])",
                   [documentId, requestKey, [...gapsMs]],
                 )
           ).rows;

@@ -15,7 +15,7 @@ SELECT no_plan();
 INSERT INTO ref SELECT 'key' || n, '00000000-0000-4000-8000-0000004380' || lpad(n::text, 2, '0')
   FROM generate_series(1, 20) n;
 INSERT INTO ref VALUES
-  ('src_a', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  ('src_a', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), ('src_b', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab'),
   ('conv', '00000000-0000-4000-8000-000000438a01'), ('req', '00000000-0000-4000-8000-000000438a02'),
   ('said', '00000000-0000-4000-8000-000000438a03'), ('answer', '00000000-0000-4000-8000-000000438a04'),
   ('mile', '00000000-0000-4000-8000-000000438a05'), ('mile2', '00000000-0000-4000-8000-000000438a06'),
@@ -101,7 +101,7 @@ INSERT INTO act VALUES
     '''12''', '''13''', 'repeat(''1'', 5000)', 'institution.source_proof'),
   (3, 'an entry on the origin of text', 'ana', 'SELECT app.work_origin_record_with_key(''doc-a'', <key>, ''typed'', <what>)::text',
     '600', '601', '0', 'evidence.origin_change'),
-  (4, 'a burst of typing', 'ana', 'SELECT app.input_rhythm_record_with_key(''doc-a'', <key>, <what>)::text',
+  (4, 'a burst of typing', 'ana', 'SELECT recorded::text FROM app.input_rhythm_record_with_key(''doc-a'', <key>, <what>)',
     'ARRAY[120, 80]', 'ARRAY[80, 120]', 'ARRAY[-1]', 'evidence.input_rhythm'),
   (5, 'a transfer from the assistant', 'ana', 'SELECT t::text FROM assistant.create_ai_transfer_with_key(''doc-a'', <key>, {answer}, <what>) t',
     '''Prva rečenica.''', '''Druga rečenica.''', '''''', 'assistant.ai_transfer'),
@@ -157,6 +157,8 @@ SELECT is(pg_temp.word('{key1}', $$'snapshot', 'interval', 'Izmišljeni tekst.',
 INSERT INTO ref SELECT 'paste', pg_temp.word('{key3}', $$'paste', NULL, NULL, 12$$);
 SELECT is(pg_temp.word('{key3}', $$'paste', NULL, NULL, 12$$), (SELECT val FROM ref WHERE name = 'paste'), 'a repeated paste answers the first one');
 SELECT isnt(pg_temp.word('NULL', $$'paste', NULL, NULL, 12$$), (SELECT val FROM ref WHERE name = 'paste'), 'without a key every paste is a new one');
+SELECT is(pg_temp.word('{key1}', $$'snapshot', 'save', 'Izmišljeni tekst.', NULL$$), 'ZD409: conflict', 'another trigger under the key is refused');
+SELECT is(pg_temp.word('{key3}', $$'paste', NULL, NULL, 13$$), 'ZD409: conflict', 'another length of a paste under the key is refused');
 SELECT is(pg_temp.count_of('institution.addin_record'), 3::bigint, 'one snapshot and two pastes');
 
 -- 5. Imports: the id is the memory of the request.
@@ -173,8 +175,8 @@ INSERT INTO ref SELECT 'imp', pg_temp.import('ana', 'key1');
 SELECT matches(val, '^\(prepared,', 'an import is prepared') FROM ref WHERE name = 'imp';
 SELECT is(pg_temp.import('ana', 'key1'), (SELECT val FROM ref WHERE name = 'imp'), 'a repeated import answers the first one');
 SELECT is(pg_temp.count_of('collaboration.import_event'), 1::bigint, 'and is written once');
-SELECT is(pg_temp.import('ana', 'key1', 48214), 'ZD422: invalid input', 'another file under the id is refused');
-SELECT is(pg_temp.import('ana', 'key1', 48213, 'drugi.docx'), 'ZD422: invalid input', 'so is another file name');
+SELECT is(pg_temp.import('ana', 'key1', 48214), 'ZD409: conflict', 'another file under the id is refused');
+SELECT is(pg_temp.import('ana', 'key1', 48213, 'drugi.docx'), 'ZD409: conflict', 'so is another file name');
 SELECT is(pg_temp.import(who, 'key1'), expected, 'a used import id: ' || who || ' is refused')
   FROM (VALUES ('boris', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'), ('anon', 'ZD401: not authenticated')) AS t(who, expected);
 
@@ -197,16 +199,93 @@ $$;
 CREATE TEMP TABLE versions AS SELECT pg_temp.version('ana', 'key5', 'Prva') AS file, pg_temp.cloud('ana', 'key6', 'Prva', 'NULL') AS cloud;
 SELECT matches(file, '^prepared .* f$', 'a version of a milestone is prepared') FROM versions;
 SELECT is(pg_temp.version('ana', 'key5', 'Prva'), regexp_replace(file, 'f$', 't'), 'a repeat answers it and says so') FROM versions;
-SELECT is(pg_temp.version('ana', 'key5', 'Druga'), 'ZD422: invalid input', 'another text under the id is refused');
-SELECT is(pg_temp.version('ana', 'key5', 'Prva', 'mile2'), 'ZD422: invalid input', 'so is another milestone');
+SELECT is(pg_temp.version('ana', 'key5', 'Druga'), 'ZD409: conflict', 'another text under the id is refused');
+SELECT is(pg_temp.version('ana', 'key5', 'Prva', 'mile2'), 'ZD409: conflict', 'so is another milestone');
 SELECT matches(cloud, '^prepared .* f$', 'a version from the cloud is prepared') FROM versions;
 SELECT is(pg_temp.cloud('ana', 'key6', 'Prva', 'NULL'), regexp_replace(cloud, 'f$', 't'), 'a repeat answers it and says so') FROM versions;
-SELECT is(pg_temp.cloud('ana', 'key6', 'Prva', 'NULL', '2026-11-20T21:04:00Z'), 'ZD422: invalid input', 'another time of saving under the id is refused');
-SELECT is(pg_temp.cloud('ana', 'key6', 'Prva', '{key5}'), 'ZD422: invalid input', 'a shorter list than the first one is refused');
+SELECT is(pg_temp.cloud('ana', 'key6', 'Prva', 'NULL', '2026-11-20T21:04:00Z'), 'ZD409: conflict', 'another time of saving under the id is refused');
+SELECT is(pg_temp.cloud('ana', 'key6', 'Prva', '{key5}'), 'ZD409: conflict', 'a shorter list than the first one is refused');
+-- The rest of what a version is made of: each alone makes it another request.
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM collaboration.prepare_milestone_version_once(''doc-a'', {mile}, {key5}, %L, %s, %L, %L)',
+    format, length, pg_temp.body('Prva'), pg_temp.sha(pg_temp.body('Prva')))), 'ZD409: conflict', 'another ' || what || ' under the id is refused')
+  FROM (VALUES ('file format', 'odt', 4821), ('file length', 'docx', 4822)) AS t(what, format, length);
+SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM collaboration.prepare_cloud_milestone_version_once(''doc-a'', {%s}, {key6}, %L, %s, %L, %L, %L, ''2026-11-20T21:03:00Z'', NULL)',
+    mile, format, length, pg_temp.body(body), pg_temp.sha(pg_temp.body(body)), provider)), 'ZD409: conflict', 'another ' || what || ' under the id of a cloud version is refused')
+  FROM (VALUES ('milestone', 'mile2', 'docx', 4821, 'Prva', 'google'), ('file format', 'mile', 'odt', 4821, 'Prva', 'google'),
+               ('file length', 'mile', 'docx', 4822, 'Prva', 'google'), ('text', 'mile', 'docx', 4821, 'Druga', 'google'),
+               ('service', 'mile', 'docx', 4821, 'Prva', 'microsoft')) AS t(what, mile, format, length, body, provider);
 SELECT is(pg_temp.version(who, 'key5', 'Prva'), expected, 'a used version id: ' || who || ' is refused')
   FROM (VALUES ('boris', 'ZD403: forbidden'), ('tomo', 'ZD403: forbidden'), ('anon', 'ZD401: not authenticated')) AS t(who, expected);
 
--- 6. When the relation ends, so does the right to a repeat.
+-- 6. Every field of the content counts: the same key with only that field changed is a conflict. Each
+-- changed value is one the caller has the relation to, so the refusal is the key's.
+SELECT isnt(pg_temp.ask('ana', $q$ SELECT institution.save_work_source({z1}, jsonb_build_object(
+  'id', {src_b}, 'type', 'book', 'year', 2023, 'title', 'Drugi priručnik', 'place', 'Zagreb',
+  'publisher', 'Izmišljena naklada', 'authors',
+  '[{"kind": "person", "family": "Izmišljenić", "given": "Mara"}]'::jsonb))::text $q$), NULL, 'the work has a second source');
+SELECT isnt(pg_temp.ask('ana', $q$ SELECT institution.save_work_source({zm1}, jsonb_build_object(
+  'id', {src_a}, 'type', 'book', 'year', 2024, 'title', 'Kućno kompostiranje', 'place', 'Zagreb',
+  'publisher', 'Izmišljena naklada', 'authors',
+  '[{"kind": "person", "family": "Izmišljenić", "given": "Mara"}]'::jsonb))::text $q$), NULL, 'and the mentored work the first one');
+SET CONSTRAINTS ALL DEFERRED;
+INSERT INTO institution.mentorship (id, institution_id, mentor_id, student_id, work_type, started_at)
+VALUES (pg_temp.id('ms4'), pg_temp.id('fak_a'), pg_temp.id('marko'), pg_temp.id('dora'), 'master_thesis', now() - interval '5 days');
+INSERT INTO institution.assignment (id, mentorship_id, institution_id, current_version, created_by)
+VALUES (pg_temp.id('zm4'), pg_temp.id('ms4'), pg_temp.id('fak_a'), 1, pg_temp.id('marko'));
+INSERT INTO institution.assignment_version (assignment_id, version_no, title, instructions, work_type, opens_at, due_at,
+  ai_policy, ai_purposes, evidence_profile, import_allowed, created_by)
+VALUES (pg_temp.id('zm4'), 1, 'ZM4', 'Upute za izmišljeni mentorski rad.', 'master_thesis', now(), now() + interval '365 days',
+  'partially_allowed', '{proofreading}', 'extended', false, pg_temp.id('marko'));
+INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
+VALUES (pg_temp.id('zm4'), 1, pg_temp.id('dora'), pg_temp.id('fak_a'));
+SELECT matches(pg_temp.ask('dora', 'SELECT outcome FROM app.open_student_work({zm4})'), '^opened', 'Marko mentors a second work');
+SET CONSTRAINTS ALL IMMEDIATE;
+INSERT INTO ref SELECT 'mdoc2', d.id FROM evidence.document d JOIN evidence.project p ON p.id = d.project_id
+ WHERE p.assignment_id = pg_temp.id('zm4');
+
+CREATE FUNCTION pg_temp.with_field(p_actor text, p_call text, p_base jsonb, p_field text, p_value text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format(p_call, VARIADIC ARRAY(
+    SELECT CASE WHEN b.value->>0 = p_field THEN p_value ELSE b.value->>1 END
+      FROM jsonb_array_elements(p_base) WITH ORDINALITY AS b (value, n) ORDER BY b.n)))
+$$;
+CREATE FUNCTION pg_temp.val(p_name text) RETURNS text LANGUAGE sql AS $$ SELECT val FROM ref WHERE name = p_name $$;
+CREATE TEMP TABLE call (what text, actor text, statement text, base jsonb);
+INSERT INTO call VALUES
+  ('note', 'ana', 'SELECT t::text FROM app.add_submission_note_with_key(%L, {key20}, %L) t',
+   jsonb_build_array(jsonb_build_array('assignment', pg_temp.val('z1')), '["text", "Tekst."]'::jsonb)),
+  ('proof', 'ana', 'SELECT t::text FROM institution.add_source_proof_with_key(%L, {key20}, %L, %L, %L, decode(%L, ''hex'')) t',
+   jsonb_build_array(jsonb_build_array('assignment', pg_temp.val('z1')), jsonb_build_array('source', pg_temp.val('src_a')),
+     '["page", "12"]'::jsonb, '["note", "Bilješka"]'::jsonb, '["image", "ffd8ffe000ffd9"]'::jsonb)),
+  ('origin', 'ana', 'SELECT app.work_origin_record_with_key(%L, {key20}, %L, %L)::text',
+   '[["document", "doc-a"], ["kind", "typed"], ["characters", "600"]]'),
+  ('rhythm', 'ana', 'SELECT recorded::text FROM app.input_rhythm_record_with_key(%L, {key20}, %L)',
+   '[["document", "doc-a"], ["gaps", "{120,80}"]]'),
+  ('transfer', 'ana', 'SELECT t::text FROM assistant.create_ai_transfer_with_key(%L, {key20}, %L, %L) t',
+   jsonb_build_array('["document", "doc-a"]'::jsonb, jsonb_build_array('response', pg_temp.val('answer')), '["text", "Prva rečenica."]'::jsonb)),
+  ('milestone', 'marko', 'SELECT string_agg(t::text, '';'' ORDER BY t."position") FROM app.add_work_milestone_with_key(%L, {key20}, %L, %L, %L) t',
+   jsonb_build_array(jsonb_build_array('document', pg_temp.val('mdoc')), '["title", "Treća dionica"]'::jsonb,
+     '["due", "2027-03-01T12:00:00Z"]'::jsonb, '["submits", "topic_text"]'::jsonb));
+CREATE TEMP TABLE written AS SELECT what, pg_temp.with_field(actor, statement, base, NULL, NULL) AS answer FROM call;
+SELECT ok(answer !~ '^[0-9A-Z]{5}: ', what || ': the first request writes') FROM written;
+SELECT is(pg_temp.with_field(c.actor, c.statement, c.base, f.field, f.value), 'ZD409: conflict', format('%s: another %s under the key', c.what, f.field))
+  FROM call c JOIN (VALUES
+    ('note', 'assignment', pg_temp.val('zm1')), ('note', 'text', 'Drugi tekst.'),
+    ('proof', 'assignment', pg_temp.val('zm1')), ('proof', 'source', pg_temp.val('src_b')), ('proof', 'page', '13'),
+    ('proof', 'note', 'Druga bilješka'), ('proof', 'note', NULL), ('proof', 'image', 'ffd8ffe001ffd9'),
+    ('origin', 'document', pg_temp.val('mdoc')), ('origin', 'kind', 'pasted'), ('origin', 'characters', '601'),
+    ('rhythm', 'document', pg_temp.val('mdoc')), ('rhythm', 'gaps', '{80,120}'),
+    ('transfer', 'document', pg_temp.val('mdoc')), ('transfer', 'response', pg_temp.val('said')), ('transfer', 'text', 'Druga rečenica.'),
+    ('milestone', 'document', pg_temp.val('mdoc2')), ('milestone', 'title', 'Četvrta dionica'),
+    ('milestone', 'due', '2027-03-02T12:00:00Z'), ('milestone', 'due', NULL), ('milestone', 'submits', 'full_text')
+  ) f (what, field, value) USING (what);
+SELECT is(pg_temp.with_field(c.actor, c.statement, c.base, NULL, NULL), w.answer, c.what || ': the first content is still its repeat')
+  FROM call c JOIN written w USING (what);
+SELECT is(pg_temp.ask('ana', replace('SELECT concat_ws('' '', recorded, replayed) FROM app.input_rhythm_record_with_key(''doc-a'', {key19}, ARRAY[90, 70])', '{key19}', key)),
+  expected, 'the rhythm says whether this call wrote it: ' || expected)
+  FROM (VALUES (1, '{key19}', 't f'), (2, '{key19}', 't t')) AS t(n, key, expected) ORDER BY n;
+
+-- 7. When the relation ends, so does the right to a repeat.
 UPDATE institution.mentorship SET ended_at = clock_timestamp() WHERE id = pg_temp.id('ms1');
 SELECT is(pg_temp.go(6, 'marko', '{key1}', what), 'ZD404: not found', 'a former mentor learns nothing about the key') FROM act WHERE n = 6;
 

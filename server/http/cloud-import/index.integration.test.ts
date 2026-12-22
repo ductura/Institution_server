@@ -248,7 +248,7 @@ it("ARH-S9b: another version under a used key is 422, a malformed key asks no on
   await connect();
   const body = { fileRef: MS_FILE, versionId: "2.0" };
   allowed();
-  query.mockRejectedValueOnce(Object.assign(new Error("izmisljeno"), { code: "ZD422" }));
+  query.mockRejectedValueOnce(Object.assign(new Error("izmisljeno"), { code: "ZD409" }));
   const requestKey = "0f0f0f0f-0000-4000-8000-0000000000ab";
   expect((await post(`${work()}/versions`, { ...body, requestKey })).status).toBe(422);
   query.mockClear();

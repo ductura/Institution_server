@@ -4,7 +4,7 @@
 -- version_id from the route, the work and the key of the request, and these functions answer a repeat
 -- with the row already written. Nothing expires: the row itself is the memory.
 --   The right to the work and its state are checked first, for a repeat as well.
---   Another file under the same id stays ZD422, as in the function each of these wraps.
+--   Another file under the same id is ZD409, as everywhere a request key meets other content.
 SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA collaboration TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
@@ -32,6 +32,11 @@ BEGIN
          AND e.file_name IS NOT DISTINCT FROM p_file_name;
     IF FOUND THEN
       RETURN;
+    END IF;
+    IF EXISTS (SELECT 1 FROM collaboration.import_event e
+                WHERE e.import_id = p_import_id AND e.institution_id = v_scope.institution_id
+                  AND e.owner_id = v_scope.owner_id) THEN
+      RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
     END IF;
   END IF;
   RETURN QUERY SELECT p.outcome, p.base_revision, p.prepared_at
@@ -66,6 +71,11 @@ BEGIN
       RETURN QUERY SELECT 'prepared'::text, v_prepared_at, true;
       RETURN;
     END IF;
+    IF EXISTS (SELECT 1 FROM collaboration.milestone_version v
+                WHERE v.version_id = p_version_id AND v.institution_id = v_scope.institution_id
+                  AND v.owner_id = v_scope.owner_id) THEN
+      RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
+    END IF;
   END IF;
   RETURN QUERY SELECT p.outcome, p.prepared_at, false
     FROM collaboration.prepare_milestone_version(
@@ -95,7 +105,7 @@ BEGIN
     IF EXISTS (SELECT 1 FROM collaboration.milestone_version v
                 WHERE v.version_id = p_next_version_id AND v.institution_id = v_scope.institution_id
                   AND v.owner_id = v_scope.owner_id) THEN
-      RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+      RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
     END IF;
     SELECT v.prepared_at INTO v_prepared_at
       FROM collaboration.milestone_version v
@@ -109,6 +119,11 @@ BEGIN
     IF FOUND THEN
       RETURN QUERY SELECT 'prepared'::text, v_prepared_at, true;
       RETURN;
+    END IF;
+    IF EXISTS (SELECT 1 FROM collaboration.milestone_version v
+                WHERE v.version_id = p_version_id AND v.institution_id = v_scope.institution_id
+                  AND v.owner_id = v_scope.owner_id) THEN
+      RAISE EXCEPTION 'conflict' USING ERRCODE = 'ZD409';
     END IF;
   END IF;
   RETURN QUERY SELECT p.outcome, p.prepared_at, false

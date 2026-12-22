@@ -253,7 +253,7 @@ describe("a cloud import against a milestone", () => {
   it("ARH-S9b: other versions under a used key are 422, a malformed key asks no one", async () => {
     await connect();
     allowed();
-    query.mockRejectedValueOnce(Object.assign(new Error("izmisljeno"), { code: "ZD422" }));
+    query.mockRejectedValueOnce(Object.assign(new Error("izmisljeno"), { code: "ZD409" }));
     const body = { fileRef: FILE, versionIds: ["izmisljena-1"] };
     const requestKey = "0f0f0f0f-0000-4000-8000-0000000000ab";
     expect((await post(importPath(), { ...body, requestKey })).status).toBe(422);

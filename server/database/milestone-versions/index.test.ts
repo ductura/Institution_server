@@ -49,3 +49,11 @@ it("ARH-S9b: without a request key the version is kept as before", async () => {
     expect(query.mock.calls[0]![0]).toContain("collaboration.prepare_milestone_version($1");
   }
 });
+
+it("ARH-S9b: an id of an earlier request with other content (ZD409) is invalid; the route declares no 409", async () => {
+  const withActor: WithActor = () =>
+    Promise.reject(Object.assign(new Error("izmišljeno"), { code: "ZD409" }));
+  expect(await createMilestoneVersions(withActor).prepare("t", { ...INPUT, once: true })).toEqual({
+    status: "invalid",
+  });
+});

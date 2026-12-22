@@ -112,6 +112,10 @@ describe("createImports.prepare", () => {
     expect(await scripted([dbError("ZD422")]).port.prepare("t", input)).toEqual({
       status: "invalid",
     });
+    // ARH-S9b: the id of an earlier request with other content; the routes declare no 409.
+    expect(await scripted([dbError("ZD409")]).port.prepare("t", { ...input, once: true })).toEqual({
+      status: "invalid",
+    });
   });
 });
 

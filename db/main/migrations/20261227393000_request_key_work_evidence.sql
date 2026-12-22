@@ -126,9 +126,10 @@ END
 $$;
 
 -- The rhythm has no id of its own to hand out: the key holds the work when the rhythm was kept and
--- nothing when the course does not keep it, and a repeat gives the first answer.
+-- nothing when the course does not keep it. `recorded` is the first answer for a repeat as well;
+-- `replayed` says that this call wrote nothing.
 CREATE FUNCTION app.input_rhythm_record_with_key(p_document_id text, p_request_key uuid, p_gaps_ms integer[])
-RETURNS boolean
+RETURNS TABLE (recorded boolean, replayed boolean)
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
@@ -143,12 +144,13 @@ BEGIN
     'document', p_document_id, 'gaps', p_gaps_ms));
   IF v_key.replayed THEN
     PERFORM app.origin_work_access(p_document_id, true);
-    RETURN v_key.outcome_id IS NOT NULL;
+    RETURN QUERY SELECT v_key.outcome_id IS NOT NULL, true;
+    RETURN;
   END IF;
   v_kept := app.input_rhythm_record(p_document_id, p_gaps_ms);
   PERFORM institution.record_request_key(c_action, p_request_key,
     CASE WHEN v_kept THEN v_access.assignment_id END);
-  RETURN v_kept;
+  RETURN QUERY SELECT v_kept, false;
 END
 $$;
 

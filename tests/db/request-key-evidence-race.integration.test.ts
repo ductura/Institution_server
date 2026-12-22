@@ -8,7 +8,7 @@ import { createWithActor, type ActorTransaction } from "../../server/database/in
 import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 
 // ARH-S9b: an entry of the student's work sent twice at once is written once. pgTAP
-// (db/main/tests/438) runs in one transaction and cannot race two calls, so here two real
+// (db/main/tests/450) runs in one transaction and cannot race two calls, so here two real
 // connections do: the second request arrives while the first is still open and waits. The shared key
 // stands behind four of the actions, the row's own key behind the record from Word, and the id of
 // the import or the version behind the rest. Every person, course and text is invented; random ids
@@ -50,11 +50,7 @@ type Write = {
   values: unknown[];
   table: string;
   id: string;
-  /** The refusal of other content: a used import or version id is an invalid id. */
-  other: "ZD409" | "ZD422";
 };
-const SHARED = { id: "id", other: "ZD409" } as const;
-const OWN_ID = { id: "version_id", other: "ZD422" } as const;
 /** The body of a version around the text $2. */
 const BODY = `format('{"nodes":[{"children":[{"marks":[],"text":"%s","type":"text"}],"id":"n1","type":"paragraph"}],"schemaVersion":2,"sources":[]}', $2::text)`;
 /** $1 is the key and $2 the text, which stands for the content; `answer` is what the caller gets. */
@@ -65,7 +61,7 @@ const WRITES: Write[] = [
     sql: "SELECT n::text AS answer FROM app.add_submission_note_with_key($3, $1, $2) n",
     values: [assignmentId],
     table: "evidence.submission_note",
-    ...SHARED,
+    id: "id",
   },
   {
     from: "ana",
@@ -73,15 +69,15 @@ const WRITES: Write[] = [
     sql: "SELECT app.work_origin_record_with_key($3, $1, 'typed', length($2::text))::text AS answer",
     values: [documentId],
     table: "evidence.origin_change",
-    ...SHARED,
+    id: "id",
   },
   {
     from: "ana",
     call: "input_rhythm_record_with_key",
-    sql: "SELECT app.input_rhythm_record_with_key($3, $1, ARRAY[length($2::text)])::text AS answer",
+    sql: "SELECT recorded::text AS answer FROM app.input_rhythm_record_with_key($3, $1, ARRAY[length($2::text)])",
     values: [documentId],
     table: "evidence.input_rhythm",
-    ...SHARED,
+    id: "id",
   },
   {
     from: "marko",
@@ -90,7 +86,7 @@ const WRITES: Write[] = [
             FROM app.add_work_milestone_with_key($3, $1, $2, NULL, 'topic_text') m`,
     values: [mentoredDocumentId],
     table: "institution.work_milestone",
-    ...SHARED,
+    id: "id",
   },
   {
     from: "ana",
@@ -98,7 +94,7 @@ const WRITES: Write[] = [
     sql: "SELECT r::text AS answer FROM app.addin_record_add_with_key($3, $1, 'paste', NULL, NULL, length($2::text)) r",
     values: [linkHash],
     table: "institution.addin_record",
-    ...SHARED,
+    id: "id",
   },
   {
     from: "ana",
@@ -110,7 +106,6 @@ const WRITES: Write[] = [
     values: [documentId],
     table: "collaboration.import_event",
     id: "import_id",
-    other: "ZD422",
   },
   {
     from: "ana",
@@ -120,7 +115,7 @@ const WRITES: Write[] = [
               $3, $4, $1, 'docx', 4821, c.body, encode(sha256(convert_to(c.body, 'UTF8')), 'hex')) v`,
     values: [documentId, milestoneId],
     table: "collaboration.milestone_version",
-    ...OWN_ID,
+    id: "version_id",
   },
   {
     from: "ana",
@@ -131,7 +126,7 @@ const WRITES: Write[] = [
               'google', '2026-11-20T21:03:00Z', NULL) v`,
     values: [documentId, milestoneId],
     table: "collaboration.milestone_version",
-    ...OWN_ID,
+    id: "version_id",
   },
 ];
 
@@ -409,7 +404,7 @@ describe.each(WRITES)("$call over two real connections", (write) => {
   it("refuses another text under the key once the first one is written", async () => {
     const before = await written(write);
     const { outcome } = await race(write, "Drugi tekst.", "commit");
-    expect(outcome).toEqual({ answer: null, code: write.other });
+    expect(outcome).toEqual({ answer: null, code: "ZD409" });
     expect(await written(write)).toHaveLength(before.length + 1);
   });
 
