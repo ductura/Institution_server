@@ -7,7 +7,7 @@ const LIST = `SELECT thread_id AS "threadId", comment_id AS "commentId",
   comment_position AS position, author_role AS "authorRole", is_own AS "isOwn",
   body, anchor, state, created_window AS "createdWindow", deleted_window AS "deletedWindow",
   revision, kind, confirmed, also, suggestion_id AS "suggestionId", suggestion_text AS "suggestionText",
-  suggestion_state AS "suggestionState" FROM collaboration.list_comments_v2($1)`;
+  suggestion_state AS "suggestionState", place FROM collaboration.list_comments_v3($1)`;
 // INT-15-SRV: every new thread names a revision (the teacher must, the
 // student may); the RPC checks that it exists and that the caller may read it.
 const CREATE = "SELECT collaboration.create_revision_comment($1, $2, $3::jsonb, $4) AS id";
@@ -37,7 +37,7 @@ export type Anchor = {
 };
 type Answer = { status: 200; body: unknown } | { status: 204 | 409 | 422 | 503 };
 
-type VerifiedSnapshot = Extract<
+export type VerifiedSnapshot = Extract<
   Awaited<ReturnType<typeof verifyVersionedDocumentSnapshot>>,
   { ok: true }
 >;
@@ -58,6 +58,29 @@ function anchorText(document: VerifiedSnapshot["document"], nodeId: string): str
   return undefined;
 }
 
+/** The verified text the teacher reads now: the submitted revision when one exists. */
+export async function readShownText(
+  tx: ActorTransaction,
+  documentId: unknown,
+): Promise<
+  { document: VerifiedSnapshot["document"]; sha256: string } | { status: 409 } | { status: 503 }
+> {
+  // This RPC checks the same relationship as create_comment and selects the
+  // submitted revision when one exists. It records the teacher's access.
+  const { rows } = await tx.query(
+    "SELECT outcome, content_hash AS hash, body FROM collaboration.read_live_state($1, NULL)",
+    [documentId],
+  );
+  const row = rows.length === 1 ? rows[0] : undefined;
+  if (row?.outcome === "empty") return { status: 409 };
+  if ((row?.outcome !== "state" && row?.outcome !== "submitted") || typeof row.body !== "string") {
+    return { status: 503 };
+  }
+  const snapshot = await verifyVersionedDocumentSnapshot(Buffer.from(row.body, "utf8"));
+  if (!snapshot.ok || snapshot.sha256 !== row.hash) return { status: 503 };
+  return { document: snapshot.document, sha256: snapshot.sha256 };
+}
+
 /** 200 when the anchor selects its quote exactly in the current text; also for a further place (comment-place). */
 export async function checkAnchor(
   tx: ActorTransaction,
@@ -75,19 +98,8 @@ async function checkAnchorAt(
 ): Promise<{ status: 200; hash: string; canSuggest: boolean } | { status: 409 | 422 | 503 }> {
   const { startHint: start, endHint: end, quote, prefix, suffix } = anchor;
   if (end - start !== quote.length) return { status: 422 };
-  // This RPC checks the same relationship as create_comment and selects the
-  // submitted revision when one exists. It records the teacher's access.
-  const { rows } = await tx.query(
-    "SELECT outcome, content_hash AS hash, body FROM collaboration.read_live_state($1, NULL)",
-    [documentId],
-  );
-  const row = rows.length === 1 ? rows[0] : undefined;
-  if (row?.outcome === "empty") return { status: 409 };
-  if ((row?.outcome !== "state" && row?.outcome !== "submitted") || typeof row.body !== "string") {
-    return { status: 503 };
-  }
-  const snapshot = await verifyVersionedDocumentSnapshot(Buffer.from(row.body, "utf8"));
-  if (!snapshot.ok || snapshot.sha256 !== row.hash) return { status: 503 };
+  const snapshot = await readShownText(tx, documentId);
+  if (!("document" in snapshot)) return snapshot;
   const text = anchorText(snapshot.document, anchor.nodeId);
   if (text === undefined) return { status: 409 };
   // Hints are UTF-16 offsets. For a new comment the selection must still be
@@ -252,6 +264,9 @@ export async function execute(
         confirmed: row.confirmed === true,
         // D56: the further places of the thread (20261221520000), on the opening comment.
         also: Array.isArray(row.also) ? row.also : [],
+        // ED-OGL-18-MJESTO-SRV (20261227280000): the title or the node the
+        // thread stands on, on the opening comment; its anchor is then null.
+        place: row.place ?? null,
         // ED-D-PRIJEDLOG-SRV (20261221710000): the suggestion written with the
         // thread, on the opening comment; also after the student decided it.
         suggestion:
