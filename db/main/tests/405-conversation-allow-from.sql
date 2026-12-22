@@ -1,5 +1,5 @@
 -- POST-SRV-PORUKE-POSTAVKE (Daniel 12 Dec 2026, settings and sounds; migration 20261225310000) and
--- ARH-SRV-10 (decision O7; migration 20261227520000): who may start a conversation with a person, by
+-- ARH-SRV-10 (decision O7; migration 20261227375000): who may start a conversation with a person, by
 -- the person's messages.allow_from, else the institution's, else courses_and_mentors, and the paths
 -- no setting closes. A refused sender reads the same answer, at the same place of the path, as for an
 -- account that does not exist. Personas of institution.inc: Iva administrator, Vesna teacher of K1,

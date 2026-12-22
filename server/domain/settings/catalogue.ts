@@ -129,7 +129,7 @@ export const SOUND_EVENTS = [
  * start a conversation with a person (messages.allow_from): the whole
  * institution, people of my courses and my mentor or mentee, or staff only.
  * The database applies it when a conversation starts
- * (institution.conversation_opening_allowed, migration 20261227520000): the
+ * (institution.conversation_opening_allowed, migration 20261227375000): the
  * person's own value, else the institution's, else courses_and_mentors, and
  * no value closes the mandatory paths: a mentor (or the mentor's live
  * substitute) and the own student, a teacher and a student of the same course,
@@ -662,7 +662,7 @@ const ENTRIES: readonly CatalogueEntry[] = Object.freeze([
   // member's read mark yet, and off keeps that. enter_sends is the interface's.
   define({
     key: "messages.allow_from",
-    reader: readBy("db/main/migrations/20261227520000_conversation_allow_from_default.sql"),
+    reader: readBy("db/main/migrations/20261227375000_conversation_allow_from_default.sql"),
     levels: INSTITUTION_PRESET_LEVELS,
     kind: "enum",
     default: "courses_and_mentors",

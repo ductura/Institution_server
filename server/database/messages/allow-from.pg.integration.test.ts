@@ -4,7 +4,7 @@
 // same answer as for an account that does not exist; the mandatory paths stay open. Personas of
 // db/main/tests/fixtures/institution.inc; Marko mentors Boris here. Without
 // an own value the institution's holds, else courses_and_mentors (ARH-SRV-10, migration
-// 20261227520000). Synthetic data only.
+// 20261227375000). Synthetic data only.
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";

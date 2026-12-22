@@ -150,6 +150,6 @@ REVOKE CREATE ON SCHEMA settings FROM ductus_identity;
 -- Forward only, as 20261225310000, which this one replaces a function of.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'ARH-SRV-10 (20261227520000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'ARH-SRV-10 (20261227375000) does not go down; recreate the local database';
 END
 $$;

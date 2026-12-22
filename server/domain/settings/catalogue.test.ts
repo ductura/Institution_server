@@ -1408,7 +1408,7 @@ describe("message keys", () => {
   it("names the same values as the database, which treats any other as the default", () => {
     const migration = readFileSync(
       new URL(
-        "../../../db/main/migrations/20261227520000_conversation_allow_from_default.sql",
+        "../../../db/main/migrations/20261227375000_conversation_allow_from_default.sql",
         import.meta.url,
       ),
       "utf8",
