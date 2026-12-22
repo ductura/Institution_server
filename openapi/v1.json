@@ -347281,6 +347281,14 @@
                               "headerFill": {
                                 "type": "string"
                               },
+                              "columnWidths": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "minimum": 10,
+                                  "type": "integer"
+                                }
+                              },
                               "cellFills": {
                                 "type": "array",
                                 "items": {

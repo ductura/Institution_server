@@ -120,7 +120,7 @@ SELECT is(pg_temp.code(s.who, format($$ SELECT 1 FROM app.team_action({z1}, 'joi
   s.who || ' joins it')
 FROM (VALUES ('dora'), ('nina')) AS s (who);
 INSERT INTO ref SELECT 'team', pg_temp.team_of('ana')::text;
-SELECT is(pg_temp.ask('ana', $$ SELECT outcome || ' ' || document_id FROM app.open_student_work({z1}, false) $$),
+SELECT is(pg_temp.ask('ana', $$ SELECT outcome || ' ' || document_id FROM app.open_student_work({z1}, true) $$),
   'opened doc-a', 'Ana opens her work, now the team''s document');
 SELECT is(pg_temp.ask('ana', format(
     'SELECT outcome::text FROM app.commit_evidence_segment(%L, %L, 0, %L, %L, %L::jsonb, %L, %L, %L, NULL::jsonb, NULL::jsonb)',
