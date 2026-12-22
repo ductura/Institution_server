@@ -42,7 +42,7 @@ export function dictationProblems(env: Env): string[] {
   return isInternalOrigin(env[DICTATION_ORIGIN_VARIABLE] ?? "")
     ? []
     : [
-        `${DICTATION_ORIGIN_VARIABLE} must be http://host[:port] of a process in our own network when ${DICTATION_ENABLED_VARIABLE} is 1`,
+        `${DICTATION_ORIGIN_VARIABLE} must be the http origin of a process in our own network when ${DICTATION_ENABLED_VARIABLE} is 1`,
       ];
 }
 
