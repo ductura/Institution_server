@@ -39,4 +39,13 @@ Kad migracija mijenja funkciju, njezina prava ili vlasnika:
 
 Kad git javi sukob u knjizi ili CI javi neslaganje, **prvo usporedi tijela, a tek onda ponovno generiraj knjigu**. Skripta za svaku funkciju ispiše zadnje migracije u kojima se spominje. Tijelo iz zadnje migracije mora sadržavati promjene obiju grana. Ako neka nedostaje, dopuni svoju migraciju koja još nije u `mainu`, ili napiši novu. Nakon toga zadrži bilo koju stranu sukoba, primijeni spojene migracije i pokreni `pnpm db:functions`. Dok su u datoteci oznake sukoba, skripta je odbija prepisati. Samo ponovno generiranje sakrilo bi upravo gubitak koji knjiga treba pokazati.
 
+### Otvorena grana iz vremena prije knjige
+
+Vrijedi jednom, za svaku granu s migracijama koja je otvorena prije nego što je knjiga ušla u `main`. Grana bez migracija treba samo prvi korak.
+
+1. Spoji `main` u svoju granu (`git merge origin/main`, bez rebasea) i riješi sukob u `migrations.sum` kao i dosad (`pnpm db:sum`). Knjiga funkcija prvi put dolazi iz `maina`, pa sukoba u njoj još nema.
+2. Primijeni spojene migracije na praznu lokalnu bazu (`pnpm db:migrate`) i pokreni `pnpm db:functions`.
+3. Usporedi ispisane funkcije s onima koje tvoje migracije namjerno mijenjaju. Za svaku koju je u međuvremenu promijenio i `main` provjeri sadrži li tvoje tijelo i tu promjenu: upravo to git ovdje još ne može javiti.
+4. Commitaj `db/main/functions.sum`. Od tada git sam javlja sukob kad dvije grane promijene istu funkciju.
+
 Sažeci su jednaki na PostgreSQL-u 16 i 17 (provjereno na svim funkcijama). CI računa na verziji 17, pa ona odlučuje ako se neka buduća funkcija ispiše drukčije.
