@@ -4,6 +4,7 @@ SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
 SELECT no_plan();
 \ir fixtures/peer-review.inc
+\ir fixtures/one-join-method.inc
 
 CREATE FUNCTION pg_temp.mode(who text, flag boolean, work text DEFAULT '{z1}') RETURNS text
 LANGUAGE sql AS $$
@@ -21,6 +22,21 @@ SELECT is(pg_temp.mode('vesna', NULL), 'true', 'omitted mode keeps moderation');
 SELECT is(pg_temp.set_round('vesna', 1), 'ok', 'editing via the original RPC still works');
 SELECT is(pg_temp.ask('vesna', 'SELECT moderated::text FROM app.peer_review_round_v2({z1})'), 'true',
   'the original setter preserves moderation');
+-- The refusal does not depend on the plan (ARH-S9a): nobody is allocated yet, so a join
+-- that starts from the empty table would never ask who the caller is.
+ANALYZE institution.peer_review_allocation;
+SELECT is((SELECT count(*) FROM institution.peer_review_allocation), 0::bigint, 'nobody is allocated yet');
+SELECT is(pg_temp.ask_by(method, who, 'SELECT count(*) FROM app.peer_review_overview_v2({z1})'),
+          pg_temp.ask(who, 'SELECT count(*) FROM app.peer_review_overview({z1})'),
+          who || ' is refused over an empty table as by the original overview, by ' || method)
+  FROM unnest(ARRAY['nestloop', 'hashjoin', 'mergejoin']) method
+ CROSS JOIN unnest(ARRAY['ana', 'dora', 'marko', 'iva', 'petra', 'tomo', 'anon', 'expired', 'unknown']) who;
+SELECT is(pg_temp.ask_by(method, 'ana', 'SELECT count(*) FROM app.peer_review_overview_v2({z1})'),
+          'ZD404: not found', 'a student of the course is refused by ' || method)
+  FROM unnest(ARRAY['nestloop', 'hashjoin', 'mergejoin']) method;
+SELECT is(pg_temp.ask_by(method, 'vesna', 'SELECT count(*) FROM app.peer_review_overview_v2({z1})'),
+          '0', 'the teacher reads an empty overview by ' || method)
+  FROM unnest(ARRAY['nestloop', 'hashjoin', 'mergejoin']) method;
 SELECT pg_temp.submit(ARRAY['dora','boris','ivo','jana','karlo']);
 SELECT is(pg_temp.ask('vesna', 'SELECT app.allocate_peer_review({z1})'), '5', 'the usual minimum and allocations apply');
 INSERT INTO ref VALUES ('task', pg_temp.task('dora')::text);
