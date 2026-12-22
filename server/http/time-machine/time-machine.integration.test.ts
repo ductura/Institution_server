@@ -1,7 +1,11 @@
 import { createHash } from "node:crypto";
 
+import type { TSchema } from "@sinclair/typebox";
+import { Value } from "@sinclair/typebox/value";
 import { afterEach, expect, it, vi } from "vitest";
 
+import { SHEET_SNAPSHOT, SLIDES_SNAPSHOT } from "../../../test-support/work-snapshots/index.ts";
+import { ROUTES } from "../../contracts/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
 
 import { createWorkVersionRoute } from "./index.ts";
@@ -16,6 +20,11 @@ const snapshot = (text: string) => {
   });
   return { body, hash: createHash("sha256").update(body).digest("hex") };
 };
+
+const stored = (body: string) => ({
+  body,
+  hash: createHash("sha256").update(body).digest("hex"),
+});
 
 let running: Running | undefined;
 afterEach(async () => {
@@ -133,4 +142,50 @@ it("says whether one version has the submitted text, and only for a submitted wo
     sameAsSubmitted: false,
   });
   expect(await (await get("1")).json()).toStrictEqual({ revision: 1, document: earlier.body });
+});
+
+// ARH-SRV-11: a version of a deck or of a spreadsheet is verified as its own kind.
+const KINDS = [
+  ["slides", SLIDES_SNAPSHOT, { documentKind: "slides", workKind: "slides" }],
+  ["spreadsheet", SHEET_SNAPSHOT, { workKind: "spreadsheet" }],
+] as const;
+
+it.each(KINDS)("returns the exact version of a %s work and names its kind", async (...row) => {
+  const [, body, kinds] = row;
+  const { hash } = stored(body);
+  const get = await serve(async () => ({
+    status: "found",
+    snapshots: [{ body, hash }],
+    submittedHash: hash,
+  }));
+  const answer = await get("1");
+  expect(answer.status).toBe(200);
+  const json: unknown = await answer.json();
+  expect(json).toStrictEqual({ revision: 1, document: body, ...kinds, sameAsSubmitted: true });
+  const contract = ROUTES.find((route) => route.id === "work.version.get")!;
+  const success = contract.responses.find((response) => response.status === 200)!;
+  expect(Value.Check(success.body as TSchema, json)).toBe(true);
+});
+
+it.each(KINDS)("does not release a %s version that is not the committed one", async (...row) => {
+  const [, body] = row;
+  const other = stored(SLIDES_SNAPSHOT + SHEET_SNAPSHOT).hash;
+  // Another hash, bytes that are not canonical, and a field the kind does not know.
+  const spaced = body.replace(":", ": ");
+  const unknown = body.replace(/\}$/u, ',"zzz":1}');
+  for (const bad of [{ body, hash: other }, stored(spaced), stored(unknown)]) {
+    const get = await serve(async () => ({ status: "found", snapshots: [bad] }));
+    expect((await get("1")).status).toBe(503);
+    await running?.close();
+    running = undefined;
+  }
+});
+
+it.each(KINDS)("has no block comparison for two versions of a %s work", async (...row) => {
+  const [, body] = row;
+  const get = await serve(async () => ({
+    status: "found",
+    snapshots: [stored(body), stored(body)],
+  }));
+  expect((await get("2?compareFrom=1")).status).toBe(503);
 });

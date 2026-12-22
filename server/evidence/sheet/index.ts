@@ -1,6 +1,7 @@
 // Public interface of server/evidence/sheet; the area exports it through server/evidence/index.ts.
 export {
   verifySheetCommit,
+  verifySheetSnapshot,
   type SheetCommitInput,
   type SheetCommitVerdict,
 } from "./commit-dispatch.ts";
