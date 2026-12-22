@@ -5,7 +5,8 @@
 --   Ana and four teachers are in one group of K1: Marko was there before her
 --   work began, Nina came later, Boris was once in the team whose shared
 --   document it is, and Iva's place as an assistant was revoked. Then Vesna, who
---   holds K1, hands it over to Nina.
+--   holds K1, hands it over to Nina. Last, Iva becomes a teacher of K1, after the
+--   work began, so she reaches it through the group alone.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
@@ -71,13 +72,21 @@ SELECT is(pg_temp.ask('vesna', format($$ SELECT 'answered' FROM collaboration.an
 SELECT matches(pg_temp.ask('iva', $$ SELECT institution.hand_over_course({k1}, {nina}, {vesna})::text $$), '^[0-9a-f-]{36}$', 'K1 is handed over to Nina');
 SELECT is(pg_temp.ask(c.actor, $$ SELECT institution.can('read', 'doc-a')::text $$), c.want, c.actor || ' reads the work after the handover: ' || c.want)
 FROM (VALUES ('nina', 'true'), ('vesna', 'false')) AS c (actor, want);
+-- Iva becomes a teacher of the course after the work began: the group gives her the
+-- work again, the course does not.
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role, member_from)
+VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('iva'), 'teacher', now() + interval '1 second');
+SELECT is(pg_temp.ask(c.actor, $$ SELECT institution.can('read', 'doc-a')::text $$), c.want, c.actor || ' reads the work at the second objection: ' || c.want)
+FROM (VALUES ('iva', 'true'), ('marko', 'true'), ('nina', 'true'), ('vesna', 'false'), ('boris', 'false')) AS c (actor, want);
+SELECT is((SELECT count(*) FROM institution.work_teachers(pg_temp.id('z1'), pg_temp.id('ana'), pg_temp.id('ana')) w
+            WHERE w.user_id = pg_temp.id('iva')), 0::bigint, 'the course alone does not give iva the earlier work');
 INSERT INTO ref VALUES ('second', pg_temp.ask('ana', format($$ SELECT id::text FROM collaboration.post_assessment_objection('doc-a', %L, 'Drugi prigovor.', NULL, NULL) $$,
     (SELECT p.id FROM collaboration.assessment_publication p WHERE p.document_id = 'doc-a'))));
 SELECT matches((SELECT val FROM ref WHERE name = 'second'), '^[0-9a-f-]{36}$', 'Ana objects again');
 SELECT is(
   (SELECT string_agg(p.name, ' ' ORDER BY p.name) FROM institution.notification n JOIN person p ON p.id = n.recipient_id
     WHERE n.kind = 'assessment_objection' AND n.target_id = pg_temp.id('second')),
-  'marko nina', 'the new holder is told of the second objection, the previous one is not');
+  'iva marko nina', 'the new holder and the teacher of the group with a new place in the course are told of the second objection, the previous holder is not');
 
 SELECT * FROM finish();
 ROLLBACK;

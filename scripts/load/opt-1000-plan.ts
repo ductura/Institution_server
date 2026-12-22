@@ -65,11 +65,11 @@ export function forwardedFor(index: number): string {
   return `10.${(n >>> 16) & 255}.${(n >>> 8) & 255}.${n & 255}`;
 }
 
-/** Seconds the run of (a) may last at most: every gap at its longest plus slack. */
+/** Seconds the run of (a) may last at most: every gap at its longest, every save and the three closing requests (declaration read and confirmed, submission) at the 30 s timeout, plus slack. */
 export function maxDurationSeconds(saves: number): number {
   if (!Number.isSafeInteger(saves) || saves < 1) throw new RangeError("saves must be at least 1");
   const [, longest] = SAVE_GAP_S;
-  return Math.ceil(longest + saves * longest + (saves + 1) * 30 + 120);
+  return Math.ceil(longest + saves * longest + (saves + 3) * 30 + 120);
 }
 
 /** The id `priprema.ts --pokret` accepts (a-z, 0-9, at most 12) for a run label: the label without dashes, "pisci" as "p" and "zahtjevi" as "z". */
