@@ -173,6 +173,14 @@ SELECT is_empty(
          AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
                    ORDER BY x.grantee) = ARRAY['ductus_identity'::regrole::oid]
+       )
+       -- 20261227450000: the template's part of the same style, called only by
+       -- app.citation_style_of. Nobody but the owner may execute it.
+       AND NOT (
+         p.oid = 'institution.assignment_template_style(uuid,uuid,timestamptz)'::regprocedure
+         AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
+         AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
+                         WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
        ) $$,
   'only the private submitted-round bridge has an institution among its input parameters'
 );

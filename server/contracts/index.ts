@@ -822,6 +822,7 @@ export {
   WorkMilestoneAddInput,
   milestoneTemplateRoutes,
   WORK_TEMPLATE_TYPES,
+  StyledWorkTemplateInput,
   WorkTemplateInput,
   WorkTemplateType,
   workTemplateRoutes,
