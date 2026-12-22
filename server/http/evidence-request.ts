@@ -23,7 +23,8 @@ export type EvidenceAnswer = {
     readonly stage?: string;
     readonly [field: string]: unknown;
   };
-  readonly headers?: { readonly "retry-after"?: string };
+  /** Null on a 503 whose repeat cannot succeed (sendRouteRefusal). */
+  readonly headers?: { readonly "retry-after"?: string | null };
   /** The body was not read to its end: the connection closes with the answer. */
   readonly close?: true;
 };

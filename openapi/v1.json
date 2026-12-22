@@ -30713,6 +30713,613 @@
         ]
       }
     },
+    "/api/v1/institution/admin-actions-v2/page": {
+      "get": {
+        "operationId": "institution.admin-actions-second.page.get",
+        "summary": "One page of the whole log of administrator and operator actions in the caller's institution, newest first, 50 entries a page: institution.admin-actions.page.get with every kind of action the log holds. Beside its eight kinds: a confirmed import of a roster or of teachers, a completed repair of the network tools, a transfer of mentorships, an announcement to the institution, an offboarding, the end date of a role given or taken away, a thesis moved to another stage or its form changed by the study office, the status of a problem report, a setting of the institution or of a course, a course group created or given a teacher, and a mentor's substitution ended by an administrator. Each entry has the time, the acting role, the kind of action, the role it concerns (or null), the outcome and actorName, the name of the account that acted (null for the operator and for an account without a name); the person, student, work, course, case, setting or value an action concerns is never named. Optional query: action (one kind of action), since and until (an instant as Date.toISOString; since inclusive, until exclusive, since before until), actorRole (the acting role), actorName (a part of the name of the account that acted, 2 to 100 characters, compared without regard to case and diacritics; it is literal text, so %, _ and \\ stand for themselves, and an entry whose actorName is null never matches) and page (1 to 99999, default 1). Filters combine. total counts the entries that match, so the pages are ceil(total / pageSize). A page after the last is 404 (page 1 of an empty log is 200 with no entries); a repeated, unknown or malformed parameter, since not before until, or an actorName with a control character or with fewer than two characters beside spaces and diacritical marks, is 422. Read only; a caller who is not a confirmed administrator is 403.",
+        "x-access": "institution_admin",
+        "x-inventory": "app/api/institution/admin-actions-v2/page/route.ts",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "role_confirmed",
+                  "type": "string"
+                },
+                {
+                  "const": "role_revoked",
+                  "type": "string"
+                },
+                {
+                  "const": "rule_published",
+                  "type": "string"
+                },
+                {
+                  "const": "threshold_changed",
+                  "type": "string"
+                },
+                {
+                  "const": "hold_placed",
+                  "type": "string"
+                },
+                {
+                  "const": "hold_released",
+                  "type": "string"
+                },
+                {
+                  "const": "export_requested",
+                  "type": "string"
+                },
+                {
+                  "const": "export_approved",
+                  "type": "string"
+                },
+                {
+                  "const": "roster_import_confirmed",
+                  "type": "string"
+                },
+                {
+                  "const": "tool_repair_completed",
+                  "type": "string"
+                },
+                {
+                  "const": "mentorship_transferred",
+                  "type": "string"
+                },
+                {
+                  "const": "teacher_import_confirmed",
+                  "type": "string"
+                },
+                {
+                  "const": "institution_announcement_sent",
+                  "type": "string"
+                },
+                {
+                  "const": "person_offboarded",
+                  "type": "string"
+                },
+                {
+                  "const": "role_expiry_set",
+                  "type": "string"
+                },
+                {
+                  "const": "role_expiry_cleared",
+                  "type": "string"
+                },
+                {
+                  "const": "thesis_stage_changed",
+                  "type": "string"
+                },
+                {
+                  "const": "thesis_form_changed",
+                  "type": "string"
+                },
+                {
+                  "const": "problem_report_status_changed",
+                  "type": "string"
+                },
+                {
+                  "const": "institution_setting_changed",
+                  "type": "string"
+                },
+                {
+                  "const": "course_group_created",
+                  "type": "string"
+                },
+                {
+                  "const": "course_group_teacher_assigned",
+                  "type": "string"
+                },
+                {
+                  "const": "mentor_substitution_ended",
+                  "type": "string"
+                },
+                {
+                  "const": "course_setting_changed",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "name": "actorRole",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "institution_admin",
+                  "type": "string"
+                },
+                {
+                  "const": "registry_clerk",
+                  "type": "string"
+                },
+                {
+                  "const": "operator",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "name": "actorName",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "minLength": 2,
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "pattern": "^[1-9]\\d{0,4}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "one page of the log, possibly empty",
+            "headers": {
+              "cache-control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["entries", "page", "pageSize", "total"],
+                  "properties": {
+                    "entries": {
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": ["at", "actorRole", "action", "subjectRole", "outcome", "actorName"],
+                        "properties": {
+                          "at": {
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+                            "type": "string"
+                          },
+                          "actorRole": {
+                            "anyOf": [
+                              {
+                                "const": "institution_admin",
+                                "type": "string"
+                              },
+                              {
+                                "const": "registry_clerk",
+                                "type": "string"
+                              },
+                              {
+                                "const": "operator",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "action": {
+                            "anyOf": [
+                              {
+                                "const": "role_confirmed",
+                                "type": "string"
+                              },
+                              {
+                                "const": "role_revoked",
+                                "type": "string"
+                              },
+                              {
+                                "const": "rule_published",
+                                "type": "string"
+                              },
+                              {
+                                "const": "threshold_changed",
+                                "type": "string"
+                              },
+                              {
+                                "const": "hold_placed",
+                                "type": "string"
+                              },
+                              {
+                                "const": "hold_released",
+                                "type": "string"
+                              },
+                              {
+                                "const": "export_requested",
+                                "type": "string"
+                              },
+                              {
+                                "const": "export_approved",
+                                "type": "string"
+                              },
+                              {
+                                "const": "roster_import_confirmed",
+                                "type": "string"
+                              },
+                              {
+                                "const": "tool_repair_completed",
+                                "type": "string"
+                              },
+                              {
+                                "const": "mentorship_transferred",
+                                "type": "string"
+                              },
+                              {
+                                "const": "teacher_import_confirmed",
+                                "type": "string"
+                              },
+                              {
+                                "const": "institution_announcement_sent",
+                                "type": "string"
+                              },
+                              {
+                                "const": "person_offboarded",
+                                "type": "string"
+                              },
+                              {
+                                "const": "role_expiry_set",
+                                "type": "string"
+                              },
+                              {
+                                "const": "role_expiry_cleared",
+                                "type": "string"
+                              },
+                              {
+                                "const": "thesis_stage_changed",
+                                "type": "string"
+                              },
+                              {
+                                "const": "thesis_form_changed",
+                                "type": "string"
+                              },
+                              {
+                                "const": "problem_report_status_changed",
+                                "type": "string"
+                              },
+                              {
+                                "const": "institution_setting_changed",
+                                "type": "string"
+                              },
+                              {
+                                "const": "course_group_created",
+                                "type": "string"
+                              },
+                              {
+                                "const": "course_group_teacher_assigned",
+                                "type": "string"
+                              },
+                              {
+                                "const": "mentor_substitution_ended",
+                                "type": "string"
+                              },
+                              {
+                                "const": "course_setting_changed",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "subjectRole": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "const": "teacher",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "institution_admin",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "network_engineer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "registry_clerk",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "outcome": {
+                            "const": "completed",
+                            "type": "string"
+                          },
+                          "actorName": {
+                            "anyOf": [
+                              {
+                                "minLength": 3,
+                                "maxLength": 511,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "page": {
+                      "minimum": 1,
+                      "maximum": 99999,
+                      "type": "integer"
+                    },
+                    "pageSize": {
+                      "const": 50,
+                      "type": "number"
+                    },
+                    "total": {
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unauthorized",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 401,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.forbidden",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 403,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                      "anyOf": [
+                        {
+                          "const": "second_factor_required",
+                          "type": "string"
+                        },
+                        {
+                          "const": "second_factor_enrolment_required",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "anyOf": [
+                        {
+                          "const": "adminSettings.secondFactorRequired",
+                          "type": "string"
+                        },
+                        {
+                          "const": "adminSettings.secondFactorEnrolmentRequired",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.notFound",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 404,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "invalid_input",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "invalid_input",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.invalidInput",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 422,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unavailable",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 503,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          {
+            "status": 401,
+            "code": "unauthorized",
+            "key": "errors.unauthorized"
+          },
+          {
+            "status": 403,
+            "code": "forbidden",
+            "key": "errors.forbidden"
+          },
+          {
+            "status": 404,
+            "code": "not_found",
+            "key": "errors.not_found"
+          },
+          {
+            "status": 422,
+            "code": "invalid_input",
+            "key": "errors.invalid_input"
+          },
+          {
+            "status": 503,
+            "code": "unavailable",
+            "key": "errors.unavailable"
+          }
+        ]
+      }
+    },
     "/api/v1/institution/admin-actions": {
       "get": {
         "operationId": "institution.admin-actions.get",
@@ -31119,7 +31726,7 @@
         ],
         "responses": {
           "200": {
-            "description": "one page of the log, possibly empty",
+            "description": "one page of the log, possibly empty. Only these eight kinds of action are here; every kind the log holds is read from institution.admin-actions-second.page.get.",
             "headers": {
               "cache-control": {
                 "schema": {
@@ -68002,6 +68609,311 @@
         ]
       }
     },
+    "/api/v1/institution/operator-actions-v2": {
+      "get": {
+        "operationId": "institution.operator-actions-second.get",
+        "summary": "institution.operator-actions.get with every action the log holds: the rows of the log of the operator's actions that concern the caller's own institution, newest first, at most 1000 (truncated says more exist). Each row has the operator's internal account id, the action (institution_onboarding, first_admin, institution_key, alarm, sign_in, support_access, institution_exit, institution_branding, infrastructure_permission, app_state), the institution it concerned, the outcome (succeeded, refused, failed) and the time; never a student, a work, a submission or its content. The log is append-only: nothing in it is changed or deleted. Never a row of another institution. A change of the state of the application concerns every institution, so it is given as the caller's own, from the time the institution exists; no other action that concerned no institution is given. The institution is the session's, never an input; a query is 422. Read only; without a live session 401, a cross-site read or a caller who is not a confirmed administrator 403.",
+        "x-access": "institution_admin",
+        "x-inventory": "app/api/institution/operator-actions-v2/route.ts",
+        "responses": {
+          "200": {
+            "description": "the institution's rows, possibly none. What is recorded: institution_onboarding (an institution was created, by the operator or by the platform's internal call), first_admin (its first administrator was appointed), alarm (an alarm was acknowledged), support_access (a problem report was handled), institution_exit (the written request for an institution's exit was recorded, a run of it was started, or, with the outcome failed, a run ended without the package) and sign_in (a one-time administration code was redeemed or refused; it concerns no institution). institution_key is reserved: nothing records it yet; institution_branding (an institution's branding was changed), infrastructure_permission (a permission over the infrastructure was granted or revoked) and app_state (the state of the application was changed). Not in the log: the incidents of the operations journal. Never the person appointed, the branding, the permission or the state itself.",
+            "headers": {
+              "cache-control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["entries", "truncated"],
+                  "properties": {
+                    "entries": {
+                      "maxItems": 1000,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": ["entryId", "operatorId", "action", "outcome", "at", "institutionId"],
+                        "properties": {
+                          "entryId": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                            "type": "string"
+                          },
+                          "operatorId": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                            "type": "string"
+                          },
+                          "action": {
+                            "anyOf": [
+                              {
+                                "const": "institution_onboarding",
+                                "type": "string"
+                              },
+                              {
+                                "const": "first_admin",
+                                "type": "string"
+                              },
+                              {
+                                "const": "institution_key",
+                                "type": "string"
+                              },
+                              {
+                                "const": "alarm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sign_in",
+                                "type": "string"
+                              },
+                              {
+                                "const": "support_access",
+                                "type": "string"
+                              },
+                              {
+                                "const": "institution_exit",
+                                "type": "string"
+                              },
+                              {
+                                "const": "institution_branding",
+                                "type": "string"
+                              },
+                              {
+                                "const": "infrastructure_permission",
+                                "type": "string"
+                              },
+                              {
+                                "const": "app_state",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "outcome": {
+                            "anyOf": [
+                              {
+                                "const": "succeeded",
+                                "type": "string"
+                              },
+                              {
+                                "const": "refused",
+                                "type": "string"
+                              },
+                              {
+                                "const": "failed",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "at": {
+                            "pattern": "^(?:(?!0000)[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?!0000)(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z(?![\\s\\S])",
+                            "type": "string"
+                          },
+                          "institutionId": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unauthorized",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 401,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.forbidden",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 403,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                      "anyOf": [
+                        {
+                          "const": "second_factor_required",
+                          "type": "string"
+                        },
+                        {
+                          "const": "second_factor_enrolment_required",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "anyOf": [
+                        {
+                          "const": "adminSettings.secondFactorRequired",
+                          "type": "string"
+                        },
+                        {
+                          "const": "adminSettings.secondFactorEnrolmentRequired",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "invalid_input",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "invalid_input",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.invalidInput",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 422,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unavailable",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 503,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          {
+            "status": 401,
+            "code": "unauthorized",
+            "key": "errors.unauthorized"
+          },
+          {
+            "status": 403,
+            "code": "forbidden",
+            "key": "errors.forbidden"
+          },
+          {
+            "status": 422,
+            "code": "invalid_input",
+            "key": "errors.invalid_input"
+          },
+          {
+            "status": 503,
+            "code": "unavailable",
+            "key": "errors.unavailable"
+          }
+        ]
+      }
+    },
     "/api/v1/institution/operator-actions": {
       "get": {
         "operationId": "institution.operator-actions.get",
@@ -68010,7 +68922,7 @@
         "x-inventory": "app/api/institution/operator-actions/route.ts",
         "responses": {
           "200": {
-            "description": "the institution's rows, possibly none. What is recorded: institution_onboarding (an institution was created, by the operator or by the platform's internal call), first_admin (its first administrator was appointed), alarm (an alarm was acknowledged), support_access (a problem report was handled), institution_exit (the written request for an institution's exit was recorded, a run of it was started, or, with the outcome failed, a run ended without the package) and sign_in (a one-time administration code was redeemed or refused; it concerns no institution). institution_key is reserved: nothing records it yet. Not in the log: a change of an institution's branding, an infrastructure permission granted or revoked, a change of the state of the application, and the incidents of the operations journal. Never the person appointed.",
+            "description": "the institution's rows, possibly none. What is recorded: institution_onboarding (an institution was created, by the operator or by the platform's internal call), first_admin (its first administrator was appointed), alarm (an alarm was acknowledged), support_access (a problem report was handled), institution_exit (the written request for an institution's exit was recorded, a run of it was started, or, with the outcome failed, a run ended without the package) and sign_in (a one-time administration code was redeemed or refused; it concerns no institution). institution_key is reserved: nothing records it yet. Not in this answer: a change of an institution's branding, an infrastructure permission granted or revoked and a change of the state of the application, which are in the log and read from the second route (ops.operator-actions-second.get, institution.operator-actions-second.get), and the incidents of the operations journal, which are not in the log. Never the person appointed.",
             "headers": {
               "cache-control": {
                 "schema": {
@@ -100034,6 +100946,440 @@
             "status": 422,
             "code": "invalid_input",
             "key": "errors.invalid_input"
+          },
+          {
+            "status": 503,
+            "code": "unavailable",
+            "key": "errors.unavailable"
+          }
+        ]
+      }
+    },
+    "/api/v1/mentorship-assignments/{assignmentId}": {
+      "get": {
+        "operationId": "mentorship.assignment.get",
+        "summary": "The current version of a mentorship's assignment, for the mentor of that open mentorship (a substitute while the substitution lasts): its number and whole content, as institution.assignment.get gives them for a course, without a course and groups. Sec-Fetch-Site, when sent, other than same-origin is 403; a malformed id is 422; a course's assignment, an ended mentorship's one, an unknown one and any caller who is not the mentor, the student included, are the same 404 (C-23). A row the read cannot vouch for makes the whole answer 503.",
+        "x-access": "mentor_teacher",
+        "x-inventory": "app/api/mentorship-assignments/[assignmentId]/route.ts",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the current version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["assignmentId", "versionNo", "title", "instructions", "workType", "opensAt", "dueAt", "aiPolicy", "aiPurposes", "evidenceProfile", "importAllowed", "wordMin", "wordMax"],
+                  "properties": {
+                    "assignmentId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                      "type": "string"
+                    },
+                    "versionNo": {
+                      "minimum": 1,
+                      "maximum": 2147483647,
+                      "type": "integer"
+                    },
+                    "title": {
+                      "pattern": "^(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000])){1,200}(?![\\s\\S])",
+                      "type": "string"
+                    },
+                    "instructions": {
+                      "pattern": "^(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000])){0,20000}(?![\\s\\S])",
+                      "type": "string"
+                    },
+                    "workType": {
+                      "anyOf": [
+                        {
+                          "const": "short_paper",
+                          "type": "string"
+                        },
+                        {
+                          "const": "essay",
+                          "type": "string"
+                        },
+                        {
+                          "const": "seminar_paper",
+                          "type": "string"
+                        },
+                        {
+                          "const": "bachelor_thesis",
+                          "type": "string"
+                        },
+                        {
+                          "const": "master_thesis",
+                          "type": "string"
+                        },
+                        {
+                          "const": "specialist_thesis",
+                          "type": "string"
+                        },
+                        {
+                          "const": "doctoral_thesis",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "opensAt": {
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z(?![\\s\\S])",
+                      "type": "string"
+                    },
+                    "dueAt": {
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z(?![\\s\\S])",
+                      "type": "string"
+                    },
+                    "aiPolicy": {
+                      "anyOf": [
+                        {
+                          "const": "prohibited",
+                          "type": "string"
+                        },
+                        {
+                          "const": "partially_allowed",
+                          "type": "string"
+                        },
+                        {
+                          "const": "encouraged",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "aiPurposes": {
+                      "maxItems": 5,
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "const": "formatting",
+                            "type": "string"
+                          },
+                          {
+                            "const": "proofreading",
+                            "type": "string"
+                          },
+                          {
+                            "const": "literature_search",
+                            "type": "string"
+                          },
+                          {
+                            "const": "transcription",
+                            "type": "string"
+                          },
+                          {
+                            "const": "translation",
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "evidenceProfile": {
+                      "anyOf": [
+                        {
+                          "const": "basic",
+                          "type": "string"
+                        },
+                        {
+                          "const": "extended",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "importAllowed": {
+                      "type": "boolean"
+                    },
+                    "wordMin": {
+                      "anyOf": [
+                        {
+                          "minimum": 1,
+                          "maximum": 1000000,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "wordMax": {
+                      "anyOf": [
+                        {
+                          "minimum": 1,
+                          "maximum": 1000000,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "aiPurposeReasons": {
+                      "additionalProperties": false,
+                      "description": "ED-D-SVRHE-SRV: the teacher's reason for each AI purpose this version does not allow, keyed by purpose. A purpose in aiPurposes has no reason (422); absent and {} are the same: no reasons. Part of the immutable version. In the notice fingerprint (student.notice.get) only when non-empty: the canonical key order is then aiPolicy, aiPurposeReasons, aiPurposes, dueAt, evidenceProfile, instructions, opensAt, templateVersion, title, wordMax, wordMin, workType, and the keys of aiPurposeReasons are in UTF-16 code-unit order. The reads leave the field out when the version gives no reason.",
+                      "type": "object",
+                      "properties": {
+                        "formatting": {
+                          "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                          "type": "string"
+                        },
+                        "proofreading": {
+                          "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                          "type": "string"
+                        },
+                        "literature_search": {
+                          "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                          "type": "string"
+                        },
+                        "transcription": {
+                          "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                          "type": "string"
+                        },
+                        "translation": {
+                          "pattern": "^(?!\\s)(?:(?:[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|[^\\uD800-\\uDBFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF\\uFFF9-\\uFFFB])){1,300}(?<!\\s)(?![\\s\\S])",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "externalToolsAllowed": {
+                      "type": "boolean"
+                    },
+                    "aiSummaryOnly": {
+                      "type": "boolean"
+                    },
+                    "isPractice": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unauthorized",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unauthorized",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 401,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.forbidden",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 403,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    },
+                    "reason": {
+                      "description": "Only for an administrator, or a teacher of an institution that asks teachers for two-step sign-in, whose session has no confirmed second factor: second_factor_enrolment_required when none is enrolled yet, second_factor_required otherwise.",
+                      "anyOf": [
+                        {
+                          "const": "second_factor_required",
+                          "type": "string"
+                        },
+                        {
+                          "const": "second_factor_enrolment_required",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "reasonKey": {
+                      "description": "The key of the reason's text in the server's catalogue (locales).",
+                      "anyOf": [
+                        {
+                          "const": "adminSettings.secondFactorRequired",
+                          "type": "string"
+                        },
+                        {
+                          "const": "adminSettings.secondFactorEnrolmentRequired",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.notFound",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 404,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "invalid_input",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "invalid_input",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.invalidInput",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 422,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unavailable",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 503,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          {
+            "status": 401,
+            "code": "unauthorized",
+            "key": "errors.unauthorized"
+          },
+          {
+            "status": 403,
+            "code": "forbidden",
+            "key": "errors.forbidden"
+          },
+          {
+            "status": 422,
+            "code": "invalid_input",
+            "key": "errors.invalid_input"
+          },
+          {
+            "status": 404,
+            "code": "not_found",
+            "key": "errors.not_found"
           },
           {
             "status": 503,
@@ -135317,6 +136663,342 @@
         ]
       }
     },
+    "/api/v1/ops/operator-actions-v2": {
+      "get": {
+        "operationId": "ops.operator-actions-second.get",
+        "summary": "ops.operator-actions.get with every action the log holds: the log of the operator's actions across every institution, newest first, at most 1000 rows (truncated says more exist). Each row has the operator's internal account id, the action (institution_onboarding, first_admin, institution_key, alarm, sign_in, support_access, institution_exit, institution_branding, infrastructure_permission, app_state), the institution it concerned, the outcome (succeeded, refused, failed) and the time; never a student, a work, a submission or its content. The log is append-only: nothing in it is changed or deleted. An action that concerned no institution (an alarm of the platform, a sign-in, a change of the state of the application) has institutionId null. The optional query institutionId (once, a lowercase UUID) gives only that institution's rows; an unknown institution is 404, any other query, a repeated or malformed one is 422. The pipeline decides who reaches it, before the route: 403 forbidden from a network outside the list (step 3), or for an account not on the operator list of the server or without a confirmed second factor (step 8); 401 unauthenticated without a live session. The database refuses any account without an operator row in force (403).",
+        "x-access": "operator",
+        "x-inventory": "app/api/ops/operator-actions-v2/route.ts",
+        "parameters": [
+          {
+            "name": "institutionId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the log, possibly empty. What is recorded: institution_onboarding (an institution was created, by the operator or by the platform's internal call), first_admin (its first administrator was appointed), alarm (an alarm was acknowledged), support_access (a problem report was handled), institution_exit (the written request for an institution's exit was recorded, a run of it was started, or, with the outcome failed, a run ended without the package) and sign_in (a one-time administration code was redeemed or refused; it concerns no institution). institution_key is reserved: nothing records it yet; institution_branding (an institution's branding was changed), infrastructure_permission (a permission over the infrastructure was granted or revoked) and app_state (the state of the application was changed). Not in the log: the incidents of the operations journal. Never the person appointed, the branding, the permission or the state itself.",
+            "headers": {
+              "cache-control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["entries", "truncated"],
+                  "properties": {
+                    "entries": {
+                      "maxItems": 1000,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": ["entryId", "operatorId", "action", "outcome", "at", "institutionId"],
+                        "properties": {
+                          "entryId": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                            "type": "string"
+                          },
+                          "operatorId": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                            "type": "string"
+                          },
+                          "action": {
+                            "anyOf": [
+                              {
+                                "const": "institution_onboarding",
+                                "type": "string"
+                              },
+                              {
+                                "const": "first_admin",
+                                "type": "string"
+                              },
+                              {
+                                "const": "institution_key",
+                                "type": "string"
+                              },
+                              {
+                                "const": "alarm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sign_in",
+                                "type": "string"
+                              },
+                              {
+                                "const": "support_access",
+                                "type": "string"
+                              },
+                              {
+                                "const": "institution_exit",
+                                "type": "string"
+                              },
+                              {
+                                "const": "institution_branding",
+                                "type": "string"
+                              },
+                              {
+                                "const": "infrastructure_permission",
+                                "type": "string"
+                              },
+                              {
+                                "const": "app_state",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "outcome": {
+                            "anyOf": [
+                              {
+                                "const": "succeeded",
+                                "type": "string"
+                              },
+                              {
+                                "const": "refused",
+                                "type": "string"
+                              },
+                              {
+                                "const": "failed",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "at": {
+                            "pattern": "^(?:(?!0000)[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?!0000)(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z(?![\\s\\S])",
+                            "type": "string"
+                          },
+                          "institutionId": {
+                            "anyOf": [
+                              {
+                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unauthenticated",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unauthenticated",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unauthenticated",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 401,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "forbidden",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.forbidden",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 403,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "not_found",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.notFound",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 404,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "invalid_input",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "invalid_input",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.invalidInput",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 422,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": {
+                    "error": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "code": {
+                      "const": "unavailable",
+                      "type": "string"
+                    },
+                    "messageKey": {
+                      "const": "errors.unavailable",
+                      "type": "string"
+                    },
+                    "status": {
+                      "const": 503,
+                      "type": "number"
+                    },
+                    "requestId": {
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-errors": [
+          {
+            "status": 401,
+            "code": "unauthenticated",
+            "key": "errors.unauthenticated"
+          },
+          {
+            "status": 403,
+            "code": "forbidden",
+            "key": "errors.forbidden"
+          },
+          {
+            "status": 404,
+            "code": "not_found",
+            "key": "errors.not_found"
+          },
+          {
+            "status": 422,
+            "code": "invalid_input",
+            "key": "errors.invalid_input"
+          },
+          {
+            "status": 503,
+            "code": "unavailable",
+            "key": "errors.unavailable"
+          }
+        ]
+      }
+    },
     "/api/v1/ops/operator-actions": {
       "get": {
         "operationId": "ops.operator-actions.get",
@@ -135336,7 +137018,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the log, possibly empty. What is recorded: institution_onboarding (an institution was created, by the operator or by the platform's internal call), first_admin (its first administrator was appointed), alarm (an alarm was acknowledged), support_access (a problem report was handled), institution_exit (the written request for an institution's exit was recorded, a run of it was started, or, with the outcome failed, a run ended without the package) and sign_in (a one-time administration code was redeemed or refused; it concerns no institution). institution_key is reserved: nothing records it yet. Not in the log: a change of an institution's branding, an infrastructure permission granted or revoked, a change of the state of the application, and the incidents of the operations journal. Never the person appointed.",
+            "description": "the log, possibly empty. What is recorded: institution_onboarding (an institution was created, by the operator or by the platform's internal call), first_admin (its first administrator was appointed), alarm (an alarm was acknowledged), support_access (a problem report was handled), institution_exit (the written request for an institution's exit was recorded, a run of it was started, or, with the outcome failed, a run ended without the package) and sign_in (a one-time administration code was redeemed or refused; it concerns no institution). institution_key is reserved: nothing records it yet. Not in this answer: a change of an institution's branding, an infrastructure permission granted or revoked and a change of the state of the application, which are in the log and read from the second route (ops.operator-actions-second.get, institution.operator-actions-second.get), and the incidents of the operations journal, which are not in the log. Never the person appointed.",
             "headers": {
               "cache-control": {
                 "schema": {

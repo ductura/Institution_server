@@ -12,6 +12,11 @@ import {
   REVISION_ZERO_V4_JCS,
   REVISION_ZERO_V4_SHA256,
 } from "../../server/domain/index.ts";
+import { ROUTES } from "../../server/contracts/index.ts";
+import {
+  incompleteFields,
+  parseDeclarationPutBody,
+} from "../../server/domain/declaration/index.ts";
 import { noticeFingerprint } from "../../server/domain/notice/index.ts";
 import { assertVisibleToTeacher, initialCommit, seedSubmission } from "./seed-predaja.ts";
 
@@ -70,7 +75,7 @@ async function fakeStudentApi(
   extra: (path: string, body: object | undefined, calls: string[]) => Response | undefined,
 ) {
   const vector = new URL(
-    "../../server/contracts/vectors/submission.submit.post.json",
+    "../../server/contracts/vectors/submission.submit-third.post.json",
     import.meta.url,
   );
   const data = JSON.parse(readFileSync(vector, "utf8")) as {
@@ -89,9 +94,14 @@ async function fakeStudentApi(
     afterDeadline: false,
   };
   const calls: string[] = [];
+  const writes: string[] = [];
   let acknowledged: object | undefined;
-  const api = async (path: string, body?: object) => {
+  let declared = false;
+  let submitted = false;
+  const form = { formId: "test-izjava", formVersion: 1, formSha256: "a".repeat(64) };
+  const api = async (path: string, body?: object, method = "POST") => {
     calls.push(path);
+    if (body !== undefined) writes.push(`${method} /api/v1/${path}`);
     const called = (suffix: string) => calls.some((call) => call.endsWith(suffix));
     switch (path) {
       case "student/assignments":
@@ -140,8 +150,26 @@ async function fakeStudentApi(
       case "evidence/commit":
         expect(body).toMatchObject({ documentId, baseRevision: 0 });
         return Response.json({ revision: 1 });
-      case "submission":
+      case `student/assignments/${assignmentId}/declaration-v2`:
+        if (body !== undefined) {
+          // The server's own parse and completeness check of the confirming body.
+          const parsed = parseDeclarationPutBody(body);
+          if (!parsed.ok) return Response.json({}, { status: 422 });
+          expect(parsed.body).toMatchObject({ baseVersion: 0, revision: 1, form });
+          if (incompleteFields(parsed.body).length > 0) return Response.json({}, { status: 409 });
+          declared = parsed.body.confirm;
+        }
+        return Response.json({
+          state: submitted ? "bound" : declared ? "confirmed" : "none",
+          submitted,
+          version: declared ? 1 : 0,
+          currentForm: { ...form, text: "Izmišljeni obrazac." },
+        });
+      case "submission/v3":
+        // The gate of the server: no submission without a confirmed declaration.
+        if (!declared) return Response.json({ status: "declaration_required" }, { status: 409 });
         expect(body).toEqual({ documentId, revision: 1 });
+        submitted = true;
         return Response.json({ status: "submitted", receipt });
       case "student/assignment-work":
         return Response.json({ assignments: [{ assignmentId, workState: "submitted" }] });
@@ -149,7 +177,15 @@ async function fakeStudentApi(
         return extra(path, body, calls) ?? Response.json({});
     }
   };
-  return { api, calls, scenario, assignmentId, documentId, acknowledged: () => acknowledged };
+  return {
+    api,
+    calls,
+    writes,
+    scenario,
+    assignmentId,
+    documentId,
+    acknowledged: () => acknowledged,
+  };
 }
 
 it("reuses enrollment, acknowledgment and revision across two seed runs", async () => {
@@ -162,8 +198,9 @@ it("reuses enrollment, acknowledgment and revision across two seed runs", async 
   expect(calls.slice(secondRun).filter((path) => path !== "student/assignments")).toEqual([
     `student/assignments/${assignmentId}/notice`,
     "evidence/open",
-    "submission",
-    "submission",
+    `student/assignments/${assignmentId}/declaration-v2`,
+    "submission/v3",
+    "submission/v3",
     "student/assignment-work",
   ]);
   expect(calls.filter((path) => path === "evidence/commit")).toHaveLength(1);
@@ -186,6 +223,24 @@ it("reuses enrollment, acknowledgment and revision across two seed runs", async 
   });
 });
 
+// The seed submits as the web does: the confirmed declaration, then the web's
+// major of the submission. The older majors are not in the seed's calls.
+it("confirms the declaration before it submits with the web's major", async () => {
+  const { api, writes, scenario, assignmentId } = await fakeStudentApi(() => undefined);
+  await seedSubmission(api, scenario);
+  const published = (id: string) => {
+    const route = ROUTES.find((entry) => entry.id === id);
+    return `${route?.method} ${route?.path.replace("{assignmentId}", assignmentId)}`;
+  };
+  const declaration = published("student.declaration-second.put");
+  const submission = published("submission.submit-third.post");
+  const sent = () => writes.filter((write) => /declaration|submission/u.test(write));
+  expect(sent()).toEqual([declaration, submission, submission]);
+  // A second run confirms nothing again.
+  await seedSubmission(api, scenario);
+  expect(sent()).toEqual([declaration, submission, submission, submission, submission]);
+});
+
 // SRV-SEED-DOCX-PREGLED: preview, prepare and confirmation before the one
 // commit; after the submission, every run expects the refused preview.
 it("imports the invented DOCX once and checks the refused preview on every run", async () => {
@@ -195,7 +250,7 @@ it("imports the invented DOCX once and checks the refused preview on every run",
     const imports = `works/${encodeURIComponent(documentId)}/imports`;
     if (path === `${imports}/preview`) {
       expect(body).toMatchObject({ fileName: "Esej-izmisljeni.docx" });
-      if (made.includes("submission"))
+      if (made.includes("submission/v3"))
         return Response.json({ error: "import_not_allowed" }, { status: refusal });
       return Response.json({
         source: "import",

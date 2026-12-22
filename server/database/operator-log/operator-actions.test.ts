@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   createOperatorActionLog,
   OPERATOR_ACTION_KINDS,
+  OPERATOR_ACTION_KINDS_SECOND,
   OPERATOR_ACTION_LOG_LIMIT,
 } from "./operator-actions.ts";
 
@@ -239,5 +240,25 @@ describe("readInstitution", () => {
     await expect(log.readInstitution(TOKEN, 10)).resolves.toEqual({ status: "forbidden" });
     await expect(log.readInstitution(TOKEN, 0)).resolves.toEqual({ status: "invalid" });
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe("the second version (ARH-S9d)", () => {
+  it("asks for every kind the log holds, in both reads", async () => {
+    const { withActor, calls } = fakeWithActor(() => ({ rows: [] }));
+    const log = createOperatorActionLog(withActor);
+    await log.readSecond(TOKEN, null, 5);
+    await log.readInstitutionSecond(TOKEN, 5);
+    expect(calls.map((call) => call.values)).toEqual([
+      [null, 6, [...OPERATOR_ACTION_KINDS_SECOND]],
+      [6, [...OPERATOR_ACTION_KINDS_SECOND]],
+    ]);
+  });
+
+  it("reads a kind the first version treats as unavailable", async () => {
+    const { withActor } = fakeWithActor(() => ({ rows: [row({ action: "app_state" })] }));
+    const log = createOperatorActionLog(withActor);
+    expect((await log.readInstitutionSecond(TOKEN, 5)).status).toBe("ok");
+    expect((await log.readInstitution(TOKEN, 5)).status).toBe("unavailable");
   });
 });

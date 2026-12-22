@@ -91,6 +91,7 @@ export function createOperatorLogReader(query: OperatorLogQuery): OperatorLogRea
 export {
   createOperatorActionLog,
   OPERATOR_ACTION_KINDS,
+  OPERATOR_ACTION_KINDS_SECOND,
   OPERATOR_ACTION_LOG_LIMIT,
   OPERATOR_ACTION_RESULTS,
   type OperatorActionLog,
