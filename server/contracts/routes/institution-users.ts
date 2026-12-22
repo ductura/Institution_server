@@ -6,9 +6,9 @@ import { END, Name } from "./teacher.ts";
 
 // ADM-KOR-1-SRV (Ductus#2074, orchestrator 19. 12. 2026.): the list of all users of the
 // institution for its confirmed administrator: who each person is, in which roles, when they last
-// signed in and in what state. Contract only (CONTRACT_ONLY): clients build against the fake
-// server; the handler and the SECURITY DEFINER read behind it are a separate task, because a new
-// read of the accounts is a new right (the decision of the owner, not of a writer).
+// signed in and in what state. Served by server/http/institution-users over the SECURITY DEFINER
+// read app.institution_users. This read of the accounts is a right of its own, granted by the owner
+// on 22. 12. 2026. (Ductus#2077, c.7947097906).
 //
 // Fixed by the contract:
 // * The institution and the caller come only from the session (rule U1); a person of another
