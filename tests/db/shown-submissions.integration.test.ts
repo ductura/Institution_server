@@ -55,9 +55,37 @@ async function only(assignment: string): Promise<AssignmentSubmission> {
   return list[0]!;
 }
 
-const asNamed = (document: string) => ({
+/** The submission the scene's assignment holds, as it is stored. */
+async function storedSubmission(assignment: string): Promise<string> {
+  const { rows } = await admin.query<{ id: string }>(
+    "SELECT id::text FROM evidence.submission WHERE assignment_id = $1",
+    [assignment],
+  );
+  expect(rows).toHaveLength(1);
+  return rows[0]!.id;
+}
+
+/** The label that stands for the submission while the assignment hides the names. */
+async function labelOfSubmission(assignment: string, submission: string): Promise<string> {
+  const labels: string[] = [];
+  await inOneTransaction(admin, async (client) => {
+    await client.query("SELECT pg_catalog.set_config('app.session_token', $1, true)", [
+      teacher.token,
+    ]);
+    const { rows } = await client.query<{ label: string }>(
+      "SELECT shown_id::text AS label FROM collaboration.shown_submission_refs($1::uuid, ARRAY[$2::uuid])",
+      [assignment, submission],
+    );
+    labels.push(...rows.map(({ label }) => label));
+  });
+  expect(labels).toHaveLength(1);
+  return labels[0]!;
+}
+
+const asNamed = (document: string, submissionId: string | null) => ({
   studentId: student.id,
   documentId: document,
+  submissionId,
   submitted: true,
   revision: 1,
   requestedMinute: expect.stringMatching(/:00\.000Z$/u) as unknown,
@@ -90,22 +118,29 @@ describe("the submissions shown to a teacher", () => {
       waiting.assignment,
     ]);
     expect([...withheld].toSorted()).toEqual([hidden.assignment, waiting.assignment].toSorted());
-    expect(submissions.get(open.assignment)).toEqual([asNamed(open.document)]);
+    const [openSubmission, hiddenSubmission] = [
+      await storedSubmission(open.assignment),
+      await storedSubmission(hidden.assignment),
+    ];
+    const label = await labelOfSubmission(hidden.assignment, hiddenSubmission);
+    expect(label).not.toBe(hiddenSubmission);
+    expect(submissions.get(open.assignment)).toEqual([asNamed(open.document, openSubmission)]);
     const none = { requestedMinute: null, afterDeadline: null };
     expect(submissions.get(hidden.assignment)).toEqual([
-      expect.objectContaining({ submitted: true, revision: 1, ...none }),
+      expect.objectContaining({ submissionId: label, submitted: true, revision: 1, ...none }),
     ]);
     // The work is begun, so it has a label although nothing is submitted.
     expect(submissions.get(waiting.assignment)).toEqual([
       expect.objectContaining({
         documentId: expect.any(String) as unknown,
+        submissionId: null,
         submitted: false,
         revision: null,
         ...none,
       }),
     ]);
     const text = JSON.stringify([hidden, waiting].map((s) => submissions.get(s.assignment)));
-    for (const real of [student.id, hidden.document, waiting.document]) {
+    for (const real of [student.id, hidden.document, waiting.document, hiddenSubmission]) {
       expect(text).not.toContain(real);
     }
   });
@@ -134,7 +169,9 @@ describe("the submissions shown to a teacher", () => {
   it("while the labels are not in use yet the answer is the one before", async () => {
     await useLabels(admin, false);
     try {
-      expect(await only(hidden.assignment)).toEqual(asNamed(hidden.document));
+      expect(await only(hidden.assignment)).toEqual(
+        asNamed(hidden.document, await storedSubmission(hidden.assignment)),
+      );
     } finally {
       await useLabels(admin, true);
     }
@@ -148,7 +185,7 @@ describe("the submissions shown to a teacher", () => {
     const { withheld } = await readOk([waiting.assignment]);
     expect(withheld.size).toBe(0);
     expect(await only(waiting.assignment)).toEqual({
-      ...asNamed(waiting.document),
+      ...asNamed(waiting.document, null),
       submitted: false,
       revision: null,
       requestedMinute: null,
