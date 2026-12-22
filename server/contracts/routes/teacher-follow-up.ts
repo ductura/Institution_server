@@ -62,3 +62,31 @@ export const teacherAssignmentFollowUpGet = defineRoute({
   ],
   errors: [error(401, "unauthorized"), error(403, "forbidden"), error(503, "unavailable")],
 });
+
+// ARH-S8c: the same list, also while the assignment hides the names. A route of its own: a new
+// member of a closed response union would be a major release.
+const WithheldFollowUpStudent = closed({
+  studentId: Uuid,
+  withheld: Type.Literal(true),
+  revisionState: Type.Union([REVISION[0].revisionState, Type.Null()]),
+  openRevisionCount: Count(0),
+});
+
+export const teacherAssignmentFollowUpV2Get = defineRoute({
+  ...teacherAssignmentFollowUpGet,
+  id: "teacher.assignment-follow-up-second.get",
+  path: "/api/v1/teacher/assignments/{assignmentId}/follow-up-v2",
+  inventory: "app/api/teacher/assignments/[assignmentId]/follow-up-v2/route.ts",
+  summary:
+    "teacher.assignment-follow-up.get that also answers while the assignment hides the names. Each row is then marked withheld and carries only a label of that assignment as studentId, the state of the request with the latest change and the number of open requests: no notice and no time. The label changes at each enabling, and the rows are ordered by studentId as sent. For every other assignment the answer is the one of teacher.assignment-follow-up.get. For an assignment that hides the names teacher.assignment-follow-up.get is to answer 503 unavailable.",
+  responses: [
+    {
+      status: 200,
+      description: "students, possibly none",
+      body: closed({
+        students: Type.Array(Type.Union([...FollowUpStudent.anyOf, WithheldFollowUpStudent])),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+});

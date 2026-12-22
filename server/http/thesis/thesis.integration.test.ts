@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
@@ -7,6 +8,7 @@ import { createThesisRoutesFor } from "./index.ts";
 
 // SRV-MENTOR-2: the adapter over a scripted database. Every person and id is invented.
 const TOKEN = "T".repeat(43);
+const LABEL = "oznaka-rada-0001";
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
 const ORIGIN = "https://ductura.example.invalid";
 const MENTOR = "00000000-0000-4000-8000-000000233a01";
@@ -40,7 +42,7 @@ async function serve(...answers: Answer[]) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createThesisRoutesFor({ withActor }),
+    routes: createThesisRoutesFor({ withActor: withRefs(withActor, { [LABEL]: "doc-a" }) }),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1`;
   const send = (method: string, path: string, body?: unknown, contentType = "application/json") =>
@@ -242,6 +244,20 @@ it("accepts only the named submission and reports stale confirmations", async ()
   });
   expect(query.mock.calls[1]?.[1]).toEqual(["doc-a", MENTOR]);
   expect((await send("PUT", path, { submissionId: MENTOR })).status).toBe(409);
+});
+
+it("reads and accepts the submission of the work a label names", async () => {
+  const path = `/works/${LABEL}/submission-acceptance`;
+  const row = { submissionId: MENTOR, revision: "4", acceptedAt: null };
+  const { get, send, query } = await serve([row], [{ ...row, acceptedAt: new Date(AT) }]);
+  const read = await get(path);
+  expect(read.status).toBe(200);
+  expect(await read.text()).not.toContain("doc-a");
+  const accepted = await send("PUT", path, { submissionId: MENTOR });
+  expect(accepted.status).toBe(200);
+  expect(await accepted.text()).not.toContain("doc-a");
+  expect(query.mock.calls[0]?.[1]?.[0]).toBe("doc-a");
+  expect(query.mock.calls[1]?.[1]).toEqual(["doc-a", MENTOR]);
 });
 
 // ARH-S9b: a key as a client may write it, and as it reaches the port or the query.

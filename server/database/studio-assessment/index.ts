@@ -1,4 +1,5 @@
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 /** One change; only the opening of a round carries the key of its request. */
 type Command = { readonly op?: string; readonly requestKey?: string };
@@ -41,11 +42,11 @@ export function createStudioAssessments(withActor: WithActor) {
   async function run(token: string, documentId: string, command?: Command): Promise<Result> {
     const { requestKey, ...content } = command ?? {};
     try {
-      return await withActor(token, async (tx): Promise<Result> => {
+      return await withWork(withActor, token, documentId, async (tx, { id }): Promise<Result> => {
         const { rows } = await tx.query<Record<string, unknown>>(
           command ? (requestKey === undefined ? WRITE : WRITE_WITH_KEY) : READ,
           [
-            documentId,
+            id,
             ...(command ? [JSON.stringify(content)] : []),
             ...(requestKey === undefined ? [] : [requestKey]),
           ],

@@ -143,6 +143,8 @@ const headOf = (hashes: readonly string[]): EvidenceChainHeadV2 => ({
 function found(hashes: string[]): ReplaySourceResult {
   return {
     status: "found",
+    documentId: DOCUMENT,
+    withheld: false,
     institutionId: INSTITUTION,
     evidencePackageId: PACKAGE,
     head:
@@ -248,6 +250,13 @@ async function page(
 }
 
 describe("readReplayPage (DAN-344 R3)", () => {
+  it("answers as for an unknown work while the names are withheld from the caller", async () => {
+    // The page holds the stored bytes, which name the work and cannot be changed.
+    const record = await buildRecord([{}, {}, {}]);
+    const source = sourceOf({ ...found(record.hashes), withheld: true } as ReplaySourceResult);
+    expect(await page(source, await storeOf(record))).toStrictEqual({ status: "not_found" });
+  });
+
   it("gives the exact verified bytes in chain order from revision 0, without reading a checkpoint", async () => {
     const record = await buildRecord([{}, {}, {}]);
     const source = sourceOf(found(record.hashes));

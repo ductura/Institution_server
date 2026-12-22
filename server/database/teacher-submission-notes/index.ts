@@ -3,8 +3,10 @@
 // checks the relationship; every refusal (ZD403) is the same 404 as an unknown
 // id. app.submission_notes also answers a caller who names themself (their own
 // notes), so this reader refuses that case itself: a teacher route never serves
-// the caller's own notes, whatever the caller's role.
+// the caller's own notes, whatever the caller's role. The student is first named
+// by the reference of the request (../work-ref).
 import type { WithActor } from "../index.ts";
+import { withStudent } from "../work-ref/index.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ACTOR_SQL = "SELECT user_id FROM app.current_actor()";
@@ -32,15 +34,20 @@ export function createTeacherSubmissionNotesReader(
 
     let rows: Record<string, unknown>[] | null;
     try {
-      rows = await withActor(token, async (tx) => {
-        // A closed or unknown session reads as one row of NULLs: 401, as every route.
-        const userId = (await tx.query<Record<string, unknown>>(ACTOR_SQL)).rows[0]?.user_id;
-        if (typeof userId !== "string") {
-          throw Object.assign(new Error("no session"), { code: "ZD401" });
-        }
-        if (userId.toLowerCase() === studentId) return null;
-        return (await tx.query<Record<string, unknown>>(SQL, [assignmentId, studentId])).rows;
-      });
+      rows = await withStudent(
+        withActor,
+        token,
+        { assignmentId, ref: studentId },
+        async (tx, { id }) => {
+          // A closed or unknown session reads as one row of NULLs: 401, as every route.
+          const userId = (await tx.query<Record<string, unknown>>(ACTOR_SQL)).rows[0]?.user_id;
+          if (typeof userId !== "string") {
+            throw Object.assign(new Error("no session"), { code: "ZD401" });
+          }
+          if (userId.toLowerCase() === id) return null;
+          return (await tx.query<Record<string, unknown>>(SQL, [assignmentId, id])).rows;
+        },
+      );
     } catch (error) {
       const code = error instanceof Error && "code" in error ? error.code : undefined;
       if (code === "ZD401") return { status: "unauthenticated" };

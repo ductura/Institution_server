@@ -9,7 +9,9 @@
 // and "no relation", C-23), ZD422 invalid, ZD409 (the request key was used
 // for other content) invalid too, because the route declares no 409, anything else unavailable. A row of
 // an unexpected shape is unavailable too.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type DefenceQuestion = {
   readonly questionId: string;
@@ -101,10 +103,11 @@ function toQuestion(row: Record<string, unknown>): DefenceQuestion {
 export function createTeacherDefenceQuestions(withActor: WithActor): TeacherDefenceQuestions {
   async function run<T>(
     token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
   ): Promise<T | DefenceQuestionRefusal> {
     try {
-      return await withActor(token, fn);
+      return await withWork(withActor, token, documentId, (tx, { id }) => fn(tx, id));
     } catch (thrown) {
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
@@ -114,12 +117,12 @@ export function createTeacherDefenceQuestions(withActor: WithActor): TeacherDefe
 
   return {
     create: (token, documentId, body, anchor, requestKey) =>
-      run(token, async (tx) => {
+      run(token, documentId, async (tx, workId) => {
         const stored = anchor === null ? null : JSON.stringify(anchor);
         const rows =
           requestKey === undefined
-            ? await rowsOf(tx, SQL.create, [documentId, body, stored])
-            : await rowsOf(tx, SQL.createWithKey, [documentId, requestKey, body, stored]);
+            ? await rowsOf(tx, SQL.create, [workId, body, stored])
+            : await rowsOf(tx, SQL.createWithKey, [workId, requestKey, body, stored]);
         if (rows.length !== 1) throw new Malformed();
         return {
           status: "created" as const,
@@ -128,9 +131,9 @@ export function createTeacherDefenceQuestions(withActor: WithActor): TeacherDefe
         };
       }),
     list: (token, documentId) =>
-      run(token, async (tx) => ({
+      run(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
-        items: (await rowsOf(tx, SQL.list, [documentId])).map(toQuestion),
+        items: (await rowsOf(tx, SQL.list, [workId])).map(toQuestion),
       })),
   };
 }

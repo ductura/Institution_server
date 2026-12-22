@@ -2,6 +2,8 @@
 
 Port činjenica za zastavice „za pregled” (IDE-F3-SRV-ZASTAVICE-PRAGOVI, Ductus#2074). `createReviewFlagsReader(withActor)` u jednoj transakciji, bez novih prava, čita postojećim čitačima rada (svi `STABLE`, bez retka u `audit.access_log`):
 
+Rad se u istoj transakciji nalazi po oznaci iz zahtjeva (`withWork`, [work-ref](../work-ref/README.md)); dok su imena skrivena, stvarni id daje isti odgovor kao nepoznat.
+
 - `app.origin_work_access`: tko je pozivatelj radu; vlasnik rada dobiva `not_found` (ruta je nastavnikova), odbijen rad također (C-23);
 - `app.work_origin_composition_v2`: udio `pasted_unknown` i broj zabilježenih promjena;
 - `app.input_rhythm_read`: medijan razmaka ritma unosa (prazno dok je ritam isključen);

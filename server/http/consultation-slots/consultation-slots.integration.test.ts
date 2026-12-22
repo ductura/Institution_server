@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 import { createConsultationSlotRoutesFor } from "./index.ts";
 
@@ -34,7 +35,7 @@ beforeAll(async () => {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createConsultationSlotRoutesFor({ withActor }),
+    routes: createConsultationSlotRoutesFor({ withActor: withRefs(withRefs(withActor)) }),
   });
 });
 afterAll(async () => server.close());

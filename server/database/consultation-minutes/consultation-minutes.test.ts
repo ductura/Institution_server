@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { copyOf, createConsultationMinutes } from "./consultation-minutes.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const TOKEN = "izmisljeni-token-nastavnika-0000000000000001";
 const DOCUMENT = "izmisljeni-rad-0001";
@@ -23,7 +24,7 @@ function fake(answer: unknown[] | Error) {
         return { rows: answer, rowCount: answer.length };
       },
     } as unknown as ActorTransaction)) as WithActor;
-  return { port: createConsultationMinutes(withActor), seen };
+  return { port: createConsultationMinutes(withRefs(withActor)), seen };
 }
 
 const copy = () => ({

@@ -10,7 +10,7 @@
 import { Value } from "@sinclair/typebox/value";
 
 import { isWorkId, ROUTES } from "../../contracts/index.ts";
-import type { WithActor } from "../../database/index.ts";
+import { withWork, type WithActor } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
@@ -153,7 +153,12 @@ export function createRevisionRequestsRouteFor(main: { withActor: WithActor }): 
       }
 
       try {
-        const result = await main.withActor(token, (tx) => execute(tx, action, input));
+        const result =
+          spec.id === "documentId"
+            ? await withWork(main.withActor, token, id as string, (tx, work) =>
+                execute(tx, action, { ...input, documentId: work.id }),
+              )
+            : await main.withActor(token, (tx) => execute(tx, action, input));
         if (result.status === 409)
           return sendDeclaredResponse(response, CONTRACT, 409, result.body);
         if (result.status === 200 && Value.Check(SUCCESS, result.body)) {

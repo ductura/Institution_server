@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 import { createSourceNotebookRoutesFor } from "./index.ts";
 
@@ -40,7 +41,7 @@ beforeEach(async () => {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createSourceNotebookRoutesFor({ withActor }),
+    routes: createSourceNotebookRoutesFor({ withActor: withRefs(withRefs(withActor)) }),
   });
   url = `http://127.0.0.1:${server.port}/api/v1/works/${DOCUMENT}/sources/${SOURCE}/notes`;
 });

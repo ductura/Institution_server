@@ -10,6 +10,7 @@ import {
   recordsOf,
   withConfirmations,
 } from "./consultation-records.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const TOKEN = "izmisljeni-token-studenta-00000000000000001";
 const DOCUMENT = "izmisljeni-rad-0001";
@@ -31,7 +32,7 @@ function fake(answer: unknown[] | Error, confirmations: unknown[] = []) {
         return { rows, rowCount: rows.length };
       },
     } as unknown as ActorTransaction)) as WithActor;
-  return { port: createConsultationRecords(withActor), seen };
+  return { port: createConsultationRecords(withRefs(withActor)), seen };
 }
 
 const row = (recordId: string, additionId: string | null = null) => ({

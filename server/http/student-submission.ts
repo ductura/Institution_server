@@ -182,6 +182,7 @@ export function createStudentSubmissionRoutesFor(
   return [
     ...createStudentSubmissionRoutes(reader),
     createTeacherSubmissionReceiptRoute(reader),
+    createTeacherSubmissionReceiptRoute(reader, "teacher.submission-receipt-second.get"),
     createStudentAssignmentSubmissionsRoute(createMyAssignmentSubmissionsReader(main.withActor)),
     createStudentSubmissionConfirmationCodeRoute(codes),
     // Dizajn 27. 11., 1.1: the reader's code shares the code reader.

@@ -13,6 +13,8 @@ Port crteža rada (PRILOG-CRTEZ-VERZIJE-SRV; migracija `20261225280000_work_draw
 
 Crtež i verzija se ne mijenjaju i ne brišu (okidač u bazi). Svaku verziju RPC u istoj transakciji upisuje i u evidenciju (`evidence.work_drawing_record`). Ishodi su vrijednosti, ne iznimke: ZD401 `unauthorized`, ZD403 `not_found`, ZD409 `conflict`, ZD422 `invalid_input` (i granice: 50 crteža i 512 MiB po radu, 100 verzija po crtežu), ZD423 `already_submitted`; sve ostalo se baca. Odgovor se potvrđuje unutar transakcije, pa pogrešan odgovor poništava upis. Testovi: `work-drawings.test.ts`; ovlasti i oblik u bazi pokrivaju `db/main/tests/030-institution-access-matrix.sql` (odjeljak 1g3) i `408-work-drawing.sql`.
 
+Dok se zadatak ocjenjuje anonimno, čitatelju kojem se imena ne kazuju popis i pojedina datoteka su `not_found`; student svoje i dalje čita ([work-ref](../work-ref/README.md), `namesWithheld`).
+
 ## Koje podatke dira
 
 Tablice `institution.work_drawing` i `institution.work_drawing_version` glavne baze i (kroz RPC) `evidence.work_drawing_record`, samo kroz `institution.add_work_drawing`, `add_work_drawing_version`, `work_drawings` i `read_work_drawing_version`. Student i ustanova dolaze samo iz sesije.

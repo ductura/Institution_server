@@ -132,6 +132,8 @@ CREATE VIEW pg_temp.matrix_row AS
     ('collaboration', 'comment_template', '158-teacher-notes-access.sql'),
     ('collaboration', 'comment_template_use', '427-comment-bank-sharing.sql'),
     ('collaboration', 'anonymous_grading_event', '420-anonymous-grading.sql'),
+    ('collaboration', 'anonymous_grading_key', '428-anonymous-grading-label.sql'),
+    ('collaboration', 'anonymous_work_label', '431-anonymous-work-label.sql'),
     ('collaboration', 'assessment_publication', '336-assessment-publication.sql'),
     ('collaboration', 'assessment_objection', '345-assessment-objection.sql'),
     ('collaboration', 'assessment_objection_answer', '345-assessment-objection.sql'),
@@ -491,7 +493,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 395, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 397, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

@@ -10,6 +10,7 @@ import {
   createCommentDraftRoutes,
   createWorkReviewRoutes,
 } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "A".repeat(43);
@@ -35,9 +36,9 @@ beforeEach(async () => {
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
     routes: [
-      ...createCommentDraftRoutes(createCommentDelay(withActor)),
-      ...createCommentBankRoutes(createTeacherNotes(withActor)),
-      ...createWorkReviewRoutes(createCommentDelay(withActor), () => ({
+      ...createCommentDraftRoutes(createCommentDelay(withRefs(withActor))),
+      ...createCommentBankRoutes(createTeacherNotes(withRefs(withActor))),
+      ...createWorkReviewRoutes(createCommentDelay(withRefs(withActor)), () => ({
         compare,
         compareStructured,
       })),

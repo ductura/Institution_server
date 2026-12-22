@@ -225,6 +225,9 @@ export type {
   AssignmentSubmission,
   AssignmentSubmissionsOutcome,
   AssignmentSubmissionsReader,
+  ShownAssignmentSubmission,
+  ShownSubmissionsOutcome,
+  ShownSubmissionsReader,
 } from "./assignment-submissions.ts";
 export type {
   NoticeAcknowledgmentOutcome,
@@ -1003,7 +1006,12 @@ export type {
 export { createInstitutionCourses } from "./institution-courses.ts";
 export { createInstitutionMembers } from "./institution-members.ts";
 export { createWorkLanguages } from "./work-language.ts";
-export { createAssignmentSubmissionsReader, submissionOf } from "./assignment-submissions.ts";
+export {
+  createAssignmentSubmissionsReader,
+  createShownSubmissionsReader,
+  shownSubmissionOf,
+  submissionOf,
+} from "./assignment-submissions.ts";
 export {
   createTeacherSubmissionReader,
   type TeacherSubmissionReader,
@@ -1073,7 +1081,7 @@ export {
   type TeacherSubmissionNotesReader,
 } from "./teacher-submission-notes/index.ts";
 export { createMentoredWorksReader } from "./mentored-works.ts";
-export { createLiveStates } from "./live-state.ts";
+export { createLiveStates, readLiveState } from "./live-state.ts";
 export { createNoticeAcknowledgments } from "./notice-acknowledgment.ts";
 export {
   createInstitutionEnrollment,
@@ -1154,6 +1162,18 @@ export {
   type TeacherWorkOptions,
   type TeacherWorkState,
 } from "./teacher-work/index.ts";
+export {
+  shownStudentIds,
+  shownWorkIds,
+  withStudent,
+  withWork,
+  withWorks,
+  WorkRefMalformed,
+  type ResolvedStudent,
+  type ResolvedStudentId,
+  type ResolvedWork,
+  type ResolvedWorkId,
+} from "./work-ref/index.ts";
 export {
   createTeacherSubmittedVersion,
   type SubmittedVersionOutcome,

@@ -1,5 +1,6 @@
 import type { ActorTransaction as Tx, WithActor } from "../index.ts";
 import { withStates } from "../notifications/index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 // SRV-MENTOR-1 (NF-6: MK-7, MK-3, MK-10, MK-5): each call is RPCs of the main
 // database in one transaction. The functions take the actor from the session
@@ -228,8 +229,8 @@ export function createMentorshipConsultationStore(withActor: WithActor) {
       }),
     /** MK-3, MK-10: every slot of the work with topic, closing and preparation. */
     slots: (token: string, documentId: string) =>
-      withActor(token, async (tx) => {
-        const { rows } = await tx.query<Row>(SLOT_DETAILS_SQL, [documentId]);
+      withWork(withActor, token, documentId, async (tx, { id }) => {
+        const { rows } = await tx.query<Row>(SLOT_DETAILS_SQL, [id]);
         return rows.map(slotOf);
       }),
     request: (
@@ -240,9 +241,9 @@ export function createMentorshipConsultationStore(withActor: WithActor) {
       preparation: SlotPreparation | null,
       requestKey?: string,
     ) =>
-      withActor(token, async (tx) => {
+      withWork(withActor, token, documentId, async (tx, work) => {
         const values = [
-          documentId,
+          work.id,
           startsAt,
           topic,
           preparation?.text ?? null,
@@ -253,7 +254,7 @@ export function createMentorshipConsultationStore(withActor: WithActor) {
           requestKey === undefined
             ? await idOf(tx, REQUEST_SQL, values)
             : await idOf(tx, REQUEST_WITH_KEY_SQL, [...values, requestKey]);
-        return slot(tx, documentId, id);
+        return slot(tx, work.id, id);
       }),
     close: (
       token: string,
@@ -262,14 +263,14 @@ export function createMentorshipConsultationStore(withActor: WithActor) {
       action: string,
       reason: string | null,
     ) =>
-      withActor(token, async (tx) => {
-        const id = await idOf(tx, CLOSE_SQL, [documentId, slotId, action, reason]);
-        return slot(tx, documentId, id);
+      withWork(withActor, token, documentId, async (tx, work) => {
+        const id = await idOf(tx, CLOSE_SQL, [work.id, slotId, action, reason]);
+        return slot(tx, work.id, id);
       }),
     /** MK-5: the agreed tasks of the work's records. */
     tasks: (token: string, documentId: string) =>
-      withActor(token, async (tx) => {
-        const { rows } = await tx.query<Row>(TASKS_SQL, [documentId]);
+      withWork(withActor, token, documentId, async (tx, { id }) => {
+        const { rows } = await tx.query<Row>(TASKS_SQL, [id]);
         return rows.map(taskOf);
       }),
     addTask: (
@@ -280,22 +281,22 @@ export function createMentorshipConsultationStore(withActor: WithActor) {
       detail: ConsultationTaskDetail = { kind: null, dueOn: null },
       requestKey?: string,
     ) =>
-      withActor(token, async (tx) => {
+      withWork(withActor, token, documentId, async (tx, work) => {
         // A day that does not exist is the same invalid input as one out of range.
         if (detail.dueOn !== null && !isDay(detail.dueOn)) {
           throw Object.assign(new Error("invalid input"), { code: "ZD422" });
         }
-        const values = [documentId, recordId, body, detail.kind, detail.dueOn];
+        const values = [work.id, recordId, body, detail.kind, detail.dueOn];
         const id =
           requestKey === undefined
             ? await idOf(tx, ADD_TASK_SQL, values)
             : await idOf(tx, ADD_TASK_WITH_KEY_SQL, [...values, requestKey]);
-        return task(tx, documentId, id);
+        return task(tx, work.id, id);
       }),
     markTask: (token: string, documentId: string, taskId: string, done: boolean) =>
-      withActor(token, async (tx) => {
-        const id = await idOf(tx, MARK_TASK_SQL, [documentId, taskId, done]);
-        return task(tx, documentId, id);
+      withWork(withActor, token, documentId, async (tx, work) => {
+        const id = await idOf(tx, MARK_TASK_SQL, [work.id, taskId, done]);
+        return task(tx, work.id, id);
       }),
   };
 }

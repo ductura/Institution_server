@@ -260,7 +260,17 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
   ('the operator''s counts and settings, no person named', $$
     app.institution_exit_sources app.institution_usage app.institution_usage_active app.institution_usage_flows
     app.operator_create_institution app.operator_institution_exit_rows app.operator_institutions app.operator_live_session_counts
-    app.operator_live_sessions app.pilot_metrics assistant.publish_cost_config $$)
+    app.operator_live_sessions app.pilot_metrics assistant.publish_cost_config $$),
+  ('answers one label with the id of its work, only to a teacher of the assignment (anonymous_grading_relation), and that is wider than a
+    teacher of the work: it reads nothing of the work, so whoever calls it asks for the relation to the work after it', $$
+    collaboration.anonymous_work_of_label $$),
+  ('turns the id a route was called with into the id it works on, before the route asks for the relation to that work or student: it
+    answers a stranger with the id they sent or with an id nobody has, and never says whether the work exists', $$
+    collaboration.resolve_work_ref collaboration.resolve_student_ref collaboration.resolve_submission_ref $$),
+  ('turns ids the caller has already read into the ids it may show, and adds no work and no student to them; the labels of an
+    anonymous assignment need the teaching relation to it (anonymous_grading_relation), and without it no row comes back', $$
+    collaboration.anonymous_grading_shown_ids collaboration.anonymous_work_shown_ids collaboration.shown_work_refs
+    collaboration.shown_student_refs collaboration.shown_submission_refs $$)
 ) AS x (reason, names) CROSS JOIN LATERAL regexp_matches(x.names, '([a-z_]+\.[a-z_0-9]+)(?:\*(\d+))?', 'g') e;
 
 SELECT is((SELECT count(*)::int FROM own_fn WHERE name IN ('institution.user_course_work', 'institution.user_group_work', 'institution.work_teachers')),

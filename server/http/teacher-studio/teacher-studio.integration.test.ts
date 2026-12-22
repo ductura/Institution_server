@@ -6,6 +6,7 @@ import { principalScope } from "../../session/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createTeacherStudioRoutesFor } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "E".repeat(43);
@@ -48,7 +49,7 @@ async function fixture(query: Query, actor: object = ACTOR) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createTeacherStudioRoutesFor({ withActor }),
+    routes: createTeacherStudioRoutesFor({ withActor: withRefs(withActor) }),
   });
   const url = `http://127.0.0.1:${running.port}/api/v1/teacher/works/${DOCUMENT}/studio`;
   return { url, operation, identity };

@@ -2,6 +2,7 @@
 // arguments calls, the refusals as outcomes, every row checked. Every value is invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { createAssessmentPublication } from "./assessment.ts";
 
@@ -40,7 +41,7 @@ function fake(answer: unknown[] | Error) {
         return { rows: answer, rowCount: answer.length };
       },
     } as unknown as ActorTransaction)) as WithActor;
-  return { store: createAssessmentPublication(withActor), seen };
+  return { store: createAssessmentPublication(withRefs(withActor)), seen };
 }
 
 describe("publish", () => {

@@ -1,5 +1,6 @@
 import { expect, it, vi } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { createStudioExchange } from "./index.ts";
 
@@ -12,7 +13,7 @@ function fixture(rows: unknown[]) {
     expect(token).toBe("session");
     return work({ query } as ActorTransaction);
   };
-  return { store: createStudioExchange(withActor), query };
+  return { store: createStudioExchange(withRefs(withActor)), query };
 }
 
 it("reads the feed in the actor transaction for just the requested lane", async () => {
@@ -78,8 +79,10 @@ it.each([
   ["ZD422", "invalid"],
   ["XX000", "unavailable"],
 ])("does not pass on database text for %s", async (code, status) => {
-  const store = createStudioExchange(async () => {
-    throw Object.assign(new Error("private"), { code });
-  });
+  const store = createStudioExchange(
+    withRefs(async () => {
+      throw Object.assign(new Error("private"), { code });
+    }),
+  );
   expect(await store.write("session", "work", "portfolio", {})).toEqual({ status });
 });

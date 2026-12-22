@@ -9,6 +9,7 @@
 // answer for every refusal, C-23), ZD409 conflict, ZD422 invalid_input. Anything
 // else is thrown. The answers of the RPCs are JSON; the route checks them
 // against its contract before they leave, so this port only checks their outline.
+// The work is first named by the reference of the request (../work-ref).
 import {
   isSourceProofJpeg,
   isSourceProofText,
@@ -18,6 +19,7 @@ import {
 } from "../source-proofs/index.ts";
 import { isWorkSourceDoi, isWorkSourceIsbn } from "../work-sources/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type Refusal = { readonly status: "unauthorized" | "not_found" };
 export type Outcome<T> = { readonly status: "ok"; readonly value: T } | Refusal;
@@ -124,26 +126,37 @@ const IMAGE_SQL =
   "SELECT image FROM institution.read_source_proof_image($1::uuid, $2::uuid, $3::uuid, $4::uuid)";
 
 export function createTeacherSources(withActor: WithActor) {
-  async function read<T>(
-    token: string,
-    run: (tx: ActorTransaction) => Promise<T>,
-  ): Promise<Outcome<T>> {
+  async function settled<T, R>(
+    refusal: (error: unknown) => R,
+    call: () => Promise<T>,
+  ): Promise<{ readonly status: "ok"; readonly value: T } | R> {
     try {
-      return { status: "ok", value: await withActor(token, run) };
+      return { status: "ok", value: await call() };
     } catch (error) {
-      return readRefusalOf(error);
+      return refusal(error);
     }
   }
-  async function write<T>(
+  const read = <T>(token: string, run: (tx: ActorTransaction) => Promise<T>) =>
+    settled(readRefusalOf, () => withActor(token, run));
+  const write = <T>(token: string, run: (tx: ActorTransaction) => Promise<T>) =>
+    settled(writeRefusalOf, () => withActor(token, run));
+  /** The same two for one work, which the reference of the request names first. */
+  const readWork = <T>(
     token: string,
-    run: (tx: ActorTransaction) => Promise<T>,
-  ): Promise<WriteOutcome<T>> {
-    try {
-      return { status: "ok", value: await withActor(token, run) };
-    } catch (error) {
-      return writeRefusalOf(error);
-    }
-  }
+    documentId: string,
+    run: (tx: ActorTransaction, workId: string) => Promise<T>,
+  ) =>
+    settled(readRefusalOf, () =>
+      withWork(withActor, token, documentId, (tx, { id }) => run(tx, id)),
+    );
+  const writeWork = <T>(
+    token: string,
+    documentId: string,
+    run: (tx: ActorTransaction, workId: string) => Promise<T>,
+  ) =>
+    settled(writeRefusalOf, () =>
+      withWork(withActor, token, documentId, (tx, { id }) => run(tx, id)),
+    );
   /** The work behind a document id for a teacher: another's work the caller reads. */
   async function workOf(
     tx: ActorTransaction,
@@ -162,12 +175,12 @@ export function createTeacherSources(withActor: WithActor) {
   return {
     /** The sources, the proof requests and the mark of a work, for a reader of it. */
     guidance: (token: string, documentId: string) =>
-      read(token, async (tx) =>
+      readWork(token, documentId, async (tx, workId) =>
         jsonOf(
           (
             await tx.query<Record<string, unknown>>(
               "SELECT app.teacher_source_guidance($1::text) AS answer",
-              [documentId],
+              [workId],
             )
           ).rows,
           "answer",
@@ -178,13 +191,13 @@ export function createTeacherSources(withActor: WithActor) {
       const checked = checkedOf(input);
       if (checked === undefined)
         return Promise.resolve<WriteOutcome<never>>({ status: "invalid_input" });
-      return write(token, async (tx) =>
+      return writeWork(token, documentId, async (tx, workId) =>
         jsonOf(
           (
             await tx.query<Record<string, unknown>>(
               "SELECT app.teacher_source_recommend($1::text, $2::jsonb, $3::text, $4::text, $5::text, $6::boolean) AS answer",
               [
-                documentId,
+                workId,
                 checked.record,
                 input.requirement,
                 checked.doi,
@@ -199,12 +212,12 @@ export function createTeacherSources(withActor: WithActor) {
     },
     /** The writer removes a recommended or required source (s2RecDel); false when there was none. */
     unrecommend: (token: string, documentId: string, sourceId: string) =>
-      write(token, async (tx) =>
+      writeWork(token, documentId, async (tx, workId) =>
         flagOf(
           (
             await tx.query<Record<string, unknown>>(
               "SELECT app.teacher_source_unrecommend($1::text, $2::uuid) AS done",
-              [documentId, sourceId],
+              [workId, sourceId],
             )
           ).rows,
           "done",
@@ -217,12 +230,12 @@ export function createTeacherSources(withActor: WithActor) {
       sourceId: string,
       input: ProofRequestInput,
     ) =>
-      write(token, async (tx) =>
+      writeWork(token, documentId, async (tx, workId) =>
         jsonOf(
           (
             await tx.query<Record<string, unknown>>(
               "SELECT app.teacher_proof_request_put($1::text, $2::uuid, $3::text, $4::timestamptz) AS answer",
-              [documentId, sourceId, input.instruction, input.dueAt],
+              [workId, sourceId, input.instruction, input.dueAt],
             )
           ).rows,
           "answer",
@@ -230,12 +243,12 @@ export function createTeacherSources(withActor: WithActor) {
       ),
     /** The writer closes the open request of a source (s2ReqDel); false when there was none. */
     closeProofRequest: (token: string, documentId: string, sourceId: string) =>
-      write(token, async (tx) =>
+      writeWork(token, documentId, async (tx, workId) =>
         flagOf(
           (
             await tx.query<Record<string, unknown>>(
               "SELECT app.teacher_proof_request_close($1::text, $2::uuid) AS done",
-              [documentId, sourceId],
+              [workId, sourceId],
             )
           ).rows,
           "done",
@@ -243,10 +256,10 @@ export function createTeacherSources(withActor: WithActor) {
       ),
     /** The writer marks the literature of the work as reviewed (litSeen). */
     markLiteratureSeen: (token: string, documentId: string) =>
-      write(token, async (tx) => {
+      writeWork(token, documentId, async (tx, workId) => {
         const { rows } = await tx.query<Record<string, unknown>>(
           'SELECT app.teacher_literature_seen_put($1::text) AS "seenAt"',
-          [documentId],
+          [workId],
         );
         const seenAt = rows.length === 1 ? rows[0]?.seenAt : undefined;
         if (typeof seenAt !== "string") throw new Error("unexpected answer of the literature mark");
@@ -254,8 +267,8 @@ export function createTeacherSources(withActor: WithActor) {
       }),
     /** The proofs of one source of a work, for a reader of it. */
     proofs: (token: string, documentId: string, sourceId: string) =>
-      read(token, async (tx) => {
-        const work = await workOf(tx, documentId);
+      readWork(token, documentId, async (tx, workId) => {
+        const work = await workOf(tx, workId);
         const { rows } = await tx.query<ProofRow>(PROOFS_SQL, [
           work.assignmentId,
           sourceId,
@@ -265,8 +278,8 @@ export function createTeacherSources(withActor: WithActor) {
       }),
     /** The JPEG bytes of one proof of a source of a work, for a reader of it. */
     image: (token: string, documentId: string, sourceId: string, proofId: string) =>
-      read(token, async (tx): Promise<ProofImage> => {
-        const work = await workOf(tx, documentId);
+      readWork(token, documentId, async (tx, workId): Promise<ProofImage> => {
+        const work = await workOf(tx, workId);
         const { rows } = await tx.query<{ image: unknown }>(IMAGE_SQL, [
           work.assignmentId,
           sourceId,

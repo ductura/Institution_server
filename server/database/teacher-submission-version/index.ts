@@ -1,7 +1,8 @@
 // SRV-PREDANO-7 (Ductus#2071 c.7667436658): the database port of the course
 // teacher's read of one submitted version of a student's work, the live
 // submission or an earlier round. One withActor transaction over existing RPCs
-// only (no new right):
+// only (no new right). The work is first named by the reference of the request
+// (../work-ref); then:
 //   1. app.teacher_work_get           the caller must be a reader of the work; it
 //                                     names the assignment and the student, and no
 //                                     row is the one not_found of C-23
@@ -21,6 +22,7 @@
 //                                     still a version after the read was one during it.
 // ZD401 is unauthenticated, ZD403 not_found, anything else unavailable.
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type SubmissionVersionOutcome =
   | {
@@ -118,54 +120,59 @@ export function createTeacherSubmissionVersion(withActor: WithActor): TeacherSub
     async get(token, documentId, revision) {
       if (!Number.isSafeInteger(revision) || revision < 1) return NOT_FOUND;
       try {
-        return await withActor(token, async (tx): Promise<SubmissionVersionOutcome> => {
-          const works = (await tx.query<Row>(WORK_SQL, [documentId])).rows;
-          if (works.length === 0) return NOT_FOUND;
-          const work = works[0];
-          if (
-            works.length !== 1 ||
-            typeof work?.assignmentId !== "string" ||
-            !UUID.test(work.assignmentId) ||
-            typeof work.studentId !== "string" ||
-            !UUID.test(work.studentId)
-          ) {
-            return UNAVAILABLE;
-          }
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<SubmissionVersionOutcome> => {
+            const works = (await tx.query<Row>(WORK_SQL, [id])).rows;
+            if (works.length === 0) return NOT_FOUND;
+            const work = works[0];
+            if (
+              works.length !== 1 ||
+              typeof work?.assignmentId !== "string" ||
+              !UUID.test(work.assignmentId) ||
+              typeof work.studentId !== "string" ||
+              !UUID.test(work.studentId)
+            ) {
+              return UNAVAILABLE;
+            }
 
-          const events = eventsOf(
-            (await tx.query<Row>(HISTORY_SQL, [work.assignmentId, work.studentId])).rows,
-          );
-          if (events === null) return UNAVAILABLE;
-          const round = roundOf(events, revision);
-          if (round === null) return NOT_FOUND;
-          if (round > MAX_ROUND) return UNAVAILABLE;
+            const events = eventsOf(
+              (await tx.query<Row>(HISTORY_SQL, [work.assignmentId, work.studentId])).rows,
+            );
+            if (events === null) return UNAVAILABLE;
+            const round = roundOf(events, revision);
+            if (round === null) return NOT_FOUND;
+            if (round > MAX_ROUND) return UNAVAILABLE;
 
-          const live = (await tx.query<Row>(LIVE_SQL, [work.assignmentId, work.studentId])).rows;
-          if (live.length !== 1 || typeof live[0]?.submitted !== "boolean") return UNAVAILABLE;
-          const current = live[0].submitted && live[0].revision === String(revision);
+            const live = (await tx.query<Row>(LIVE_SQL, [work.assignmentId, work.studentId])).rows;
+            if (live.length !== 1 || typeof live[0]?.submitted !== "boolean") return UNAVAILABLE;
+            const current = live[0].submitted && live[0].revision === String(revision);
 
-          const texts = (await tx.query<Row>(TEXT_SQL, [documentId, revision])).rows;
-          if (texts.length !== 1) return UNAVAILABLE;
-          const text = texts[0]!;
-          // One answer for every refusal of the RPC (C-23), as for a reader of the
-          // work who is not a teacher of it by the replay's relation.
-          if (text.outcome === "not_found") return NOT_FOUND;
-          if (
-            text.outcome !== "found" ||
-            text.revision !== String(revision) ||
-            (text.kind !== "submitted" && text.kind !== "saved") ||
-            typeof text.body !== "string" ||
-            text.body === ""
-          ) {
-            return UNAVAILABLE;
-          }
-          const after = eventsOf(
-            (await tx.query<Row>(HISTORY_SQL, [work.assignmentId, work.studentId])).rows,
-          );
-          if (after === null) return UNAVAILABLE;
-          if (roundOf(after, revision) === null) return NOT_FOUND;
-          return { status: "ok", revision, round, current, body: text.body };
-        });
+            const texts = (await tx.query<Row>(TEXT_SQL, [id, revision])).rows;
+            if (texts.length !== 1) return UNAVAILABLE;
+            const text = texts[0]!;
+            // One answer for every refusal of the RPC (C-23), as for a reader of the
+            // work who is not a teacher of it by the replay's relation.
+            if (text.outcome === "not_found") return NOT_FOUND;
+            if (
+              text.outcome !== "found" ||
+              text.revision !== String(revision) ||
+              (text.kind !== "submitted" && text.kind !== "saved") ||
+              typeof text.body !== "string" ||
+              text.body === ""
+            ) {
+              return UNAVAILABLE;
+            }
+            const after = eventsOf(
+              (await tx.query<Row>(HISTORY_SQL, [work.assignmentId, work.studentId])).rows,
+            );
+            if (after === null) return UNAVAILABLE;
+            if (roundOf(after, revision) === null) return NOT_FOUND;
+            return { status: "ok", revision, round, current, body: text.body };
+          },
+        );
       } catch (thrown) {
         const code = codeOf(thrown);
         if (code === "ZD401") return { status: "unauthenticated" };

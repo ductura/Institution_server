@@ -6306,6 +6306,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.teacher_source_guidance(text)'), ('app.teacher_source_recommend(text,jsonb,text,text,text,boolean)'),
   ('app.teacher_source_unrecommend(text,uuid)'), ('app.teacher_submission_history(uuid,uuid)'),
   ('app.teacher_team_member(uuid,uuid,uuid,text)'), ('app.teacher_work_get(text)'),
+  ('app.teacher_work_shown(text)'),
   ('app.team_action(uuid,text,uuid)'), ('app.update_qual_code(uuid,text,text)'),
   ('app.update_questionnaire(uuid,text,jsonb)'), ('app.withdraw_peer_review(uuid,uuid,text)'),
   ('app.withdraw_submission(uuid,text,text)'), ('app.work_document_in_assignment(text,uuid)'),
@@ -6741,6 +6742,16 @@ INSERT INTO rpc_elsewhere VALUES
   -- ANON-OCJENJIVANJE-SRV: every role, relation, state, input and institution cell is in 420-anonymous-grading.sql.
   ('collaboration.anonymous_grading_state(uuid)'), ('collaboration.set_anonymous_grading(uuid,boolean)'),
   ('collaboration.reveal_anonymous_grading(uuid)'), ('collaboration.anonymous_grading_hides(uuid)'),
+  -- ARH-S8c: every role, relation, state and input cell is in 428-anonymous-grading-label.sql.
+  ('collaboration.anonymous_grading_shown_ids(uuid,uuid[])'), ('collaboration.anonymous_grading_student(uuid,uuid)'),
+  -- ARH-S8c: every role, relation, state and input cell is in 431-anonymous-work-label.sql.
+  ('collaboration.anonymous_work_shown_ids(uuid,text[])'), ('collaboration.anonymous_work_of_label(uuid)'),
+  -- ARH-S8c-3b: every role, relation, state and input cell is in 433-work-ref.sql.
+  ('collaboration.resolve_work_ref(text)'), ('collaboration.resolve_student_ref(uuid,uuid)'),
+  ('collaboration.shown_work_refs(text[])'), ('collaboration.shown_student_refs(uuid,uuid[])'),
+  -- ARH-S8c-3c: every cell is in 434-work-refs-hide.sql.
+  ('collaboration.work_refs_hide(uuid)'),
+  ('collaboration.shown_submission_refs(uuid,uuid[])'), ('collaboration.resolve_submission_ref(text,uuid)'),
   -- ARH-S8b: every teacher's relation, a student, another course and no session in 435-work-relation-on-reads.sql.
   ('institution.actor_open_work_keys()'),
   -- NTE-PLO-1-SRV: the teacher, another teacher, another institution, the students, an unconfirmed teacher and no session in 428-teacher-pending-summary.sql.

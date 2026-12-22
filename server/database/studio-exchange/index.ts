@@ -1,4 +1,5 @@
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type ExchangeLane = "audio" | "portfolio" | "private" | "mentors";
 /** One change; only a new entry carries the key of its request. */
@@ -46,11 +47,11 @@ export function createStudioExchange(withActor: WithActor) {
   ): Promise<Result> {
     const { requestKey, ...content } = command ?? {};
     try {
-      return await withActor(token, async (tx): Promise<Result> => {
+      return await withWork(withActor, token, documentId, async (tx, { id }): Promise<Result> => {
         const { rows } = await tx.query<Record<string, unknown>>(
           command ? (requestKey === undefined ? WRITE : WRITE_WITH_KEY) : READ,
           [
-            documentId,
+            id,
             lane,
             ...(command ? [JSON.stringify(content)] : []),
             ...(requestKey === undefined ? [] : [requestKey]),

@@ -42,7 +42,7 @@ import {
   createTeacherImportRoutesFor,
   createIsvuSourceRoutesFor,
   createTeacherReadRoutesFor,
-  createTeacherSubmissionDetailRouteFor,
+  createTeacherSubmissionDetailRoutesFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
   createAppAdminRouteFor,
@@ -178,7 +178,7 @@ import {
   createStudentAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
-  createTeacherPendingSummaryRouteFor,
+  createTeacherPendingSummaryRoutesFor,
   createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentWriteRoutesFor,
@@ -223,10 +223,31 @@ const TEACHER_READ_ROUTES = [
   "teacher.assignment-submissions.post",
 ] as const;
 
+/** ARH-S8c: the same reads with their second versions, in the order of their factory. */
+const TEACHER_READ_FACTORY = [
+  "teacher.courses.get",
+  "teacher.access.get",
+  "teacher.mentorships.get",
+  "teacher.mentorship.get",
+  "teacher.submissions.get",
+  "teacher.submissions-third.get",
+  "teacher.assignment-submissions.post",
+  "teacher.assignment-submissions-second.post",
+] as const;
+
 const TEACHER_ROSTER_ROUTES = [
   "teacher.course-students.get",
   "teacher.assignment-overview.get",
   "teacher.assignment-follow-up.get",
+];
+
+/** The same routes as their factory gives them, with the second versions of ARH-S8c. */
+const TEACHER_ROSTER_FACTORY = [
+  "teacher.course-students.get",
+  "teacher.assignment-overview.get",
+  "teacher.assignment-overview-second.get",
+  "teacher.assignment-follow-up.get",
+  "teacher.assignment-follow-up-second.get",
 ];
 
 export const DAN_803: readonly string[] = [
@@ -469,6 +490,7 @@ const SRV_27 = [
   "teacher.assignment-overview.get",
   "teacher.assignment-follow-up.get",
   "teacher.submission-receipt.get",
+  "teacher.submission-receipt-second.get",
   ...SRV_31,
 ] as const;
 
@@ -718,7 +740,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   {
     // SRV-13: the teacher's courses and access over the main database.
     call: "createTeacherReadRoutesFor(databases.main)",
-    ids: [...TEACHER_READ_ROUTES],
+    ids: [...TEACHER_READ_FACTORY],
     routes: () => createTeacherReadRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -991,13 +1013,14 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     call: "createTeacherRosterRoutesFor(databases.main)",
-    ids: TEACHER_ROSTER_ROUTES,
+    ids: TEACHER_ROSTER_FACTORY,
     routes: () => createTeacherRosterRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
-    call: "createTeacherSubmissionDetailRouteFor(databases.main)",
-    ids: ["teacher.submission-detail.get"],
-    routes: () => [createTeacherSubmissionDetailRouteFor(NO_ACTOR).contract.id],
+    call: "createTeacherSubmissionDetailRoutesFor(databases.main)",
+    ids: ["teacher.submission-detail.get", "teacher.submission-detail-second.get"],
+    routes: () =>
+      createTeacherSubmissionDetailRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // SRV-1108: the deadline extensions of an assignment over the main database.
@@ -1678,6 +1701,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "student.submission.get",
       "student.assignment-requirements.get",
       "teacher.submission-receipt.get",
+      "teacher.submission-receipt-second.get",
       // SRV-NF1-PREDANO: the same states for every own assignment at once.
       "student.assignment-submissions.get",
       "student.submission-confirmation-code.get",
@@ -1767,9 +1791,9 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   },
   {
     // NTE-PLO-1-SRV: what waits for a teacher ("Što danas").
-    call: "createTeacherPendingSummaryRouteFor(databases.main)",
-    ids: ["teacher.pending-summary.get"],
-    routes: () => [createTeacherPendingSummaryRouteFor(NO_ACTOR).contract.id],
+    call: "...createTeacherPendingSummaryRoutesFor(databases.main)",
+    ids: ["teacher.pending-summary.get", "teacher.pending-summary-second.get"],
+    routes: () => createTeacherPendingSummaryRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
     // STU-KALENDAR-VEZA: the student's calendar link and its public feed.
@@ -1921,6 +1945,7 @@ describe("CONTRACT_ONLY", () => {
         "institution.assignment.get",
         ...["student.submission.get", "student.assignment-requirements.get"],
         "teacher.submission-receipt.get",
+        "teacher.submission-receipt-second.get",
         "student.notice.get",
         "student.submission-notes.get",
         "student.submission-notes.post",
@@ -2003,7 +2028,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.course-groups.get",
       "institution.course-groups.post",
       "institution.course-group-teachers.post",
-      ...TEACHER_READ_ROUTES,
+      ...TEACHER_READ_FACTORY,
       "course.aggregate.get",
       "institution.faculty-rules.get",
       "institution.faculty-rules.post",
@@ -2089,8 +2114,9 @@ describe("routes the entry point mounts itself", () => {
       "ops.certificates.get",
       "institution.retention.get",
       "work.access.get",
-      ...TEACHER_ROSTER_ROUTES,
+      ...TEACHER_ROSTER_FACTORY,
       "teacher.submission-detail.get",
+      "teacher.submission-detail-second.get",
       "teacher.deadline-extensions.get",
       "teacher.deadline-extension.post",
       "teacher.late-exceptions.get",
@@ -2350,6 +2376,7 @@ describe("routes the entry point mounts itself", () => {
       "student.submission.get",
       "student.assignment-requirements.get",
       "teacher.submission-receipt.get",
+      "teacher.submission-receipt-second.get",
       "student.assignment-submissions.get",
       "student.submission-confirmation-code.get",
       "teacher.submission-confirmation-code.get",
@@ -2374,6 +2401,7 @@ describe("routes the entry point mounts itself", () => {
       "profile.upcoming-deadlines.get",
       "teacher.deadline-calendar.get",
       "teacher.pending-summary.get",
+      "teacher.pending-summary-second.get",
       "student.calendar-feed.get",
       "student.calendar-feed.post",
       "student.calendar-feed.delete",
@@ -2393,7 +2421,7 @@ describe("routes the entry point mounts itself", () => {
     expect(CONTRACT_ONLY).not.toContain("support.problem-report.post");
     expect(mounted()).toContain("downloads.manifest.get");
     expect(CONTRACT_ONLY).not.toContain("downloads.manifest.get");
-    for (const id of [...INSTITUTION_COURSE_ROUTES, ...TEACHER_READ_ROUTES]) {
+    for (const id of [...INSTITUTION_COURSE_ROUTES, ...TEACHER_READ_FACTORY]) {
       expect(mounted()).toContain(id);
       expect(CONTRACT_ONLY).not.toContain(id);
     }

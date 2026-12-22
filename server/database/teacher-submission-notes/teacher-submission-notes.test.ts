@@ -2,9 +2,13 @@ import { expect, it } from "vitest";
 
 import type { WithActor } from "../index.ts";
 import { createTeacherSubmissionNotesReader } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const ASSIGNMENT = "00000000-0000-4000-8000-0000000000a1";
 const STUDENT = "00000000-0000-4000-8000-0000000000b1";
+/** The label the student goes by while its assignment hides them. */
+const LABEL = "9b2f0c1d-7e6a-4c3b-8d5e-1f2a3b4c5d6e";
+const LABELS = { [LABEL]: STUDENT };
 const NOTE = "00000000-0000-4000-8000-0000000000c1";
 
 const TEACHER = "00000000-0000-4000-8000-0000000000d1";
@@ -22,7 +26,7 @@ function setup(rows: object[] | Error, actor: string | null = TEACHER) {
         return { rows: rows as Row[], rowCount: rows.length };
       },
     });
-  return { read: createTeacherSubmissionNotesReader(withActor), calls };
+  return { read: createTeacherSubmissionNotesReader(withRefs(withActor, LABELS)), calls };
 }
 
 const coded = (code: string) => Object.assign(new Error("refused"), { code });
@@ -35,6 +39,12 @@ it("returns the notes with ISO instants, naming the student in the call", async 
     status: "ok",
     body: { notes: [{ id: NOTE, text: "Izmišljena napomena.", createdAt: at.toISOString() }] },
   });
+  expect(calls).toEqual([[ASSIGNMENT, STUDENT]]);
+});
+
+it("reads the notes of the student the label names", async () => {
+  const { read, calls } = setup([]);
+  expect(await read("session", ASSIGNMENT, LABEL)).toEqual({ status: "ok", body: { notes: [] } });
   expect(calls).toEqual([[ASSIGNMENT, STUDENT]]);
 });
 

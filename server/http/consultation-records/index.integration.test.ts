@@ -7,6 +7,7 @@ import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createConsultationRecordRoutesFor } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const TOKEN = "V".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
@@ -44,7 +45,7 @@ async function serve(answer: object[] | Error, confirmations: object[] = []) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createConsultationRecordRoutesFor({ withActor }),
+    routes: createConsultationRecordRoutesFor({ withActor: withRefs(withActor) }),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1/works`;
   return { base, statements };

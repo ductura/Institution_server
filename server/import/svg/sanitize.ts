@@ -85,6 +85,8 @@ const ELEMENTS = new Set([
 ]);
 /** Elements whose text is drawn or read; text elsewhere is only layout space. */
 const TEXT_ELEMENTS = new Set(["text", "tspan", "textPath", "title", "desc"]);
+/** What the author wrote about the picture, never drawn. */
+const DESCRIPTIONS = new Set(["title", "desc"]);
 /** A link is dropped, its drawing kept. */
 const UNWRAPPED = new Set(["a"]);
 /** Elements that may point to another element of the same file. */
@@ -394,9 +396,13 @@ function dimensionsOf(root: Out): [number, number] | null {
 /**
  * The sanitized SVG, or undefined when the bytes are not one whole SVG document
  * within the limits (not strict UTF-8, malformed, a DOCTYPE with a subset, a root
- * that is not svg, too large or too many elements).
+ * that is not svg, too large or too many elements). With `descriptions: false` the title and desc
+ * elements, which are never drawn, are left out too.
  */
-export function sanitizeSvg(input: Uint8Array): SvgSanitized | undefined {
+export function sanitizeSvg(
+  input: Uint8Array,
+  { descriptions = true }: { readonly descriptions?: boolean } = {},
+): SvgSanitized | undefined {
   if (input.length === 0 || input.length > SVG_MAX_BYTES) return undefined;
   let text = decodeStrictUtf8(input);
   if (text === null) return undefined;
@@ -464,7 +470,11 @@ export function sanitizeSvg(input: Uint8Array): SvgSanitized | undefined {
         walk(child, into, inText);
         continue;
       }
-      if (child.ns !== SVG_NS || !ELEMENTS.has(child.local)) {
+      if (
+        child.ns !== SVG_NS ||
+        !ELEMENTS.has(child.local) ||
+        (!descriptions && DESCRIPTIONS.has(child.local))
+      ) {
         removedParts += 1;
         continue;
       }

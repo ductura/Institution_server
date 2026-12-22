@@ -1,4 +1,5 @@
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 // ARH-E5: the one reader of which citation style holds; the database resolves
 // it: the style of the assignment's template, then citation.style of the
@@ -47,13 +48,9 @@ export type CitationStyleOutcome =
   | { readonly status: "unauthenticated" }
   | { readonly status: "not_found" };
 
-async function outcomeOf(
-  withActor: WithActor,
-  token: string,
-  read: (tx: ActorTransaction) => Promise<string | null>,
-): Promise<CitationStyleOutcome> {
+async function outcomeOf(read: () => Promise<string | null>): Promise<CitationStyleOutcome> {
   try {
-    const citationStyle = await withActor(token, read);
+    const citationStyle = await read();
     return citationStyle === null ? { status: "not_found" } : { status: "ok", citationStyle };
   } catch (thrown) {
     const code = thrown instanceof Error && "code" in thrown ? thrown.code : undefined;
@@ -69,7 +66,7 @@ export function readAssignmentCitationStyle(
   token: string,
   assignmentId: string,
 ): Promise<CitationStyleOutcome> {
-  return outcomeOf(withActor, token, (tx) => readMine(tx, MINE, assignmentId));
+  return outcomeOf(() => withActor(token, (tx) => readMine(tx, MINE, assignmentId)));
 }
 
 /** readMySubmittedCitationStyle in its own transaction, with the same outcomes. */
@@ -78,7 +75,7 @@ export function readAssignmentSubmittedCitationStyle(
   token: string,
   assignmentId: string,
 ): Promise<CitationStyleOutcome> {
-  return outcomeOf(withActor, token, (tx) => readMySubmittedCitationStyle(tx, assignmentId));
+  return outcomeOf(() => withActor(token, (tx) => readMySubmittedCitationStyle(tx, assignmentId)));
 }
 
 /**
@@ -90,7 +87,9 @@ export function readWorkCitationStyle(
   token: string,
   documentId: string,
 ): Promise<CitationStyleOutcome> {
-  return outcomeOf(withActor, token, (tx) => readOfWork(tx, OF_WORK, documentId));
+  return outcomeOf(() =>
+    withWork(withActor, token, documentId, (tx, { id }) => readOfWork(tx, OF_WORK, id)),
+  );
 }
 
 /** readWorkCitationStyle with the style of the work, frozen by a live submission. */
@@ -99,5 +98,7 @@ export function readWorkSubmittedCitationStyle(
   token: string,
   documentId: string,
 ): Promise<CitationStyleOutcome> {
-  return outcomeOf(withActor, token, (tx) => readOfWork(tx, OF_WORK_SUBMITTED, documentId));
+  return outcomeOf(() =>
+    withWork(withActor, token, documentId, (tx, { id }) => readOfWork(tx, OF_WORK_SUBMITTED, id)),
+  );
 }

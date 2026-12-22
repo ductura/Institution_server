@@ -8,6 +8,7 @@
 // not_found (C-23); ZD401 is unauthenticated, ZD422 invalid, ZD409 conflict,
 // anything else unavailable; a row of an unexpected shape is unavailable too.
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 type Failure = {
   readonly status: "unauthenticated" | "not_found" | "invalid" | "conflict" | "unavailable";
@@ -195,10 +196,15 @@ export function createReportExclusions(withActor: WithActor): ReportExclusions {
   return {
     async list(token, documentId) {
       try {
-        return await withActor(token, async (tx): Promise<ReportExclusionListOutcome> => ({
-          status: "ok",
-          exclusions: await readAll(tx, documentId),
-        }));
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<ReportExclusionListOutcome> => ({
+            status: "ok",
+            exclusions: await readAll(tx, id),
+          }),
+        );
       } catch (thrown) {
         return failureOf(thrown);
       }
@@ -208,44 +214,54 @@ export function createReportExclusions(withActor: WithActor): ReportExclusions {
       const segment = target.kind === "origin_segment" ? target : null;
       const match = target.kind === "assistant_match" ? target : null;
       try {
-        return await withActor(token, async (tx): Promise<ReportExclusionWriteOutcome> => {
-          const rows = (
-            await tx.query<Record<string, unknown>>(
-              'SELECT app.exclude_from_report($1, $2, $3::bigint, $4, $5::integer, $6::integer, $7, $8::uuid, $9, $10) AS "id"',
-              [
-                documentId,
-                target.kind,
-                segment === null ? null : String(segment.revision),
-                segment?.blockId ?? null,
-                segment?.start ?? null,
-                segment?.end ?? null,
-                match?.segmentRef ?? null,
-                match?.messageId ?? null,
-                input.reason,
-                input.text,
-              ],
-            )
-          ).rows;
-          if (rows.length !== 1) throw new Malformed();
-          return { status: "ok", exclusion: await readOne(tx, documentId, uuid(rows[0]!.id)) };
-        });
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<ReportExclusionWriteOutcome> => {
+            const rows = (
+              await tx.query<Record<string, unknown>>(
+                'SELECT app.exclude_from_report($1, $2, $3::bigint, $4, $5::integer, $6::integer, $7, $8::uuid, $9, $10) AS "id"',
+                [
+                  id,
+                  target.kind,
+                  segment === null ? null : String(segment.revision),
+                  segment?.blockId ?? null,
+                  segment?.start ?? null,
+                  segment?.end ?? null,
+                  match?.segmentRef ?? null,
+                  match?.messageId ?? null,
+                  input.reason,
+                  input.text,
+                ],
+              )
+            ).rows;
+            if (rows.length !== 1) throw new Malformed();
+            return { status: "ok", exclusion: await readOne(tx, id, uuid(rows[0]!.id)) };
+          },
+        );
       } catch (thrown) {
         return failureOf(thrown);
       }
     },
     async restore(token, documentId, exclusionId, reason) {
       try {
-        return await withActor(token, async (tx): Promise<ReportExclusionWriteOutcome> => {
-          const rows = (
-            await tx.query<Record<string, unknown>>(
-              'SELECT app.restore_to_report($1, $2::uuid, $3) AS "restoredAt"',
-              [documentId, exclusionId, reason],
-            )
-          ).rows;
-          if (rows.length !== 1) throw new Malformed();
-          instant(rows[0]!.restoredAt);
-          return { status: "ok", exclusion: await readOne(tx, documentId, exclusionId) };
-        });
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<ReportExclusionWriteOutcome> => {
+            const rows = (
+              await tx.query<Record<string, unknown>>(
+                'SELECT app.restore_to_report($1, $2::uuid, $3) AS "restoredAt"',
+                [id, exclusionId, reason],
+              )
+            ).rows;
+            if (rows.length !== 1) throw new Malformed();
+            instant(rows[0]!.restoredAt);
+            return { status: "ok", exclusion: await readOne(tx, id, exclusionId) };
+          },
+        );
       } catch (thrown) {
         return failureOf(thrown);
       }

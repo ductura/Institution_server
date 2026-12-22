@@ -272,6 +272,8 @@ const DATABASE_NAMES = [
   "reader_family_name",
   // Result column of institution.enroll_with_code (institution-enrollment.ts, DAN-853-1b).
   "enrolled_course_id",
+  // Result column of the work references (work-ref, ARH-S8c-3b) and its tests.
+  "shown_id",
   // Result columns of the work opener (open-work.ts, DAN-811) and its tests.
   "current_revision",
   "document_hash",
@@ -302,6 +304,7 @@ const DATABASE_NAMES = [
   "assignment_id",
   "mentorship_id",
   "requested_minute",
+  "submission_id",
   // Result column of the live view publish (live-state.ts) and its tests.
   "write_token",
   // Result columns of the notice acknowledgment port and its tests.

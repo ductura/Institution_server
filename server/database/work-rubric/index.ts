@@ -7,7 +7,9 @@
 // invalid, ZD409 conflict (the live submission is not the one the teacher was shown, ARH-C1),
 // anything else unavailable. A row of an unexpected shape is unavailable too. Nothing
 // here reads or writes the work, and no number is computed from a level.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { resolveSubmissionRef, withWork } from "../work-ref/index.ts";
 
 export {
   createWorkRubricAid,
@@ -134,10 +136,11 @@ function toRow(row: Record<string, unknown>): Row {
 export function createWorkRubric(withActor: WithActor): WorkRubricStore {
   async function run<T>(
     token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
   ): Promise<T | WorkRubricRefusal> {
     try {
-      return await withActor(token, fn);
+      return await withWork(withActor, token, documentId, (tx, { id }) => fn(tx, id));
     } catch (thrown) {
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
@@ -147,8 +150,8 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
 
   return {
     list: (token, documentId) =>
-      run(token, async (tx) => {
-        const rows = (await rowsOf(tx, SQL.list, [documentId])).map(toRow);
+      run(token, documentId, async (tx, workId) => {
+        const rows = (await rowsOf(tx, SQL.list, [workId])).map(toRow);
         const first = rows[0];
         if (first === undefined) throw new Malformed();
         if (rows.some((row) => row.version !== first.version)) throw new Malformed();
@@ -161,18 +164,18 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
         };
       }),
     save: (token, documentId, criterionId, level, note, expectedSubmissionId, requestKey) =>
-      run(token, async (tx) => {
+      run(token, documentId, async (tx, workId) => {
         // The level before this save, for the action record: a first level is a grade given,
         // a later change or removal a grade changed (http/work-rubric).
-        await tx.query(SQL.lock, [documentId, criterionId]);
-        const before = (await rowsOf(tx, SQL.previous, [documentId, criterionId])).map(toRow);
+        await tx.query(SQL.lock, [workId, criterionId]);
+        const before = (await rowsOf(tx, SQL.previous, [workId, criterionId])).map(toRow);
         if (before.length > 1) throw new Malformed();
         const previousLevel = before[0]?.mark.level ?? null;
         if (requestKey !== undefined) {
           const kept = await rowsOf(tx, SQL.saveWithKey, [
-            documentId,
+            workId,
             requestKey,
-            expectedSubmissionId ?? null,
+            await resolveSubmissionRef(tx, workId, expectedSubmissionId ?? null),
             criterionId,
             level,
             note,
@@ -189,7 +192,7 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
           }
           // A repeat answers with the mark stored now: another key may have changed it since.
           // The save has waited for the locks, so this statement sees the last committed one.
-          const stored = (await rowsOf(tx, SQL.previous, [documentId, criterionId])).map(toRow);
+          const stored = (await rowsOf(tx, SQL.previous, [workId, criterionId])).map(toRow);
           // The criterion has left the rubric since: the same answer as a new save of it gives.
           if (stored.length === 0) return { status: "not_found" as const };
           if (stored.length !== 1) throw new Malformed();
@@ -199,10 +202,10 @@ export function createWorkRubric(withActor: WithActor): WorkRubricStore {
         }
         const rows =
           expectedSubmissionId === undefined
-            ? await rowsOf(tx, SQL.save, [documentId, criterionId, level, note])
+            ? await rowsOf(tx, SQL.save, [workId, criterionId, level, note])
             : await rowsOf(tx, SQL.saveForSubmission, [
-                documentId,
-                expectedSubmissionId,
+                workId,
+                await resolveSubmissionRef(tx, workId, expectedSubmissionId),
                 criterionId,
                 level,
                 note,

@@ -11,6 +11,7 @@
 // every refusal, C-23: another's work and a work that does not exist alike),
 // ZD422 invalid_input. Anything else is thrown.
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export const EVENT_DISPUTE_KINDS = ["amendment", "dispute"] as const;
 export type EventDisputeKind = (typeof EVENT_DISPUTE_KINDS)[number];
@@ -155,10 +156,15 @@ export function createEventDisputes(withActor: WithActor) {
     /** The records of a work for its owner or a reader of it, oldest first. */
     async listForWork(token: string, documentId: string): Promise<EventDisputeList> {
       try {
-        return await withActor(token, async (tx): Promise<EventDisputeList> => {
-          const { rows } = await tx.query<Row>(LIST_WORK_SQL, [documentId]);
-          return { status: "read", records: rows.map(recordOf) };
-        });
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<EventDisputeList> => {
+            const { rows } = await tx.query<Row>(LIST_WORK_SQL, [id]);
+            return { status: "read", records: rows.map(recordOf) };
+          },
+        );
       } catch (error) {
         const refusal = refusalOf(codeOf(error));
         if (refusal !== undefined) return refusal;

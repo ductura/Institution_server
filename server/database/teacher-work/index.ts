@@ -1,11 +1,12 @@
 // SRV-2003 (Ductus#2052): the database port of the teacher's read of one work
-// by its document id (20261212100000, app.teacher_work_get). One withActor
-// transaction over one RPC, which decides whether the caller may read the work:
+// by the id the caller gave (app.teacher_work_shown, 20261227440000). One transaction:
+// withWork finds the work the id stands for, then one RPC decides whether the caller may read the work:
 // a work it does not name (not yours, not there, no relation) gives no row and
 // the answer is one not_found (C-23). ZD401 is unauthenticated, anything else
 // unavailable. A row of an unexpected shape is unavailable too. Nothing here
 // reads the text of the work or writes anything.
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export const TEACHER_WORK_STATES = ["predano", "nije_predano", "nakon_roka", "ceka"] as const;
 export type TeacherWorkState = (typeof TEACHER_WORK_STATES)[number];
@@ -29,22 +30,16 @@ export type TeacherWork = {
   get(token: string, documentId: string): Promise<TeacherWorkOutcome>;
 };
 
-// ANON-OCJENJIVANJE-SRV: while the work's assignment is graded anonymously
-// (collaboration.anonymous_grading_hides, 20261226150000) the names are null, as for an
-// account without a name pair, so studentName is null in the header of the work the teacher
-// opens. Only the assistant's masking of personal names keeps them (anonymousGrading
-// "keep"): it needs the name to hide it from the provider and never shows it.
-const COLUMNS = (given: string, family: string) =>
-  "SELECT w.document_id, w.student_id::text AS student_id, " +
-  `${given} AS given_name, ${family} AS family_name, ` +
+// ANON-OCJENJIVANJE-SRV: app.teacher_work_shown answers with no name, and with the ids the
+// caller may be told, while the work's assignment hides its students. Only the assistant's
+// masking of personal names reads app.teacher_work_get (anonymousGrading "keep"): it needs
+// the name to hide it from the provider and never shows it.
+const readFrom = (source: "app.teacher_work_shown" | "app.teacher_work_get") =>
+  "SELECT w.document_id, w.student_id::text AS student_id, w.given_name, w.family_name, " +
   "w.assignment_id::text AS assignment_id, w.state, w.prev_document_id, w.next_document_id " +
-  "FROM app.teacher_work_get($1) w";
-const HIDES = "collaboration.anonymous_grading_hides(w.assignment_id)";
-const SQL_HIDE = COLUMNS(
-  `CASE WHEN ${HIDES} THEN NULL ELSE w.given_name END`,
-  `CASE WHEN ${HIDES} THEN NULL ELSE w.family_name END`,
-);
-const SQL_KEEP = COLUMNS("w.given_name", "w.family_name");
+  `FROM ${source}($1) w`;
+const SQL_HIDE = readFrom("app.teacher_work_shown");
+const SQL_KEEP = readFrom("app.teacher_work_get");
 
 export type TeacherWorkOptions = {
   /** "hide" (default): no name while graded anonymously; "keep": the name always. */
@@ -105,20 +100,25 @@ export function createTeacherWork(
   withActor: WithActor,
   options: TeacherWorkOptions = {},
 ): TeacherWork {
-  const sql = options.anonymousGrading === "keep" ? SQL_KEEP : SQL_HIDE;
+  const keep = options.anonymousGrading === "keep";
   return {
     async get(token, documentId) {
       try {
-        return await withActor(token, async (tx): Promise<TeacherWorkOutcome> => {
-          const rows = (await tx.query<Record<string, unknown>>(sql, [documentId])).rows;
-          if (rows.length === 0) return { status: "not_found" };
-          if (rows.length !== 1) throw new Malformed();
-          const work = toWork(rows[0]!);
-          if (work.documentId !== documentId) throw new Malformed();
-          return { status: "ok", work };
-        });
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id, shownId }): Promise<TeacherWorkOutcome> => {
+            const sql = keep ? SQL_KEEP : SQL_HIDE;
+            const rows = (await tx.query<Record<string, unknown>>(sql, [id])).rows;
+            if (rows.length === 0) return { status: "not_found" };
+            if (rows.length !== 1) throw new Malformed();
+            const work = toWork(rows[0]!);
+            if (work.documentId !== (keep ? id : shownId)) throw new Malformed();
+            return { status: "ok", work };
+          },
+        );
       } catch (thrown) {
-        if (thrown instanceof Malformed) return { status: "unavailable" };
         return codeOf(thrown) === "ZD401"
           ? { status: "unauthenticated" }
           : { status: "unavailable" };

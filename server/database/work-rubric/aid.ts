@@ -8,8 +8,10 @@
 // than the shown one, ARH-C1), ZD422 invalid, anything else unavailable. A row of an unexpected
 // shape is unavailable too. Nothing here reads or writes the work, and no number is computed from
 // an aid.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { holdShownSubmission } from "../shown-submission/index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type WorkRubricAidExample = {
   readonly kind: "good" | "problem";
@@ -114,10 +116,11 @@ function toRow(row: Record<string, unknown>): Row {
 export function createWorkRubricAid(withActor: WithActor): WorkRubricAidStore {
   async function run<T>(
     token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
   ): Promise<T | WorkRubricAidRefusal> {
     try {
-      return await withActor(token, fn);
+      return await withWork(withActor, token, documentId, (tx, { id }) => fn(tx, id));
     } catch (thrown) {
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
@@ -127,8 +130,8 @@ export function createWorkRubricAid(withActor: WithActor): WorkRubricAidStore {
 
   return {
     list: (token, documentId) =>
-      run(token, async (tx) => {
-        const rows = (await rowsOf(tx, SQL.list, [documentId])).map(toRow);
+      run(token, documentId, async (tx, workId) => {
+        const rows = (await rowsOf(tx, SQL.list, [workId])).map(toRow);
         const first = rows[0];
         if (first === undefined) throw new Malformed();
         if (rows.some((row) => row.version !== first.version)) throw new Malformed();
@@ -141,10 +144,10 @@ export function createWorkRubricAid(withActor: WithActor): WorkRubricAidStore {
         };
       }),
     save: (token, documentId, criterionId, change, expectedSubmissionId) =>
-      run(token, async (tx) => {
-        await holdShownSubmission(tx, documentId, expectedSubmissionId);
+      run(token, documentId, async (tx, workId) => {
+        await holdShownSubmission(tx, workId, expectedSubmissionId);
         const rows = await rowsOf(tx, SQL.save, [
-          documentId,
+          workId,
           criterionId,
           change.kind,
           JSON.stringify(change.list),

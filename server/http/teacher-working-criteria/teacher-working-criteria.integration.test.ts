@@ -11,6 +11,7 @@ import {
 } from "../index.ts";
 
 import { createTeacherWorkingCriteriaRoutesFor } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "E".repeat(43);
@@ -45,7 +46,10 @@ async function fixture(query: Query) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createTeacherWorkingCriteriaRoutesFor({ withActor }, recordTeaching),
+    routes: createTeacherWorkingCriteriaRoutesFor(
+      { withActor: withRefs(withActor) },
+      recordTeaching,
+    ),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1/teacher/works/${DOCUMENT}/working-criteria`;
   return { list: base, one: (id: string) => `${base}/${id}`, spy, recordTeaching };

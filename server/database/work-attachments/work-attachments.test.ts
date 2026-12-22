@@ -228,14 +228,28 @@ describe("list", () => {
 describe("read", () => {
   const RECORD_ROW = { ...ROW, assignmentId: ASSIGNMENT, studentId: STUDENT };
 
-  it("reads one attachment with the work it belongs to", async () => {
-    const { port, seen } = fake([RECORD_ROW]);
-    expect(await port.read(TOKEN, ATTACHMENT)).toEqual({
-      status: "read",
-      attachment: { ...ATTACHMENT_OUT, assignmentId: ASSIGNMENT, studentId: STUDENT },
-    });
-    expect(seen[0]?.sql).toContain("institution.read_work_attachment(");
-    expect(seen[0]?.values).toEqual([ATTACHMENT]);
+  it.each([true, false])(
+    "reads one attachment with its work (names withheld: %s)",
+    async (withheld) => {
+      const { port, seen } = fake([RECORD_ROW], [{ withheld }]);
+      expect(await port.read(TOKEN, ATTACHMENT)).toEqual({
+        status: "read",
+        attachment: {
+          ...ATTACHMENT_OUT,
+          assignmentId: ASSIGNMENT,
+          studentId: STUDENT,
+          namesWithheld: withheld,
+        },
+      });
+      expect(seen[0]?.sql).toContain("institution.read_work_attachment(");
+      expect(seen[0]?.values).toEqual([ATTACHMENT]);
+      expect(seen[1]?.sql).toContain("collaboration.work_refs_hide(");
+      expect(seen[1]?.values).toEqual([ASSIGNMENT]);
+    },
+  );
+
+  it("throws when it cannot tell whether the names are withheld", async () => {
+    await expect(fake([RECORD_ROW], []).port.read(TOKEN, ATTACHMENT)).rejects.toThrow();
   });
 
   it("answers not_found for a malformed id and for a refusal", async () => {

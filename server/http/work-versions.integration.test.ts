@@ -7,6 +7,7 @@ import type { WithActor } from "../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "./index.ts";
 import { createWorkVersionsRoute } from "./work-versions.ts";
 import { createWorkVersionsReader } from "../database/index.ts";
+import { withRefs } from "../../test-support/work-ref/index.ts";
 
 const TOKEN = "V".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
@@ -38,7 +39,7 @@ async function serve(answer: object[] | Error) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: [createWorkVersionsRoute(createWorkVersionsReader(withActor))],
+    routes: [createWorkVersionsRoute(createWorkVersionsReader(withRefs(withActor)))],
   });
   const url = (path = DOCUMENT, search = "") =>
     `http://127.0.0.1:${running!.port}/api/v1/works/${path}/versions${search}`;

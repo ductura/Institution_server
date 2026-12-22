@@ -158,6 +158,8 @@ function serialStore(inner: InstitutionEvidencePayloadReader): InstitutionEviden
 const sourceOf = (hashes: string[]): ReplaySource => ({
   readSource: async () => ({
     status: "found",
+    documentId: DOCUMENT,
+    withheld: false,
     institutionId: INSTITUTION,
     evidencePackageId: PACKAGE,
     head: { segmentHash: hashes.at(-1) as string, segmentCount: hashes.length },

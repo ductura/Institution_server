@@ -17,7 +17,7 @@ import { liveSessionTokenFromCookie } from "../../session/index.ts";
 import { reportServerError, requestIdOf, sendJson, sendProblem, type Route } from "../index.ts";
 
 // GET /api/v1/teacher/works/{documentId} (SRV-2003): the teacher's read of one
-// work by its document id. The session decides who asks; app.teacher_work_get
+// work by its document id. The session decides who asks; app.teacher_work_shown
 // decides whether the caller may read the work. Another teacher's, the
 // student's own, an unknown work and a malformed id all read the same 404.
 const GET = ROUTES.find((route) => route.id === "teacher.work.get")!;

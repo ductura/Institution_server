@@ -6,7 +6,9 @@
 // unauthenticated, ZD403 not_found (one answer for "not yours", "not there" and
 // "no relation", C-23), ZD422 invalid, anything else unavailable. A row of an
 // unexpected shape is unavailable too. Nothing here reads or writes the work.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 /** One chapter marked as read: a node of the document, lowercase, and when. */
 export type ReadChapter = { readonly nodeId: string; readonly readAt: string };
@@ -78,10 +80,11 @@ function chaptersOf(rows: readonly Record<string, unknown>[]): readonly ReadChap
 export function createTeacherReadingProgress(withActor: WithActor): TeacherReadingProgress {
   async function run<T>(
     token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
   ): Promise<T | ReadingProgressRefusal> {
     try {
-      return await withActor(token, fn);
+      return await withWork(withActor, token, documentId, (tx, { id }) => fn(tx, id));
     } catch (thrown) {
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
@@ -91,13 +94,13 @@ export function createTeacherReadingProgress(withActor: WithActor): TeacherReadi
 
   return {
     list: (token, documentId) =>
-      run(token, async (tx) => ({
+      run(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
-        chapters: chaptersOf(await rowsOf(tx, SQL.list, [documentId])),
+        chapters: chaptersOf(await rowsOf(tx, SQL.list, [workId])),
       })),
     save: (token, documentId, nodeIds) =>
-      run(token, async (tx) => {
-        const chapters = chaptersOf(await rowsOf(tx, SQL.save, [documentId, [...nodeIds]]));
+      run(token, documentId, async (tx, workId) => {
+        const chapters = chaptersOf(await rowsOf(tx, SQL.save, [workId, [...nodeIds]]));
         // What is kept is exactly what was sent.
         const sent = new Set(nodeIds);
         if (chapters.length !== sent.size || chapters.some(({ nodeId }) => !sent.has(nodeId))) {

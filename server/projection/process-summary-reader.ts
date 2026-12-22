@@ -104,12 +104,14 @@ export async function readProcessSummary(
       thresholds: deps.thresholds,
     });
     if (!result.ok) return unavailable(result.reason);
-    // The verified segments must be of the document asked for: a source
-    // that bound another document's package cannot pass (review #450, MANJE 1).
+    // The verified segments must be of the document the source found: one that
+    // bound another document's package cannot pass (review #450, MANJE 1). The
+    // request may hold a label, so the real id comes from the source (ARH-S8c-3e).
     const decoder = new TextDecoder();
     for (const payload of payloads) {
       if (
-        (JSON.parse(decoder.decode(payload)) as { documentId?: unknown }).documentId !== documentId
+        (JSON.parse(decoder.decode(payload)) as { documentId?: unknown }).documentId !==
+        source.documentId
       ) {
         return unavailable("document_mismatch");
       }

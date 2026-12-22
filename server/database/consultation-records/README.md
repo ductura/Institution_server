@@ -2,6 +2,8 @@
 
 Port zajedničkog zapisa konzultacije o jednom radu i njegovih dopuna (SRV-1105, Ductus#2051; N-12, D-47, PO-22).
 
+Rad se u istoj transakciji nalazi po oznaci iz zahtjeva (`withWork`, [work-ref](../work-ref/README.md)); dok su imena skrivena, stvarni id daje isti odgovor kao nepoznat.
+
 ## Što radi
 
 `createConsultationRecords(withActor)` daje `list`, `create` i `addAddition`, svaki u jednoj transakciji nad funkcijom `collaboration.list_consultation_records`, `create_consultation_record_v2` (od F4 vala 2 #2 s vremenom održavanja `held_at`, cijela minuta; stara funkcija ostaje) ili `add_consultation_addition`:

@@ -7,8 +7,10 @@
 // answer for "not yours", "not there" and "no relation", C-23), ZD409 conflict,
 // ZD422 invalid, anything else unavailable. A row of an unexpected shape is
 // unavailable too. No grade is read or written here.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { holdShownSubmission } from "../shown-submission/index.ts";
+import { resolveSubmissionRef, withWork } from "../work-ref/index.ts";
 
 export type WorkConclusionDraft = { readonly text: string; readonly updatedAt: string };
 export type WorkConclusionPublished = { readonly text: string; readonly publishedAt: string };
@@ -220,42 +222,45 @@ function stateOf(rows: readonly Record<string, unknown>[]): TeacherWorkConclusio
 export function createWorkConclusions(withActor: WithActor): WorkConclusions {
   async function run<T>(
     token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
   ): Promise<T | WorkConclusionRefusal> {
     try {
-      return await withActor(token, fn);
+      return await withWork(withActor, token, documentId, (tx, { id }) => fn(tx, id));
     } catch (thrown) {
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
   }
   const rowsOf = async (tx: ActorTransaction, sql: string, params: unknown[]) =>
     (await tx.query<Record<string, unknown>>(sql, params)).rows;
-  const view = (sql: string, params: unknown[]) => async (tx: ActorTransaction) => ({
-    status: "ok" as const,
-    view: viewOf(await rowsOf(tx, sql, params)),
-  });
+  const view =
+    (sql: string, params: unknown[]) => async (tx: ActorTransaction, workId: string) => ({
+      status: "ok" as const,
+      view: viewOf(await rowsOf(tx, sql, [workId, ...params])),
+    });
 
-  const state = (sql: string, params: unknown[]) => async (tx: ActorTransaction) => ({
-    status: "ok" as const,
-    state: stateOf(await rowsOf(tx, sql, params)),
-  });
+  const state =
+    (sql: string, params: unknown[]) => async (tx: ActorTransaction, workId: string) => ({
+      status: "ok" as const,
+      state: stateOf(await rowsOf(tx, sql, [workId, ...params])),
+    });
 
   return {
-    stateForTeacher: (token, documentId) => run(token, state(SQL.stateForTeacher, [documentId])),
+    stateForTeacher: (token, documentId) => run(token, documentId, state(SQL.stateForTeacher, [])),
     saveDraftAt: (token, documentId, text, rev, expectedSubmissionId) =>
-      run(token, async (tx) => {
-        await holdShownSubmission(tx, documentId, expectedSubmissionId);
+      run(token, documentId, async (tx, workId) => {
+        await holdShownSubmission(tx, workId, expectedSubmissionId);
         const held = rev === null ? null : String(rev);
-        return state(SQL.saveDraftAt, [documentId, text, held])(tx);
+        return state(SQL.saveDraftAt, [text, held])(tx, workId);
       }),
     publishPackage: (token, documentId, rev, expectedSubmissionId) =>
-      run(token, async (tx) => {
+      run(token, documentId, async (tx, workId) => {
         const rows =
           expectedSubmissionId === undefined
-            ? await rowsOf(tx, SQL.publishPackage, [documentId, String(rev)])
+            ? await rowsOf(tx, SQL.publishPackage, [workId, String(rev)])
             : await rowsOf(tx, SQL.publishPackageForSubmission, [
-                documentId,
-                expectedSubmissionId,
+                workId,
+                await resolveSubmissionRef(tx, workId, expectedSubmissionId),
                 String(rev),
               ]);
         const { draft, published } = stateOf(rows);
@@ -265,45 +270,46 @@ export function createWorkConclusions(withActor: WithActor): WorkConclusions {
         return { status: "ok" as const, publication: { draft, published, package: made } };
       }),
     packageForStudent: (token, documentId) =>
-      run(token, async (tx) => {
-        const rows = await rowsOf(tx, SQL.packageForStudent, [documentId]);
+      run(token, documentId, async (tx, workId) => {
+        const rows = await rowsOf(tx, SQL.packageForStudent, [workId]);
         if (rows.length > 1) throw new Malformed();
         const latest = rows.length === 0 ? null : packageOf(rows[0]!, "package");
         if (rows.length === 1 && latest === null) throw new Malformed();
         return { status: "ok" as const, package: latest };
       }),
-    forTeacher: (token, documentId) => run(token, view(SQL.forTeacher, [documentId])),
+    forTeacher: (token, documentId) => run(token, documentId, view(SQL.forTeacher, [])),
     saveDraft: (token, documentId, text, expectedSubmissionId) =>
-      run(token, async (tx) => {
-        await holdShownSubmission(tx, documentId, expectedSubmissionId);
-        return view(SQL.saveDraft, [documentId, text])(tx);
+      run(token, documentId, async (tx, workId) => {
+        await holdShownSubmission(tx, workId, expectedSubmissionId);
+        return view(SQL.saveDraft, [text])(tx, workId);
       }),
     publish: (token, documentId, expectedSubmissionId, requestKey) =>
-      run(token, async (tx) => {
+      run(token, documentId, async (tx, workId) => {
         if (requestKey !== undefined) {
           // A key without the submission would be dropped in silence; no route sends one.
           if (expectedSubmissionId === undefined) throw new Malformed();
           const answer = await view(SQL.publishForSubmissionWithKey, [
-            documentId,
             requestKey,
-            expectedSubmissionId,
-          ])(tx);
+            await resolveSubmissionRef(tx, workId, expectedSubmissionId),
+          ])(tx, workId);
           // A repeat answers what is stored now, and the teacher may have cleared the draft since.
           if (answer.view.published === null) throw new Malformed();
           return answer;
         }
         const answer = await (
           expectedSubmissionId === undefined
-            ? view(SQL.publish, [documentId])
-            : view(SQL.publishForSubmission, [documentId, expectedSubmissionId])
-        )(tx);
+            ? view(SQL.publish, [])
+            : view(SQL.publishForSubmission, [
+                await resolveSubmissionRef(tx, workId, expectedSubmissionId),
+              ])
+        )(tx, workId);
         // A publication always answers the draft it published and the publication itself.
         if (answer.view.draft === null || answer.view.published === null) throw new Malformed();
         return answer;
       }),
     forStudent: (token, documentId) =>
-      run(token, async (tx) => {
-        const rows = await rowsOf(tx, SQL.forStudent, [documentId]);
+      run(token, documentId, async (tx, workId) => {
+        const rows = await rowsOf(tx, SQL.forStudent, [workId]);
         if (rows.length > 1) throw new Malformed();
         const pair = rows.length === 0 ? null : pairOf(rows[0]!.body, rows[0]!.published_at);
         if (rows.length === 1 && pair === null) throw new Malformed();

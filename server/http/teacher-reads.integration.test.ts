@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type {
   AssignmentSubmission,
-  AssignmentSubmissionsOutcome,
+  ShownSubmissionsOutcome,
   MentoredWorkOutcome,
   MentoredWorksOutcome,
   TeacherAccessResult,
@@ -55,7 +55,7 @@ let courses: TeacherCoursesResult | undefined;
 let access: () => Promise<TeacherAccessResult>;
 let works: MentoredWorksOutcome = { status: "unavailable" };
 let work: MentoredWorkOutcome = { status: "unavailable" };
-let submissions: AssignmentSubmissionsOutcome = { status: "unavailable", reason: "x" };
+let submissions: ShownSubmissionsOutcome = { status: "unavailable", reason: "x" };
 
 async function start() {
   server = await startServer({
@@ -148,7 +148,12 @@ const failure = (status: number): { status: string; reason?: string } =>
       ? { status: "not_found" }
       : { status: "unavailable", reason: "database_error" };
 const byId = (list: readonly { assignmentId: string; submissions: AssignmentSubmission[] }[]) =>
-  new Map(list.map((entry) => [entry.assignmentId, entry.submissions]));
+  new Map(
+    list.map((entry) => [
+      entry.assignmentId,
+      entry.submissions.map((row) => ({ ...row, submissionId: null })),
+    ]),
+  );
 
 type Case = {
   id: string;
@@ -202,8 +207,28 @@ const CASES: Case[] = [
       const id = v.request.params!.assignmentId!.toLowerCase();
       submissions =
         v.response.status === 200
-          ? { status: "ok", submissions: new Map([[id, v.response.body.submissions as never]]) }
-          : (failure(v.response.status) as AssignmentSubmissionsOutcome);
+          ? {
+              status: "ok",
+              submissions: new Map([[id, v.response.body.submissions as never]]),
+              withheld: new Set(),
+            }
+          : (failure(v.response.status) as ShownSubmissionsOutcome);
+    },
+  },
+  {
+    id: "teacher.submissions-third.get",
+    method: "GET",
+    path: (v) => `/api/v1/teacher/assignments/${v.request.params!.assignmentId}/submissions-v3`,
+    arrange: (v) => {
+      const id = v.request.params!.assignmentId!.toLowerCase();
+      submissions =
+        v.response.status === 200
+          ? {
+              status: "ok",
+              submissions: new Map([[id, v.response.body.submissions as never]]),
+              withheld: new Set(),
+            }
+          : (failure(v.response.status) as ShownSubmissionsOutcome);
     },
   },
   {
@@ -213,8 +238,27 @@ const CASES: Case[] = [
     arrange: (v) => {
       submissions =
         v.response.status === 200
-          ? { status: "ok", submissions: byId(v.response.body.assignments as never) }
-          : (failure(v.response.status) as AssignmentSubmissionsOutcome);
+          ? {
+              status: "ok",
+              submissions: byId(v.response.body.assignments as never),
+              withheld: new Set(),
+            }
+          : (failure(v.response.status) as ShownSubmissionsOutcome);
+    },
+  },
+  {
+    id: "teacher.assignment-submissions-second.post",
+    method: "POST",
+    path: () => "/api/v1/teacher/assignment-submissions-v2",
+    arrange: (v) => {
+      submissions =
+        v.response.status === 200
+          ? {
+              status: "ok",
+              submissions: byId(v.response.body.assignments as never),
+              withheld: new Set(),
+            }
+          : (failure(v.response.status) as ShownSubmissionsOutcome);
     },
   },
 ];
@@ -255,7 +299,7 @@ describe("what reaches the readers", () => {
 
   it("a mentorship id and an assignment id reach the reader decoded once", async () => {
     work = { status: "not_found" };
-    submissions = { status: "ok", submissions: new Map() };
+    submissions = { status: "ok", submissions: new Map(), withheld: new Set() };
     await start();
     expect((await get("/api/v1/teacher/mentorships/%41bc")).status).toBe(404);
     const got = await get("/api/v1/teacher/assignments/nije-uuid/submissions");
@@ -264,6 +308,25 @@ describe("what reaches the readers", () => {
       ["work", token, "Abc"],
       ["submissions", token, ["nije-uuid"]],
     ]);
+  });
+
+  it("only the newest list names the submission", async () => {
+    const id = "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01";
+    const row = {
+      studentId: "4b2c3d4e-5f6a-4b7c-9d8e-0f1a2b3c4d02",
+      documentId: "rad",
+      submitted: true,
+      revision: 1,
+      requestedMinute: "2026-12-15T21:30:00.000Z",
+      afterDeadline: false,
+    } as const;
+    const named = { ...row, submissionId: "6d4e5f6a-7b8c-4d9e-8f0a-1b2c3d4e5f04" };
+    submissions = { status: "ok", submissions: new Map([[id, [named]]]), withheld: new Set() };
+    await start();
+    const first = await get(`/api/v1/teacher/assignments/${id}/submissions`);
+    expect(JSON.parse(first.body)).toEqual({ submissions: [row] });
+    const newest = await get(`/api/v1/teacher/assignments/${id}/submissions-v3`);
+    expect(JSON.parse(newest.body)).toEqual({ submissions: [named] });
   });
 
   it("an upper-case assignment id answers the reader's lower-case entry", async () => {
@@ -276,10 +339,58 @@ describe("what reaches the readers", () => {
       requestedMinute: null,
       afterDeadline: null,
     };
-    submissions = { status: "ok", submissions: new Map([[id, [row]]]) };
+    submissions = {
+      status: "ok",
+      submissions: new Map([[id, [{ ...row, submissionId: null }]]]),
+      withheld: new Set(),
+    };
     await start();
     const got = await get(`/api/v1/teacher/assignments/${id.toUpperCase()}/submissions`);
     expect(JSON.parse(got.body)).toEqual({ submissions: [row] });
+  });
+
+  it("an assignment that hides the names is answered by the newer version only", async () => {
+    const id = "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01";
+    const row = {
+      studentId: "4b2c3d4e-5f6a-4b7c-9d8e-0f1a2b3c4d02",
+      documentId: "5c3d4e5f-6a7b-4c8d-8e9f-1a2b3c4d5e03",
+      submitted: true,
+      revision: 1,
+      requestedMinute: null,
+      afterDeadline: null,
+    } as const;
+    const named = { ...row, submissionId: "6d4e5f6a-7b8c-4d9e-8f0a-1b2c3d4e5f04" };
+    submissions = {
+      status: "ok",
+      submissions: new Map([[id, [named]]]),
+      withheld: new Set([id]),
+    };
+    await start();
+    const post = (path: string) =>
+      send(
+        raw(
+          path,
+          [
+            ["cookie", cookie],
+            ["content-type", "application/json"],
+            ["origin", ORIGIN],
+            ["sec-fetch-site", "same-origin"],
+          ],
+          JSON.stringify({ assignmentIds: [id] }),
+          "POST",
+        ),
+      );
+    const first = await get(`/api/v1/teacher/assignments/${id}/submissions`);
+    expect([first.status, JSON.parse(first.body).code]).toEqual([503, "unavailable"]);
+    const second = await get(`/api/v1/teacher/assignments/${id}/submissions-v3`);
+    expect([second.status, JSON.parse(second.body)]).toEqual([200, { submissions: [named] }]);
+    const firstMany = await post("/api/v1/teacher/assignment-submissions");
+    expect([firstMany.status, JSON.parse(firstMany.body).code]).toEqual([503, "unavailable"]);
+    const secondMany = await post("/api/v1/teacher/assignment-submissions-v2");
+    expect([secondMany.status, JSON.parse(secondMany.body)]).toEqual([
+      200,
+      { assignments: [{ assignmentId: id, submissions: [row] }] },
+    ]);
   });
 
   it("an assignment's request key is answered as stored, null for an older one", async () => {

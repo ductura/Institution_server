@@ -75,6 +75,14 @@ Operatorska ruta se izjavljuje dvaput: staza je `/api/v1/ops` ili ispod nje (to 
 
 Poslužitelj pokrenut tek nakon pokretanja (na zahtjev ili timer) brojač ne vidi. Test provodi samo izjavu rute: ruta izvan `/api/v1/ops` koja mijenja operatorske razine (npr. `settings.values.put`) nije operatorska ruta u tom smislu i nju štiti baza.
 
+## Oznaka rada i studenta (ARH-S8c-3b)
+
+`work-identity.ts` za svaku rutu koja nosi id rada ili osobe kaže kojim identitetom govori: stvarnim (`own`, `named`, `unrelated`), odbijena je dok je zadatak ocjenjivan anonimno (`refused`), dotad je zatvorena kao za nepoznat rad (`closed`), nosi samo svoj id i sadržaj (`item`), još nema obradu (`unmounted`), pripada mentorskom radu, čiji se zadatak ne može ocjenjivati anonimno (`mentored`), ili govori oznakom (`label`). Skupine iz `TO_SWITCH` su rute koje na oznaku tek prelaze; svaka promjena koja rutu prebaci premješta je u `label`. Oznake se uključuju jednim prekidačem u bazi (`collaboration.work_refs_use_labels()`), zadnjom promjenom, kad su te skupine prazne.
+
+- `work-identity.test.ts` takve rute nalazi u `openapi/v1.json`; nova ruta pada dok se ne upiše u točno jednu skupinu.
+- `tests/db/work-identity.integration.test.ts` pokreće stvarni server i u odgovorima ruta za čitanje traži stvarni id rada i studenta. Smiju ga imati samo rute koje popis tako vodi.
+- Oznaku u stvarni id pretvara samo `server/database/work-ref`.
+
 ## Operatorsko čitanje događaja (DAN-843-1)
 
 `routes/ops.ts` (S-1K.5-b): `GET /api/v1/ops/events?from=…&to=…[&after=…]` nad funkcijom `public.operator_log` baze zapisa (S-1K.5-a, DAN-835-1; funkcija, ne pogled, jer čita prozor). Funkcija maskira svaki zapis: adresa ostaje samo kao mreža. Dio računala uvijek se reže, a maska duža od /24 (IPv4) ili /48 (IPv6) skraćuje se na nju. Kraća maska ostaje (npr. `10.0.0.0/8`, pgTAP `db/logs/tests/040-operator-log.sql`, slučaj 3). Polje čije ime ne počinje ASCII slovom iza kojeg su samo ASCII slova i znamenke, ili koje u bilo kojem obliku slova sadrži `token`, `cookie`, `secret`, `password`, `credential`, `bearer`, `authorization` ili `session` ne izlazi, pa ga ni shema ne prima (review na #328, b6edc3e). Prozor je poluotvoren `[from, to)`, najviše 24 sata (točno 24 dopušteno). Stranica ima najviše 1000 događaja, poredanih po `seq`; `next` je `seq` zadnjeg događaja pune stranice, inače `null`. Shema to veže uz duljinu: stranica od najviše 999 događaja ima `next: null`, a stranica od točno 1000 broj. Shema provjerava oblik:

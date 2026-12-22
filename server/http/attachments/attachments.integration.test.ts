@@ -3,7 +3,7 @@ import { mkdtemp, readdir, rmdir, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
@@ -69,7 +69,8 @@ const imageLimit = (maxBytes: number | "unavailable"): Sizes => ({
     ),
 });
 
-async function fixture(sizes?: Sizes) {
+/** `withheldFrom`: who may not be told who made the work. */
+async function fixture(sizes?: Sizes, withheldFrom?: string) {
   const root = await mkdtemp(join(tmpdir(), "ductura-attachments-"));
   directory = root;
   const env: NodeJS.ProcessEnv = {};
@@ -85,6 +86,10 @@ async function fixture(sizes?: Sizes) {
         const args = values ?? [];
         const add = sql.includes("institution.add_work_attachment(");
         if (token === ENDED) throw Object.assign(new Error("closed session"), { code: "ZD401" });
+        if (sql.includes("collaboration.work_refs_hide(")) {
+          const withheld = args[0] === ASSIGNMENT && token === withheldFrom;
+          return { rows: [{ withheld } as Row], rowCount: 1 };
+        }
         if (
           add
             ? token !== OWNER || args[0] !== ASSIGNMENT
@@ -321,6 +326,61 @@ it("never serves stored SVG bytes the sanitizer would change, even with a matchi
   const answer = await downloadSvg(OWNER);
   expect(answer.status).toBe(503);
   expect(await answer.text()).not.toContain("script");
+});
+
+describe("a reader from whom the names are withheld", () => {
+  const sizeAndHash = (bytes: Buffer) => ({
+    byteSize: bytes.length,
+    attachmentSha256: createHash("sha256").update(bytes).digest("hex"),
+  });
+  const DESCRIBED_SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><title>Crta Izmisljen Autor</title>' +
+    '<g><desc>Izmisljen opis</desc><circle r="3"/></g></svg>';
+  const PLAIN_SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><g><circle r="3"/></g></svg>';
+
+  it("gets an SVG without what its author wrote about it", async () => {
+    const { uploadSvg, downloadSvg } = await fixture(undefined, READER);
+    expect((await uploadSvg(DESCRIBED_SVG)).status).toBe(200);
+    const answers = { [READER]: PLAIN_SVG, [OWNER]: DESCRIBED_SVG };
+    for (const [token, expected] of Object.entries(answers)) {
+      const bytes = Buffer.from(expected);
+      const answer = (await (await downloadSvg(token)).json()) as { svgBase64: string };
+      expect(Buffer.from(answer.svgBase64, "base64").toString()).toBe(expected);
+      expect(answer).toMatchObject(sizeAndHash(bytes));
+    }
+  });
+
+  it.each([
+    [JPEG_WITH_GPS, CLEAN_JPEG],
+    [PNG_WITH_TEXT, CLEAN_PNG],
+  ])("gets a picture stored before metadata was removed without it", async (old, clean) => {
+    const { upload, download, plant } = await fixture(undefined, READER);
+    expect((await upload(clean.toString("base64"))).status).toBe(200);
+    await plant(old);
+    for (const [token, expected] of [
+      [READER, clean],
+      [OWNER, old],
+    ] as const) {
+      expect(await (await download(token)).json()).toMatchObject({
+        ...sizeAndHash(expected),
+        imageBase64: expected.toString("base64"),
+      });
+    }
+  });
+
+  it("gets a picture with nothing to leave out as it is stored", async () => {
+    const { upload, download } = await fixture(undefined, READER);
+    expect((await upload(PNG)).status).toBe(200);
+    expect(await (await download(READER)).json()).toEqual(await (await download(OWNER)).json());
+  });
+
+  it("gets nothing of a stored file that cannot be read well enough", async () => {
+    const { upload, download, plant } = await fixture(undefined, READER);
+    expect((await upload(JPEG)).status).toBe(200);
+    await plant(JPEG_TRUNCATED_EXIF);
+    expect((await download(READER)).status).toBe(404);
+  });
 });
 
 it("reads no PNG on the SVG route", async () => {

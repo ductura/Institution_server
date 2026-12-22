@@ -12,6 +12,7 @@ import { parseWorkLanguage, type WorkLanguage } from "../domain/index.ts";
 
 import { call, codeOf, single, type Refused, type Unavailable } from "./institution-courses.ts";
 import type { WithActor } from "./with-actor.ts";
+import { withWork } from "./work-ref/index.ts";
 
 type Refusal = Refused<"unauthenticated" | "forbidden" | "conflict" | "invalid">;
 
@@ -57,7 +58,7 @@ export type WorkLanguages = {
     studentId: string,
     language: WorkLanguage | null,
   ): Promise<WorkLanguageOutcome>;
-  /** The work named by its document id, so the student's id never reaches the browser. */
+  /** The work named by its reference (./work-ref), so the student's id never reaches the browser. */
   setWorkLanguageForDocument(
     token: string,
     assignmentId: string,
@@ -104,11 +105,11 @@ export function createWorkLanguages(withActor: WithActor): WorkLanguages {
     async readWorkLanguageForDocument(token, assignmentId, documentId) {
       if (!UUID.test(assignmentId)) return FORBIDDEN;
       try {
-        const rows = await withActor(token, async (tx) => {
+        const rows = await withWork(withActor, token, documentId, async (tx, work) => {
           const me = (await tx.query("SELECT app.current_user_id() AS user_id")).rows;
           // Without a live session assignment_works() refuses; ask it nothing.
           if (single(me, "user_id") == null) return null;
-          return (await tx.query(READ_SQL, [assignmentId.toLowerCase(), documentId])).rows;
+          return (await tx.query(READ_SQL, [assignmentId.toLowerCase(), work.id])).rows;
         });
         if (rows === null) return { status: "unauthenticated" };
         // A document id names one work; more than one row is not explained here.
@@ -187,8 +188,8 @@ export function createWorkLanguages(withActor: WithActor): WorkLanguages {
       try {
         // One transaction: app.assignment_works() names the work's student for
         // a teacher of the assignment, then set_work_language() decides again.
-        const after = await withActor(token, async (tx) => {
-          const works = (await tx.query(WORKS_SQL, [assignmentId, documentId])).rows;
+        const after = await withWork(withActor, token, documentId, async (tx, work) => {
+          const works = (await tx.query(WORKS_SQL, [assignmentId, work.id])).rows;
           if (works.length === 0) throw NO_WORK;
           // A document id names one work; anything else is not explained here.
           const studentId = single(works, "student_id");

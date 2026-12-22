@@ -4,6 +4,8 @@
 
 ## Stil citiranja
 
+Rad se u istoj transakciji nalazi po oznaci iz zahtjeva (`withWork`, [work-ref](../work-ref/README.md)); dok su imena skrivena, stvarni id daje isti odgovor kao nepoznat.
+
 Koji stil vrijedi za rad određuje baza, a čita ga samo `citation-style.ts` (ARH-E5). Dva su odgovora, svaki sa svojim čitačima:
 
 - trenutačna postavka `citation.style` ustanove, i za predani rad: `readAssignmentCitationStyle` zove `app.my_citation_style` (student zadatka), a `readWorkCitationStyle` zove `app.work_citation_style` (tko ima odnos s radom);

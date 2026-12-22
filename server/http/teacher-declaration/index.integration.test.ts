@@ -97,6 +97,7 @@ const third = (
 
 it.each([
   ["teacher.declaration-third.get", "declaration-v3", 200],
+  ["teacher.declaration-fourth.get", "declaration-v4", 200],
   ["teacher.declaration-second.get", "declaration-v2", 503],
 ] as const)("SRV-IZJAVA-AI-UNBOUND: %s answers %i for ai.unbound", async (id, path, status) => {
   const read = vi
