@@ -17,6 +17,8 @@ const fixture = (name: string) => readFileSync(new URL(`${name}.inc`, fixtures),
 const document =
   '{"nodes":[{"children":[{"marks":[],"text":"Izmišljeni tekst.","type":"text"}],"id":"a0000000-0000-4000-8000-000000000001","type":"paragraph"}],"schemaVersion":1}';
 
+const NOT_SUBMITTED = { status: "not_found", reason: "revision_not_submitted" };
+
 function actingIn(db: TestDatabase): WithActor {
   return async (actor, read) => {
     const { rows } = await db.query<{ token: string }>("SELECT token FROM tok WHERE name = $1", [
@@ -64,8 +66,10 @@ it("gives the submitted revision only to a teacher of the course of the work", a
     const route = createTeacherSubmittedVersion(actingIn(db));
     const readAs = (actor: string, revision = 1) => route.get(actor, "doc-a", revision);
 
-    // Not submitted yet: nobody reads a revision as the submission.
-    for (const actor of ["vesna", "ana", "marko", "petra", "tomo"]) {
+    // Not submitted yet: nobody reads a revision as the submission. Only the
+    // teacher of the course, who may read the work, is told why (C-23).
+    expect(await readAs("vesna")).toEqual(NOT_SUBMITTED);
+    for (const actor of ["ana", "marko", "petra", "tomo", "lea"]) {
       expect(await readAs(actor)).toEqual({ status: "not_found" });
     }
     expect(await readAs("anon")).toEqual({ status: "unauthenticated" });
@@ -81,18 +85,22 @@ it("gives the submitted revision only to a teacher of the course of the work", a
     );
     expect(submitted.rows[0]?.outcome).toBe("recorded");
 
-    // The teacher of the course: 200 for the submitted revision, 404 for any other.
+    // The teacher of the course: 200 for the submitted revision, 404 with the
+    // reason for any other.
     expect(await readAs("vesna")).toMatchObject({
       status: "ok",
       revision: 1,
       body: document,
     });
-    expect(await readAs("vesna", 0)).toEqual({ status: "not_found" });
-    expect(await readAs("vesna", 2)).toEqual({ status: "not_found" });
+    expect(await readAs("vesna", 0)).toEqual(NOT_SUBMITTED);
+    expect(await readAs("vesna", 2)).toEqual(NOT_SUBMITTED);
     // Another teacher (of another course and of another institution), the student
-    // of the work and an unknown work all read the same not_found.
+    // of the work and an unknown work all read the same not_found without a
+    // reason, for the submitted revision and for any other.
     for (const actor of ["marko", "petra", "tomo", "ana", "lea"]) {
-      expect(await readAs(actor)).toEqual({ status: "not_found" });
+      for (const revision of [1, 2]) {
+        expect(await readAs(actor, revision)).toEqual({ status: "not_found" });
+      }
     }
     expect(await route.get("vesna", "doc-nepostojeci", 1)).toEqual({ status: "not_found" });
     // Vesna's read of the text is logged as a read of the submitted text.

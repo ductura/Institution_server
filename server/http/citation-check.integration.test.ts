@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../database/index.ts";
-import { CROSSREF_GATE } from "./crossref-gate.ts";
+import { CROSSREF_GATE, OPENALEX_GATE } from "./crossref-gate.ts";
 import { createDatabases } from "./databases.ts";
 import { createLayers } from "./pipeline.ts";
 import { startServer, type Running } from "./start.ts";
@@ -20,6 +20,7 @@ let running: Running | undefined;
 
 afterEach(async () => {
   CROSSREF_GATE.at = 0;
+  OPENALEX_GATE.at = 0;
   await running?.close();
 });
 
@@ -27,15 +28,17 @@ async function open(
   row: { slug?: string; role?: string; expired?: boolean } = {},
   env: NodeJS.ProcessEnv = DEVELOPMENT,
 ) {
-  const fetcher = vi.fn<typeof fetch>().mockImplementation(async () =>
-    Response.json({
-      message: {
-        ["DOI"]: "10.99999/izmisljeni",
-        title: ["Izmišljeni rad"],
-        author: [{ family: "Izmišljenić", given: "Roko" }],
-        issued: { "date-parts": [[2025]] },
-      },
-    }),
+  const fetcher = vi.fn<typeof fetch>().mockImplementation(async (input) =>
+    String(input).startsWith("https://api.openalex.org/")
+      ? Response.json({ ["display_name"]: "Izmišljeni rad", ["is_retracted"]: false })
+      : Response.json({
+          message: {
+            ["DOI"]: "10.99999/izmisljeni",
+            title: ["Izmišljeni rad"],
+            author: [{ family: "Izmišljenić", given: "Roko" }],
+            issued: { "date-parts": [[2025]] },
+          },
+        }),
   );
   const withActor: WithActor = async (_token, transact) => {
     if (row.expired) throw Object.assign(new Error("expired fixture"), { code: "ZD401" });
@@ -77,14 +80,14 @@ describe("GET /api/v1/citations/*", () => {
     const limited = await send("verify-existence", "doi=10.99999%2Fdrugi");
     expect(limited.status).toBe(429);
     expect(limited.headers.get("retry-after")).toBe("1");
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher).toHaveBeenCalledTimes(2); // Crossref, then OpenAlex
   });
 
   it("answers the same reference from the cache without a second call", async () => {
     const { send, fetcher } = await open();
     await send();
     expect((await send()).status).toBe(200);
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher).toHaveBeenCalledTimes(2); // Crossref, then OpenAlex
   });
 
   it("enriches a DOI with the candidate, its fields and provenance", async () => {

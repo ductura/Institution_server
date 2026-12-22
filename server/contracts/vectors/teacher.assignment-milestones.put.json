@@ -631,6 +631,49 @@
           "requestId": "00000000-0000-4000-8000-000002163015"
         }
       }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000f1a01"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000000000001",
+          "content-type": "application/json",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin"
+        },
+        "body": {
+          "milestones": [
+            {
+              "id": "00000000-0000-4000-8000-0000000f1b01",
+              "title": "Nacrt",
+              "description": "Opis prve etape.",
+              "dueAt": "2026-12-05T22:59:00+01:00"
+            },
+            {
+              "title": "Poglavlje",
+              "dueAt": "2026-12-19T22:59:00Z"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f3042",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
+        }
+      }
     }
   ]
 }

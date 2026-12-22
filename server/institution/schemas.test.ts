@@ -65,6 +65,18 @@ describe("parseCourseBody refuses", () => {
   it.each(["allowed", "Encouraged", "ENCOURAGED", "", 1, null])("the policy %j", (aiPolicy) => {
     expect(parseCourseBody({ ...VALID, aiPolicy })).toBeNull();
   });
+
+  // AI-RAZINE-KOLEGIJ-SRV: an optional level key of the contract's form.
+  it.each(["", "Razina", "1razina", "razina uz izjavu", "a".repeat(41), "razina\n", null, 1])(
+    "the AI level %j",
+    (aiLevelKey) => {
+      expect(parseCourseBody({ ...VALID, aiLevelKey })).toBeNull();
+    },
+  );
+
+  it("an AI level beside a fifth key", () => {
+    expect(parseCourseBody({ ...VALID, aiLevelKey: "razina", extra: 1 })).toBeNull();
+  });
 });
 
 describe("parseCourseBody accepts", () => {
@@ -86,6 +98,10 @@ describe("parseCourseBody accepts", () => {
 
   it.each(["prohibited", "partially_allowed", "encouraged"])("the policy %s", (aiPolicy) => {
     expect(parseCourseBody({ ...VALID, aiPolicy })).toEqual({ ...VALID, aiPolicy });
+  });
+
+  it.each(["razina", "jezik-uz-izjavu", "a_1", "a".repeat(40)])("the AI level %s", (aiLevelKey) => {
+    expect(parseCourseBody({ ...VALID, aiLevelKey })).toEqual({ ...VALID, aiLevelKey });
   });
 
   it("answers a new object with exactly the three keys", () => {

@@ -96,6 +96,39 @@
       }
     },
     {
+      "name": "created-with-level",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Kolegij s razinom",
+          "academicYear": "2026/2027",
+          "aiPolicy": "partially_allowed",
+          "aiLevelKey": "jezik-uz-izjavu"
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "outcome": "created",
+          "courseId": "00000000-0000-4000-8000-000000281002",
+          "name": "Kolegij s razinom",
+          "academicYear": "2026/2027",
+          "enrollmentCode": "A1B2-C3D4-E5F6-0719",
+          "enrollmentCodeValidUntil": "2026-12-30T10:00:00.000Z"
+        }
+      }
+    },
+    {
       "name": "origin-missing",
       "kind": "error",
       "code": "origin_missing",
@@ -626,6 +659,96 @@
           "messageKey": "errors.invalidInput",
           "status": 422,
           "requestId": "00000000-0000-4000-8000-000000281213"
+        }
+      }
+    },
+    {
+      "name": "level-unknown",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Kolegij s razinom",
+          "academicYear": "2026/2027",
+          "aiPolicy": "partially_allowed",
+          "aiLevelKey": "nepoznata-razina"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000281214"
+        }
+      }
+    },
+    {
+      "name": "level-retired",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Kolegij s razinom",
+          "academicYear": "2026/2027",
+          "aiPolicy": "encouraged",
+          "aiLevelKey": "povucena-razina"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000281215"
+        }
+      }
+    },
+    {
+      "name": "level-policy-mismatch",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Kolegij s razinom",
+          "academicYear": "2026/2027",
+          "aiPolicy": "encouraged",
+          "aiLevelKey": "jezik-uz-izjavu"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000281216"
         }
       }
     }

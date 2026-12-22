@@ -44,7 +44,8 @@ const foundTransfer: TransferRecordFoundV1 = {
 describe("evidence transfer link v1: one closed shape (K5, K11)", () => {
   it("names the sources and paste origin kinds of segment v4", () => {
     expect(EVIDENCE_TRANSFER_SOURCES_V4).toEqual(["import", "ai-transfer"]);
-    expect(PASTE_ORIGIN_KINDS_V4).toEqual(["ai-response", "source-notebook"]);
+    // PASTE-IZVOR-SRV appended ductura-document (contract paste-source-v1).
+    expect(PASTE_ORIGIN_KINDS_V4).toEqual(["ai-response", "source-notebook", "ductura-document"]);
   });
 
   it.each([

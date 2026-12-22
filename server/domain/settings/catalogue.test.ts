@@ -22,6 +22,8 @@ import {
   SOUND_EVENTS,
   SOUND_SETS,
   PERSONAL_SETTINGS,
+  isInstitutionNetworkKey,
+  personalReadHolds,
   personalSettingsOf,
   reminderDays,
   SETTING_LEVELS,
@@ -67,10 +69,12 @@ describe("SETTINGS_CATALOGUE", () => {
   it("has a default that passes its own check at every level of the key", () => {
     for (const definition of SETTINGS_CATALOGUE) {
       expect(fitsDefinition(definition, definition.default), definition.key).toBe(true);
-      for (const level of definition.levels)
-        expect(codeOf({ level, key: definition.key, value: definition.default, bound: null })).toBe(
-          null,
-        );
+      for (const level of definition.levels) {
+        // POST-SRV-USTANOVA-ZADANO: a higher level holds a personal key only as a lock.
+        const bound =
+          level !== "personal" && definition.levels.includes("personal") ? { locked: true } : null;
+        expect(codeOf({ level, key: definition.key, value: definition.default, bound })).toBe(null);
+      }
     }
   });
 
@@ -143,10 +147,24 @@ describe("checkSettingWrite: level", () => {
       expect(codeOf({ level, key: "notifications.email", value: false, bound: null })).toBe(
         "SETTING_LEVEL_NOT_ALLOWED",
       );
-    for (const level of ["personal", "course", "institution", "system"])
+    for (const level of ["personal", "course", "system"])
       expect(codeOf({ level, key: "network.session_idle_minutes", value: 60, bound: null })).toBe(
         "SETTING_LEVEL_NOT_ALLOWED",
       );
+  });
+
+  // ARH-S5: the institution sets its own idle limit; the rate limits belong to
+  // the whole application.
+  it("lets the institution hold the idle limit, in range, and no rate limit", () => {
+    const atInstitution = (key: string, value: unknown): string | null =>
+      codeOf({ level: "institution", key, value, bound: null });
+    expect(atInstitution("network.session_idle_minutes", 45)).toBe(null);
+    expect(atInstitution("network.session_idle_minutes", 14)).toBe("SETTING_INVALID_VALUE");
+    expect(atInstitution("network.session_idle_minutes", 121)).toBe("SETTING_INVALID_VALUE");
+    const limits = SETTINGS_CATALOGUE.filter(({ key }) => key.startsWith("network.rate_limit_"));
+    expect(limits).toHaveLength(7);
+    for (const { key, default: value } of limits)
+      expect(atInstitution(key, value), key).toBe("SETTING_LEVEL_NOT_ALLOWED");
   });
 
   it.each([undefined, null, "", "Personal", "personal ", "global", "__proto__", 0])(
@@ -471,8 +489,17 @@ describe("institution thresholds", () => {
         kind: "integer",
         ...LIMITS[key],
       });
-    const atInstitution = SETTINGS_CATALOGUE.filter((d) => d.levels.includes("institution"));
-    expect(atInstitution.map((d) => d.key)).toEqual([...KEYS, "citation.style", "lekta.profile"]);
+    // The personal keys the institution may lock (POST-SRV-USTANOVA-ZADANO) are tested below.
+    const atInstitution = SETTINGS_CATALOGUE.filter(
+      (d) => d.levels.includes("institution") && !d.levels.includes("personal"),
+    );
+    // The idle limit is shared with network_security (ARH-S5) and tested above.
+    expect(atInstitution.map((d) => d.key)).toEqual([
+      "network.session_idle_minutes",
+      ...KEYS,
+      "citation.style",
+      "lekta.profile",
+    ]);
   });
 
   it.each([
@@ -656,13 +683,14 @@ describe("personal settings", () => {
     ["a11y.font", "standard", ["standard", "readable"]],
   ])("holds %s as a closed enum with its default", (key, fallback, values) => {
     const definition = settingOf(key);
-    expect(definition).toMatchObject({ kind: "enum", default: fallback, levels: ["personal"] });
+    const levels = key === "display.theme" ? ["personal", "institution"] : ["personal"];
+    expect(definition).toMatchObject({ kind: "enum", default: fallback, levels });
     for (const value of values) expect(personal(key, value)).toBe(null);
     for (const value of ["", "huge", 100, false, "Dark", values[0] + " "])
       expect(personal(key, value), String(value)).toBe("SETTING_INVALID_VALUE");
     expect(personal(key, null)).toBe(null);
     expect(codeOf({ level: "institution", key, value: values[0], bound: null })).toBe(
-      "SETTING_LEVEL_NOT_ALLOWED",
+      key === "display.theme" ? "SETTING_PRESET_NOT_DEFAULT" : "SETTING_LEVEL_NOT_ALLOWED",
     );
   });
 
@@ -966,7 +994,7 @@ describe("notification channels", () => {
       for (const group of NOTIFICATION_GROUPS) {
         const definition = settingOf(`notifications.${channel}.${group}`);
         expect(definition?.kind, `${channel}.${group}`).toBe("boolean");
-        expect(definition?.levels).toEqual(["personal"]);
+        expect(definition?.levels).toEqual(["personal", "institution"]);
         expect(definition?.group).toBe("notifications");
         expect(definition?.default).toBe(channel === "email");
       }
@@ -1090,12 +1118,9 @@ describe("region keys", () => {
   });
 
   it("takes the region keys at the personal level alone", () => {
-    for (const key of [
-      "locale.time_zone",
-      "locale.date_format",
-      "locale.time_format",
-      "locale.week_start",
-    ])
+    // POST-SRV-USTANOVA-ZADANO: the institution may lock the time zone alone.
+    expect(settingOf("locale.time_zone")?.levels).toEqual(["personal", "institution"]);
+    for (const key of ["locale.date_format", "locale.time_format", "locale.week_start"])
       expect(codeOf({ level: "institution", key, value: null, bound: null })).toBe(
         "SETTING_LEVEL_NOT_ALLOWED",
       );
@@ -1198,8 +1223,17 @@ describe("sound keys", () => {
     expect(keys).toHaveLength(4 + SOUND_EVENTS.length);
     for (const definition of keys) {
       expect(definition.group, definition.key).toBe("sound");
-      expect(definition.levels, definition.key).toEqual(["personal"]);
-      for (const level of ["course", "institution", "system", "network_security"])
+      // POST-SRV-USTANOVA-ZADANO: the institution may lock sound.enabled alone.
+      const shared = definition.key === "sound.enabled";
+      expect(definition.levels, definition.key).toEqual(
+        shared ? ["personal", "institution"] : ["personal"],
+      );
+      for (const level of [
+        "course",
+        "system",
+        "network_security",
+        ...(shared ? [] : ["institution"]),
+      ])
         expect(
           codeOf({ level, key: definition.key, value: definition.default, bound: null }),
           `${level} ${definition.key}`,
@@ -1262,8 +1296,17 @@ describe("message keys", () => {
     ]);
     for (const definition of keys) {
       expect(definition.group, definition.key).toBe("messages");
-      expect(definition.levels, definition.key).toEqual(["personal"]);
-      for (const level of ["course", "institution", "system", "network_security"])
+      // POST-SRV-USTANOVA-ZADANO: the institution may lock messages.allow_from alone.
+      const shared = definition.key === "messages.allow_from";
+      expect(definition.levels, definition.key).toEqual(
+        shared ? ["personal", "institution"] : ["personal"],
+      );
+      for (const level of [
+        "course",
+        "system",
+        "network_security",
+        ...(shared ? [] : ["institution"]),
+      ])
         expect(
           codeOf({ level, key: definition.key, value: definition.default, bound: null }),
           `${level} ${definition.key}`,
@@ -1286,5 +1329,109 @@ describe("message keys", () => {
     expect(migration).toContain(
       `v_setting := coalesce(v_setting, '${defaultOf("messages.allow_from")}')`,
     );
+  });
+});
+
+// POST-SRV-USTANOVA-ZADANO (Daniel 12. 12. 2026., settings and sounds): the
+// personal keys the institution's administrator may lock for every person.
+describe("institution locks of personal keys", () => {
+  const PRESET = [
+    "notifications.email.rokovi",
+    "notifications.push.sustav",
+    "display.theme",
+    "locale.time_zone",
+    "sound.enabled",
+    "messages.allow_from",
+  ];
+  const LOCK = { locked: true };
+  const institution = (key: string, value: unknown, bound: unknown) =>
+    codeOf({ level: "institution", key, value, bound });
+
+  it("are exactly the time zone, the theme, sound on or off, allow_from and the channels", () => {
+    const shared = SETTINGS_CATALOGUE.filter(
+      (d) => d.levels.includes("personal") && d.levels.length > 1,
+    ).map((d) => d.key);
+    expect(shared).toEqual([
+      ...NOTIFICATION_GROUPS.map((group) => `notifications.email.${group}`),
+      ...NOTIFICATION_GROUPS.map((group) => `notifications.push.${group}`),
+      "display.theme",
+      "locale.time_zone",
+      "sound.enabled",
+      "messages.allow_from",
+    ]);
+    for (const key of shared)
+      expect(settingOf(key)?.levels, key).toEqual(["personal", "institution"]);
+  });
+
+  it("takes a lock on the catalogue's default, and removing the institution's row", () => {
+    for (const key of PRESET) {
+      expect(institution(key, defaultOf(key), LOCK), key).toBeNull();
+      expect(institution(key, null, null), key).toBeNull();
+    }
+    // Sound locked off, e-mail of deadlines locked on, nobody narrower than the institution.
+    expect(institution("sound.enabled", false, LOCK)).toBeNull();
+    expect(institution("notifications.email.rokovi", true, LOCK)).toBeNull();
+    expect(institution("messages.allow_from", "institution", LOCK)).toBeNull();
+  });
+
+  it("refuses a value other than the default, which no person's read would show", () => {
+    const other: Record<string, unknown> = {
+      "notifications.email.rokovi": false,
+      "notifications.push.sustav": true,
+      "display.theme": "dark",
+      "locale.time_zone": "Europe/London",
+      "sound.enabled": true,
+      "messages.allow_from": "staff",
+    };
+    for (const key of PRESET) {
+      expect(institution(key, other[key], LOCK), key).toBe("SETTING_PRESET_NOT_DEFAULT");
+      expect(institution(key, other[key], null), key).toBe("SETTING_PRESET_NOT_DEFAULT");
+    }
+  });
+
+  it("refuses the default without a lock, and a lock without a value", () => {
+    for (const key of PRESET) {
+      expect(institution(key, defaultOf(key), null), key).toBe("SETTING_PRESET_NOT_DEFAULT");
+      expect(institution(key, null, LOCK), key).toBe("SETTING_PRESET_NOT_DEFAULT");
+    }
+  });
+
+  it("still refuses a wrong value or bound shape before the lock rule", () => {
+    expect(institution("display.theme", "Dark", LOCK)).toBe("SETTING_INVALID_VALUE");
+    expect(institution("sound.enabled", false, { locked: false })).toBe("SETTING_INVALID_BOUND");
+    expect(institution("sound.enabled", false, { min: 0 })).toBe("SETTING_INVALID_BOUND");
+    expect(codeOf({ level: "course", key: "sound.enabled", value: false, bound: null })).toBe(
+      "SETTING_LEVEL_NOT_ALLOWED",
+    );
+  });
+
+  it("leaves the institution's own keys and every personal write as they were", () => {
+    expect(institution("citation.style", "apa", null)).toBeNull();
+    expect(institution("thresholds.session_gap_minutes", 45, null)).toBeNull();
+    expect(
+      codeOf({ level: "personal", key: "display.theme", value: "dark", bound: null }),
+    ).toBeNull();
+    expect(codeOf({ level: "personal", key: "sound.enabled", value: true, bound: LOCK })).toBe(
+      "SETTING_INVALID_BOUND",
+    );
+  });
+
+  it("lets the person's read show what holds only for keys shared with the institution", () => {
+    // Every other key of the catalogue is read with the row above it (ARH-S5).
+    const network = SETTINGS_CATALOGUE.filter(isInstitutionNetworkKey);
+    expect(network.map(({ key }) => key)).toEqual(["network.session_idle_minutes"]);
+    expect(personalReadHolds(SETTINGS_CATALOGUE)).toBe(false);
+    expect(personalReadHolds(SETTINGS_CATALOGUE.filter((d) => !network.includes(d)))).toBe(true);
+    const shared = (levels: readonly string[]) =>
+      personalReadHolds([{ key: "x.y", levels: levels as never, kind: "boolean", default: false }]);
+    expect(shared(["personal"])).toBe(true);
+    expect(shared(["personal", "institution"])).toBe(true);
+    expect(shared(["institution"])).toBe(true);
+    expect(shared(["personal", "course"])).toBe(false);
+    expect(shared(["personal", "system"])).toBe(false);
+    expect(shared(["personal", "institution", "network_security"])).toBe(false);
+    expect(shared(["institution", "system"])).toBe(false);
+    expect(shared(["institution", "course"])).toBe(false);
+    expect(() => personalSettingsOf([])).not.toThrow();
   });
 });

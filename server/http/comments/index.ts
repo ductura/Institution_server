@@ -13,7 +13,13 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { Value } from "@sinclair/typebox/value";
 import type { TSchema } from "@sinclair/typebox";
 
-import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
+import {
+  COURSE_NOT_TAUGHT,
+  COURSE_NOT_TAUGHT_KEY,
+  isWorkId,
+  ROUTES,
+  workIdFromPath,
+} from "../../contracts/index.ts";
 import {
   createCommentDelay,
   createReplaySource,
@@ -21,6 +27,7 @@ import {
   type CommentDelay,
   type CommentKind,
   type CommentDelayRefusal,
+  type CommentTemplate,
   type TeacherNotes,
   type WithActor,
 } from "../../database/index.ts";
@@ -43,6 +50,7 @@ import {
   requestIdOf,
   sendJson,
   sendProblem,
+  sendProblemWith,
   type Route,
 } from "../index.ts";
 
@@ -71,6 +79,16 @@ const BIDI = /[‪-‮⁦-⁩]/u;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
 type Status = CommentDelayRefusal["status"];
+
+/** One spec for saving and replacing: the routes share it. */
+const BANK_INVALID_INPUT = BANK_POST.errors.find((e) => e.status === 422)!;
+
+/** 422 for a course the caller does not teach, whether it exists, is foreign or is unknown. */
+const courseNotTaught = (response: ServerResponse) =>
+  sendProblemWith(response, BANK_INVALID_INPUT, {
+    reason: COURSE_NOT_TAUGHT,
+    reasonKey: COURSE_NOT_TAUGHT_KEY,
+  });
 
 /** Answers a closed refusal of a port with its status and problem code. */
 function refusalOf(response: ServerResponse, status: Status): void {
@@ -297,6 +315,8 @@ type BankBody = {
   text: string;
   kind: "must" | "sugg" | "q" | "praise";
   label?: string | null;
+  category?: "structure" | "citation" | "language" | "content" | null;
+  sharedCourseId?: string | null;
 };
 
 /** readBody, and the label rule: NFC and no bidi control (the rest is the contract's). */
@@ -319,6 +339,15 @@ async function readBankBody(
   return body;
 }
 
+const bankEntryOf = (entry: CommentTemplate) => ({
+  id: entry.templateId,
+  kind: entry.kind,
+  text: entry.body,
+  label: entry.label,
+  category: entry.category,
+  createdAt: entry.createdAt,
+});
+
 export function createCommentBankRoutes(notes: TeacherNotes): Route[] {
   return [
     {
@@ -327,17 +356,21 @@ export function createCommentBankRoutes(notes: TeacherNotes): Route[] {
         const token = liveSessionTokenFromCookie(request.headers.cookie);
         if (token === undefined) return sendProblem(response, 401, "unauthorized");
         try {
+          if (request.headers.prefer === "include-shared-entries") {
+            const bank = await notes.listBank(token);
+            if (bank.status !== "ok") return refusalOf(response, bank.status);
+            return sendJson(response, 200, {
+              entries: bank.items.map((entry) => ({
+                ...bankEntryOf(entry),
+                sharedCourseId: entry.sharedCourseId,
+                mine: entry.mine,
+              })),
+            });
+          }
+          // Older clients reject unknown response fields and take every entry for the caller's own.
           const answer = await notes.listTemplates(token);
           if (answer.status !== "ok") return refusalOf(response, answer.status);
-          return sendJson(response, 200, {
-            entries: answer.items.map((entry) => ({
-              id: entry.templateId,
-              kind: entry.kind,
-              text: entry.body,
-              label: entry.label,
-              createdAt: entry.createdAt,
-            })),
-          });
+          return sendJson(response, 200, { entries: answer.items.map(bankEntryOf) });
         } catch (error) {
           return unavailable(response, BANK_GET.id, error);
         }
@@ -356,10 +389,13 @@ export function createCommentBankRoutes(notes: TeacherNotes): Route[] {
             body.text,
             body.kind,
             body.label ?? null,
+            body.category ?? null,
+            body.sharedCourseId ?? null,
           );
           if (answer.status === "created") {
             return sendJson(response, 201, { id: answer.id, createdAt: answer.createdAt });
           }
+          if (answer.status === "course_not_taught") return courseNotTaught(response);
           return refusalOf(response, answer.status);
         } catch (error) {
           return unavailable(response, BANK_POST.id, error);
@@ -383,8 +419,12 @@ export function createCommentBankRoutes(notes: TeacherNotes): Route[] {
             body.text,
             body.kind,
             body.label ?? null,
+            body.category ?? null,
+            // Absent leaves the sharing as it is, so that a client that does not know it does not end it.
+            body.sharedCourseId,
           );
           if (answer.status === "updated") return noContent(response);
+          if (answer.status === "course_not_taught") return courseNotTaught(response);
           return refusalOf(response, answer.status);
         } catch (error) {
           return unavailable(response, BANK_PUT.id, error);

@@ -4,3 +4,8 @@ export {
   type WorkExportReader,
   type WorkExportSource,
 } from "./work-export.ts";
+export {
+  createWorkExportFormatReader,
+  NO_EXPORT_FORMAT,
+  type WorkExportFormatReader,
+} from "./format.ts";

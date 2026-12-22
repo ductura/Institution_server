@@ -128,6 +128,50 @@
       }
     },
     {
+      "name": "approve-late-exception",
+      "kind": "success",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000000a1",
+          "requestId": "00000000-0000-4000-8000-0000000000b3"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "decision": "approve",
+          "kind": "late_exception"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "request": {
+            "id": "00000000-0000-4000-8000-0000000000b3",
+            "studentId": "00000000-0000-4000-8000-0000000000e1",
+            "reasonId": "technical",
+            "note": "Sustav nije radio.",
+            "proposedAt": "2027-01-15T23:00:00.000Z",
+            "state": "approved",
+            "response": null,
+            "decidedBy": "00000000-0000-4000-8000-0000000000c1",
+            "createdAt": "2026-12-10T09:15:00.000Z",
+            "decidedAt": "2026-12-10T11:00:00.000Z",
+            "extensionId": null,
+            "kind": "late_exception",
+            "exceptionId": "00000000-0000-4000-8000-0000000000f3"
+          }
+        }
+      }
+    },
+    {
       "name": "reason-all-refused",
       "kind": "error",
       "code": "invalid_input",
@@ -711,6 +755,41 @@
           "messageKey": "errors.notFound",
           "status": 404,
           "requestId": "00000000-0000-4000-8000-00000000e53a"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "assignmentId": "00000000-0000-4000-8000-0000000000a1",
+          "requestId": "00000000-0000-4000-8000-0000000000b1"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+          "origin": "https://ductura.example.invalid",
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json"
+        },
+        "body": {
+          "decision": "approve",
+          "reasonId": "justified",
+          "response": "U redu, sretno."
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f306b",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
         }
       }
     }

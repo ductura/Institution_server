@@ -93,18 +93,22 @@ export const OPERATOR_LOG_ACTIONS = Object.freeze([
   "create_institution",
   "appoint_institution_admin",
   "set_institution_branding",
+  // ARH-D3: the platform lawyer's decision on an institution's legal addendum.
+  "decide_institution_addendum",
 ] as const);
 
 /**
  * Actions only an institution's administrator takes that have no row of their
- * own in server/roles (SIG-ADMIN-TRAG): a legal hold and the approval of a
- * student's data export. A closed list apart from ADMIN_LOG_ACTIONS, so
+ * own in server/roles (SIG-ADMIN-TRAG): a legal hold, the approval of a
+ * student's data export and the decision on a request to delete a work (ARH-D2). A closed list apart from ADMIN_LOG_ACTIONS, so
  * LOG_ACTIONS stays the roles table, and no other actor may carry them.
  */
 export const INSTITUTION_ADMIN_LOG_ACTIONS = Object.freeze([
   "place_legal_hold",
   "release_legal_hold",
   "approve_student_data_export",
+  "approve_work_deletion",
+  "reject_work_deletion",
 ] as const);
 
 /** One field of an event. There is deliberately no kind for a free string. */

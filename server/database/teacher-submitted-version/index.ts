@@ -6,11 +6,17 @@
 //                                 one not_found of C-23 (not yours, not there)
 //   2. app.assignment_submissions the revision of the live (not withdrawn) submission
 //                                 of that student; a revision other than the asked one,
-//                                 or no submission, is not_found
+//                                 or no submission, is not_found with the reason
+//                                 revision_not_submitted
 //   3. collaboration.read_live_state the submitted text; it rechecks the role of the
 //                                 caller on the work and writes the access-log row of
 //                                 the surface submitted_text.
 // ZD401 is unauthenticated, ZD403 not_found, anything else unavailable.
+//
+// The reason (PODRIJETLO-404-RAZLIKA-SRV) is given only after step 1 returned the
+// work, so only to a caller who may read it: teacher_work_get already shows them
+// that the work exists and whether it is submitted. A refusal of the database
+// (no row, ZD403) never carries it (C-23).
 import type { WithActor } from "../index.ts";
 
 export type SubmittedVersionOutcome =
@@ -20,7 +26,8 @@ export type SubmittedVersionOutcome =
       readonly body: string;
       readonly hash: string;
     }
-  | { readonly status: "unauthenticated" | "not_found" | "unavailable" };
+  | { readonly status: "not_found"; readonly reason?: "revision_not_submitted" }
+  | { readonly status: "unauthenticated" | "unavailable" };
 
 export type TeacherSubmittedVersion = {
   get(token: string, documentId: string, revision: number): Promise<SubmittedVersionOutcome>;
@@ -35,6 +42,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const HASH = /^[0-9a-f]{64}$/;
 
 const NOT_FOUND = { status: "not_found" } as const;
+const NOT_SUBMITTED = { status: "not_found", reason: "revision_not_submitted" } as const;
 const UNAVAILABLE = { status: "unavailable" } as const;
 
 function codeOf(thrown: unknown): unknown {
@@ -62,7 +70,7 @@ export function createTeacherSubmittedVersion(withActor: WithActor): TeacherSubm
           ) {
             return UNAVAILABLE;
           }
-          if (work.state === "nije_predano") return NOT_FOUND;
+          if (work.state === "nije_predano") return NOT_SUBMITTED;
 
           const submissions = (
             await tx.query<Record<string, unknown>>(SUBMISSION_SQL, [
@@ -73,7 +81,7 @@ export function createTeacherSubmittedVersion(withActor: WithActor): TeacherSubm
           if (submissions.length !== 1) return UNAVAILABLE;
           const submission = submissions[0]!;
           if (submission.submitted !== true || submission.revision !== String(revision)) {
-            return NOT_FOUND;
+            return NOT_SUBMITTED;
           }
 
           const texts = (await tx.query<Record<string, unknown>>(TEXT_SQL, [documentId])).rows;
@@ -81,7 +89,7 @@ export function createTeacherSubmittedVersion(withActor: WithActor): TeacherSubm
           const text = texts[0]!;
           // Any outcome but a submitted one is a live text, which is not the submission.
           if (text.outcome !== "submitted") {
-            return text.outcome === "unavailable" ? UNAVAILABLE : NOT_FOUND;
+            return text.outcome === "unavailable" ? UNAVAILABLE : NOT_SUBMITTED;
           }
           if (
             typeof text.body !== "string" ||
@@ -102,7 +110,7 @@ export function createTeacherSubmittedVersion(withActor: WithActor): TeacherSubm
           ).rows;
           if (after.length !== 1) return UNAVAILABLE;
           if (after[0]!.submitted !== true || after[0]!.revision !== String(revision)) {
-            return NOT_FOUND;
+            return NOT_SUBMITTED;
           }
           return { status: "ok", revision, body: text.body, hash: text.content_hash };
         });

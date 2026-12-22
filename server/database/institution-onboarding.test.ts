@@ -330,6 +330,15 @@ describe("list", () => {
     },
   );
 
+  it("leaves the source of a row out of the event", async () => {
+    const { store } = fake(answerBy([], [event({ source: "aps" })]));
+    const listed = await store.list(TOKEN, 5);
+    if (listed.status !== "ok") throw new Error(listed.status);
+    expect(listed.events.map((e) => Object.keys(e).sort())).toEqual([
+      ["action", "at", "eventId", "operatorId", "requestRef", "slug", "userId"],
+    ]);
+  });
+
   it("accepts the limits 1 and 1000", async () => {
     const { store } = fake(answerBy([], []));
     expect(await store.list(TOKEN, 1)).toMatchObject({ status: "ok" });

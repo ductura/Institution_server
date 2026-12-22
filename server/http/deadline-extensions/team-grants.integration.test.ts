@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { SECOND_FACTOR_VECTOR } from "../../contracts/index.ts";
 import type { TeamDeadlineGrants } from "../../database/index.ts";
 import {
   createDatabases,
@@ -36,7 +37,7 @@ const vectorsOf = (id: string): Vector[] =>
     JSON.parse(
       readFileSync(new URL(`../../contracts/vectors/${id}.json`, import.meta.url), "utf8"),
     ) as { vectors: Vector[] }
-  ).vectors;
+  ).vectors.filter((v) => v.name !== SECOND_FACTOR_VECTOR);
 const LIST = vectorsOf("teacher.team-deadline-grants.get");
 const GRANT = vectorsOf("teacher.team-deadline-grant.post");
 const ORIGIN = "https://ductura.example.invalid";

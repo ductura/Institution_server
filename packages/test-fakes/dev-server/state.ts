@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 import type { Operations } from "../../contracts/index.ts";
 import { REVISION_ZERO_V3_JCS } from "../../../server/domain/index.ts";
+import type { FakeAddendumVersion } from "./legal-addendum-routes.ts";
 import { createReceiptSigner, type ReceiptSigner, type SignedReceipt } from "./receipt-signer.ts";
 
 // The in-memory state of the dev fake server and its invented starting data.
@@ -48,6 +49,8 @@ export type Course = {
   readonly name: string;
   readonly academicYear: string;
   readonly aiPolicy: AiPolicy;
+  /** AI-RAZINE-KOLEGIJ-SRV: the level chosen at creation; absent reads as aiPolicy. */
+  readonly aiLevelKey?: string;
   readonly holderId: string;
   readonly createdBy: string;
   studentIds: string[];
@@ -446,6 +449,8 @@ export type State = {
   })[];
   /** SRV-1306: the institution's legal holds, oldest first. */
   legalHolds: Operations["institution.legal-holds.get"]["success"]["body"]["holds"];
+  /** ARH-D3: the institution's legal addendum, every version with its text, oldest first. */
+  legalAddenda: FakeAddendumVersion[];
   /** SRV-1308: the clerks of the registry office (account ids); the fake's clerk is the account without a role. */
   registryClerks: string[];
   /** SRV-1308: the student data exports; the link token is kept only as its SHA-256 (hex). */
@@ -491,6 +496,8 @@ export type State = {
   lektaFacultyRequests: { facultyName: string; studyName: string | null; day: string }[];
   /** How many requests an account sent on a UTC day, by "accountId:day". */
   lektaFacultyRequestQuota: Map<string, number>;
+  /** LM-POPRAVI-SRV: Lekta's repair in the editor of the one faculty; null while never switched. */
+  lektaEditorRepair: { enabled: boolean; changedAt: string } | null;
   sourceNotes: Map<string, Operations["work.source-notes.post"]["success"]["body"][]>;
   sourceAnnotations: Map<string, Operations["work.source-annotations.post"]["success"]["body"][]>;
   sourceProofs: SourceProof[];
@@ -531,7 +538,7 @@ export type State = {
     dueOn: string | null;
     marks: { done: boolean; at: string }[];
   }[];
-  /** SRV-ED-1: how often each own comment-bank entry was used, by entry id; none is unused. */
+  /** SRV-ED-1: how often each comment-bank entry was used, by account and entry id; none is unused. */
   commentBankUses: Map<string, { useCount: number; lastUsedAt: string }>;
   /** SRV-ED-1 (NAST-4): the revision plans, oldest first; plans, items and steps are only added. */
   revisionPlans: FakeRevisionPlan[];
@@ -625,6 +632,15 @@ export type State = {
  * A valid instant as ISO UTC with milliseconds, or null for an impossible
  * date (2027-02-30 passes the contract pattern and Date.parse rolls it over).
  */
+/**
+ * AI-RAZINE-KOLEGIJ-SRV: the level a new course reads as, or null when the key is not usable.
+ * The dev server stores no AI level of its own, so only the template applies: a template key
+ * is usable with the policy of the same name (docs/contracts/ai-levels-v1.md §7).
+ */
+export function courseLevelOf(aiPolicy: AiPolicy, aiLevelKey: string | undefined): string | null {
+  return aiLevelKey === undefined || aiLevelKey === aiPolicy ? aiPolicy : null;
+}
+
 export function parseInstant(text: string): string | null {
   const time = Date.parse(text);
   const date = /^(\d{4})-(\d{2})-(\d{2})T/u.exec(text);
@@ -853,6 +869,7 @@ export function createState(
     deadlineExtensions: [],
     lateExceptions: [],
     legalHolds: [],
+    legalAddenda: [],
     registryClerks: [IDS.noRole],
     studentDataExports: [],
     myDataExports: [],
@@ -865,6 +882,7 @@ export function createState(
     feedbackSnippetsAdded: 0,
     lektaFacultyRequests: [],
     lektaFacultyRequestQuota: new Map(),
+    lektaEditorRepair: null,
     sourceNotes: new Map(),
     sourceAnnotations: new Map(),
     sourceProofs: [],
@@ -1060,10 +1078,13 @@ export function accountByKey(state: State, key: AccountKey): Account {
 /** Teachers of a course: its holder and the teachers of its groups. */
 export function courseTeachers(course: Course): string[] {
   const groupTeachers = course.groups.flatMap((g) => g.teacherIds);
+  // Once each: a holder or a teacher of the course may also teach one of its groups.
   return [
-    course.holderId,
-    ...(course.teacherIds ?? []),
-    ...groupTeachers.filter((id) => course.teachingAssistants?.get(id) !== false),
+    ...new Set([
+      course.holderId,
+      ...(course.teacherIds ?? []),
+      ...groupTeachers.filter((id) => course.teachingAssistants?.get(id) !== false),
+    ]),
   ];
 }
 

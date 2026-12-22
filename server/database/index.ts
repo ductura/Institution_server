@@ -11,6 +11,7 @@ import {
 } from "./institution-provisioning.ts";
 import { createOpenSession, type OpenSession } from "./open-session.ts";
 import { createConfirmWebAuthnSession, type ConfirmWebAuthnSession } from "./operator-session.ts";
+import type { LegalQuery } from "./institution-addendum/index.ts";
 import { createTotpAuth, type TotpAuth } from "./totp.ts";
 import { createRecordLoginStudyStatus, type RecordLoginStudyStatus } from "./study-status.ts";
 import { createMyAccessLogReader, type MyAccessLogReader } from "./my-access-log.ts";
@@ -158,6 +159,7 @@ export type {
   InstitutionProvisionInput,
   InstitutionProvisionOutcome,
   InstitutionSeats,
+  OperatorRefusalCause,
   ProvisionedInstitution,
   InstitutionOnboarding,
   OnboardingAction,
@@ -804,7 +806,10 @@ export {
   type WorkVersionsReader,
 } from "./work-versions/index.ts";
 export {
+  createWorkExportFormatReader,
   createWorkExportReader,
+  NO_EXPORT_FORMAT,
+  type WorkExportFormatReader,
   type WorkExportReader,
   type WorkExportSource,
 } from "./work-export/index.ts";
@@ -813,6 +818,14 @@ export {
   type PortableRecordRead,
   type PortableRecordReader,
   type PortableRecordRows,
+} from "./portable-record/index.ts";
+// NF-PORTFELJ: the student's process portfolio across the whole study.
+export {
+  createPortfolioReader,
+  MAX_PORTFOLIO_WORKS,
+  type PortfolioItemRows,
+  type PortfolioRead,
+  type PortfolioReader,
 } from "./portable-record/index.ts";
 // NF-S-EVID-IZVOZ-SRV: the student's own evidence up to the last confirmed revision.
 export {
@@ -891,6 +904,7 @@ export {
 } from "./assignment-code-tests/index.ts";
 export {
   createAssessmentPublication,
+  createCourseWorkGrades,
   createExerciseRubricPublication,
   createWorkGrade,
   createWorkRubric,
@@ -924,6 +938,26 @@ export {
   type AssignmentTemplateSetResult,
   type FrozenAssignmentTemplate,
 } from "./assignment-template/index.ts";
+// ED-POCETNI-PAPIR-SRV: the title page of the student's own work.
+export {
+  createAssignmentTitlePage,
+  titlePageRequiredBy,
+  type AssignmentTitlePage,
+  type AssignmentTitlePageReadResult,
+  type AssignmentTitlePageStore,
+  type TitlePageValues,
+} from "./assignment-title-page/index.ts";
+// ANON-OCJENJIVANJE-SRV: anonymous grading of one assignment.
+export {
+  ANONYMOUS_GRADING_SQL,
+  anonymousGradingViewOf,
+  createAnonymousGrading,
+  type AnonymousGradingReadOutcome,
+  type AnonymousGradingState,
+  type AnonymousGradingStore,
+  type AnonymousGradingView,
+  type AnonymousGradingWriteOutcome,
+} from "./anonymous-grading/index.ts";
 // PROC-DODATAK-SRV: the add-in for Word and LibreOffice.
 export {
   createAddinLinkStore,
@@ -973,11 +1007,31 @@ export {
   type TeacherDeclarationReader,
 } from "./teacher-declaration/index.ts";
 export {
+  createInstitutionAddendumStore,
+  createInstitutionAdminCheck,
+  type AddendumDeciderKind,
+  type AddendumInForce,
+  type AddendumLanguage,
+  type AddendumVersion,
+  type InstitutionAddendumStore,
+  type InstitutionAdminAnswer,
+  type InstitutionAdminCheck,
+  type LegalQuery,
+} from "./institution-addendum/index.ts";
+export {
   createLegalHolds,
   type LegalHold,
   type LegalHolds,
   type LegalHoldSubjectType,
 } from "./legal-hold/index.ts";
+export {
+  createWorkDeletion,
+  type OwnDeletionRequest,
+  type PendingDeletionRequest,
+  type TrashedDraft,
+  type WorkDeletion,
+  type WorkDeletionRefusal,
+} from "./work-deletion/index.ts";
 export {
   createOwnStudentDataExportWorker,
   createStudentDataExports,
@@ -1071,6 +1125,7 @@ export {
   type TeacherWork,
   type TeacherWorkOutcome,
   type TeacherWorkRead,
+  type TeacherWorkOptions,
   type TeacherWorkState,
 } from "./teacher-work/index.ts";
 export {
@@ -1174,6 +1229,8 @@ export {
   type AwayResult,
   type AwayState,
   createAwayPort,
+  // PAR-POR-KONTEKST-SRV: the course or work a conversation is about.
+  type ConversationContext,
 } from "./messages/index.ts";
 // NF-N-PRIGOVOR-SRV: the student's objection to a published assessment and the teacher's answer.
 export {
@@ -1245,6 +1302,17 @@ export {
   type RevisionPointRecord,
 } from "./revision-point/index.ts";
 export {
+  COURSE_ROLLOUT_STATES,
+  COURSE_ROLLOUTS_MAX,
+  createCourseRollouts,
+  isCourseRolloutInput,
+  type CourseRollout,
+  type CourseRolloutInput,
+  type CourseRolloutResult,
+  type CourseRolloutState,
+  type CourseRollouts,
+} from "./course-rollouts/index.ts";
+export {
   createFacultyExamTerms,
   EXAM_TERM_GRANULARITIES,
   EXAM_TERM_KINDS,
@@ -1278,6 +1346,25 @@ export {
   type AssistantMatchListOutcome,
 } from "./assistant-match/index.ts";
 export {
+  createReportExclusions,
+  type ReportExclusionInput,
+  type ReportExclusionRecord,
+  type ReportExclusions,
+} from "./report-exclusions/index.ts";
+// LTI13-SRV: the LTI 1.3 tool: launches, account and resource links, scores, members.
+export {
+  createLti13Store,
+  type Lti13Attempt,
+  type Lti13Claim,
+  type Lti13DeepLinkTarget,
+  type Lti13LaunchClaims,
+  type Lti13Link,
+  type Lti13MembersTarget,
+  type Lti13ScoreOutcome,
+  type Lti13ScoreTarget,
+  type Lti13Store,
+} from "./lti13/index.ts";
+export {
   createAiTransfers,
   type AiTransferCreated,
   type AiTransferCreateOutcome,
@@ -1295,6 +1382,11 @@ export {
   type ThresholdState,
 } from "./faculty-thresholds/index.ts";
 export { createTeacherNotes, TEMPLATE_KINDS } from "./teacher-notes.ts";
+export {
+  createTeacherSecondFactorSetting,
+  TEACHER_SECOND_FACTOR_SQL,
+  type TeacherSecondFactorSetting,
+} from "./teacher-second-factor.ts";
 export {
   createTeacherDefenceQuestions,
   type DefenceQuestion,
@@ -1352,6 +1444,11 @@ export {
   isTeacherStudioState,
   type TeacherStudio,
 } from "./teacher-studio/index.ts";
+export {
+  createStudentStudio,
+  isStudentStudioState,
+  type StudentStudio,
+} from "./student-studio/index.ts";
 export {
   createTeacherReadingProgress,
   type ReadChapter,
@@ -1631,6 +1728,14 @@ export const metricSampleStore = Object.freeze({
 });
 
 /**
+ * ARH-D3: the legal database (LEGAL_DATABASE_URL), for the institution's legal
+ * addendum. The pool opens on first use; without the variable, or after
+ * closePools, the query rejects and the route answers 503.
+ */
+export const legalQuery: LegalQuery = async (text, values) =>
+  registry.pool("legal").query(text, values);
+
+/**
  * The operator's read of the logs database (DAN-843-2): public.operator_log
  * over LOGS_READER_DATABASE_URL, a login of ductus_logs_reader, never over the
  * writer's LOGS_DATABASE_URL. Without the variable, or after closePools, the
@@ -1692,6 +1797,15 @@ export {
   createCommentsPublishOnWorks,
   type CommentsPublishOnWorks,
 } from "./comment-delay/index.ts";
+export {
+  createVoiceComments,
+  type VoiceCommentAudio,
+  type VoiceCommentList,
+  type VoiceCommentRecord,
+  type VoiceCommentRecording,
+  type VoiceCommentRefusal,
+  type VoiceComments,
+} from "./voice-comments/index.ts";
 export {
   createWorkMessages,
   type WorkMessage,
@@ -1899,6 +2013,12 @@ export {
   type LektaFacultyRequests,
 } from "./lekta-faculty-requests/index.ts";
 export {
+  createLektaEditorRepair,
+  type LektaEditorRepair,
+  type LektaEditorRepairFaculty,
+  type LektaEditorRepairState,
+} from "./lekta-editor-repair/index.ts";
+export {
   createInfrastructurePermissions,
   type InfrastructureEventRow,
   type InfrastructureGrantRow,
@@ -2014,3 +2134,4 @@ export {
 } from "../domain/index.ts";
 // IDE-F3-SRV-PREDAJA-BLOK: the pure word-range rule, for the HTTP adapter (http may not import domain).
 export { unmetWordRange, type UnmetWordRule } from "../domain/index.ts";
+export { createStudioImports } from "./import/index.ts";

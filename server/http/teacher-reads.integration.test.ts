@@ -18,6 +18,7 @@ import type {
   TeacherCoursesResult,
 } from "../database/index.ts";
 
+import { SECOND_FACTOR_VECTOR } from "../contracts/index.ts";
 import { principalScope } from "../session/index.ts";
 
 import { createDatabases } from "./databases.ts";
@@ -45,7 +46,7 @@ const vectorsOf = (id: string): Vector[] =>
     JSON.parse(
       readFileSync(new URL(`../contracts/vectors/${id}.json`, import.meta.url), "utf8"),
     ) as { vectors: Vector[] }
-  ).vectors;
+  ).vectors.filter((v) => v.name !== SECOND_FACTOR_VECTOR);
 const ORIGIN = "https://ductura.example.invalid";
 
 let server: Running | undefined;
@@ -305,6 +306,7 @@ describe("what reaches the readers", () => {
           name: "Izmišljeni kolegij",
           academicYear: "2026/2027",
           aiPolicy: "prohibited",
+          aiLevelKey: "prohibited",
           assignments: rows,
         },
       ],

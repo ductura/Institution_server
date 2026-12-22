@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { CanonicalDocumentV4, DocumentNodeV4, InlineNodeV4 } from "../document/index.ts";
+import type { RichDocument, DocumentNodeV5, InlineNodeV5 } from "../document/index.ts";
 import { canonicalizeJcs } from "../forensics/index.ts";
 
 export type ExportCapability = "exported" | "degraded" | "omitted";
@@ -8,6 +8,28 @@ export type PageSetup = {
   readonly widthTwips: number;
   readonly heightTwips: number;
   readonly marginTwips: number;
+  /** Only print exports carry page counters. */
+  readonly layout?: {
+    readonly numberStart: "intro" | "all" | "body";
+    readonly numberPosition: "right" | "center";
+    readonly romanFront: boolean;
+  };
+  /**
+   * ED-PAPIR-WORD-SRV: the margins of each side from the faculty's rules; marginTwips on every
+   * side when absent, so an export without the faculty's rules stays byte-equal.
+   */
+  readonly margins?: {
+    readonly top: number;
+    readonly right: number;
+    readonly bottom: number;
+    readonly left: number;
+  };
+  /** The faculty's body text: a font, a size in half points, a line in 240ths (spacing × 240). */
+  readonly text?: {
+    readonly font: string;
+    readonly halfPoints: number;
+    readonly line: number;
+  };
 };
 
 export type ExportCover = {
@@ -22,7 +44,7 @@ export type ExportCover = {
 };
 
 export type ExportSnapshotInput = {
-  document: CanonicalDocumentV4;
+  document: RichDocument;
   versionId: string;
   kind: "saved" | "submitted";
   pageSetup: PageSetup;
@@ -30,7 +52,7 @@ export type ExportSnapshotInput = {
   expiresAt: string;
 };
 
-type ExportNode = DocumentNodeV4 | InlineNodeV4;
+type ExportNode = DocumentNodeV5 | InlineNodeV5;
 type CapabilityMap = Record<Exclude<ExportNode["type"], "orderedItem">, ExportCapability> &
   Partial<Record<string, ExportCapability>>;
 
@@ -67,7 +89,7 @@ const DOCX_CAPABILITIES = {
 // frozen bytes and hash of every export without a numbered list stay as they were.
 const { orderedItem: ORDERED_ITEM_CAPABILITY, ...BASE_CAPABILITIES } = DOCX_CAPABILITIES;
 
-function capabilityMapFor(nodes: readonly DocumentNodeV4[]): CapabilityMap {
+function capabilityMapFor({ nodes, schemaVersion }: RichDocument): CapabilityMap {
   const unknownTypes = new Set<string>();
   let hasOrderedItem = false;
   let hasTable = false;
@@ -96,7 +118,16 @@ function capabilityMapFor(nodes: readonly DocumentNodeV4[]): CapabilityMap {
   }
   return {
     ...BASE_CAPABILITIES,
-    ...(hasOrderedItem ? { orderedItem: ORDERED_ITEM_CAPABILITY } : {}),
+    ...(schemaVersion === 5
+      ? {
+          bulletItem: "exported" as const,
+          citation: "degraded" as const,
+          crossReference: "degraded" as const,
+        }
+      : {}),
+    ...(hasOrderedItem
+      ? { orderedItem: schemaVersion === 5 ? ("exported" as const) : ORDERED_ITEM_CAPABILITY }
+      : {}),
     // The writer prints tables and images (SRV-10D). Like the numbered list, the new value
     // applies only to a work that has the node, so the fingerprint of every other export is
     // what it was. An image without usable bytes is printed as unavailable, hence degraded.
@@ -131,7 +162,7 @@ export function freezeExportSnapshot({
     pageSetup,
     cover,
     expiresAt,
-    capabilityMap: capabilityMapFor(document.nodes),
+    capabilityMap: capabilityMapFor(document),
   } satisfies SnapshotPayload);
   // Decode our own JSON to detach the snapshot from every caller-owned object.
   const payload = JSON.parse(canonicalJson) as SnapshotPayload;

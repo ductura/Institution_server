@@ -1,10 +1,11 @@
 import type { Operations } from "../../contracts/index.ts";
 
 import { latestRubricDefinition, latestRubricIds } from "./assignment-rubric-routes.ts";
+import { hidesNames } from "./anonymous-grading-routes.ts";
 import type { Handlers } from "./server.ts";
 import { storedPassingRules } from "./teacher-course-passing-rules-routes.ts";
 import { taughtWork } from "./teacher-routes.ts";
-import { courseOfWork, teachesCourse, type State } from "./state.ts";
+import { courseOfWork, teachesCourse, visibleStudents, type State } from "./state.ts";
 
 // SRV-V17-RUBRIC-LEVEL: the teacher's marks of a level per rubric criterion on the dev fake
 // server. Only a teacher of the work reads and writes her own marks, bound to the latest rubric
@@ -475,6 +476,56 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     return {
       status: 200,
       body: teacherGrade(grades.get(state.assignments)?.get(params.documentId) ?? []),
+    };
+  },
+  // SRV-OCJENE-KOLEGIJ-POPIS: the latest grade of each graded work of the course the account may
+  // see, by the students' names; an assignment graded anonymously is named and left out.
+  "teacher.course-work-grades.get": ({ state, account, params }) => {
+    if (account === null) return { error: "unauthorized" };
+    const course = state.courses.find(({ id }) => id === params.courseId.toLowerCase());
+    if (course === undefined || !teachesCourse(course, account)) return { error: "not_found" };
+    const whole = course.holderId === account.id || course.teacherIds?.includes(account.id);
+    const visible = visibleStudents(course, account);
+    const assignments = state.assignments.filter(({ courseId }) => courseId === course.id);
+    const hidden = assignments.filter(({ id }) => hidesNames(state, id)).map(({ id }) => id);
+    const rows = state.works.flatMap(({ assignmentId, documentId, studentId }) => {
+      const assignment = assignments.find(({ id }) => id === assignmentId);
+      const latest = grades.get(state.assignments)?.get(documentId)?.at(-1);
+      const student = state.accounts.find(({ id }) => id === studentId);
+      if (
+        student === undefined ||
+        assignment === undefined ||
+        latest === undefined ||
+        hidden.includes(assignmentId) ||
+        !visible.includes(studentId)
+      ) {
+        return [];
+      }
+      const group = course.groups.find(({ studentIds }) => studentIds.includes(studentId));
+      return [
+        {
+          assignmentId,
+          assignmentTitle: whole === true ? assignment.content.title : null,
+          documentId,
+          studentId,
+          givenName: student.givenName,
+          familyName: student.familyName,
+          groupName: group?.name ?? null,
+          grade: latest.grade,
+          points: latest.points ?? null,
+          published: latest.published,
+          recordedAt: latest.recordedAt,
+        },
+      ];
+    });
+    rows.sort(
+      (a, b) =>
+        a.familyName.localeCompare(b.familyName, "hr") ||
+        a.givenName.localeCompare(b.givenName, "hr"),
+    );
+    return {
+      status: 200,
+      body: { official: false, grades: rows, anonymousAssignmentIds: hidden.sort() },
     };
   },
   "teacher.work-grade.put": ({ state, account, params, body }) => {

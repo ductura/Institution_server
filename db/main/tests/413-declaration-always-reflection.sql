@@ -1,4 +1,4 @@
--- AI-IZJAVA-UVIJEK-SRV (20261225490000): (1) for an institution that
+-- AI-IZJAVA-UVIJEK-SRV (20261227200000): (1) for an institution that
 -- publishes a declaration form the declaration is required with every
 -- submission: app.require_declaration_for_form, called by the web process
 -- before it reads or saves a declaration and through

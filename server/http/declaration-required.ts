@@ -7,7 +7,7 @@
 // teacher, an unknown and a malformed assignment read the same 404 (C-23).
 // Every answer is checked against its contract before it leaves.
 //
-// AI-IZJAVA-UVIJEK-SRV (20261225490000): for an institution that publishes a
+// AI-IZJAVA-UVIJEK-SRV (20261227200000): for an institution that publishes a
 // declaration form the declaration is required with every submission. GET
 // first makes it required (app.require_declaration_for_form), so it reads
 // true; PUT with false answers 422 invalid_input to the teacher of the

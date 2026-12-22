@@ -12,7 +12,11 @@ import type { ServerResponse } from "node:http";
 
 import { receiptPdfHr } from "../../../locales/index.ts";
 import { ROUTES } from "../../contracts/index.ts";
-import { createPortableRecordReader, type PortableRecordReader } from "../../database/index.ts";
+import {
+  createPortableRecordReader,
+  createPortfolioReader,
+  type PortableRecordReader,
+} from "../../database/index.ts";
 import {
   buildPortableRecord,
   PENDING_DAILY_ROOT,
@@ -146,3 +150,26 @@ export {
   createEvidenceExportRouteFor,
   ownWorksExportNotice,
 } from "./evidence-export.ts";
+
+// NF-PORTFELJ: the student's process portfolio across the whole study.
+import { processPortfolioLabels } from "./evidence-export.ts";
+import { createProcessPortfolioRoute } from "./process-portfolio.ts";
+
+export {
+  createProcessPortfolioRoute,
+  type ProcessPortfolioRouteDeps,
+} from "./process-portfolio.ts";
+
+/** The portfolio route over main's application withActor; daily roots stay pending until they are stored. */
+export function createProcessPortfolioRouteFor(
+  main: Pick<Databases["main"], "withActor">,
+  origin: string | null,
+): Route {
+  return createProcessPortfolioRoute({
+    read: createPortfolioReader(main.withActor),
+    dailyRoot: PENDING_DAILY_ROOT,
+    origin,
+    code: createSubmissionConfirmationCodeFor(main.withActor),
+    labels: { receiptPdf: receiptPdfHr, portfolio: processPortfolioLabels() },
+  });
+}

@@ -36,6 +36,9 @@ const VectorSchema = closed({
         Type.Literal("image/jpeg"),
         Type.Literal("image/png"),
         Type.Literal("image/webp"),
+        Type.Literal("audio/webm"),
+        Type.Literal("audio/ogg"),
+        Type.Literal("audio/mp4"),
         Type.Literal("application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
         Type.Literal("text/csv"),
         Type.Literal("text/calendar"),
@@ -51,6 +54,14 @@ const VectorSchema = closed({
     body: Type.Optional(Type.Unknown()),
   }),
 });
+
+/**
+ * IDE-2FA-SRV-NASTAVNIK: the name of the vector of the second-factor gate's
+ * refusal on a teacher's route (server/http/second-factor-gate.ts). The gate
+ * answers it before the handler, so a test of the handler alone leaves it out;
+ * second-factor-gate.test.ts and the fake server answer it.
+ */
+export const SECOND_FACTOR_VECTOR = "second-factor-required";
 
 /** The shape of one vectors file. */
 export const VectorFileSchema = closed({
@@ -78,6 +89,9 @@ export type Vector = {
       | "image/jpeg"
       | "image/png"
       | "image/webp"
+      | "audio/webm"
+      | "audio/ogg"
+      | "audio/mp4"
       | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       | "text/csv"
       | "text/calendar"
@@ -225,6 +239,9 @@ function checkBody(
     | "image/jpeg"
     | "image/png"
     | "image/webp"
+    | "audio/webm"
+    | "audio/ogg"
+    | "audio/mp4"
     | typeof DOCX_TYPE
     | "text/csv"
     | "text/calendar"
@@ -249,6 +266,19 @@ function checkBody(
       signature.test(response.body)
       ? []
       : [`the contract answers with ${expected === "image/png" ? "PNG" : "WebP"} bytes`];
+  }
+  if (expected === "audio/webm" || expected === "audio/ogg" || expected === "audio/mp4") {
+    const bytes =
+      typeof response.body === "string" ? Buffer.from(response.body, "base64") : Buffer.alloc(0);
+    const signed =
+      expected === "audio/webm"
+        ? bytes.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))
+        : expected === "audio/ogg"
+          ? bytes.subarray(0, 4).toString("latin1") === "OggS"
+          : bytes.subarray(4, 8).toString("latin1") === "ftyp";
+    return response.contentType === expected && signed
+      ? []
+      : [`the contract answers with ${expected} bytes`];
   }
   if (expected === DOCX_TYPE) {
     return response.contentType === DOCX_TYPE &&

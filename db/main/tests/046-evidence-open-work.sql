@@ -153,7 +153,9 @@ SELECT bag_eq(
             -- SRV-1903: the student's two steps of a withdrawal.
             ('app.withdraw_submission(uuid,text,text)'), ('app.attach_withdrawal_receipt(uuid,text,jsonb)'),
             ('app.return_work_for_revision(text,text,timestamp with time zone)'),
+            ('app.return_work_for_revision(text,text,timestamp with time zone,uuid)'),
             ('app.submission_acceptance(text,uuid)'),
+            ('app.assignment_submission_ids(uuid)'),
             -- F4-NAS-R16-SRV: the revision due date of the open return of a work.
             ('app.read_work_revision_due(text)'),
             -- NF-S-TIM-DOK-SRV-2: the keys the evidence read policies compare with (a team's shared document).
@@ -161,7 +163,10 @@ SELECT bag_eq(
             -- NF-S-TIM-DOK-SRV-3: a member's own confirmations of the team's submissions.
             ('app.my_team_submission_confirmations(uuid)'),
             -- IDE-F3-SRV-PREDAJA-BLOK: what the word range of the third submission major counts.
-            ('app.read_submission_word_source(text,bigint)') $$,
+            ('app.read_submission_word_source(text,bigint)'),
+            -- ARH-D2 (D-299): the trash of a student's draft and the deletion request of a submitted work.
+            ('app.trash_draft(text)'), ('app.restore_draft(text)'), ('app.trashed_drafts()'),
+            ('app.request_work_deletion(text,text)'), ('app.my_work_deletion_requests()') $$,
   'the web role executes exactly the expected evidence RPCs');
 SELECT is_empty(
   $$ SELECT r || ' ' || p.oid::regprocedure::text FROM pg_proc p

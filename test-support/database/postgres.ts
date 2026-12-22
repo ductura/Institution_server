@@ -57,6 +57,23 @@ const checked = new Map<string, Promise<void>>();
 // `pnpm db:migrate` starts from a fresh database (adversarial pass, DAN-785).
 const DIRTY = "public.ductura_test_committed";
 
+type TestIdentity = { readonly file: string; readonly name: string };
+
+async function dirtyDatabaseError(client: pg.Client, target: Database): Promise<Error> {
+  const message = `${target.name}: an earlier test committed to it; migrate a fresh database`;
+  // A marker from before DAN-1119 has no columns or rows. It must still
+  // block every new handle, even if its culprit cannot be recovered.
+  const row = await client
+    .query<{ file: string | null; name: string | null }>(
+      `SELECT to_jsonb(m) ->> 'file' AS file, to_jsonb(m) ->> 'name' AS name FROM ${DIRTY} m LIMIT 1`,
+    )
+    .then(
+      ({ rows }) => rows[0],
+      () => undefined,
+    );
+  return new Error(row?.file && row.name ? `${message} (test ${row.file}: ${row.name})` : message);
+}
+
 async function checkMigrated(client: pg.Client, target: Database): Promise<void> {
   const files = readdirSync(resolve(ROOT, target.migrationsDir))
     .filter((name) => name.endsWith(".sql"))
@@ -174,7 +191,10 @@ function createTurns(): Turns {
 }
 
 /** The migrated database of `target`, one transaction per test. */
-export async function openPostgresDatabase(target: Database): Promise<TestDatabase> {
+export async function openPostgresDatabase(
+  target: Database,
+  currentTest: () => TestIdentity | undefined = () => undefined,
+): Promise<TestDatabase> {
   const client = new pg.Client({
     connectionString: adminUrl(target, readFileSync(resolve(ROOT, "compose.yaml"), "utf8")),
     application_name: `ductura-test-${target.name}`,
@@ -204,12 +224,16 @@ export async function openPostgresDatabase(target: Database): Promise<TestDataba
   // The test's SQL ended its transaction: the database is marked for good.
   // DISCARD ALL first, so a role the test set after its COMMIT cannot stop
   // the marker (Codex review c.4579724004).
-  const committed = async (): Promise<never> => {
+  const committed = async (test?: TestIdentity): Promise<never> => {
     let marker: unknown = null;
     try {
       await client.query("ROLLBACK");
       await client.query("DISCARD ALL");
-      await client.query(`CREATE TABLE IF NOT EXISTS ${DIRTY} ()`);
+      await client.query(
+        `CREATE TABLE IF NOT EXISTS ${DIRTY} (
+           singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton), file text NOT NULL, name text NOT NULL
+         )`,
+      );
     } catch (error) {
       marker = error;
     }
@@ -217,12 +241,25 @@ export async function openPostgresDatabase(target: Database): Promise<TestDataba
       throw new Error("the test ended its own transaction, and the database could not be marked", {
         cause: marker,
       });
+    // Marking is already durable. A diagnostic write failure must not
+    // unmark the database or replace the transaction-end error.
+    if (test)
+      await client
+        .query(`INSERT INTO ${DIRTY} (file, name) VALUES ($1, $2) ON CONFLICT DO NOTHING`, [
+          test.file,
+          test.name,
+        ])
+        .catch(() => undefined);
     throw new Error("the test ended its own transaction; its changes may be committed");
   };
   // Every call runs after SAVEPOINT; afterwards the transaction must be the
   // same one. A failed call is rolled back to the savepoint, which exists only
   // in the test's own transaction, so a COMMIT; BEGIN; <error> is caught too.
-  const run = async <T>(sql: string, params?: unknown[]): Promise<pg.QueryResult> => {
+  const run = async <T>(
+    sql: string,
+    params: unknown[] | undefined,
+    test: TestIdentity | undefined,
+  ): Promise<pg.QueryResult> => {
     await client.query(`SAVEPOINT ${CALL}`);
     let failure: unknown = null;
     let result: pg.QueryResult | null = null;
@@ -235,17 +272,17 @@ export async function openPostgresDatabase(target: Database): Promise<TestDataba
       try {
         await client.query(`ROLLBACK TO SAVEPOINT ${CALL}`);
       } catch {
-        return committed();
+        return committed(test);
       }
     }
     let now: string;
     try {
       now = await txid();
     } catch {
-      return committed();
+      return committed(test);
     }
-    if (now !== xid) return committed();
-    await client.query(`RELEASE SAVEPOINT ${CALL}`).catch(() => committed());
+    if (now !== xid) return committed(test);
+    await client.query(`RELEASE SAVEPOINT ${CALL}`).catch(() => committed(test));
     if (failure !== null) throw failure;
     return result as pg.QueryResult<T & pg.QueryResultRow>;
   };
@@ -258,8 +295,7 @@ export async function openPostgresDatabase(target: Database): Promise<TestDataba
     const marked = await client.query<{ t: string | null }>(
       `SELECT pg_catalog.to_regclass('${DIRTY}')::text AS t`,
     );
-    if (marked.rows[0]?.t !== null)
-      throw new Error(`${target.name}: an earlier test committed to it; migrate a fresh database`);
+    if (marked.rows[0]?.t !== null) throw await dirtyDatabaseError(client, target);
     let check = checked.get(`${target.name}\0${target.migrationsDir}`);
     if (check === undefined) {
       check = checkMigrated(client, target);
@@ -282,11 +318,13 @@ export async function openPostgresDatabase(target: Database): Promise<TestDataba
   const handle: TestDatabase = {
     name: target.name,
     engine: "postgres",
-    query: async <T>(sql: string, params?: unknown[]) => ({
-      rows: (await queue.call(() => run<T>(sql, params))).rows as T[],
-    }),
+    query: async <T>(sql: string, params?: unknown[]) => {
+      const test = currentTest();
+      return { rows: (await queue.call(() => run<T>(sql, params, test))).rows as T[] };
+    },
     exec: async (sql) => {
-      await queue.call(() => run(sql));
+      const test = currentTest();
+      await queue.call(() => run(sql, undefined, test));
     },
     reset: () =>
       queue.call(async () => {

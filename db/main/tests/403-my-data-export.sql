@@ -144,7 +144,9 @@ SELECT is((SELECT string_agg(o ->> 'kind' || ':' || (o ->> 'readAt' IS NOT NULL)
 SELECT is((SELECT string_agg(m ->> 'body', ',') FROM pkg, jsonb_array_elements(contents -> 'messages') m),
   'Izmišljena Anina poruka.', 'only the message Ana wrote');
 SELECT is((SELECT string_agg(k, ',' ORDER BY k) FROM pkg, jsonb_object_keys(contents) k),
-  'messages,notifications,profile,settings,settingsHistory', 'the package holds these parts and no other');
+  'messages,notifications,profile,settings,settingsHistory,studioNotebooks', 'the package holds these parts and no other');
+SELECT is((SELECT contents -> 'studioNotebooks' FROM pkg), '[]'::jsonb,
+  'Ana keeps no Studio notebook here, so that part is empty (423-student-studio.sql)');
 SELECT ok(NOT (SELECT contents::text FROM pkg) ~* (
             pg_temp.id('dora')::text || '|' || pg_temp.id('iva')::text || '|' || pg_temp.id('vesna')::text
             || '|Dorin|Tajnović|dorina-tajna|submission_recorded|' || pg_temp.id('ana')::text

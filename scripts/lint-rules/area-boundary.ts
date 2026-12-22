@@ -30,6 +30,8 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   // F4-PM2-R21-SRV (M8.11): the cloud-drive port; fetch is injected by http.
   "external/cloud-drive": [],
   "external/tsa": [],
+  // LTI13-SRV: the LTI 1.3 tool side; fetch is injected by http.
+  "external/lti13": [],
   // EVID-JAVNO-SIDRO: the publication and witnesses of the daily checkpoint; fetch is injected by http.
   "external/anchor": [],
   traffic: ["settings", "log", "metrics"],
@@ -50,6 +52,8 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   institution: ["settings", "log", "metrics", "domain", "database"],
   support: ["settings", "log", "metrics", "domain", "database"],
   "source-lookup": [],
+  // DIKTAT-GOVOR-SRV: speech to text in our own network; fetch is injected by http.
+  dictation: ["contracts"],
   // A1-AUTOTIPKAC-ZASTAVICA (C14): pure rule and setting file; only http calls it.
   "review-flags": [],
   // Tests read works with the real text-analysis tools; the code takes the tools as a parameter.
@@ -72,6 +76,7 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
       "institution",
       "support",
       "source-lookup",
+      "dictation",
       "review-flags",
       "public-verification",
       "database",
@@ -81,6 +86,7 @@ export const AREA_IMPORTS: Readonly<Record<string, readonly string[]>> = {
     "external/assistant-tools",
     "external/isvu",
     "external/cloud-drive",
+    "external/lti13",
     // EVID-ZIG-PREDAJE: the composition of the submission receipt stamper; fetch is injected by http.
     // EVID-DNEVNI-ZIG: the worker composition passes the TSA stamper to the daily checkpoint job.
     "external/tsa",

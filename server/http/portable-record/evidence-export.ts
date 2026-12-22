@@ -129,3 +129,11 @@ export function ownWorksExportNotice(): string {
   const { contents, notIncluded, signatures, check } = messagesHr.ownWorksExport.notice;
   return [contents, notIncluded, signatures, check].join("\n\n");
 }
+
+/**
+ * NF-PORTFELJ: the words of the student's process portfolio (procitaj-me.txt,
+ * europass.json, dodatak-diplomi.txt), from the catalogue's evidenceExport section.
+ */
+export function processPortfolioLabels() {
+  return messagesHr.evidenceExport.portfolio;
+}
