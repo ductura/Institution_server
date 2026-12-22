@@ -18,6 +18,8 @@ Rute `GET /api/v1/teacher/works/{documentId}/rubric` i `PUT .../rubric/{criterio
 - `PUT .../rubric/{criterionId}/passages/submission` (`teacher.work-rubric-passages-for-submission.put`) i `PUT .../rubric/{criterionId}/examples/submission` (`teacher.work-rubric-examples-for-submission.put`): tijelo stare rute i obavezni `expectedSubmissionId` (`null`: rad bez predaje). Stare rute nemaju 409 i rade kao prije.
 - `PUT .../rubric-publication` prima neobavezni `expectedSubmissionId` (`null`: bez predaje); razlika daje 409.
 - `expectedSubmissionId` je id predaje koju je nastavnik vidio. Ako rad ima noviju predaju, ili je predaja povučena ili vraćena na doradu, odgovor je 409 i ništa se ne upisuje. Prvo se provjerava odnos (403 za ocjenu, 404 za oznaku), pa osoba bez pristupa ne saznaje je li id točan.
+- Obje rute primaju neobvezni `requestKey` (UUID): jedan po pritisku gumba, isti pri ponovnom slanju istog zahtjeva. Isti ključ i sadržaj ne upisuje ništa novo; ocjena vraća trenutačnu ocjenu i povijest, a oznaka oznaku koja je sada spremljena (404 ako kriterija više nema u rubrici). Isti ključ s drugim sadržajem je 409. Vrijedi 24 sata, za taj račun i tu radnju.
+- Stara ruta oznake (`…/rubric/{criterionId}`) ne prima `requestKey`, iz istog razloga: nema 409. Web koji šalje ključ za oznaku zove rutu `/submission`.
 
 ## Objava razina i obrazloženja za ocjenjivani rad (NF-N-OBRAZ-SRV)
 

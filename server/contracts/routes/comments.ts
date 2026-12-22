@@ -590,6 +590,8 @@ const StructuredChangeBlock = Type.Union([
     title: Type.Optional(Type.String()),
     source: Type.Optional(Type.String()),
     headerFill: Type.Optional(Type.String()),
+    /** v5 §2.5; absent means columns of equal width. */
+    columnWidths: Type.Optional(Type.Array(Type.Integer({ minimum: 10 }), { minItems: 1 })),
     cellFills: Type.Optional(
       Type.Array(
         closed({

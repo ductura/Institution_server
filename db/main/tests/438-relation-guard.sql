@@ -189,7 +189,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     declaration.list_conversations declaration.read_statement declaration.save_statement declaration.save_statement_answer
     declaration.save_statement_explained declaration.save_statement_reflected declaration.submission_gate
     declaration.submission_gate_for_form declaration.upload_attachment identity.submit_course_problem_report identity.submit_problem_report
-    institution.acknowledge_notice institution.has_acknowledged_current institution.mark_notice_read institution.my_conversation_contexts
+    institution.acknowledge_notice institution.has_acknowledged_current institution.mark_notice_read
     institution.list_notifications*2 institution.list_mentor_change_notifications institution.list_mentor_substitute_notifications
     institution.list_mentorship_notifications institution.list_retention_warning_notifications institution.list_rubric_change_notifications
     institution.request_deadline_change institution.request_deadline_extension*2 institution.withdraw_deadline_request

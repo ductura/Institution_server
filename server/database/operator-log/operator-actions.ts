@@ -26,6 +26,13 @@ export const OPERATOR_ACTION_KINDS = [
   "support_access",
   "institution_exit",
 ] as const;
+/** ARH-S9d: every kind the log holds, for the second reads; record writes only the first list. */
+export const OPERATOR_ACTION_KINDS_SECOND = [
+  ...OPERATOR_ACTION_KINDS,
+  "institution_branding",
+  "infrastructure_permission",
+  "app_state",
+] as const;
 export type OperatorActionKind = (typeof OPERATOR_ACTION_KINDS)[number];
 
 export const OPERATOR_ACTION_RESULTS = ["succeeded", "refused", "failed"] as const;
@@ -34,10 +41,12 @@ export type OperatorActionResult = (typeof OPERATOR_ACTION_RESULTS)[number];
 /** The most rows one read asks for; the database takes one more to tell more exist. */
 export const OPERATOR_ACTION_LOG_LIMIT = 1000;
 
-export type OperatorActionRow = {
+export type OperatorActionSecondKind = (typeof OPERATOR_ACTION_KINDS_SECOND)[number];
+
+export type OperatorActionRow<K extends string = OperatorActionKind> = {
   readonly entryId: string;
   readonly operatorId: string;
-  readonly action: OperatorActionKind;
+  readonly action: K;
   readonly outcome: OperatorActionResult;
   readonly at: string;
   /** null: the action concerned no institution. */
@@ -48,9 +57,9 @@ export type OperatorActionLogRefusal = {
   readonly status: "unauthenticated" | "forbidden" | "not_found" | "invalid" | "unavailable";
 };
 
-export type OperatorActionLogPage = {
+export type OperatorActionLogPage<K extends string = OperatorActionKind> = {
   readonly status: "ok";
-  readonly entries: OperatorActionRow[];
+  readonly entries: OperatorActionRow<K>[];
   readonly truncated: boolean;
 };
 
@@ -88,6 +97,17 @@ export type OperatorActionLog = {
     token: string,
     limit: number,
   ): Promise<OperatorActionLogPage | OperatorActionLogRefusal>;
+  /** read over every kind the log holds. */
+  readSecond(
+    token: string,
+    institutionId: string | null,
+    limit: number,
+  ): Promise<OperatorActionLogPage<OperatorActionSecondKind> | OperatorActionLogRefusal>;
+  /** readInstitution over every kind the log holds. */
+  readInstitutionSecond(
+    token: string,
+    limit: number,
+  ): Promise<OperatorActionLogPage<OperatorActionSecondKind> | OperatorActionLogRefusal>;
 };
 
 const REFUSALS = new Map<unknown, OperatorActionLogRefusal["status"]>([
@@ -108,8 +128,8 @@ function refusal(error: unknown): OperatorActionLogRefusal {
 }
 
 const isUuid = (value: unknown): value is string => typeof value === "string" && UUID.test(value);
-const isAction = (value: unknown): value is OperatorActionKind =>
-  typeof value === "string" && (OPERATOR_ACTION_KINDS as readonly string[]).includes(value);
+const isAction = <K extends string>(kinds: readonly K[], value: unknown): value is K =>
+  typeof value === "string" && (kinds as readonly string[]).includes(value);
 const isResult = (value: unknown): value is OperatorActionResult =>
   typeof value === "string" && (OPERATOR_ACTION_RESULTS as readonly string[]).includes(value);
 
@@ -117,12 +137,15 @@ function instant(value: unknown): string | undefined {
   return value instanceof Date && !Number.isNaN(value.getTime()) ? value.toISOString() : undefined;
 }
 
-function rowOf(row: Record<string, unknown>): OperatorActionRow | undefined {
+function rowOf<K extends string>(
+  row: Record<string, unknown>,
+  kinds: readonly K[],
+): OperatorActionRow<K> | undefined {
   const at = instant(row.at);
   if (
     !isUuid(row.entryId) ||
     !isUuid(row.operatorId) ||
-    !isAction(row.action) ||
+    !isAction(kinds, row.action) ||
     !isResult(row.outcome) ||
     at === undefined ||
     !(row.institutionId === null || isUuid(row.institutionId))
@@ -154,14 +177,15 @@ const isRefusal = (value: Rows | OperatorActionLogRefusal): value is OperatorAct
 const validLimit = (limit: number): boolean =>
   Number.isInteger(limit) && limit >= 1 && limit <= OPERATOR_ACTION_LOG_LIMIT;
 
-function pageOf(
+function pageOf<K extends string>(
   rows: Rows,
+  kinds: readonly K[],
   limit: number,
-  belongs: (row: OperatorActionRow) => boolean,
-): OperatorActionLogPage | OperatorActionLogRefusal {
-  const entries: OperatorActionRow[] = [];
+  belongs: (row: OperatorActionRow<K>) => boolean,
+): OperatorActionLogPage<K> | OperatorActionLogRefusal {
+  const entries: OperatorActionRow<K>[] = [];
   for (const raw of rows.slice(0, limit)) {
-    const row = rowOf(raw);
+    const row = rowOf(raw, kinds);
     // A row outside its shape, or one the caller may not see, is a fault.
     if (row === undefined || !belongs(row)) return { status: "unavailable" };
     entries.push(row);
@@ -185,10 +209,45 @@ export function createOperatorActionLog(withActor: WithActor): OperatorActionLog
     }
   }
 
+  async function readAll<K extends string>(
+    token: string,
+    institutionId: string | null,
+    limit: number,
+    kinds: readonly K[],
+  ): Promise<OperatorActionLogPage<K> | OperatorActionLogRefusal> {
+    if (!validLimit(limit) || !(institutionId === null || isUuid(institutionId))) {
+      return { status: "invalid" };
+    }
+    const rows = await query(token, READ_SQL, [institutionId, limit + 1, [...kinds]]);
+    if (isRefusal(rows)) return rows;
+    return pageOf(
+      rows,
+      kinds,
+      limit,
+      (row) => institutionId === null || row.institutionId === institutionId,
+    );
+  }
+
+  async function readOwn<K extends string>(
+    token: string,
+    limit: number,
+    kinds: readonly K[],
+  ): Promise<OperatorActionLogPage<K> | OperatorActionLogRefusal> {
+    if (!validLimit(limit)) return { status: "invalid" };
+    const rows = await query(token, INSTITUTION_SQL, [limit + 1, [...kinds]]);
+    if (isRefusal(rows)) return rows;
+    // The database gives only the caller's own institution: one, never none.
+    let own: string | null = null;
+    return pageOf(rows, kinds, limit, (row) => {
+      own ??= row.institutionId;
+      return row.institutionId !== null && row.institutionId === own;
+    });
+  }
+
   return {
     async record(token, input) {
       if (
-        !isAction(input.action) ||
+        !isAction(OPERATOR_ACTION_KINDS, input.action) ||
         !isResult(input.outcome) ||
         !(input.institutionId === null || isUuid(input.institutionId))
       ) {
@@ -209,33 +268,11 @@ export function createOperatorActionLog(withActor: WithActor): OperatorActionLog
       return { status: "ok", entryId: row.entryId, operatorId: row.operatorId, at };
     },
 
-    async read(token, institutionId, limit) {
-      if (!validLimit(limit) || !(institutionId === null || isUuid(institutionId))) {
-        return { status: "invalid" };
-      }
-      const rows = await query(token, READ_SQL, [
-        institutionId,
-        limit + 1,
-        [...OPERATOR_ACTION_KINDS],
-      ]);
-      if (isRefusal(rows)) return rows;
-      return pageOf(
-        rows,
-        limit,
-        (row) => institutionId === null || row.institutionId === institutionId,
-      );
-    },
-
-    async readInstitution(token, limit) {
-      if (!validLimit(limit)) return { status: "invalid" };
-      const rows = await query(token, INSTITUTION_SQL, [limit + 1, [...OPERATOR_ACTION_KINDS]]);
-      if (isRefusal(rows)) return rows;
-      // The database gives only the caller's own institution: one, never none.
-      let own: string | null = null;
-      return pageOf(rows, limit, (row) => {
-        own ??= row.institutionId;
-        return row.institutionId !== null && row.institutionId === own;
-      });
-    },
+    read: (token, institutionId, limit) =>
+      readAll(token, institutionId, limit, OPERATOR_ACTION_KINDS),
+    readInstitution: (token, limit) => readOwn(token, limit, OPERATOR_ACTION_KINDS),
+    readSecond: (token, institutionId, limit) =>
+      readAll(token, institutionId, limit, OPERATOR_ACTION_KINDS_SECOND),
+    readInstitutionSecond: (token, limit) => readOwn(token, limit, OPERATOR_ACTION_KINDS_SECOND),
   };
 }

@@ -11,6 +11,7 @@ declare module "k6/http" {
   const http: {
     get(url: string, params?: Params): RefinedResponse;
     post(url: string, body: string, params?: Params): RefinedResponse;
+    put(url: string, body: string, params?: Params): RefinedResponse;
   };
   export default http;
 }
