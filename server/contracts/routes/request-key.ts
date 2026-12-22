@@ -20,6 +20,24 @@ export const RequestKeyWithoutConflict = Type.Optional(
   Type.String({ pattern: KEY, description: `${REPEAT} 422 invalid_input. ${KEPT}` }),
 );
 
+/**
+ * ARH-S9b: the key on a route that stores a record under an id read from the key. The record itself
+ * remembers the request, so the key does not expire after a day.
+ */
+const KEPT_WITH_RECORD =
+  "Kept as long as the record it stored, for the caller and this action only. Without the field every request is a new one.";
+export const RequestKeyKeptWithRecord = Type.Optional(
+  Type.String({ pattern: KEY, description: `${REPEAT} 422 invalid_input. ${KEPT_WITH_RECORD}` }),
+);
+
+/** ARH-S9b: the same key on the import that spends the connection to the drive. */
+export const RequestKeyOfCloudMilestoneImport = Type.Optional(
+  Type.String({
+    pattern: KEY,
+    description: `${REPEAT} 422 invalid_input. For 24 hours, and while the work is not submitted, a repeat is answered from what was stored, without a connection to the provider. Later it needs a new connection and gives the same versions. ${KEPT_WITH_RECORD}`,
+  }),
+);
+
 /** ARH-S9b: the key on a route whose repeat does not answer with what the first request stored. */
 export const requestKeyAnswering = (refusal: string, answer: string) =>
   Type.Optional(

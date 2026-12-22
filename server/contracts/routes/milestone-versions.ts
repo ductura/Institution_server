@@ -9,7 +9,7 @@ import {
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { ImportContentV2 } from "./import.ts";
-import { RequestKeyWithoutConflict } from "./request-key.ts";
+import { RequestKeyKeptWithRecord } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { WorkId } from "./versions.ts";
 import { CompareBlock } from "./work-compare.ts";
@@ -74,7 +74,7 @@ export const workMilestoneVersionsPost = defineRoute({
     // ARH-S9b: unchanged, a new limit breaks clients. With a request key the body of a file within
     // the last five bytes of the 2 MiB limit is five bytes too long and is refused as too large.
     maxBodyBytes: MAX_BASE64_LENGTH + 64,
-    body: closed({ fileBase64: FileBase64, requestKey: RequestKeyWithoutConflict }),
+    body: closed({ fileBase64: FileBase64, requestKey: RequestKeyKeptWithRecord }),
   },
   responses: [
     {

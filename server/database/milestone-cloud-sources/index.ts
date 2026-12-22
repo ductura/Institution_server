@@ -35,9 +35,32 @@ export type PrepareCloudMilestoneVersionsInput = {
    * ARH-S9b: the version ids are read from a request key, so rows already there with the same
    * content are this same request again. `nextVersionId` is the id the key would give one version
    * more: when it is kept, the first request held a longer list. Absent, an existing row is refused.
+   * `requestKey` and `requestDigest` are remembered with the versions, so replay finds them.
    */
-  readonly once?: { readonly nextVersionId: string };
+  readonly once?: {
+    readonly nextVersionId: string;
+    readonly requestKey: string;
+    /** SHA-256 in hex of what was asked of the provider; the ids themselves never come here. */
+    readonly requestDigest: string;
+  };
 };
+
+/** ARH-S9b: a request with a key, asked for its stored answer before the provider is. */
+export type ReplayCloudMilestoneVersionsInput = {
+  readonly documentId: string;
+  readonly milestoneId: string;
+  readonly requestKey: string;
+  readonly requestDigest: string;
+  readonly versionIds: readonly string[];
+};
+export type KeptCloudMilestoneVersion = CloudMilestoneVersionInput & {
+  readonly provider: MilestoneCloudProvider;
+  readonly preparedAt: string;
+};
+/** The versions kept under the key in the order asked, or none: there is no stored answer. */
+export type CloudMilestoneVersionsReplay =
+  | { readonly status: "replayed"; readonly versions: readonly KeptCloudMilestoneVersion[] }
+  | { readonly status: "none" };
 
 /**
  * Every version kept, each with its own prepare time in the order asked; or none for a
@@ -59,6 +82,11 @@ export type MilestoneCloudSourceRead = {
 };
 
 export type MilestoneCloudSources = {
+  /** What prepareAll kept under this request key; other content under the key is invalid. */
+  replay(
+    token: string,
+    input: ReplayCloudMilestoneVersionsInput,
+  ): Promise<CloudMilestoneVersionsReplay | MilestoneCloudSourceRefusal>;
   /** All the versions in one transaction: every one is kept, or none is. */
   prepareAll(
     token: string,
@@ -76,6 +104,9 @@ const SQL = {
     'SELECT outcome, prepared_at AS "preparedAt" FROM collaboration.prepare_cloud_milestone_version($1, $2, $3, $4, $5, $6, $7, $8, $9)',
   prepareOnce:
     'SELECT outcome, prepared_at AS "preparedAt", replayed FROM collaboration.prepare_cloud_milestone_version_once($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)',
+  keepKey: "SELECT collaboration.keep_cloud_milestone_import_key($1, $2, $3, $4)",
+  replay:
+    'SELECT version_id AS "versionId", file_format AS "fileFormat", raw_byte_length AS "rawByteLength", content, content_sha256 AS "contentSha256", provider, provider_saved_at AS "providerSavedAt", prepared_at AS "preparedAt" FROM collaboration.read_cloud_milestone_import($1, $2, $3, $4, $5)',
   read: 'SELECT provider, provider_saved_at AS "providerSavedAt" FROM collaboration.read_milestone_version_cloud_source($1, $2)',
 } as const;
 
@@ -110,8 +141,59 @@ function instantOf(value: unknown): string {
   return value.toISOString();
 }
 
+function keptVersion(row: Record<string, unknown>, versionId: string): KeptCloudMilestoneVersion {
+  const { fileFormat, rawByteLength, content, contentSha256, provider } = row;
+  if (
+    row.versionId !== versionId ||
+    (fileFormat !== "docx" && fileFormat !== "odt") ||
+    typeof rawByteLength !== "number" ||
+    typeof content !== "string" ||
+    typeof contentSha256 !== "string" ||
+    (provider !== "google" && provider !== "microsoft")
+  ) {
+    throw new Malformed();
+  }
+  return {
+    versionId,
+    fileFormat,
+    rawByteLength,
+    content,
+    contentSha256,
+    provider,
+    providerSavedAt: instantOf(row.providerSavedAt),
+    preparedAt: instantOf(row.preparedAt),
+  };
+}
+
 export function createMilestoneCloudSources(withActor: WithActor): MilestoneCloudSources {
   return {
+    async replay(token, input) {
+      const { documentId, milestoneId, requestKey, requestDigest, versionIds } = input;
+      try {
+        const rows = await withActor(
+          token,
+          async (tx: ActorTransaction) =>
+            (
+              await tx.query<Record<string, unknown>>(SQL.replay, [
+                documentId,
+                milestoneId,
+                requestKey,
+                requestDigest,
+                versionIds,
+              ])
+            ).rows,
+        );
+        if (rows.length === 0) return { status: "none" };
+        if (rows.length !== versionIds.length) throw new Malformed();
+        return {
+          status: "replayed",
+          versions: rows.map((row, index) => keptVersion(row, versionIds[index]!)),
+        };
+      } catch (thrown) {
+        return refusal(thrown);
+      }
+    },
+
     async prepareAll(token, input) {
       if (input.versions.length === 0) return { status: "invalid" };
       try {
@@ -119,6 +201,14 @@ export function createMilestoneCloudSources(withActor: WithActor): MilestoneClou
           const { once } = input;
           const preparedAt: string[] = [];
           const replayed = new Set<unknown>();
+          if (once !== undefined) {
+            await tx.query(SQL.keepKey, [
+              input.documentId,
+              input.milestoneId,
+              once.requestKey,
+              once.requestDigest,
+            ]);
+          }
           for (const [index, version] of input.versions.entries()) {
             const last = index === input.versions.length - 1;
             const values = [

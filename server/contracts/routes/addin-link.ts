@@ -2,7 +2,7 @@ import { Type, type Static } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { RequestKeyWithoutConflict } from "./request-key.ts";
+import { RequestKeyKeptWithRecord } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 /**
@@ -140,13 +140,13 @@ export const AddinSnapshotInput = closed({
   trigger: SnapshotTrigger,
   /** The whole text of the linked document as it is now. */
   text: Type.String({ maxLength: 2 * ADDIN_SNAPSHOT_MAX_CHARACTERS }),
-  requestKey: RequestKeyWithoutConflict,
+  requestKey: RequestKeyKeptWithRecord,
 });
 export const AddinPasteInput = closed({
   kind: Type.Literal("paste"),
   /** Only the length of what was pasted, never its content. */
   characters: Type.Integer({ minimum: 1, maximum: ADDIN_PASTE_MAX_CHARACTERS }),
-  requestKey: RequestKeyWithoutConflict,
+  requestKey: RequestKeyKeptWithRecord,
 });
 export const AddinRecordInput = Type.Union([AddinSnapshotInput, AddinPasteInput]);
 export type AddinRecordInput = Static<typeof AddinRecordInput>;

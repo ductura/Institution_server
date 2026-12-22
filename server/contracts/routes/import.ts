@@ -14,7 +14,7 @@ import {
 } from "../import/index.ts";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { RequestKeyWithoutConflict } from "./request-key.ts";
+import { RequestKeyKeptWithRecord } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-1803 (M8.2 and M8.2b, DAN-396; D-282, D-290 to D-292; contract
@@ -116,7 +116,7 @@ export const workImportsPost = defineRoute({
     // ARH-S9b: unchanged, a new limit breaks clients. The key's 52 bytes fit in the room for a
     // file name, which counts six bytes for every character.
     maxBodyBytes: FILE_BODY_BYTES,
-    body: closed({ ...fileFields, requestKey: RequestKeyWithoutConflict }),
+    body: closed({ ...fileFields, requestKey: RequestKeyKeptWithRecord }),
   },
   responses: [
     {

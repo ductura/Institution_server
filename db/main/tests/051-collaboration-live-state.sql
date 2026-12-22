@@ -199,6 +199,8 @@ SELECT bag_eq(
             ('collaboration.prepare_import_once(text,uuid,text,text,text)'),
             ('collaboration.prepare_milestone_version_once(text,uuid,uuid,text,integer,text,text)'),
             ('collaboration.prepare_cloud_milestone_version_once(text,uuid,uuid,text,integer,text,text,text,timestamp with time zone,uuid)'),
+            ('collaboration.keep_cloud_milestone_import_key(text,uuid,uuid,text)'),
+            ('collaboration.read_cloud_milestone_import(text,uuid,uuid,text,uuid[])'),
             ('collaboration.publish_assessment_for_submission(text,uuid,integer,jsonb,text)'),
             ('collaboration.publish_assessment_expecting(text,boolean,uuid,boolean,uuid,integer,jsonb,text)'),
             ('collaboration.publish_assessment_with_key(text,uuid,boolean,uuid,boolean,uuid,integer,jsonb,text)'),

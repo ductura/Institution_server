@@ -2006,6 +2006,7 @@ export {
 export {
   createMilestoneCloudSources,
   type CloudMilestoneVersionInput,
+  type KeptCloudMilestoneVersion,
   type MilestoneCloudSources,
   type MilestoneCloudSourceRefusal,
 } from "./milestone-cloud-sources/index.ts";
