@@ -504,13 +504,56 @@ it("answers 503 for a stored category outside the four, never a value the contra
   expect((await fetch(`${base()}/teacher/comment-bank`, { headers: cookie })).status).toBe(503);
 });
 
-it("marks a work reviewed with the revision the database gives, never one from the body", async () => {
+it("marks a work reviewed with the revision the database gives when no body names a seen one", async () => {
   query.mockResolvedValueOnce(rows({ reviewedRevision: "4", reviewedAt: AT }));
   const response = await send("POST", "/works/izmisljeni-rad/review");
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ reviewedRevision: 4, reviewedAt: AT.toISOString() });
   query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD409" }));
   expect((await send("POST", "/works/izmisljeni-rad/review")).status).toBe(409);
+});
+
+it("marks the revision the teacher has seen; a client without one is served as before", async () => {
+  const review = "/works/izmisljeni-rad/review";
+  const answer = () => query.mockResolvedValueOnce(rows({ reviewedRevision: "4", reviewedAt: AT }));
+  for (const body of [undefined, "", {}]) {
+    answer();
+    expect((await send("POST", review, body)).status).toBe(200);
+    expect(query.mock.calls.at(-1)![0]).toContain("collaboration.mark_work_reviewed($1)");
+    expect(query.mock.calls.at(-1)![1]).toEqual(["izmisljeni-rad"]);
+  }
+  answer();
+  const seen = await send("POST", review, { reviewedRevision: 2 });
+  expect(seen.status).toBe(200);
+  // The mark that stands is answered, which may be newer than the seen one.
+  expect(await seen.json()).toEqual({ reviewedRevision: 4, reviewedAt: AT.toISOString() });
+  expect(query.mock.calls.at(-1)![0]).toContain("collaboration.mark_work_reviewed_v2(");
+  expect(query.mock.calls.at(-1)![1]).toEqual(["izmisljeni-rad", 2]);
+  query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD409" }));
+  expect((await send("POST", review, { reviewedRevision: 99 })).status).toBe(409);
+});
+
+it("answers 409 for a body that names no usable seen revision, before the mark is written", async () => {
+  const before = query.mock.calls.length;
+  for (const body of [
+    { reviewedRevision: 0 },
+    { reviewedRevision: -1 },
+    { reviewedRevision: 1.5 },
+    { reviewedRevision: "2" },
+    { reviewedRevision: null },
+    { reviewedRevision: 2, other: true },
+    [],
+    "{",
+  ])
+    expect((await send("POST", "/works/izmisljeni-rad/review", body)).status).toBe(409);
+  expect(
+    (
+      await send("POST", "/works/izmisljeni-rad/review", "reviewedRevision=2", {
+        "content-type": "text/plain",
+      })
+    ).status,
+  ).toBe(409);
+  expect(query.mock.calls.length).toBe(before);
 });
 
 const WORK = rows({
