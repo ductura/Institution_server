@@ -2,7 +2,7 @@
 
 Ugovor API-ja `/api/v1` za klijente (preloader, web), U10 (DAN-742): klijent `createClient`, tipovi operacija, validatori ulaza (`VALIDATORS`, `validateInput`) i dokument `openapi/v1.json` (verzija API-ja je njegov `info.version`).
 
-- Sve je generirano iz `server/contracts` (`pnpm contracts:generate`); paket ga samo ponovno izvozi ([index.ts](index.ts)).
+- Sve je generirano iz `server/contracts` (`pnpm contracts:generate`); paket ga samo ponovno izvozi ([index.ts](index.ts)). Jedini ručno pisani dio su priključci editora (niže).
 - Vektori ID-a rada (DAN-942): `@ductura/contracts/vectors/work-id.json`, podatak bez koda. Svaki vektor ima `name`, `check` (`isWorkId` ili `workIdFromPath`), `input` ili `repeat` (`text` ponovljen `count` puta, 1 do 1024), `accepted` i, za prihvaćen put, `id` (dekodirani ID). Klijent ih prolazi svojom provjerom; server isti JSON čita s diska u [work-id-vectors.test.ts](work-id-vectors.test.ts), koji odbija i datoteku s viškom, manjkom ili krivim poljem. Znakovi izvan ispisivog ASCII-ja su `\uXXXX` escape; neparni surogat (`\ud800`) JavaScript čita kao takav, a čitač izvan JS-a ga može zamijeniti ili odbiti. Vektor se ne preimenuje i ne briše. **Promjena presude postojećeg vektora je lomljiva promjena koju razina izdanja (`level.ts`) vidi samo kao patch**, pa traži vlasničku odluku.
 - Katalog grešaka (DAN-928): `@ductura/contracts/errors/catalog.json`, podatak bez koda. `format` je `ductura-error-catalog-v1`; `errors` su unosi `ERROR_CATALOG` iz `server/http/error-catalog.ts` (status, `code`, `messageKey`, istim redom; 401 ima dva unosa, `unauthenticated` i `session_expired`, koji se bira po kodu), a `shared` su `SHARED_ERRORS` (kodovi koje smije vratiti svaka ruta), svaki i u `errors` s istim statusom i ključem. Tekst poruke je pod `messageKey` u `locales/`. Izvor je [server/contracts/routes/error-catalog.json](../../server/contracts/routes/error-catalog.json), ista datoteka iz koje server gradi `ERROR_CATALOG` i `SHARED_ERRORS`; [error-catalog.test.ts](error-catalog.test.ts) je čita strogo i uspoređuje s onim što je server izgradio. Kod se ne preimenuje i ne briše bez lomljive promjene.
 - Neuspjela prijava (DAN-1081): `@ductura/contracts/auth/sign-in-failure.json`, podatak bez koda. `format` je `ductura-sign-in-failure-v1`.
@@ -17,6 +17,25 @@ Ugovor API-ja `/api/v1` za klijente (preloader, web), U10 (DAN-742): klijent `cr
 - Vektori ruta i lažni server nisu ovdje: to su testne zamjene u `@ductura/test-fakes`.
 - Glavna verzija paketa nije niža od glavne verzije `API_VERSION` (DAN-869). Paket 2.0.0 nosi lomljive promjene TypeScript tipova (`SharedErrorCode`, `SHARED_ERRORS`, novi članovi postojećih tipova); API ostaje v1 (`API_VERSION` 1.x, rute `/api/v1`).
 - Objava: [scripts/release](../../scripts/release/README.md). U repou je paket `private`; objavljuje se samo pripremljena kopija.
+
+## Priključci editora (LM-E4-SRV)
+
+Isti editor radi u ustanovi i samostalno, a sve vanjsko dobiva kroz šest priključaka ([LEKTA-MOTOR.md](https://github.com/ductura/.github/blob/main/docs/plan/LEKTA-MOTOR.md), E4). Paket daje njihove tipove i `EDITOR_PORT_OPERATIONS`: koje operacije smije zvati adapter ustanove. Nema nove rute ni promjene postojeće.
+
+| Priključak  | `InstitutionEditorPorts`                                              | `StandaloneEditorPorts`                                                              |
+| ----------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `saving`    | `EditorEvidencePort`: dnevnik na uređaju i evidencija na poslužitelju | `EditorFilePort`: dnevnik na uređaju i datoteka (`.ductura`, `.docx`)                |
+| `rules`     | `EditorAssignmentRulesPort`: pravila zadatka i Lektin paket           | `EditorPackageRulesPort`: samo Lektin paket po profilu                               |
+| `checks`    | `EditorChecksPort`: Lekta na uređaju                                  | isto                                                                                 |
+| `sources`   | `EditorSourcesPort` preko API-ja                                      | isti oblik izravno prema katalogu; `null` do privole                                 |
+| `assistant` | `EditorAssistantPort` i `EditorRecordTransfer`                        | isti oblik s vlastitim ključem; `null` bez ključa; `recordTransfer` je uvijek `null` |
+| `signIn`    | `EditorAaiSessionPort`: čita sesiju AAI@EduHr                         | `EditorLocalProfile`: bez prijave, samo ime dnevnika `local:…`                       |
+
+- Oblici odgovora izvedeni su iz `Operations`, pa promjena rute mijenja i priključak.
+- Provjera, pravilo i nalaz ovdje se ne definiraju: `Report` je Lektin tip koji daje klijent. Tipove dnevnika, pogona slanja i otvaranja rada isto daje klijent (`EditorPortTypes`).
+- Samostalni editor nema evidenciju, potvrdu ni sesiju. Spremanje u datoteku zato nema ishod koji bi se mogao prikazati kao sinkronizirano, a miješanje ljuski ne prolazi `tsc`.
+- Lokalni profil nije način prijave (D-09): ne prima vjerodajnice i ne otvara nijednu rutu.
+- Vlastiti ključ pružatelja ostaje u adapteru; priključak ga ne prima i ne vraća.
 
 ## Instalacija bez tokena (DAN-966)
 

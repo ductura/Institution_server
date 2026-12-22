@@ -13,7 +13,7 @@ import {
   type KeyObject,
 } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough, Readable } from "node:stream";
@@ -71,6 +71,20 @@ function backupEnv(directory: string): Record<string, string> {
 }
 
 describe("backup:create", () => {
+  it("refuses a pooled address before anything starts, naming only the variable", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "backup-cli-"));
+    dirs.push(dir);
+    const { launch, started, lines, write } = run();
+    const env = {
+      ...backupEnv(dir),
+      [urlEnvOf("logs")]: "postgres://b:tajna@ep-x-pooler.eu-central-1.aws.neon.tech/ductus_logs",
+    };
+    expect(await backup(env, write, launch)).toBe(2);
+    expect(lines).toEqual(["backup refused: url_pooled (DUCTURA_BACKUP_URL_LOGS)"]);
+    expect(started).toEqual([]);
+    expect(readdirSync(dir)).toEqual([]);
+  });
+
   it("names one URL variable per database of scripts/db/databases.ts", () => {
     expect(["main", "logs", "legal"].map(urlEnvOf)).toEqual([
       "DUCTURA_BACKUP_URL_MAIN",

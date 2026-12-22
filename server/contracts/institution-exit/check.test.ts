@@ -123,8 +123,15 @@ describe("institution exit manifest v1", () => {
     expect(Value.Check(InstitutionExitRequestV1, { ...ok, email: "a@b.invalid" })).toBe(false);
   });
 
-  it("is not mounted as a route", async () => {
+  // M10.6-P02 (Ductus#2071 c.7641121757): the operator's routes, and no other
+  // (INSTITUTION_EXIT_NEVER_V1 "start-from-user-route").
+  it("is mounted only as the operator's three routes", async () => {
     const { ROUTES } = await import("../index.ts");
-    expect(ROUTES.filter((route) => /exit/i.test(route.path))).toEqual([]);
+    const exits = ROUTES.filter((route) => /exit/i.test(route.path));
+    expect(exits.map((route) => `${route.method} ${route.path} ${route.access}`).sort()).toEqual([
+      "GET /api/v1/ops/institution-exits operator",
+      "POST /api/v1/ops/institution-exits operator",
+      "POST /api/v1/ops/institution-exits/runs operator",
+    ]);
   });
 });

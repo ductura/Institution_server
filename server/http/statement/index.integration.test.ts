@@ -223,6 +223,7 @@ it("passes the answer to the port beside the declaration body", async () => {
     body: BODY,
     answer,
     explanation: null,
+    reflection: null,
   });
 });
 
@@ -236,6 +237,7 @@ it.each([
     body: BODY,
     answer: null,
     explanation: null,
+    reflection: null,
   });
 });
 

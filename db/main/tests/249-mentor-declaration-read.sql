@@ -33,6 +33,11 @@ LANGUAGE sql AS $$
     'SELECT concat_ws(%L, state, coalesce(declaration_sha256, %L)) FROM app.teacher_declaration(%L::uuid, %L::uuid)',
     ' ', '-', pg_temp.id(p_assignment), pg_temp.id(p_student)))
 $$;
+CREATE FUNCTION pg_temp.reflection(p_actor text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format(
+    'SELECT coalesce(app.teacher_declaration_reflection(%L::uuid, %L::uuid), %L)',
+    pg_temp.id('zm1'), pg_temp.id('ana'), '-'))
+$$;
 CREATE FUNCTION pg_temp.logged() RETURNS text LANGUAGE sql AS $$
   SELECT coalesce(string_agg(concat_ws(':', u.name, l.reader_role, a.name), ' ' ORDER BY u.name, a.name), '-')
     FROM audit.access_log l
@@ -55,8 +60,9 @@ SELECT is(pg_temp.call('ana', pg_temp.val('pkg_m1'), 'm-request-1',
     pg_temp.descriptor(p_package => pg_temp.val('pkg_m1'), p_document => pg_temp.val('doc_m1'), p_segment => 'segment-m-1'),
     0, evidence.revision_zero_document_v4(), repeat('d', 64), repeat('b', 64)),
   'reserved', 'fixture: Ana commits revision 1');
-INSERT INTO ref SELECT 'saved', pg_temp.ask('ana', format('SELECT declaration.save_statement(%L, %L::jsonb, %L)',
-  pg_temp.id('zm1'), pg_temp.statement_body(), pg_temp.statement_form()));
+INSERT INTO ref SELECT 'saved', pg_temp.ask('ana', format(
+  'SELECT declaration.save_statement_reflected(%L, %L::jsonb, %L, NULL, NULL, %L)',
+  pg_temp.id('zm1'), pg_temp.statement_body(), pg_temp.statement_form(), 'Izmišljena refleksija.'));
 SELECT is((SELECT val::jsonb #>> '{statement,state}' FROM ref WHERE name = 'saved'), 'confirmed',
   'fixture: Ana confirms her declaration');
 SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.request_submission(%L, 1)', pg_temp.val('doc_m1'))),
@@ -77,6 +83,11 @@ SELECT is(pg_temp.ask('marko', format(
     'SELECT coalesce(answer::text, %L) FROM app.teacher_declaration_answer(%L::uuid, %L::uuid)',
     'NULL', pg_temp.id('zm1'), pg_temp.id('ana'))),
   'NULL', 'the mentor reads no bound answer as null');
+-- AI-IZJAVA-UVIJEK-SRV: the reflection has the same readers.
+SELECT is(pg_temp.reflection('marko'), 'Izmišljena refleksija.', 'the mentor of the work reads the bound reflection');
+SELECT matches(pg_temp.reflection(a.name), '^ZD403', a.name || ' does not read the reflection of Ana''s mentored work')
+FROM (VALUES ('vesna'), ('dora'), ('ana'), ('nina'), ('iva'), ('petra')) AS a (name);
+SELECT matches(pg_temp.reflection('anon'), '^ZD401', 'without a session nobody reads it');
 ROLLBACK TO SAVEPOINT answer_read;
 
 -- 4. Nobody else reads it through the mentorship, and nothing more is logged.

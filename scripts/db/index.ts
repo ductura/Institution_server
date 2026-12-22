@@ -51,6 +51,7 @@ export {
   startDbmate,
   urlMismatch,
 } from "./migrate-locked.ts";
+export { isPooledUrl } from "./pooled-url.ts";
 export type { LockClient, LockedChild, RunLockedOptions } from "./migrate-locked.ts";
 export { DATABASES, databaseNamed } from "./databases.ts";
 export {
