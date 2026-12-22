@@ -7,6 +7,7 @@ import {
   RUBRIC_MAX_CRITERIA,
   RubricCriterion,
 } from "./assignment-rubric.ts";
+import { RequestKeyWithConflict } from "./request-key.ts";
 import { ExpectedShownSubmissionId, MUTATION_GUARD, ShownSubmissionId } from "./shared.ts";
 
 // SRV-V17-RUBRIC-LEVEL (Ductus#2055, val 17): the teacher's mark of a level per criterion of the
@@ -315,6 +316,13 @@ const PublicationId = Type.String({ pattern: UUID });
 export const AssessmentPublicationInput = closed({
   ...ExerciseRubricFields,
   expectedSubmissionId: ExpectedShownSubmissionId,
+  expectedPublicationId: Type.Optional(
+    Type.Union([PublicationId, Type.Null()], {
+      description:
+        "ARH-S9b: the latest publication of the work the teacher was shown; null when there was none. A correction that would replace another one is 409 conflict and nothing is written. Without the field the publication is not compared.",
+    }),
+  ),
+  requestKey: RequestKeyWithConflict,
 });
 export type AssessmentPublicationInput = Static<typeof AssessmentPublicationInput>;
 
@@ -384,6 +392,8 @@ export const teacherAssessmentPublicationPost = defineRoute({
   access: "course_teacher",
   summary:
     "The teacher of a submitted graded work publishes selected rubric levels and a justification to its student: exactly {rubricVersion, selectedLevels, feedback}, at most 16 KiB, application/json. rubricVersion must be the current rubric version of the assignment; each level is 0, 1 or 2, a position and never points; feedback is the teacher's own text of 1 to 2000 characters or null; at least one level or feedback. Answers the latest {id, rubricVersion, selectedLevels, feedback, replaces, publishedAt}: the same content as the latest publication adds nothing, a different one is a new correction whose replaces names the earlier one, which stays unchanged. A work not yet submitted and a stale rubric version are 409 conflict. Private marks and notes are never read. Another teacher, a co-mentor, an administrator, a student and an unknown or practice work are the same 403. No grade, points or sum; the submission and the evidence are not changed.",
+  description:
+    "The body also takes optional expectedSubmissionId, expectedPublicationId and requestKey (ARH-S9b). The same requestKey with the same content adds nothing, even after a later correction, and answers the publication of the first time; with other content it is 409. expectedPublicationId refuses with 409 a correction of a publication the teacher was not shown, with or without a key.",
   request: {
     params: closed({ documentId: WorkId }),
     contentType: "application/json",

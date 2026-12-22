@@ -274,7 +274,36 @@ it("publishes a graded work's levels and justification only to its student, afte
     expect((await seen.json()) as Published).toEqual(retry);
     const bound = await publish(TEACHER, { ...next, expectedSubmissionId: live });
     expect(bound.status).toBe(200);
-    expect(await bound.json()).toMatchObject(next);
+    const boundBody = (await bound.json()) as Publication;
+    expect(boundBody).toMatchObject(next);
+
+    // ARH-S9b: a publication the teacher did not see is not replaced, and a repeated request
+    // answers its first publication without bringing it back over a newer one.
+    const requestKey = "00000000-0000-4000-8000-00000000AB01";
+    const keyed = {
+      ...INPUT,
+      feedback: "Izmišljeno obrazloženje uz ključ.",
+      expectedPublicationId: boundBody.id,
+      requestKey,
+    };
+    for (const expectedPublicationId of [null, "00000000-0000-4000-8000-00000000c1ff"]) {
+      expect((await publish(TEACHER, { ...keyed, expectedPublicationId })).status).toBe(409);
+    }
+    expect((await publish(OTHER_TEACHER, keyed)).status).toBe(403);
+    const keyedFirst = await publish(TEACHER, keyed);
+    expect(keyedFirst.status).toBe(200);
+    const keyedBody = (await keyedFirst.json()) as Publication;
+    expect(keyedBody).toMatchObject({ feedback: keyed.feedback, replaces: boundBody.id });
+    const newer = { ...INPUT, feedback: "Izmišljeno novije obrazloženje." };
+    const newest = await publish(TEACHER, { ...newer, expectedPublicationId: keyedBody.id });
+    expect(newest.status).toBe(200);
+    const again = await publish(TEACHER, keyed);
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual(keyedBody);
+    expect((await publish(TEACHER, { ...newer, requestKey })).status).toBe(409);
+    // The same old request without a key is refused by the publication it names.
+    expect((await publish(TEACHER, { ...keyed, requestKey: undefined })).status).toBe(409);
+    expect(await (await read(OWNER)).json()).toMatchObject({ publication: newer });
 
     // Publishing changed no submission.
     expect(await submissions()).toBe(submissionsBefore);

@@ -6428,6 +6428,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   "teacher.assessment-publication.post:body": (() => {
   const local0 = /^[a-z0-9][a-z0-9_-]{0,31}$/;
   const local1 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const local2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const local3 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
@@ -6439,7 +6441,9 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['criterionId'] === 'string') && local0.test(value['criterionId']) && (((value['level'] === 0)) || ((value['level'] === 1)) || ((value['level'] === 2))) && Object.getOwnPropertyNames(value).length === 2))) { return false }; return true; })(value['selectedLevels']) &&
       (((typeof value['feedback'] === 'string') && value['feedback'].length <= 2000 && value['feedback'].length >= 1) || ((value['feedback'] === null))) &&
       (value['expectedSubmissionId'] !== undefined ? ((((typeof value['expectedSubmissionId'] === 'string') && local1.test(value['expectedSubmissionId'])) || ((value['expectedSubmissionId'] === null)))) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['rubricVersion', 'selectedLevels', 'feedback', 'expectedSubmissionId'].includes(key))
+      (value['expectedPublicationId'] !== undefined ? ((((typeof value['expectedPublicationId'] === 'string') && local2.test(value['expectedPublicationId'])) || ((value['expectedPublicationId'] === null)))) : true) &&
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local3.test(value['requestKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['rubricVersion', 'selectedLevels', 'feedback', 'expectedSubmissionId', 'expectedPublicationId', 'requestKey'].includes(key))
     )
   }
   })(),
@@ -8900,11 +8904,13 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
   })(),
   "teacher.work-conclusion-publish-for-submission.post:body": (() => {
   const local0 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const local1 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
       (((typeof value['expectedSubmissionId'] === 'string') && local0.test(value['expectedSubmissionId'])) || ((value['expectedSubmissionId'] === null))) &&
-      Object.getOwnPropertyNames(value).length === 1
+      (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local1.test(value['requestKey'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['expectedSubmissionId', 'requestKey'].includes(key))
     )
   }
   })(),

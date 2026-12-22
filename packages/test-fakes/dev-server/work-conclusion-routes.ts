@@ -11,6 +11,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 import type { Operations } from "../../contracts/index.ts";
 import type { Handlers } from "./server.ts";
+import { requestKeyOf } from "./request-key.ts";
 import type { Account, State } from "./state.ts";
 import { taughtWork } from "./teacher-routes.ts";
 import { liveSubmission, submissionChanged } from "./work-rubric-routes.ts";
@@ -175,10 +176,23 @@ export const WORK_CONCLUSION_HANDLERS: Handlers = {
   }) => {
     if (account === null) return { error: "unauthorized" };
     if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "teacher.work-conclusion-publish-for-submission.post",
+      body.requestKey,
+      [params.documentId, body.expectedSubmissionId],
+    );
+    if (key.use === "other") return { error: "conflict" };
+    if (key.use === "repeat") {
+      return { status: 200, body: viewOf(storeOf(state), account.id, params.documentId) };
+    }
     if (body.expectedSubmissionId !== liveSubmission(state, params.documentId)) {
       return { error: "conflict" };
     }
-    return publishDraft(state, account.id, params.documentId, now);
+    const outcome = publishDraft(state, account.id, params.documentId, now);
+    if (!("error" in outcome)) key.remember();
+    return outcome;
   },
   "student.work-conclusion.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

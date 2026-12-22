@@ -29,6 +29,8 @@ export const REQUEST_KEY_ROUTES: ReadonlyMap<string, OtherContent> = new Map([
   ["notifications.institution-announcements.post", "422"],
   ["work.checkpoints.post", "422"],
   ["work.revision-plan-steps.post", "409"],
+  ["teacher.work-conclusion-publish-for-submission.post", "409"],
+  ["teacher.assessment-publication.post", "409"],
 ] as const);
 
 /** Not decided yet: the next part of ARH-S9b gives each one the key or a reason. Only shrinks. */
@@ -92,7 +94,6 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "support.problem-report-escalations.post",
   "support.problem-reports.post",
   "teacher.agreement.post",
-  "teacher.assessment-publication.post",
   "teacher.comment-bank.post",
   "teacher.comment-bank-use.post",
   "teacher.consultation-record-confirmation.post",
@@ -114,7 +115,6 @@ export const REQUEST_KEY_UNDECIDED: ReadonlySet<string> = new Set([
   "teacher.two-mentors.post",
   "teacher.work-conclusion-packages.post",
   "teacher.work-conclusion-publish.post",
-  "teacher.work-conclusion-publish-for-submission.post",
   "teacher.work-teams.post",
   "work.ai-transfer.post",
   "work.assistant-match-explanation.post",
