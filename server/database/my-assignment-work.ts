@@ -22,7 +22,10 @@
 // ARH-SRV-7: a member of a team with a shared document that the team has not
 // started has no document to go on with, as an opening without a start
 // answers. app.team_document_not_started (20261227376500) says so, and own
-// work without a submission then reads as no document: not_started.
+// work without a submission then reads as no document: not_started. Where the
+// work belongs to a team, app.my_team_work_state (20261227379500) names its
+// state for the caller, and the submission state has to agree with it: a former
+// member, whose submission state is not_found, has not_started.
 
 import type { AppError, Result } from "../domain/index.ts";
 
@@ -76,6 +79,7 @@ const SQL = `SELECT w.assignment_id,
        CASE WHEN s.state = 'none' AND app.team_document_not_started(w.assignment_id)
             THEN NULL ELSE w.document_id END AS document_id,
        s.state,
+       app.my_team_work_state(w.assignment_id) AS team_state,
        app.student_late_exception_until(w.assignment_id) AS late_until
   FROM (SELECT assignment_id, document_id FROM app.student_workspace()
         UNION ALL
@@ -121,16 +125,32 @@ function lateUntilOf(value: unknown): string | null | undefined {
 
 type Work = [string, WorkState, SubmissionState, string | null];
 
+/** The work of a team for the caller, or null when the two answers of the database disagree. */
+function teamWorkOf(team: unknown, submission: unknown): [WorkState, SubmissionState] | null {
+  if (team === "not_started") return submission === "not_found" ? [team, "none"] : null;
+  if (team === "submitted") {
+    return submission === "ceka" || submission === "potvrdeno" ? [team, submission] : null;
+  }
+  return (team === "in_progress" || team === "returned") && submission === "none"
+    ? ["in_progress", submission]
+    : null;
+}
+
 /** One validated row, including the submission state for duplicate checks. */
 function workOf(row: unknown): Work | null {
   if (typeof row !== "object" || row === null) return null;
   const id = own(row, "assignment_id");
   const document = own(row, "document_id");
   const submission = own(row, "state");
+  const team = own(row, "team_state");
   const until = lateUntilOf(own(row, "late_until"));
   if (typeof id !== "string" || !UUID.test(id)) return null;
   if (document !== null && !isDocumentId(document)) return null;
   if (until === undefined) return null;
+  if (team !== null) {
+    const work = teamWorkOf(team, submission);
+    return work === null ? null : [id, ...work, until];
+  }
   if (submission === "none") {
     return [id, document === null ? "not_started" : "in_progress", submission, until];
   }
