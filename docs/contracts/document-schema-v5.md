@@ -165,7 +165,7 @@ Od PR-a 2 (odjeljak 11) rad v5 čitaju kao rad v4: replay (`ductus-edit-steps-v5
 
 I dalje odbijaju, kao prije: izvoz DOCX-a i PDF-a i Merlin (PR 3), dijeljenje podrijetla (`unsupported_format`, kao v4) i uvoz, koji gradi samo v4. Nijedan od njih v5 ne skraćuje tiho na v4.
 
-**Polja iz odjeljaka 2.4 do 2.7.** Tekst, broj riječi i podjela na blokove ih ne čitaju. Replay v5 zna sva četiri polja (odjeljak 11.1). Izvoz u Word već piše širine stupaca i opis slike; ostalo u izvozu (Word i ODT) ide zasebnim zadacima (ED-POB-65-SRV, ED-POB-66-SRV). Usporedba verzija (`server/evidence/compare/blocks.ts`) tablicu prenosi sa svim poljima, pa je tablica kojoj su se promijenile samo širine promijenjena tablica (stara uklonjena, nova dodana, `changed` u `moves`). Odgovor rute `work.changes-since-review-structured.get` nosi neobavezno `columnWidths` tablice (cijeli brojevi od `10`, barem jedan; ugovor API-ja 1.430.0); odsutno znači jednake širine.
+**Polja iz odjeljaka 2.4 do 2.7.** Tekst, broj riječi i podjela na blokove ih ne čitaju. Replay v5 zna sva četiri polja (odjeljak 11.1). Izvoz u Word već piše širine stupaca i opis slike; ostalo u izvozu (Word i ODT) ide zasebnim zadacima (ED-POB-65-SRV, ED-POB-66-SRV). Usporedba verzija (`server/evidence/compare/blocks.ts`) tablicu prenosi sa svim poljima, pa je tablica kojoj su se promijenile samo širine promijenjena tablica (stara uklonjena, nova dodana, `changed` u `moves`). Odgovor rute `work.changes-since-review-structured.get` nosi neobavezno `columnWidths` tablice (cijeli brojevi od `10`, barem jedan; ugovor API-ja 1.431.0); odsutno znači jednake širine.
 
 ## 9. Format koraka `ductus-edit-steps-v5`
 
