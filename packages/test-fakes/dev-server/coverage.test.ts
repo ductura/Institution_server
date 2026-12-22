@@ -7434,6 +7434,54 @@ it("binds a grade and a rubric mark to the submission the teacher saw", async ()
   expect((await put(mark, { level: 2, note: null, ...stale })).status).toBe(409);
 });
 
+it("answers a repeated grade and rubric mark by its request key without writing again", async () => {
+  const state = createState();
+  for (const step of SUBMIT_STEPS) expect((await run(state, step)).status).toBe(200);
+  pinPortableSubmission(state);
+  const bound = { expectedSubmissionId: PORTABLE_SUBMISSION };
+  const put = (step: Step, body: object) => run(state, { ...step, body });
+  const [first, second, third] = [randomUUID(), randomUUID(), randomUUID()];
+  const four = { grade: "4", reason: null, publish: false, ...bound, requestKey: first };
+  // A refused write leaves the key free.
+  const stale = { ...four, expectedSubmissionId: randomUUID() };
+  expect((await put(GRADE_WORK, stale)).status).toBe(409);
+  const none = {
+    grade: "4",
+    reason: null,
+    publish: false,
+    requestKey: first,
+    expectedNoSubmission: true,
+  };
+  expect((await put(GRADE_WORK, none)).status).toBe(409);
+  const graded = await put(GRADE_WORK, four);
+  expect(graded.status).toBe(200);
+  const upper = { ...four, requestKey: first.toUpperCase() };
+  expect((await put(GRADE_WORK, upper)).json).toEqual(graded.json);
+  expect((await put(GRADE_WORK, none)).status).toBe(409);
+  const five = { grade: "5", reason: "Ispravak.", publish: false, requestKey: second };
+  const newer = await put(GRADE_WORK, five);
+  expect(newer.status).toBe(200);
+  // The repeat of the older one answers with the present state; other content is refused.
+  expect((await put(GRADE_WORK, four)).json).toEqual(newer.json);
+  expect((await put(GRADE_WORK, { ...four, grade: "3" })).status).toBe(409);
+  expect((await put(GRADE_WORK, { ...four, grade: "3", requestKey: "nije-uuid" })).status).toBe(
+    422,
+  );
+
+  const mark = SCENARIOS["teacher.work-rubric-mark-for-submission.put"].request;
+  // The same key on another action is another request.
+  const two = { level: 2, note: null, ...bound, requestKey: first };
+  expect((await put(mark, two)).json).toMatchObject({ level: 2 });
+  expect((await put(mark, { ...two, level: 1, requestKey: third })).json).toMatchObject({
+    level: 1,
+  });
+  const again = await put(mark, { ...two, requestKey: first.toUpperCase() });
+  expect(again.status).toBe(200);
+  expect(again.json).toMatchObject({ level: 1, note: null });
+  expect((await put(mark, { ...two, level: 0 })).status).toBe(409);
+  expect((await run(state, { ...mark, as: "student", body: two })).status).toBe(404);
+});
+
 it("binds a publication and a decision on a milestone to what the teacher saw", async () => {
   const state = createState();
   const publish = SCENARIOS["teacher.assessment-publication.post"].request;

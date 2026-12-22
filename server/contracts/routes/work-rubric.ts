@@ -66,6 +66,22 @@ export const teacherWorkRubricGet = defineRoute({
 });
 
 const UUID = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
+const ExpectedSubmissionId = Type.Optional(
+  Type.String({
+    pattern: UUID,
+    description:
+      "ARH-C1: the live submission the teacher was shown. When the work has another one, or none, the answer is 409 conflict and nothing is written. Without the field nothing is compared.",
+  }),
+);
+
+const RequestKey = Type.Optional(
+  Type.String({
+    pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+    description:
+      "ARH-C1: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers as the first time, from what is stored now; with other content it is 409 conflict. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+  }),
+);
+
 export const teacherWorkRubricMarkPut = defineRoute({
   id: "teacher.work-rubric-mark.put",
   method: "PUT",
@@ -115,6 +131,7 @@ export const teacherWorkRubricMarkForSubmissionPut = defineRoute({
       level: Level,
       note: Note,
       expectedSubmissionId: Type.String({ pattern: UUID }),
+      requestKey: RequestKey,
     }),
   },
   responses: [
@@ -489,19 +506,14 @@ export const WorkGradeInput = closed({
         "OCJ-BODOVI-SRV: the points next to the grade, or null for none. Without the field the points of the latest entry stay. The first points need no reason; a change or removal of points needs one, as a change of the grade.",
     }),
   ),
-  expectedSubmissionId: Type.Optional(
-    Type.String({
-      pattern: UUID,
-      description:
-        "ARH-C1: the live submission the teacher was shown. When the work has another one, or none, the answer is 409 conflict and nothing is written. Without the field nothing is compared.",
-    }),
-  ),
+  expectedSubmissionId: ExpectedSubmissionId,
   expectedNoSubmission: Type.Optional(
     Type.Literal(true, {
       description:
         "ARH-C1: the teacher was shown no submission. The answer is then always 409 conflict and nothing is written: the work has a submission the teacher has not seen, or none to grade. Together with expectedSubmissionId it is 422 invalid_input. Without the field nothing is compared.",
     }),
   ),
+  requestKey: RequestKey,
 });
 export type WorkGradeInput = Static<typeof WorkGradeInput>;
 

@@ -330334,6 +330334,11 @@
                     "description": "ARH-C1: the teacher was shown no submission. The answer is then always 409 conflict and nothing is written: the work has a submission the teacher has not seen, or none to grade. Together with expectedSubmissionId it is 422 invalid_input. Without the field nothing is compared.",
                     "const": true,
                     "type": "boolean"
+                  },
+                  "requestKey": {
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "description": "ARH-C1: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers as the first time, from what is stored now; with other content it is 409 conflict. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+                    "type": "string"
                   }
                 }
               }
@@ -334488,6 +334493,11 @@
                   },
                   "expectedSubmissionId": {
                     "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                    "type": "string"
+                  },
+                  "requestKey": {
+                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "description": "ARH-C1: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers as the first time, from what is stored now; with other content it is 409 conflict. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
                     "type": "string"
                   }
                 }
