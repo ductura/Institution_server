@@ -184,6 +184,7 @@ export { createAppStateRoutes, createAppStateRoutesFor } from "./stanje-app/inde
 export { createOpsEventsRouteFor } from "./ops-events/index.ts";
 export { createActionLogRoutes, createActionLogRoutesFor } from "./action-log/index.ts";
 export { createOpsBackupsRoute, createOpsBackupsRouteFor } from "./ops-backups/index.ts";
+export { createOpsCertificatesRouteFor } from "./ops-certificates/index.ts";
 export { createOpsStatusRouteFor } from "./ops-status/index.ts";
 export {
   ANALYSIS_ENABLED,

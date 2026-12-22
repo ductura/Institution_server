@@ -87,6 +87,7 @@ describe("route inventory", () => {
     expect(checkInventory(ROUTES, INVENTORY, PENDING, FALLBACK_FILE)).toEqual([
       "ops.status.get: app/api/ops/status/route.ts is not in the inventory",
       "ops.backups.get: app/api/ops/backups/route.ts is not in the inventory",
+      "ops.certificates.get: app/api/ops/certificates/route.ts is not in the inventory",
       "client.context.post: app/api/client-context/route.ts is not in the inventory",
       "client.error.post: app/api/client-error/route.ts is not in the inventory",
       "csp.reports.post: app/api/csp-reports/route.ts is not in the inventory",
