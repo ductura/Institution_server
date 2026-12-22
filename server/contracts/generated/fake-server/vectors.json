@@ -25991,6 +25991,1728 @@
     }
   },
   {
+    "route": "institution.ai-level-retire.post",
+    "name": "retired",
+    "request": {
+      "params": {
+        "key": "jezik"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "changed": true
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level-retire.post",
+    "name": "already-retired",
+    "request": {
+      "params": {
+        "key": "jezik"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "changed": false
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level-retire.post",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "sec-fetch-site": "same-origin"
+      },
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000421000026"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level-retire.post",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000421000027"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level-retire.post",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site"
+      },
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000421000028"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level-retire.post",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000421000029"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level-retire.post",
+    "name": "unauthorized",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00042100002a"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level-retire.post",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-00042100002b"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level-retire.post",
+    "name": "bad-key",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      },
+      "params": {
+        "key": "Jezik"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-00042100002c"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level-retire.post",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "16385"
+      },
+      "params": {
+        "key": "jezik"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-00042100002d"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level-retire.post",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "22"
+      },
+      "params": {
+        "key": "jezik"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-00042100002e"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level-retire.post",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "-1"
+      },
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00042100002f"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level-retire.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "9999"
+      },
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000421000030"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level-retire.post",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-length": "22"
+      },
+      "params": {
+        "key": "jezik"
+      },
+      "rawBody": "{}"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000421000031"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level-retire.post",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "key": "nema"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000421000032"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level-retire.post",
+    "name": "last-level",
+    "request": {
+      "params": {
+        "key": "jezik"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin"
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000421000033"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "renamed",
+    "request": {
+      "params": {
+        "key": "jezik"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "nameHr": "Jezična pomoć",
+        "nameEn": "Language help",
+        "descriptionHr": "Samo lektoriranje i prevođenje.",
+        "descriptionEn": "Proofreading and translation only."
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "changed": true
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "same-names",
+    "request": {
+      "params": {
+        "key": "jezik"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "nameHr": "Jezična pomoć",
+        "nameEn": "Language help",
+        "descriptionHr": "Samo lektoriranje i prevođenje.",
+        "descriptionEn": "Proofreading and translation only."
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "changed": false
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"nameHr\":\"Jezična pomoć\",\"nameEn\":\"Language help\",\"descriptionHr\":\"Samo lektoriranje i prevođenje.\",\"descriptionEn\":\"Proofreading and translation only.\"}",
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000421000016"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"nameHr\":\"Jezična pomoć\",\"nameEn\":\"Language help\",\"descriptionHr\":\"Samo lektoriranje i prevođenje.\",\"descriptionEn\":\"Proofreading and translation only.\"}",
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000421000017"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"nameHr\":\"Jezična pomoć\",\"nameEn\":\"Language help\",\"descriptionHr\":\"Samo lektoriranje i prevođenje.\",\"descriptionEn\":\"Proofreading and translation only.\"}",
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000421000018"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "16385"
+      },
+      "rawBody": "{\"nameHr\":\"Jezična pomoć\",\"nameEn\":\"Language help\",\"descriptionHr\":\"Samo lektoriranje i prevođenje.\",\"descriptionEn\":\"Proofreading and translation only.\"}",
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000421000019"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "40"
+      },
+      "rawBody": "{\"lateSubmissionAllowed\":",
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-00042100001a"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "rawBody": "{\"nameHr\":\"Jezična pomoć\",\"nameEn\":\"Language help\",\"descriptionHr\":\"Samo lektoriranje i prevođenje.\",\"descriptionEn\":\"Proofreading and translation only.\"}",
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00042100001b"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "9999"
+      },
+      "rawBody": "{\"nameHr\":\"Jezična pomoć\",\"nameEn\":\"Language help\",\"descriptionHr\":\"Samo lektoriranje i prevođenje.\",\"descriptionEn\":\"Proofreading and translation only.\"}",
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00042100001c"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "22"
+      },
+      "rawBody": "{\"all",
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00042100001d"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "unauthorized",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"nameHr\":\"Jezična pomoć\",\"nameEn\":\"Language help\",\"descriptionHr\":\"Samo lektoriranje i prevođenje.\",\"descriptionEn\":\"Proofreading and translation only.\"}",
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00042100001e"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"nameHr\":\"Jezična pomoć\",\"nameEn\":\"Language help\",\"descriptionHr\":\"Samo lektoriranje i prevođenje.\",\"descriptionEn\":\"Proofreading and translation only.\"}",
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-00042100001f"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"lateSubmissionAllowed\":false",
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000421000020"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "teacher-forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "nameHr": "Jezična pomoć",
+        "nameEn": "Language help",
+        "descriptionHr": "Samo lektoriranje i prevođenje.",
+        "descriptionEn": "Proofreading and translation only."
+      },
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000421000021"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "nameHr": "Jezična pomoć",
+        "nameEn": "Language help",
+        "descriptionHr": "Samo lektoriranje i prevođenje.",
+        "descriptionEn": "Proofreading and translation only."
+      },
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000421000022"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "policy-in-body",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "nameHr": "Jezična pomoć",
+        "nameEn": "Language help",
+        "descriptionHr": "Samo lektoriranje i prevođenje.",
+        "descriptionEn": "Proofreading and translation only.",
+        "aiPolicy": "encouraged"
+      },
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000421000023"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "empty-name",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "nameHr": "",
+        "nameEn": "Language help",
+        "descriptionHr": "Samo lektoriranje i prevođenje.",
+        "descriptionEn": "Proofreading and translation only."
+      },
+      "params": {
+        "key": "jezik"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000421000024"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-level.put",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "key": "nema"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "nameHr": "Jezična pomoć",
+        "nameEn": "Language help",
+        "descriptionHr": "Samo lektoriranje i prevođenje.",
+        "descriptionEn": "Proofreading and translation only."
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000421000025"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.get",
+    "name": "template",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "levels": [
+          {
+            "key": "prohibited",
+            "nameHr": "AI pomoć nije dopuštena",
+            "nameEn": "AI help is not allowed",
+            "descriptionHr": "Primjer opisa razine za studente.",
+            "descriptionEn": "A made-up description of the level for students.",
+            "aiPolicy": "prohibited",
+            "aiPurposes": null,
+            "purposeCatalogVersion": 2,
+            "lektaAllowed": true,
+            "aiTextWithDeclaration": false,
+            "declarationRequired": false,
+            "template": true,
+            "retiredAt": null
+          },
+          {
+            "key": "partially_allowed",
+            "nameHr": "AI pomoć je djelomično dopuštena",
+            "nameEn": "AI help is partly allowed",
+            "descriptionHr": "Primjer opisa razine za studente.",
+            "descriptionEn": "A made-up description of the level for students.",
+            "aiPolicy": "partially_allowed",
+            "aiPurposes": null,
+            "purposeCatalogVersion": 2,
+            "lektaAllowed": true,
+            "aiTextWithDeclaration": false,
+            "declarationRequired": false,
+            "template": true,
+            "retiredAt": null
+          },
+          {
+            "key": "encouraged",
+            "nameHr": "AI pomoć se potiče",
+            "nameEn": "AI help is encouraged",
+            "descriptionHr": "Primjer opisa razine za studente.",
+            "descriptionEn": "A made-up description of the level for students.",
+            "aiPolicy": "encouraged",
+            "aiPurposes": null,
+            "purposeCatalogVersion": 2,
+            "lektaAllowed": true,
+            "aiTextWithDeclaration": true,
+            "declarationRequired": false,
+            "template": true,
+            "retiredAt": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.get",
+    "name": "stored",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "levels": [
+          {
+            "key": "prohibited",
+            "nameHr": "AI pomoć nije dopuštena",
+            "nameEn": "AI help is not allowed",
+            "descriptionHr": "Primjer opisa razine za studente.",
+            "descriptionEn": "A made-up description of the level for students.",
+            "aiPolicy": "prohibited",
+            "aiPurposes": null,
+            "purposeCatalogVersion": 2,
+            "lektaAllowed": true,
+            "aiTextWithDeclaration": false,
+            "declarationRequired": false,
+            "template": true,
+            "retiredAt": null
+          },
+          {
+            "key": "partially_allowed",
+            "nameHr": "AI pomoć je djelomično dopuštena",
+            "nameEn": "AI help is partly allowed",
+            "descriptionHr": "Primjer opisa razine za studente.",
+            "descriptionEn": "A made-up description of the level for students.",
+            "aiPolicy": "partially_allowed",
+            "aiPurposes": null,
+            "purposeCatalogVersion": 2,
+            "lektaAllowed": true,
+            "aiTextWithDeclaration": false,
+            "declarationRequired": false,
+            "template": true,
+            "retiredAt": null
+          },
+          {
+            "key": "encouraged",
+            "nameHr": "AI pomoć se potiče",
+            "nameEn": "AI help is encouraged",
+            "descriptionHr": "Primjer opisa razine za studente.",
+            "descriptionEn": "A made-up description of the level for students.",
+            "aiPolicy": "encouraged",
+            "aiPurposes": null,
+            "purposeCatalogVersion": 2,
+            "lektaAllowed": true,
+            "aiTextWithDeclaration": true,
+            "declarationRequired": false,
+            "template": true,
+            "retiredAt": "2026-12-20T09:15:00.000Z"
+          },
+          {
+            "key": "jezik",
+            "nameHr": "Jezična pomoć",
+            "nameEn": "Language help",
+            "descriptionHr": "Primjer opisa razine za studente.",
+            "descriptionEn": "A made-up description of the level for students.",
+            "aiPolicy": "partially_allowed",
+            "aiPurposes": [
+              "proofreading",
+              "translation"
+            ],
+            "purposeCatalogVersion": 2,
+            "lektaAllowed": true,
+            "aiTextWithDeclaration": false,
+            "declarationRequired": true,
+            "template": false,
+            "retiredAt": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.get",
+    "name": "unauthorized",
+    "request": {},
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000421000001"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.get",
+    "name": "student-forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-studenta-0000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000421000002"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.get",
+    "name": "invalid-input",
+    "request": {
+      "query": {
+        "faculty": "demo"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000421000003"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000421000004"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "created",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "key": "jezik",
+        "nameHr": "Jezična pomoć",
+        "nameEn": "Language help",
+        "descriptionHr": "Samo lektoriranje i prevođenje.",
+        "descriptionEn": "Proofreading and translation only.",
+        "aiPolicy": "partially_allowed",
+        "aiPurposes": [
+          "proofreading",
+          "translation"
+        ],
+        "lektaAllowed": true,
+        "aiTextWithDeclaration": false,
+        "declarationRequired": true
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "created": true
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "same-again",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "key": "jezik",
+        "nameHr": "Jezična pomoć",
+        "nameEn": "Language help",
+        "descriptionHr": "Samo lektoriranje i prevođenje.",
+        "descriptionEn": "Proofreading and translation only.",
+        "aiPolicy": "partially_allowed",
+        "aiPurposes": [
+          "proofreading",
+          "translation"
+        ],
+        "lektaAllowed": true,
+        "aiTextWithDeclaration": false,
+        "declarationRequired": true
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "created": false
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"key\":\"jezik\",\"nameHr\":\"Jezična pomoć\",\"nameEn\":\"Language help\",\"descriptionHr\":\"Samo lektoriranje i prevođenje.\",\"descriptionEn\":\"Proofreading and translation only.\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"translation\"],\"lektaAllowed\":true,\"aiTextWithDeclaration\":false,\"declarationRequired\":true}"
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000421000005"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"key\":\"jezik\",\"nameHr\":\"Jezična pomoć\",\"nameEn\":\"Language help\",\"descriptionHr\":\"Samo lektoriranje i prevođenje.\",\"descriptionEn\":\"Proofreading and translation only.\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"translation\"],\"lektaAllowed\":true,\"aiTextWithDeclaration\":false,\"declarationRequired\":true}"
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000421000006"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"key\":\"jezik\",\"nameHr\":\"Jezična pomoć\",\"nameEn\":\"Language help\",\"descriptionHr\":\"Samo lektoriranje i prevođenje.\",\"descriptionEn\":\"Proofreading and translation only.\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"translation\"],\"lektaAllowed\":true,\"aiTextWithDeclaration\":false,\"declarationRequired\":true}"
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000421000007"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "16385"
+      },
+      "rawBody": "{\"key\":\"jezik\",\"nameHr\":\"Jezična pomoć\",\"nameEn\":\"Language help\",\"descriptionHr\":\"Samo lektoriranje i prevođenje.\",\"descriptionEn\":\"Proofreading and translation only.\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"translation\"],\"lektaAllowed\":true,\"aiTextWithDeclaration\":false,\"declarationRequired\":true}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000421000008"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "40"
+      },
+      "rawBody": "{\"lateSubmissionAllowed\":"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000421000009"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "rawBody": "{\"key\":\"jezik\",\"nameHr\":\"Jezična pomoć\",\"nameEn\":\"Language help\",\"descriptionHr\":\"Samo lektoriranje i prevođenje.\",\"descriptionEn\":\"Proofreading and translation only.\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"translation\"],\"lektaAllowed\":true,\"aiTextWithDeclaration\":false,\"declarationRequired\":true}"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00042100000a"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "9999"
+      },
+      "rawBody": "{\"key\":\"jezik\",\"nameHr\":\"Jezična pomoć\",\"nameEn\":\"Language help\",\"descriptionHr\":\"Samo lektoriranje i prevođenje.\",\"descriptionEn\":\"Proofreading and translation only.\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"translation\"],\"lektaAllowed\":true,\"aiTextWithDeclaration\":false,\"declarationRequired\":true}"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00042100000b"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "22"
+      },
+      "rawBody": "{\"all"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00042100000c"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "unauthorized",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"key\":\"jezik\",\"nameHr\":\"Jezična pomoć\",\"nameEn\":\"Language help\",\"descriptionHr\":\"Samo lektoriranje i prevođenje.\",\"descriptionEn\":\"Proofreading and translation only.\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"translation\"],\"lektaAllowed\":true,\"aiTextWithDeclaration\":false,\"declarationRequired\":true}"
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-00042100000d"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"key\":\"jezik\",\"nameHr\":\"Jezična pomoć\",\"nameEn\":\"Language help\",\"descriptionHr\":\"Samo lektoriranje i prevođenje.\",\"descriptionEn\":\"Proofreading and translation only.\",\"aiPolicy\":\"partially_allowed\",\"aiPurposes\":[\"proofreading\",\"translation\"],\"lektaAllowed\":true,\"aiTextWithDeclaration\":false,\"declarationRequired\":true}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-00042100000e"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"lateSubmissionAllowed\":false"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-00042100000f"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "teacher-forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "key": "jezik",
+        "nameHr": "Jezična pomoć",
+        "nameEn": "Language help",
+        "descriptionHr": "Samo lektoriranje i prevođenje.",
+        "descriptionEn": "Proofreading and translation only.",
+        "aiPolicy": "partially_allowed",
+        "aiPurposes": [
+          "proofreading",
+          "translation"
+        ],
+        "lektaAllowed": true,
+        "aiTextWithDeclaration": false,
+        "declarationRequired": true
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000421000010"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "key": "jezik",
+        "nameHr": "Jezična pomoć",
+        "nameEn": "Language help",
+        "descriptionHr": "Samo lektoriranje i prevođenje.",
+        "descriptionEn": "Proofreading and translation only.",
+        "aiPolicy": "partially_allowed",
+        "aiPurposes": [
+          "proofreading",
+          "translation"
+        ],
+        "lektaAllowed": true,
+        "aiTextWithDeclaration": false,
+        "declarationRequired": true
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000421000011"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "unknown-purpose",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "key": "jezik",
+        "nameHr": "Jezična pomoć",
+        "nameEn": "Language help",
+        "descriptionHr": "Samo lektoriranje i prevođenje.",
+        "descriptionEn": "Proofreading and translation only.",
+        "aiPolicy": "partially_allowed",
+        "aiPurposes": [
+          "poetry"
+        ],
+        "lektaAllowed": true,
+        "aiTextWithDeclaration": false,
+        "declarationRequired": true
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000421000012"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "bad-key",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "key": "Jezik",
+        "nameHr": "Jezična pomoć",
+        "nameEn": "Language help",
+        "descriptionHr": "Samo lektoriranje i prevođenje.",
+        "descriptionEn": "Proofreading and translation only.",
+        "aiPolicy": "partially_allowed",
+        "aiPurposes": [
+          "proofreading",
+          "translation"
+        ],
+        "lektaAllowed": true,
+        "aiTextWithDeclaration": false,
+        "declarationRequired": true
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000421000013"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "unknown-field",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "key": "jezik",
+        "nameHr": "Jezična pomoć",
+        "nameEn": "Language help",
+        "descriptionHr": "Samo lektoriranje i prevođenje.",
+        "descriptionEn": "Proofreading and translation only.",
+        "aiPolicy": "partially_allowed",
+        "aiPurposes": [
+          "proofreading",
+          "translation"
+        ],
+        "lektaAllowed": true,
+        "aiTextWithDeclaration": false,
+        "declarationRequired": true,
+        "faculty": "demo"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000421000014"
+      }
+    }
+  },
+  {
+    "route": "institution.ai-levels.post",
+    "name": "conflict",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "key": "jezik",
+        "nameHr": "Jezična pomoć",
+        "nameEn": "Language help",
+        "descriptionHr": "Samo lektoriranje i prevođenje.",
+        "descriptionEn": "Proofreading and translation only.",
+        "aiPolicy": "partially_allowed",
+        "aiPurposes": [
+          "proofreading"
+        ],
+        "lektaAllowed": true,
+        "aiTextWithDeclaration": false,
+        "declarationRequired": true
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000421000015"
+      }
+    }
+  },
+  {
     "route": "institution.appointments.get",
     "name": "list",
     "request": {
@@ -105313,7 +107035,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.421.0",
+        "apiVersion": "1.422.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -105329,7 +107051,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.421.0",
+        "apiVersion": "1.422.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
