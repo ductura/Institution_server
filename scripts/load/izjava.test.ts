@@ -26,14 +26,22 @@ it("sends nothing when there is nothing to confirm", () => {
   expect(declarationToConfirm({ ...fresh, currentForm: null }, 7)).toBeNull();
 });
 
-it("the scenario calls only routes of the contract, never a major that hides a missing declaration", () => {
-  const source = readFileSync(new URL("./scenarij.ts", import.meta.url), "utf8");
-  const has = (method: string, path: string) =>
-    ROUTES.some((route) => route.method === method && route.path === path);
-  const posted = [...source.matchAll(/post\(\s*student,\s*"([^"]+)"/g)].map((match) => match[1]);
-  expect(posted).toEqual(["evidence/commit", "submission/v3"]);
-  for (const path of posted) expect(has("POST", `/api/v1/${path}`)).toBe(true);
-  expect(source).toContain("student/assignments/${student.assignmentId}/declaration-v2");
-  for (const method of ["GET", "PUT"])
-    expect(has(method, "/api/v1/student/assignments/{assignmentId}/declaration-v2")).toBe(true);
-});
+it.each([
+  ["scenarij.ts", ["evidence/commit", "submission/v3"]],
+  ["opt-1000.ts", ["evidence/commit", "submission/v3", "evidence/open"]],
+])(
+  "%s calls only routes of the contract and submits on the major with the declaration",
+  (file, expected) => {
+    const source = readFileSync(new URL(`./${file}`, import.meta.url), "utf8");
+    const has = (method: string, path: string) =>
+      ROUTES.some((route) => route.method === method && route.path === path);
+    const posted = [...source.matchAll(/post\(\s*student,\s*(?:index,\s*)?"([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+    expect(posted).toEqual(expected);
+    for (const path of posted) expect(has("POST", `/api/v1/${path}`)).toBe(true);
+    expect(source).toContain("student/assignments/${student.assignmentId}/declaration-v2");
+    for (const method of ["GET", "PUT"])
+      expect(has(method, "/api/v1/student/assignments/{assignmentId}/declaration-v2")).toBe(true);
+  },
+);

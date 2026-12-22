@@ -1,4 +1,4 @@
-// The student's declaration of the load scenario "rok" (declaration-v1.md, "Predaja uvjetovana
+// The student's declaration of the load scenarios "rok" and "pisci" (declaration-v1.md, "Predaja uvjetovana
 // izjavom"). Pure, so k6 loads it and the unit test runs it: nothing here sends a request, and
 // the imports are types only.
 import type { DeclarationPutBody } from "../../server/domain/declaration/index.ts";
