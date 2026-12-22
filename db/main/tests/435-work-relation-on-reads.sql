@@ -1,4 +1,4 @@
--- ARH-S8b (plan ARHITEKTURA-ULOGA, Constitution C-23; 20261227210000): reading
+-- ARH-S8b (plan ARHITEKTURA-ULOGA, Constitution C-23; 20261227300000): reading
 -- what belongs to a work asks for the same relation as the work itself. The
 -- document of a team, the action log of a course, grants and language overrides
 -- of a work, granting access to it and a conversation about it follow one rule,

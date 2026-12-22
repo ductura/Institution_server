@@ -672,6 +672,39 @@ export const SETTINGS_CATALOGUE: readonly SettingDefinition[] = Object.freeze([
     values: ["svaka", "sazetak"],
     group: "teacher",
   }),
+  // POST-SRV-OPERATER-OSOBNO (Daniel 12. 12. 2026., settings and sounds): the
+  // network engineer's own view of the operator screens. They are keys of the
+  // operator.* prefix, and only a caller with the network engineer role writes
+  // them (server/roles/settings-write.ts). alert_levels is which alarms the
+  // interface shows ("kriticno" only critical, "upozorenja" warnings and
+  // critical, "sve" all); refresh_seconds is how often a live screen reads
+  // again. They change no alarm, no network rule and no IP rule. The defaults
+  // keep what the operator sees today.
+  define({
+    key: "operator.alert_levels",
+    levels: ["personal"],
+    kind: "enum",
+    default: "sve",
+    values: ["kriticno", "upozorenja", "sve"],
+    group: "operator",
+  }),
+  define({
+    key: "operator.refresh_seconds",
+    levels: ["personal"],
+    kind: "integer",
+    default: 15,
+    min: 10,
+    max: 300,
+    group: "operator",
+  }),
+  define({
+    key: "operator.default_view",
+    levels: ["personal"],
+    kind: "enum",
+    default: "stanje",
+    values: ["stanje", "dogadaji", "sesije"],
+    group: "operator",
+  }),
   // D-298, network and security: session length. 30 is the idle limit the
   // server applies when no value is stored (DEFAULT_SESSION_IDLE_MINUTES,
   // server/identity/session/idle.ts; MAIN-FIX-ISTEK), so the settings show
@@ -905,6 +938,14 @@ export const TEACHER_SETTING_PREFIX = "teacher.";
 /** Does writing this key need the confirmed teacher role? Any teacher.* string does. */
 export function isTeacherSettingKey(key: unknown): boolean {
   return typeof key === "string" && key.startsWith(TEACHER_SETTING_PREFIX);
+}
+
+/** The prefix of the keys only a caller with the network engineer role writes. */
+export const OPERATOR_SETTING_PREFIX = "operator.";
+
+/** Does writing this key need the network engineer role? Any operator.* string does. */
+export function isOperatorSettingKey(key: unknown): boolean {
+  return typeof key === "string" && key.startsWith(OPERATOR_SETTING_PREFIX);
 }
 
 /** The default of a key, or undefined for a key outside the catalogue. */

@@ -826,6 +826,6 @@ REVOKE CREATE ON SCHEMA institution, app FROM ductus_identity;
 -- Forward only, as 20261226210000, one of whose functions this one replaces.
 DO $$
 BEGIN
-  RAISE EXCEPTION 'ARH-S8b (20261227210000) does not go down; recreate the local database';
+  RAISE EXCEPTION 'ARH-S8b (20261227300000) does not go down; recreate the local database';
 END
 $$;

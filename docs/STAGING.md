@@ -130,6 +130,16 @@ Ako se stvarno stanje razlikuje, ne migriraj: `release:migrate` bi u preflightu 
 4. Nakon vraćanja kopije: u Renderu `APP_DATABASE_URL` i `AUTH_DATABASE_URL` (i `LOGS_DATABASE_URL`, ako je vraćena i baza zapisa) na vraćenu bazu, grana usluga natrag na `migracija/kopija-ductus-backend` (ili Blueprint s te grane), **Manual Deploy** `55f7f2bf` na obje usluge, zatim provjera po koraku 7. Podaci upisani između kopije i vraćanja se gube i bilježe.
 5. Pravna baza se u prijelazu ne mijenja, pa za nju nema povratka.
 
+## Staging na Neonu
+
+Odluka vlasnika 18. 12. 2026. (baze na Neonu, API na Renderu) vrijedi i za staging kad ga Daniel prebaci; dotad vrijede Render baze iz `render.staging.yaml` i koraci niže. Pravila za adrese, upit i granice prijava su u [DEPLOY.md](DEPLOY.md), „Baza na Neonu”. Na stagingu su samo izmišljeni podaci, pa prijenosa nema:
+
+1. Dva zasebna Neon projekta za staging, nikad grana produkcijskog projekta (grana bi kopirala produkcijske podatke).
+2. Koraci 3, 4 i 6 niže s direktnim adresama vlasnika na Neonu umjesto **External Database URL**. Neonov vlasnik ima `BYPASSRLS`, pa u koraku 6 očekuj put `rolbypassrls = t`.
+3. Na svaku prijavu iz koraka 4 obje granice: `ALTER ROLE ductura_stg_app SET statement_timeout = '15s'` i `ALTER ROLE ductura_stg_app SET idle_in_transaction_session_timeout = '10s'` (isto za `ductura_stg_auth`, `ductura_stg_logs` i `ductura_stg_legal`; za prve dvije nakon `SET ROLE ductus_migrator`).
+4. U koraku 5 umjesto internog hosta ide pooled adresa s upitom iz [DEPLOY.md](DEPLOY.md), zatim **Manual Deploy** i provjera da `/api/v1/ready` vraća 200.
+5. Povrat: stare adrese u varijable i **Manual Deploy**. Render baze staginga ostaju dok ih Daniel ne obriše; brisanje iz `render.staging.yaml` je zaseban PR.
+
 ## Što Daniel radi, redom
 
 Potrebno na računalu: repo `Institution_server` na točno onom commitu koji je objavljen na stagingu (grana iz Blueprinta, `main`), jer migracije i kod moraju biti iz istog commita, `pnpm install` (daje `dbmate`), `psql` 15 ili noviji (zbog `\getenv`) i `perl`. Naredbe su za bash (Git Bash ili WSL na Windowsu) i pokreću se u korijenu repoa.

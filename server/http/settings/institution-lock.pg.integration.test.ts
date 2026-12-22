@@ -14,6 +14,7 @@ import { expect, it } from "vitest";
 import { createTestDatabase } from "../../../test-support/database/index.ts";
 import {
   createAppAdminReader,
+  createMyAccountReader,
   createSettingsWriter,
   createTeacherAccessReader,
   type WithActor,
@@ -74,6 +75,7 @@ it("gives 409 to a person writing a key the institution locked, and only there",
           trail,
           appAdmin: createAppAdminReader(withActor),
           teacherAccess: createTeacherAccessReader(withActor),
+          readAccount: createMyAccountReader(withActor),
         }),
         ...createPersonalSettingsRoutes({ withActor }),
       ],
