@@ -310,7 +310,9 @@ it("saves, publishes and exports the closing review, over HTTP on PostgreSQL", a
 
       // ARH-S9b: one publication per request key; the repeat does not publish a newer draft.
       const requestKey = "00000000-0000-4000-8000-00000000AB01";
-      const third = await save("Treći osvrt.", rev2);
+      const current = ((await (await read(draftUrl, TEACHER)).json()) as State).draft!.rev!;
+      const third = await save("Treći osvrt.", current);
+      expect(third.status).toBe(200);
       const rev3 = ((await third.json()) as State).draft!.rev!;
       const keyed = await write("POST", reviewUrl, TEACHER, { ...bound, requestKey });
       expect(keyed.status).toBe(200);
