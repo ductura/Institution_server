@@ -7,12 +7,15 @@ import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ROUTES } from "../contracts/index.ts";
+import { OPERATOR_ACTION_KINDS } from "../database/index.ts";
 import { checkEvent } from "../log/index.ts";
 
 import {
   ADMIN_TRAIL_ACCOUNT_KINDS,
   ADMIN_TRAIL_ACTIONS,
   ADMIN_TRAIL_EXEMPT,
+  OPERATOR_EXEMPT,
+  OPERATOR_RECORDED,
   withAdminTrail,
 } from "./admin-trail.ts";
 import { createOperatorTrail } from "./operator-trail.ts";
@@ -112,6 +115,33 @@ describe("ADMIN_TRAIL_ACTIONS", () => {
     for (const id of ADMIN_TRAIL_EXEMPT.keys()) {
       expect(contractOf(id).method, id).not.toBe("GET");
       expect(ADMIN_TRAIL_ACTIONS.has(id), id).toBe(false);
+    }
+  });
+
+  it("ARH-S9d: records or exempts every operator's route that changes state, never both", () => {
+    const changing = ROUTES.filter(
+      (route) => route.access === "operator" && route.method !== "GET",
+    ).map((route) => route.id);
+    expect([...OPERATOR_RECORDED.keys(), ...OPERATOR_EXEMPT.keys()].sort()).toEqual(
+      changing.sort(),
+    );
+    for (const [id, why] of OPERATOR_EXEMPT) expect(why, id).not.toBe("");
+  });
+
+  it("ARH-S9d: names for the operator only actions the database's overview reads", () => {
+    const sql = readFileSync(
+      new URL(
+        "../../db/main/migrations/20261227260000_operator_action_sources.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    const read = sql.slice(0, sql.indexOf("-- migrate:down"));
+    for (const [id, action] of OPERATOR_RECORDED) {
+      const known =
+        read.includes(`'${action}'`) ||
+        (OPERATOR_ACTION_KINDS as readonly string[]).includes(action);
+      expect(known, id).toBe(true);
     }
   });
 

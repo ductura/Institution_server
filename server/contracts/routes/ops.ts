@@ -461,6 +461,9 @@ export const InstitutionOperatorActionEntry = closed({
 });
 const OPERATOR_LOG_ROW =
   "Each row has the operator's internal account id, the action (institution_onboarding, first_admin, institution_key, alarm, sign_in, support_access, institution_exit), the institution it concerned, the outcome (succeeded, refused, failed) and the time; never a student, a work, a submission or its content. The log is append-only: nothing in it is changed or deleted.";
+// ARH-S9d: what the log really holds. A summary is frozen by contracts:breaking, a description is not.
+const OPERATOR_LOG_RECORDED =
+  "What is recorded: institution_onboarding (an institution was created, by the operator or by the platform's internal call), first_admin (its first administrator was appointed), alarm (an alarm was acknowledged), support_access (a problem report was handled) and sign_in (a one-time administration code was redeemed or refused; it concerns no institution). institution_key and institution_exit are reserved: nothing records them yet. Not in the log: a change of an institution's branding, an infrastructure permission granted or revoked, a change of the state of the application, and the incidents of the operations journal. Never the person appointed.";
 
 export const opsOperatorActionsGet = defineRoute({
   id: "ops.operator-actions.get",
@@ -473,7 +476,7 @@ export const opsOperatorActionsGet = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the log, possibly empty",
+      description: `the log, possibly empty. ${OPERATOR_LOG_RECORDED}`,
       body: closed({
         entries: Type.Array(OperatorActionEntry, { maxItems: OPERATOR_ACTIONS_PAGE }),
         truncated: Type.Boolean(),
@@ -501,7 +504,7 @@ export const institutionOperatorActionsGet = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the institution's rows, possibly none",
+      description: `the institution's rows, possibly none. ${OPERATOR_LOG_RECORDED}`,
       body: closed({
         entries: Type.Array(InstitutionOperatorActionEntry, { maxItems: OPERATOR_ACTIONS_PAGE }),
         truncated: Type.Boolean(),

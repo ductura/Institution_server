@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.415.0",
+    "version": "1.415.1",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -62235,7 +62235,7 @@
         "x-inventory": "app/api/institution/operator-actions/route.ts",
         "responses": {
           "200": {
-            "description": "the institution's rows, possibly none",
+            "description": "the institution's rows, possibly none. What is recorded: institution_onboarding (an institution was created, by the operator or by the platform's internal call), first_admin (its first administrator was appointed), alarm (an alarm was acknowledged), support_access (a problem report was handled) and sign_in (a one-time administration code was redeemed or refused; it concerns no institution). institution_key and institution_exit are reserved: nothing records them yet. Not in the log: a change of an institution's branding, an infrastructure permission granted or revoked, a change of the state of the application, and the incidents of the operations journal. Never the person appointed.",
             "headers": {
               "cache-control": {
                 "schema": {
@@ -127463,7 +127463,7 @@
         ],
         "responses": {
           "200": {
-            "description": "the log, possibly empty",
+            "description": "the log, possibly empty. What is recorded: institution_onboarding (an institution was created, by the operator or by the platform's internal call), first_admin (its first administrator was appointed), alarm (an alarm was acknowledged), support_access (a problem report was handled) and sign_in (a one-time administration code was redeemed or refused; it concerns no institution). institution_key and institution_exit are reserved: nothing records them yet. Not in the log: a change of an institution's branding, an infrastructure permission granted or revoked, a change of the state of the application, and the incidents of the operations journal. Never the person appointed.",
             "headers": {
               "cache-control": {
                 "schema": {

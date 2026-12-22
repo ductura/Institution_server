@@ -1,7 +1,9 @@
 // NF-O-DNEVNIK-SRV (Ductus#2071): the log of the operator's actions across
-// every institution (migration 20261223180000_operator_action_log.sql). Who
-// may record and read it (the platform operator, from its session) and which
-// rows an administrator reads (those of its own institution, from its
+// every institution (migration 20261223180000_operator_action_log.sql) and,
+// from 20261227260000_operator_action_sources.sql, the actions that leave a
+// row of their own (onboarding, infrastructure permission, app state). Who may
+// record and read it (the platform operator, from its session) and which rows
+// an administrator reads (those of its own institution, from its
 // session) is the database's; this adapter only checks input before the call
 // and maps rows and refusals. ZD401, ZD403, ZD404 and ZD422 become refusals;
 // anything else, or a row outside its shape, is "unavailable".
@@ -9,7 +11,12 @@ import type { WithActor } from "../index.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-/** The actions the log knows: the check of audit.operator_action_log. */
+/**
+ * The actions the two reads ask the database for. It also knows
+ * institution_branding, infrastructure_permission and app_state: they are not
+ * asked for until the web accepts them, since it refuses a page with an action
+ * it does not know. Adding them here and in the contract publishes them.
+ */
 export const OPERATOR_ACTION_KINDS = [
   "institution_onboarding",
   "first_admin",
@@ -136,8 +143,8 @@ const COLUMNS = `entry_id AS "entryId", operator_id AS "operatorId", action, out
        occurred_at AS at, institution_id AS "institutionId"`;
 const RECORD_SQL = `SELECT entry_id AS "entryId", operator_id AS "operatorId", occurred_at AS at
   FROM app.operator_action_record($1, $2, $3)`;
-const READ_SQL = `SELECT ${COLUMNS} FROM app.operator_action_log($1, $2)`;
-const INSTITUTION_SQL = `SELECT ${COLUMNS} FROM app.institution_operator_action_log($1)`;
+const READ_SQL = `SELECT ${COLUMNS} FROM app.operator_action_log($1, $2, $3)`;
+const INSTITUTION_SQL = `SELECT ${COLUMNS} FROM app.institution_operator_action_log($1, $2)`;
 
 type Rows = readonly Record<string, unknown>[];
 
@@ -206,7 +213,11 @@ export function createOperatorActionLog(withActor: WithActor): OperatorActionLog
       if (!validLimit(limit) || !(institutionId === null || isUuid(institutionId))) {
         return { status: "invalid" };
       }
-      const rows = await query(token, READ_SQL, [institutionId, limit + 1]);
+      const rows = await query(token, READ_SQL, [
+        institutionId,
+        limit + 1,
+        [...OPERATOR_ACTION_KINDS],
+      ]);
       if (isRefusal(rows)) return rows;
       return pageOf(
         rows,
@@ -217,7 +228,7 @@ export function createOperatorActionLog(withActor: WithActor): OperatorActionLog
 
     async readInstitution(token, limit) {
       if (!validLimit(limit)) return { status: "invalid" };
-      const rows = await query(token, INSTITUTION_SQL, [limit + 1]);
+      const rows = await query(token, INSTITUTION_SQL, [limit + 1, [...OPERATOR_ACTION_KINDS]]);
       if (isRefusal(rows)) return rows;
       // The database gives only the caller's own institution: one, never none.
       let own: string | null = null;

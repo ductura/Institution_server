@@ -107,6 +107,32 @@ export const ADMIN_TRAIL_EXEMPT: ReadonlyMap<string, string> = new Map([
   ],
 ]);
 
+/**
+ * ARH-S9d: every route of the operator that changes state → the action the
+ * overview of the operator's actions names for it. The record is the
+ * database's, written in the transaction of the action by the function that
+ * does it (db/main/tests/428-operator-action-sources.sql), never by the route.
+ */
+export const OPERATOR_RECORDED: ReadonlyMap<string, string> = new Map([
+  ["ops.institutions.post", "institution_onboarding"],
+  ["ops.institution-administrators.post", "first_admin"],
+  ["ops.institution-branding.put", "institution_branding"],
+  ["ops.infrastructure-permissions.post", "infrastructure_permission"],
+  ["ops.infrastructure-revocations.post", "infrastructure_permission"],
+  ["ops.app-state.put", "app_state"],
+  ["ops.alarm-acknowledgments.post", "alarm"],
+  ["ops.problem-report-updates.post", "support_access"],
+]);
+
+/**
+ * ARH-S9d: the operator's other routes that change state, each with why the
+ * overview does not hold it. A new such route joins one of the two lists.
+ */
+export const OPERATOR_EXEMPT: ReadonlyMap<string, string> = new Map([
+  ["ops.incidents.post", "audit.ops_journal holds it, in the action's transaction"],
+  ["ops.incident-updates.post", "audit.ops_journal holds it, in the action's transaction"],
+]);
+
 const KNOWN: ReadonlySet<string> = new Set(ROUTES.map((route) => route.id));
 for (const id of ADMIN_TRAIL_ACTIONS.keys()) {
   if (!KNOWN.has(id)) throw new Error(`admin trail: no contract ${id}`);
@@ -114,6 +140,9 @@ for (const id of ADMIN_TRAIL_ACTIONS.keys()) {
 for (const id of ADMIN_TRAIL_EXEMPT.keys()) {
   if (!KNOWN.has(id)) throw new Error(`admin trail: no contract ${id}`);
   if (ADMIN_TRAIL_ACTIONS.has(id)) throw new Error(`admin trail: ${id} both traced and exempt`);
+}
+for (const id of [...OPERATOR_RECORDED.keys(), ...OPERATOR_EXEMPT.keys()]) {
+  if (!KNOWN.has(id)) throw new Error(`operator records: no contract ${id}`);
 }
 
 const succeeded = (status: number) => status >= 200 && status < 300;
