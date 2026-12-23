@@ -9,7 +9,11 @@ import { readPersonalSettings, writePersonalSettings } from "./personal.ts";
 
 const AT = new Date("2026-12-12T10:00:00.000Z");
 
-function fakeWithActor(unchanged: ReadonlySet<string> = new Set(), allowFrom: unknown = null) {
+function fakeWithActor(
+  unchanged: ReadonlySet<string> = new Set(),
+  allowFrom: unknown = null,
+  locks: readonly unknown[] = [],
+) {
   const written: string[] = [];
   const withActor = (async (_token: string, fn: (tx: unknown) => Promise<unknown>) =>
     fn({
@@ -20,6 +24,7 @@ function fakeWithActor(unchanged: ReadonlySet<string> = new Set(), allowFrom: un
           return { rows: [{ change: unchanged.has(key) ? null : "1" }] };
         }
         if (sql.includes("read_institution_allow_from")) return { rows: [{ allowFrom }] };
+        if (sql.includes("read_institution_locks")) return { rows: locks.map((key) => ({ key })) };
         return { rows: [{ key: "notifications.email", value: false, updated_at: AT }] };
       },
     })) as never;
@@ -37,6 +42,23 @@ describe("readPersonalSettings", () => {
     await expect(readPersonalSettings(fakeWithActor(new Set(), 7).withActor, "t")).rejects.toThrow(
       "malformed",
     );
+  });
+
+  it("shows the institution's lock and refuses a malformed answer", async () => {
+    const { withActor } = fakeWithActor(new Set(), null, ["citation.style", "display.theme"]);
+    const read = await readPersonalSettings(withActor, "t");
+    const values = read.status === "read" ? read.values : [];
+    expect(values.filter(({ bound }) => bound !== null)).toEqual([
+      {
+        key: "display.theme",
+        value: "system",
+        source: "institution",
+        bound: { locked: true },
+        updatedAt: null,
+      },
+    ]);
+    const malformed = fakeWithActor(new Set(), null, [7]).withActor;
+    await expect(readPersonalSettings(malformed, "t")).rejects.toThrow("malformed");
   });
 });
 

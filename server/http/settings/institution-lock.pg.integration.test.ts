@@ -36,7 +36,7 @@ const FIXTURE = readFileSync(
 
 const ORIGIN = "https://ductura.example.invalid";
 
-type Shown = { key: string; value: unknown; source: string };
+type Shown = { key: string; value: unknown; source: string; bound: { locked?: true } | null };
 
 it("gives 409 to a person writing a key the institution locked, and only there", async () => {
   const db = await createTestDatabase("main", { authority: true });
@@ -111,7 +111,10 @@ it("gives 409 to a person writing a key the institution locked, and only there",
       expect(response.status).toBe(200);
       const { values } = (await response.json()) as { values: Shown[] };
       const found = values.find((setting) => setting.key === key);
-      return found === undefined ? undefined : `${String(found.value)} ${found.source}`;
+      if (found === undefined) return undefined;
+      const { value, source, bound } = found;
+      if (bound !== null) expect(bound).toEqual({ locked: true });
+      return `${String(value)} ${source}${bound === null ? "" : " locked"}`;
     };
     try {
       expect(await shown("D", "sound.enabled")).toBe("true personal");
@@ -136,7 +139,7 @@ it("gives 409 to a person writing a key the institution locked, and only there",
         value: false,
         bound: { locked: true },
       });
-      expect(await shown("D", "sound.enabled")).toBe("false default");
+      expect(await shown("D", "sound.enabled")).toBe("false institution locked");
 
       // Under the lock every person of fak-a gets 409, even for the locked value.
       for (const [letter, value] of [
@@ -148,7 +151,7 @@ it("gives 409 to a person writing a key the institution locked, and only there",
         const crossed = await patch(letter, "sound.enabled", value);
         expect(crossed.status, `${letter} ${value}`).toBe(409);
       }
-      expect(await shown("D", "sound.enabled")).toBe("false default");
+      expect(await shown("D", "sound.enabled")).toBe("false institution locked");
       // Removing the own row is still allowed (nothing to remove).
       expect((await patch("D", "sound.enabled", null)).status).toBe(200);
 
@@ -161,6 +164,28 @@ it("gives 409 to a person writing a key the institution locked, and only there",
       expect((await patch("D", "sound.enabled", true)).status).toBe(200);
       expect(await shown("D", "sound.enabled")).toBe("true personal");
 
+      // ARH-E5: the theme locked on the system's; a person of fak-a sees the lock before any
+      // write, a person of fak-b does not, and removing it opens the choice again.
+      expect((await patch("D", "display.theme", "dark")).status).toBe(200);
+      expect(await shown("D", "display.theme")).toBe("dark personal");
+      expect((await lock("C", "display.theme", "system")).status).toBe(200);
+      for (const letter of ["A", "C", "D"])
+        expect(await shown(letter, "display.theme"), letter).toBe("system institution locked");
+      expect(await shown("J", "display.theme")).toBe("system default");
+      expect((await patch("D", "display.theme", "dark")).status).toBe(409);
+      // The answer of a write of another key says the same.
+      const other = await patch("D", "display.reduced_motion", true);
+      expect(((await other.json()) as { values: Shown[] }).values).toContainEqual({
+        key: "display.theme",
+        value: "system",
+        source: "institution",
+        bound: { locked: true },
+        updatedAt: null,
+      });
+      expect((await lock("C", "display.theme", null, false)).status).toBe(200);
+      expect(await shown("D", "display.theme")).toBe("system default");
+      expect((await patch("D", "display.theme", "dark")).status).toBe(200);
+
       // ARH-SRV-10: messages.allow_from locked on the default of before O7. A person of fak-a
       // sees the value that holds, a person of fak-b the default; the lock still answers 409.
       expect(await shown("D", "messages.allow_from")).toBe("courses_and_mentors default");
@@ -169,8 +194,8 @@ it("gives 409 to a person writing a key the institution locked, and only there",
          VALUES ('institution', pg_temp.id('fak_a'), 'messages.allow_from', '"institution"',
                  '{"locked": true}')`,
       );
-      expect(await shown("D", "messages.allow_from")).toBe("institution institution");
-      expect(await shown("A", "messages.allow_from")).toBe("institution institution");
+      expect(await shown("D", "messages.allow_from")).toBe("institution institution locked");
+      expect(await shown("A", "messages.allow_from")).toBe("institution institution locked");
       expect(await shown("J", "messages.allow_from")).toBe("courses_and_mentors default");
       expect((await patch("D", "messages.allow_from", "staff")).status).toBe(409);
       // Removing it brings the default back, and an own value is shown again.

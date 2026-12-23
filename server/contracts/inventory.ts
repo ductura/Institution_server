@@ -1543,6 +1543,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074 (ADM-KOR-1-SRV)",
   },
+  // D1 (Ductus#2077): the search of those users by name; no Ductus route.
+  "app/api/institution/users/search/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (D1)",
+  },
   // PRISTUP-POPIS-SRV: the administrator's monthly review of who holds which access
   // role in the institution, as a list and as a CSV extract; no Ductus route.
   "app/api/institution/access-list/route.ts": {
@@ -2425,6 +2430,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7146993897",
   },
+  // ARH-E5: the same template with the citation style it chose; Ductus has no such route.
+  "app/api/institution/work-templates/[workType]/v2/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7951461045",
+  },
   // SRV-V17-TEMPLATE-ASSIGN (val 17): the work template frozen on an assignment; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/template/route.ts": {
     methods: ["PUT"],
@@ -2433,6 +2443,10 @@ export const SERVER_SOURCES: Readonly<
   "app/api/student/assignments/[assignmentId]/template/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7147483503",
+  },
+  "app/api/student/assignments/[assignmentId]/template/v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7951461045",
   },
   // ED-POCETNI-PAPIR-SRV: the title page of the student's own work; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/title-page/route.ts": {

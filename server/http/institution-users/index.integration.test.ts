@@ -1,7 +1,7 @@
 import { Value } from "@sinclair/typebox/value";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
-import { institutionUsersGet } from "../../contracts/index.ts";
+import { institutionUsersGet, institutionUsersSearchGet } from "../../contracts/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
@@ -151,4 +151,136 @@ it("is 503 for a row it cannot vouch for, never a shorter page", async () => {
   list.mockRejectedValue(new Error("connection lost"));
   expect((await get()).status).toBe(503);
   expect(record).not.toHaveBeenCalled();
+});
+
+// D1: GET /api/v1/institution/users/search. What matches is pgTAP 454.
+const search = (query: string, headers?: Record<string, string>) => get(`/search${query}`, headers);
+const FOUND = {
+  userId: VESNA,
+  givenName: "Vesna",
+  familyName: "Čavić",
+  roles: ["teacher"],
+  state: "active",
+  sameName: true,
+  sameNameAndRoles: false,
+};
+
+it("search: answers the people of the contract and records the read without the name", async () => {
+  list.mockResolvedValue({ rows: [FOUND] });
+  const response = await search("?name=%C4%8Davi%C4%87&role=teacher&state=active&appointable=true");
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  const body: unknown = await response.json();
+  expect(Value.Check(institutionUsersSearchGet.responses[0]!.body!, body)).toBe(true);
+  expect(body).toEqual({
+    users: [
+      {
+        personId: VESNA,
+        name: { givenName: "Vesna", familyName: "Čavić" },
+        roles: ["teacher"],
+        state: "active",
+        sameName: true,
+        sameNameAndRoles: false,
+      },
+    ],
+    more: false,
+  });
+  expect(list).toHaveBeenCalledWith(TOKEN, ["čavić", "teacher", "active", true]);
+  expect(record).toHaveBeenCalledTimes(1);
+  expect(record).toHaveBeenCalledWith(
+    expect.objectContaining({ actorId: IVA, action: "log_read", subjectId: FAK_A }),
+  );
+  expect(JSON.stringify(record.mock.calls)).not.toMatch(/čavić|vesna/iu);
+  expect(JSON.stringify(record.mock.calls)).not.toContain(VESNA);
+});
+
+it("search: takes the name as it is written, and answers nobody as an empty list", async () => {
+  list.mockResolvedValue({ rows: [] });
+  const response = await search("?name=a%25+_b");
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ users: [], more: false });
+  expect(list).toHaveBeenCalledWith(TOKEN, ["a% _b", null, null, false]);
+});
+
+it("search: refuses without a session, across sites and to an account that is no administrator", async () => {
+  expect((await search("?name=ana", {})).status).toBe(401);
+  expect(
+    (await search("?name=ana", { cookie: COOKIE, "sec-fetch-site": "cross-site" })).status,
+  ).toBe(403);
+  expect(list).not.toHaveBeenCalled();
+  list.mockRejectedValue(dbError("ZD403"));
+  expect((await search("?name=ana")).status).toBe(403);
+  list.mockRejectedValue(dbError("ZD401"));
+  expect((await search("?name=ana")).status).toBe(401);
+  expect(record).not.toHaveBeenCalled();
+});
+
+it("search: refuses a query outside the contract before the database is asked", async () => {
+  for (const query of [
+    "",
+    "?name=",
+    "?name=a",
+    "?name=+a++",
+    "?name=a%CC%81",
+    "?name=ana%00",
+    "?name=an%0Aa",
+    `?name=${"a".repeat(101)}`,
+    "?name=ana&name=iva",
+    "?name=ana&role=owner",
+    "?name=ana&state=closed",
+    "?name=ana&appointable=false",
+    "?name=ana&page=1",
+    "?name=ana&institutionId=1",
+  ]) {
+    expect((await search(query)).status, query).toBe(422);
+  }
+  expect(list).not.toHaveBeenCalled();
+  expect(record).not.toHaveBeenCalled();
+});
+
+it("search: is 503 for a row it cannot vouch for, never a shorter list", async () => {
+  for (const bad of [
+    { ...FOUND, userId: IVA, givenName: null, familyName: null },
+    { ...FOUND, userId: IVA, sameName: null },
+    { ...FOUND },
+  ]) {
+    list.mockResolvedValue({ rows: [FOUND, bad] });
+    expect((await search("?name=ana")).status).toBe(503);
+  }
+  list.mockRejectedValue(new Error("connection lost"));
+  expect((await search("?name=ana")).status).toBe(503);
+  expect(record).not.toHaveBeenCalled();
+});
+
+it("search: writes the asked name to no log line, whether it answers, refuses or fails", async () => {
+  const lines: string[] = [];
+  const keep = (...parts: unknown[]) => {
+    lines.push(parts.map((part) => (part instanceof Error ? part.stack : String(part))).join(" "));
+  };
+  const spies = (["log", "info", "warn", "error"] as const).map((level) =>
+    vi.spyOn(console, level).mockImplementation(keep),
+  );
+  const streams = [process.stdout, process.stderr].map((stream) =>
+    vi.spyOn(stream, "write").mockImplementation((chunk) => {
+      lines.push(String(chunk));
+      return true;
+    }),
+  );
+  try {
+    list.mockResolvedValue({ rows: [] });
+    expect((await search("?name=zvonimirka")).status).toBe(200);
+    expect((await search("?name=zvonimirka&page=1")).status).toBe(422);
+    list.mockResolvedValue({ rows: [{ ...FOUND, givenName: "Zvonimirka", sameName: null }] });
+    expect((await search("?name=zvonimirka")).status).toBe(503);
+    list.mockRejectedValue(
+      Object.assign(new Error("failed for zvonimirka"), { detail: "name=zvonimirka" }),
+    );
+    expect((await search("?name=zvonimirka")).status).toBe(503);
+    console.error("probe");
+  } finally {
+    for (const spy of [...spies, ...streams]) spy.mockRestore();
+  }
+  // The probe shows that a line written here would have been caught.
+  expect(lines).toContain("probe");
+  expect(lines.join("\n")).not.toMatch(/zvonimirka/iu);
 });

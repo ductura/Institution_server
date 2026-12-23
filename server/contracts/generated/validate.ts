@@ -2379,6 +2379,18 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length <= 0
     )
   }),
+  "institution.users-search.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['name'] === 'string') &&
+      value['name'].length <= 100 &&
+      value['name'].length >= 2 &&
+      (value['role'] !== undefined ? ((((value['role'] === 'admin')) || ((value['role'] === 'network_engineer')) || ((value['role'] === 'teacher')) || ((value['role'] === 'student')))) : true) &&
+      (value['state'] !== undefined ? ((((value['state'] === 'active')) || ((value['state'] === 'pending')) || ((value['state'] === 'left')))) : true) &&
+      (value['appointable'] !== undefined ? ((value['appointable'] === 'true')) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['name', 'role', 'state', 'appointable'].includes(key))
+    )
+  }),
   "institution.users.get:query": (() => {
   const local0 = /^[1-9]\d{0,4}$/;
   return function check(value: Record<string, unknown>): boolean {
@@ -2427,6 +2439,42 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['expectedVersion'] >= 1 &&
       (((value['language'] === 'hr')) || ((value['language'] === 'en'))) &&
       Object.getOwnPropertyNames(value).length === 2
+    )
+  }),
+  "institution.work-template-second.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['workType'] === 'short_paper')) || ((value['workType'] === 'essay')) || ((value['workType'] === 'seminar_paper')) || ((value['workType'] === 'bachelor_thesis')) || ((value['workType'] === 'master_thesis')) || ((value['workType'] === 'specialist_thesis')) || ((value['workType'] === 'doctoral_thesis'))) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "institution.work-template-second.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
+    )
+  }),
+  "institution.work-template-second.put:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((value['workType'] === 'short_paper')) || ((value['workType'] === 'essay')) || ((value['workType'] === 'seminar_paper')) || ((value['workType'] === 'bachelor_thesis')) || ((value['workType'] === 'master_thesis')) || ((value['workType'] === 'specialist_thesis')) || ((value['workType'] === 'doctoral_thesis'))) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "institution.work-template-second.put:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['expectedVersion'] === 'number' && Number.isInteger(value['expectedVersion'])) &&
+      value['expectedVersion'] <= 2147483646 &&
+      value['expectedVersion'] >= 0 &&
+      Array.isArray(value['titlePage']) &&
+      value['titlePage'].length <= 5 &&
+      ((array: unknown[]) => { for(const value of array) if(!(((((value === 'title')) || ((value === 'author')) || ((value === 'mentor')) || ((value === 'course')) || ((value === 'date')))))) { return false }; return true; })(value['titlePage']) &&
+      Array.isArray(value['sections']) &&
+      value['sections'].length <= 30 &&
+      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['title'] === 'string') && value['title'].length <= 120 && value['title'].length >= 1 && (typeof value['hint'] === 'string') && value['hint'].length <= 400 && value['hint'].length >= 0 && Object.getOwnPropertyNames(value).length === 2))) { return false }; return true; })(value['sections']) &&
+      (((value['citationStyle'] === 'fpzg')) || ((value['citationStyle'] === 'apa')) || ((value['citationStyle'] === 'chicago')) || ((value['citationStyle'] === 'ieee')) || ((value['citationStyle'] === 'vancouver')) || ((value['citationStyle'] === 'fusnote')) || ((value['citationStyle'] === null))) &&
+      Object.getOwnPropertyNames(value).length === 4
     )
   }),
   "institution.work-template.get:params": (function check(value: Record<string, unknown>): boolean {
@@ -4575,6 +4623,20 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (typeof value['assignmentId'] === 'string') &&
       value['assignmentId'].length >= 1 &&
       Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.assignment-template-second.get:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['assignmentId'] === 'string') &&
+      value['assignmentId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "student.assignment-template-second.get:query": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      Object.getOwnPropertyNames(value).length <= 0
     )
   }),
   "student.assignment-template.get:params": (function check(value: Record<string, unknown>): boolean {
