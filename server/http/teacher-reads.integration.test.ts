@@ -310,6 +310,21 @@ describe("what reaches the readers", () => {
     ]);
   });
 
+  const postIds = (path: string, assignmentIds: readonly string[]) =>
+    send(
+      raw(
+        path,
+        [
+          ["cookie", cookie],
+          ["content-type", "application/json"],
+          ["origin", ORIGIN],
+          ["sec-fetch-site", "same-origin"],
+        ],
+        JSON.stringify({ assignmentIds }),
+        "POST",
+      ),
+    );
+
   it("only the newest list names the submission", async () => {
     const id = "3a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01";
     const row = {
@@ -327,6 +342,13 @@ describe("what reaches the readers", () => {
     expect(JSON.parse(first.body)).toEqual({ submissions: [row] });
     const newest = await get(`/api/v1/teacher/assignments/${id}/submissions-v3`);
     expect(JSON.parse(newest.body)).toEqual({ submissions: [named] });
+    for (const path of ["assignment-submissions", "assignment-submissions-v2"]) {
+      const many = await postIds(`/api/v1/teacher/${path}`, [id]);
+      expect([many.status, JSON.parse(many.body)]).toEqual([
+        200,
+        { assignments: [{ assignmentId: id, submissions: [row] }] },
+      ]);
+    }
   });
 
   it("an upper-case assignment id answers the reader's lower-case entry", async () => {
@@ -366,27 +388,13 @@ describe("what reaches the readers", () => {
       withheld: new Set([id]),
     };
     await start();
-    const post = (path: string) =>
-      send(
-        raw(
-          path,
-          [
-            ["cookie", cookie],
-            ["content-type", "application/json"],
-            ["origin", ORIGIN],
-            ["sec-fetch-site", "same-origin"],
-          ],
-          JSON.stringify({ assignmentIds: [id] }),
-          "POST",
-        ),
-      );
     const first = await get(`/api/v1/teacher/assignments/${id}/submissions`);
     expect([first.status, JSON.parse(first.body).code]).toEqual([503, "unavailable"]);
     const second = await get(`/api/v1/teacher/assignments/${id}/submissions-v3`);
     expect([second.status, JSON.parse(second.body)]).toEqual([200, { submissions: [named] }]);
-    const firstMany = await post("/api/v1/teacher/assignment-submissions");
+    const firstMany = await postIds("/api/v1/teacher/assignment-submissions", [id]);
     expect([firstMany.status, JSON.parse(firstMany.body).code]).toEqual([503, "unavailable"]);
-    const secondMany = await post("/api/v1/teacher/assignment-submissions-v2");
+    const secondMany = await postIds("/api/v1/teacher/assignment-submissions-v2", [id]);
     expect([secondMany.status, JSON.parse(secondMany.body)]).toEqual([
       200,
       { assignments: [{ assignmentId: id, submissions: [row] }] },
