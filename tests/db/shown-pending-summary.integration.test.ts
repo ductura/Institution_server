@@ -52,12 +52,10 @@ beforeAll(async () => {
     ]);
   }
   for (const submitted of scenes) await submitWork(admin, world, submitted);
-  await useLabels(admin, true);
 });
 
 afterAll(async () => {
   try {
-    await useLabels(admin, false);
     await removeWorld(admin, world, scenes);
   } finally {
     await Promise.all([app.end(), admin.end()]);
@@ -109,7 +107,7 @@ describe("what waits for a teacher of an anonymously graded assignment", () => {
     }
   });
 
-  it("the ids and times stay while the labels are not in use yet", async () => {
+  it("the ids and times stay while the labels are not in use", async () => {
     await useLabels(admin, false);
     try {
       const { summary, withheld } = await summaryOf(teacher.token);

@@ -19,7 +19,7 @@
 // the versions read and its cut at the submission.
 import type { WithActor } from "../index.ts";
 import { isPointName } from "../revision-point/index.ts";
-import { withWork } from "../work-ref/index.ts";
+import { withWork, workNamesWithheld } from "../work-ref/index.ts";
 
 /** The most versions in one page; the function returns one more to tell that more follow. */
 export const WORK_VERSIONS_PAGE_SIZE = 200;
@@ -51,6 +51,11 @@ export type WorkVersionsPage =
       readonly nextBeforeRevision: number | null;
       /** Only the first visible row can match the current display. */
       readonly shownRevision?: number;
+      /**
+       * Present while the names of the assignment are hidden from this caller (ARH-S8c): the answer
+       * must then leave out the minute and the lateness of the submission.
+       */
+      readonly withheld?: true;
     }
   | { readonly status: "not_found" | "unauthenticated" | "invalid_input" }
   /** The reason is a closed code for the server's own record, never for the answer. */
@@ -204,18 +209,21 @@ export function createWorkVersionsReader(withActor: WithActor): WorkVersionsRead
     const probe = beforeRevision === null ? snapshot : undefined;
     const rest = probe ? [probe.submitted, probe.hash] : [beforeRevision];
     let rows: Row[];
+    let withheld: boolean;
     try {
-      rows = (
-        await withWork(withActor, token, documentId, (tx, { id }) =>
-          tx.query<Row>(statement(!!probe), [id, ...rest]),
-        )
-      ).rows;
+      [rows, withheld] = await withWork(withActor, token, documentId, async (tx, { id }) => {
+        const read = (await tx.query<Row>(statement(!!probe), [id, ...rest])).rows;
+        const refused = read[0]?.outcome === "not_found";
+        return [read, !refused && (await workNamesWithheld(tx, id))] as const;
+      });
     } catch (error) {
       // ZD401: no open session (DAN-85). Anything else is the route's 503.
       if (codeOf(error) === "ZD401") return { status: "unauthenticated" };
       throw error;
     }
-    const page = pageOf(rows, beforeRevision);
+    const found = pageOf(rows, beforeRevision);
+    const page: WorkVersionsPage =
+      withheld && found.status === "found" ? { ...found, withheld } : found;
     if (!probe || page.status !== "found" || rows[0]?.shown !== true) return page;
     const first = page.versions[0];
     if (!first || first.kind !== (probe.submitted ? "submission" : "checkpoint")) return page;

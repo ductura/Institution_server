@@ -109,6 +109,52 @@ export const workVersionsGet = defineRoute({
   ],
 });
 
+/** ARH-S8c: as Submission; both are null while the names are hidden from the caller. */
+const SubmissionSecond = closed({
+  kind: Type.Literal("submission"),
+  revision: Revision,
+  savedMinute: Type.Union([Minute, Type.Null()]),
+  afterDeadline: Type.Union([Type.Boolean(), Type.Null()]),
+});
+
+export const workVersionsSecondGet = defineRoute({
+  id: "work.versions-second.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/versions-v2",
+  inventory: "app/api/works/[documentId]/versions-v2/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "One page of the versions of a work, newest first (revision descending, the submission before the checkpoint of its revision), at most 200: the saved points of the document up to the submitted revision and the submission. The same list for the owner and the teacher of the assignment; a teacher's read writes the access log. beforeRevision, from nextBeforeRevision of the previous page, asks for the versions below that revision; a revision is never split across two pages. Another's, an unknown or a malformed work returns 404. While the names of the assignment are hidden from the teacher, savedMinute and afterDeadline of the submission are null.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    query: closed({
+      beforeRevision: Type.Optional(Type.String({ pattern: "^[1-9][0-9]{0,15}$" })),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "one page of versions, possibly empty",
+      body: closed({
+        versions: Type.Array(Type.Union([SubmissionSecond, Checkpoint]), {
+          maxItems: PAGE_SIZE,
+        }),
+        /** The beforeRevision of the next page, or null on the last one. */
+        nextBeforeRevision: Type.Union([
+          Type.Integer({ minimum: 2, maximum: Number.MAX_SAFE_INTEGER }),
+          Type.Null(),
+        ]),
+      }),
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 /** The last revision a restore can come from: a later revision must still fit below 2^53. */
 export const RESTORE_MAX_FROM_REVISION = Number.MAX_SAFE_INTEGER - 1;
 
@@ -195,4 +241,9 @@ export const workCheckpointsPost = defineRoute({
   ],
 });
 
-export const versionsRoutes = [workVersionsGet, workRestorePost, workCheckpointsPost] as const;
+export const versionsRoutes = [
+  workVersionsGet,
+  workVersionsSecondGet,
+  workRestorePost,
+  workCheckpointsPost,
+] as const;

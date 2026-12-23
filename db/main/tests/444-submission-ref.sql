@@ -67,7 +67,9 @@ BEGIN
 END
 $$;
 
--- 2. Hidden for the teacher, but the switch is off: ids, exactly as before.
+-- 2. Hidden for the teacher, but the switch turned off: ids, exactly as before.
+CREATE OR REPLACE FUNCTION collaboration.work_refs_use_labels() RETURNS boolean
+LANGUAGE sql STABLE SET search_path = '' AS $$ SELECT false $$;
 SELECT is(pg_temp.ask('vesna', format('SELECT collaboration.set_anonymous_grading(%L::uuid, true)::text', pg_temp.id('z1'))),
   'true', 'Vesna hides the names of Z1');
 SELECT pg_temp.submit('first', 1);

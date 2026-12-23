@@ -27,17 +27,16 @@ LANGUAGE sql AS $$
     pg_temp.id('z1'), p_on))
 $$;
 
--- 2. The switch is off: hidden or not, the lists answer as they always did.
+-- 2. Turned off: hidden or not, the lists answer as they always did.
 SAVEPOINT switched_off;
+CREATE OR REPLACE FUNCTION collaboration.work_refs_use_labels() RETURNS boolean
+LANGUAGE sql STABLE SET search_path = '' AS $$ SELECT false $$;
 SELECT is(pg_temp.set(true), 'true', 'Vesna hides the names of Z1');
 SELECT is(pg_temp.hides(a, pg_temp.id('z1')), 'false', 'switched off, no labels for ' || a)
   FROM (VALUES ('vesna'), ('ana'), ('marko'), ('lea')) AS t(a);
 ROLLBACK TO SAVEPOINT switched_off;
 
-CREATE OR REPLACE FUNCTION collaboration.work_refs_use_labels() RETURNS boolean
-LANGUAGE sql STABLE SET search_path = '' AS $$ SELECT true $$;
-
--- 3. Switched on: every state of the names, for everyone.
+-- 3. Switched on, as migrated: every state of the names, for everyone.
 SELECT is(pg_temp.hides(a, pg_temp.id('z1')), 'false', 'names never hidden, no labels for ' || a)
   FROM (VALUES ('vesna'), ('ana'), ('marko'), ('lea')) AS t(a);
 SELECT is(pg_temp.set(true), 'true', 'Vesna hides the names of Z1');

@@ -14,6 +14,7 @@ import {
 
 const TOKEN = "izmisljeni-token-studenta-00000000000000001";
 const DOCUMENT = "dddddddd-dddd-4ddd-8ddd-dddddddddd01";
+const LABEL = "f1f1f1f1-0000-4000-8000-000000000001";
 const MINUTE = new Date("2026-11-20T10:15:00.000Z");
 
 const checkpoint = (revision: number, minute: Date = MINUTE) => ({
@@ -32,7 +33,7 @@ const submission = (revision: number, afterDeadline = false) => ({
 });
 const coded = (code: string) => Object.assign(new Error("izmišljeno"), { code });
 
-function fake(answer: unknown[] | Error) {
+function fake(answer: unknown[] | Error, labels: Record<string, string> = {}) {
   const seen: { token: unknown; sql: string; values: readonly unknown[] }[] = [];
   const withActor = (async (token, fn) =>
     fn({
@@ -42,7 +43,7 @@ function fake(answer: unknown[] | Error) {
         return { rows: answer, rowCount: answer.length };
       },
     } as unknown as ActorTransaction)) as WithActor;
-  return { read: createWorkVersionsReader(withRefs(withActor)), seen };
+  return { read: createWorkVersionsReader(withRefs(withActor, labels)), seen };
 }
 
 describe("createWorkVersionsReader", () => {
@@ -91,6 +92,18 @@ describe("createWorkVersionsReader", () => {
         { kind: "checkpoint", revision: 4, savedMinute: "2026-11-20T10:15:00.000Z" },
       ],
       nextBeforeRevision: null,
+    });
+  });
+
+  it("says on a found page of a work named by a label that the names are withheld", async () => {
+    const hidden = { [LABEL]: DOCUMENT };
+    const shown = await fake([submission(7)]).read(TOKEN, DOCUMENT, null);
+    expect(shown).not.toHaveProperty("withheld");
+    const { read, seen } = fake([submission(7)], hidden);
+    expect(await read(TOKEN, LABEL, null)).toEqual({ ...shown, withheld: true });
+    expect(seen[0]?.values).toEqual([DOCUMENT, null]);
+    expect(await fake([{ outcome: "not_found" }], hidden).read(TOKEN, LABEL, null)).toEqual({
+      status: "not_found",
     });
   });
 

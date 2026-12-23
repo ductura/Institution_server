@@ -5,6 +5,12 @@
 // raise ZD401, ZD403, ZD404, ZD409 or ZD422; this file only maps rows to the
 // contract shapes.
 import { withWork, type ActorTransaction as Tx, type WithActor } from "../index.ts";
+import {
+  resolveSubmissionRef,
+  shownSubmissionIds,
+  workNamesWithheld,
+  type ResolvedWorkId,
+} from "../work-ref/index.ts";
 
 const iso = (date: Date | null) => date?.toISOString() ?? null;
 
@@ -101,6 +107,22 @@ export type ThesisFormInputValue = {
   requestKey?: string | undefined;
 };
 
+/**
+ * The submission as this caller may name it (ARH-S8c): its own id, or the label while the names of
+ * the assignment are hidden. Asked after the RPC, so the caller's relation to the work is decided.
+ */
+async function shownSubmission(tx: Tx, id: ResolvedWorkId, submissionId: string): Promise<string> {
+  if (!(await workNamesWithheld(tx, id))) return submissionId;
+  const { assignmentId } = await one<{ assignmentId: string }>(
+    tx,
+    `SELECT assignment_id AS "assignmentId" FROM app.origin_work_access($1, false)`,
+    [id],
+  );
+  const shown = (await shownSubmissionIds(tx, assignmentId, [submissionId])).get(submissionId);
+  if (shown === undefined) throw new Error("the submission has no label");
+  return shown;
+}
+
 export function createThesisStore(withActor: WithActor) {
   return {
     acceptance: (token: string, documentId: string, expected: string | null) =>
@@ -112,10 +134,10 @@ export function createThesisStore(withActor: WithActor) {
         }>(
           tx,
           `SELECT submission_id AS "submissionId", revision, accepted_at AS "acceptedAt" FROM app.submission_acceptance($1,$2)`,
-          [id, expected],
+          [id, await resolveSubmissionRef(tx, id, expected)],
         );
         return {
-          submissionId: row.submissionId,
+          submissionId: await shownSubmission(tx, id, row.submissionId),
           revision: Number(row.revision),
           acceptedAt: row.acceptedAt?.toISOString() ?? null,
         };

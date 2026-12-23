@@ -1782,6 +1782,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-7041078855",
   },
+  // ARH-S8c: the same page with a form for a submission whose minute is left out.
+  "app/api/works/[documentId]/versions-v2/route.ts": {
+    methods: ["GET"],
+    source: "ductura/Institution_server",
+  },
   // INT-21 C (red.json INT-21; database ductura/Institution_server#645): the owner records a restore; Ductus has no such route.
   "app/api/works/[documentId]/restores/route.ts": {
     methods: ["POST"],
@@ -2457,6 +2462,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/assignments/[assignmentId]/anonymous-grading/route.ts": {
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2074",
+  },
+  // ARH-S8c: the same state with whether work has started.
+  "app/api/teacher/assignments/[assignmentId]/anonymous-grading-v2/route.ts": {
+    methods: ["GET"],
+    source: "ductura/Institution_server",
   },
   "app/api/teacher/assignments/[assignmentId]/anonymous-grading/reveal/route.ts": {
     methods: ["POST"],

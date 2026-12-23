@@ -41,7 +41,8 @@ const { teacher, student, scene } = world;
 const hidden = scene("hidden");
 const waiting = scene("waiting");
 const open = scene("open");
-const scenes = [hidden, waiting, open];
+const renewed = scene("renewed");
+const scenes = [hidden, waiting, open, renewed];
 
 const admin = new pg.Pool({ connectionString: ADMIN_URL, max: 2 });
 const app = new pg.Pool({ connectionString: process.env.APP_DATABASE_URL ?? "", max: 2 });
@@ -106,12 +107,10 @@ beforeAll(async () => {
     await asTeacher("SELECT collaboration.set_anonymous_grading($1::uuid, true)", [assignment]);
   }
   for (const submitted of [hidden, open]) await submitWork(admin, world, submitted);
-  await useLabels(admin, true);
 });
 
 afterAll(async () => {
   try {
-    await useLabels(admin, false);
     await removeWorld(admin, world, scenes);
   } finally {
     await Promise.all([app.end(), admin.end()]);
@@ -226,6 +225,24 @@ it("answers the real id again once the names are revealed", async () => {
       work: { documentId: waiting.document, studentId: student.id },
     });
     expect(await read("drawings", waiting, refs)).toMatchObject({ status: "read" });
+  }
+});
+
+it("answers a label of an earlier hiding like an unknown one", async () => {
+  const hide = (on: boolean) =>
+    asTeacher("SELECT collaboration.set_anonymous_grading($1::uuid, $2)", [renewed.assignment, on]);
+  await hide(true);
+  const earlier = await shownIn(renewed);
+  expect(await read("work", renewed, earlier)).toMatchObject({ status: "ok" });
+  await hide(false);
+  await hide(true);
+
+  const current = await shownIn(renewed);
+  expect(current.document).not.toBe(earlier.document);
+  expect(current.student).not.toBe(earlier.student);
+  expect(await read("work", renewed, current)).toMatchObject({ status: "ok" });
+  for (const name of Object.keys(READS)) {
+    expect(await read(name, renewed, earlier), name).toEqual(await read(name, renewed, unknown()));
   }
 });
 

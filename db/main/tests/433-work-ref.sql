@@ -101,9 +101,11 @@ CREATE FUNCTION pg_temp.keep(p_name text) RETURNS void LANGUAGE sql AS $$
       pg_temp.id('z1'), pg_temp.id('ana'))))
 $$;
 
--- 2. The switch is off: hidden or not, a reference is the id for everyone and nothing is held.
-SELECT is(collaboration.work_refs_use_labels(), false, 'the switch is off until the last part');
+-- 2. The switch is on. Turned off, hidden or not, a reference is the id for everyone and nothing is held.
+SELECT is(collaboration.work_refs_use_labels(), true, 'the labels are in use');
 SAVEPOINT switched_off;
+CREATE OR REPLACE FUNCTION collaboration.work_refs_use_labels() RETURNS boolean
+LANGUAGE sql STABLE SET search_path = '' AS $$ SELECT false $$;
 SELECT is(pg_temp.set('vesna', 'z1', true), 'true', 'Vesna hides the names of Z1');
 SELECT is(pg_temp.work(a, 'doc-a'), 'doc-a|same', 'switched off, ' || a || ' keeps the id')
   FROM (VALUES ('ana'), ('vesna'), ('marko'), ('dora')) AS t(a);
@@ -118,10 +120,7 @@ SELECT ok(NOT pg_temp.shared_lock('z2'), 'and holds nothing');
 SELECT is(pg_temp.work('anon', 'doc-a'), 'ZD401: not authenticated', 'a session is needed all the same');
 ROLLBACK TO SAVEPOINT switched_off;
 
-CREATE OR REPLACE FUNCTION collaboration.work_refs_use_labels() RETURNS boolean
-LANGUAGE sql STABLE SET search_path = '' AS $$ SELECT true $$;
-
--- 3. From here on it is on. Names not hidden: a reference is the id, for everyone. Nothing is
+-- 3. From here on it is on, as migrated. Names not hidden: a reference is the id, for everyone. Nothing is
 -- decided here about who may read the work: the query that follows does that, with the same id.
 SELECT is(pg_temp.work(a, 'doc-a'), 'doc-a|same', 'off, ' || a || ' keeps the id')
   FROM (VALUES ('ana'), ('vesna'), ('marko'), ('dora')) AS t(a);

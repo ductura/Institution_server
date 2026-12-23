@@ -17,7 +17,6 @@ import {
   removeWorld,
   type Scene,
   submitWork,
-  useLabels,
   type World,
 } from "./work-ref-fixture.ts";
 
@@ -162,15 +161,22 @@ function urlOf(route: Route, course: Course, refs: Refs): string {
 
 type Answer = { readonly status: number; readonly text: string };
 
-/** A same-site GET of the browser. A live connection is closed after a moment; what came is kept. */
-function get(path: string, token: string): Promise<Answer> {
+/** A same-site GET of the browser, or the given write. A live connection is closed after a moment; what came is kept. */
+function get(
+  path: string,
+  token: string,
+  write?: { readonly method: "PUT"; readonly body: string },
+): Promise<Answer> {
   return new Promise((resolve, reject) => {
     const headers = {
       cookie: `__Host-ductus_session=${token}`,
       origin: ORIGIN,
       "sec-fetch-site": "same-origin",
+      ...(write && { "content-type": "application/json" }),
     };
-    const req = httpRequest({ host: "127.0.0.1", port, path, headers, agent: false }, (res) => {
+    const { method = "GET", body } = write ?? {};
+    const to = { host: "127.0.0.1", port, path, method, headers, agent: false };
+    const req = httpRequest(to, (res) => {
       const chunks: Buffer[] = [];
       const done = () => {
         clearTimeout(timer);
@@ -186,7 +192,7 @@ function get(path: string, token: string): Promise<Answer> {
       res.on("error", () => undefined);
     });
     req.on("error", reject);
-    req.end();
+    req.end(body);
   });
 }
 
@@ -195,6 +201,9 @@ type Seen = {
   readonly status: number;
   readonly work: boolean;
   readonly student: boolean;
+  readonly submission: boolean;
+  /** The exact minute of the submission. */
+  readonly minute: boolean;
   /** The answer without the parts every request has anew. */
   readonly answer: string;
 };
@@ -203,9 +212,22 @@ type Seen = {
 const bodyOf = (text: string) =>
   text.slice(text.indexOf("}") + 1).replace(/"requestId":"[^"]*"/u, "");
 
-/** Reads every GET route as the teacher and says which answers carry a real id. */
+type Submitted = { readonly id: string; readonly minute: string };
+
+/** The recorded submission of the course: its real id and its minute, as an answer writes it. */
+async function submissionOf({ scene }: Course): Promise<Submitted> {
+  const { rows } = await admin.query<{ id: string; at: Date }>(
+    "SELECT id, requested_at AS at FROM evidence.submission WHERE assignment_id = $1",
+    [scene.assignment],
+  );
+  expect(rows).toHaveLength(1);
+  return { id: rows[0]!.id, minute: rows[0]!.at.toISOString().slice(0, "2026-01-01T00:00".length) };
+}
+
+/** Reads every GET route as the teacher and says which answers carry a real id or the minute. */
 async function readAll(course: Course, refs: Refs): Promise<Seen[]> {
   const real = realIds(course);
+  const submitted = await submissionOf(course);
   const seen: Seen[] = [];
   const next = ROUTES.filter((route) => route.method === "GET").values();
   const worker = async () => {
@@ -217,6 +239,8 @@ async function readAll(course: Course, refs: Refs): Promise<Seen[]> {
         status,
         work: text.includes(real.document),
         student: text.includes(real.student),
+        submission: text.includes(submitted.id),
+        minute: text.includes(submitted.minute),
         answer: bodyOf(text),
       });
     }
@@ -229,9 +253,12 @@ const idsOf = (seen: readonly Seen[]) => seen.map(({ id }) => id).toSorted();
 
 const planned = new Set<string>(TO_SWITCH.flatMap((group) => WORK_IDENTITY[group]));
 const named = new Set<string>(WORK_IDENTITY.named);
-/** The answers that carry an id their route may not write while the assignment hides the names. */
+/** The answers that carry an id or a submission minute their route may not write while the assignment hides the names. */
 const forbidden = (seen: readonly Seen[]) =>
-  seen.filter(({ id, work, student }) => !planned.has(id) && (work || (student && !named.has(id))));
+  seen.filter(
+    ({ id, work, student, submission, minute }) =>
+      !planned.has(id) && (work || submission || minute || (student && !named.has(id))),
+  );
 
 /** They need a citation to look up or an assignment for practice, which this course does not have. */
 const NEEDS_MORE = [
@@ -314,7 +341,7 @@ const ANSWER_THE_LABEL = [
   "work.studio-exchange.get",
   "work.submission-acceptance.get",
   "work.teacher-notes.get",
-  "work.versions.get",
+  "work.versions-second.get",
   "work.voice-comments.get",
 ];
 
@@ -324,7 +351,6 @@ let inOpen: Seen[];
 let withUnknown: Seen[];
 
 beforeAll(async () => {
-  await useLabels(admin, true);
   for (const { world, scene } of [hidden, open]) await insertWorld(admin, world, [scene]);
   await inOneTransaction(admin, async (client) => {
     const { world, scene } = hidden;
@@ -353,7 +379,6 @@ beforeAll(async () => {
 afterAll(async () => {
   try {
     await stopServer();
-    await useLabels(admin, false);
     for (const { world, scene } of [hidden, open]) await removeWorld(admin, world, [scene]);
   } finally {
     await admin.end();
@@ -394,9 +419,25 @@ describe("the ids in the answers of the real server", () => {
         "teacher.work.get",
       ]),
     );
+    expect(idsOf(inOpen.filter(({ submission }) => submission))).toEqual(
+      expect.arrayContaining([
+        "teacher.submission-history-second.get",
+        "teacher.submission-history.get",
+        "teacher.submissions-third.get",
+        "work.submission-acceptance.get",
+      ]),
+    );
+    expect(idsOf(inOpen.filter(({ minute }) => minute))).toEqual(
+      expect.arrayContaining([
+        "teacher.submissions-third.get",
+        "teacher.submissions.get",
+        "work.versions-second.get",
+        "work.versions.get",
+      ]),
+    );
   });
 
-  it("under anonymous grading only a route that is yet to be switched writes a real id", () => {
+  it("under anonymous grading only a route that is yet to be switched writes a real id or the submission minute", () => {
     expect(idsOf(forbidden(withReal))).toEqual([]);
     expect(idsOf(forbidden(withLabels))).toEqual([]);
   });
@@ -439,13 +480,9 @@ describe("the ids in the answers of the real server", () => {
     expect(shown.text).toContain(labels.document);
     expect(shown.text).toContain(labels.student);
     // The submission has a label as well: a value for the actions, not a permanent id.
-    const { rows } = await admin.query<{ id: string }>(
-      "SELECT id FROM evidence.submission WHERE assignment_id = $1",
-      [scene.assignment],
-    );
-    expect(rows).toHaveLength(1);
+    const submitted = await submissionOf(hidden);
     expect(shown.text).toMatch(/"submissionId":"[0-9a-f-]{36}"/u);
-    expect(shown.text).not.toContain(rows[0]!.id);
+    expect(shown.text).not.toContain(submitted.id);
     expect((await read("submissions")).status).toBe(503);
     for (const list of ["overview", "follow-up"]) {
       const second = await read(`${list}-v2`);
@@ -457,5 +494,38 @@ describe("the ids in the answers of the real server", () => {
     expect(pending.status).toBe(200);
     expect(pending.text).toContain(labels.document);
     expect((await get("/api/v1/teacher/pending-summary", world.teacher.token)).status).toBe(503);
+  });
+
+  it("a switched read of versions leaves the minute out, and its first version refuses", async () => {
+    const read = (path: string) =>
+      get(`/api/v1/works/${labels.document}/${path}`, hidden.world.teacher.token);
+    const second = await read("versions-v2");
+    expect(second.status).toBe(200);
+    expect(JSON.parse(bodyOf(second.text)).versions).toContainEqual({
+      kind: "submission",
+      revision: 1,
+      savedMinute: null,
+      afterDeadline: null,
+    });
+    expect((await read("versions")).status).toBe(503);
+  });
+
+  it("a submission is accepted by the id the teacher is shown, never by the real one", async () => {
+    const path = `/api/v1/works/${labels.document}/submission-acceptance`;
+    const { token } = hidden.world.teacher;
+    const submitted = await submissionOf(hidden);
+    const shown = JSON.parse(bodyOf((await get(path, token)).text)) as { submissionId: string };
+    expect(shown.submissionId).toMatch(/^[0-9a-f-]{36}$/u);
+    expect(shown.submissionId).not.toBe(submitted.id);
+
+    const accept = (submissionId: string) =>
+      get(path, token, { method: "PUT", body: JSON.stringify({ submissionId }) });
+    const refused = await accept(submitted.id);
+    expect(refused.status).toBe(409);
+    expect(refused.text).not.toContain(shown.submissionId);
+    const accepted = await accept(shown.submissionId);
+    expect(accepted.status).toBe(200);
+    expect(accepted.text).toContain(shown.submissionId);
+    expect(accepted.text).not.toContain(submitted.id);
   });
 });

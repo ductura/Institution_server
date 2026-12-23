@@ -111518,7 +111518,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.440.0",
+        "apiVersion": "1.441.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -111534,7 +111534,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.440.0",
+        "apiVersion": "1.441.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -183375,6 +183375,175 @@
         "messageKey": "errors.forbidden",
         "status": 403,
         "requestId": "00000000-0000-4000-8000-0000009f303c",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
+    "route": "teacher.anonymous-grading-second.get",
+    "name": "hidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "params": {
+        "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a41"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "state": "hidden",
+        "changedAt": "2026-12-19T10:15:00.000Z",
+        "changedByName": "Vesna Vesnić",
+        "ungradedCount": 2,
+        "worksStarted": true
+      }
+    }
+  },
+  {
+    "route": "teacher.anonymous-grading-second.get",
+    "name": "off",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "params": {
+        "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a41"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "state": "off",
+        "changedAt": null,
+        "changedByName": null,
+        "ungradedCount": 0,
+        "worksStarted": false
+      }
+    }
+  },
+  {
+    "route": "teacher.anonymous-grading-second.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a41"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000480a10001"
+      }
+    }
+  },
+  {
+    "route": "teacher.anonymous-grading-second.get",
+    "name": "invalid-input",
+    "request": {
+      "query": {
+        "groupId": "demo"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "params": {
+        "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a41"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000480a10002"
+      }
+    }
+  },
+  {
+    "route": "teacher.anonymous-grading-second.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "params": {
+        "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a41"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000480a10003"
+      }
+    }
+  },
+  {
+    "route": "teacher.anonymous-grading-second.get",
+    "name": "not-found",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "params": {
+        "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a41"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000480a10004"
+      }
+    }
+  },
+  {
+    "route": "teacher.anonymous-grading-second.get",
+    "name": "second-factor-required",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+      },
+      "params": {
+        "assignmentId": "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a41"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000480a100ff",
         "reason": "second_factor_required",
         "reasonKey": "adminSettings.secondFactorRequired"
       }
@@ -322557,6 +322726,260 @@
         "messageKey": "errors.forbidden",
         "status": 403,
         "requestId": "00000000-0000-4000-8000-0000009f308f",
+        "reason": "second_factor_required",
+        "reasonKey": "adminSettings.secondFactorRequired"
+      }
+    }
+  },
+  {
+    "route": "work.versions-second.get",
+    "name": "empty",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-verzija-0000000000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "versions": [],
+        "nextBeforeRevision": null
+      }
+    }
+  },
+  {
+    "route": "work.versions-second.get",
+    "name": "submitted",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-verzija-0000000000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "versions": [
+          {
+            "kind": "submission",
+            "revision": 42,
+            "savedMinute": "2026-11-27T22:41:00.000Z",
+            "afterDeadline": false
+          },
+          {
+            "kind": "checkpoint",
+            "revision": 42,
+            "savedMinute": "2026-11-27T22:40:00.000Z",
+            "name": "Prije preslagivanja Analize"
+          },
+          {
+            "kind": "checkpoint",
+            "revision": 17,
+            "savedMinute": "2026-11-20T16:02:00.000Z"
+          }
+        ],
+        "nextBeforeRevision": null
+      }
+    }
+  },
+  {
+    "route": "work.versions-second.get",
+    "name": "names-hidden",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-verzija-0000000000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "versions": [
+          {
+            "kind": "submission",
+            "revision": 42,
+            "savedMinute": null,
+            "afterDeadline": null
+          },
+          {
+            "kind": "checkpoint",
+            "revision": 42,
+            "savedMinute": "2026-11-27T22:40:00.000Z",
+            "name": "Prije preslagivanja Analize"
+          },
+          {
+            "kind": "checkpoint",
+            "revision": 17,
+            "savedMinute": "2026-11-20T16:02:00.000Z"
+          }
+        ],
+        "nextBeforeRevision": null
+      }
+    }
+  },
+  {
+    "route": "work.versions-second.get",
+    "name": "next-page",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1"
+      },
+      "query": {
+        "beforeRevision": "300"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-verzija-0000000000000000"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "versions": [
+          {
+            "kind": "checkpoint",
+            "revision": 299,
+            "savedMinute": "2026-11-21T09:15:00.000Z"
+          }
+        ],
+        "nextBeforeRevision": 299
+      }
+    }
+  },
+  {
+    "route": "work.versions-second.get",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000002000"
+      }
+    }
+  },
+  {
+    "route": "work.versions-second.get",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-verzija-0000000000000000"
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000002001"
+      }
+    }
+  },
+  {
+    "route": "work.versions-second.get",
+    "name": "invalid-input",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1"
+      },
+      "query": {
+        "beforeRevision": "1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-verzija-0000000000000000"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000002002"
+      }
+    }
+  },
+  {
+    "route": "work.versions-second.get",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-verzija-0000000000000000"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000002003"
+      }
+    }
+  },
+  {
+    "route": "work.versions-second.get",
+    "name": "second-factor-required",
+    "request": {
+      "params": {
+        "documentId": "00000000-0000-4000-8000-0000000000d1"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-verzija-0000000000000000"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-0000009f3088",
         "reason": "second_factor_required",
         "reasonKey": "adminSettings.secondFactorRequired"
       }

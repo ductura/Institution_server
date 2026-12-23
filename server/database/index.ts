@@ -966,6 +966,8 @@ export {
   type AnonymousGradingReadOutcome,
   type AnonymousGradingState,
   type AnonymousGradingStore,
+  type AnonymousGradingSecondReadOutcome,
+  type AnonymousGradingSecondView,
   type AnonymousGradingView,
   type AnonymousGradingWriteOutcome,
 } from "./anonymous-grading/index.ts";

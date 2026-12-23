@@ -162,7 +162,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await useLabels(admin, false);
+  await useLabels(admin, true);
   await removeWorld(
     admin,
     world,

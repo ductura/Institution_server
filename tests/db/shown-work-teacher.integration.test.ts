@@ -34,7 +34,6 @@ import {
   removeWorld,
   type Scene,
   submitWork,
-  useLabels,
 } from "./work-ref-fixture.ts";
 
 // ARH-S8c-3e: what a teacher writes on one work, on the real functions and as the runtime role.
@@ -211,12 +210,10 @@ beforeAll(async () => {
     ]);
   });
   for (const submitted of scenes) await submitWork(admin, world, submitted);
-  await useLabels(admin, true);
 });
 
 afterAll(async () => {
   try {
-    await useLabels(admin, false);
     await removeWorld(admin, world, scenes);
   } finally {
     await Promise.all([app.end(), admin.end()]);

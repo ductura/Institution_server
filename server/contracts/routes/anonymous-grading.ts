@@ -30,6 +30,12 @@ export const AnonymousGradingView = closed({
   ungradedCount: Type.Integer({ minimum: 0, maximum: 1_000_000 }),
 });
 
+export const AnonymousGradingSecondView = closed({
+  ...AnonymousGradingView.properties,
+  /** A student has started a work of the assignment, so the caller may have opened one already. */
+  worksStarted: Type.Boolean(),
+});
+
 export const teacherAnonymousGradingGet = defineRoute({
   id: "teacher.anonymous-grading.get",
   method: "GET",
@@ -43,6 +49,30 @@ export const teacherAnonymousGradingGet = defineRoute({
       status: 200,
       description: "the state",
       body: AnonymousGradingView,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const teacherAnonymousGradingSecondGet = defineRoute({
+  id: "teacher.anonymous-grading-second.get",
+  method: "GET",
+  path: `${PATH}-v2`,
+  inventory: "app/api/teacher/assignments/[assignmentId]/anonymous-grading-v2/route.ts",
+  access: "course_teacher",
+  summary: `Anonymous grading of an assignment with whether work on it has started: the body of teacher.anonymous-grading.get and worksStarted, which counts the works the caller reads (a seminar group teacher: those of the group). Anonymous grading may be turned on after works have started and before the first submission; worksStarted true then asks for a warning, because the teacher may recognise a work already opened. No query: any query parameter is 422. ${NOT_FOUND} Read-only.`,
+  request: { params: Params, query: Type.Object({}, { maxProperties: 0 }) },
+  responses: [
+    {
+      status: 200,
+      description: "the state",
+      body: AnonymousGradingSecondView,
       headers: ["cache-control"],
     },
   ],
@@ -114,6 +144,7 @@ export const teacherAnonymousGradingRevealPost = defineRoute({
 
 export const anonymousGradingRoutes = [
   teacherAnonymousGradingGet,
+  teacherAnonymousGradingSecondGet,
   teacherAnonymousGradingPut,
   teacherAnonymousGradingRevealPost,
 ] as const;

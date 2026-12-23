@@ -3951,6 +3951,12 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       as: "nastavnik",
     },
   },
+  "teacher.anonymous-grading-second.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading-v2`,
+      as: "nastavnik",
+    },
+  },
   "teacher.anonymous-grading.put": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/anonymous-grading`,
@@ -4511,6 +4517,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.versions.get": {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/versions`, as: "nastavnik" },
+  },
+  "work.versions-second.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: { path: `/api/v1/works/${IDS.document}/versions-v2`, as: "nastavnik" },
   },
   "work.restore.post": {
     before: [commit("izmisljena-transakcija-1", 0)],

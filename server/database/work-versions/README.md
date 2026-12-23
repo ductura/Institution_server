@@ -13,6 +13,7 @@ Rad se u istoj transakciji nalazi po oznaci iz zahtjeva (`withWork`, [work-ref](
 - verzija je `checkpoint` ili `submission`, s revizijom i vremenom na cijelu minutu (D-24); predaja još nosi je li došla nakon roka. Nema teksta, hasha, id-a predaje ni točnog vremena;
 - spremljene točke presječene su predanom revizijom kao u reprodukciji;
 - stranica ima najviše `WORK_VERSIONS_PAGE_SIZE` (200) verzija; funkcija vraća jedan redak više kad ih ima još, a stranica tada završava prije revizije tog retka, pa se revizija nikad ne dijeli na dvije stranice. `nextBeforeRevision` je kursor sljedeće stranice;
+- nađena stranica u polju `withheld` nosi jesu li imena zadatka skrivena; što se tada izostavlja, odlučuje `server/evidence/versions`;
 - rad bez ijedne verzije je jedan redak `empty`.
 
 Ishodi su vrijednosti, ne iznimke: ZD401 `unauthenticated`, kursor koji nije `null` ni cijeli broj od barem 2 `invalid_input` (prije baze), redak koji port ne može potvrditi `unavailable` za cijelu stranicu; sve ostalo se baca. Testovi: `work-versions.test.ts`.

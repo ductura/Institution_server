@@ -36,6 +36,7 @@ describe("server/evidence public interface", () => {
       "SUBMISSION_TIMESTAMP_GROUP",
       "TEAM_DOCUMENT_NOTICE",
       "answerWorkVersions",
+      "answerWorkVersionsSecond",
       "attributeChain",
       "blocksOf",
       "buildEvidenceExport",

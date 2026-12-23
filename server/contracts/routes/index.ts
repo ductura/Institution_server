@@ -315,9 +315,11 @@ export {
   studentAssignmentTitlePageGet,
 } from "./assignment-title-page.ts";
 export {
+  AnonymousGradingSecondView,
   AnonymousGradingView,
   anonymousGradingRoutes,
   teacherAnonymousGradingGet,
+  teacherAnonymousGradingSecondGet,
   teacherAnonymousGradingPut,
   teacherAnonymousGradingRevealPost,
 } from "./anonymous-grading.ts";

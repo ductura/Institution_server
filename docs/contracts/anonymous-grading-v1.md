@@ -25,5 +25,5 @@ Dok su imena jednog zadatka skrivena, nastavnik otvara i ocjenjuje radove bez po
 - **Slobodan tekst.** Tekst rada, natpis pod slikom, tekst nacrtan na slici i nazivi elemenata u SVG-u ostaju kakve je autor napisao, pa mogu sadržavati ime.
 - **Vrijeme zadnje promjene.** `lastChangeAt` i `lastActivityAt` zasad ostaju točni. Tko iz drugog izvora zna kad je netko pisao, može to povezati s radom.
 - **Okolnosti rada.** Neuobičajen produljeni rok, verzija zadatka, oblik izjave i skup njezinih pitanja mogu izdvojiti malu skupinu radova.
-- **Ono što je već viđeno.** Id-ovi i imena koje je nastavnik vidio prije skrivanja ostaju mu poznati.
+- **Ono što je već viđeno.** Id-ovi i imena koje je nastavnik vidio prije skrivanja ostaju mu poznati. Skrivanje se može uključiti i nakon što su studenti počeli raditi, do prve predaje. `teacher.anonymous-grading-second.get` zato u `worksStarted` kaže je li ijedan rad započet, pa sučelje prije uključivanja upozorava da nastavnik može prepoznati radove koje je već otvorio.
 - **Osvrt (`reflection`).** Nije dio zadržanog oblika izjave i ne šalje se dok su imena skrivena.

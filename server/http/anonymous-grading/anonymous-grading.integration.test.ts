@@ -84,6 +84,21 @@ it("reads the state for a teacher of the assignment", async () => {
   expect(query.mock.calls[0]![1]).toEqual([ID]);
 });
 
+it("reads the state with whether work has started", async () => {
+  const { get, query } = await serve(() => [{ ...STATE, worksStarted: true }]);
+  const response = await get(`${PATH}-v2`);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(await response.json()).toEqual({
+    state: "hidden",
+    changedAt: "2026-12-19T10:15:00.000Z",
+    changedByName: "Vesna Vesnić",
+    ungradedCount: 1,
+    worksStarted: true,
+  });
+  expect(query.mock.calls[0]![1]).toEqual([ID]);
+});
+
 it("turns it on and reveals, answering whether anything was recorded", async () => {
   const { put, reveal, query } = await serve((sql) =>
     sql.includes("reveal_anonymous_grading") ? [{ changed: false }] : [{ changed: true }],
@@ -105,6 +120,7 @@ it("turns it on and reveals, answering whether anything was recorded", async () 
 it("answers refusals: 404 for no relation, 409 for a state that does not allow it", async () => {
   const stranger = await serve(() => failure("ZD403"));
   expect((await stranger.get()).status).toBe(404);
+  expect((await stranger.get(`${PATH}-v2`)).status).toBe(404);
   expect((await stranger.put('{"enabled":true}')).status).toBe(404);
   expect((await stranger.reveal()).status).toBe(404);
   const conflict = await serve(() => failure("ZD409"));
@@ -117,6 +133,8 @@ it("refuses a malformed id, a query and a malformed body without asking the data
   const { get, put, reveal, query } = await serve(() => [STATE]);
   expect((await get("/teacher/assignments/nije-uuid/anonymous-grading")).status).toBe(404);
   expect((await get(`${PATH}?x=1`)).status).toBe(422);
+  expect((await get("/teacher/assignments/nije-uuid/anonymous-grading-v2")).status).toBe(404);
+  expect((await get(`${PATH}-v2?x=1`)).status).toBe(422);
   expect((await put('{"enabled":"da"}')).status).toBe(422);
   expect((await put('{"enabled":true,"x":1}')).status).toBe(422);
   expect((await put('{"enabled":')).status).toBe(400);
@@ -132,6 +150,7 @@ it("refuses a malformed id, a query and a malformed body without asking the data
 it("needs a session and refuses a cross-site change", async () => {
   const { base, query } = await serve(() => [STATE]);
   expect((await fetch(`${base}${PATH}`)).status).toBe(401);
+  expect((await fetch(`${base}${PATH}-v2`)).status).toBe(401);
   const cross = await fetch(`${base}${PATH}`, {
     method: "PUT",
     headers: {

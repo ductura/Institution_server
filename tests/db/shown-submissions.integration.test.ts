@@ -98,12 +98,10 @@ beforeAll(async () => {
     await asTeacher("SELECT collaboration.set_anonymous_grading($1::uuid, true)", [assignment]);
   }
   for (const submitted of [hidden, open]) await submitWork(admin, world, submitted);
-  await useLabels(admin, true);
 });
 
 afterAll(async () => {
   try {
-    await useLabels(admin, false);
     await removeWorld(admin, world, scenes);
   } finally {
     await Promise.all([app.end(), admin.end()]);
@@ -166,7 +164,7 @@ describe("the submissions shown to a teacher", () => {
     expect(withheld.size).toBe(0);
   });
 
-  it("while the labels are not in use yet the answer is the one before", async () => {
+  it("while the labels are not in use the answer is the one before", async () => {
     await useLabels(admin, false);
     try {
       expect(await only(hidden.assignment)).toEqual(

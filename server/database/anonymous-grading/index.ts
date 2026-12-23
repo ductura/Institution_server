@@ -1,6 +1,6 @@
 // ANON-OCJENJIVANJE-SRV: the database port of anonymous grading of one assignment
 // (20261226150000: collaboration.anonymous_grading_state, set_anonymous_grading,
-// reveal_anonymous_grading). One withActor transaction over one RPC, which decides who may:
+// reveal_anonymous_grading; 20261227470000: anonymous_grading_works_started). One withActor transaction over one RPC, which decides who may:
 // the course teacher sets and reveals, a teacher of the course or of one of its seminar groups
 // reads (ZD403 otherwise, the same for an unknown assignment). ZD401 is unauthenticated, ZD422
 // invalid, ZD409 a change the state does not allow; anything else, and a row of an unexpected
@@ -19,17 +19,26 @@ export type AnonymousGradingView = {
   readonly ungradedCount: number;
 };
 
+export type AnonymousGradingSecondView = AnonymousGradingView & {
+  /** Whether a student has started a work of the assignment that the caller reads. */
+  readonly worksStarted: boolean;
+};
+
 type Failure = {
   readonly status: "unauthenticated" | "not_found" | "invalid" | "conflict" | "unavailable";
 };
 export type AnonymousGradingReadOutcome =
   { readonly status: "ok"; readonly view: AnonymousGradingView } | Failure;
+export type AnonymousGradingSecondReadOutcome =
+  { readonly status: "ok"; readonly view: AnonymousGradingSecondView } | Failure;
 export type AnonymousGradingWriteOutcome =
   { readonly status: "ok"; readonly changed: boolean } | Failure;
 
 export type AnonymousGradingStore = {
   /** A teacher of the assignment reads the state. */
   read(token: string, assignmentId: string): Promise<AnonymousGradingReadOutcome>;
+  /** The same state with whether work on the assignment has started. */
+  readSecond(token: string, assignmentId: string): Promise<AnonymousGradingSecondReadOutcome>;
   /** The course teacher turns it on or off; changed is false when it already held the value. */
   put(token: string, assignmentId: string, enabled: boolean): Promise<AnonymousGradingWriteOutcome>;
   /** The course teacher reveals the names; changed is false when they already were. */
@@ -39,6 +48,10 @@ export type AnonymousGradingStore = {
 export const ANONYMOUS_GRADING_SQL = {
   read:
     'SELECT state, changed_at AS "changedAt", changed_by_name AS "changedByName", ungraded ' +
+    "FROM collaboration.anonymous_grading_state($1::uuid)",
+  readSecond:
+    'SELECT state, changed_at AS "changedAt", changed_by_name AS "changedByName", ungraded, ' +
+    'collaboration.anonymous_grading_works_started($1::uuid) AS "worksStarted" ' +
     "FROM collaboration.anonymous_grading_state($1::uuid)",
   put: "SELECT collaboration.set_anonymous_grading($1::uuid, $2::boolean) AS changed",
   reveal: "SELECT collaboration.reveal_anonymous_grading($1::uuid) AS changed",
@@ -88,6 +101,20 @@ export function anonymousGradingViewOf(
   };
 }
 
+/** Reads the one row of a state query. */
+async function stateRow(
+  withActor: WithActor,
+  token: string,
+  text: string,
+  assignmentId: string,
+): Promise<Record<string, unknown> | undefined> {
+  return withActor(token, async (tx) => {
+    const rows = (await tx.query<Record<string, unknown>>(text, [assignmentId])).rows;
+    if (rows.length !== 1) throw new Malformed();
+    return rows[0];
+  });
+}
+
 async function flag(
   withActor: WithActor,
   token: string,
@@ -106,14 +133,19 @@ export function createAnonymousGrading(withActor: WithActor): AnonymousGradingSt
   return {
     async read(token, assignmentId) {
       try {
-        const view = await withActor(token, async (tx) => {
-          const rows = (
-            await tx.query<Record<string, unknown>>(ANONYMOUS_GRADING_SQL.read, [assignmentId])
-          ).rows;
-          if (rows.length !== 1) throw new Malformed();
-          return anonymousGradingViewOf(rows[0]);
-        });
-        return { status: "ok", view };
+        const row = await stateRow(withActor, token, ANONYMOUS_GRADING_SQL.read, assignmentId);
+        return { status: "ok", view: anonymousGradingViewOf(row) };
+      } catch (thrown) {
+        return failureOf(thrown);
+      }
+    },
+    async readSecond(token, assignmentId) {
+      try {
+        const text = ANONYMOUS_GRADING_SQL.readSecond;
+        const row = await stateRow(withActor, token, text, assignmentId);
+        const worksStarted = row?.worksStarted;
+        if (typeof worksStarted !== "boolean") throw new Malformed();
+        return { status: "ok", view: { ...anonymousGradingViewOf(row), worksStarted } };
       } catch (thrown) {
         return failureOf(thrown);
       }
