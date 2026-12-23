@@ -103,3 +103,5 @@ export * from "./task-plan/index.ts";
 export * from "./writing-pace/index.ts";
 // SRV-PUSH: Web Push (switch, subscription check, RFC 8291 encryption, RFC 8292 VAPID, outcomes).
 export * from "./push/index.ts";
+// FAK-1-SRV: the faculty behind an AAI@EduHr home organisation.
+export * from "./faculty-directory/index.ts";

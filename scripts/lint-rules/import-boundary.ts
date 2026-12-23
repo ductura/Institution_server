@@ -44,6 +44,8 @@ export const JSON_IMPORTS: Readonly<Record<string, string | readonly string[]>> 
   "server/text-analysis/model/features.ts": "./labels.json",
   // SRV-LEKTA-VEZA: the per-profile Lekta rule packages, one named file each
   // (tests/unit/lekta/catalog.test.ts keeps this list equal to paketi/).
+  // FAK-1-SRV: the names of the faculties and their AAI@EduHr domains.
+  "server/domain/faculty-directory/directory.ts": "./directory.json",
   "server/domain/lekta/catalog.ts": Object.freeze([
     "./paketi/adu-dramaturgija-diplomski.json",
     "./paketi/adu-kazalisna-rezija-diplomski.json",
