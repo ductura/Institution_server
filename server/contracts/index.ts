@@ -716,7 +716,11 @@ export {
   institutionAccessListGet,
 } from "./routes/index.ts";
 // ADM-KOR-1-SRV: the people of the institution, for server/http/institution-users.
-export { institutionUsersGet } from "./routes/index.ts";
+export {
+  INSTITUTION_USERS_SEARCH_NAME_MAX,
+  institutionUsersGet,
+  institutionUsersSearchGet,
+} from "./routes/index.ts";
 // KONZ-CITANJE-SRV: the reads of the action record, for server/http/action-log.
 export {
   ACTION_LOG_ACTIONS,
@@ -818,6 +822,7 @@ export {
   WorkMilestoneAddInput,
   milestoneTemplateRoutes,
   WORK_TEMPLATE_TYPES,
+  StyledWorkTemplateInput,
   WorkTemplateInput,
   WorkTemplateType,
   workTemplateRoutes,

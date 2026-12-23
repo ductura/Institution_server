@@ -178,3 +178,61 @@ it("needs JSON on publish", async () => {
   });
   expect(wrong.status).toBe(415);
 });
+
+// ARH-E5: the second version of both routes carries the style the template chose, or null.
+const SECOND = `${PATH}/v2`;
+
+it("reads each version with the style it chose", async () => {
+  const inherited = { ...VERSION_ROW, citationStyle: null };
+  const chosen = { ...VERSION_ROW, version: 2, citationStyle: "ieee" };
+  const { send, query } = await serve(() => [inherited, chosen]);
+  const response = await send(SECOND, "GET");
+  expect(response.status).toBe(200);
+  const current = { ...SHOWN, version: 2, citationStyle: "ieee" };
+  expect(await response.json()).toEqual({
+    current,
+    versions: [{ ...SHOWN, citationStyle: null }, current],
+  });
+  expect(query.mock.calls[0]![0]).toContain("app.read_styled_work_template(");
+});
+
+it.each(["fpzg", "apa", "chicago", "ieee", "vancouver", "fusnote", null])(
+  "publishes a version with the style %s",
+  async (citationStyle) => {
+    const { send, query } = await serve((sql) =>
+      sql.includes("app.publish_styled_work_template(")
+        ? [{ version: 1 }]
+        : [{ ...VERSION_ROW, citationStyle }],
+    );
+    const response = await send(SECOND, "PUT", { ...PUT_BODY, citationStyle });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ...SHOWN, citationStyle });
+    expect(query.mock.calls[0]![1]![4]).toBe(citationStyle);
+  },
+);
+
+it("refuses a style outside the list and a body without the style before the database", async () => {
+  const { send, query } = await serve(() => []);
+  expect((await send(SECOND, "PUT", { ...PUT_BODY, citationStyle: "mla" })).status).toBe(422);
+  const without = { ...PUT_BODY, citationStyle: undefined };
+  expect(JSON.parse(JSON.stringify(without))).not.toHaveProperty("citationStyle");
+  expect((await send(SECOND, "PUT", without)).status).toBe(422);
+  expect(query).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["a stale version", failure("ZD409"), 409],
+  ["a stranger", failure("ZD403"), 403],
+  ["an unexpected failure", new Error("secret detail"), 503],
+])("maps %s on the second version of the route", async (_name, error, status) => {
+  const { send } = await serve(() => error);
+  const response = await send(SECOND, "PUT", PUT_BODY);
+  expect(response.status).toBe(status);
+  expect(await response.text()).not.toContain("secret detail");
+});
+
+it("keeps the first version of the route to its own style", async () => {
+  const { send } = await serve(() => [{ ...VERSION_ROW, citationStyle: null }]);
+  expect((await send(PATH, "GET")).status).toBe(503);
+  expect((await send(PATH, "PUT", { ...PUT_BODY, citationStyle: null })).status).toBe(422);
+});

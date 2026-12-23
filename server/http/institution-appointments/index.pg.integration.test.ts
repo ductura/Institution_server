@@ -3,7 +3,7 @@
 // writes one audit event. Vesna (a teacher), Ana (a student) and Boris (now a network engineer)
 // are refused (403); Lea of fak-b and a person who does not exist are 404 for Iva (C-23), and so
 // is Iva herself; none of these writes anything. Iva then revokes Boris, and the list holds only
-// the administrators of fak-a. The people are those of the shared pgTAP fixture; every name is
+// the administrators of fak-a. Vesna, once offboarded, is 404 for both appointments. The people are those of the shared pgTAP fixture; every name is
 // invented.
 import { readFileSync } from "node:fs";
 
@@ -22,6 +22,7 @@ const IVA = "C"; // administrator of fak-a
 const ANA = "D"; // student of fak-a
 const BORIS = "F"; // student of fak-a in no course; appointed a network engineer below
 const LEA = "H"; // administrator of fak-b
+const VESNA_ID = "00000000-0000-4000-8000-000000000101";
 const MARKO_ID = "00000000-0000-4000-8000-000000000102";
 const IVA_ID = "00000000-0000-4000-8000-000000000103";
 const BORIS_ID = "00000000-0000-4000-8000-000000000106";
@@ -193,6 +194,17 @@ it("only an administrator of the institution appoints and revokes, and every cha
       { kind: "appointed", actor: IVA_ID, subject: BORIS_ID },
       { kind: "revoked", actor: IVA_ID, subject: BORIS_ID },
     ]);
+
+    // Vesna leaves the faculty: neither office is given to her, and she looks like nobody.
+    await withActor(IVA.repeat(43), (tx) =>
+      tx.query("SELECT * FROM app.offboard_person($1, 'Izmisljeni odlazak')", [VESNA_ID]),
+    );
+    const afterLeaving = await state();
+    for (const action of ["admin-appointment", "network-engineer-appointment"]) {
+      const left = await post(IVA, VESNA_ID, action);
+      expect([action, left.status, left.body.code]).toEqual([action, 404, "not_found"]);
+    }
+    expect(await state()).toEqual(afterLeaving);
   } finally {
     await server?.close();
     await settled(db);

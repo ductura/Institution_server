@@ -7,8 +7,11 @@ import {
   INSTITUTION_USER_ROLES,
   INSTITUTION_USER_STATES,
   INSTITUTION_USERS_PAGE,
+  INSTITUTION_USERS_SEARCH_NAME_MAX,
   InstitutionUser,
+  InstitutionUserFound,
   institutionUsersGet,
+  institutionUsersSearchGet,
 } from "./routes/index.ts";
 
 const user = {
@@ -59,5 +62,55 @@ describe("institution.users.get", () => {
       expect(Value.Check(query, ok)).toBe(true);
     for (const bad of [{ page: "0" }, { page: "100000" }, { role: "app_admin" }, { x: "1" }])
       expect(Value.Check(query, bad)).toBe(false);
+  });
+});
+
+describe("institution.users-search.get", () => {
+  const found = {
+    personId: user.personId,
+    name: user.name,
+    roles: user.roles,
+    state: user.state,
+    sameName: true,
+    sameNameAndRoles: false,
+  };
+
+  it("is in ROUTES, for an institution administrator, on GET /api/v1/institution/users/search", () => {
+    expect(ROUTES.map((route) => route.id)).toContain("institution.users-search.get");
+    expect(institutionUsersSearchGet.access).toBe("institution_admin");
+    expect(institutionUsersSearchGet.method).toBe("GET");
+    expect(institutionUsersSearchGet.path).toBe("/api/v1/institution/users/search");
+  });
+
+  it("needs a name, and takes a role, a state and appointable=true, but no page", () => {
+    const query = institutionUsersSearchGet.request.query!;
+    const longest = "a".repeat(INSTITUTION_USERS_SEARCH_NAME_MAX);
+    for (const ok of [
+      { name: "ana" },
+      { name: longest },
+      { name: "ana", role: "teacher", state: "active", appointable: "true" },
+    ])
+      expect(Value.Check(query, ok), JSON.stringify(ok)).toBe(true);
+    for (const bad of [
+      {},
+      { name: "" },
+      { name: `${longest}a` },
+      { name: "ana", role: "app_admin" },
+      { name: "ana", state: "deleted" },
+      { name: "ana", appointable: "false" },
+      { name: "ana", page: "1" },
+    ])
+      expect(Value.Check(query, bad), JSON.stringify(bad)).toBe(false);
+  });
+
+  it("answers a person with a name and both marks, and nothing that identifies outside", () => {
+    expect(Value.Check(InstitutionUserFound, found)).toBe(true);
+    expect(Value.Check(InstitutionUserFound, { ...found, name: null })).toBe(false);
+    for (const extra of ["email", "oib", "identifier", "lastSignInAt"])
+      expect(Value.Check(InstitutionUserFound, { ...found, [extra]: "x" }), extra).toBe(false);
+    for (const field of Object.keys(found)) {
+      const without = Object.fromEntries(Object.entries(found).filter(([key]) => key !== field));
+      expect(Value.Check(InstitutionUserFound, without), field).toBe(false);
+    }
   });
 });

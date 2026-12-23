@@ -34,7 +34,10 @@ export const INSTITUTION_USER_ROLES = ["admin", "network_engineer", "teacher", "
  */
 export const INSTITUTION_USER_STATES = ["active", "pending", "left"] as const;
 
-/** Users on one page; the last page is shorter. */
+/** The longest name searched for, in characters. */
+export const INSTITUTION_USERS_SEARCH_NAME_MAX = 100;
+
+/** Users on one page, and people in one answer of the search; the last page is shorter. */
 export const INSTITUTION_USERS_PAGE = 100;
 
 const literals = <T extends string>(values: readonly T[]) =>
@@ -47,17 +50,19 @@ const LowerUuid = Type.String({
 const Instant = Type.String({
   pattern: `^\\d{4}-\\d{2}-\\d{2}T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}Z${END}`,
 });
+const FullName = closed({ givenName: Name, familyName: Name });
 /** Both names or none: an account without a released name has none. */
-const PersonName = Type.Union([closed({ givenName: Name, familyName: Name }), Type.Null()]);
+const PersonName = Type.Union([FullName, Type.Null()]);
+/** Roles held now, in the order of INSTITUTION_USER_ROLES, none repeated; empty for a person without one. */
+const Roles = Type.Array(literals(INSTITUTION_USER_ROLES), {
+  maxItems: INSTITUTION_USER_ROLES.length,
+  uniqueItems: true,
+});
 
 export const InstitutionUser = closed({
   personId: LowerUuid,
   name: PersonName,
-  /** Roles held now, in the order of INSTITUTION_USER_ROLES, none repeated; empty for a person without one. */
-  roles: Type.Array(literals(INSTITUTION_USER_ROLES), {
-    maxItems: INSTITUTION_USER_ROLES.length,
-    uniqueItems: true,
-  }),
+  roles: Roles,
   state: literals(INSTITUTION_USER_STATES),
   /** Null until the owner decides to show it (DAN-581); see the header of this file. */
   lastSignInAt: Type.Union([Instant, Type.Null()]),
@@ -97,4 +102,55 @@ export const institutionUsersGet = defineRoute({
   ],
 });
 
-export const institutionUsersRoutes = [institutionUsersGet] as const;
+/**
+ * One person found by name (Ductus#2077, D1). A person without a released name is never found, so
+ * the name is always there. The two marks compare the person with everyone the same search finds,
+ * also with those beyond the answer: two people a list would show alike must be told apart
+ * before one of them is chosen.
+ */
+export const InstitutionUserFound = closed({
+  personId: LowerUuid,
+  name: FullName,
+  roles: Roles,
+  state: literals(INSTITUTION_USER_STATES),
+  /** Another person found has the same given and family name, case and diacritics aside. */
+  sameName: Type.Boolean(),
+  /** Another person found has the same name and the same roles; only together with sameName. */
+  sameNameAndRoles: Type.Boolean(),
+});
+
+export const institutionUsersSearchGet = defineRoute({
+  id: "institution.users-search.get",
+  method: "GET",
+  path: "/api/v1/institution/users/search",
+  inventory: "app/api/institution/users/search/route.ts",
+  access: "institution_admin",
+  summary: `People of the caller's institution found by a part of their name, for a confirmed administrator of it, in one answer: each with personId, name, the roles held now, the state (as in institution.users.get) and two marks, sameName (another person found has the same name) and sameNameAndRoles (and the same roles too). Each word of name, in any order, is looked for as literal text anywhere in the given and family name; case and diacritics do not count. name has at most ${INSTITUTION_USERS_SEARCH_NAME_MAX} characters, at least 2 besides spaces and marks, and no control character. role and state filter as in institution.users.get; appointable=true leaves out the caller and everyone who left the institution, whom the appointment of an administrator or a network engineer refuses. At most ${INSTITUTION_USERS_PAGE} people, by family and given name (hr collation), then id; more says that others match too and the search should be narrowed. A person without a released name is never found. No e-mail address, OIB or AAI identifier. Each parameter at most once; any other query is 422. Anyone who is not a confirmed administrator of the institution is 403; a person of another institution is never found.`,
+  request: {
+    query: closed({
+      name: Type.String({ minLength: 2, maxLength: INSTITUTION_USERS_SEARCH_NAME_MAX }),
+      role: Type.Optional(literals(INSTITUTION_USER_ROLES)),
+      state: Type.Optional(literals(INSTITUTION_USER_STATES)),
+      appointable: Type.Optional(Type.Literal("true")),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the people found, possibly none",
+      body: closed({
+        users: Type.Array(InstitutionUserFound, { maxItems: INSTITUTION_USERS_PAGE }),
+        more: Type.Boolean(),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(403, "forbidden"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const institutionUsersRoutes = [institutionUsersGet, institutionUsersSearchGet] as const;

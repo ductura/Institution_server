@@ -2,10 +2,11 @@ import type { ActorTransaction, WithActor } from "../index.ts";
 import { withWork } from "../work-ref/index.ts";
 
 // ARH-E5: the one reader of which citation style holds; the database resolves
-// it, fpzg when the institution has set none. Two answers: the current
-// citation.style of the institution, for a submitted work too (20261227380600),
-// and the style of a work, which a live submission freezes at the value of its
-// moment (20261227380700, D-332).
+// it: the style of the assignment's template, then citation.style of the
+// institution, fpzg when neither names one (20261227462000). Two answers: what
+// holds now, for a submitted work too (20261227380600), and the style of a
+// work, which a live submission freezes at the value of its moment
+// (20261227380700, D-332).
 const MINE = "SELECT app.my_citation_style($1::uuid) AS style";
 const MINE_SUBMITTED = "SELECT app.my_submitted_citation_style($1::uuid) AS style";
 const OF_WORK = "SELECT app.work_citation_style($1) AS style";
