@@ -10,11 +10,37 @@ import type { WithActor } from "./with-actor.ts";
 
 describe("unitOf", () => {
   it("is the faculty of the bundled package of the stored profile, with the institution's name", () => {
-    expect(unitOf("efzg-zavrsni", "Izmišljeni fakultet")).toEqual({
+    expect(unitOf("efzg-zavrsni", null, "Izmišljeni fakultet")).toEqual({
       slug: "efzg",
       displayName: "Izmišljeni fakultet",
     });
-    expect(unitOf("efzg-zavrsni", null)).toEqual({ slug: "efzg", displayName: null });
+    expect(unitOf("efzg-zavrsni", null, null)).toEqual({
+      slug: "efzg",
+      displayName: "Ekonomski fakultet",
+    });
+  });
+
+  // FAK-5-SRV
+  it("is the faculty of the home organisation when no profile is set", () => {
+    expect(unitOf(null, "fsb.hr", "Ustanova A (test)")).toEqual({
+      slug: "fsb",
+      displayName: "Ustanova A (test)",
+    });
+    expect(unitOf(null, "fsb.hr", null)).toEqual({
+      slug: "fsb",
+      displayName: "Fakultet strojarstva i brodogradnje",
+    });
+  });
+
+  it("lets the profile the administrator set win over the home organisation", () => {
+    expect(unitOf("efzg-zavrsni", "fsb.hr", null)?.slug).toBe("efzg");
+  });
+
+  it.each([
+    ["a home organisation several faculties share", "uniri.hr"],
+    ["a home organisation outside the directory", "fakultet-a.test"],
+  ])("picks no faculty for %s", (_name, homeOrg) => {
+    expect(unitOf(null, homeOrg, "Ustanova A (test)")).toBeNull();
   });
 
   it.each([
@@ -23,16 +49,16 @@ describe("unitOf", () => {
     ["a stored value that is no text", 42],
     ["a stored object", { profile: "efzg-zavrsni" }],
   ])("is null for %s", (_name, stored) => {
-    expect(unitOf(stored, "Izmišljeni fakultet")).toBeNull();
+    expect(unitOf(stored, null, "Izmišljeni fakultet")).toBeNull();
   });
 
   it("is null when the catalogue has no package for the profile", () => {
-    expect(unitOf("efzg-zavrsni", "Izmišljeni fakultet", () => null)).toBeNull();
+    expect(unitOf("efzg-zavrsni", null, "Izmišljeni fakultet", () => null)).toBeNull();
   });
 
   it("takes the faculty from the package, never from the profile id", () => {
     const invented = { fakultet: "izmisljeni" } as LektaPackage;
-    expect(unitOf("efzg-zavrsni", null, () => invented)).toEqual({
+    expect(unitOf("efzg-zavrsni", null, null, () => invented)).toEqual({
       slug: "izmisljeni",
       displayName: null,
     });
@@ -47,6 +73,7 @@ describe("createMyAccountReader", () => {
     displayName: "Ana Primjer",
     roles,
     lektaProfile: null,
+    homeOrg: null,
     userId: "00000000-0000-4000-8000-000000000001",
     institutionId: "00000000-0000-4000-8000-000000000002",
   });
@@ -62,6 +89,14 @@ describe("createMyAccountReader", () => {
   it("keeps the roles of a student", async () => {
     const result = await readerOf([row(["student"])])("token");
     expect(result.ok && result.value.roles).toEqual(["student"]);
+  });
+
+  it("gives the faculty of the home organisation to a person with no role", async () => {
+    const result = await readerOf([{ ...row([]), homeOrg: "fsb.hr" }])("token");
+    expect(result.ok && result.value.unit).toEqual({
+      slug: "fsb",
+      displayName: "Fakultet A (test)",
+    });
   });
 
   it("still refuses a role outside its words", async () => {
