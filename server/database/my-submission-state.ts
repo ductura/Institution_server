@@ -14,7 +14,8 @@
 
 import type { AppError, Result } from "../domain/index.ts";
 
-import type { WithActor } from "./with-actor.ts";
+import type { ActorTransaction, WithActor } from "./with-actor.ts";
+import { namesWithheld, withStudent } from "./work-ref/index.ts";
 
 const error = (code: string, messageKey: string): AppError => ({ code, messageKey });
 
@@ -56,6 +57,17 @@ export type StoredSubmissionState =
       signature: unknown;
     };
 
+/**
+ * ARH-S8c: one student's state for a reader of that student's work. `studentId` is the
+ * student the reference stands for; `withheld` says that the names of the assignment are
+ * hidden from this reader, so the state may go out only in its withheld form.
+ */
+export type TeacherStoredSubmissionState = {
+  readonly studentId: string;
+  readonly withheld: boolean;
+  readonly stored: StoredSubmissionState;
+};
+
 export type StoredWordRange = { wordMin: number | null; wordMax: number | null };
 
 export type MySubmissionStateReader = {
@@ -66,12 +78,13 @@ export type MySubmissionStateReader = {
   /**
    * SRV-30: the same state of one student, for a reader of that student's work
    * (app.teacher_submission_state). Any refusal of the database (ZD403) is NOT_FOUND.
+   * `studentId` may be the label the student goes by while the names are hidden.
    */
   teacherState(
     token: string | undefined,
     assignmentId: string,
     studentId: string,
-  ): Promise<Result<StoredSubmissionState>>;
+  ): Promise<Result<TeacherStoredSubmissionState>>;
 };
 
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
@@ -176,12 +189,38 @@ function rangeOf(rows: unknown): StoredWordRange | typeof NOT_FOUND | null {
   return { wordMin, wordMax };
 }
 
-/** One statement for the session behind `token`, its rows checked by `parse`. */
+type Read = (withActor: WithActor, token: string) => Promise<unknown>;
+
+/** One statement with `ids`. */
+const statement =
+  (sql: string, ids: readonly string[]): Read =>
+  (withActor, token) =>
+    withActor(token, async (tx) => (await tx.query(sql, [...ids])).rows);
+
+type TeacherRead = { rows: unknown; studentId: string; withheld: boolean };
+
+async function teacherRows(
+  tx: ActorTransaction,
+  assignmentId: string,
+  studentId: string,
+): Promise<TeacherRead> {
+  const { rows } = await tx.query(TEACHER_STATE_SQL, [assignmentId, studentId]);
+  // Asked after the reader's check, so a refusal stays the same refusal.
+  return { rows, studentId, withheld: await namesWithheld(tx, assignmentId) };
+}
+
+function teacherStateOf(read: unknown): TeacherStoredSubmissionState | typeof NOT_FOUND | null {
+  const { rows, studentId, withheld } = read as TeacherRead;
+  const stored = stateOf(rows);
+  return stored === null || stored === NOT_FOUND ? stored : { studentId, withheld, stored };
+}
+
+/** One read for the session behind `token`, its rows checked by `parse`. */
 async function readOne<T>(
   withActor: WithActor,
   token: string | undefined,
   ids: readonly string[],
-  sql: string,
+  read: Read,
   parse: (rows: unknown) => T | typeof NOT_FOUND | null,
   refusalIsNotFound = false,
 ): Promise<Result<T>> {
@@ -189,7 +228,7 @@ async function readOne<T>(
   if (!ids.every((id) => UUID.test(id))) return fail(MY_SUBMISSION_STATE_NOT_FOUND);
   let rows: unknown;
   try {
-    rows = await withActor(token, async (tx) => (await tx.query(sql, [...ids])).rows);
+    rows = await read(withActor, token);
   } catch (thrown) {
     const code = codeOf(thrown);
     // ZD403 is the teacher read's one answer for every refusal (SRV-20): not found (C-23).
@@ -211,10 +250,27 @@ async function readOne<T>(
 
 export function createMySubmissionStateReader(withActor: WithActor): MySubmissionStateReader {
   return {
-    state: (token, assignmentId) => readOne(withActor, token, [assignmentId], STATE_SQL, stateOf),
+    state: (token, assignmentId) =>
+      readOne(withActor, token, [assignmentId], statement(STATE_SQL, [assignmentId]), stateOf),
     requirements: (token, assignmentId) =>
-      readOne(withActor, token, [assignmentId], REQUIREMENTS_SQL, rangeOf),
+      readOne(
+        withActor,
+        token,
+        [assignmentId],
+        statement(REQUIREMENTS_SQL, [assignmentId]),
+        rangeOf,
+      ),
     teacherState: (token, assignmentId, studentId) =>
-      readOne(withActor, token, [assignmentId, studentId], TEACHER_STATE_SQL, stateOf, true),
+      readOne(
+        withActor,
+        token,
+        [assignmentId, studentId],
+        (actor, session) =>
+          withStudent(actor, session, { assignmentId, ref: studentId }, (tx, student) =>
+            teacherRows(tx, assignmentId, student.id),
+          ),
+        teacherStateOf,
+        true,
+      ),
   };
 }

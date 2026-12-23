@@ -45,12 +45,23 @@ const TOKEN = COOKIE.split("=")[1];
 let running: Running | undefined;
 const calls: unknown[][] = [];
 let stored: () => Promise<unknown> = async () => ({ ok: true, value: { state: "none" } });
+let withheld = false;
+let studentId: string | undefined;
+
+/** The teacher's port: the same stored state, with the student it was resolved to. */
+async function teacherStored(): Promise<unknown> {
+  const read = (await stored()) as { ok: boolean; value?: { receiptPayload?: string } };
+  if (!read.ok) return read;
+  const { receiptPayload } = read.value ?? {};
+  const named = receiptPayload === undefined ? S : JSON.parse(receiptPayload).principalId;
+  return { ok: true, value: { studentId: studentId ?? named, withheld, stored: read.value } };
+}
 
 async function start(): Promise<string> {
   const reader = {
     state: (...args: unknown[]) => (calls.push(["state", ...args]), stored()),
     requirements: () => Promise.reject(new Error("not this read")),
-    teacherState: (...args: unknown[]) => (calls.push(["teacherState", ...args]), stored()),
+    teacherState: (...args: unknown[]) => (calls.push(["teacherState", ...args]), teacherStored()),
   } as MySubmissionStateReader;
   running = await startServer({
     host: "127.0.0.1",
@@ -69,6 +80,8 @@ async function start(): Promise<string> {
 afterEach(async () => {
   calls.length = 0;
   stored = async () => ({ ok: true, value: { state: "none" } });
+  withheld = false;
+  studentId = undefined;
   await running?.close();
   running = undefined;
 });
@@ -111,6 +124,28 @@ describe("teacher.submission-receipt-second.get", () => {
       expect(got.status).toBe(200);
       expect(await got.json()).toEqual(v.response.body);
       expect(calls).toEqual([["teacherState", TOKEN, A, S]]);
+    },
+  );
+
+  it.each([
+    ["none", { state: "none" }],
+    ["ceka", { state: "zadrzano_ceka" }],
+    ["potvrdeno", { state: "zadrzano" }],
+  ])(
+    "while the names are hidden, %s has no receipt and the first read is 503",
+    async (name, to) => {
+      const { body } = TEACHER.find((v) => v.response.body.state === name)!.response;
+      stored = async () => ({ ok: true, value: storedOf(body) });
+      withheld = true;
+      const base = await start();
+      const init = { headers: { cookie: COOKIE } };
+      const second = await fetch(`${urlOf(base, A, S)}-v2`, init);
+      expect(second.status).toBe(200);
+      const answer = (await second.json()) as Record<string, unknown>;
+      expect(answer).toMatchObject(to);
+      const shown = ["state", "revision", "assignmentVersion", "evidenceRecord"];
+      expect(Object.keys(answer).filter((key) => !shown.includes(key))).toEqual([]);
+      expect((await fetch(urlOf(base, A, S), init)).status).toBe(503);
     },
   );
 });
@@ -185,6 +220,16 @@ describe("teacher.submission-receipt.get", () => {
       await running?.close();
       running = undefined;
     }
+  });
+
+  it("refuses a receipt of another student than the one it was resolved to", async () => {
+    const { body } = TEACHER.find((v) => v.response.body.state === "potvrdeno")!.response;
+    stored = async () => ({ ok: true, value: storedOf(body) });
+    studentId = "00000000-0000-4000-8000-0000000000ff";
+    const base = await start();
+    const got = await fetch(urlOf(base, A, S), { headers: { cookie: COOKIE } });
+    expect(got.status).toBe(503);
+    expect(await got.json()).not.toHaveProperty("receipt");
   });
 
   it("the teacher reads the same receipt bytes as the student (PRODUCT §5 rule 5)", async () => {

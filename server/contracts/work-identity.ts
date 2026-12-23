@@ -297,6 +297,10 @@ export const WORK_IDENTITY = {
     "teacher.consultation-record-confirmations.get",
     "teacher.course-action-log.get",
     "teacher.course-status-export.get",
+    "teacher.declaration-fourth.get",
+    "teacher.declaration-second.get",
+    "teacher.declaration-third.get",
+    "teacher.declaration.get",
     "teacher.defence-questions.get",
     "teacher.defence-questions.post",
     "teacher.defence.post",
@@ -330,7 +334,11 @@ export const WORK_IDENTITY = {
     "teacher.submission-confirmation-code.get",
     "teacher.submission-detail-second.get",
     "teacher.submission-detail.get",
+    "teacher.submission-history-second.get",
+    "teacher.submission-history.get",
     "teacher.submission-notes.get",
+    "teacher.submission-receipt-second.get",
+    "teacher.submission-receipt.get",
     "teacher.submissions-bulk.get",
     "teacher.submissions-third.get",
     "teacher.submissions.get",
@@ -472,6 +480,7 @@ export const WORK_IDENTITY = {
     "teacher.declaration-conversation.get",
     "teacher.isvu-grades-confirm.post",
     "teacher.isvu-grades-preview.post",
+    "teacher.receipt-pdf.get",
     "teacher.research-attachments.get",
     "teacher.work-drawings.get",
     "work.research-attachment.get",
@@ -509,17 +518,6 @@ export const WORK_IDENTITY = {
   item: ["teacher.note.delete", "work.attachments-svg.get", "work.attachments.get"],
   /** No handler yet; when it gets one, `author` is null while the assignment hides the names. */
   unmounted: ["teacher.work-profile.get"],
-  /** 3g: receipts and declarations. */
-  receipts: [
-    "teacher.declaration-fourth.get",
-    "teacher.declaration-second.get",
-    "teacher.declaration-third.get",
-    "teacher.declaration.get",
-    "teacher.receipt-pdf.get",
-    "teacher.submission-history.get",
-    "teacher.submission-receipt-second.get",
-    "teacher.submission-receipt.get",
-  ],
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
-export const TO_SWITCH = ["receipts"] as const;
+export const TO_SWITCH = [] as const satisfies readonly (keyof typeof WORK_IDENTITY)[];

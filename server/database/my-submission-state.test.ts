@@ -15,6 +15,7 @@ import {
   MY_SUBMISSION_STATE_ROW_MALFORMED,
   MY_SUBMISSION_STATE_UNAUTHENTICATED,
 } from "./my-submission-state.ts";
+import { withRefs } from "../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "./with-actor.ts";
 
 const TOKEN = "izmisljeni-token-stanja-predaje-00000000001";
@@ -46,7 +47,7 @@ const rangeRow = (outcome: unknown, min: unknown = null, max: unknown = null): o
     ["word_max", max],
   ]);
 
-function reader(answer: unknown) {
+function reader(answer: unknown, labels: Record<string, string> = {}, withheld = false) {
   const seen: { token: unknown; text: string; values: readonly unknown[] | undefined }[] = [];
   const withActor = (async (token, fn) => {
     const tx: ActorTransaction = {
@@ -58,7 +59,7 @@ function reader(answer: unknown) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createMySubmissionStateReader(withActor), seen };
+  return { port: createMySubmissionStateReader(withRefs(withActor, labels, withheld)), seen };
 }
 
 const fail = (error: unknown) => ({ ok: false, error });
@@ -237,11 +238,25 @@ describe("teacherState", () => {
     const { port, seen } = reader([stateRow("ceka", "4", AT)]);
     expect(await port.teacherState(TOKEN, A, S)).toEqual({
       ok: true,
-      value: { state: "ceka", revision: 4, requestedAt: AT },
+      value: {
+        studentId: S,
+        withheld: false,
+        stored: { state: "ceka", revision: 4, requestedAt: AT },
+      },
     });
     expect(seen).toHaveLength(1);
     expect(seen[0]!.text).toContain("app.teacher_submission_state($1::uuid, $2::uuid)");
     expect(seen[0]!.values).toEqual([A, S]);
+  });
+
+  it("asks for the student a label names, and says that the names are withheld", async () => {
+    const label = "00000000-0000-4000-8000-0000000000f1";
+    const { port, seen } = reader([stateRow("none")], { [label]: S }, true);
+    expect(await port.teacherState(TOKEN, A, label)).toMatchObject({
+      ok: true,
+      value: { withheld: true, stored: { state: "none" } },
+    });
+    expect(seen.map(({ values }) => values)).toEqual([[A, S]]);
   });
 
   it("ZD403, the read's answer for every refusal, is not_found; ZD401 stays unauthenticated", async () => {

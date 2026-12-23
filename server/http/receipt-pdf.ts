@@ -10,6 +10,7 @@ import {
   readStudentSubmission,
   readTeacherSubmission,
   type StudentSubmissionAnswer,
+  type TeacherSubmissionAnswer,
 } from "../institution/index.ts";
 import { liveSessionTokenFromCookie } from "../session/index.ts";
 
@@ -24,7 +25,7 @@ type ReadReceipt = (
   token: string,
   assignmentId: string,
   studentId?: string,
-) => Promise<StudentSubmissionAnswer>;
+) => Promise<StudentSubmissionAnswer | TeacherSubmissionAnswer>;
 
 /** Dizajn 1.1: the bound confirmation code of the same submission, null before it. */
 type ReadCode = (
@@ -76,9 +77,6 @@ export function createReceiptPdfRoutes(
           }
           if (result.body.state !== "potvrdeno") return sendProblem(response, 404, "not_found");
           const { receipt } = result.body;
-          if (studentId !== undefined && receipt.payload.principalId !== studentId) {
-            return sendProblem(response, 503, "unavailable");
-          }
           // The code is read after the receipt, under the same session; a failed
           // read is 503, never a PDF quietly without the code it should carry.
           const code = await readCode(token, assignmentId, studentId);

@@ -37,7 +37,7 @@ import {
   renderReceiptPdf,
   type MerlinRosterReader,
 } from "../../downloads/index.ts";
-import { readTeacherSubmission, type StudentSubmissionAnswer } from "../../institution/index.ts";
+import { readTeacherSubmission, type TeacherSubmissionAnswer } from "../../institution/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 import { MERLIN_LABELS } from "../merlin-roster/index.ts";
 
@@ -62,7 +62,7 @@ export { BULK_LINK_TTL_MS } from "./link.ts";
 const BODY_TIMEOUT_MS = 5_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
-type Answered = Extract<StudentSubmissionAnswer, { status: 200 }>["body"];
+type Answered = Extract<TeacherSubmissionAnswer, { status: 200 }>["body"];
 export type BulkReceipt = Extract<Answered, { state: "potvrdeno" }>["receipt"];
 
 export type TeacherSubmissionsBulkDeps = {
@@ -76,7 +76,7 @@ export type TeacherSubmissionsBulkDeps = {
     token: string,
     assignmentId: string,
     studentId: string,
-  ) => Promise<StudentSubmissionAnswer>;
+  ) => Promise<TeacherSubmissionAnswer>;
   /**
    * Dizajn 1.1: the bound confirmation code of one student's submission, the
    * read of teacher.receipt-pdf.get under the same session; null before it.
@@ -176,7 +176,8 @@ async function receiptsOf(
     if (read.status === 401) return 401;
     // The roster named a submission this read cannot vouch for.
     if (read.status !== 200 || read.body.state === "none") return "disagree";
-    if (read.body.state === "ceka") continue;
+    // While the names are hidden a work goes out without its receipt.
+    if (read.body.state !== "potvrdeno") continue;
     const { receipt } = read.body;
     if (receipt.payload.principalId !== studentId) return "disagree";
     // As teacher.receipt-pdf.get: the code after the receipt, under the same

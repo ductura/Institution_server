@@ -72,7 +72,11 @@ export {
   type StudentSubmissionAnswer,
   type StudentSubmissionState,
 } from "./student-submission-route.ts";
-export { readTeacherSubmission } from "./teacher-submission-route.ts";
+export {
+  readTeacherSubmission,
+  type TeacherSubmissionAnswer,
+  type WithheldSubmissionState,
+} from "./teacher-submission-route.ts";
 export {
   readStudentRequirements,
   type StudentRequirementsAnswer,

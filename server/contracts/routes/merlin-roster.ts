@@ -87,7 +87,7 @@ export const teacherMerlinRosterGet = defineRoute({
   inventory: `${INVENTORY}/roster/route.ts`,
   access: "course_teacher",
   summary:
-    "The Merlin roster of an assignment for its teacher (D-286): one row per student by surname (Croatian alphabet), then given name; a student without a name pair last. Columns: surname, given name, submitted, the submission minute, after the deadline (with an approved extension, as the submission recorded it), and the names and SHA-256 fingerprints of the PDF and DOCX of the submitted revision in the package; null for a student without a submission. extensionReasons are the caller's own deadline extension records (N-13), oldest first. Nothing from the process summary and no private criterion. While the names of the assignment are withheld 503; teacher.merlin-roster-second.get has the form for it. The read writes the teacher's opening of each work to the access log. A cross-site read is 403; an inaccessible, unknown or malformed assignment 404; reads that disagree 503.",
+    "The Merlin roster of an assignment for its teacher (D-286): one row per student by surname (Croatian alphabet), then given name; a student without a name pair last. Columns: surname, given name, submitted, the submission minute, after the deadline (with an approved extension, as the submission recorded it), and the names and SHA-256 fingerprints of the PDF and DOCX of the submitted revision in the package; null for a student without a submission. extensionReasons are the caller's own deadline extension records (N-13), oldest first. Nothing from the process summary and no private criterion. The read writes the teacher's opening of each work to the access log. A cross-site read is 403; an inaccessible, unknown or malformed assignment 404; reads that disagree 503.",
   request: { params },
   responses: [
     {
@@ -133,7 +133,7 @@ export const teacherMerlinRosterCsvGet = defineRoute({
   inventory: `${INVENTORY}/csv/route.ts`,
   access: "course_teacher",
   summary:
-    "The rows of teacher.merlin-roster.get as text/csv; charset=utf-8 (RFC 4180, CRLF, UTF-8 byte order mark): a header from the message catalogue (locales/merlin.ts) and the same columns in the same order. A null is an empty cell (so are the name, the submission minute and the deadline column of every row while the names are withheld, and the rows then follow the label of the student), true and false are the catalogue's yes and no words; a cell a spreadsheet would read as a formula starts with an apostrophe. No extension reasons. Content-Disposition names the file merlin-popis.csv. Errors as teacher.merlin-roster.get, as JSON.",
+    "The rows of teacher.merlin-roster.get as text/csv; charset=utf-8 (RFC 4180, CRLF, UTF-8 byte order mark): a header from the message catalogue (locales/merlin.ts) and the same columns in the same order. A null is an empty cell, true and false are the catalogue's yes and no words; a cell a spreadsheet would read as a formula starts with an apostrophe. No extension reasons. Content-Disposition names the file merlin-popis.csv. Errors as teacher.merlin-roster.get, as JSON.",
   request: { params },
   responses: [
     {

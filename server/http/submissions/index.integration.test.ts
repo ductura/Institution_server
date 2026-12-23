@@ -53,6 +53,7 @@ const WITHDRAW = vectorsOf("student.submission-withdrawal.post").filter(
 const MY_HISTORY = vectorsOf("student.submission-history.get");
 const STATE = vectorsOf("student.submission-withdrawal.get");
 const THEIR_HISTORY = vectorsOf("teacher.submission-history.get");
+const THEIR_HISTORY_SECOND = vectorsOf("teacher.submission-history-second.get");
 const SETTING_GET = vectorsOf("teacher.submission-withdrawal.get");
 const SETTING_POST = vectorsOf("teacher.submission-withdrawal.post").filter(
   (v) => !FRAMING.has(v.code ?? ""),
@@ -363,6 +364,7 @@ describe("the histories", () => {
       if (v.response.status !== 200) return { status: v.code };
       return {
         status: "read",
+        withheld: false,
         events: (v.response.body.events as Record<string, unknown>[]).map(portEvent),
       };
     });
@@ -373,6 +375,52 @@ describe("the histories", () => {
       { headers: v.request.headers ?? {} },
     );
     await expectAnswer(got, v);
+  });
+
+  // The port always gives the whole event; the route decides what of it goes out.
+  const wholeEvents = () =>
+    (
+      THEIR_HISTORY.find((v) => v.response.status === 200)!.response.body.events as Record<
+        string,
+        unknown
+      >[]
+    ).map(portEvent);
+
+  it.each(THEIR_HISTORY_SECOND.map((v) => [v.name, v] as const))(
+    "teacher vector v2 %s",
+    async (_name, v) => {
+      reply("teacherHistory", () => {
+        if (v.response.status === 503) throw new Error("izmisljena greska");
+        if (v.response.status !== 200) return { status: v.code };
+        const { withheld, events } = v.response.body;
+        return {
+          status: "read",
+          withheld,
+          events: withheld
+            ? wholeEvents().slice(0, (events as unknown[]).length)
+            : (events as Record<string, unknown>[]).map(portEvent),
+        };
+      });
+      const base = await start();
+      const { assignmentId, studentId } = v.request.params;
+      const got = await fetch(
+        `${base}/teacher/assignments/${assignmentId}/students/${studentId}/submission-history-v2`,
+        { headers: v.request.headers ?? {} },
+      );
+      await expectAnswer(got, v);
+    },
+  );
+
+  it.each([
+    ["with events", wholeEvents],
+    ["with no event", () => []],
+  ])("the first teacher history is 503 while the names are hidden, %s", async (_name, events) => {
+    reply("teacherHistory", () => ({ status: "read", withheld: true, events: events() }));
+    const base = await start();
+    const got = await fetch(`${base}/teacher/assignments/${A}/students/${A}/submission-history`, {
+      headers: { cookie: COOKIE },
+    });
+    expect(got.status).toBe(503);
   });
 
   const stateOf = (v: Vector, patch: { allowed?: boolean; take?: number } = {}) => {
@@ -430,7 +478,7 @@ describe("the histories", () => {
       portEvent,
     );
     events[1] = { ...events[1]!, payloadDigestSha256: "0".repeat(64) };
-    reply("teacherHistory", () => ({ status: "read", events }));
+    reply("teacherHistory", () => ({ status: "read", withheld: false, events }));
     const base = await start();
     const got = await fetch(`${base}/teacher/assignments/${A}/students/${A}/submission-history`, {
       headers: { cookie: COOKIE },

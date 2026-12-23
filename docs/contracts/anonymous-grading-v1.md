@@ -12,7 +12,11 @@ Dok su imena jednog zadatka skrivena, nastavnik otvara i ocjenjuje radove bez po
 - Izvoz rada (DOCX, ODT, PPTX, PDF, tablice) prima oznaku. PDF s naslovnicom nastavniku nema ime studenta.
 - Slanje ocjene platformi (LTI) i izvoz ocjena zadatka u ISVU rade s imenima, pa su do otkrivanja 404. Završne ocjene kolegija izvoze se neovisno o tome.
 - Popis zahtjeva za brisanje ne sadrži rad koji administrator ustanove kao nastavnik zadatka vidi pod oznakom.
-- Potvrda predaje, prilog istraživanja, crteži, razgovor o izjavi i reprodukcija tijeka pisanja zatvoreni su do otkrivanja.
+- Potvrda predaje i izjava imaju zadržani oblik (`teacher.submission-receipt-second.get`, `teacher.declaration-fourth.get`). On nosi samo popisana polja: bez koda potvrde, sažetaka, trajnih id-ova i točnih vremena. Povijest predaje (`teacher.submission-history-second.get`) nema točna vremena, a `receipt` je `null`. Ranije verzije tih ruta odgovaraju 503, i kad predaje ili izjave nema.
+- PDF potvrde i kod potvrde su 404. ZIP radova nema potvrda, a nazivi datoteka nose oznaku.
+- Popis za Merlin (`teacher.merlin-roster-second.get`) nema ime, vrijeme predaje ni odnos prema roku, a u CSV-u su te ćelije prazne. Prva verzija odgovara 503.
+- Dnevnik pristupa uz rad koji ide pod oznakom nema vlasnika (`work.owner` je `null`).
+- Prilog istraživanja, crteži, razgovor o izjavi i reprodukcija tijeka pisanja zatvoreni su do otkrivanja.
 - Slika u tekstu rada ostaje čitljiva, ali se šalje bez naziva datoteke, bez opisa koji je autor upisao u datoteku i bez metapodataka datoteke. `attachmentSha256` i `byteSize` u odgovoru opisuju poslane bajtove, pa se mogu razlikovati od vrijednosti u bloku slike dokumenta. Klijent zbog te razlike ne smije sliku prikazati kao nedostupnu.
 - Student svoj rad uvijek vidi cijel.
 

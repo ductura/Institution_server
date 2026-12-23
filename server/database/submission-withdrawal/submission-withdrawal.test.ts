@@ -4,6 +4,7 @@
 // ZD422 are outcomes. Every id, key and date below is invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createSubmissionWithdrawals } from "./submission-withdrawal.ts";
@@ -18,8 +19,12 @@ const DIGEST = "a1".repeat(32);
 const SIG = { algorithm: "Ed25519", keyId: "izmisljeni-kljuc" };
 const AT = new Date("2026-12-20T21:40:00.654Z");
 
-/** Answers each query in turn with the next of `answers`. */
-function port(...answers: unknown[]) {
+const LABEL = "00000000-0000-4000-8000-0000000000f1";
+
+/** Answers each query in turn with the next of `answers`; the names are not withheld. */
+const port = (...answers: unknown[]) => portWith({}, false, answers);
+
+function portWith(labels: Record<string, string>, withheld: boolean, answers: unknown[]) {
   const seen: { text: string; values: readonly unknown[] | undefined }[] = [];
   const withActor = (async (_token, fn) => {
     const tx: ActorTransaction = {
@@ -32,7 +37,7 @@ function port(...answers: unknown[]) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createSubmissionWithdrawals(withActor), seen };
+  return { port: createSubmissionWithdrawals(withRefs(withActor, labels, withheld)), seen };
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 const frozen = (over: Record<string, unknown> = {}) => ({
@@ -236,6 +241,16 @@ describe("histories", () => {
     const read = await p.teacherHistory(TOKEN, A, S);
     expect(read.status === "read" && "teamConfirmedAt" in read.events[0]!).toBe(false);
     expect(seen[0]?.text).not.toContain("my_team_submission_confirmations");
+    expect(read).toMatchObject({ withheld: false });
+  });
+
+  it("the teacher's history reads the student a label names, and says so", async () => {
+    const { port: p, seen } = portWith({ [LABEL]: S }, true, [[event()]]);
+    expect(await p.teacherHistory(TOKEN, A, LABEL)).toMatchObject({
+      status: "read",
+      withheld: true,
+    });
+    expect(seen.map(({ values }) => values)).toEqual([[A, S]]);
   });
 
   it("not a student of the assignment is not_found, without reading the events", async () => {

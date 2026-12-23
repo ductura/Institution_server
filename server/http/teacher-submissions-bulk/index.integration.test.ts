@@ -104,7 +104,7 @@ async function fakePorts(over: { principalOfA?: string; withheld?: boolean } = {
   const reader = {
     teacherState: async (token: string | undefined, assignmentId: string, studentId: string) =>
       token !== undefined && teaches(token, assignmentId) && states.has(studentId)
-        ? { ok: true, value: states.get(studentId)! }
+        ? { ok: true, value: { studentId, withheld: false, stored: states.get(studentId)! } }
         : { ok: false, error: { code: "MY_SUBMISSION_STATE_NOT_FOUND" } },
   } as unknown as MySubmissionStateReader;
   const roster = createMerlinRosterReader({

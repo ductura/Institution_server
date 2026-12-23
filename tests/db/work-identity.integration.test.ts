@@ -252,6 +252,7 @@ const SWITCHED_READS: readonly string[] = ROUTES.filter(
 const ANSWER_THE_LABEL = [
   "institution.work-work-language.get",
   "teacher.consultation-record-confirmations.get",
+  "teacher.declaration-fourth.get",
   "teacher.defence-questions.get",
   "teacher.private-notes.get",
   "teacher.reading-progress.get",
@@ -259,7 +260,9 @@ const ANSWER_THE_LABEL = [
   "teacher.studio.get",
   "teacher.submission-confirmation-code.get",
   "teacher.submission-detail-second.get",
+  "teacher.submission-history-second.get",
   "teacher.submission-notes.get",
+  "teacher.submission-receipt-second.get",
   "teacher.text-notes.get",
   "teacher.two-mentors.get",
   "teacher.work-citation-style-second.get",
