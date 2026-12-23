@@ -29,6 +29,23 @@ const MARKO = "B".repeat(43);
 const IVA = "C".repeat(43);
 const ANA_TOKEN = "D".repeat(43);
 
+function actorOf(db: Awaited<ReturnType<typeof createTestDatabase>>): WithActor {
+  return async (token, run) => {
+    await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
+    await db.exec("SET LOCAL ROLE ductus_app");
+    try {
+      return await run({
+        async query<Row>(text: string, values?: readonly unknown[]) {
+          const { rows } = await db.query<Row>(text, [...(values ?? [])]);
+          return { rows, rowCount: rows.length };
+        },
+      });
+    } finally {
+      await db.exec("RESET ROLE");
+    }
+  };
+}
+
 it.each([false, true])("exports Z1 and K1 with extension=%s", async (extended) => {
   const db = await createTestDatabase("main", { authority: true });
   try {
@@ -84,20 +101,7 @@ it.each([false, true])("exports Z1 and K1 with extension=%s", async (extended) =
       ),
     ).toMatch(/^[0-9a-f-]{36}$/);
 
-    const withActor: WithActor = async (token, run) => {
-      await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
-      await db.exec("SET LOCAL ROLE ductus_app");
-      try {
-        return await run({
-          async query<Row>(text: string, values?: readonly unknown[]) {
-            const { rows } = await db.query<Row>(text, [...(values ?? [])]);
-            return { rows, rowCount: rows.length };
-          },
-        });
-      } finally {
-        await db.exec("RESET ROLE");
-      }
-    };
+    const withActor = actorOf(db);
     const trail = async () =>
       (await db.query<{ n: number }>("SELECT count(*)::int AS n FROM audit.status_export_event"))
         .rows[0]?.n;
@@ -156,6 +160,80 @@ it.each([false, true])("exports Z1 and K1 with extension=%s", async (extended) =
         )
       ).rows[0]?.v,
     ).toBe("csv|false,csv|false,xlsx|true");
+  } finally {
+    await db.close();
+  }
+});
+
+it("orders the rows of an anonymously graded assignment by the shown label", async () => {
+  const db = await createTestDatabase("main", { authority: true });
+  try {
+    await db.exec(readFileSync(new URL("institution.inc", FIXTURES), "utf8"));
+    // Ten more invented students of K1, with ids in the order of their names, one with an extension.
+    await db.exec(`
+      SET LOCAL session_replication_role = replica;
+      INSERT INTO identity.user_account (id, institution_id, oidc_issuer, oidc_subject, hr_edu_person_unique_id)
+      SELECT ('00000000-0000-4000-8000-0000000e00' || n)::uuid, pg_temp.id('fak_a'), 'https://oidc.example',
+             'export-' || n, 'export-' || n || '@example.hr' FROM generate_series(10, 19) n;
+      INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
+      SELECT ('00000000-0000-4000-8000-0000000e00' || n)::uuid, pg_temp.id('fak_a'), 'Osoba', 'Izmišljena ' || n
+        FROM generate_series(10, 19) n;
+      INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+      SELECT pg_temp.id('k1'), pg_temp.id('fak_a'), ('00000000-0000-4000-8000-0000000e00' || n)::uuid, 'student'
+        FROM generate_series(10, 19) n;
+      INSERT INTO institution.deadline_extension
+        (institution_id, assignment_id, student_id, previous_due_at, due_at, reason_id, created_by)
+      SELECT pg_temp.id('fak_a'), a.id, '00000000-0000-4000-8000-0000000e0014', v.due_at,
+             v.due_at + interval '9 days', 'justified', pg_temp.id('vesna')
+        FROM institution.assignment a
+        JOIN institution.assignment_version v ON v.assignment_id = a.id AND v.version_no = a.current_version
+       WHERE a.id = pg_temp.id('z1');
+      SET LOCAL session_replication_role = origin;
+    `);
+    const withActor = actorOf(db);
+    const exports = [
+      () => createAssignmentStatusExportReader(withActor)(VESNA, Z1, "csv"),
+      () => createCourseStatusExportReader(withActor)(VESNA, K1, "csv"),
+    ];
+    const rowsOf = async (read: (typeof exports)[number]) => {
+      const answer = await read();
+      return answer.status === "ok" ? answer.rows : [];
+    };
+    const named = await rowsOf(exports[0] as (typeof exports)[number]);
+    const ids = named.map((row) => row.studentId).filter((id) => id.includes("-0000000e00"));
+    expect(ids).toHaveLength(10);
+    expect(named.some((row) => row.extendedDueAt !== null)).toBe(true);
+
+    await withActor(VESNA, (tx) =>
+      tx.query("SELECT collaboration.set_anonymous_grading($1::uuid, true)", [Z1]),
+    );
+    const labels = new Map(
+      (
+        await withActor(VESNA, (tx) =>
+          tx.query<{ id: string; label: string }>(
+            `SELECT student_id::text AS id, shown_id::text AS label
+               FROM collaboration.anonymous_grading_shown_ids($1::uuid, $2::uuid[])`,
+            [Z1, named.map((row) => row.studentId)],
+          ),
+        )
+      ).rows.map(({ id, label }) => [id, label]),
+    );
+    const byLabel = [...labels.values()].sort();
+    // The labels do not follow the ids (one chance in 12! that they do).
+    expect(byLabel).not.toEqual([...labels.keys()].sort().map((id) => labels.get(id)));
+    for (const read of exports) {
+      const rows = await rowsOf(read);
+      expect(rows.map((row) => row.studentId)).toEqual(byLabel);
+      for (const row of rows) {
+        expect(row).toMatchObject({
+          givenName: null,
+          familyName: null,
+          submittedMinute: null,
+          afterDeadline: null,
+          extendedDueAt: null,
+        });
+      }
+    }
   } finally {
     await db.close();
   }

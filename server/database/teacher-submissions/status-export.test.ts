@@ -22,6 +22,7 @@ describe("statusExportOf (the check of the database rows)", () => {
     ["after_deadline", false],
     ["extended_due_at", null],
     ["revision_count", 1],
+    ["withheld", false],
   ]);
   const empty = Object.fromEntries(Object.keys(ok).map((k) => [k, k === "outcome" ? "ok" : null]));
 
@@ -53,6 +54,35 @@ describe("statusExportOf (the check of the database rows)", () => {
         },
       ],
     });
+  });
+
+  it("reads a withheld row, and refuses one that still says when or who", () => {
+    const withheld = withColumns(
+      ok,
+      ["withheld", true],
+      ["given_name", null],
+      ["family_name", null],
+      ["submitted_minute", null],
+      ["after_deadline", null],
+    );
+    expect(statusExportOf([withheld], false)).toMatchObject({
+      status: "ok",
+      rows: [{ workState: "submitted", submittedMinute: null, afterDeadline: null }],
+    });
+    for (const [column, value] of [
+      ["given_name", "Ana"],
+      ["family_name", "Anić"],
+      ["submitted_minute", new Date("2026-12-01T10:15:00Z")],
+      ["after_deadline", false],
+      ["extended_due_at", new Date("2026-12-02T10:15:00Z")],
+      ["withheld", false],
+      ["withheld", null],
+      ["student_id", null],
+    ] as const) {
+      expect(statusExportOf([withColumns(withheld, [column, value])], false), column).toEqual({
+        status: "unavailable",
+      });
+    }
   });
 
   it("keeps the order of the rows of a course", () => {

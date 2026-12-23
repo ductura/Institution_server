@@ -9,7 +9,32 @@
 // cannot vouch for is 503, never a partial answer.
 import type { MySubmissionStateReader } from "../database/index.ts";
 
-import { boundReceipt, type StudentSubmissionAnswer } from "./student-submission-route.ts";
+import { boundReceipt, type StudentSubmissionState } from "./student-submission-route.ts";
+
+type Payload = Extract<StudentSubmissionState, { state: "potvrdeno" }>["receipt"]["payload"];
+
+/**
+ * ARH-S8c: what a submission shows while the names of its assignment are hidden: the
+ * versions and the record state, nothing that belongs to the person or to the moment.
+ */
+export type WithheldSubmissionState =
+  | { state: "zadrzano_ceka"; revision: number }
+  | {
+      state: "zadrzano";
+      revision: number;
+      assignmentVersion: Payload["assignmentVersion"];
+      evidenceRecord: Payload["evidenceRecord"];
+    };
+
+export type TeacherSubmissionAnswer =
+  | { status: 200; body: StudentSubmissionState; withheld?: false }
+  | {
+      status: 200;
+      body: { state: "none" } | WithheldSubmissionState;
+      /** The names are hidden: a body without a withheld form answers 503, `none` included. */
+      withheld: true;
+    }
+  | { status: 401 | 404 | 503 };
 
 // The codes of MY_SUBMISSION_STATE_* (server/database/my-submission-state.ts),
 // compared by value: this area imports database only as types.
@@ -22,16 +47,23 @@ export async function readTeacherSubmission(
   token: string,
   assignmentId: string,
   studentId: string,
-): Promise<StudentSubmissionAnswer> {
+): Promise<TeacherSubmissionAnswer> {
   const read = await reader.teacherState(token, assignmentId, studentId);
   if (!read.ok) {
     if (read.error.code === UNAUTHENTICATED) return { status: 401 };
     if (read.error.code === NOT_FOUND) return { status: 404 };
     return { status: 503 };
   }
-  const stored = read.value;
-  if (stored.state === "none") return { status: 200, body: { state: "none" } };
+  const { stored, withheld } = read.value;
+  if (stored.state === "none") return { status: 200, body: { state: "none" }, withheld };
   if (stored.state === "ceka") {
+    if (withheld) {
+      return {
+        status: 200,
+        body: { state: "zadrzano_ceka", revision: stored.revision },
+        withheld,
+      };
+    }
     const { revision, requestedAt } = stored;
     return { status: 200, body: { state: "ceka", revision, requestedAt } };
   }
@@ -41,7 +73,15 @@ export async function readTeacherSubmission(
     stored.signature,
     { assignmentId, revision: stored.revision },
   );
-  return receipt === null
-    ? { status: 503 }
-    : { status: 200, body: { state: "potvrdeno", receipt } };
+  // A receipt of another student is never this student's answer.
+  if (receipt === null || receipt.payload.principalId !== read.value.studentId) {
+    return { status: 503 };
+  }
+  if (!withheld) return { status: 200, body: { state: "potvrdeno", receipt } };
+  const { revision, assignmentVersion, evidenceRecord } = receipt.payload;
+  return {
+    status: 200,
+    body: { state: "zadrzano", revision, assignmentVersion, evidenceRecord },
+    withheld,
+  };
 }

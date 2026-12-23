@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createNotificationsRoutesFor } from "./index.ts";
@@ -14,13 +15,14 @@ const query = vi.fn<ActorTransaction["query"]>();
 // here by `days` (no stored value unless a test sets one); every other query goes to `query`.
 let days: { key?: string; value: unknown }[] = [];
 const settingsRead = vi.fn((sql: string) => sql.includes("settings.read_values"));
-const withActor: WithActor = (_token, run) =>
+const withActor: WithActor = withRefs((_token, run) =>
   run({
     query: ((...args: Parameters<ActorTransaction["query"]>) =>
       settingsRead(String(args[0]))
         ? Promise.resolve({ rows: days, rowCount: days.length })
         : query(...args)) as ActorTransaction["query"],
-  });
+  }),
+);
 let running: Running;
 
 beforeEach(async () => {

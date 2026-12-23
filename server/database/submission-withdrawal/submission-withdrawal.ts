@@ -10,6 +10,7 @@
 // (one answer for every refusal, C-23), ZD422 invalid_input. Anything else,
 // and any row that is not what the RPC promises, is thrown.
 import type { WithActor } from "../index.ts";
+import { namesWithheld, withStudent } from "../work-ref/index.ts";
 
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const SHA256 = /^[0-9a-f]{64}$/u;
@@ -87,7 +88,13 @@ export type StudentHistoryRead =
     }
   | Refusal;
 export type TeacherHistoryRead =
-  { readonly status: "read"; readonly events: SubmissionHistoryEvent[] } | Refusal;
+  | {
+      readonly status: "read";
+      readonly events: SubmissionHistoryEvent[];
+      /** The names of the assignment are hidden: ids, times and receipts must not leave. */
+      readonly withheld: boolean;
+    }
+  | Refusal;
 export type WithdrawalSetting =
   | { readonly status: "read"; readonly allowed: boolean; readonly changedAt: string | null }
   | Refusal
@@ -308,10 +315,17 @@ export function createSubmissionWithdrawals(withActor: WithActor) {
     ): Promise<TeacherHistoryRead> {
       if (!isId(assignmentId) || !isId(studentId)) return { status: "not_found" };
       try {
-        return await withActor(token, async (tx) => {
-          const { rows } = await tx.query<Row>(TEACHER_HISTORY_SQL, [assignmentId, studentId]);
-          return { status: "read", events: rows.map(eventOf) };
-        });
+        return await withStudent(
+          withActor,
+          token,
+          { assignmentId, ref: studentId },
+          async (tx, student) => {
+            const { rows } = await tx.query<Row>(TEACHER_HISTORY_SQL, [assignmentId, student.id]);
+            const events = rows.map(eventOf);
+            const withheld = await namesWithheld(tx, assignmentId);
+            return { status: "read", events, withheld };
+          },
+        );
       } catch (error) {
         const refusal = refusalOf(codeOf(error));
         if (refusal !== undefined) return refusal;

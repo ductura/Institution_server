@@ -197,12 +197,25 @@ describe("list", () => {
   });
 
   it("reads a student's list for a reader", async () => {
-    const { port, seen } = fake([]);
+    const { port, seen } = fake([{ id: STUDENT, shown_id: STUDENT }], []);
     expect(await port.list(TOKEN, ASSIGNMENT, STUDENT)).toEqual({
       status: "read",
       attachments: [],
     });
-    expect(seen[0]?.values).toEqual([ASSIGNMENT, STUDENT]);
+    expect(seen.map(({ values }) => values)).toEqual([
+      [ASSIGNMENT, STUDENT],
+      [ASSIGNMENT, STUDENT],
+    ]);
+  });
+
+  it("reads the list of the student a label stands for", async () => {
+    const label = "0c8a5a52-6f0e-4c57-9d0e-3c1f5f6f7a81";
+    const { port, seen } = fake([{ id: STUDENT, shown_id: label }], [ROW]);
+    expect(await port.list(TOKEN, ASSIGNMENT, label)).toMatchObject({ status: "read" });
+    expect(seen.map(({ values }) => values)).toEqual([
+      [ASSIGNMENT, label],
+      [ASSIGNMENT, STUDENT],
+    ]);
   });
 
   it("answers not_found for a malformed id without asking the database", async () => {

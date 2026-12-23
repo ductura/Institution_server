@@ -1,6 +1,6 @@
-// GET /api/v1/teacher/assignments/{assignmentId}/merlin/roster and .../merlin/csv
+// GET /api/v1/teacher/assignments/{assignmentId}/merlin/roster, .../merlin/roster-v2 and .../merlin/csv
 // (SRV-1109) on a real server with the real pipeline, over a fake roster read:
-// the vectors of both contracts, the CSV bytes with the same rows and columns
+// the vectors of the contracts, the CSV bytes with the same rows and columns
 // as the JSON, the 404 of a malformed id before the read and 503 for a row
 // the contract does not accept. All values are invented.
 import { readFileSync } from "node:fs";
@@ -33,8 +33,10 @@ const vectorsOf = (id: string): Vector[] =>
     ) as { vectors: Vector[] }
   ).vectors;
 const JSON_VECTORS = vectorsOf("teacher.merlin-roster.get");
+const SECOND_VECTORS = vectorsOf("teacher.merlin-roster-second.get");
 const CSV_VECTORS = vectorsOf("teacher.merlin-roster-csv.get");
 const ROSTER = JSON_VECTORS.find((v) => v.name === "roster")!.response.body!;
+const WITHHELD = SECOND_VECTORS.find((v) => v.name === "withheld")!;
 const ORIGIN = "https://ductura.example.invalid";
 const A = "00000000-0000-4000-8000-0000000000a1";
 const COOKIE = JSON_VECTORS[0]!.request.headers!;
@@ -68,7 +70,7 @@ function readFor(v: Vector, body = v.response.body): () => Promise<MerlinRosterR
   if (v.response.status !== 200) return async () => ({ status: "not_found" });
   return async () => ({
     status: "read",
-    roster: { rows: body!.rows, files: [], studentIds: [] },
+    roster: { rows: body!.rows, files: [], studentIds: [], withheld: v.name === "withheld" },
     extensionReasons: body!.extensionReasons,
   });
 }
@@ -110,12 +112,62 @@ describe("teacher.merlin-roster.get", () => {
         rows: [{ ...ROSTER.rows[0]!, pdfSha256: "nije-otisak" }],
         files: [],
         studentIds: [],
+        withheld: false,
       },
       extensionReasons: [],
     });
     const base = await start();
     const got = await fetch(`${base}/${A}/merlin/roster`, { headers: COOKIE });
     expect(got.status).toBe(503);
+  });
+});
+
+describe("teacher.merlin-roster-second.get", () => {
+  it.each(SECOND_VECTORS.map((v) => [v.name, v] as const))("vector %s", async (_name, v) => {
+    read = readFor(v);
+    const base = await start();
+    const got = await fetch(
+      `${base}/${v.request.params.assignmentId}/merlin/roster-v2`,
+      v.request.headers === undefined ? {} : { headers: v.request.headers },
+    );
+    if (v.response.status !== 200) return expectError(got, v);
+    expect(got.status).toBe(200);
+    expect(got.headers.get("cache-control")).toBe("no-store");
+    expect(await got.json()).toEqual(v.response.body);
+  });
+});
+
+describe("a roster whose names are withheld", () => {
+  const ask = async (path: string) =>
+    fetch(`${await start()}/${A}/merlin/${path}`, { headers: COOKIE });
+
+  it("is 503 in the first version", async () => {
+    read = readFor(WITHHELD);
+    expect((await ask("roster")).status).toBe(503);
+  });
+
+  it("leaves the cells of the CSV empty", async () => {
+    read = readFor(WITHHELD);
+    const got = await ask("csv");
+    expect(got.status).toBe(200);
+    const lines = (await got.text()).trimEnd().split("\r\n");
+    expect(lines).toHaveLength(WITHHELD.response.body!.rows.length + 1);
+    expect(lines[1]!.startsWith(",,da,,,student-000000f1.pdf,")).toBe(true);
+  });
+
+  it.each([
+    ["a name", { familyName: "Anić", givenName: "Demo" }],
+    ["a minute", { submittedMinute: "2026-12-20T21:14:00.000Z" }],
+    ["a deadline", { afterDeadline: false }],
+  ])("is 503 everywhere when a row still carries %s", async (_what, change) => {
+    const { rows } = WITHHELD.response.body!;
+    read = readFor(WITHHELD, {
+      rows: [{ ...rows[0]!, ...change }, ...rows.slice(1)],
+      extensionReasons: [],
+    });
+    expect((await ask("roster-v2")).status).toBe(503);
+    await running?.close();
+    expect((await ask("csv")).status).toBe(503);
   });
 });
 
@@ -154,6 +206,7 @@ describe("teacher.merlin-roster-csv.get", () => {
         rows: [{ ...ROSTER.rows[0]!, docxName: "../izlaz.docx" }],
         files: [],
         studentIds: [],
+        withheld: false,
       },
       extensionReasons: [],
     });

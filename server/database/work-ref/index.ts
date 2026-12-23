@@ -79,6 +79,15 @@ async function resolveOne(tx: ActorTransaction, sql: string, values: readonly st
 }
 
 /**
+ * The work that `ref` names, for a port that opens its own transaction. Call it before any other
+ * statement of that transaction, as withWork does.
+ */
+export async function resolveWork(tx: ActorTransaction, ref: string): Promise<ResolvedWork> {
+  const { id, shownId } = await resolveOne(tx, SQL_WORK, [ref]);
+  return { id: id as ResolvedWorkId, shownId };
+}
+
+/**
  * Runs `fn` in one transaction in which `ref` is resolved first and stays valid until the end.
  * `fn` must not open another transaction: that one could wait for a change of the assignment that
  * itself waits for this one. Errors are those of withActor; a lock that is not free in time throws
@@ -90,10 +99,7 @@ export function withWork<T>(
   ref: string,
   fn: (tx: ActorTransaction, work: ResolvedWork) => Promise<T>,
 ): Promise<T> {
-  return withActor(token, async (tx) => {
-    const { id, shownId } = await resolveOne(tx, SQL_WORK, [ref]);
-    return fn(tx, { id: id as ResolvedWorkId, shownId });
-  });
+  return withActor(token, async (tx) => fn(tx, await resolveWork(tx, ref)));
 }
 
 /** As withWork, for several works. They are resolved, and given to `fn`, in the order of `refs`. */

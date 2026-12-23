@@ -6853,6 +6853,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  "teacher.submission-history-second.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/submission-history-v2`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
   "teacher.declaration-required.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/declaration-required`,
@@ -7049,6 +7056,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "teacher.merlin-roster.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/merlin/roster`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
+  "teacher.merlin-roster-second.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/merlin/roster-v2`,
       as: "nastavnik",
       method: "GET",
     },

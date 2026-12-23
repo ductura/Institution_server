@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createMyIsvuSyncReader, myIsvuSyncOf } from "./isvu-sync.ts";
+import { withRefs } from "../../test-support/work-ref/index.ts";
+
+import { createIsvuGradeExports, createMyIsvuSyncReader, myIsvuSyncOf } from "./isvu-sync.ts";
 import type { WithActor } from "./with-actor.ts";
 
 // SRV-DS-ISVU-SINK: the reader over app.my_isvu_sync(); synthetic rows only.
@@ -76,5 +78,40 @@ describe("createMyIsvuSyncReader", () => {
     });
     const other = Object.assign(new Error("down"), { code: "08006" });
     await expect(createMyIsvuSyncReader(withRows(other))("t")).rejects.toBe(other);
+  });
+});
+
+describe("createIsvuGradeExports.preview", () => {
+  const ID = "00000000-0000-4000-8000-0000000000a1";
+  const previewed = Object.fromEntries([
+    ["outcome", "previewed"],
+    ["export_id", ID],
+    ["expires_at", "2026-11-21T09:30:00.000Z"],
+    ["students", []],
+  ]);
+  const preview = async (assignmentId: string | null, withheld: boolean) => {
+    const withActor = withRows([{ answer: previewed, slug: "fak-a" }]);
+    const within = vi.fn(async () => "sent");
+    const step = await createIsvuGradeExports(withRefs(withActor, {}, withheld)).preview(
+      "t".repeat(43),
+      { courseId: ID, assignmentId, studentIds: [] },
+      within,
+    );
+    return { step, calls: within.mock.calls.length };
+  };
+
+  it("gives no form of an assignment whose works go without a name", async () => {
+    expect(await preview(ID, true)).toEqual({ step: { status: "not_found" }, calls: 0 });
+    expect(await preview(ID, false)).toEqual({
+      step: { status: "done", value: "sent" },
+      calls: 1,
+    });
+  });
+
+  it("gives the form of the course grades, which belongs to no assignment", async () => {
+    expect(await preview(null, true)).toEqual({
+      step: { status: "done", value: "sent" },
+      calls: 1,
+    });
   });
 });

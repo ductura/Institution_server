@@ -147,7 +147,7 @@ const WorkAccessTrailRow = closed({
     documentId: TrailWorkId,
     /** The current title of the assignment. */
     assignmentTitle: Type.Union([PlainLabel, Type.Null()]),
-    /** The student whose work it is; null when the account has no name. */
+    /** The student whose work it is; null when the account has no name or the names are withheld. */
     owner: Type.Union([PersonName, Type.Null()]),
   }),
   course: closed({

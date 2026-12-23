@@ -3,6 +3,7 @@
 // unknown package or not_found is null; a row it cannot vouch for throws. Every value is invented.
 import { describe, expect, it, vi } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { LektaPackage } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
 import { createWorkExportFormatReader } from "./format.ts";
@@ -31,7 +32,12 @@ function reader(rows: Record<string, unknown>[], known: string | null = "demo-pr
     return run({ query });
   }) as unknown as WithActor;
   const packageOf = vi.fn((id: string) => (id === known ? PACKAGE : null));
-  return { read: createWorkExportFormatReader(withActor, packageOf), query, tokens, packageOf };
+  return {
+    read: createWorkExportFormatReader(withRefs(withActor), packageOf),
+    query,
+    tokens,
+    packageOf,
+  };
 }
 
 describe("createWorkExportFormatReader", () => {

@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { crc32, deflateSync } from "node:zlib";
 import { afterEach, expect, it, vi } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createWorkExportReader, type WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 import { createWorkExportSlidesRoute, type SlideImageReader } from "./index.ts";
@@ -136,7 +137,7 @@ async function serve(answer: object[] | Error, dependencies: Dependencies = {}) 
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
     routes: [
       createWorkExportSlidesRoute(
-        createWorkExportReader(withActor),
+        createWorkExportReader(withRefs(withActor)),
         image,
         dependencies.convert === null ? undefined : convert,
       ),

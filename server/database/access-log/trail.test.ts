@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../index.ts";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createWorkAccessTrail, WORK_ACCESS_TRAIL_SQL, workAccessTrailRowOf } from "./trail.ts";
 
 // NF-A-TRAG-PRISTUPA-SRV: the reader of the administrator's trail of
@@ -39,7 +40,14 @@ const FILTER = {
   limit: 2,
 };
 
-function stub(rows: readonly Record<string, unknown>[] | Error, viewer: unknown[] = []) {
+const LABEL = "00000000-0000-4000-8000-0000000000f1";
+
+/** `labels` maps the label of a work to its real id, for a caller who is shown labels. */
+function stub(
+  rows: readonly Record<string, unknown>[] | Error,
+  viewer: unknown[] = [],
+  labels: Readonly<Record<string, string>> = {},
+) {
   const calls: { text: string; values: readonly unknown[] | undefined }[] = [];
   const withActor: WithActor = (_token, run) =>
     run({
@@ -52,7 +60,7 @@ function stub(rows: readonly Record<string, unknown>[] | Error, viewer: unknown[
         return { rows };
       },
     } as unknown as ActorTransaction);
-  return { trail: createWorkAccessTrail(withActor), calls };
+  return { trail: createWorkAccessTrail(withRefs(withActor, labels)), calls };
 }
 
 describe("a row of the trail", () => {
@@ -167,4 +175,51 @@ describe("the read", () => {
     const { trail } = stub([row()], [{ userId: null, institutionId: null }]);
     expect(await trail.read("A".repeat(43), FILTER)).toEqual({ status: "unavailable" });
   });
+
+  it("writes the shown id of a work without its owner's name, and other works as they are", async () => {
+    const { trail } = stub([row(), row({ entryId: ID(2), documentId: "doc-iva-z2" })], [], {
+      [LABEL]: "doc-ana-z1",
+    });
+    const result = await trail.read("A".repeat(43), FILTER);
+    expect(result.status === "ok" && result.entries.map((entry) => entry.work)).toEqual([
+      { documentId: LABEL, assignmentTitle: "Izmišljeni esej", owner: null },
+      {
+        documentId: "doc-iva-z2",
+        assignmentTitle: "Izmišljeni esej",
+        owner: { givenName: "Ana", familyName: "Studentić" },
+      },
+    ]);
+  });
+
+  it("looks for the work that the shown id names", async () => {
+    const { trail, calls } = stub([row()], [], { [LABEL]: "doc-ana-z1" });
+    await trail.read("A".repeat(43), { ...FILTER, documentId: LABEL });
+    expect(calls[0]?.values?.[0]).toBe("doc-ana-z1");
+  });
+
+  it.each([
+    ["is told the shown id of the work", true, "nobody"],
+    ["is not told about the work", false, "doc-ana-z1"],
+  ])("the real id from a caller who %s asks for %s", async (_, taught, asked) => {
+    const values: unknown[] = [];
+    const answer = (sql: string, given: readonly unknown[] = []) => {
+      if (sql.includes("resolve_work_ref(")) return [pair("nobody", String(given[0]))];
+      if (sql.includes("shown_work_refs(")) return taught ? [pair("doc-ana-z1", LABEL)] : [];
+      if (sql === WORK_ACCESS_TRAIL_SQL) values.push(given[0]);
+      return sql.includes("app.current_actor()") ? [{ userId: ADMIN, institutionId: FAK_A }] : [];
+    };
+    const trail = createWorkAccessTrail((_token, run) =>
+      run({
+        query: async (sql: string, given?: readonly unknown[]) => ({ rows: answer(sql, given) }),
+      } as unknown as ActorTransaction),
+    );
+    await trail.read("A".repeat(43), { ...FILTER, documentId: "doc-ana-z1" });
+    expect(values).toEqual([asked]);
+  });
 });
+
+const pair = (id: string, shownId: string) =>
+  Object.fromEntries([
+    ["id", id],
+    ["shown_id", shownId],
+  ]);

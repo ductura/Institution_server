@@ -9,7 +9,7 @@
 //   POST student/assignments/{a}/submission/withdrawal   the student withdraws
 //   GET  student/assignments/{a}/submission/withdrawal   may they now, and the receipts
 //   GET  student/assignments/{a}/submission/history      the student's history
-//   GET  teacher/assignments/{a}/students/{s}/submission-history
+//   GET  teacher/assignments/{a}/students/{s}/submission-history, submission-history-v2
 //   GET, POST teacher/assignments/{a}/submission-withdrawal   the switch
 import type { IncomingMessage, ServerResponse } from "node:http";
 
@@ -82,6 +82,16 @@ function sendChecked(
     contract.id,
   );
   sendProblem(response, 503, "unavailable");
+}
+
+/** What a teacher gets of an event while the names are hidden: no id, no time, no receipt. */
+function withheldEvent(event: SubmissionHistoryEvent): unknown {
+  return {
+    kind: event.kind,
+    attempt: event.attempt,
+    revision: event.revision,
+    receipt: null,
+  };
 }
 
 /** One event on the wire; its receipt parsed from the database's text, checked by the contract after. */
@@ -266,8 +276,12 @@ function studentHistoryRoute(port: SubmissionWithdrawals): Route {
   };
 }
 
-function teacherHistoryRoute(port: SubmissionWithdrawals): Route {
-  const { contract, body } = contractOf("teacher.submission-history.get");
+/** The first route has no form without a name, so it answers 503 while the names are hidden. */
+function teacherHistoryRoute(
+  port: SubmissionWithdrawals,
+  id: "teacher.submission-history.get" | "teacher.submission-history-second.get",
+): Route {
+  const { contract, body } = contractOf(id);
   return {
     contract,
     async handle(request, response, params) {
@@ -281,7 +295,13 @@ function teacherHistoryRoute(port: SubmissionWithdrawals): Route {
         const result = await port.teacherHistory(token, assignmentId, studentId);
         if (result.status === "unauthorized") return sendProblem(response, 401, "unauthorized");
         if (result.status !== "read") return sendProblem(response, 404, "not_found");
-        return sendChecked(response, contract, body, { events: result.events.map(wireEvent) });
+        const { withheld } = result;
+        if (id === "teacher.submission-history.get") {
+          if (withheld) return sendProblem(response, 503, "unavailable");
+          return sendChecked(response, contract, body, { events: result.events.map(wireEvent) });
+        }
+        const events = result.events.map(withheld ? withheldEvent : wireEvent);
+        return sendChecked(response, contract, body, { withheld, events });
       } catch (error) {
         reportServerError("route", error, requestIdOf(response), contract.id);
         return sendProblem(response, 503, "unavailable");
@@ -365,7 +385,8 @@ export function createSubmissionWithdrawalRoutes(
     withdrawalRoute(port, signer),
     withdrawalStateRoute(port, clock),
     studentHistoryRoute(port),
-    teacherHistoryRoute(port),
+    teacherHistoryRoute(port, "teacher.submission-history.get"),
+    teacherHistoryRoute(port, "teacher.submission-history-second.get"),
     settingGetRoute(port),
     settingPostRoute(port),
   ];

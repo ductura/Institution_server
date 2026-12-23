@@ -58,6 +58,10 @@ export function createTeacherSubmissionReceiptRoute(
         );
         if (answer.status !== 200)
           return sendProblem(response, answer.status, PROBLEM[answer.status]);
+        // The body of the first route has no withheld form: 503, never a part of the state.
+        if (id === ID && answer.withheld === true) {
+          return sendProblem(response, 503, "unavailable");
+        }
         if (Value.Check(body, answer.body)) return sendJson(response, 200, answer.body);
         reportServerError(
           "route",

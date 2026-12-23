@@ -7,6 +7,7 @@
 // All values are invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createLti13Store } from "./index.ts";
@@ -35,7 +36,7 @@ const TARGET = {
   platformUserId: "korisnik-1",
 };
 
-function port(answer: (sql: string, values: readonly unknown[]) => unknown) {
+function port(answer: (sql: string, values: readonly unknown[]) => unknown, withheld = false) {
   const seen: { sql: string; values: readonly unknown[] }[] = [];
   const outcomes: ("returned" | "threw")[] = [];
   const withActor = (async (_token, fn) => {
@@ -56,7 +57,7 @@ function port(answer: (sql: string, values: readonly unknown[]) => unknown) {
       throw error;
     }
   }) as WithActor;
-  return { store: createLti13Store(withActor), seen, outcomes };
+  return { store: createLti13Store(withRefs(withActor, {}, withheld)), seen, outcomes };
 }
 
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
@@ -235,6 +236,19 @@ describe("scores", () => {
       sent: 2,
       confirmed: is,
     });
+  });
+
+  it("sends no score, and records none, while the works go without a name", async () => {
+    const plain = port(() => [{ targets: [TARGET] }], true);
+    expect(await plain.store.beginScore(TOKEN, ASSIGNMENT, STUDENT)).toEqual({
+      status: "not_found",
+    });
+    expect(plain.outcomes).toEqual(["threw"]);
+    const withKey = port(() => [{ begun: { repeated: false, targets: [TARGET] } }], true);
+    expect(await withKey.store.beginScore(TOKEN, ASSIGNMENT, STUDENT, KEYED)).toEqual({
+      status: "not_found",
+    });
+    expect(withKey.outcomes).toEqual(["threw"]);
   });
 
   it("maps the key with other content to conflict and no link to not_found", async () => {

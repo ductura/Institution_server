@@ -11,6 +11,7 @@ import {
   type LektaPackage,
 } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type WorkExportFormatReader = (
   token: string,
@@ -28,8 +29,8 @@ export function createWorkExportFormatReader(
   packageOf: (profileId: string) => LektaPackage | null = lektaPackageOf,
 ): WorkExportFormatReader {
   return async (token, documentId) => {
-    const { rows } = await withActor(token, (tx) =>
-      tx.query<Record<string, unknown>>(SQL, [documentId]),
+    const { rows } = await withWork(withActor, token, documentId, (tx, { id }) =>
+      tx.query<Record<string, unknown>>(SQL, [id]),
     );
     const row = rows[0];
     if (rows.length !== 1 || row === undefined) throw new Error("work export format: rows");

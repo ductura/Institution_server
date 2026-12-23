@@ -2642,6 +2642,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
   },
+  "app/api/teacher/assignments/[assignmentId]/merlin/roster-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
+  },
   "app/api/teacher/assignments/[assignmentId]/overview-v2/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
@@ -2854,6 +2858,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7064494920",
   },
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-history-v2/route.ts":
+    {
+      methods: ["GET"],
+      source: "danielrisavi77-create/Ductus#2052:issuecomment-7064494920",
+    },
   "app/api/teacher/assignments/[assignmentId]/submission-withdrawal/route.ts": {
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7064494920",

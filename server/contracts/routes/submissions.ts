@@ -200,6 +200,46 @@ export const teacherSubmissionHistoryGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+/** While the names are hidden: which version was submitted or withdrawn, and in what order. */
+const WithheldEvent = closed({
+  kind: Type.Union([Type.Literal("submission"), Type.Literal("withdrawal")]),
+  attempt: Positive,
+  revision: Positive,
+  receipt: Type.Null(),
+});
+
+export const teacherSubmissionHistorySecondGet = defineRoute({
+  id: "teacher.submission-history-second.get",
+  method: "GET",
+  path: "/api/v1/teacher/assignments/{assignmentId}/students/{studentId}/submission-history-v2",
+  inventory:
+    "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-history-v2/route.ts",
+  access: "course_teacher",
+  summary:
+    "One student's submissions and withdrawals of the assignment, oldest first, for a reader of the work, as teacher.submission-history.get, which answers 503 while the names of the assignment are hidden. Then studentId is the student's label, withheld is true and an event carries only its kind, attempt and revision: no id, no time and no receipt. The revision is the one teacher.submission-version.get takes. An inaccessible, unknown or malformed id returns 404.",
+  request: {
+    params: closed({
+      assignmentId: Type.String({ minLength: 1 }),
+      studentId: Type.String({ minLength: 1 }),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the history, possibly empty",
+      body: Type.Union([
+        closed({ withheld: Type.Literal(false), events: History }),
+        closed({
+          withheld: Type.Literal(true),
+          events: Type.Array(WithheldEvent, { maxItems: 2000 }),
+        }),
+      ]),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
 const Setting = closed({
   allowed: Type.Boolean(),
   /** Null: never set, allowed by default. */
@@ -254,6 +294,7 @@ export const submissionsRoutes = [
   studentSubmissionWithdrawalGet,
   studentSubmissionHistoryGet,
   teacherSubmissionHistoryGet,
+  teacherSubmissionHistorySecondGet,
   teacherSubmissionWithdrawalGet,
   teacherSubmissionWithdrawalPost,
 ] as const;

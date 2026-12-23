@@ -394,6 +394,18 @@ const submissionDetail: NonNullable<Handlers["teacher.submission-detail.get"]> =
   };
 };
 
+const merlinRoster: NonNullable<Handlers["teacher.merlin-roster.get"]> = ({
+  state,
+  account,
+  params,
+}) => {
+  const assignment = taught(state, account, params.assignmentId);
+  if (assignment === null) return { error: "not_found" };
+  return {
+    status: 200,
+    body: { rows: merlinRows(state, account, assignment), extensionReasons: [] },
+  };
+};
 const assignmentOverview: NonNullable<Handlers["teacher.assignment-overview.get"]> = ({
   state,
   account,
@@ -1068,14 +1080,8 @@ export const TEACHER_HANDLERS: Handlers = {
   },
   // SRV-1109: the Merlin roster from the fake submissions; a fingerprint is of
   // a stand-in text, since the fake renders no files.
-  "teacher.merlin-roster.get": ({ state, account, params }) => {
-    const assignment = taught(state, account, params.assignmentId);
-    if (assignment === null) return { error: "not_found" };
-    return {
-      status: 200,
-      body: { rows: merlinRows(state, account, assignment), extensionReasons: [] },
-    };
-  },
+  "teacher.merlin-roster.get": merlinRoster,
+  "teacher.merlin-roster-second.get": (ctx) => merlinRoster({ ...ctx }),
   "teacher.merlin-roster-csv.get": ({ state, account, params }) =>
     taught(state, account, params.assignmentId) === null
       ? { error: "not_found" }

@@ -52,6 +52,27 @@ function dueAtOf(
   }, milli(versionDueAt));
 }
 
+/** The history of a student whom the teacher sees, or null. */
+function teacherHistoryOf({
+  state,
+  account,
+  params,
+}: {
+  readonly state: State;
+  readonly account: Account | null;
+  readonly params: { readonly assignmentId: string; readonly studentId: string };
+}): Event[] | null {
+  const found = taught(state, account, params.assignmentId);
+  const studentId = params.studentId.toLowerCase();
+  if (
+    found === null ||
+    account === null ||
+    !visibleStudents(found.course, account).includes(studentId)
+  )
+    return null;
+  return historyOf(state, found.assignment.id, studentId);
+}
+
 /** Withdrawn rounds, then the live submission, oldest first. */
 function historyOf(state: State, assignmentId: string, studentId: string): Event[] {
   const events: Event[] = [];
@@ -202,16 +223,16 @@ export const SUBMISSION_WITHDRAWAL_HANDLERS: Handlers = {
       },
     };
   },
-  "teacher.submission-history.get": ({ state, account, params }) => {
-    const found = taught(state, account, params.assignmentId);
-    const studentId = params.studentId.toLowerCase();
-    if (
-      found === null ||
-      account === null ||
-      !visibleStudents(found.course, account).includes(studentId)
-    )
-      return { error: "not_found" };
-    return { status: 200, body: { events: historyOf(state, found.assignment.id, studentId) } };
+  "teacher.submission-history.get": (call) => {
+    const events = teacherHistoryOf(call);
+    return events === null ? { error: "not_found" } : { status: 200, body: { events } };
+  },
+  // The dev server has no assignment that hides the names.
+  "teacher.submission-history-second.get": (call) => {
+    const events = teacherHistoryOf(call);
+    return events === null
+      ? { error: "not_found" }
+      : { status: 200, body: { withheld: false, events } };
   },
   "teacher.submission-withdrawal.get": ({ state, account, params }) => {
     const found = taught(state, account, params.assignmentId);

@@ -8,6 +8,7 @@
 // the teacher's row of the access log in the same transaction. Nothing here
 // writes. The row is checked before it leaves this folder.
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type WorkExportSource =
   | {
@@ -81,7 +82,12 @@ export function createWorkExportReader(withActor: WithActor): WorkExportReader {
     }
     let rows: Row[];
     try {
-      rows = (await withActor(token, (tx) => tx.query<Row>(SQL, [documentId, revision]))).rows;
+      rows = await withWork(
+        withActor,
+        token,
+        documentId,
+        async (tx, { id }) => (await tx.query<Row>(SQL, [id, revision])).rows,
+      );
     } catch (error) {
       // ZD401: no open session (DAN-85). Anything else is the route's 503.
       if (codeOf(error) === "ZD401") return { status: "unauthenticated" };

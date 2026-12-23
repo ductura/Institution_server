@@ -1120,6 +1120,7 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
       "student.submission-withdrawal.get",
       "student.submission-history.get",
       "teacher.submission-history.get",
+      "teacher.submission-history-second.get",
       "teacher.submission-withdrawal.get",
       "teacher.submission-withdrawal.post",
     ],
@@ -1160,7 +1161,11 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
   {
     // SRV-1109: the Merlin roster of an assignment and its CSV over the main database.
     call: "...createMerlinRosterRoutesFor(databases.main)",
-    ids: ["teacher.merlin-roster.get", "teacher.merlin-roster-csv.get"],
+    ids: [
+      "teacher.merlin-roster.get",
+      "teacher.merlin-roster-second.get",
+      "teacher.merlin-roster-csv.get",
+    ],
     routes: () => createMerlinRosterRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
@@ -2164,6 +2169,7 @@ describe("routes the entry point mounts itself", () => {
       "student.submission-withdrawal.get",
       "student.submission-history.get",
       "teacher.submission-history.get",
+      "teacher.submission-history-second.get",
       "teacher.submission-withdrawal.get",
       "teacher.submission-withdrawal.post",
       "teacher.assignment-copy.post",
@@ -2175,6 +2181,7 @@ describe("routes the entry point mounts itself", () => {
       "institution.admin-year-opening-preview.post",
       "institution.admin-year-openings.post",
       "teacher.merlin-roster.get",
+      "teacher.merlin-roster-second.get",
       "teacher.merlin-roster-csv.get",
       "teacher.merlin-packages.post",
       "teacher.merlin-package.get",

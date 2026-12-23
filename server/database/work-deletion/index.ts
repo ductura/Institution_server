@@ -4,6 +4,7 @@
 // decision. A work that does not exist and one the caller may not touch are the
 // same not_found.
 import type { WithActor } from "../index.ts";
+import { shownWorkIds } from "../work-ref/index.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const REQUEST_STATES = ["pending", "approved", "rejected"] as const;
@@ -241,22 +242,31 @@ export function createWorkDeletion(withActor: WithActor): WorkDeletion {
     pending: (token) =>
       guarded(async () => ({
         status: "ok",
-        requests: (
-          await rows(
-            token,
+        requests: await withActor(token, async (tx) => {
+          const { rows: found } = await tx.query<Row>(
             `SELECT id::text AS "requestId", document_id AS "documentId",
                     requester_id::text AS "requesterId", reason, created_at AS "createdAt"
                FROM app.pending_work_deletions()
               ORDER BY created_at, id`,
-            [],
-          )
-        ).map((row) => ({
-          requestId: uuid(row.requestId),
-          documentId: text(row.documentId),
-          requesterId: uuid(row.requesterId),
-          reason: text(row.reason),
-          createdAt: instant(row.createdAt),
-        })),
+          );
+          const requests = found.map((row) => ({
+            requestId: uuid(row.requestId),
+            documentId: text(row.documentId),
+            requesterId: uuid(row.requesterId),
+            reason: text(row.reason),
+            createdAt: instant(row.createdAt),
+          }));
+          // A request names the student of the work. An administrator who also teaches the
+          // assignment while its works go under a label does not get it; one who does not teach
+          // it has no label to be shown, and gets the request as it is.
+          const shown = await shownWorkIds(
+            tx,
+            requests.map(({ documentId }) => documentId),
+          );
+          return requests.filter(
+            ({ documentId }) => (shown.get(documentId) ?? documentId) === documentId,
+          );
+        }),
       })),
     approve: (token, requestId) =>
       decide(token, "SELECT outcome FROM app.approve_work_deletion($1)", [requestId], (row) => ({

@@ -137,7 +137,10 @@ const WorkEventNotification = closed({
   ]),
   /** The assignment of the work, or the mentorship request; it carries no access to it. */
   targetId: NotificationId,
-  /** The student owner of the work, or the student who asked for the mentorship. */
+  /**
+   * The student owner of the work, or the student who asked for the mentorship. While the names of
+   * the assignment are withheld from the caller, the id of the notification: it names no student.
+   */
   studentId: NotificationId,
   createdAt: Instant,
   readAt: Type.Union([Instant, Type.Null()]),

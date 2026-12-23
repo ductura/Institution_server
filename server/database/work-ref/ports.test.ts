@@ -37,6 +37,7 @@ import { createSuggestions } from "../suggestions/index.ts";
 import { createTeacherEditorStore } from "../teacher-editor/index.ts";
 import { createThesisStore } from "../thesis/index.ts";
 import { createVoiceComments } from "../voice-comments/index.ts";
+import { createWorkExportFormatReader, createWorkExportReader } from "../work-export/index.ts";
 import { createWorkInterviewStore } from "../work-interview/index.ts";
 import { createWorkMessages } from "../work-messages/index.ts";
 import { createWorkMilestones } from "../work-milestones/index.ts";
@@ -99,6 +100,8 @@ const ACTS: readonly Act[] = [
       }),
     list: (s) => s.listForWork("t", LABEL),
   }),
+  ["work export", (withActor) => createWorkExportReader(withActor)("t", LABEL, null)],
+  ["work export: format", (withActor) => createWorkExportFormatReader(withActor)("t", LABEL)],
   ...port("faculty thresholds", createFacultyThresholds, {
     compare: (s) => s.compare("t", LABEL),
     "compare, second": (s) => s.compareSecond("t", LABEL),

@@ -1,6 +1,8 @@
 // The Merlin roster of one assignment (SRV-1109, Val 11, N-18, C-16, D-286):
 // one row per student of the assignment, by surname (Croatian alphabet), then
-// given name, then student id; a student without a name pair comes last. The
+// given name, then shown id; a student without a name pair comes last. While
+// the names are withheld the shown id is a label, so the order and the file
+// names follow the labels, and the minute and the deadline stay empty. The
 // columns are those of D-286: surname, given name, submitted, the minute of
 // the submission, after the deadline (judged against the deadline in force,
 // with an approved extension, as the submission recorded it), and the names
@@ -22,7 +24,7 @@ export type MerlinRosterRow = {
   readonly familyName: string | null;
   readonly givenName: string | null;
   readonly submitted: boolean;
-  /** The submission's request on a whole UTC minute (D-24); null without one. */
+  /** The submission's request on a whole UTC minute (D-24); null without one or withheld. */
   readonly submittedMinute: string | null;
   readonly afterDeadline: boolean | null;
   readonly pdfName: string | null;
@@ -48,6 +50,8 @@ export type MerlinRoster = {
   readonly files: readonly MerlinFile[];
   /** The ids of the students of the rows, in row order (SRV-1110: the scope of a package). */
   readonly studentIds: readonly string[];
+  /** The rows carry no name, minute or deadline, and the files are named by a label. */
+  readonly withheld: boolean;
 };
 
 function byName(a: SubmittedWorkSource, b: SubmittedWorkSource): number {
@@ -55,7 +59,7 @@ function byName(a: SubmittedWorkSource, b: SubmittedWorkSource): number {
   return (
     compareHr(a.familyName ?? "", b.familyName ?? "") ||
     compareHr(a.givenName ?? "", b.givenName ?? "") ||
-    (a.studentId < b.studentId ? -1 : a.studentId > b.studentId ? 1 : 0)
+    (a.shownId < b.shownId ? -1 : a.shownId > b.shownId ? 1 : 0)
   );
 }
 
@@ -83,6 +87,7 @@ export async function buildMerlinRoster(
   submissions: readonly RosterSubmission[],
   students: readonly SubmittedWorkSource[],
   labels: ExportLabels,
+  withheld: boolean,
 ): Promise<MerlinRoster> {
   const byStudent = new Map(submissions.map((s) => [s.studentId, s]));
   if (byStudent.size !== submissions.length || byStudent.size !== students.length) {
@@ -96,13 +101,13 @@ export async function buildMerlinRoster(
   // on which of the two comes first).
   const shortNames = new Map<string, number>();
   for (const s of students) {
-    const name = fileBaseName(s.familyName, s.givenName, s.studentId);
+    const name = fileBaseName(s.familyName, s.givenName, s.shownId);
     shortNames.set(name, (shortNames.get(name) ?? 0) + 1);
   }
   const baseOf = (s: SubmittedWorkSource) => {
-    const short = fileBaseName(s.familyName, s.givenName, s.studentId);
+    const short = fileBaseName(s.familyName, s.givenName, s.shownId);
     return (shortNames.get(short) ?? 0) > 1
-      ? fileBaseName(s.familyName, s.givenName, s.studentId, true)
+      ? fileBaseName(s.familyName, s.givenName, s.shownId, true)
       : short;
   };
   for (const student of [...students].sort(byName)) {
@@ -131,13 +136,13 @@ export async function buildMerlinRoster(
     rows.push({
       ...names,
       submitted: true,
-      submittedMinute: submission.requestedMinute,
-      afterDeadline: submission.afterDeadline,
+      submittedMinute: withheld ? null : submission.requestedMinute,
+      afterDeadline: withheld ? null : submission.afterDeadline,
       pdfName: pdf.name,
       pdfSha256: sha256Hex(pdf.bytes),
       docxName: docx.name,
       docxSha256: sha256Hex(docx.bytes),
     });
   }
-  return { rows, files, studentIds };
+  return { rows, files, studentIds, withheld };
 }

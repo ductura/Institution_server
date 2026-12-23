@@ -5468,6 +5468,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "teacher.submission-history-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/students/${randomUUID()}/submission-history-v2`,
+    body: () => undefined,
+    live: 404,
+  },
   "teacher.submission-withdrawal.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/submission-withdrawal`,
@@ -5543,6 +5549,12 @@ const SESSION_ROUTES = {
   "teacher.merlin-roster.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/merlin/roster`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.merlin-roster-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/merlin/roster-v2`,
     body: () => undefined,
     live: 404,
   },

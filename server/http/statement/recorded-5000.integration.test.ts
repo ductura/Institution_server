@@ -142,7 +142,9 @@ it.each([
     ...bound,
     payload: payloadWith(count),
   }) as unknown as TeacherDeclaration;
-  const read = vi.fn<TeacherDeclarationReader>().mockResolvedValue({ status: "ok", body: answer });
+  const read = vi
+    .fn<TeacherDeclarationReader>()
+    .mockResolvedValue({ status: "ok", withheld: false, body: answer });
   const base = await serve([createTeacherDeclarationRoute(read, id)]);
   const response = await fetch(
     `${base}/teacher/assignments/${ASSIGNMENT}/students/${STUDENT}/${path}`,

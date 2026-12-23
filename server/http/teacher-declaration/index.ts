@@ -48,8 +48,12 @@ export function createTeacherDeclarationRoute(
       const result = await read(token, assignmentId, studentId);
       switch (result.status) {
         case "ok": {
+          // Only v4 has a form without a name; for the others `none` would be a false answer.
+          if (result.withheld && id !== ID_V4) {
+            return sendProblem(response, 503, "unavailable");
+          }
           // SRV-1809: v1 shows ai.recorded empty; v2 and v3 show the list.
-          const answer = id === ID ? withoutRecorded(result.body) : result.body;
+          const answer = id === ID ? withoutRecorded<unknown>(result.body) : result.body;
           if (Value.Check(body, answer)) return sendJson(response, 200, answer);
           return sendProblem(response, 503, "unavailable");
         }
