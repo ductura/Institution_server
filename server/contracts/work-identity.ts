@@ -219,6 +219,7 @@ export const WORK_IDENTITY = {
     "institution.teacher-roles.get",
     "institution.teaching-team.get",
     "institution.usage-metrics.get",
+    "institution.users-search.get",
     "institution.users.get",
     "me.profile-photo-image.get",
     "mentorship.mentor-changes.list.get",

@@ -2277,6 +2277,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "institution.users.get": {
     request: { path: "/api/v1/institution/users", as: "administrator" },
   },
+  // D1: and finds them by a part of the name.
+  "institution.users-search.get": {
+    request: { path: "/api/v1/institution/users/search?name=an", as: "administrator" },
+  },
   // PRISTUP-ODLAZAK-SRV: the administrator offboards the second teacher.
   "institution.person-offboarding.post": {
     request: {
@@ -3861,6 +3865,26 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     },
   },
+  "institution.work-template-second.get": {
+    request: { path: "/api/v1/institution/work-templates/seminar_paper/v2", as: "administrator" },
+  },
+  "institution.work-template-second.put": {
+    request: {
+      method: "PUT",
+      path: "/api/v1/institution/work-templates/seminar_paper/v2",
+      as: "administrator",
+      headers: ORIGIN,
+      body: {
+        expectedVersion: 0,
+        titlePage: ["title", "author", "mentor"],
+        sections: [
+          { title: "Uvod", hint: "Predstavite temu i pitanje rada." },
+          { title: "Zaključak", hint: "" },
+        ],
+        citationStyle: "apa",
+      },
+    },
+  },
   "teacher.assignment-template.put": {
     request: {
       method: "PUT",
@@ -3893,6 +3917,30 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     ],
     request: { path: `/api/v1/student/assignments/${IDS.assignment}/template`, as: "student" },
+  },
+  "student.assignment-template-second.get": {
+    before: [
+      {
+        method: "PUT",
+        path: "/api/v1/institution/work-templates/seminar_paper/v2",
+        as: "administrator",
+        headers: ORIGIN,
+        body: {
+          expectedVersion: 0,
+          titlePage: ["title", "author"],
+          sections: [{ title: "Uvod", hint: "" }],
+          citationStyle: "ieee",
+        },
+      },
+      {
+        method: "PUT",
+        path: `/api/v1/teacher/assignments/${IDS.assignment}/template`,
+        as: "nastavnik",
+        headers: ORIGIN,
+        body: { useInstitutionTemplate: true },
+      },
+    ],
+    request: { path: `/api/v1/student/assignments/${IDS.assignment}/template/v2`, as: "student" },
   },
   "student.assignment-title-page.get": {
     request: { path: `/api/v1/student/assignments/${IDS.assignment}/title-page`, as: "student" },

@@ -105,6 +105,9 @@ SELECT bag_eq(
         -- ARH-SRV-10: messages.allow_from of the caller's own institution, one value.
         'ductus_app settings.read_institution_allow_from()',
         'ductus_app_local settings.read_institution_allow_from()',
+        -- ARH-E5: the names of the keys the caller's own institution locked, no value.
+        'ductus_app settings.read_institution_locks()',
+        'ductus_app_local settings.read_institution_locks()',
         -- MAIN-FIX-ISTEK: the idle limit of the caller's session, one integer.
         'ductus_app settings.session_idle_minutes()',
         'ductus_app_local settings.session_idle_minutes()',
@@ -114,8 +117,8 @@ SELECT bag_eq(
 SELECT is(
   (SELECT string_agg(p.proname || CASE WHEN p.prosecdef THEN ' definer' ELSE '' END, ', ' ORDER BY p.proname)
    FROM pg_proc p WHERE p.pronamespace = 'settings'::regnamespace),
-  'bound_within, fits, institution_citation_style definer, institution_citation_style definer, is_bound, rate_limits definer, read_institution_allow_from definer, read_institution_values definer, read_values definer, refuse_change_rewrite, session_idle_minutes definer, set_value definer',
-  'the writer, five readers and the two private citation style readers are the SECURITY DEFINER functions of the settings schema');
+  'bound_within, fits, institution_citation_style definer, institution_citation_style definer, is_bound, rate_limits definer, read_institution_allow_from definer, read_institution_locks definer, read_institution_values definer, read_values definer, refuse_change_rewrite, session_idle_minutes definer, set_value definer',
+  'the writer, six readers and the two private citation style readers are the SECURITY DEFINER functions of the settings schema');
 SELECT is_empty(
   $$ SELECT p.oid::regprocedure::text FROM pg_proc p
      WHERE p.prosecdef AND p.pronamespace <> pg_my_temp_schema()
@@ -123,6 +126,7 @@ SELECT is_empty(
        AND p.oid <> 'settings.read_values(text,uuid)'::regprocedure
        AND p.oid <> 'settings.read_institution_values()'::regprocedure
        AND p.oid <> 'settings.read_institution_allow_from()'::regprocedure
+       AND p.oid <> 'settings.read_institution_locks()'::regprocedure
        AND p.oid <> 'settings.session_idle_minutes()'::regprocedure
        AND p.oid <> 'settings.rate_limits()'::regprocedure
        -- POST-SRV-MOJI-PODACI: the private package of a person's own data reads (STABLE, so
@@ -332,6 +336,17 @@ SELECT is(pg_temp.put('ana', 'personal', NULL, 'network.limit', NULL), 'ok', 're
 -- A level may lock its own value; the levels below then change nothing.
 SELECT is(pg_temp.put('iva', 'institution', NULL, 's.cite', '"apa"', '{"locked": true}'), 'ok', 'Iva locks s.cite at "apa"');
 SELECT is(pg_temp.put('vesna', 'course', 'k1', 's.cite', '"mla"'), 'ZD409: crosses a higher bound', 'K1 cannot change it');
+
+-- 6b. The locks a person sees are those of the person's own institution. Each institution holds
+-- the key the other one locked without a lock (fak-a citation.style without a bound, fak-b s.cite
+-- with a range), and network.limit is locked at the network_security level alone.
+SELECT is(pg_temp.put('iva', 'institution', NULL, 'citation.style', '"mla"'), 'ok', 'Iva sets citation.style without a lock');
+SELECT is(pg_temp.put('lea', 'institution', NULL, 's.cite', NULL, '{"max": 4}'), 'ok', 'Lea bounds s.cite without a lock');
+SELECT is(pg_temp.ask_as('ductus_app', l.who, $$SELECT coalesce(string_agg(k, ', ' ORDER BY k), '-') FROM settings.read_institution_locks() AS k$$),
+  l.keys, format('%s sees only what the own institution locked: %s', l.who, l.keys))
+FROM (VALUES ('ana', 's.cite'), ('iva', 's.cite'), ('petra', 'citation.style')) AS l (who, keys);
+SELECT matches(pg_temp.ask_as('ductus_app', 'anon', 'SELECT k FROM settings.read_institution_locks() AS k'), '^ZD401: ',
+  'without a live session: ZD401');
 
 -- 7. History: author, time, old and new value, for every change; removing a
 -- value is a change too. Nothing changes when the value is the same.

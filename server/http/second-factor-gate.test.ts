@@ -477,6 +477,7 @@ describe("the gated routes", () => {
 
   it("cover the list of the institution's users, which is never read without the factor", async () => {
     expect(needsSecondFactor("institution.users.get")).toBe(true);
+    expect(needsSecondFactor("institution.users-search.get")).toBe(true);
     const { call, handler } = await serve(reads({}), "institution.users.get");
     const answer = await call();
     expect(answer.status).toBe(403);

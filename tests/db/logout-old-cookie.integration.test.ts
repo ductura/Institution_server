@@ -2604,6 +2604,18 @@ const SESSION_ROUTES = {
     body: () => ({ expectedVersion: 0, titlePage: [], sections: [], citationStyle: "fpzg" }),
     live: 403,
   },
+  "institution.work-template-second.get": {
+    method: "GET",
+    path: "/api/v1/institution/work-templates/seminar_paper/v2",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.work-template-second.put": {
+    method: "PUT",
+    path: "/api/v1/institution/work-templates/seminar_paper/v2",
+    body: () => ({ expectedVersion: 0, titlePage: [], sections: [], citationStyle: null }),
+    live: 403,
+  },
   // SRV-V17-TEMPLATE-ASSIGN: a live session that teaches no such assignment gets 404.
   "teacher.assignment-template.put": {
     method: "PUT",
@@ -2614,6 +2626,12 @@ const SESSION_ROUTES = {
   "student.assignment-template.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${randomUUID()}/template`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assignment-template-second.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/template/v2`,
     body: () => undefined,
     live: 404,
   },
@@ -5027,6 +5045,13 @@ const SESSION_ROUTES = {
   "institution.users.get": {
     method: "GET",
     path: "/api/v1/institution/users",
+    body: () => undefined,
+    live: 403,
+  },
+  // D1: the search of those users by name, refused in the same way.
+  "institution.users-search.get": {
+    method: "GET",
+    path: "/api/v1/institution/users/search?name=an",
     body: () => undefined,
     live: 403,
   },

@@ -8,6 +8,7 @@ import { messagesHr } from "../../../locales/index.ts";
 import { writeZip } from "../../../server/downloads/index.ts";
 import type { Operations } from "../../contracts/index.ts";
 import { successBody } from "./contract.ts";
+import { citationStyleOf } from "./assignment-template-routes.ts";
 import type { Handlers } from "./server.ts";
 import {
   fakeJournalScope,
@@ -523,7 +524,11 @@ function saveWorkingCriterion(
 function workCitationStyle(state: State, account: Account | null, documentId: string) {
   if (account === null) return { error: "unauthorized" as const };
   if (!taughtWork(state, account, documentId)) return { error: "not_found" as const };
-  return { status: 200 as const, body: { citationStyle: "fpzg" as const } };
+  const work = state.works.find((w) => w.documentId === documentId)!;
+  return {
+    status: 200 as const,
+    body: { citationStyle: citationStyleOf(state, work.assignmentId) },
+  };
 }
 
 export const TEACHER_HANDLERS: Handlers = {
@@ -779,7 +784,7 @@ export const TEACHER_HANDLERS: Handlers = {
     else all.set(key, next);
     return { status: 200, body: readingProgressBody(next) };
   },
-  // ARH-E5: the invented institution keeps the catalogue's default style.
+  // ARH-E5: the style of the work's assignment, by its frozen template or the default.
   "teacher.work-citation-style.get": ({ state, account, params }) =>
     workCitationStyle(state, account, params.documentId),
   "teacher.work-citation-style-second.get": ({ state, account, params }) =>
