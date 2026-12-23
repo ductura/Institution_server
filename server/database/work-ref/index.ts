@@ -7,7 +7,7 @@
 // no work has, so the RPC gives the same answer as for an unknown work.
 //
 // One switch in the database, collaboration.work_refs_use_labels, decides whether labels are in
-// use: on since migration 20261227480000, when the last route spoke them. Turned off, every reference
+// use: on since migration 20261227475000, when the last route spoke them. Turned off, every reference
 // is the id itself and no lock is taken.
 //
 // A resolved id belongs to its transaction. A second transaction resolves the reference again.
