@@ -4,8 +4,8 @@
 // work-identity.test.ts finds such routes in the contract; a new one fails until it is listed.
 //
 // A route moves to `label` in the change that switches it. The groups of TO_SWITCH are the plan of
-// that work: the server starts to speak labels only when they are all empty
-// (collaboration.work_refs_use_labels, which the last change turns on).
+// that work, now all empty, so the server speaks labels (collaboration.work_refs_use_labels, on since
+// migration 20261227480000). A new route that carries an id speaks labels from its first version.
 export const WORK_IDENTITY = {
   /** A student about their own work, or the owner's side of an action: the real id. */
   own: [

@@ -54,12 +54,10 @@ beforeAll(async () => {
     ]);
   });
   for (const submitted of scenes) await submitWork(admin, world, submitted);
-  await useLabels(admin, true);
 });
 
 afterAll(async () => {
   try {
-    await useLabels(admin, false);
     await removeWorld(admin, world, scenes);
   } finally {
     await Promise.all([app.end(), admin.end()]);
@@ -111,7 +109,7 @@ describe("the lists of an assignment shown to a teacher", () => {
     });
   });
 
-  it.each(READERS)("%s keeps the id while the labels are not in use yet", async (_, read) => {
+  it.each(READERS)("%s keeps the id while the labels are not in use", async (_, read) => {
     await useLabels(admin, false);
     try {
       const { row, withheld } = await only(read, hidden.assignment);

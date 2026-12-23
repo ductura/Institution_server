@@ -144,8 +144,8 @@ export function removeWorld(admin: pg.Pool, world: World, scenes: readonly Scene
 }
 
 /**
- * Turns the labels on for the whole database, or off again as the migrations leave them until the
- * last part of ARH-S8c-3. The files of this project run one after another.
+ * Turns the labels off for the whole database, or on again as the migrations leave them; a test
+ * that turns them off turns them on again. The files of this project run one after another.
  */
 export async function useLabels(admin: pg.Pool, on: boolean): Promise<void> {
   await admin.query(
@@ -160,7 +160,7 @@ export const SUBMITTED_TEXT = JSON.stringify({
   content: [{ type: "paragraph", content: [{ type: "text", text: "Izmišljeni tekst." }] }],
 });
 
-/** Submits the begun work of the scene, as it stands, one minute ago. */
+/** Submits the begun work of the scene, as it stands, in a minute that nothing else of the scene has. */
 export function submitWork(admin: pg.Pool, world: World, scene: Scene): Promise<void> {
   return inOneTransaction(admin, async (client) => {
     const hash = createHash("sha256").update(SUBMITTED_TEXT).digest("hex");
@@ -186,7 +186,7 @@ export function submitWork(admin: pg.Pool, world: World, scene: Scene): Promise<
       `INSERT INTO evidence.submission_request
          (id, institution_id, assignment_id, assignment_version, project_id, document_id,
           principal_id, revision, content_hash, requested_at)
-       SELECT $1, institution_id, $2, 1, project_id, id, principal_id, 1, $3, now() - interval '1 minute'
+       SELECT $1, institution_id, $2, 1, project_id, id, principal_id, 1, $3, now() - interval '37 minutes'
          FROM evidence.document WHERE id = $4`,
       [request, scene.assignment, hash, scene.document],
     );

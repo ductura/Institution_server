@@ -7,7 +7,7 @@ Priključak baze za oznaku rada i studenta (ARH-S8c-3b). Jedini put od id-a iz z
 - Pravo pristupa ne provjerava razrješivač, nego RPC koji slijedi u istoj transakciji. Id koji pozivatelju ništa ne imenuje daje isti odgovor kao nepoznat rad.
 - Razriješeni id (`ResolvedWorkId`, `ResolvedStudentId`) vrijedi samo u svojoj transakciji i ne izlazi sa servera. U odgovor ide `shownId`. Druga transakcija razrješuje ponovno.
 - Unutar `fn` ne otvara se druga transakcija, a tijek podataka i izvoz ne drže bravu dok šalju: razriješe u kratkoj transakciji prije slanja.
-- Oznake uključuje jedan prekidač u bazi, `collaboration.work_refs_use_labels()`, i to tek kad oznakom govore sve rute. Dok je isključen, id iz zahtjeva i id za odgovor su stvarni id i ne drži se nikakva brava, pa se svaka ruta može prebaciti zasebno.
+- Oznake uključuje jedan prekidač u bazi, `collaboration.work_refs_use_labels()`; uključen je od migracije 20261227480000, kad oznakom govore sve rute. Kad bi se isključio, id iz zahtjeva i id za odgovor bili bi stvarni id i ne bi se držala nikakva brava.
 - `shownWorkIds` (radovi) i `shownStudentIds` (studenti jednog zadatka) daju id-ove za odgovor samo za ono što je pročitao upit servera, nikad za id-ove iz zahtjeva. Ono čega nema u mapi izostavlja se iz odgovora.
 - `namesWithheld` kaže ne kazuju li se pozivatelju imena u zadatku. Priključak čiji bi odgovor sam po sebi imenovao autora tada odgovara `not_found`.
 - `workNamesWithheld` isto kaže za jedan rad: tada odgovor izostavlja, primjerice, ime učitane datoteke.

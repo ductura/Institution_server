@@ -19,7 +19,6 @@ import {
   newWorld,
   removeWorld,
   submitWork,
-  useLabels,
 } from "./work-ref-fixture.ts";
 
 // ARH-S8c-3e: the teacher's actions that name the submission they were shown, on the real functions
@@ -139,7 +138,6 @@ beforeAll(async () => {
     [hidden.assignment],
   );
   submission = rows[0]!.id;
-  await useLabels(admin, true);
   const outcome = await createShownSubmissionsReader(withActor)(token, [hidden.assignment]);
   if (outcome.status !== "ok") throw new Error(`the read ended with ${JSON.stringify(outcome)}`);
   const row = outcome.submissions.get(hidden.assignment)?.[0];
@@ -149,7 +147,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   try {
-    await useLabels(admin, false);
     await removeWorld(admin, world, scenes);
   } finally {
     await Promise.all([app.end(), admin.end()]);

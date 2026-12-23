@@ -41,7 +41,6 @@ beforeAll(async () => {
     ]);
   });
   for (const submitted of scenes) await submitWork(admin, world, submitted);
-  await useLabels(admin, true);
   const { rows } = await admin.query<{ label: string }>(
     "SELECT label::text FROM collaboration.anonymous_work_label WHERE document_id = $1",
     [hidden.document],
@@ -52,7 +51,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   try {
-    await useLabels(admin, false);
     await removeWorld(admin, world, scenes);
   } finally {
     await Promise.all([app.end(), admin.end()]);
@@ -92,7 +90,7 @@ describe("the submissions of selected works", () => {
     });
   });
 
-  it("keeps the id while the labels are not in use yet", async () => {
+  it("keeps the id while the labels are not in use", async () => {
     await useLabels(admin, false);
     try {
       expect(await readSubmissions(teacher.token, hidden.assignment, [hidden.document])).toEqual(

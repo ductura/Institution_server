@@ -69,7 +69,9 @@ SELECT is(pg_temp.shown(a, d), pg_temp.kept(a, d), 'names shown, ' || a || ' is 
 SELECT is(pg_temp.shown('vesna', 'doc-a', 'w.document_id || '' '' || w.given_name || '' '' || w.family_name'),
   'doc-a Ana Anić', 'with the permanent id and the name');
 
--- 3. The names are hidden and the labels not yet in use: the same row without the name.
+-- 3. The names are hidden and the labels turned off here: the same row without the name.
+CREATE OR REPLACE FUNCTION collaboration.work_refs_use_labels() RETURNS boolean
+LANGUAGE sql STABLE SET search_path = '' AS $$ SELECT false $$;
 SELECT is(pg_temp.set(true), 'true', 'Vesna hides the names of Z1');
 SELECT is(pg_temp.shown('vesna', d, 'to_jsonb(w) - ARRAY[''given_name'', ''family_name'']'),
           pg_temp.kept('vesna', d, 'to_jsonb(w) - ARRAY[''given_name'', ''family_name'']'),
@@ -131,7 +133,7 @@ RESET ROLE;
 SELECT is(pg_temp.kept('vesna', d, 'w.state'), 'nakon_roka', d || ' came after the deadline')
   FROM (VALUES ('doc-a'), ('doc-dora')) AS u(d);
 
--- 4. The labels are in use.
+-- 4. The labels are in use, as migrated.
 CREATE OR REPLACE FUNCTION collaboration.work_refs_use_labels() RETURNS boolean
 LANGUAGE sql STABLE SET search_path = '' AS $$ SELECT true $$;
 

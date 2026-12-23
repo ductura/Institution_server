@@ -127,12 +127,10 @@ async function afterWaitingFor<T>(
 
 beforeAll(async () => {
   await insertWorld(admin, world, all);
-  await useLabels(admin, true);
 });
 
 afterAll(async () => {
   try {
-    await useLabels(admin, false);
     await removeWorld(admin, world, all);
   } finally {
     await Promise.all([app.end(), admin.end()]);
@@ -229,7 +227,7 @@ describe("a write that names a submission and the reveal", () => {
   });
 });
 
-describe("before the labels are switched on", () => {
+describe("while the labels are switched off", () => {
   it("a reading keeps the id and nobody waits", async () => {
     const { assignment, document } = scenes.switchedOff;
     await useLabels(admin, false);

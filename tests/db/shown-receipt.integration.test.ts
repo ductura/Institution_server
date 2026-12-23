@@ -15,7 +15,6 @@ import {
   newWorld,
   removeWorld,
   submitWork,
-  useLabels,
 } from "./work-ref-fixture.ts";
 
 // ARH-S8c-3g: the receipt, the declaration and the history of one student as the teacher of the
@@ -61,12 +60,10 @@ beforeAll(async () => {
     ]);
   });
   for (const submitted of scenes) await submitWork(admin, world, submitted);
-  await useLabels(admin, true);
 });
 
 afterAll(async () => {
   try {
-    await useLabels(admin, false);
     await removeWorld(admin, world, scenes);
   } finally {
     await Promise.all([app.end(), admin.end()]);

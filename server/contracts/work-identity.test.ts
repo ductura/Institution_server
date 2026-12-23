@@ -122,6 +122,10 @@ describe("the id every route speaks", () => {
     expect(TO_SWITCH.filter((group) => !(group in WORK_IDENTITY))).toEqual([]);
   });
 
+  it("has no group left to switch", () => {
+    expect(TO_SWITCH).toEqual([]);
+  });
+
   it("finds an id behind a reference, in a list and in one of several shapes", () => {
     expect(hasIdentity({ items: { oneOf: [{}, { properties: { studentId: {} } }] } })).toBe(true);
     expect(hasIdentity({ properties: { courseId: {}, title: {} } })).toBe(false);

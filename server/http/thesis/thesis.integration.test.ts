@@ -12,6 +12,7 @@ const LABEL = "oznaka-rada-0001";
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
 const ORIGIN = "https://ductura.example.invalid";
 const MENTOR = "00000000-0000-4000-8000-000000233a01";
+const SHOWN_SUBMISSION = "00000000-0000-4000-8000-000000233b01";
 const AT = "2026-11-23T10:00:00.000Z";
 
 let running: Running | undefined;
@@ -42,7 +43,9 @@ async function serve(...answers: Answer[]) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createThesisRoutesFor({ withActor: withRefs(withActor, { [LABEL]: "doc-a" }) }),
+    routes: createThesisRoutesFor({
+      withActor: withRefs(withActor, { [LABEL]: "doc-a", [SHOWN_SUBMISSION]: MENTOR }),
+    }),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1`;
   const send = (method: string, path: string, body?: unknown, contentType = "application/json") =>
@@ -224,7 +227,7 @@ it("asks for a session before anything else", async () => {
 });
 
 it("accepts only the named submission and reports stale confirmations", async () => {
-  const path = "/works/doc-a/submission-acceptance";
+  const path = "/works/doc-b/submission-acceptance";
   const row = { submissionId: MENTOR, revision: "4", acceptedAt: null };
   const { get, send, query } = await serve(
     [row],
@@ -242,22 +245,37 @@ it("accepts only the named submission and reports stale confirmations", async ()
     revision: 4,
     acceptedAt: AT,
   });
-  expect(query.mock.calls[1]?.[1]).toEqual(["doc-a", MENTOR]);
+  expect(query.mock.calls[1]?.[1]).toEqual(["doc-b", MENTOR]);
   expect((await send("PUT", path, { submissionId: MENTOR })).status).toBe(409);
 });
 
 it("reads and accepts the submission of the work a label names", async () => {
   const path = `/works/${LABEL}/submission-acceptance`;
   const row = { submissionId: MENTOR, revision: "4", acceptedAt: null };
-  const { get, send, query } = await serve([row], [{ ...row, acceptedAt: new Date(AT) }]);
+  const assignment = [{ assignmentId: "00000000-0000-4000-8000-000000233c01" }];
+  const { get, send, query } = await serve(
+    [row],
+    assignment,
+    [{ ...row, acceptedAt: new Date(AT) }],
+    assignment,
+  );
   const read = await get(path);
   expect(read.status).toBe(200);
-  expect(await read.text()).not.toContain("doc-a");
-  const accepted = await send("PUT", path, { submissionId: MENTOR });
+  expect(await read.json()).toEqual({
+    submissionId: SHOWN_SUBMISSION,
+    revision: 4,
+    acceptedAt: null,
+  });
+  // The shown id is sent back, and the database is asked about the real one.
+  const accepted = await send("PUT", path, { submissionId: SHOWN_SUBMISSION });
   expect(accepted.status).toBe(200);
-  expect(await accepted.text()).not.toContain("doc-a");
+  expect(await accepted.json()).toEqual({
+    submissionId: SHOWN_SUBMISSION,
+    revision: 4,
+    acceptedAt: AT,
+  });
   expect(query.mock.calls[0]?.[1]?.[0]).toBe("doc-a");
-  expect(query.mock.calls[1]?.[1]).toEqual(["doc-a", MENTOR]);
+  expect(query.mock.calls[2]?.[1]).toEqual(["doc-a", MENTOR]);
 });
 
 // ARH-S9b: a key as a client may write it, and as it reaches the port or the query.
