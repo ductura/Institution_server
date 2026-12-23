@@ -6742,6 +6742,7 @@ INSERT INTO rpc_elsewhere VALUES
   -- ANON-OCJENJIVANJE-SRV: every role, relation, state, input and institution cell is in 420-anonymous-grading.sql.
   ('collaboration.anonymous_grading_state(uuid)'), ('collaboration.set_anonymous_grading(uuid,boolean)'),
   ('collaboration.reveal_anonymous_grading(uuid)'), ('collaboration.anonymous_grading_hides(uuid)'),
+  ('collaboration.anonymous_grading_works_started(uuid)'),
   -- ARH-S8c: every role, relation, state and input cell is in 428-anonymous-grading-label.sql.
   ('collaboration.anonymous_grading_shown_ids(uuid,uuid[])'), ('collaboration.anonymous_grading_student(uuid,uuid)'),
   -- ARH-S8c: every role, relation, state and input cell is in 431-anonymous-work-label.sql.

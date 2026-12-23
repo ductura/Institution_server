@@ -1,10 +1,10 @@
-// The answer of work.versions.get over a fake reader: the closed query and
+// The answers of work.versions.get and work.versions-second.get over a fake reader: the closed query and
 // its cursor, the one call to the port, and every outcome as its status and
 // body. Every value is invented.
 import { describe, expect, it, vi } from "vitest";
 
 import type { WorkVersionsPage, WorkVersionsReader } from "../../database/index.ts";
-import { answerWorkVersions, beforeRevisionOf } from "./work-versions.ts";
+import { answerWorkVersions, answerWorkVersionsSecond, beforeRevisionOf } from "./work-versions.ts";
 
 const TOKEN = "izmisljeni-token-studenta-00000000000000001";
 const DOCUMENT = "dddddddd-dddd-4ddd-8ddd-dddddddddd01";
@@ -97,5 +97,45 @@ describe("answerWorkVersions", () => {
     await expect(
       answerWorkVersions(fake(new Error("izmišljeno")), TOKEN, DOCUMENT, new URLSearchParams()),
     ).rejects.toThrow();
+  });
+});
+
+describe("the second version of the answer", () => {
+  const none = new URLSearchParams();
+
+  it("is the first one while the names are shown", async () => {
+    expect(await answerWorkVersionsSecond(fake(PAGE), TOKEN, DOCUMENT, none)).toEqual(
+      await answerWorkVersions(fake(PAGE), TOKEN, DOCUMENT, none),
+    );
+  });
+
+  it("leaves out the minute and the lateness of a submission while the names are withheld", async () => {
+    const page = { ...PAGE, withheld: true } as const;
+    expect(await answerWorkVersionsSecond(fake(page), TOKEN, DOCUMENT, none)).toEqual({
+      status: 200,
+      body: {
+        versions: [
+          { kind: "submission", revision: 7, savedMinute: null, afterDeadline: null },
+          { kind: "checkpoint", revision: 7, savedMinute: "2026-11-27T22:40:00.000Z" },
+        ],
+        nextBeforeRevision: 7,
+      },
+    });
+    expect(await answerWorkVersions(fake(page), TOKEN, DOCUMENT, none)).toEqual({
+      status: 503,
+      code: "unavailable",
+      reason: "names_withheld",
+    });
+  });
+
+  it("refuses as the first one does", async () => {
+    const bad = new URLSearchParams("beforeRevision=1");
+    expect(await answerWorkVersionsSecond(fake(PAGE), TOKEN, DOCUMENT, bad)).toEqual({
+      status: 422,
+      code: "invalid_input",
+    });
+    expect(
+      await answerWorkVersionsSecond(fake({ status: "not_found" }), TOKEN, DOCUMENT, none),
+    ).toEqual({ status: 404, code: "not_found" });
   });
 });

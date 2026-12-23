@@ -1364,6 +1364,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "work.versions-second.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/versions-v2`,
+    body: () => undefined,
+    live: 404,
+  },
   // INT-21 C: a restore on a work it does not own is 404, as a missing work.
   "work.restore.post": {
     method: "POST",
@@ -2646,6 +2652,12 @@ const SESSION_ROUTES = {
   "teacher.anonymous-grading.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/anonymous-grading`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.anonymous-grading-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/anonymous-grading-v2`,
     body: () => undefined,
     live: 404,
   },

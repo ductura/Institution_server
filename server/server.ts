@@ -112,6 +112,7 @@ import {
   createWorkDrawingRoutesFor,
   createPushRoutesFor,
   createWorkVersionsRouteFor,
+  createWorkVersionsSecondRouteFor,
   createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createWorkExportSlidesRouteFor,
@@ -881,6 +882,7 @@ async function main(): Promise<void> {
       createEvidenceReplayRouteFor(databases.main, evidenceDeps),
       // SRV-9A: the versions of a work, the same page for its owner and its teacher.
       createWorkVersionsRouteFor(databases.main),
+      createWorkVersionsSecondRouteFor(databases.main),
       // SRV-1310: the DOCX of a saved version of a work, rendered from its export snapshot.
       createWorkExportRouteFor(databases.main, imageStore),
       createWorkExportOdtRouteFor(databases.main),

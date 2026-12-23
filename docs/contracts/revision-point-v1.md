@@ -12,10 +12,11 @@ Kod:
 
 ## Rute
 
-| Ruta                                          | Operacija               | Tijelo                  | Odgovor |
-| --------------------------------------------- | ----------------------- | ----------------------- | ------- |
-| `POST /api/v1/works/{documentId}/checkpoints` | `work.checkpoints.post` | `{ name, requestKey? }` | 200     |
-| `GET /api/v1/works/{documentId}/versions`     | `work.versions.get`     | —                       | 200     |
+| Ruta                                          | Operacija                  | Tijelo                  | Odgovor |
+| --------------------------------------------- | -------------------------- | ----------------------- | ------- |
+| `POST /api/v1/works/{documentId}/checkpoints` | `work.checkpoints.post`    | `{ name, requestKey? }` | 200     |
+| `GET /api/v1/works/{documentId}/versions`     | `work.versions.get`        | —                       | 200     |
+| `GET /api/v1/works/{documentId}/versions-v2`  | `work.versions-second.get` | —                       | 200     |
 
 `work.checkpoints.post`:
 
@@ -32,6 +33,11 @@ Kod:
 `work.versions.get`:
 
 - Točka (`Checkpoint`) dobiva neobavezno polje `name` istog oblika. Pristup je isti kao za popis: vlasnik ili nastavnik zadatka, s istim rezom na predanoj reviziji. Nastavnikov red u dnevniku pristupa i dalje piše `app.read_work_versions`, jednom po čitanju.
+
+`work.versions-second.get`:
+
+- Isti popis i isti pristup kao `work.versions.get`. Dok su imena zadatka skrivena, minuta predaje i podatak je li došla nakon roka su `null`; inače nose iste vrijednosti kao prije.
+- Prva inačica ne može reći da podatak nedostaje, pa za rad sa skrivenim imenima odgovara 503.
 
 ## Pohrana
 

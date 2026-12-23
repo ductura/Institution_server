@@ -79,7 +79,9 @@ const LABEL_OF: Record<string, string> = {
 type Opening = { token: string; assignmentId: string; students: string[] };
 
 /** The ports as the database answers them; `log` stands for audit.access_log. */
-async function fakePorts(over: { principalOfA?: string; withheld?: boolean } = {}) {
+async function fakePorts(
+  over: { principalOfA?: string; withheld?: boolean; receiptsWithheld?: boolean } = {},
+) {
   const log: Opening[] = [];
   const teaches = (token: string, assignmentId: string) =>
     token === TEACHER && assignmentId === ASSIGNMENT;
@@ -104,7 +106,14 @@ async function fakePorts(over: { principalOfA?: string; withheld?: boolean } = {
   const reader = {
     teacherState: async (token: string | undefined, assignmentId: string, studentId: string) =>
       token !== undefined && teaches(token, assignmentId) && states.has(studentId)
-        ? { ok: true, value: { studentId, withheld: false, stored: states.get(studentId)! } }
+        ? {
+            ok: true,
+            value: {
+              studentId,
+              withheld: over.receiptsWithheld ?? false,
+              stored: states.get(studentId)!,
+            },
+          }
         : { ok: false, error: { code: "MY_SUBMISSION_STATE_NOT_FOUND" } },
   } as unknown as MySubmissionStateReader;
   const roster = createMerlinRosterReader({
@@ -312,6 +321,22 @@ describe("teacher.submissions-bulk-link.post and teacher.submissions-bulk.get", 
       BULK_FINGERPRINTS,
     ]);
     expect(receipt).not.toHaveBeenCalled();
+    expect(code).not.toHaveBeenCalled();
+  });
+
+  it("hands over the works without a receipt when the names are withheld as the receipts are read", async () => {
+    const { deps } = await fakePorts({ receiptsWithheld: true });
+    const receipt = vi.fn(deps.receipt);
+    const code = vi.fn(deps.code);
+    const host = await start({ ...deps, receipt, code });
+    const answer = await get(host, (await linkFor(host, "pdf")).downloadPath, TEACHER);
+    expect(answer.status).toBe(200);
+    const names = [...unzipStored(new Uint8Array(await answer.arrayBuffer())).keys()];
+    expect(names).toHaveLength(3);
+    expect(names.filter((name) => name.includes("potvrda"))).toEqual([]);
+    // One confirmed and one waiting submission, each in its withheld form.
+    const read = await Promise.all(receipt.mock.results.map(({ value }) => value));
+    expect(read.map(({ body }) => body.state).toSorted()).toEqual(["zadrzano", "zadrzano_ceka"]);
     expect(code).not.toHaveBeenCalled();
   });
 

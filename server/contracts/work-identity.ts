@@ -469,6 +469,7 @@ export const WORK_IDENTITY = {
     "work.teacher-notes.get",
     "work.teacher-notes.post",
     "work.version.get",
+    "work.versions-second.get",
     "work.versions.get",
     "work.voice-comment-audio.get",
     "work.voice-comment.delete",

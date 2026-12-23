@@ -1,4 +1,4 @@
-// The answer of work.versions.get (SRV-9A, Ductus#2028): the cursor of the
+// The answers of work.versions.get (SRV-9A, Ductus#2028) and work.versions-second.get: the cursor of the
 // query checked here, the page read through the database port, and every
 // outcome turned into the one status and body of the contract. Who asks comes
 // only from the session token; access, the submission cut and the teacher's
@@ -9,12 +9,23 @@ import type { WorkVersionsItem, WorkVersionsReader } from "../../database/index.
 /** The query's beforeRevision: digits with no leading zero, as the contract writes it. */
 const BEFORE_REVISION = /^[1-9][0-9]{0,15}$/u;
 
-export type WorkVersionsAnswer =
+type Submission = Extract<WorkVersionsItem, { kind: "submission" }>;
+type Checkpoint = Extract<WorkVersionsItem, { kind: "checkpoint" }>;
+
+/** A version as the second version of the route writes it: null while the names are hidden. */
+export type WorkVersionsSecondItem =
+  | Checkpoint
+  | (Omit<Submission, "savedMinute" | "afterDeadline"> & {
+      readonly savedMinute: string | null;
+      readonly afterDeadline: boolean | null;
+    });
+
+export type WorkVersionsAnswer<Item = WorkVersionsItem> =
   | {
       readonly status: 200;
       readonly shownRevision?: number;
       readonly body: {
-        readonly versions: readonly WorkVersionsItem[];
+        readonly versions: readonly Item[];
         readonly nextBeforeRevision: number | null;
       };
     }
@@ -41,14 +52,44 @@ export function beforeRevisionOf(query: URLSearchParams): number | null | undefi
   return Number.isSafeInteger(before) && before >= 2 ? before : undefined;
 }
 
-/** One page of the versions of `documentId` for the session `token`. */
-export async function answerWorkVersions(
+/** The items this route writes for a page; null when it has no form for it. */
+type Items<Item> = (page: Found) => readonly Item[] | null;
+type Found = Extract<Awaited<ReturnType<WorkVersionsReader>>, { status: "found" }>;
+
+const plainItems: Items<WorkVersionsItem> = (page) => (page.withheld ? null : page.versions);
+
+const secondItems: Items<WorkVersionsSecondItem> = (page) =>
+  page.withheld
+    ? page.versions.map((item) =>
+        item.kind === "submission" ? { ...item, savedMinute: null, afterDeadline: null } : item,
+      )
+    : page.versions;
+
+type Input = readonly [
   read: WorkVersionsReader,
   token: string,
   documentId: string,
   query: URLSearchParams,
   snapshot?: Parameters<WorkVersionsReader>[3],
-): Promise<WorkVersionsAnswer> {
+];
+
+/** One page of the versions; a page whose names are hidden has no form here (503). */
+export const answerWorkVersions = (...input: Input): Promise<WorkVersionsAnswer> =>
+  answer(plainItems, ...input);
+
+/** As answerWorkVersions; a hidden submission keeps its revision and loses its minute and lateness. */
+export const answerWorkVersionsSecond = (
+  ...input: Input
+): Promise<WorkVersionsAnswer<WorkVersionsSecondItem>> => answer(secondItems, ...input);
+
+async function answer<Item>(
+  itemsOf: Items<Item>,
+  read: WorkVersionsReader,
+  token: string,
+  documentId: string,
+  query: URLSearchParams,
+  snapshot?: Parameters<WorkVersionsReader>[3],
+): Promise<WorkVersionsAnswer<Item>> {
   const before = beforeRevisionOf(query);
   if (before === undefined) return INVALID;
   const page =
@@ -56,12 +97,15 @@ export async function answerWorkVersions(
       ? await read(token, documentId, before, snapshot)
       : await read(token, documentId, before);
   switch (page.status) {
-    case "found":
+    case "found": {
+      const versions = itemsOf(page);
+      if (versions === null) return { status: 503, code: "unavailable", reason: "names_withheld" };
       return {
         status: 200,
         ...(page.shownRevision === undefined ? {} : { shownRevision: page.shownRevision }),
-        body: { versions: page.versions, nextBeforeRevision: page.nextBeforeRevision },
+        body: { versions, nextBeforeRevision: page.nextBeforeRevision },
       };
+    }
     case "not_found":
       return { status: 404, code: "not_found" };
     case "unauthenticated":

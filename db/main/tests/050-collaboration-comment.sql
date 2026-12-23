@@ -307,6 +307,7 @@ SELECT bag_eq(
             ('collaboration.list_work_rubric_aid(text)'),
             ('collaboration.save_work_rubric_aid(text,text,text,jsonb)'),
             ('collaboration.anonymous_grading_state(uuid)'),
+            ('collaboration.anonymous_grading_works_started(uuid)'),
             ('collaboration.set_anonymous_grading(uuid,boolean)'),
             ('collaboration.reveal_anonymous_grading(uuid)'),
             ('collaboration.anonymous_grading_hides(uuid)'),
