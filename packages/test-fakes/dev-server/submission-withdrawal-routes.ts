@@ -233,8 +233,14 @@ export const SUBMISSION_WITHDRAWAL_HANDLERS: Handlers = {
     const events = teacherHistoryOf(call);
     return events === null ? { error: "not_found" } : { status: 200, body: { events } };
   },
-  // The dev server has no assignment that hides the names.
+  // The dev server has no assignment that hides the names, so -v2 and -v3 answer alike.
   "teacher.submission-history-second.get": (call) => {
+    const events = teacherHistoryOf(call);
+    return events === null
+      ? { error: "not_found" }
+      : { status: 200, body: { withheld: false, events } };
+  },
+  "teacher.submission-history-third.get": (call) => {
     const events = teacherHistoryOf(call);
     return events === null
       ? { error: "not_found" }

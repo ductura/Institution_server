@@ -10,7 +10,7 @@
 // (one answer for every refusal, C-23), ZD422 invalid_input. Anything else,
 // and any row that is not what the RPC promises, is thrown.
 import type { WithActor } from "../index.ts";
-import { namesWithheld, withStudent } from "../work-ref/index.ts";
+import { namesWithheld, shownSubmissionIds, withStudent } from "../work-ref/index.ts";
 
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const SHA256 = /^[0-9a-f]{64}$/u;
@@ -91,7 +91,10 @@ export type TeacherHistoryRead =
   | {
       readonly status: "read";
       readonly events: SubmissionHistoryEvent[];
-      /** The names of the assignment are hidden: ids, times and receipts must not leave. */
+      /**
+       * The names of the assignment are hidden: an event's own id, time and receipt must not leave.
+       * Its submissionId is then the submission's label, never the id.
+       */
       readonly withheld: boolean;
     }
   | Refusal;
@@ -130,6 +133,15 @@ type Row = Record<string, unknown>;
 const isId = (value: unknown): value is string =>
   typeof value === "string" && LOWER_UUID.test(value);
 const isKeyPart = (value: string) => value.length >= 1 && value.length <= 256;
+
+function labelled(
+  event: SubmissionHistoryEvent,
+  labels: ReadonlyMap<string, string>,
+): SubmissionHistoryEvent {
+  const submissionId = labels.get(event.submissionId);
+  if (submissionId === undefined) throw new Error("a submission of the history has no label");
+  return { ...event, submissionId };
+}
 
 function instantOf(value: unknown): string {
   if (!(value instanceof Date) || !Number.isFinite(value.getTime())) {
@@ -323,7 +335,18 @@ export function createSubmissionWithdrawals(withActor: WithActor) {
             const { rows } = await tx.query<Row>(TEACHER_HISTORY_SQL, [assignmentId, student.id]);
             const events = rows.map(eventOf);
             const withheld = await namesWithheld(tx, assignmentId);
-            return { status: "read", events, withheld };
+            if (!withheld) return { status: "read", events, withheld };
+            // Asked after the names are known to be hidden: before that a label may be the id itself.
+            const labels = await shownSubmissionIds(
+              tx,
+              assignmentId,
+              events.map((event) => event.submissionId),
+            );
+            return {
+              status: "read",
+              events: events.map((event) => labelled(event, labels)),
+              withheld,
+            };
           },
         );
       } catch (error) {

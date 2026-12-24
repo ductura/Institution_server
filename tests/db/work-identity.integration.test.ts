@@ -289,6 +289,7 @@ const ANSWER_THE_LABEL = [
   "teacher.submission-confirmation-code.get",
   "teacher.submission-detail-second.get",
   "teacher.submission-history-second.get",
+  "teacher.submission-history-third.get",
   "teacher.submission-notes.get",
   "teacher.submission-receipt-second.get",
   "teacher.text-notes.get",
@@ -444,6 +445,7 @@ describe("the ids in the answers of the real server", () => {
       expect.arrayContaining([
         "teacher.submission-history-second.get",
         "teacher.submission-history.get",
+        "teacher.submission-history-third.get",
         "teacher.submissions-third.get",
         "teacher.work-submission-citation-styles.get",
         "work.submission-acceptance.get",
@@ -548,6 +550,29 @@ describe("the ids in the answers of the real server", () => {
       afterDeadline: null,
     });
     expect((await read("versions")).status).toBe(503);
+  });
+
+  it("a round of the history is named by the label the other routes give the submission", async () => {
+    const { token } = hidden.world.teacher;
+    const read = async (path: string) => {
+      const { status, text } = await get(`/api/v1/${path}`, token);
+      expect(status).toBe(200);
+      return { text, body: JSON.parse(bodyOf(text)) as Record<string, unknown> };
+    };
+    const history = await read(
+      `teacher/assignments/${hidden.scene.assignment}/students/${labels.student}/submission-history-v3`,
+    );
+    const styles = await read(`teacher/works/${labels.document}/submissions/citation-styles`);
+    const acceptance = await read(`works/${labels.document}/submission-acceptance`);
+    const { submissionId } = acceptance.body as { submissionId: string };
+    expect(submissionId).toMatch(/^[0-9a-f-]{36}$/u);
+    // Exactly these fields: no id of the event, no time.
+    expect(history.body).toEqual({
+      withheld: true,
+      events: [{ kind: "submission", attempt: 1, revision: 1, receipt: null, submissionId }],
+    });
+    expect(styles.text).toContain(`"${submissionId}"`);
+    expect(history.text).not.toContain((await submissionOf(hidden)).id);
   });
 
   it("a submission is accepted by the id the teacher is shown, never by the real one", async () => {
