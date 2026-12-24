@@ -25,6 +25,7 @@ import {
 } from "../../server/http/index.ts";
 
 import { createWorkTeamRoutesFor } from "../../server/http/work-team/index.ts";
+import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 
 // IP-7: a save of a team's document shares the assignment's team lock; a change
 // of membership, a start and a submission take it alone. pgTAP
@@ -34,13 +35,10 @@ import { createWorkTeamRoutesFor } from "../../server/http/work-team/index.ts";
 // payload store. The submission goes through its RPC as the web role calls it.
 // Loopback only; random synthetic rows, removed afterwards. Every person,
 // course and faculty here is invented.
-const SAFE_ADMIN_URL: string =
-  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
-const LOCAL_HOSTS = ["127.0.0.1", "localhost", "[::1]"];
-if (!LOCAL_HOSTS.includes(new URL(SAFE_ADMIN_URL).hostname))
-  throw new Error(
-    "The team writing race test runs only against a loopback database (DATABASE_URL).",
-  );
+const SAFE_ADMIN_URL: string = requireLoopbackDatabaseUrl(
+  process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura",
+  "The team writing race test runs only against a loopback database (DATABASE_URL).",
+);
 const suffix = randomBytes(5).toString("hex");
 // The login exists only while this file runs.
 const login = `it_team_writing_race_${suffix}`;
