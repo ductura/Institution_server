@@ -237,11 +237,17 @@ describe("a page typed with its own word", () => {
     ["str. 12 - str. 15", "12–15"],
     ["str. 3, str. 9", "3, 9"],
     ["str. xii", "xii"],
+    ["strana 12", "12"],
+    ["str.: 12", "12"],
+    ["str. 12.", "12."],
+    ["str. 12 i str. 15", "12 i 15"],
+    ["str. 12 i dalje", "12 i dalje"],
+    ["str. S12-S20", "S12–S20"],
   ])("the word is the style's own: %s", (typed, shown) => {
     expect(normalizePages(typed, style)).toBe(shown);
   });
 
-  // "S12" is a page of a supplement; the rest names something other than a page.
+  // "S12" is a page of a supplement; beside something that is not a page the word stays.
   it.each([
     "12",
     "S12",
@@ -251,9 +257,24 @@ describe("a page typed with its own word", () => {
     "stupac 4",
     "str. nepoznato",
     "s. v. rad",
+    "s. v rad",
     "t. 12",
+    "pogl. 3, str. 12",
+    "str. 12, bilj. 3",
+    "sv. 2, str. 12, str. 14",
   ])("stays as typed: %s", (typed) => {
     expect(normalizePages(typed, style)).toBe(typed);
+  });
+
+  it("keeps the word after a dash that does not join two pages", () => {
+    expect(normalizePages("bilj. 3 - str. 12", style)).toBe("bilj. 3–str. 12");
+  });
+
+  it("reads a long text in one pass", () => {
+    const long = `str.${" ".repeat(5_000)}12, ${"str. 1, ".repeat(1_000)}kraj`;
+    const start = performance.now();
+    expect(normalizePages(long, style)).toBe(long);
+    expect(performance.now() - start).toBeLessThan(1_000);
   });
 
   it("prints no word where the style has none", () => {

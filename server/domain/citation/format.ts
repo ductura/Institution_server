@@ -24,17 +24,30 @@ function checkSource(source: Source): void {
 }
 
 /**
- * A page word the student typed before a number. The style prints its own ("str.", "p." or none), so
- * "str. 12" must not become "str. str. 12". A letter joined to the number ("S12", a page of a
- * supplement) is part of the page and stays.
+ * A text that is nothing but pages: "str. 12", "str. 3, str. 9", "pp. 12-13", "12 i 15", "str. 12 i dalje".
+ * The style prints its own word ("str.", "p." or none), so there the typed one goes and "str. 12" does
+ * not become "str. str. 12". Next to anything else ("pogl. 3, str. 12") the word says what the number
+ * is, and it stays. "S12" is a page of a supplement, not "s." and 12.
  */
 const PAGE_WORD =
-  /(^|[,;\-‐‑‒–—−]\s*)(?:(?:str|pp?|s)(?:\.\s*|\s+)|(?:stranic[aeu]|pages?)\s+)(?=\d|[ivxlcdm]+(?![\p{L}.]))/giu;
+  /(?:(?:str|pp?|s)(?=[.:\s])\.?|(?:stran(?:ic)?[aeu]|pages?)(?=[:\s]))\s*(?::\s*)?/iu.source;
+const PAGE = /(?:[a-z]?\d+[a-z]?\.?|[ivxlcdm]+)(?![\p{L}\d.])/iu.source;
+const BETWEEN_PAGES = /(?:\s*[,;\-‐‑‒–—−]\s*|\s+(?:i|and)\s+)/iu.source;
+const AND_ON = /(?:\s*(?:ff?\.?|i dalje|i sl\.))?/iu.source;
+const NOT_INSIDE_A_WORD = /(?<![\p{L}\d.])/u.source;
+const ONLY_PAGES = new RegExp(
+  `^(?:${PAGE_WORD})?${PAGE}(?:${BETWEEN_PAGES}(?:${PAGE_WORD})?${PAGE})*${AND_ON}$`,
+  "iu",
+);
+const WORDS_OF_PAGES = new RegExp(`${NOT_INSIDE_A_WORD}${PAGE_WORD}(?=${PAGE})`, "giu");
+
+function withoutPageWords(pages: string): string {
+  return ONLY_PAGES.test(pages) ? pages.replace(WORDS_OF_PAGES, "") : pages;
+}
 
 /** Page or page range; a hyphen or minus between numbers becomes the style's range dash. */
 export function normalizePages(pages: string, style: CitationStyle): string {
-  return required(pages, "pages")
-    .replace(PAGE_WORD, "$1")
+  return withoutPageWords(required(pages, "pages"))
     .replace(/\s*[-‐‑‒—−]\s*/g, style.rangeDash)
     .replace(/\s*–\s*/g, style.rangeDash);
 }
