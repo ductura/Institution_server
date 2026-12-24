@@ -121,6 +121,14 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     callers: ["server/database/replay-restores/index.ts"],
   },
   {
+    // VR-2b: the same marks for the process summary details; no replay was opened.
+    fn: "app.read_process_summary_restores",
+    returns: "summary",
+    surfaces: ["process_summary"],
+    proof: "db/main/tests/506-process-summary-restores.sql",
+    callers: ["server/database/replay-restores/index.ts"],
+  },
+  {
     // REPRO-SESIJE-SRV: the session and acceptance minute of each segment of the record.
     fn: "app.read_replay_sessions",
     returns: "content",

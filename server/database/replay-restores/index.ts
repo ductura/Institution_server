@@ -31,9 +31,11 @@ export type ReplayRestoreReader = {
 
 type Row = Record<string, unknown>;
 
-const RESTORES_SQL =
-  "SELECT segment_hash, revision::text AS revision, restored_from_revision::text AS restored_from_revision " +
-  "FROM app.read_replay_restores($1)";
+const COLUMNS =
+  "segment_hash, revision::text AS revision, restored_from_revision::text AS restored_from_revision";
+const RESTORES_SQL = `SELECT ${COLUMNS} FROM app.read_replay_restores($1)`;
+// VR-2b: the same rows for the process summary, logged as the summary and never as a replay.
+const SUMMARY_RESTORES_SQL = `SELECT ${COLUMNS} FROM app.read_process_summary_restores($1)`;
 const REVISION = /^[1-9][0-9]{0,15}$/;
 
 /** A bigint as the statement casts it: decimal text of a safe integer from 1. */
@@ -80,14 +82,24 @@ export function createReplayRestoreReader(
   withActor: WithActor,
   token: string,
 ): ReplayRestoreReader {
+  return restoreReader(withActor, token, RESTORES_SQL);
+}
+
+/** The same reader for the process summary details (20261227810000). */
+export function createSummaryRestoreReader(
+  withActor: WithActor,
+  token: string,
+): ReplayRestoreReader {
+  return restoreReader(withActor, token, SUMMARY_RESTORES_SQL);
+}
+
+function restoreReader(withActor: WithActor, token: string, sql: string): ReplayRestoreReader {
   return {
     async readRestores(documentId) {
       let rows: Row[];
       try {
         rows = (
-          await withWork(withActor, token, documentId, (tx, { id }) =>
-            tx.query<Row>(RESTORES_SQL, [id]),
-          )
+          await withWork(withActor, token, documentId, (tx, { id }) => tx.query<Row>(sql, [id]))
         ).rows;
       } catch (error) {
         if (isUnauthenticated(error)) return { status: "unauthenticated" };
