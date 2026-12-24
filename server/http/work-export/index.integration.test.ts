@@ -59,7 +59,12 @@ async function serve(answer: object[] | Error) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: [createWorkExportRoute(createWorkExportReader(withRefs(withActor)))],
+    routes: [
+      createWorkExportRoute(createWorkExportReader(withRefs(withActor)), async () => async () => ({
+        faculty: null,
+        citationStyle: "fpzg",
+      })),
+    ],
   });
   const url = (path = DOCUMENT, search = "?format=docx") =>
     `http://127.0.0.1:${running!.port}/api/v1/works/${path}/export${search}`;

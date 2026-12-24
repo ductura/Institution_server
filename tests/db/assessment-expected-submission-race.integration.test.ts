@@ -33,7 +33,18 @@ const withActor = createWithActor(app);
 const institutionId = randomUUID();
 const courseId = randomUUID();
 const assignmentId = randomUUID();
-const names = ["vesna", "marko", "ana", "dora", "iva", "luka", "petra", "nika"] as const;
+const names = [
+  "vesna",
+  "marko",
+  "ana",
+  "dora",
+  "iva",
+  "luka",
+  "petra",
+  "nika",
+  "mila",
+  "tara",
+] as const;
 const teachers: readonly string[] = ["vesna", "marko"];
 type Name = (typeof names)[number];
 const people = Object.fromEntries(
@@ -42,6 +53,7 @@ const people = Object.fromEntries(
 // Ana's work races a grade, Dora's a rubric mark, Iva's is assessed before it is returned,
 // Luka's races a second return.
 // Petra's is only returned while a grade waits. Marko stops teaching while he marks Nika's.
+// Mila's and Tara's race a new version of the rubric (OC-7).
 const documents = {
   ana: `doc-ana-${suffix}`,
   dora: `doc-dora-${suffix}`,
@@ -49,6 +61,8 @@ const documents = {
   luka: `doc-luka-${suffix}`,
   petra: `doc-petra-${suffix}`,
   nika: `doc-nika-${suffix}`,
+  mila: `doc-mila-${suffix}`,
+  tara: `doc-tara-${suffix}`,
 } as const;
 type Student = keyof typeof documents;
 const TEXT = `{"nodes":[{"children":[{"text":"Izmisljeni tekst ${suffix}.","type":"text"}],"id":"00000000-0000-4000-8000-000000000001","type":"paragraph"}],"schemaVersion":1}`;
@@ -305,6 +319,10 @@ async function cleanUp() {
     ]) {
       await client.query(`DELETE FROM ${table} WHERE institution_id = $1`, [institutionId]);
     }
+    await client.query(
+      "DELETE FROM institution.assignment_rubric_version WHERE assignment_id = $1",
+      [assignmentId],
+    );
     await client.query("DELETE FROM institution.assignment_version WHERE assignment_id = $1", [
       assignmentId,
     ]);
@@ -444,5 +462,86 @@ describe("an assessment against a new submission, over two real connections", ()
     await assessing.done;
     expect(await returning).toEqual({ value: "returned", code: null });
     expect(await stored(document)).toEqual({ grades: 1, marks: 1 });
+  });
+});
+
+// OC-7 (attack plan Ductus#2094, 6.2): a grade and a new rubric version hold the same assignment row,
+// so the grade records the version in force when it is written. Last, as version 0 ends here.
+describe("a grade against a new rubric version, over two real connections", () => {
+  const publish = (expected: number) => async (tx: ActorTransaction) =>
+    (
+      await tx.query<{ version: number }>(
+        "SELECT version FROM app.publish_assignment_rubric($1, $2, $3::jsonb)",
+        [
+          assignmentId,
+          expected,
+          JSON.stringify([
+            {
+              id: "tema",
+              title: "Izmišljena tema",
+              levels: ["Slabo", "Dobro", "Izvrsno"].map((label) => ({ label, descriptor: "" })),
+            },
+          ]),
+        ],
+      )
+    ).rows[0]!.version;
+  /** `version` null: a client that names none. */
+  const gradeBy = (document: string, version: number | null) => async (tx: ActorTransaction) =>
+    (
+      await tx.query<{ created: boolean }>(
+        version === null
+          ? "SELECT collaboration.put_work_grade($1, '4', NULL, false) AS created"
+          : "SELECT collaboration.put_work_grade_for_rubric($1, $2, false, NULL, NULL, '4', NULL, false, true, NULL, NULL) AS created",
+        version === null ? [document] : [document, version],
+      )
+    ).rows[0]!.created;
+  const versions = async (document: string) =>
+    (
+      await admin.query<{ version: number }>(
+        "SELECT rubric_version AS version FROM collaboration.work_grade WHERE document_id = $1 ORDER BY recorded_at",
+        [document],
+      )
+    ).rows.map(({ version }) => version);
+
+  it("grade first: the new version waits, and the grade keeps the version it was given by", async () => {
+    const document = documents.mila;
+    await firstSubmission("mila");
+    const grading = hold(people.vesna.token, gradeBy(document, 0));
+    let publishing: ReturnType<typeof settle<number>>;
+    try {
+      expect(await grading.answered).toBe(true);
+      publishing = settle(withActor(people.vesna.token, publish(0)));
+      await waitForBlocked("publish_assignment_rubric");
+    } finally {
+      grading.release();
+    }
+    await grading.done;
+    expect(await publishing).toEqual({ value: 1, code: null });
+    expect(await versions(document)).toEqual([0]);
+  });
+
+  it.each([
+    { what: "a named old version conflicts", named: 1, outcome: { value: null, code: "ZD409" } },
+    {
+      what: "no named version takes the new one",
+      named: null,
+      outcome: { value: true, code: null },
+    },
+  ])("new version first: $what", async ({ named, outcome }) => {
+    const document = documents.tara;
+    if (named !== null) await firstSubmission("tara");
+    const before = named ?? 2;
+    const change = hold(people.vesna.token, publish(before));
+    let grading: ReturnType<typeof settle<boolean>>;
+    try {
+      expect(await change.answered).toBe(before + 1);
+      grading = settle(withActor(people.vesna.token, gradeBy(document, named)));
+      await waitForBlocked("put_work_grade");
+    } finally {
+      change.release();
+    }
+    await change.done;
+    expect(await grading).toEqual(outcome);
+    expect(await versions(document)).toEqual(named === null ? [before + 1] : []);
   });
 });

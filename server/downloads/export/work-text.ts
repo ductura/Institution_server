@@ -42,7 +42,8 @@ function documentOf(body: string): CanonicalDocumentV5 | null {
 }
 
 function readable(document: CanonicalDocumentV5, labels: ExportLabels, words: SavedTextLabels) {
-  const { blocks } = buildExportModel(document, labels);
+  // No rule of the faculty is read here, so no style either: a citation is the number of its source.
+  const { blocks } = buildExportModel(document, labels, { kind: "legacy" });
   const notes: string[] = [];
   const textOf = (runs: readonly ExportRun[]): string =>
     runs

@@ -268,11 +268,20 @@ it("keeps private marks out of every student-facing and export contract", () => 
   // NF-N-PRIGOVOR-SRV: the student's objection names one published criterion (criterionId) of
   // the latest publication; it carries no level, mark, note or author.
   const objections = ["student.assessment-objections.get", "student.assessment-objection.post"];
+  // OC-7: the student's published grade names the number of the rubric version it was given by;
+  // it carries no criterion, level, mark, note or author.
+  const GRADE = "student.work-grade.get";
   expect(found).toEqual([
     "student.exercise-rubric-publication.get",
     "student.assessment-publication.get",
+    GRADE,
     ...objections,
   ]);
+  const gradeRoute = ROUTES.find((route) => route.id === GRADE);
+  expect(gradeRoute?.access).toBe("student_owner");
+  expect(JSON.stringify(gradeRoute?.responses)).not.toMatch(
+    /"(?:selectedLevels|level|criteri[^"]*|marks|note|private[^"]*|score|rank|weight|total|author[^"]*)":/iu,
+  );
   for (const id of objections) {
     const objection = ROUTES.find((route) => route.id === id);
     expect(objection?.access).toBe("student_owner");
@@ -280,7 +289,7 @@ it("keeps private marks out of every student-facing and export contract", () => 
       /"(?:selectedLevels|level|marks|note|private[^"]*|grade|score|points|rank|weight|total|author[^"]*)":/iu,
     );
   }
-  for (const id of found.filter((routeId) => !objections.includes(routeId))) {
+  for (const id of found.filter((routeId) => routeId !== GRADE && !objections.includes(routeId))) {
     const publication = ROUTES.find((route) => route.id === id);
     expect(publication?.access).toBe("student_owner");
     const publicSchema = JSON.stringify(

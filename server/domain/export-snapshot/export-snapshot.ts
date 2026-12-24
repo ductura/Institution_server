@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { hasCitations, type PrintedStyleId } from "../citation/index.ts";
 import type { RichDocument, DocumentNodeV5, InlineNodeV5 } from "../document/index.ts";
 import { canonicalizeJcs } from "../forensics/index.ts";
 
@@ -43,7 +44,15 @@ export type ExportCover = {
   readonly date?: string;
 };
 
-export type ExportSnapshotInput = {
+/**
+ * LEKTA-IZVOZ-STIL (DAN-1678): how an export prints the citations of a work. `styled` is the text of
+ * the sheet, in the style of the work. `legacy` is what the exports printed before: nothing up to
+ * v4 and "[1]" in v5. There is no default, so an export that leaves the citations out says so.
+ */
+export type ExportCitations =
+  { readonly kind: "styled"; readonly style: PrintedStyleId } | { readonly kind: "legacy" };
+
+type SnapshotFacts = {
   document: RichDocument;
   versionId: string;
   kind: "saved" | "submitted";
@@ -52,13 +61,19 @@ export type ExportSnapshotInput = {
   expiresAt: string;
 };
 
+export type ExportSnapshotInput = SnapshotFacts & { citations: ExportCitations };
+
 type ExportNode = DocumentNodeV5 | InlineNodeV5;
 type CapabilityMap = Record<Exclude<ExportNode["type"], "orderedItem">, ExportCapability> &
   Partial<Record<string, ExportCapability>>;
 
 type DeepReadonly<T> = T extends string ? T : { readonly [Key in keyof T]: DeepReadonly<T[Key]> };
 
-type SnapshotPayload = ExportSnapshotInput & { capabilityMap: CapabilityMap };
+/** `citationStyle` stands only in the snapshot of a work with citations, printed in that style. */
+type SnapshotPayload = SnapshotFacts & {
+  capabilityMap: CapabilityMap;
+  citationStyle?: PrintedStyleId;
+};
 
 export type ExportSnapshot = DeepReadonly<SnapshotPayload> & {
   readonly canonicalJson: string;
@@ -89,7 +104,10 @@ const DOCX_CAPABILITIES = {
 // frozen bytes and hash of every export without a numbered list stay as they were.
 const { orderedItem: ORDERED_ITEM_CAPABILITY, ...BASE_CAPABILITIES } = DOCX_CAPABILITIES;
 
-function capabilityMapFor({ nodes, schemaVersion }: RichDocument): CapabilityMap {
+function capabilityMapFor(
+  { nodes, schemaVersion }: RichDocument,
+  styledCitations: boolean,
+): CapabilityMap {
   const unknownTypes = new Set<string>();
   let hasOrderedItem = false;
   let hasTable = false;
@@ -125,6 +143,7 @@ function capabilityMapFor({ nodes, schemaVersion }: RichDocument): CapabilityMap
           crossReference: "degraded" as const,
         }
       : {}),
+    ...(styledCitations ? { citation: "exported" as const } : {}),
     ...(hasOrderedItem
       ? { orderedItem: schemaVersion === 5 ? ("exported" as const) : ORDERED_ITEM_CAPABILITY }
       : {}),
@@ -154,7 +173,11 @@ export function freezeExportSnapshot({
   pageSetup,
   cover,
   expiresAt,
+  citations,
 }: ExportSnapshotInput): ExportSnapshot {
+  // Without citations the style changes nothing, so the fingerprint does not depend on it.
+  const citationStyle =
+    citations.kind === "styled" && hasCitations(document) ? citations.style : undefined;
   const canonicalJson = canonicalizeJcs({
     document,
     versionId,
@@ -162,7 +185,8 @@ export function freezeExportSnapshot({
     pageSetup,
     cover,
     expiresAt,
-    capabilityMap: capabilityMapFor(document),
+    capabilityMap: capabilityMapFor(document, citationStyle !== undefined),
+    ...(citationStyle === undefined ? {} : { citationStyle }),
   } satisfies SnapshotPayload);
   // Decode our own JSON to detach the snapshot from every caller-owned object.
   const payload = JSON.parse(canonicalJson) as SnapshotPayload;
