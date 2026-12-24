@@ -5499,6 +5499,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "teacher.submission-history-third.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/students/${randomUUID()}/submission-history-v3`,
+    body: () => undefined,
+    live: 404,
+  },
   "teacher.submission-withdrawal.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/submission-withdrawal`,

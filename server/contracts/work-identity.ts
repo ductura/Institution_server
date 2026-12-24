@@ -337,6 +337,7 @@ export const WORK_IDENTITY = {
     "teacher.submission-detail.get",
     "teacher.submission-history-second.get",
     "teacher.submission-history.get",
+    "teacher.submission-history-third.get",
     "teacher.submission-notes.get",
     "teacher.submission-receipt-second.get",
     "teacher.submission-receipt.get",
