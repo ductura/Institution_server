@@ -71,6 +71,8 @@ Presuda se ne donosi pri prihvatu, nego u projekciji nakon uspješnog replaya. R
    - za isti rad: u stanju dokumenta neposredno prije događaja, koje daje replay;
    - za drugi dokument: u nekoj njegovoj reviziji prihvaćenoj prije ovog odsječka.
 
+Tekst dokumenta u točki 4 obuhvaća i tekst ćelija tablice, svaku ćeliju zasebno: slova kopirana iz ćelije neprekinut su podniz te ćelije, a ne susjednih. Lijepljenje **u** ćeliju editor bilježi kao `paste` bez `pasteOrigin` kad je tekst iz Ducture, jer korak zamjenjuje cijelu tablicu pa događaj nema jednoznačan tekst (točka 2). Ishod je tada „nije promatrano”, nikad izvor izvana. Vrijedi od spajanja web dijela zadatka ED-CELIJA-PODRIJETLO (Ductus#2088).
+
 Inače je ishod „nije promatrano”, kao danas. Brisanje dokumenta zbog roka čuvanja vraća ishod na „nije promatrano”, nikad na pogrešan izvor.
 
 `pasteExternal` nema presudu. To je opažanje editora o razredu međuspremnika, a poslužitelj ga ne može ni potvrditi ni opovrgnuti. Prikazuje se kao opažanje editora, nikad kao utvrđena činjenica.

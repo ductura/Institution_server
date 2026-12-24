@@ -1,5 +1,5 @@
 // SRV-LEKTA-VEZA: the catalogue of the per-profile rule packages that
-// scripts/lekta-izvadak.ts writes into paketi/ (SRV-LEKTA-SVI-GEN), keyed by
+// scripts/lekta-izdanje.ts takes from a Lekta release into paketi/, keyed by
 // the Lekta profile an institution sets (lekta.profile, SRV-7E). The packages
 // are bundled with the server: each file is one static JSON import, named in
 // JSON_IMPORTS (scripts/lint-rules/import-boundary.ts), and
