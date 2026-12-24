@@ -12,13 +12,19 @@
 //
 // The rows join two reads: the submissions of the assignment (minute, after
 // the deadline, revision) and the documents (names, text). The two must agree
-// on every student and on the submitted revision; if they do not, the roster
+// on every student, on the submitted revision and on the minute of the submission whose citation
+// style the files print (DAN-1678); if they do not, the roster
 // throws and the route answers 503, never a roster whose file is not the
 // submitted one.
-import type { ExportLabels } from "../../export/index.ts";
 import type { SubmittedWorkSource } from "../../../database/index.ts";
 import { compareHr, verifyVersionedDocumentSnapshot } from "../../../domain/index.ts";
-import { fileBaseName, renderWorkFiles, sha256Hex, type WorkFiles } from "../files/index.ts";
+import {
+  fileBaseName,
+  renderWorkFiles,
+  sha256Hex,
+  type WorkFileLabels,
+  type WorkFiles,
+} from "../files/index.ts";
 
 export type MerlinRosterRow = {
   readonly familyName: string | null;
@@ -65,12 +71,16 @@ function byName(a: SubmittedWorkSource, b: SubmittedWorkSource): number {
 
 async function filesOf(
   student: SubmittedWorkSource,
-  revision: number,
-  labels: ExportLabels,
+  { revision, requestedMinute }: RosterSubmission,
+  labels: WorkFileLabels,
 ): Promise<WorkFiles> {
   const { work } = student;
   if (work === null || !work.submitted || work.revision !== revision) {
     throw new Error("submitted revision not readable");
+  }
+  // The style is that of the submission of the list: submitted again meanwhile, it is another one.
+  if (work.submission === null || work.submission.requestedMinute !== requestedMinute) {
+    throw new Error("submitted style of another submission");
   }
   const verified = await verifyVersionedDocumentSnapshot(new TextEncoder().encode(work.body));
   // The export does not write v5 yet (document-schema-v5.md §10): refused, never cut down.
@@ -79,14 +89,19 @@ async function filesOf(
   }
   const cover =
     student.givenName === null ? "" : `${student.givenName} ${student.familyName ?? ""}`;
-  return renderWorkFiles({ document: verified.document, student: cover, labels });
+  return renderWorkFiles({
+    document: verified.document,
+    student: cover,
+    labels,
+    citationStyle: work.submission.citationStyle,
+  });
 }
 
 /** The rows by surname and the files they name, or throws when the two reads disagree. */
 export async function buildMerlinRoster(
   submissions: readonly RosterSubmission[],
   students: readonly SubmittedWorkSource[],
-  labels: ExportLabels,
+  labels: WorkFileLabels,
   withheld: boolean,
 ): Promise<MerlinRoster> {
   const byStudent = new Map(submissions.map((s) => [s.studentId, s]));
@@ -128,7 +143,7 @@ export async function buildMerlinRoster(
       });
       continue;
     }
-    const rendered = await filesOf(student, submission.revision, labels);
+    const rendered = await filesOf(student, submission, labels);
     const base = baseOf(student);
     const pdf = { name: `${base}.pdf`, bytes: rendered.pdf };
     const docx = { name: `${base}.docx`, bytes: rendered.docx };
