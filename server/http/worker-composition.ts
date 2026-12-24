@@ -106,7 +106,7 @@ import {
   studentDataExportDirectory,
   studentDataExportStorage,
 } from "./student-data-export/index.ts";
-import { WORK_DOCX_LABELS } from "./work-export/index.ts";
+import { CITATIONS_NOT_PRINTED_NOTICE, WORK_DOCX_LABELS } from "./work-export/index.ts";
 
 type Env = Readonly<Record<string, string | undefined>>;
 
@@ -460,6 +460,7 @@ export function createWorkerProcess(
         docxLabels: WORK_DOCX_LABELS,
         convertPdf: localPdfConverter(env.DUCTURA_PDF_RENDERER_ORIGIN) ?? null,
         readme: ownWorksExportNotice(),
+        citationsNotPrinted: CITATIONS_NOT_PRINTED_NOTICE,
       },
     },
     log,

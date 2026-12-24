@@ -3,7 +3,7 @@ import {
   type WorkExportFormatReader,
   namesWithheld,
   withWork,
-  type FacultyFormat,
+  type WorkExportFormat,
   type WithActor,
 } from "../../database/index.ts";
 
@@ -37,7 +37,7 @@ FROM actor LEFT JOIN LATERAL (
 ) source ON true`;
 
 export type PdfSource =
-  | {
+  | ({
       status: "found";
       kind: "saved" | "submitted";
       hash: string;
@@ -45,8 +45,7 @@ export type PdfSource =
       title: string;
       institution: string;
       student: string;
-      faculty?: FacultyFormat | null;
-    }
+    } & WorkExportFormat)
   | { status: "unauthorized" | "not_found" | "unavailable" };
 
 export type ReadPdfSource = (
@@ -80,7 +79,7 @@ export function readPdfSource(
         return { status: "unavailable" };
       return {
         status: "found",
-        faculty: await formatOf(row.outcome === "submitted" ? "submitted" : "saved"),
+        ...(await formatOf(row.outcome === "submitted" ? "submitted" : "saved")),
         kind: row.outcome === "submitted" ? "submitted" : "saved",
         hash: row.hash,
         body: row.body,

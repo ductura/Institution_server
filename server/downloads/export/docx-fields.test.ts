@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+
+import { merlinHr } from "../../../locales/index.ts";
 import type { NodeId, RichDocument } from "../../domain/index.ts";
 import { withoutDanglingRefs } from "./docx-fields.ts";
 import { buildExportModel, renderDocx, type ExportCover, type ExportLabels } from "./index.ts";
@@ -18,6 +20,8 @@ const LABELS: ExportLabels = {
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  citations: merlinHr.exportLabels.citations,
+  literature: merlinHr.exportLabels.literature,
 };
 const COVER: ExportCover = {
   institution: "Ustanova",
@@ -85,7 +89,8 @@ function work(schemaVersion: 4 | 5 = 5) {
   return { schemaVersion, sources: [], nodes } as unknown as RichDocument;
 }
 
-const render = (doc: RichDocument) => renderDocx(buildExportModel(doc, LABELS), COVER);
+const render = (doc: RichDocument) =>
+  renderDocx(buildExportModel(doc, LABELS, { kind: "legacy" }), COVER);
 const bookmarks = (xml: string) => [...xml.matchAll(/w:name="(_Ref\d+)"/g)].map((m) => m[1]!);
 const referenced = (xml: string) => [...xml.matchAll(/REF (_Ref\d+) /g)].map((m) => m[1]!);
 /** What a reader of the file sees, with no field or markup. */

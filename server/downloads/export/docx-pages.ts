@@ -72,10 +72,10 @@ const isContents = (text: string) =>
 export function printHeadingNumberer(numberStart: Layout["numberStart"]) {
   const counters: number[] = [];
   let beforeIntro = numberStart === "intro";
-  return (level: Heading["level"], text: string) => {
+  return (level: Heading["level"], text: string, unnumbered = false) => {
     if (level <= 2 && isIntroduction(text)) beforeIntro = false;
     const listed = !beforeIntro && !isContents(text) && !!text;
-    if (!listed) return { listed, number: "", reference: text || "[?]" };
+    if (!listed || unnumbered) return { listed, number: "", reference: text || "[?]" };
     counters.length = level;
     counters[level - 1] = (counters[level - 1] ?? 0) + 1;
     const prefix = /^(\d+(?:\.\d+)*|[ivxlcdm]+)([.)])?\s+/iu.exec(text);
@@ -118,7 +118,7 @@ function printHeadings(blocks: readonly ExportBlock[], layout: Layout, page: Pag
   for (const b of blocks) {
     if (b.kind !== "heading") continue;
     const text = headingText(b);
-    const { number, listed } = numberOf(b.level, text);
+    const { number, listed } = numberOf(b.level, text, b.unnumbered);
     headings.set(b, { ...b, number });
     if (!title || !listed) continue;
     const id = targets.size + 1;
