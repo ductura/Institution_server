@@ -52,8 +52,10 @@ describe("unitOf", () => {
     expect(unitOf(stored, null, "Izmišljeni fakultet")).toBeNull();
   });
 
-  it("is null when the catalogue has no package for the profile", () => {
+  it("is null when the catalogue has no package for the profile, whatever the home organisation", () => {
     expect(unitOf("efzg-zavrsni", null, "Izmišljeni fakultet", () => null)).toBeNull();
+    expect(unitOf("efzg-zavrsni", "fsb.hr", "Izmišljeni fakultet", () => null)).toBeNull();
+    expect(unitOf("izmisljeni-fakultet-zavrsni", "fsb.hr", null)).toBeNull();
   });
 
   it("takes the faculty from the package, never from the profile id", () => {

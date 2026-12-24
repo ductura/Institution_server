@@ -56,7 +56,7 @@ export function unitOf(
   packageOf: (profileId: string | null) => LektaPackage | null = lektaPackageOf,
 ): MyUnit | null {
   const pkg = packageOf(lektaProfileOf(storedProfile));
-  const faculty = facultyOfHomeOrg(homeOrg);
+  const faculty = facultyOfHomeOrg(storedProfile === null ? homeOrg : null);
   const slug = pkg?.fakultet ?? (faculty.kind === "one" ? faculty.unit.id : null);
   if (slug === null) return null;
   return { slug, displayName: institutionDisplayName ?? facultyUnit(slug)?.name ?? null };
