@@ -178,11 +178,14 @@ SELECT is(pg_temp.work($$ SELECT count(*)::text FROM app.worker_student_data_exp
 SELECT is(pg_temp.work($$ SELECT count(*)::text FROM app.worker_student_data_export_notes('00000000-0000-4000-8000-0000000001f1') $$),
   '0', 'a ready export reads no note');
 
--- 6. A withdrawn submission stays out of the package; covered by the
--- function's own evidence.submission_withdrawn check (205-submission-withdrawal.sql
--- tests the predicate).
+-- 6. A withdrawn submission stays out of the package: the read takes its
+-- submissions only from app.student_data_export_submission_ids, where both the
+-- person's own and the team's go through evidence.submission_withdrawn
+-- (205-submission-withdrawal.sql tests the predicate, 504 the packages).
 SELECT ok(pg_get_functiondef('app.worker_student_data_export_submissions(uuid)'::regprocedure)
-            LIKE '%NOT evidence.submission_withdrawn(s.id)%',
+            LIKE '%app.student_data_export_submission_ids(%'
+          AND pg_get_functiondef('app.student_data_export_submission_ids(uuid)'::regprocedure)
+            LIKE '%NOT evidence.submission_withdrawn(s.id)%UNION%NOT evidence.submission_withdrawn(m.submission_id)%',
   'the submissions read leaves a withdrawn submission out');
 
 SELECT * FROM finish();
