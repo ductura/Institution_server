@@ -69,6 +69,8 @@ ALTER TABLE evidence.submission_request VALIDATE CONSTRAINT submission_request_r
 
 SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
+-- Created above, in this migration; nothing else ever calls it.
+-- squawk-ignore ban-drop-function
 DROP FUNCTION app.earlier_work_rules(uuid, uuid, uuid, timestamptz);
 SET LOCAL ROLE ductus_migrator;
 
