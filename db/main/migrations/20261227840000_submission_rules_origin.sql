@@ -174,7 +174,8 @@ BEGIN
   NEW.lekta_release := substring(current_setting('app.lekta_release', true) FROM '^[0-9a-f]{12}$');
   NEW.rules_source := 'click';
   -- One statement reads all that decides, so a change at the same moment is recorded whole or not
-  -- at all. A submission is never refused because of its formatting rules.
+  -- at all. A submission is never refused because of its formatting rules. A cancelled statement
+  -- (query_canceled, also a statement timeout) is not caught by OTHERS and still ends it.
   BEGIN
     SELECT r.profile_id, r.origin, r.reason INTO NEW.rules_profile_id, NEW.rules_origin, NEW.rules_reason
       FROM app.work_rules_at(NEW.institution_id, NEW.assignment_id, NEW.principal_id) r;
