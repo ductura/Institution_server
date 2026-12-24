@@ -23,6 +23,7 @@ import {
   renderSheetCsv,
   renderSheetXlsx,
   renderSlidesPptx,
+  renderWorkText,
   slidesBodyKind,
   XLSX_TYPE,
 } from "../../../server/downloads/index.ts";
@@ -116,6 +117,31 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
         "x-export-sheet-sha256": xlsx.sheetSha256,
       },
       body: new Blob([xlsx.bytes], { type: XLSX_TYPE }),
+    };
+  },
+  // LEKTA-IZVOZ-VERZIJE: the exact text of the current revision, without the faculty's formatting.
+  // As the other ZIP files, the fake answers the headers without the bytes.
+  "work.export-text.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) === null)
+      return { error: "not_found" };
+    if (Object.keys(query).some((key) => key !== "versionId")) return { error: "invalid_input" };
+    const asked = query.versionId === undefined ? work.revision : Number(query.versionId);
+    if (work.revision < 1 || asked !== work.revision) return { error: "not_found" };
+    const { textSha256 } = renderWorkText(
+      Buffer.from(work.document, "base64").toString("utf8"),
+      merlinHr.exportLabels,
+      merlinHr.savedText,
+    );
+    return {
+      status: 200,
+      headers: {
+        "content-type": "application/zip",
+        "cache-control": "private, no-store",
+        "content-disposition": 'attachment; filename="rad-tekst.zip"',
+        "x-text-sha256": textSha256,
+      },
     };
   },
   // IZVOZ-ODT-SRV: the ODT of the same version, from the same snapshot as the DOCX.

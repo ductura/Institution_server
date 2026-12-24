@@ -4,17 +4,19 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { workExportHr } from "../../../locales/index.ts";
-import { validateVersionedDocument } from "../document/index.ts";
 import {
   PRINTED_STYLE_IDS,
   printedReferences,
+  validateVersionedDocument,
   type CitingDocument,
   type PrintedReferences,
   type PrintedStyleId,
-} from "./index.ts";
+} from "../../domain/index.ts";
 
 // The sheet (ductura/Institution_front_web_chrome) and the server format citations with two copies
 // of the code. These files are the same bytes in both; whoever changes one changes the other.
+// The test stands with the exports because the words come from locales/, which the domain never reads.
+const CITATION = new URL("../../domain/citation/", import.meta.url);
 const SHARED: Readonly<Record<string, string>> = {
   "./examples.json": "2c7c9a57245c5666c42143311011ec56a3fdb45067b139be27a08cfe5c740891",
   "./fpzg/citation.json": "8a9378a020a7af2d532a54295d0ecab66e9a872d35ea873751a3d84166ff1ae8",
@@ -26,7 +28,7 @@ const SHARED: Readonly<Record<string, string>> = {
 
 const sha256 = (file: string) =>
   createHash("sha256")
-    .update(readFileSync(new URL(file, import.meta.url)))
+    .update(readFileSync(new URL(file, CITATION)))
     .digest("hex");
 
 type Example = {
@@ -34,7 +36,7 @@ type Example = {
   readonly document: CitingDocument;
   readonly expected: Readonly<Record<PrintedStyleId, PrintedReferences>>;
 };
-const examples = JSON.parse(readFileSync(new URL("./examples.json", import.meta.url), "utf8")) as {
+const examples = JSON.parse(readFileSync(new URL("./examples.json", CITATION), "utf8")) as {
   readonly cases: readonly Example[];
 };
 const words = workExportHr.citations;
