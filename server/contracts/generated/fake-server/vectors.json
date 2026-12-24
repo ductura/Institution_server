@@ -53776,35 +53776,6 @@
   },
   {
     "route": "institution.origin-threshold-second.put",
-    "name": "set-unknown-input",
-    "request": {
-      "params": {
-        "origin": "unknown_input"
-      },
-      "headers": {
-        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
-        "origin": "https://ductura.example.invalid",
-        "sec-fetch-site": "same-origin",
-        "content-type": "application/json"
-      },
-      "body": {
-        "thresholdPercent": 20,
-        "strictness": "hard"
-      }
-    },
-    "response": {
-      "status": 200,
-      "contentType": "application/json",
-      "headers": {
-        "cache-control": "no-store"
-      },
-      "body": {
-        "changed": true
-      }
-    }
-  },
-  {
-    "route": "institution.origin-threshold-second.put",
     "name": "unchanged",
     "request": {
       "params": {
@@ -54273,6 +54244,66 @@
   },
   {
     "route": "institution.origin-threshold-second.put",
+    "name": "unknown-input-holds-no-threshold",
+    "request": {
+      "params": {
+        "origin": "unknown_input"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "thresholdPercent": 20,
+        "strictness": "hard"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000001664022"
+      }
+    }
+  },
+  {
+    "route": "institution.origin-threshold-second.put",
+    "name": "typed-holds-no-threshold",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "thresholdPercent": 20,
+        "strictness": "hard"
+      },
+      "params": {
+        "origin": "typed"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000001664023"
+      }
+    }
+  },
+  {
+    "route": "institution.origin-threshold-second.put",
     "name": "threshold-over-100",
     "request": {
       "headers": {
@@ -54286,7 +54317,7 @@
         "strictness": "soft"
       },
       "params": {
-        "origin": "typed"
+        "origin": "imported_file"
       }
     },
     "response": {
@@ -54316,7 +54347,7 @@
         "strictness": "firm"
       },
       "params": {
-        "origin": "typed"
+        "origin": "imported_file"
       }
     },
     "response": {
@@ -55153,6 +55184,36 @@
   },
   {
     "route": "institution.origin-threshold.put",
+    "name": "typed-holds-no-threshold",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-administratora-00000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "thresholdPercent": 20,
+        "strictness": "hard"
+      },
+      "params": {
+        "origin": "typed"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000140630"
+      }
+    }
+  },
+  {
+    "route": "institution.origin-threshold.put",
     "name": "threshold-over-100",
     "request": {
       "headers": {
@@ -55166,7 +55227,7 @@
         "strictness": "soft"
       },
       "params": {
-        "origin": "typed"
+        "origin": "imported_file"
       }
     },
     "response": {
@@ -55196,7 +55257,7 @@
         "strictness": "firm"
       },
       "params": {
-        "origin": "typed"
+        "origin": "imported_file"
       }
     },
     "response": {
@@ -55236,11 +55297,6 @@
             "origin": "pasted_unknown",
             "thresholdPercent": 15,
             "strictness": "soft"
-          },
-          {
-            "origin": "unknown_input",
-            "thresholdPercent": 20,
-            "strictness": "hard"
           }
         ]
       }
@@ -113088,7 +113144,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.446.0",
+        "apiVersion": "1.447.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -113104,7 +113160,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.446.0",
+        "apiVersion": "1.447.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -301226,12 +301282,6 @@
             "state": "in_line",
             "measuredPercent": 10,
             "thresholdPercent": 15
-          },
-          {
-            "origin": "unknown_input",
-            "state": "exceeded",
-            "measuredPercent": 25,
-            "thresholdPercent": 20
           }
         ]
       }
