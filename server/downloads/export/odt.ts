@@ -203,8 +203,25 @@ function tableCell(
   return `<table:table-cell table:style-name="${style}"${spans} office:value-type="string">${inner}</table:table-cell>`;
 }
 
-/** Table: caption above, equal columns, merged areas, fills and stripes, three lines, source below. */
-function tableXml(ctx: Context, b: TableBlock, widthTwips: number, lead: Lead): string {
+/** The caption of a table or a picture; `keep`: something of the same block follows it. */
+const captionXml = (ctx: Context, b: TableBlock | ImageBlock, keep: boolean, lead: Lead = {}) =>
+  para(ctx, span(ctx, plainRun(b.caption)), {
+    ...lead,
+    parent: "Caption",
+    ...(keep ? { props: ' fo:keep-with-next="always"' } : {}),
+  });
+
+/**
+ * Table: equal columns, merged areas, fills and stripes, three lines. The caption is above, or
+ * below where the faculty asks for it (NATPIS-SRV); the source is last.
+ */
+function tableXml(
+  ctx: Context,
+  b: TableBlock,
+  widthTwips: number,
+  lead: Lead,
+  captionBelow: boolean,
+): string {
   const columns = b.rows[0]?.length ?? 1;
   const fills = new Map(b.cellFills.map((f) => [`${f.row},${f.column}`, f.color]));
   ctx.tableCount += 1;
@@ -214,10 +231,15 @@ function tableXml(ctx: Context, b: TableBlock, widthTwips: number, lead: Lead): 
     (name) =>
       `<style:style style:name="${name}" style:family="table-column"><style:table-column-properties style:column-width="${inches(column)}"/></style:style>`,
   );
+  // With no caption above it the table itself starts the page and stays with the caption below.
+  const own = captionBelow ? lead : {};
+  const flow =
+    (own.breakBefore ? ' fo:break-before="page"' : "") +
+    (captionBelow ? ' fo:keep-with-next="always"' : "");
   const tableStyle = ctx.tables.get(
-    String(column * columns),
+    `${column * columns} ${own.master ?? ""}${flow}`,
     (name) =>
-      `<style:style style:name="${name}" style:family="table"><style:table-properties style:width="${inches(column * columns)}" table:align="left"/></style:style>`,
+      `<style:style style:name="${name}" style:family="table"${own.master ? ` style:master-page-name="${own.master}"` : ""}><style:table-properties style:width="${inches(column * columns)}" table:align="left"${flow}/></style:style>`,
   );
   const rows = b.rows
     .map((_row, r) => {
@@ -234,23 +256,24 @@ function tableXml(ctx: Context, b: TableBlock, widthTwips: number, lead: Lead): 
       { head: "", body: "" },
     );
   return (
-    para(ctx, span(ctx, plainRun(b.caption)), {
-      ...lead,
-      parent: "Caption",
-      props: ' fo:keep-with-next="always"',
-    }) +
+    (captionBelow ? "" : captionXml(ctx, b, true, lead)) +
     `<table:table table:name="Table${ctx.tableCount}" table:style-name="${tableStyle}">` +
     `<table:table-column table:style-name="${colStyle}" table:number-columns-repeated="${columns}"/>` +
     (rows.head === "" ? "" : `<table:table-header-rows>${rows.head}</table:table-header-rows>`) +
     rows.body +
     "</table:table>" +
-    (b.source ? para(ctx, span(ctx, plainRun(b.source)), { parent: "Caption" }) : para(ctx, ""))
+    (captionBelow ? captionXml(ctx, b, b.source !== undefined) : "") +
+    (b.source
+      ? para(ctx, span(ctx, plainRun(b.source)), { parent: "Caption" })
+      : captionBelow
+        ? ""
+        : para(ctx, ""))
   );
 }
 
 /**
- * Image: caption above, the picture cropped and sized as a share of the text width, source
- * below. A missing or mismatching attachment prints the "unavailable" line instead.
+ * Image: the picture cropped and sized as a share of the text width, its caption below, or above
+ * where the faculty asks for it (NATPIS-SRV), and the source last. A missing or mismatching attachment prints the "unavailable" line instead.
  */
 function imageXml(
   ctx: Context,
@@ -258,16 +281,18 @@ function imageXml(
   images: ExportImages | undefined,
   widthTwips: number,
   lead: Lead,
+  captionAbove: boolean,
 ): string {
-  const head = para(ctx, span(ctx, plainRun(b.caption)), {
-    ...lead,
-    parent: "Caption",
-    props: ' fo:keep-with-next="always"',
-  });
-  const tail = b.source ? para(ctx, span(ctx, plainRun(b.source)), { parent: "Caption" }) : "";
+  const head = captionAbove ? captionXml(ctx, b, true, lead) : "";
+  const own = captionAbove ? {} : lead;
+  const tail =
+    (captionAbove ? "" : captionXml(ctx, b, b.source !== undefined)) +
+    (b.source ? para(ctx, span(ctx, plainRun(b.source)), { parent: "Caption" }) : "");
   const image = verifyImage(images, b.attachmentId, b.attachmentSha256);
   if (image === null) {
-    return head + para(ctx, span(ctx, plainRun(b.unavailable)), { parent: "Caption" }) + tail;
+    return (
+      head + para(ctx, span(ctx, plainRun(b.unavailable)), { ...own, parent: "Caption" }) + tail
+    );
   }
   const crop = b.crop ?? { left: 0, right: 0, top: 0, bottom: 0 };
   const shownW = image.width * (1 - (crop.left + crop.right) / 100);
@@ -297,7 +322,7 @@ function imageXml(
     `<svg:title>${xmlEscape(b.caption)}</svg:title></draw:frame>`;
   return (
     head +
-    para(ctx, frame, { props: ` fo:text-align="${align}" fo:keep-with-next="always"` }) +
+    para(ctx, frame, { ...own, props: ` fo:text-align="${align}" fo:keep-with-next="always"` }) +
     tail
   );
 }
@@ -470,9 +495,9 @@ export function renderOdt(
     const width = textWidthOf(page, landscape);
     body.push(
       b.kind === "table"
-        ? tableXml(ctx, b, width, lead)
+        ? tableXml(ctx, b, width, lead, page.captions?.table === "below")
         : b.kind === "image"
-          ? imageXml(ctx, b, images, width, lead)
+          ? imageXml(ctx, b, images, width, lead, page.captions?.figure === "above")
           : block(ctx, b, lead),
     );
   }

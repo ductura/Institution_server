@@ -30,6 +30,11 @@ export type PageSetup = {
     readonly halfPoints: number;
     readonly line: number;
   };
+  /**
+   * NATPIS-SRV: where the faculty wants a caption, only where it differs from the usual place
+   * (above a table, below a picture), so a page without such a rule is unchanged.
+   */
+  readonly captions?: { readonly table?: "below"; readonly figure?: "above" };
 };
 
 export type ExportCover = {
