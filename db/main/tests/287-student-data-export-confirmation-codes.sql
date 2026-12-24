@@ -159,10 +159,13 @@ SELECT is(pg_temp.work($$ SELECT app.worker_mark_student_data_export_ready('0000
   'true', 'the worker marks Ana''s export ready');
 SELECT is(pg_temp.codes('''00000000-0000-4000-8000-0000000002f1''::uuid'), 'none', 'a ready export reads no code');
 
--- 6. A withdrawn submission's code stays out, as its submission does
--- (205-submission-withdrawal.sql tests the predicate).
+-- 6. A withdrawn submission's code stays out, as its submission does: both
+-- reads take their submissions from app.student_data_export_submission_ids
+-- (205-submission-withdrawal.sql tests the predicate, 504 the packages).
 SELECT ok(pg_get_functiondef('app.worker_student_data_export_confirmation_codes(uuid)'::regprocedure)
-            LIKE '%NOT evidence.submission_withdrawn(s.id)%',
+            LIKE '%app.student_data_export_submission_ids(%'
+          AND pg_get_functiondef('app.student_data_export_submission_ids(uuid,uuid)'::regprocedure)
+            LIKE '%NOT evidence.submission_withdrawn(s.id)%UNION%NOT evidence.submission_withdrawn(m.submission_id)%',
   'the codes read leaves a withdrawn submission out');
 
 SELECT * FROM finish();
