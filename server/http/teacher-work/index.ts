@@ -4,11 +4,13 @@ import {
   ROUTES,
   teacherWorkCitationStyleGet,
   teacherWorkCitationStyleV2Get,
+  teacherWorkSubmissionCitationStylesGet,
   workIdFromPath,
 } from "../../contracts/index.ts";
 import {
   createTeacherWork,
   readWorkCitationStyle,
+  readWorkSubmissionCitationStyles,
   readWorkSubmittedCitationStyle,
   type WithActor,
 } from "../../database/index.ts";
@@ -33,11 +35,15 @@ function unavailable(
 }
 
 // ARH-E5: only the name of the style leaves, also on an anonymously graded assignment. The
-// first route reads the current style of the institution, v2 (D-332) the style of the work.
-function citationStyleRoute(
+// first route reads the current style of the institution, v2 (D-332) the style of the work;
+// the third the style of every submission, by the id the caller may be shown.
+function citationStyleRoute<T extends { readonly status: string }>(
   withActor: WithActor,
-  contract: typeof teacherWorkCitationStyleGet | typeof teacherWorkCitationStyleV2Get,
-  read: typeof readWorkCitationStyle,
+  contract:
+    | typeof teacherWorkCitationStyleGet
+    | typeof teacherWorkCitationStyleV2Get
+    | typeof teacherWorkSubmissionCitationStylesGet,
+  read: (withActor: WithActor, token: string, documentId: string) => Promise<T>,
 ): Route {
   return {
     contract,
@@ -48,12 +54,9 @@ function citationStyleRoute(
       if (documentId === null) return sendProblem(response, 404, "not_found");
       const failed = (error: unknown) => unavailable(response, error, contract.id);
       try {
-        const result = await read(withActor, token, documentId);
-        if (result.status === "unauthenticated") {
-          return sendProblem(response, 401, "unauthorized");
-        }
-        if (result.status === "not_found") return sendProblem(response, 404, "not_found");
-        const body = { citationStyle: result.citationStyle };
+        const { status, ...body } = await read(withActor, token, documentId);
+        if (status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
+        if (status === "not_found") return sendProblem(response, 404, "not_found");
         if (!Value.Check(contract.responses[0].body, body)) {
           return failed(new Error("answer outside the contract"));
         }
@@ -91,5 +94,10 @@ export function createTeacherWorkRoutesFor({ withActor }: { withActor: WithActor
     },
     citationStyleRoute(withActor, teacherWorkCitationStyleGet, readWorkCitationStyle),
     citationStyleRoute(withActor, teacherWorkCitationStyleV2Get, readWorkSubmittedCitationStyle),
+    citationStyleRoute(
+      withActor,
+      teacherWorkSubmissionCitationStylesGet,
+      readWorkSubmissionCitationStyles,
+    ),
   ];
 }

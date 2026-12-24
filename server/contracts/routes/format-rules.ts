@@ -221,8 +221,47 @@ export const studentAssignmentFormatRulesV3Get = defineRoute({
   ],
 });
 
+// ARH-E5 (D-332): the style of every submission of the caller, not only the one in force.
+export const studentAssignmentSubmissionCitationStylesGet = defineRoute({
+  id: "student.assignment-submission-citation-styles.get",
+  method: "GET",
+  path: "/api/v1/student/assignments/{assignmentId}/submissions/citation-styles",
+  inventory: "app/api/student/assignments/[assignmentId]/submissions/citation-styles/route.ts",
+  access: "student_enrolled",
+  summary:
+    "The name of the citation style of every submission of the caller for the assignment, withdrawn and returned submissions too, the oldest first: the style in force at the moment of that submission, also after the institution changes the setting; fpzg when none was set then. An empty list when nothing was submitted. Only the caller's own submissions, for a team assignment those of the caller's team. An assignment of a course the caller is not a student of, an unknown and a malformed id are the same 404 (C-23).",
+  request: { params: closed({ assignmentId: Type.String({ minLength: 1 }) }) },
+  responses: [
+    {
+      status: 200,
+      description: "the citation style of every submission",
+      body: closed({
+        submissions: Type.Array(
+          closed({
+            submissionId: Type.String({
+              minLength: 1,
+              description: "The submission, as in its receipt.",
+            }),
+            citationStyle: Type.Union(
+              CITATION_STYLES.map((style) => Type.Literal(style)),
+              {
+                description:
+                  "The style in force at the moment of this submission; fpzg when none was set then.",
+              },
+            ),
+          }),
+          { description: "Every submission, withdrawn and returned too, the oldest first." },
+        ),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
 export const formatRulesRoutes = [
   studentAssignmentFormatRulesGet,
   studentAssignmentFormatRulesV2Get,
   studentAssignmentFormatRulesV3Get,
+  studentAssignmentSubmissionCitationStylesGet,
 ] as const;
