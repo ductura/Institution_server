@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ozs",
   "profil": "ozs-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ozs/drafts/ozs-zavrsni.json",
-      "sha256": "fe1564fb357b6c86c3c71fb56840af9278314ba8d076b34b63e74df60f926d83"
+      "sha256": "03eb08d2bc98b7e1298c3e93bc4a9e2b7822b3e84607c1e800545e387a9ac958"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-istrazivacki.docx",
@@ -32,7 +32,9 @@
       "id": "ozs-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-istrazivacki.docx",
@@ -52,7 +54,9 @@
       "id": "ozs-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-istrazivacki.docx",
@@ -139,42 +143,65 @@
         {
           "key": "sazetak",
           "label": "Sažetak",
-          "terms": ["sažetak", "sazetak", "summary"]
+          "terms": [
+            "sažetak",
+            "sazetak",
+            "summary"
+          ]
         },
         {
           "key": "sadrzaj",
           "label": "Sadržaj",
-          "terms": ["sadržaj", "sadrzaj"]
+          "terms": [
+            "sadržaj",
+            "sadrzaj"
+          ]
         },
         {
           "key": "uvod",
           "label": "Uvod",
-          "terms": ["uvod"]
+          "terms": [
+            "uvod"
+          ]
         },
         {
           "key": "cilj",
           "label": "Cilj rada",
-          "terms": ["cilj rada", "cilj"]
+          "terms": [
+            "cilj rada",
+            "cilj"
+          ]
         },
         {
           "key": "rasprava",
           "label": "Rasprava",
-          "terms": ["rasprava"]
+          "terms": [
+            "rasprava"
+          ]
         },
         {
           "key": "zakljucak",
           "label": "Zaključak",
-          "terms": ["zaključak", "zaključci", "zaključ"]
+          "terms": [
+            "zaključak",
+            "zaključci",
+            "zaključ"
+          ]
         },
         {
           "key": "literatura",
           "label": "Literatura",
-          "terms": ["literatura"]
+          "terms": [
+            "literatura"
+          ]
         },
         {
           "key": "zivotopis",
           "label": "Životopis",
-          "terms": ["životopis", "zivotopis"]
+          "terms": [
+            "životopis",
+            "zivotopis"
+          ]
         }
       ],
       "status": "nepotvrdeno",
@@ -189,6 +216,28 @@
       "quote": "Heading1 u teorijsko-esejskom predlošku: 1. UVOD; 2. CILJ RADA; 3. RASPRAVA; 4. ZAKLJUČAK; 5. LITERATURA; 6. ŽIVOTOPIS (uz SAŽETAK, SUMMARY, SADRŽAJ). Istraživački predložak dodatno ima 3. ISPITANICI I METODE i 4. REZULTATI, pa je popis dualan (advisory je zajednički presjek)",
       "sourceId": "ozs-tpl-zavrsni-esejski",
       "sourcePage": "word/document.xml: odlomci w:pStyle=\"Heading1\" (zajednički skup dvaju predložaka za završni rad)",
+      "scored": false
+    },
+    {
+      "id": "ozs-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Najmanje 4 ključne riječi",
+      "vrijednost": {
+        "min": 4
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ozs/ozs-tpl-zavrsni-istrazivacki.docx",
+        "lokator": "keywords"
+      },
+      "ruleId": "ozs-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Najmanje 4 ključne riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "najmanje 4 ključne riječi",
+      "sourceId": "ozs-tpl-zavrsni-istrazivacki",
+      "sourcePage": null,
       "scored": false
     }
   ]

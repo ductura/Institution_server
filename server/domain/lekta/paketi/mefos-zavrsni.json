@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "mefos",
   "profil": "mefos-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/mefos/drafts/mefos-zavrsni.json",
-      "sha256": "a3cb8be248c59aa403733fab48e38f0c071731f8d6843700393ebe561ab41118"
+      "sha256": "cc8d3158f23a5c9ce93582ac8bdab2ba87ce74b1f02d0836605b8d26e9db476e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
@@ -92,7 +92,9 @@
       "id": "mefos-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
@@ -146,6 +148,213 @@
       "quote": "Tekst se piše slovima veličine 12 tipografskih točaka vrste Times New Roman s obvezatnom potporom svih hrvatskih znakova. Tekst mora biti obostrano poravnat, osim referencija.",
       "sourceId": "mefos-upute-radovi-2025",
       "sourcePage": "Upute, vrsta pisma",
+      "scored": true
+    },
+    {
+      "id": "mefos-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka",
+      "vrijednost": {
+        "hrMax": 250,
+        "enMax": 350,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "lokator": "odjeljak 4.8. Sažetak (Summary)"
+      },
+      "ruleId": "mefos-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Duljina sažetka na hrvatskom jeziku ne smije prelaziti 250 riječi.",
+      "sourceId": "mefos-upute-radovi-2025",
+      "sourcePage": "odjeljak 4.8. Sažetak (Summary)",
+      "scored": true
+    },
+    {
+      "id": "mefos-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 7
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "lokator": "odjeljak 4.8. Sažetak (Summary)"
+      },
+      "ruleId": "mefos-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Iza sažetka navodi se niz od tri do sedam ključnih riječi napisanih na hrvatskom jeziku.",
+      "sourceId": "mefos-upute-radovi-2025",
+      "sourcePage": "odjeljak 4.8. Sažetak (Summary)",
+      "scored": true
+    },
+    {
+      "id": "mefos-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "vancouver",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "lokator": "odjeljak 4.9. Literatura (referencije)"
+      },
+      "ruleId": "mefos-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Literatura se obvezatno navodi Vancouverskim stilom",
+      "sourceId": "mefos-upute-radovi-2025",
+      "sourcePage": "odjeljak 4.9. Literatura (referencije)",
+      "scored": true
+    },
+    {
+      "id": "mefos-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj opisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "lokator": "odjeljak 4.12. Tablice, grafikoni, slike"
+      },
+      "ruleId": "mefos-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj opisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opisi tablica nalaze se uvijek iznad tijela tablice, a opisi slika ispod tijela slika.",
+      "sourceId": "mefos-upute-radovi-2025",
+      "sourcePage": "odjeljak 4.12. Tablice, grafikoni, slike",
+      "scored": true
+    },
+    {
+      "id": "mefos-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz slike i tablice",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "lokator": "odjeljak 4.12. Tablice, grafikoni, slike"
+      },
+      "ruleId": "mefos-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz slike i tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Slike (fotografije, crteže, sheme i sl.) koje je autor rada samostalno izradio moraju u opisu imati",
+      "sourceId": "mefos-upute-radovi-2025",
+      "sourcePage": "odjeljak 4.12. Tablice, grafikoni, slike",
+      "scored": true
+    },
+    {
+      "id": "mefos-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": [
+            "uvod"
+          ]
+        },
+        {
+          "key": "cilj",
+          "label": "Cilj",
+          "terms": [
+            "cilj",
+            "ciljevi"
+          ]
+        },
+        {
+          "key": "materijal-i-metode",
+          "label": "Materijal i metode",
+          "terms": [
+            "materijal i metode",
+            "ispitanici i metode"
+          ]
+        },
+        {
+          "key": "rezultati",
+          "label": "Rezultati",
+          "terms": [
+            "rezultati"
+          ]
+        },
+        {
+          "key": "rasprava",
+          "label": "Rasprava",
+          "terms": [
+            "rasprava"
+          ]
+        },
+        {
+          "key": "zakljucak",
+          "label": "Zaključak",
+          "terms": [
+            "zaključak",
+            "zaključci"
+          ]
+        },
+        {
+          "key": "sazetak",
+          "label": "Sažetak",
+          "terms": [
+            "sažetak"
+          ]
+        },
+        {
+          "key": "summary",
+          "label": "Summary",
+          "terms": [
+            "summary"
+          ]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": [
+            "literatura",
+            "referencije"
+          ]
+        },
+        {
+          "key": "zivotopis",
+          "label": "Životopis",
+          "terms": [
+            "životopis"
+          ]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefos/mefos-upute-radovi-2025.pdf",
+        "lokator": "odjeljak 4. (obvezni dijelovi)"
+      },
+      "ruleId": "mefos-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Znanstveni ili stručni istraživački rad ima sljedeće obvezne dijelove (redoslijedom kako je navedeno):",
+      "sourceId": "mefos-upute-radovi-2025",
+      "sourcePage": "odjeljak 4. (obvezni dijelovi)",
       "scored": true
     }
   ]

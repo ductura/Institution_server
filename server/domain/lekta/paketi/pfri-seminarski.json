@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "pfri",
   "profil": "pfri-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pfri/drafts/pfri-seminarski.json",
-      "sha256": "361a611d964069b01072c7f4d44c4675d89c8a51edc21faae2af60ca20e8a524"
+      "sha256": "880e35ecb245a63676adf76aa8c1c16bf94b1ea298202b76a680a29102bfd7e0"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.pdf",
@@ -27,7 +27,9 @@
       "id": "pfri-seminarski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.pdf",
@@ -81,6 +83,79 @@
       "category": "format",
       "modality": "directive",
       "quote": "seminarski rad numerira se od uvoda do zaključka",
+      "sourceId": "pfri-upute-seminarski-2013",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "pfri-seminarski--required-sections",
+      "podrucje": "structure",
+      "opis": "Elementi seminarskog rada",
+      "vrijednost": [
+        "Naslov rada (vanjska i unutarnja stranica)",
+        "Sadržaj",
+        "Uvod",
+        "Izlaganje materije",
+        "Zaključak",
+        "Popis korištene literature",
+        "Prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.pdf",
+        "lokator": "required-sections"
+      },
+      "ruleId": "pfri-seminarski--required-sections",
+      "checkId": "required-sections",
+      "label": "Elementi seminarskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Elementi seminarskog rada:",
+      "sourceId": "pfri-upute-seminarski-2013",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "pfri-seminarski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Oznaka ilustracije iznad, izvor ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.pdf",
+        "lokator": "element-caption-rules"
+      },
+      "ruleId": "pfri-seminarski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Oznaka ilustracije iznad, izvor ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "za svaku ilustraciju (sliku, tablicu, grafikon, fotografiju) navodi se redni broj i vrsta ilustracije i što ona predstavlja (iznad), te izvor (ispod ilustracije);",
+      "sourceId": "pfri-upute-seminarski-2013",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "pfri-seminarski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod ilustracije",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-seminarski-2013.pdf",
+        "lokator": "element-sources"
+      },
+      "ruleId": "pfri-seminarski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod ilustracije",
+      "category": "format",
+      "modality": "directive",
+      "quote": "za svaku ilustraciju (sliku, tablicu, grafikon, fotografiju) navodi se redni broj i vrsta ilustracije i što ona predstavlja (iznad), te izvor (ispod ilustracije);",
       "sourceId": "pfri-upute-seminarski-2013",
       "sourcePage": null,
       "scored": false

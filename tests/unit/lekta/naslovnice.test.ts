@@ -6,6 +6,17 @@ import { describe, expect, it } from "vitest";
 
 import { buildNaslovnica, inRange, readTemplates, sha256Of } from "../../../scripts/index.ts";
 
+// The release the packages were taken from; izdanje.test.ts checks every file against it.
+const RELEASE = JSON.parse(
+  readFileSync(new URL("../../../server/domain/lekta/izdanje.json", import.meta.url), "utf8"),
+) as {
+  lektaCommit: string;
+  profila: number;
+  naslovnica: number;
+  izjava: number;
+  citatnihStilova: number;
+};
+
 const COMMIT = "0123456789abcdef";
 const DIR = new URL("../../../server/domain/lekta/paketi/naslovnice/", import.meta.url);
 
@@ -104,10 +115,10 @@ describe("shipped title-page descriptions", () => {
   }));
 
   it("covers every template of every unit, one file each, at one pinned commit", () => {
-    expect(items.length).toBe(198);
+    expect(items.length).toBe(RELEASE.naslovnica);
     for (const { f, v } of items) {
       expect(f).toBe(`${v.id}.json`);
-      expect(v.lektaCommit).toBe("272ea0f90c42");
+      expect(v.lektaCommit).toBe(RELEASE.lektaCommit.slice(0, 12));
     }
   });
 

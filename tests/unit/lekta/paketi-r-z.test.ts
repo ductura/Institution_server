@@ -5,6 +5,17 @@ import { describe, expect, it } from "vitest";
 import { parseLektaCatalog } from "../../../server/domain/lekta/index.ts";
 import { LEKTA_PROFILE_IDS } from "../../../server/domain/settings/index.ts";
 
+// The release the packages were taken from; izdanje.test.ts checks every file against it.
+const RELEASE = JSON.parse(
+  readFileSync(new URL("../../../server/domain/lekta/izdanje.json", import.meta.url), "utf8"),
+) as {
+  lektaCommit: string;
+  profila: number;
+  naslovnica: number;
+  izjava: number;
+  citatnihStilova: number;
+};
+
 const PAKETI = new URL("../../../server/domain/lekta/paketi/", import.meta.url);
 // Profiles of institution folders r..z that are in LEKTA_PROFILE_IDS and whose sources resolve.
 const EXPECTED =
@@ -40,7 +51,7 @@ describe("rule packages of institutions r..z", () => {
     if (!catalog.ok) return;
     for (const id of EXPECTED) {
       expect(catalog.value[id], id).toBeDefined();
-      expect(catalog.value[id]?.lektaCommit).toBe("272ea0f90c42");
+      expect(catalog.value[id]?.lektaCommit).toBe(RELEASE.lektaCommit.slice(0, 12));
       expect(catalog.value[id]?.pravila.length, id).toBeGreaterThan(0);
     }
   });

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-klasicna-filologija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-klasicna-filologija-diplomski.json",
-      "sha256": "ce2c089f6bd2f37342174d456d4f9ab3f475500500804c4a8ca02d180b27640a"
+      "sha256": "66a7c8b4aef487048b1648e7ee17da09cc3283c02996cb0d9955d81f8d3060c5"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
@@ -27,7 +27,9 @@
       "id": "unizd-klasicna-filologija-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
@@ -47,7 +49,9 @@
       "id": "unizd-klasicna-filologija-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
@@ -132,7 +136,9 @@
       "id": "unizd-klasicna-filologija-diplomski--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fusnota",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
@@ -147,6 +153,119 @@
       "sourceId": "unizd-klasicna-filologija-upute-2021",
       "sourcePage": "str. 2-3 \"Postavke stranice\"",
       "scored": true
+    },
+    {
+      "id": "unizd-klasicna-filologija-diplomski--char-count",
+      "podrucje": "scope",
+      "opis": "Najmanji opseg diplomskog rada (znakovi s razmacima)",
+      "vrijednost": {
+        "min": 54000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "lokator": "Opseg rada"
+      },
+      "ruleId": "unizd-klasicna-filologija-diplomski--char-count",
+      "checkId": "char-count",
+      "label": "Najmanji opseg diplomskog rada (znakovi s razmacima)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Seminar treba sadržavati najmanje 5 kartica, završni rad 10 kartica, a diplomski 30 kartica teksta rada (broji se od Uvoda do Zaključka).",
+      "sourceId": "unizd-klasicna-filologija-upute-2021",
+      "sourcePage": "Opseg rada",
+      "scored": true
+    },
+    {
+      "id": "unizd-klasicna-filologija-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablica i slika",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "lokator": "Postavke stranice, Umetanje tablica i slika u tijelo teksta"
+      },
+      "ruleId": "unizd-klasicna-filologija-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablica i slika",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi tablica nalaze se uvijek iznad tablica.",
+      "sourceId": "unizd-klasicna-filologija-upute-2021",
+      "sourcePage": "Postavke stranice, Umetanje tablica i slika u tijelo teksta",
+      "scored": true
+    },
+    {
+      "id": "unizd-klasicna-filologija-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz citat ili parafrazu",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "lokator": "Pisanje bilješki (fusnoti)"
+      },
+      "ruleId": "unizd-klasicna-filologija-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz citat ili parafrazu",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "bilješka treba sadržavati samo prezime autora, godinu objavljivanja i stranicu na kojoj je određeni podatak objavljen",
+      "sourceId": "unizd-klasicna-filologija-upute-2021",
+      "sourcePage": "Pisanje bilješki (fusnoti)",
+      "scored": true
+    },
+    {
+      "id": "unizd-klasicna-filologija-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (bilješke: prezime, godina: stranica)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "lokator": "Pisanje bilješki (fusnoti)"
+      },
+      "ruleId": "unizd-klasicna-filologija-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (bilješke: prezime, godina: stranica)",
+      "category": "citation",
+      "quote": "bilješka treba sadržavati samo prezime autora, godinu objavljivanja i stranicu na kojoj je određeni podatak objavljen",
+      "sourceId": "unizd-klasicna-filologija-upute-2021",
+      "sourcePage": "Pisanje bilješki (fusnoti)",
+      "scored": false
+    },
+    {
+      "id": "unizd-klasicna-filologija-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi diplomskog rada",
+      "vrijednost": [
+        "Naslovnica",
+        "Izjava o akademskoj čestitosti",
+        "Sažetak na hrvatskome i engleskome",
+        "Tablica sadržaja",
+        "Tekst rada (uvod, tijelo rada, zaključak)",
+        "Popis literature"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-klasicna-filologija-upute-2021.pdf",
+        "lokator": "Dijelovi rada"
+      },
+      "ruleId": "unizd-klasicna-filologija-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi diplomskog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Dijelovi seminarskoga / završnoga / diplomskoga rada:",
+      "sourceId": "unizd-klasicna-filologija-upute-2021",
+      "sourcePage": "Dijelovi rada",
+      "scored": false
     }
   ]
 }

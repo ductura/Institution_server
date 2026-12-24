@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-francuski-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-francuski-diplomski.json",
-      "sha256": "a8ed44c24f706714e64e9fd47624153aa3c24cecde28732ddacd95eaacf1ef39"
+      "sha256": "1c310c0b04c719b6167f64173c76f2df819e3ec19de93f568fe96dfc6d532204"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unizd/unizd-francuski-upute-2018.pdf",
@@ -27,7 +27,9 @@
       "id": "unizd-francuski-diplomski--font",
       "podrucje": "format",
       "opis": "Font (preporuka)",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-francuski-upute-2018.pdf",
@@ -45,7 +47,9 @@
       "id": "unizd-francuski-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova (preporuka)",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-francuski-upute-2018.pdf",
@@ -76,6 +80,97 @@
       "quote": "Preporuceni font je Times New Roman, velicina slova glavnoga teksta 12 tocaka, velicina biljezaka 10 tocaka, prored 1.5.",
       "sourceId": "unizd-francuski-upute-2018",
       "sourcePage": "Odjeljak III"
+    },
+    {
+      "id": "unizd-francuski-diplomski--char-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (50 do 100 kartica)",
+      "vrijednost": {
+        "min": 90000,
+        "max": 180000
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-francuski-upute-2018.pdf",
+        "lokator": "Odjeljak III"
+      },
+      "ruleId": "unizd-francuski-diplomski--char-count",
+      "checkId": "char-count",
+      "label": "Opseg rada (50 do 100 kartica)",
+      "category": "scope",
+      "quote": "Opseg diplomskoga rada iznosi od 50 do 100 kartica teksta. Kartica teksta iznosi 1800 znakova s razmacima.",
+      "sourceId": "unizd-francuski-upute-2018",
+      "sourcePage": "Odjeljak III",
+      "scored": false
+    },
+    {
+      "id": "unizd-francuski-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj kljucnih rijeci",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-francuski-upute-2018.pdf",
+        "lokator": "Odjeljak III"
+      },
+      "ruleId": "unizd-francuski-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj kljucnih rijeci",
+      "category": "scope",
+      "quote": "Sažetke na francuskome, hrvatskome i engleskome jeziku s 3-5 ključnih riječi.",
+      "sourceId": "unizd-francuski-upute-2018",
+      "sourcePage": "Odjeljak III",
+      "scored": false
+    },
+    {
+      "id": "unizd-francuski-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA)",
+      "vrijednost": "apa7",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-francuski-upute-2018.pdf",
+        "lokator": "Odjeljak III"
+      },
+      "ruleId": "unizd-francuski-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA)",
+      "category": "citation",
+      "quote": "Studentima se preporučuje uporaba APA standarda za pisanje.",
+      "sourceId": "unizd-francuski-upute-2018",
+      "sourcePage": "Odjeljak III",
+      "scored": false
+    },
+    {
+      "id": "unizd-francuski-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni elementi diplomskoga rada",
+      "vrijednost": [
+        "Vanjska i unutarnja naslovnica",
+        "Izjava o akademskoj čestitosti",
+        "Kazalo",
+        "Uvod",
+        "Razrada teme",
+        "Zaključak",
+        "Popis literature",
+        "Sažetci na francuskome, hrvatskome i engleskome jeziku"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-francuski-upute-2018.pdf",
+        "lokator": "Odjeljak III"
+      },
+      "ruleId": "unizd-francuski-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni elementi diplomskoga rada",
+      "category": "structure",
+      "quote": "Svaki diplomski rad obavezno sadrži sljedeće elemente i to sljedećim redoslijedom:",
+      "sourceId": "unizd-francuski-upute-2018",
+      "sourcePage": "Odjeljak III",
+      "scored": false
     }
   ]
 }

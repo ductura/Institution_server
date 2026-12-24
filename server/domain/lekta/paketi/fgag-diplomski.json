@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "fgag",
   "profil": "fgag-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fgag/drafts/fgag-diplomski.json",
-      "sha256": "e73c42cbb274383371d70daba599ff74ee562c4190e73c7f0f79fe18d1506bff"
+      "sha256": "1815ea702cd2e26e8d93fd8fb979a5ff5f859deb464821f6d7549aa0200772ce"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/fgag/fgag-predlozak-diplomski-2026.docx",
@@ -47,7 +47,9 @@
       "id": "fgag-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fgag/fgag-predlozak-diplomski-2026.docx",
@@ -102,6 +104,31 @@
       "sourceId": "fgag-predlozak-diplomski-2026",
       "sourcePage": "tijelo predloska (stil Normal)",
       "scored": true
+    },
+    {
+      "id": "fgag-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fgag/fgag-predlozak-diplomski-2026.docx",
+        "lokator": "Predložak, odjeljak Označavanje grafičkih priloga i tablica"
+      },
+      "ruleId": "fgag-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Pritom se legenda postavlja ispod grafičkih priloga i iznad tablice",
+      "sourceId": "fgag-predlozak-diplomski-2026",
+      "sourcePage": "Predložak, odjeljak Označavanje grafičkih priloga i tablica",
+      "scored": false
     }
   ]
 }

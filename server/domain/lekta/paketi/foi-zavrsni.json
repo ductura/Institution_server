@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "foi",
   "profil": "foi-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/foi/drafts/foi-zavrsni.json",
-      "sha256": "5afe263ae900ef936c46fa04b0abcbf98ba51dc5c796e0bdda089f657a8ca276"
+      "sha256": "934f31142a29c1abd55c6dcf632fef081cbd612cc023f6930fcd6c9f3d75e516"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
@@ -37,7 +37,9 @@
       "id": "foi-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
@@ -57,7 +59,9 @@
       "id": "foi-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
@@ -121,37 +125,56 @@
         {
           "key": "declaration",
           "label": "izjava o izvornosti",
-          "terms": ["izjava o izvornosti"]
+          "terms": [
+            "izjava o izvornosti"
+          ]
         },
         {
           "key": "abstract",
           "label": "sazetak",
-          "terms": ["sažetak", "sazetak"]
+          "terms": [
+            "sažetak",
+            "sazetak"
+          ]
         },
         {
           "key": "keywords",
           "label": "kljucne rijeci",
-          "terms": ["ključne riječi", "kljucne rijeci"]
+          "terms": [
+            "ključne riječi",
+            "kljucne rijeci"
+          ]
         },
         {
           "key": "toc",
           "label": "sadrzaj",
-          "terms": ["sadržaj", "sadrzaj"]
+          "terms": [
+            "sadržaj",
+            "sadrzaj"
+          ]
         },
         {
           "key": "intro",
           "label": "uvod",
-          "terms": ["uvod"]
+          "terms": [
+            "uvod"
+          ]
         },
         {
           "key": "conclusion",
           "label": "zakljucak",
-          "terms": ["zaključak", "zakljucak"]
+          "terms": [
+            "zaključak",
+            "zakljucak"
+          ]
         },
         {
           "key": "refs",
           "label": "popis literature",
-          "terms": ["literatura", "popis literature"]
+          "terms": [
+            "literatura",
+            "popis literature"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -211,6 +234,159 @@
       "sourceId": "foi-preporuke-citiranja-apa",
       "sourcePage": "Preporuke citiranja (APA/IEEE)",
       "scored": false
+    },
+    {
+      "id": "foi-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 300
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+        "lokator": "Predložak, stranica Sažetak"
+      },
+      "ruleId": "foi-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opsega od 100 do 300 riječi.",
+      "sourceId": "foi-predlozak-zavrsni-diplomski",
+      "sourcePage": "Predložak, stranica Sažetak",
+      "scored": true
+    },
+    {
+      "id": "foi-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 5,
+        "max": 9
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+        "lokator": "Predložak, stranica Sažetak"
+      },
+      "ruleId": "foi-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Obuhvaća 7+/-2 ključna pojma koji su glavni predmet rasprave u radu.",
+      "sourceId": "foi-predlozak-zavrsni-diplomski",
+      "sourcePage": "Predložak, stranica Sažetak",
+      "scored": false
+    },
+    {
+      "id": "foi-zavrsni--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj natpisa slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+        "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
+      },
+      "ruleId": "foi-zavrsni--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "naziv slike navedite ispod slike uz numeraciju",
+      "sourceId": "foi-predlozak-zavrsni-diplomski",
+      "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
+      "scored": true
+    },
+    {
+      "id": "foi-zavrsni--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+        "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
+      },
+      "ruleId": "foi-zavrsni--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "naziv tablice navedite iznad slike",
+      "sourceId": "foi-predlozak-zavrsni-diplomski",
+      "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
+      "scored": false
+    },
+    {
+      "id": "foi-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz sliku ili tablicu preuzetu iz drugog izvora",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-predlozak-zavrsni-diplomski.docx",
+        "lokator": "Predložak, 4.1. Upute za oblikovanje izgleda rada"
+      },
+      "ruleId": "foi-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz sliku ili tablicu preuzetu iz drugog izvora",
+      "category": "format",
+      "modality": "directive",
+      "quote": "ako je slika preuzeta iz drugog izvora, nakon navođenja naziva slike u zagradi navedite izvor",
+      "sourceId": "foi-predlozak-zavrsni-diplomski",
+      "sourcePage": "Predložak, 4.1. Upute za oblikovanje izgleda rada",
+      "scored": true
+    },
+    {
+      "id": "foi-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum preuzimanja mrežnog izvora",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-preporuke-citiranja-apa.pdf",
+        "lokator": "PDF str. 10"
+      },
+      "ruleId": "foi-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum preuzimanja mrežnog izvora",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Datum preuzimanja informacije s Interneta – navodi se kratak (ili dugi) datum nakon fraze „preuzeto“ ili „pristupano“",
+      "sourceId": "foi-preporuke-citiranja-apa",
+      "sourcePage": "PDF str. 10",
+      "scored": false
+    },
+    {
+      "id": "foi-zavrsni--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foi/foi-preporuke-citiranja-apa.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "foi-zavrsni--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Navođenje broja (brojeva) stranica obavezno je kod doslovnih citata.",
+      "sourceId": "foi-preporuke-citiranja-apa",
+      "sourcePage": "PDF str. 7",
+      "scored": true
     }
   ]
 }

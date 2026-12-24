@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "efzg",
   "profil": "efzg-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/efzg/drafts/efzg-seminarski.json",
-      "sha256": "66d462a873c140f15fdc27948bfb9559b4bc63b35a552e5790cbe9bb4b967ff7"
+      "sha256": "0ff544b9b4250b4b46a25958e90a4da7960444029aa29b0a6d9ae33ae332eb3c"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
@@ -92,7 +92,9 @@
       "id": "efzg-seminarski--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fusnote (preporuka)",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
@@ -152,7 +154,9 @@
       "id": "efzg-seminarski--font-size-pravilnik-2011",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
@@ -252,6 +256,96 @@
       "sourceId": "efzg-pravilnik-zavrsni-seminarski-2011",
       "sourcePage": "PDF str. 9",
       "scored": true
+    },
+    {
+      "id": "efzg-seminarski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline seminarskog rada",
+      "vrijednost": [
+        "naslovnica",
+        "sadrzaj",
+        "uvod",
+        "sredisnji dio rada",
+        "zakljucak",
+        "popis literature",
+        "popis slika",
+        "popis tablica",
+        "prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "lokator": "čl. 30. st. 2"
+      },
+      "ruleId": "efzg-seminarski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline seminarskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Seminarski se rad sastoji od sljedećih dijelova: naslovnica, sadržaj, uvod, središnji dio rada, zaključak, popis literature, popis slika, popis tablica, prilozi.",
+      "sourceId": "efzg-pravilnik-zavrsni-seminarski-2011",
+      "sourcePage": "čl. 30. st. 2",
+      "scored": true
+    },
+    {
+      "id": "efzg-seminarski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu, sliku i grafikon",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "lokator": "odjeljak 6.2. Tablice, grafikoni, crteži i slike"
+      },
+      "ruleId": "efzg-seminarski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu, sliku i grafikon",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Uz svaku tablicu, grafikon, crtež i/ili sliku mora se neizostavno označiti izvor podataka.",
+      "sourceId": "efzg-upute-diplomski-seminarski",
+      "sourcePage": "odjeljak 6.2. Tablice, grafikoni, crteži i slike",
+      "scored": false
+    },
+    {
+      "id": "efzg-seminarski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz bilješku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "lokator": "odjeljak 6.1. Oznake izvora podataka"
+      },
+      "ruleId": "efzg-seminarski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz bilješku",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "potrebno je još na kraju navoda dodati broj stranice na kojoj se citat ili navedena činjenica nalaze",
+      "sourceId": "efzg-upute-diplomski-seminarski",
+      "sourcePage": "odjeljak 6.1. Oznake izvora podataka",
+      "scored": false
+    },
+    {
+      "id": "efzg-seminarski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "lokator": "odjeljak 6.1. Oznake izvora podataka"
+      },
+      "ruleId": "efzg-seminarski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "datum kada je članak čitan s Interneta",
+      "sourceId": "efzg-upute-diplomski-seminarski",
+      "sourcePage": "odjeljak 6.1. Oznake izvora podataka",
+      "scored": false
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "pfst",
   "profil": "pfst-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pfst/drafts/pfst-diplomski.json",
-      "sha256": "a3ffd6994f8b91568493f52d59f39cfc551a4e4f4321d1a6d91bc7442b17894c"
+      "sha256": "4612c04cab6e3254c9ada215bd57917445791b45461f51c07ecc91ec23a549a2"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
@@ -27,7 +27,10 @@
       "id": "pfst-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova (TNR ili Arial)",
-      "vrijednost": ["Times New Roman", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
@@ -102,6 +105,124 @@
       "sourceId": "pfst-upute-ocjenski-2022",
       "sourcePage": "odj. 3.1 Postavke stranice (str. 10-11)",
       "scored": true
+    },
+    {
+      "id": "pfst-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg diplomskog rada",
+      "vrijednost": {
+        "min": 40,
+        "max": 50
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
+        "lokator": "odj. 3. (str. 10)"
+      },
+      "ruleId": "pfst-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg diplomskog rada",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Preporučuje se opseg od 40 do 50 stranica za diplomski rad (bez sažetka, sadržaja, popisa literature i priloga).",
+      "sourceId": "pfst-upute-ocjenski-2022",
+      "sourcePage": "odj. 3. (str. 10)",
+      "scored": false
+    },
+    {
+      "id": "pfst-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi diplomskog rada",
+      "vrijednost": [
+        "Druga ili unutarnja naslovna stranica",
+        "Sažetak/Abstract",
+        "Ključne riječi/Keywords",
+        "Sadržaj",
+        "Uvod",
+        "Obrada teme",
+        "Zaključak",
+        "Popis literature i drugih izvora podataka",
+        "Prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
+        "lokator": "odj. 2. Organizacija teksta (str. 4)"
+      },
+      "ruleId": "pfst-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Organizacija teksta diplomskog rada obavlja se prema određenim načelima, a sadrži sljedeće dijelove (Slika 1):",
+      "sourceId": "pfst-upute-ocjenski-2022",
+      "sourcePage": "odj. 2. Organizacija teksta (str. 4)",
+      "scored": true
+    },
+    {
+      "id": "pfst-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslov tablice iznad, naslov slike ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
+        "lokator": "odj. 3.3. Tablice, slike, grafovi i dijagrami (str. 12)"
+      },
+      "ruleId": "pfst-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice iznad, naslov slike ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice piše se iznad tablice, a naslov slike ispod slike (vidjeti Prilog 6).",
+      "sourceId": "pfst-upute-ocjenski-2022",
+      "sourcePage": "odj. 3.3. Tablice, slike, grafovi i dijagrami (str. 12)",
+      "scored": true
+    },
+    {
+      "id": "pfst-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu tablicu ili sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
+        "lokator": "odj. 3.3. Tablice, slike, grafovi i dijagrami (str. 12)"
+      },
+      "ruleId": "pfst-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu tablicu ili sliku",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Naslov tablice se navodi na način: Tablica iza čega slijedi broj, pripadni naziv (objašnjenje koje podatke prikazuje) i izvor (ako se preuzima iz literature).",
+      "sourceId": "pfst-upute-ocjenski-2022",
+      "sourcePage": "odj. 3.3. Tablice, slike, grafovi i dijagrami (str. 12)",
+      "scored": false
+    },
+    {
+      "id": "pfst-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa internetskom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfst/pfst-upute-ocjenski-2022.pdf",
+        "lokator": "odj. 2.8. Literatura (str. 8)"
+      },
+      "ruleId": "pfst-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa internetskom izvoru",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "datum nastanka (ako se razlikuje od datuma pristupa izvoru), potpuna http/ftp adresa (zajedno s potpunom stazom pristupa direktoriju na kojem se nalazi dokument) i datum pristupa dokumentu",
+      "sourceId": "pfst-upute-ocjenski-2022",
+      "sourcePage": "odj. 2.8. Literatura (str. 8)",
+      "scored": false
     }
   ]
 }

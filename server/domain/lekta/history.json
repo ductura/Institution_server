@@ -1,1 +1,4019 @@
-[]
+[
+  {
+    "commit": "272ea0f90c42",
+    "packageVersion": "1.0.0",
+    "next": "cd2de0a33e53",
+    "sha256": "e8664af6af163fc44e23f0e5d2bd1b4aa90473f0b36480d218429d33361be544",
+    "profiles": {
+      "adu-kazalisna-rezija-diplomski": {
+        "added": ["adu-kazalisna-rezija-diplomski--char-count"]
+      },
+      "adu-montaza-diplomski": {
+        "added": [
+          "adu-montaza-diplomski--page-count",
+          "adu-montaza-diplomski--char-count",
+          "adu-montaza-diplomski--access-date",
+          "adu-montaza-diplomski--required-sections"
+        ]
+      },
+      "adu-snimanje-diplomski": {
+        "added": [
+          "adu-snimanje-diplomski--char-count",
+          "adu-snimanje-diplomski--element-sources",
+          "adu-snimanje-diplomski--citation-style"
+        ]
+      },
+      "algebra-bernays-seminarski": {
+        "added": [
+          "algebra-bernays-seminarski--required-sections",
+          "algebra-bernays-seminarski--quote-locator"
+        ]
+      },
+      "algebra-diplomski": {
+        "added": [
+          "algebra-diplomski--abstract-length",
+          "algebra-diplomski--heading-rules",
+          "algebra-diplomski--element-caption-rules-figure"
+        ],
+        "old": [
+          {
+            "ruleId": "algebra-diplomski--font",
+            "checkId": "font",
+            "label": "Font (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-diplomski--font",
+            "podrucje": "format",
+            "opis": "Font (predlozak, currency-rizik)",
+            "vrijednost": ["Times New Roman"],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-diplomski--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-diplomski--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova (predlozak, currency-rizik)",
+            "vrijednost": [12],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-diplomski--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-diplomski--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored (predlozak, currency-rizik)",
+            "vrijednost": 1.5,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-diplomski--justify",
+            "checkId": "justify",
+            "label": "Poravnanje (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-diplomski--justify",
+            "podrucje": "format",
+            "opis": "Poravnanje (predlozak, currency-rizik)",
+            "vrijednost": true,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-diplomski--paper-size",
+            "checkId": "paper-size",
+            "label": "Format papira A4 (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-diplomski--paper-size",
+            "podrucje": "format",
+            "opis": "Format papira A4 (predlozak, currency-rizik)",
+            "vrijednost": true,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-diplomski--margins",
+            "checkId": "margins",
+            "label": "Margine (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-diplomski--margins",
+            "podrucje": "format",
+            "opis": "Margine (predlozak, currency-rizik)",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2.5,
+              "bottom": 2.5,
+              "left": 3
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          }
+        ]
+      },
+      "algebra-diplomski-odnosi-s-javnoscu": {
+        "added": [
+          "algebra-diplomski-odnosi-s-javnoscu--abstract-length",
+          "algebra-diplomski-odnosi-s-javnoscu--heading-rules",
+          "algebra-diplomski-odnosi-s-javnoscu--element-caption-rules-figure"
+        ],
+        "old": [
+          {
+            "ruleId": "algebra-diplomski-odnosi-s-javnoscu--font",
+            "checkId": "font",
+            "label": "Font (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-diplomski-odnosi-s-javnoscu--font",
+            "podrucje": "format",
+            "opis": "Font (predlozak, currency-rizik)",
+            "vrijednost": ["Times New Roman"],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-diplomski-odnosi-s-javnoscu--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-diplomski-odnosi-s-javnoscu--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova (predlozak, currency-rizik)",
+            "vrijednost": [12],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-diplomski-odnosi-s-javnoscu--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-diplomski-odnosi-s-javnoscu--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored (predlozak, currency-rizik)",
+            "vrijednost": 1.5,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-diplomski-odnosi-s-javnoscu--justify",
+            "checkId": "justify",
+            "label": "Poravnanje (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-diplomski-odnosi-s-javnoscu--justify",
+            "podrucje": "format",
+            "opis": "Poravnanje (predlozak, currency-rizik)",
+            "vrijednost": true,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-diplomski-odnosi-s-javnoscu--paper-size",
+            "checkId": "paper-size",
+            "label": "Format papira A4 (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-diplomski-odnosi-s-javnoscu--paper-size",
+            "podrucje": "format",
+            "opis": "Format papira A4 (predlozak, currency-rizik)",
+            "vrijednost": true,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-diplomski-odnosi-s-javnoscu--margins",
+            "checkId": "margins",
+            "label": "Margine (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-diplomski-odnosi-s-javnoscu--margins",
+            "podrucje": "format",
+            "opis": "Margine (predlozak, currency-rizik)",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2.5,
+              "bottom": 2.5,
+              "left": 3
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          }
+        ]
+      },
+      "algebra-specijalisticki": {
+        "old": [
+          {
+            "ruleId": "algebra-specijalisticki--font",
+            "checkId": "font",
+            "label": "Font (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-specijalisticki--font",
+            "podrucje": "format",
+            "opis": "Font (predlozak, currency-rizik)",
+            "vrijednost": ["Times New Roman"],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-specijalisticki--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-specijalisticki--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova (predlozak, currency-rizik)",
+            "vrijednost": [12],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-specijalisticki--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-specijalisticki--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored (predlozak, currency-rizik)",
+            "vrijednost": 1.5,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-specijalisticki--justify",
+            "checkId": "justify",
+            "label": "Poravnanje (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-specijalisticki--justify",
+            "podrucje": "format",
+            "opis": "Poravnanje (predlozak, currency-rizik)",
+            "vrijednost": true,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-specijalisticki--paper-size",
+            "checkId": "paper-size",
+            "label": "Format papira A4 (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-specijalisticki--paper-size",
+            "podrucje": "format",
+            "opis": "Format papira A4 (predlozak, currency-rizik)",
+            "vrijednost": true,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-specijalisticki--margins",
+            "checkId": "margins",
+            "label": "Margine (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-specijalisticki--margins",
+            "podrucje": "format",
+            "opis": "Margine (predlozak, currency-rizik)",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2.5,
+              "bottom": 2.5,
+              "left": 3
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          }
+        ]
+      },
+      "algebra-zavrsni": {
+        "old": [
+          {
+            "ruleId": "algebra-zavrsni--font",
+            "checkId": "font",
+            "label": "Font (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-zavrsni--font",
+            "podrucje": "format",
+            "opis": "Font (predlozak, currency-rizik)",
+            "vrijednost": ["Times New Roman"],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-zavrsni--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-zavrsni--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova (predlozak, currency-rizik)",
+            "vrijednost": [12],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-zavrsni--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-zavrsni--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored (predlozak, currency-rizik)",
+            "vrijednost": 1.5,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-zavrsni--justify",
+            "checkId": "justify",
+            "label": "Poravnanje (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-zavrsni--justify",
+            "podrucje": "format",
+            "opis": "Poravnanje (predlozak, currency-rizik)",
+            "vrijednost": true,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-zavrsni--paper-size",
+            "checkId": "paper-size",
+            "label": "Format papira A4 (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-zavrsni--paper-size",
+            "podrucje": "format",
+            "opis": "Format papira A4 (predlozak, currency-rizik)",
+            "vrijednost": true,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          },
+          {
+            "ruleId": "algebra-zavrsni--margins",
+            "checkId": "margins",
+            "label": "Margine (predlozak, currency-rizik)",
+            "category": "format",
+            "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
+            "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+            "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)",
+            "id": "algebra-zavrsni--margins",
+            "podrucje": "format",
+            "opis": "Margine (predlozak, currency-rizik)",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2.5,
+              "bottom": 2.5,
+              "left": 3
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+              "lokator": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+            }
+          }
+        ]
+      },
+      "alu-diplomski": {
+        "old": [
+          {
+            "ruleId": "alu-diplomski--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova (pisano obrazlozenje)",
+            "category": "format",
+            "quote": "najmanje 5 a najvise 15 kartica pisanog teksta pisanih velicinom slova od 12 tocaka, klasicnim proredom",
+            "sourceId": "alu-pravilnik-diplomski-2014",
+            "sourcePage": "Clanak 32. (Slikarski odsjek)",
+            "id": "alu-diplomski--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova (pisano obrazlozenje)",
+            "vrijednost": [12],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/alu/alu-pravilnik-diplomski-2014.pdf",
+              "lokator": "Clanak 32. (Slikarski odsjek)"
+            }
+          }
+        ]
+      },
+      "alu-doktorski": {
+        "added": [
+          "alu-doktorski--font-size",
+          "alu-doktorski--line-spacing",
+          "alu-doktorski--margins",
+          "alu-doktorski--paper-size",
+          "alu-doktorski--abstract-length"
+        ]
+      },
+      "alu-konzerviranje-diplomski": {
+        "added": [
+          "alu-konzerviranje-diplomski--char-count",
+          "alu-konzerviranje-diplomski--required-sections",
+          "alu-konzerviranje-diplomski--citation-style"
+        ]
+      },
+      "alu-konzerviranje-seminarski": {
+        "added": [
+          "alu-konzerviranje-seminarski--element-caption-rules",
+          "alu-konzerviranje-seminarski--access-date",
+          "alu-konzerviranje-seminarski--quote-locator",
+          "alu-konzerviranje-seminarski--required-sections"
+        ]
+      },
+      "alu-novi-mediji-diplomski": {
+        "added": ["alu-novi-mediji-diplomski--char-count"]
+      },
+      "apuri-diplomski": {
+        "added": [
+          "apuri-diplomski--char-count",
+          "apuri-diplomski--abstract-length",
+          "apuri-diplomski--citation-style",
+          "apuri-diplomski--access-date",
+          "apuri-diplomski--quote-locator"
+        ]
+      },
+      "apuri-zavrsni": {
+        "added": ["apuri-zavrsni--page-count", "apuri-zavrsni--required-sections"]
+      },
+      "arca-ikmp-seminarski": {
+        "added": [
+          "arca-ikmp-seminarski--element-caption-rules",
+          "arca-ikmp-seminarski--element-sources",
+          "arca-ikmp-seminarski--access-date"
+        ]
+      },
+      "arh-diplomski": {
+        "old": [
+          {
+            "ruleId": "arh-diplomski--paper-size",
+            "checkId": "paper-size",
+            "label": "Format knjizice (A3) i izlozbenog postera (A0)",
+            "category": "format",
+            "quote": "Cetiri primjerka knjizice velicine A3 koja sadrzi:",
+            "sourceId": "arh-pravilnik-diplomski-2013",
+            "sourcePage": "clanak 16.",
+            "id": "arh-diplomski--paper-size",
+            "podrucje": "format",
+            "opis": "Format knjizice (A3) i izlozbenog postera (A0)",
+            "vrijednost": "A3",
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/arh/arh-pravilnik-diplomski-2013.pdf",
+              "lokator": "clanak 16."
+            }
+          }
+        ]
+      },
+      "arh-doktorski": {
+        "added": ["arh-doktorski--abstract-length"]
+      },
+      "aspira-diplomski": {
+        "added": [
+          "aspira-diplomski--page-count",
+          "aspira-diplomski--required-sections",
+          "aspira-diplomski--keywords",
+          "aspira-diplomski--abstract-length",
+          "aspira-diplomski--element-caption-table",
+          "aspira-diplomski--element-caption-figure",
+          "aspira-diplomski--element-sources"
+        ]
+      },
+      "aspira-diplomski-en": {
+        "added": [
+          "aspira-diplomski-en--page-count",
+          "aspira-diplomski-en--keywords",
+          "aspira-diplomski-en--abstract-length",
+          "aspira-diplomski-en--element-caption-table",
+          "aspira-diplomski-en--element-caption-figure",
+          "aspira-diplomski-en--element-sources"
+        ]
+      },
+      "aspira-zavrsni": {
+        "added": [
+          "aspira-zavrsni--page-count",
+          "aspira-zavrsni--required-sections",
+          "aspira-zavrsni--keywords",
+          "aspira-zavrsni--abstract-length",
+          "aspira-zavrsni--element-caption-table",
+          "aspira-zavrsni--element-caption-figure",
+          "aspira-zavrsni--element-sources"
+        ]
+      },
+      "aspira-zavrsni-en": {
+        "added": [
+          "aspira-zavrsni-en--page-count",
+          "aspira-zavrsni-en--keywords",
+          "aspira-zavrsni-en--abstract-length",
+          "aspira-zavrsni-en--element-caption-table",
+          "aspira-zavrsni-en--element-caption-figure",
+          "aspira-zavrsni-en--element-sources"
+        ]
+      },
+      "bak-diplomski": {
+        "added": [
+          "bak-diplomski--char-count",
+          "bak-diplomski--abstract-length",
+          "bak-diplomski--keywords",
+          "bak-diplomski--citation-style",
+          "bak-diplomski--quote-locator",
+          "bak-diplomski--access-date",
+          "bak-diplomski--element-caption-table",
+          "bak-diplomski--element-sources"
+        ]
+      },
+      "bak-zavrsni": {
+        "added": [
+          "bak-zavrsni--char-count",
+          "bak-zavrsni--abstract-length",
+          "bak-zavrsni--keywords",
+          "bak-zavrsni--citation-style",
+          "bak-zavrsni--quote-locator",
+          "bak-zavrsni--access-date",
+          "bak-zavrsni--element-caption-table",
+          "bak-zavrsni--element-sources"
+        ]
+      },
+      "biolos-diplomski": {
+        "added": [
+          "biolos-diplomski--justify",
+          "biolos-diplomski--abstract-length",
+          "biolos-diplomski--keywords",
+          "biolos-diplomski--element-caption-rules",
+          "biolos-diplomski--element-sources",
+          "biolos-diplomski--required-sections"
+        ]
+      },
+      "biolos-zavrsni": {
+        "added": [
+          "biolos-zavrsni--justify",
+          "biolos-zavrsni--abstract-length",
+          "biolos-zavrsni--keywords",
+          "biolos-zavrsni--element-caption-rules",
+          "biolos-zavrsni--element-sources"
+        ]
+      },
+      "biotech-diplomski": {
+        "added": [
+          "biotech-diplomski--abstract-length",
+          "biotech-diplomski--keywords",
+          "biotech-diplomski--citation-style",
+          "biotech-diplomski--required-sections"
+        ]
+      },
+      "biotech-zavrsni": {
+        "added": [
+          "biotech-zavrsni--abstract-length",
+          "biotech-zavrsni--keywords",
+          "biotech-zavrsni--citation-style"
+        ]
+      },
+      "cps-ekoinzenjerstvo-specijalisticki": {
+        "added": [
+          "cps-ekoinzenjerstvo-specijalisticki--abstract-length",
+          "cps-ekoinzenjerstvo-specijalisticki--required-sections"
+        ]
+      },
+      "effectus-diplomski": {
+        "added": [
+          "effectus-diplomski--abstract-length",
+          "effectus-diplomski--element-caption-rules",
+          "effectus-diplomski--element-sources",
+          "effectus-diplomski--quote-locator",
+          "effectus-diplomski--access-date"
+        ]
+      },
+      "effectus-seminarski": {
+        "added": [
+          "effectus-seminarski--abstract-length",
+          "effectus-seminarski--element-caption-rules",
+          "effectus-seminarski--element-sources",
+          "effectus-seminarski--quote-locator",
+          "effectus-seminarski--access-date"
+        ]
+      },
+      "effectus-zavrsni": {
+        "added": [
+          "effectus-zavrsni--abstract-length",
+          "effectus-zavrsni--element-caption-rules",
+          "effectus-zavrsni--element-sources",
+          "effectus-zavrsni--quote-locator",
+          "effectus-zavrsni--access-date"
+        ]
+      },
+      "efos-diplomski": {
+        "added": [
+          "efos-diplomski--abstract-length",
+          "efos-diplomski--keywords",
+          "efos-diplomski--required-sections",
+          "efos-diplomski--citation-style",
+          "efos-diplomski--element-caption-rules",
+          "efos-diplomski--element-sources",
+          "efos-diplomski--quote-locator"
+        ]
+      },
+      "efos-doktorski": {
+        "added": [
+          "efos-doktorski--page-count",
+          "efos-doktorski--abstract-length",
+          "efos-doktorski--keywords",
+          "efos-doktorski--required-sections",
+          "efos-doktorski--citation-style",
+          "efos-doktorski--element-caption-rules",
+          "efos-doktorski--element-sources",
+          "efos-doktorski--quote-locator"
+        ]
+      },
+      "efos-opci-akademski-rad": {
+        "added": [
+          "efos-opci-akademski-rad--element-caption-rules",
+          "efos-opci-akademski-rad--quote-locator"
+        ]
+      },
+      "efos-seminarski": {
+        "added": [
+          "efos-seminarski--abstract-length",
+          "efos-seminarski--keywords",
+          "efos-seminarski--element-caption-rules",
+          "efos-seminarski--element-sources",
+          "efos-seminarski--quote-locator"
+        ]
+      },
+      "efos-specijalisticki": {
+        "added": [
+          "efos-specijalisticki--page-count",
+          "efos-specijalisticki--abstract-length",
+          "efos-specijalisticki--keywords",
+          "efos-specijalisticki--required-sections",
+          "efos-specijalisticki--citation-style",
+          "efos-specijalisticki--element-caption-rules",
+          "efos-specijalisticki--element-sources",
+          "efos-specijalisticki--quote-locator"
+        ]
+      },
+      "efos-zavrsni": {
+        "added": [
+          "efos-zavrsni--page-count",
+          "efos-zavrsni--abstract-length",
+          "efos-zavrsni--keywords",
+          "efos-zavrsni--required-sections",
+          "efos-zavrsni--citation-style",
+          "efos-zavrsni--element-caption-rules",
+          "efos-zavrsni--element-sources",
+          "efos-zavrsni--quote-locator"
+        ]
+      },
+      "efri-diplomski": {
+        "added": [
+          "efri-diplomski--required-sections",
+          "efri-diplomski--keywords",
+          "efri-diplomski--abstract-length",
+          "efri-diplomski--heading-rules",
+          "efri-diplomski--element-sources"
+        ]
+      },
+      "efri-specijalisticki": {
+        "added": ["efri-specijalisticki--citation-style", "efri-specijalisticki--element-sources"]
+      },
+      "efri-zavrsni": {
+        "added": [
+          "efri-zavrsni--required-sections",
+          "efri-zavrsni--keywords",
+          "efri-zavrsni--abstract-length",
+          "efri-zavrsni--heading-rules",
+          "efri-zavrsni--element-sources"
+        ]
+      },
+      "efst-diplomski": {
+        "added": [
+          "efst-diplomski--element-caption-rules",
+          "efst-diplomski--element-sources",
+          "efst-diplomski--abstract-length",
+          "efst-diplomski--keywords"
+        ]
+      },
+      "efst-opci-akademski-rad": {
+        "added": [
+          "efst-opci-akademski-rad--element-caption-rules",
+          "efst-opci-akademski-rad--element-sources"
+        ]
+      },
+      "efst-seminarski": {
+        "added": ["efst-seminarski--element-caption-rules", "efst-seminarski--element-sources"]
+      },
+      "efst-specijalisticki": {
+        "added": [
+          "efst-specijalisticki--required-sections",
+          "efst-specijalisticki--abstract-length",
+          "efst-specijalisticki--keywords",
+          "efst-specijalisticki--element-caption-rules",
+          "efst-specijalisticki--element-sources",
+          "efst-specijalisticki--access-date",
+          "efst-specijalisticki--quote-locator"
+        ]
+      },
+      "efst-zavrsni": {
+        "added": [
+          "efst-zavrsni--element-caption-rules",
+          "efst-zavrsni--element-sources",
+          "efst-zavrsni--abstract-length",
+          "efst-zavrsni--keywords"
+        ]
+      },
+      "efzg-diplomski": {
+        "added": [
+          "efzg-diplomski--reference-count",
+          "efzg-diplomski--keywords",
+          "efzg-diplomski--abstract-length",
+          "efzg-diplomski--heading-rules",
+          "efzg-diplomski--element-sources"
+        ]
+      },
+      "efzg-seminarski": {
+        "added": [
+          "efzg-seminarski--required-sections",
+          "efzg-seminarski--element-sources",
+          "efzg-seminarski--quote-locator",
+          "efzg-seminarski--access-date"
+        ]
+      },
+      "efzg-specijalisticki": {
+        "added": [
+          "efzg-specijalisticki--reference-count",
+          "efzg-specijalisticki--keywords",
+          "efzg-specijalisticki--abstract-length",
+          "efzg-specijalisticki--element-caption-rules",
+          "efzg-specijalisticki--element-sources",
+          "efzg-specijalisticki--heading-rules"
+        ]
+      },
+      "efzg-strucni-racunovodstvo": {
+        "added": [
+          "efzg-strucni-racunovodstvo--required-sections",
+          "efzg-strucni-racunovodstvo--keywords",
+          "efzg-strucni-racunovodstvo--abstract-length",
+          "efzg-strucni-racunovodstvo--element-sources",
+          "efzg-strucni-racunovodstvo--heading-rules"
+        ]
+      },
+      "efzg-zavrsni": {
+        "added": [
+          "efzg-zavrsni--reference-count",
+          "efzg-zavrsni--heading-rules",
+          "efzg-zavrsni--element-sources"
+        ]
+      },
+      "evtos-diplomski": {
+        "added": ["evtos-diplomski--element-caption-rules"]
+      },
+      "evtos-zavrsni": {
+        "added": [
+          "evtos-zavrsni--abstract-length",
+          "evtos-zavrsni--keywords",
+          "evtos-zavrsni--element-caption-rules"
+        ]
+      },
+      "fazos-diplomski": {
+        "added": [
+          "fazos-diplomski--abstract-length",
+          "fazos-diplomski--keywords",
+          "fazos-diplomski--element-caption-rules",
+          "fazos-diplomski--element-sources"
+        ]
+      },
+      "fazos-doktorski": {
+        "added": ["fazos-doktorski--page-count", "fazos-doktorski--required-sections"]
+      },
+      "fazos-zavrsni": {
+        "added": [
+          "fazos-zavrsni--abstract-length",
+          "fazos-zavrsni--keywords",
+          "fazos-zavrsni--element-caption-rules",
+          "fazos-zavrsni--element-sources"
+        ]
+      },
+      "fbf-specijalisticki": {
+        "added": [
+          "fbf-specijalisticki--abstract-length",
+          "fbf-specijalisticki--element-caption-rules"
+        ]
+      },
+      "fdmri-diplomski": {
+        "added": [
+          "fdmri-diplomski--abstract-length",
+          "fdmri-diplomski--keywords",
+          "fdmri-diplomski--element-caption-rules",
+          "fdmri-diplomski--citation-style",
+          "fdmri-diplomski--element-sources",
+          "fdmri-diplomski--access-date"
+        ]
+      },
+      "fdmri-zavrsni": {
+        "added": [
+          "fdmri-zavrsni--abstract-length",
+          "fdmri-zavrsni--keywords",
+          "fdmri-zavrsni--element-caption-rules",
+          "fdmri-zavrsni--citation-style",
+          "fdmri-zavrsni--element-sources",
+          "fdmri-zavrsni--access-date"
+        ]
+      },
+      "fdmz-diplomski": {
+        "added": [
+          "fdmz-diplomski--page-count",
+          "fdmz-diplomski--abstract-length",
+          "fdmz-diplomski--keywords",
+          "fdmz-diplomski--required-sections",
+          "fdmz-diplomski--element-caption-rules",
+          "fdmz-diplomski--element-sources",
+          "fdmz-diplomski--citation-style"
+        ]
+      },
+      "fer-diplomski": {
+        "added": [
+          "fer-diplomski--justify",
+          "fer-diplomski--element-caption-rules",
+          "fer-diplomski--heading-rules",
+          "fer-diplomski--keywords",
+          "fer-diplomski--access-date"
+        ]
+      },
+      "fer-seminarski": {
+        "added": ["fer-seminarski--element-caption-rules", "fer-seminarski--access-date"]
+      },
+      "fer-zavrsni": {
+        "added": [
+          "fer-zavrsni--justify",
+          "fer-zavrsni--element-caption-rules",
+          "fer-zavrsni--heading-rules",
+          "fer-zavrsni--keywords",
+          "fer-zavrsni--access-date"
+        ]
+      },
+      "ferit-diplomski": {
+        "added": ["ferit-diplomski--required-sections", "ferit-diplomski--element-caption-rules"]
+      },
+      "ferit-doktorski": {
+        "added": [
+          "ferit-doktorski--required-sections",
+          "ferit-doktorski--keywords",
+          "ferit-doktorski--element-caption-rules"
+        ]
+      },
+      "ferit-zavrsni": {
+        "added": ["ferit-zavrsni--required-sections", "ferit-zavrsni--element-caption-rules"]
+      },
+      "fesb-diplomski": {
+        "added": [
+          "fesb-diplomski--required-sections",
+          "fesb-diplomski--keywords",
+          "fesb-diplomski--abstract-length",
+          "fesb-diplomski--element-caption-table",
+          "fesb-diplomski--element-caption-figure",
+          "fesb-diplomski--element-sources"
+        ]
+      },
+      "fesb-zavrsni": {
+        "added": [
+          "fesb-zavrsni--required-sections",
+          "fesb-zavrsni--keywords",
+          "fesb-zavrsni--abstract-length",
+          "fesb-zavrsni--element-caption-table",
+          "fesb-zavrsni--element-caption-figure",
+          "fesb-zavrsni--element-sources"
+        ]
+      },
+      "fetpu-seminarski": {
+        "added": ["fetpu-seminarski--element-sources"]
+      },
+      "ffos-diplomski": {
+        "added": ["ffos-diplomski--element-caption-rules", "ffos-diplomski--required-sections"]
+      },
+      "ffos-germanistika-diplomski": {
+        "added": [
+          "ffos-germanistika-diplomski--element-caption-rules",
+          "ffos-germanistika-diplomski--required-sections"
+        ]
+      },
+      "ffos-germanistika-zavrsni": {
+        "added": [
+          "ffos-germanistika-zavrsni--element-caption-rules",
+          "ffos-germanistika-zavrsni--required-sections"
+        ]
+      },
+      "ffos-informatologija-diplomski": {
+        "added": [
+          "ffos-informatologija-diplomski--element-caption-rules",
+          "ffos-informatologija-diplomski--required-sections"
+        ]
+      },
+      "ffos-informatologija-seminarski": {
+        "added": ["ffos-informatologija-seminarski--element-caption-rules"]
+      },
+      "ffos-informatologija-zavrsni": {
+        "added": [
+          "ffos-informatologija-zavrsni--element-caption-rules",
+          "ffos-informatologija-zavrsni--required-sections"
+        ]
+      },
+      "ffos-jezikoslovlje-doktorski": {
+        "added": [
+          "ffos-jezikoslovlje-doktorski--element-caption-rules",
+          "ffos-jezikoslovlje-doktorski--required-sections"
+        ]
+      },
+      "ffos-knjizevnost-doktorski": {
+        "added": [
+          "ffos-knjizevnost-doktorski--element-caption-rules",
+          "ffos-knjizevnost-doktorski--required-sections"
+        ]
+      },
+      "ffos-pedagogija-doktorski": {
+        "added": [
+          "ffos-pedagogija-doktorski--element-caption-rules-table",
+          "ffos-pedagogija-doktorski--element-caption-rules-figure",
+          "ffos-pedagogija-doktorski--element-sources",
+          "ffos-pedagogija-doktorski--quote-locator",
+          "ffos-pedagogija-doktorski--abstract-length",
+          "ffos-pedagogija-doktorski--citation-style",
+          "ffos-pedagogija-doktorski--required-sections"
+        ]
+      },
+      "ffos-povijest-diplomski": {
+        "added": [
+          "ffos-povijest-diplomski--element-caption-rules",
+          "ffos-povijest-diplomski--required-sections"
+        ]
+      },
+      "ffos-povijest-zavrsni": {
+        "added": [
+          "ffos-povijest-zavrsni--element-caption-rules",
+          "ffos-povijest-zavrsni--required-sections"
+        ]
+      },
+      "ffos-psihologija-diplomski": {
+        "added": [
+          "ffos-psihologija-diplomski--element-caption-rules",
+          "ffos-psihologija-diplomski--citation-style",
+          "ffos-psihologija-diplomski--required-sections"
+        ]
+      },
+      "ffos-psihologija-zavrsni": {
+        "added": [
+          "ffos-psihologija-zavrsni--element-caption-rules",
+          "ffos-psihologija-zavrsni--citation-style",
+          "ffos-psihologija-zavrsni--required-sections"
+        ]
+      },
+      "ffos-zavrsni": {
+        "added": ["ffos-zavrsni--element-caption-rules", "ffos-zavrsni--required-sections"]
+      },
+      "ffri-diplomski": {
+        "added": ["ffri-diplomski--page-count", "ffri-diplomski--required-sections"]
+      },
+      "ffri-germanistika-diplomski": {
+        "added": [
+          "ffri-germanistika-diplomski--page-count",
+          "ffri-germanistika-diplomski--required-sections"
+        ]
+      },
+      "ffri-germanistika-zavrsni": {
+        "added": [
+          "ffri-germanistika-zavrsni--page-count",
+          "ffri-germanistika-zavrsni--required-sections"
+        ]
+      },
+      "ffri-kroatistika-zavrsni": {
+        "added": [
+          "ffri-kroatistika-zavrsni--char-count",
+          "ffri-kroatistika-zavrsni--required-sections"
+        ]
+      },
+      "ffri-kulturalni-diplomski": {
+        "added": [
+          "ffri-kulturalni-diplomski--reference-count",
+          "ffri-kulturalni-diplomski--required-sections"
+        ]
+      },
+      "ffri-povum-diplomski": {
+        "added": ["ffri-povum-diplomski--page-count"]
+      },
+      "ffri-psihologija-diplomski": {
+        "added": [
+          "ffri-psihologija-diplomski--page-count",
+          "ffri-psihologija-diplomski--citation-style",
+          "ffri-psihologija-diplomski--required-sections"
+        ]
+      },
+      "ffri-zavrsni": {
+        "added": ["ffri-zavrsni--page-count", "ffri-zavrsni--required-sections"]
+      },
+      "ffrz-bakalaureatski": {
+        "added": [
+          "ffrz-bakalaureatski--abstract-length",
+          "ffrz-bakalaureatski--keywords",
+          "ffrz-bakalaureatski--heading-rules",
+          "ffrz-bakalaureatski--element-caption-rules",
+          "ffrz-bakalaureatski--element-sources",
+          "ffrz-bakalaureatski--access-date",
+          "ffrz-bakalaureatski--quote-locator"
+        ]
+      },
+      "ffrz-diplomski": {
+        "added": [
+          "ffrz-diplomski--abstract-length",
+          "ffrz-diplomski--keywords",
+          "ffrz-diplomski--heading-rules",
+          "ffrz-diplomski--element-caption-rules",
+          "ffrz-diplomski--element-sources",
+          "ffrz-diplomski--access-date",
+          "ffrz-diplomski--quote-locator"
+        ]
+      },
+      "ffst-diplomski": {
+        "added": [
+          "ffst-diplomski--required-sections",
+          "ffst-diplomski--keywords",
+          "ffst-diplomski--abstract-length",
+          "ffst-diplomski--heading-rules",
+          "ffst-diplomski--element-caption-rules-figure",
+          "ffst-diplomski--element-caption-rules-table"
+        ]
+      },
+      "ffst-zavrsni": {
+        "added": [
+          "ffst-zavrsni--required-sections",
+          "ffst-zavrsni--keywords",
+          "ffst-zavrsni--abstract-length",
+          "ffst-zavrsni--heading-rules",
+          "ffst-zavrsni--element-caption-rules-figure",
+          "ffst-zavrsni--element-caption-rules-table"
+        ]
+      },
+      "ffzg-etnologija-seminarski": {
+        "added": ["ffzg-etnologija-seminarski--required-sections"]
+      },
+      "ffzg-informacijske-zavrsni": {
+        "added": ["ffzg-informacijske-zavrsni--element-caption-rules"]
+      },
+      "ffzg-lingvistika-diplomski": {
+        "added": ["ffzg-lingvistika-diplomski--element-caption-rules"]
+      },
+      "ffzg-psihologija-diplomski": {
+        "added": [
+          "ffzg-psihologija-diplomski--abstract-length",
+          "ffzg-psihologija-diplomski--keywords",
+          "ffzg-psihologija-diplomski--element-caption-rules-table",
+          "ffzg-psihologija-diplomski--element-caption-rules-figure",
+          "ffzg-psihologija-diplomski--quote-locator"
+        ]
+      },
+      "ffzg-sociologija-diplomski": {
+        "added": ["ffzg-sociologija-diplomski--element-caption-rules"]
+      },
+      "fgag-diplomski": {
+        "added": ["fgag-diplomski--element-caption-rules"]
+      },
+      "fgag-doktorski": {
+        "added": ["fgag-doktorski--abstract-length"]
+      },
+      "fgag-zavrsni": {
+        "added": ["fgag-zavrsni--element-caption-rules"]
+      },
+      "fhs-diplomski": {
+        "added": [
+          "fhs-diplomski--abstract-length",
+          "fhs-diplomski--keywords",
+          "fhs-diplomski--element-caption-rules-table",
+          "fhs-diplomski--element-caption-rules-figure",
+          "fhs-diplomski--quote-locator"
+        ]
+      },
+      "fhs-povijest-seminarski": {
+        "added": [
+          "fhs-povijest-seminarski--access-date",
+          "fhs-povijest-seminarski--element-sources",
+          "fhs-povijest-seminarski--required-sections"
+        ]
+      },
+      "fizos-diplomski": {
+        "added": ["fizos-diplomski--access-date"]
+      },
+      "fizri-diplomski": {
+        "added": ["fizri-diplomski--required-sections"]
+      },
+      "fizri-zavrsni": {
+        "added": ["fizri-zavrsni--required-sections"]
+      },
+      "fkit-diplomski": {
+        "added": ["fkit-diplomski--required-sections", "fkit-diplomski--abstract-length"]
+      },
+      "fkit-zavrsni": {
+        "added": ["fkit-zavrsni--required-sections", "fkit-zavrsni--abstract-length"]
+      },
+      "fmtu-diplomski": {
+        "added": [
+          "fmtu-diplomski--abstract-length",
+          "fmtu-diplomski--keywords",
+          "fmtu-diplomski--required-sections",
+          "fmtu-diplomski--element-caption-rules-table",
+          "fmtu-diplomski--element-caption-rules-figure",
+          "fmtu-diplomski--element-sources"
+        ]
+      },
+      "fmtu-zavrsni": {
+        "added": [
+          "fmtu-zavrsni--abstract-length",
+          "fmtu-zavrsni--keywords",
+          "fmtu-zavrsni--required-sections",
+          "fmtu-zavrsni--element-caption-rules-table",
+          "fmtu-zavrsni--element-caption-rules-figure",
+          "fmtu-zavrsni--element-sources"
+        ]
+      },
+      "foi-diplomski": {
+        "added": [
+          "foi-diplomski--abstract-length",
+          "foi-diplomski--keywords",
+          "foi-diplomski--element-caption-rules-figure",
+          "foi-diplomski--element-caption-rules-table",
+          "foi-diplomski--element-sources",
+          "foi-diplomski--access-date",
+          "foi-diplomski--quote-locator"
+        ]
+      },
+      "foi-zavrsni": {
+        "added": [
+          "foi-zavrsni--abstract-length",
+          "foi-zavrsni--keywords",
+          "foi-zavrsni--element-caption-rules-figure",
+          "foi-zavrsni--element-caption-rules-table",
+          "foi-zavrsni--element-sources",
+          "foi-zavrsni--access-date",
+          "foi-zavrsni--quote-locator"
+        ]
+      },
+      "foozos-diplomski": {
+        "added": [
+          "foozos-diplomski--keywords",
+          "foozos-diplomski--citation-style",
+          "foozos-diplomski--access-date",
+          "foozos-diplomski--element-caption-rules-table",
+          "foozos-diplomski--element-caption-rules-figure"
+        ]
+      },
+      "foozos-doktorski": {
+        "added": [
+          "foozos-doktorski--page-count",
+          "foozos-doktorski--abstract-length",
+          "foozos-doktorski--required-sections",
+          "foozos-doktorski--element-caption-rules",
+          "foozos-doktorski--element-sources"
+        ]
+      },
+      "foozos-vuoou-specijalisticki": {
+        "added": [
+          "foozos-vuoou-specijalisticki--required-sections",
+          "foozos-vuoou-specijalisticki--keywords",
+          "foozos-vuoou-specijalisticki--access-date",
+          "foozos-vuoou-specijalisticki--element-caption-rules-table",
+          "foozos-vuoou-specijalisticki--element-caption-rules-figure"
+        ]
+      },
+      "foozpu-diplomski": {
+        "added": [
+          "foozpu-diplomski--char-count",
+          "foozpu-diplomski--citation-style",
+          "foozpu-diplomski--keywords",
+          "foozpu-diplomski--abstract-length",
+          "foozpu-diplomski--access-date",
+          "foozpu-diplomski--quote-locator",
+          "foozpu-diplomski--element-sources",
+          "foozpu-diplomski--element-caption-rules"
+        ]
+      },
+      "foozpu-seminarski": {
+        "added": [
+          "foozpu-seminarski--access-date",
+          "foozpu-seminarski--quote-locator",
+          "foozpu-seminarski--element-sources",
+          "foozpu-seminarski--element-caption-rules",
+          "foozpu-seminarski--char-count"
+        ]
+      },
+      "foozpu-zavrsni": {
+        "added": [
+          "foozpu-zavrsni--char-count",
+          "foozpu-zavrsni--citation-style",
+          "foozpu-zavrsni--keywords",
+          "foozpu-zavrsni--abstract-length",
+          "foozpu-zavrsni--access-date",
+          "foozpu-zavrsni--quote-locator",
+          "foozpu-zavrsni--element-sources",
+          "foozpu-zavrsni--element-caption-rules"
+        ]
+      },
+      "forenzika-diplomski": {
+        "added": ["forenzika-diplomski--abstract-length", "forenzika-diplomski--reference-count"]
+      },
+      "fpz-diplomski": {
+        "added": [
+          "fpz-diplomski--abstract-length",
+          "fpz-diplomski--keywords",
+          "fpz-diplomski--element-caption-rules",
+          "fpz-diplomski--element-sources",
+          "fpz-diplomski--access-date"
+        ]
+      },
+      "fpz-zavrsni": {
+        "added": [
+          "fpz-zavrsni--abstract-length",
+          "fpz-zavrsni--keywords",
+          "fpz-zavrsni--element-caption-rules",
+          "fpz-zavrsni--element-sources",
+          "fpz-zavrsni--access-date"
+        ]
+      },
+      "fpzg-doktorski-politologija": {
+        "added": [
+          "fpzg-doktorski-politologija--page-number-start-at-intro",
+          "fpzg-doktorski-politologija--bibliography-rules"
+        ]
+      },
+      "fpzg-nacionalna-sigurnost-diplomski": {
+        "added": [
+          "fpzg-nacionalna-sigurnost-diplomski--reference-count",
+          "fpzg-nacionalna-sigurnost-diplomski--element-sources"
+        ]
+      },
+      "fpzg-novinarstvo-diplomski": {
+        "added": [
+          "fpzg-novinarstvo-diplomski--reference-count",
+          "fpzg-novinarstvo-diplomski--element-sources"
+        ]
+      },
+      "fpzg-novinarstvo-zavrsni-tekst": {
+        "added": ["fpzg-novinarstvo-zavrsni-tekst--element-sources"]
+      },
+      "fpzg-politologija-diplomski": {
+        "added": [
+          "fpzg-politologija-diplomski--reference-count",
+          "fpzg-politologija-diplomski--element-sources"
+        ],
+        "old": [
+          {
+            "ruleId": "fpzg-politologija-diplomski--word-count",
+            "checkId": "word-count",
+            "label": "Opseg rijeci",
+            "category": "scope",
+            "modality": "prohibition",
+            "quote": "Ne smije sadrzavati manje od 10.000 ni vise od 12.000 rijeci (diplomski rad na studiju politologije).",
+            "sourceId": "fpzg-upute-akademski-radovi",
+            "sourcePage": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)",
+            "id": "fpzg-politologija-diplomski--word-count",
+            "podrucje": "scope",
+            "opis": "Opseg rijeci",
+            "vrijednost": {
+              "min": 10000,
+              "max": 12000
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+              "lokator": "str. 14, odjeljak 'FORMAT I OPREMA RADA' (Format rada)"
+            }
+          }
+        ]
+      },
+      "fpzg-politologija-zavrsni": {
+        "added": ["fpzg-politologija-zavrsni--element-sources"]
+      },
+      "fpzg-specijalisticki-odnosi-s-javnoscu": {
+        "added": [
+          "fpzg-specijalisticki-odnosi-s-javnoscu--reference-count",
+          "fpzg-specijalisticki-odnosi-s-javnoscu--element-sources"
+        ]
+      },
+      "fpzg-specijalisticki-prilagodba-eu": {
+        "added": [
+          "fpzg-specijalisticki-prilagodba-eu--reference-count",
+          "fpzg-specijalisticki-prilagodba-eu--element-sources"
+        ]
+      },
+      "fpzg-specijalisticki-sigurnosna-politika-rh": {
+        "added": [
+          "fpzg-specijalisticki-sigurnosna-politika-rh--reference-count",
+          "fpzg-specijalisticki-sigurnosna-politika-rh--element-sources"
+        ]
+      },
+      "fpzg-specijalisticki-vanjska-politika-diplomacija": {
+        "added": [
+          "fpzg-specijalisticki-vanjska-politika-diplomacija--reference-count",
+          "fpzg-specijalisticki-vanjska-politika-diplomacija--element-sources"
+        ]
+      },
+      "fpzpu-zavrsni": {
+        "added": ["fpzpu-zavrsni--required-sections"]
+      },
+      "fsb-diplomski": {
+        "added": [
+          "fsb-diplomski--abstract-length",
+          "fsb-diplomski--element-caption-rules-table",
+          "fsb-diplomski--element-caption-rules-figure",
+          "fsb-diplomski--element-sources",
+          "fsb-diplomski--access-date"
+        ],
+        "old": [
+          {
+            "ruleId": "fsb-diplomski--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova",
+            "category": "format",
+            "quote": "Veličina fonta: 12 pt",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "odjeljak Fontovi",
+            "id": "fsb-diplomski--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova",
+            "vrijednost": [12],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "odjeljak Fontovi"
+            }
+          },
+          {
+            "ruleId": "fsb-diplomski--font",
+            "checkId": "font",
+            "label": "Vrsta slova",
+            "category": "format",
+            "quote": "Vrsta fonta: Times New Roman, Arial ili sl.",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "odjeljak Fontovi",
+            "id": "fsb-diplomski--font",
+            "podrucje": "format",
+            "opis": "Vrsta slova",
+            "vrijednost": ["Times New Roman", "Arial"],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "odjeljak Fontovi"
+            }
+          },
+          {
+            "ruleId": "fsb-diplomski--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored",
+            "category": "format",
+            "quote": "Prored (Line spacing): 1,5 lines",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "odjeljak Fontovi",
+            "id": "fsb-diplomski--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored",
+            "vrijednost": 1.5,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "odjeljak Fontovi"
+            }
+          }
+        ]
+      },
+      "fsb-opci-akademski-rad": {
+        "added": [
+          "fsb-opci-akademski-rad--element-caption-rules-table",
+          "fsb-opci-akademski-rad--element-caption-rules-figure",
+          "fsb-opci-akademski-rad--element-sources",
+          "fsb-opci-akademski-rad--access-date",
+          "fsb-opci-akademski-rad--required-sections"
+        ],
+        "old": [
+          {
+            "ruleId": "fsb-opci-akademski-rad--font",
+            "checkId": "font",
+            "label": "Font (preporuka)",
+            "category": "format",
+            "quote": "Velicina fonta: 12 pt. Vrsta fonta: Times New Roman, Arial ili sl. Prored (Line spacing): 1,5 lines. Poravnanje (Alignment): Justified. Margine: lijeva 2,5 cm, ostale 2 cm.",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "Upute, opci dio",
+            "id": "fsb-opci-akademski-rad--font",
+            "podrucje": "format",
+            "opis": "Font (preporuka)",
+            "vrijednost": ["Times New Roman", "Arial"],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "Upute, opci dio"
+            }
+          },
+          {
+            "ruleId": "fsb-opci-akademski-rad--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova (preporuka)",
+            "category": "format",
+            "quote": "Velicina fonta: 12 pt. Vrsta fonta: Times New Roman, Arial ili sl. Prored (Line spacing): 1,5 lines. Poravnanje (Alignment): Justified. Margine: lijeva 2,5 cm, ostale 2 cm.",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "Upute, opci dio",
+            "id": "fsb-opci-akademski-rad--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova (preporuka)",
+            "vrijednost": [12],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "Upute, opci dio"
+            }
+          },
+          {
+            "ruleId": "fsb-opci-akademski-rad--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored (preporuka)",
+            "category": "format",
+            "quote": "Velicina fonta: 12 pt. Vrsta fonta: Times New Roman, Arial ili sl. Prored (Line spacing): 1,5 lines. Poravnanje (Alignment): Justified. Margine: lijeva 2,5 cm, ostale 2 cm.",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "Upute, opci dio",
+            "id": "fsb-opci-akademski-rad--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored (preporuka)",
+            "vrijednost": 1.5,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "Upute, opci dio"
+            }
+          },
+          {
+            "ruleId": "fsb-opci-akademski-rad--justify",
+            "checkId": "justify",
+            "label": "Poravnanje (preporuka)",
+            "category": "format",
+            "quote": "Velicina fonta: 12 pt. Vrsta fonta: Times New Roman, Arial ili sl. Prored (Line spacing): 1,5 lines. Poravnanje (Alignment): Justified. Margine: lijeva 2,5 cm, ostale 2 cm.",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "Upute, opci dio",
+            "id": "fsb-opci-akademski-rad--justify",
+            "podrucje": "format",
+            "opis": "Poravnanje (preporuka)",
+            "vrijednost": true,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "Upute, opci dio"
+            }
+          },
+          {
+            "ruleId": "fsb-opci-akademski-rad--margins",
+            "checkId": "margins",
+            "label": "Margine (lijeva 2,5cm) (preporuka)",
+            "category": "format",
+            "quote": "Velicina fonta: 12 pt. Vrsta fonta: Times New Roman, Arial ili sl. Prored (Line spacing): 1,5 lines. Poravnanje (Alignment): Justified. Margine: lijeva 2,5 cm, ostale 2 cm.",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "Upute, opci dio",
+            "id": "fsb-opci-akademski-rad--margins",
+            "podrucje": "format",
+            "opis": "Margine (lijeva 2,5cm) (preporuka)",
+            "vrijednost": {
+              "top": 2,
+              "right": 2,
+              "bottom": 2,
+              "left": 2.5
+            },
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "Upute, opci dio"
+            }
+          }
+        ]
+      },
+      "fsb-polimeri-seminarski": {
+        "added": [
+          "fsb-polimeri-seminarski--element-caption-rules-table",
+          "fsb-polimeri-seminarski--element-caption-rules-figure",
+          "fsb-polimeri-seminarski--element-sources",
+          "fsb-polimeri-seminarski--access-date",
+          "fsb-polimeri-seminarski--required-sections",
+          "fsb-polimeri-seminarski--citation-style"
+        ]
+      },
+      "fsb-specijalisticki": {
+        "added": [
+          "fsb-specijalisticki--keywords",
+          "fsb-specijalisticki--abstract-length",
+          "fsb-specijalisticki--required-sections",
+          "fsb-specijalisticki--citation-style"
+        ]
+      },
+      "fsb-zavrsni": {
+        "added": [
+          "fsb-zavrsni--abstract-length",
+          "fsb-zavrsni--element-caption-rules-table",
+          "fsb-zavrsni--element-caption-rules-figure",
+          "fsb-zavrsni--element-sources",
+          "fsb-zavrsni--access-date"
+        ],
+        "old": [
+          {
+            "ruleId": "fsb-zavrsni--font-size",
+            "checkId": "font-size",
+            "label": "Velicina slova",
+            "category": "format",
+            "quote": "Veličina fonta: 12 pt",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "odjeljak Fontovi",
+            "id": "fsb-zavrsni--font-size",
+            "podrucje": "format",
+            "opis": "Velicina slova",
+            "vrijednost": [12],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "odjeljak Fontovi"
+            }
+          },
+          {
+            "ruleId": "fsb-zavrsni--font",
+            "checkId": "font",
+            "label": "Vrsta slova",
+            "category": "format",
+            "quote": "Vrsta fonta: Times New Roman, Arial ili sl.",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "odjeljak Fontovi",
+            "id": "fsb-zavrsni--font",
+            "podrucje": "format",
+            "opis": "Vrsta slova",
+            "vrijednost": ["Times New Roman", "Arial"],
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "odjeljak Fontovi"
+            }
+          },
+          {
+            "ruleId": "fsb-zavrsni--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored",
+            "category": "format",
+            "quote": "Prored (Line spacing): 1,5 lines",
+            "sourceId": "fsb-upute-radovi-2020",
+            "sourcePage": "odjeljak Fontovi",
+            "id": "fsb-zavrsni--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored",
+            "vrijednost": 1.5,
+            "status": "nepotvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/fsb/fsb-upute-radovi-2020.doc",
+              "lokator": "odjeljak Fontovi"
+            }
+          }
+        ]
+      },
+      "ftrr-diplomski": {
+        "added": [
+          "ftrr-diplomski--page-count",
+          "ftrr-diplomski--abstract-length",
+          "ftrr-diplomski--keywords",
+          "ftrr-diplomski--citation-style",
+          "ftrr-diplomski--element-caption-rules",
+          "ftrr-diplomski--element-sources",
+          "ftrr-diplomski--heading-rules"
+        ]
+      },
+      "ftrr-seminarski": {
+        "added": ["ftrr-seminarski--heading-rules", "ftrr-seminarski--element-sources"]
+      },
+      "ftrr-zavrsni": {
+        "added": [
+          "ftrr-zavrsni--page-count",
+          "ftrr-zavrsni--abstract-length",
+          "ftrr-zavrsni--keywords",
+          "ftrr-zavrsni--citation-style",
+          "ftrr-zavrsni--element-caption-rules",
+          "ftrr-zavrsni--element-sources",
+          "ftrr-zavrsni--heading-rules"
+        ]
+      },
+      "fzsri-diplomski": {
+        "added": [
+          "fzsri-diplomski--page-count",
+          "fzsri-diplomski--reference-count",
+          "fzsri-diplomski--keywords",
+          "fzsri-diplomski--abstract-length",
+          "fzsri-diplomski--heading-rules",
+          "fzsri-diplomski--element-caption-rules",
+          "fzsri-diplomski--element-sources",
+          "fzsri-diplomski--required-sections"
+        ]
+      },
+      "fzsri-zavrsni": {
+        "added": [
+          "fzsri-zavrsni--page-count",
+          "fzsri-zavrsni--reference-count",
+          "fzsri-zavrsni--keywords",
+          "fzsri-zavrsni--abstract-length",
+          "fzsri-zavrsni--heading-rules",
+          "fzsri-zavrsni--element-caption-rules",
+          "fzsri-zavrsni--element-sources",
+          "fzsri-zavrsni--required-sections"
+        ]
+      },
+      "geof-diplomski": {
+        "added": ["geof-diplomski--abstract-length", "geof-diplomski--access-date"]
+      },
+      "geof-doktorski": {
+        "added": [
+          "geof-doktorski--font-size",
+          "geof-doktorski--line-spacing",
+          "geof-doktorski--margins",
+          "geof-doktorski--paper-size",
+          "geof-doktorski--abstract-length",
+          "geof-doktorski--access-date"
+        ]
+      },
+      "geoteh-diplomski": {
+        "added": [
+          "geoteh-diplomski--abstract-length",
+          "geoteh-diplomski--keywords",
+          "geoteh-diplomski--access-date"
+        ]
+      },
+      "geoteh-zavrsni": {
+        "added": [
+          "geoteh-zavrsni--abstract-length",
+          "geoteh-zavrsni--keywords",
+          "geoteh-zavrsni--access-date"
+        ]
+      },
+      "grad-diplomski": {
+        "added": [
+          "grad-diplomski--abstract-length",
+          "grad-diplomski--keywords",
+          "grad-diplomski--element-caption-rules-table",
+          "grad-diplomski--element-caption-rules-figure",
+          "grad-diplomski--element-sources"
+        ]
+      },
+      "grad-specijalisticki": {
+        "added": [
+          "grad-specijalisticki--abstract-length",
+          "grad-specijalisticki--keywords",
+          "grad-specijalisticki--element-caption-rules-table",
+          "grad-specijalisticki--element-caption-rules-figure",
+          "grad-specijalisticki--element-sources"
+        ]
+      },
+      "grad-zavrsni": {
+        "added": [
+          "grad-zavrsni--abstract-length",
+          "grad-zavrsni--keywords",
+          "grad-zavrsni--element-caption-rules-table",
+          "grad-zavrsni--element-caption-rules-figure",
+          "grad-zavrsni--element-sources"
+        ]
+      },
+      "gradri-diplomski": {
+        "added": [
+          "gradri-diplomski--paper-size",
+          "gradri-diplomski--font-size",
+          "gradri-diplomski--line-spacing",
+          "gradri-diplomski--margins",
+          "gradri-diplomski--justify",
+          "gradri-diplomski--keywords",
+          "gradri-diplomski--access-date",
+          "gradri-diplomski--element-caption-rules-table",
+          "gradri-diplomski--element-caption-rules-figure"
+        ]
+      },
+      "gradri-zavrsni": {
+        "added": [
+          "gradri-zavrsni--paper-size",
+          "gradri-zavrsni--font-size",
+          "gradri-zavrsni--line-spacing",
+          "gradri-zavrsni--margins",
+          "gradri-zavrsni--justify",
+          "gradri-zavrsni--keywords",
+          "gradri-zavrsni--access-date",
+          "gradri-zavrsni--element-caption-rules-table",
+          "gradri-zavrsni--element-caption-rules-figure"
+        ]
+      },
+      "grafos-diplomski": {
+        "added": [
+          "grafos-diplomski--required-sections",
+          "grafos-diplomski--keywords",
+          "grafos-diplomski--abstract-length",
+          "grafos-diplomski--element-caption-rules-figure",
+          "grafos-diplomski--element-caption-rules-table",
+          "grafos-diplomski--element-sources",
+          "grafos-diplomski--access-date",
+          "grafos-diplomski--citation-style"
+        ]
+      },
+      "grafos-zavrsni": {
+        "added": [
+          "grafos-zavrsni--required-sections",
+          "grafos-zavrsni--keywords",
+          "grafos-zavrsni--abstract-length",
+          "grafos-zavrsni--element-caption-rules-figure",
+          "grafos-zavrsni--element-caption-rules-table",
+          "grafos-zavrsni--element-sources",
+          "grafos-zavrsni--access-date",
+          "grafos-zavrsni--citation-style"
+        ]
+      },
+      "grf-zavrsni": {
+        "added": ["grf-zavrsni--access-date"]
+      },
+      "hks-diplomski": {
+        "added": [
+          "hks-diplomski--abstract-length",
+          "hks-diplomski--keywords",
+          "hks-diplomski--element-caption-rules",
+          "hks-diplomski--element-sources"
+        ]
+      },
+      "hks-medicinski-specijalisticki": {
+        "added": [
+          "hks-medicinski-specijalisticki--citation-style",
+          "hks-medicinski-specijalisticki--abstract-length",
+          "hks-medicinski-specijalisticki--keywords",
+          "hks-medicinski-specijalisticki--element-caption-rules",
+          "hks-medicinski-specijalisticki--element-sources"
+        ]
+      },
+      "inf-diplomski": {
+        "added": ["inf-diplomski--required-sections"]
+      },
+      "inf-zavrsni": {
+        "added": ["inf-zavrsni--required-sections"]
+      },
+      "iv-diplomski": {
+        "added": [
+          "iv-diplomski--justify",
+          "iv-diplomski--abstract-length",
+          "iv-diplomski--keywords",
+          "iv-diplomski--element-caption-rules",
+          "iv-diplomski--element-sources"
+        ]
+      },
+      "iv-zavrsni": {
+        "added": [
+          "iv-zavrsni--justify",
+          "iv-zavrsni--abstract-length",
+          "iv-zavrsni--keywords",
+          "iv-zavrsni--element-caption-rules",
+          "iv-zavrsni--element-sources"
+        ]
+      },
+      "kbf-diplomski": {
+        "added": [
+          "kbf-diplomski--abstract-length",
+          "kbf-diplomski--keywords",
+          "kbf-diplomski--element-sources"
+        ]
+      },
+      "kbf-zavrsni": {
+        "added": [
+          "kbf-zavrsni--abstract-length",
+          "kbf-zavrsni--keywords",
+          "kbf-zavrsni--element-sources"
+        ]
+      },
+      "kbfdj-diplomski": {
+        "added": [
+          "kbfdj-diplomski--char-count",
+          "kbfdj-diplomski--keywords",
+          "kbfdj-diplomski--element-caption-rules",
+          "kbfdj-diplomski--element-sources",
+          "kbfdj-diplomski--required-sections"
+        ]
+      },
+      "kbfst-doktorski": {
+        "added": ["kbfst-doktorski--char-count"]
+      },
+      "kemos-diplomski": {
+        "added": [
+          "kemos-diplomski--abstract-length",
+          "kemos-diplomski--keywords",
+          "kemos-diplomski--element-caption-rules",
+          "kemos-diplomski--required-sections"
+        ]
+      },
+      "kemos-zavrsni": {
+        "added": [
+          "kemos-zavrsni--abstract-length",
+          "kemos-zavrsni--keywords",
+          "kemos-zavrsni--element-caption-rules",
+          "kemos-zavrsni--required-sections"
+        ]
+      },
+      "kif-diplomski": {
+        "added": [
+          "kif-diplomski--abstract-length",
+          "kif-diplomski--keywords",
+          "kif-diplomski--element-caption-rules"
+        ]
+      },
+      "kif-doktorski": {
+        "added": [
+          "kif-doktorski--element-caption-rules",
+          "kif-doktorski--element-sources",
+          "kif-doktorski--abstract-length"
+        ]
+      },
+      "kif-specijalisticki": {
+        "added": [
+          "kif-specijalisticki--abstract-length",
+          "kif-specijalisticki--keywords",
+          "kif-specijalisticki--element-caption-rules"
+        ]
+      },
+      "kifos-diplomski": {
+        "added": [
+          "kifos-diplomski--abstract-length",
+          "kifos-diplomski--keywords",
+          "kifos-diplomski--element-caption-rules"
+        ]
+      },
+      "kifos-zavrsni": {
+        "added": [
+          "kifos-zavrsni--abstract-length",
+          "kifos-zavrsni--keywords",
+          "kifos-zavrsni--element-caption-rules"
+        ]
+      },
+      "kifst-diplomski": {
+        "added": [
+          "kifst-diplomski--abstract-length",
+          "kifst-diplomski--element-caption-rules",
+          "kifst-diplomski--quote-locator"
+        ]
+      },
+      "kifst-doktorski": {
+        "added": ["kifst-doktorski--element-caption-rules", "kifst-doktorski--quote-locator"]
+      },
+      "ktfst-diplomski": {
+        "added": ["ktfst-diplomski--abstract-length", "ktfst-diplomski--keywords"]
+      },
+      "ktfst-doktorski": {
+        "added": [
+          "ktfst-doktorski--element-caption-rules-table",
+          "ktfst-doktorski--element-caption-rules-figure",
+          "ktfst-doktorski--element-sources"
+        ]
+      },
+      "ktfst-zavrsni": {
+        "added": ["ktfst-zavrsni--abstract-length", "ktfst-zavrsni--keywords"]
+      },
+      "libertas-diplomski": {
+        "added": [
+          "libertas-diplomski--page-count",
+          "libertas-diplomski--required-sections",
+          "libertas-diplomski--heading-rules",
+          "libertas-diplomski--element-caption-rules",
+          "libertas-diplomski--element-sources",
+          "libertas-diplomski--citation-style"
+        ]
+      },
+      "libertas-diplomski-en": {
+        "added": [
+          "libertas-diplomski-en--page-count",
+          "libertas-diplomski-en--heading-rules",
+          "libertas-diplomski-en--element-caption-rules",
+          "libertas-diplomski-en--element-sources",
+          "libertas-diplomski-en--citation-style"
+        ]
+      },
+      "libertas-seminarski": {
+        "added": [
+          "libertas-seminarski--required-sections",
+          "libertas-seminarski--quote-locator",
+          "libertas-seminarski--citation-style"
+        ]
+      },
+      "libertas-zavrsni": {
+        "added": [
+          "libertas-zavrsni--page-count",
+          "libertas-zavrsni--required-sections",
+          "libertas-zavrsni--element-caption-rules",
+          "libertas-zavrsni--element-sources",
+          "libertas-zavrsni--citation-style"
+        ]
+      },
+      "libertas-zavrsni-en": {
+        "added": [
+          "libertas-zavrsni-en--page-count",
+          "libertas-zavrsni-en--element-caption-rules",
+          "libertas-zavrsni-en--element-sources",
+          "libertas-zavrsni-en--citation-style"
+        ]
+      },
+      "logri-seminarski": {
+        "added": ["logri-seminarski--element-caption-rules", "logri-seminarski--quote-locator"]
+      },
+      "mathos-diplomski": {
+        "added": [
+          "mathos-diplomski--element-caption-rules",
+          "mathos-diplomski--element-sources",
+          "mathos-diplomski--quote-locator"
+        ]
+      },
+      "mathos-zavrsni": {
+        "added": [
+          "mathos-zavrsni--element-caption-rules",
+          "mathos-zavrsni--element-sources",
+          "mathos-zavrsni--quote-locator"
+        ]
+      },
+      "medri-doktorski": {
+        "added": [
+          "medri-doktorski--keywords",
+          "medri-doktorski--element-caption-rules",
+          "medri-doktorski--citation-style",
+          "medri-doktorski--required-sections"
+        ]
+      },
+      "medri-farmacija-diplomski": {
+        "added": [
+          "medri-farmacija-diplomski--abstract-length",
+          "medri-farmacija-diplomski--element-caption-rules",
+          "medri-farmacija-diplomski--element-sources",
+          "medri-farmacija-diplomski--citation-style"
+        ]
+      },
+      "medri-medicina-diplomski": {
+        "added": [
+          "medri-medicina-diplomski--abstract-length",
+          "medri-medicina-diplomski--element-caption-rules",
+          "medri-medicina-diplomski--element-sources",
+          "medri-medicina-diplomski--citation-style"
+        ]
+      },
+      "medri-menadzment-zdravstvo-specijalisticki": {
+        "added": [
+          "medri-menadzment-zdravstvo-specijalisticki--abstract-length",
+          "medri-menadzment-zdravstvo-specijalisticki--element-caption-rules",
+          "medri-menadzment-zdravstvo-specijalisticki--required-sections"
+        ]
+      },
+      "medri-promocija-zdravlja-specijalisticki": {
+        "added": [
+          "medri-promocija-zdravlja-specijalisticki--abstract-length",
+          "medri-promocija-zdravlja-specijalisticki--element-caption-rules",
+          "medri-promocija-zdravlja-specijalisticki--required-sections"
+        ]
+      },
+      "medri-psihijatrija-specijalisticki": {
+        "added": [
+          "medri-psihijatrija-specijalisticki--abstract-length",
+          "medri-psihijatrija-specijalisticki--element-caption-rules",
+          "medri-psihijatrija-specijalisticki--citation-style"
+        ]
+      },
+      "mef-diplomski": {
+        "added": [
+          "mef-diplomski--abstract-length",
+          "mef-diplomski--keywords",
+          "mef-diplomski--element-caption-rules",
+          "mef-diplomski--element-sources"
+        ]
+      },
+      "mef-doktorski": {
+        "added": ["mef-doktorski--element-caption-rules", "mef-doktorski--abstract-length"]
+      },
+      "mefos-diplomski": {
+        "added": [
+          "mefos-diplomski--abstract-length",
+          "mefos-diplomski--keywords",
+          "mefos-diplomski--citation-style",
+          "mefos-diplomski--element-caption-rules",
+          "mefos-diplomski--element-sources",
+          "mefos-diplomski--required-sections"
+        ]
+      },
+      "mefos-zavrsni": {
+        "added": [
+          "mefos-zavrsni--abstract-length",
+          "mefos-zavrsni--keywords",
+          "mefos-zavrsni--citation-style",
+          "mefos-zavrsni--element-caption-rules",
+          "mefos-zavrsni--element-sources",
+          "mefos-zavrsni--required-sections"
+        ]
+      },
+      "mefst-diplomski": {
+        "added": [
+          "mefst-diplomski--citation-style",
+          "mefst-diplomski--page-count",
+          "mefst-diplomski--abstract-length",
+          "mefst-diplomski--element-caption-rules-figure",
+          "mefst-diplomski--required-sections"
+        ]
+      },
+      "mefst-doktorski": {
+        "added": ["mefst-doktorski--abstract-length"]
+      },
+      "mefst-tribe-doktorski": {
+        "added": [
+          "mefst-tribe-doktorski--citation-style",
+          "mefst-tribe-doktorski--abstract-length",
+          "mefst-tribe-doktorski--required-sections"
+        ]
+      },
+      "mev-diplomski": {
+        "added": [
+          "mev-diplomski--keywords",
+          "mev-diplomski--element-caption-rules",
+          "mev-diplomski--element-sources",
+          "mev-diplomski--citation-style",
+          "mev-diplomski--quote-locator",
+          "mev-diplomski--access-date"
+        ]
+      },
+      "mev-zavrsni": {
+        "added": [
+          "mev-zavrsni--required-sections",
+          "mev-zavrsni--keywords",
+          "mev-zavrsni--element-caption-table",
+          "mev-zavrsni--element-sources"
+        ]
+      },
+      "mev-zavrsni-drustveni": {
+        "added": [
+          "mev-zavrsni-drustveni--keywords",
+          "mev-zavrsni-drustveni--element-caption-rules",
+          "mev-zavrsni-drustveni--element-sources",
+          "mev-zavrsni-drustveni--citation-style",
+          "mev-zavrsni-drustveni--quote-locator",
+          "mev-zavrsni-drustveni--access-date"
+        ]
+      },
+      "mvi-diplomski": {
+        "added": ["mvi-diplomski--access-date"],
+        "old": [
+          {
+            "ruleId": "mvi-diplomski--margins",
+            "checkId": "margins",
+            "label": "Margine (najmanje 2,5 cm; izvor ima i gornju granicu 3,5 cm)",
+            "category": "format",
+            "modality": "obligation",
+            "quote": "Margine na sve četiri strane trebaju biti minimalno 2.5 cm, a maksimalno 3.5 cm.",
+            "sourceId": "mvi-upute-pismeni-radovi-2025",
+            "sourcePage": "odjeljak Format",
+            "scored": true,
+            "id": "mvi-diplomski--margins",
+            "podrucje": "format",
+            "opis": "Margine (najmanje 2,5 cm; izvor ima i gornju granicu 3,5 cm)",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2.5,
+              "bottom": 2.5,
+              "left": 2.5,
+              "minimum": true
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+              "lokator": "odjeljak Format"
+            }
+          }
+        ]
+      },
+      "mvi-prijediplomski": {
+        "added": ["mvi-prijediplomski--access-date"],
+        "old": [
+          {
+            "ruleId": "mvi-prijediplomski--margins",
+            "checkId": "margins",
+            "label": "Margine (najmanje 2,5 cm; izvor ima i gornju granicu 3,5 cm)",
+            "category": "format",
+            "modality": "obligation",
+            "quote": "Margine na sve četiri strane trebaju biti minimalno 2.5 cm, a maksimalno 3.5 cm.",
+            "sourceId": "mvi-upute-pismeni-radovi-2025",
+            "sourcePage": "odjeljak Format",
+            "scored": true,
+            "id": "mvi-prijediplomski--margins",
+            "podrucje": "format",
+            "opis": "Margine (najmanje 2,5 cm; izvor ima i gornju granicu 3,5 cm)",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2.5,
+              "bottom": 2.5,
+              "left": 2.5,
+              "minimum": true
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+              "lokator": "odjeljak Format"
+            }
+          }
+        ]
+      },
+      "mvi-seminarski": {
+        "added": ["mvi-seminarski--access-date"],
+        "old": [
+          {
+            "ruleId": "mvi-seminarski--margins",
+            "checkId": "margins",
+            "label": "Margine (najmanje 2,5 cm; izvor ima i gornju granicu 3,5 cm)",
+            "category": "format",
+            "modality": "obligation",
+            "quote": "Margine na sve četiri strane trebaju biti minimalno 2.5 cm, a maksimalno 3.5 cm.",
+            "sourceId": "mvi-upute-pismeni-radovi-2025",
+            "sourcePage": "odjeljak Format",
+            "scored": true,
+            "id": "mvi-seminarski--margins",
+            "podrucje": "format",
+            "opis": "Margine (najmanje 2,5 cm; izvor ima i gornju granicu 3,5 cm)",
+            "vrijednost": {
+              "top": 2.5,
+              "right": 2.5,
+              "bottom": 2.5,
+              "left": 2.5,
+              "minimum": true
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+              "lokator": "odjeljak Format"
+            }
+          }
+        ]
+      },
+      "oss-diplomski": {
+        "added": [
+          "oss-diplomski--element-caption-rules",
+          "oss-diplomski--element-sources",
+          "oss-diplomski--access-date"
+        ]
+      },
+      "oss-specijalisticki": {
+        "added": [
+          "oss-specijalisticki--required-sections",
+          "oss-specijalisticki--citation-style",
+          "oss-specijalisticki--element-caption-rules-figure",
+          "oss-specijalisticki--element-caption-rules-table",
+          "oss-specijalisticki--element-sources",
+          "oss-specijalisticki--access-date"
+        ]
+      },
+      "oss-zavrsni": {
+        "added": [
+          "oss-zavrsni--element-caption-rules",
+          "oss-zavrsni--element-sources",
+          "oss-zavrsni--access-date"
+        ]
+      },
+      "ozs-diplomski": {
+        "added": ["ozs-diplomski--keywords"]
+      },
+      "ozs-zavrsni": {
+        "added": ["ozs-zavrsni--keywords"]
+      },
+      "pbf-diplomski": {
+        "added": [
+          "pbf-diplomski--abstract-length",
+          "pbf-diplomski--keywords",
+          "pbf-diplomski--element-caption-rules",
+          "pbf-diplomski--element-sources"
+        ]
+      },
+      "pfri-diplomski": {
+        "added": [
+          "pfri-diplomski--required-sections",
+          "pfri-diplomski--abstract-length",
+          "pfri-diplomski--keywords",
+          "pfri-diplomski--reference-count",
+          "pfri-diplomski--element-caption-rules",
+          "pfri-diplomski--element-sources",
+          "pfri-diplomski--access-date"
+        ]
+      },
+      "pfri-seminarski": {
+        "added": [
+          "pfri-seminarski--required-sections",
+          "pfri-seminarski--element-caption-rules",
+          "pfri-seminarski--element-sources"
+        ]
+      },
+      "pfri-zavrsni": {
+        "added": [
+          "pfri-zavrsni--required-sections",
+          "pfri-zavrsni--abstract-length",
+          "pfri-zavrsni--keywords",
+          "pfri-zavrsni--reference-count",
+          "pfri-zavrsni--element-caption-rules",
+          "pfri-zavrsni--element-sources",
+          "pfri-zavrsni--access-date"
+        ]
+      },
+      "pfst-diplomski": {
+        "added": [
+          "pfst-diplomski--page-count",
+          "pfst-diplomski--required-sections",
+          "pfst-diplomski--element-caption-rules",
+          "pfst-diplomski--element-sources",
+          "pfst-diplomski--access-date"
+        ]
+      },
+      "pmf-biologija-graduate": {
+        "added": [
+          "pmf-biologija-graduate--abstract-length",
+          "pmf-biologija-graduate--keywords",
+          "pmf-biologija-graduate--element-caption-rules",
+          "pmf-biologija-graduate--element-sources"
+        ]
+      },
+      "pmf-doktorski": {
+        "added": [
+          "pmf-doktorski--element-caption-rules-table",
+          "pmf-doktorski--element-caption-rules-figure",
+          "pmf-doktorski--element-sources",
+          "pmf-doktorski--abstract-length"
+        ]
+      },
+      "pmf-fizika-graduate": {
+        "added": ["pmf-fizika-graduate--element-caption-rules", "pmf-fizika-graduate--access-date"]
+      },
+      "pmf-geografija-diplomski": {
+        "added": [
+          "pmf-geografija-diplomski--element-caption-rules",
+          "pmf-geografija-diplomski--element-sources",
+          "pmf-geografija-diplomski--quote-locator",
+          "pmf-geografija-diplomski--access-date"
+        ]
+      },
+      "pmf-geologija-graduate": {
+        "added": [
+          "pmf-geologija-graduate--abstract-length",
+          "pmf-geologija-graduate--keywords",
+          "pmf-geologija-graduate--access-date"
+        ]
+      },
+      "pmf-geologija-seminarski": {
+        "added": ["pmf-geologija-seminarski--abstract-length", "pmf-geologija-seminarski--keywords"]
+      },
+      "pmf-matematika-graduate": {
+        "added": [
+          "pmf-matematika-graduate--element-caption-rules",
+          "pmf-matematika-graduate--access-date"
+        ]
+      },
+      "pmfst-diplomski": {
+        "added": [
+          "pmfst-diplomski--abstract-length",
+          "pmfst-diplomski--keywords",
+          "pmfst-diplomski--element-caption-rules",
+          "pmfst-diplomski--element-sources",
+          "pmfst-diplomski--access-date"
+        ]
+      },
+      "pmfst-zavrsni": {
+        "added": [
+          "pmfst-zavrsni--required-sections",
+          "pmfst-zavrsni--abstract-length",
+          "pmfst-zavrsni--element-caption-rules-figure",
+          "pmfst-zavrsni--element-caption-rules-table",
+          "pmfst-zavrsni--element-sources",
+          "pmfst-zavrsni--access-date"
+        ]
+      },
+      "pravo-integrirani-diplomski": {
+        "added": ["pravo-integrirani-diplomski--access-date"]
+      },
+      "pravo-javna-uprava-diplomski": {
+        "added": ["pravo-javna-uprava-diplomski--access-date"]
+      },
+      "pravo-javna-uprava-prijediplomski": {
+        "added": ["pravo-javna-uprava-prijediplomski--access-date"]
+      },
+      "pravo-porezni-prijediplomski": {
+        "added": ["pravo-porezni-prijediplomski--access-date"]
+      },
+      "pravo-socijalna-politika-diplomski": {
+        "added": [
+          "pravo-socijalna-politika-diplomski--element-caption-rules",
+          "pravo-socijalna-politika-diplomski--element-sources",
+          "pravo-socijalna-politika-diplomski--access-date"
+        ]
+      },
+      "pravo-socijalne-djelatnosti-doktorski": {
+        "added": [
+          "pravo-socijalne-djelatnosti-doktorski--abstract-length",
+          "pravo-socijalne-djelatnosti-doktorski--element-caption-rules",
+          "pravo-socijalne-djelatnosti-doktorski--element-sources",
+          "pravo-socijalne-djelatnosti-doktorski--access-date"
+        ]
+      },
+      "pravo-socijalne-djelatnosti-specijalisticki": {
+        "added": [
+          "pravo-socijalne-djelatnosti-specijalisticki--element-caption-rules",
+          "pravo-socijalne-djelatnosti-specijalisticki--element-sources",
+          "pravo-socijalne-djelatnosti-specijalisticki--access-date"
+        ]
+      },
+      "pravo-socijalni-rad-diplomski": {
+        "added": [
+          "pravo-socijalni-rad-diplomski--element-caption-rules",
+          "pravo-socijalni-rad-diplomski--element-sources",
+          "pravo-socijalni-rad-diplomski--access-date"
+        ]
+      },
+      "pravo-socijalni-rad-zavrsni": {
+        "added": [
+          "pravo-socijalni-rad-zavrsni--abstract-length",
+          "pravo-socijalni-rad-zavrsni--element-caption-rules",
+          "pravo-socijalni-rad-zavrsni--element-sources",
+          "pravo-socijalni-rad-zavrsni--access-date"
+        ]
+      },
+      "pravos-diplomski": {
+        "added": [
+          "pravos-diplomski--abstract-length",
+          "pravos-diplomski--keywords",
+          "pravos-diplomski--required-sections"
+        ]
+      },
+      "pravos-doktorski": {
+        "added": ["pravos-doktorski--required-sections"]
+      },
+      "pravos-radno-pravo-seminarski": {
+        "added": [
+          "pravos-radno-pravo-seminarski--abstract-length",
+          "pravos-radno-pravo-seminarski--keywords",
+          "pravos-radno-pravo-seminarski--required-sections",
+          "pravos-radno-pravo-seminarski--access-date",
+          "pravos-radno-pravo-seminarski--quote-locator"
+        ]
+      },
+      "pravos-zavrsni": {
+        "added": [
+          "pravos-zavrsni--abstract-length",
+          "pravos-zavrsni--keywords",
+          "pravos-zavrsni--required-sections"
+        ]
+      },
+      "pravri-diplomski": {
+        "added": ["pravri-diplomski--abstract-length", "pravri-diplomski--keywords"]
+      },
+      "pravri-zavrsni": {
+        "added": [
+          "pravri-zavrsni--abstract-length",
+          "pravri-zavrsni--keywords",
+          "pravri-zavrsni--required-sections"
+        ]
+      },
+      "ptfos-diplomski": {
+        "added": [
+          "ptfos-diplomski--abstract-length",
+          "ptfos-diplomski--keywords",
+          "ptfos-diplomski--page-count",
+          "ptfos-diplomski--element-caption-rules",
+          "ptfos-diplomski--element-sources",
+          "ptfos-diplomski--access-date",
+          "ptfos-diplomski--required-sections"
+        ]
+      },
+      "pvzg-specijalisticki": {
+        "added": [
+          "pvzg-specijalisticki--abstract-length",
+          "pvzg-specijalisticki--keywords",
+          "pvzg-specijalisticki--element-caption-rules-table",
+          "pvzg-specijalisticki--element-caption-rules-figure",
+          "pvzg-specijalisticki--element-sources",
+          "pvzg-specijalisticki--required-sections"
+        ]
+      },
+      "pvzg-zavrsni": {
+        "added": [
+          "pvzg-zavrsni--abstract-length",
+          "pvzg-zavrsni--keywords",
+          "pvzg-zavrsni--element-caption-rules-table",
+          "pvzg-zavrsni--element-caption-rules-figure",
+          "pvzg-zavrsni--element-sources",
+          "pvzg-zavrsni--required-sections"
+        ]
+      },
+      "rgnf-diplomski": {
+        "added": [
+          "rgnf-diplomski--abstract-length",
+          "rgnf-diplomski--element-caption-rules-figure",
+          "rgnf-diplomski--quote-locator",
+          "rgnf-diplomski--access-date",
+          "rgnf-diplomski--element-caption-rules-table"
+        ]
+      },
+      "rgnf-doktorski": {
+        "added": [
+          "rgnf-doktorski--char-count",
+          "rgnf-doktorski--element-caption-rules",
+          "rgnf-doktorski--element-sources",
+          "rgnf-doktorski--abstract-length"
+        ]
+      },
+      "rgnf-zavrsni": {
+        "added": [
+          "rgnf-zavrsni--abstract-length",
+          "rgnf-zavrsni--element-caption-rules-figure",
+          "rgnf-zavrsni--quote-locator",
+          "rgnf-zavrsni--access-date",
+          "rgnf-zavrsni--element-caption-rules-table"
+        ]
+      },
+      "riteh-diplomski": {
+        "added": [
+          "riteh-diplomski--element-caption-rules-table",
+          "riteh-diplomski--element-caption-rules-figure",
+          "riteh-diplomski--element-sources",
+          "riteh-diplomski--required-sections"
+        ]
+      },
+      "riteh-zavrsni": {
+        "added": [
+          "riteh-zavrsni--element-caption-rules-table",
+          "riteh-zavrsni--element-caption-rules-figure",
+          "riteh-zavrsni--element-sources",
+          "riteh-zavrsni--required-sections"
+        ]
+      },
+      "rrif-seminarski": {
+        "added": [
+          "rrif-seminarski--citation-style",
+          "rrif-seminarski--quote-locator",
+          "rrif-seminarski--heading-rules",
+          "rrif-seminarski--element-caption-rules",
+          "rrif-seminarski--element-sources",
+          "rrif-seminarski--access-date"
+        ]
+      },
+      "rrif-specijalisticki-seminarski": {
+        "added": [
+          "rrif-specijalisticki-seminarski--citation-style",
+          "rrif-specijalisticki-seminarski--quote-locator",
+          "rrif-specijalisticki-seminarski--heading-rules",
+          "rrif-specijalisticki-seminarski--element-caption-rules",
+          "rrif-specijalisticki-seminarski--element-sources",
+          "rrif-specijalisticki-seminarski--access-date"
+        ]
+      },
+      "rrif-zavrsni": {
+        "added": [
+          "rrif-zavrsni--abstract-length",
+          "rrif-zavrsni--keywords",
+          "rrif-zavrsni--element-caption-rules",
+          "rrif-zavrsni--element-sources"
+        ]
+      },
+      "securus-zavrsni": {
+        "added": [
+          "securus-zavrsni--char-count",
+          "securus-zavrsni--keywords",
+          "securus-zavrsni--heading-rules",
+          "securus-zavrsni--element-caption-rules",
+          "securus-zavrsni--element-sources"
+        ]
+      },
+      "sfzg-diplomski": {
+        "added": [
+          "sfzg-diplomski--abstract-length",
+          "sfzg-diplomski--element-caption-rules",
+          "sfzg-diplomski--element-sources"
+        ]
+      },
+      "simet-zavrsni": {
+        "added": ["simet-zavrsni--abstract-length"],
+        "old": [
+          {
+            "ruleId": "simet-zavrsni--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored (jednostruki)",
+            "category": "format",
+            "modality": "directive",
+            "quote": "Tekst se piše u Times New Roman 12, jednostruki prored, osim dijelova označenih sa * koji se pišu veličinom slova 14.",
+            "sourceId": "simet-pravilnik-studiranje",
+            "sourcePage": "Prilog II, t.6 Izgled teksta (str. 45)",
+            "scored": true,
+            "id": "simet-zavrsni--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored (jednostruki)",
+            "vrijednost": 1,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/simet/simet-pravilnik-studiranje.pdf",
+              "lokator": "Prilog II, t.6 Izgled teksta (str. 45)"
+            }
+          },
+          {
+            "ruleId": "simet-zavrsni--page-count",
+            "checkId": "page-count",
+            "label": "Opseg (najvise 30 str.)",
+            "category": "scope",
+            "modality": "directive",
+            "quote": "Završni rad, obima maksimalno 30 stranica pisanih u Times New Roman 12 na hrvatskom jeziku, jednostruki prored, ovjeren potpisom voditelja (i suvoditelja ako je imenovan) predaje se u Studentsku referadu.",
+            "sourceId": "simet-pravilnik-studiranje",
+            "sourcePage": "Prilog II, cl. XI (str. 40)",
+            "scored": true,
+            "id": "simet-zavrsni--page-count",
+            "podrucje": "scope",
+            "opis": "Opseg (najvise 30 str.)",
+            "vrijednost": {
+              "max": 30
+            },
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/simet/simet-pravilnik-studiranje.pdf",
+              "lokator": "Prilog II, cl. XI (str. 40)"
+            }
+          }
+        ]
+      },
+      "sois-ft-vojno-inzenjerstvo-diplomski": {
+        "added": [
+          "sois-ft-vojno-inzenjerstvo-diplomski--keywords",
+          "sois-ft-vojno-inzenjerstvo-diplomski--abstract-length",
+          "sois-ft-vojno-inzenjerstvo-diplomski--required-sections"
+        ]
+      },
+      "sois-ft-vojno-inzenjerstvo-zavrsni": {
+        "added": [
+          "sois-ft-vojno-inzenjerstvo-zavrsni--keywords",
+          "sois-ft-vojno-inzenjerstvo-zavrsni--abstract-length",
+          "sois-ft-vojno-inzenjerstvo-zavrsni--required-sections"
+        ]
+      },
+      "sois-ft-vojno-pomorstvo-diplomski": {
+        "added": [
+          "sois-ft-vojno-pomorstvo-diplomski--keywords",
+          "sois-ft-vojno-pomorstvo-diplomski--abstract-length",
+          "sois-ft-vojno-pomorstvo-diplomski--required-sections"
+        ]
+      },
+      "sois-ft-vojno-vodjenje-diplomski": {
+        "added": [
+          "sois-ft-vojno-vodjenje-diplomski--keywords",
+          "sois-ft-vojno-vodjenje-diplomski--abstract-length",
+          "sois-ft-vojno-vodjenje-diplomski--required-sections"
+        ]
+      },
+      "sois-ft-vojno-vodjenje-zavrsni": {
+        "added": [
+          "sois-ft-vojno-vodjenje-zavrsni--keywords",
+          "sois-ft-vojno-vodjenje-zavrsni--abstract-length",
+          "sois-ft-vojno-vodjenje-zavrsni--required-sections"
+        ]
+      },
+      "sumfak-diplomski": {
+        "added": [
+          "sumfak-diplomski--abstract-length",
+          "sumfak-diplomski--keywords",
+          "sumfak-diplomski--element-caption-rules-table",
+          "sumfak-diplomski--element-caption-rules-figure",
+          "sumfak-diplomski--element-sources"
+        ]
+      },
+      "sumfak-zavrsni": {
+        "added": [
+          "sumfak-zavrsni--abstract-length",
+          "sumfak-zavrsni--keywords",
+          "sumfak-zavrsni--element-caption-rules-table",
+          "sumfak-zavrsni--element-caption-rules-figure",
+          "sumfak-zavrsni--element-sources"
+        ]
+      },
+      "ttf-diplomski": {
+        "added": [
+          "ttf-diplomski--abstract-length",
+          "ttf-diplomski--keywords",
+          "ttf-diplomski--element-caption-rules",
+          "ttf-diplomski--element-sources"
+        ]
+      },
+      "ttf-dizajn-diplomski": {
+        "added": [
+          "ttf-dizajn-diplomski--abstract-length",
+          "ttf-dizajn-diplomski--keywords",
+          "ttf-dizajn-diplomski--element-caption-rules",
+          "ttf-dizajn-diplomski--element-sources"
+        ]
+      },
+      "ttf-dizajn-zavrsni": {
+        "added": [
+          "ttf-dizajn-zavrsni--abstract-length",
+          "ttf-dizajn-zavrsni--keywords",
+          "ttf-dizajn-zavrsni--element-caption-rules",
+          "ttf-dizajn-zavrsni--element-sources"
+        ]
+      },
+      "ttf-zavrsni": {
+        "added": [
+          "ttf-zavrsni--abstract-length",
+          "ttf-zavrsni--keywords",
+          "ttf-zavrsni--element-caption-rules",
+          "ttf-zavrsni--element-sources"
+        ]
+      },
+      "uaos-diplomski": {
+        "added": [
+          "uaos-diplomski--abstract-length",
+          "uaos-diplomski--keywords",
+          "uaos-diplomski--element-caption-rules",
+          "uaos-diplomski--element-sources"
+        ]
+      },
+      "uaos-kmm-seminarski": {
+        "added": [
+          "uaos-kmm-seminarski--abstract-length",
+          "uaos-kmm-seminarski--keywords",
+          "uaos-kmm-seminarski--element-caption-rules",
+          "uaos-kmm-seminarski--element-sources",
+          "uaos-kmm-seminarski--access-date"
+        ]
+      },
+      "uaos-zavrsni": {
+        "added": [
+          "uaos-zavrsni--abstract-length",
+          "uaos-zavrsni--keywords",
+          "uaos-zavrsni--element-caption-rules",
+          "uaos-zavrsni--element-sources"
+        ]
+      },
+      "ufri-diplomski": {
+        "added": [
+          "ufri-diplomski--keywords",
+          "ufri-diplomski--abstract-length",
+          "ufri-diplomski--page-count",
+          "ufri-diplomski--element-caption-rules-table",
+          "ufri-diplomski--element-caption-rules-figure",
+          "ufri-diplomski--quote-locator",
+          "ufri-diplomski--access-date"
+        ]
+      },
+      "ufri-katedra-druzstvenih-seminarski": {
+        "added": [
+          "ufri-katedra-druzstvenih-seminarski--element-caption-rules",
+          "ufri-katedra-druzstvenih-seminarski--element-sources",
+          "ufri-katedra-druzstvenih-seminarski--quote-locator",
+          "ufri-katedra-druzstvenih-seminarski--access-date"
+        ]
+      },
+      "ufzg-diplomski": {
+        "added": ["ufzg-diplomski--abstract-length", "ufzg-diplomski--keywords"]
+      },
+      "ufzg-zavrsni": {
+        "added": ["ufzg-zavrsni--abstract-length", "ufzg-zavrsni--keywords"]
+      },
+      "unidu-ekonomija-diplomski": {
+        "added": [
+          "unidu-ekonomija-diplomski--page-count",
+          "unidu-ekonomija-diplomski--citation-style",
+          "unidu-ekonomija-diplomski--reference-count",
+          "unidu-ekonomija-diplomski--required-sections"
+        ]
+      },
+      "unidu-ekonomija-zavrsni": {
+        "added": [
+          "unidu-ekonomija-zavrsni--page-count",
+          "unidu-ekonomija-zavrsni--citation-style",
+          "unidu-ekonomija-zavrsni--reference-count",
+          "unidu-ekonomija-zavrsni--required-sections"
+        ]
+      },
+      "unidu-elektro-diplomski": {
+        "added": [
+          "unidu-elektro-diplomski--heading-rules",
+          "unidu-elektro-diplomski--citation-style",
+          "unidu-elektro-diplomski--required-sections"
+        ]
+      },
+      "unidu-elektro-zavrsni": {
+        "added": ["unidu-elektro-zavrsni--heading-rules", "unidu-elektro-zavrsni--citation-style"]
+      },
+      "unidu-fepr-seminarski": {
+        "added": ["unidu-fepr-seminarski--heading-rules", "unidu-fepr-seminarski--citation-style"]
+      },
+      "unidu-komunikologija-diplomski": {
+        "added": [
+          "unidu-komunikologija-diplomski--page-count",
+          "unidu-komunikologija-diplomski--heading-rules",
+          "unidu-komunikologija-diplomski--required-sections"
+        ]
+      },
+      "unidu-komunikologija-zavrsni": {
+        "added": [
+          "unidu-komunikologija-zavrsni--page-count",
+          "unidu-komunikologija-zavrsni--required-sections"
+        ]
+      },
+      "unidu-marikultura-diplomski": {
+        "added": [
+          "unidu-marikultura-diplomski--element-caption-rules",
+          "unidu-marikultura-diplomski--required-sections"
+        ]
+      },
+      "unidu-povijest-zavrsni": {
+        "added": [
+          "unidu-povijest-zavrsni--element-caption-table",
+          "unidu-povijest-zavrsni--element-caption-figure",
+          "unidu-povijest-zavrsni--required-sections"
+        ]
+      },
+      "unidu-sestrinstvo-zavrsni": {
+        "added": [
+          "unidu-sestrinstvo-zavrsni--page-count",
+          "unidu-sestrinstvo-zavrsni--abstract-length",
+          "unidu-sestrinstvo-zavrsni--element-caption-rules",
+          "unidu-sestrinstvo-zavrsni--access-date"
+        ]
+      },
+      "unidu-umjetnost-diplomski": {
+        "added": [
+          "unidu-umjetnost-diplomski--citation-style",
+          "unidu-umjetnost-diplomski--element-caption-figure",
+          "unidu-umjetnost-diplomski--element-caption-table",
+          "unidu-umjetnost-diplomski--required-sections"
+        ]
+      },
+      "unidu-umjetnost-zavrsni": {
+        "added": [
+          "unidu-umjetnost-zavrsni--citation-style",
+          "unidu-umjetnost-zavrsni--element-caption-figure",
+          "unidu-umjetnost-zavrsni--element-caption-table",
+          "unidu-umjetnost-zavrsni--required-sections"
+        ]
+      },
+      "unin-biomedicina-diplomski": {
+        "added": [
+          "unin-biomedicina-diplomski--abstract-length",
+          "unin-biomedicina-diplomski--keywords",
+          "unin-biomedicina-diplomski--element-caption-rules",
+          "unin-biomedicina-diplomski--element-sources",
+          "unin-biomedicina-diplomski--quote-locator",
+          "unin-biomedicina-diplomski--required-sections"
+        ]
+      },
+      "unin-biomedicina-zavrsni": {
+        "added": [
+          "unin-biomedicina-zavrsni--abstract-length",
+          "unin-biomedicina-zavrsni--keywords",
+          "unin-biomedicina-zavrsni--element-caption-rules",
+          "unin-biomedicina-zavrsni--element-sources",
+          "unin-biomedicina-zavrsni--quote-locator",
+          "unin-biomedicina-zavrsni--required-sections"
+        ]
+      },
+      "unin-doktorski": {
+        "added": [
+          "unin-doktorski--element-caption-rules-table",
+          "unin-doktorski--element-caption-rules-figure",
+          "unin-doktorski--element-sources",
+          "unin-doktorski--required-sections"
+        ]
+      },
+      "unin-drustveni-diplomski": {
+        "added": [
+          "unin-drustveni-diplomski--abstract-length",
+          "unin-drustveni-diplomski--keywords",
+          "unin-drustveni-diplomski--element-caption-rules",
+          "unin-drustveni-diplomski--element-sources",
+          "unin-drustveni-diplomski--quote-locator",
+          "unin-drustveni-diplomski--required-sections"
+        ]
+      },
+      "unin-drustveni-zavrsni": {
+        "added": [
+          "unin-drustveni-zavrsni--abstract-length",
+          "unin-drustveni-zavrsni--keywords",
+          "unin-drustveni-zavrsni--element-caption-rules",
+          "unin-drustveni-zavrsni--element-sources",
+          "unin-drustveni-zavrsni--quote-locator",
+          "unin-drustveni-zavrsni--required-sections"
+        ]
+      },
+      "unin-tehnicki-diplomski": {
+        "added": [
+          "unin-tehnicki-diplomski--abstract-length",
+          "unin-tehnicki-diplomski--keywords",
+          "unin-tehnicki-diplomski--element-caption-rules",
+          "unin-tehnicki-diplomski--element-sources",
+          "unin-tehnicki-diplomski--quote-locator",
+          "unin-tehnicki-diplomski--required-sections"
+        ]
+      },
+      "unin-tehnicki-zavrsni": {
+        "added": [
+          "unin-tehnicki-zavrsni--abstract-length",
+          "unin-tehnicki-zavrsni--keywords",
+          "unin-tehnicki-zavrsni--element-caption-rules",
+          "unin-tehnicki-zavrsni--element-sources",
+          "unin-tehnicki-zavrsni--quote-locator",
+          "unin-tehnicki-zavrsni--required-sections"
+        ]
+      },
+      "unisb-btho-diplomski": {
+        "old": [
+          {
+            "ruleId": "unisb-btho-diplomski--font",
+            "checkId": "font",
+            "label": "Font",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+            "sourceId": "unisb-upute-zavrsni-diplomski-2024",
+            "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
+            "scored": true,
+            "id": "unisb-btho-diplomski--font",
+            "podrucje": "format",
+            "opis": "Font",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
+              "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
+            }
+          },
+          {
+            "ruleId": "unisb-btho-diplomski--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored (jednostruki)",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+            "sourceId": "unisb-upute-zavrsni-diplomski-2024",
+            "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
+            "scored": true,
+            "id": "unisb-btho-diplomski--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored (jednostruki)",
+            "vrijednost": 1,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
+              "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
+            }
+          }
+        ]
+      },
+      "unisb-btho-zavrsni": {
+        "old": [
+          {
+            "ruleId": "unisb-btho-zavrsni--font",
+            "checkId": "font",
+            "label": "Font",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+            "sourceId": "unisb-upute-zavrsni-diplomski-2024",
+            "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
+            "scored": true,
+            "id": "unisb-btho-zavrsni--font",
+            "podrucje": "format",
+            "opis": "Font",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
+              "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
+            }
+          },
+          {
+            "ruleId": "unisb-btho-zavrsni--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored (jednostruki)",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+            "sourceId": "unisb-upute-zavrsni-diplomski-2024",
+            "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
+            "scored": true,
+            "id": "unisb-btho-zavrsni--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored (jednostruki)",
+            "vrijednost": 1,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
+              "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
+            }
+          }
+        ]
+      },
+      "unisb-odhz-diplomski": {
+        "old": [
+          {
+            "ruleId": "unisb-odhz-diplomski--font",
+            "checkId": "font",
+            "label": "Font",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+            "sourceId": "unisb-upute-zavrsni-diplomski-2024",
+            "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
+            "scored": true,
+            "id": "unisb-odhz-diplomski--font",
+            "podrucje": "format",
+            "opis": "Font",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
+              "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
+            }
+          },
+          {
+            "ruleId": "unisb-odhz-diplomski--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored (jednostruki)",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+            "sourceId": "unisb-upute-zavrsni-diplomski-2024",
+            "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
+            "scored": true,
+            "id": "unisb-odhz-diplomski--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored (jednostruki)",
+            "vrijednost": 1,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
+              "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
+            }
+          }
+        ]
+      },
+      "unisb-odhz-zavrsni": {
+        "old": [
+          {
+            "ruleId": "unisb-odhz-zavrsni--font",
+            "checkId": "font",
+            "label": "Font",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+            "sourceId": "unisb-upute-zavrsni-diplomski-2024",
+            "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
+            "scored": true,
+            "id": "unisb-odhz-zavrsni--font",
+            "podrucje": "format",
+            "opis": "Font",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
+              "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
+            }
+          },
+          {
+            "ruleId": "unisb-odhz-zavrsni--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored (jednostruki)",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+            "sourceId": "unisb-upute-zavrsni-diplomski-2024",
+            "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
+            "scored": true,
+            "id": "unisb-odhz-zavrsni--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored (jednostruki)",
+            "vrijednost": 1,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
+              "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
+            }
+          }
+        ]
+      },
+      "unisb-sfsb-diplomski": {
+        "old": [
+          {
+            "ruleId": "unisb-sfsb-diplomski--font",
+            "checkId": "font",
+            "label": "Font",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+            "sourceId": "unisb-upute-zavrsni-diplomski-2024",
+            "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
+            "scored": true,
+            "id": "unisb-sfsb-diplomski--font",
+            "podrucje": "format",
+            "opis": "Font",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
+              "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
+            }
+          },
+          {
+            "ruleId": "unisb-sfsb-diplomski--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored (jednostruki)",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+            "sourceId": "unisb-upute-zavrsni-diplomski-2024",
+            "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
+            "scored": true,
+            "id": "unisb-sfsb-diplomski--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored (jednostruki)",
+            "vrijednost": 1,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
+              "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
+            }
+          }
+        ]
+      },
+      "unisb-sfsb-zavrsni": {
+        "old": [
+          {
+            "ruleId": "unisb-sfsb-zavrsni--font",
+            "checkId": "font",
+            "label": "Font",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+            "sourceId": "unisb-upute-zavrsni-diplomski-2024",
+            "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
+            "scored": true,
+            "id": "unisb-sfsb-zavrsni--font",
+            "podrucje": "format",
+            "opis": "Font",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
+              "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
+            }
+          },
+          {
+            "ruleId": "unisb-sfsb-zavrsni--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored (jednostruki)",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+            "sourceId": "unisb-upute-zavrsni-diplomski-2024",
+            "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
+            "scored": true,
+            "id": "unisb-sfsb-zavrsni--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored (jednostruki)",
+            "vrijednost": 1,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
+              "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
+            }
+          }
+        ]
+      },
+      "unisb-teho-diplomski": {
+        "old": [
+          {
+            "ruleId": "unisb-teho-diplomski--font",
+            "checkId": "font",
+            "label": "Font",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+            "sourceId": "unisb-upute-zavrsni-diplomski-2024",
+            "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
+            "scored": true,
+            "id": "unisb-teho-diplomski--font",
+            "podrucje": "format",
+            "opis": "Font",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
+              "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
+            }
+          },
+          {
+            "ruleId": "unisb-teho-diplomski--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored (jednostruki)",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+            "sourceId": "unisb-upute-zavrsni-diplomski-2024",
+            "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
+            "scored": true,
+            "id": "unisb-teho-diplomski--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored (jednostruki)",
+            "vrijednost": 1,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
+              "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
+            }
+          }
+        ]
+      },
+      "unisb-teho-zavrsni": {
+        "old": [
+          {
+            "ruleId": "unisb-teho-zavrsni--font",
+            "checkId": "font",
+            "label": "Font",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+            "sourceId": "unisb-upute-zavrsni-diplomski-2024",
+            "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
+            "scored": true,
+            "id": "unisb-teho-zavrsni--font",
+            "podrucje": "format",
+            "opis": "Font",
+            "vrijednost": ["Times New Roman"],
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
+              "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
+            }
+          },
+          {
+            "ruleId": "unisb-teho-zavrsni--line-spacing",
+            "checkId": "line-spacing",
+            "label": "Prored (jednostruki)",
+            "category": "format",
+            "modality": "recommendation",
+            "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+            "sourceId": "unisb-upute-zavrsni-diplomski-2024",
+            "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
+            "scored": true,
+            "id": "unisb-teho-zavrsni--line-spacing",
+            "podrucje": "format",
+            "opis": "Prored (jednostruki)",
+            "vrijednost": 1,
+            "status": "potvrdeno",
+            "izvor": {
+              "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
+              "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
+            }
+          }
+        ]
+      },
+      "unizd-arheologija-diplomski": {
+        "added": [
+          "unizd-arheologija-diplomski--heading-rules",
+          "unizd-arheologija-diplomski--required-sections"
+        ]
+      },
+      "unizd-arheologija-zavrsni": {
+        "added": [
+          "unizd-arheologija-zavrsni--heading-rules",
+          "unizd-arheologija-zavrsni--required-sections"
+        ]
+      },
+      "unizd-ekologija-diplomski": {
+        "added": [
+          "unizd-ekologija-diplomski--keywords",
+          "unizd-ekologija-diplomski--abstract-length",
+          "unizd-ekologija-diplomski--element-caption-rules",
+          "unizd-ekologija-diplomski--access-date",
+          "unizd-ekologija-diplomski--element-sources",
+          "unizd-ekologija-diplomski--citation-style"
+        ]
+      },
+      "unizd-ekologija-zavrsni": {
+        "added": [
+          "unizd-ekologija-zavrsni--keywords",
+          "unizd-ekologija-zavrsni--abstract-length",
+          "unizd-ekologija-zavrsni--access-date",
+          "unizd-ekologija-zavrsni--element-sources",
+          "unizd-ekologija-zavrsni--citation-style"
+        ]
+      },
+      "unizd-etnologija-diplomski": {
+        "added": [
+          "unizd-etnologija-diplomski--char-count",
+          "unizd-etnologija-diplomski--element-caption-rules",
+          "unizd-etnologija-diplomski--element-sources",
+          "unizd-etnologija-diplomski--required-sections"
+        ]
+      },
+      "unizd-filozofija-diplomski": {
+        "added": ["unizd-filozofija-diplomski--required-sections"]
+      },
+      "unizd-filozofija-zavrsni": {
+        "added": ["unizd-filozofija-zavrsni--required-sections"]
+      },
+      "unizd-francuski-diplomski": {
+        "added": [
+          "unizd-francuski-diplomski--char-count",
+          "unizd-francuski-diplomski--keywords",
+          "unizd-francuski-diplomski--citation-style",
+          "unizd-francuski-diplomski--required-sections"
+        ]
+      },
+      "unizd-francuski-seminarski": {
+        "added": [
+          "unizd-francuski-seminarski--char-count",
+          "unizd-francuski-seminarski--abstract-length",
+          "unizd-francuski-seminarski--keywords",
+          "unizd-francuski-seminarski--access-date",
+          "unizd-francuski-seminarski--quote-locator",
+          "unizd-francuski-seminarski--required-sections"
+        ]
+      },
+      "unizd-geografija-diplomski": {
+        "added": [
+          "unizd-geografija-diplomski--abstract-length",
+          "unizd-geografija-diplomski--element-caption-rules-figure",
+          "unizd-geografija-diplomski--element-caption-rules-table",
+          "unizd-geografija-diplomski--element-sources",
+          "unizd-geografija-diplomski--access-date",
+          "unizd-geografija-diplomski--quote-locator",
+          "unizd-geografija-diplomski--citation-style",
+          "unizd-geografija-diplomski--required-sections"
+        ]
+      },
+      "unizd-germanistika-diplomski": {
+        "added": [
+          "unizd-germanistika-diplomski--char-count",
+          "unizd-germanistika-diplomski--access-date",
+          "unizd-germanistika-diplomski--required-sections"
+        ]
+      },
+      "unizd-germanistika-zavrsni": {
+        "added": [
+          "unizd-germanistika-zavrsni--page-count",
+          "unizd-germanistika-zavrsni--access-date",
+          "unizd-germanistika-zavrsni--required-sections"
+        ]
+      },
+      "unizd-hispanistika-diplomski": {
+        "added": [
+          "unizd-hispanistika-diplomski--char-count",
+          "unizd-hispanistika-diplomski--access-date",
+          "unizd-hispanistika-diplomski--quote-locator",
+          "unizd-hispanistika-diplomski--required-sections"
+        ]
+      },
+      "unizd-informacijske-diplomski": {
+        "added": [
+          "unizd-informacijske-diplomski--page-count",
+          "unizd-informacijske-diplomski--abstract-length",
+          "unizd-informacijske-diplomski--keywords",
+          "unizd-informacijske-diplomski--element-sources",
+          "unizd-informacijske-diplomski--required-sections"
+        ]
+      },
+      "unizd-informacijske-zavrsni": {
+        "added": [
+          "unizd-informacijske-zavrsni--page-count",
+          "unizd-informacijske-zavrsni--abstract-length",
+          "unizd-informacijske-zavrsni--keywords",
+          "unizd-informacijske-zavrsni--required-sections"
+        ]
+      },
+      "unizd-klasicna-filologija-diplomski": {
+        "added": [
+          "unizd-klasicna-filologija-diplomski--char-count",
+          "unizd-klasicna-filologija-diplomski--element-caption-rules",
+          "unizd-klasicna-filologija-diplomski--quote-locator",
+          "unizd-klasicna-filologija-diplomski--citation-style",
+          "unizd-klasicna-filologija-diplomski--required-sections"
+        ]
+      },
+      "unizd-klasicna-filologija-zavrsni": {
+        "added": [
+          "unizd-klasicna-filologija-zavrsni--char-count",
+          "unizd-klasicna-filologija-zavrsni--element-caption-rules",
+          "unizd-klasicna-filologija-zavrsni--quote-locator",
+          "unizd-klasicna-filologija-zavrsni--citation-style",
+          "unizd-klasicna-filologija-zavrsni--required-sections"
+        ]
+      },
+      "unizd-pedagogija-diplomski": {
+        "added": [
+          "unizd-pedagogija-diplomski--page-count",
+          "unizd-pedagogija-diplomski--keywords",
+          "unizd-pedagogija-diplomski--abstract-length",
+          "unizd-pedagogija-diplomski--element-sources",
+          "unizd-pedagogija-diplomski--access-date",
+          "unizd-pedagogija-diplomski--quote-locator",
+          "unizd-pedagogija-diplomski--required-sections"
+        ]
+      },
+      "unizd-pomorski-diplomski": {
+        "added": [
+          "unizd-pomorski-diplomski--abstract-length",
+          "unizd-pomorski-diplomski--keywords",
+          "unizd-pomorski-diplomski--element-caption-rules",
+          "unizd-pomorski-diplomski--element-sources",
+          "unizd-pomorski-diplomski--access-date",
+          "unizd-pomorski-diplomski--citation-style"
+        ]
+      },
+      "unizd-pomorski-zavrsni": {
+        "added": [
+          "unizd-pomorski-zavrsni--abstract-length",
+          "unizd-pomorski-zavrsni--keywords",
+          "unizd-pomorski-zavrsni--element-caption-rules",
+          "unizd-pomorski-zavrsni--element-sources",
+          "unizd-pomorski-zavrsni--access-date",
+          "unizd-pomorski-zavrsni--citation-style"
+        ]
+      },
+      "unizd-povijest-diplomski": {
+        "added": [
+          "unizd-povijest-diplomski--quote-locator",
+          "unizd-povijest-diplomski--citation-style",
+          "unizd-povijest-diplomski--required-sections"
+        ]
+      },
+      "unizd-povijest-umj-diplomski": {
+        "added": [
+          "unizd-povijest-umj-diplomski--abstract-length",
+          "unizd-povijest-umj-diplomski--keywords",
+          "unizd-povijest-umj-diplomski--element-caption-rules",
+          "unizd-povijest-umj-diplomski--element-sources",
+          "unizd-povijest-umj-diplomski--access-date",
+          "unizd-povijest-umj-diplomski--citation-style",
+          "unizd-povijest-umj-diplomski--required-sections"
+        ]
+      },
+      "unizd-povijest-umj-zavrsni": {
+        "added": [
+          "unizd-povijest-umj-zavrsni--abstract-length",
+          "unizd-povijest-umj-zavrsni--keywords",
+          "unizd-povijest-umj-zavrsni--element-caption-rules",
+          "unizd-povijest-umj-zavrsni--element-sources",
+          "unizd-povijest-umj-zavrsni--access-date",
+          "unizd-povijest-umj-zavrsni--citation-style",
+          "unizd-povijest-umj-zavrsni--required-sections"
+        ]
+      },
+      "unizd-povijest-zavrsni": {
+        "added": [
+          "unizd-povijest-zavrsni--quote-locator",
+          "unizd-povijest-zavrsni--citation-style",
+          "unizd-povijest-zavrsni--required-sections"
+        ]
+      },
+      "unizd-psihologija-diplomski": {
+        "added": [
+          "unizd-psihologija-diplomski--keywords",
+          "unizd-psihologija-diplomski--abstract-length",
+          "unizd-psihologija-diplomski--element-caption-rules-table",
+          "unizd-psihologija-diplomski--element-caption-rules-figure",
+          "unizd-psihologija-diplomski--quote-locator",
+          "unizd-psihologija-diplomski--required-sections",
+          "unizd-psihologija-diplomski--citation-style"
+        ]
+      },
+      "unizd-psihologija-zavrsni": {
+        "added": [
+          "unizd-psihologija-zavrsni--keywords",
+          "unizd-psihologija-zavrsni--abstract-length",
+          "unizd-psihologija-zavrsni--element-caption-rules-table",
+          "unizd-psihologija-zavrsni--element-caption-rules-figure",
+          "unizd-psihologija-zavrsni--quote-locator",
+          "unizd-psihologija-zavrsni--required-sections"
+        ]
+      },
+      "unizd-sociologija-diplomski": {
+        "added": [
+          "unizd-sociologija-diplomski--char-count",
+          "unizd-sociologija-diplomski--keywords",
+          "unizd-sociologija-diplomski--abstract-length",
+          "unizd-sociologija-diplomski--access-date",
+          "unizd-sociologija-diplomski--quote-locator",
+          "unizd-sociologija-diplomski--element-caption-rules-table",
+          "unizd-sociologija-diplomski--element-caption-rules-figure",
+          "unizd-sociologija-diplomski--citation-style"
+        ]
+      },
+      "unizd-talijanistika-diplomski": {
+        "added": ["unizd-talijanistika-diplomski--required-sections"]
+      },
+      "unizd-tko-diplomski": {
+        "added": [
+          "unizd-tko-diplomski--element-caption-rules-table",
+          "unizd-tko-diplomski--element-caption-rules-figure",
+          "unizd-tko-diplomski--element-sources",
+          "unizd-tko-diplomski--access-date",
+          "unizd-tko-diplomski--quote-locator"
+        ]
+      },
+      "unizd-turizam-diplomski": {
+        "added": [
+          "unizd-turizam-diplomski--element-sources",
+          "unizd-turizam-diplomski--required-sections"
+        ]
+      },
+      "unizd-turizam-zavrsni": {
+        "added": [
+          "unizd-turizam-zavrsni--page-count",
+          "unizd-turizam-zavrsni--element-sources",
+          "unizd-turizam-zavrsni--required-sections"
+        ]
+      },
+      "unizd-ucitelji-diplomski": {
+        "added": [
+          "unizd-ucitelji-diplomski--page-count",
+          "unizd-ucitelji-diplomski--char-count",
+          "unizd-ucitelji-diplomski--element-caption-rules-table",
+          "unizd-ucitelji-diplomski--element-caption-rules-figure",
+          "unizd-ucitelji-diplomski--element-sources",
+          "unizd-ucitelji-diplomski--quote-locator",
+          "unizd-ucitelji-diplomski--access-date",
+          "unizd-ucitelji-diplomski--required-sections"
+        ]
+      },
+      "unizd-zdravstvo-diplomski": {
+        "added": [
+          "unizd-zdravstvo-diplomski--abstract-length",
+          "unizd-zdravstvo-diplomski--keywords",
+          "unizd-zdravstvo-diplomski--element-caption-rules-table",
+          "unizd-zdravstvo-diplomski--element-caption-rules-figure",
+          "unizd-zdravstvo-diplomski--element-sources",
+          "unizd-zdravstvo-diplomski--required-sections"
+        ]
+      },
+      "unizd-zdravstvo-zavrsni": {
+        "added": [
+          "unizd-zdravstvo-zavrsni--char-count",
+          "unizd-zdravstvo-zavrsni--abstract-length",
+          "unizd-zdravstvo-zavrsni--keywords",
+          "unizd-zdravstvo-zavrsni--element-sources",
+          "unizd-zdravstvo-zavrsni--required-sections"
+        ]
+      },
+      "vef-diplomski": {
+        "added": [
+          "vef-diplomski--abstract-length",
+          "vef-diplomski--keywords",
+          "vef-diplomski--element-caption-rules",
+          "vef-diplomski--element-sources",
+          "vef-diplomski--access-date"
+        ]
+      },
+      "veleknin-zavrsni": {
+        "added": [
+          "veleknin-zavrsni--abstract-length",
+          "veleknin-zavrsni--keywords",
+          "veleknin-zavrsni--element-caption-rules",
+          "veleknin-zavrsni--element-sources"
+        ]
+      },
+      "veleri-diplomski": {
+        "added": [
+          "veleri-diplomski--required-sections",
+          "veleri-diplomski--abstract-length",
+          "veleri-diplomski--keywords",
+          "veleri-diplomski--heading-rules",
+          "veleri-diplomski--element-caption-rules",
+          "veleri-diplomski--element-sources",
+          "veleri-diplomski--access-date"
+        ]
+      },
+      "veleri-zavrsni": {
+        "added": [
+          "veleri-zavrsni--required-sections",
+          "veleri-zavrsni--abstract-length",
+          "veleri-zavrsni--keywords",
+          "veleri-zavrsni--heading-rules",
+          "veleri-zavrsni--element-caption-rules",
+          "veleri-zavrsni--element-sources",
+          "veleri-zavrsni--access-date"
+        ]
+      },
+      "vevu-diplomski": {
+        "added": [
+          "vevu-diplomski--element-caption-rules",
+          "vevu-diplomski--element-sources",
+          "vevu-diplomski--access-date",
+          "vevu-diplomski--citation-style",
+          "vevu-diplomski--keywords",
+          "vevu-diplomski--required-sections"
+        ]
+      },
+      "vevu-fizioterapija-seminarski": {
+        "added": [
+          "vevu-fizioterapija-seminarski--element-caption-rules-figure",
+          "vevu-fizioterapija-seminarski--element-caption-rules-table"
+        ]
+      },
+      "vevu-zavrsni": {
+        "added": [
+          "vevu-zavrsni--element-caption-rules",
+          "vevu-zavrsni--element-sources",
+          "vevu-zavrsni--access-date",
+          "vevu-zavrsni--citation-style",
+          "vevu-zavrsni--required-sections"
+        ]
+      },
+      "vguk-diplomski": {
+        "added": [
+          "vguk-diplomski--keywords",
+          "vguk-diplomski--element-caption-rules-table",
+          "vguk-diplomski--element-caption-rules-figure",
+          "vguk-diplomski--element-sources"
+        ]
+      },
+      "vguk-zavrsni": {
+        "added": [
+          "vguk-zavrsni--keywords",
+          "vguk-zavrsni--element-caption-rules-table",
+          "vguk-zavrsni--element-caption-rules-figure",
+          "vguk-zavrsni--element-sources",
+          "vguk-zavrsni--page-count"
+        ]
+      },
+      "vhzk-zavrsni": {
+        "added": [
+          "vhzk-zavrsni--char-count",
+          "vhzk-zavrsni--required-sections",
+          "vhzk-zavrsni--keywords",
+          "vhzk-zavrsni--heading-rules",
+          "vhzk-zavrsni--element-caption-rules",
+          "vhzk-zavrsni--element-sources"
+        ]
+      },
+      "vkjs-diplomski": {
+        "added": [
+          "vkjs-diplomski--abstract-length",
+          "vkjs-diplomski--keywords",
+          "vkjs-diplomski--element-caption-rules",
+          "vkjs-diplomski--element-sources",
+          "vkjs-diplomski--quote-locator",
+          "vkjs-diplomski--required-sections"
+        ]
+      },
+      "vkjs-seminarski": {
+        "added": [
+          "vkjs-seminarski--abstract-length",
+          "vkjs-seminarski--keywords",
+          "vkjs-seminarski--element-caption-rules",
+          "vkjs-seminarski--element-sources",
+          "vkjs-seminarski--citation-style",
+          "vkjs-seminarski--quote-locator",
+          "vkjs-seminarski--access-date",
+          "vkjs-seminarski--required-sections"
+        ]
+      },
+      "vkjs-zavrsni": {
+        "added": [
+          "vkjs-zavrsni--abstract-length",
+          "vkjs-zavrsni--keywords",
+          "vkjs-zavrsni--element-caption-rules",
+          "vkjs-zavrsni--element-sources",
+          "vkjs-zavrsni--quote-locator",
+          "vkjs-zavrsni--required-sections"
+        ]
+      },
+      "vnt-diplomski": {
+        "added": [
+          "vnt-diplomski--abstract-length",
+          "vnt-diplomski--keywords",
+          "vnt-diplomski--element-caption-rules",
+          "vnt-diplomski--element-sources",
+          "vnt-diplomski--heading-rules"
+        ]
+      },
+      "vnt-seminarski": {
+        "added": ["vnt-seminarski--required-sections"]
+      },
+      "vnt-zavrsni": {
+        "added": [
+          "vnt-zavrsni--abstract-length",
+          "vnt-zavrsni--keywords",
+          "vnt-zavrsni--element-caption-rules",
+          "vnt-zavrsni--element-sources",
+          "vnt-zavrsni--heading-rules"
+        ]
+      },
+      "vsig-diplomski": {
+        "added": [
+          "vsig-diplomski--word-count",
+          "vsig-diplomski--abstract-length",
+          "vsig-diplomski--element-caption-rules"
+        ]
+      },
+      "vsig-zavrsni": {
+        "added": [
+          "vsig-zavrsni--word-count",
+          "vsig-zavrsni--abstract-length",
+          "vsig-zavrsni--element-caption-rules"
+        ]
+      },
+      "vsite-diplomski": {
+        "added": ["vsite-diplomski--required-sections", "vsite-diplomski--abstract-length"]
+      },
+      "vsite-zavrsni": {
+        "added": ["vsite-zavrsni--required-sections", "vsite-zavrsni--abstract-length"]
+      },
+      "vss-zavrsni": {
+        "added": [
+          "vss-zavrsni--page-number-start-at-intro",
+          "vss-zavrsni--required-sections",
+          "vss-zavrsni--page-count",
+          "vss-zavrsni--abstract-length",
+          "vss-zavrsni--keywords",
+          "vss-zavrsni--element-caption-rules",
+          "vss-zavrsni--element-sources",
+          "vss-zavrsni--heading-rules"
+        ]
+      },
+      "vub-diplomski": {
+        "added": [
+          "vub-diplomski--abstract-length",
+          "vub-diplomski--keywords",
+          "vub-diplomski--element-caption-rules",
+          "vub-diplomski--access-date",
+          "vub-diplomski--element-sources",
+          "vub-diplomski--required-sections"
+        ]
+      },
+      "vub-sestrinstvo-diplomski-seminarski": {
+        "added": [
+          "vub-sestrinstvo-diplomski-seminarski--reference-count",
+          "vub-sestrinstvo-diplomski-seminarski--abstract-length",
+          "vub-sestrinstvo-diplomski-seminarski--keywords",
+          "vub-sestrinstvo-diplomski-seminarski--element-caption-rules",
+          "vub-sestrinstvo-diplomski-seminarski--access-date",
+          "vub-sestrinstvo-diplomski-seminarski--element-sources"
+        ]
+      },
+      "vub-sestrinstvo-seminarski": {
+        "added": [
+          "vub-sestrinstvo-seminarski--reference-count",
+          "vub-sestrinstvo-seminarski--abstract-length",
+          "vub-sestrinstvo-seminarski--keywords",
+          "vub-sestrinstvo-seminarski--element-caption-rules",
+          "vub-sestrinstvo-seminarski--access-date",
+          "vub-sestrinstvo-seminarski--element-sources"
+        ]
+      },
+      "vub-zavrsni-sestrinstvo": {
+        "added": [
+          "vub-zavrsni-sestrinstvo--abstract-length",
+          "vub-zavrsni-sestrinstvo--keywords",
+          "vub-zavrsni-sestrinstvo--element-caption-rules",
+          "vub-zavrsni-sestrinstvo--access-date"
+        ]
+      },
+      "vub-zavrsni-tehnicki": {
+        "added": [
+          "vub-zavrsni-tehnicki--abstract-length",
+          "vub-zavrsni-tehnicki--keywords",
+          "vub-zavrsni-tehnicki--element-caption-rules",
+          "vub-zavrsni-tehnicki--element-sources",
+          "vub-zavrsni-tehnicki--required-sections"
+        ]
+      },
+      "vuka-lovstvo-seminarski": {
+        "added": [
+          "vuka-lovstvo-seminarski--element-caption-rules",
+          "vuka-lovstvo-seminarski--required-sections",
+          "vuka-lovstvo-seminarski--citation-style"
+        ]
+      },
+      "vuka-lovstvo-zavrsni": {
+        "added": [
+          "vuka-lovstvo-zavrsni--abstract-length",
+          "vuka-lovstvo-zavrsni--element-caption-rules"
+        ]
+      },
+      "vuka-poslovni-diplomski": {
+        "added": [
+          "vuka-poslovni-diplomski--element-caption-rules-table",
+          "vuka-poslovni-diplomski--element-caption-rules-figure",
+          "vuka-poslovni-diplomski--element-sources",
+          "vuka-poslovni-diplomski--access-date",
+          "vuka-poslovni-diplomski--required-sections"
+        ]
+      },
+      "vuka-poslovni-opci-akademski-rad": {
+        "added": [
+          "vuka-poslovni-opci-akademski-rad--element-caption-rules-table",
+          "vuka-poslovni-opci-akademski-rad--element-caption-rules-figure",
+          "vuka-poslovni-opci-akademski-rad--element-sources",
+          "vuka-poslovni-opci-akademski-rad--access-date"
+        ]
+      },
+      "vuka-poslovni-specijalisticki": {
+        "added": [
+          "vuka-poslovni-specijalisticki--element-caption-rules-table",
+          "vuka-poslovni-specijalisticki--element-caption-rules-figure",
+          "vuka-poslovni-specijalisticki--element-sources",
+          "vuka-poslovni-specijalisticki--access-date"
+        ]
+      },
+      "vuka-poslovni-zavrsni": {
+        "added": [
+          "vuka-poslovni-zavrsni--element-caption-rules-table",
+          "vuka-poslovni-zavrsni--element-caption-rules-figure",
+          "vuka-poslovni-zavrsni--element-sources",
+          "vuka-poslovni-zavrsni--access-date",
+          "vuka-poslovni-zavrsni--keywords",
+          "vuka-poslovni-zavrsni--abstract-length",
+          "vuka-poslovni-zavrsni--page-count",
+          "vuka-poslovni-zavrsni--citation-style",
+          "vuka-poslovni-zavrsni--required-sections"
+        ]
+      },
+      "vuka-prehrambena-zavrsni": {
+        "added": [
+          "vuka-prehrambena-zavrsni--abstract-length",
+          "vuka-prehrambena-zavrsni--page-count",
+          "vuka-prehrambena-zavrsni--element-caption-rules-table",
+          "vuka-prehrambena-zavrsni--element-caption-rules-figure",
+          "vuka-prehrambena-zavrsni--element-sources",
+          "vuka-prehrambena-zavrsni--citation-style"
+        ]
+      },
+      "vuka-sigurnost-diplomski": {
+        "added": [
+          "vuka-sigurnost-diplomski--margins",
+          "vuka-sigurnost-diplomski--heading-rules-maxlevel",
+          "vuka-sigurnost-diplomski--element-caption-rules-table",
+          "vuka-sigurnost-diplomski--element-caption-rules-figure",
+          "vuka-sigurnost-diplomski--element-sources",
+          "vuka-sigurnost-diplomski--access-date",
+          "vuka-sigurnost-diplomski--abstract-length"
+        ]
+      },
+      "vuka-sigurnost-zavrsni": {
+        "added": [
+          "vuka-sigurnost-zavrsni--margins",
+          "vuka-sigurnost-zavrsni--heading-rules-maxlevel",
+          "vuka-sigurnost-zavrsni--element-caption-rules-table",
+          "vuka-sigurnost-zavrsni--element-caption-rules-figure",
+          "vuka-sigurnost-zavrsni--element-sources",
+          "vuka-sigurnost-zavrsni--access-date",
+          "vuka-sigurnost-zavrsni--abstract-length"
+        ]
+      },
+      "vuka-strojarski-diplomski": {
+        "added": [
+          "vuka-strojarski-diplomski--keywords",
+          "vuka-strojarski-diplomski--abstract-length",
+          "vuka-strojarski-diplomski--element-caption-rules-table",
+          "vuka-strojarski-diplomski--element-caption-rules-figure",
+          "vuka-strojarski-diplomski--element-sources",
+          "vuka-strojarski-diplomski--access-date",
+          "vuka-strojarski-diplomski--required-sections"
+        ]
+      },
+      "vuka-strojarski-zavrsni": {
+        "added": [
+          "vuka-strojarski-zavrsni--keywords",
+          "vuka-strojarski-zavrsni--abstract-length",
+          "vuka-strojarski-zavrsni--element-caption-rules-table",
+          "vuka-strojarski-zavrsni--element-caption-rules-figure",
+          "vuka-strojarski-zavrsni--element-sources",
+          "vuka-strojarski-zavrsni--access-date",
+          "vuka-strojarski-zavrsni--required-sections"
+        ]
+      },
+      "vus-diplomski": {
+        "added": [
+          "vus-diplomski--page-count",
+          "vus-diplomski--abstract-length",
+          "vus-diplomski--keywords",
+          "vus-diplomski--element-caption-rules-table"
+        ]
+      },
+      "vus-zavrsni": {
+        "added": [
+          "vus-zavrsni--page-count",
+          "vus-zavrsni--abstract-length",
+          "vus-zavrsni--keywords",
+          "vus-zavrsni--element-caption-rules-table"
+        ]
+      },
+      "vuv-diplomski": {
+        "added": [
+          "vuv-diplomski--abstract-length",
+          "vuv-diplomski--keywords",
+          "vuv-diplomski--heading-rules",
+          "vuv-diplomski--element-sources",
+          "vuv-diplomski--access-date",
+          "vuv-diplomski--citation-style"
+        ]
+      },
+      "vuv-seminarski": {
+        "added": [
+          "vuv-seminarski--heading-rules",
+          "vuv-seminarski--element-sources",
+          "vuv-seminarski--access-date",
+          "vuv-seminarski--citation-style"
+        ]
+      },
+      "vuv-zavrsni": {
+        "added": [
+          "vuv-zavrsni--abstract-length",
+          "vuv-zavrsni--keywords",
+          "vuv-zavrsni--heading-rules",
+          "vuv-zavrsni--element-sources",
+          "vuv-zavrsni--access-date",
+          "vuv-zavrsni--citation-style"
+        ]
+      },
+      "vvg-diplomski": {
+        "added": [
+          "vvg-diplomski--required-sections",
+          "vvg-diplomski--keywords",
+          "vvg-diplomski--char-count",
+          "vvg-diplomski--element-caption-rules",
+          "vvg-diplomski--element-sources",
+          "vvg-diplomski--access-date"
+        ]
+      },
+      "vvg-zavrsni": {
+        "added": [
+          "vvg-zavrsni--required-sections",
+          "vvg-zavrsni--keywords",
+          "vvg-zavrsni--element-caption-rules",
+          "vvg-zavrsni--element-sources",
+          "vvg-zavrsni--access-date"
+        ]
+      },
+      "zsem-diplomski": {
+        "added": [
+          "zsem-diplomski--page-count",
+          "zsem-diplomski--abstract-length",
+          "zsem-diplomski--element-caption-rules",
+          "zsem-diplomski--element-sources",
+          "zsem-diplomski--required-sections",
+          "zsem-diplomski--citation-style",
+          "zsem-diplomski--quote-locator",
+          "zsem-diplomski--access-date"
+        ]
+      },
+      "zsem-zavrsni": {
+        "added": ["zsem-zavrsni--abstract-length"]
+      },
+      "zsem-zavrsni-en": {
+        "added": ["zsem-zavrsni-en--abstract-length"]
+      },
+      "zvu-specijalisticki": {
+        "added": [
+          "zvu-specijalisticki--reference-count",
+          "zvu-specijalisticki--required-sections",
+          "zvu-specijalisticki--abstract-length",
+          "zvu-specijalisticki--keywords",
+          "zvu-specijalisticki--heading-rules",
+          "zvu-specijalisticki--element-caption-rules",
+          "zvu-specijalisticki--element-sources"
+        ]
+      },
+      "zvu-zavrsni": {
+        "added": [
+          "zvu-zavrsni--reference-count",
+          "zvu-zavrsni--required-sections",
+          "zvu-zavrsni--abstract-length",
+          "zvu-zavrsni--keywords",
+          "zvu-zavrsni--heading-rules",
+          "zvu-zavrsni--element-caption-rules",
+          "zvu-zavrsni--element-sources"
+        ]
+      }
+    }
+  }
+]

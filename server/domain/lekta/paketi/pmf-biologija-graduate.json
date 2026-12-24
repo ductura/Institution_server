@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "pmf",
   "profil": "pmf-biologija-graduate",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pmf/drafts/pmf-biologija-graduate.json",
-      "sha256": "d63e79c342b331bff19efa5aa7d4ada476f06bd821874b50ddec85518ccff079"
+      "sha256": "c050660110b7598a12bded2e359eaf49617755d0ea714dfb74c6b4f65f9fe25e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
@@ -92,7 +92,10 @@
       "id": "pmf-biologija-graduate--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [11, 12],
+      "vrijednost": [
+        11,
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
@@ -212,6 +215,96 @@
       "quote": "Diplomski rad mora sadrzavati sljedee dijelove:",
       "sourceId": "pmf-biol-upute-diplomski-2026",
       "sourcePage": "odjeljak Dijelovi diplomskog rada"
+    },
+    {
+      "id": "pmf-biologija-graduate--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 200
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
+        "lokator": "odjeljak Dijelovi diplomskog rada, 5) Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "pmf-biologija-graduate--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak se piše u jednom odlomku i ne smije biti duži od 200 riječi.",
+      "sourceId": "pmf-biol-upute-diplomski-2026",
+      "sourcePage": "odjeljak Dijelovi diplomskog rada, 5) Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "pmf-biologija-graduate--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 6
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
+        "lokator": "odjeljak Dijelovi diplomskog rada, 5) Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "pmf-biologija-graduate--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "od 3 do 6 pojmova, navode se ispod sažetka",
+      "sourceId": "pmf-biol-upute-diplomski-2026",
+      "sourcePage": "odjeljak Dijelovi diplomskog rada, 5) Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "pmf-biologija-graduate--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablica i slika",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
+        "lokator": "odjeljak Dijelovi diplomskog rada, Rezultati"
+      },
+      "ruleId": "pmf-biologija-graduate--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablica i slika",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov slike (grafički prikazi su također slike) piše se ispod slike, a naslov tablice navodi se iznad tablice",
+      "sourceId": "pmf-biol-upute-diplomski-2026",
+      "sourcePage": "odjeljak Dijelovi diplomskog rada, Rezultati",
+      "scored": true
+    },
+    {
+      "id": "pmf-biologija-graduate--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzete slikovne prikaze",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-biol-diplomski-2026.pdf",
+        "lokator": "odjeljak Dijelovi diplomskog rada, 9) Uvod"
+      },
+      "ruleId": "pmf-biologija-graduate--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzete slikovne prikaze",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "a uz svaki slikovni prikaz potrebno je navesti izvor",
+      "sourceId": "pmf-biol-upute-diplomski-2026",
+      "sourcePage": "odjeljak Dijelovi diplomskog rada, 9) Uvod",
+      "scored": false
     }
   ]
 }

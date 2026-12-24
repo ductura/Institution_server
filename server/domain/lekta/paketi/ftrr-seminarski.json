@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ftrr",
   "profil": "ftrr-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ftrr/drafts/ftrr-seminarski.json",
-      "sha256": "9569820239de3b0375c06372a4577d51fe3cd8487521930f7b7de34cbec76bf9"
+      "sha256": "21d2e24bec8737de9ff3240049f89b62fe4d28a463692319313cd793af9ff890"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ftrr/ftrr-pravilnik-seminarski-2022.pdf",
@@ -47,7 +47,9 @@
       "id": "ftrr-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ftrr/ftrr-pravilnik-seminarski-2022.pdf",
@@ -67,7 +69,9 @@
       "id": "ftrr-seminarski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ftrr/ftrr-pravilnik-seminarski-2022.pdf",
@@ -189,6 +193,48 @@
       "quote": "obvezno navodi izvor korištene literature harvardskim načinom citiranja.",
       "sourceId": "ftrr-pravilnik-seminarski-2022",
       "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "ftrr-seminarski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Sadržaj do tri razine",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-seminarski-2022.pdf",
+        "lokator": "čl. 6. st. 1."
+      },
+      "ruleId": "ftrr-seminarski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Sadržaj do tri razine",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Sadržaj treba biti razrađen do najviše tri razine.",
+      "sourceId": "ftrr-pravilnik-seminarski-2022",
+      "sourcePage": "čl. 6. st. 1.",
+      "scored": false
+    },
+    {
+      "id": "ftrr-seminarski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablice, slike, sheme i grafikone",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-seminarski-2022.pdf",
+        "lokator": "čl. 8. st. 4."
+      },
+      "ruleId": "ftrr-seminarski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablice, slike, sheme i grafikone",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Kada je student autor tablica, slika, shema, grafikona, formula i priloga, kao izvor navodi se",
+      "sourceId": "ftrr-pravilnik-seminarski-2022",
+      "sourcePage": "čl. 8. st. 4.",
       "scored": true
     }
   ]

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "vguk",
   "profil": "vguk-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vguk/drafts/vguk-diplomski.json",
-      "sha256": "4052f849f4a88ee9de3d565afe770ef74666487a585bb71cc371ffe88c23ef53"
+      "sha256": "499254a46c2f4a0fff6ce4d9f9e7ae34eafbab3a7ce73959d5e66d39cb0ca4dc"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
@@ -27,7 +27,9 @@
       "id": "vguk-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
@@ -47,7 +49,9 @@
       "id": "vguk-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
@@ -146,6 +150,96 @@
       "quote": "velicina slova - 12 pt; font - Times New Roman; prored - 1,5; tekst obostrano poravnat, a razmak prije i poslije 0 pt; oblikovanje: 3,00 cm lijeva, 2,5 cm ostale margine; stranice se numeriraju brojem u donjem desnom kutu, prva numerirana stranica je Uvod, zadnja numerirana stranica je Literatura.",
       "sourceId": "vguk-smjernice-2026",
       "sourcePage": "odjeljak 'TEHNICKE UPUTE ZA PISANJE ZAVRSNOG/DIPLOMSKOG RADA' (OSNOVNE UPUTE)",
+      "scored": true
+    },
+    {
+      "id": "vguk-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Najmanji broj ključnih riječi",
+      "vrijednost": {
+        "min": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
+        "lokator": "Sažetak"
+      },
+      "ruleId": "vguk-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Najmanji broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "najmanje tri ključne riječi koje opisuju",
+      "sourceId": "vguk-smjernice-2026",
+      "sourcePage": "Sažetak",
+      "scored": true
+    },
+    {
+      "id": "vguk-diplomski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj opisa tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
+        "lokator": "Tablice, grafikoni, slike, sheme"
+      },
+      "ruleId": "vguk-diplomski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj opisa tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "TABLICE - REDNI BROJ I NASLOV iznad tablice",
+      "sourceId": "vguk-smjernice-2026",
+      "sourcePage": "Tablice, grafikoni, slike, sheme",
+      "scored": true
+    },
+    {
+      "id": "vguk-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj opisa slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
+        "lokator": "Tablice, grafikoni, slike, sheme"
+      },
+      "ruleId": "vguk-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj opisa slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "SLIKE, SHEME I GRAFIKONI - REDNI BROJ I NASLOV ispod slike, sheme ili grafikona, kao i izvor.",
+      "sourceId": "vguk-smjernice-2026",
+      "sourcePage": "Tablice, grafikoni, slike, sheme",
+      "scored": true
+    },
+    {
+      "id": "vguk-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablice, grafikone, slike i sheme",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
+        "lokator": "Tablice, grafikoni, slike, sheme"
+      },
+      "ruleId": "vguk-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablice, grafikone, slike i sheme",
+      "category": "format",
+      "modality": "directive",
+      "quote": "mora biti naveden izvor tablice,",
+      "sourceId": "vguk-smjernice-2026",
+      "sourcePage": "Tablice, grafikoni, slike, sheme",
       "scored": true
     }
   ]

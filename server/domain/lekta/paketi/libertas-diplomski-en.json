@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "libertas",
   "profil": "libertas-diplomski-en",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/libertas/drafts/libertas-diplomski-en.json",
-      "sha256": "1f503735ac7cf77db1ecfc3d9138348d627d4d69678cd9ef0ac183a8ae8fd440"
+      "sha256": "cb550fa95a913d6c1c73c02de2c50e87b375b49d86639f067657b1427ab4172b"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/libertas/libertas-pravilnik-diplomski-2024.pdf",
@@ -47,7 +47,9 @@
       "id": "libertas-diplomski-en--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/libertas/libertas-pravilnik-diplomski-2024.pdf",
@@ -127,6 +129,115 @@
       "sourceId": "libertas-pravilnik-diplomski-2024",
       "sourcePage": "clanak o oblikovanju diplomskog rada",
       "scored": true
+    },
+    {
+      "id": "libertas-diplomski-en--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "min": 60,
+        "max": 80
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-diplomski-2024.pdf",
+        "lokator": "Članak 2."
+      },
+      "ruleId": "libertas-diplomski-en--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Preporučljivo je da ima od 60 do 80 stanica.",
+      "sourceId": "libertas-pravilnik-diplomski-2024",
+      "sourcePage": "Članak 2.",
+      "scored": false
+    },
+    {
+      "id": "libertas-diplomski-en--heading-rules",
+      "podrucje": "structure",
+      "opis": "Najviše tri razine poglavlja",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-diplomski-2024.pdf",
+        "lokator": "Članak 3."
+      },
+      "ruleId": "libertas-diplomski-en--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Najviše tri razine poglavlja",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Sadržaj treba biti strukturiran najviše do treće razine.",
+      "sourceId": "libertas-pravilnik-diplomski-2024",
+      "sourcePage": "Članak 3.",
+      "scored": false
+    },
+    {
+      "id": "libertas-diplomski-en--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslov tablice, slike i grafikona iznad prikaza",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-diplomski-2024.pdf",
+        "lokator": "Članak 3."
+      },
+      "ruleId": "libertas-diplomski-en--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice, slike i grafikona iznad prikaza",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tablice, slike i grafikoni moraju iznad prikaza imati odgovarajući naslov i biti numerirane, a ispod prikaza navedeni izvori.",
+      "sourceId": "libertas-pravilnik-diplomski-2024",
+      "sourcePage": "Članak 3.",
+      "scored": true
+    },
+    {
+      "id": "libertas-diplomski-en--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod tablice, slike i grafikona",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-diplomski-2024.pdf",
+        "lokator": "Članak 3."
+      },
+      "ruleId": "libertas-diplomski-en--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod tablice, slike i grafikona",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tablice, slike i grafikoni moraju iznad prikaza imati odgovarajući naslov i biti numerirane, a ispod prikaza navedeni izvori.",
+      "sourceId": "libertas-pravilnik-diplomski-2024",
+      "sourcePage": "Članak 3.",
+      "scored": true
+    },
+    {
+      "id": "libertas-diplomski-en--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja literature",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/libertas/libertas-pravilnik-diplomski-2024.pdf",
+        "lokator": "Članak 3."
+      },
+      "ruleId": "libertas-diplomski-en--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja literature",
+      "category": "citation",
+      "quote": "Za citiranje se preporuča koristiti američki (harvardski) stil",
+      "sourceId": "libertas-pravilnik-diplomski-2024",
+      "sourcePage": "Članak 3.",
+      "scored": false
     }
   ]
 }

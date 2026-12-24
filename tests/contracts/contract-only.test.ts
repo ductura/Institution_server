@@ -511,6 +511,10 @@ const ARH_A3: readonly string[] = [
   "teacher.work-profile.get",
 ];
 
+// HR-1 (D-340, Ductus#2085): the search of Hrcak, frozen the same way; the
+// handler follows with HR-4.
+const HR_1: readonly string[] = ["sources.hrcak-search.post"];
+
 /** Every route a task has put on the list; nothing else may be there. */
 const FROZEN: readonly string[] = [
   ...[...DAN_803, ...DAN_806, ...DAN_840, ...DAN_903, ...DAN_904],
@@ -519,6 +523,7 @@ const FROZEN: readonly string[] = [
   ...SRV_27,
   ...DAN_843,
   ...ARH_A3,
+  ...HR_1,
 ];
 
 // Routes the entry point mounts itself, over a database the areas cannot be

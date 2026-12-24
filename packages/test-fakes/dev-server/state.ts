@@ -437,6 +437,11 @@ export type State = {
   sessions: Map<string, string>;
   /** SRV-STU-PLAN: each student's plan of steps per assignment, by "accountId:assignmentId". */
   taskPlans: Map<string, Operations["student.assignment-plan.get"]["success"]["body"]>;
+  /**
+   * HR-1: the search of Hrcak, on for the invented institution and off for the platform, as it
+   * stays until the DPIA is done; a test changes either.
+   */
+  hrcakSearch: { institution: boolean; platform: boolean };
   courses: Course[];
   assignments: Assignment[];
   works: Work[];
@@ -792,6 +797,7 @@ export function createState(
     ],
     sessions: new Map(),
     taskPlans: new Map(),
+    hrcakSearch: { institution: true, platform: false },
     courses: [
       {
         id: IDS.course,
