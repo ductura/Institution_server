@@ -12,8 +12,10 @@ permissions:
 # the older run (its result is stale and it holds org runners). A push to main
 # never cancels a running one: main has one group, so one run works and only
 # the newest push waits; the commits between them are tested by that newest
-# run. Nothing releases or deploys from the ci-ok of a single main commit
-# (scripts/ci/README.md), so a skipped one leaves nothing behind.
+# run. The two checks that compare a push with the commit before it run for
+# every push to main in migrations-main.yml, which no newer push skips. Nothing
+# releases or deploys from the ci-ok of a single main commit
+# (scripts/ci/README.md).
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/migracija/kopija-ductus-backend' }}
