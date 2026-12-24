@@ -1,5 +1,5 @@
 -- The person's data export and the submissions of a team's shared document
--- (C-23, 20261227560000): a submission made while the person was a member
+-- (C-23, 20261227580000): a submission made while the person was a member
 -- stays in both packages, the one the registry office asks for and the
 -- person's own; one made while they were not a member enters neither. Both
 -- packages always hold the same submissions. Individual works are unchanged.
