@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "mefst",
   "profil": "mefst-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/mefst/drafts/mefst-diplomski.json",
-      "sha256": "4920d10bbbd369ab79c8753dfff137c9a6998836c8b62238adaea78fb6b8735c"
+      "sha256": "e6a44706fac23d5dd9f12ab8956c2268486d94ab0c7eb231429e3d55c43d2a3c"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/mefst/mefst-uputa-diplomski-2021.pdf",
@@ -72,7 +72,9 @@
       "id": "mefst-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/mefst/mefst-uputa-diplomski-2021.pdf",
@@ -146,6 +148,127 @@
       "quote": "Times New Roman, veličina 12, prored 1,5, Tekst obostrano poravnat.",
       "sourceId": "mefst-uputa-diplomski-2021",
       "sourcePage": "odj. 2 Font",
+      "scored": true
+    },
+    {
+      "id": "mefst-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Vancouver)",
+      "vrijednost": "vancouver",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefst/mefst-uputa-diplomski-2021.pdf",
+        "lokator": "15. Literatura (reference)"
+      },
+      "ruleId": "mefst-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Vancouver)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Literatura se navodi Vancouver stilom kako je prikazano.",
+      "sourceId": "mefst-uputa-diplomski-2021",
+      "sourcePage": "15. Literatura (reference)",
+      "scored": true
+    },
+    {
+      "id": "mefst-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg 40 do 60 stranica",
+      "vrijednost": {
+        "min": 40,
+        "max": 60
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefst/mefst-uputa-diplomski-2021.pdf",
+        "lokator": "1. Page layout / izgled stranice"
+      },
+      "ruleId": "mefst-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg 40 do 60 stranica",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Diplomski rad bi idealno trebao imati od 40 do 60 stranica",
+      "sourceId": "mefst-uputa-diplomski-2021",
+      "sourcePage": "1. Page layout / izgled stranice",
+      "scored": false
+    },
+    {
+      "id": "mefst-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 300 riječi, uz Summary",
+      "vrijednost": {
+        "hrMax": 300,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefst/mefst-uputa-diplomski-2021.pdf",
+        "lokator": "16. Sažetak"
+      },
+      "ruleId": "mefst-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 300 riječi, uz Summary",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak treba biti strukturiran s odjeljcima kako slijedi, do 300 riječi",
+      "sourceId": "mefst-uputa-diplomski-2021",
+      "sourcePage": "16. Sažetak",
+      "scored": true
+    },
+    {
+      "id": "mefst-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Naziv slike ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefst/mefst-uputa-diplomski-2021.pdf",
+        "lokator": "14. Slike"
+      },
+      "ruleId": "mefst-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Naziv slike ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "naziv slike treba stajati ispod slike",
+      "sourceId": "mefst-uputa-diplomski-2021",
+      "sourcePage": "14. Slike",
+      "scored": true
+    },
+    {
+      "id": "mefst-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Naslovi odjeljaka diplomskog rada",
+      "vrijednost": [
+        "UVOD",
+        "CILJ ISTRAŽIVANJA",
+        "MATERIJALI I METODE",
+        "REZULTATI",
+        "RASPRAVA",
+        "ZAKLJUČCI",
+        "LITERATURA",
+        "SAŽETAK",
+        "SUMMARY",
+        "ŽIVOTOPIS"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefst/mefst-uputa-diplomski-2021.pdf",
+        "lokator": "10. Naslovi odjeljaka diplomskoga rada"
+      },
+      "ruleId": "mefst-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Naslovi odjeljaka diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "10. Naslovi odjeljaka diplomskoga rada",
+      "sourceId": "mefst-uputa-diplomski-2021",
+      "sourcePage": "10. Naslovi odjeljaka diplomskoga rada",
       "scored": true
     }
   ]

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "mef",
   "profil": "mef-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/mef/drafts/mef.json",
-      "sha256": "e58259ab65b5951d441c6975c94a87f8df7b439a45be218b2494e94497e4a41f"
+      "sha256": "7c30b1a82f5c6ddebdbf45411324501a46c2c2f50ad9be578b98e4077b0131eb"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
@@ -27,7 +27,10 @@
       "id": "mef-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
@@ -47,7 +50,10 @@
       "id": "mef-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [11, 12],
+      "vrijednost": [
+        11,
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
@@ -192,27 +198,37 @@
         {
           "key": "sazetak",
           "label": "Sazetak",
-          "terms": ["sazetak"]
+          "terms": [
+            "sazetak"
+          ]
         },
         {
           "key": "summary",
           "label": "Summary",
-          "terms": ["summary"]
+          "terms": [
+            "summary"
+          ]
         },
         {
           "key": "uvod",
           "label": "Uvod",
-          "terms": ["uvod"]
+          "terms": [
+            "uvod"
+          ]
         },
         {
           "key": "literatura",
           "label": "Literatura",
-          "terms": ["literatura"]
+          "terms": [
+            "literatura"
+          ]
         },
         {
           "key": "zivotopis",
           "label": "Zivotopis",
-          "terms": ["zivotopis"]
+          "terms": [
+            "zivotopis"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -250,6 +266,98 @@
       "quote": "Sazetak ima 200 do 400 rijec i",
       "sourceId": "mef-pravilnik-diplomski-2023",
       "sourcePage": "Prilog: Upute za pisanje i tehnicko opremanje diplomskog rada, odjeljak Napomena o sazetku"
+    },
+    {
+      "id": "mef-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 400,
+        "enMax": 400,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog: Upute za pisanje i tehničko opremanje diplomskog rada, Napomena o sažetku"
+      },
+      "ruleId": "mef-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak ima 200 do 400 riječ i",
+      "sourceId": "mef-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog: Upute za pisanje i tehničko opremanje diplomskog rada, Napomena o sažetku",
+      "scored": false
+    },
+    {
+      "id": "mef-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog: Upute za pisanje i tehničko opremanje diplomskog rada, Napomena o sažetku"
+      },
+      "ruleId": "mef-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "ključ ne riječ i (tri do pet ključ nih riječ i)",
+      "sourceId": "mef-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog: Upute za pisanje i tehničko opremanje diplomskog rada, Napomena o sažetku",
+      "scored": true
+    },
+    {
+      "id": "mef-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naziva tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog: Upute za pisanje i tehničko opremanje diplomskog rada, Slike i tablice"
+      },
+      "ruleId": "mef-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naziva tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "nazivi i opisi slika uvijek pišu ISPOD slike, a nazivi i opisi tablica IZNAD tablice",
+      "sourceId": "mef-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog: Upute za pisanje i tehničko opremanje diplomskog rada, Slike i tablice",
+      "scored": true
+    },
+    {
+      "id": "mef-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu ilustraciju ili tablicu",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mef/mef-pravilnik-diplomski-2023.pdf",
+        "lokator": "Prilog: Upute za pisanje i tehničko opremanje diplomskog rada, Slike i tablice, Važna napomena"
+      },
+      "ruleId": "mef-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu ilustraciju ili tablicu",
+      "category": "format",
+      "modality": "directive",
+      "quote": "ste u svakom sluč aju DUŽNI navesti toč an izvor",
+      "sourceId": "mef-pravilnik-diplomski-2023",
+      "sourcePage": "Prilog: Upute za pisanje i tehničko opremanje diplomskog rada, Slike i tablice, Važna napomena",
+      "scored": true
     }
   ]
 }

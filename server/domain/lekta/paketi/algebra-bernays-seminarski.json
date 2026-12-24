@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "algebra",
   "profil": "algebra-bernays-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/algebra/drafts/algebra-bernays-seminarski.json",
-      "sha256": "70bceb4bca0cc52d3306ad5b4ff75854806acf0c535ad9bdebdec1089a4c6fdd"
+      "sha256": "31e22dd49fbfc9c63651d5fb940db3c77f151dbe32cb25516b4d81a43013be23"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
@@ -27,7 +27,9 @@
       "id": "algebra-bernays-seminarski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
@@ -87,7 +89,9 @@
       "id": "algebra-bernays-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
@@ -229,6 +233,53 @@
       "quote": "Pri izradi seminarskoga rada studenti se trebaju koristiti harvardskim stilom citiranja.",
       "sourceId": "algebra-bernays-upute-seminarski-2015",
       "sourcePage": "PDF str. 4",
+      "scored": true
+    },
+    {
+      "id": "algebra-bernays-seminarski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi seminarskog rada",
+      "vrijednost": [
+        "Naslovna stranica",
+        "Sadržaj",
+        "Uvod",
+        "Tekst (podijeljen u poglavlja)",
+        "Zaključak",
+        "Popis literature"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "lokator": "Sadržaj i struktura seminarskoga rada"
+      },
+      "ruleId": "algebra-bernays-seminarski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi seminarskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Seminarski rad sastoji se od sljedećih dijelova:",
+      "sourceId": "algebra-bernays-upute-seminarski-2015",
+      "sourcePage": "Sadržaj i struktura seminarskoga rada",
+      "scored": true
+    },
+    {
+      "id": "algebra-bernays-seminarski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Broj stranice uz citat ili preuzetu rečenicu",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/algebra/algebra-bernays-upute-seminarski-2015.pdf",
+        "lokator": "Citiranje i fusnote"
+      },
+      "ruleId": "algebra-bernays-seminarski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Broj stranice uz citat ili preuzetu rečenicu",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "navođenjem prezimena autora, godinom izdanja djela i brojem stranice: (Perić, 1994: 110) ili (Perić, 1994, 110).",
+      "sourceId": "algebra-bernays-upute-seminarski-2015",
+      "sourcePage": "Citiranje i fusnote",
       "scored": true
     }
   ]

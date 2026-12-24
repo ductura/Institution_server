@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "pvzg",
   "profil": "pvzg-specijalisticki",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pvzg/drafts/pvzg-specijalisticki.json",
-      "sha256": "48a4c89c1a6c8fef527d0d59dd9820a2eb26f94831f1d8bb09eee0c935920225"
+      "sha256": "c7bf9aacd3bdca04899fff72856e510df792fe60bdf3f18573e4f13c852a3b31"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
@@ -47,7 +47,9 @@
       "id": "pvzg-specijalisticki--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
@@ -168,6 +170,150 @@
       "quote": "Opseg završnog rada na specijalističkim diplomskim stručnim studijima treba imati najmanje četrdeset (40) stranica u koje se ne ubrajaju naslovnica, sadržaj i popis literature.",
       "sourceId": "pvzg-pravilnik-zavrsni-2018",
       "sourcePage": "Članak 10. (Opseg)",
+      "scored": true
+    },
+    {
+      "id": "pvzg-specijalisticki--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 300,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "lokator": "Čl. 13., str. 6 (OCR snimka)"
+      },
+      "ruleId": "pvzg-specijalisticki--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak se piše u jednom odlomku i obuhvaća između 250 i 300 riječi.",
+      "sourceId": "pvzg-pravilnik-zavrsni-2018",
+      "sourcePage": "Čl. 13., str. 6 (OCR snimka)",
+      "scored": true
+    },
+    {
+      "id": "pvzg-specijalisticki--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "lokator": "Čl. 13., str. 6 (OCR snimka)"
+      },
+      "ruleId": "pvzg-specijalisticki--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "navesti ključne riječi rada (do pet ključnih riječi)",
+      "sourceId": "pvzg-pravilnik-zavrsni-2018",
+      "sourcePage": "Čl. 13., str. 6 (OCR snimka)",
+      "scored": true
+    },
+    {
+      "id": "pvzg-specijalisticki--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "lokator": "Čl. 19., str. 8 (OCR snimka)"
+      },
+      "ruleId": "pvzg-specijalisticki--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi tablica stavljaju se iznad tablica.",
+      "sourceId": "pvzg-pravilnik-zavrsni-2018",
+      "sourcePage": "Čl. 19., str. 8 (OCR snimka)",
+      "scored": true
+    },
+    {
+      "id": "pvzg-specijalisticki--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj natpisa slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "lokator": "Čl. 19., str. 8 (OCR snimka)"
+      },
+      "ruleId": "pvzg-specijalisticki--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj i naslov grafikona, slike, shematskog prikaza i fotografije navodi se uvijek ispod istih.",
+      "sourceId": "pvzg-pravilnik-zavrsni-2018",
+      "sourcePage": "Čl. 19., str. 8 (OCR snimka)",
+      "scored": true
+    },
+    {
+      "id": "pvzg-specijalisticki--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor podataka uz tablice i slike",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "lokator": "Čl. 19., str. 8 (OCR snimka)"
+      },
+      "ruleId": "pvzg-specijalisticki--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor podataka uz tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Izvori podataka navode se ispod tablica, grafikona, fotografija, shema itd.",
+      "sourceId": "pvzg-pravilnik-zavrsni-2018",
+      "sourcePage": "Čl. 19., str. 8 (OCR snimka)",
+      "scored": true
+    },
+    {
+      "id": "pvzg-specijalisticki--required-sections",
+      "podrucje": "structure",
+      "opis": "Sastavni dijelovi završnog rada",
+      "vrijednost": [
+        "Korice završnog rada",
+        "Druga unutarnja stranica",
+        "Sažetak na hrvatskom i engleskom jeziku",
+        "Izjava Studenta",
+        "Sadržaj",
+        "Uvod",
+        "Razrada teme",
+        "Zaključak",
+        "Popis literature i drugih izvora podataka",
+        "Popis tablica, grafikona, shema, fotografija i dr."
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pvzg/pvzg-pravilnik-zavrsni-2018.pdf",
+        "lokator": "Čl. 12., str. 6 (OCR snimka)"
+      },
+      "ruleId": "pvzg-specijalisticki--required-sections",
+      "checkId": "required-sections",
+      "label": "Sastavni dijelovi završnog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad sastoji se od:",
+      "sourceId": "pvzg-pravilnik-zavrsni-2018",
+      "sourcePage": "Čl. 12., str. 6 (OCR snimka)",
       "scored": true
     }
   ]

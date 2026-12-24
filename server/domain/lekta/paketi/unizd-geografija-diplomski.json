@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-geografija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-geografija-diplomski.json",
-      "sha256": "6ce4b9946ef0ae0dfa92e49b4491821a545fd90185c197a0fbee87eb8ee21e39"
+      "sha256": "646bd91541f44170c6b2eafcde6dcd4dccb9bd7b6e30dfcbf20dffeae723f235"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
@@ -27,7 +27,9 @@
       "id": "unizd-geografija-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
@@ -47,7 +49,9 @@
       "id": "unizd-geografija-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
@@ -102,6 +106,193 @@
       "sourceId": "unizd-geografija-upute-2015",
       "sourcePage": "Odjeljak B, \"Vaznije odrednice tehnickog uredjenja rada\"",
       "scored": true
+    },
+    {
+      "id": "unizd-geografija-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina izvatka (hr i en)",
+      "vrijednost": {
+        "hrMax": 150,
+        "enMax": 150,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "lokator": "Odjeljak A, Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "unizd-geografija-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina izvatka (hr i en)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "U nekoliko kraćih rečenica (maksimalno do 150 riječi) daje se izvadak iz rada.",
+      "sourceId": "unizd-geografija-upute-2015",
+      "sourcePage": "Odjeljak A, Temeljna dokumentacijska kartica",
+      "scored": false
+    },
+    {
+      "id": "unizd-geografija-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Polozaj naslova grafickih priloga",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "lokator": "Odjeljak B, 2. Grafički prilozi"
+      },
+      "ruleId": "unizd-geografija-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Polozaj naslova grafickih priloga",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi grafičkih priloga (karte, fotografije, dijagrami i sl.). pišu se ispod istih",
+      "sourceId": "unizd-geografija-upute-2015",
+      "sourcePage": "Odjeljak B, 2. Grafički prilozi",
+      "scored": true
+    },
+    {
+      "id": "unizd-geografija-diplomski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Polozaj naslova tablica",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "lokator": "Odjeljak B, 3. Tablice"
+      },
+      "ruleId": "unizd-geografija-diplomski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Polozaj naslova tablica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi tablica pišu se iznad dotične tablice.",
+      "sourceId": "unizd-geografija-upute-2015",
+      "sourcePage": "Odjeljak B, 3. Tablice",
+      "scored": true
+    },
+    {
+      "id": "unizd-geografija-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tudje karte, dijagrame i tablice",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "lokator": "Odjeljak A, 4. Obrada teme rada s raspravom, Referiranje u glavnom poglavlju"
+      },
+      "ruleId": "unizd-geografija-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tudje karte, dijagrame i tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Kada se koriste tuđe karte, dijagrami, tablice i dr. obavezno je i nadasve potrebno navesti izvor",
+      "sourceId": "unizd-geografija-upute-2015",
+      "sourcePage": "Odjeljak A, 4. Obrada teme rada s raspravom, Referiranje u glavnom poglavlju",
+      "scored": true
+    },
+    {
+      "id": "unizd-geografija-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum preuzimanja mreznog izvora",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "lokator": "Odjeljak A, 7. Literatura, primjer f)"
+      },
+      "ruleId": "unizd-geografija-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum preuzimanja mreznog izvora",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "U popisu literature iza kratice URL navodi se cijela web adresa s datumom preuzimanja podataka",
+      "sourceId": "unizd-geografija-upute-2015",
+      "sourcePage": "Odjeljak A, 7. Literatura, primjer f)",
+      "scored": true
+    },
+    {
+      "id": "unizd-geografija-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "lokator": "Odjeljak A, 4. Obrada teme rada s raspravom, Referiranje u glavnom poglavlju"
+      },
+      "ruleId": "unizd-geografija-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Ako se koristi citat iz nekog djela, onda uz prezime i godinu treba pisati i stranicu",
+      "sourceId": "unizd-geografija-upute-2015",
+      "sourcePage": "Odjeljak A, 4. Obrada teme rada s raspravom, Referiranje u glavnom poglavlju",
+      "scored": true
+    },
+    {
+      "id": "unizd-geografija-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil referiranja u tekstu (harvardski)",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "lokator": "Odjeljak A, 4. Obrada teme rada s raspravom, Referiranje u glavnom poglavlju"
+      },
+      "ruleId": "unizd-geografija-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil referiranja u tekstu (harvardski)",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "U tekstu se koristi harvardski sustav referiranja",
+      "sourceId": "unizd-geografija-upute-2015",
+      "sourcePage": "Odjeljak A, 4. Obrada teme rada s raspravom, Referiranje u glavnom poglavlju",
+      "scored": false
+    },
+    {
+      "id": "unizd-geografija-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Struktura rada",
+      "vrijednost": [
+        "Naslovnica",
+        "Temeljna dokumentacijska kartica",
+        "Basic Documentation Card",
+        "Sadržaj",
+        "Izvadak (Abstract)",
+        "Ključne riječi (Key words)",
+        "Predgovor",
+        "Uvod",
+        "Objekt, ciljevi i metodologija istraživanja",
+        "Prethodna istraživanja",
+        "Obrada teme rada s raspravom",
+        "Zaključak",
+        "Izvori",
+        "Literatura",
+        "Sažetak (Summary)"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-geografija-upute-2015.pdf",
+        "lokator": "Odjeljak A, Struktura rada"
+      },
+      "ruleId": "unizd-geografija-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Struktura rada",
+      "category": "structure",
+      "quote": "Struktura rada",
+      "sourceId": "unizd-geografija-upute-2015",
+      "sourcePage": "Odjeljak A, Struktura rada",
+      "scored": false
     }
   ]
 }

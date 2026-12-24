@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unidu",
   "profil": "unidu-povijest-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unidu/drafts/unidu-povijest-zavrsni.json",
-      "sha256": "78cbf6b8105d6fc5fbb07da37299897ba8868fb826a1bab3677f37533139fff2"
+      "sha256": "a5081bcfee2571ac66109931416ef40473dd7515f276b22b8a3fd44ab237e8a4"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unidu/unidu-povijest-upute.pdf",
@@ -27,7 +27,9 @@
       "id": "unidu-povijest-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unidu/unidu-povijest-upute.pdf",
@@ -126,6 +128,125 @@
       "quote": "Završni rad treba imati minimalno 30 kartica teksta (kartica sadrži 1.800 znakova s prazninama). Piše se koristeći font Times New Roman, veličinu znakova 12 i prored 1,5. Tekst mora biti obostrano poravnan, a margine sa sve četiri strane 2,5 cm.",
       "sourceId": "unidu-povijest-upute",
       "sourcePage": "Opce upute, t. 2",
+      "scored": true
+    },
+    {
+      "id": "unidu-povijest-zavrsni--element-caption-table",
+      "podrucje": "format",
+      "opis": "Naslov tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-povijest-upute.pdf",
+        "lokator": "Slike, ilustracije, tablice i grafikoni u zavrsnom radu (str. 5)"
+      },
+      "ruleId": "unidu-povijest-zavrsni--element-caption-table",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Redni broj i naslov tablice ili grafikona navodi se iznad tablice/grafikona",
+      "sourceId": "unidu-povijest-upute",
+      "sourcePage": "Slike, ilustracije, tablice i grafikoni u zavrsnom radu (str. 5)",
+      "scored": true
+    },
+    {
+      "id": "unidu-povijest-zavrsni--element-caption-figure",
+      "podrucje": "format",
+      "opis": "Naslov slike ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-povijest-upute.pdf",
+        "lokator": "Slike, ilustracije, tablice i grafikoni u zavrsnom radu (str. 5)"
+      },
+      "ruleId": "unidu-povijest-zavrsni--element-caption-figure",
+      "checkId": "element-caption-rules",
+      "label": "Naslov slike ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov mora ukratko sadržavati odgovor na pitanja što se ilustracijom želi pokazati a navodi se ispod slike/ilustracije.",
+      "sourceId": "unidu-povijest-upute",
+      "sourcePage": "Slike, ilustracije, tablice i grafikoni u zavrsnom radu (str. 5)",
+      "scored": true
+    },
+    {
+      "id": "unidu-povijest-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi zavrsnog rada",
+      "vrijednost": [
+        {
+          "key": "authorshipStatement",
+          "label": "Izjava o autorstvu rada",
+          "terms": [
+            "Izjava o autorstvu rada",
+            "Izjava o autorstvu"
+          ]
+        },
+        {
+          "key": "toc",
+          "label": "Sadržaj",
+          "terms": [
+            "Sadržaj"
+          ]
+        },
+        {
+          "key": "intro",
+          "label": "Uvod",
+          "terms": [
+            "Uvod"
+          ]
+        },
+        {
+          "key": "conclusion",
+          "label": "Zaključak",
+          "terms": [
+            "Zaključak"
+          ]
+        },
+        {
+          "key": "abstractHr",
+          "label": "Sažetak",
+          "terms": [
+            "Sažetak"
+          ]
+        },
+        {
+          "key": "abstractEn",
+          "label": "Sažetak na engleskom jeziku (Summary)",
+          "terms": [
+            "Summary"
+          ]
+        },
+        {
+          "key": "references",
+          "label": "Popis literature",
+          "terms": [
+            "Popis literature"
+          ]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-povijest-upute.pdf",
+        "lokator": "Sadrzaj i struktura rada, t. 1 (str. 1-2)"
+      },
+      "ruleId": "unidu-povijest-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi zavrsnog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad treba sadržavati:",
+      "sourceId": "unidu-povijest-upute",
+      "sourcePage": "Sadrzaj i struktura rada, t. 1 (str. 1-2)",
       "scored": true
     }
   ]

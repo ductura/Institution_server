@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "evtos",
   "profil": "evtos-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/evtos/drafts/evtos-diplomski.json",
-      "sha256": "30c55ece8030b85461fe1f95444b1de59c818d68480c9ba3d47cb799c5b37a3a"
+      "sha256": "9b0b8c4d7d1d8d8e9f736c3481629827feb750ddb33a844b11daaaa57184b50f"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/evtos/evtos-pravilnik-zavrsni-diplomski.pdf",
@@ -27,7 +27,9 @@
       "id": "evtos-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/evtos/evtos-pravilnik-zavrsni-diplomski.pdf",
@@ -47,7 +49,9 @@
       "id": "evtos-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/evtos/evtos-pravilnik-zavrsni-diplomski.pdf",
@@ -179,32 +183,46 @@
         {
           "key": "sazetak",
           "label": "Sažetak",
-          "terms": ["sažetak"]
+          "terms": [
+            "sažetak"
+          ]
         },
         {
           "key": "kljucne-rijeci",
           "label": "Ključne riječi",
-          "terms": ["ključne riječi"]
+          "terms": [
+            "ključne riječi"
+          ]
         },
         {
           "key": "uvod",
           "label": "Uvod",
-          "terms": ["uvod"]
+          "terms": [
+            "uvod"
+          ]
         },
         {
           "key": "glavni-dio",
           "label": "Glavni dio",
-          "terms": ["glavni dio", "razrada"]
+          "terms": [
+            "glavni dio",
+            "razrada"
+          ]
         },
         {
           "key": "zakljucak",
           "label": "Zaključak",
-          "terms": ["zaključak"]
+          "terms": [
+            "zaključak"
+          ]
         },
         {
           "key": "literatura",
           "label": "Literatura",
-          "terms": ["literatura", "popis literature"]
+          "terms": [
+            "literatura",
+            "popis literature"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -220,6 +238,31 @@
       "quote": "Završni rad treba sadržavati sljedeće cjeline: sažetak i ključne riječi na jeziku na kojem je rad napisan, uvod, glavni dio i literaturu, i to navedenim redoslijedom. [...] Svaki završni i diplomski rad ima uvod, ... zaključak, literaturu i druge izvore ...",
       "sourceId": "evtos-pravilnik-zavrsni-diplomski",
       "sourcePage": "Upute za pisanje i opremanje završnih i diplomskih radova, I. Osnovne cjeline završnog rada (str. 7); Članak 14. (str. 3-4)",
+      "scored": true
+    },
+    {
+      "id": "evtos-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Opis slike ispod, opis tablice iznad",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/evtos/evtos-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "Upute za pisanje i opremanje završnih i diplomskih radova, II. Izgled završnog rada"
+      },
+      "ruleId": "evtos-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Opis slike ispod, opis tablice iznad",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Kratak opis slike stavlja se neposredno ispod slike, a kratak opis tablice iznad tablice.",
+      "sourceId": "evtos-pravilnik-zavrsni-diplomski",
+      "sourcePage": "Upute za pisanje i opremanje završnih i diplomskih radova, II. Izgled završnog rada",
       "scored": true
     }
   ]

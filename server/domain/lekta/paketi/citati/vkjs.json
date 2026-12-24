@@ -1,11 +1,11 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "izvori": [
     {
       "datoteka": "data/tools/citation-specs/verified/vkjs.json",
-      "sha256": "8dc8bd0a4221b2abfd4f2d926eef4053394149b3b3c9801a1a7968099c257db0"
+      "sha256": "afd61b4fb6b6aa9ecb951a1a48d8b9739f43b8784af9d720947ecde04c35d07f"
     }
   ],
   "vrsta": "citati",
@@ -36,32 +36,68 @@
     {
       "vrsta": "knjiga",
       "predlozak": "{authors} ({year}). {title}. {place}: {publisher}.",
-      "obaveznaPolja": ["authors", "year", "title", "place", "publisher"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "place",
+        "publisher"
+      ]
     },
     {
       "vrsta": "poglavlje",
       "predlozak": "{authors} ({year}). {title}. U: {editor} (ur.), {container}[[ (str. {pages})]]. {place}: {publisher}.",
-      "obaveznaPolja": ["authors", "year", "title", "editor", "container", "place", "publisher"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "editor",
+        "container",
+        "place",
+        "publisher"
+      ]
     },
     {
       "vrsta": "clanak",
       "predlozak": "{authors} ({year}). {title}. {container}, {volume}[[({issue})]], {pages}.",
-      "obaveznaPolja": ["authors", "year", "title", "container", "volume", "pages"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "container",
+        "volume",
+        "pages"
+      ]
     },
     {
       "vrsta": "mrezni",
       "predlozak": "{authors}. ({year}). {title}. Preuzeto s {url}",
-      "obaveznaPolja": ["authors", "year", "title", "url"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "url"
+      ]
     },
     {
       "vrsta": "zavrsni",
-      "predlozak": "{authors} ({year}). {title} (zavrsni rad). {place}: {institution}.",
-      "obaveznaPolja": ["authors", "year", "title", "place", "institution"]
+      "predlozak": "{authors} ({year}). {title} (završni rad). {place}: {institution}.",
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "place",
+        "institution"
+      ]
     },
     {
       "vrsta": "propis",
       "predlozak": "{title}, {container} {issue}",
-      "obaveznaPolja": ["title", "container", "issue"]
+      "obaveznaPolja": [
+        "title",
+        "container",
+        "issue"
+      ]
     }
   ],
   "lokator": "data/tools/citation-specs/verified/vkjs.json"

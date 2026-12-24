@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "efst",
   "profil": "efst-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/efst/drafts/efst-seminarski.json",
-      "sha256": "9e3494e5f04d67c12741bc6cee38047b740e6a986cfb974add27d3046e4babf8"
+      "sha256": "a876d099775939591884a3ca1b8df6cf8c6af04aa1da11cd797609fd5472cd7c"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
@@ -27,7 +27,9 @@
       "id": "efst-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
@@ -149,6 +151,51 @@
       "quote": "Seminarski rad ima opseg između 10 i 20 stranica,",
       "sourceId": "efst-upute-studentski-radovi-2013",
       "sourcePage": "PDF str. 7",
+      "scored": true
+    },
+    {
+      "id": "efst-seminarski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa: tablica iznad, slika ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+        "lokator": "4. Oblikovanje teksta"
+      },
+      "ruleId": "efst-seminarski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa: tablica iznad, slika ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tablice se numeriraju iznad, uz navođenje izvora ispod. Slike, grafikoni i slični grafički prikazi se numeriraju ispod, uz navođenje izvora također ispod.",
+      "sourceId": "efst-upute-studentski-radovi-2013",
+      "sourcePage": "4. Oblikovanje teksta",
+      "scored": true
+    },
+    {
+      "id": "efst-seminarski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod tablice i slike",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efst/efst-upute-studentski-radovi-2013.pdf",
+        "lokator": "4. Oblikovanje teksta"
+      },
+      "ruleId": "efst-seminarski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tablice se numeriraju iznad, uz navođenje izvora ispod. Slike, grafikoni i slični grafički prikazi se numeriraju ispod, uz navođenje izvora također ispod.",
+      "sourceId": "efst-upute-studentski-radovi-2013",
+      "sourcePage": "4. Oblikovanje teksta",
       "scored": true
     }
   ]

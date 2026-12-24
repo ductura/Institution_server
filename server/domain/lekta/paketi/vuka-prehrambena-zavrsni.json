@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "vuka",
   "profil": "vuka-prehrambena-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vuka/drafts/vuka-prehrambena-zavrsni.json",
-      "sha256": "7f5309064448b75f820ce6a6dd0e675e8d0f153ad5619320499afd0357f629ca"
+      "sha256": "7e61c453b3ee28bf92db00922ac7133918e2c5a43527c389a92e582ef4667185"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
@@ -27,7 +27,9 @@
       "id": "vuka-prehrambena-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
@@ -67,7 +69,10 @@
       "id": "vuka-prehrambena-zavrsni--font",
       "podrucje": "format",
       "opis": "Font (preporuka)",
-      "vrijednost": ["Arial", "Times New Roman"],
+      "vrijednost": [
+        "Arial",
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
@@ -80,6 +85,137 @@
       "quote": "Visina slova 12 tocaka, a naslova 14 podebljano te prored 1,5. Preporuca se font \"Arial CE\" ili \"Times New Roman CE\".",
       "sourceId": "vuka-prehrambena-upute-2025",
       "sourcePage": "\"Kod pisanja zavrsnog rada mora se udovoljiti slijedecim zahtjevima\""
+    },
+    {
+      "id": "vuka-prehrambena-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom i engleskom",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
+        "lokator": "poglavlje Struktura završnog rada"
+      },
+      "ruleId": "vuka-prehrambena-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak mora biti napisan na hrvatskom i engleskom jeziku.",
+      "sourceId": "vuka-prehrambena-upute-2025",
+      "sourcePage": "poglavlje Struktura završnog rada",
+      "scored": true
+    },
+    {
+      "id": "vuka-prehrambena-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Najmanji opseg rada",
+      "vrijednost": {
+        "min": 30
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
+        "lokator": "poglavlje Struktura završnog rada"
+      },
+      "ruleId": "vuka-prehrambena-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Najmanji opseg rada",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Preporuča se da završni rad sadržava minimalno 30 stranica, s 1800 znakova po stranici",
+      "sourceId": "vuka-prehrambena-upute-2025",
+      "sourcePage": "poglavlje Struktura završnog rada",
+      "scored": false
+    },
+    {
+      "id": "vuka-prehrambena-zavrsni--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
+        "lokator": "poglavlje Rezultati"
+      },
+      "ruleId": "vuka-prehrambena-zavrsni--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naziv tablice se piše iznad tablice.",
+      "sourceId": "vuka-prehrambena-upute-2025",
+      "sourcePage": "poglavlje Rezultati",
+      "scored": true
+    },
+    {
+      "id": "vuka-prehrambena-zavrsni--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj natpisa slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
+        "lokator": "poglavlje Rezultati"
+      },
+      "ruleId": "vuka-prehrambena-zavrsni--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naziv slikovnog prikaza se piše ispod slike.",
+      "sourceId": "vuka-prehrambena-upute-2025",
+      "sourcePage": "poglavlje Rezultati",
+      "scored": true
+    },
+    {
+      "id": "vuka-prehrambena-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu i sliku (teorijski dio)",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
+        "lokator": "poglavlje Rezultati"
+      },
+      "ruleId": "vuka-prehrambena-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu i sliku (teorijski dio)",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Nazivi slika i tablica u teorijskom dijelu moraju biti popraćeni odgovarajućim literaturnim citatom.",
+      "sourceId": "vuka-prehrambena-upute-2025",
+      "sourcePage": "poglavlje Rezultati",
+      "scored": false
+    },
+    {
+      "id": "vuka-prehrambena-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Prezime, godina)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-prehrambena-upute-2025.docx",
+        "lokator": "poglavlje Literatura"
+      },
+      "ruleId": "vuka-prehrambena-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Prezime, godina)",
+      "category": "citation",
+      "quote": "jedan autor (Marković, 2019), dva autora (Perić i Marković, 2019) i više od dva autora (Marković i sur., 2019)",
+      "sourceId": "vuka-prehrambena-upute-2025",
+      "sourcePage": "poglavlje Literatura",
+      "scored": false
     }
   ]
 }

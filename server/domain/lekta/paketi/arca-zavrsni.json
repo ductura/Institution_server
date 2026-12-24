@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "arca",
   "profil": "arca-zavrsni",
@@ -14,7 +14,7 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.pdf",
@@ -71,32 +71,47 @@
         {
           "key": "sadrzaj",
           "label": "Sadržaj",
-          "terms": ["sadržaj", "kazalo"]
+          "terms": [
+            "sadržaj",
+            "kazalo"
+          ]
         },
         {
           "key": "sazetak",
           "label": "Sažetak",
-          "terms": ["sažetak", "summary"]
+          "terms": [
+            "sažetak",
+            "summary"
+          ]
         },
         {
           "key": "uvod",
           "label": "Uvod",
-          "terms": ["uvod"]
+          "terms": [
+            "uvod"
+          ]
         },
         {
           "key": "bit",
           "label": "Bit",
-          "terms": ["bit"]
+          "terms": [
+            "bit"
+          ]
         },
         {
           "key": "zakljucak",
           "label": "Zaključak",
-          "terms": ["zaključak"]
+          "terms": [
+            "zaključak"
+          ]
         },
         {
           "key": "literatura",
           "label": "Literatura",
-          "terms": ["literatura", "popis literature"]
+          "terms": [
+            "literatura",
+            "popis literature"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -118,7 +133,9 @@
       "id": "arca-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/arca/arca-pravilnik-zavrsni-2023.pdf",

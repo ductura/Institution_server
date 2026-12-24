@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "biolos",
   "profil": "biolos-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/biolos/drafts/biolos-diplomski.json",
-      "sha256": "a5cf8cce8152cf697ab90435ff04ca8e37fa010aa0f0ebb19825c6f712237026"
+      "sha256": "bf42ef87403303603ea2e7e745fda9bb6ddae7600fdf9feb565ab1f0f13a86a5"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
@@ -27,7 +27,10 @@
       "id": "biolos-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
@@ -47,7 +50,9 @@
       "id": "biolos-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
@@ -146,6 +151,180 @@
       "quote": "Numeriranje stranica započinje na prvoj stranici Uvoda diplomskog rada, a numeriraju se sve stranice s tekstom, slikama i tablicama. Brojevi stranica ispisuju se u donjem desnom kutu.",
       "sourceId": "biolos-pravilnik-diplomski-2023",
       "sourcePage": "Prilog \"Upute za izradu diplomskog rada\", odjeljak 6. Sadrzaj rada (str. 7 PDF-a)",
+      "scored": true
+    },
+    {
+      "id": "biolos-diplomski--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "lokator": "justify"
+      },
+      "ruleId": "biolos-diplomski--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "s poravnanjem po objema marginama.",
+      "sourceId": "biolos-pravilnik-diplomski-2023",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "biolos-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka",
+      "vrijednost": {
+        "hrMax": 200
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "lokator": "Upute: Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "biolos-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak se piše u jednom odlomku i ne smije biti duži od 200 riječi.",
+      "sourceId": "biolos-pravilnik-diplomski-2023",
+      "sourcePage": "Upute: Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "biolos-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "lokator": "Upute: Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "biolos-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "odabrati do 5 ključnih riječi vezanih za problematiku koja se obrađuje u diplomskom radu.",
+      "sourceId": "biolos-pravilnik-diplomski-2023",
+      "sourcePage": "Upute: Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "biolos-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj opisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "lokator": "Upute: Rezultati"
+      },
+      "ruleId": "biolos-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj opisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice piše se iznad tablice, a naslov slike ispod slike uz centralno poravnanje.",
+      "sourceId": "biolos-pravilnik-diplomski-2023",
+      "sourcePage": "Upute: Rezultati",
+      "scored": true
+    },
+    {
+      "id": "biolos-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "lokator": "Upute: Rezultati"
+      },
+      "ruleId": "biolos-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz sliku",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Uz slike se obavezno navodi i izvor, ukoliko slika nije izravan doprinos autora diplomskog rada.",
+      "sourceId": "biolos-pravilnik-diplomski-2023",
+      "sourcePage": "Upute: Rezultati",
+      "scored": false
+    },
+    {
+      "id": "biolos-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Poglavlja osnovnog dijela rada",
+      "vrijednost": [
+        {
+          "key": "uvod",
+          "label": "Uvod",
+          "terms": [
+            "uvod"
+          ]
+        },
+        {
+          "key": "materijali-i-metode",
+          "label": "Materijali i metode",
+          "terms": [
+            "materijali i metode",
+            "materijal i metode"
+          ]
+        },
+        {
+          "key": "rezultati",
+          "label": "Rezultati",
+          "terms": [
+            "rezultati"
+          ]
+        },
+        {
+          "key": "rasprava",
+          "label": "Rasprava",
+          "terms": [
+            "rasprava"
+          ]
+        },
+        {
+          "key": "zakljucak",
+          "label": "Zaključak",
+          "terms": [
+            "zaključak",
+            "zaključci"
+          ]
+        },
+        {
+          "key": "literatura",
+          "label": "Literatura",
+          "terms": [
+            "literatura"
+          ]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-diplomski-2023.pdf",
+        "lokator": "Upute: II. Osnovni dio"
+      },
+      "ruleId": "biolos-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Poglavlja osnovnog dijela rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Osnovni dio rada ima sljedeća poglavlja:",
+      "sourceId": "biolos-pravilnik-diplomski-2023",
+      "sourcePage": "Upute: II. Osnovni dio",
       "scored": true
     }
   ]

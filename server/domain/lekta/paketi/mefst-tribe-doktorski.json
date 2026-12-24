@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "mefst",
   "profil": "mefst-tribe-doktorski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/mefst/drafts/mefst-tribe-doktorski.json",
-      "sha256": "71434c98018d42d3d4583d008f605d5e17fa7154fd5fc3aba191b53d909daf9f"
+      "sha256": "4896d060832a67283931a9144e418c044b9123af018223b76cc3ab914fed1999"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/mefst/mefst-tribe-tehnicka-obrada.pdf",
@@ -62,6 +62,79 @@
       "sourceId": "mefst-tribe-tehnicka-obrada",
       "sourcePage": "PDF str. 1, točka 6.",
       "scored": true
+    },
+    {
+      "id": "mefst-tribe-doktorski--citation-style",
+      "podrucje": "citation",
+      "opis": "Popis literature po Vancouverskom stilu",
+      "vrijednost": "vancouver",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefst/mefst-tribe-tehnicka-obrada.pdf",
+        "lokator": "citation-style"
+      },
+      "ruleId": "mefst-tribe-doktorski--citation-style",
+      "checkId": "citation-style",
+      "label": "Popis literature po Vancouverskom stilu",
+      "category": "citation",
+      "quote": "Popis literature sačinjen po Vancouverskom stilu",
+      "sourceId": "mefst-tribe-tehnicka-obrada",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "mefst-tribe-doktorski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na engleskom do 500 riječi",
+      "vrijednost": {
+        "enMax": 500
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefst/mefst-tribe-tehnicka-obrada.pdf",
+        "lokator": "abstract-length"
+      },
+      "ruleId": "mefst-tribe-doktorski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na engleskom do 500 riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Kratki sažetak i naslov (disertacije) na engleskom jeziku (do 500 riječi)",
+      "sourceId": "mefst-tribe-tehnicka-obrada",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "mefst-tribe-doktorski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi disertacije",
+      "vrijednost": [
+        "Sadržaj prema poglavljima",
+        "Popis oznaka i kratica",
+        "Uvod, cilj i problematika rada",
+        "Metode i materijal (ispitanici, uzorak)",
+        "Rezultati",
+        "Rasprava",
+        "Zaključak",
+        "Kratki sažetak na hrvatskom jeziku",
+        "Kratki sažetak i naslov (disertacije) na engleskom jeziku",
+        "Popis literature",
+        "Kratki životopis"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mefst/mefst-tribe-tehnicka-obrada.pdf",
+        "lokator": "required-sections"
+      },
+      "ruleId": "mefst-tribe-doktorski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi disertacije",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Rad mora imati:",
+      "sourceId": "mefst-tribe-tehnicka-obrada",
+      "sourcePage": null,
+      "scored": false
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "aspira",
   "profil": "aspira-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/aspira/drafts/aspira-diplomski.json",
-      "sha256": "3d332ee78cfbbd195bc923329d3217e129baee2adba17fcae2cf46457e485fb3"
+      "sha256": "d6043f69bf09580204eebd56f7b3d72b42fd6efc6b6fc3444a415148b0a7de70"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
@@ -27,7 +27,9 @@
       "id": "aspira-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
@@ -47,7 +49,9 @@
       "id": "aspira-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
@@ -127,7 +131,9 @@
       "id": "aspira-diplomski--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fonta fusnota",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
@@ -161,6 +167,177 @@
       "quote": "(4) Treba biti pisan u Time New Roman fontu u A4 formatu. (5) Prored treba biti 1,5. (6) Font teksta je 12, 14 za naslove te 10 za fusnote. (7) Margine su standardne, a tekst poravnat s obje strane. (9) Stranice je potrebno numerirati u donjem desnom uglu stranice.",
       "sourceId": "aspira-pravilnik-izgled-2023",
       "sourcePage": "Clanak 6., stavci 4-9 (str. 2 od 5)",
+      "scored": true
+    },
+    {
+      "id": "aspira-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "min": 50,
+        "max": 120
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Članak 15. st. 1."
+      },
+      "ruleId": "aspira-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "diplomski rad treba sadržavati najmanje 50, a najviše 120 stranica.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Članak 15. st. 1.",
+      "scored": true
+    },
+    {
+      "id": "aspira-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi diplomskog rada",
+      "vrijednost": [
+        "Naslovna stranica",
+        "Početna stranica",
+        "Izjava o akademskoj čestitosti",
+        "Izjava o korištenju autorskog djela",
+        "Sažetak",
+        "Sadržaj",
+        "Uvod",
+        "Razrada rada-teorijski dio",
+        "Primjer iz prakse",
+        "Zaključak",
+        "Popis literature",
+        "Popis ilustracija i/ili tablica",
+        "Prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Članak 12."
+      },
+      "ruleId": "aspira-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski rad sastoji se od sljedećih dijelova:",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Članak 12.",
+      "scored": true
+    },
+    {
+      "id": "aspira-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi",
+      "vrijednost": {
+        "min": 5,
+        "max": 7
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Članak 5. st. 5. (na diplomski rad primjenjuje se prema članku 15.)"
+      },
+      "ruleId": "aspira-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "ključne riječi (5-7 riječi/pojmova)",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Članak 5. st. 5. (na diplomski rad primjenjuje se prema članku 15.)",
+      "scored": true
+    },
+    {
+      "id": "aspira-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 500,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Članak 5. st. 5. (na diplomski rad primjenjuje se prema članku 15.)"
+      },
+      "ruleId": "aspira-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak završnog rada iznosi 300 – 500 riječi",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Članak 5. st. 5. (na diplomski rad primjenjuje se prema članku 15.)",
+      "scored": true
+    },
+    {
+      "id": "aspira-diplomski--element-caption-table",
+      "podrucje": "format",
+      "opis": "Numeracija tablice iznad, izvor ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Članak 9. st. 2. (na diplomski rad primjenjuje se prema članku 15.)"
+      },
+      "ruleId": "aspira-diplomski--element-caption-table",
+      "checkId": "element-caption-rules",
+      "label": "Numeracija tablice iznad, izvor ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Kod tablica numeracija se piše iznad, a izvor preuzimanja ispod tablice.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Članak 9. st. 2. (na diplomski rad primjenjuje se prema članku 15.)",
+      "scored": true
+    },
+    {
+      "id": "aspira-diplomski--element-caption-figure",
+      "podrucje": "format",
+      "opis": "Numeracija slike ispod sadržaja",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Članak 9. st. 3. (na diplomski rad primjenjuje se prema članku 15.)"
+      },
+      "ruleId": "aspira-diplomski--element-caption-figure",
+      "checkId": "element-caption-rules",
+      "label": "Numeracija slike ispod sadržaja",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Kod grafikona, slika i crteža numeracija se piše ispod sadržaja označavanja.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Članak 9. st. 3. (na diplomski rad primjenjuje se prema članku 15.)",
+      "scored": true
+    },
+    {
+      "id": "aspira-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzeti prikaz",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Članak 9. st. 5. (na diplomski rad primjenjuje se prema članku 15.)"
+      },
+      "ruleId": "aspira-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzeti prikaz",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Preuzeta tablica, grafikon, slika ili crtež se označava na način da se ispod sadržaja navodi izvor.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Članak 9. st. 5. (na diplomski rad primjenjuje se prema članku 15.)",
       "scored": true
     }
   ]

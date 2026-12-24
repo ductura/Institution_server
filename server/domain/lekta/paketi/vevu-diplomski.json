@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "vevu",
   "profil": "vevu-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vevu/drafts/vevu-diplomski.json",
-      "sha256": "737df0f9abbeb798fe44a58fda757d828e385f57388514d8ff684edf52e73d29"
+      "sha256": "e6a6a1b3bc39f3255bc187ea383d3a1deff10c176231fde03a5e0710e334919f"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/vevu/vevu-prilog4-diplomski.docx",
@@ -72,7 +72,9 @@
       "id": "vevu-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vevu/vevu-prilog4-diplomski.docx",
@@ -92,7 +94,9 @@
       "id": "vevu-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vevu/vevu-prilog4-diplomski.docx",
@@ -147,6 +151,140 @@
       "sourceId": "vevu-prilog4-diplomski",
       "sourcePage": "Prilog 4, odjeljak \"OBRADA TEKSTA\"",
       "scored": true
+    },
+    {
+      "id": "vevu-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-prilog4-diplomski.docx",
+        "lokator": "Numeracije"
+      },
+      "ruleId": "vevu-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Sve oznake (broj i naslov) tabela treba postaviti direktno iznad tabele na koju se odnose, dok se numeričke oznake i opis (naslov) slika i grafikona stavljaju direktno ispod slike ili grafikona.",
+      "sourceId": "vevu-prilog4-diplomski",
+      "sourcePage": "Numeracije",
+      "scored": true
+    },
+    {
+      "id": "vevu-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu i sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-prilog4-diplomski.docx",
+        "lokator": "Citiranje literature"
+      },
+      "ruleId": "vevu-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu i sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Sve slike i tabele u radu moraju imati naveden izvor u zagradi na kraju naziva slike ili tabele.",
+      "sourceId": "vevu-prilog4-diplomski",
+      "sourcePage": "Citiranje literature",
+      "scored": true
+    },
+    {
+      "id": "vevu-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum posjeta mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-prilog4-diplomski.docx",
+        "lokator": "Citiranje literature, Mrežna stranica"
+      },
+      "ruleId": "vevu-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum posjeta mrežnom izvoru",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Naslov stranice. Dostupno na: URL adresa [datum posjeta stranici]",
+      "sourceId": "vevu-prilog4-diplomski",
+      "sourcePage": "Citiranje literature, Mrežna stranica",
+      "scored": false
+    },
+    {
+      "id": "vevu-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (prezime autora, godina)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-prilog4-diplomski.docx",
+        "lokator": "Citiranje literature"
+      },
+      "ruleId": "vevu-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (prezime autora, godina)",
+      "category": "citation",
+      "quote": "U tekstu rada nakon citiranog dijela u zagradi se upisuje prezime autora, godina izdanja izvora.",
+      "sourceId": "vevu-prilog4-diplomski",
+      "sourcePage": "Citiranje literature",
+      "scored": false
+    },
+    {
+      "id": "vevu-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-prilog4-diplomski.docx",
+        "lokator": "Struktura završnog/diplomskog rada, Ključne riječi"
+      },
+      "ruleId": "vevu-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Potrebno je izdvojiti nekoliko (3-5) ključnih riječi.",
+      "sourceId": "vevu-prilog4-diplomski",
+      "sourcePage": "Struktura završnog/diplomskog rada, Ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "vevu-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Struktura završnog/diplomskog rada",
+      "vrijednost": [
+        "Sažetak",
+        "Ključne riječi",
+        "Uvod",
+        "Centralni dio",
+        "Zaključak",
+        "Popis literature"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-prilog4-diplomski.docx",
+        "lokator": "Kako treba izgledati rad, Struktura završnog/diplomskog rada"
+      },
+      "ruleId": "vevu-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Struktura završnog/diplomskog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "STRUKTURA ZAVRŠNOG/DIPLOMSKOG RADA",
+      "sourceId": "vevu-prilog4-diplomski",
+      "sourcePage": "Kako treba izgledati rad, Struktura završnog/diplomskog rada",
+      "scored": false
     }
   ]
 }

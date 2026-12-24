@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "sois-ft",
   "profil": "sois-ft-vojno-vodjenje-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/sois-ft/drafts/sois-ft-vojno-vodjenje-diplomski.json",
-      "sha256": "63e7173d479f44aecc0cbbf281d85f3269a0bc2e339edd140560f0962f4207ed"
+      "sha256": "637936a8697fc4d6eeac3f788c2822f831fbcda276e6c98ebeffb4df0a7cbc76"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
@@ -32,7 +32,9 @@
       "id": "sois-ft-vojno-vodjenje-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
@@ -52,7 +54,9 @@
       "id": "sois-ft-vojno-vodjenje-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/sois-ft/sois-ft-upute-zavrsni-diplomski-2025.pdf",
@@ -173,6 +177,125 @@
       "quote": "Opseg završnog rada (uključujući bilješke, grafičke priloge, literaturu i ostale elemente rada) treba biti najmanje 30 stranica, a opseg diplomskog rada (uključujući bilješke, grafičke priloge, literaturu i ostale elemente rada) najmanje 50 stranica.",
       "sourceId": "sois-ft-pravilnik-zavrsni-diplomski-2025",
       "sourcePage": "Clanak 10(3)",
+      "scored": true
+    },
+    {
+      "id": "sois-ft-vojno-vodjenje-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sois-ft/sois-ft-pravilnik-zavrsni-diplomski-2025.pdf",
+        "lokator": "Clanak 10(2)"
+      },
+      "ruleId": "sois-ft-vojno-vodjenje-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "ključne riječi (tri do pet riječi) na hrvatskom i engleskom jeziku",
+      "sourceId": "sois-ft-pravilnik-zavrsni-diplomski-2025",
+      "sourcePage": "Clanak 10(2)",
+      "scored": true
+    },
+    {
+      "id": "sois-ft-vojno-vodjenje-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom i engleskom jeziku",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sois-ft/sois-ft-pravilnik-zavrsni-diplomski-2025.pdf",
+        "lokator": "Clanak 10(2)"
+      },
+      "ruleId": "sois-ft-vojno-vodjenje-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom jeziku",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "sažetak na hrvatskom i engleskom jeziku",
+      "sourceId": "sois-ft-pravilnik-zavrsni-diplomski-2025",
+      "sourcePage": "Clanak 10(2)",
+      "scored": true
+    },
+    {
+      "id": "sois-ft-vojno-vodjenje-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "naslovnica",
+          "label": "naslovnica",
+          "terms": [
+            "naslovnica",
+            "naslovna stranica"
+          ]
+        },
+        {
+          "key": "sadrzaj",
+          "label": "sadržaj",
+          "terms": [
+            "sadržaj"
+          ]
+        },
+        {
+          "key": "uvod",
+          "label": "uvodni dio",
+          "terms": [
+            "uvod",
+            "uvodni dio"
+          ]
+        },
+        {
+          "key": "glavni-dio",
+          "label": "glavni dio",
+          "terms": [
+            "glavni dio"
+          ]
+        },
+        {
+          "key": "zakljucak",
+          "label": "zaključak",
+          "terms": [
+            "zaključak"
+          ]
+        },
+        {
+          "key": "sazetak",
+          "label": "sažetak",
+          "terms": [
+            "sažetak",
+            "abstract"
+          ]
+        },
+        {
+          "key": "literatura",
+          "label": "popis literature",
+          "terms": [
+            "literatura",
+            "popis literature"
+          ]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sois-ft/sois-ft-pravilnik-zavrsni-diplomski-2025.pdf",
+        "lokator": "Clanak 10(2)"
+      },
+      "ruleId": "sois-ft-vojno-vodjenje-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Rad treba sadržavati naslovnicu, sadržaj, uvodni dio, glavni dio, zaključak, sažetak na hrvatskom i engleskom jeziku, ključne riječi (tri do pet riječi) na hrvatskom i engleskom jeziku kao i naslov rada na hrvatskom i engleskom jeziku, popis literature i ostalih izvora podataka.",
+      "sourceId": "sois-ft-pravilnik-zavrsni-diplomski-2025",
+      "sourcePage": "Clanak 10(2)",
       "scored": true
     }
   ]

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "pmf",
   "profil": "pmf-biologija-zavrsni",
@@ -14,7 +14,7 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",
@@ -67,7 +67,10 @@
       "id": "pmf-biologija-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Veličina slova",
-      "vrijednost": [11, 12],
+      "vrijednost": [
+        11,
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pmf/pmf-biol-zavrsni-2024.pdf",

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "vuv",
   "profil": "vuv-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vuv/drafts/vuv-seminarski.json",
-      "sha256": "8ac5c01dcbdc472649d26268a19f1b54f29eda6727b39098e9493189467fa05b"
+      "sha256": "015d521640644eee43f414802a8f5c519a64021b2c285eae1ac7261da165779d"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
@@ -112,7 +112,9 @@
       "id": "vuv-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
@@ -132,7 +134,9 @@
       "id": "vuv-seminarski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
@@ -152,7 +156,9 @@
       "id": "vuv-seminarski--footnote-size",
       "podrucje": "format",
       "opis": "Velicina slova fusnote",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
@@ -230,6 +236,87 @@
       "sourceId": "vuv-upute-seminarski-2025",
       "sourcePage": "PDF str. 3",
       "scored": true
+    },
+    {
+      "id": "vuv-seminarski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Najveća dubina naslova",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "lokator": "2.4. Razrada teme"
+      },
+      "ruleId": "vuv-seminarski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Najveća dubina naslova",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "raščlanjivanje unutar jednog poglavlja ne bi trebalo prelaziti tri razine",
+      "sourceId": "vuv-upute-seminarski-2025",
+      "sourcePage": "2.4. Razrada teme",
+      "scored": false
+    },
+    {
+      "id": "vuv-seminarski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu tablicu, grafikon ili sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "lokator": "2.5.1. Tablice, grafikoni i slike"
+      },
+      "ruleId": "vuv-seminarski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu tablicu, grafikon ili sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ukoliko tablica, grafikon ili slika nije autorov rad obvezno treba naznačiti izvor iz koga je preuzet sa svim podacima koje sadrži",
+      "sourceId": "vuv-upute-seminarski-2025",
+      "sourcePage": "2.5.1. Tablice, grafikoni i slike",
+      "scored": true
+    },
+    {
+      "id": "vuv-seminarski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum posjećenosti internetskog izvora",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "lokator": "2.5.1. Tablice, grafikoni i slike"
+      },
+      "ruleId": "vuv-seminarski--access-date",
+      "checkId": "access-date",
+      "label": "Datum posjećenosti internetskog izvora",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Ukoliko je izvor iz internetskog izvora pored riječi „Izvor:“ piše se naziv stranice, link na kojem je dostupan (ne duži od tri reda) i datum posjećenosti.",
+      "sourceId": "vuv-upute-seminarski-2025",
+      "sourcePage": "2.5.1. Tablice, grafikoni i slike",
+      "scored": true
+    },
+    {
+      "id": "vuv-seminarski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil navođenja literature (APA)",
+      "vrijednost": "apa7",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuv/vuv-upute-seminarski-2025.pdf",
+        "lokator": "2.7. Popis literature"
+      },
+      "ruleId": "vuv-seminarski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil navođenja literature (APA)",
+      "category": "citation",
+      "quote": "referenca se navodi prema APA standardima i smjernicama za navođenje literature",
+      "sourceId": "vuv-upute-seminarski-2025",
+      "sourcePage": "2.7. Popis literature",
+      "scored": false
     }
   ]
 }

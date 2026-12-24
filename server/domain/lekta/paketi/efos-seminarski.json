@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "efos",
   "profil": "efos-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/efos/drafts/efos-seminarski.json",
-      "sha256": "9788cbc09528f1c3e64fbcda175cd48cb1a59bc7b061bc7049d34e217870b257"
+      "sha256": "70352a47c642d51ef343085704da9eb69d7ce99befa511a58d931d63723647e8"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
@@ -72,7 +72,9 @@
       "id": "efos-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
@@ -179,27 +181,38 @@
         {
           "key": "sazetak",
           "label": "Sažetak",
-          "terms": ["Sažetak"]
+          "terms": [
+            "Sažetak"
+          ]
         },
         {
           "key": "sadrzaj",
           "label": "Sadržaj",
-          "terms": ["Sadržaj", "Kazalo"]
+          "terms": [
+            "Sadržaj",
+            "Kazalo"
+          ]
         },
         {
           "key": "uvod",
           "label": "Uvod",
-          "terms": ["Uvod"]
+          "terms": [
+            "Uvod"
+          ]
         },
         {
           "key": "zakljucak",
           "label": "Zaključak",
-          "terms": ["Zaključak"]
+          "terms": [
+            "Zaključak"
+          ]
         },
         {
           "key": "literatura",
           "label": "Literatura",
-          "terms": ["Literatura"]
+          "terms": [
+            "Literatura"
+          ]
         }
       ],
       "status": "nepotvrdeno",
@@ -255,6 +268,116 @@
       "quote": "Uobičajeno se veličina slova stavlja na Times New Roman 10 pt.",
       "sourceId": "efos-upute-studentski-2023",
       "sourcePage": "Uporaba pozivne bilješke",
+      "scored": true
+    },
+    {
+      "id": "efos-seminarski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 250
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Seminarski rad"
+      },
+      "ruleId": "efos-seminarski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak (200-250 riječi) i ključne riječi (3-5 riječi) na jeziku na kojem je rad napisan",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Seminarski rad",
+      "scored": true
+    },
+    {
+      "id": "efos-seminarski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Seminarski rad"
+      },
+      "ruleId": "efos-seminarski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak (200-250 riječi) i ključne riječi (3-5 riječi) na jeziku na kojem je rad napisan",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Seminarski rad",
+      "scored": true
+    },
+    {
+      "id": "efos-seminarski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Opće upute za oblikovanje rada"
+      },
+      "ruleId": "efos-seminarski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj i kratak opis stavlja se iznad tablice, a ispod slike i grafikona.",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Opće upute za oblikovanje rada",
+      "scored": true
+    },
+    {
+      "id": "efos-seminarski--element-sources",
+      "podrucje": "format",
+      "opis": "Referenca uz preuzetu tablicu ili sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Opće upute za oblikovanje rada"
+      },
+      "ruleId": "efos-seminarski--element-sources",
+      "checkId": "element-sources",
+      "label": "Referenca uz preuzetu tablicu ili sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako su tablica ili slika preuzete od drugih autora, potrebno je uz naslov tablice ili slike staviti referencu na izvornik.",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Opće upute za oblikovanje rada",
+      "scored": true
+    },
+    {
+      "id": "efos-seminarski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Stil citiranja, parafraziranja, interpretiranja i navođenja literature"
+      },
+      "ruleId": "efos-seminarski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Pri tome je bitno preuzeti tekst ili izgovorene riječi označiti navodnim znakovima kako bi se jasno izdvojili od autorova teksta i navesti stranicu s koje je preuzet citat.",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Stil citiranja, parafraziranja, interpretiranja i navođenja literature",
       "scored": true
     }
   ]

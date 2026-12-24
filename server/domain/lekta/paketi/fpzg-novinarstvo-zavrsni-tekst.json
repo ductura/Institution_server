@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "fpzg",
   "profil": "fpzg-novinarstvo-zavrsni-tekst",
@@ -10,21 +10,21 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fpzg/drafts/fpzg-drafts.json",
-      "sha256": "ff7e0a07b393b253b05095d70d5982a78f09fb944efc572055ec9d3e23167df2"
+      "sha256": "19c306789ebdcb2cd2e0d1e77524ae60e231ac373680246f6f72d454924408da"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
-    },
-    {
-      "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.pdf",
-      "sha256": "56df35ca9ab16a3650f6599ca481928dfdc7a2d081321529ba3219a34fe9be9b",
-      "sourceId": "fpzg-pravila-navodenja-citiranja"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
       "sha256": "8d003172c9ca69b2491816848e17affe2522ea4c8f94f7abfd5678322fc26c0c",
       "sourceId": "fpzg-upute-akademski-radovi"
+    },
+    {
+      "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.pdf",
+      "sha256": "56df35ca9ab16a3650f6599ca481928dfdc7a2d081321529ba3219a34fe9be9b",
+      "sourceId": "fpzg-pravila-navodenja-citiranja"
     },
     {
       "datoteka": "data/sources/fpzg/fpzg-odluka-zavrsni-rokovi-opseg-2025.pdf",
@@ -33,6 +33,25 @@
     }
   ],
   "pravila": [
+    {
+      "id": "fpzg-novinarstvo-zavrsni-tekst--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod svake ilustracije",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "Popis ilustracija"
+      },
+      "ruleId": "fpzg-novinarstvo-zavrsni-tekst--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod svake ilustracije",
+      "category": "format",
+      "quote": "Ispod svake je ilustracije obavezno navesti izvor, prema pravilima za citiranje.",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "Popis ilustracija",
+      "scored": false
+    },
     {
       "id": "fpzg-novinarstvo-zavrsni-tekst--citation-style",
       "podrucje": "citation",
@@ -56,7 +75,9 @@
       "id": "fpzg-novinarstvo-zavrsni-tekst--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
@@ -75,7 +96,9 @@
       "id": "fpzg-novinarstvo-zavrsni-tekst--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
@@ -174,17 +197,27 @@
         {
           "key": "toc",
           "label": "sadržaj",
-          "terms": ["sadrzaj", "contents", "table of contents"]
+          "terms": [
+            "sadrzaj",
+            "contents",
+            "table of contents"
+          ]
         },
         {
           "key": "intro",
           "label": "uvod",
-          "terms": ["uvod", "introduction"]
+          "terms": [
+            "uvod",
+            "introduction"
+          ]
         },
         {
           "key": "conclusion",
           "label": "zaključak",
-          "terms": ["zakljucak", "conclusion"]
+          "terms": [
+            "zakljucak",
+            "conclusion"
+          ]
         },
         {
           "key": "refs",
@@ -200,12 +233,18 @@
         {
           "key": "abstract",
           "label": "sažetak / abstract",
-          "terms": ["sazetak", "abstract"]
+          "terms": [
+            "sazetak",
+            "abstract"
+          ]
         },
         {
           "key": "keywords",
           "label": "ključne riječi / keywords",
-          "terms": ["kljucne rijeci", "keywords"]
+          "terms": [
+            "kljucne rijeci",
+            "keywords"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -340,7 +379,11 @@
       "podrucje": "structure",
       "opis": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
       "vrijednost": {
-        "order": ["originality-statement", "summary-hr", "keywords-hr"],
+        "order": [
+          "originality-statement",
+          "summary-hr",
+          "keywords-hr"
+        ],
         "labels": {
           "originality-statement": "Izjava o autorstvu",
           "summary-hr": "Sažetak",

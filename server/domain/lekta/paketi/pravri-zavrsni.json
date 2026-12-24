@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "pravri",
   "profil": "pravri-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pravri/drafts/pravri-zavrsni.json",
-      "sha256": "ae766b72f3d460250555c5659b82fb8900f64daa446684e593ed11a38975e7e5"
+      "sha256": "c1616038bd9a68ce9e16aaad5eef63532f7f0f0e5e9346ddfe00a7ca72323e54"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
@@ -92,7 +92,9 @@
       "id": "pravri-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
@@ -127,6 +129,78 @@
       "sourceId": "pravri-upute-radovi-2023",
       "sourcePage": "poglavlje 2.1 Normativ stranice (str. 7)",
       "scored": true
+    },
+    {
+      "id": "pravri-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do pola kartice teksta",
+      "vrijednost": {
+        "hrMaxChars": 900
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+        "lokator": "1.2. Dijelovi studentskoga rada"
+      },
+      "ruleId": "pravri-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do pola kartice teksta",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak - ne bi trebao prelaziti pola kartice teksta",
+      "sourceId": "pravri-upute-radovi-2023",
+      "sourcePage": "1.2. Dijelovi studentskoga rada",
+      "scored": false
+    },
+    {
+      "id": "pravri-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (3 do 5)",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+        "lokator": "1.2. Dijelovi studentskoga rada"
+      },
+      "ruleId": "pravri-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (3 do 5)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ključne riječi (3 do 5 riječi)",
+      "sourceId": "pravri-upute-radovi-2023",
+      "sourcePage": "1.2. Dijelovi studentskoga rada",
+      "scored": true
+    },
+    {
+      "id": "pravri-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi završnog rada",
+      "vrijednost": [
+        "Naslovnica",
+        "Sadržaj",
+        "Osnovni tekst rada",
+        "Popis literature",
+        "Popis priloga",
+        "Sažetak i ključne riječi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravri/pravri-upute-radovi-2023.pdf",
+        "lokator": "1.1. Vrste studentskih radova (završni rad)"
+      },
+      "ruleId": "pravri-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi završnog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Obuhvaća sve uobičajene dijelove akademskoga rada: naslovnicu s odrednicom „završni rad“, sadržaj, osnovni tekst rada, popis literature, popis priloga, sažetak i ključne riječi.",
+      "sourceId": "pravri-upute-radovi-2023",
+      "sourcePage": "1.1. Vrste studentskih radova (završni rad)",
+      "scored": false
     }
   ]
 }

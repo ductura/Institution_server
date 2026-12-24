@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unidu",
   "profil": "unidu-marikultura-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unidu/drafts/unidu-marikultura-diplomski.json",
-      "sha256": "a4acbb45dd56d0092ddd58e082f097f833951bb6b402fc1bce4d039ae3999627"
+      "sha256": "45c65d3074d32051c89b6892d39bd078cef65266792b151a82dba72209f13fc2"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
@@ -50,7 +50,10 @@
       "id": "unidu-marikultura-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
@@ -70,7 +73,9 @@
       "id": "unidu-marikultura-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
@@ -125,6 +130,108 @@
       "sourceId": "unidu-marikultura-upute-diplomski",
       "sourcePage": "Upute, str. 1 (uz Pravilnik Cl.4(1) file=2121)",
       "scored": true
+    },
+    {
+      "id": "unidu-marikultura-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Opis slike ispod, opis tablice iznad",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
+        "lokator": "Upute, 1. Opce upute o nacinu pisanja rada (str. 1)"
+      },
+      "ruleId": "unidu-marikultura-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Opis slike ispod, opis tablice iznad",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opis slike je ispod prikaza slike, a opis tablice je iznad prikaza tablice (prilog 4.).",
+      "sourceId": "unidu-marikultura-upute-diplomski",
+      "sourcePage": "Upute, 1. Opce upute o nacinu pisanja rada (str. 1)",
+      "scored": true
+    },
+    {
+      "id": "unidu-marikultura-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi diplomskog rada",
+      "vrijednost": [
+        {
+          "key": "toc",
+          "label": "Sadržaj",
+          "terms": [
+            "Sadržaj"
+          ]
+        },
+        {
+          "key": "abstract",
+          "label": "Sažetak",
+          "terms": [
+            "Sažetak"
+          ]
+        },
+        {
+          "key": "intro",
+          "label": "Uvod",
+          "terms": [
+            "Uvod"
+          ]
+        },
+        {
+          "key": "methods",
+          "label": "Materijal i metode",
+          "terms": [
+            "Materijal i metode"
+          ]
+        },
+        {
+          "key": "results",
+          "label": "Rezultati",
+          "terms": [
+            "Rezultati"
+          ]
+        },
+        {
+          "key": "discussion",
+          "label": "Rasprava",
+          "terms": [
+            "Rasprava"
+          ]
+        },
+        {
+          "key": "conclusion",
+          "label": "Zaključak",
+          "terms": [
+            "Zaključak"
+          ]
+        },
+        {
+          "key": "references",
+          "label": "Literatura",
+          "terms": [
+            "Literatura"
+          ]
+        }
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-marikultura-upute-diplomski.pdf",
+        "lokator": "Upute, 2. Kompozicija rada (str. 1)"
+      },
+      "ruleId": "unidu-marikultura-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski rad mora sadržavati sljedeće dijelove: naslovnu stranicu, iskaz o izvedbi rada, Sadržaj, Sažetak, Uvod, Materijal i metode, Rezultate, Raspravu, Zaključak i citiranu Literaturu.",
+      "sourceId": "unidu-marikultura-upute-diplomski",
+      "sourcePage": "Upute, 2. Kompozicija rada (str. 1)",
+      "scored": false
     }
   ]
 }

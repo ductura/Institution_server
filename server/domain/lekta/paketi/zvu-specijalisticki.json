@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "zvu",
   "profil": "zvu-specijalisticki",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/zvu/drafts/zvu-specijalisticki.json",
-      "sha256": "d304246aff27003360b0dec1ef24dae60ffb41b0ee0121f5f053cc9d0221f5ac"
+      "sha256": "abae4ad176de6ec28101f47edd8a7ed3cde9e163fc323c56428d70ab26bf352b"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
@@ -129,6 +129,168 @@
       "quote": "Opseg završnoga rada ovisi o vrsti i složenosti teme koja se obrađuje, a u pravilu iznosi između 25 i 50 stranica osnovnog teksta rada na papiru A4 formata (bez naslovnice, sadržaja, popisa literature i priloga), proreda 1,5, veličine slova 12 i margina od 2,5 cm sa svih strana.",
       "sourceId": "zvu-pravilnik-zavrsni-2015",
       "sourcePage": "Članak 4.",
+      "scored": true
+    },
+    {
+      "id": "zvu-specijalisticki--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanje 15 izvora literature",
+      "vrijednost": 15,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+        "lokator": "Članak 12."
+      },
+      "ruleId": "zvu-specijalisticki--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanje 15 izvora literature",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "minimalno 15 izvora literature",
+      "sourceId": "zvu-pravilnik-zavrsni-2015",
+      "sourcePage": "Članak 12.",
+      "scored": true
+    },
+    {
+      "id": "zvu-specijalisticki--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi završnog rada",
+      "vrijednost": [
+        "Vanjska naslovna stranica",
+        "Unutarnja naslovna stranica",
+        "Sadržaj",
+        "Sažetak",
+        "Ključne riječi",
+        "Uvod",
+        "Središnji dio rada",
+        "Zaključak",
+        "Popis literature",
+        "Prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+        "lokator": "Prilog 2, Struktura i sadržaj završnog rada"
+      },
+      "ruleId": "zvu-specijalisticki--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi završnog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Završni rad sastoji se od:",
+      "sourceId": "zvu-pravilnik-zavrsni-2015",
+      "sourcePage": "Prilog 2, Struktura i sadržaj završnog rada",
+      "scored": false
+    },
+    {
+      "id": "zvu-specijalisticki--abstract-length",
+      "podrucje": "scope",
+      "opis": "Opseg sažetka",
+      "vrijednost": {
+        "hrMax": 500
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+        "lokator": "Članak 12."
+      },
+      "ruleId": "zvu-specijalisticki--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Opseg sažetka",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Opseg sažetka je 300-500",
+      "sourceId": "zvu-pravilnik-zavrsni-2015",
+      "sourcePage": "Članak 12.",
+      "scored": false
+    },
+    {
+      "id": "zvu-specijalisticki--keywords",
+      "podrucje": "scope",
+      "opis": "Najviše 5 ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+        "lokator": "Prilog 2, Struktura i sadržaj završnog rada"
+      },
+      "ruleId": "zvu-specijalisticki--keywords",
+      "checkId": "keywords",
+      "label": "Najviše 5 ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Navodi se najviše 5",
+      "sourceId": "zvu-pravilnik-zavrsni-2015",
+      "sourcePage": "Prilog 2, Struktura i sadržaj završnog rada",
+      "scored": true
+    },
+    {
+      "id": "zvu-specijalisticki--heading-rules",
+      "podrucje": "structure",
+      "opis": "Sadržaj do dvije razine",
+      "vrijednost": {
+        "maxLevel": 2
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+        "lokator": "Članak 12."
+      },
+      "ruleId": "zvu-specijalisticki--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Sadržaj do dvije razine",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "na najviše dvije razine",
+      "sourceId": "zvu-pravilnik-zavrsni-2015",
+      "sourcePage": "Članak 12.",
+      "scored": false
+    },
+    {
+      "id": "zvu-specijalisticki--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslov tablice i grafa iznad, naslov slike ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+        "lokator": "Prilog 2, Tehničko oblikovanje rada"
+      },
+      "ruleId": "zvu-specijalisticki--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice i grafa iznad, naslov slike ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice, ili grafa piše se iznad tablice ili grafa. Naslov slike piše se ispod slike.",
+      "sourceId": "zvu-pravilnik-zavrsni-2015",
+      "sourcePage": "Prilog 2, Tehničko oblikovanje rada",
+      "scored": true
+    },
+    {
+      "id": "zvu-specijalisticki--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod preuzetog prikaza",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zvu/zvu-pravilnik-zavrsni-2015.pdf",
+        "lokator": "Prilog 2, Tehničko oblikovanje rada"
+      },
+      "ruleId": "zvu-specijalisticki--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod preuzetog prikaza",
+      "category": "format",
+      "modality": "directive",
+      "quote": "slika ili graf preuzet iz drugog izvora potrebno je navesti izvor (knjiga, mrežna stranica) ispod njih",
+      "sourceId": "zvu-pravilnik-zavrsni-2015",
+      "sourcePage": "Prilog 2, Tehničko oblikovanje rada",
       "scored": true
     }
   ]

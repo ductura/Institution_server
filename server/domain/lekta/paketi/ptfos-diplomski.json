@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "ptfos",
   "profil": "ptfos-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ptfos/drafts/ptfos-diplomski.json",
-      "sha256": "ca92b8eeaabe76f5212cef6d07c284b95e7c068867b97505733d4ae5dbba22a7"
+      "sha256": "e22bc1b843336b351be378bc3c5f589d4d52b9077269440b4deb94d37f329b14"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
@@ -72,7 +72,10 @@
       "id": "ptfos-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova (Arial ili Calibri)",
-      "vrijednost": ["Arial", "Calibri"],
+      "vrijednost": [
+        "Arial",
+        "Calibri"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
@@ -92,7 +95,10 @@
       "id": "ptfos-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova (Arial 11 / Calibri 12)",
-      "vrijednost": [11, 12],
+      "vrijednost": [
+        11,
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
@@ -147,6 +153,166 @@
       "sourceId": "ptfos-upute-diplomski-2020",
       "sourcePage": "pogl. Oblikovanje teksta",
       "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 200,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+        "lokator": "Uvodni dio, II. Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "ptfos-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak uključuje osnovne zadatke, metode rada i zaključke u maksimalno 200 riječi",
+      "sourceId": "ptfos-upute-diplomski-2020",
+      "sourcePage": "Uvodni dio, II. Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+        "lokator": "Uvodni dio, II. Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "ptfos-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Poslije sažetka valja navesti do pet ključnih riječi",
+      "sourceId": "ptfos-upute-diplomski-2020",
+      "sourcePage": "Uvodni dio, II. Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (stranice)",
+      "vrijednost": {
+        "min": 30,
+        "max": 50
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+        "lokator": "Oblikovanje teksta, opseg rada"
+      },
+      "ruleId": "ptfos-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada (stranice)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Preporučljiv opseg diplomskog rada je 30 – 50 stranica ispisanih jednostrano.",
+      "sourceId": "ptfos-upute-diplomski-2020",
+      "sourcePage": "Oblikovanje teksta, opseg rada",
+      "scored": false
+    },
+    {
+      "id": "ptfos-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+        "lokator": "Slike, tablice, formule, mjerne jedinice"
+      },
+      "ruleId": "ptfos-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice piše se iznad same tablice, a naslov slike ispod slike.",
+      "sourceId": "ptfos-upute-diplomski-2020",
+      "sourcePage": "Slike, tablice, formule, mjerne jedinice",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Citat uz naslov preuzete slike ili tablice",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+        "lokator": "Slike, tablice, formule, mjerne jedinice"
+      },
+      "ruleId": "ptfos-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Citat uz naslov preuzete slike ili tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi slika i tablica preuzetih iz stručne literature moraju biti popraćeni odgovarajućim literaturnim citatom",
+      "sourceId": "ptfos-upute-diplomski-2020",
+      "sourcePage": "Slike, tablice, formule, mjerne jedinice",
+      "scored": true
+    },
+    {
+      "id": "ptfos-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+        "lokator": "Literatura, Mrežni izvori"
+      },
+      "ruleId": "ptfos-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "potpuna www adresa [datum pristupa: dan.mjesec.godina].",
+      "sourceId": "ptfos-upute-diplomski-2020",
+      "sourcePage": "Literatura, Mrežni izvori",
+      "scored": false
+    },
+    {
+      "id": "ptfos-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Poglavlja osnovnog dijela rada",
+      "vrijednost": [
+        "Uvod",
+        "Teorijski dio",
+        "Eksperimentalni dio",
+        "Rezultati",
+        "Rasprava",
+        "Zaključci",
+        "Literatura"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ptfos/ptfos-upute-diplomski-2020.pdf",
+        "lokator": "Osnovni dio"
+      },
+      "ruleId": "ptfos-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Poglavlja osnovnog dijela rada",
+      "category": "structure",
+      "quote": "Osnovni dio diplomskog rada treba sadržavati sljedeća poglavlja:",
+      "sourceId": "ptfos-upute-diplomski-2020",
+      "sourcePage": "Osnovni dio",
+      "scored": false
     }
   ]
 }

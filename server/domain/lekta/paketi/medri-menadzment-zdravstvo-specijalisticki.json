@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "medri",
   "profil": "medri-menadzment-zdravstvo-specijalisticki",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/medri/drafts/medri-menadzment-zdravstvo-specijalisticki.json",
-      "sha256": "4bae639127debdf5027e9bfddf74b30b2f0a3284f93fe917430b6a14612cf6af"
+      "sha256": "36486714a7b473589fe06de4e521a7a7d96eed80ce855a47691b0ed5e3fe5f9b"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/medri/medri-naputak-menadzment-zdravstvo-2021.pdf",
@@ -92,7 +92,11 @@
       "id": "medri-menadzment-zdravstvo-specijalisticki--font-size",
       "podrucje": "format",
       "opis": "Veličina slova",
-      "vrijednost": [10, 11, 12],
+      "vrijednost": [
+        10,
+        11,
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/medri/medri-naputak-menadzment-zdravstvo-2021.pdf",
@@ -126,6 +130,81 @@
       "quote": "Sve stranice moraju biti numerirane, tj. označene brojevima.",
       "sourceId": "medri-naputak-menadzment-zdravstvo-2021",
       "sourcePage": "str. 1",
+      "scored": true
+    },
+    {
+      "id": "medri-menadzment-zdravstvo-specijalisticki--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka (uobičajeno 200-250 riječi)",
+      "vrijednost": {
+        "hrMax": 250
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-menadzment-zdravstvo-2021.pdf",
+        "lokator": "3. Sažetak"
+      },
+      "ruleId": "medri-menadzment-zdravstvo-specijalisticki--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka (uobičajeno 200-250 riječi)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Slijede strukturirani Sažetak rada na hrvatskom jeziku (jedna stranica teksta, uobičajeno 200-250 riječi)",
+      "sourceId": "medri-naputak-menadzment-zdravstvo-2021",
+      "sourcePage": "3. Sažetak",
+      "scored": false
+    },
+    {
+      "id": "medri-menadzment-zdravstvo-specijalisticki--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Natpisi: tablica iznad, slika ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-menadzment-zdravstvo-2021.pdf",
+        "lokator": "5. Prilozi"
+      },
+      "ruleId": "medri-menadzment-zdravstvo-specijalisticki--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Natpisi: tablica iznad, slika ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi slika nalaze se uvijek ispod tijela slika, a naslovi tablica nalaze se uvijek iznad tijela tablica.",
+      "sourceId": "medri-naputak-menadzment-zdravstvo-2021",
+      "sourcePage": "5. Prilozi",
+      "scored": true
+    },
+    {
+      "id": "medri-menadzment-zdravstvo-specijalisticki--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezatni dijelovi rada",
+      "vrijednost": [
+        "Uvod i pregled područja istraživanja",
+        "Cilj istraživanja",
+        "Materijal i metode (ili: Ispitanici i metode)",
+        "Rezultati",
+        "Rasprava",
+        "Zaključak (ili: Zaključci)",
+        "Literatura (referencije)"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-naputak-menadzment-zdravstvo-2021.pdf",
+        "lokator": "4. Dijelovi završnog rada"
+      },
+      "ruleId": "medri-menadzment-zdravstvo-specijalisticki--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezatni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Obvezatni dijelovi rada koji slijede su:",
+      "sourceId": "medri-naputak-menadzment-zdravstvo-2021",
+      "sourcePage": "4. Dijelovi završnog rada",
       "scored": true
     }
   ]

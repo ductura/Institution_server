@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-povijest-umj-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-povijest-umj-diplomski.json",
-      "sha256": "75a4bf4eda72865e2cdde83a526e6ed4df3359a5f631556ee977b2706aafb3c5"
+      "sha256": "84edfead3cbba201f811511e9b1636b69f738351778468a646a8595f26e4e4e8"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
@@ -27,7 +27,9 @@
       "id": "unizd-povijest-umj-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
@@ -47,7 +49,9 @@
       "id": "unizd-povijest-umj-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
@@ -195,6 +199,168 @@
       "quote": "stranice numerirati arapskim brojkama u donjem desnom kutu - naslovnu stranicu te stranice sa sadržajem i sažecima ne numerirati ... Tekst (započeti numeraciju stranica) 1. Uvod: objašnjenje teme i prezentacija njene građe.",
       "sourceId": "unizd-povijest-umj-upute-diplomski-2019",
       "sourcePage": "str. 4-5 (odjeljak 6. Upute za pisanje diplomskoga rada, Propisana struktura rada)",
+      "scored": false
+    },
+    {
+      "id": "unizd-povijest-umj-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka na hrvatskom (riječi)",
+      "vrijednost": {
+        "hrMax": 250
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "lokator": "6. Upute za pisanje diplomskoga rada"
+      },
+      "ruleId": "unizd-povijest-umj-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka na hrvatskom (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak na hrvatskom, do 250 riječi",
+      "sourceId": "unizd-povijest-umj-upute-diplomski-2019",
+      "sourcePage": "6. Upute za pisanje diplomskoga rada",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "lokator": "6. Upute za pisanje diplomskoga rada"
+      },
+      "ruleId": "unizd-povijest-umj-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ključne riječi na hrvatskom, 3-5 pojmova",
+      "sourceId": "unizd-povijest-umj-upute-diplomski-2019",
+      "sourcePage": "6. Upute za pisanje diplomskoga rada",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "lokator": "Oblikovanje likovnih priloga, tablica i sl."
+      },
+      "ruleId": "unizd-povijest-umj-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice stavlja se iznad, a izvor ispod nje.",
+      "sourceId": "unizd-povijest-umj-upute-diplomski-2019",
+      "sourcePage": "Oblikovanje likovnih priloga, tablica i sl.",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "lokator": "Oblikovanje likovnih priloga, tablica i sl."
+      },
+      "ruleId": "unizd-povijest-umj-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Naslov tablice stavlja se iznad, a izvor ispod nje.",
+      "sourceId": "unizd-povijest-umj-upute-diplomski-2019",
+      "sourcePage": "Oblikovanje likovnih priloga, tablica i sl.",
+      "scored": false
+    },
+    {
+      "id": "unizd-povijest-umj-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum učitavanja mrežnog izvora",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "lokator": "Naputci o navođenju literature i citiranju"
+      },
+      "ruleId": "unizd-povijest-umj-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum učitavanja mrežnog izvora",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "navesti izvor (http://) i datum učitavanja",
+      "sourceId": "unizd-povijest-umj-upute-diplomski-2019",
+      "sourcePage": "Naputci o navođenju literature i citiranju",
+      "scored": false
+    },
+    {
+      "id": "unizd-povijest-umj-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Harvardski uz podnožne bilješke)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "lokator": "Naputci o navođenju literature i citiranju"
+      },
+      "ruleId": "unizd-povijest-umj-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Harvardski uz podnožne bilješke)",
+      "category": "citation",
+      "quote": "Oblikovanje popisa korištene literature i izvora prema tzv. Harvardskom stilu (AUTOR, GODINA, str.) ali s podnožnim bilješkama",
+      "sourceId": "unizd-povijest-umj-upute-diplomski-2019",
+      "sourcePage": "Naputci o navođenju literature i citiranju",
+      "scored": false
+    },
+    {
+      "id": "unizd-povijest-umj-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Orijentacijska struktura rada",
+      "vrijednost": [
+        "Korice",
+        "Naslovna stranica",
+        "Izjava o akademskoj čestitosti",
+        "Sadržaj",
+        "Naslov rada i sažetak na hrvatskom jeziku, ključne riječi",
+        "Uvod",
+        "Pregled dosadašnjih istraživanja / historiografija",
+        "Ciljevi",
+        "Razrada teme i rasprava",
+        "Zaključak",
+        "Literatura",
+        "Naslov rada i sažetak na engleskom jeziku, ključne riječi",
+        "Prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-diplomski-2019.pdf",
+        "lokator": "6. Upute za pisanje diplomskoga rada"
+      },
+      "ruleId": "unizd-povijest-umj-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Orijentacijska struktura rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Orijentacijska struktura završnog rada:",
+      "sourceId": "unizd-povijest-umj-upute-diplomski-2019",
+      "sourcePage": "6. Upute za pisanje diplomskoga rada",
       "scored": false
     }
   ]

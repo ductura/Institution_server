@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unisb",
   "profil": "unisb-teho-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unisb/drafts/unisb-drafts.json",
-      "sha256": "da127d3b8f24ffa437140b78c729572ad8567366671cfae0eaee3daba920de67"
+      "sha256": "ddb418178a9482f2ba03f48f690299a04425b32f963e463fc7fd26d67f100558"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
@@ -27,8 +27,10 @@
       "id": "unisb-teho-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
-      "status": "potvrdeno",
+      "vrijednost": [
+        "Times New Roman"
+      ],
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
         "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
@@ -38,16 +40,18 @@
       "label": "Font",
       "category": "format",
       "modality": "recommendation",
-      "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+      "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao što je pisan i ovaj tekst). Na stranici ne bi trebalo biti više od 30 redaka teksta uz veličinu slova 12 pt (preporuka: pismo Times New Roman uz veličinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
       "sourceId": "unisb-upute-zavrsni-diplomski-2024",
       "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
-      "scored": true
+      "scored": false
     },
     {
       "id": "unisb-teho-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
@@ -66,22 +70,22 @@
     {
       "id": "unisb-teho-zavrsni--line-spacing",
       "podrucje": "format",
-      "opis": "Prored (jednostruki)",
+      "opis": "Prored",
       "vrijednost": 1,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/unisb/unisb-upute-zavrsni-diplomski-2024.pdf",
         "lokator": "Clanak 3. (Oblik i sadrzaj rada)"
       },
       "ruleId": "unisb-teho-zavrsni--line-spacing",
       "checkId": "line-spacing",
-      "label": "Prored (jednostruki)",
+      "label": "Prored",
       "category": "format",
       "modality": "recommendation",
-      "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao sto je pisan i ovaj tekst). Na stranici ne bi trebalo biti vise od 30 redaka teksta uz velicinu slova 12 pt (preporuka: pismo Times New Roman uz velicinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
+      "quote": "Tekst pisanog dijela rada treba pisati samo s jedne strane lista (preporuka: jednostruki prored kao što je pisan i ovaj tekst). Na stranici ne bi trebalo biti više od 30 redaka teksta uz veličinu slova 12 pt (preporuka: pismo Times New Roman uz veličinu slova 12 pt). Slobodni rubovi (margine) ne bi trebali biti manji od 2 cm, a na rubu koji se uvezuje 2,5 cm (kao i ovaj dokument).",
       "sourceId": "unisb-upute-zavrsni-diplomski-2024",
       "sourcePage": "Clanak 3. (Oblik i sadrzaj rada)",
-      "scored": true
+      "scored": false
     },
     {
       "id": "unisb-teho-zavrsni--margins",

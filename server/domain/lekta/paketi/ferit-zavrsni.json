@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "ferit",
   "profil": "ferit-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ferit/drafts/ferit-zavrsni.json",
-      "sha256": "4a41c05f6206eba7c7e5c7fa458fac072f503d81cf0e42feade5afb9ab8915f7"
+      "sha256": "5d1f6012b71b8270fe5253a2b66b634575b91f01f4fb81061a748867a27e4efa"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
@@ -67,7 +67,9 @@
       "id": "ferit-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
@@ -126,6 +128,59 @@
       "quote": "Margine teksta trebaju biti: lijeva 25 mm, desna 20 mm, gornja i donja 25 mm.",
       "sourceId": "ferit-upute-zavrsni-2010",
       "sourcePage": "t. 2.4",
+      "scored": true
+    },
+    {
+      "id": "ferit-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "Uvod",
+        "Glavni dio",
+        "Zaključak",
+        "Popis upotrijebljene literature",
+        "Sažetak",
+        "Životopis",
+        "Prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
+        "lokator": "2.4."
+      },
+      "ruleId": "ferit-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Rad mora sadržavati:",
+      "sourceId": "ferit-upute-zavrsni-2010",
+      "sourcePage": "2.4.",
+      "scored": false
+    },
+    {
+      "id": "ferit-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-zavrsni-2010.pdf",
+        "lokator": "2.6."
+      },
+      "ruleId": "ferit-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numerička oznaka i opis slike pišu se neposredno ispod slike, a numerička oznaka i opis tablice iznad tablice",
+      "sourceId": "ferit-upute-zavrsni-2010",
+      "sourcePage": "2.6.",
       "scored": true
     }
   ]

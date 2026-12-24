@@ -1,13 +1,13 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "pravo",
   "profil": "radno-socijalno-pravo",
   "izvori": [
     {
       "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
-      "sha256": "1b1425c9d603d7d27c886479ab6b78d00038bcf0404abd11a0a0dc2e52891470"
+      "sha256": "85d0fe624939aa70b64f3e8280dc583963c5d1b2df8335f8d22aaf05d936947e"
     },
     {
       "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
@@ -58,7 +58,9 @@
       "id": "radno-socijalno-pravo--footnote-font",
       "podrucje": "format",
       "opis": "Font fusnota",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
@@ -77,7 +79,9 @@
       "id": "radno-socijalno-pravo--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fusnota",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
@@ -142,6 +146,25 @@
       "sourceId": "pravo-katedra-radno-socijalno-upute-2021",
       "sourcePage": "str. 3, odjeljak 5 (Oznacavanje cjelina i sadrzaj)",
       "scored": true
+    },
+    {
+      "id": "radno-socijalno-pravo--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-katedra-radno-socijalno-upute-2021.pdf",
+        "lokator": "7.1.10. Citiranje s Interneta i članaka u elektronskom obliku"
+      },
+      "ruleId": "radno-socijalno-pravo--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "quote": "Također je potrebno navesti datum pristupa stranici.",
+      "sourceId": "pravo-katedra-radno-socijalno-upute-2021",
+      "sourcePage": "7.1.10. Citiranje s Interneta i članaka u elektronskom obliku",
+      "scored": false
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "vsite",
   "profil": "vsite-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vsite/drafts/vsite-diplomski.json",
-      "sha256": "9925d7f4fbc4f46fe80a30661ac49edba5f6b474073a3304b189ae454fdc5562"
+      "sha256": "74590ae90736c6ed5fbe384a075f00f7add89e6ba414fe126958a7cf2b332e0a"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/vsite/vsite-pr09-pravilnik-zavrsni-diplomski-2023.pdf",
@@ -64,6 +64,56 @@
       "quote": "Završni rad studenta u pravilu ima 30-40 stranica, a diplomski rad 50-60 stranica. Rad je opremljen naslovnom stranicom, stranicom zadatka, sadržajem, zaključkom, popisom literature, sažetkom na hrvatskom i engleskom jeziku, te ključnim riječima na hrvatskom i engleskom jeziku.",
       "sourceId": "vsite-pravilnik-2023",
       "sourcePage": "str. 2 (Članak 7. st. 2)",
+      "scored": true
+    },
+    {
+      "id": "vsite-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi završnog i diplomskog rada",
+      "vrijednost": [
+        "naslovna stranica",
+        "stranica zadatka",
+        "sadržaj",
+        "zaključak",
+        "popis literature",
+        "sažetak na hrvatskom i engleskom jeziku",
+        "ključne riječi na hrvatskom i engleskom jeziku"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vsite/vsite-pr09-pravilnik-zavrsni-diplomski-2023.pdf",
+        "lokator": "Članak 7., st. 2."
+      },
+      "ruleId": "vsite-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi završnog i diplomskog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Rad je opremljen naslovnom stranicom, stranicom zadatka, sadržajem, zaključkom, popisom literature, sažetkom na hrvatskom i engleskom jeziku, te ključnim riječima na hrvatskom i engleskom jeziku.",
+      "sourceId": "vsite-pravilnik-2023",
+      "sourcePage": "Članak 7., st. 2.",
+      "scored": false
+    },
+    {
+      "id": "vsite-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom i engleskom jeziku",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vsite/vsite-pr09-pravilnik-zavrsni-diplomski-2023.pdf",
+        "lokator": "Članak 7., st. 2."
+      },
+      "ruleId": "vsite-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom jeziku",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "sažetkom na hrvatskom i engleskom jeziku",
+      "sourceId": "vsite-pravilnik-2023",
+      "sourcePage": "Članak 7., st. 2.",
       "scored": true
     }
   ]

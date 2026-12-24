@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "ozs",
   "profil": "ozs-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ozs/drafts/ozs-diplomski.json",
-      "sha256": "ae9c3339343b5ebfe2f2407180a626555b60b365e140d169c935f8b8efc1727b"
+      "sha256": "8f0ba1299fed31310ec5fd50205b97f8cdbd725d8813d90e7a135eda3b62ec63"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/ozs/ozs-tpl-diplomski.docx",
@@ -27,7 +27,9 @@
       "id": "ozs-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ozs/ozs-tpl-diplomski.docx",
@@ -47,7 +49,9 @@
       "id": "ozs-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ozs/ozs-tpl-diplomski.docx",
@@ -134,52 +138,81 @@
         {
           "key": "sazetak",
           "label": "Sažetak",
-          "terms": ["sažetak", "sazetak", "summary"]
+          "terms": [
+            "sažetak",
+            "sazetak",
+            "summary"
+          ]
         },
         {
           "key": "sadrzaj",
           "label": "Sadržaj",
-          "terms": ["sadržaj", "sadrzaj"]
+          "terms": [
+            "sadržaj",
+            "sadrzaj"
+          ]
         },
         {
           "key": "uvod",
           "label": "Uvod",
-          "terms": ["uvod"]
+          "terms": [
+            "uvod"
+          ]
         },
         {
           "key": "cilj",
           "label": "Cilj rada",
-          "terms": ["cilj rada", "cilj"]
+          "terms": [
+            "cilj rada",
+            "cilj"
+          ]
         },
         {
           "key": "ispitanici-metode",
           "label": "Ispitanici i metode",
-          "terms": ["ispitanici i metode", "ispitanici", "metode"]
+          "terms": [
+            "ispitanici i metode",
+            "ispitanici",
+            "metode"
+          ]
         },
         {
           "key": "rezultati",
           "label": "Rezultati",
-          "terms": ["rezultati"]
+          "terms": [
+            "rezultati"
+          ]
         },
         {
           "key": "rasprava",
           "label": "Rasprava",
-          "terms": ["rasprava"]
+          "terms": [
+            "rasprava"
+          ]
         },
         {
           "key": "zakljucci",
           "label": "Zaključci",
-          "terms": ["zaključci", "zaključak", "zaključ"]
+          "terms": [
+            "zaključci",
+            "zaključak",
+            "zaključ"
+          ]
         },
         {
           "key": "literatura",
           "label": "Literatura",
-          "terms": ["literatura"]
+          "terms": [
+            "literatura"
+          ]
         },
         {
           "key": "zivotopis",
           "label": "Životopis",
-          "terms": ["životopis", "zivotopis"]
+          "terms": [
+            "životopis",
+            "zivotopis"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -196,6 +229,28 @@
       "sourceId": "ozs-tpl-diplomski",
       "sourcePage": "word/document.xml: odlomci w:pStyle=\"Heading1\"",
       "scored": true
+    },
+    {
+      "id": "ozs-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Najmanje 4 ključne riječi",
+      "vrijednost": {
+        "min": 4
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ozs/ozs-tpl-diplomski.docx",
+        "lokator": "keywords"
+      },
+      "ruleId": "ozs-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Najmanje 4 ključne riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "najmanje 4 ključne riječi",
+      "sourceId": "ozs-tpl-diplomski",
+      "sourcePage": null,
+      "scored": false
     }
   ]
 }

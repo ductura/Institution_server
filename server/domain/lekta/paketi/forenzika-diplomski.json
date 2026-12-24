@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "forenzika",
   "profil": "forenzika-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/forenzika/drafts/forenzika-diplomski.json",
-      "sha256": "b49ebb7c30fff87be20c3bd6229673748fe84189bc60237e3b1bdbe5840ce4c4"
+      "sha256": "faebedbf5d85b5fae22ecf2c0582ec8b76263c969b085b3a29656aabc4390fd3"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/forenzika/forenzika-pravilnik-diplomski.pdf",
@@ -67,7 +67,9 @@
       "id": "forenzika-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/forenzika/forenzika-pravilnik-diplomski.pdf",
@@ -87,7 +89,9 @@
       "id": "forenzika-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/forenzika/forenzika-pravilnik-diplomski.pdf",
@@ -157,52 +161,83 @@
         {
           "key": "uvod",
           "label": "Uvod",
-          "terms": ["uvod"]
+          "terms": [
+            "uvod"
+          ]
         },
         {
           "key": "cilj-rada",
           "label": "Cilj rada",
-          "terms": ["cilj rada", "cilj"]
+          "terms": [
+            "cilj rada",
+            "cilj"
+          ]
         },
         {
           "key": "izvori-podataka-i-metode",
           "label": "Izvori podataka i metode",
-          "terms": ["izvori podataka i metode", "materijali i metode", "metode"]
+          "terms": [
+            "izvori podataka i metode",
+            "materijali i metode",
+            "metode"
+          ]
         },
         {
           "key": "rezultati",
           "label": "Rezultati",
-          "terms": ["rezultati"]
+          "terms": [
+            "rezultati"
+          ]
         },
         {
           "key": "rasprava",
           "label": "Rasprava",
-          "terms": ["rasprava", "diskusija"]
+          "terms": [
+            "rasprava",
+            "diskusija"
+          ]
         },
         {
           "key": "zakljucci",
           "label": "Zaključci",
-          "terms": ["zaključci", "zaključak"]
+          "terms": [
+            "zaključci",
+            "zaključak"
+          ]
         },
         {
           "key": "sazetak-hr",
           "label": "Sažetak na hrvatskom jeziku",
-          "terms": ["sažetak", "sažetak na hrvatskom"]
+          "terms": [
+            "sažetak",
+            "sažetak na hrvatskom"
+          ]
         },
         {
           "key": "sazetak-en",
           "label": "Sažetak na engleskom jeziku",
-          "terms": ["summary", "abstract", "sažetak na engleskom"]
+          "terms": [
+            "summary",
+            "abstract",
+            "sažetak na engleskom"
+          ]
         },
         {
           "key": "literatura",
           "label": "Literatura",
-          "terms": ["literatura", "popis literature", "reference"]
+          "terms": [
+            "literatura",
+            "popis literature",
+            "reference"
+          ]
         },
         {
           "key": "zivotopis",
           "label": "Životopis",
-          "terms": ["životopis", "curriculum vitae"]
+          "terms": [
+            "životopis",
+            "curriculum vitae"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -245,7 +280,11 @@
       "id": "forenzika-diplomski--citation-style",
       "podrucje": "citation",
       "opis": "Stil citiranja",
-      "vrijednost": ["apa", "vancouver", "chicago"],
+      "vrijednost": [
+        "apa",
+        "vancouver",
+        "chicago"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/forenzika/forenzika-pravilnik-diplomski.pdf",
@@ -259,6 +298,50 @@
       "sourceId": "forenzika-pravilnik-diplomski",
       "sourcePage": "Članak 8., poglavlje g. Literatura (str. 4)",
       "scored": false
+    },
+    {
+      "id": "forenzika-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (400 riječi)",
+      "vrijednost": {
+        "hrMax": 400,
+        "enMax": 400,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/forenzika/forenzika-pravilnik-diplomski.pdf",
+        "lokator": "Članak 8"
+      },
+      "ruleId": "forenzika-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (400 riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak treba biti strukturiran (Cilj, Metode, Rezultati, Zaključci) i ne dulji od 400 riječi.",
+      "sourceId": "forenzika-pravilnik-diplomski",
+      "sourcePage": "Članak 8",
+      "scored": true
+    },
+    {
+      "id": "forenzika-diplomski--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanji broj referencija",
+      "vrijednost": 15,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/forenzika/forenzika-pravilnik-diplomski.pdf",
+        "lokator": "Članak 8"
+      },
+      "ruleId": "forenzika-diplomski--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanji broj referencija",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Svaki rad treba imati 15 - 30 (pročitanih) referencija",
+      "sourceId": "forenzika-pravilnik-diplomski",
+      "sourcePage": "Članak 8",
+      "scored": true
     }
   ]
 }

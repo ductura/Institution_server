@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "pravo",
   "profil": "pravo-integrirani-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
-      "sha256": "1b1425c9d603d7d27c886479ab6b78d00038bcf0404abd11a0a0dc2e52891470"
+      "sha256": "85d0fe624939aa70b64f3e8280dc583963c5d1b2df8335f8d22aaf05d936947e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
@@ -27,7 +27,9 @@
       "id": "pravo-integrirani-diplomski--font",
       "podrucje": "format",
       "opis": "Font glavnog teksta",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
@@ -46,7 +48,9 @@
       "id": "pravo-integrirani-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina fonta glavnog teksta",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
@@ -127,27 +131,46 @@
         {
           "key": "declaration",
           "label": "izjava o izvornosti",
-          "terms": ["izjava o izvornosti", "izjava autora o izvornosti"]
+          "terms": [
+            "izjava o izvornosti",
+            "izjava autora o izvornosti"
+          ]
         },
         {
           "key": "toc",
           "label": "sadržaj",
-          "terms": ["sadrzaj", "contents", "table of contents"]
+          "terms": [
+            "sadrzaj",
+            "contents",
+            "table of contents"
+          ]
         },
         {
           "key": "intro",
           "label": "uvod",
-          "terms": ["uvod", "introduction"]
+          "terms": [
+            "uvod",
+            "introduction"
+          ]
         },
         {
           "key": "body",
           "label": "središnji dio",
-          "terms": ["sredisnji dio", "razrada", "poglavlje", "glava", "chapter"]
+          "terms": [
+            "sredisnji dio",
+            "razrada",
+            "poglavlje",
+            "glava",
+            "chapter"
+          ]
         },
         {
           "key": "conclusion",
           "label": "zaključak",
-          "terms": ["zakljucak", "conclusion"]
+          "terms": [
+            "zakljucak",
+            "conclusion"
+          ]
         },
         {
           "key": "refs",
@@ -218,7 +241,9 @@
       "id": "pravo-integrirani-diplomski--footnote-font",
       "podrucje": "format",
       "opis": "Font fusnota",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
@@ -237,7 +262,9 @@
       "id": "pravo-integrirani-diplomski--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fusnota",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
@@ -375,6 +402,25 @@
       "quote": "Ako student/ica nije dobio/la drugacije upute od mentora, ove upute se preporucuju koristiti za oblikovanje i uredjenje teksta i navodjenje izvora. (...) Bibliografski podatci o koristenim izvorima navode se u biljeskama (fusnotama) koje moraju biti numerirane. Biljeske se ubacuju automatski preko izbornika Reference (References) i opcije Umetni fusnotu (Insert footnote). (...) Ako se biljeske koje slijede jedna iza druge odnose na isto djelo, rabi se oznaka ibid.",
       "sourceId": "pravo-upute-oblikovanje-2024",
       "sourcePage": "str. 1 (uvod: upute su preporuka, mentor ima prvenstvo), str. 5 (odjeljak 5. i 6.1.), str. 10-11 (6.2. op. cit. i ibid.)",
+      "scored": false
+    },
+    {
+      "id": "pravo-integrirani-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
+        "lokator": "Navođenje izvora, članci na mrežnim stranicama"
+      },
+      "ruleId": "pravo-integrirani-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "quote": "dostupno na: mrežna adresa te u zagradi datum pristupa adresi",
+      "sourceId": "pravo-upute-oblikovanje-2024",
+      "sourcePage": "Navođenje izvora, članci na mrežnim stranicama",
       "scored": false
     }
   ]

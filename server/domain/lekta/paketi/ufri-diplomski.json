@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "ufri",
   "profil": "ufri-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ufri/drafts/ufri-diplomski.json",
-      "sha256": "819a1f5ae93b5c74e921c2822b6dd844594fe308e6848b4ff13e391f014464b7"
+      "sha256": "4efed6646c9d4de6ca16280eafbe4e71dbc416e0d8278aa895ed892cf3101df4"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/ufri/ufri.pdf",
@@ -47,7 +47,9 @@
       "id": "ufri-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ufri/ufri.pdf",
@@ -121,6 +123,161 @@
       "quote": "Format rada je A4. Tekst se piše računalom u fontu «Times New Roman», stil fonta «običan», veličine 12., proreda 1,5 retka, poravnanje «obostrano». Naslovi poglavlja pišu se u veličini 14, a podnaslovi 12, «podebljano».",
       "sourceId": "ufri-upute-diplomski-2024",
       "sourcePage": "Upute, oblikovanje rada",
+      "scored": true
+    },
+    {
+      "id": "ufri-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri.pdf",
+        "lokator": "Struktura rada: Sažetak"
+      },
+      "ruleId": "ufri-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ispod sažetka bilježi se do 5 ključnih riječi.",
+      "sourceId": "ufri-upute-diplomski-2024",
+      "sourcePage": "Struktura rada: Sažetak",
+      "scored": true
+    },
+    {
+      "id": "ufri-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom i engleskom jeziku",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri.pdf",
+        "lokator": "Struktura rada: Sažetak"
+      },
+      "ruleId": "ufri-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom jeziku",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Piše se na hrvatskom jeziku i u prijevodu na engleski jezik.",
+      "sourceId": "ufri-upute-diplomski-2024",
+      "sourcePage": "Struktura rada: Sažetak",
+      "scored": true
+    },
+    {
+      "id": "ufri-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg tekstualne razrade (60 do 80 stranica)",
+      "vrijednost": {
+        "min": 60,
+        "max": 80
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri.pdf",
+        "lokator": "Struktura rada: Tekstualna razrada"
+      },
+      "ruleId": "ufri-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg tekstualne razrade (60 do 80 stranica)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Preporuča se da tekstualna razrada diplomskog rada ne bude manja od 60 niti veća od 80 stranica.",
+      "sourceId": "ufri-upute-diplomski-2024",
+      "sourcePage": "Struktura rada: Tekstualna razrada",
+      "scored": false
+    },
+    {
+      "id": "ufri-diplomski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri.pdf",
+        "lokator": "Tablice i slike"
+      },
+      "ruleId": "ufri-diplomski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi tablica nalaze se iznad tablica",
+      "sourceId": "ufri-upute-diplomski-2024",
+      "sourcePage": "Tablice i slike",
+      "scored": true
+    },
+    {
+      "id": "ufri-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj naslova slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri.pdf",
+        "lokator": "Tablice i slike"
+      },
+      "ruleId": "ufri-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi slika (grafovi, dijagrami, crteži, fotografije) nalaze se iznad slike",
+      "sourceId": "ufri-upute-diplomski-2024",
+      "sourcePage": "Tablice i slike",
+      "scored": true
+    },
+    {
+      "id": "ufri-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri.pdf",
+        "lokator": "Navođenje izvora u tekstu rada"
+      },
+      "ruleId": "ufri-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Tim informacijama se dodaje i broj stranica, ukoliko se radi o citatu i preuzimanju slike ili tablice.",
+      "sourceId": "ufri-upute-diplomski-2024",
+      "sourcePage": "Navođenje izvora u tekstu rada",
+      "scored": true
+    },
+    {
+      "id": "ufri-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pribavljanja mrežnog izvora",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufri/ufri.pdf",
+        "lokator": "Literatura: Mrežno dostupni radovi"
+      },
+      "ruleId": "ufri-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pribavljanja mrežnog izvora",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Pribavljeno 01.01.2001., sa http://potpuna.www.adresa.tog.teksta",
+      "sourceId": "ufri-upute-diplomski-2024",
+      "sourcePage": "Literatura: Mrežno dostupni radovi",
       "scored": true
     }
   ]

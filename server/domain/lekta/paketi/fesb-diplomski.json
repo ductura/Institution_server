@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "fesb",
   "profil": "fesb-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fesb/drafts/fesb-diplomski.json",
-      "sha256": "7c99713b7a9caa3bf22e154797b39e7e5b4474bfe360f4a0e121f7b25efd14a2"
+      "sha256": "89b02f05bd3062e8bb24fc88dcd11c4eef0f92f32e2bde07ff748e910ca87525"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
@@ -27,7 +27,9 @@
       "id": "fesb-diplomski--font",
       "podrucje": "format",
       "opis": "Font (preporuka)",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
@@ -45,7 +47,9 @@
       "id": "fesb-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova (preporuka)",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
@@ -183,6 +187,147 @@
       "quote": "Poglavlja moraju biti numerirana i svakom poglavlju treba pridjeliti odgovarajući naslov. Naslov poglavlja piše se velikim slovima veličine 14 pt. bold.",
       "sourceId": "fesb-upute-diplomski-2017",
       "sourcePage": "odjeljak TEHNIČKE UPUTE ZA IZRADU PISANOG DIJELA RADA (.doc bez stranica)",
+      "scored": true
+    },
+    {
+      "id": "fesb-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Struktura diplomskog rada",
+      "vrijednost": [
+        "Uvod",
+        "Zaključak",
+        "Literatura",
+        "Sažetak",
+        "Ključne riječi",
+        "Summary",
+        "Keywords"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
+        "lokator": "odjeljak STRUKTURA DIPLOMSKOG RADA (.doc bez stranica)"
+      },
+      "ruleId": "fesb-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Struktura diplomskog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Diplomski rad je potrebno podijeliti na poglavlja sa sljedećom strukturom:",
+      "sourceId": "fesb-upute-diplomski-2017",
+      "sourcePage": "odjeljak STRUKTURA DIPLOMSKOG RADA (.doc bez stranica)",
+      "scored": false
+    },
+    {
+      "id": "fesb-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
+        "lokator": "odjeljak STRUKTURA DIPLOMSKOG RADA (.doc bez stranica)"
+      },
+      "ruleId": "fesb-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "3 do 5 riječi koje će olakšati pretraživanje rada u bibliografskim bazama",
+      "sourceId": "fesb-upute-diplomski-2017",
+      "sourcePage": "odjeljak STRUKTURA DIPLOMSKOG RADA (.doc bez stranica)",
+      "scored": true
+    },
+    {
+      "id": "fesb-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak i sažetak na engleskom jeziku",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
+        "lokator": "odjeljak STRUKTURA DIPLOMSKOG RADA (.doc bez stranica)"
+      },
+      "ruleId": "fesb-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak i sažetak na engleskom jeziku",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "sažetak na engleskom jeziku",
+      "sourceId": "fesb-upute-diplomski-2017",
+      "sourcePage": "odjeljak STRUKTURA DIPLOMSKOG RADA (.doc bez stranica)",
+      "scored": true
+    },
+    {
+      "id": "fesb-diplomski--element-caption-table",
+      "podrucje": "format",
+      "opis": "Naslov tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
+        "lokator": "odjeljak TEHNIČKE UPUTE ZA IZRADU PISANOG DIJELA RADA (.doc bez stranica), Tablice"
+      },
+      "ruleId": "fesb-diplomski--element-caption-table",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice dolazi iznad nje.",
+      "sourceId": "fesb-upute-diplomski-2017",
+      "sourcePage": "odjeljak TEHNIČKE UPUTE ZA IZRADU PISANOG DIJELA RADA (.doc bez stranica), Tablice",
+      "scored": true
+    },
+    {
+      "id": "fesb-diplomski--element-caption-figure",
+      "podrucje": "format",
+      "opis": "Naslov slike ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
+        "lokator": "odjeljak TEHNIČKE UPUTE ZA IZRADU PISANOG DIJELA RADA (.doc bez stranica), Slike"
+      },
+      "ruleId": "fesb-diplomski--element-caption-figure",
+      "checkId": "element-caption-rules",
+      "label": "Naslov slike ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov slike dolazi ispod nje i svaka slika mora biti numerirana.",
+      "sourceId": "fesb-upute-diplomski-2017",
+      "sourcePage": "odjeljak TEHNIČKE UPUTE ZA IZRADU PISANOG DIJELA RADA (.doc bez stranica), Slike",
+      "scored": true
+    },
+    {
+      "id": "fesb-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Referenca uz preuzetu sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fesb/fesb-upute-diplomski-2017.doc",
+        "lokator": "odjeljak TEHNIČKE UPUTE ZA IZRADU PISANOG DIJELA RADA (.doc bez stranica), Slike"
+      },
+      "ruleId": "fesb-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Referenca uz preuzetu sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako se slika preuzima iz literature, na kraju naziva potrebno je navesti referencu odakle je slika preuzeta",
+      "sourceId": "fesb-upute-diplomski-2017",
+      "sourcePage": "odjeljak TEHNIČKE UPUTE ZA IZRADU PISANOG DIJELA RADA (.doc bez stranica), Slike",
       "scored": true
     }
   ]

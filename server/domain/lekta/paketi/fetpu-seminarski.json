@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "fetpu",
   "profil": "fetpu-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fetpu/drafts/fetpu-seminarski.json",
-      "sha256": "e788f5005720846d5a1ed8b3f332a2ad718bd8d9e26a7d7a2c1d8d063feaabb9"
+      "sha256": "8dcba9a61ffcbf1b6f2e70ad70e01e7d4e72df676b039cf9ca7134a9670671d0"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
@@ -27,7 +27,9 @@
       "id": "fetpu-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Arial"],
+      "vrijednost": [
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
@@ -219,7 +221,9 @@
         {
           "key": "intro",
           "label": "Uvod",
-          "terms": ["Uvod"]
+          "terms": [
+            "Uvod"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -245,7 +249,10 @@
         {
           "key": "references",
           "label": "Literatura",
-          "terms": ["Literatura", "Popis literature"]
+          "terms": [
+            "Literatura",
+            "Popis literature"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -332,6 +339,26 @@
       "sourceId": "fet-naputak-seminarski-2016",
       "sourcePage": "PDF str. 4",
       "scored": true
+    },
+    {
+      "id": "fetpu-seminarski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor podataka ispod svakog prikaza",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fetpu/fet-naputak-seminarski-2016.pdf",
+        "lokator": "3.2. Tablice, grafikoni i slike"
+      },
+      "ruleId": "fetpu-seminarski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor podataka ispod svakog prikaza",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Ispod svakog prikaza mora se neizostavno označiti izvor podataka.",
+      "sourceId": "fet-naputak-seminarski-2016",
+      "sourcePage": "3.2. Tablice, grafikoni i slike",
+      "scored": false
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "ferit",
   "profil": "ferit-doktorski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ferit/drafts/ferit-doktorski.json",
-      "sha256": "b9b148dfeb4162e1d4d18fe3e5eeee63ec9b0f37a89d1125f56ffc0d7f422d32"
+      "sha256": "06ac58e928e5d73011e51feeddd3511a46fbb0740182df6cb892129558529687"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/ferit/ferit-upute-doktorski.pdf",
@@ -112,7 +112,9 @@
       "id": "ferit-doktorski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ferit/ferit-upute-doktorski.pdf",
@@ -146,6 +148,83 @@
       "quote": "Sadržaj doktorskog rada s naslovima poglavlja i potpoglavlja",
       "sourceId": "ferit-upute-doktorski",
       "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "ferit-doktorski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "Uvod",
+        "Glavni dio",
+        "Zaključak",
+        "Popis upotrijebljene literature",
+        "Sažetak i ključne riječi na hrvatskom",
+        "Naslov, sažetak i ključne riječi na engleskom jeziku",
+        "Životopis",
+        "Prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-doktorski.pdf",
+        "lokator": "Tehničke upute, Rad mora sadržavati"
+      },
+      "ruleId": "ferit-doktorski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Rad mora sadržavati:",
+      "sourceId": "ferit-upute-doktorski",
+      "sourcePage": "Tehničke upute, Rad mora sadržavati",
+      "scored": false
+    },
+    {
+      "id": "ferit-doktorski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 5,
+        "max": 6
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-doktorski.pdf",
+        "lokator": "Struktura doktorskog rada, Sažetak s ključnim riječima na hrvatskom jeziku"
+      },
+      "ruleId": "ferit-doktorski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Navesti 5 do 6 ključnih riječi",
+      "sourceId": "ferit-upute-doktorski",
+      "sourcePage": "Struktura doktorskog rada, Sažetak s ključnim riječima na hrvatskom jeziku",
+      "scored": true
+    },
+    {
+      "id": "ferit-doktorski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-doktorski.pdf",
+        "lokator": "Tehničke upute, numeriranje slika i tablica"
+      },
+      "ruleId": "ferit-doktorski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numerička oznaka i opis slike pišu se neposredno ispod slike, a numerička oznaka i opis tablice iznad tablice.",
+      "sourceId": "ferit-upute-doktorski",
+      "sourcePage": "Tehničke upute, numeriranje slika i tablica",
       "scored": true
     }
   ]

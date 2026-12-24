@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "adu",
   "profil": "adu-snimanje-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/adu/drafts/adu-snimanje-diplomski.json",
-      "sha256": "86249f640458a6a7d25d0a8bb58ac31e8e067dedb003c432306fc54c292a68f7"
+      "sha256": "ad8a29a7e8e58265ff7b9c9f9a789846386dd5fa786c8dc92fbd95815c2d5af6"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
@@ -69,7 +69,9 @@
       "id": "adu-snimanje-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova glavnog teksta",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
@@ -89,7 +91,9 @@
       "id": "adu-snimanje-diplomski--footnote-size",
       "podrucje": "format",
       "opis": "Velicina slova bilješki",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
@@ -214,7 +218,9 @@
       "id": "adu-snimanje-diplomski--font",
       "podrucje": "format",
       "opis": "Font glavnog teksta (preporuka)",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
@@ -274,7 +280,14 @@
       "id": "adu-snimanje-diplomski--required-sections",
       "podrucje": "structure",
       "opis": "Obvezni dijelovi pisanog dijela",
-      "vrijednost": ["sadrzaj", "uvod", "glavni dio", "zakljucak", "popis literature", "sazetak"],
+      "vrijednost": [
+        "sadrzaj",
+        "uvod",
+        "glavni dio",
+        "zakljucak",
+        "popis literature",
+        "sazetak"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
@@ -288,6 +301,67 @@
       "quote": "Pisani dio diplomskog rada treba sadržavati:",
       "sourceId": "adu-pravilnik-snimanje-2024",
       "sourcePage": "Prilog 1, cl. 4",
+      "scored": false
+    },
+    {
+      "id": "adu-snimanje-diplomski--char-count",
+      "podrucje": "scope",
+      "opis": "Opseg pisanog dijela (najmanje 54000 znakova s razmacima)",
+      "vrijednost": {
+        "min": 54000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "lokator": "Prilog 1, cl. 1"
+      },
+      "ruleId": "adu-snimanje-diplomski--char-count",
+      "checkId": "char-count",
+      "label": "Opseg pisanog dijela (najmanje 54000 znakova s razmacima)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "najmanje 30 kartica (54000 znakova uključujući praznine) teksta",
+      "sourceId": "adu-pravilnik-snimanje-2024",
+      "sourcePage": "Prilog 1, cl. 1",
+      "scored": true
+    },
+    {
+      "id": "adu-snimanje-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor citata, ilustracija i podataka",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "lokator": "Prilog 1, cl. 4.3"
+      },
+      "ruleId": "adu-snimanje-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor citata, ilustracija i podataka",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Glavni dio rada podijeljen na poglavlja i potpoglavlja, s bilješkama i navođenjem izvora citata, ilustracija i podataka preuzetih iz literature.",
+      "sourceId": "adu-pravilnik-snimanje-2024",
+      "sourcePage": "Prilog 1, cl. 4.3",
+      "scored": true
+    },
+    {
+      "id": "adu-snimanje-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Oblik navođenja izvora i popisa literature (opisno)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-snimanje-2024.docx",
+        "lokator": "Prilog 1, cl. 4.5"
+      },
+      "ruleId": "adu-snimanje-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Oblik navođenja izvora i popisa literature (opisno)",
+      "category": "citation",
+      "quote": "Popis literature: prvo se napiše prezime autora, pa zarez, zatim ime autora, dvotočka, naziv djela, izdavač, mjesto izdanja i godina izdanja.",
+      "sourceId": "adu-pravilnik-snimanje-2024",
+      "sourcePage": "Prilog 1, cl. 4.5",
       "scored": false
     }
   ]

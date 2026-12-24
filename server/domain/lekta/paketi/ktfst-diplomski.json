@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "ktfst",
   "profil": "ktfst-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ktfst/drafts/ktfst-diplomski.json",
-      "sha256": "2295207834d575444c22fec65bf1ff71c4a4da40cf9ba0d3a6cff44fd914c20b"
+      "sha256": "6f6cc4a1c743ec0bd8ac748715423f7ffd57017aa32874d0c77ee530accce3fa"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/ktfst/ktf-prilog4-diplomski.docx",
@@ -72,7 +72,10 @@
       "id": "ktfst-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova (TNR ili Arial)",
-      "vrijednost": ["Times New Roman", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ktfst/ktf-prilog4-diplomski.docx",
@@ -146,6 +149,52 @@
       "quote": "Tekst od Zadatka rada do Priloga piše: na papiru formata A4, margine: gornja 2,5 cm, donja 2,5 cm, lijeva 3,5 cm i desna 2,5 cm, slova naslova: Times New Roman ili Arial veličine 14 pt (točaka), prored 1,5, slova teksta: Times New Roman ili Arial veličine 12 pt (točaka), prored 1,5, poravnanje reda: obostrano.",
       "sourceId": "ktf-prilog4-diplomski",
       "sourcePage": "Prilog (format-blok: od Zadatka rada do Priloga)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (znakovi s razmacima)",
+      "vrijednost": {
+        "hrMaxChars": 1800,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktf-prilog4-diplomski.docx",
+        "lokator": "Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "ktfst-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (znakovi s razmacima)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak: (do 1800 znakova uključujući razmake)",
+      "sourceId": "ktf-prilog4-diplomski",
+      "sourcePage": "Temeljna dokumentacijska kartica",
+      "scored": false
+    },
+    {
+      "id": "ktfst-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 6
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktf-prilog4-diplomski.docx",
+        "lokator": "Sažetak (predložak)"
+      },
+      "ruleId": "ktfst-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ključne riječi: (3-6 riječi)",
+      "sourceId": "ktf-prilog4-diplomski",
+      "sourcePage": "Sažetak (predložak)",
       "scored": true
     }
   ]

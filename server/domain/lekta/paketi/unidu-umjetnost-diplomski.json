@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unidu",
   "profil": "unidu-umjetnost-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unidu/drafts/unidu-umjetnost-diplomski.json",
-      "sha256": "f93ab185d119f1fe546e9bfd4e9da1bed06f25e9edda8defbb410597e5efa58f"
+      "sha256": "46fe262d02c012d4c415107a585fb6fa1b151b071b1db9a02e30285bc8a78b53"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
@@ -92,7 +92,10 @@
       "id": "unidu-umjetnost-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova (TNR ili Arial)",
-      "vrijednost": ["Times New Roman", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
@@ -147,6 +150,139 @@
       "sourceId": "unidu-umjetnost-naputak",
       "sourcePage": "Naputak, §II.II",
       "scored": true
+    },
+    {
+      "id": "unidu-umjetnost-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (fusnotni)",
+      "vrijednost": "chicago-notes",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
+        "lokator": "Naputak, §III Upute za navodjenje bibliografskih i drugih izvora (str. 6)"
+      },
+      "ruleId": "unidu-umjetnost-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (fusnotni)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Ovaj nastavni materijal temelji se na fusnotnom stilu citiranja",
+      "sourceId": "unidu-umjetnost-naputak",
+      "sourcePage": "Naputak, §III Upute za navodjenje bibliografskih i drugih izvora (str. 6)",
+      "scored": false
+    },
+    {
+      "id": "unidu-umjetnost-diplomski--element-caption-figure",
+      "podrucje": "format",
+      "opis": "Redni broj i opis slike ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
+        "lokator": "Naputak, §II.II Tehnicko uredjivanje (str. 6)"
+      },
+      "ruleId": "unidu-umjetnost-diplomski--element-caption-figure",
+      "checkId": "element-caption-rules",
+      "label": "Redni broj i opis slike ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Redni broj i opis piše se ispod svake slike",
+      "sourceId": "unidu-umjetnost-naputak",
+      "sourcePage": "Naputak, §II.II Tehnicko uredjivanje (str. 6)",
+      "scored": true
+    },
+    {
+      "id": "unidu-umjetnost-diplomski--element-caption-table",
+      "podrucje": "format",
+      "opis": "Numeracija i opis tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
+        "lokator": "Naputak, §II.II Tehnicko uredjivanje (str. 6)"
+      },
+      "ruleId": "unidu-umjetnost-diplomski--element-caption-table",
+      "checkId": "element-caption-rules",
+      "label": "Numeracija i opis tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Svaka tablica u radu treba biti numerirana i opisana, što se piše iznad tablice",
+      "sourceId": "unidu-umjetnost-naputak",
+      "sourcePage": "Naputak, §II.II Tehnicko uredjivanje (str. 6)",
+      "scored": true
+    },
+    {
+      "id": "unidu-umjetnost-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Elementi rada",
+      "vrijednost": [
+        {
+          "key": "abstractHr",
+          "label": "Sažetak",
+          "terms": [
+            "Sažetak",
+            "Sažetak i ključne riječi"
+          ]
+        },
+        {
+          "key": "abstractEn",
+          "label": "Sažetak na engleskom jeziku",
+          "terms": [
+            "Abstract",
+            "Summary"
+          ]
+        },
+        {
+          "key": "toc",
+          "label": "Sadržaj",
+          "terms": [
+            "Sadržaj"
+          ]
+        },
+        {
+          "key": "intro",
+          "label": "Uvod",
+          "terms": [
+            "Uvod"
+          ]
+        },
+        {
+          "key": "conclusion",
+          "label": "Zaključak",
+          "terms": [
+            "Zaključak"
+          ]
+        },
+        {
+          "key": "references",
+          "label": "Literatura",
+          "terms": [
+            "Literatura"
+          ]
+        }
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak.pdf",
+        "lokator": "Naputak, §II.I Elementi rada (str. 4)"
+      },
+      "ruleId": "unidu-umjetnost-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Elementi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Rad sadrži:",
+      "sourceId": "unidu-umjetnost-naputak",
+      "sourcePage": "Naputak, §II.I Elementi rada (str. 4)",
+      "scored": false
     }
   ]
 }

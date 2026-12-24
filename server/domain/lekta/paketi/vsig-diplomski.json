@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "vsig",
   "profil": "vsig-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vsig/drafts/vsig-diplomski.json",
-      "sha256": "146d7c9fc2703cd7479630aea3b0673f997f95d6a3b00283e1f66de054e6b490"
+      "sha256": "963f70450edf6d2618d02ad79dc91ac8e1bedf920e7eeb20179849e81e981ec2"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
@@ -27,7 +27,9 @@
       "id": "vsig-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
@@ -47,7 +49,9 @@
       "id": "vsig-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
@@ -156,27 +160,39 @@
         {
           "key": "sazetak",
           "label": "Sažetak",
-          "terms": ["sažetak", "abstract"]
+          "terms": [
+            "sažetak",
+            "abstract"
+          ]
         },
         {
           "key": "sadrzaj",
           "label": "Sadržaj",
-          "terms": ["sadržaj"]
+          "terms": [
+            "sadržaj"
+          ]
         },
         {
           "key": "uvod",
           "label": "Uvod",
-          "terms": ["uvod"]
+          "terms": [
+            "uvod"
+          ]
         },
         {
           "key": "zakljucak",
           "label": "Zaključak",
-          "terms": ["zaključak"]
+          "terms": [
+            "zaključak"
+          ]
         },
         {
           "key": "literatura",
           "label": "Literatura",
-          "terms": ["literatura", "popis literature"]
+          "terms": [
+            "literatura",
+            "popis literature"
+          ]
         }
       ],
       "status": "nepotvrdeno",
@@ -192,6 +208,76 @@
       "sourceId": "vsig-pravilnik-2023",
       "sourcePage": "Prilog Upute za izradu Rada, odjeljak 'STRUKTURA RADA', str. 21-24/41 (PDF str. 21-24)",
       "scored": false
+    },
+    {
+      "id": "vsig-diplomski--word-count",
+      "podrucje": "scope",
+      "opis": "Najmanji opseg rada (6000 riječi)",
+      "vrijednost": {
+        "min": 6000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "lokator": "članak 3"
+      },
+      "ruleId": "vsig-diplomski--word-count",
+      "checkId": "word-count",
+      "label": "Najmanji opseg rada (6000 riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg ne smije biti manji od 6000 riječi,",
+      "sourceId": "vsig-pravilnik-2023",
+      "sourcePage": "članak 3",
+      "scored": true
+    },
+    {
+      "id": "vsig-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka (250 do 300 riječi)",
+      "vrijednost": {
+        "hrMax": 300,
+        "enMax": 300,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "lokator": "Prilog Upute: oblikovanje"
+      },
+      "ruleId": "vsig-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka (250 do 300 riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "sažeci (250 — 300 riječi) i ključne riječi, na hrvatskom i engleskom jeziku.",
+      "sourceId": "vsig-pravilnik-2023",
+      "sourcePage": "Prilog Upute: oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "vsig-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj opisa slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vsig/vsig-pravilnik-2023.pdf",
+        "lokator": "Prilog Upute: Kako navoditi slike?"
+      },
+      "ruleId": "vsig-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj opisa slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "kurziv, sredina (ispod slike u sredini)",
+      "sourceId": "vsig-pravilnik-2023",
+      "sourcePage": "Prilog Upute: Kako navoditi slike?",
+      "scored": true
     }
   ]
 }

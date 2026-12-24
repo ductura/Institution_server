@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "fdmri",
   "profil": "fdmri-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fdmri/drafts/fdmri-zavrsni.json",
-      "sha256": "03a900abd36f914f5bb0cedccabb92b1f8f5e190b014aa3b89a47120d9e597a2"
+      "sha256": "aeeab5fc68177f53a492f442e50f3f3e8ae8167ad9b40d5188057d8b09813c35"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/fdmri/fdmri-naputak-zavrsni-2024.pdf",
@@ -27,7 +27,9 @@
       "id": "fdmri-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fdmri/fdmri-naputak-zavrsni-2024.pdf",
@@ -47,7 +49,9 @@
       "id": "fdmri-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fdmri/fdmri-naputak-zavrsni-2024.pdf",
@@ -179,47 +183,68 @@
         {
           "key": "intro",
           "label": "Uvod",
-          "terms": ["Uvod"]
+          "terms": [
+            "Uvod"
+          ]
         },
         {
           "key": "purpose",
           "label": "Svrha rada",
-          "terms": ["Svrha rada", "Svrha"]
+          "terms": [
+            "Svrha rada",
+            "Svrha"
+          ]
         },
         {
           "key": "litreview",
           "label": "Pregled literature",
-          "terms": ["Pregled literature"]
+          "terms": [
+            "Pregled literature"
+          ]
         },
         {
           "key": "discussion",
           "label": "Rasprava",
-          "terms": ["Rasprava"]
+          "terms": [
+            "Rasprava"
+          ]
         },
         {
           "key": "conclusion",
           "label": "Zaključci",
-          "terms": ["Zaključci", "Zaključak"]
+          "terms": [
+            "Zaključci",
+            "Zaključak"
+          ]
         },
         {
           "key": "abstractHr",
           "label": "Sažetak",
-          "terms": ["Sažetak"]
+          "terms": [
+            "Sažetak"
+          ]
         },
         {
           "key": "abstractEn",
           "label": "Summary",
-          "terms": ["Summary", "Abstract"]
+          "terms": [
+            "Summary",
+            "Abstract"
+          ]
         },
         {
           "key": "refs",
           "label": "Literatura",
-          "terms": ["Literatura"]
+          "terms": [
+            "Literatura"
+          ]
         },
         {
           "key": "cv",
           "label": "Životopis",
-          "terms": ["Životopis"]
+          "terms": [
+            "Životopis"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -236,6 +261,135 @@
       "sourceId": "fdmri-naputak-zavrsni-2024",
       "sourcePage": "Tijelo zavrsnog rada, Prikaz sastavnica (pregledni rad)",
       "scored": true
+    },
+    {
+      "id": "fdmri-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka",
+      "vrijednost": {
+        "hrMax": 250
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-zavrsni-2024.pdf",
+        "lokator": "Naputak, 3. Tehničke upute, Tijelo završnog rada, Sažetak"
+      },
+      "ruleId": "fdmri-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "U sažetku je potrebno ukratko, na jednoj stranici, s najviše 250 riječi, prikazati najvažnije dijelove završnog rada.",
+      "sourceId": "fdmri-naputak-zavrsni-2024",
+      "sourcePage": "Naputak, 3. Tehničke upute, Tijelo završnog rada, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "fdmri-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-zavrsni-2024.pdf",
+        "lokator": "Naputak, 3. Tehničke upute, Tijelo završnog rada, Sažetak"
+      },
+      "ruleId": "fdmri-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ispod sažetka potrebno je navesti 3 - 5 ključne riječi abecednim redom.",
+      "sourceId": "fdmri-naputak-zavrsni-2024",
+      "sourcePage": "Naputak, 3. Tehničke upute, Tijelo završnog rada, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "fdmri-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslov tablice iznad, naslov slike ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-zavrsni-2024.pdf",
+        "lokator": "Naputak, 3. Tehničke upute, Privici"
+      },
+      "ruleId": "fdmri-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice iznad, naslov slike ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi slika nalaze se uvijek ispod tijela slika, a naslovi tablica nalaze se uvijek iznad tijela tablica.",
+      "sourceId": "fdmri-naputak-zavrsni-2024",
+      "sourcePage": "Naputak, 3. Tehničke upute, Privici",
+      "scored": true
+    },
+    {
+      "id": "fdmri-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Vancouverski stil citiranja",
+      "vrijednost": "vancouver",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-zavrsni-2024.pdf",
+        "lokator": "Naputak, 3. Tehničke upute, Literatura"
+      },
+      "ruleId": "fdmri-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Vancouverski stil citiranja",
+      "category": "citation",
+      "quote": "Za citiranje se koristi Vancouverski stil (International Committee of Medical Journal Editors)",
+      "sourceId": "fdmri-naputak-zavrsni-2024",
+      "sourcePage": "Naputak, 3. Tehničke upute, Literatura",
+      "scored": false
+    },
+    {
+      "id": "fdmri-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Referenca uz preuzete slike i tablice",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-zavrsni-2024.pdf",
+        "lokator": "Naputak, 3. Tehničke upute, Literatura"
+      },
+      "ruleId": "fdmri-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Referenca uz preuzete slike i tablice",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "pri preuzimanju slika, tablica i ostalog vizualnog materijala;",
+      "sourceId": "fdmri-naputak-zavrsni-2024",
+      "sourcePage": "Naputak, 3. Tehničke upute, Literatura",
+      "scored": false
+    },
+    {
+      "id": "fdmri-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum citiranja mrežne stranice",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-zavrsni-2024.pdf",
+        "lokator": "Naputak, 3. Tehničke upute, Literatura"
+      },
+      "ruleId": "fdmri-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum citiranja mrežne stranice",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "datum zadnjeg ažuriranja i citiranja mrežne stranice",
+      "sourceId": "fdmri-naputak-zavrsni-2024",
+      "sourcePage": "Naputak, 3. Tehničke upute, Literatura",
+      "scored": false
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-tko-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-tko-diplomski.json",
-      "sha256": "1d0db3bde0697093d544087233eff8af8f400b8766696d545b9bb4491c4a3398"
+      "sha256": "6a2bcc25b4fda32570a467571f5e14b54bb5ec2f24979b9b21b66728bffea200"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
@@ -27,7 +27,9 @@
       "id": "unizd-tko-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
@@ -47,7 +49,9 @@
       "id": "unizd-tko-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
@@ -178,27 +182,39 @@
         {
           "key": "sadrzaj",
           "label": "Sadržaj",
-          "terms": ["sadržaj", "kazalo"]
+          "terms": [
+            "sadržaj",
+            "kazalo"
+          ]
         },
         {
           "key": "uvod",
           "label": "Uvod",
-          "terms": ["uvod"]
+          "terms": [
+            "uvod"
+          ]
         },
         {
           "key": "razrada",
           "label": "Razrada teme",
-          "terms": ["razrada", "razrada teme"]
+          "terms": [
+            "razrada",
+            "razrada teme"
+          ]
         },
         {
           "key": "zakljucak",
           "label": "Zaključak",
-          "terms": ["zaključak"]
+          "terms": [
+            "zaključak"
+          ]
         },
         {
           "key": "sazetak",
           "label": "Sažetak",
-          "terms": ["sažetak"]
+          "terms": [
+            "sažetak"
+          ]
         },
         {
           "key": "sazetak-strani",
@@ -215,12 +231,19 @@
         {
           "key": "literatura",
           "label": "Literatura",
-          "terms": ["literatura", "popis literature", "bibliografija"]
+          "terms": [
+            "literatura",
+            "popis literature",
+            "bibliografija"
+          ]
         },
         {
           "key": "zivotopis",
           "label": "Životopis",
-          "terms": ["životopis", "curriculum vitae"]
+          "terms": [
+            "životopis",
+            "curriculum vitae"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -306,7 +329,12 @@
       "podrucje": "structure",
       "opis": "Obvezne cjeline diplomskog rada",
       "vrijednost": {
-        "order": ["summary-hr", "abstract", "table-list", "figure-list"],
+        "order": [
+          "summary-hr",
+          "abstract",
+          "table-list",
+          "figure-list"
+        ],
         "labels": {
           "summary-hr": "Sažetak",
           "abstract": "Sažetak na stranom jeziku",
@@ -353,6 +381,114 @@
       "sourceId": "unizd-tko-upute-diplomski",
       "sourcePage": "str. 1 (odjeljak 1.2. Izgled diplomskog rada)",
       "scored": false
+    },
+    {
+      "id": "unizd-tko-diplomski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Natpis tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "odjeljak 1.3.8. Popis tablica"
+      },
+      "ruleId": "unizd-tko-diplomski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Natpis tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice se piše iznad tablice.",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "odjeljak 1.3.8. Popis tablica",
+      "scored": true
+    },
+    {
+      "id": "unizd-tko-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Natpis ilustracije ispod ilustracije",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "odjeljak 1.3.9. Popis ilustracija"
+      },
+      "ruleId": "unizd-tko-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Natpis ilustracije ispod ilustracije",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov ilustracije piše se ispod ilustracije.",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "odjeljak 1.3.9. Popis ilustracija",
+      "scored": true
+    },
+    {
+      "id": "unizd-tko-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod preuzete tablice ili slike",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "odjeljak 1.2. Izgled diplomskog rada"
+      },
+      "ruleId": "unizd-tko-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod preuzete tablice ili slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ukoliko je tablica, grafikon, slika ili crtež preuzet iz drugih izvora, potrebno je navesti izvor ispod istih.",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "odjeljak 1.2. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "unizd-tko-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "odjeljak 1.3.6. Literatura, G. Dokumenti i materijali u elektroničkom obliku"
+      },
+      "ruleId": "unizd-tko-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "U zagradama treba navesti datum nastanka (iza naslova) i datum pristupa mrežnoj stranici (na kraju).",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "odjeljak 1.3.6. Literatura, G. Dokumenti i materijali u elektroničkom obliku",
+      "scored": true
+    },
+    {
+      "id": "unizd-tko-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Broj stranice uz citat i parafrazu",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-tko-upute-diplomski.pdf",
+        "lokator": "odjeljak 1.3.6. Literatura"
+      },
+      "ruleId": "unizd-tko-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Broj stranice uz citat i parafrazu",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Broj stranice piše se bez obzira radi li se o parafrazi ili citatu.",
+      "sourceId": "unizd-tko-upute-diplomski",
+      "sourcePage": "odjeljak 1.3.6. Literatura",
+      "scored": true
     }
   ]
 }

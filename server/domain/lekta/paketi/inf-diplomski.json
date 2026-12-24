@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "inf",
   "profil": "inf-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/inf/drafts/inf-diplomski.json",
-      "sha256": "e25998c4c8785b50163fa863948355b5e99f1cfb13afbcdf6be04d4945012dcc"
+      "sha256": "a8ca9523fc4a353fe040ad12a15954c2a5fe456add256a1a738cb1650c54badf"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/inf/inf-pravilnik-diplomski-2024.pdf",
@@ -63,6 +63,35 @@
       "quote": "Diplomski rad mora biti otisnut računalnim pisačem na papiru formata A4 (21 x 29,7 cm) i mora imati najmanje 40 stranica teksta bez priloga.",
       "sourceId": "inf-pravilnik-diplomski-2024",
       "sourcePage": "Članak 11. (izgled i opremanje diplomskog rada)",
+      "scored": true
+    },
+    {
+      "id": "inf-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi diplomskog rada",
+      "vrijednost": [
+        "Korice",
+        "Naslovnica",
+        "Zadatak za diplomski rad",
+        "Sažetak i ključne riječi",
+        "Sadržaj",
+        "Uvod, razrada teme i zaključak",
+        "Popis literature",
+        "Popis priloga"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/inf/inf-pravilnik-diplomski-2024.pdf",
+        "lokator": "Članak 11. stavak (1)"
+      },
+      "ruleId": "inf-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "mora imati najmanje 40 stranica teksta bez priloga, a sastoji se od:",
+      "sourceId": "inf-pravilnik-diplomski-2024",
+      "sourcePage": "Članak 11. stavak (1)",
       "scored": true
     }
   ]

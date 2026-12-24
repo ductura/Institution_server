@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "cps",
   "profil": "cps-ekoinzenjerstvo-specijalisticki",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/cps/drafts/cps-ekoinzenjerstvo-specijalisticki.json",
-      "sha256": "a03c925eed1e5c327e45c2b620425084e0d082833f75bd2a7f1584d47bd958c3"
+      "sha256": "5829a087d42158771df06ef27dce3bf448e0320666897b28c0f6e0cf3690161f"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/cps/cps-ekoinzenjerstvo-upute-zavrsni-2009.pdf",
@@ -63,6 +63,56 @@
       "quote": "Završni rad ima najmanje 20 stranica teksta pisanih računalom sa srednjim proredom bez priloga.",
       "sourceId": "cps-ekoinzenjerstvo-upute-zavrsni-2009",
       "sourcePage": "str. 2",
+      "scored": true
+    },
+    {
+      "id": "cps-ekoinzenjerstvo-specijalisticki--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 250
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/cps/cps-ekoinzenjerstvo-upute-zavrsni-2009.pdf",
+        "lokator": "str. 1, Elementi završnog rada"
+      },
+      "ruleId": "cps-ekoinzenjerstvo-specijalisticki--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak rada treba sadržavati najkraći opis rada do 250 riječi.",
+      "sourceId": "cps-ekoinzenjerstvo-upute-zavrsni-2009",
+      "sourcePage": "str. 1, Elementi završnog rada",
+      "scored": true
+    },
+    {
+      "id": "cps-ekoinzenjerstvo-specijalisticki--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "Naslov rada",
+        "Sažetak",
+        "Uvod",
+        "Glavni dio",
+        "Zaključak",
+        "Popis literature",
+        "Prilog"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/cps/cps-ekoinzenjerstvo-upute-zavrsni-2009.pdf",
+        "lokator": "str. 1, Elementi završnog rada"
+      },
+      "ruleId": "cps-ekoinzenjerstvo-specijalisticki--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad mora imati: naslov rada, sažetak, uvod, glavni dio, zaključak, popis literature i prilog",
+      "sourceId": "cps-ekoinzenjerstvo-upute-zavrsni-2009",
+      "sourcePage": "str. 1, Elementi završnog rada",
       "scored": true
     }
   ]

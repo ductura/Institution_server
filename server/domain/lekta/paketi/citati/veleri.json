@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "izvori": [
     {
@@ -39,32 +39,65 @@
     {
       "vrsta": "knjiga",
       "predlozak": "{authors}, {title}[[, {volume}]], {publisher}, {place}, {year}.",
-      "obaveznaPolja": ["authors", "title", "publisher", "place", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "publisher",
+        "place",
+        "year"
+      ]
     },
     {
       "vrsta": "poglavlje",
       "predlozak": "{authors}, {title}, {container}, {publisher}, {place}, {year}.[[, str. {pages}.]]",
-      "obaveznaPolja": ["authors", "title", "container", "publisher", "place", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "container",
+        "publisher",
+        "place",
+        "year"
+      ]
     },
     {
       "vrsta": "clanak",
       "predlozak": "{authors}, {title}, {container}[[, vol. {volume}]][[, {year}.]][[, br. {issue}]][[, str. {pages}.]]",
-      "obaveznaPolja": ["authors", "title", "container", "year", "pages"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "container",
+        "year",
+        "pages"
+      ]
     },
     {
       "vrsta": "mrezni",
       "predlozak": "{authors}, {title}, {container}[[, vol. {volume}]][[, {year}.]][[, br. {issue}.]], Dostupno na: {url} ({accessed})",
-      "obaveznaPolja": ["authors", "title", "url", "accessed"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "url",
+        "accessed"
+      ]
     },
     {
       "vrsta": "zavrsni",
       "predlozak": "{authors}, {title}, {institution}, {place}, {year}.",
-      "obaveznaPolja": ["authors", "title", "institution", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "institution",
+        "year"
+      ]
     },
     {
       "vrsta": "propis",
       "predlozak": "{title} ({container}, {issue}[[; u daljnjem tekstu: {institution}]]).",
-      "obaveznaPolja": ["title", "container", "issue"]
+      "obaveznaPolja": [
+        "title",
+        "container",
+        "issue"
+      ]
     }
   ],
   "lokator": "data/tools/citation-specs/verified/veleri.json"

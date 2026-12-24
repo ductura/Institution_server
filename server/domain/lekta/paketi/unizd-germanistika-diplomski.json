@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-germanistika-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-germanistika-diplomski.json",
-      "sha256": "94330429ffe23143de9040fe4cf6c423f968690f2c86553c7fc56092fcfdafe5"
+      "sha256": "f0ff9cacefb78c0a67adbebd850000e1b2deea231334a80e41c622b5d6d5b604"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
@@ -27,7 +27,9 @@
       "id": "unizd-germanistika-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
@@ -47,7 +49,9 @@
       "id": "unizd-germanistika-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova (tijelo)",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
@@ -132,7 +136,9 @@
       "id": "unizd-germanistika-diplomski--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fusnota",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
@@ -147,6 +153,80 @@
       "sourceId": "unizd-germanistika-pravilnik-diplomski-2017",
       "sourcePage": "Prilog 2, \"Izgled diplomskog rada\"",
       "scored": true
+    },
+    {
+      "id": "unizd-germanistika-diplomski--char-count",
+      "podrucje": "scope",
+      "opis": "Najmanji opseg rada (50 stranica)",
+      "vrijednost": {
+        "min": 90000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "lokator": "Članak 5., st. 3"
+      },
+      "ruleId": "unizd-germanistika-diplomski--char-count",
+      "checkId": "char-count",
+      "label": "Najmanji opseg rada (50 stranica)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Diplomski rad ima najmanje pedeset (50) stranica tj. najmanje 90.000 slovnih znakova",
+      "sourceId": "unizd-germanistika-pravilnik-diplomski-2017",
+      "sourcePage": "Članak 5., st. 3",
+      "scored": true
+    },
+    {
+      "id": "unizd-germanistika-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa internetskom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "lokator": "Prilog 2, Internetski izvori"
+      },
+      "ruleId": "unizd-germanistika-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa internetskom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "In: URL adresa (datum pristupa dokumentu). Prije datuma u zadnje vrijeme stavljaju se riječi: Stand ili Letzter Zugriff.",
+      "sourceId": "unizd-germanistika-pravilnik-diplomski-2017",
+      "sourcePage": "Prilog 2, Internetski izvori",
+      "scored": true
+    },
+    {
+      "id": "unizd-germanistika-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi diplomskog rada",
+      "vrijednost": [
+        "Prva (vanjska) naslovna stranica",
+        "Druga (unutarnja) naslovna stranica",
+        "Izjava o akademskoj čestitosti",
+        "Sadržaj",
+        "Uvod",
+        "Obrada teme",
+        "Zaključak",
+        "Popis literature",
+        "Zusammenfassung",
+        "Sažetak",
+        "Summary"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-germanistika-pravilnik-diplomski-2017.pdf",
+        "lokator": "Prilog 2"
+      },
+      "ruleId": "unizd-germanistika-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi diplomskog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Dijelovi diplomskog rada:",
+      "sourceId": "unizd-germanistika-pravilnik-diplomski-2017",
+      "sourcePage": "Prilog 2",
+      "scored": false
     }
   ]
 }

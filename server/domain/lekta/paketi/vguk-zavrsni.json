@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "vguk",
   "profil": "vguk-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vguk/drafts/vguk-zavrsni.json",
-      "sha256": "fab3962521a4c2db9115f04c711b21fe9386ca0d76e30c436c7de6efe208e56b"
+      "sha256": "911fe7b5479c712c5a800ccd71df1447a55e852dca793db04a820f7fba31f496"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
@@ -27,7 +27,9 @@
       "id": "vguk-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
@@ -47,7 +49,9 @@
       "id": "vguk-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
@@ -147,6 +151,118 @@
       "sourceId": "vguk-smjernice-2026",
       "sourcePage": "odjeljak 'TEHNICKE UPUTE ZA PISANJE ZAVRSNOG/DIPLOMSKOG RADA' (OSNOVNE UPUTE)",
       "scored": true
+    },
+    {
+      "id": "vguk-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Najmanji broj ključnih riječi",
+      "vrijednost": {
+        "min": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
+        "lokator": "Sažetak"
+      },
+      "ruleId": "vguk-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Najmanji broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "najmanje tri ključne riječi koje opisuju",
+      "sourceId": "vguk-smjernice-2026",
+      "sourcePage": "Sažetak",
+      "scored": true
+    },
+    {
+      "id": "vguk-zavrsni--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj opisa tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
+        "lokator": "Tablice, grafikoni, slike, sheme"
+      },
+      "ruleId": "vguk-zavrsni--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj opisa tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "TABLICE - REDNI BROJ I NASLOV iznad tablice",
+      "sourceId": "vguk-smjernice-2026",
+      "sourcePage": "Tablice, grafikoni, slike, sheme",
+      "scored": true
+    },
+    {
+      "id": "vguk-zavrsni--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj opisa slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
+        "lokator": "Tablice, grafikoni, slike, sheme"
+      },
+      "ruleId": "vguk-zavrsni--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj opisa slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "SLIKE, SHEME I GRAFIKONI - REDNI BROJ I NASLOV ispod slike, sheme ili grafikona, kao i izvor.",
+      "sourceId": "vguk-smjernice-2026",
+      "sourcePage": "Tablice, grafikoni, slike, sheme",
+      "scored": true
+    },
+    {
+      "id": "vguk-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablice, grafikone, slike i sheme",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
+        "lokator": "Tablice, grafikoni, slike, sheme"
+      },
+      "ruleId": "vguk-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablice, grafikone, slike i sheme",
+      "category": "format",
+      "modality": "directive",
+      "quote": "mora biti naveden izvor tablice,",
+      "sourceId": "vguk-smjernice-2026",
+      "sourcePage": "Tablice, grafikoni, slike, sheme",
+      "scored": true
+    },
+    {
+      "id": "vguk-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Najmanji opseg završnog rada (25 stranica)",
+      "vrijednost": {
+        "min": 25
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vguk/vguk-smjernice-2026.pdf",
+        "lokator": "Tehničke upute"
+      },
+      "ruleId": "vguk-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Najmanji opseg završnog rada (25 stranica)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Završni rad bi trebao imati minimalno 25 stranica.",
+      "sourceId": "vguk-smjernice-2026",
+      "sourcePage": "Tehničke upute",
+      "scored": false
     }
   ]
 }

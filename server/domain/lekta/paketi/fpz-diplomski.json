@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "fpz",
   "profil": "fpz-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fpz/drafts/fpz.json",
-      "sha256": "4a9094d7d54ffde909d3c73328006887ea1a57f92a7044c900c4f82c8523acd7"
+      "sha256": "a30d4d2ee024b0f4c6dd14a4c6a7e608f2e19c3b6d185f35bda498a4c8ca21e2"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/fpz/fpz-upute-zavrsni-diplomski-2018.pdf",
@@ -104,7 +104,9 @@
       "id": "fpz-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
@@ -181,7 +183,9 @@
       "id": "fpz-diplomski--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fusnota (preporuka)",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
@@ -194,6 +198,116 @@
       "quote": "Kako bi rad bio pregledan i sustavno oblikovan, preporucuje se: odabrati velicinu slova 12 i prored 1,15, za fusnote odabrati velicinu slova 10, upotrebljavati standardne margine (gore, dolje, lijevo, desno po 2,5 cm).",
       "sourceId": "fpz-upute-2026",
       "sourcePage": "Odjeljak 7 \"Tehnicke upute za izradu zavrsnog i diplomskog rada\", str. 13"
+    },
+    {
+      "id": "fpz-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka",
+      "vrijednost": {
+        "hrMax": 150
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "lokator": "odjeljak 6.2."
+      },
+      "ruleId": "fpz-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak sadrži do 150 riječi i ne sadrži formule ni bibliografiju",
+      "sourceId": "fpz-upute-2026",
+      "sourcePage": "odjeljak 6.2.",
+      "scored": true
+    },
+    {
+      "id": "fpz-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "lokator": "odjeljak 6.2."
+      },
+      "ruleId": "fpz-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Izdvaja se nekoliko (3 – 5) ključnih riječi",
+      "sourceId": "fpz-upute-2026",
+      "sourcePage": "odjeljak 6.2.",
+      "scored": true
+    },
+    {
+      "id": "fpz-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj opisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "lokator": "odjeljak 6.5.3."
+      },
+      "ruleId": "fpz-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj opisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov slike i grafa piše se ispod slike, a naslov tablice iznad.",
+      "sourceId": "fpz-upute-2026",
+      "sourcePage": "odjeljak 6.5.3.",
+      "scored": true
+    },
+    {
+      "id": "fpz-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tuđe tablice i slike",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "lokator": "odjeljak 6.5.2."
+      },
+      "ruleId": "fpz-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tuđe tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Kada se upotrebljavaju tuđe karte, dijagrami, tablice i dr., obvezno",
+      "sourceId": "fpz-upute-2026",
+      "sourcePage": "odjeljak 6.5.2.",
+      "scored": true
+    },
+    {
+      "id": "fpz-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpz/fpz-upute-2026.pdf",
+        "lokator": "Prilog 20 (objašnjenje)"
+      },
+      "ruleId": "fpz-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "[Pristupljeno: Datum pristupa]",
+      "sourceId": "fpz-upute-2026",
+      "sourcePage": "Prilog 20 (objašnjenje)",
+      "scored": false
     }
   ]
 }

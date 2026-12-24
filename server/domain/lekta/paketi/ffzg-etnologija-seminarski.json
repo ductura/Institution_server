@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-etnologija-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffzg/drafts/ffzg-etnologija-seminarski.json",
-      "sha256": "3a374ab4db813c1f19fc3f93c035eafd84f936f5b1602ab22d551d74415421f6"
+      "sha256": "593d8e7b4957fe310a56b45ca13c1da4bd6e9570cbfa23c649b4eeae60e84663"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.pdf",
@@ -27,7 +27,9 @@
       "id": "ffzg-etnologija-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.pdf",
@@ -122,6 +124,36 @@
       "sourceId": "ffzg-etnologija-upute-seminarski",
       "sourcePage": "PDF str. 3",
       "scored": true
+    },
+    {
+      "id": "ffzg-etnologija-seminarski--required-sections",
+      "podrucje": "structure",
+      "opis": "Elementi seminarskog rada",
+      "vrijednost": [
+        "Naslov",
+        "Podaci o autoru",
+        "Sažetak",
+        "Ključne riječi",
+        "Uvod",
+        "Izlaganje/razrada teme",
+        "Zaključak",
+        "Popis priloga",
+        "Popis literature"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-etnologija-upute-seminarski.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "ffzg-etnologija-seminarski--required-sections",
+      "checkId": "required-sections",
+      "label": "Elementi seminarskog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Elementi seminarskog rada",
+      "sourceId": "ffzg-etnologija-upute-seminarski",
+      "sourcePage": "PDF str. 1",
+      "scored": false
     }
   ]
 }

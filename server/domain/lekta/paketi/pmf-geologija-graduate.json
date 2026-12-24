@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "pmf",
   "profil": "pmf-geologija-graduate",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pmf/drafts/pmf-geologija-graduate.json",
-      "sha256": "5bc44335b68fc6865be2bc3e6813f125384d964116281011e02b5aa36ae1a953"
+      "sha256": "519c64b7942bfe2ac5867453a6f68ffc19b1095b29c01d110c15a3bb632d1a6a"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.pdf",
@@ -27,7 +27,9 @@
       "id": "pmf-geologija-graduate--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.pdf",
@@ -166,6 +168,70 @@
       "quote": "Reference u tekstu se pisu na jedan od dva nacina",
       "sourceId": "pmf-geol-upute-diplomski-2024",
       "sourcePage": "odjeljak 1. Uvod (Reference)"
+    },
+    {
+      "id": "pmf-geologija-graduate--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 200
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.pdf",
+        "lokator": "Temeljna dokumentacijska kartica, Sažetak"
+      },
+      "ruleId": "pmf-geologija-graduate--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Preporuka, do 200 riječi.",
+      "sourceId": "pmf-geol-upute-diplomski-2024",
+      "sourcePage": "Temeljna dokumentacijska kartica, Sažetak",
+      "scored": false
+    },
+    {
+      "id": "pmf-geologija-graduate--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "max": 6
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.pdf",
+        "lokator": "Temeljna dokumentacijska kartica, Ključne riječi"
+      },
+      "ruleId": "pmf-geologija-graduate--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ključne riječi: do šest riječi, redoslijed prema važnosti ovisno o temi rada",
+      "sourceId": "pmf-geol-upute-diplomski-2024",
+      "sourcePage": "Temeljna dokumentacijska kartica, Ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "pmf-geologija-graduate--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa internetskom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geol-diplomski-2024.pdf",
+        "lokator": "poglavlje 7. Literatura"
+      },
+      "ruleId": "pmf-geologija-graduate--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa internetskom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Kod navođenja internetskih izvora potrebno je upisati datum pristupa stranici",
+      "sourceId": "pmf-geol-upute-diplomski-2024",
+      "sourcePage": "poglavlje 7. Literatura",
+      "scored": true
     }
   ]
 }

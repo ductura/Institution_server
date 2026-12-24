@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-germanistika-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffri/drafts/ffri-germanistika-zavrsni.json",
-      "sha256": "b982cced53b6df0a055a754a49d4e007ee252ac78f84962bf999a4c239aab138"
+      "sha256": "07abb0d7f643fda6a0e569c457ee684d367423e50ee4006020fc84c59f41f7a9"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
@@ -27,7 +27,9 @@
       "id": "ffri-germanistika-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
@@ -47,7 +49,9 @@
       "id": "ffri-germanistika-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
@@ -152,7 +156,9 @@
       "id": "ffri-germanistika-zavrsni--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fusnota",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
@@ -188,6 +194,52 @@
       "quote": "Quellen für wörtliche und inhaltliche Zitate werden im Text (und nicht in Fußnoten) angegeben: (Familienname Jahr: Seite). ... Bei Literaturquellen im Text müssen Seitenzahlen immer angegeben werden (im Unterschied zu Quellenangaben im Literaturverzeichnis, hier nur in speziellen Fällen wie z. B. bei Zeitschriftenartikeln).",
       "sourceId": "ffri-germanistika-leitfaden-2018",
       "sourcePage": "str. 9 (odjeljak 2.4 Quellenangaben im Text, tocke 1 i 2)",
+      "scored": false
+    },
+    {
+      "id": "ffri-germanistika-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (stranice)",
+      "vrijednost": {
+        "min": 20,
+        "max": 40
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "S. 16, odjeljak 3.1 Umfang der schriftlichen Arbeiten"
+      },
+      "ruleId": "ffri-germanistika-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada (stranice)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Bachelor-Arbeiten: 20-40 Seiten",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "S. 16, odjeljak 3.1 Umfang der schriftlichen Arbeiten",
+      "scored": true
+    },
+    {
+      "id": "ffri-germanistika-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada (djelomičan popis)",
+      "vrijednost": [
+        "Abstract",
+        "Schlüsselwörter-Verzeichnis"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-germanistika-leitfaden-2018.pdf",
+        "lokator": "S. 22, odjeljak 3.8 Weitere Hinweise für die formale Gestaltung"
+      },
+      "ruleId": "ffri-germanistika-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada (djelomičan popis)",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Ein Abstract und das Schlüsselwörter-Verzeichnis sind verbindliche Elemente von Bachelor- und Master-Arbeiten (Sprache: Deutsch).",
+      "sourceId": "ffri-germanistika-leitfaden-2018",
+      "sourcePage": "S. 22, odjeljak 3.8 Weitere Hinweise für die formale Gestaltung",
       "scored": false
     }
   ]

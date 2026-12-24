@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "fdmri",
   "profil": "fdmri-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fdmri/drafts/fdmri-diplomski.json",
-      "sha256": "3f4041f879b6e016f17316c4b544ed17dad59bef8f1bba5723994f97d6ff83fa"
+      "sha256": "18885e96b57780d289d6183e8b7aa6492033ccfebd7e8ad08f342d74b00764bd"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
@@ -27,7 +27,9 @@
       "id": "fdmri-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
@@ -47,7 +49,9 @@
       "id": "fdmri-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
@@ -170,6 +174,135 @@
       "sourceId": "fdmri-naputak-diplomski-2025",
       "sourcePage": "Naputak o oblikovanju diplomskog rada",
       "scored": true
+    },
+    {
+      "id": "fdmri-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka",
+      "vrijednost": {
+        "hrMax": 250
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
+        "lokator": "Naputak, 3. Tehničke upute, Tijelo diplomskog rada, Sažetak"
+      },
+      "ruleId": "fdmri-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "U sažetku je potrebno ukratko, na jednoj stranici, s najviše 250 riječi, prikazati najvažnije dijelove diplomskog rada.",
+      "sourceId": "fdmri-naputak-diplomski-2025",
+      "sourcePage": "Naputak, 3. Tehničke upute, Tijelo diplomskog rada, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "fdmri-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
+        "lokator": "Naputak, 3. Tehničke upute, Tijelo diplomskog rada, Sažetak"
+      },
+      "ruleId": "fdmri-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ispod sažetka potrebno je navesti 3 - 5 ključne riječi abecednim redom.",
+      "sourceId": "fdmri-naputak-diplomski-2025",
+      "sourcePage": "Naputak, 3. Tehničke upute, Tijelo diplomskog rada, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "fdmri-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslov tablice iznad, naslov slike ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
+        "lokator": "Naputak, 3. Tehničke upute, Privici"
+      },
+      "ruleId": "fdmri-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice iznad, naslov slike ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi slika nalaze se uvijek ispod tijela slika, a naslovi tablica nalaze se uvijek iznad tijela tablica.",
+      "sourceId": "fdmri-naputak-diplomski-2025",
+      "sourcePage": "Naputak, 3. Tehničke upute, Privici",
+      "scored": true
+    },
+    {
+      "id": "fdmri-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Vancouverski stil citiranja",
+      "vrijednost": "vancouver",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
+        "lokator": "Naputak, 3. Tehničke upute, Literatura"
+      },
+      "ruleId": "fdmri-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Vancouverski stil citiranja",
+      "category": "citation",
+      "quote": "Za citiranje se koristi Vancouverski stil (International Committee of Medical Journal Editors)",
+      "sourceId": "fdmri-naputak-diplomski-2025",
+      "sourcePage": "Naputak, 3. Tehničke upute, Literatura",
+      "scored": false
+    },
+    {
+      "id": "fdmri-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Referenca uz preuzete slike i tablice",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
+        "lokator": "Naputak, 3. Tehničke upute, Literatura"
+      },
+      "ruleId": "fdmri-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Referenca uz preuzete slike i tablice",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "pri preuzimanju slika, tablica i ostalog vizualnog materijala;",
+      "sourceId": "fdmri-naputak-diplomski-2025",
+      "sourcePage": "Naputak, 3. Tehničke upute, Literatura",
+      "scored": false
+    },
+    {
+      "id": "fdmri-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum citiranja mrežne stranice",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fdmri/fdmri-naputak-diplomski-2025.pdf",
+        "lokator": "Naputak, 3. Tehničke upute, Literatura"
+      },
+      "ruleId": "fdmri-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum citiranja mrežne stranice",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "datum zadnjeg ažuriranja i citiranja mrežne stranice",
+      "sourceId": "fdmri-naputak-diplomski-2025",
+      "sourcePage": "Naputak, 3. Tehničke upute, Literatura",
+      "scored": false
     }
   ]
 }

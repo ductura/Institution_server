@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-zdravstvo-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-zdravstvo-diplomski.json",
-      "sha256": "7295db597ae03215e96b59be8e5fab938bf1e0f86c617e56d34adca23d59ca75"
+      "sha256": "491683f2e6a5b94e7fe4f593a73919fbe722397381eb045d1e78a13aa350d82f"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-diplomski-2022.pdf",
@@ -27,7 +27,9 @@
       "id": "unizd-zdravstvo-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-diplomski-2022.pdf",
@@ -47,7 +49,9 @@
       "id": "unizd-zdravstvo-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-diplomski-2022.pdf",
@@ -81,6 +85,152 @@
       "quote": "Diplomski rad, bez priloga, treba sadrzavati najmanje 20 kartica ispisanih fontom Times New Roman 12 Pt. Diplomski rad treba biti oblikovan prema uputama u Prilogu 4: format papira je A4.",
       "sourceId": "unizd-zdravstvo-pravilnik-2022-diplomski",
       "sourcePage": "Clanak 7 + Prilog 4",
+      "scored": true
+    },
+    {
+      "id": "unizd-zdravstvo-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 250,
+        "enMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-diplomski-2022.pdf",
+        "lokator": "Prilog 4. Kako bi rad trebao tehnički izgledati"
+      },
+      "ruleId": "unizd-zdravstvo-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak- najviše 250 riječi na hrvatskom i engleskom jeziku.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022-diplomski",
+      "sourcePage": "Prilog 4. Kako bi rad trebao tehnički izgledati",
+      "scored": true
+    },
+    {
+      "id": "unizd-zdravstvo-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 2,
+        "max": 6
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-diplomski-2022.pdf",
+        "lokator": "Prilog 4. Kako bi rad trebao tehnički izgledati"
+      },
+      "ruleId": "unizd-zdravstvo-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "navesti 2-6 ključnih riječi karakterističnih za glavnu temu rada također na hrvatskom odnosno engleskom jeziku.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022-diplomski",
+      "sourcePage": "Prilog 4. Kako bi rad trebao tehnički izgledati",
+      "scored": true
+    },
+    {
+      "id": "unizd-zdravstvo-diplomski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Natpis tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-diplomski-2022.pdf",
+        "lokator": "Prilog 4. Kako bi rad trebao tehnički izgledati"
+      },
+      "ruleId": "unizd-zdravstvo-diplomski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Natpis tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tablice- izraditi s rednim brojem i naslovom iznad tablice.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022-diplomski",
+      "sourcePage": "Prilog 4. Kako bi rad trebao tehnički izgledati",
+      "scored": true
+    },
+    {
+      "id": "unizd-zdravstvo-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Natpis slike ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-diplomski-2022.pdf",
+        "lokator": "Prilog 4. Kako bi rad trebao tehnički izgledati"
+      },
+      "ruleId": "unizd-zdravstvo-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Natpis slike ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Slike i crteže- izraditi s rednim brojem i naslovom te opisom ispod slike.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022-diplomski",
+      "sourcePage": "Prilog 4. Kako bi rad trebao tehnički izgledati",
+      "scored": true
+    },
+    {
+      "id": "unizd-zdravstvo-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Autori reprodukcija slika i tablica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-diplomski-2022.pdf",
+        "lokator": "Prilog 4. Kako bi rad trebao tehnički izgledati"
+      },
+      "ruleId": "unizd-zdravstvo-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Autori reprodukcija slika i tablica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za reprodukcije slika i tablica iz drugih izvora naznačiti njihove autore.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022-diplomski",
+      "sourcePage": "Prilog 4. Kako bi rad trebao tehnički izgledati",
+      "scored": true
+    },
+    {
+      "id": "unizd-zdravstvo-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Podjela rada",
+      "vrijednost": [
+        "Sažetak na hrvatskom jeziku",
+        "Sažetak na engleskom jeziku",
+        "Uvod",
+        "Razrada teme (pregledni rad) ili Materijali i metode istraživanja (istraživački rad)",
+        "Rezultati",
+        "Rasprava",
+        "Zaključak",
+        "Literatura",
+        "Prilozi",
+        "Životopis"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-diplomski-2022.pdf",
+        "lokator": "Prilog 4. Kako bi rad trebao tehnički izgledati"
+      },
+      "ruleId": "unizd-zdravstvo-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Podjela rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Rad podijeliti ovako: Sažetak na hrvatskom jeziku, Sažetak na engleskom jeziku s navedenim naslovom na engleskom jeziku, Uvod, Razrada teme( za pregledni rad)/ Materijali i metode istraživanja (Ispitanici i postupci- za istraživački rad), Rezultati, Rasprava, Zaključak, Literatura, Prilozi, Životopis.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022-diplomski",
+      "sourcePage": "Prilog 4. Kako bi rad trebao tehnički izgledati",
       "scored": true
     }
   ]

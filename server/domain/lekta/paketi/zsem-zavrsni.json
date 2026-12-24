@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "zsem",
   "profil": "zsem-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/zsem/drafts/zsem-zavrsni.json",
-      "sha256": "ccd19999d9adacea62e5149466e083203cfcb89402b9d31ec3031fdaa5f2b688"
+      "sha256": "cfed938075bbfd2c54e63b3307ffe7471cf15e78c5952445f1ddc0ff99241a46"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/zsem/zsem-pravilnik-zavrsni-2023.pdf",
@@ -47,7 +47,9 @@
       "id": "zsem-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/zsem/zsem-pravilnik-zavrsni-2023.pdf",
@@ -143,6 +145,28 @@
       "quote": "Zavrsni rad treba biti napisan na racunalu u formatu A4 u pravilu na ne manje od 30 stranica sadrzaja. Prilikom pisanja koristi se font Times New Roman, size 12, obostrano poravnavanje teksta, razmak izmeu redova 1,5pt, uvlaka za prvi red odlomka 1,27pt, razmak izmeu pojedinog odlomka 6pt.",
       "sourceId": "zsem-pravilnik-zavrsni-2023",
       "sourcePage": "poglavlje Tehnicko uredenje zavrsnog rada (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "zsem-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom i engleskom jeziku",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Članak 11."
+      },
+      "ruleId": "zsem-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom jeziku",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Naziv teme, sažetak i ključne riječi završnog rada, osim na hrvatskom obvezno je napisati i na engleskom jeziku.",
+      "sourceId": "zsem-pravilnik-zavrsni-2023",
+      "sourcePage": "Članak 11.",
       "scored": true
     }
   ]

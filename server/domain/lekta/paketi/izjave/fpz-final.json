@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "izvori": [
     {
@@ -15,6 +15,8 @@
   "vrstaRada": "zavrsni",
   "status": "nepotvrdeno",
   "porijeklo": "guidance",
-  "izvoriId": ["fpz-upute-zavrsni-diplomski-2018"],
+  "izvoriId": [
+    "fpz-upute-zavrsni-diplomski-2018"
+  ],
   "lokator": "fpz-final"
 }

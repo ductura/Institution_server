@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "fkit",
   "profil": "fkit-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fkit/drafts/fkit.json",
-      "sha256": "00caffef4c743a8f5caf3eb79e026569c554c59b34130a9aed413d8e8a7314c4"
+      "sha256": "2260b40601752b6d1934f61448d68ce51780695dbbd9b962af6c5423e75e4367"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/fkit/fkit-pravilnik-2023.pdf",
@@ -81,6 +81,59 @@
       "quote": "Završni rad mora biti napisan na računalu, na listu formata A4 (veličina slova 12 pt), prored 1,5.",
       "sourceId": "fkit-pravilnik-2023",
       "sourcePage": "Članak 9. (str. 3)",
+      "scored": true
+    },
+    {
+      "id": "fkit-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Poglavlja završnog rada",
+      "vrijednost": [
+        "Sažetak rada",
+        "Sadržaj",
+        "Uvod",
+        "Opći dio",
+        "Eksperimentalni dio/Pregledni dio",
+        "Rezultati",
+        "Rasprava",
+        "Zaključak",
+        "Popis simbola",
+        "Literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fkit/fkit-pravilnik-2023.pdf",
+        "lokator": "Članak 10."
+      },
+      "ruleId": "fkit-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Poglavlja završnog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Završni rad treba sadržavati sljedeća poglavlja:",
+      "sourceId": "fkit-pravilnik-2023",
+      "sourcePage": "Članak 10.",
+      "scored": false
+    },
+    {
+      "id": "fkit-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom i engleskom jeziku",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fkit/fkit-pravilnik-2023.pdf",
+        "lokator": "Članak 10."
+      },
+      "ruleId": "fkit-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom jeziku",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "SAŽETAK RADA (na hrvatskom i engleskom jeziku): svrha zadatka, temeljna ideja, bitni zaključci i ključne riječi",
+      "sourceId": "fkit-pravilnik-2023",
+      "sourcePage": "Članak 10.",
       "scored": true
     }
   ]

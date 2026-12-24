@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "zsem",
   "profil": "zsem-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/zsem/drafts/zsem-diplomski.json",
-      "sha256": "1296360bb8c50b202a29cb948d94a599ec933bf52b33440dd44f592120814ad2"
+      "sha256": "42eefea903acd626f52f98ba1798f3ee705f8771bba32fcfa40d2a667df2174a"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
@@ -27,7 +27,9 @@
       "id": "zsem-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
@@ -136,6 +138,188 @@
       "sourceId": "zsem-pravilnik-diplomski-2023",
       "sourcePage": "Clanak 28. (Tehnicko uredenje rada)",
       "scored": true
+    },
+    {
+      "id": "zsem-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Najmanje 60 stranica sadržaja",
+      "vrijednost": {
+        "min": 60
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 26., Opseg rada"
+      },
+      "ruleId": "zsem-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Najmanje 60 stranica sadržaja",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Diplomski rad treba biti opsega, u pravilu, ne manje od šezdeset (60) stranica sadržaja.",
+      "sourceId": "zsem-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 26., Opseg rada",
+      "scored": false
+    },
+    {
+      "id": "zsem-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak 150 do 200 riječi, hrvatski i engleski",
+      "vrijednost": {
+        "hrMax": 200,
+        "enMax": 200,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 30., Organizacija teksta"
+      },
+      "ruleId": "zsem-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak 150 do 200 riječi, hrvatski i engleski",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak mora biti relevantan i sadržavati između 150 i 200 riječi.",
+      "sourceId": "zsem-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 30., Organizacija teksta",
+      "scored": false
+    },
+    {
+      "id": "zsem-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslov iznad tablice, grafikona i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 28."
+      },
+      "ruleId": "zsem-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslov iznad tablice, grafikona i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi tablica, grafikona i slika: iznad tablice, grafikona ili slike, centrirano na sredinu.",
+      "sourceId": "zsem-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 28.",
+      "scored": true
+    },
+    {
+      "id": "zsem-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Broj, naziv i izvor podataka uz tablicu, grafikon i sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 28."
+      },
+      "ruleId": "zsem-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Broj, naziv i izvor podataka uz tablicu, grafikon i sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tablice, grafikoni i slike moraju imati broj, naziv i izvor podataka.",
+      "sourceId": "zsem-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 28.",
+      "scored": true
+    },
+    {
+      "id": "zsem-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Elementi strukture diplomskog rada",
+      "vrijednost": [
+        "Naslov",
+        "Sažetak, Ključne riječi",
+        "Summary, Key Words",
+        "Sadržaj",
+        "Uvod",
+        "Glavni tekst",
+        "Zaključak",
+        "Literatura",
+        "Popis tablica",
+        "Popis grafikona",
+        "Popis slika"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 29., Struktura rada"
+      },
+      "ruleId": "zsem-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Elementi strukture diplomskog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Diplomski rad u svojoj strukturi sadrži sljedeće važne elemente:",
+      "sourceId": "zsem-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 29., Struktura rada",
+      "scored": false
+    },
+    {
+      "id": "zsem-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Citiranje po uzoru na Harvardski sustav",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 31., Način citiranja i navođenja"
+      },
+      "ruleId": "zsem-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Citiranje po uzoru na Harvardski sustav",
+      "category": "citation",
+      "quote": "Pri pisanju diplomskog rada može se koristiti način citiranja i navođenja literature napravljen po uzoru na Harvardski sistem citiranja bibliografije",
+      "sourceId": "zsem-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 31., Način citiranja i navođenja",
+      "scored": false
+    },
+    {
+      "id": "zsem-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Broj stranice uz citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 31., Način citiranja i navođenja"
+      },
+      "ruleId": "zsem-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Broj stranice uz citat",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "U slučaju citata navodi se i broj stranice",
+      "sourceId": "zsem-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 31., Način citiranja i navođenja",
+      "scored": false
+    },
+    {
+      "id": "zsem-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum posjete internetskoj stranici",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 31., Popis literature"
+      },
+      "ruleId": "zsem-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum posjete internetskoj stranici",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "datum posjete toj internetskoj stranici",
+      "sourceId": "zsem-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 31., Popis literature",
+      "scored": false
     }
   ]
 }

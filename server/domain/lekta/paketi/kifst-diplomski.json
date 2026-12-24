@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "kifst",
   "profil": "kifst-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/kifst/drafts/kifst-diplomski.json",
-      "sha256": "7e7fc581257d368aa845e5779902175ca68880a83fe55941d5840b1ce5397bec"
+      "sha256": "b81f2703ff49bbeb8b635bbb5de43548e5cfec5346d57676bcbe4500e4433dac"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/kifst/kifst.pdf",
@@ -27,7 +27,9 @@
       "id": "kifst-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/kifst/kifst.pdf",
@@ -146,6 +148,75 @@
       "quote": "CITIRANJE I NAVOĐENJE IZVORA PO APA STANDARDU. U tekstu je moguće citirati autora na način da se i autor i godina stave u zagradu (Prezime, godina).",
       "sourceId": "kifst-upute-diplomski-2022",
       "sourcePage": "Upute, citiranje",
+      "scored": true
+    },
+    {
+      "id": "kifst-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 300 riječi (hrvatski i engleski)",
+      "vrijednost": {
+        "hrMax": 300,
+        "enMax": 300,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst.pdf",
+        "lokator": "Predložak: SAŽETAK i ABSTRACT"
+      },
+      "ruleId": "kifst-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 300 riječi (hrvatski i engleski)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak mora sadržavati do maksimalno 300 riječi.",
+      "sourceId": "kifst-upute-diplomski-2022",
+      "sourcePage": "Predložak: SAŽETAK i ABSTRACT",
+      "scored": true
+    },
+    {
+      "id": "kifst-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Opis tablice iznad, opis slike i grafikona ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst.pdf",
+        "lokator": "Izgled diplomskog rada"
+      },
+      "ruleId": "kifst-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Opis tablice iznad, opis slike i grafikona ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Kratak opis slike ili grafikona stavlja se ispod slike odnosno grafikona, a opis tablice stavlja se neposredno iznad tablice.",
+      "sourceId": "kifst-upute-diplomski-2022",
+      "sourcePage": "Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "kifst-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica izvornika uz doslovni citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifst/kifst.pdf",
+        "lokator": "Navođenje literature, literatura u tekstu"
+      },
+      "ruleId": "kifst-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica izvornika uz doslovni citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "citat treba staviti u navodnike i napisati na kojoj stranici izvornika se nalazi",
+      "sourceId": "kifst-upute-diplomski-2022",
+      "sourcePage": "Navođenje literature, literatura u tekstu",
       "scored": true
     }
   ]

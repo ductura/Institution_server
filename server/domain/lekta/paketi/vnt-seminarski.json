@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "vnt",
   "profil": "vnt-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vnt/drafts/vnt-seminarski.json",
-      "sha256": "901581b2e5dc8ef34b674d141446f580ba052461ca2b0f375f50aea17548e2c5"
+      "sha256": "08d150c62b91ddcc3580c0ffdef005f43cfe552a07408d826ac09c1b844ec801"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/vnt/vnt-upute-seminarski-2012.pdf",
@@ -27,7 +27,9 @@
       "id": "vnt-seminarski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vnt/vnt-upute-seminarski-2012.pdf",
@@ -47,7 +49,9 @@
       "id": "vnt-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vnt/vnt-upute-seminarski-2012.pdf",
@@ -124,6 +128,34 @@
       "quote": "Opseg seminarskog rada obuhvaća 15 do 20 stranica.",
       "sourceId": "vnt-upute-seminarski-2012",
       "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "vnt-seminarski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi seminarskog rada",
+      "vrijednost": [
+        "Naslovna stranica",
+        "Unutarnja stranica",
+        "Sadržaj",
+        "Uvod",
+        "Tekst rada",
+        "Zaključak",
+        "Popis literature"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-upute-seminarski-2012.pdf",
+        "lokator": "t. 3. Dijelovi seminarskog rada"
+      },
+      "ruleId": "vnt-seminarski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi seminarskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Dijelovi seminarskog rada:",
+      "sourceId": "vnt-upute-seminarski-2012",
+      "sourcePage": "t. 3. Dijelovi seminarskog rada",
       "scored": true
     }
   ]

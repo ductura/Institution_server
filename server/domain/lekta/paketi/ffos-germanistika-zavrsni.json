@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "ffos",
   "profil": "ffos-germanistika-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffos/drafts/ffos-germanistika-zavrsni.json",
-      "sha256": "a9026f14717983c05dc3c198c12e36dc1c1058f26c3f942eb70bf9fce2c5f62b"
+      "sha256": "f9c35c987483ab06c9ac826dcd721991aff87ae937a62229046e5cca037364c0"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/ffos/ffos-germanistika-zavrsni-2025.pdf",
@@ -27,7 +27,11 @@
       "id": "ffos-germanistika-zavrsni--font",
       "podrucje": "format",
       "opis": "Font (tri opcije)",
-      "vrijednost": ["Times New Roman", "Calibri", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Calibri",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffos/ffos-germanistika-zavrsni-2025.pdf",
@@ -47,7 +51,9 @@
       "id": "ffos-germanistika-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffos/ffos-germanistika-zavrsni-2025.pdf",
@@ -106,6 +112,63 @@
       "quote": "Text: Times New Roman 12 oder Calibri 12 oder Arial 12, Zeilenabstand 1,5. Marginen: rechts 20mm; links, oben und unten 25mm.",
       "sourceId": "ffos-germanistika-upute-2025",
       "sourcePage": "S2.2 \"Allgemeine Textformatierung\"",
+      "scored": true
+    },
+    {
+      "id": "ffos-germanistika-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Natpisi tablica i slika",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-germanistika-zavrsni-2025.pdf",
+        "lokator": "PDF str. 10 (tiskana str. 9), S4.3 \"Abbildungen und Tabellen\""
+      },
+      "ruleId": "ffos-germanistika-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Natpisi tablica i slika",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Abbildungen müssen durchgängig nummeriert und beschriftet werden (unter dem Bild). Tabellen müssen durchgängig nummeriert und beschriftet werden (über der Tabelle).",
+      "sourceId": "ffos-germanistika-upute-2025",
+      "sourcePage": "PDF str. 10 (tiskana str. 9), S4.3 \"Abbildungen und Tabellen\"",
+      "scored": true
+    },
+    {
+      "id": "ffos-germanistika-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada (Allgemeine Hauptteile der Arbeit)",
+      "vrijednost": [
+        "Titelblatt",
+        "Erklärung über die eigenständige Erstellung der Arbeit",
+        "Zusammenfassung und Schlüsselwörter in deutscher Sprache",
+        "Inhaltsverzeichnis",
+        "Einführung",
+        "Hauptteil",
+        "Schlusswort",
+        "Literaturverzeichnis",
+        "Tabellenverzeichnis, Abbildungsverzeichnis (wenn diese erforderlich sind)",
+        "Anhang (wenn dieser erforderlich ist)",
+        "Zusammenfassung und Schlüsselwörter in kroatischer Sprache"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-germanistika-zavrsni-2025.pdf",
+        "lokator": "PDF str. 2 (tiskana str. 1), S1 \"Allgemeine Hauptteile der Arbeit\""
+      },
+      "ruleId": "ffos-germanistika-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada (Allgemeine Hauptteile der Arbeit)",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Ihre Arbeit muss folgende formale Teile beinhalten.",
+      "sourceId": "ffos-germanistika-upute-2025",
+      "sourcePage": "PDF str. 2 (tiskana str. 1), S1 \"Allgemeine Hauptteile der Arbeit\"",
       "scored": true
     }
   ]

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-etnologija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-etnologija-diplomski.json",
-      "sha256": "11b4a828e7ffbb0cbfd5994fa288419009536333d0799e169b0a414ebedc051c"
+      "sha256": "b936267eeddeb5cc9860bacf3e386a37e5febed2f5c3073808653799c8571961"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unizd/unizd-etnologija-upute-2021.doc",
@@ -27,7 +27,9 @@
       "id": "unizd-etnologija-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-etnologija-upute-2021.doc",
@@ -47,7 +49,9 @@
       "id": "unizd-etnologija-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-etnologija-upute-2021.doc",
@@ -147,6 +151,101 @@
       "sourceId": "unizd-etnologija-upute-2021",
       "sourcePage": "Odjeljak 4 \"Tehnicka obradba i izgled diplomskog rada\"",
       "scored": true
+    },
+    {
+      "id": "unizd-etnologija-diplomski--char-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (35 do 50 kartica)",
+      "vrijednost": {
+        "min": 63000,
+        "max": 90000
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-etnologija-upute-2021.doc",
+        "lokator": "Odjeljak 4 \"Tehnicka obradba i izgled diplomskog rada\""
+      },
+      "ruleId": "unizd-etnologija-diplomski--char-count",
+      "checkId": "char-count",
+      "label": "Opseg rada (35 do 50 kartica)",
+      "category": "scope",
+      "quote": "Diplomski rad mora imati najmanje 35, a najavise 50 kartica teksta, ne racunajuci naslovnu stranicu, Izjavu o akademskoj cestitosti, sadrzaj, sazetke, popis literature i priloge (kartica iznosi 1800 znakova s razmacima, s uracunatim biljeskama).",
+      "sourceId": "unizd-etnologija-upute-2021",
+      "sourcePage": "Odjeljak 4 \"Tehnicka obradba i izgled diplomskog rada\"",
+      "scored": false
+    },
+    {
+      "id": "unizd-etnologija-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Polozaj naslova tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-etnologija-upute-2021.doc",
+        "lokator": "Odjeljak 10 Prilozi"
+      },
+      "ruleId": "unizd-etnologija-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Polozaj naslova tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj i naslov tablice stavlja se iznad same tablice, dok se broj i naslov slike navode ispod slike.",
+      "sourceId": "unizd-etnologija-upute-2021",
+      "sourcePage": "Odjeljak 10 Prilozi",
+      "scored": true
+    },
+    {
+      "id": "unizd-etnologija-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Biljeska o izvoru uz tablicu i sliku",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-etnologija-upute-2021.doc",
+        "lokator": "Odjeljak 10 Prilozi"
+      },
+      "ruleId": "unizd-etnologija-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Biljeska o izvoru uz tablicu i sliku",
+      "category": "format",
+      "quote": "Svaka tablica i slika mora imati naslov i biljesku o izvoru (iz literature ili od autora rada).",
+      "sourceId": "unizd-etnologija-upute-2021",
+      "sourcePage": "Odjeljak 10 Prilozi",
+      "scored": false
+    },
+    {
+      "id": "unizd-etnologija-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Elementi diplomskoga rada",
+      "vrijednost": [
+        "Naslovnica",
+        "Izjava o akademskoj čestitosti",
+        "Sadržaj",
+        "Sažetak i ključne riječi",
+        "Uvod",
+        "Prezentiranje građe prikupljene na temelju provedenog istraživanja",
+        "Sinteza i analiza prezentirane građe",
+        "Zaključak",
+        "Popis korištene literature i popis kazivača/sugovornika"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-etnologija-upute-2021.doc",
+        "lokator": "Odjeljak 5 \"Elementi diplomskoga rada\""
+      },
+      "ruleId": "unizd-etnologija-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Elementi diplomskoga rada",
+      "category": "structure",
+      "quote": "Elementi diplomskoga rada",
+      "sourceId": "unizd-etnologija-upute-2021",
+      "sourcePage": "Odjeljak 5 \"Elementi diplomskoga rada\"",
+      "scored": false
     }
   ]
 }

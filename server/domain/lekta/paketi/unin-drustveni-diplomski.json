@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unin",
   "profil": "unin-drustveni-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unin/drafts/unin-drustveni-diplomski.json",
-      "sha256": "8d56ec6c0f29f0b21326c69521809be5bfb5091b679dda34ac3c77bb2e483d93"
+      "sha256": "2ecb7b2709e1336eb27a6d430fd74e12da1036309e5254d885e480acf395b0c5"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unin/unin-upute.docx",
@@ -27,7 +27,9 @@
       "id": "unin-drustveni-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unin/unin-upute.docx",
@@ -185,6 +187,153 @@
       "sourceId": "unin-upute-radovi-2026",
       "sourcePage": "Upute, stilovi citiranja",
       "scored": true
+    },
+    {
+      "id": "unin-drustveni-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka (najviše 400 riječi po jeziku)",
+      "vrijednost": {
+        "hrMax": 400,
+        "enMax": 400,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Struktura rada, Sažetak"
+      },
+      "ruleId": "unin-drustveni-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka (najviše 400 riječi po jeziku)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak se piše na hrvatskom i na engleskom jeziku. Sastoji se od maksimalno 400 riječi na svakom jeziku.",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Struktura rada, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "unin-drustveni-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi (3 do 5)",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Struktura rada, Sažetak"
+      },
+      "ruleId": "unin-drustveni-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi (3 do 5)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Na kraju sažetka navodi se 3-5 ključnih riječi",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Struktura rada, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "unin-drustveni-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Natpisi: tablica i slika ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "below",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Struktura rada, Rezultati"
+      },
+      "ruleId": "unin-drustveni-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Natpisi: tablica i slika ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov slike ili tablice piše se ispod slike odnosno tablice, a sadrži najneophodnije podatke za njezino razumijevanje.",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Struktura rada, Rezultati",
+      "scored": true
+    },
+    {
+      "id": "unin-drustveni-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod preuzete tablice, grafikona ili slike",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Upute za tehničko oblikovanje, točka 8"
+      },
+      "ruleId": "unin-drustveni-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod preuzete tablice, grafikona ili slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako su tablica, grafikon, slika preuzeti iz drugih izvora, potrebno je navesti izvor ispod njih.",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Upute za tehničko oblikovanje, točka 8",
+      "scored": true
+    },
+    {
+      "id": "unin-drustveni-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Broj stranice uz izravni citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Struktura rada, Stilovi citiranja"
+      },
+      "ruleId": "unin-drustveni-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Broj stranice uz izravni citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "izravno navođenje – prepisuje se tekst autora bez ikakvih preinaka i označava se navodnim znakovima „“ uz obavezno navođenje točnog broja stranice preuzetog teksta.",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Struktura rada, Stilovi citiranja",
+      "scored": true
+    },
+    {
+      "id": "unin-drustveni-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi završnog/diplomskog rada",
+      "vrijednost": [
+        "Vanjska stranica",
+        "Prazna stranica",
+        "Naslovna stranica",
+        "Scan Prijave završnog/diplomskog rada",
+        "Predgovor",
+        "Sažetak na hrvatskom jeziku",
+        "Sažetak na engleskom jeziku",
+        "Popis korištenih kratica",
+        "Sadržaj",
+        "Uvod",
+        "Teorijski dio rada",
+        "Zaključak",
+        "Popis literature",
+        "Prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Upute za tehničko oblikovanje, popis dijelova"
+      },
+      "ruleId": "unin-drustveni-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi završnog/diplomskog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Završni/diplomski rad sadrži sljedeće dijelove:",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Upute za tehničko oblikovanje, popis dijelova",
+      "scored": false
     }
   ]
 }

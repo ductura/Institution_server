@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "sumfak",
   "profil": "sumfak-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/sumfak/drafts/sumfak.json",
-      "sha256": "26710180f9b913a367b3b4d3a53c0b83f6337446edbb58d3b7fcd2096c10cf3a"
+      "sha256": "11356b08c59345cc3a8c69bfa9948f52a088e63e59df853825b60ee65a0fcaca"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
@@ -32,7 +32,11 @@
       "id": "sumfak-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Arial", "Times New Roman", "Calibri"],
+      "vrijednost": [
+        "Arial",
+        "Times New Roman",
+        "Calibri"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
@@ -52,7 +56,10 @@
       "id": "sumfak-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova (11 ili 12 pt)",
-      "vrijednost": [11, 12],
+      "vrijednost": [
+        11,
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
@@ -239,6 +246,119 @@
       "quote": "Opseg završnog rada mora biti najmanje 20 stranica bez priloga.",
       "sourceId": "sumfak-pravilnik-zavrsni-2024",
       "sourcePage": "PDF str. 2, cl. 7",
+      "scored": true
+    },
+    {
+      "id": "sumfak-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Opseg sažetka",
+      "vrijednost": {
+        "hrMaxChars": 1000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "lokator": "odjeljak Struktura i sadržaj završnoga i diplomskoga rada (docx bez stranica)"
+      },
+      "ruleId": "sumfak-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Opseg sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Opseg je sažetka do 1000 znakova s razmacima.",
+      "sourceId": "sumfak-upute-zavrsni-diplomski-2024",
+      "sourcePage": "odjeljak Struktura i sadržaj završnoga i diplomskoga rada (docx bez stranica)",
+      "scored": true
+    },
+    {
+      "id": "sumfak-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "lokator": "odjeljak Struktura i sadržaj završnoga i diplomskoga rada (docx bez stranica)"
+      },
+      "ruleId": "sumfak-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Na kraju sažetka potrebno je navesti 3 – 5 ključnih riječi.",
+      "sourceId": "sumfak-upute-zavrsni-diplomski-2024",
+      "sourcePage": "odjeljak Struktura i sadržaj završnoga i diplomskoga rada (docx bez stranica)",
+      "scored": true
+    },
+    {
+      "id": "sumfak-zavrsni--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "lokator": "odjeljak Preporuke za tehničko oblikovanje rada (docx bez stranica)"
+      },
+      "ruleId": "sumfak-zavrsni--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "naslov tablice piše se iznad tablice",
+      "sourceId": "sumfak-upute-zavrsni-diplomski-2024",
+      "sourcePage": "odjeljak Preporuke za tehničko oblikovanje rada (docx bez stranica)",
+      "scored": true
+    },
+    {
+      "id": "sumfak-zavrsni--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj natpisa slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "lokator": "odjeljak Preporuke za tehničko oblikovanje rada (docx bez stranica)"
+      },
+      "ruleId": "sumfak-zavrsni--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "naslov slike ili grafa piše se ispod slike ili grafa",
+      "sourceId": "sumfak-upute-zavrsni-diplomski-2024",
+      "sourcePage": "odjeljak Preporuke za tehničko oblikovanje rada (docx bez stranica)",
+      "scored": true
+    },
+    {
+      "id": "sumfak-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu, sliku ili graf",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sumfak/sumfak-upute-zavrsni-diplomski-2024.docx",
+        "lokator": "odjeljak Preporuke za tehničko oblikovanje rada (docx bez stranica)"
+      },
+      "ruleId": "sumfak-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu, sliku ili graf",
+      "category": "format",
+      "modality": "directive",
+      "quote": "ako je tablica, slika ili graf preuzet iz drugoga izvora, potrebno je navesti izvor ispod njih",
+      "sourceId": "sumfak-upute-zavrsni-diplomski-2024",
+      "sourcePage": "odjeljak Preporuke za tehničko oblikovanje rada (docx bez stranica)",
       "scored": true
     }
   ]

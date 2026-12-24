@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-ekologija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-ekologija-diplomski.json",
-      "sha256": "cedd8e33bcc20b53348d2c099b6709f0f8dc0c6b8c2d0b6d84d6b2e1cc7b3f9d"
+      "sha256": "6a6539d065f00ea1a468a2e59ed65ae4b2cf13ddd697f90a28acbd25157c7e74"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
@@ -27,7 +27,9 @@
       "id": "unizd-ekologija-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
@@ -47,7 +49,9 @@
       "id": "unizd-ekologija-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
@@ -122,6 +126,138 @@
       "sourceId": "unizd-ekologija-upute-diplomski",
       "sourcePage": "cijeli dokument",
       "scored": true
+    },
+    {
+      "id": "unizd-ekologija-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj kljucnih rijeci",
+      "vrijednost": {
+        "min": 3,
+        "max": 10
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "lokator": "Prilog 2, Pisanje diplomskog rada, Sažetak"
+      },
+      "ruleId": "unizd-ekologija-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj kljucnih rijeci",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Iza sažetka treba navesti minimalno 3 do 10 ključnih riječi/key words.",
+      "sourceId": "unizd-ekologija-upute-diplomski",
+      "sourcePage": "Prilog 2, Pisanje diplomskog rada, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "unizd-ekologija-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sazetka (hr i en)",
+      "vrijednost": {
+        "hrMax": 250,
+        "enMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "lokator": "Prilog 2, Pisanje diplomskog rada, Sažetak"
+      },
+      "ruleId": "unizd-ekologija-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sazetka (hr i en)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Poželjan opseg sažetka je do 250 riječi. Sažetak mora biti strukturiran sukladno strukturi diplomskog rada (bez podnaslova). Sažetak se piše na hrvatskom i engleskom jeziku.",
+      "sourceId": "unizd-ekologija-upute-diplomski",
+      "sourcePage": "Prilog 2, Pisanje diplomskog rada, Sažetak",
+      "scored": false
+    },
+    {
+      "id": "unizd-ekologija-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Polozaj naslova tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "lokator": "Prilog 2, Tablice, crteži, slike i grafikoni"
+      },
+      "ruleId": "unizd-ekologija-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Polozaj naslova tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice se piše iznad tablice, a slike i grafikona i dr. ispod u veličini pisma 12.",
+      "sourceId": "unizd-ekologija-upute-diplomski",
+      "sourcePage": "Prilog 2, Tablice, crteži, slike i grafikoni",
+      "scored": true
+    },
+    {
+      "id": "unizd-ekologija-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mreznom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "lokator": "Prilog 2, Popis literature, Rad objavljen na web stranicama"
+      },
+      "ruleId": "unizd-ekologija-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mreznom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Prezime autora, inicijal imena (godina objavljivanja): Naslov rada, web. Stranica objavljivanja, datum pristupanja informaciji",
+      "sourceId": "unizd-ekologija-upute-diplomski",
+      "sourcePage": "Prilog 2, Popis literature, Rad objavljen na web stranicama",
+      "scored": true
+    },
+    {
+      "id": "unizd-ekologija-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu, crtez, sliku i grafikon",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "lokator": "Prilog 2, Tablice, crteži, slike i grafikoni"
+      },
+      "ruleId": "unizd-ekologija-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu, crtez, sliku i grafikon",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Njihov naslov mora ukratko sadržavati odgovor na pitanja što se njima želi pokazati te se uz njih, mora naznačiti i izvor iz kojeg su preuzeti.",
+      "sourceId": "unizd-ekologija-upute-diplomski",
+      "sourcePage": "Prilog 2, Tablice, crteži, slike i grafikoni",
+      "scored": true
+    },
+    {
+      "id": "unizd-ekologija-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (modificirani harvardski)",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-diplomski.pdf",
+        "lokator": "Prilog 2, Izgled diplomskog rada"
+      },
+      "ruleId": "unizd-ekologija-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (modificirani harvardski)",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Literatura se navodi sažeto abecedno (modificirani harvardski stil)",
+      "sourceId": "unizd-ekologija-upute-diplomski",
+      "sourcePage": "Prilog 2, Izgled diplomskog rada",
+      "scored": false
     }
   ]
 }

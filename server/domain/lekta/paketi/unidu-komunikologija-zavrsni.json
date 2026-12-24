@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unidu",
   "profil": "unidu-komunikologija-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unidu/drafts/unidu-komunikologija-zavrsni.json",
-      "sha256": "704e3298be10605eb75532a1ba10d3fdb84120201a687be8a046a17889151b0d"
+      "sha256": "8a42c222bdc9f77deb7a3eea0af3a4ca019ebe06a3e81803bbb73cfb55e6cb6a"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.pdf",
@@ -27,7 +27,10 @@
       "id": "unidu-komunikologija-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.pdf",
@@ -47,7 +50,9 @@
       "id": "unidu-komunikologija-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.pdf",
@@ -167,6 +172,80 @@
       "sourceId": "unidu-komunikologija-upute-zavrsni",
       "sourcePage": "str. 2-5",
       "scored": true
+    },
+    {
+      "id": "unidu-komunikologija-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg projekta prijediplomskog studija (15 do 20 stranica)",
+      "vrijednost": {
+        "min": 15,
+        "max": 20
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.pdf",
+        "lokator": "str. 3, Opseg rada"
+      },
+      "ruleId": "unidu-komunikologija-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg projekta prijediplomskog studija (15 do 20 stranica)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Ovisno o temi, preporuča se obim od 15 do 20 stranica teksta",
+      "sourceId": "unidu-komunikologija-upute-zavrsni",
+      "sourcePage": "str. 3, Opseg rada",
+      "scored": false
+    },
+    {
+      "id": "unidu-komunikologija-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "toc",
+          "label": "Sadržaj",
+          "terms": [
+            "Sadržaj"
+          ]
+        },
+        {
+          "key": "intro",
+          "label": "Uvod",
+          "terms": [
+            "Uvod"
+          ]
+        },
+        {
+          "key": "conclusion",
+          "label": "Zaključak",
+          "terms": [
+            "Zaključak"
+          ]
+        },
+        {
+          "key": "references",
+          "label": "Popis korištene i citirane literature",
+          "terms": [
+            "Popis korištene i citirane literature",
+            "Popis literature",
+            "Literatura"
+          ]
+        }
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-zavrsni.pdf",
+        "lokator": "str. 3, Sadrzaj i struktura rada"
+      },
+      "ruleId": "unidu-komunikologija-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Rad se sastoji od sljedećih dijelova:",
+      "sourceId": "unidu-komunikologija-upute-zavrsni",
+      "sourcePage": "str. 3, Sadrzaj i struktura rada",
+      "scored": false
     }
   ]
 }

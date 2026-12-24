@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "oss",
   "profil": "oss-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/oss/drafts/oss-diplomski.json",
-      "sha256": "9599eb2179e2a1f6d125f22eb4879954bd58c06cbadb116c269e8580998d87a3"
+      "sha256": "dd60bfa45537a7468b6beed0e6c5c57a23e5e7269defa26a323eea9f36ff9c59"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/oss/oss-upute-drustveni.pdf",
@@ -47,7 +47,9 @@
       "id": "oss-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/oss/oss-upute-drustveni.pdf",
@@ -67,7 +69,9 @@
       "id": "oss-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/oss/oss-upute-drustveni.pdf",
@@ -177,27 +181,47 @@
         {
           "key": "sadrzaj",
           "label": "Sadržaj",
-          "terms": ["sadržaj", "sadrzaj", "table of contents"]
+          "terms": [
+            "sadržaj",
+            "sadrzaj",
+            "table of contents"
+          ]
         },
         {
           "key": "sazetak",
           "label": "Sažetak",
-          "terms": ["sažetak", "sazetak", "summary"]
+          "terms": [
+            "sažetak",
+            "sazetak",
+            "summary"
+          ]
         },
         {
           "key": "uvod",
           "label": "Uvod",
-          "terms": ["uvod", "introduction"]
+          "terms": [
+            "uvod",
+            "introduction"
+          ]
         },
         {
           "key": "zakljucak",
           "label": "Zaključak",
-          "terms": ["zaključak", "zakljucak", "conclusion"]
+          "terms": [
+            "zaključak",
+            "zakljucak",
+            "conclusion"
+          ]
         },
         {
           "key": "literatura",
           "label": "Literatura",
-          "terms": ["literatura", "popis literature", "references", "bibliografija"]
+          "terms": [
+            "literatura",
+            "popis literature",
+            "references",
+            "bibliografija"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -214,6 +238,71 @@
       "sourceId": "oss-upute-drustveni",
       "sourcePage": "PDF str. 4 (tiskana str. 2), odjeljak '2. IZGLED ZAVRŠNOG RADA'",
       "scored": true
+    },
+    {
+      "id": "oss-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-drustveni.pdf",
+        "lokator": "2. Izgled završnog rada, popis tablica, slika i grafikona"
+      },
+      "ruleId": "oss-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tablice, grafikoni i slike u završnom radu se numeriraju i opisuju i to iznad tablice, grafikona ili slike.",
+      "sourceId": "oss-upute-drustveni",
+      "sourcePage": "2. Izgled završnog rada, popis tablica, slika i grafikona",
+      "scored": true
+    },
+    {
+      "id": "oss-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu, grafikon i sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-drustveni.pdf",
+        "lokator": "2. Izgled završnog rada, popis tablica, slika i grafikona"
+      },
+      "ruleId": "oss-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu, grafikon i sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Svaka tablica, grafikon i slika moraju imati svoj izvor iz kojeg su preuzeti, a navode se ispod same tablice, grafikona ili slike.",
+      "sourceId": "oss-upute-drustveni",
+      "sourcePage": "2. Izgled završnog rada, popis tablica, slika i grafikona",
+      "scored": true
+    },
+    {
+      "id": "oss-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-drustveni.pdf",
+        "lokator": "Popis literature, oblik navođenja"
+      },
+      "ruleId": "oss-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Oznaka sveska/godišta/volumena (broj), str. početna-završna, web stranica [datum pristupa]",
+      "sourceId": "oss-upute-drustveni",
+      "sourcePage": "Popis literature, oblik navođenja",
+      "scored": false
     }
   ]
 }

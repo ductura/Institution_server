@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "grad",
   "profil": "grad-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/grad/drafts/grad.json",
-      "sha256": "555cc7d740e3bb48e9af9c1451b849de230007e3bdd336833c850e166f77bee2"
+      "sha256": "294b5e6ee966a807ccbb63a623a2c01a524b8549c1f1b28358a04f7ea5dcbc71"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
@@ -27,7 +27,9 @@
       "id": "grad-diplomski--font",
       "podrucje": "format",
       "opis": "Font (tip pisma)",
-      "vrijednost": ["Titillium"],
+      "vrijednost": [
+        "Titillium"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
@@ -209,6 +211,121 @@
       "quote": "Popis literature treba izraditi u skladu s odabranim stilom navođenja prema [1].",
       "sourceId": "grad-predlozak-2024",
       "sourcePage": "poglavlje Popis literature / Tehnicke upute"
+    },
+    {
+      "id": "grad-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 200,
+        "enMax": 200,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
+        "lokator": "Rad mora sadržavati, Sažetak na hrvatskom i engleskom jeziku"
+      },
+      "ruleId": "grad-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak mora sadržavati maksimalno 200 riječi, sadržavati ključne riječi i omogućiti čitatelju razumijevanje cilja rada, metode, rezultate te zaključke.",
+      "sourceId": "grad-predlozak-2024",
+      "sourcePage": "Rad mora sadržavati, Sažetak na hrvatskom i engleskom jeziku",
+      "scored": true
+    },
+    {
+      "id": "grad-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 5,
+        "max": 7
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
+        "lokator": "Sažetak i ključne riječi (predložak)"
+      },
+      "ruleId": "grad-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Obuhvaća 5-7 ključnih pojmova koji su glavni predmet rasprave u radu.",
+      "sourceId": "grad-predlozak-2024",
+      "sourcePage": "Sažetak i ključne riječi (predložak)",
+      "scored": true
+    },
+    {
+      "id": "grad-diplomski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
+        "lokator": "Ilustracije (tablice i slike)"
+      },
+      "ruleId": "grad-diplomski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi tablica nalaze se uvijek iznad tablica.",
+      "sourceId": "grad-predlozak-2024",
+      "sourcePage": "Ilustracije (tablice i slike)",
+      "scored": true
+    },
+    {
+      "id": "grad-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj naslova slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
+        "lokator": "Ilustracije (tablice i slike)"
+      },
+      "ruleId": "grad-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi slika nalaze se uvijek ispod slika.",
+      "sourceId": "grad-predlozak-2024",
+      "sourcePage": "Ilustracije (tablice i slike)",
+      "scored": true
+    },
+    {
+      "id": "grad-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu tablicu ili sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-2024.docx",
+        "lokator": "Ilustracije (tablice i slike)"
+      },
+      "ruleId": "grad-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu tablicu ili sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako je tablica preuzeta iz drugog izvora, nakon navođenja naziva tablice potrebno je navesti izvor, na isti način kako je opisano kod slika.",
+      "sourceId": "grad-predlozak-2024",
+      "sourcePage": "Ilustracije (tablice i slike)",
+      "scored": true
     }
   ]
 }

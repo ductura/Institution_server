@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-ucitelji-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-ucitelji-diplomski.json",
-      "sha256": "e61483c172e276a3ed7c489c0860d052b99275e62d23158d5d75b4f0c6e10352"
+      "sha256": "a0bd66a2f49e51b68f44785ccb89da85edfa2ddeba03f6087f1a7ed22f48d518"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
@@ -27,7 +27,9 @@
       "id": "unizd-ucitelji-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
@@ -47,7 +49,9 @@
       "id": "unizd-ucitelji-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
@@ -147,6 +151,190 @@
       "sourceId": "unizd-ucitelji-pravila-2018",
       "sourcePage": "Odjeljak \"Izgled diplomskog rada\"",
       "scored": true
+    },
+    {
+      "id": "unizd-ucitelji-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (50 do 80 str.)",
+      "vrijednost": {
+        "min": 50,
+        "max": 80
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "lokator": "Odjeljak \"Izgled diplomskog rada\""
+      },
+      "ruleId": "unizd-ucitelji-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (50 do 80 str.)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Optimalan opseg rada je između 50 i 80 stranica (najmanje 40 kartica teksta).",
+      "sourceId": "unizd-ucitelji-pravila-2018",
+      "sourcePage": "Odjeljak \"Izgled diplomskog rada\"",
+      "scored": false
+    },
+    {
+      "id": "unizd-ucitelji-diplomski--char-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 40 kartica)",
+      "vrijednost": {
+        "min": 72000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "lokator": "Odjeljak \"Izgled diplomskog rada\""
+      },
+      "ruleId": "unizd-ucitelji-diplomski--char-count",
+      "checkId": "char-count",
+      "label": "Opseg (najmanje 40 kartica)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Optimalan opseg rada je između 50 i 80 stranica (najmanje 40 kartica teksta).",
+      "sourceId": "unizd-ucitelji-pravila-2018",
+      "sourcePage": "Odjeljak \"Izgled diplomskog rada\"",
+      "scored": false
+    },
+    {
+      "id": "unizd-ucitelji-diplomski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Natpis tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "lokator": "Odjeljak \"Popis tablica\""
+      },
+      "ruleId": "unizd-ucitelji-diplomski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Natpis tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice se piše iznad tablice.",
+      "sourceId": "unizd-ucitelji-pravila-2018",
+      "sourcePage": "Odjeljak \"Popis tablica\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-ucitelji-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Natpis ilustracije ispod ilustracije",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "lokator": "Odjeljak \"Popis ilustracija\""
+      },
+      "ruleId": "unizd-ucitelji-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Natpis ilustracije ispod ilustracije",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov ilustracije piše se ispod ilustracije.",
+      "sourceId": "unizd-ucitelji-pravila-2018",
+      "sourcePage": "Odjeljak \"Popis ilustracija\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-ucitelji-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod preuzete tablice ili slike",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "lokator": "Odjeljak \"Izgled diplomskog rada\""
+      },
+      "ruleId": "unizd-ucitelji-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod preuzete tablice ili slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ukoliko je tablica, grafikon, slika ili crtež preuzet iz drugih izvora, potrebno je navesti izvor ispod istih.",
+      "sourceId": "unizd-ucitelji-pravila-2018",
+      "sourcePage": "Odjeljak \"Izgled diplomskog rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-ucitelji-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "lokator": "Odjeljak \"Literatura\""
+      },
+      "ruleId": "unizd-ucitelji-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Stoga je citiranja u tekstu potrebno potkrijepiti podacima o autoru, godini nastanka djela i stranicama s kojih se preuzima određena autorova ideja.",
+      "sourceId": "unizd-ucitelji-pravila-2018",
+      "sourcePage": "Odjeljak \"Literatura\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-ucitelji-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "lokator": "Odjeljak \"Literatura\", Elektronički izvori"
+      },
+      "ruleId": "unizd-ucitelji-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Prezime, Ime autora (ako postoji). Godina. Naslov: podnaslov. Naziv časopisa ako postoji, Potpuna URL adresa (datum pristupa dokumentu)",
+      "sourceId": "unizd-ucitelji-pravila-2018",
+      "sourcePage": "Odjeljak \"Literatura\", Elektronički izvori",
+      "scored": false
+    },
+    {
+      "id": "unizd-ucitelji-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada",
+      "vrijednost": [
+        "Izjava o akademskoj čestitosti",
+        "Sažetak i ključne riječi",
+        "Naslov rada, sažetak i ključne riječi na engleskom jeziku",
+        "Uvod",
+        "Razrada teme",
+        "Zaključak",
+        "Literatura",
+        "Životopis",
+        "Popis tablica",
+        "Popis ilustracija"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ucitelji-pravila-2018.docx",
+        "lokator": "Odjeljak \"Osnovne cjeline diplomskog rada\""
+      },
+      "ruleId": "unizd-ucitelji-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Diplomski rad treba sadržavati sljedeće cjeline:",
+      "sourceId": "unizd-ucitelji-pravila-2018",
+      "sourcePage": "Odjeljak \"Osnovne cjeline diplomskog rada\"",
+      "scored": false
     }
   ]
 }

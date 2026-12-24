@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "fmtu",
   "profil": "fmtu-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fmtu/drafts/fmtu-zavrsni.json",
-      "sha256": "4894e0e75fc8d68b500da49f45ed8798c6c6924cf86e969771f14ecb921696f9"
+      "sha256": "e882314ed6ba3087d09e85abe5f768a40d8fb231e3f180846e1be4cd56ec6edf"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
@@ -72,7 +72,9 @@
       "id": "fmtu-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
@@ -146,6 +148,149 @@
       "quote": "Tekst treba biti pisan u formatu papira standardne veličine (A4, 210×297 mm), sa slobodnim rubnicima od 2,5 cm; Tekst u radu treba pisati pismom veličine 12 tipografskih točaka, vrstom slova – Times New Roman; Tekst treba biti obostrano poravnat (engl. Justify), imati prored 1,5 (engl. Line spacing).",
       "sourceId": "fmtu-upute-zavrsni-2025",
       "sourcePage": "odjeljak 7.1 Format, tekst, naslovi",
+      "scored": true
+    },
+    {
+      "id": "fmtu-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 250 riječi",
+      "vrijednost": {
+        "hrMax": 250
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
+        "lokator": "8.3. Sažetak (i ključne riječi)"
+      },
+      "ruleId": "fmtu-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 250 riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sadrži minimalno 150 riječi (do maksimalno 250 riječi).",
+      "sourceId": "fmtu-upute-zavrsni-2025",
+      "sourcePage": "8.3. Sažetak (i ključne riječi)",
+      "scored": true
+    },
+    {
+      "id": "fmtu-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (3 do 5)",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
+        "lokator": "8.3. Sažetak (i ključne riječi)"
+      },
+      "ruleId": "fmtu-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (3 do 5)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "navode se 3–5 ključnih riječi odvojenih s interpunkcijskim znakom – točka-zarez (;)",
+      "sourceId": "fmtu-upute-zavrsni-2025",
+      "sourcePage": "8.3. Sažetak (i ključne riječi)",
+      "scored": true
+    },
+    {
+      "id": "fmtu-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi završnog rada",
+      "vrijednost": [
+        "Naslovnica (unutarnja i vanjska)",
+        "Izjava o autorstvu i o javnoj objavi rada",
+        "Sažetak (i ključne riječi)",
+        "Sadržaj",
+        "Uvod",
+        "Osnovni tekst",
+        "Zaključak",
+        "Bibliografija ili Reference",
+        "Ilustracije (popis tablica i slika)"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
+        "lokator": "Opće upute o izradi rada (točka \"Rad mora sadržavati\")"
+      },
+      "ruleId": "fmtu-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi završnog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Rad mora sadržavati: Naslovnicu (unutarnju i vanjsku), Izjavu o autorstvu i o javnoj objavi rada, Sažetak (i ključne riječi), Sadržaj, Uvod, Osnovni tekst (s pripadajućim poglavljima i potpoglavljima), Zaključak, Bibliografiju ili Reference, Ilustracije (popis tablica i slika, ukoliko postoje u tekstu);",
+      "sourceId": "fmtu-upute-zavrsni-2025",
+      "sourcePage": "Opće upute o izradi rada (točka \"Rad mora sadržavati\")",
+      "scored": false
+    },
+    {
+      "id": "fmtu-zavrsni--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Naslov tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
+        "lokator": "Ilustracije (tablice)"
+      },
+      "ruleId": "fmtu-zavrsni--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tablice: Naslov tablice se piše iznad tablice.",
+      "sourceId": "fmtu-upute-zavrsni-2025",
+      "sourcePage": "Ilustracije (tablice)",
+      "scored": true
+    },
+    {
+      "id": "fmtu-zavrsni--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Naslov slike ispod objekta",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
+        "lokator": "Ilustracije (slike)"
+      },
+      "ruleId": "fmtu-zavrsni--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Naslov slike ispod objekta",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov se piše ispod objekta.",
+      "sourceId": "fmtu-upute-zavrsni-2025",
+      "sourcePage": "Ilustracije (slike)",
+      "scored": true
+    },
+    {
+      "id": "fmtu-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Bilješka o izvoru uz svaku ilustraciju",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fmtu/fmtu-upute-zavrsni-2025.pdf",
+        "lokator": "Ilustracije"
+      },
+      "ruleId": "fmtu-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Bilješka o izvoru uz svaku ilustraciju",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Svaka ilustracija, osim rednog broja i naslova, mora imati bilješku o izvoru.",
+      "sourceId": "fmtu-upute-zavrsni-2025",
+      "sourcePage": "Ilustracije",
       "scored": true
     }
   ]

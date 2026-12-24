@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "efzg",
   "profil": "efzg-specijalisticki",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/efzg/drafts/efzg.json",
-      "sha256": "5b5e691c12c7bceccc2e802aabdf274a0afb8e37fdfd04184c406404c33a4489"
+      "sha256": "dcf57357a27d371c9fac6858550ee62957e78294d236ca2bef743a744f3f4df8"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
@@ -52,7 +52,10 @@
       "id": "efzg-specijalisticki--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman", "Calibri"],
+      "vrijednost": [
+        "Times New Roman",
+        "Calibri"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
@@ -237,6 +240,140 @@
       "quote": "Izvori se navode abecednim redom prema prezimenu prvog autora rada koristeci APA ili Harvardski stil.",
       "sourceId": "efzg-upute-specijalisticki-2021",
       "sourcePage": "odjeljak o navodjenju izvora"
+    },
+    {
+      "id": "efzg-specijalisticki--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanji broj izvora literature",
+      "vrijednost": 30,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+        "lokator": "odjeljak 1.2., točka g) Središnji dio rada"
+      },
+      "ruleId": "efzg-specijalisticki--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanji broj izvora literature",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "ne manje od 30",
+      "sourceId": "efzg-upute-specijalisticki-2021",
+      "sourcePage": "odjeljak 1.2., točka g) Središnji dio rada",
+      "scored": true
+    },
+    {
+      "id": "efzg-specijalisticki--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (3 do 5)",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+        "lokator": "odjeljak 1.2., točka c) Sažetak i ključne riječi"
+      },
+      "ruleId": "efzg-specijalisticki--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (3 do 5)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Poslije sažetka potrebno je navesti 3 do 5 ključnih riječi s kojima se rad može identificirati.",
+      "sourceId": "efzg-upute-specijalisticki-2021",
+      "sourcePage": "odjeljak 1.2., točka c) Sažetak i ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "efzg-specijalisticki--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 250 riječi, hrvatski i engleski",
+      "vrijednost": {
+        "hrMax": 250,
+        "enMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+        "lokator": "odjeljak 1.2., točka c) Sažetak i ključne riječi"
+      },
+      "ruleId": "efzg-specijalisticki--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 250 riječi, hrvatski i engleski",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak je jezgrovit prikaz sveučilišnog specijalističkog rada u kojemu se sažeto, u maksimalno 250 riječi, navode svrha i ciljevi rada, korištena metodologija i glavni zaključci rada.",
+      "sourceId": "efzg-upute-specijalisticki-2021",
+      "sourcePage": "odjeljak 1.2., točka c) Sažetak i ključne riječi",
+      "scored": false
+    },
+    {
+      "id": "efzg-specijalisticki--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Natpis iznad tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+        "lokator": "odjeljak 1.2., Navođenje izvora i oblikovanje"
+      },
+      "ruleId": "efzg-specijalisticki--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Natpis iznad tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "svaka slika/grafikon i/ili tablica treba imati redni broj i naslov (navode se iznad slike/grafikona/tablice) te izvor (navodi se ispod slike/grafikona/tablice)",
+      "sourceId": "efzg-upute-specijalisticki-2021",
+      "sourcePage": "odjeljak 1.2., Navođenje izvora i oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "efzg-specijalisticki--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu, sliku i grafikon",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+        "lokator": "odjeljak 1.2., Navođenje izvora i oblikovanje"
+      },
+      "ruleId": "efzg-specijalisticki--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu, sliku i grafikon",
+      "category": "format",
+      "modality": "directive",
+      "quote": "svaka slika/grafikon i/ili tablica treba imati redni broj i naslov (navode se iznad slike/grafikona/tablice) te izvor (navodi se ispod slike/grafikona/tablice)",
+      "sourceId": "efzg-upute-specijalisticki-2021",
+      "sourcePage": "odjeljak 1.2., Navođenje izvora i oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "efzg-specijalisticki--heading-rules",
+      "podrucje": "structure",
+      "opis": "Poglavlja do četvrte razine",
+      "vrijednost": {
+        "maxLevel": 4
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-specijalisticki-2021.pdf",
+        "lokator": "odjeljak 1.2., točka g) Središnji dio rada"
+      },
+      "ruleId": "efzg-specijalisticki--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Poglavlja do četvrte razine",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Središnji se dio rada dijeli na poglavlja druge, treće i/ili četvrte razine.",
+      "sourceId": "efzg-upute-specijalisticki-2021",
+      "sourcePage": "odjeljak 1.2., točka g) Središnji dio rada",
+      "scored": false
     }
   ]
 }

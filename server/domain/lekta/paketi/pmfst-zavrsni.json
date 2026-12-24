@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "pmfst",
   "profil": "pmfst-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pmfst/drafts/pmfst-zavrsni.json",
-      "sha256": "c39500e0100a66c321704a625a265d6a348aecbddeb01e33253ce528796ebd88"
+      "sha256": "93480f2590ed0d04aaba58f4a2483569f9ab1eabe218b5d906c02b9684938ecd"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
@@ -87,7 +87,9 @@
       "id": "pmfst-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
@@ -150,6 +152,141 @@
       "sourceId": "pmfst-upute-zavrsni",
       "sourcePage": "Upute, opseg",
       "scored": true
+    },
+    {
+      "id": "pmfst-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Poglavlja završnog rada",
+      "vrijednost": [
+        "uvod",
+        "razrada teme",
+        "sazetak",
+        "literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
+        "lokator": "uvodni dio uputa, nakon točke 6."
+      },
+      "ruleId": "pmfst-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Poglavlja završnog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad se sastoji od četiri poglavlja:",
+      "sourceId": "pmfst-upute-zavrsni",
+      "sourcePage": "uvodni dio uputa, nakon točke 6.",
+      "scored": true
+    },
+    {
+      "id": "pmfst-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 200 riječi",
+      "vrijednost": {
+        "hrMax": 200
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
+        "lokator": "poglavlje 3. Sažetak"
+      },
+      "ruleId": "pmfst-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 200 riječi",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Kratki prikaz čitavog rada uključivši uvod i razradu, s najvažnijim činjenicama (do 200 riječi i znakova)",
+      "sourceId": "pmfst-upute-zavrsni",
+      "sourcePage": "poglavlje 3. Sažetak",
+      "scored": false
+    },
+    {
+      "id": "pmfst-zavrsni--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Broj i opis slike ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
+        "lokator": "točka 1. Uvod"
+      },
+      "ruleId": "pmfst-zavrsni--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Broj i opis slike ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj slike i opis slike idu ispod slike.",
+      "sourceId": "pmfst-upute-zavrsni",
+      "sourcePage": "točka 1. Uvod",
+      "scored": true
+    },
+    {
+      "id": "pmfst-zavrsni--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Broj i opis tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
+        "lokator": "točka 1. Uvod"
+      },
+      "ruleId": "pmfst-zavrsni--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Broj i opis tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj tablice i opis tablice idu iznad tablice.",
+      "sourceId": "pmfst-upute-zavrsni",
+      "sourcePage": "točka 1. Uvod",
+      "scored": true
+    },
+    {
+      "id": "pmfst-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu sliku i tablicu",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
+        "lokator": "točka 1. Uvod"
+      },
+      "ruleId": "pmfst-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu sliku i tablicu",
+      "category": "format",
+      "modality": "directive",
+      "quote": "U zagradama iza opisa slike treba navesti izvor odakle smo preuzeli sliku.",
+      "sourceId": "pmfst-upute-zavrsni",
+      "sourcePage": "točka 1. Uvod",
+      "scored": true
+    },
+    {
+      "id": "pmfst-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnoj stranici",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmfst/pmfst-upute-zavrsni.pdf",
+        "lokator": "Primjeri citiranja u popisu literature, Mrežna stranica"
+      },
+      "ruleId": "pmfst-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnoj stranici",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Naslov cijele stranice. Adresa stranice. Datum pristupa.",
+      "sourceId": "pmfst-upute-zavrsni",
+      "sourcePage": "Primjeri citiranja u popisu literature, Mrežna stranica",
+      "scored": false
     }
   ]
 }

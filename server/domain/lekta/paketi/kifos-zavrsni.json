@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "kifos",
   "profil": "kifos-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/kifos/drafts/kifos-zavrsni.json",
-      "sha256": "b333b0de94f0bcb897cef7fe280400e0d0d4d1598adb02398b395aa469045480"
+      "sha256": "0c6cd7a60da28d4629d3b27665878a2f9e8d0112e059227b87d49e3857d68338"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/kifos/kifos-upute-2024.pdf",
@@ -27,7 +27,9 @@
       "id": "kifos-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/kifos/kifos-upute-2024.pdf",
@@ -47,7 +49,9 @@
       "id": "kifos-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/kifos/kifos-upute-2024.pdf",
@@ -199,27 +203,45 @@
         {
           "key": "sazetak",
           "label": "Sažetak",
-          "terms": ["sažetak", "sazetak", "ključne riječi", "kljucne rijeci", "abstract"]
+          "terms": [
+            "sažetak",
+            "sazetak",
+            "ključne riječi",
+            "kljucne rijeci",
+            "abstract"
+          ]
         },
         {
           "key": "sadrzaj",
           "label": "Sadržaj",
-          "terms": ["sadržaj", "sadrzaj"]
+          "terms": [
+            "sadržaj",
+            "sadrzaj"
+          ]
         },
         {
           "key": "uvod",
           "label": "Uvod",
-          "terms": ["uvod"]
+          "terms": [
+            "uvod"
+          ]
         },
         {
           "key": "zakljucak",
           "label": "Zaključak",
-          "terms": ["zaključak", "zakljucak"]
+          "terms": [
+            "zaključak",
+            "zakljucak"
+          ]
         },
         {
           "key": "literatura",
           "label": "Literatura",
-          "terms": ["literatura", "popis literature", "reference"]
+          "terms": [
+            "literatura",
+            "popis literature",
+            "reference"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -235,6 +257,78 @@
       "quote": "Završni/diplomski sastoji se od sljedećih cjelina: sažetka i ključnih riječi, sadržaja, uvoda, glavnog dijela i zaključka te popisa literature (prilozi po potrebi).",
       "sourceId": "kifos-upute-2024",
       "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "kifos-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 300,
+        "enMax": 300,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifos/kifos-upute-2024.pdf",
+        "lokator": "PDF str. 10"
+      },
+      "ruleId": "kifos-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak do 300 riječi",
+      "sourceId": "kifos-upute-2024",
+      "sourcePage": "PDF str. 10",
+      "scored": true
+    },
+    {
+      "id": "kifos-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifos/kifos-upute-2024.pdf",
+        "lokator": "PDF str. 10"
+      },
+      "ruleId": "kifos-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "3 – 5 ključnih riječi (pojmovi koji najbolje opisuju sadržaj rada)",
+      "sourceId": "kifos-upute-2024",
+      "sourcePage": "PDF str. 10",
+      "scored": true
+    },
+    {
+      "id": "kifos-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kifos/kifos-upute-2024.pdf",
+        "lokator": "PDF str. 15, Načela tabličnog i grafičkog prikazivanja"
+      },
+      "ruleId": "kifos-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Svaka tablica i slika sadrži redni broj i naslov i navode se iznad",
+      "sourceId": "kifos-upute-2024",
+      "sourcePage": "PDF str. 15, Načela tabličnog i grafičkog prikazivanja",
       "scored": true
     }
   ]

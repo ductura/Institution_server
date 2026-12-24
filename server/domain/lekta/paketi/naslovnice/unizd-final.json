@@ -1,13 +1,13 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "unizd-final",
   "fakultet": "unizd",
   "razina": "final",
   "vrstaRada": "zavrsni",
-  "naziv": "Sveuciliste u Zadru: zavrsni rad",
+  "naziv": "Sveučilište u Zadru: završni rad",
   "status": "potvrdeno",
   "porijeklo": "official",
   "sourceUrl": "https://www.unizd.hr/Portals/46/DIPLOMSKI%2C%20ZAVRSNI%20I%20SEMINARSKI%20RADOVI/Zavrsni%20radovi/Upute%20za%20izradu%20zavrsnoga%20i%20diplomskog%20rada.pdf",
@@ -23,8 +23,8 @@
       "font": "Times New Roman",
       "sizePt": 14,
       "uppercase": true,
-      "label": "Ime Sveucilista",
-      "fixedText": "SVEUCILISTE U ZADRU"
+      "label": "Ime Sveučilišta",
+      "fixedText": "SVEUČILIŠTE U ZADRU"
     },
     {
       "role": "faculty",
@@ -81,7 +81,7 @@
       "sizePt": 16,
       "bold": true,
       "label": "Vrsta rada",
-      "fixedText": "Zavrsni rad"
+      "fixedText": "Završni rad"
     },
     {
       "role": "mentor",
@@ -108,7 +108,7 @@
   "izvori": [
     {
       "datoteka": "data/title-pages/templates.json",
-      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+      "sha256": "7f4a27184ced95aa443ba5b7c2f403b04b09b6b1df35912e54ccad1b175b5b6c"
     },
     {
       "datoteka": "data/sources/unizd/unizd-turizam-upute.pdf",

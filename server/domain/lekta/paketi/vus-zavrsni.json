@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "vus",
   "profil": "vus-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vus/drafts/vus-zavrsni.json",
-      "sha256": "df34c1659ec7579fb0f0d1088347634f5b13e2f51f662cc6d861d3bbc88a1b7d"
+      "sha256": "5686e2ff487951139ce58cfabb7b7fa3db7221d442fed10915e1f38d58e63244"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
@@ -27,7 +27,9 @@
       "id": "vus-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
@@ -47,7 +49,9 @@
       "id": "vus-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
@@ -101,6 +105,97 @@
       "quote": "Font slova u radu je Times New Roman, 12 pt, poravnanje: obostrano (justify) prored 1,5 (mogucnost proreda prije i poslije 0)",
       "sourceId": "vus-pravilnik-zavrsni-diplomski-2023",
       "sourcePage": "Prilog I. (Upute za izradu zavrsnog i diplomskog rada), odjeljak '1. UVOD'",
+      "scored": true
+    },
+    {
+      "id": "vus-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Najmanji opseg rada (stranice)",
+      "vrijednost": {
+        "min": 30
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
+        "lokator": "2. Razrada teme/sadržaja (upute uz Pravilnik)"
+      },
+      "ruleId": "vus-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Najmanji opseg rada (stranice)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Završni rad stručnog prijediplomskog studija treba imati minimalno 30 stranica, a diplomski rad stručnog diplomskog studija treba imati minimalno 40 stranica.",
+      "sourceId": "vus-pravilnik-zavrsni-diplomski-2023",
+      "sourcePage": "2. Razrada teme/sadržaja (upute uz Pravilnik)",
+      "scored": false
+    },
+    {
+      "id": "vus-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 300
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
+        "lokator": "Prilog III. Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "vus-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak rada (opseg do 300 riječi)",
+      "sourceId": "vus-pravilnik-zavrsni-diplomski-2023",
+      "sourcePage": "Prilog III. Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "vus-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
+        "lokator": "Prilog III. Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "vus-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ključne riječi: (tri do pet riječi)",
+      "sourceId": "vus-pravilnik-zavrsni-diplomski-2023",
+      "sourcePage": "Prilog III. Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "vus-zavrsni--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vus/vus-pravilnik-zavrsni-diplomski-2023.pdf",
+        "lokator": "3.2. Tablice (upute uz Pravilnik)"
+      },
+      "ruleId": "vus-zavrsni--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice dolazi iznad nje",
+      "sourceId": "vus-pravilnik-zavrsni-diplomski-2023",
+      "sourcePage": "3.2. Tablice (upute uz Pravilnik)",
       "scored": true
     }
   ]

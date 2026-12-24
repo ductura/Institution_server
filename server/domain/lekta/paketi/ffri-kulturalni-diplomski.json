@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-kulturalni-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffri/drafts/ffri-kulturalni-diplomski.json",
-      "sha256": "984dd463fa784d5aab295981476515976aae72ef231171caf89af1317b4b4344"
+      "sha256": "7b78f2e6d6954e924b25043fc8fc161e26d0bc292c56fc218024c67b70d4740a"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
@@ -27,7 +27,9 @@
       "id": "ffri-kulturalni-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
@@ -47,7 +49,9 @@
       "id": "ffri-kulturalni-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
@@ -152,7 +156,9 @@
       "id": "ffri-kulturalni-diplomski--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fusnota",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
@@ -173,7 +179,11 @@
       "podrucje": "structure",
       "opis": "Obvezni dijelovi diplomskog rada",
       "vrijednost": {
-        "order": ["originality-statement", "summary-hr", "appendices"],
+        "order": [
+          "originality-statement",
+          "summary-hr",
+          "appendices"
+        ],
         "labels": {
           "originality-statement": "Izjava o autorstvu, vlastoručno potpisana",
           "summary-hr": "Sažetak i ključne riječi",
@@ -265,6 +275,56 @@
       "sourceId": "ffri-kulturalni-upute-2021",
       "sourcePage": "str. 9 do 10 (Treci dio, odjeljak 4. Sastavljanje popisa literature)",
       "scored": false
+    },
+    {
+      "id": "ffri-kulturalni-diplomski--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanji broj referenci",
+      "vrijednost": 40,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+        "lokator": "str. 3, odjeljak 2. Diplomski rad"
+      },
+      "ruleId": "ffri-kulturalni-diplomski--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanji broj referenci",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Diplomski rad mora imati najmanje 60 kartica teksta i 40 referenci.",
+      "sourceId": "ffri-kulturalni-upute-2021",
+      "sourcePage": "str. 3, odjeljak 2. Diplomski rad",
+      "scored": true
+    },
+    {
+      "id": "ffri-kulturalni-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "Naslovna stranica",
+        "Unutarnja naslovna stranica",
+        "Izjava o autorstvu",
+        "Sadržaj",
+        "Sažetak i ključne riječi",
+        "Uvod",
+        "Glavni dio",
+        "Zaključak",
+        "Popis literature"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-kulturalni-upute-2021.pdf",
+        "lokator": "str. 4, odjeljak 2. Diplomski rad (formalni elementi i sadržajne cjeline)"
+      },
+      "ruleId": "ffri-kulturalni-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski rad treba sadržavati sljedeće formalne elemente i sadržajne cjeline:",
+      "sourceId": "ffri-kulturalni-upute-2021",
+      "sourcePage": "str. 4, odjeljak 2. Diplomski rad (formalni elementi i sadržajne cjeline)",
+      "scored": true
     }
   ]
 }

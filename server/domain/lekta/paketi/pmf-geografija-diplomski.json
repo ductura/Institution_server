@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "pmf",
   "profil": "pmf-geografija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pmf/drafts/pmf.json",
-      "sha256": "6ae199ad3b1809e4415bc35c1fe9de0484be3268c018c5bf3b6022ce97b7b752"
+      "sha256": "9efcfbb73d99fb1dbace12adfd73c53de54eedcb67b21d3f9165ee81a464fd2c"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
@@ -27,7 +27,9 @@
       "id": "pmf-geografija-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
@@ -235,6 +237,91 @@
       "quote": "Sadrzaj: Preporucuje se decimalno oznacavanje poglavlja i potpoglavlja.",
       "sourceId": "pmf-geog-upute-diplomski-2026",
       "sourcePage": "odjeljak Struktura i oblikovanje teksta, a) Pocetne stranice"
+    },
+    {
+      "id": "pmf-geografija-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablica i slika",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
+        "lokator": "odjeljak Slike i tablice"
+      },
+      "ruleId": "pmf-geografija-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablica i slika",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi tablica pišu se iznad tablica, a naslovi slika ispod slika.",
+      "sourceId": "pmf-geog-upute-diplomski-2026",
+      "sourcePage": "odjeljak Slike i tablice",
+      "scored": true
+    },
+    {
+      "id": "pmf-geografija-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod slika i tablica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
+        "lokator": "odjeljak Slike i tablica"
+      },
+      "ruleId": "pmf-geografija-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod slika i tablica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ispod slika i tablica piše se izvor u skraćenom obliku",
+      "sourceId": "pmf-geog-upute-diplomski-2026",
+      "sourcePage": "odjeljak Slike i tablica",
+      "scored": true
+    },
+    {
+      "id": "pmf-geografija-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz doslovni citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
+        "lokator": "odjeljak Citiranje"
+      },
+      "ruleId": "pmf-geografija-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz doslovni citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "uz referencu navodi i stranica rada (odvojena zarezom) iz koje je citat preuzet",
+      "sourceId": "pmf-geog-upute-diplomski-2026",
+      "sourcePage": "odjeljak Citiranje",
+      "scored": true
+    },
+    {
+      "id": "pmf-geografija-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum učitavanja internetskog izvora",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-geog-diplomski-2026.pdf",
+        "lokator": "odjeljak Citiranje"
+      },
+      "ruleId": "pmf-geografija-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum učitavanja internetskog izvora",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "puna referenca mora sadržavati ime institucije, tvrtke ili izdavača, godinu objave (ako je dostupna), puni naziv publikacije, internetski izvor (link) i datum učitavanja",
+      "sourceId": "pmf-geog-upute-diplomski-2026",
+      "sourcePage": "odjeljak Citiranje",
+      "scored": false
     }
   ]
 }

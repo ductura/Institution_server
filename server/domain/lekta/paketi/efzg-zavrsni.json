@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "efzg",
   "profil": "efzg-zavrsni",
@@ -10,16 +10,21 @@
   "izvori": [
     {
       "datoteka": "data/profiles/efzg/drafts/efzg.json",
-      "sha256": "5b5e691c12c7bceccc2e802aabdf274a0afb8e37fdfd04184c406404c33a4489"
+      "sha256": "dcf57357a27d371c9fac6858550ee62957e78294d236ca2bef743a744f3f4df8"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
       "sha256": "0807863ff289516855c37afbc35be192a003cda41a641d633c0379b756533549",
       "sourceId": "efzg-postupak-zavrsni"
+    },
+    {
+      "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+      "sha256": "87142ff678165e2b9e42dbc36b7dceed0025f91d0da242859e11d5397f2ae044",
+      "sourceId": "efzg-pravilnik-zavrsni-seminarski-2011"
     }
   ],
   "pravila": [
@@ -52,7 +57,10 @@
       "id": "efzg-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
@@ -253,6 +261,68 @@
       "quote": "Tekst obostrano poravnati.",
       "sourceId": "efzg-postupak-zavrsni",
       "sourcePage": "odjeljak POSTUPAK IZRADE ZAVRSNOG RADA",
+      "scored": true
+    },
+    {
+      "id": "efzg-zavrsni--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanji broj izvora literature",
+      "vrijednost": 15,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "lokator": "čl. 14. st. 6"
+      },
+      "ruleId": "efzg-zavrsni--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanji broj izvora literature",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Ovaj dio rada temelji se na analizi minimalno 15 izvora literature značajnih za dogovorenu temu rada odnosno manje, ako to mentor studentu izričito predloži.",
+      "sourceId": "efzg-pravilnik-zavrsni-seminarski-2011",
+      "sourcePage": "čl. 14. st. 6",
+      "scored": false
+    },
+    {
+      "id": "efzg-zavrsni--heading-rules",
+      "podrucje": "structure",
+      "opis": "Sadržaj do tri razine",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-zavrsni-seminarski-2011.pdf",
+        "lokator": "čl. 14. st. 4"
+      },
+      "ruleId": "efzg-zavrsni--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Sadržaj do tri razine",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Sadržaj je popis poglavlja i potpoglavlja te brojeva stranica na kojima ona započinju. Treba biti razrađen na najviše tri razine.",
+      "sourceId": "efzg-pravilnik-zavrsni-seminarski-2011",
+      "sourcePage": "čl. 14. st. 4",
+      "scored": false
+    },
+    {
+      "id": "efzg-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu, sliku i graf",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-postupak-zavrsni.pdf",
+        "lokator": "odjeljak POSTUPAK IZRADE ZAVRŠNOG RADA"
+      },
+      "ruleId": "efzg-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu, sliku i graf",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Svaka tablica, slika i graf moraju imati svoj broj, naziv i izvor, te biti objašnjeni u tekstu.",
+      "sourceId": "efzg-postupak-zavrsni",
+      "sourcePage": "odjeljak POSTUPAK IZRADE ZAVRŠNOG RADA",
       "scored": true
     }
   ]

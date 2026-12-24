@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "bak",
   "profil": "bak-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/bak/drafts/bak-diplomski.json",
-      "sha256": "a4342d3cd332c479e23f94218eca725b4d9ceea3f13322c2f0385047dacab002"
+      "sha256": "b76af9d8a795cbfb69161955cd656996045c6d246f0203792f55f046c86f0f6a"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
@@ -27,7 +27,9 @@
       "id": "bak-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
@@ -47,7 +49,9 @@
       "id": "bak-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
@@ -146,6 +150,175 @@
       "quote": "Velicina papira: A4 (21x29,7). Margine: vrh 2,5 cm, dno 2,5 cm, lijevo 2,5 cm, desno 2,5 cm. Font: Times New Roman (TNR), velicina teksta (stil Normal) 12. Prored, poravnanje teksta: prored 1,5, Justify, bez uvlake teksta odlomka.",
       "sourceId": "bak-uputa-2025",
       "sourcePage": "Odjeljak \"Tehnicko oblikovanje rada\", str. 6-7",
+      "scored": true
+    },
+    {
+      "id": "bak-diplomski--char-count",
+      "podrucje": "scope",
+      "opis": "Najmanja duljina rada u znakovima",
+      "vrijednost": {
+        "min": 72000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+        "lokator": "Tehničko oblikovanje rada (str. 8)"
+      },
+      "ruleId": "bak-diplomski--char-count",
+      "checkId": "char-count",
+      "label": "Najmanja duljina rada u znakovima",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "minimalno 45 000 znakova3 ili 72 000 znakova4",
+      "sourceId": "bak-uputa-2025",
+      "sourcePage": "Tehničko oblikovanje rada (str. 8)",
+      "scored": true
+    },
+    {
+      "id": "bak-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka",
+      "vrijednost": {
+        "hrMax": 250
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+        "lokator": "Sažetak (str. 12)"
+      },
+      "ruleId": "bak-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak sadrži do 250 riječi.",
+      "sourceId": "bak-uputa-2025",
+      "sourcePage": "Sažetak (str. 12)",
+      "scored": true
+    },
+    {
+      "id": "bak-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+        "lokator": "Sažetak (str. 12)"
+      },
+      "ruleId": "bak-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Napisati 3 – 5 ključnih riječi na hrvatskom jeziku, poredano abecednim redom.",
+      "sourceId": "bak-uputa-2025",
+      "sourcePage": "Sažetak (str. 12)",
+      "scored": true
+    },
+    {
+      "id": "bak-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja APA",
+      "vrijednost": "apa7",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+        "lokator": "Tehničko oblikovanje rada (str. 8)"
+      },
+      "ruleId": "bak-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja APA",
+      "category": "citation",
+      "quote": "Koristiti APA stil navođenja literature (6. izdanje)",
+      "sourceId": "bak-uputa-2025",
+      "sourcePage": "Tehničko oblikovanje rada (str. 8)",
+      "scored": false
+    },
+    {
+      "id": "bak-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz svaki citat i parafrazu",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+        "lokator": "Tehničko oblikovanje rada (str. 8)"
+      },
+      "ruleId": "bak-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz svaki citat i parafrazu",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "OBAVEZNO je dodati stranice ili raspon stranica kod svih navedenih izvora u tekstu (i citati i parafraze)",
+      "sourceId": "bak-uputa-2025",
+      "sourcePage": "Tehničko oblikovanje rada (str. 8)",
+      "scored": true
+    },
+    {
+      "id": "bak-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+        "lokator": "Prilog 1. Citiranje literature, Popis literature (str. 36)"
+      },
+      "ruleId": "bak-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "quote": "Datum pristupa izvoru (za mrežne izvore).",
+      "sourceId": "bak-uputa-2025",
+      "sourcePage": "Prilog 1. Citiranje literature, Popis literature (str. 36)",
+      "scored": false
+    },
+    {
+      "id": "bak-diplomski--element-caption-table",
+      "podrucje": "format",
+      "opis": "Naslov tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+        "lokator": "Prilog 1. Citiranje literature, Citiranje ilustracija, Tablice"
+      },
+      "ruleId": "bak-diplomski--element-caption-table",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Iznad tablice se navodi riječ",
+      "sourceId": "bak-uputa-2025",
+      "sourcePage": "Prilog 1. Citiranje literature, Citiranje ilustracija, Tablice",
+      "scored": true
+    },
+    {
+      "id": "bak-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod tablice, slike i grafikona",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/bak/bak-uputa-2025.pdf",
+        "lokator": "Tehničko oblikovanje rada (str. 7)"
+      },
+      "ruleId": "bak-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod tablice, slike i grafikona",
+      "category": "format",
+      "modality": "directive",
+      "quote": "dok je navedeni izvor ispod objekta centriran",
+      "sourceId": "bak-uputa-2025",
+      "sourcePage": "Tehničko oblikovanje rada (str. 7)",
       "scored": true
     }
   ]

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "uaos",
   "profil": "uaos-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/uaos/drafts/uaos-diplomski.json",
-      "sha256": "099b78e44912b64f280b24fe5dbb35ff3c76c99115cfe13924baea72b1cf66e0"
+      "sha256": "b5e574945b57de8582c82db4a9eeb8508ca5d96c4b5f1c5501ddac07838cd555"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/uaos/uaos-pravilnik-2026.pdf",
@@ -27,7 +27,9 @@
       "id": "uaos-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/uaos/uaos-pravilnik-2026.pdf",
@@ -47,7 +49,9 @@
       "id": "uaos-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/uaos/uaos-pravilnik-2026.pdf",
@@ -127,6 +131,91 @@
       "sourceId": "uaos-pravilnik-2026",
       "sourcePage": "Dodatak, Odsjek za kulturu, medije i menadzment, \"1.2. FORMAT\", str. 65",
       "scored": true
+    },
+    {
+      "id": "uaos-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 250
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-pravilnik-2026.pdf",
+        "lokator": "Dodatak, Odsjek za kulturu, medije i menadžment, \"1.3.1. SAŽETAK\", str. 67"
+      },
+      "ruleId": "uaos-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "quote": "Piše se na manje od jedne stranice teksta (do 250 riječi).",
+      "sourceId": "uaos-pravilnik-2026",
+      "sourcePage": "Dodatak, Odsjek za kulturu, medije i menadžment, \"1.3.1. SAŽETAK\", str. 67",
+      "scored": false
+    },
+    {
+      "id": "uaos-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-pravilnik-2026.pdf",
+        "lokator": "Dodatak, Odsjek za kulturu, medije i menadžment, \"1.3.1. SAŽETAK\", str. 67"
+      },
+      "ruleId": "uaos-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "quote": "i ključne riječi (do 5 riječi, na engleskom i hrvatskom jeziku)",
+      "sourceId": "uaos-pravilnik-2026",
+      "sourcePage": "Dodatak, Odsjek za kulturu, medije i menadžment, \"1.3.1. SAŽETAK\", str. 67",
+      "scored": false
+    },
+    {
+      "id": "uaos-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-pravilnik-2026.pdf",
+        "lokator": "Dodatak, Odsjek za kulturu, medije i menadžment, \"1.3.3. Navođenje ilustracija\", str. 67"
+      },
+      "ruleId": "uaos-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "quote": "Brojevi i naslovi tablica i grafičkih prikaza nalaze se uvijek iznad tablica. Brojevi i naslovi slika nalaze se uvijek ispod slika.",
+      "sourceId": "uaos-pravilnik-2026",
+      "sourcePage": "Dodatak, Odsjek za kulturu, medije i menadžment, \"1.3.3. Navođenje ilustracija\", str. 67",
+      "scored": false
+    },
+    {
+      "id": "uaos-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu ili sliku",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-pravilnik-2026.pdf",
+        "lokator": "Dodatak, Odsjek za kulturu, medije i menadžment, \"1.3.3. Navođenje ilustracija\", str. 67"
+      },
+      "ruleId": "uaos-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu ili sliku",
+      "category": "format",
+      "quote": "Ako ilustracija nije izvoran doprinos autora, obavezno je navođenje izvora (ako je ilustracija već objavljena)",
+      "sourceId": "uaos-pravilnik-2026",
+      "sourcePage": "Dodatak, Odsjek za kulturu, medije i menadžment, \"1.3.3. Navođenje ilustracija\", str. 67",
+      "scored": false
     }
   ]
 }

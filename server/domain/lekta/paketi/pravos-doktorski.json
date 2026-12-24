@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "pravos",
   "profil": "pravos-doktorski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pravos/drafts/pravos-doktorski.json",
-      "sha256": "c3f3c3118b447da571f9c404d7884e4ac35af67c91f68471c5a3b17086703aaf"
+      "sha256": "cf87cd5d4e268ed12bc508f1ca2f7dce3ae9f77047ebb3cd8ebeff52c3aa7808"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
@@ -47,7 +47,9 @@
       "id": "pravos-doktorski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
@@ -67,7 +69,9 @@
       "id": "pravos-doktorski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
@@ -147,6 +151,36 @@
       "sourceId": "pravos-upute-doktorski",
       "sourcePage": "PDF str. 1",
       "scored": true
+    },
+    {
+      "id": "pravos-doktorski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni sadržaj doktorske disertacije",
+      "vrijednost": [
+        "Naslovnica",
+        "Naslovnica na engleskom",
+        "Sažetak",
+        "Ključne riječi",
+        "Sadržaj",
+        "Tekst rada (uvod, poglavlja s razradom teme, zaključak)",
+        "Popis literature",
+        "Životopis autora s popisom objavljenih djela",
+        "Izjave (izvornost, pohrana u repozitorij)"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-upute-doktorski.pdf",
+        "lokator": "Obvezni sadržaj rada"
+      },
+      "ruleId": "pravos-doktorski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni sadržaj doktorske disertacije",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Obvezni sadržaj rada:",
+      "sourceId": "pravos-upute-doktorski",
+      "sourcePage": "Obvezni sadržaj rada",
+      "scored": false
     }
   ]
 }

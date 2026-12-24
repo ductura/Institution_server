@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "medri",
   "profil": "medri-doktorski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/medri/drafts/medri-doktorski.json",
-      "sha256": "3c32ac6ca679d122490af615728e37bb507f9d7832d3195adb45b60ae35f26bb"
+      "sha256": "c91417a217d8c484bfbee69f1a2deb09473bda4773216eac5b387c52e64a812f"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
@@ -92,7 +92,10 @@
       "id": "medri-doktorski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Arial", "Times New Roman"],
+      "vrijednost": [
+        "Arial",
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
@@ -112,7 +115,10 @@
       "id": "medri-doktorski--font-size",
       "podrucje": "format",
       "opis": "Veličina slova",
-      "vrijednost": [11, 12],
+      "vrijednost": [
+        11,
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
@@ -147,6 +153,98 @@
       "sourceId": "medri-doktorski-2026",
       "sourcePage": "PDF str. 1, A. Oblikovanje doktorskog rada",
       "scored": true
+    },
+    {
+      "id": "medri-doktorski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi (3 do 7, MeSH)",
+      "vrijednost": {
+        "min": 3,
+        "max": 7
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
+        "lokator": "A. Oblikovanje doktorskog rada, 3. Sažetak"
+      },
+      "ruleId": "medri-doktorski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi (3 do 7, MeSH)",
+      "category": "scope",
+      "quote": "Ključne riječi sadrže niz od tri do sedam pojmova",
+      "sourceId": "medri-doktorski-2026",
+      "sourcePage": "A. Oblikovanje doktorskog rada, 3. Sažetak",
+      "scored": false
+    },
+    {
+      "id": "medri-doktorski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Natpisi: tablica iznad, slika ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
+        "lokator": "A. Oblikovanje doktorskog rada, 5. Prilozi"
+      },
+      "ruleId": "medri-doktorski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Natpisi: tablica iznad, slika ispod",
+      "category": "format",
+      "quote": "Naslovi slika nalaze se uvijek ispod tijela slika, a naslovi tablica nalaze se uvijek iznad tijela tablica.",
+      "sourceId": "medri-doktorski-2026",
+      "sourcePage": "A. Oblikovanje doktorskog rada, 5. Prilozi",
+      "scored": false
+    },
+    {
+      "id": "medri-doktorski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Vancouver)",
+      "vrijednost": "vancouver",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
+        "lokator": "A. Oblikovanje doktorskog rada, 4. Dijelovi doktorskog rada"
+      },
+      "ruleId": "medri-doktorski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Vancouver)",
+      "category": "citation",
+      "quote": "Literaturni navodi se pišu Vancouverskim stilom tako da se u popisu reference nižu redoslijedom pojavljivanja u tekstu",
+      "sourceId": "medri-doktorski-2026",
+      "sourcePage": "A. Oblikovanje doktorskog rada, 4. Dijelovi doktorskog rada",
+      "scored": false
+    },
+    {
+      "id": "medri-doktorski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezatni dijelovi rada",
+      "vrijednost": [
+        "Uvod i pregled područja istraživanja",
+        "Cilj istraživanja",
+        "Materijal i metode (ili: Ispitanici i metode)",
+        "Rezultati",
+        "Rasprava",
+        "Zaključak (ili: Zaključci)",
+        "Literatura"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/medri/medri-doctoral-format-2026.pdf",
+        "lokator": "A. Oblikovanje doktorskog rada, 4. Dijelovi doktorskog rada"
+      },
+      "ruleId": "medri-doktorski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezatni dijelovi rada",
+      "category": "structure",
+      "quote": "Obvezatni dijelovi rada su:",
+      "sourceId": "medri-doktorski-2026",
+      "sourcePage": "A. Oblikovanje doktorskog rada, 4. Dijelovi doktorskog rada",
+      "scored": false
     }
   ]
 }

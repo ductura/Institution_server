@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "sfzg",
   "profil": "sfzg-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/sfzg/drafts/sfzg.json",
-      "sha256": "a3c8637eea7d0569738ad29a1eb9038a7e4ad836e94dc9d0b30b8b61b1a401cd"
+      "sha256": "f8aa85193086d07050013a31de58057de9f68924ad9fad54f013a1a484a3bfba"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
@@ -27,7 +27,9 @@
       "id": "sfzg-diplomski--font",
       "podrucje": "format",
       "opis": "Tip pisma",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
@@ -215,7 +217,13 @@
       "id": "sfzg-diplomski--required-sections",
       "podrucje": "structure",
       "opis": "Obvezne cjeline rada (ovise o vrsti rada)",
-      "vrijednost": ["uvod", "rasprava", "zakljucak", "literatura", "zivotopis autora"],
+      "vrijednost": [
+        "uvod",
+        "rasprava",
+        "zakljucak",
+        "literatura",
+        "zivotopis autora"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
@@ -228,6 +236,74 @@
       "quote": "mora imati sljedea poglavlja",
       "sourceId": "sfzg-naputak-diplomski-2024",
       "sourcePage": "odjeljak Tijelo rada"
+    },
+    {
+      "id": "sfzg-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "lokator": "Uvodne stranice, IV. Četvrta stranica"
+      },
+      "ruleId": "sfzg-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak mora sadržavati sve bitne činjenice i opsegom ne smije prijeći 250 riječi.",
+      "sourceId": "sfzg-naputak-diplomski-2024",
+      "sourcePage": "Uvodne stranice, IV. Četvrta stranica",
+      "scored": true
+    },
+    {
+      "id": "sfzg-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "lokator": "Ilustracije"
+      },
+      "ruleId": "sfzg-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi tablica nalaze se uvijek iznad tablica. Brojevi i naslovi slika nalaze se uvijek ispod slika.",
+      "sourceId": "sfzg-naputak-diplomski-2024",
+      "sourcePage": "Ilustracije",
+      "scored": true
+    },
+    {
+      "id": "sfzg-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz ilustraciju koja nije autorova",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/sfzg/sfzg-naputak-diplomski-2024.pdf",
+        "lokator": "Ilustracije"
+      },
+      "ruleId": "sfzg-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz ilustraciju koja nije autorova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ukoliko ilustracija nije izvorni doprinos autora diplomskog rada, obavezno je navođenje izvora",
+      "sourceId": "sfzg-naputak-diplomski-2024",
+      "sourcePage": "Ilustracije",
+      "scored": true
     }
   ]
 }

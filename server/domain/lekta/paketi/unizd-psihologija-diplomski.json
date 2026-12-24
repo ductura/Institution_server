@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-psihologija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-psihologija-diplomski.json",
-      "sha256": "908c7bdf256b3d06d6e0e3bce3ad873cc3ba40763121919441870b9987413654"
+      "sha256": "5343ff0efed40a23583c06c32acb690dce20fb189e383a65b83032308ddba95b"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
@@ -27,7 +27,9 @@
       "id": "unizd-psihologija-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
@@ -47,7 +49,9 @@
       "id": "unizd-psihologija-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
@@ -127,6 +131,172 @@
       "sourceId": "unizd-psihologija-upute-diplomski",
       "sourcePage": "Odjeljak 1 \"Izgled diplomskog rada\"",
       "scored": true
+    },
+    {
+      "id": "unizd-psihologija-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "lokator": "Odjeljak 2 \"Osnovne cjeline diplomskog rada\", Treća i četvrta stranica"
+      },
+      "ruleId": "unizd-psihologija-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "te 3-5 ključnih riječi na hrvatskom jeziku. Četvrta stranica sadržava naslov rada na engleskom jeziku, sažetak na engleskom jeziku (prored 1), te 3-5 ključnih riječi na engleskom jeziku.",
+      "sourceId": "unizd-psihologija-upute-diplomski",
+      "sourcePage": "Odjeljak 2 \"Osnovne cjeline diplomskog rada\", Treća i četvrta stranica",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 300,
+        "enMax": 300,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "lokator": "Odjeljak 2 \"Osnovne cjeline diplomskog rada\", Treća i četvrta stranica"
+      },
+      "ruleId": "unizd-psihologija-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "U sažetku treba u 250 - 300 riječi opisati kratak uvod, cilj, metodu te dobivene rezultate diplomskog rada.",
+      "sourceId": "unizd-psihologija-upute-diplomski",
+      "sourcePage": "Odjeljak 2 \"Osnovne cjeline diplomskog rada\", Treća i četvrta stranica",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-diplomski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Natpis tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "lokator": "Odjeljak 4 \"Načela tabličnog i grafičkog prikazivanja rezultata\", Tablice"
+      },
+      "ruleId": "unizd-psihologija-diplomski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Natpis tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice nalazi se iznad tablice, centriran.",
+      "sourceId": "unizd-psihologija-upute-diplomski",
+      "sourcePage": "Odjeljak 4 \"Načela tabličnog i grafičkog prikazivanja rezultata\", Tablice",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Natpis slike ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "lokator": "Odjeljak 4 \"Načela tabličnog i grafičkog prikazivanja rezultata\", Grafički prikazi"
+      },
+      "ruleId": "unizd-psihologija-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Natpis slike ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Redni broj i naslov grafičkog prikaza (slike) nalazi se ispod grafičkog prikaza.",
+      "sourceId": "unizd-psihologija-upute-diplomski",
+      "sourcePage": "Odjeljak 4 \"Načela tabličnog i grafičkog prikazivanja rezultata\", Grafički prikazi",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz doslovni citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "lokator": "Odjeljak 3 \"Navođenje literature\", Literatura u tekstu"
+      },
+      "ruleId": "unizd-psihologija-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz doslovni citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Ukoliko se iz nekog objavljenog izvora doslovno prepisuje dio teksta (citat) onda taj citat treba staviti u navodnike i napisati na kojoj stranici izvornika se nalazi.",
+      "sourceId": "unizd-psihologija-upute-diplomski",
+      "sourcePage": "Odjeljak 3 \"Navođenje literature\", Literatura u tekstu",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada",
+      "vrijednost": [
+        "Sažetak i ključne riječi (hrvatski i engleski)",
+        "Uvod",
+        "Cilj",
+        "Problemi",
+        "Hipoteze",
+        "Metodologija istraživanja",
+        "Rezultati",
+        "Rasprava",
+        "Zaključak",
+        "Literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "lokator": "Odjeljak 1 \"Izgled diplomskog rada\""
+      },
+      "ruleId": "unizd-psihologija-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Treba sadržavati sljedeće cjeline: sažetak i ključne riječi na hrvatskom i engleskom jeziku, uvod (koji slijedi princip lijevka te na kraju kojeg se navodi polazište u istraživanje), cilj, probleme i hipoteze, opisanu metodologiju istraživanja, rezultate, raspravu, zaključak i literaturu, i to navedenim redoslijedom.",
+      "sourceId": "unizd-psihologija-upute-diplomski",
+      "sourcePage": "Odjeljak 1 \"Izgled diplomskog rada\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA)",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute-diplomski.pdf",
+        "lokator": "Odjeljak 1 \"Izgled diplomskog rada\"; odjeljak 3 \"Navođenje literature\""
+      },
+      "ruleId": "unizd-psihologija-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA)",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Formalno uređenje teksta treba biti sukladno APA standardima (standardi za pisanje znanstvenih radova American Psychological Association).",
+      "sourceId": "unizd-psihologija-upute-diplomski",
+      "sourcePage": "Odjeljak 1 \"Izgled diplomskog rada\"; odjeljak 3 \"Navođenje literature\"",
+      "scored": false
     }
   ]
 }

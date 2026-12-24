@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "grad",
   "profil": "grad-specijalisticki",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/grad/drafts/grad-specijalisticki.json",
-      "sha256": "596940df2b44b57c3cb035f7a0d4c111153226e61a4f7b64da22e7359c1389fc"
+      "sha256": "5db9504d5340cfaedd7e7f5a4b594bfdf53e36599b78ab08a6e62b239f4c0986"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/grad/grad-predlozak-specijalisticki.docx",
@@ -72,7 +72,9 @@
       "id": "grad-specijalisticki--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Titillium"],
+      "vrijednost": [
+        "Titillium"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/grad/grad-predlozak-specijalisticki.docx",
@@ -92,7 +94,9 @@
       "id": "grad-specijalisticki--font-size",
       "podrucje": "format",
       "opis": "Veličina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/grad/grad-predlozak-specijalisticki.docx",
@@ -146,6 +150,121 @@
       "quote": "Od 1. poglavlja nadalje, stranice se numeriraju arapskim brojevima.",
       "sourceId": "grad-predlozak-specijalisticki",
       "sourcePage": "poglavlje Tehnicke upute, odjeljak Upute za oblikovanje izgleda rada",
+      "scored": true
+    },
+    {
+      "id": "grad-specijalisticki--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 200,
+        "enMax": 200,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-specijalisticki.docx",
+        "lokator": "Rad mora sadržavati, Sažetak na hrvatskom i engleskom jeziku"
+      },
+      "ruleId": "grad-specijalisticki--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak mora sadržavati maksimalno 200 riječi, sadržavati ključne riječi i omogućiti čitatelju razumijevanje cilja rada, metode, rezultate te zaključke.",
+      "sourceId": "grad-predlozak-specijalisticki",
+      "sourcePage": "Rad mora sadržavati, Sažetak na hrvatskom i engleskom jeziku",
+      "scored": true
+    },
+    {
+      "id": "grad-specijalisticki--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 5,
+        "max": 7
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-specijalisticki.docx",
+        "lokator": "Sažetak i ključne riječi (predložak)"
+      },
+      "ruleId": "grad-specijalisticki--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Obuhvaća 5-7 ključnih pojmova koji su glavni predmet rasprave u radu.",
+      "sourceId": "grad-predlozak-specijalisticki",
+      "sourcePage": "Sažetak i ključne riječi (predložak)",
+      "scored": true
+    },
+    {
+      "id": "grad-specijalisticki--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-specijalisticki.docx",
+        "lokator": "Ilustracije (tablice i slike)"
+      },
+      "ruleId": "grad-specijalisticki--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi tablica nalaze se uvijek iznad tablica.",
+      "sourceId": "grad-predlozak-specijalisticki",
+      "sourcePage": "Ilustracije (tablice i slike)",
+      "scored": true
+    },
+    {
+      "id": "grad-specijalisticki--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj naslova slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-specijalisticki.docx",
+        "lokator": "Ilustracije (tablice i slike)"
+      },
+      "ruleId": "grad-specijalisticki--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi slika nalaze se uvijek ispod slika.",
+      "sourceId": "grad-predlozak-specijalisticki",
+      "sourcePage": "Ilustracije (tablice i slike)",
+      "scored": true
+    },
+    {
+      "id": "grad-specijalisticki--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu tablicu ili sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grad/grad-predlozak-specijalisticki.docx",
+        "lokator": "Ilustracije (tablice i slike)"
+      },
+      "ruleId": "grad-specijalisticki--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu tablicu ili sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako je tablica preuzeta iz drugog izvora, nakon navođenja naziva tablice potrebno je navesti izvor, na isti način kako je opisano kod slika.",
+      "sourceId": "grad-predlozak-specijalisticki",
+      "sourcePage": "Ilustracije (tablice i slike)",
       "scored": true
     }
   ]

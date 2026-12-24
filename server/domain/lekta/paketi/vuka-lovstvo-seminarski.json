@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "vuka",
   "profil": "vuka-lovstvo-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vuka/drafts/vuka-lovstvo-seminarski.json",
-      "sha256": "0d0f73b4be386a63c477984144e5286e432adde65003343be2742f2fa54c9f10"
+      "sha256": "017ad1a368b39855089e284896b90fe63e256342b1f090f5b093de6b3f950631"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
@@ -27,7 +27,9 @@
       "id": "vuka-lovstvo-seminarski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
@@ -105,6 +107,78 @@
       "sourceId": "vuka-lovstvo-upute-2022",
       "sourcePage": "poglavlje Seminarski rad",
       "scored": true
+    },
+    {
+      "id": "vuka-lovstvo-seminarski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
+        "lokator": "poglavlje Razrada teme"
+      },
+      "ruleId": "vuka-lovstvo-seminarski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov-opis slike ili grafičkog prikaza piše se ispod slike, a tablice iznad.",
+      "sourceId": "vuka-lovstvo-upute-2022",
+      "sourcePage": "poglavlje Razrada teme",
+      "scored": true
+    },
+    {
+      "id": "vuka-lovstvo-seminarski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "naslovna stranica",
+        "sadrzaj",
+        "uvod",
+        "razrada teme",
+        "zakljucak",
+        "literatura",
+        "popis priloga"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
+        "lokator": "poglavlje Metodologija izrade seminarskog rada"
+      },
+      "ruleId": "vuka-lovstvo-seminarski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Seminarski rad (stručni rad) sastoji se od sljedećih dijelova:",
+      "sourceId": "vuka-lovstvo-upute-2022",
+      "sourcePage": "poglavlje Metodologija izrade seminarskog rada",
+      "scored": false
+    },
+    {
+      "id": "vuka-lovstvo-seminarski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (PREZIME, godina)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
+        "lokator": "poglavlje Razrada teme"
+      },
+      "ruleId": "vuka-lovstvo-seminarski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (PREZIME, godina)",
+      "category": "citation",
+      "quote": "jedan autor - (NYENHUIS, 1995)",
+      "sourceId": "vuka-lovstvo-upute-2022",
+      "sourcePage": "poglavlje Razrada teme",
+      "scored": false
     }
   ]
 }

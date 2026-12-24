@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "vkjs",
   "profil": "vkjs-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vkjs/drafts/vkjs-seminarski.json",
-      "sha256": "8eb1a21466c70a504eedb31df8af4a539e71574b5ba3c9a97a0f4d2abd3173e5"
+      "sha256": "8ecfb35b9b70e382710b81762d5ade8582ca55aeec2fecb09760d50f30bd499c"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
@@ -72,7 +72,9 @@
       "id": "vkjs-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
@@ -147,6 +149,183 @@
       "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
       "sourcePage": "Prilog 6, t. 1.7. (str. 12 PDF-a)",
       "scored": true
+    },
+    {
+      "id": "vkjs-seminarski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 250
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
+        "lokator": "Prilog 6, 2.5. Sažetak"
+      },
+      "ruleId": "vkjs-seminarski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak: na hrvatskom jeziku od 200 do 250 riječi",
+      "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
+      "sourcePage": "Prilog 6, 2.5. Sažetak",
+      "scored": true
+    },
+    {
+      "id": "vkjs-seminarski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 6
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
+        "lokator": "Prilog 6, 2.5. Sažetak"
+      },
+      "ruleId": "vkjs-seminarski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ispod sažetka pišu se ključne riječi kojih treba biti najmanje tri, a najviše šest.",
+      "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
+      "sourcePage": "Prilog 6, 2.5. Sažetak",
+      "scored": true
+    },
+    {
+      "id": "vkjs-seminarski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "below",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
+        "lokator": "Prilog 6, 1.16."
+      },
+      "ruleId": "vkjs-seminarski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Redni broj i naslov tablice i slike stavlja se ispod njih.",
+      "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
+      "sourcePage": "Prilog 6, 1.16.",
+      "scored": true
+    },
+    {
+      "id": "vkjs-seminarski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu tablicu ili sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
+        "lokator": "Prilog 6, 1.16."
+      },
+      "ruleId": "vkjs-seminarski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu tablicu ili sliku",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Ako je tablica ili slika preuzeta iz literature, točan izvor potrebno je navesti u popisu literature.",
+      "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
+      "sourcePage": "Prilog 6, 1.16.",
+      "scored": false
+    },
+    {
+      "id": "vkjs-seminarski--citation-style",
+      "podrucje": "citation",
+      "opis": "Harvardski stil citiranja",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
+        "lokator": "Prilog 6, 3.1. Citiranje (navođenje) i parafraziranje u tekstu"
+      },
+      "ruleId": "vkjs-seminarski--citation-style",
+      "checkId": "citation-style",
+      "label": "Harvardski stil citiranja",
+      "category": "citation",
+      "quote": "Pri izradi rada studenti trebaju koristiti harvardski stil citiranja.",
+      "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
+      "sourcePage": "Prilog 6, 3.1. Citiranje (navođenje) i parafraziranje u tekstu",
+      "scored": false
+    },
+    {
+      "id": "vkjs-seminarski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Broj stranice uz citat u tekstu",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
+        "lokator": "Prilog 6, 3.1. Citiranje (navođenje) i parafraziranje u tekstu"
+      },
+      "ruleId": "vkjs-seminarski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Broj stranice uz citat u tekstu",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Citiranje u tekstu navodi se u zagradama koje moraju sadržavati prezime/prezimena autora, godinu izdanja rada i broj stranice s koje je citat preuzet.",
+      "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
+      "sourcePage": "Prilog 6, 3.1. Citiranje (navođenje) i parafraziranje u tekstu",
+      "scored": true
+    },
+    {
+      "id": "vkjs-seminarski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa internetskom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
+        "lokator": "Prilog 6, 2.10. Literatura, Internetski izvori"
+      },
+      "ruleId": "vkjs-seminarski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa internetskom izvoru",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "kraj takvog izvora na kraju navodi i internetska stranica i datum pristupa",
+      "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
+      "sourcePage": "Prilog 6, 2.10. Literatura, Internetski izvori",
+      "scored": false
+    },
+    {
+      "id": "vkjs-seminarski--required-sections",
+      "podrucje": "structure",
+      "opis": "Struktura seminarskog i završnog rada",
+      "vrijednost": [
+        "Izjava o autorstvu",
+        "Sažetak",
+        "Sadržaj",
+        "Uvod",
+        "Razrada teme",
+        "Zaključak",
+        "Literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vkjs/vkjs-pravilnik-zavrsni-radovi-2019.pdf",
+        "lokator": "Prilog 6, 2. Struktura seminarskog i završnog rada"
+      },
+      "ruleId": "vkjs-seminarski--required-sections",
+      "checkId": "required-sections",
+      "label": "Struktura seminarskog i završnog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "2. Struktura seminarskog i završnog rada",
+      "sourceId": "vkjs-pravilnik-zavrsni-radovi-2019",
+      "sourcePage": "Prilog 6, 2. Struktura seminarskog i završnog rada",
+      "scored": false
     }
   ]
 }

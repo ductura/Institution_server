@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "izvori": [
     {
@@ -35,32 +35,65 @@
     {
       "vrsta": "knjiga",
       "predlozak": "{authors} ({year}). {title}. {publisher}.",
-      "obaveznaPolja": ["authors", "year", "title", "publisher"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "publisher"
+      ]
     },
     {
       "vrsta": "clanak",
       "predlozak": "{authors} ({year}). {title}. {container}, {volume}[[({issue})]], {pages}.[[ {doiUrl}]]",
-      "obaveznaPolja": ["authors", "year", "title", "container", "volume", "pages"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "container",
+        "volume",
+        "pages"
+      ]
     },
     {
       "vrsta": "poglavlje",
       "predlozak": "{authors} ({year}). {title}. In {editor} (Eds.), {container}[[ (pp. {pages})]]. {publisher}.",
-      "obaveznaPolja": ["authors", "year", "title", "editor", "container", "publisher"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "editor",
+        "container",
+        "publisher"
+      ]
     },
     {
       "vrsta": "mrezni",
       "predlozak": "{authors} ({year}). {title}.[[ {container}.]] {url}",
-      "obaveznaPolja": ["authors", "year", "title", "url"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "url"
+      ]
     },
     {
       "vrsta": "zavrsni",
       "predlozak": "{authors} ({year}). {title} [Diplomski rad, {institution}].[[ {url}]]",
-      "obaveznaPolja": ["authors", "year", "title", "institution"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "institution"
+      ]
     },
     {
       "vrsta": "propis",
       "predlozak": "{title} ({year}). {container}[[, {issue}]].[[ {url}]]",
-      "obaveznaPolja": ["title", "year", "container"]
+      "obaveznaPolja": [
+        "title",
+        "year",
+        "container"
+      ]
     }
   ],
   "lokator": "data/tools/citation-specs/verified/erf.json"

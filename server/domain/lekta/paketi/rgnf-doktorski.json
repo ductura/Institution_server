@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "rgnf",
   "profil": "rgnf-doktorski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/rgnf/drafts/rgnf-doktorski.json",
-      "sha256": "8165ec1e2f6fd804ec7a769ddc87d9625ff3ee94523a8514357f719ff252651d"
+      "sha256": "d5fc38d886e805bb6708fc70f3a3ecc92f3d138e16f643c2a3cfff3f8c47028b"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
@@ -32,7 +32,9 @@
       "id": "rgnf-doktorski--font-size",
       "podrucje": "format",
       "opis": "Veličina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
@@ -157,7 +159,9 @@
       "id": "rgnf-doktorski--font",
       "podrucje": "format",
       "opis": "Font (primjer, ne obveza)",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
@@ -222,6 +226,96 @@
       "quote": "Doktorski rad treba sadržavati (grafički izgled doktorskoga rada propisuje Sveučilište u Zagrebu):",
       "sourceId": "rgnf-upute-doktorski-2025",
       "sourcePage": "str. 5",
+      "scored": false
+    },
+    {
+      "id": "rgnf-doktorski--char-count",
+      "podrucje": "scope",
+      "opis": "Opseg monografije (najviše 300 kartica)",
+      "vrijednost": {
+        "max": 450000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.pdf",
+        "lokator": "odjeljak 2.5. Opseg doktorskoga rada"
+      },
+      "ruleId": "rgnf-doktorski--char-count",
+      "checkId": "char-count",
+      "label": "Opseg monografije (najviše 300 kartica)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Doktorski rad u obliku monografije ne bi trebao sadržavati više od 300 kartica teksta (kartica = 1500 znakova uključujući razmake).",
+      "sourceId": "rgnf-upute-doktorski-2025",
+      "sourcePage": "odjeljak 2.5. Opseg doktorskoga rada",
+      "scored": false
+    },
+    {
+      "id": "rgnf-doktorski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Natpis iznad tablice, ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.pdf",
+        "lokator": "odjeljak 2.3., Ilustracije"
+      },
+      "ruleId": "rgnf-doktorski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Natpis iznad tablice, ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice stavlja se iznad tablice, a naslov slike ispod slike, s početkom na lijevoj margini.",
+      "sourceId": "rgnf-upute-doktorski-2025",
+      "sourcePage": "odjeljak 2.3., Ilustracije",
+      "scored": true
+    },
+    {
+      "id": "rgnf-doktorski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu ilustraciju",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.pdf",
+        "lokator": "odjeljak 2.3., Ilustracije"
+      },
+      "ruleId": "rgnf-doktorski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu ilustraciju",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako ilustracija nije izvoran doprinos autora, u naslovu je obvezatno navođenje izvora",
+      "sourceId": "rgnf-upute-doktorski-2025",
+      "sourcePage": "odjeljak 2.3., Ilustracije",
+      "scored": true
+    },
+    {
+      "id": "rgnf-doktorski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na jednoj kartici, hrvatski i engleski",
+      "vrijednost": {
+        "hrMaxChars": 1500,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rgnf/rgnf-upute-doktorski-2025.pdf",
+        "lokator": "odjeljak 2.3., Sažetak i ključne riječi"
+      },
+      "ruleId": "rgnf-doktorski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na jednoj kartici, hrvatski i engleski",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak mora biti napisan na jednoj kartici teksta i sadržavati ključne riječi.",
+      "sourceId": "rgnf-upute-doktorski-2025",
+      "sourcePage": "odjeljak 2.3., Sažetak i ključne riječi",
       "scored": false
     }
   ]

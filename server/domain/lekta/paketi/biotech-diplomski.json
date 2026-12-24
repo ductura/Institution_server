@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "biotech",
   "profil": "biotech-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/biotech/drafts/biotech-diplomski.json",
-      "sha256": "e116b369b1f34cbc62fbe11bcb6cc449175801dd38b7ca6c05773ac2ec050468"
+      "sha256": "ac841d790def9f37d5c16c9e2d3025baee9979dff9334da98d4d97ef9a7a61cc"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/biotech/biotech.pdf",
@@ -27,7 +27,9 @@
       "id": "biotech-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Verdana"],
+      "vrijednost": [
+        "Verdana"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/biotech/biotech.pdf",
@@ -81,6 +83,99 @@
       "quote": "Za ispis rada treba koristiti pismo Verdana, veličine 12 tipografskih točaka, prored od 1,5, normalnu marginu s obaveznom potporom svih hrvatskih znakova. Stranice se numeriraju od prve stranice uvoda.",
       "sourceId": "biotech-upute-radovi",
       "sourcePage": "Postupak, 3.4 Jezik i graficki elementi",
+      "scored": true
+    },
+    {
+      "id": "biotech-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 300
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biotech/biotech.pdf",
+        "lokator": "PDF str. 9, 3.3. Broj riječi i stil pisanja po poglavljima"
+      },
+      "ruleId": "biotech-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak do 300 riječi (Z i D)",
+      "sourceId": "biotech-upute-radovi",
+      "sourcePage": "PDF str. 9, 3.3. Broj riječi i stil pisanja po poglavljima",
+      "scored": false
+    },
+    {
+      "id": "biotech-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biotech/biotech.pdf",
+        "lokator": "PDF str. 8, 3.2. Sadržaj rada i redoslijed poglavlja"
+      },
+      "ruleId": "biotech-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "ispod kojeg se navodi 3-5 ključnih riječi",
+      "sourceId": "biotech-upute-radovi",
+      "sourcePage": "PDF str. 8, 3.2. Sadržaj rada i redoslijed poglavlja",
+      "scored": true
+    },
+    {
+      "id": "biotech-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "vancouver",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biotech/biotech.pdf",
+        "lokator": "PDF str. 12, 3.3. poglavlje 7. Literatura"
+      },
+      "ruleId": "biotech-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "quote": "U računalnom programu Zotero navedeni stil citiranja zove se Nature Publishing Group-Vancuver",
+      "sourceId": "biotech-upute-radovi",
+      "sourcePage": "PDF str. 12, 3.3. poglavlje 7. Literatura",
+      "scored": false
+    },
+    {
+      "id": "biotech-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "Uvod",
+        "Cilj rada",
+        "Materijali i metode",
+        "Rezultati",
+        "Rasprava",
+        "Zaključak",
+        "Literatura",
+        "Životopis"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biotech/biotech.pdf",
+        "lokator": "PDF str. 9, 3.2. Sadržaj rada i redoslijed poglavlja"
+      },
+      "ruleId": "biotech-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "1. Uvod, 2. Cilj rada, 3. Materijali i metode, 4. Rezultati, 5. Rasprava, 6. Zaključak, 7. Literatura, 8. Životopis",
+      "sourceId": "biotech-upute-radovi",
+      "sourcePage": "PDF str. 9, 3.2. Sadržaj rada i redoslijed poglavlja",
       "scored": true
     }
   ]

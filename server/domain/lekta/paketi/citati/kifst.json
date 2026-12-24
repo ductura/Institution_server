@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "izvori": [
     {
@@ -35,32 +35,67 @@
     {
       "vrsta": "knjiga",
       "predlozak": "{authors} ({year}). {title}. {place}: {publisher}.",
-      "obaveznaPolja": ["authors", "year", "title", "place", "publisher"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "place",
+        "publisher"
+      ]
     },
     {
       "vrsta": "clanak",
       "predlozak": "{authors} ({year}). {title}. {container}, {volume}[[ ({issue})]], {pages}.",
-      "obaveznaPolja": ["authors", "year", "title", "container", "volume", "pages"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "container",
+        "volume",
+        "pages"
+      ]
     },
     {
       "vrsta": "poglavlje",
       "predlozak": "{authors} ({year}). {title}. U {editor} (ur.), {container}[[ (str. {pages})]].[[ {place}: {publisher}.]]",
-      "obaveznaPolja": ["authors", "year", "title", "editor", "container"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "editor",
+        "container"
+      ]
     },
     {
       "vrsta": "mrezni",
       "predlozak": "{authors} ({year}). {title}.[[ {place}: {publisher}.]] Postavljeno {accessed} sa {url}.",
-      "obaveznaPolja": ["authors", "year", "title", "url", "accessed"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "url",
+        "accessed"
+      ]
     },
     {
       "vrsta": "zavrsni",
       "predlozak": "{authors} ({year}). {title} (diplomski rad). {place}: {institution}.",
-      "obaveznaPolja": ["authors", "year", "title", "place", "institution"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "place",
+        "institution"
+      ]
     },
     {
       "vrsta": "propis",
       "predlozak": "{title} ({year}). {container}[[, {issue}]].[[ {url}]]",
-      "obaveznaPolja": ["title", "year", "container"]
+      "obaveznaPolja": [
+        "title",
+        "year",
+        "container"
+      ]
     }
   ],
   "lokator": "data/tools/citation-specs/verified/kifst.json"

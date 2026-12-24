@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "fer",
   "profil": "fer-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fer/drafts/fer.json",
-      "sha256": "d3a94328bbd6e7fcbe910f290ec238d1b020cec18bac136d7d94ded7863c0f73"
+      "sha256": "0cb6a641a5771f8e3a570536e28d82c356e718e90bb763207d1052a6d2069d83"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
@@ -63,7 +63,9 @@
       "id": "fer-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
@@ -81,7 +83,9 @@
       "id": "fer-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
@@ -158,7 +162,14 @@
       "id": "fer-zavrsni--required-sections",
       "podrucje": "structure",
       "opis": "Uobicajene cjeline rada",
-      "vrijednost": ["uvod", "poglavlja rada", "zakljucak", "literatura", "sazetak", "summary"],
+      "vrijednost": [
+        "uvod",
+        "poglavlja rada",
+        "zakljucak",
+        "literatura",
+        "sazetak",
+        "summary"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
@@ -171,6 +182,115 @@
       "quote": "1. Uvod / 2. Poglavlja rada / 3. Naputci o Oblikovanju rada / 4. Zakljucak / Literatura / Sazetak / Summary",
       "sourceId": "fer-upute-diplomski-zemris",
       "sourcePage": "SADRZAJ"
+    },
+    {
+      "id": "fer-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "lokator": "justify"
+      },
+      "ruleId": "fer-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tekst poravnati s obje strane (engl. justify).",
+      "sourceId": "fer-upute-diplomski-zemris",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "fer-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj opisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "lokator": "element-caption-rules"
+      },
+      "ruleId": "fer-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj opisa tablice i slike",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Naslov slike treba staviti ispod slike, ali zajedno uz sliku (ne da samo naslov „pobjegne“ na iduću stranicu). Naslov tablice treba staviti iznad tablice (prije same tablice).",
+      "sourceId": "fer-upute-diplomski-zemris",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "fer-zavrsni--heading-rules",
+      "podrucje": "structure",
+      "opis": "Najveća dubina naslova",
+      "vrijednost": {
+        "maxLevel": 4
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "lokator": "heading-rules"
+      },
+      "ruleId": "fer-zavrsni--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Najveća dubina naslova",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Izbjegavati korištenje potpoglavlja 4. razine, dok poglavlja niže razine (5. i niže) ne koristiti.",
+      "sourceId": "fer-upute-diplomski-zemris",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "fer-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "lokator": "keywords"
+      },
+      "ruleId": "fer-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "ali navesti barem 3-4 pojma.",
+      "sourceId": "fer-upute-diplomski-zemris",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "fer-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum provjere mrežnog izvora",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fer/fer-upute-diplomski-zemris.pdf",
+        "lokator": "access-date"
+      },
+      "ruleId": "fer-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum provjere mrežnog izvora",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Web adresa rada i datum zadnje provjere adrese (ako je rad dostupan na Webu)",
+      "sourceId": "fer-upute-diplomski-zemris",
+      "sourcePage": null,
+      "scored": false
     }
   ]
 }

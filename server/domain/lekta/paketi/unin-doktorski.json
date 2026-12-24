@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unin",
   "profil": "unin-doktorski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unin/drafts/unin-doktorski.json",
-      "sha256": "e1d3b92533cd74126268a524a6433dbc906b5f9ca332e7bec9bab025add07a74"
+      "sha256": "1070f714085906be49db13fb338b0fbced3b6dcc62b97172c452abaa341378bd"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unin/unin-upute-doktorski-obrazac12.docx",
@@ -47,7 +47,9 @@
       "id": "unin-doktorski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unin/unin-upute-doktorski-obrazac12.docx",
@@ -67,7 +69,9 @@
       "id": "unin-doktorski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unin/unin-upute-doktorski-obrazac12.docx",
@@ -166,6 +170,101 @@
       "quote": "Na prvoj stranici slijedećeg lista piše se sadržaj doktorskog rada.",
       "sourceId": "unin-upute-doktorski-obrazac12",
       "sourcePage": "odjeljak 4. Graficko opremanje doktorskog rada - monografija, redoslijed listova (Obrazac 12)",
+      "scored": true
+    },
+    {
+      "id": "unin-doktorski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Natpis tablice iznad",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute-doktorski-obrazac12.docx",
+        "lokator": "odjeljak 9. Ilustracije u doktorskom radu"
+      },
+      "ruleId": "unin-doktorski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Natpis tablice iznad",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi tablica nalaze se uvijek iznad tablica.",
+      "sourceId": "unin-upute-doktorski-obrazac12",
+      "sourcePage": "odjeljak 9. Ilustracije u doktorskom radu",
+      "scored": true
+    },
+    {
+      "id": "unin-doktorski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Natpis slike ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute-doktorski-obrazac12.docx",
+        "lokator": "odjeljak 9. Ilustracije u doktorskom radu"
+      },
+      "ruleId": "unin-doktorski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Natpis slike ispod",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Brojevi i naslovi slika nalaze se uvijek ispod tablica.",
+      "sourceId": "unin-upute-doktorski-obrazac12",
+      "sourcePage": "odjeljak 9. Ilustracije u doktorskom radu",
+      "scored": false
+    },
+    {
+      "id": "unin-doktorski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu ilustraciju",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute-doktorski-obrazac12.docx",
+        "lokator": "odjeljak 9. Ilustracije u doktorskom radu"
+      },
+      "ruleId": "unin-doktorski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu ilustraciju",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako ilustracija nije izvoran doprinos autora, obavezno je navođenje izvora (ako je ilustracija već objavljena)",
+      "sourceId": "unin-upute-doktorski-obrazac12",
+      "sourcePage": "odjeljak 9. Ilustracije u doktorskom radu",
+      "scored": true
+    },
+    {
+      "id": "unin-doktorski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi doktorskog rada",
+      "vrijednost": [
+        "Sažetak",
+        "Sadržaj",
+        "Uvod",
+        "Razrada doktorskog rada",
+        "Zaključak",
+        "Literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute-doktorski-obrazac12.docx",
+        "lokator": "odjeljak 3. Opremanje doktorskog rada"
+      },
+      "ruleId": "unin-doktorski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi doktorskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Doktorski rad sadrži naslov koji mora biti, uz izvorni jezik, napisan na hrvatskom i engleskom jeziku, sažetak na jeziku na kojem je rad napisan, te na hrvatskom (ako to nije izvorni jezik rada) i engleskom jeziku, prošireni sažetak na hrvatskom jeziku samo ako rad nije napisan na njemu, ključne riječi na jeziku na kojem je rad napisan, te na hrvatskom i engleskom jeziku, sadržaj, uvod, razradu doktorskog rada (s više poglavlja i potpoglavlja), zaključak, literaturu, popis tablica, grafičkih prikaza, shema, crteža i sl. (ako postoje) i privitke (ako postoje).",
+      "sourceId": "unin-upute-doktorski-obrazac12",
+      "sourcePage": "odjeljak 3. Opremanje doktorskog rada",
       "scored": true
     }
   ]

@@ -1,11 +1,11 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "izvori": [
     {
       "datoteka": "data/tools/citation-specs/verified/veleknin.json",
-      "sha256": "607992e66617b679799fd3693c21328a391d871d451cf5cbe41ca57667adee05"
+      "sha256": "2378452880de2b84b69bca2b9853f2dcc722c95257c6cf4611faf5451545702d"
     }
   ],
   "vrsta": "citati",
@@ -35,32 +35,66 @@
     {
       "vrsta": "knjiga",
       "predlozak": "{authors} ({year}): {title}. {publisher}, {place}.",
-      "obaveznaPolja": ["authors", "year", "title", "publisher", "place"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "publisher",
+        "place"
+      ]
     },
     {
       "vrsta": "mrezni",
       "predlozak": "{authors} ({year}): {title}. Dostupno na: {url} (pristupljeno {accessed}).",
-      "obaveznaPolja": ["title", "url", "accessed"]
+      "obaveznaPolja": [
+        "title",
+        "url",
+        "accessed"
+      ]
     },
     {
       "vrsta": "clanak",
       "predlozak": "{authors} ({year}): {title}. {container}[[, {volume}]][[({issue})]][[: {pages}]].",
-      "obaveznaPolja": ["authors", "year", "title", "container", "pages"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "container",
+        "pages"
+      ]
     },
     {
       "vrsta": "poglavlje",
       "predlozak": "{authors} ({year}): {title}. U: {editor} (ur.), {container}. {publisher}, {place}.",
-      "obaveznaPolja": ["authors", "year", "title", "editor", "container", "publisher", "place"]
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "editor",
+        "container",
+        "publisher",
+        "place"
+      ]
     },
     {
       "vrsta": "zavrsni",
-      "predlozak": "{authors} ({year}): {title}. Zavrsni rad. {institution}, {place}.",
-      "obaveznaPolja": ["authors", "year", "title", "institution", "place"]
+      "predlozak": "{authors} ({year}): {title}. Završni rad. {institution}, {place}.",
+      "obaveznaPolja": [
+        "authors",
+        "year",
+        "title",
+        "institution",
+        "place"
+      ]
     },
     {
       "vrsta": "propis",
       "predlozak": "{title} ({year}): {container}[[, {issue}]].",
-      "obaveznaPolja": ["title", "year", "container"]
+      "obaveznaPolja": [
+        "title",
+        "year",
+        "container"
+      ]
     }
   ],
   "lokator": "data/tools/citation-specs/verified/veleknin.json"

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "vef",
   "profil": "vef-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vef/drafts/vef.json",
-      "sha256": "8e7c77a050ce4ea34d9cefe8f1d39d26422926c0580c0a83943dd7ba58d625d6"
+      "sha256": "97e8d822cd478efec9cbb7be72fb718b8e1100129acd1d88cbfe1d5622a0800d"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
@@ -27,7 +27,9 @@
       "id": "vef-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
@@ -230,6 +232,118 @@
       "quote": "Znanstveni diplomski rad treba sadrzavati:",
       "sourceId": "vef-naputak-diplomski-2024",
       "sourcePage": "odjeljak 11. Poglavlja diplomskog rada / odjeljak 12. Znanstveni diplomski rad"
+    },
+    {
+      "id": "vef-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 300 riječi, hrvatski i engleski",
+      "vrijednost": {
+        "hrMax": 300,
+        "enMax": 300,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+        "lokator": "Tehničke upute, Poglavlja diplomskog rada, točke 8. i 9."
+      },
+      "ruleId": "vef-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 300 riječi, hrvatski i engleski",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "SAŽETAK: sadržava 150 – 300 riječi i 3 – 5 ključnih riječi.",
+      "sourceId": "vef-naputak-diplomski-2024",
+      "sourcePage": "Tehničke upute, Poglavlja diplomskog rada, točke 8. i 9.",
+      "scored": true
+    },
+    {
+      "id": "vef-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (3 do 5)",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+        "lokator": "Tehničke upute, Poglavlja diplomskog rada, točka 8."
+      },
+      "ruleId": "vef-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (3 do 5)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "SAŽETAK: sadržava 150 – 300 riječi i 3 – 5 ključnih riječi.",
+      "sourceId": "vef-naputak-diplomski-2024",
+      "sourcePage": "Tehničke upute, Poglavlja diplomskog rada, točka 8.",
+      "scored": true
+    },
+    {
+      "id": "vef-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Natpis iznad tablice, ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+        "lokator": "Tehničke upute, Prilozi uz tekst"
+      },
+      "ruleId": "vef-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Natpis iznad tablice, ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pritom se nazivi i opisi slika uvijek pišu ispod slike, a nazivi i opisi tablica iznad tablice.",
+      "sourceId": "vef-naputak-diplomski-2024",
+      "sourcePage": "Tehničke upute, Prilozi uz tekst",
+      "scored": true
+    },
+    {
+      "id": "vef-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzete ilustracije i tablice",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+        "lokator": "Tehničke upute, Važna napomena (autorska prava)"
+      },
+      "ruleId": "vef-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzete ilustracije i tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako se u radu koriste ilustracije ili tablice preuzete iz publikacija drugih autora",
+      "sourceId": "vef-naputak-diplomski-2024",
+      "sourcePage": "Tehničke upute, Važna napomena (autorska prava)",
+      "scored": true
+    },
+    {
+      "id": "vef-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum citiranja mrežne stranice",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vef/vef-naputak-diplomski-2024.pdf",
+        "lokator": "Tehničke upute, Literatura"
+      },
+      "ruleId": "vef-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum citiranja mrežne stranice",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "datum zadnjeg ažuriranja i citiranja mrežne stranice",
+      "sourceId": "vef-naputak-diplomski-2024",
+      "sourcePage": "Tehničke upute, Literatura",
+      "scored": false
     }
   ]
 }

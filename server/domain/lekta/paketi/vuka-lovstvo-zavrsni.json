@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "vuka",
   "profil": "vuka-lovstvo-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vuka/drafts/vuka-lovstvo-zavrsni.json",
-      "sha256": "6d534d70160b780f61dd9ed90d7e223100bd0286c4c0d13652f6b27d2c71fd82"
+      "sha256": "5e4beba9c90c720e13eb5ab551a1db41eb56e0030593d812e55a0d9a81e60dfc"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
@@ -27,7 +27,9 @@
       "id": "vuka-lovstvo-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
@@ -67,7 +69,10 @@
       "id": "vuka-lovstvo-zavrsni--font",
       "podrucje": "format",
       "opis": "Font (preporuka)",
-      "vrijednost": ["Arial", "Times New Roman"],
+      "vrijednost": [
+        "Arial",
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
@@ -80,6 +85,53 @@
       "quote": "Rad ne moze biti pisan... znakovima manjim od 3 niti vecim od 4 mm (visina slova 12 tocaka). Preporuca se font \"Arial CE\" ili \"Times New Roman CE\". Rad se pise ili tiska samo na... papira formata A4.",
       "sourceId": "vuka-lovstvo-upute-2022",
       "sourcePage": "\"Nacin pisanja zavrsnog rada\""
+    },
+    {
+      "id": "vuka-lovstvo-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom i engleskom",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
+        "lokator": "poglavlje Završni rad, 2.1 Struktura završnog rada"
+      },
+      "ruleId": "vuka-lovstvo-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak mora biti napisan na hrvatskom i engleskom jeziku.",
+      "sourceId": "vuka-lovstvo-upute-2022",
+      "sourcePage": "poglavlje Završni rad, 2.1 Struktura završnog rada",
+      "scored": true
+    },
+    {
+      "id": "vuka-lovstvo-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-lovstvo-upute-2022.docx",
+        "lokator": "poglavlje Završni rad, Način pisanja završnog rada"
+      },
+      "ruleId": "vuka-lovstvo-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "pri opisu slika i tablica treba slijediti pravilo da naslov slike uvijek dolazi ispod slike (crteža, fotografije, grafičkog prikaza i sl.), a naslov tablice dolazi iznad navedene tablice.",
+      "sourceId": "vuka-lovstvo-upute-2022",
+      "sourcePage": "poglavlje Završni rad, Način pisanja završnog rada",
+      "scored": true
     }
   ]
 }

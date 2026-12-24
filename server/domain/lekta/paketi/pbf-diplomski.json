@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "pbf",
   "profil": "pbf-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pbf/drafts/pbf.json",
-      "sha256": "1d00817b4266ce03a9f65ab73aba21d4ad901f4d87d7ef5c9199b1edebfc086f"
+      "sha256": "66a558ad5172415f66d858d40c9d655f7de843116789e8122ae81a388885dfa0"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
@@ -27,7 +27,9 @@
       "id": "pbf-diplomski--font",
       "podrucje": "format",
       "opis": "Font (pismo)",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
@@ -213,6 +215,97 @@
       "quote": "Literaturni navodi svrstavaju se prema harvardskom sustavu ili numerickom sustavu u poglavlju",
       "sourceId": "pbf-upute-diplomski-2018",
       "sourcePage": "odjeljak 5.7. Citiranje literaturnih navoda"
+    },
+    {
+      "id": "pbf-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak 100 do 150 riječi (hrvatski i engleski)",
+      "vrijednost": {
+        "hrMax": 150,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "lokator": "odjeljak 5.2. Uvodne stranice"
+      },
+      "ruleId": "pbf-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak 100 do 150 riječi (hrvatski i engleski)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak se piše jasno i koncizno, a ima 100 do 150 riječi",
+      "sourceId": "pbf-upute-diplomski-2018",
+      "sourcePage": "odjeljak 5.2. Uvodne stranice",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Tri do pet ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "lokator": "odjeljak 5.2. Uvodne stranice"
+      },
+      "ruleId": "pbf-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Tri do pet ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Potrebno je navesti 3 do 5 ključnih riječi",
+      "sourceId": "pbf-upute-diplomski-2018",
+      "sourcePage": "odjeljak 5.2. Uvodne stranice",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naziv tablice iznad, naziv slikovnog prikaza ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "lokator": "odjeljak 5.5. Tablice i slike"
+      },
+      "ruleId": "pbf-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naziv tablice iznad, naziv slikovnog prikaza ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Nazivi svih tablica unutar rada pišu se iznad tablica. Nazivi svih slikovnih prikaza unutar rada pišu se ispod slika.",
+      "sourceId": "pbf-upute-diplomski-2018",
+      "sourcePage": "odjeljak 5.5. Tablice i slike",
+      "scored": true
+    },
+    {
+      "id": "pbf-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Literaturni navod uz preuzetu tablicu ili sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pbf/pbf-upute-diplomski-2018.pdf",
+        "lokator": "odjeljak 5.5. Tablice i slike"
+      },
+      "ruleId": "pbf-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Literaturni navod uz preuzetu tablicu ili sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Svaka tablica i slika mora imati naveden literaturni navod",
+      "sourceId": "pbf-upute-diplomski-2018",
+      "sourcePage": "odjeljak 5.5. Tablice i slike",
+      "scored": true
     }
   ]
 }

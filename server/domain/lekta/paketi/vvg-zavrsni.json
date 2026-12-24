@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "vvg",
   "profil": "vvg-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vvg/drafts/vvg-zavrsni.json",
-      "sha256": "6adc6a861c8e60a3104d38f1bfa909cae11ba7908372321754ab55168569da90"
+      "sha256": "34ae4fea162afbd238f8e7accbcd493085f07ca55a6ebd2e1df7f8b0ce75ef9e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/vvg/vvg.pdf",
@@ -87,6 +87,126 @@
       "sourceId": "vvg-upute-radovi-2013",
       "sourcePage": "Upute, citiranje",
       "scored": true
+    },
+    {
+      "id": "vvg-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "korice",
+        "unutrašnja naslovnica (podkorice)",
+        "zadatak (originalno potpisan)",
+        "sažetak na hrvatskom i engleskom jeziku (Abstract) s popisom ključnih riječi na hrvatskom i engleskom jeziku",
+        "sadržaj (automatski generiran)",
+        "uvod",
+        "razradu teme",
+        "zaključak",
+        "popis korištene literature",
+        "potvrda mentora o završenom radu",
+        "izjava o samostalnoj izradi rada s osobnim potpisom studenta",
+        "CD s cijelim radom u editabilnom formatu"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vvg/vvg.pdf",
+        "lokator": "2. Struktura rada"
+      },
+      "ruleId": "vvg-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Obvezni dijelovi rad su:",
+      "sourceId": "vvg-upute-radovi-2013",
+      "sourcePage": "2. Struktura rada",
+      "scored": true
+    },
+    {
+      "id": "vvg-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Najmanje deset ključnih riječi",
+      "vrijednost": {
+        "min": 10
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vvg/vvg.pdf",
+        "lokator": "Sažetak i ključne riječi"
+      },
+      "ruleId": "vvg-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Najmanje deset ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Treba napisati minimalno deset ključnih riječi ili pojmova odvojenih zarezom.",
+      "sourceId": "vvg-upute-radovi-2013",
+      "sourcePage": "Sažetak i ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "vvg-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslov tablice iznad, naslov slike ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vvg/vvg.pdf",
+        "lokator": "Oblikovanje rada, tablice i slike"
+      },
+      "ruleId": "vvg-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice iznad, naslov slike ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice piše se iznad same tablice, a naslov slike ispod slike.",
+      "sourceId": "vvg-upute-radovi-2013",
+      "sourcePage": "Oblikovanje rada, tablice i slike",
+      "scored": true
+    },
+    {
+      "id": "vvg-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor preuzete slike ili prikaza u pozivnoj bilješci",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vvg/vvg.pdf",
+        "lokator": "Literatura"
+      },
+      "ruleId": "vvg-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor preuzete slike ili prikaza u pozivnoj bilješci",
+      "category": "format",
+      "modality": "directive",
+      "quote": "treba obvezno navesti izvor korištenjem pozivne bilješke (fusnote)",
+      "sourceId": "vvg-upute-radovi-2013",
+      "sourcePage": "Literatura",
+      "scored": true
+    },
+    {
+      "id": "vvg-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum zadnjeg pristupa internetskoj stranici",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vvg/vvg.pdf",
+        "lokator": "Literatura, internetski sadržaji"
+      },
+      "ruleId": "vvg-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum zadnjeg pristupa internetskoj stranici",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "<datum zadnjeg pristupa toj stranici>",
+      "sourceId": "vvg-upute-radovi-2013",
+      "sourcePage": "Literatura, internetski sadržaji",
+      "scored": false
     }
   ]
 }

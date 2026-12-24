@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "arca",
   "profil": "arca-ikmp-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/arca/drafts/arca-ikmp-seminarski.json",
-      "sha256": "e86703484b50537341c0842781f9bb6ef13ebaf9d01d2e7972d5f97b2d49a984"
+      "sha256": "de29539031d51d8a84d371118cd70be71c03823099ad767aefbb39522019c242"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
@@ -27,7 +27,9 @@
       "id": "arca-ikmp-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
@@ -47,7 +49,9 @@
       "id": "arca-ikmp-seminarski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
@@ -107,7 +111,9 @@
       "id": "arca-ikmp-seminarski--footnote-size",
       "podrucje": "format",
       "opis": "Velicina slova fusnote",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
@@ -207,6 +213,71 @@
       "sourceId": "arca-seminarski-upute-2025",
       "sourcePage": "PDF str. 22",
       "scored": true
+    },
+    {
+      "id": "arca-ikmp-seminarski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Broj i naziv tablice, slike i grafikona iznad",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
+        "lokator": "1.5.6. Tablice, slike, grafikoni"
+      },
+      "ruleId": "arca-ikmp-seminarski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Broj i naziv tablice, slike i grafikona iznad",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj i naziv navode se iznad tablice, slike ili grafikona.",
+      "sourceId": "arca-seminarski-upute-2025",
+      "sourcePage": "1.5.6. Tablice, slike, grafikoni",
+      "scored": true
+    },
+    {
+      "id": "arca-ikmp-seminarski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod tablice",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
+        "lokator": "1.5.6. Tablice, slike, grafikoni"
+      },
+      "ruleId": "arca-ikmp-seminarski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod tablice",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Izvor se navodi ispod tablice veličinom slova 10.",
+      "sourceId": "arca-seminarski-upute-2025",
+      "sourcePage": "1.5.6. Tablice, slike, grafikoni",
+      "scored": false
+    },
+    {
+      "id": "arca-ikmp-seminarski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnoj stranici",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arca/arca-seminarski-upute-2025.pdf",
+        "lokator": "2.3.8. Citiranje izvora s interneta"
+      },
+      "ruleId": "arca-ikmp-seminarski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnoj stranici",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Naslov stranice. Potpuna URL adresa (pristupljeno datum posjeta stranici).",
+      "sourceId": "arca-seminarski-upute-2025",
+      "sourcePage": "2.3.8. Citiranje izvora s interneta",
+      "scored": false
     }
   ]
 }

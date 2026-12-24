@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "kbf",
   "profil": "kbf-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/kbf/drafts/kbf.json",
-      "sha256": "4bd9f4507f99db423ddd068abe56a38381de06390a056dab4545dd182570b9f3"
+      "sha256": "1a6e85a87e151598e3a15d1d905aad88e94e31b28ad6a39420c7c252303b1b39"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
@@ -27,7 +27,9 @@
       "id": "kbf-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
@@ -236,6 +238,72 @@
       "quote": "Po svom opsegu diplomski rad mora imati najmanje 40 kartica (kartica = 1800 slovnih",
       "sourceId": "kbf-upute-zavrsni-diplomski-2017",
       "sourcePage": "odjeljak 3.2. Prijava, predaja i obrana diplomskoga rada"
+    },
+    {
+      "id": "kbf-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (znakovi)",
+      "vrijednost": {
+        "hrMaxChars": 1000,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "lokator": "Struktura završnog/diplomskog rada, 1. Sažetak"
+      },
+      "ruleId": "kbf-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (znakovi)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Opseg Sažetka iznosi do 1000 znakova.",
+      "sourceId": "kbf-upute-zavrsni-diplomski-2017",
+      "sourcePage": "Struktura završnog/diplomskog rada, 1. Sažetak",
+      "scored": false
+    },
+    {
+      "id": "kbf-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "lokator": "Struktura završnog/diplomskog rada, 1. Sažetak"
+      },
+      "ruleId": "kbf-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Uz sažetak potrebno je navesti 3 do 5 ključnih riječi",
+      "sourceId": "kbf-upute-zavrsni-diplomski-2017",
+      "sourcePage": "Struktura završnog/diplomskog rada, 1. Sažetak",
+      "scored": false
+    },
+    {
+      "id": "kbf-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod preuzete tablice ili slike",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbf/kbf-upute-zavrsni-diplomski-2017.pdf",
+        "lokator": "2. Upute za oblikovanje tablica i slika"
+      },
+      "ruleId": "kbf-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod preuzete tablice ili slike",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Ako je tablica ili slika preuzeta iz literature, potrebno je ispod nje navesti točan izvor",
+      "sourceId": "kbf-upute-zavrsni-diplomski-2017",
+      "sourcePage": "2. Upute za oblikovanje tablica i slika",
+      "scored": false
     }
   ]
 }

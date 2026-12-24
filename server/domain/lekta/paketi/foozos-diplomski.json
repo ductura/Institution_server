@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "foozos",
   "profil": "foozos-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/foozos/drafts/foozos-diplomski.json",
-      "sha256": "7c79f88e00b2943f8b489ffe952d738b32b83b4fc915d16b5dc08fd7113f10f1"
+      "sha256": "14114410c8d19c79d61762a685c08463bae2bd5bfd1820aaf5bc10ef0c80f6f4"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
@@ -27,7 +27,9 @@
       "id": "foozos-diplomski--font",
       "podrucje": "format",
       "opis": "Font (preporuka, vidi napomenu o tenziji)",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
@@ -45,7 +47,9 @@
       "id": "foozos-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova (preporuka)",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
@@ -133,6 +137,117 @@
       "quote": "Svaku stranicu treba numerirati na način da se stranice do Uvoda numeriraju rimskim brojevima, a stranice od Uvoda pa nadalje arapskim brojevima.",
       "sourceId": "foozos-smjernice-s-empirijskim",
       "sourcePage": "PDF str. 9",
+      "scored": true
+    },
+    {
+      "id": "foozos-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Ključne riječi"
+      },
+      "ruleId": "foozos-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Preporučuje se da se u popisu ključnih riječi navodi od 3 do 5 zaista ključnih riječi poredanih abecednim redom.",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Ključne riječi",
+      "scored": false
+    },
+    {
+      "id": "foozos-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA)",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Popis literature"
+      },
+      "ruleId": "foozos-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA)",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Literatura se navodi koristeći se APA stilom navođenja koji je dostupan i na sljedećoj poveznici",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Popis literature",
+      "scored": false
+    },
+    {
+      "id": "foozos-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Popis literature"
+      },
+      "ruleId": "foozos-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Ukoliko se neki od korištenih izvora preuzimaju s interneta, onda je potrebno navesti mrežnu stranicu i datum pristupanja istoj",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Popis literature",
+      "scored": true
+    },
+    {
+      "id": "foozos-diplomski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Rezultati istraživanja i interpretacija"
+      },
+      "ruleId": "foozos-diplomski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi tablica nalaze se iznad tablica i počinju oznakom i numeracijom: Tablica 1., Tablica 2., Tablica X.",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Rezultati istraživanja i interpretacija",
+      "scored": true
+    },
+    {
+      "id": "foozos-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj naslova slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-smjernice-s-empirijskim.pdf",
+        "lokator": "Rezultati istraživanja i interpretacija"
+      },
+      "ruleId": "foozos-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi slika (grafova, dijagrama, crteža, fotografija) nalaze se ispod slike i počinju oznakom i numeracijom: Slika 1., Slika 2., Slika X.",
+      "sourceId": "foozos-smjernice-s-empirijskim",
+      "sourcePage": "Rezultati istraživanja i interpretacija",
       "scored": true
     }
   ]

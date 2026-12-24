@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "effectus",
   "profil": "effectus-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/effectus/drafts/effectus-diplomski.json",
-      "sha256": "0bb0397ac171279792971b04c73f3d47cf7c6ddd99373cc47a87901583d41c10"
+      "sha256": "0c4709bb3a1007a5c8bd61328dd01248d5e78b0a44c5e16970d6a3aaf4b543f4"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
@@ -72,7 +72,9 @@
       "id": "effectus-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
@@ -199,32 +201,48 @@
         {
           "key": "sazetak",
           "label": "sažetak",
-          "terms": ["sažetak", "sazetak"]
+          "terms": [
+            "sažetak",
+            "sazetak"
+          ]
         },
         {
           "key": "abstract",
           "label": "abstract",
-          "terms": ["abstract"]
+          "terms": [
+            "abstract"
+          ]
         },
         {
           "key": "sadrzaj",
           "label": "sadržaj",
-          "terms": ["sadržaj", "sadrzaj"]
+          "terms": [
+            "sadržaj",
+            "sadrzaj"
+          ]
         },
         {
           "key": "uvod",
           "label": "uvodni dio",
-          "terms": ["uvod"]
+          "terms": [
+            "uvod"
+          ]
         },
         {
           "key": "zakljucak",
           "label": "zaključak",
-          "terms": ["zaključak", "zakljucak"]
+          "terms": [
+            "zaključak",
+            "zakljucak"
+          ]
         },
         {
           "key": "literatura",
           "label": "popis literature",
-          "terms": ["literatura", "popis literature"]
+          "terms": [
+            "literatura",
+            "popis literature"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -240,6 +258,115 @@
       "quote": "Tablica 1: Sastavni dijelovi seminarskog, završnog i diplomskog rada ... Sažetak: Neobavezno / Obavezno / Obavezno. Abstract: Neobavezno / Obavezno / Obavezno. Sadržaj: Obavezno / Obavezno / Obavezno. Uvodni dio: Obavezno / Obavezno / Obavezno. Zaključak: Obavezno / Obavezno / Obavezno. Popis literature i drugih izvora podataka: Obavezno / Obavezno / Obavezno.",
       "sourceId": "effectus-pravilnik-2023",
       "sourcePage": "Upute (Prilog 1), tč. 5 Tablica 1 (str. 6)",
+      "scored": true
+    },
+    {
+      "id": "effectus-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 400 riječi",
+      "vrijednost": {
+        "hrMax": 400,
+        "enMax": 400,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "lokator": "Upute (Prilog 1), tč. 5.5. Sažetak / Abstract"
+      },
+      "ruleId": "effectus-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 400 riječi",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak ne smije biti dulji od 400 riječi.",
+      "sourceId": "effectus-pravilnik-2023",
+      "sourcePage": "Upute (Prilog 1), tč. 5.5. Sažetak / Abstract",
+      "scored": false
+    },
+    {
+      "id": "effectus-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Broj i naslov iznad slike, sheme i tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "lokator": "Upute (Prilog 1), tč. 5.8.2. Izvori slika, shema i tablica"
+      },
+      "ruleId": "effectus-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Broj i naslov iznad slike, sheme i tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Iznad slike/sheme/tablice navodi se broj slike/sheme/tablice i njezin naslov.",
+      "sourceId": "effectus-pravilnik-2023",
+      "sourcePage": "Upute (Prilog 1), tč. 5.8.2. Izvori slika, shema i tablica",
+      "scored": true
+    },
+    {
+      "id": "effectus-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod slike, sheme i tablice",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "lokator": "Upute (Prilog 1), tč. 5.8.2. Izvori slika, shema i tablica"
+      },
+      "ruleId": "effectus-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod slike, sheme i tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Izvor iz kojeg je preuzeta navodi se ispod slike/sheme/tablice.",
+      "sourceId": "effectus-pravilnik-2023",
+      "sourcePage": "Upute (Prilog 1), tč. 5.8.2. Izvori slika, shema i tablica",
+      "scored": true
+    },
+    {
+      "id": "effectus-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "lokator": "Upute (Prilog 1), tč. 5.8.1. Citiranje literature"
+      },
+      "ruleId": "effectus-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "U citiranju je obavezno potrebno navesti broj stranice na kojoj se nalazi citat",
+      "sourceId": "effectus-pravilnik-2023",
+      "sourcePage": "Upute (Prilog 1), tč. 5.8.1. Citiranje literature",
+      "scored": true
+    },
+    {
+      "id": "effectus-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa internetskom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/effectus/effectus-pravilnik-2023.pdf",
+        "lokator": "Upute (Prilog 1), tč. 5.8.1. Citiranje literature, točka (6)"
+      },
+      "ruleId": "effectus-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa internetskom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Internet izvori: Autor, naslov rada, godina, točan link, datum pristupa web stranici.",
+      "sourceId": "effectus-pravilnik-2023",
+      "sourcePage": "Upute (Prilog 1), tč. 5.8.1. Citiranje literature, točka (6)",
       "scored": true
     }
   ]

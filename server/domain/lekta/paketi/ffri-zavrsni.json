@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffri/drafts/ffri-zavrsni.json",
-      "sha256": "1acdc8636c2ba6b7fbe7d50912cbba6b32d9530b5f0d4b54e0f8cf0973ccfe72"
+      "sha256": "57e0291d817c23289637d9e617477d5e140066e4a7a2d80e866df7ee4b69a9cd"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
@@ -72,7 +72,9 @@
       "id": "ffri-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
@@ -166,6 +168,59 @@
       "quote": "Oblikovanje teksta mora biti kako slijedi: Margine: 2,5 cm; Font: Times New Roman; Velicina: 12pt, za fusnote 10pt; Prored: 1,5; Poravnanje: obostrano; Obrojcavanje stranica: u podnozju, desno, pocevsi od Uvoda.",
       "sourceId": "ffri-pravilnik-zavrsni-2026",
       "sourcePage": "Clanak 8(2)",
+      "scored": true
+    },
+    {
+      "id": "ffri-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (stranice)",
+      "vrijednost": {
+        "min": 20,
+        "max": 30
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Članak 8., stavak 3."
+      },
+      "ruleId": "ffri-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada (stranice)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Očekivani opseg teksta završnoga rada iznosi u pravilu od 20 do 30 stranica, ne uključujući korice.",
+      "sourceId": "ffri-pravilnik-zavrsni-2026",
+      "sourcePage": "Članak 8., stavak 3.",
+      "scored": false
+    },
+    {
+      "id": "ffri-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "Naslovna stranica",
+        "Unutarnja naslovna stranica",
+        "Izjava o autorstvu",
+        "Sadržaj",
+        "Uvod",
+        "Glavni dio",
+        "Zaključak",
+        "Popis literature",
+        "Sažetak i ključne riječi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-zavrsni-2026.pdf",
+        "lokator": "Članak 10., stavak 1."
+      },
+      "ruleId": "ffri-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad treba sadržavati sljedeće formalne elemente i sadržajne cjeline:",
+      "sourceId": "ffri-pravilnik-zavrsni-2026",
+      "sourcePage": "Članak 10., stavak 1.",
       "scored": true
     }
   ]

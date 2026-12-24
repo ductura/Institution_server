@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "ufzg",
   "profil": "ufzg-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ufzg/drafts/ufzg.json",
-      "sha256": "f03dd3e69d64a18490c234172dc9f46961f1bbe002ffdbd876999723ac52c80d"
+      "sha256": "e1025f425558fa6d5c12694de04565d87d8f90747142e7d18363fba164c7e41f"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
@@ -27,7 +27,9 @@
       "id": "ufzg-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
@@ -196,32 +198,49 @@
         {
           "key": "naslovnica",
           "label": "Naslovna stranica",
-          "terms": ["naslovna", "naslovnica"]
+          "terms": [
+            "naslovna",
+            "naslovnica"
+          ]
         },
         {
           "key": "sazetak",
           "label": "Sazetak s kljucnim rijecima",
-          "terms": ["sazetak", "sažetak"]
+          "terms": [
+            "sazetak",
+            "sažetak"
+          ]
         },
         {
           "key": "sadrzaj",
           "label": "Sadrzaj",
-          "terms": ["sadrzaj", "sadržaj"]
+          "terms": [
+            "sadrzaj",
+            "sadržaj"
+          ]
         },
         {
           "key": "uvod",
           "label": "Uvod",
-          "terms": ["uvod"]
+          "terms": [
+            "uvod"
+          ]
         },
         {
           "key": "zakljucak",
           "label": "Zakljucak",
-          "terms": ["zakljucak", "zaključak"]
+          "terms": [
+            "zakljucak",
+            "zaključak"
+          ]
         },
         {
           "key": "literatura",
           "label": "Literatura",
-          "terms": ["literatura", "popis literature"]
+          "terms": [
+            "literatura",
+            "popis literature"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -299,6 +318,53 @@
       "quote": "Literatura treba sadrzavati minimalno 20 izvora.",
       "sourceId": "ufzg-upute-zavrsni-diplomski-2026",
       "sourcePage": "odjeljak 1.1. Struktura strucnog rada"
+    },
+    {
+      "id": "ufzg-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak 250 do 300 riječi (hrvatski i engleski)",
+      "vrijednost": {
+        "hrMax": 300,
+        "enMax": 300,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "lokator": "odjeljak 1.1. Struktura stručnog rada; odjeljak 1.2. Struktura empirijskog rada"
+      },
+      "ruleId": "ufzg-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak 250 do 300 riječi (hrvatski i engleski)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak treba imati između 250 i 300 riječi",
+      "sourceId": "ufzg-upute-zavrsni-diplomski-2026",
+      "sourcePage": "odjeljak 1.1. Struktura stručnog rada; odjeljak 1.2. Struktura empirijskog rada",
+      "scored": true
+    },
+    {
+      "id": "ufzg-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (3 do 5)",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ufzg/ufzg-upute-zavrsni-diplomski-2026.pdf",
+        "lokator": "odjeljak 1.1. Struktura stručnog rada; odjeljak 1.2. Struktura empirijskog rada"
+      },
+      "ruleId": "ufzg-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (3 do 5)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "a ispod sažetka navodi se tri do pet ključnih riječi",
+      "sourceId": "ufzg-upute-zavrsni-diplomski-2026",
+      "sourcePage": "odjeljak 1.1. Struktura stručnog rada; odjeljak 1.2. Struktura empirijskog rada",
+      "scored": true
     }
   ]
 }

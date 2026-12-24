@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "fizos",
   "profil": "fizos-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fizos/drafts/fizos-diplomski.json",
-      "sha256": "6a6262539f7694d5e1712e92ede00bb7fb0cd178423f7e009cfb5dbc003879b8"
+      "sha256": "18f69cc693a5b4afcbe3d5b9d176907e0c1fd6c3e8516ef10f8ff5d7ad74591e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
@@ -27,7 +27,9 @@
       "id": "fizos-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
@@ -47,7 +49,9 @@
       "id": "fizos-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
@@ -147,6 +151,26 @@
       "sourceId": "fizos-opce-upute-diplomski",
       "sourcePage": "str. 1",
       "scored": true
+    },
+    {
+      "id": "fizos-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnoj stranici",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizos/fizos-opce-upute-diplomski.pdf",
+        "lokator": "Primjeri citiranja u popisu literature, Mrežna stranica"
+      },
+      "ruleId": "fizos-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnoj stranici",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Prezime i inicijali imena autora stranice/institucije, naslov teksta, naslov cijele stranice, adresa stranice i datum pristupa.",
+      "sourceId": "fizos-opce-upute-diplomski",
+      "sourcePage": "Primjeri citiranja u popisu literature, Mrežna stranica",
+      "scored": false
     }
   ]
 }

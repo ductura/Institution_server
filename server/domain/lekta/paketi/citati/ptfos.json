@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "izvori": [
     {
@@ -36,32 +36,67 @@
     {
       "vrsta": "knjiga",
       "predlozak": "{authors}: {title}. {publisher}[[, {place}]], {year}.",
-      "obaveznaPolja": ["authors", "title", "publisher", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "publisher",
+        "year"
+      ]
     },
     {
       "vrsta": "poglavlje",
       "predlozak": "{authors}: {title}. U {container}[[, str. {pages}]]. {publisher}[[, {place}]], {year}.",
-      "obaveznaPolja": ["authors", "title", "container", "pages", "publisher", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "container",
+        "pages",
+        "publisher",
+        "year"
+      ]
     },
     {
       "vrsta": "clanak",
       "predlozak": "{authors}: {title}. {container} {volume}:{pages}, {year}.",
-      "obaveznaPolja": ["authors", "title", "container", "volume", "pages", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "container",
+        "volume",
+        "pages",
+        "year"
+      ]
     },
     {
       "vrsta": "mrezni",
       "predlozak": "{authors}: {title}. {url}[[ ({accessed})]], {year}.",
-      "obaveznaPolja": ["authors", "title", "url", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "url",
+        "year"
+      ]
     },
     {
       "vrsta": "zavrsni",
       "predlozak": "{authors}: {title}. Diplomski rad. {institution}[[, {place}]], {year}.",
-      "obaveznaPolja": ["authors", "title", "institution", "place", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "institution",
+        "place",
+        "year"
+      ]
     },
     {
       "vrsta": "propis",
       "predlozak": "{authors}: {title}. [[{container} {issue}, ]]{year}.",
-      "obaveznaPolja": ["authors", "title", "container", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "container",
+        "year"
+      ]
     }
   ],
   "lokator": "data/tools/citation-specs/verified/ptfos.json"

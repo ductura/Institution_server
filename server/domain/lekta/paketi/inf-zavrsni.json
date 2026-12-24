@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "inf",
   "profil": "inf-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/inf/drafts/inf-zavrsni.json",
-      "sha256": "d6a879e2d7c00ee065dbf173deefc25e6d2eec005e091266fc2c20e9b6f32694"
+      "sha256": "ce98a3df000ad426b28dff4c3885c082585a1b4a50054a9c0c71e62ef7c56270"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/inf/inf-pravilnik-zavrsni-2024.pdf",
@@ -63,6 +63,35 @@
       "quote": "Završni rad mora biti otisnut računalnim pisačem na papiru formata A4 (21 x 29,7 cm) i mora imati najmanje 30 stranica teksta bez priloga.",
       "sourceId": "inf-pravilnik-zavrsni-2024",
       "sourcePage": "Članak o izgledu i opremanju zavrsnog rada",
+      "scored": true
+    },
+    {
+      "id": "inf-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi završnog rada",
+      "vrijednost": [
+        "Korice",
+        "Naslovnica",
+        "Zadatak za završni rad",
+        "Sažetak i ključne riječi",
+        "Sadržaj",
+        "Uvod, razrada teme i zaključak",
+        "Popis literature",
+        "Popis priloga"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/inf/inf-pravilnik-zavrsni-2024.pdf",
+        "lokator": "Članak 11. stavak (1)"
+      },
+      "ruleId": "inf-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi završnog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "imati najmanje 30 stranica teksta bez priloga, a sastoji se od:",
+      "sourceId": "inf-pravilnik-zavrsni-2024",
+      "sourcePage": "Članak 11. stavak (1)",
       "scored": true
     }
   ]

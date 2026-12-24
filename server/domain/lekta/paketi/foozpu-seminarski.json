@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "foozpu",
   "profil": "foozpu-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/foozpu/drafts/foozpu-seminarski.json",
-      "sha256": "57e3864685f2f061b0d1349f0a08dc609cec61fcbaf56a028aae0a4e86655b33"
+      "sha256": "58947f6f3d5aa3cf21d1b2a1e10a97b041d8c9c76f5602f74069a87423649a6c"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
@@ -27,7 +27,9 @@
       "id": "foozpu-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Arial"],
+      "vrijednost": [
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
@@ -259,7 +261,9 @@
         {
           "key": "intro",
           "label": "Uvod",
-          "terms": ["Uvod"]
+          "terms": [
+            "Uvod"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -285,7 +289,10 @@
         {
           "key": "conclusion",
           "label": "Zaključak",
-          "terms": ["Zaključak", "Zakljucak"]
+          "terms": [
+            "Zaključak",
+            "Zakljucak"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -311,7 +318,10 @@
         {
           "key": "references",
           "label": "Popis literature",
-          "terms": ["Popis literature", "Literatura"]
+          "terms": [
+            "Popis literature",
+            "Literatura"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -328,6 +338,113 @@
       "sourceId": "fooz-upute-seminarski-2023",
       "sourcePage": "PDF str. 6",
       "scored": true
+    },
+    {
+      "id": "foozpu-seminarski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum preuzimanja mrežnog izvora",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "IZVORI S INTERNETA"
+      },
+      "ruleId": "foozpu-seminarski--access-date",
+      "checkId": "access-date",
+      "label": "Datum preuzimanja mrežnog izvora",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Datum preuzimanja informacije s Interneta – navodi se datum nakon izraza Pristupljeno",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "IZVORI S INTERNETA",
+      "scored": true
+    },
+    {
+      "id": "foozpu-seminarski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz tekst preuzet iz knjige",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "CITIRANJE I REFERENCIRANJE KNJIGA"
+      },
+      "ruleId": "foozpu-seminarski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz tekst preuzet iz knjige",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Kada se u tekstu citiraju dijelovi teksta iz knjiga drugih autora, potrebno je navesti i broj stranice na kojoj (kojima) se nalazi preuzeti tekst.",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "CITIRANJE I REFERENCIRANJE KNJIGA",
+      "scored": false
+    },
+    {
+      "id": "foozpu-seminarski--element-sources",
+      "podrucje": "format",
+      "opis": "Referenca izvora uz sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "SLIKE (ILUSTRACIJE, FOTOGRAFIJE, MAPE, GRAFIKONI)"
+      },
+      "ruleId": "foozpu-seminarski--element-sources",
+      "checkId": "element-sources",
+      "label": "Referenca izvora uz sliku",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Naziv slike, koji se uobičajeno navodi ispod slike, treba sadržavati i referencu",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "SLIKE (ILUSTRACIJE, FOTOGRAFIJE, MAPE, GRAFIKONI)",
+      "scored": false
+    },
+    {
+      "id": "foozpu-seminarski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naziv slike ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "SLIKE (ILUSTRACIJE, FOTOGRAFIJE, MAPE, GRAFIKONI)"
+      },
+      "ruleId": "foozpu-seminarski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naziv slike ispod slike",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Naziv slike, koji se uobičajeno navodi ispod slike",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "SLIKE (ILUSTRACIJE, FOTOGRAFIJE, MAPE, GRAFIKONI)",
+      "scored": false
+    },
+    {
+      "id": "foozpu-seminarski--char-count",
+      "podrucje": "scope",
+      "opis": "Opseg (21.600 do 27.000 znakova)",
+      "vrijednost": {
+        "min": 21600,
+        "max": 27000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "PISANI DIO SEMINARSKOG RADA"
+      },
+      "ruleId": "foozpu-seminarski--char-count",
+      "checkId": "char-count",
+      "label": "Opseg (21.600 do 27.000 znakova)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "preporučuje se opseg rada od 12 do 15 stranica, odnosno 21.600 do 27.000 slovnih mjesta uključujući razmake",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "PISANI DIO SEMINARSKOG RADA",
+      "scored": false
     }
   ]
 }

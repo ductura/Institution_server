@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "arh",
   "profil": "arh-doktorski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/arh/drafts/arh-doktorski.json",
-      "sha256": "4d7d43b3533c245851cc0d2f47dc6c4ad23c57655e57c260c838e7c3cbadd03b"
+      "sha256": "6ef368cb422dcae65c8f8ac89138a4ec22b3b7b27981c2bf053fb628e8045444"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unizg/unizg-drsc08-doktorski-oblikovanje.doc",
@@ -25,6 +25,11 @@
       "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
       "sha256": "2bbd3be0b660b49e4dfd5ef35a2438b338c4708b395946a8934cff9c4f8344a0",
       "sourceId": "unizg-dr08-doktorski-2025"
+    },
+    {
+      "datoteka": "data/sources/arh/arh-pravilnik-doktorski-2025.pdf",
+      "sha256": "03a704d4a29692b364c01b177d06400bca181edd9201c1ef575964583491ab0b",
+      "sourceId": "arh-pravilnik-doktorski-2025"
     }
   ],
   "pravila": [
@@ -32,7 +37,9 @@
       "id": "arh-doktorski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizg/unizg-drsc08-doktorski-oblikovanje.doc",
@@ -52,7 +59,9 @@
       "id": "arh-doktorski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
@@ -151,6 +160,28 @@
       "quote": "Stranice trebaju biti numerirane. Broje se sve stranice od Uvoda do kraja rada. Numeracija se piše u donjem desnom kutu.",
       "sourceId": "unizg-dr08-doktorski-2025",
       "sourcePage": "uvodni dio, prije odjeljka 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)",
+      "scored": true
+    },
+    {
+      "id": "arh-doktorski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom i engleskom jeziku",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/arh/arh-pravilnik-doktorski-2025.pdf",
+        "lokator": "Članak 18(2)"
+      },
+      "ruleId": "arh-doktorski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom jeziku",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Naslov, sažetak i ključne riječi doktorskoga rada moraju biti napisani i na hrvatskom i na engleskom jeziku.",
+      "sourceId": "arh-pravilnik-doktorski-2025",
+      "sourcePage": "Članak 18(2)",
       "scored": true
     }
   ]

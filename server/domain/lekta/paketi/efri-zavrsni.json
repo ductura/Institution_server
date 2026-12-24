@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "efri",
   "profil": "efri-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/efri/drafts/efri-zavrsni.json",
-      "sha256": "c923c5a55ff602fb563aac54ae20bcd00f24d8621fe0e51ad0e3d598e74000ec"
+      "sha256": "e4ee4f9630feae1e14a94773bd8da4ab64036cb59ea82b22a5eb55e9138e6f14"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
@@ -47,7 +47,9 @@
       "id": "efri-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
@@ -188,6 +190,124 @@
       "quote": "Za citiranje doslovno preuzetih dijelova i parafraziranih dijelova teksta koristi se Harvardski sustav citiranja.",
       "sourceId": "efri-pravilnik-zavrsni-2014",
       "sourcePage": "Članak 5.",
+      "scored": true
+    },
+    {
+      "id": "efri-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obavezni dijelovi završnog rada",
+      "vrijednost": [
+        "naslovnica",
+        "sažetak s ključnim riječima",
+        "sadržaj",
+        "uvod",
+        "glavna poglavlja",
+        "zaključak",
+        "literatura",
+        "popis tablica, shema, grafikona (i ostalih ilustracija)",
+        "popis priloga (ako postoji)",
+        "izjava"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
+        "lokator": "Članak 3."
+      },
+      "ruleId": "efri-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obavezni dijelovi završnog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Obavezni dijelovi završnog rada su: naslovnica, sažetak s ključnim riječima, sadržaj, uvod, glavna poglavlja, zaključak, literatura, popis tablica, shema, grafikona (i ostalih ilustracija), popis priloga (ako postoji) i izjava, a navedeni dijelovi rada moraju se navesti tim redoslijedom.",
+      "sourceId": "efri-pravilnik-zavrsni-2014",
+      "sourcePage": "Članak 3.",
+      "scored": true
+    },
+    {
+      "id": "efri-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi (tri do pet)",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
+        "lokator": "Članak 4., st. 2."
+      },
+      "ruleId": "efri-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi (tri do pet)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak mora imati minimalno 500, a maksimalno 1800 znakova te tri do pet ključnih riječi.",
+      "sourceId": "efri-pravilnik-zavrsni-2014",
+      "sourcePage": "Članak 4., st. 2.",
+      "scored": true
+    },
+    {
+      "id": "efri-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka (najviše 1800 znakova)",
+      "vrijednost": {
+        "hrMaxChars": 1800
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
+        "lokator": "Članak 4., st. 2."
+      },
+      "ruleId": "efri-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka (najviše 1800 znakova)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak mora imati minimalno 500, a maksimalno 1800 znakova",
+      "sourceId": "efri-pravilnik-zavrsni-2014",
+      "sourcePage": "Članak 4., st. 2.",
+      "scored": true
+    },
+    {
+      "id": "efri-zavrsni--heading-rules",
+      "podrucje": "structure",
+      "opis": "Dubina numeracije naslova (najviše 2.2.1.)",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
+        "lokator": "Članak 6., st. 2."
+      },
+      "ruleId": "efri-zavrsni--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Dubina numeracije naslova (najviše 2.2.1.)",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "numeriraju s dvoznamenkastim odnosno troznamenkastim brojevima (primjer 2., 2.1., 2.2., 2.2.1., 2.2.2. itd.), ali ne više od toga.",
+      "sourceId": "efri-pravilnik-zavrsni-2014",
+      "sourcePage": "Članak 6., st. 2.",
+      "scored": false
+    },
+    {
+      "id": "efri-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor podataka ispod ilustracije",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",
+        "lokator": "Članak 5., st. 4."
+      },
+      "ruleId": "efri-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor podataka ispod ilustracije",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ispod ilustracije treba navesti i izvor podataka.",
+      "sourceId": "efri-pravilnik-zavrsni-2014",
+      "sourcePage": "Članak 5., st. 4.",
       "scored": true
     }
   ]

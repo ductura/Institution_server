@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "ttf",
   "profil": "ttf-dizajn-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ttf/drafts/ttf-dizajn-zavrsni.json",
-      "sha256": "de36e9ff7b7045622393facd41f525afe1de46ff880d436cfe7661870b2fdca2"
+      "sha256": "052d8e0ac195a532db299c31a916725807e864096e28da0ce9044b5a6dd7cff1"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
@@ -27,7 +27,9 @@
       "id": "ttf-dizajn-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Arial"],
+      "vrijednost": [
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
@@ -47,7 +49,9 @@
       "id": "ttf-dizajn-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
@@ -185,6 +189,98 @@
       "quote": "Font: Arial (obavezna potpora svih hrvatskih znakova), velicina 12 pt, poravnanje Justified, prored 1,5, margine 2,5 cm sa svih strana. Rad mora imati sadrzaj. Stranice moraju biti numerirane.",
       "sourceId": "ttf-upute-zavrsni-diplomski",
       "sourcePage": "str. 1, \"Postavke stranice\""
+    },
+    {
+      "id": "ttf-dizajn-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 250 riječi, hrvatski i engleski",
+      "vrijednost": {
+        "hrMax": 250,
+        "enMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Struktura završnog/diplomskog rada"
+      },
+      "ruleId": "ttf-dizajn-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 250 riječi, hrvatski i engleski",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Poželjno je da sažetak nema više od 250 riječi",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Struktura završnog/diplomskog rada",
+      "scored": false
+    },
+    {
+      "id": "ttf-dizajn-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (3 do 5)",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Struktura završnog/diplomskog rada"
+      },
+      "ruleId": "ttf-dizajn-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (3 do 5)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "te da je istaknuto tri (3) do pet (5) ključnih riječi",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Struktura završnog/diplomskog rada",
+      "scored": false
+    },
+    {
+      "id": "ttf-dizajn-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslov iznad tablice, ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Tablice, slike i formule"
+      },
+      "ruleId": "ttf-dizajn-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslov iznad tablice, ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi tablica nalaze se uvijek iznad tablica. Brojevi i naslovi slika nalaze se uvijek ispod slika.",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Tablice, slike i formule",
+      "scored": true
+    },
+    {
+      "id": "ttf-dizajn-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu ilustraciju",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Tablice, slike i formule"
+      },
+      "ruleId": "ttf-dizajn-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu ilustraciju",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako ilustracija nije izvoran doprinos autora obavezno je navođenje izvora",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Tablice, slike i formule",
+      "scored": true
     }
   ]
 }

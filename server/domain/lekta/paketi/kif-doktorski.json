@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "kif",
   "profil": "kif-doktorski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/kif/drafts/kif-doktorski.json",
-      "sha256": "cb1f7c45d64dc1a104edd96a281bc5149e2421e15f0648d71109129bdae748d2"
+      "sha256": "f37ee2d1e25c36a69e15cee686b5864bab6f39d8bd5de29101bb5c6834c5a17a"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
@@ -152,7 +152,9 @@
       "id": "kif-doktorski--font",
       "podrucje": "format",
       "opis": "Font (samo primjer, fiksna je potpora hrvatskih znakova)",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
@@ -211,6 +213,74 @@
       "quote": "Rad mora sadržavati:",
       "sourceId": "kif-drsc08-oblikovanje-doktorski-2025",
       "sourcePage": "odjeljak Rad mora sadržavati"
+    },
+    {
+      "id": "kif-doktorski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
+        "lokator": "Ilustracije (tablice i slike)"
+      },
+      "ruleId": "kif-doktorski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi tablica nalaze se uvijek iznad tablica. Brojevi i naslovi slika nalaze se uvijek ispod slika.",
+      "sourceId": "kif-drsc08-oblikovanje-doktorski-2025",
+      "sourcePage": "Ilustracije (tablice i slike)",
+      "scored": true
+    },
+    {
+      "id": "kif-doktorski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz ilustraciju koja nije autorova",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
+        "lokator": "Ilustracije (tablice i slike)"
+      },
+      "ruleId": "kif-doktorski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz ilustraciju koja nije autorova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako ilustracija nije izvoran doprinos autora obavezno je navođenje izvora",
+      "sourceId": "kif-drsc08-oblikovanje-doktorski-2025",
+      "sourcePage": "Ilustracije (tablice i slike)",
+      "scored": true
+    },
+    {
+      "id": "kif-doktorski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (znakovi)",
+      "vrijednost": {
+        "hrMaxChars": 1800,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-drsc08-oblikovanje-doktorski-2025.doc",
+        "lokator": "Rad mora sadržavati, točka Sažetak i ključne riječi"
+      },
+      "ruleId": "kif-doktorski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (znakovi)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak mora biti napisan na jednoj kartici teksta",
+      "sourceId": "kif-drsc08-oblikovanje-doktorski-2025",
+      "sourcePage": "Rad mora sadržavati, točka Sažetak i ključne riječi",
+      "scored": false
     }
   ]
 }

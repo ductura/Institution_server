@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "efzg",
   "profil": "efzg-diplomski",
@@ -10,16 +10,21 @@
   "izvori": [
     {
       "datoteka": "data/profiles/efzg/drafts/efzg.json",
-      "sha256": "5b5e691c12c7bceccc2e802aabdf274a0afb8e37fdfd04184c406404c33a4489"
+      "sha256": "dcf57357a27d371c9fac6858550ee62957e78294d236ca2bef743a744f3f4df8"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
       "sha256": "36fc3fbd25ce0f3c8a7abac5460eebeb47f7ed848cf07773459ef47c7b618509",
       "sourceId": "efzg-pravilnik-diplomski-2012"
+    },
+    {
+      "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+      "sha256": "a9144962b6935e040a6138550d51e606917884f8f1b3c216bef6fc212e3f5eda",
+      "sourceId": "efzg-upute-diplomski-seminarski"
     }
   ],
   "pravila": [
@@ -52,7 +57,10 @@
       "id": "efzg-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
@@ -235,6 +243,112 @@
       "quote": "Preporucuje se na tue radove upuivati prema sustavu autor-godina, harvardskim ili APA stilom.",
       "sourceId": "efzg-pravilnik-diplomski-2012",
       "sourcePage": "odjeljak o navodjenju izvora"
+    },
+    {
+      "id": "efzg-diplomski--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanji broj izvora literature",
+      "vrijednost": 15,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "lokator": "odjeljak 1.2. Struktura diplomskog rada (PDF str. 5), Središnji dio rada"
+      },
+      "ruleId": "efzg-diplomski--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanji broj izvora literature",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ovaj dio rada temelji se na analizi dovoljnog broja izvora literature (ne manje od 15).",
+      "sourceId": "efzg-pravilnik-diplomski-2012",
+      "sourcePage": "odjeljak 1.2. Struktura diplomskog rada (PDF str. 5), Središnji dio rada",
+      "scored": true
+    },
+    {
+      "id": "efzg-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (najviše pet)",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "lokator": "odjeljak 1.2. Struktura diplomskog rada (PDF str. 5), Sažetak i ključne riječi"
+      },
+      "ruleId": "efzg-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (najviše pet)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Potom treba navesti do pet ključnih riječi na hrvatskom i jednom svjetskom jeziku.",
+      "sourceId": "efzg-pravilnik-diplomski-2012",
+      "sourcePage": "odjeljak 1.2. Struktura diplomskog rada (PDF str. 5), Sažetak i ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "efzg-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom i jednom svjetskom jeziku",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "lokator": "odjeljak 1.2. Struktura diplomskog rada (PDF str. 5), Sažetak i ključne riječi"
+      },
+      "ruleId": "efzg-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i jednom svjetskom jeziku",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Piše se na hrvatskom i jednom svjetskom jeziku.",
+      "sourceId": "efzg-pravilnik-diplomski-2012",
+      "sourcePage": "odjeljak 1.2. Struktura diplomskog rada (PDF str. 5), Sažetak i ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "efzg-diplomski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Sadržaj do tri razine",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-pravilnik-diplomski-2012.pdf",
+        "lokator": "odjeljak 1.2. Struktura diplomskog rada (PDF str. 5), Sadržaj"
+      },
+      "ruleId": "efzg-diplomski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Sadržaj do tri razine",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Treba biti razrađen na najviše tri razine.",
+      "sourceId": "efzg-pravilnik-diplomski-2012",
+      "sourcePage": "odjeljak 1.2. Struktura diplomskog rada (PDF str. 5), Sadržaj",
+      "scored": false
+    },
+    {
+      "id": "efzg-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu, sliku i grafikon",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efzg/efzg-upute-diplomski-seminarski.pdf",
+        "lokator": "odjeljak 6.2. Tablice, grafikoni, crteži i slike"
+      },
+      "ruleId": "efzg-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu, sliku i grafikon",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Uz svaku tablicu, grafikon, crtež i/ili sliku mora se neizostavno označiti izvor podataka.",
+      "sourceId": "efzg-upute-diplomski-seminarski",
+      "sourcePage": "odjeljak 6.2. Tablice, grafikoni, crteži i slike",
+      "scored": false
     }
   ]
 }

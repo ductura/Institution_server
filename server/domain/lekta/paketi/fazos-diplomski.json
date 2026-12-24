@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "fazos",
   "profil": "fazos-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fazos/drafts/fazos-diplomski.json",
-      "sha256": "934c828c1c5f3620493b220e5961664979b8e278fc54ed0da46db806ec9465a9"
+      "sha256": "aa17d79f3e151f4bd95598a24b0f8e646a4607cb45b5fb89a6c99b6a6f569eca"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.pdf",
@@ -92,7 +92,9 @@
       "id": "fazos-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.pdf",
@@ -188,6 +190,98 @@
       "quote": "Za citiranje u tekstu rada treba koristiti APA stil citiranja.",
       "sourceId": "fazos-upute-diplomski-2024",
       "sourcePage": "pogl. citiranje",
+      "scored": true
+    },
+    {
+      "id": "fazos-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 200 riječi (hrvatski i engleski)",
+      "vrijednost": {
+        "hrMax": 200,
+        "enMax": 200,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.pdf",
+        "lokator": "Temeljna dokumentacijska kartica (sažetak i ključne riječi)"
+      },
+      "ruleId": "fazos-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 200 riječi (hrvatski i engleski)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Opseg sažetka je do 200 riječi",
+      "sourceId": "fazos-upute-diplomski-2024",
+      "sourcePage": "Temeljna dokumentacijska kartica (sažetak i ključne riječi)",
+      "scored": false
+    },
+    {
+      "id": "fazos-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (4 do 6)",
+      "vrijednost": {
+        "min": 4,
+        "max": 6
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.pdf",
+        "lokator": "Temeljna dokumentacijska kartica (sažetak i ključne riječi)"
+      },
+      "ruleId": "fazos-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (4 do 6)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Uz sažetak se navodi četiri do šest ključnih riječi",
+      "sourceId": "fazos-upute-diplomski-2024",
+      "sourcePage": "Temeljna dokumentacijska kartica (sažetak i ključne riječi)",
+      "scored": true
+    },
+    {
+      "id": "fazos-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslov tablice iznad, naslov slike ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.pdf",
+        "lokator": "Središnji dio rada (tablice, slike i grafikoni)"
+      },
+      "ruleId": "fazos-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice iznad, naslov slike ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice piše se iznad tablice, lijevo poravnanje, a naslov grafikona i slike ispod, uz centrirano poravnanje.",
+      "sourceId": "fazos-upute-diplomski-2024",
+      "sourcePage": "Središnji dio rada (tablice, slike i grafikoni)",
+      "scored": true
+    },
+    {
+      "id": "fazos-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu, sliku i grafikon",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-upute-diplomski-2024.pdf",
+        "lokator": "Središnji dio rada (tablice, slike i grafikoni)"
+      },
+      "ruleId": "fazos-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu, sliku i grafikon",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Izvori tablica, grafikona, slika i sl. pišu se odmah ispod tablice, slike, grafikona itd.",
+      "sourceId": "fazos-upute-diplomski-2024",
+      "sourcePage": "Središnji dio rada (tablice, slike i grafikoni)",
       "scored": true
     }
   ]

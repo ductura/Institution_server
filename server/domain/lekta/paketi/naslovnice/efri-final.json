@@ -1,13 +1,13 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "efri-final",
   "fakultet": "efri",
   "razina": "final",
   "vrstaRada": "zavrsni",
-  "naziv": "Ekonomski fakultet u Rijeci: zavrsni rad",
+  "naziv": "Ekonomski fakultet u Rijeci: završni rad",
   "status": "potvrdeno",
   "porijeklo": "official",
   "sourceUrl": "https://arhiva.efri.uniri.hr/upload/Pravilnik_o_zavr%C5%A1nom_radu_na_sveucili%C5%A1nom_prjediplomskom_studiju_Ekonomskog_fakulteta_Sveucili%C5%A1ta_u_Rijeci.pdf",
@@ -38,7 +38,7 @@
       "group": 1,
       "align": "center",
       "uppercase": true,
-      "label": "Naslov zavrsnog rada"
+      "label": "Naslov završnog rada"
     },
     {
       "role": "worktype",
@@ -93,7 +93,7 @@
   "izvori": [
     {
       "datoteka": "data/title-pages/templates.json",
-      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+      "sha256": "7f4a27184ced95aa443ba5b7c2f403b04b09b6b1df35912e54ccad1b175b5b6c"
     },
     {
       "datoteka": "data/sources/efri/efri-pravilnik-zavrsni-2014.pdf",

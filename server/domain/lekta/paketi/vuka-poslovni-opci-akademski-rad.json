@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "vuka",
   "profil": "vuka-poslovni-opci-akademski-rad",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vuka/drafts/vuka-poslovni-opci-akademski-rad.json",
-      "sha256": "52abcebad8fb64acc9b43cc09ec47333b6f9c18350a414b9095878e2221c8a0d"
+      "sha256": "c9f1dcbee7783fa21ffc1e017f831df03be01f97df25becae19b80becdbb4f12"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
@@ -27,7 +27,9 @@
       "id": "vuka-poslovni-opci-akademski-rad--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
@@ -67,7 +69,9 @@
       "id": "vuka-poslovni-opci-akademski-rad--footnote-size",
       "podrucje": "format",
       "opis": "Veličina slova u bilješkama",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
@@ -119,6 +123,94 @@
       "quote": "za naslove glava 16 bold te ih je potrebno pisati štampano, velikim slovima, a naslove poglavlja potrebno je pisati malim, pisanim slovima veličinom 14 bold, a potpoglavlja veličinom slova 12 bold također malim, pisanim slovima",
       "sourceId": "vuka-poslovni-upute",
       "sourcePage": "odjeljak o oblikovanju (seminarski/zavrsni radovi)",
+      "scored": true
+    },
+    {
+      "id": "vuka-poslovni-opci-akademski-rad--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "PDF str. 15, odjeljak 3.3.1 Tablice"
+      },
+      "ruleId": "vuka-poslovni-opci-akademski-rad--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov se piše iznad tablice uobičajeno štampanim ili podebljanim pisanim slovima.",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "PDF str. 15, odjeljak 3.3.1 Tablice",
+      "scored": true
+    },
+    {
+      "id": "vuka-poslovni-opci-akademski-rad--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj natpisa grafikona i ostalih prikaza",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "PDF str. 16, odjeljak 3.3.2 Grafikoni"
+      },
+      "ruleId": "vuka-poslovni-opci-akademski-rad--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa grafikona i ostalih prikaza",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Naslov se piše iznad grafikona štampanim ili podebljanim pisanim slovima",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "PDF str. 16, odjeljak 3.3.2 Grafikoni",
+      "scored": false
+    },
+    {
+      "id": "vuka-poslovni-opci-akademski-rad--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor podataka uz tablicu i grafikon",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "PDF str. 15, odjeljak 3.3.1 Tablice"
+      },
+      "ruleId": "vuka-poslovni-opci-akademski-rad--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor podataka uz tablicu i grafikon",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ispod tablice mora se navesti izvor podataka sa svim bitnim elementima.",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "PDF str. 15, odjeljak 3.3.1 Tablice",
+      "scored": true
+    },
+    {
+      "id": "vuka-poslovni-opci-akademski-rad--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vuka/vuka-poslovni-upute.pdf",
+        "lokator": "PDF str. 40, odjeljak 3.5.7 Literatura"
+      },
+      "ruleId": "vuka-poslovni-opci-akademski-rad--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "navesti naziv institucije čiji se podaci preuzimaju, zatim URL adresu te datum pristupa",
+      "sourceId": "vuka-poslovni-upute",
+      "sourcePage": "PDF str. 40, odjeljak 3.5.7 Literatura",
       "scored": true
     }
   ]

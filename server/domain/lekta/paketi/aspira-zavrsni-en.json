@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "aspira",
   "profil": "aspira-zavrsni-en",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/aspira/drafts/aspira-zavrsni-en.json",
-      "sha256": "98251a04acdf501cf439c4d38bb7a4c846626b38c56731c099e79ab1c9b2525e"
+      "sha256": "8250bc8ec4c03d7b776496f7abdc94a261c3dbc6ab239511e5f130c363857aa2"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
@@ -27,7 +27,9 @@
       "id": "aspira-zavrsni-en--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
@@ -47,7 +49,9 @@
       "id": "aspira-zavrsni-en--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
@@ -127,7 +131,9 @@
       "id": "aspira-zavrsni-en--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fonta fusnota",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
@@ -161,6 +167,143 @@
       "quote": "(4) Treba biti pisan u Time New Roman fontu u A4 formatu. (5) Prored treba biti 1,5. (6) Font teksta je 12, 14 za naslove te 10 za fusnote. (7) Margine su standardne, a tekst poravnat s obje strane. (9) Stranice je potrebno numerirati u donjem desnom uglu stranice.",
       "sourceId": "aspira-pravilnik-izgled-2023",
       "sourcePage": "Clanak 6., stavci 4-9 (str. 2 od 5)",
+      "scored": true
+    },
+    {
+      "id": "aspira-zavrsni-en--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada",
+      "vrijednost": {
+        "min": 30,
+        "max": 50
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Članak 6. st. 10."
+      },
+      "ruleId": "aspira-zavrsni-en--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Rad treba sadržavati minimalno 30, a maksimalno 50 stranica.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Članak 6. st. 10.",
+      "scored": true
+    },
+    {
+      "id": "aspira-zavrsni-en--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi",
+      "vrijednost": {
+        "min": 5,
+        "max": 7
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Članak 5. st. 5."
+      },
+      "ruleId": "aspira-zavrsni-en--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "ključne riječi (5-7 riječi/pojmova)",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Članak 5. st. 5.",
+      "scored": true
+    },
+    {
+      "id": "aspira-zavrsni-en--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 500,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Članak 5. st. 5."
+      },
+      "ruleId": "aspira-zavrsni-en--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak završnog rada iznosi 300 – 500 riječi",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Članak 5. st. 5.",
+      "scored": true
+    },
+    {
+      "id": "aspira-zavrsni-en--element-caption-table",
+      "podrucje": "format",
+      "opis": "Numeracija tablice iznad, izvor ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Članak 9. st. 2."
+      },
+      "ruleId": "aspira-zavrsni-en--element-caption-table",
+      "checkId": "element-caption-rules",
+      "label": "Numeracija tablice iznad, izvor ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Kod tablica numeracija se piše iznad, a izvor preuzimanja ispod tablice.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Članak 9. st. 2.",
+      "scored": true
+    },
+    {
+      "id": "aspira-zavrsni-en--element-caption-figure",
+      "podrucje": "format",
+      "opis": "Numeracija slike ispod sadržaja",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Članak 9. st. 3."
+      },
+      "ruleId": "aspira-zavrsni-en--element-caption-figure",
+      "checkId": "element-caption-rules",
+      "label": "Numeracija slike ispod sadržaja",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Kod grafikona, slika i crteža numeracija se piše ispod sadržaja označavanja.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Članak 9. st. 3.",
+      "scored": true
+    },
+    {
+      "id": "aspira-zavrsni-en--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzeti prikaz",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/aspira/aspira-pravilnik-izgled-2023.pdf",
+        "lokator": "Članak 9. st. 5."
+      },
+      "ruleId": "aspira-zavrsni-en--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzeti prikaz",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Preuzeta tablica, grafikon, slika ili crtež se označava na način da se ispod sadržaja navodi izvor.",
+      "sourceId": "aspira-pravilnik-izgled-2023",
+      "sourcePage": "Članak 9. st. 5.",
       "scored": true
     }
   ]

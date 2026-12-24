@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "alu",
   "profil": "alu-konzerviranje-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/alu/drafts/alu-konzerviranje-seminarski.json",
-      "sha256": "1b12b60b8b69af3825185b0eae71ec49ae736d1b90d94c2b97796e450dbd9da3"
+      "sha256": "3be61ddab0833df47e2803994ba9b7a36863adf8d8d5c4c35e766c564efb0cef"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
@@ -92,7 +92,9 @@
       "id": "alu-konzerviranje-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
@@ -229,6 +231,102 @@
       "quote": "Pri izradi seminarskih radova koristi se sustav navođenja literature korištenjem fusnota (engl. footnotes referencing system).",
       "sourceId": "alu-okiru-upute-seminarski-2025",
       "sourcePage": "PDF str. 9",
+      "scored": false
+    },
+    {
+      "id": "alu-konzerviranje-seminarski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablica i slika",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "lokator": "bilješka 3, odjeljak 3 (Grafičko oblikovanje naslova)"
+      },
+      "ruleId": "alu-konzerviranje-seminarski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablica i slika",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Riječ je o tekstu koji se piše ispod slike ili iznad tablice unutar rada.",
+      "sourceId": "alu-okiru-upute-seminarski-2025",
+      "sourcePage": "bilješka 3, odjeljak 3 (Grafičko oblikovanje naslova)",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-seminarski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa internetskom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "lokator": "odjeljak 4 (članak na internetu)"
+      },
+      "ruleId": "alu-konzerviranje-seminarski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa internetskom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Datum (mjesec i godina) kada je članku pristupljeno.",
+      "sourceId": "alu-okiru-upute-seminarski-2025",
+      "sourcePage": "odjeljak 4 (članak na internetu)",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-seminarski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Broj stranice uz navod u fusnoti",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "lokator": "odjeljak 4 (navođenje izvora fusnotama)"
+      },
+      "ruleId": "alu-konzerviranje-seminarski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Broj stranice uz navod u fusnoti",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "U fusnotama se uz navod literature pišu brojevi stranica s kojih je preuzet citat, podatak ili ideja.",
+      "sourceId": "alu-okiru-upute-seminarski-2025",
+      "sourcePage": "odjeljak 4 (navođenje izvora fusnotama)",
+      "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-seminarski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi seminarskog rada",
+      "vrijednost": [
+        "naslovna stranica",
+        "sadrzaj",
+        "uvod",
+        "razrada teme",
+        "zakljucak",
+        "popis literature",
+        "popis kratica i simbola",
+        "popis slika",
+        "popis tablica",
+        "prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-seminarski-2025.pdf",
+        "lokator": "odjeljak 5"
+      },
+      "ruleId": "alu-konzerviranje-seminarski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi seminarskog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Dijelovi seminarskog rada su:",
+      "sourceId": "alu-okiru-upute-seminarski-2025",
+      "sourcePage": "odjeljak 5",
       "scored": false
     }
   ]

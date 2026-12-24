@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "simet",
   "profil": "simet-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/simet/drafts/simet-zavrsni.json",
-      "sha256": "bfbc60c51e2b5df3d9855752b6b8a31ee6a3e476ba5550d37aa80c852b281dab"
+      "sha256": "876999c6ba53331485c91eb4cc79570dd14e0bce5796d76e01f1d954a19c666b"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/simet/simet-pravilnik-studiranje.pdf",
@@ -27,7 +27,9 @@
       "id": "simet-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/simet/simet-pravilnik-studiranje.pdf",
@@ -47,7 +49,9 @@
       "id": "simet-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/simet/simet-pravilnik-studiranje.pdf",
@@ -68,7 +72,7 @@
       "podrucje": "format",
       "opis": "Prored (jednostruki)",
       "vrijednost": 1,
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/simet/simet-pravilnik-studiranje.pdf",
         "lokator": "Prilog II, t.6 Izgled teksta (str. 45)"
@@ -81,7 +85,7 @@
       "quote": "Tekst se piše u Times New Roman 12, jednostruki prored, osim dijelova označenih sa * koji se pišu veličinom slova 14.",
       "sourceId": "simet-pravilnik-studiranje",
       "sourcePage": "Prilog II, t.6 Izgled teksta (str. 45)",
-      "scored": true
+      "scored": false
     },
     {
       "id": "simet-zavrsni--paper-size",
@@ -130,7 +134,7 @@
       "vrijednost": {
         "max": 30
       },
-      "status": "potvrdeno",
+      "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/simet/simet-pravilnik-studiranje.pdf",
         "lokator": "Prilog II, cl. XI (str. 40)"
@@ -143,7 +147,7 @@
       "quote": "Završni rad, obima maksimalno 30 stranica pisanih u Times New Roman 12 na hrvatskom jeziku, jednostruki prored, ovjeren potpisom voditelja (i suvoditelja ako je imenovan) predaje se u Studentsku referadu.",
       "sourceId": "simet-pravilnik-studiranje",
       "sourcePage": "Prilog II, cl. XI (str. 40)",
-      "scored": true
+      "scored": false
     },
     {
       "id": "simet-zavrsni--required-sections",
@@ -153,32 +157,51 @@
         {
           "key": "abstractHr",
           "label": "sazetak na hrvatskom",
-          "terms": ["sažetak", "sazetak"]
+          "terms": [
+            "sažetak",
+            "sazetak"
+          ]
         },
         {
           "key": "abstractEn",
           "label": "abstract na engleskom",
-          "terms": ["abstract", "summary"]
+          "terms": [
+            "abstract",
+            "summary"
+          ]
         },
         {
           "key": "keywordsHr",
           "label": "kljucne rijeci",
-          "terms": ["ključne riječi", "kljucne rijeci"]
+          "terms": [
+            "ključne riječi",
+            "kljucne rijeci"
+          ]
         },
         {
           "key": "keywordsEn",
           "label": "keywords",
-          "terms": ["keywords", "key words"]
+          "terms": [
+            "keywords",
+            "key words"
+          ]
         },
         {
           "key": "cv",
           "label": "zivotopis",
-          "terms": ["životopis", "zivotopis", "curriculum"]
+          "terms": [
+            "životopis",
+            "zivotopis",
+            "curriculum"
+          ]
         },
         {
           "key": "refs",
           "label": "popis literature",
-          "terms": ["literatura", "popis literature"]
+          "terms": [
+            "literatura",
+            "popis literature"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -194,6 +217,28 @@
       "quote": "Završni rad mora sadržavati naslov završnog rada na hrvatskom i engleskom jeziku, te sažetak i ključne riječi na hrvatskom i engleskom jeziku, kao i životopis studenta i popis literature.",
       "sourceId": "simet-pravilnik-studiranje",
       "sourcePage": "Prilog II, t.8 Sadrzaj zavrsnog rada (str. 45)",
+      "scored": true
+    },
+    {
+      "id": "simet-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom i engleskom jeziku",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/simet/simet-pravilnik-studiranje.pdf",
+        "lokator": "Prilog II, Shema, t.8"
+      },
+      "ruleId": "simet-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom jeziku",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "te sažetak i ključne riječi na hrvatskom i engleskom jeziku",
+      "sourceId": "simet-pravilnik-studiranje",
+      "sourcePage": "Prilog II, Shema, t.8",
       "scored": true
     }
   ]

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-sociologija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-sociologija-diplomski.json",
-      "sha256": "bb7ca865f6b57f748ab8c82b632429ab1423ad99ec063789e95543efe251ab90"
+      "sha256": "fff1b3b5a6dea857c009bb02007514a62d88593e35ff7c643ba051e4f8fecd7e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unizd/unizd-sociologija-upute-dipr-2014.pdf",
@@ -27,7 +27,9 @@
       "id": "unizd-sociologija-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-sociologija-upute-dipr-2014.pdf",
@@ -47,7 +49,9 @@
       "id": "unizd-sociologija-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-sociologija-upute-dipr-2014.pdf",
@@ -152,7 +156,9 @@
       "id": "unizd-sociologija-diplomski--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fusnota",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-sociologija-upute-dipr-2014.pdf",
@@ -187,6 +193,182 @@
       "sourceId": "unizd-sociologija-upute-dipr-2014",
       "sourcePage": "Odjeljak 5, \"Upute za pisanje diplomskoga rada\"",
       "scored": true
+    },
+    {
+      "id": "unizd-sociologija-diplomski--char-count",
+      "podrucje": "scope",
+      "opis": "Opseg (64 do 80 kartica)",
+      "vrijednost": {
+        "min": 115200,
+        "max": 144000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-sociologija-upute-dipr-2014.pdf",
+        "lokator": "Odjeljak 2 \"Opseg diplomskoga rada i broj ECTS bodova\""
+      },
+      "ruleId": "unizd-sociologija-diplomski--char-count",
+      "checkId": "char-count",
+      "label": "Opseg (64 do 80 kartica)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Diplomski rad treba sadržavati od 64 do 80 kartica teksta, ne računajući naslovnu stranicu, sadržaj, sažetke, popis literature i priloge (kartica iznosi 1800 znakova s razmacima, s uračunatim fusnotama).",
+      "sourceId": "unizd-sociologija-upute-dipr-2014",
+      "sourcePage": "Odjeljak 2 \"Opseg diplomskoga rada i broj ECTS bodova\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-sociologija-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-sociologija-upute-dipr-2014.pdf",
+        "lokator": "Odjeljak 5, Treći list"
+      },
+      "ruleId": "unizd-sociologija-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ključne riječi: (na hrvatskom, 3-5 pojmova, obostrano poravnanje)",
+      "sourceId": "unizd-sociologija-upute-dipr-2014",
+      "sourcePage": "Odjeljak 5, Treći list",
+      "scored": true
+    },
+    {
+      "id": "unizd-sociologija-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-sociologija-upute-dipr-2014.pdf",
+        "lokator": "Odjeljak 5, Treći list"
+      },
+      "ruleId": "unizd-sociologija-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "(na hrvatskom, do 250 riječi, obostrano poravnanje, jednostruki prored)",
+      "sourceId": "unizd-sociologija-upute-dipr-2014",
+      "sourcePage": "Odjeljak 5, Treći list",
+      "scored": true
+    },
+    {
+      "id": "unizd-sociologija-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum učitavanja mrežnog izvora",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-sociologija-upute-dipr-2014.pdf",
+        "lokator": "Odjeljak 6 \"Naputci o navođenju literature i citiranju\""
+      },
+      "ruleId": "unizd-sociologija-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum učitavanja mrežnog izvora",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Za radove dostupne na internetu potrebno je, nakon osnovnih referenci (autora, naslova itd.), navesti izvor (http://) i datum učitavanja (osim za rad/članak koji je pronađen u bazi podataka).",
+      "sourceId": "unizd-sociologija-upute-dipr-2014",
+      "sourcePage": "Odjeljak 6 \"Naputci o navođenju literature i citiranju\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-sociologija-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz doslovni citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-sociologija-upute-dipr-2014.pdf",
+        "lokator": "Odjeljak 6 \"Naputci o navođenju literature i citiranju\""
+      },
+      "ruleId": "unizd-sociologija-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz doslovni citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Prilikom citiranja, izvorni se tekst stavlja u navodnike, a uz godinu se navodi i stranica s koje je tekst preuzet.",
+      "sourceId": "unizd-sociologija-upute-dipr-2014",
+      "sourcePage": "Odjeljak 6 \"Naputci o navođenju literature i citiranju\"",
+      "scored": true
+    },
+    {
+      "id": "unizd-sociologija-diplomski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Natpis tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-sociologija-upute-dipr-2014.pdf",
+        "lokator": "Odjeljak 7.1 Tablice"
+      },
+      "ruleId": "unizd-sociologija-diplomski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Natpis tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj i naslov tablice nalaze se iznad tablice (vidi primjer ispod).",
+      "sourceId": "unizd-sociologija-upute-dipr-2014",
+      "sourcePage": "Odjeljak 7.1 Tablice",
+      "scored": true
+    },
+    {
+      "id": "unizd-sociologija-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Natpis slike ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-sociologija-upute-dipr-2014.pdf",
+        "lokator": "Odjeljak 7.2 Grafički prikazi"
+      },
+      "ruleId": "unizd-sociologija-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Natpis slike ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj i naslov grafičkog prikaza (slike) nalaze se ispod grafičkog prikaza.",
+      "sourceId": "unizd-sociologija-upute-dipr-2014",
+      "sourcePage": "Odjeljak 7.2 Grafički prikazi",
+      "scored": true
+    },
+    {
+      "id": "unizd-sociologija-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (harvardski)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-sociologija-upute-dipr-2014.pdf",
+        "lokator": "Odjeljak 5 \"Upute za pisanje diplomskoga rada\"; odjeljak 6"
+      },
+      "ruleId": "unizd-sociologija-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (harvardski)",
+      "category": "citation",
+      "quote": "način navođenja literature (modificirani \"harvardski\" ili abecedni stil): sažeto navedeno niže u dokumentu.",
+      "sourceId": "unizd-sociologija-upute-dipr-2014",
+      "sourcePage": "Odjeljak 5 \"Upute za pisanje diplomskoga rada\"; odjeljak 6",
+      "scored": false
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffri/drafts/ffri-diplomski.json",
-      "sha256": "d62dcf934513b862882d7ff84be958748bf05b12ae6abe91511cbe451ff0221e"
+      "sha256": "2b15e29190148c29d63003d6f0761315801c320736af18d22317823c86f81614"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
@@ -72,7 +72,9 @@
       "id": "ffri-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
@@ -167,6 +169,59 @@
       "sourceId": "ffri-pravilnik-diplomski-2023",
       "sourcePage": "Članak 11., stavak 2.",
       "scored": false
+    },
+    {
+      "id": "ffri-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (stranice)",
+      "vrijednost": {
+        "min": 30,
+        "max": 60
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 11., stavak 3."
+      },
+      "ruleId": "ffri-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada (stranice)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Opseg teksta diplomskoga rada u pravilu iznosi između 30 i 60 stranica ne računajući sažetak, sadržaj, popis literature i priloge.",
+      "sourceId": "ffri-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 11., stavak 3.",
+      "scored": false
+    },
+    {
+      "id": "ffri-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "Naslovna stranica",
+        "Unutarnja naslovna stranica",
+        "Izjava o autorstvu",
+        "Sadržaj",
+        "Sažetak i ključne riječi",
+        "Uvod",
+        "Glavni dio",
+        "Zaključak",
+        "Popis literature"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-pravilnik-diplomski-2023.pdf",
+        "lokator": "Članak 13., stavak 1."
+      },
+      "ruleId": "ffri-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski rad treba sadržavati sljedeće formalne elemente i sadržajne cjeline:",
+      "sourceId": "ffri-pravilnik-diplomski-2023",
+      "sourcePage": "Članak 13., stavak 1.",
+      "scored": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.26",
+  "lektaCommit": "f686d6c03965",
   "jezik": "hr",
   "fakultet": "unidu",
   "profil": "unidu-komunikologija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unidu/drafts/unidu-komunikologija-diplomski.json",
-      "sha256": "162ab89679ac44b8bb0bdbe60b48be12308838f98c2b389c0ac08be430dfc089"
+      "sha256": "6e82eda12b6a58ce4359a5e2cc9d803a4d471ef9f4f372985e2f55ce39de4d12"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
     },
     {
       "datoteka": "data/sources/unidu/unidu-komunikologija-upute-2025.pdf",
@@ -47,7 +47,10 @@
       "id": "unidu-komunikologija-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova (TNR ili Arial)",
-      "vrijednost": ["Times New Roman", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unidu/unidu-komunikologija-upute-2025.pdf",
@@ -167,6 +170,116 @@
       "sourceId": "unidu-komunikologija-upute-2025",
       "sourcePage": "Upute, §6",
       "scored": true
+    },
+    {
+      "id": "unidu-komunikologija-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg diplomskog rada (50 do 70 stranica)",
+      "vrijednost": {
+        "min": 50,
+        "max": 70
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-2025.pdf",
+        "lokator": "Upute, §4 Opseg diplomskog rada (str. 6)"
+      },
+      "ruleId": "unidu-komunikologija-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg diplomskog rada (50 do 70 stranica)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "preporuča se opseg od 50 do 70 stranica",
+      "sourceId": "unidu-komunikologija-upute-2025",
+      "sourcePage": "Upute, §4 Opseg diplomskog rada (str. 6)",
+      "scored": false
+    },
+    {
+      "id": "unidu-komunikologija-diplomski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Numeracija naslova do cetiri razine",
+      "vrijednost": {
+        "maxLevel": 4
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-2025.pdf",
+        "lokator": "Upute, §3 Sadrzaj i struktura, Ad. 3 (str. 4)"
+      },
+      "ruleId": "unidu-komunikologija-diplomski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Numeracija naslova do cetiri razine",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "označavaju (arapskim) brojevima i decimalno (najviše do četiri jedinice)",
+      "sourceId": "unidu-komunikologija-upute-2025",
+      "sourcePage": "Upute, §3 Sadrzaj i struktura, Ad. 3 (str. 4)",
+      "scored": true
+    },
+    {
+      "id": "unidu-komunikologija-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi diplomskog rada",
+      "vrijednost": [
+        {
+          "key": "toc",
+          "label": "Sadržaj",
+          "terms": [
+            "Sadržaj"
+          ]
+        },
+        {
+          "key": "intro",
+          "label": "Uvod",
+          "terms": [
+            "Uvod"
+          ]
+        },
+        {
+          "key": "conclusion",
+          "label": "Zaključak",
+          "terms": [
+            "Zaključak"
+          ]
+        },
+        {
+          "key": "references",
+          "label": "Popis literature",
+          "terms": [
+            "Popis literature",
+            "Literatura"
+          ]
+        },
+        {
+          "key": "abstractHr",
+          "label": "Sažetak",
+          "terms": [
+            "Sažetak"
+          ]
+        },
+        {
+          "key": "abstractEn",
+          "label": "Sažetak na engleskom jeziku",
+          "terms": [
+            "Abstract",
+            "Summary"
+          ]
+        }
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-komunikologija-upute-2025.pdf",
+        "lokator": "Upute, §3 Sadrzaj i struktura diplomskog rada (str. 3)"
+      },
+      "ruleId": "unidu-komunikologija-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski se rad sastoji od sljedećih dijelova:",
+      "sourceId": "unidu-komunikologija-upute-2025",
+      "sourcePage": "Upute, §3 Sadrzaj i struktura diplomskog rada (str. 3)",
+      "scored": false
     }
   ]
 }
