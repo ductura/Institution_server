@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 
-// FAK-10-SRV, part 1 (attack plan Ductus#2086, 4.5 and 4.6), migration 20261227540000. pgTAP runs in one
+// FAK-10-SRV, part 1 (attack plan Ductus#2086, 4.5 and 4.6), migration 20261227550000. pgTAP runs in one
 // transaction. Here two administrators publish the record of the same faculty at the same time, both
 // from the version they saw: one version is written and the other request is a conflict. And a version
 // of an assignment published at the same time as a record is bound to one version that exists. A

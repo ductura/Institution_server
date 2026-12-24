@@ -1,4 +1,4 @@
--- FAK-10-SRV, part 1 (20261227540000; D-340, D-341, attack plan Ductus#2086): what a faculty itself
+-- FAK-10-SRV, part 1 (20261227550000; D-340, D-341, attack plan Ductus#2086): what a faculty itself
 -- writes about the use of AI, in versions, and the version an assignment is bound to. The numbers in
 -- brackets are those of the plan. Everything is invented; the shapes are those of the documents of
 -- Croatian faculties (a scale or none, a rule and a recommendation in one document, two provisions of

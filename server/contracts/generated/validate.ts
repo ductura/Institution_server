@@ -4251,6 +4251,15 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "sources.hrcak-search.post:body": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['query'] === 'string') &&
+      value['query'].length <= 300 &&
+      value['query'].length >= 3 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
   "sources.lookup-url.post:body": (function check(value: Record<string, unknown>): boolean {
     return (
       (typeof value === 'object' && value !== null && !Array.isArray(value)) &&

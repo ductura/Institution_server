@@ -586,6 +586,7 @@ describe("route inventory", () => {
       "sources.lookup.post: app/api/sources/lookup/route.ts is not in the inventory",
       "sources.lookup-url.post: app/api/sources/lookup-url/route.ts is not in the inventory",
       "sources.search.post: app/api/sources/search/route.ts is not in the inventory",
+      "sources.hrcak-search.post: app/api/sources/hrcak/search/route.ts is not in the inventory",
       "citations.verify-existence.get: app/api/citations/verify-existence/route.ts is not in the inventory",
       "citations.enrich.get: app/api/citations/enrich/route.ts is not in the inventory",
       "public.verification.post: app/api/public/verification/route.ts is not in the inventory",
