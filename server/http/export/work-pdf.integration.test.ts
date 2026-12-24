@@ -56,6 +56,12 @@ function sourceReader(
         ];
       }
       expect(args).toEqual(["demo-work"]);
+      // LEKTA-PRAVILA-PRI-PREDAJI: the submitted work recorded the profile it follows; the rules
+      // of releases are in submitted-rules.pg.integration.test.ts.
+      if (sql.includes("app.work_submitted_rules("))
+        return outcome === "submitted" && !(choice instanceof Error)
+          ? [{ release: null, profileId: choice.profileId }]
+          : [];
       expect(sql).toContain("app.work_export_format(");
       if (choice instanceof Error) throw choice;
       return [
@@ -126,7 +132,7 @@ it("uses the same rules for mentors, with no lookup for denied or empty work", a
   expect(mentor).toMatchObject({ status: "found", body: BODY });
   expect(mentor).toMatchObject({ faculty: { profileId: "efzg-zavrsni" } });
   expect(await read(NO_ACCESS, ASSIGNMENT, "demo-work")).toEqual({ status: "not_found" });
-  expect(query).toHaveBeenCalledTimes(3);
+  expect(query).toHaveBeenCalledTimes(4);
   const empty = sourceReader({ mode: "unit", profileId: null }, "empty");
   expect(await empty.read(OWNER, ASSIGNMENT, "demo-work")).toEqual({ status: "not_found" });
   expect(empty.query).toHaveBeenCalledTimes(1);

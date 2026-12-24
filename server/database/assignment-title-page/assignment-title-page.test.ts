@@ -3,6 +3,7 @@
 // ZD403 and ZD422 are outcomes. Every name and id is invented.
 import { describe, expect, it } from "vitest";
 
+import { LEKTA_RELEASE, lektaRulesOf } from "../../domain/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createAssignmentTitlePage, titlePageRequiredBy } from "./index.ts";
@@ -19,11 +20,14 @@ const ROW = {
   profileId: null,
 };
 
-function port(answer: unknown) {
+function port(answer: unknown, submitted: readonly object[] = []) {
   const seen: { text: string; values: readonly unknown[] | undefined }[] = [];
   const withActor = (async (_token, fn) => {
     const tx: ActorTransaction = {
       async query(text, values) {
+        // LEKTA-PRAVILA-PRI-PREDAJI: a work in progress unless the test says otherwise.
+        if (text.includes("app.my_submitted_rules("))
+          return { rows: submitted as never[], rowCount: 0 };
         seen.push({ text, values });
         if (answer instanceof Error) throw answer;
         return { rows: answer as never[], rowCount: 0 };
@@ -37,15 +41,15 @@ const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"),
 
 describe("titlePageRequiredBy", () => {
   it("is true for a package whose confirmed required sections name a title page", () => {
-    expect(titlePageRequiredBy("efzg-diplomski")).toBe(true);
+    expect(titlePageRequiredBy(lektaRulesOf("efzg-diplomski"))).toBe(true);
   });
 
   it("is false without a profile, for an unknown one and for an unconfirmed rule", () => {
     expect(titlePageRequiredBy(null)).toBe(false);
-    expect(titlePageRequiredBy("nepostojeci-profil")).toBe(false);
-    expect(titlePageRequiredBy("__proto__")).toBe(false);
+    expect(titlePageRequiredBy(lektaRulesOf("nepostojeci-profil"))).toBe(false);
+    expect(titlePageRequiredBy(lektaRulesOf("__proto__"))).toBe(false);
     // Its required sections name "naslovni list", but the rule is not confirmed.
-    expect(titlePageRequiredBy("adu-kazalisna-rezija-diplomski")).toBe(false);
+    expect(titlePageRequiredBy(lektaRulesOf("adu-kazalisna-rezija-diplomski"))).toBe(false);
   });
 });
 
@@ -74,6 +78,24 @@ describe("read", () => {
   it("takes titlePageRequired from the profile the database answers", async () => {
     const found = await port([{ ...ROW, profileId: "efzg-diplomski" }]).port.read(TOKEN, A);
     expect(found.status === "found" && found.page.titlePageRequired).toBe(true);
+  });
+
+  it("takes a submitted work's from its own submission, not from the profile of now", async () => {
+    const release = LEKTA_RELEASE;
+    for (const [recorded, required] of [
+      [{ release, profileId: "efzg-diplomski" }, true],
+      [{ release, profileId: "adu-kazalisna-rezija-diplomski" }, false],
+      [{ release, profileId: null }, false],
+      // No release named: the recorded profile, in the first release.
+      [{ release: null, profileId: "efzg-diplomski" }, true],
+      [{ release: null, profileId: null }, false],
+    ] as const) {
+      const now = [{ ...ROW, profileId: "efzg-diplomski" }];
+      const found = await port(now, [recorded]).port.read(TOKEN, A);
+      expect(found.status === "found" && found.page.titlePageRequired).toBe(required);
+    }
+    const unknown = [{ release: "ffffffffffff", profileId: "efzg-diplomski" }];
+    await expect(port([ROW], unknown).port.read(TOKEN, A)).rejects.toThrow("unknown Lekta release");
   });
 
   it("keeps missing names null", async () => {

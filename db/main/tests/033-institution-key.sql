@@ -189,6 +189,22 @@ SELECT is_empty(
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
                    ORDER BY x.grantee) = ARRAY['ductus_identity'::regrole::oid]
        )
+       -- 20261227520000: the rules a work follows, asked by the trigger of the click, and the
+       -- rules the live submission recorded, asked by the two readers. No runtime role runs either.
+       AND NOT (
+         p.oid = 'app.work_rules_profile(uuid,uuid,uuid)'::regprocedure
+         AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
+         AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
+                   WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
+                   ORDER BY x.grantee) = ARRAY['ductus_evidence'::regrole::oid]
+       )
+       AND NOT (
+         p.oid = 'app.live_submission_rules(uuid,uuid,uuid)'::regprocedure
+         AND p.proowner = 'ductus_evidence'::regrole AND p.proacl IS NOT NULL
+         AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
+                   WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
+                   ORDER BY x.grantee) = ARRAY['ductus_identity'::regrole::oid]
+       )
        -- 20261227462000: the template's part of the same style, called only by
        -- app.citation_style_of. Nobody but the owner may execute it.
        AND NOT (
