@@ -9,3 +9,8 @@ export {
   NO_EXPORT_FORMAT,
   type WorkExportFormatReader,
 } from "./format.ts";
+export {
+  createWorkExportRulesStateReader,
+  type WorkExportRulesState,
+  type WorkExportRulesStateReader,
+} from "./state.ts";

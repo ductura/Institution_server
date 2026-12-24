@@ -6118,6 +6118,9 @@ ORDER BY a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
+  -- IP-13a: read only by app.student_workspace() and by the read policies of the submission
+  -- records; the rows per person are in 503-team-document-records.sql.
+  ('app.my_workspace_works()'), ('app.my_hidden_submission_records()'),
   -- The moderated round and its actor-level checks are in 382-peer-review-moderation.sql.
   ('app.set_peer_review_round_v2(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb,boolean)'),
   ('app.peer_review_round_v2(uuid)'),
@@ -6232,6 +6235,7 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.my_submission_citation_styles(uuid)'), ('app.work_submission_citation_styles(text)'),
   -- LEKTA-PRAVILA-PRI-PREDAJI: every actor and case is in 501-submission-format-rules.sql.
   ('app.my_submitted_rules(uuid)'), ('app.work_submitted_rules(text)'), ('app.work_export_rules(text,bigint)'),
+  ('app.work_export_rules_state(text,bigint)'),
   -- IZVJ-UKLONI-IZVOR-SRV: every actor and case is in 420-report-exclusion.sql.
   ('app.exclude_from_report(text,text,bigint,text,integer,integer,text,uuid,text,text)'),
   ('app.restore_to_report(text,uuid,text)'), ('app.report_exclusions(text)'),
