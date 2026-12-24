@@ -67,6 +67,13 @@ SELECT is(pg_temp.put('beta-test', 'essay', 7, 'Popis Beta (test)'), '', 'Beta 7
 SELECT is(pg_temp.click('ana', 9), 'stale_revision', 'a click on another revision is refused');
 SELECT is(pg_temp.click('dora'), 'unauthorized', 'and a click on another''s work');
 SELECT is((SELECT count(*) FROM evidence.submission_request_retention), 0::bigint, 'nothing is bound');
+SELECT is_empty(
+  $$ SELECT to_hex(c) FROM unnest(ARRAY[160, 5760, 8192, 8199, 8202, 8239, 8287, 12288]) c
+      WHERE institution.is_retention_rule('permanent', NULL, NULL, 'Popis' || chr(c), NULL)
+         OR institution.is_retention_rule('permanent', NULL, NULL, 'Popis' || chr(c) || 'Alfa', NULL)
+         OR institution.is_retention_rule('permanent', NULL, NULL, 'Popis', '8.1' || chr(c)) $$,
+  'a list is written with ordinary spaces only, so never in two forms that look the same');
+SELECT ok(institution.is_retention_rule('permanent', NULL, NULL, 'Popis građe Alfa', '8.1 a'), 'and those it may have');
 
 -- 3. The click binds the rule of the faculty and the type of work (6.1), once (6.5d).
 SAVEPOINT clicked;
