@@ -174,7 +174,7 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
     institution.start_conversation_with_key institution.submit_lekta_faculty_request
     institution.submit_lekta_faculty_request_with_key institution.teacher_open_course'),
   ('no_route', '
-    institution.admin_switch_rhythm_unit institution.end_group_assignment'),
+    institution.end_group_assignment'),
   ('admin', '
     app.ai_level_create app.ai_level_rename app.ai_level_retire app.approve_work_deletion
     app.reject_work_deletion institution.hand_over_course
