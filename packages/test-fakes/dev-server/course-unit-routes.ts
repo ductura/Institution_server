@@ -8,7 +8,7 @@ import { isMergedAway } from "./course-openings-routes.ts";
 import type { Handlers } from "./server.ts";
 import type { Course, State } from "./state.ts";
 
-const UNITS = [
+export const UNITS = [
   { unitId: "primjer-ekonomski", name: "Primjer: ekonomski fakultet" },
   { unitId: "primjer-filozofski", name: "Primjer: filozofski fakultet" },
   { unitId: "primjer-tehnicki", name: "Primjer: tehnički fakultet" },

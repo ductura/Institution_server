@@ -1,0 +1,134 @@
+{
+  "route": "institution.admin-rhythm-units.get",
+  "vectors": [
+    {
+      "name": "units",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "units": [
+            {
+              "unitId": "alfa-test",
+              "name": "Fakultet Alfa (test)",
+              "enabled": false,
+              "changedByName": "Iva Primjer",
+              "changedAt": "2026-12-01T09:30:00.000Z"
+            },
+            {
+              "unitId": "beta-test",
+              "name": "Fakultet Beta (test)",
+              "enabled": true,
+              "changedByName": null,
+              "changedAt": null
+            },
+            {
+              "unitId": null,
+              "name": null,
+              "enabled": true,
+              "changedByName": null,
+              "changedAt": "2026-12-01T09:30:00.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "one-faculty",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "units": [
+            {
+              "unitId": "gama-test",
+              "name": "Fakultet Gama (test)",
+              "enabled": true,
+              "changedByName": null,
+              "changedAt": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000496003"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-000000496004"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000496005"
+        }
+      }
+    }
+  ]
+}

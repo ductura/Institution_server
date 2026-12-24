@@ -137,8 +137,20 @@ describe("input rhythm port", () => {
       changedAt: null,
     });
     expect(state.seen[0]!.values).toEqual(["izmisljeni-rad-0001"]);
+    // D-338: the faculty has it switched off; when, and not which administrator.
+    expect(await port([row(null, null, at, "faculty")]).port.state(TOKEN, "x")).toEqual({
+      status: "ok",
+      enabled: false,
+      source: "faculty",
+      changedBy: null,
+      changedAt: at.toISOString(),
+    });
     for (const bad of [
       { ...row(null, null, null, "default"), enabled: "da" },
+      { ...row(null, null, at, "faculty"), enabled: true },
+      row(null, null, null, "faculty"),
+      row("teacher", null, at, "faculty"),
+      row(null, "Iva Primjer", at, "faculty"),
       row(null, null, null),
       row(null, null, null, "default"),
       row("teacher", null, at, "default"),

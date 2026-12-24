@@ -16,7 +16,7 @@ const LowerUuid = Type.String({
 });
 const AcademicYear = Type.String({ pattern: "^[0-9]{4}/[0-9]{4}(?![\\s\\S])" });
 /** An id of server/domain/faculty-directory, as the database keeps it. */
-const UnitId = Type.String({
+export const UnitId = Type.String({
   minLength: 1,
   maxLength: 120,
   pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*(?![\\s\\S])",
