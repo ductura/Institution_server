@@ -21,8 +21,11 @@ CREATE FUNCTION app.work_team_member_during(p_assignment_id uuid, p_team_id uuid
  STABLE SECURITY DEFINER
  SET search_path TO ''
 AS $$
-  -- One stretch of membership, from a join to the next event, holds both ends. The moments of joining
-  -- and leaving belong to neither side, so a record made at one of them is not shown.
+  -- The only place that says when a person was a member of a team with a shared document. All three
+  -- hold from p_from to p_until, and the moment one of them begins or ends belongs to neither side:
+  --   the team        one stretch, from a join to the next event;
+  --   the work        one enrolment in the course, or the mentorship;
+  --   shared writing  teams on, with a shared document. The holder keeps the document without it.
   SELECT EXISTS (
     SELECT 1 FROM (
       SELECT e.action, e.team_id, e.at, pg_catalog.lead(e.at) OVER (ORDER BY e.seq) AS next_at
@@ -30,6 +33,26 @@ AS $$
        WHERE e.assignment_id = p_assignment_id AND e.student_id = p_user_id) m
      WHERE m.action = 'join' AND m.team_id = p_team_id
        AND m.at < p_from AND (m.next_at IS NULL OR m.next_at > p_until))
+  AND EXISTS (
+    SELECT 1 FROM institution.assignment a
+      LEFT JOIN institution.mentorship ms ON ms.id = a.mentorship_id AND ms.institution_id = a.institution_id
+     WHERE a.id = p_assignment_id
+       AND CASE WHEN a.course_id IS NULL
+             THEN ms.student_id = p_user_id AND (ms.ended_at IS NULL OR ms.ended_at > p_until)
+             ELSE EXISTS (
+               SELECT 1 FROM institution.course_member c
+                WHERE c.course_id = a.course_id AND c.institution_id = a.institution_id
+                  AND c.user_id = p_user_id AND c.role = 'student'
+                  AND c.member_from < p_from AND (c.member_to IS NULL OR c.member_to > p_until)) END)
+  AND (app.team_document_team(p_assignment_id, p_user_id) IS NOT DISTINCT FROM p_team_id
+    OR (coalesce((SELECT s.enabled AND s.document_mode = 'shared_document'
+                    FROM institution.assignment_team_setting s
+                   WHERE s.assignment_id = p_assignment_id AND s.set_at < p_from
+                   ORDER BY s.seq DESC LIMIT 1), false)
+        AND NOT EXISTS (
+          SELECT 1 FROM institution.assignment_team_setting s
+           WHERE s.assignment_id = p_assignment_id AND s.set_at BETWEEN p_from AND p_until
+             AND NOT (s.enabled AND s.document_mode = 'shared_document'))))
 $$;
 REVOKE ALL ON FUNCTION app.work_team_member_during(uuid, uuid, uuid, timestamptz, timestamptz) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app.work_team_member_during(uuid, uuid, uuid, timestamptz, timestamptz) TO ductus_evidence;
@@ -45,8 +68,11 @@ AS $$
   SELECT CASE
     WHEN t.team_id IS NULL THEN CASE WHEN p_holder_id = p_user_id THEN 'all' ELSE 'none' END
     WHEN app.shared_document_team_of(p_assignment_id, p_user_id) = t.team_id THEN 'all'
-    -- Teams are switched off: the holder, still in the team, keeps the document they hold.
-    WHEN p_holder_id = p_user_id AND app.work_team_now(p_assignment_id, p_user_id) = t.team_id THEN 'all'
+    -- Teams are switched off: the holder, still in the team and the course, keeps the document they hold.
+    WHEN p_holder_id = p_user_id AND app.work_team_now(p_assignment_id, p_user_id) = t.team_id
+      AND NOT ((SELECT s.o_enabled FROM institution.work_team_setting_of(p_assignment_id) s)
+               AND institution.work_team_document_mode_of(p_assignment_id) = 'shared_document')
+      AND institution.work_relation(p_user_id, p_assignment_id) = 'student' THEN 'all'
     WHEN p_holder_id = p_user_id OR EXISTS (
       SELECT 1 FROM institution.work_team_member_event e
        WHERE e.assignment_id = p_assignment_id AND e.student_id = p_user_id

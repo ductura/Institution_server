@@ -11,7 +11,7 @@
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
-SELECT no_plan();
+SELECT plan(68);
 
 INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
 VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id('boris'), 'student');
@@ -195,11 +195,67 @@ SELECT is(pg_temp.export_log('00000000-0000-4000-8000-0000000005a1'), 'h1 h2- h2
 SELECT is(pg_temp.export_log('00000000-0000-4000-8000-0000000005a2'), 'h1 h2- h2 h3 h4 h5', 'of a former member, those until they left');
 SELECT is(pg_temp.export_log('00000000-0000-4000-8000-0000000005a3'), '-', 'of a person never in the team, none');
 
--- Teams switched off: the holder keeps the document they hold.
+-- Membership also ends with the course and with teams switched off. Each case starts from the state
+-- above: Ana in the team again since h4, Dora in it until h6.
+CREATE FUNCTION pg_temp.removed(p_who text, p_at timestamptz) RETURNS void LANGUAGE sql AS $$
+  UPDATE institution.course_member SET member_to = p_at
+   WHERE user_id = pg_temp.id(p_who) AND course_id = pg_temp.id('k1') AND member_to IS NULL
+$$;
+CREATE FUNCTION pg_temp.enrolled(p_who text, p_at timestamptz) RETURNS void LANGUAGE sql AS $$
+  INSERT INTO institution.course_member (course_id, institution_id, user_id, role, member_from)
+  VALUES (pg_temp.id('k1'), pg_temp.id('fak_a'), pg_temp.id(p_who), 'student', p_at)
+$$;
+CREATE FUNCTION pg_temp.teams(p_enabled boolean, p_at timestamptz) RETURNS void LANGUAGE sql AS $$
+  INSERT INTO institution.assignment_team_setting (institution_id, assignment_id, enabled, min_size, max_size, formation, document_mode, set_by, set_at)
+  VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), p_enabled, 2, 3, 'student_choice', 'shared_document', pg_temp.id('vesna'), p_at)
+$$;
+CREATE FUNCTION pg_temp.reads(p_who text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.log(p_who) || ' | ' || pg_temp.archive(p_who) || ' | ' || pg_temp.own_rows(p_who)
+$$;
+
+-- Removed from the course without leaving the team, a member first.
+SAVEPOINT course_member_ends;
+SELECT pg_temp.removed('dora', pg_temp.h(2) + interval '10 minutes');
+SELECT is(pg_temp.reads('dora'), 'h1 h2- h2 | doc-a 2 {f,f} | 0 0 0 0 0', 'removed from the course, a member keeps neither a later opening nor a later withdrawal');
+ROLLBACK TO SAVEPOINT course_member_ends;
+SELECT pg_temp.event('dora', 'join', a, pg_temp.h(8) + interval '10 minutes') FROM team;
+SELECT is(pg_temp.reads('dora'), 'h1 h2- h2 h3 h4 h5 h6 h7 h8 h9 | doc-a 2 {t,f} | 0 0 0 0 0', 'a member who is back reads it all');
+SELECT pg_temp.removed('dora', pg_temp.h(9));
+SELECT is(pg_temp.reads('dora'), 'h1 h2- h2 h3 h4 h5 | doc-a 2 {t,f} | 0 0 0 0 0', 'removed from the course, a member reads nothing opened from then on');
+ROLLBACK TO SAVEPOINT course_member_ends;
+
+-- The same for the one who holds the document, and enrolment again is a return.
+SELECT pg_temp.removed('ana', pg_temp.h(6));
+SELECT is(pg_temp.reads('ana'), 'h1 h5 | doc-a 1 {f} | 1 1 1 0 0', 'removed from the course, the holder keeps what was made while they were a member');
+SELECT is(pg_temp.workspace('ana'), '-', 'and has no work in the workspace');
+SELECT pg_temp.enrolled('ana', pg_temp.h(7));
+SELECT is(pg_temp.reads('ana'), 'h1 h2- h2 h3 h4 h5 h6 h7 h8 h9 | doc-a 2 {t,f} | 2 2 2 1 1', 'enrolled again, the holder is back');
+SELECT pg_temp.removed('ana', pg_temp.h(9));
+SELECT is(pg_temp.log('ana'), 'h1 h5 h8', 'and the time between two enrolments stays outside');
+ROLLBACK TO SAVEPOINT course_member_ends;
+
+-- Teams switched off with nobody leaving, and on again: the holder keeps the document they hold.
+SELECT pg_temp.event('dora', 'join', a, pg_temp.h(8) + interval '10 minutes') FROM team;
+SELECT pg_temp.teams(false, pg_temp.h(9));
+SELECT is(pg_temp.reads('ana'), 'h1 h2- h2 h3 h4 h5 h6 h7 h8 h9 | doc-a 2 {t,f} | 2 2 2 1 1', 'teams off, the holder still reads it all');
+SELECT is(pg_temp.reads('dora'), 'h1 h2- h2 h3 h4 h5 | doc-a 2 {t,f} | 0 0 0 0 0', 'another member nothing opened from then on');
+SELECT pg_temp.teams(true, pg_temp.h(9) + interval '10 minutes');
+SELECT is(pg_temp.log('dora'), 'h1 h2- h2 h3 h4 h5 h6 h7 h8 h9', 'teams on again, the member is back');
+ROLLBACK TO SAVEPOINT course_member_ends;
+SELECT pg_temp.teams(false, pg_temp.h(3));
+SELECT pg_temp.teams(true, pg_temp.h(5));
+SELECT is(pg_temp.reads('dora'), 'h1 h2- h2 | doc-a 2 {f,f} | 0 0 0 0 0', 'the time with teams off stays outside for one who has left');
+ROLLBACK TO SAVEPOINT course_member_ends;
+SELECT pg_temp.teams(false, pg_temp.h(9));
+SELECT is(pg_temp.log('dora') || ' | ' || pg_temp.archive('dora'), 'h1 h2- h2 h3 h4 h5 | doc-a 2 {t,f}', 'teams off, a former member reads no more than before');
+SELECT pg_temp.removed('ana', pg_temp.h(9));
+SELECT is(pg_temp.log('ana'), 'h1 h5 h6 h7 h8', 'teams off and removed from the course, the holder keeps what was theirs until then');
+ROLLBACK TO SAVEPOINT course_member_ends;
+
+-- The same through the teacher's own switch, which is now, before h1.
 SELECT matches(pg_temp.ask('vesna', $$SELECT 'ok' FROM app.set_assignment_team_setting({z1}, false, 2, 3, 'student_choice', 'shared_document')$$), '^ok', 'the teacher switches teams off');
-SELECT is(pg_temp.log('ana') || ' | ' || pg_temp.archive('ana') || ' | ' || pg_temp.own_rows('ana'),
-          'h1 h2- h2 h3 h4 h5 h6 h7 h8 h9 | doc-a 2 {t,f} | 2 2 2 1 1', 'the holder still reads it all');
-SELECT is(pg_temp.log('dora') || ' | ' || pg_temp.archive('dora'), 'h1 h2- h2 h3 h4 h5 | doc-a 2 {t,f}', 'a former member no more than before');
+SELECT is(pg_temp.reads('ana'), 'h1 h2- h2 h3 h4 h5 h6 h7 h8 h9 | doc-a 2 {t,f} | 2 2 2 1 1', 'the holder still reads it all');
+SELECT is(pg_temp.log('dora') || ' | ' || pg_temp.archive('dora'), '- | doc-a 2 {f,f}', 'another member nothing made since');
 
 SELECT * FROM finish();
 ROLLBACK;
