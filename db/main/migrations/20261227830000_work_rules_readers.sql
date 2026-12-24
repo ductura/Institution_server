@@ -9,6 +9,7 @@
 --   app.my_work_rules   new: the guidelines of the caller's work, with where they come from or why
 --                       there are none. For the student of the work only: a teacher must not learn
 --                       that the student chose (O7), so the readers a teacher may call keep their shape
+--                       may_choose: whether the caller holds the choice (rules_student_of)
 --   institution.rules_student_of  whose choice counts: of a team's document its holder, so every
 --                       member and the export read the same. Another member reads that choice and
 --                       cannot change it (ZD403)
@@ -285,7 +286,7 @@ AS $$
 $$;
 
 CREATE FUNCTION app.my_work_rules(p_assignment_id uuid)
-RETURNS TABLE (mode text, profile_id text, source text, reason text, confirmed boolean, offered text[])
+RETURNS TABLE (mode text, profile_id text, source text, reason text, confirmed boolean, offered text[], may_choose boolean)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
 DECLARE
@@ -296,7 +297,9 @@ BEGIN
     RETURN;
   END IF;
   RETURN QUERY
-    SELECT r.* FROM institution.work_rules_of(p_assignment_id, institution.rules_student_of(p_assignment_id, v_user)) r;
+    SELECT r.*, h.holder = v_user
+      FROM (SELECT institution.rules_student_of(p_assignment_id, v_user) AS holder) h
+      CROSS JOIN LATERAL institution.work_rules_of(p_assignment_id, h.holder) r;
 END
 $$;
 REVOKE ALL ON FUNCTION app.my_work_rules(uuid) FROM PUBLIC;

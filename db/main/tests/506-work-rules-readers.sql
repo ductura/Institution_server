@@ -97,6 +97,7 @@ SELECT a.id, a.current_version, pg_temp.id(s.who), a.institution_id
  WHERE a.id = pg_temp.id('z1') ON CONFLICT DO NOTHING;
 SELECT is(pg_temp.choose('ana', 'unit'), 'unit', 'Ana goes back to the rules of her faculty');
 SELECT is(pg_temp.choose('dora', 'other', 'beta-test-seminarski'), 'other', 'Dora chose for her own work, before the team''s document');
+SELECT is(pg_temp.mine('dora', 'may_choose::text'), 'true', 'which was hers to choose');
 SELECT is(pg_temp.mine('dora'), 'beta-test-seminarski', 'and her own work follows it');
 SET LOCAL ROLE ductus_identity;
 INSERT INTO institution.assignment_team_setting (institution_id, assignment_id, enabled, min_size, max_size, formation, document_mode, set_by)
@@ -115,6 +116,7 @@ SELECT is(pg_temp.choose('ana', 'other', 'beta-test-seminarski'), 'other', 'the 
 SELECT is(pg_temp.agreed('{ana,dora}'), 'beta-test-seminarski', 'and every member reads that choice');
 SELECT is(pg_temp.ask('dora', $$ SELECT mode || ':' || profile_id FROM institution.work_rules_choice_of({z1}) $$), 'other:beta-test-seminarski',
   'so does the setting of the choice');
+SELECT is(ARRAY[pg_temp.mine('ana', 'may_choose::text'), pg_temp.mine('dora', 'may_choose::text')], '{true,false}', 'the answer says who holds the choice');
 SELECT matches(pg_temp.choose('dora', 'free'), '^ZD403', 'another member does not change it');
 SELECT matches(pg_temp.ask('dora', $$ SELECT rules_mode FROM institution.save_work_profile({z1}, '{"rules": {"mode": "free"}}') $$), '^ZD403',
   'nor through the profile of the work');
