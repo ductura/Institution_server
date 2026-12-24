@@ -66,11 +66,12 @@ U pregledniku rad od 120 stranica nije usko grlo: složiti i potpisati otisak od
 
 ## Što se gubi pri spajanju
 
-Editori se uvijek slože i obnova je točna, ali tekst ipak može nestati. Testovi su u webu, `packages/editor-core/src/editor/collab-trial.test.ts`:
+Editori se uvijek slože i obnova je točna, ali tekst ipak može nestati. Testovi su u webu, `packages/editor-core/src/editor/collab-trial.test.ts`. Brojke su za 10.000 sudara po shemi od početka `COLLAB_SEED=1`, jednake na v4 i v5:
 
-- tekst upisan u odlomak koji je drugi upravo obrisao (IP-8);
+- još nespremljen tekst, upisan u odlomak koji je drugi upravo obrisao: 31.885 znakova (`lostChars`). Rješava IP-8;
+- **već spremljen tekst koji odnese tuđe brisanje**, i kad je obrisan samo dio odlomka: B upiše i spremi tekst unutar raspona koji je A u međuvremenu obrisao, a A-ovo se brisanje premjesti i obriše i B-ov tekst. To je 28.514 znakova (`sweptChars`), gotovo jednako kao u prvom slučaju. B-u tada ništa ne čeka na slanje, pa spašavanje samo neposlanih promjena to ne bi vidjelo. Tekst ostaje u lancu, ali ga u radu nema. Rješava IP-8, uz uvjet: spašava i spremljen tekst, a autor vidi što je nestalo i može to vratiti;
 - jedan od dva istodobno dodana izvora i jedna od dvije istodobno promijenjene ćelije (IP-9);
-- Enter na početku odlomka kojem drugi mijenja vrstu: gubi se samo novi prazan red (IP-3). To je uzrok u svim pregledanim uzorcima promjena koje se nisu mogle zapisati. Takvih je bilo 222 na 10.002 sudara po shemi; svaki pojedini nije pregledan.
+- Enter na početku odlomka kojem drugi mijenja vrstu: gubi se samo novi prazan red (IP-3). To je uzrok u svim pregledanim uzorcima promjena koje se nisu mogle zapisati. Takvih je bilo 238; svaki pojedini nije pregledan.
 
 U nasumičnim sudarima promjena bez učinka i promjena koja se ne može zapisati više ne ruše zapis. Prva se preskače, a druga se povlači s lista pisca.
 
