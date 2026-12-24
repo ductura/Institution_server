@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { findForbiddenTerms } from "../../../scripts/forbidden-terms/terms.ts";
-import { EDIT_STEP_FORMAT_V1 } from "../document/edit-step.ts";
+import { EDIT_STEP_FORMAT_V1, EDIT_STEP_FORMAT_V4 } from "../document/edit-step.ts";
 import { sha256WebCrypto } from "../forensics/crypto.ts";
 import type { EvidenceChainHeadV2 } from "../forensics/evidence-chain-v2.ts";
 import {
@@ -11,12 +11,14 @@ import {
   EVIDENCE_CANONICALIZATION_V2,
   EVIDENCE_HASH_ALGORITHM_V2,
   EVIDENCE_SEGMENT_SCHEMA_V2,
+  type EvidenceSegmentV2,
   type EvidenceSourceV2,
   type EvidenceStepV2,
 } from "../forensics/evidence-segment-v2.ts";
 import { canonicalizeJcs } from "../forensics/jcs.ts";
 import {
   EVIDENCE_KINDS,
+  pasteAndDeletionCounts,
   projectProcessSummary,
   PROCESS_SUMMARY_FORMAT_V1,
   type ProcessSummaryV1,
@@ -32,6 +34,7 @@ type SegmentSpec = {
   skipEvents?: number;
   rewindEvents?: number;
   documentHashBreak?: boolean;
+  transactionFormat?: typeof EDIT_STEP_FORMAT_V4;
 };
 
 const THRESHOLDS = { sessionBreakAboveMinutes: 30, pasteListedAboveCharacters: 200 };
@@ -82,7 +85,10 @@ async function buildPackage(
       finalDocumentHash: hash(documentHash),
       predecessorSegmentHash: previousHash,
       events,
-      captureContext: { editorModel: "prosemirror", transactionFormat: EDIT_STEP_FORMAT_V1 },
+      captureContext: {
+        editorModel: "prosemirror",
+        transactionFormat: spec.transactionFormat ?? EDIT_STEP_FORMAT_V1,
+      },
       evidenceProfileId: "standard-v1",
     });
     payloads.push(canonical);
@@ -519,4 +525,81 @@ describe("a segment in a spreadsheet or slides step format (SRV-V14-PROJEKCIJE-F
       expect(result).toEqual({ ok: false, reason: "invalid_segment" });
     }
   });
+});
+
+describe("text in table cells (ED-CELIJA-PODRIJETLO-SRV)", () => {
+  const TABLE = "00000000-0000-4000-8000-0000000000c1";
+  const table = (rows: string[][], nodeId: string | null) => ({
+    type: "table",
+    attrs: { nodeId, header: true, landscape: false, rows, stripes: false },
+  });
+  const inserted = (rows: string[][]) => [
+    { stepType: "replace", from: 2, to: 2, slice: { content: [table(rows, null)] } },
+    { stepType: "attr", pos: 2, attr: "nodeId", value: TABLE },
+  ];
+  const written = (rows: string[][]) => [
+    {
+      stepType: "replace",
+      from: 2,
+      to: 3,
+      removedSha256: hash(7),
+      slice: { content: [table(rows, TABLE)] },
+    },
+  ];
+  const event = (source: EvidenceSourceV2, steps: unknown[]): EventSpec => ({
+    source,
+    text: "",
+    steps: steps as EvidenceStepV2[],
+  });
+  const inTable = (time: string, events: EventSpec[]): SegmentSpec => ({
+    ...minuteSegment(time, events),
+    transactionFormat: EDIT_STEP_FORMAT_V4,
+  });
+
+  it("lists a long paste into one cell with the characters of the paste alone", async () => {
+    const long = "Lorem ipsum dolor. ".repeat(50);
+    const summary = await summarize([
+      inTable("10:00", [event("editor", inserted([["Godina", "Broj"]]))]),
+      // The table's earlier form is in the segment before.
+      inTable("10:05", [event("paste", written([["Godina", `Broj ${long}`]]))]),
+    ]);
+    expect(summary.pastes).toMatchObject({
+      listed: [{ characters: [...long].length + 1 }],
+      smallerCount: 0,
+    });
+  });
+
+  it("counts every cell of a pasted table", async () => {
+    const summary = await summarize([
+      inTable("10:00", [event("paste", inserted([["a".repeat(150), "b".repeat(151)]]))]),
+    ]);
+    expect(summary.pastes.listed).toMatchObject([{ characters: 301 }]);
+  });
+
+  it.each([{ skipEvents: 3 }, { documentHashBreak: true }])(
+    "claims nothing of what was written in a gap: %j",
+    async (gap) => {
+      const lost = `Broj${"x".repeat(500)}`;
+      const specs = [
+        inTable("10:00", [event("editor", inserted([["Godina", "Broj"]]))]),
+        {
+          ...inTable("10:05", [
+            event("paste", written([["", `${lost}abc`]])),
+            event("paste", written([["", `${lost}abc${"y".repeat(201)}`]])),
+            event("editor", written([["", lost]])),
+          ]),
+          ...gap,
+        },
+      ];
+      const summary = await summarize(specs);
+      expect(summary.recordState).toBe("has_gaps");
+      expect(summary.pastes).toMatchObject({ listed: [{ characters: 201 }], smallerCount: 1 });
+      const { payloads } = await buildPackage(specs);
+      const segments = payloads.map((payload) => JSON.parse(payload) as EvidenceSegmentV2);
+      expect(pasteAndDeletionCounts(segments)).toEqual({
+        largestPasteCharacters: 201,
+        deletionCount: 1,
+      });
+    },
+  );
 });
