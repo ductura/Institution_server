@@ -58,6 +58,18 @@ Spor potpis (4 pisca, 120 stranica, 1 s / 1 s): uz 100 ms p95 je 2,18 s, uz 300 
 
 S 10 timova p95 je i dalje iznad 2 s, malo više nego s jednim timom. Redak s 10 timova i dijeljenom bravom mjeren je dvaput, ostali jednom. Isključiva brava se za usporedbu uključuje s `--exclusive 1`.
 
+**Čekanje na bravu nakon IP-7** (jedno mjerenje na lokalnom stroju; prag je 15 s bez ijednog isteka, a provjerava ga `tests/db/team-writing-race.pg.integration.test.ts`):
+
+| Što čeka                          | Uz što                                       |       Medijan | Najdulje |
+| --------------------------------- | -------------------------------------------- | ------------: | -------: |
+| Uklanjanje člana                  | pet istodobnih slanja istog tima, potpis 1 s | jedan zahtjev |   1,05 s |
+| Uklanjanje člana                  | slanje istog tima zadržano 1 s               | jedan zahtjev |   1,23 s |
+| 20 slanja drugih timova           | u redu iza tog uklanjanja                    |        1,56 s |   1,69 s |
+| 30 ulazaka u timove               | 5 timova piše bez stanke, potpis 100 ms      |        0,35 s |   0,55 s |
+| 30 otvaranja postojećeg dokumenta | 5 timova piše bez stanke, potpis 100 ms      |        0,53 s |   0,89 s |
+
+Slanja onih pet timova za to su vrijeme trajala najviše 0,63 s uz ulaske i 0,97 s uz otvaranja. Uklanjanje uz pet istodobnih slanja čeka oko jednog potpisa: jedno slanje se zapiše, a ostala četiri dobiju novo stanje bez novog potpisa.
+
 U pregledniku rad od 120 stranica nije usko grlo: složiti i potpisati otisak odsječka traje 14 do 15 ms (p50), premještanje svojih promjena oko 3 ms (p95).
 
 ## Plan napada

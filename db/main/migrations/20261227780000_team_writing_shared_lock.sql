@@ -14,7 +14,10 @@
 --     already waits, so writing never keeps a change of a team waiting.
 --   * Both functions read the team again in a new statement after the lock, as
 --     before: a save that waited for a change of the members sees it.
--- Only the lock line of the two functions changes.
+--   * The read before a save no longer keeps other saves of its team out, so it
+--     takes the document, the package and the receipt in one statement, after
+--     every wait: all of them before another member's save, or all after it.
+-- Nothing else in the two functions changes.
 
 -- migrate:up
 SET LOCAL ROLE ductus_migrator;
@@ -44,19 +47,49 @@ RESET ROLE;
 SET LOCAL ROLE ductus_evidence;
 DO $$
 DECLARE
-  v_function regprocedure;
+  v_commit regprocedure := 'app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb)';
+  v_context regprocedure := 'app.evidence_commit_context(text,text)';
+  v_change record;
   v_def text;
-  v_line text := '    PERFORM app.lock_team_document(v_team.assignment_id);' || E'\n';
 BEGIN
-  FOREACH v_function IN ARRAY ARRAY[
-    'app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb)'::regprocedure,
-    'app.evidence_commit_context(text,text)'::regprocedure
-  ] LOOP
-    v_def := pg_catalog.pg_get_functiondef(v_function);
-    IF pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v_line, '')) <> pg_catalog.length(v_line) THEN
-      RAISE EXCEPTION 'IP-7: % does not contain the expected line once: %', v_function, v_line;
+  FOR v_change IN
+    SELECT * FROM (VALUES
+      (v_commit, $old$    PERFORM app.lock_team_document(v_team.assignment_id);
+$old$, $new$    PERFORM app.lock_team_document_shared(v_team.assignment_id);
+$new$),
+      (v_context, $old$    PERFORM app.lock_team_document(v_team.assignment_id);
+$old$, $new$    PERFORM app.lock_team_document_shared(v_team.assignment_id);
+$new$),
+      (v_context, $old$  v_known := EXISTS (
+    SELECT 1 FROM evidence.receipt r
+     WHERE r.evidence_package_id = v_package.id AND r.institution_id = v_package.institution_id
+       AND r.principal_id = v_actor.user_id AND r.client_request_id = p_client_transaction_id
+  );
+$old$, $new$  -- One statement, so one snapshot: another member may save while this one reads.
+  SELECT d.current_revision, d.current_content_hash,
+         k.accepts_evidence, k.head_segment_hash, k.last_sequence_to,
+         EXISTS (
+           SELECT 1 FROM evidence.receipt r
+            WHERE r.evidence_package_id = k.id AND r.institution_id = k.institution_id
+              AND r.principal_id = k.principal_id AND r.client_request_id = p_client_transaction_id)
+    INTO v_document.current_revision, v_document.current_content_hash,
+         v_package.accepts_evidence, v_package.head_segment_hash, v_package.last_sequence_to, v_known
+    FROM evidence.package k
+    JOIN evidence.document d
+      ON d.id = k.document_id AND d.institution_id = k.institution_id AND d.principal_id = k.principal_id
+   WHERE k.id = v_package.id AND k.institution_id = v_package.institution_id AND k.principal_id = v_actor.user_id;
+  IF NOT FOUND THEN
+    outcome := 'not_found'; RETURN NEXT; RETURN;
+  END IF;
+$new$)
+    ) AS c (function, before, after)
+  LOOP
+    v_def := pg_catalog.pg_get_functiondef(v_change.function);
+    IF pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v_change.before, ''))
+       <> pg_catalog.length(v_change.before) THEN
+      RAISE EXCEPTION 'IP-7: % does not contain the expected text once: %', v_change.function, v_change.before;
     END IF;
-    EXECUTE pg_catalog.replace(v_def, v_line, '    PERFORM app.lock_team_document_shared(v_team.assignment_id);' || E'\n');
+    EXECUTE pg_catalog.replace(v_def, v_change.before, v_change.after);
   END LOOP;
 END
 $$;
@@ -74,19 +107,49 @@ GRANT CREATE ON SCHEMA app TO ductus_evidence;
 SET LOCAL ROLE ductus_evidence;
 DO $$
 DECLARE
-  v_function regprocedure;
+  v_commit regprocedure := 'app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb)';
+  v_context regprocedure := 'app.evidence_commit_context(text,text)';
+  v_change record;
   v_def text;
-  v_line text := '    PERFORM app.lock_team_document_shared(v_team.assignment_id);' || E'\n';
 BEGIN
-  FOREACH v_function IN ARRAY ARRAY[
-    'app.commit_evidence_segment(text,text,bigint,text,text,jsonb,text,text,text,jsonb)'::regprocedure,
-    'app.evidence_commit_context(text,text)'::regprocedure
-  ] LOOP
-    v_def := pg_catalog.pg_get_functiondef(v_function);
-    IF pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v_line, '')) <> pg_catalog.length(v_line) THEN
-      RAISE EXCEPTION 'IP-7: % does not contain the expected line once: %', v_function, v_line;
+  FOR v_change IN
+    SELECT * FROM (VALUES
+      (v_commit, $old$    PERFORM app.lock_team_document_shared(v_team.assignment_id);
+$old$, $new$    PERFORM app.lock_team_document(v_team.assignment_id);
+$new$),
+      (v_context, $old$    PERFORM app.lock_team_document_shared(v_team.assignment_id);
+$old$, $new$    PERFORM app.lock_team_document(v_team.assignment_id);
+$new$),
+      (v_context, $old$  -- One statement, so one snapshot: another member may save while this one reads.
+  SELECT d.current_revision, d.current_content_hash,
+         k.accepts_evidence, k.head_segment_hash, k.last_sequence_to,
+         EXISTS (
+           SELECT 1 FROM evidence.receipt r
+            WHERE r.evidence_package_id = k.id AND r.institution_id = k.institution_id
+              AND r.principal_id = k.principal_id AND r.client_request_id = p_client_transaction_id)
+    INTO v_document.current_revision, v_document.current_content_hash,
+         v_package.accepts_evidence, v_package.head_segment_hash, v_package.last_sequence_to, v_known
+    FROM evidence.package k
+    JOIN evidence.document d
+      ON d.id = k.document_id AND d.institution_id = k.institution_id AND d.principal_id = k.principal_id
+   WHERE k.id = v_package.id AND k.institution_id = v_package.institution_id AND k.principal_id = v_actor.user_id;
+  IF NOT FOUND THEN
+    outcome := 'not_found'; RETURN NEXT; RETURN;
+  END IF;
+$old$, $new$  v_known := EXISTS (
+    SELECT 1 FROM evidence.receipt r
+     WHERE r.evidence_package_id = v_package.id AND r.institution_id = v_package.institution_id
+       AND r.principal_id = v_actor.user_id AND r.client_request_id = p_client_transaction_id
+  );
+$new$)
+    ) AS c (function, before, after)
+  LOOP
+    v_def := pg_catalog.pg_get_functiondef(v_change.function);
+    IF pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v_change.before, ''))
+       <> pg_catalog.length(v_change.before) THEN
+      RAISE EXCEPTION 'IP-7: % does not contain the expected text once: %', v_change.function, v_change.before;
     END IF;
-    EXECUTE pg_catalog.replace(v_def, v_line, '    PERFORM app.lock_team_document(v_team.assignment_id);' || E'\n');
+    EXECUTE pg_catalog.replace(v_def, v_change.before, v_change.after);
   END LOOP;
 END
 $$;

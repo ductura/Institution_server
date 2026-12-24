@@ -155,6 +155,7 @@ function segmentOf(edit: {
 const letGo: (() => void)[] = [];
 afterEach(() => {
   for (const release of letGo.splice(0)) release();
+  signatureMs = 0;
 });
 
 /** A place where the next call stops until it is released, or fails. */
@@ -188,8 +189,12 @@ function stopPoint() {
 }
 const signing = stopPoint();
 const storing = stopPoint();
+/** How long every signature takes; a test that slows the signer down sets it back. */
+let signatureMs = 0;
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const signer = testSigner(KEY_ID, async (_, honest) => {
   await signing.pass();
+  if (signatureMs > 0) await pause(signatureMs);
   return honest();
 });
 class HeldPayloadStore extends InMemoryEvidencePayloadStore {
@@ -232,9 +237,22 @@ async function waitForBlocked(pattern: string, count = 1, timeoutMs = 5_000) {
       [login, `%${pattern}%`],
     );
     if (rows[0]!.blocked >= count) return;
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await pause(20);
   }
   throw new Error(`No ${pattern} call reached PostgreSQL and waited on the open transaction.`);
+}
+/** Waits until the exclusive lock on the table of the packages stands in the queue. */
+async function waitForTableLock() {
+  const deadline = Date.now() + 5_000;
+  while (Date.now() < deadline) {
+    const { rows } = await admin.query(
+      `SELECT 1 FROM pg_locks WHERE relation = 'evidence.package'::regclass
+          AND mode = 'AccessExclusiveLock' AND NOT granted`,
+    );
+    if (rows.length > 0) return;
+    await pause(20);
+  }
+  throw new Error("The lock on the table did not reach the queue.");
 }
 const SAVE = "evidence_commit"; // the read before the save, app.evidence_commit_context
 const STORE = "commit_evidence_segment";
@@ -243,22 +261,27 @@ const MEMBER = "teacher_team_member";
 type Edit = ReturnType<typeof segmentOf>;
 type Team = Awaited<ReturnType<typeof createTeam>>;
 
+/** A new student who may work on the assignment and is in no team yet. */
+async function createStudent(inAssignment = assignment) {
+  const student = person();
+  await addPerson(student, "student");
+  await admin.query(
+    "INSERT INTO identity.student_affiliation (user_id, institution_id) VALUES ($1, $2)",
+    [student.id, faculty],
+  );
+  await admin.query(
+    `INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
+     VALUES ($1, 1, $2, $3)`,
+    [inAssignment, student.id, faculty],
+  );
+  return student;
+}
+
 /** A new team whose first member opened the shared document. */
 async function createTeam(size = 3, inAssignment = assignment, open = true) {
   const id = randomUUID();
-  const members = Array.from({ length: size }, person) as [Person, Person, ...Person[]];
-  for (const member of members) {
-    await addPerson(member, "student");
-    await admin.query(
-      "INSERT INTO identity.student_affiliation (user_id, institution_id) VALUES ($1, $2)",
-      [member.id, faculty],
-    );
-    await admin.query(
-      `INSERT INTO institution.notice_acknowledgment (assignment_id, version_no, student_id, institution_id)
-       VALUES ($1, 1, $2, $3)`,
-      [inAssignment, member.id, faculty],
-    );
-  }
+  const members = [] as unknown as [Person, Person, ...Person[]];
+  while (members.length < size) members.push(await createStudent(inAssignment));
   await admin.query(
     "INSERT INTO institution.work_team (id, institution_id, assignment_id, created_by) VALUES ($1, $2, $3, $4)",
     [id, faculty, inAssignment, teacher.id],
@@ -304,11 +327,16 @@ const editOf = (team: Team, text: string): Edit =>
     text,
   });
 /** One save on the team's present revision; an accepted one moves the team. */
-async function save(team: Team, who: Person, edit = editOf(team, "Izmišljena rečenica. ")) {
+async function save(
+  team: Team,
+  who: Person,
+  edit = editOf(team, "Izmišljena rečenica. "),
+  clientTransactionId: string = randomUUID(),
+) {
   const revision = team.revision;
   const answer = await post(who, "/evidence/commit", {
     documentId: team.documentId,
-    clientTransactionId: randomUUID(),
+    clientTransactionId,
     baseRevision: revision,
     segments: [edit.segment],
     document: edit.document,
@@ -340,6 +368,33 @@ const requestSubmission = (team: Team, who: Person) =>
         ])
       ).rows[0]!.outcome,
   );
+async function timed<T>(call: Promise<T>) {
+  const started = performance.now();
+  const answer = await call;
+  return { answer, ms: performance.now() - started };
+}
+
+/** Five other teams write without a pause, each signature 100 ms, while `action` runs. */
+async function whileTeamsWrite<T>(action: () => Promise<T>) {
+  const teams = await Promise.all(Array.from({ length: 5 }, () => createTeam(2)));
+  signatureMs = 100;
+  const saves: number[] = [];
+  let writing = true;
+  const writers = Promise.all(
+    teams.map(async (team) => {
+      while (writing) {
+        const { answer, ms } = await timed(save(team, team.members[0]));
+        expect(answer.status).toBe(200);
+        saves.push(ms);
+      }
+    }),
+  );
+  await pause(300);
+  const done = await action().finally(() => (writing = false));
+  await writers;
+  return { done, saves };
+}
+
 /** The stored state, read past every route. */
 const stored = async (team: Team) =>
   (
@@ -352,13 +407,13 @@ const stored = async (team: Team) =>
   ).rows[0];
 
 /** Runs `call` as `who` and keeps its transaction open until released. */
-async function openTransaction(who: Person, sql: string, values: unknown[]) {
+async function openTransaction(who: Person, sql: string, values: unknown[], inActor = withActor) {
   let release!: () => void;
   const gate = new Promise<void>((resolve) => (release = resolve));
   letGo.push(release);
   let ran!: () => void;
   const answered = new Promise<void>((resolve) => (ran = resolve));
-  const done = withActor(who.token, async (tx) => {
+  const done = inActor(who.token, async (tx) => {
     const { rows } = await tx.query<Record<string, unknown>>(sql, values);
     ran();
     await gate;
@@ -443,7 +498,7 @@ beforeAll(async () => {
     await admin.query(
       `INSERT INTO institution.assignment_team_setting
          (institution_id, assignment_id, enabled, min_size, max_size, formation, document_mode, set_by)
-       VALUES ($1, $2, true, 2, 4, 'student_choice', 'shared_document', $3)`,
+       VALUES ($1, $2, true, 2, 6, 'student_choice', 'shared_document', $3)`,
       [faculty, id, teacher.id],
     );
   }
@@ -745,3 +800,131 @@ it("many saves of many teams next to membership changes all finish, without a de
   for (const team of teams)
     expect(await stored(team)).toEqual({ revision: ROUNDS, segments: ROUNDS });
 }, 60_000);
+
+it("the read before a save is wholly before or wholly after another member's save", async () => {
+  const team = await createTeam();
+  const transaction = randomUUID();
+  const text = editOf(team, "Rečenica prvog člana. ");
+  // The first call in a connection opens the table of the packages before it
+  // reads anything, so the reader has a connection of its own that has read once.
+  const own = new pg.Pool({ connectionString: appUrl.href, max: 1, application_name: login });
+  letGo.push(() => void own.end());
+  const readBeforeSave = () =>
+    openTransaction(
+      team.members[1],
+      `SELECT outcome, transaction_known, current_revision::int AS revision, document_hash,
+              head_segment_hash, last_sequence_to::int AS last
+         FROM app.evidence_commit_context($1, $2)`,
+      [team.documentId, transaction],
+      createWithActor(own),
+    );
+  const first = await readBeforeSave();
+  first.release();
+  expect(await first.done).toMatchObject({ outcome: "ok", revision: 0, transaction_known: false });
+  const held = signing.hold();
+  const saved = save(team, team.members[0], text, transaction);
+  let read!: ReturnType<typeof openTransaction>;
+  const barrier = await admin.connect();
+  try {
+    await held.arrived;
+    // Between its reads the second member meets this lock, which waits for the save.
+    await barrier.query("BEGIN");
+    const locked = barrier.query("LOCK TABLE evidence.package IN ACCESS EXCLUSIVE MODE");
+    locked.catch(() => undefined);
+    await waitForTableLock();
+    read = readBeforeSave();
+    await waitForBlocked(SAVE);
+    held.release();
+    expect(await saved).toMatchObject(COMMITTED(1));
+    await locked;
+  } finally {
+    held.release();
+    await barrier.query("ROLLBACK");
+    barrier.release();
+  }
+  const open = await read;
+  open.release();
+  expect(await open.done).toEqual({
+    outcome: "ok",
+    transaction_known: true,
+    revision: 1,
+    document_hash: text.after.hash,
+    head_segment_hash: text.segmentHash,
+    last: 1,
+  });
+});
+
+// Every wait below ends within the 15 s a request of the web server may take
+// (IP-7, #2101 9.3 and 9.4); the measured waits are in docs/nalazi/ip-1-istodobno-pisanje.md.
+describe("the wait of a change that takes the lock alone", () => {
+  const LIMIT_MS = 15_000;
+
+  it("a removal waits for the saves its team already began, not for more", async () => {
+    const team = await createTeam(5);
+    const edits = team.members.map((_, n) => editOf(team, `Rečenica člana ${n}. `));
+    signatureMs = 1_000;
+    const saves = team.members.map((who, n) => save(team, who, edits[n]));
+    await waitForBlocked(STORE, 4);
+    const removal = await timed(member(team, team.members[4]!, "remove"));
+    const answers = await Promise.all(saves);
+    expect(removal.answer.status).toBe(200);
+    expect(removal.ms).toBeLessThan(LIMIT_MS);
+    // One base: one save enters, the others get the new state.
+    expect(answers.map((answer) => answer.status).sort()).toEqual([200, 409, 409, 409, 409]);
+    expect(await stored(team)).toEqual({ revision: 1, segments: 1 });
+  }, 60_000);
+
+  it("a removal behind a slow save, and the saves of other teams behind it, all finish", async () => {
+    const slow = await createTeam();
+    const others = await Promise.all(Array.from({ length: 20 }, () => createTeam(2)));
+    signatureMs = 1_000;
+    const held = signing.hold();
+    const first = save(slow, slow.members[0]);
+    await held.arrived;
+    signatureMs = 100;
+    const removal = timed(member(slow, slow.members[2]!, "remove"));
+    await waitForBlocked(MEMBER);
+    const behind = others.map((team) => timed(save(team, team.members[0])));
+    await waitForBlocked(SAVE, 5);
+    await pause(1_000);
+    held.release();
+    expect(await first).toMatchObject(COMMITTED(1));
+    expect((await removal).answer.status).toBe(200);
+    const saves = await Promise.all(behind);
+    for (const { answer } of saves) expect(answer).toMatchObject(COMMITTED(1));
+    const waits = [(await removal).ms, ...saves.map(({ ms }) => ms)];
+    expect(Math.max(...waits)).toBeLessThan(LIMIT_MS);
+  }, 60_000);
+
+  it("30 members added while other teams write all finish", async () => {
+    const growing = await Promise.all(Array.from({ length: 10 }, () => createTeam(2)));
+    const joining = await Promise.all(Array.from({ length: 30 }, () => createStudent()));
+    const writing = await whileTeamsWrite(() =>
+      Promise.all(joining.map((who, n) => timed(member(growing[n % 10]!, who, "add")))),
+    );
+    for (const { answer } of writing.done) expect(answer.status).toBe(200);
+    const waits = writing.done.map(({ ms }) => ms);
+    expect(Math.max(...waits, ...writing.saves)).toBeLessThan(LIMIT_MS);
+  }, 60_000);
+
+  it("30 openings of existing documents while other teams write all finish", async () => {
+    const opening = await Promise.all(Array.from({ length: 10 }, () => createTeam()));
+    const writing = await whileTeamsWrite(() =>
+      Promise.all(
+        opening.flatMap((team) =>
+          team.members.map(async (who) => {
+            const opened = await timed(openWork(who, assignment));
+            expect(opened.answer).toMatchObject({
+              status: 200,
+              body: { documentId: team.documentId },
+            });
+            return opened;
+          }),
+        ),
+      ),
+    );
+    const waits = writing.done.map(({ ms }) => ms);
+    expect(waits).toHaveLength(30);
+    expect(Math.max(...waits, ...writing.saves)).toBeLessThan(LIMIT_MS);
+  }, 60_000);
+});
