@@ -152,6 +152,15 @@ SELECT is_empty(
                 AND p.prosrc ~ 'v\.key = ''lekta\.profile'''
                 AND p.prosrc !~* 'settings\.change\M'
                 AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.value\M', 'g')) = 1)
+       -- FAK-5-SRV (20261227492000, review of #1957): the home organisation of the session's own
+       -- institution looks (STABLE, no argument, so it cannot write or name another institution)
+       -- once whether the one key lekta.profile is set, and never returns its value. The reader
+       -- settings.read_institution_values refuses an account with no role, which needs the answer.
+       AND NOT (p.oid = 'app.my_home_org()'::regprocedure AND p.provolatile = 's'
+                AND p.prosrc ~ 'WHERE NOT EXISTS \(\s*SELECT 1 FROM settings\.value v'
+                AND p.prosrc ~ 'v\.level = ''institution'' AND v\.institution_id = i\.id AND v\.key = ''lekta\.profile'''
+                AND p.prosrc !~* 'settings\.change\M'
+                AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.value\M', 'g')) = 1)
        -- ARH-S9d (20261227370000): the administrators' log reads (STABLE, so it cannot write) once
        -- who changed a setting of the administrator's own institution and when; it never names
        -- settings.value, nor the key, the values or the bounds of the change.
@@ -179,7 +188,7 @@ SELECT is_empty(
        AND (coalesce(p.prosrc, '') ~* 'settings\.(value|change)\M'
             OR EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid
                          AND d.refobjid IN ('settings.value'::regclass, 'settings.change'::regclass))) $$,
-  'no SECURITY DEFINER function except the writer, three readers, the private package of one''s own data, the push worker''s deadline reminders, the export format''s one key, the administrators'' log and the citation style name either settings table');
+  'no SECURITY DEFINER function except the writer, three readers, the private package of one''s own data, the push worker''s deadline reminders, the export format''s one key, the home organisation''s one key, the administrators'' log and the citation style name either settings table');
 SELECT doesnt_imatch((SELECT prosrc FROM pg_proc WHERE oid = 'settings.set_value(text,uuid,text,jsonb,jsonb)'::regprocedure),
   '\mEXECUTE\M', 'set_value runs no dynamic SQL');
 
