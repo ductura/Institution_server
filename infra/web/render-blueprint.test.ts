@@ -22,6 +22,7 @@ type Blueprint = {
     dockerfilePath: string;
     dockerContext: string;
     healthCheckPath?: string;
+    autoDeployTrigger?: string;
     dockerCommand?: string;
     envVars: EnvVar[];
   }[];
@@ -96,6 +97,24 @@ describe("render.yaml", () => {
     for (const name of [...POOL_VARIABLES, ...LOGIN_REQUIRED, "APP_ORIGIN"]) {
       expect(keys).toContain(name);
     }
+  });
+
+  // Render deploys a new service on every push when the field is left out, before its migrations.
+  it("deploys no service by a push, and docs/DEPLOY.md gives the order by hand", () => {
+    expect(blueprint.services.map((s) => [s.name, s.autoDeployTrigger])).toEqual([
+      [WEB, "off"],
+      [WORKER, "off"],
+      [BACKUP, "off"],
+    ]);
+    // The deprecated field of the same meaning would only blur which one holds.
+    for (const s of blueprint.services) expect(Object.keys(s)).not.toContain("autoDeploy");
+    const [, after = ""] = read("docs/DEPLOY.md").split("\n## Objava na produkciju\n");
+    const [section = ""] = after.split("\n## ");
+    const order = ["`pnpm release:migrate`", "**Manual Deploy**", "`/api/v1/ready`"].map((step) =>
+      section.indexOf(step),
+    );
+    expect(order.every((at) => at >= 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
   it("keeps the image's CMD for the web service", () => {
