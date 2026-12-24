@@ -2,7 +2,7 @@
 -- given by. The numbers in the descriptions are the rows of the plan. Personas of institution.inc, all
 -- invented: Vesna teaches K1 (Z1), Marko K2 and Ana's seminar group of K1; Ana and Dora are students in
 -- K1; Boris co-mentors Ana's work; Nina becomes the second teacher of K1; Iva is the administrator.
--- Two open connections are in tests/db/work-grade-rubric-version-race.integration.test.ts.
+-- Two open connections are in tests/db/assessment-expected-submission-race.integration.test.ts.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
