@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "mvi",
   "profil": "mvi-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/mvi/drafts/mvi-diplomski.json",
-      "sha256": "db039a1bc91b84dba636a1724910d446fb7980fb0068238f902cd58e6ddd0250"
+      "sha256": "f7c9e15cb8633afd84a1366768a24d64acf0bd680075903fd50004909881fbb0"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
@@ -67,7 +67,13 @@
       "id": "mvi-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Calibri", "Times New Roman", "Courier New", "Arial", "Bookman Old Style"],
+      "vrijednost": [
+        "Calibri",
+        "Times New Roman",
+        "Courier New",
+        "Arial",
+        "Bookman Old Style"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
@@ -87,7 +93,9 @@
       "id": "mvi-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
@@ -126,13 +134,14 @@
     {
       "id": "mvi-diplomski--margins",
       "podrucje": "format",
-      "opis": "Margine (najmanje 2,5 cm; izvor ima i gornju granicu 3,5 cm)",
+      "opis": "Margine od 2,5 do 3,5 cm",
       "vrijednost": {
         "top": 2.5,
         "right": 2.5,
         "bottom": 2.5,
         "left": 2.5,
-        "minimum": true
+        "minimum": true,
+        "maximum": 3.5
       },
       "status": "potvrdeno",
       "izvor": {
@@ -141,7 +150,7 @@
       },
       "ruleId": "mvi-diplomski--margins",
       "checkId": "margins",
-      "label": "Margine (najmanje 2,5 cm; izvor ima i gornju granicu 3,5 cm)",
+      "label": "Margine od 2,5 do 3,5 cm",
       "category": "format",
       "modality": "obligation",
       "quote": "Margine na sve četiri strane trebaju biti minimalno 2.5 cm, a maksimalno 3.5 cm.",
@@ -188,6 +197,26 @@
       "sourceId": "mvi-upute-pismeni-radovi-2025",
       "sourcePage": "uvodni odlomak",
       "scored": true
+    },
+    {
+      "id": "mvi-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mvi/mvi-upute-pismeni-radovi-2025.docx",
+        "lokator": "Bibliografija, odjeljak o internetskim izvorima"
+      },
+      "ruleId": "mvi-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "U slučaju da taj podatak nije naveden, potrebno je navesti kada je sadržaju zadnji put pristupljeno u toku pisanja rada.",
+      "sourceId": "mvi-upute-pismeni-radovi-2025",
+      "sourcePage": "Bibliografija, odjeljak o internetskim izvorima",
+      "scored": false
     }
   ]
 }

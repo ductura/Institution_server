@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "pravos",
   "profil": "pravos-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pravos/drafts/pravos-diplomski.json",
-      "sha256": "2865d886ef62745926b5830eef478d5db4aad7f490ae46c79cfcde0ee6f86b4f"
+      "sha256": "4711e08ab03f3e612502b9b7a3d16c73e17dacd0780854a9632b1b398903a043"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
@@ -72,7 +72,9 @@
       "id": "pravos-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
@@ -148,6 +150,82 @@
       "quote": "Diplomski/završni rad treba imati najmanje 20 stranica ne računajući naslovnu stranicu, sažetak, sadržaj, popis literature i priloge.",
       "sourceId": "pravos-upute-radovi",
       "sourcePage": "dio II Tekst rada",
+      "scored": true
+    },
+    {
+      "id": "pravos-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 1800 znakova",
+      "vrijednost": {
+        "hrMaxChars": 1800
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "lokator": "I. Struktura rada, točka 4 (Sažetak i ključne riječi na hrvatskom)"
+      },
+      "ruleId": "pravos-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 1800 znakova",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak treba imati do 1800 znakova.",
+      "sourceId": "pravos-upute-radovi",
+      "sourcePage": "I. Struktura rada, točka 4 (Sažetak i ključne riječi na hrvatskom)",
+      "scored": true
+    },
+    {
+      "id": "pravos-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Do pet ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "lokator": "I. Struktura rada, točka 4 (Sažetak i ključne riječi na hrvatskom)"
+      },
+      "ruleId": "pravos-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Do pet ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ispod sažetka potrebno je navesti do pet ključnih riječi.",
+      "sourceId": "pravos-upute-radovi",
+      "sourcePage": "I. Struktura rada, točka 4 (Sažetak i ključne riječi na hrvatskom)",
+      "scored": true
+    },
+    {
+      "id": "pravos-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada (navedenim redom)",
+      "vrijednost": [
+        "Naslovna stranica (korice)",
+        "Naslovna stranica na engleskom jeziku",
+        "Naslovna stranica (druga stranica)",
+        "Sažetak i ključne riječi na hrvatskom",
+        "Sažetak i ključne riječi na engleskom",
+        "Sadržaj",
+        "Uvod",
+        "Središnji dio rada",
+        "Zaključak",
+        "Literatura",
+        "Prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravos/pravos-upute-radovi.pdf",
+        "lokator": "I. Struktura završnog/diplomskog rada"
+      },
+      "ruleId": "pravos-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada (navedenim redom)",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski/završni rad treba sadržavati sljedeće cjeline (navedenim redom):",
+      "sourceId": "pravos-upute-radovi",
+      "sourcePage": "I. Struktura završnog/diplomskog rada",
       "scored": true
     }
   ]

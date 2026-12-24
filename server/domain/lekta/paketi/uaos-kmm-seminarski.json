@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "uaos",
   "profil": "uaos-kmm-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/uaos/drafts/uaos-kmm-seminarski.json",
-      "sha256": "24bb74585e450423594dd947e6b2f560251c06d070bf250f34a3df20a4e57f1a"
+      "sha256": "6654bd8f352479c01dabf686aec16d22f30afaf6d891f43167b8f705f02f604b"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/uaos/uaos-kmm-upute-studentski-radovi-2019.docx",
@@ -72,7 +72,9 @@
       "id": "uaos-kmm-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/uaos/uaos-kmm-upute-studentski-radovi-2019.docx",
@@ -186,6 +188,115 @@
       "quote": "Kao preporučeni se način navođenja preporuča harvardski sustav.",
       "sourceId": "uaos-kmm-upute-studentski-radovi-2019",
       "sourcePage": "2. Navođenje izvora",
+      "scored": true
+    },
+    {
+      "id": "uaos-kmm-seminarski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 250
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-kmm-upute-studentski-radovi-2019.docx",
+        "lokator": "1.3.1. Sažetak"
+      },
+      "ruleId": "uaos-kmm-seminarski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Piše se na manje od jedne stranice teksta (do 250 riječi).",
+      "sourceId": "uaos-kmm-upute-studentski-radovi-2019",
+      "sourcePage": "1.3.1. Sažetak",
+      "scored": false
+    },
+    {
+      "id": "uaos-kmm-seminarski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-kmm-upute-studentski-radovi-2019.docx",
+        "lokator": "1.3.1. Sažetak"
+      },
+      "ruleId": "uaos-kmm-seminarski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "i ključne riječi (do 5 riječi, na engleskom i hrvatskom jeziku)",
+      "sourceId": "uaos-kmm-upute-studentski-radovi-2019",
+      "sourcePage": "1.3.1. Sažetak",
+      "scored": false
+    },
+    {
+      "id": "uaos-kmm-seminarski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-kmm-upute-studentski-radovi-2019.docx",
+        "lokator": "1.3.3. Navođenje ilustracija"
+      },
+      "ruleId": "uaos-kmm-seminarski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi tablica i grafičkih prikaza nalaze se uvijek iznad tablica. Brojevi i naslovi slika nalaze se uvijek ispod slika.",
+      "sourceId": "uaos-kmm-upute-studentski-radovi-2019",
+      "sourcePage": "1.3.3. Navođenje ilustracija",
+      "scored": true
+    },
+    {
+      "id": "uaos-kmm-seminarski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu ili sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-kmm-upute-studentski-radovi-2019.docx",
+        "lokator": "1.3.3. Navođenje ilustracija"
+      },
+      "ruleId": "uaos-kmm-seminarski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu ili sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako ilustracija nije izvoran doprinos autora, obavezno je navođenje izvora (ako je ilustracija već objavljena)",
+      "sourceId": "uaos-kmm-upute-studentski-radovi-2019",
+      "sourcePage": "1.3.3. Navođenje ilustracija",
+      "scored": true
+    },
+    {
+      "id": "uaos-kmm-seminarski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/uaos/uaos-kmm-upute-studentski-radovi-2019.docx",
+        "lokator": "2.2.14. Mrežna stranica"
+      },
+      "ruleId": "uaos-kmm-seminarski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Naslov stranice. Potpuna URL adresa (datum pristupa stranici)",
+      "sourceId": "uaos-kmm-upute-studentski-radovi-2019",
+      "sourcePage": "2.2.14. Mrežna stranica",
       "scored": true
     }
   ]

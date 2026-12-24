@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "kif",
   "profil": "kif-specijalisticki",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/kif/drafts/kif-specijalisticki.json",
-      "sha256": "e2a55125290ada65635f3271d57376d4c09d2fbe58c4f79884c5e3a113c1f67f"
+      "sha256": "1ff28e7e22543801e5094b1ee653a703f63f89260376225ea6116528346e4ab0"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
@@ -27,7 +27,9 @@
       "id": "kif-specijalisticki--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
@@ -214,7 +216,13 @@
       "id": "kif-specijalisticki--required-sections",
       "podrucje": "structure",
       "opis": "Obvezne cjeline strucnog/specijalistickog diplomskog rada",
-      "vrijednost": ["uvod", "razrada teme", "zakljucak", "literatura", "prilozi"],
+      "vrijednost": [
+        "uvod",
+        "razrada teme",
+        "zakljucak",
+        "literatura",
+        "prilozi"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
@@ -227,6 +235,77 @@
       "quote": "STRUCNI DIPLOMSKI RAD I SPECIJALISTICKI DIPLOMSKI RAD treba sadrzavati sljedeca poglavlja: 1. Uvod, 2. Razrada teme, 3. Zakljucak, 4. Literatura, 5. Prilozi",
       "sourceId": "kif-upute-diplomski-2023",
       "sourcePage": "str. 26-27, odjeljak 7 sadrzaj"
+    },
+    {
+      "id": "kif-specijalisticki--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 300,
+        "enMax": 300,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "struktura diplomskog/specijalističkog diplomskog rada, sažetak"
+      },
+      "ruleId": "kif-specijalisticki--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "slijedi stranica na kojoj se nalaze naslovi, sažeci (250 – 300 riječi) i ključne riječi, na hrvatskom i engleskom jeziku",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "struktura diplomskog/specijalističkog diplomskog rada, sažetak",
+      "scored": true
+    },
+    {
+      "id": "kif-specijalisticki--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 5,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "struktura diplomskog/specijalističkog diplomskog rada, sažetak"
+      },
+      "ruleId": "kif-specijalisticki--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Na kraju sažetka navode se ključne riječi/Keywords (pet ključnih riječi)",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "struktura diplomskog/specijalističkog diplomskog rada, sažetak",
+      "scored": true
+    },
+    {
+      "id": "kif-specijalisticki--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kif/kif-upute-diplomski-zavrsni.pdf",
+        "lokator": "Kako navoditi materijale koji nisu tekstualni, Slike"
+      },
+      "ruleId": "kif-specijalisticki--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "imaju naziv, Time New Roman, 12 pt, 1,5 proredom, kurziv, sredina (ispod slike u sredini)",
+      "sourceId": "kif-upute-diplomski-2023",
+      "sourcePage": "Kako navoditi materijale koji nisu tekstualni, Slike",
+      "scored": true
     }
   ]
 }

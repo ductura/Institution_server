@@ -1,13 +1,13 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "pravo",
   "profil": "trgovacko-pravo",
   "izvori": [
     {
       "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
-      "sha256": "1b1425c9d603d7d27c886479ab6b78d00038bcf0404abd11a0a0dc2e52891470"
+      "sha256": "85d0fe624939aa70b64f3e8280dc583963c5d1b2df8335f8d22aaf05d936947e"
     },
     {
       "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",
@@ -24,27 +24,41 @@
         {
           "key": "toc",
           "label": "sadržaj",
-          "terms": ["sadržaj"]
+          "terms": [
+            "sadržaj"
+          ]
         },
         {
           "key": "intro",
           "label": "uvod",
-          "terms": ["uvod"]
+          "terms": [
+            "uvod"
+          ]
         },
         {
           "key": "conclusion",
           "label": "zaključak",
-          "terms": ["zaključak"]
+          "terms": [
+            "zaključak"
+          ]
         },
         {
           "key": "refs",
           "label": "popis literature i pravnih izvora",
-          "terms": ["popis literature", "izvori i literatura", "literatura", "bibliografija"]
+          "terms": [
+            "popis literature",
+            "izvori i literatura",
+            "literatura",
+            "bibliografija"
+          ]
         },
         {
           "key": "abbr",
           "label": "popis kratica",
-          "terms": ["popis kratica", "kratice"]
+          "terms": [
+            "popis kratica",
+            "kratice"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -103,7 +117,9 @@
       "id": "trgovacko-pravo--footnote-font",
       "podrucje": "format",
       "opis": "Font fusnota",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",
@@ -122,7 +138,9 @@
       "id": "trgovacko-pravo--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fusnota",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-katedra-trgovacko-upute-2023.pdf",

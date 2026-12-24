@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "apuri",
   "profil": "apuri-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/apuri/drafts/apuri-diplomski.json",
-      "sha256": "5bae996d252ea765d2a5984018c13c60085bdc651d6034d86c7e2197c953a831"
+      "sha256": "a663e4c1f9c7ae63a91e448ca1b5503b1b87539ba442571e83a275038d5b8b16"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/apuri/apuri-pravilnik-diplomski-2025.pdf",
@@ -27,7 +27,9 @@
       "id": "apuri-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/apuri/apuri-pravilnik-diplomski-2025.pdf",
@@ -47,7 +49,9 @@
       "id": "apuri-diplomski--font-size",
       "podrucje": "format",
       "opis": "Veličina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/apuri/apuri-pravilnik-diplomski-2025.pdf",
@@ -151,27 +155,37 @@
         {
           "key": "sazetak",
           "label": "Sažetak",
-          "terms": ["Sažetak"]
+          "terms": [
+            "Sažetak"
+          ]
         },
         {
           "key": "sadrzaj",
           "label": "Sadržaj",
-          "terms": ["Sadržaj"]
+          "terms": [
+            "Sadržaj"
+          ]
         },
         {
           "key": "uvod",
           "label": "Uvod",
-          "terms": ["Uvod"]
+          "terms": [
+            "Uvod"
+          ]
         },
         {
           "key": "zakljucak",
           "label": "Zaključak",
-          "terms": ["Zaključak"]
+          "terms": [
+            "Zaključak"
+          ]
         },
         {
           "key": "literatura",
           "label": "Literatura",
-          "terms": ["Literatura"]
+          "terms": [
+            "Literatura"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -208,6 +222,110 @@
       "sourceId": "apuri-pravilnik-diplomski-2025",
       "sourcePage": "Upute za pisanje diplomskog rada, odjeljak \"Obavezni dijelovi rada\"",
       "scored": true
+    },
+    {
+      "id": "apuri-diplomski--char-count",
+      "podrucje": "scope",
+      "opis": "Opseg pisanog dijela (30 do 70 kartica)",
+      "vrijednost": {
+        "min": 54000,
+        "max": 126000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/apuri/apuri-pravilnik-diplomski-2025.pdf",
+        "lokator": "čl. 9. st. 2"
+      },
+      "ruleId": "apuri-diplomski--char-count",
+      "checkId": "char-count",
+      "label": "Opseg pisanog dijela (30 do 70 kartica)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Obim teorijskog pisanog dijela mora biti od 30 do 70 kartica pisanoga teksta (1 kartica = 1.800 znakova s razmacima)",
+      "sourceId": "apuri-pravilnik-diplomski-2025",
+      "sourcePage": "čl. 9. st. 2",
+      "scored": true
+    },
+    {
+      "id": "apuri-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do pola kartice",
+      "vrijednost": {
+        "hrMaxChars": 900
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/apuri/apuri-pravilnik-diplomski-2025.pdf",
+        "lokator": "Upute za pisanje diplomskog rada, Obavezni dijelovi rada"
+      },
+      "ruleId": "apuri-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do pola kartice",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "SAŽETAK je jezgrovit prikaz glavnih teza rada u dužini od najviše pola kartice teksta.",
+      "sourceId": "apuri-pravilnik-diplomski-2025",
+      "sourcePage": "Upute za pisanje diplomskog rada, Obavezni dijelovi rada",
+      "scored": false
+    },
+    {
+      "id": "apuri-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Citatnice u fusnotama (stil Akademije)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/apuri/apuri-pravilnik-diplomski-2025.pdf",
+        "lokator": "Upute za citiranje, parafraziranje i oblikovanje citatnica i bilješki"
+      },
+      "ruleId": "apuri-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Citatnice u fusnotama (stil Akademije)",
+      "category": "citation",
+      "quote": "mora točno na tom mjestu u tekstu biti označen citatnicom odnosno fusnotom",
+      "sourceId": "apuri-pravilnik-diplomski-2025",
+      "sourcePage": "Upute za citiranje, parafraziranje i oblikovanje citatnica i bilješki",
+      "scored": false
+    },
+    {
+      "id": "apuri-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/apuri/apuri-pravilnik-diplomski-2025.pdf",
+        "lokator": "Upute za citiranje, Web izvori"
+      },
+      "ruleId": "apuri-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "potpuna http adresa i datum pristupa dokumentu",
+      "sourceId": "apuri-pravilnik-diplomski-2025",
+      "sourcePage": "Upute za citiranje, Web izvori",
+      "scored": true
+    },
+    {
+      "id": "apuri-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranice na koje se upućuje",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/apuri/apuri-pravilnik-diplomski-2025.pdf",
+        "lokator": "Upute za citiranje, Knjige (monografske publikacije), stavka 6"
+      },
+      "ruleId": "apuri-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranice na koje se upućuje",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Stranice na koje se upućuje",
+      "sourceId": "apuri-pravilnik-diplomski-2025",
+      "sourcePage": "Upute za citiranje, Knjige (monografske publikacije), stavka 6",
+      "scored": false
     }
   ]
 }

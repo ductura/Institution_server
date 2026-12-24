@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "unin",
   "profil": "unin-biomedicina-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unin/drafts/unin-biomedicina-zavrsni.json",
-      "sha256": "17578d7d68c518270d205fd90320c453c86290c356273a7a78f68bba10f4ac1d"
+      "sha256": "0ec4d98a13ae59f4e48d1a20852d2e02ad58be4b65b5c174ba742600422eedb3"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unin/unin-upute.docx",
@@ -27,7 +27,9 @@
       "id": "unin-biomedicina-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unin/unin-upute.docx",
@@ -185,6 +187,153 @@
       "sourceId": "unin-upute-radovi-2026",
       "sourcePage": "Upute, stilovi citiranja",
       "scored": true
+    },
+    {
+      "id": "unin-biomedicina-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka (najviše 400 riječi po jeziku)",
+      "vrijednost": {
+        "hrMax": 400,
+        "enMax": 400,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Struktura rada, Sažetak"
+      },
+      "ruleId": "unin-biomedicina-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka (najviše 400 riječi po jeziku)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak se piše na hrvatskom i na engleskom jeziku. Sastoji se od maksimalno 400 riječi na svakom jeziku.",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Struktura rada, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "unin-biomedicina-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi (3 do 5)",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Struktura rada, Sažetak"
+      },
+      "ruleId": "unin-biomedicina-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi (3 do 5)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Na kraju sažetka navodi se 3-5 ključnih riječi",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Struktura rada, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "unin-biomedicina-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Natpisi: tablica i slika ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "below",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Struktura rada, Rezultati"
+      },
+      "ruleId": "unin-biomedicina-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Natpisi: tablica i slika ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov slike ili tablice piše se ispod slike odnosno tablice, a sadrži najneophodnije podatke za njezino razumijevanje.",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Struktura rada, Rezultati",
+      "scored": true
+    },
+    {
+      "id": "unin-biomedicina-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod preuzete tablice, grafikona ili slike",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Upute za tehničko oblikovanje, točka 8"
+      },
+      "ruleId": "unin-biomedicina-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod preuzete tablice, grafikona ili slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako su tablica, grafikon, slika preuzeti iz drugih izvora, potrebno je navesti izvor ispod njih.",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Upute za tehničko oblikovanje, točka 8",
+      "scored": true
+    },
+    {
+      "id": "unin-biomedicina-zavrsni--quote-locator",
+      "podrucje": "citation",
+      "opis": "Broj stranice uz izravni citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Struktura rada, Stilovi citiranja"
+      },
+      "ruleId": "unin-biomedicina-zavrsni--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Broj stranice uz izravni citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "izravno navođenje – prepisuje se tekst autora bez ikakvih preinaka i označava se navodnim znakovima „“ uz obavezno navođenje točnog broja stranice preuzetog teksta.",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Struktura rada, Stilovi citiranja",
+      "scored": true
+    },
+    {
+      "id": "unin-biomedicina-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi završnog/diplomskog rada",
+      "vrijednost": [
+        "Vanjska stranica",
+        "Prazna stranica",
+        "Naslovna stranica",
+        "Scan Prijave završnog/diplomskog rada",
+        "Predgovor",
+        "Sažetak na hrvatskom jeziku",
+        "Sažetak na engleskom jeziku",
+        "Popis korištenih kratica",
+        "Sadržaj",
+        "Uvod",
+        "Teorijski dio rada",
+        "Zaključak",
+        "Popis literature",
+        "Prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unin/unin-upute.docx",
+        "lokator": "Upute za tehničko oblikovanje, popis dijelova"
+      },
+      "ruleId": "unin-biomedicina-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi završnog/diplomskog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Završni/diplomski rad sadrži sljedeće dijelove:",
+      "sourceId": "unin-upute-radovi-2026",
+      "sourcePage": "Upute za tehničko oblikovanje, popis dijelova",
+      "scored": false
     }
   ]
 }

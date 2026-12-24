@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "vhzk",
   "profil": "vhzk-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vhzk/drafts/vhzk-zavrsni.json",
-      "sha256": "d0f50a1c6df443b729925dcc55349aab6ca0dc766d0d89c6e6dc64f4662b0b1b"
+      "sha256": "edc1aca0999c55ab2193a21db75b79faa19a7c058bd0e8517f62c8eb8e0d157b"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/vhzk/vhzk.pdf",
@@ -146,6 +146,150 @@
       "quote": "Radove u završnom radu treba citirati i referencirati Harvardskim stilom (Panjkota, 2010). Osnovna je karakteristika: u tekstu se navodi u okruglim zagradama prezime (prvog) autora i godina izdavanja citiranog/referenciranog rada.",
       "sourceId": "vhzk-pravilnik-zavrsni-2022",
       "sourcePage": "Upute, 3.2 Citiranje",
+      "scored": true
+    },
+    {
+      "id": "vhzk-zavrsni--char-count",
+      "podrucje": "scope",
+      "opis": "Opseg razrade rada (znakovi s razmacima)",
+      "vrijednost": {
+        "min": 81000,
+        "max": 126000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "lokator": "Članak 10. stavak (2)"
+      },
+      "ruleId": "vhzk-zavrsni--char-count",
+      "checkId": "char-count",
+      "label": "Opseg razrade rada (znakovi s razmacima)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "ne može biti manji od 45 autorskih kartica (81000 znakova) teksta Završnog rada, a preporuča se da ne bude veći od 70 autorskih kartica (126000 znakova) ne računajući priloge",
+      "sourceId": "vhzk-pravilnik-zavrsni-2022",
+      "sourcePage": "Članak 10. stavak (2)",
+      "scored": false
+    },
+    {
+      "id": "vhzk-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "korica",
+        "prazni list",
+        "podkorica",
+        "potpisani tekst zadatka",
+        "sazetak na hrvatskom jeziku",
+        "sazetak na engleskom jeziku",
+        "popis kljucnih rijeci na hrvatskom i engleskom jeziku",
+        "sadrzaj",
+        "uvod",
+        "razrada teme",
+        "zakljucak",
+        "popis literature i drugih izvora podataka"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "lokator": "Članak 10. stavak (4)"
+      },
+      "ruleId": "vhzk-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Obvezni dijelovi rada redom su:",
+      "sourceId": "vhzk-pravilnik-zavrsni-2022",
+      "sourcePage": "Članak 10. stavak (4)",
+      "scored": true
+    },
+    {
+      "id": "vhzk-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "lokator": "Prilog 7, upute za tehničko oblikovanje, sažetak"
+      },
+      "ruleId": "vhzk-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Navodi se najviše pet (5) ključnih riječi.",
+      "sourceId": "vhzk-pravilnik-zavrsni-2022",
+      "sourcePage": "Prilog 7, upute za tehničko oblikovanje, sažetak",
+      "scored": true
+    },
+    {
+      "id": "vhzk-zavrsni--heading-rules",
+      "podrucje": "structure",
+      "opis": "Najveća dubina naslova u sadržaju",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "lokator": "Prilog 7, sadržaj"
+      },
+      "ruleId": "vhzk-zavrsni--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Najveća dubina naslova u sadržaju",
+      "category": "structure",
+      "quote": "Treba biti razrađen na najviše tri (3) razine",
+      "sourceId": "vhzk-pravilnik-zavrsni-2022",
+      "sourcePage": "Prilog 7, sadržaj",
+      "scored": false
+    },
+    {
+      "id": "vhzk-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "lokator": "Prilog 7, tehničko oblikovanje"
+      },
+      "ruleId": "vhzk-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice, piše se iznad tablice. Naslov slike i grafičkog prikaza piše se ispod slike i grafičkih prikaza.",
+      "sourceId": "vhzk-pravilnik-zavrsni-2022",
+      "sourcePage": "Prilog 7, tehničko oblikovanje",
+      "scored": true
+    },
+    {
+      "id": "vhzk-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu tablicu, sliku ili grafički prikaz",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vhzk/vhzk.pdf",
+        "lokator": "Prilog 7, tehničko oblikovanje"
+      },
+      "ruleId": "vhzk-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu tablicu, sliku ili grafički prikaz",
+      "category": "format",
+      "modality": "directive",
+      "quote": "potrebno je navesti izvor (knjiga, časopis, mrežna stranica) ispod njih",
+      "sourceId": "vhzk-pravilnik-zavrsni-2022",
+      "sourcePage": "Prilog 7, tehničko oblikovanje",
       "scored": true
     }
   ]

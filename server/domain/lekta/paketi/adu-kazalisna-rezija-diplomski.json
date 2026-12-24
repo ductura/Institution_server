@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "adu",
   "profil": "adu-kazalisna-rezija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/adu/drafts/adu-kazalisna-rezija-diplomski.json",
-      "sha256": "e9682a42aa7c37fee70a9ba7163a0e402fadcfc4f716e269e2cbe58c0b794f4c"
+      "sha256": "583c3287680589943a566e7707aaeaea07d3f4c68d15dd049361a16bbfbed8d0"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/adu/adu-pravilnik-krr-2023.pdf",
@@ -71,6 +71,27 @@
       "quote": "Diplomski rad treba sadržavati sljedeće dijelove:",
       "sourceId": "adu-pravilnik-krr-2023",
       "sourcePage": "PDF str. 10, cl. 9.2",
+      "scored": false
+    },
+    {
+      "id": "adu-kazalisna-rezija-diplomski--char-count",
+      "podrucje": "scope",
+      "opis": "Opseg pisanog diplomskog rada (najmanje 37500 znakova s razmacima)",
+      "vrijednost": {
+        "min": 37500
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/adu/adu-pravilnik-krr-2023.pdf",
+        "lokator": "PDF str. 10, cl. 9.3.1"
+      },
+      "ruleId": "adu-kazalisna-rezija-diplomski--char-count",
+      "checkId": "char-count",
+      "label": "Opseg pisanog diplomskog rada (najmanje 37500 znakova s razmacima)",
+      "category": "scope",
+      "quote": "Kartica teksta sadrži 1500 znakova sa prazninama, što odgovara zbroju od minimalno 37500 znakova sa prazninama, ne računajući sadržaj, popis literature i priloge.",
+      "sourceId": "adu-pravilnik-krr-2023",
+      "sourcePage": "PDF str. 10, cl. 9.3.1",
       "scored": false
     }
   ]

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-filozofija-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-filozofija-zavrsni.json",
-      "sha256": "237ddbf94ff5434c4d78214e0eebe46196dc542b5f1f64af1230fe8a6f761705"
+      "sha256": "57107ab7104ec2ea13c8ca6f0c2df19276cf10ed60a68bfa8902813ef0963152"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unizd/unizd-filozofija-preporuke-zavrsni.html",
@@ -27,7 +27,9 @@
       "id": "unizd-filozofija-zavrsni--font",
       "podrucje": "format",
       "opis": "Font (preporuka)",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-filozofija-preporuke-zavrsni.html",
@@ -45,7 +47,9 @@
       "id": "unizd-filozofija-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova (preporuka)",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-filozofija-preporuke-zavrsni.html",
@@ -76,6 +80,32 @@
       "quote": "Preporuke Strucnog vijeca Odjela za filozofiju o izgledu i opsegu zavrsnog rada: font Times New Roman, velicina 12 (sazeci/fusnote 10), prored 1,5.",
       "sourceId": "unizd-filozofija-preporuke-zavrsni",
       "sourcePage": "Preporuke Strucnog vijeca (zavrsni)"
+    },
+    {
+      "id": "unizd-filozofija-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline završnog rada (preporuka Stručnog vijeća)",
+      "vrijednost": [
+        "Sažetak",
+        "Ključne riječi",
+        "Uvod",
+        "Razrada teme (poglavlja i podpoglavlja)",
+        "Zaključak",
+        "Literatura"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-filozofija-preporuke-zavrsni.html",
+        "lokator": "Preporuke Stručnog vijeća (završni), odlomak o cjelinama rada"
+      },
+      "ruleId": "unizd-filozofija-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline završnog rada (preporuka Stručnog vijeća)",
+      "category": "structure",
+      "quote": "Sažetak nije prevedni zaključak. U sažetku se donosi ukratko cilj, metodologija i rezultat rada. Uvod, razrada teme (poglavlja i podpoglavlja), zaključak, literatura.",
+      "sourceId": "unizd-filozofija-preporuke-zavrsni",
+      "sourcePage": "Preporuke Stručnog vijeća (završni), odlomak o cjelinama rada",
+      "scored": false
     }
   ]
 }

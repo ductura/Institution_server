@@ -19,6 +19,17 @@ import {
 } from "../../../server/domain/lekta/index.ts";
 import { LEKTA_PROFILE_IDS } from "../../../server/domain/settings/index.ts";
 
+// The release the packages were taken from; izdanje.test.ts checks every file against it.
+const RELEASE = JSON.parse(
+  readFileSync(new URL("../../../server/domain/lekta/izdanje.json", import.meta.url), "utf8"),
+) as {
+  lektaCommit: string;
+  profila: number;
+  naslovnica: number;
+  izjava: number;
+  citatnihStilova: number;
+};
+
 type Raw = {
   pravila: Record<string, unknown>[];
   izvori: Record<string, unknown>[];
@@ -191,7 +202,7 @@ describe("shipped per-profile packages", () => {
     expect(catalog.ok).toBe(true);
     if (!catalog.ok) return;
     for (const pkg of Object.values(catalog.value)) {
-      expect(pkg.lektaCommit).toBe("272ea0f90c42");
+      expect(pkg.lektaCommit).toBe(RELEASE.lektaCommit.slice(0, 12));
       expect(pkg.pravila.length).toBeGreaterThan(0);
     }
   });
@@ -201,7 +212,7 @@ describe("shipped per-profile packages", () => {
       const parsed = parseLektaPackage(pkg);
       expect(parsed.ok, name).toBe(true);
       if (parsed.ok) {
-        expect(parsed.value.lektaCommit, name).toBe("272ea0f90c42");
+        expect(parsed.value.lektaCommit, name).toBe(RELEASE.lektaCommit.slice(0, 12));
         expect(parsed.value.pravila.length, name).toBeGreaterThan(0);
       }
     }
@@ -259,8 +270,8 @@ describe("shipped packages at the new pin (all profiles)", () => {
   const load = (sub: string, f: string) =>
     JSON.parse(readFileSync(new URL(`${sub}${f}`, dir), "utf8")) as Record<string, unknown>;
 
-  it("has a package for each of the 482 profiles with a draft", () => {
-    expect(files).toHaveLength(482);
+  it("has a package for each profile the release names", () => {
+    expect(files).toHaveLength(RELEASE.profila);
   });
 
   it("names the verified-profiles file among the sources and links existing templates", () => {
@@ -279,7 +290,7 @@ describe("shipped packages at the new pin (all profiles)", () => {
         izjavaId?: string | null;
         lektaCommit: string;
       };
-      expect(pkg.lektaCommit, f).toBe("272ea0f90c42");
+      expect(pkg.lektaCommit, f).toBe(RELEASE.lektaCommit.slice(0, 12));
       if (pkg.naslovnicaId) {
         withTemplate += 1;
         expect(templates.has(pkg.naslovnicaId), `${f} ${pkg.naslovnicaId}`).toBe(true);
@@ -297,20 +308,20 @@ describe("shipped packages at the new pin (all profiles)", () => {
 
   it("ships the declarations (with wording, without extraction notes) and the citation settings", () => {
     const izjave = readdirSync(new URL("izjave/", dir));
-    expect(izjave).toHaveLength(18);
+    expect(izjave).toHaveLength(RELEASE.izjava);
     for (const f of izjave) {
       const d = load("izjave/", f);
       expect(d.vrsta).toBe("izjava");
-      expect(d.lektaCommit).toBe("272ea0f90c42");
+      expect(d.lektaCommit).toBe(RELEASE.lektaCommit.slice(0, 12));
       expect(d).not.toHaveProperty("notes");
       expect(d).not.toHaveProperty("napomene");
     }
     const citati = readdirSync(new URL("citati/", dir));
-    expect(citati).toHaveLength(71);
+    expect(citati).toHaveLength(RELEASE.citatnihStilova);
     for (const f of citati) {
       const c = load("citati/", f);
       expect(c.vrsta).toBe("citati");
-      expect(c.lektaCommit).toBe("272ea0f90c42");
+      expect(c.lektaCommit).toBe(RELEASE.lektaCommit.slice(0, 12));
       // no quote of the source document and no verifier name
       expect(JSON.stringify(c)).not.toMatch(/quoteRaw|verifiedBy|verifiedHash/);
     }
