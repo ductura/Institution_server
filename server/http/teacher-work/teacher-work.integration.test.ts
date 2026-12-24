@@ -193,3 +193,71 @@ describe.each([
     }
   });
 });
+
+// D-332: the style of every submission of the work, each frozen at its own moment.
+describe("GET …/submissions/citation-styles", () => {
+  const FIRST = "dddddddd-0000-4000-8000-000000000004";
+  const SECOND = "dddddddd-0000-4000-8000-000000000005";
+  const stylesUrl = (url: (id: string) => string, id = DOCUMENT) =>
+    `${url(id)}/submissions/citation-styles`;
+  const submitted = (submissionId: string | null, style: string | null) => ({
+    assignmentId: ASSIGNMENT,
+    submissionId,
+    style,
+  });
+  // The lookup of the ids to show is its own statement; here every id is shown as it is.
+  const answering = (rows: object[]) => async (sql: string, values?: readonly unknown[]) => {
+    if (sql.includes("app.work_submission_citation_styles(")) return rows;
+    if (sql.includes("collaboration.work_refs_hide(")) return [{ withheld: false }];
+    return (values?.[1] as string[]).flatMap((id) => resolved(id));
+  };
+
+  it("gives the id and the style of every submission and nothing else", async () => {
+    const { url } = await fixture(
+      answering([
+        { ...submitted(FIRST, "apa"), requestedAt: "2026-10-01T10:00:00.000Z" },
+        submitted(SECOND, "ieee"),
+      ]),
+    );
+    const response = await get(stylesUrl(url));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      submissions: [
+        { submissionId: FIRST, citationStyle: "apa" },
+        { submissionId: SECOND, citationStyle: "ieee" },
+      ],
+    });
+  });
+
+  it("gives an empty list for a work without a submission", async () => {
+    const { url } = await fixture(answering([submitted(null, null)]));
+    const response = await get(stylesUrl(url));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ submissions: [] });
+  });
+
+  it("answers one and the same 404 for a work without a relation and a malformed id", async () => {
+    const { url, spy } = await fixture(answering([]));
+    expect((await get(stylesUrl(url))).status).toBe(404);
+    const calls = spy.mock.calls.length;
+    expect((await get(stylesUrl(url, `${DOCUMENT}%00`))).status).toBe(404);
+    expect((await get(stylesUrl(url), false)).status).toBe(401);
+    expect(spy).toHaveBeenCalledTimes(calls);
+  });
+
+  it.each([
+    ["ZD401", 401],
+    ["ZD403", 404],
+    ["XX000", 503],
+  ])("maps %s to %i", async (code, status) => {
+    const { url } = await fixture(async () => {
+      throw refusal(code);
+    });
+    expect((await get(stylesUrl(url))).status).toBe(status);
+  });
+
+  it("answers 503 for a style outside the list", async () => {
+    const { url } = await fixture(answering([submitted(FIRST, "bogus")]));
+    expect((await get(stylesUrl(url))).status).toBe(503);
+  });
+});

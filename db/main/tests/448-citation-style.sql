@@ -67,6 +67,16 @@ SELECT is(pg_temp.both('tomo') || ' / ' || pg_temp.both('ana') || ' / ' || pg_te
           'fusnote | fusnote / chicago | chicago / vancouver | vancouver',
           'the revised work keeps the style of its own submission, each work that of its own institution');
 SELECT is(pg_temp.both('tomo', ''), 'apa | apa', 'revised and submitted, the older functions still name the setting');
+-- Every submission keeps its own style, the returned one too (20261227479000).
+CREATE FUNCTION pg_temp.styles(p_list text) RETURNS text LANGUAGE sql AS $$ SELECT regexp_replace(p_list, '[0-9a-f-]{36}:', '', 'g') $$;
+CREATE FUNCTION pg_temp.kept(p_owner text) RETURNS text LANGUAGE sql AS $$
+  SELECT string_agg(s.id::text, ' ' ORDER BY s.requested_at, s.id) FROM evidence.submission s WHERE s.principal_id = pg_temp.id(p_owner)
+$$;
+SELECT is(pg_temp.styles(pg_temp.all_mine('tomo', 'z3')), 'fpzg fusnote', 'the returned submission and the next one, each with its own style');
+SELECT is(regexp_replace(pg_temp.all_mine('tomo', 'z3'), ':[a-z]+', '', 'g'), pg_temp.kept('tomo'), 'each under its own id, oldest first');
+SELECT is(pg_temp.all_theirs('petra', pg_temp.val('doc_tomo')), pg_temp.all_mine('tomo', 'z3'), 'the teacher reads the same list');
+SELECT is(pg_temp.all_mine('dora', 'z1') || ' ' || pg_temp.all_theirs('vesna', pg_temp.val('doc_dora')), '- none',
+          'never submitted: nothing for the student, a readable work without a submission for the teacher');
 
 -- 6. Moments the history covers, and those it does not. The resolver itself.
 CREATE FUNCTION pg_temp.at(p_ago interval) RETURNS text LANGUAGE sql AS $$
@@ -174,6 +184,19 @@ SELECT is(left(pg_temp.theirs(a.who, pg_temp.val('doc_ana'), ''), 7), a.said, a.
 SELECT is(pg_temp.theirs('vesna', d.doc) || pg_temp.theirs('vesna', d.doc, ''), '--', 'no such work: ' || d.doc)
   FROM (VALUES ('00000000-0000-4000-8000-0000000d0eff'), (''), ('not-a-document')) AS d (doc);
 
+-- Every submission: the withdrawn ones are in it, and the same people read it.
+SELECT is(pg_temp.styles(pg_temp.all_mine('ana', 'z1')), 'apa chicago chicago', 'two withdrawn submissions keep their styles beside the one that holds');
+SELECT is(regexp_replace(pg_temp.all_mine('ana', 'z1'), ':[a-z]+', '', 'g'), pg_temp.kept('ana'), 'the three ids of ana, no other');
+SELECT is(left(pg_temp.styles(pg_temp.all_mine(a.who, a.z)), 6), a.said, a.who || ' on ' || a.z || ', every submission: ' || a.said)
+  FROM (VALUES ('dora', 'z1', 'apa ch'), ('ana', 'zm1', '-'), ('dora', 'zm2', 'ZD403:'), ('dora', 'z2', 'ZD403:'), ('boris', 'z1', 'ZD403:'),
+               ('tomo', 'z1', 'ZD403:'), ('vesna', 'z1', 'ZD403:'), ('iva', 'z1', 'ZD403:'), ('anon', 'z1', 'ZD401:'),
+               ('expired', 'z1', 'ZD401:'), ('dora', 'nobody', 'ZD403:')) AS a (who, z, said);
+SELECT is(left(pg_temp.styles(pg_temp.all_theirs(a.who, pg_temp.val('doc_ana'))), 6), a.said, a.who || ' on every submission of ana: ' || a.said)
+  FROM (VALUES ('vesna', 'apa ch'), ('marko', '-'), ('nina', '-'), ('iva', '-'), ('dora', '-'), ('ana', '-'), ('petra', '-'),
+               ('lea', '-'), ('anon', 'ZD401:'), ('expired', 'ZD401:')) AS a (who, said);
+SELECT is(pg_temp.all_theirs('vesna', d.doc), '-', 'no such work, no submission: ' || d.doc)
+  FROM (VALUES ('00000000-0000-4000-8000-0000000d0eff'), (''), ('not-a-document')) AS d (doc);
+
 -- 10. Graded anonymously: the same one name, nothing else.
 INSERT INTO ref VALUES ('open', pg_temp.theirs('vesna', pg_temp.val('doc_ana')));
 INSERT INTO collaboration.anonymous_grading_event (institution_id, assignment_id, kind, actor_id)
@@ -181,6 +204,7 @@ VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), 'enabled', pg_temp.id('vesna'));
 SELECT is(pg_temp.ask('vesna', $$ SELECT collaboration.anonymous_grading_hides({z1}::uuid)::text $$), 'true', 'the names on z1 are hidden');
 SELECT is(pg_temp.theirs('vesna', pg_temp.val('doc_ana')), pg_temp.val('open'), 'anonymous grading changes nothing in the answer');
 SELECT is(pg_get_function_result('app.work_submitted_citation_style(text)'::regprocedure), 'text', 'the answer is one text, the name of the style');
+SELECT is(pg_get_function_result('app.work_submission_citation_styles(text)'::regprocedure), 'TABLE(assignment_id uuid, submission_id uuid, citation_style text)', 'every submission: no time and no student');
 
 -- 11. The functions: definer, fixed search_path, no grant beyond the callers.
 SELECT is(
@@ -196,7 +220,11 @@ SELECT is(
                ('settings.institution_citation_style(uuid)', 't t ductus_identity f t f'),
                ('app.citation_style_of(uuid,uuid,uuid)', 't t ductus_identity f t f'),
                ('settings.institution_citation_style(uuid,timestamptz)', 't t ductus_identity f t f'),
-               ('app.live_submission_requested_at(uuid,uuid,uuid)', 't t ductus_evidence f t t')) AS f (name, said);
+               ('app.live_submission_requested_at(uuid,uuid,uuid)', 't t ductus_evidence f t t'),
+               ('app.my_submission_citation_styles(uuid)', 't t ductus_identity t t f'),
+               ('app.work_submission_citation_styles(text)', 't t ductus_identity t t f'),
+               ('app.submission_citation_styles_of(uuid,uuid,uuid)', 't t ductus_identity f t f'),
+               ('app.submission_moments(uuid,uuid,uuid)', 't t ductus_evidence f t t')) AS f (name, said);
 
 SELECT * FROM finish();
 ROLLBACK;

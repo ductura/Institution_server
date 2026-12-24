@@ -1,16 +1,21 @@
 import type { ActorTransaction, WithActor } from "../index.ts";
-import { withWork } from "../work-ref/index.ts";
+import { shownSubmissionIds, withWork } from "../work-ref/index.ts";
 
 // ARH-E5: the one reader of which citation style holds; the database resolves
 // it: the style of the assignment's template, then citation.style of the
 // institution, fpzg when neither names one (20261227462000). Two answers: what
 // holds now, for a submitted work too (20261227380600), and the style of a
 // work, which a live submission freezes at the value of its moment
-// (20261227380700, D-332).
+// (20261227380700, D-332). The lists give every submission the style of its own
+// moment, the withdrawn and returned ones too (20261227479000).
 const MINE = "SELECT app.my_citation_style($1::uuid) AS style";
 const MINE_SUBMITTED = "SELECT app.my_submitted_citation_style($1::uuid) AS style";
 const OF_WORK = "SELECT app.work_citation_style($1) AS style";
 const OF_WORK_SUBMITTED = "SELECT app.work_submitted_citation_style($1) AS style";
+const OF_MY_SUBMISSIONS =
+  'SELECT submission_id AS "submissionId", citation_style AS style FROM app.my_submission_citation_styles($1::uuid)';
+const OF_WORK_SUBMISSIONS =
+  'SELECT assignment_id AS "assignmentId", submission_id AS "submissionId", citation_style AS style FROM app.work_submission_citation_styles($1)';
 
 /** The app.<function> a query calls, for the message of a broken answer. */
 const calledBy = (sql: string) => /app\.\w+/u.exec(sql)?.[0];
@@ -43,15 +48,24 @@ export function readMySubmittedCitationStyle(
   return readMine(tx, MINE_SUBMITTED, assignmentId);
 }
 
-export type CitationStyleOutcome =
-  | { readonly status: "ok"; readonly citationStyle: string }
-  | { readonly status: "unauthenticated" }
-  | { readonly status: "not_found" };
+type Refused = { readonly status: "unauthenticated" } | { readonly status: "not_found" };
 
-async function outcomeOf(read: () => Promise<string | null>): Promise<CitationStyleOutcome> {
+export type CitationStyleOutcome =
+  { readonly status: "ok"; readonly citationStyle: string } | Refused;
+
+export type SubmissionCitationStyle = {
+  readonly submissionId: string;
+  readonly citationStyle: string;
+};
+export type SubmissionCitationStylesOutcome =
+  { readonly status: "ok"; readonly submissions: readonly SubmissionCitationStyle[] } | Refused;
+
+async function outcomeOf<T extends object>(
+  read: () => Promise<T | null>,
+): Promise<({ readonly status: "ok" } & T) | Refused> {
   try {
-    const citationStyle = await read();
-    return citationStyle === null ? { status: "not_found" } : { status: "ok", citationStyle };
+    const value = await read();
+    return value === null ? { status: "not_found" } : { status: "ok", ...value };
   } catch (thrown) {
     const code = thrown instanceof Error && "code" in thrown ? thrown.code : undefined;
     if (code === "ZD401") return { status: "unauthenticated" };
@@ -60,13 +74,19 @@ async function outcomeOf(read: () => Promise<string | null>): Promise<CitationSt
   }
 }
 
+const styleOutcome = (read: () => Promise<string | null>): Promise<CitationStyleOutcome> =>
+  outcomeOf(async () => {
+    const citationStyle = await read();
+    return citationStyle === null ? null : { citationStyle };
+  });
+
 /** The current style for the caller's assignment; not the caller's assignment is not_found (C-23). */
 export function readAssignmentCitationStyle(
   withActor: WithActor,
   token: string,
   assignmentId: string,
 ): Promise<CitationStyleOutcome> {
-  return outcomeOf(() => withActor(token, (tx) => readMine(tx, MINE, assignmentId)));
+  return styleOutcome(() => withActor(token, (tx) => readMine(tx, MINE, assignmentId)));
 }
 
 /** readMySubmittedCitationStyle in its own transaction, with the same outcomes. */
@@ -75,7 +95,9 @@ export function readAssignmentSubmittedCitationStyle(
   token: string,
   assignmentId: string,
 ): Promise<CitationStyleOutcome> {
-  return outcomeOf(() => withActor(token, (tx) => readMySubmittedCitationStyle(tx, assignmentId)));
+  return styleOutcome(() =>
+    withActor(token, (tx) => readMySubmittedCitationStyle(tx, assignmentId)),
+  );
 }
 
 /**
@@ -87,7 +109,7 @@ export function readWorkCitationStyle(
   token: string,
   documentId: string,
 ): Promise<CitationStyleOutcome> {
-  return outcomeOf(() =>
+  return styleOutcome(() =>
     withWork(withActor, token, documentId, (tx, { id }) => readOfWork(tx, OF_WORK, id)),
   );
 }
@@ -98,7 +120,70 @@ export function readWorkSubmittedCitationStyle(
   token: string,
   documentId: string,
 ): Promise<CitationStyleOutcome> {
-  return outcomeOf(() =>
+  return styleOutcome(() =>
     withWork(withActor, token, documentId, (tx, { id }) => readOfWork(tx, OF_WORK_SUBMITTED, id)),
+  );
+}
+
+type StyleRow = {
+  readonly assignmentId?: unknown;
+  readonly submissionId: unknown;
+  readonly style: unknown;
+};
+
+function submissionStyle(sql: string, row: StyleRow): SubmissionCitationStyle {
+  if (typeof row.submissionId !== "string" || typeof row.style !== "string") {
+    throw new Error(`${calledBy(sql)} gave no style`);
+  }
+  return { submissionId: row.submissionId, citationStyle: row.style };
+}
+
+/** The style of every submission of the caller for the assignment, the oldest first. */
+export function readAssignmentSubmissionCitationStyles(
+  withActor: WithActor,
+  token: string,
+  assignmentId: string,
+): Promise<SubmissionCitationStylesOutcome> {
+  return outcomeOf(() =>
+    withActor(token, async (tx) => {
+      const { rows } = await tx.query<StyleRow>(OF_MY_SUBMISSIONS, [assignmentId]);
+      return { submissions: rows.map((row) => submissionStyle(OF_MY_SUBMISSIONS, row)) };
+    }),
+  );
+}
+
+/**
+ * The style of every submission of one work, the oldest first, for a teacher or mentor of it.
+ * The ids are the ones the caller may be shown. Not readable is not_found, as in
+ * readWorkCitationStyle; a work without a submission is an empty list.
+ */
+export function readWorkSubmissionCitationStyles(
+  withActor: WithActor,
+  token: string,
+  documentId: string,
+): Promise<SubmissionCitationStylesOutcome> {
+  return outcomeOf(() =>
+    withWork(withActor, token, documentId, async (tx, { id }) => {
+      const { rows } = await tx.query<StyleRow>(OF_WORK_SUBMISSIONS, [id]);
+      const first = rows[0];
+      if (first === undefined) return null;
+      // One row without a submission: the work is readable and nothing was submitted.
+      if (rows.length === 1 && first.submissionId === null) return { submissions: [] };
+      if (typeof first.assignmentId !== "string") {
+        throw new Error(`${calledBy(OF_WORK_SUBMISSIONS)} gave no assignment`);
+      }
+      const styles = rows.map((row) => submissionStyle(OF_WORK_SUBMISSIONS, row));
+      const shown = await shownSubmissionIds(
+        tx,
+        first.assignmentId,
+        styles.map(({ submissionId }) => submissionId),
+      );
+      return {
+        submissions: styles.flatMap(({ submissionId, citationStyle }) => {
+          const shownId = shown.get(submissionId);
+          return shownId === undefined ? [] : [{ submissionId: shownId, citationStyle }];
+        }),
+      };
+    }),
   );
 }

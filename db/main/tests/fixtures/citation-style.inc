@@ -103,3 +103,14 @@ CREATE FUNCTION pg_temp.both(p_owner text, p_kind text DEFAULT 'submitted_') RET
   SELECT CASE p_owner WHEN 'tomo' THEN pg_temp.mine('tomo', 'z3', p_kind) || ' | ' || pg_temp.theirs('petra', pg_temp.val('doc_tomo'), p_kind)
               ELSE pg_temp.mine(p_owner, 'z1', p_kind) || ' | ' || pg_temp.theirs('vesna', pg_temp.val('doc_' || p_owner), p_kind) END
 $$;
+
+-- Every submission with its style, in the order the reader gives them: what the
+-- student gets, and the teacher ('-' without a row, 'none' without a submission).
+CREATE FUNCTION pg_temp.all_mine(p_actor text, p_assignment text) RETURNS text LANGUAGE sql AS $$
+  SELECT coalesce(pg_temp.ask(p_actor, format(
+    'SELECT string_agg(submission_id || '':'' || citation_style, '' '') FROM app.my_submission_citation_styles(%L::uuid)', pg_temp.id(p_assignment))), '-')
+$$;
+CREATE FUNCTION pg_temp.all_theirs(p_actor text, p_doc text) RETURNS text LANGUAGE sql AS $$
+  SELECT coalesce(pg_temp.ask(p_actor, format(
+    'SELECT string_agg(coalesce(submission_id || '':'' || citation_style, ''none''), '' '') FROM app.work_submission_citation_styles(%L)', p_doc)), '-')
+$$;

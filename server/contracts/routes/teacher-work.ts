@@ -106,8 +106,46 @@ export const teacherWorkCitationStyleV2Get = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+// ARH-E5 (D-332): the style of every submission of the work, not only the one in force.
+export const teacherWorkSubmissionCitationStylesGet = defineRoute({
+  id: "teacher.work-submission-citation-styles.get",
+  method: "GET",
+  path: "/api/v1/teacher/works/{documentId}/submissions/citation-styles",
+  inventory: "app/api/teacher/works/[documentId]/submissions/citation-styles/route.ts",
+  access: "course_teacher",
+  summary:
+    "The name of the citation style of every submission of one work, withdrawn and returned submissions too, the oldest first: the style in force at the moment of that submission, also after the institution changes the setting; fpzg when none was set then. An empty list when nothing was submitted. While the assignment is graded anonymously the work and its submissions are named by their labels. The answer holds no time. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
+  request: { params: closed({ documentId: WorkId }) },
+  responses: [
+    {
+      status: 200,
+      description: "the citation style of every submission",
+      body: closed({
+        submissions: Type.Array(
+          closed({
+            submissionId: Type.String({
+              minLength: 1,
+              description: "The submission; its label while the assignment is graded anonymously.",
+            }),
+            citationStyle: Type.Union(
+              CITATION_STYLES.map((style) => Type.Literal(style)),
+              {
+                description:
+                  "The style in force at the moment of this submission; fpzg when none was set then.",
+              },
+            ),
+          }),
+          { description: "Every submission, withdrawn and returned too, the oldest first." },
+        ),
+      }),
+    },
+  ],
+  errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
+});
+
 export const teacherWorkRoutes = [
   teacherWorkGet,
   teacherWorkCitationStyleGet,
   teacherWorkCitationStyleV2Get,
+  teacherWorkSubmissionCitationStylesGet,
 ] as const;
