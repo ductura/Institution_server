@@ -188,6 +188,13 @@ it("answers the reads of a shared document to its current members only", async (
     expect(await reads("ana", "doc-a", SHARED), "the holder alone").toEqual(shared);
 
     expect(await reads("boris", "doc-boris", OWN), "an individual work").toEqual(shared);
+
+    await db.exec(`
+      UPDATE institution.course_member SET member_to = now()
+       WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('ana')`);
+    const left = await reads("ana", "doc-a", SHARED);
+    expect(left, "a holder who left the course").toMatchObject({ pace: 404, version: 404 });
+    expect(left.progress, "a holder who left the course").toBeUndefined();
   } finally {
     await server?.close();
     await db.close();

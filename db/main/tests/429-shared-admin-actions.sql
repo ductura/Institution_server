@@ -175,11 +175,11 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
     institution.submit_lekta_faculty_request_with_key institution.teacher_open_course'),
   ('no_route', '
     institution.admin_set_retention_rule institution.admin_clear_retention_rule
-    institution.admin_publish_faculty_ai_record institution.admin_check_faculty_ai_record
     institution.end_group_assignment'),
   ('admin', '
     app.ai_level_create app.ai_level_rename app.ai_level_retire app.approve_work_deletion
     app.reject_work_deletion institution.hand_over_course
+    institution.admin_publish_faculty_ai_record institution.admin_check_faculty_ai_record
     app.approve_student_data_export app.decide_mentor_substitution app.escalate_problem_report
     app.institution_report_activity app.institution_report_mentor_workload app.institution_report_totals
     app.offboard_person app.origin_threshold_clear app.origin_threshold_put app.publish_institution_config

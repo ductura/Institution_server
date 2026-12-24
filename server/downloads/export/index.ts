@@ -20,6 +20,7 @@ export {
 export { pageSetupOf } from "./faculty-page.ts";
 export { renderOdt, ODT_TYPE } from "./odt.ts";
 export { renderWorkOdt, type WorkOdt } from "./work-odt.ts";
+export { renderWorkText, type SavedTextLabels, type WorkText } from "./work-text.ts";
 export {
   renderSheetXlsx,
   sheetXlsxBytes,

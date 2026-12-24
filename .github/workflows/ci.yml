@@ -9,10 +9,15 @@ on:
 permissions:
   contents: read
 # CI-BRZINA: a newer push to a pull request or to the migration base cancels
-# the older run (its result is stale and it holds org runners); a push to
-# main never, each main run has its own group.
+# the older run (its result is stale and it holds org runners). A push to main
+# never cancels a running one: main has one group, so one run works and only
+# the newest push waits; the commits between them are tested by that newest
+# run. The two checks that compare a push with the commit before it run for
+# every push to main in migrations-main.yml, which no newer push skips. Nothing
+# releases or deploys from the ci-ok of a single main commit
+# (scripts/ci/README.md).
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.ref == 'refs/heads/migracija/kopija-ductus-backend' && github.ref || github.run_id }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/migracija/kopija-ductus-backend' }}
 # DAN-867: every run step is bash -eo pipefail (scripts/ci/shell.ts); without
 # it GitHub runs bash -e {0}, and a failed command in a pipe passes.

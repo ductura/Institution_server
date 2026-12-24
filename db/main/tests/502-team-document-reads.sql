@@ -222,8 +222,23 @@ SELECT is(pg_temp.own('ana'), '- | doc-a:5 | doc-a:5', 'with teams off a holder 
 SELECT is(pg_temp.own('dora') || ' ' || pg_temp.own_progress('dora'), '- | - | - -', 'and a member has none of it');
 SELECT matches(pg_temp.lekta('dora'), '^ZD403:', 'nor the text of a revision');
 ROLLBACK TO present;
+SELECT is(pg_temp.ask('ana', $$ SELECT app.my_team_work_state({z1}) $$), 'in_progress', 'a holder in the team and the course has the state of its work');
 UPDATE institution.course_member SET member_to = now() WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('ana');
-SELECT is(pg_temp.own_text('ana') || ' ' || pg_temp.own_progress('ana'), '- no assignment', 'a holder who left the course has neither text nor assignment');
+SELECT is(pg_temp.own('ana') || ' ' || pg_temp.own_progress('ana'), '- | - | - no assignment', 'a holder who left the course has no text, progress, pace or assignment');
+SELECT is(pg_temp.ask('ana', $$ SELECT app.my_team_work_state({z1}) $$), 'not_started', 'nor the state of the team''s work');
+SELECT is(pg_temp.commit('dora', 'r-6', 'seg-6', 6, 'prvi peti', 'prvi sesti', repeat('6', 64), repeat('5', 64)), 'reserved', 'the team writes on without them');
+SELECT pg_temp.add_kept('doc-a', 'ana', 6, 'prvi sesti');
+SELECT is(pg_temp.own('dora'), 'prvi sesti | doc-a:6 | doc-a:6', 'the member who writes on has it');
+SELECT is(pg_temp.own('ana'), '- | - | -', 'and a holder who left the course has none of it');
+SAVEPOINT unenrolled;
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+  SELECT course_id, institution_id, user_id, role FROM institution.course_member
+  WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('ana');
+SELECT is(pg_temp.own('ana'), 'prvi sesti | doc-a:6 | doc-a:6', 'a holder enrolled again, still in the team, has it all as it is now');
+SELECT is(pg_temp.ask('ana', $$ SELECT app.my_team_work_state({z1}) $$), 'in_progress', 'and the state of the team''s work');
+ROLLBACK TO unenrolled;
+SELECT is(pg_temp.ask('vesna', $$ SELECT 'ok' FROM app.set_assignment_team_setting({z1}, false, 2, 3, 'student_choice', 'shared_document') $$), 'ok', 'the teacher turns teams off');
+SELECT is(pg_temp.own('ana'), '- | - | -', 'nor with teams off');
 ROLLBACK TO present;
 UPDATE institution.course_member SET member_to = now() WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('dora');
 SELECT is(pg_temp.own('dora') || ' ' || pg_temp.own_progress('dora'), '- | - | - no assignment', 'nor has a member who left the course');

@@ -4,9 +4,10 @@
 // profile and the institution sets another one. The submitted work keeps its DOCX, ODT, PDF source,
 // format rules and title page for the student and the teacher; a withdrawn one follows the new
 // rules. Invented people, texts, profiles and rules only.
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { pastRelease } from "../../../scripts/index.ts";
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
@@ -31,6 +32,7 @@ import {
   createLayers,
   createWorkExportOdtRoute,
   createWorkExportRoute,
+  createWorkExportTextRouteFor,
   startServer,
 } from "../index.ts";
 import { readPdfSource } from "./read-source.ts";
@@ -283,11 +285,188 @@ it("answers unavailable, never other rules, for a release it does not know or a 
   await db.exec(
     `UPDATE evidence.submission_request SET lekta_release = NULL WHERE document_id = '${DOC}'`,
   );
+  // Withdrawn between the text and its rules, and between the first look and the text.
   const withdrawnMeanwhile: typeof format = async (...args) => {
-    await returnWork();
-    return format(...args);
+    const formatOf = await format(...args);
+    return async (text) => {
+      await returnWork();
+      return formatOf(text);
+    };
   };
   expect(await readPdfSource(withActor, withdrawnMeanwhile)(ana, ASSIGNMENT, DOC)).toEqual({
     status: "unavailable",
   });
+});
+
+// LEKTA-IZVOZ-VERZIJE (DAN-1677, attack plan Ductus#2089, 16 to 18): the exact text needs no rules.
+const withdrawWork = () =>
+  db.exec(`SET LOCAL ROLE ductus_evidence;
+    INSERT INTO evidence.signing_key
+      (key_id, key_version, evidence_domain_id, institution_id, purpose, algorithm, key_base64url, valid_from)
+    SELECT 'key-a', '1', '00000000-0000-4000-8000-0000000000d1'::uuid, pg_temp.id('fak_a'), 'receipt', 'Ed25519',
+           'MCowBQYDK2VwAyEA' || translate(rtrim(encode(decode(repeat('11', 32), 'hex'), 'base64'), '='), '+/', '-_'),
+           date_trunc('minute', now()) - interval '1 day';
+    INSERT INTO evidence.submission_withdrawal (id, submission_id, institution_id, principal_id, assignment_id,
+      withdrawn_at, due_at, key_id, key_version, signed_at, receipt_payload, payload_digest_sha256)
+    SELECT gen_random_uuid(), s.id, s.institution_id, s.principal_id, s.assignment_id, now(), s.due_at, 'key-a', '1',
+           now(), 'izmisljeno', encode(sha256(convert_to('izmisljeno', 'UTF8')), 'hex')
+      FROM evidence.submission s
+      JOIN evidence.submission_request r ON r.id = s.submission_request_id AND r.document_id = '${DOC}';
+    RESET ROLE;`);
+
+it.each([
+  ["held", async () => {}],
+  ["returned", returnWork],
+  ["withdrawn", withdrawWork],
+])("gives the exact text of a %s submission without its rules", async (_, then) => {
+  await institutionProfile(HELD);
+  await submit();
+  await then();
+  await db.exec(`ALTER TABLE evidence.submission_request DISABLE TRIGGER USER;
+    UPDATE evidence.submission_request
+       SET rules_source = NULL, rules_profile_id = NULL, lekta_release = NULL WHERE document_id = '${DOC}';`);
+  const running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
+    routes: [createWorkExportTextRouteFor({ withActor })],
+  });
+  const reads = async () =>
+    (
+      await db.query<{ n: number }>(
+        "SELECT count(*)::int AS n FROM audit.access_log WHERE document_id = $1",
+        [DOC],
+      )
+    ).rows[0]!.n;
+  try {
+    const get = async (name: string, path = `${DOC}/export/text?versionId=1`) =>
+      fetch(`http://127.0.0.1:${running.port}/api/v1/works/${path}`, {
+        headers: { cookie: `__Host-ductus_session=${await tokenOf(name)}` },
+      });
+    const before = await reads();
+    const own = await get("ana");
+    expect(own.status).toBe(200);
+    const bytes = Buffer.from(await own.arrayBuffer());
+    expect(bytes.includes(Buffer.from(BODY, "utf8"))).toBe(true);
+    expect(own.headers.get("x-text-sha256")).toBe(createHash("sha256").update(BODY).digest("hex"));
+    expect(await reads()).toBe(before);
+    const teacher = await get("vesna");
+    expect(Buffer.from(await teacher.arrayBuffer()).equals(bytes)).toBe(true);
+    expect(await reads()).toBe(before + 1);
+
+    // Another student, a teacher and a student without the relation, another institution, an
+    // unknown work and an unknown version: one answer.
+    // One after another: the test has one connection, and it carries the session of the caller.
+    const refused: string[] = [];
+    for (const [name, path] of [
+      ["dora"],
+      ["petra"],
+      ["tomo"],
+      ["iva"],
+      ["ana", "doc-nema/export/text?versionId=1"],
+      ["ana", `${DOC}/export/text?versionId=2`],
+    ] as const) {
+      const response = await get(name, path);
+      const body = (await response.json()) as Record<string, unknown>;
+      refused.push(JSON.stringify([response.status, { ...body, requestId: null }]));
+    }
+    expect(new Set(refused).size).toBe(1);
+    expect(refused[0]).toMatch(/^\[404,/u);
+  } finally {
+    await running.close();
+  }
+});
+
+// LEKTA-IZVOZ-VERZIJE (attack plan Ductus#2089, 1 to 3, 6, 8, 12, 16 and 20): the version keeps the
+// rules it was submitted under, whatever became of the submission.
+async function exportsOf(path: string, names: readonly string[]) {
+  const format = createWorkExportFormatReader(withActor, NEW);
+  const read = createWorkExportReader(withActor);
+  const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+  const running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
+    routes: [createWorkExportRoute(read, format), createWorkExportOdtRoute(read, format)],
+  });
+  try {
+    const answers: string[] = [];
+    for (const name of names) {
+      const response = await fetch(`http://127.0.0.1:${running.port}/api/v1/works/${DOC}/${path}`, {
+        headers: { cookie: `__Host-ductus_session=${await tokenOf(name)}` },
+      });
+      const body = Buffer.from(await response.arrayBuffer());
+      answers.push(
+        response.status === 200
+          ? `${response.headers.get("x-export-snapshot-sha256")} ${createHash("sha256").update(body).digest("hex")}`
+          : `${response.status} ${(JSON.parse(body.toString("utf8")) as { error: string }).error}`,
+      );
+    }
+    expect(new Set(answers).size, `${path} for ${names.join(", ")}`).toBe(1);
+    return answers[0]!;
+  } finally {
+    await running.close();
+    spy.mockRestore();
+  }
+}
+
+it.each([
+  ["export?format=docx", "&"],
+  ["export/odt", "?"],
+])(
+  "keeps the rules of a returned and a withdrawn version in %s, by its version",
+  async (path, join) => {
+    const version = `${path}${join}versionId=1`;
+    const both = ["ana", "vesna"];
+    await institutionProfile(HELD);
+    await submit();
+    const held = await exportsOf(version, both);
+    expect(held).not.toMatch(/^\d{3} /u);
+    expect(await exportsOf(path, both)).toBe(held);
+
+    await returnWork();
+    await institutionProfile(OTHER);
+    expect(await exportsOf(version, both)).toBe(held);
+    const now = await exportsOf(path, both);
+    expect(now).not.toMatch(/^\d{3} /u);
+    expect(now).not.toBe(held);
+
+    // The same version submitted again and withdrawn: its latest submission decides.
+    await submit(2);
+    await withdrawWork();
+    expect(await exportsOf(path, both)).toBe(now);
+    const again = await exportsOf(version, both);
+    expect(again).not.toMatch(/^\d{3} /u);
+    expect(again).not.toBe(held);
+    expect(again).not.toBe(now);
+  },
+);
+
+it.each([
+  "export?format=docx&versionId=1",
+  "export/odt?versionId=1",
+  "export?format=docx",
+  "export/odt",
+])(
+  "gives no document for a submission without a record of its rules, and tells others nothing: %s",
+  async (path) => {
+    await institutionProfile(HELD);
+    await submit();
+    await db.exec(`ALTER TABLE evidence.submission_request DISABLE TRIGGER USER;
+      UPDATE evidence.submission_request
+         SET rules_source = NULL, rules_profile_id = NULL, lekta_release = NULL WHERE document_id = '${DOC}';`);
+    expect(await exportsOf(path, ["ana", "vesna"])).toBe("503 unavailable");
+    expect(await exportsOf(path, ["dora", "petra", "tomo", "iva"])).toBe("404 not_found");
+  },
+);
+
+it("gives no PDF for a submission without a record of its rules", async () => {
+  await institutionProfile(HELD);
+  await submit();
+  await db.exec(`ALTER TABLE evidence.submission_request DISABLE TRIGGER USER;
+    UPDATE evidence.submission_request SET rules_source = NULL WHERE document_id = '${DOC}';`);
+  const read = readPdfSource(withActor, createWorkExportFormatReader(withActor, NEW));
+  expect(await read(await tokenOf("ana"), ASSIGNMENT, DOC)).toEqual({ status: "unavailable" });
 });

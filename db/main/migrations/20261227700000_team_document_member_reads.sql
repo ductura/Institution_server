@@ -7,6 +7,9 @@
 --   institution.student_assignment_progress   whether there is feedback on the work
 --   app.work_lekta_revision_texts             the saved text the server checks Lekta changes against
 --
+--   app.work_team_now is the team of a student of the assignment: a shared document is read, by its
+-- holder too, only by a person who is both in the team and in the course.
+--
 -- Reads only, and only a document with a row in evidence.team_document. A work with none is its
 -- owner's, as before. Signatures, grants and answers' shapes stay as they were.
 -- migrate:up
@@ -159,6 +162,14 @@ $$;
 
 RESET ROLE;
 SET LOCAL ROLE ductus_identity;
+
+-- The team a student of the assignment is in now, whether or not teams are switched on.
+CREATE OR REPLACE FUNCTION app.work_team_now(p_assignment_id uuid, p_user_id uuid) RETURNS uuid
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT m.team_id FROM institution.work_team_members_now(p_assignment_id) m WHERE m.student_id = p_user_id
+    AND institution.work_relation(p_user_id, p_assignment_id) = 'student'
+$$;
 
 CREATE OR REPLACE FUNCTION institution.student_assignment_progress()
  RETURNS TABLE(assignment_id uuid, document_kind text, document_id text, current_revision bigint, content_hash text, last_edited_at timestamp with time zone, has_feedback boolean, feedback_unread boolean)
@@ -385,6 +396,12 @@ $$;
 
 RESET ROLE;
 SET LOCAL ROLE ductus_identity;
+
+CREATE OR REPLACE FUNCTION app.work_team_now(p_assignment_id uuid, p_user_id uuid) RETURNS uuid
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT m.team_id FROM institution.work_team_members_now(p_assignment_id) m WHERE m.student_id = p_user_id
+$$;
 
 CREATE OR REPLACE FUNCTION institution.student_assignment_progress()
  RETURNS TABLE(assignment_id uuid, document_kind text, document_id text, current_revision bigint, content_hash text, last_edited_at timestamp with time zone, has_feedback boolean, feedback_unread boolean)
