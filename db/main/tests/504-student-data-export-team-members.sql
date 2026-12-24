@@ -247,8 +247,8 @@ SELECT is(pg_temp.ask('ana', format('SELECT outcome FROM app.attach_withdrawal_r
                                     (SELECT payload_digest_sha256 FROM evidence.submission_withdrawal), pg_temp.sig()::text)),
   'attached', 'with its receipt');
 SELECT is(pg_temp.packages(), 'clerk - / -; own - / -', 'a withdrawn submission is in neither package');
-SELECT is(pg_temp.only_after_leaving(), 'clerk - / -; own - / -; works -; declarations -',
-  'when the team submits only after Ana left, neither the submission nor the work is in Ana''s packages');
+SELECT is(pg_temp.only_after_leaving(), 'clerk - / -; own - / -; works team-work:-; declarations -',
+  'when the team submits only after Ana left, the submission is in neither package and the work stays, without its text, for Ana''s own segments');
 SELECT is(pg_temp.submit('ana', 'as-member'), 'recorded', 'the team submits again');
 SELECT pg_temp.issue_code('as-member');
 SELECT is(pg_temp.packages(), 'clerk as-member / as-member; own as-member / as-member', 'both packages have the new one');

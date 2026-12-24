@@ -1,4 +1,4 @@
--- The lock of an assignment's work teams (20261227730000): saving into a
+-- The lock of an assignment's work teams (20261227780000): saving into a
 -- team's shared document takes it shared, so the teams of one assignment save
 -- next to each other; everything that changes who is on a team, opens the
 -- team's document or submits it takes the same lock alone. The order with two

@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11903);
+SELECT plan(11907);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -2930,7 +2930,7 @@ SELECT is(pg_temp.ask_as(c.role, 'anon', format('SELECT count(*)::text FROM app.
   format('NF-S-IZVOZ-SVE-SRV: %s reads %s: %s', c.role, c.fn, c.result))
 FROM (VALUES ('worker_own_student_data_export_works'), ('worker_own_student_data_export_submission_documents'),
              ('worker_own_student_data_export_declarations'), ('worker_own_student_data_export_evidence'),
-             ('worker_own_student_data_export_keys')) AS f (fn)
+             ('worker_own_student_data_export_keys'), ('worker_own_student_data_export_team_works')) AS f (fn)
 CROSS JOIN LATERAL (VALUES
   ('ductus_app', f.fn, '42501: permission denied for function ' || f.fn),
   ('ductus_retention', f.fn, '42501: permission denied for function ' || f.fn),
@@ -2960,9 +2960,12 @@ SELECT is_empty(
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['app.own_student_data_export_subject(uuid)',
-                             'app.own_student_data_export_documents(uuid)']) f
+                             'app.own_student_data_export_documents(uuid)',
+                             'app.student_shared_document_teams(uuid)',
+                             'app.student_data_export_submission_ids(uuid)',
+                             'app.student_data_export_document_ids(uuid)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
-  'NF-S-IZVOZ-SVE-SRV: only the identity and evidence owners execute the two private steps'
+  'NF-S-IZVOZ-SVE-SRV: only the identity and evidence owners execute the private steps'
 );
 INSERT INTO ref VALUES ('rq',pg_temp.ask('ana', $$ SELECT institution.request_mentorship({vesna}, 'bachelor_thesis') $$));
 SELECT matches((SELECT val FROM ref WHERE name = 'rq'), '^[0-9a-f-]{36}$', 'SRV-28: Ana asks Vesna to mentor a thesis');
