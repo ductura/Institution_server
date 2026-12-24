@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { findForbiddenTerms } from "../../../scripts/forbidden-terms/terms.ts";
+import { findForbiddenTerms } from "@ductura/forbidden-terms";
 import { EDIT_STEP_FORMAT_V1 } from "../document/edit-step.ts";
 import { sha256WebCrypto } from "../forensics/crypto.ts";
 import type { EvidenceChainHeadV2 } from "../forensics/evidence-chain-v2.ts";

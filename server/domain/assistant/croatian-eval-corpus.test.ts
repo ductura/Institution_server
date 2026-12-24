@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { findForbiddenTerms } from "../../../scripts/forbidden-terms/terms.ts";
+import { findForbiddenTerms } from "@ductura/forbidden-terms";
 import { purposeCatalog } from "./purpose-catalog.ts";
 
 /**
