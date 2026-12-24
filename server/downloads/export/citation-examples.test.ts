@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { workExportHr } from "../../../locales/index.ts";
+import { merlinHr } from "../../../locales/index.ts";
 import {
   PRINTED_STYLE_IDS,
   printedReferences,
@@ -18,7 +18,7 @@ import {
 // The test stands with the exports because the words come from locales/, which the domain never reads.
 const CITATION = new URL("../../domain/citation/", import.meta.url);
 const SHARED: Readonly<Record<string, string>> = {
-  "./examples.json": "2c7c9a57245c5666c42143311011ec56a3fdb45067b139be27a08cfe5c740891",
+  "./examples.json": "3a7eea31dfbf1ebcdb9dac4da93ac50b95aea634bccbcc404dbd5ee0cde4d1df",
   "./fpzg/citation.json": "8a9378a020a7af2d532a54295d0ecab66e9a872d35ea873751a3d84166ff1ae8",
   "./styles/apa.json": "6ed2ebf52e8a46fea1a14501ffc5bbc4c87fe7ee134db04cfa736a7f06cf0428",
   "./styles/chicago.json": "fea6015abf3071d0871ccb928ca1ff7643844aa4cfa3bf036a1cfb979b2a16ac",
@@ -39,7 +39,7 @@ type Example = {
 const examples = JSON.parse(readFileSync(new URL("./examples.json", CITATION), "utf8")) as {
   readonly cases: readonly Example[];
 };
-const words = workExportHr.citations;
+const words = merlinHr.exportLabels.citations;
 
 const documentOf = (name: string) =>
   structuredClone(examples.cases.find((item) => item.name === name)!.document);

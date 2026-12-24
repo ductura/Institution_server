@@ -257,6 +257,8 @@ it("keeps a working grade with its history and shows the student only what was p
       recordedAt: expect.any(String),
       points: null,
       previousPoints: null,
+      rubricVersion: 0,
+      justificationRubricVersion: null,
     };
     expect(firstBody).toEqual({ official: false, current: draft, shown: null, history: [draft] });
     expect(await (await put(TEACHER, { grade: "4", reason: null, publish: false })).json()).toEqual(
@@ -372,6 +374,8 @@ it("keeps a working grade with its history and shows the student only what was p
       publishedAt: published.shown?.recordedAt,
       points: null,
       previousPoints: null,
+      rubricVersion: 0,
+      justificationRubricVersion: 0,
     };
     expect(await ownerRead.json()).toEqual({ official: false, grade: shown, history: [shown] });
     expect(draftTraces(await (await read(OWNER)).json())).toEqual([]);
@@ -493,6 +497,60 @@ it("keeps a working grade with its history and shows the student only what was p
         expect(await refused.json()).toMatchObject({ code: "not_found" });
       }
     }
+
+    // OC-7: a new rubric version. The entries keep theirs, and a named version must be in force.
+    const levels = ["Slabo", "Dobro", "Izvrsno"].map((label) => ({ label, descriptor: "" }));
+    await withActor(TEACHER, (tx) =>
+      tx.query("SELECT 1 FROM app.publish_assignment_rubric(pg_temp.id('z1'), 0, $1::jsonb)", [
+        JSON.stringify([{ id: "tema", title: "Izmišljena tema", levels }]),
+      ]),
+    );
+    const versions = async () => (await entries()).map((entry) => entry.rubricVersion);
+    expect(await versions()).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    const confirm = { grade: "3", reason: null, publish: false };
+    const invalid = gradeQueries;
+    for (const rubricVersion of [-1, 1.5, "1", null, 2 ** 31]) {
+      const refused = await put(TEACHER, { ...confirm, rubricVersion });
+      expect(refused.status).toBe(422);
+      expect(JSON.stringify(await refused.json())).not.toMatch(/rubricVersion|1\.5|2147483648/u);
+    }
+    expect(gradeQueries).toBe(invalid);
+    for (const rubricVersion of [0, 2]) {
+      const refused = await put(TEACHER, { ...confirm, rubricVersion });
+      expect(refused.status).toBe(409);
+      expect(await refused.json()).toMatchObject({ code: "conflict" });
+    }
+    for (const token of [OTHER_TEACHER, ADMIN, OWNER, CO_MENTOR, OTHER_INSTITUTION]) {
+      const answers = [];
+      for (const rubricVersion of [1, 2]) {
+        const refused = await put(token, { ...confirm, rubricVersion });
+        const { code, messageKey } = (await refused.json()) as Record<string, unknown>;
+        answers.push({ status: refused.status, code, messageKey });
+      }
+      expect(answers[0]).toMatchObject({ status: 403, code: "forbidden" });
+      expect(answers[1]).toEqual(answers[0]);
+    }
+    expect((await put(TEACHER, confirm)).status).toBe(200);
+    expect(await versions()).toHaveLength(7);
+    // The same grade under the version in force is a new entry; the student still sees the old one.
+    const confirmed = await put(TEACHER, { ...confirm, rubricVersion: 1 });
+    expect(((await confirmed.json()) as TeacherBody).current).toMatchObject({
+      grade: "3",
+      rubricVersion: 1,
+      published: false,
+    });
+    expect(await versions()).toEqual([0, 0, 0, 0, 0, 0, 0, 1]);
+    expect(await (await read(OWNER)).json()).toEqual({
+      official: false,
+      grade: shown,
+      history: [shown],
+    });
+    expect((await put(TEACHER, { ...confirm, publish: true, rubricVersion: 1 })).status).toBe(200);
+    expect(((await (await read(OWNER)).json()) as { grade: Entry }).grade).toMatchObject({
+      grade: "3",
+      rubricVersion: 1,
+      justificationRubricVersion: 0,
+    });
   } finally {
     await running?.close();
     await settled(db);
