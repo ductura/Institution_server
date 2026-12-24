@@ -3,7 +3,7 @@
 -- answers seven kinds with unknown_input on its own; the first keeps six and
 -- counts unknown_input as pasted_unknown, so it never reads as typing. A
 -- faculty holds no threshold for it (D-343) nor for typed (D-345,
--- 20261227630000): none can be set, one from before does nothing, and neither
+-- 20261227650000): none can be set, one from before does nothing, and neither
 -- version of the comparison counts unknown_input as pasting. Access is that of the six (ZD403, ZD401).
 -- All people are the invented ones of the shared fixture.
 BEGIN;
@@ -85,7 +85,7 @@ SELECT is(pg_temp.ask('ana', format($$ SELECT app.work_origin_explain('doc-a', %
 SELECT is(pg_temp.ask('ana', $$ SELECT characters::text FROM app.work_origin_composition_v2('doc-a') WHERE kind = 'unknown_input' $$),
   '300', 'and its characters stay unknown_input');
 
--- 6. D-343, D-345 (20261227630000): a faculty holds no threshold for two kinds, and none set before acts.
+-- 6. D-343, D-345 (20261227650000): a faculty holds no threshold for two kinds, and none set before acts.
 SELECT matches(pg_temp.ask('iva', format($$ SELECT app.origin_threshold_put(%L, %s, %L) $$, k.kind, v.percent, v.strictness)), '^ZD422',
   k.kind || ' holds no threshold: ' || v.percent || ' ' || v.strictness)
 FROM (VALUES ('typed'), ('unknown_input')) AS k (kind),

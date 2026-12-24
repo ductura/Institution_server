@@ -864,6 +864,14 @@ export {
   courseUnitRoutes,
 } from "./course-units.ts";
 export {
+  adminAiRecordCheckPost,
+  adminAiRecordPut,
+  adminAiRecordsGet,
+  AiRecordCheckInput,
+  AiRecordInput,
+  aiRecordRoutes,
+} from "./ai-records.ts";
+export {
   adminRhythmUnitPut,
   adminRhythmUnitsGet,
   RhythmUnitInput,

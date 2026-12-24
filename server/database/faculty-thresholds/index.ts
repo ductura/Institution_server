@@ -13,7 +13,7 @@
 // NF-ORIG-SEDMA-VRSTA (Ductus#2071, 20261223380000): the second version knows
 // the seventh kind unknown_input (app.origin_thresholds_read_v2,
 // app.work_origin_threshold_status_v2). The first version reads and compares
-// the six kinds only. D-343, D-345 (20261227630000): unknown_input and typed
+// the six kinds only. D-343, D-345 (20261227650000): unknown_input and typed
 // hold no threshold any more; put of either is ZD422 (invalid) after the check
 // of the role, so it is handed to the database and not refused here, clear still
 // removes one from before, and no reader answers it.

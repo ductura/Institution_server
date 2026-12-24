@@ -463,6 +463,27 @@ export type Operations = {
     success: { status: 200; body: { "entries": ({ "at": string; "actorRole": "institution_admin" | "registry_clerk" | "operator"; "action": "role_confirmed" | "role_revoked" | "rule_published" | "threshold_changed" | "hold_placed" | "hold_released" | "export_requested" | "export_approved"; "subjectRole": "teacher" | "institution_admin" | "network_engineer" | "registry_clerk" | null; "outcome": "completed"; "actorName": string | null })[]; "page": number; "pageSize": 50; "total": number }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "not_found" | "invalid_input" | "unavailable";
   };
+  "institution.admin-ai-record-check.post": {
+    params: undefined;
+    query: undefined;
+    body: { "unitId": string; "version": number };
+    success: { status: 200; body: { "unitId": string; "version": number; "checkedAt": string }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "conflict" | "unavailable";
+  };
+  "institution.admin-ai-record.put": {
+    params: undefined;
+    query: undefined;
+    body: { "unitId": string; "expectedVersion": number; "documents": ({ "name": string; "body": string | null; "dated": string | null; "url": string })[]; "items": ({ "topic": "level" | "allowed" | "not_allowed" | "default" | "declaration" | "approval" | "precedence" | "personal_data" | "accessibility" | "earlier_works" | "other"; "applies": "all" | "course" | "assessment" | "thesis"; "force": "required" | "recommended"; "quote": boolean; "level": number | null; "heading": string | null; "text": string; "document": number; "place": string })[] };
+    success: { status: 200; body: { "unitId": string; "version": number }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "conflict" | "unavailable";
+  };
+  "institution.admin-ai-records.get": {
+    params: undefined;
+    query: undefined;
+    body: undefined;
+    success: { status: 200; body: { "units": ({ "unitId": string; "name": string; "record": { "version": number; "documents": ({ "name": string; "body": string | null; "dated": string | null; "url": string })[]; "items": ({ "topic": "level" | "allowed" | "not_allowed" | "default" | "declaration" | "approval" | "precedence" | "personal_data" | "accessibility" | "earlier_works" | "other"; "applies": "all" | "course" | "assessment" | "thesis"; "force": "required" | "recommended"; "quote": boolean; "level": number | null; "heading": string | null; "text": string; "document": number; "place": string })[]; "publishedByName": string | null; "publishedAt": string; "checkedByName": string | null; "checkedAt": string } | null })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "unavailable";
+  };
   "institution.admin-appointment.post": {
     params: { "userId": string };
     query: undefined;
