@@ -3,6 +3,7 @@ import {
   chmodSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -169,10 +170,13 @@ describe.runIf(fenced)("the web's code", () => {
 import { execFileSync } from "node:child_process";
 import { Worker } from "node:worker_threads";
 import { networkInterfaces } from "node:os";
+import { connect } from "node:net";
 console.log("contract", readFileSync(process.argv[2], "utf8"));
 console.log("env", Object.keys(process.env).length);
 console.log("user", process.getuid(), process.getgroups().filter((id) => id !== 65534).length);
 console.log("alone", process.pid, process.ppid, Object.keys(networkInterfaces()).length);
+const reach = (path) => new Promise((done) => connect(path).on("connect", () => done("open")).on("error", (e) => done(e.code)));
+console.log("socket", await reach(${JSON.stringify(join("/run", readdirSync("/run")[0] ?? "none"))}));
 ${attempt("job process", `process.kill(${String(process.pid)}, 0)`)}
 ${attempt("job debugger", `process._debugProcess(${String(process.pid)})`)}
 ${attempt("read", `readFileSync(${JSON.stringify(secret)})`)}
@@ -186,6 +190,7 @@ ${attempt("worker", 'new Worker("", { eval: true })')}`,
         "env 0",
         "user 65534 0",
         "alone 1 0 0",
+        "socket ENOENT",
         "job process closed",
         "job debugger closed",
         "read closed",

@@ -34,6 +34,8 @@ const fence = (seconds: number) => [
   // Root's process, so spawnSync could not stop it; its end takes all of the fence with it.
   ...["/usr/bin/timeout", "--signal=KILL", String(seconds)],
   ...["/usr/bin/unshare", "--net", "--ipc", "--pid", "--fork", "--kill-child", "--mount-proc"],
+  // The sockets of this machine's services have a path, so a network of its own does not hide them.
+  ...["/bin/sh", "-c", 'mount -t tmpfs -o ro,mode=755 tmpfs /run && exec "$@"', "sh"],
   ...["/usr/bin/setpriv", "--reuid=65534", "--regid=65534", "--clear-groups"],
   ...["--no-new-privs", "--inh-caps=-all", "--bounding-set=-all"],
   ...["/usr/bin/env", "-i"],
@@ -142,9 +144,9 @@ export function fetchWeb(dir: string, url = WEB): string {
   return commit;
 }
 
-/** Throws where the fence cannot be set up: that is this machine's fault, not the web's. */
+/** Throws where the fence cannot be set up, or Node cannot start in it: that is this machine's fault, not the web's. */
 export function checkFence(): void {
-  const [cmd = "", ...args] = [...fence(SECONDS), "/bin/true"];
+  const [cmd = "", ...args] = [...fence(SECONDS), process.execPath, "--version"];
   run(cmd, args, "/", {});
 }
 
