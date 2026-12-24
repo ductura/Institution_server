@@ -6,7 +6,7 @@ Dio domene izvoza prema [karti servera](../../../docs/server-map.md) i planu M8.
 
 `freezeExportSnapshot` odvojeno kopira i duboko zamrzava odabranu reviziju V4, vrstu revizije, postavke stranice, naslovnicu i rok. `canonicalJson` je JCS zapis tih podataka, identifikatora revizije i karte sposobnosti. `sha256` je heksadekadski SHA-256 tog zapisa u UTF-8.
 
-Karta obuhvaća sve vrste čvorova V4 prema mogućnostima postojećeg DOCX pisca. Formule se ispisuju kao TeX, natuknice kao tekstualne oznake, a okviri i kod u pojednostavljenom obliku (`degraded`). Tablice, slike, navodi, fusnote, unakrsne poveznice i nepoznate vrste čvorova označene su kao `omitted`. Svi čvorovi ostaju u dokumentu snapshota.
+Karta obuhvaća sve vrste čvorova V4 prema mogućnostima postojećeg DOCX pisca. Formule se ispisuju kao TeX, natuknice kao tekstualne oznake, a okviri i kod u pojednostavljenom obliku (`degraded`). Tablice, slike, fusnote, unakrsne poveznice i nepoznate vrste čvorova označene su kao `omitted`. Navodi su `exported` kad pozivatelj traži stil (`citationStyle` u snapshotu, samo za rad koji navodi), a inače `omitted`. Svi čvorovi ostaju u dokumentu snapshota.
 
 ## Portfelj procesa (NF-PORTFELJ)
 

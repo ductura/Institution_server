@@ -25,6 +25,7 @@ export {
   readAssignmentCitationStyle,
   readAssignmentSubmissionCitationStyles,
   readAssignmentSubmittedCitationStyle,
+  readExportCitationStyle,
   readMySubmittedCitationStyle,
   readWorkCitationStyle,
   readWorkSubmissionCitationStyles,

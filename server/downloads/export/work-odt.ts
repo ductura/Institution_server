@@ -4,7 +4,7 @@
 import type { CanonicalDocumentV4 } from "../../domain/index.ts";
 import { renderOdt } from "./odt.ts";
 import { buildExportModel } from "./model.ts";
-import { freezeWorkSnapshot, type WorkDocxInput } from "./work-docx.ts";
+import { citationsOf, freezeWorkSnapshot, type WorkDocxInput } from "./work-docx.ts";
 
 export type WorkOdt =
   | { readonly status: "rendered"; readonly bytes: Uint8Array; readonly snapshotSha256: string }
@@ -18,7 +18,11 @@ export function renderWorkOdt(input: WorkDocxInput): WorkOdt {
   // Do not lose v5 formatting in a writer that currently supports at most v4.
   if (snapshot.document.schemaVersion === 5)
     return { status: "unreadable", reason: "body_invalid" };
-  const model = buildExportModel(snapshot.document as CanonicalDocumentV4, input.labels);
+  const model = buildExportModel(
+    snapshot.document as CanonicalDocumentV4,
+    input.labels,
+    citationsOf(snapshot),
+  );
   return {
     status: "rendered",
     bytes: renderOdt(model, snapshot.cover, snapshot.pageSetup),

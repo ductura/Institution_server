@@ -35,11 +35,11 @@ const HEADING_SIZE = [18, 15, 13] as const;
 /**
  * The export model of any accepted document version. A v1 to v3 document has
  * only the blocks and inline text of v4 (heading, paragraph, bullet, quote,
- * text), which buildExportModel reads the same way; citations, footnotes and
- * cross references print no characters, as in the v4 export (open item there).
+ * text), which buildExportModel reads the same way. The
+ * citations stay the legacy ones until the package takes the style of the submission (DAN-1678).
  */
 export function exportModelOf(document: VersionedDocument, labels: ExportLabels): ExportModel {
-  return buildExportModel(document as CanonicalDocumentV4, labels);
+  return buildExportModel(document as CanonicalDocumentV4, labels, { kind: "legacy" });
 }
 
 function blockText(block: ExportBlock): { size: number; lines: string[]; indent: number } {
