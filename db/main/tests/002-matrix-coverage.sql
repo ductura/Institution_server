@@ -267,6 +267,7 @@ CREATE VIEW pg_temp.matrix_row AS
     ('evidence', 'team_submission_member', '355-team-submission.sql'),
     ('evidence', 'team_submission_withdrawal', '355-team-submission.sql'),
     ('evidence', 'team_submission_request', '355-team-submission.sql'),
+    ('hrcak', 'record', '503-hrcak-records.sql'),
     ('identity', 'app_admin', '130-account-kinds.sql'),
     ('identity', 'infrastructure_permission', '334-infrastructure-permission.sql'),
     ('identity', 'institution_exit', '345-institution-exit.sql'),
@@ -500,7 +501,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 404, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 405, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');
