@@ -82,9 +82,11 @@ SELECT ok(NOT EXISTS (
 SELECT is(
   (SELECT string_agg(f || ':' || has_function_privilege('ductus_app', f, 'EXECUTE'), ',' ORDER BY f)
      FROM unnest(ARRAY['app.shared_document_team_of(uuid,uuid)', 'app.actor_shared_document_teams()',
-                       'app.lock_team_document(uuid)', 'app.team_document_team(uuid,uuid)',
+                       'app.lock_team_document(uuid)', 'app.lock_team_document_shared(uuid)',
+                       'app.team_document_team(uuid,uuid)',
                        'app.team_document_segment_authors(uuid,uuid)', 'app.team_document_record(uuid,uuid)']) AS f),
-  'app.actor_shared_document_teams():false,app.lock_team_document(uuid):false,app.shared_document_team_of(uuid,uuid):false,'
+  'app.actor_shared_document_teams():false,app.lock_team_document(uuid):false,'
+  'app.lock_team_document_shared(uuid):false,app.shared_document_team_of(uuid,uuid):false,'
   'app.team_document_record(uuid,uuid):true,app.team_document_segment_authors(uuid,uuid):false,app.team_document_team(uuid,uuid):false',
   'the web role calls only the record; the helpers stay with the owners');
 

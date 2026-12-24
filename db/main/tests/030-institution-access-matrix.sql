@@ -1209,6 +1209,7 @@ SELECT bag_eq(
     'work_team_members_now(p_assignment_id uuid)',
     'work_team_context(p_assignment_id uuid, p_part text, OUT o_user_id uuid, OUT o_institution_id uuid, OUT o_enabled boolean, OUT o_min_size integer, OUT o_max_size integer, OUT o_formation text)',
     'work_team_lock(p_assignment_id uuid)',
+    'work_team_lock_shared(p_assignment_id uuid)',
     'work_team_document_mode_of(p_assignment_id uuid)',
     'work_team_part_submitted(p_assignment_id uuid, p_student_id uuid)',
     -- TIM-ROK-IZNIMKA-SRV: a work team's deadline grants (356-team-deadline-grant.sql).
