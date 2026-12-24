@@ -79,7 +79,7 @@ U nasumičnim sudarima promjena bez učinka i promjena koja se ne može zapisati
 ```sh
 pnpm db:up:native
 COLLAB_ADMIN_URL=postgres://ductus:<lozinka>@127.0.0.1:5432/ductura \
-  node tests/db/concurrent-writing/measure.ts --writers 4 --pages 120 --send 500 --poll 500
+  node tests/db/concurrent-writing.ts --writers 4 --pages 120 --send 500 --poll 500
 ```
 
 Skripta radi samo na bazi ovog računala, u vlastitoj kopiji koju na kraju briše. Na kraju provjerava da svi imaju isti dokument, da se slaže s lancem i da je svako slovo u radu točno jednom; inače stane s greškom.

@@ -18,7 +18,7 @@ import {
   createEvidenceCommitter,
   createWithActor,
   createWorkOpener,
-} from "../../../server/database/index.ts";
+} from "../../server/database/index.ts";
 import {
   canonicalizeJcs,
   EDIT_STEP_FORMAT_V4,
@@ -29,13 +29,13 @@ import {
   type JcsJsonValue,
   revisionZeroDocumentV4,
   sha256WebCrypto,
-} from "../../../server/domain/index.ts";
-import { createEvidenceService } from "../../../server/evidence/index.ts";
+} from "../../server/domain/index.ts";
+import { createEvidenceService } from "../../server/evidence/index.ts";
 import {
   createEditStepsV4Replayer,
   InMemoryEvidencePayloadStore,
-} from "../../../server/external/storage/index.ts";
-import { requireLoopbackDatabaseUrl } from "../loopback-database-url.ts";
+} from "../../server/external/storage/index.ts";
+import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 
 const { values } = parseArgs({
   options: {
@@ -137,7 +137,7 @@ const tokenOf = (team: number, member: number) =>
 
 /** The invented institution of the pgTAP tests, and teams of invented students with one document each. */
 async function seed(): Promise<void> {
-  const fixture = new URL("../../../db/main/tests/fixtures/institution.inc", import.meta.url);
+  const fixture = new URL("../../db/main/tests/fixtures/institution.inc", import.meta.url);
   await admin.query("BEGIN");
   await admin.query(readFileSync(fixture, "utf8"));
   await admin.query(
