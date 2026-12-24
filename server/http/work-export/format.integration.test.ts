@@ -100,21 +100,21 @@ describe.each([
     const before = await (await serve(found))(kind);
     const beforeBytes = Buffer.from(await before.arrayBuffer());
     await running?.close();
-    const format = vi.fn<WorkExportFormatReader>(async () => null);
+    const format = vi.fn<WorkExportFormatReader>(async () => async () => null);
     const after = await (await serve(found, format))(kind);
     expect(after.status).toBe(200);
     expect(Buffer.from(await after.arrayBuffer()).equals(beforeBytes)).toBe(true);
     expect(after.headers.get("x-export-snapshot-sha256")).toBe(
       before.headers.get("x-export-snapshot-sha256"),
     );
-    expect(format).toHaveBeenCalledWith(TOKEN, DOCUMENT);
+    expect(format).toHaveBeenCalledWith(TOKEN, DOCUMENT, null);
     expect(entry(beforeBytes, styles)).not.toContain(defaults);
   });
 
   it("writes the faculty's page, and the fingerprint follows it", async () => {
     const plain = await (await serve(found))(kind);
     await running?.close();
-    const shaped = await (await serve(found, async () => FORMAT))(kind);
+    const shaped = await (await serve(found, async () => async () => FORMAT))(kind);
     expect(shaped.status).toBe(200);
     const bytes = Buffer.from(await shaped.arrayBuffer());
     expect(entry(bytes, styles)).toContain(defaults);
@@ -125,16 +125,21 @@ describe.each([
   });
 
   it("does not read the format when the text is refused", async () => {
-    const format = vi.fn<WorkExportFormatReader>(async () => FORMAT);
-    const answer = await (await serve(async () => ({ status: "not_found" }), format))(kind);
+    const rules = vi.fn(async () => FORMAT);
+    const answer = await (
+      await serve(
+        async () => ({ status: "not_found" }),
+        async () => rules,
+      )
+    )(kind);
     expect(answer.status).toBe(404);
-    expect(format).not.toHaveBeenCalled();
+    expect(rules).not.toHaveBeenCalled();
   });
 
   it("answers 503 when the format read throws, with nothing of the work", async () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     const answer = await (
-      await serve(found, async () => {
+      await serve(found, async () => async () => {
         throw new Error("invented private detail");
       })
     )(kind);

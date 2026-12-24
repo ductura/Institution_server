@@ -61,6 +61,7 @@ export function readPdfSource(
 ): ReadPdfSource {
   return async (token, assignment, document) => {
     try {
+      const formatOf = await readFormat(token, document, null);
       const { rows, withheld } = await withWork(withActor, token, document, async (tx, { id }) => ({
         rows: (await tx.query<Record<string, unknown>>(READ_SQL, [assignment, id])).rows,
         withheld: await namesWithheld(tx, assignment),
@@ -79,7 +80,7 @@ export function readPdfSource(
         return { status: "unavailable" };
       return {
         status: "found",
-        faculty: await readFormat(token, document, row.outcome === "submitted"),
+        faculty: await formatOf(row.outcome === "submitted" ? "submitted" : "saved"),
         kind: row.outcome === "submitted" ? "submitted" : "saved",
         hash: row.hash,
         body: row.body,
