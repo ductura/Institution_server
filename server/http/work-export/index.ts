@@ -171,3 +171,4 @@ export const WORK_DOCX_LABELS = merlinHr.exportLabels;
 
 // IZVOZ-ODT-SRV: the ODT of a saved version of a work.
 export { createWorkExportOdtRoute, createWorkExportOdtRouteFor } from "./odt.ts";
+export { createWorkExportTextRoute, createWorkExportTextRouteFor } from "./text.ts";
