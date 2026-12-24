@@ -165,6 +165,7 @@ export const SIGNED_IN_SECOND_FACTOR_CLASS_ENTRIES: readonly (readonly [
   ["settings.catalogue.get", "none"],
   ["settings.personal.get", "none"],
   ["settings.personal.patch", "none"],
+  ["sources.hrcak-search.post", "none"],
   ["sources.lookup.post", "none"],
   ["sources.lookup-url.post", "none"],
   ["sources.search.post", "none"],
