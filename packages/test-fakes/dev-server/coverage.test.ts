@@ -4216,7 +4216,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [RHYTHM_POST],
     request: { path: `/api/v1/works/${IDS.document}/input-rhythm`, as: "nastavnik", method: "GET" },
   },
+  // D-338: a student does not delete the rhythm; it goes with the work.
   "work.input-rhythm.delete": {
+    refused: "not_found",
     before: [RHYTHM_POST],
     request: {
       path: `/api/v1/works/${IDS.document}/input-rhythm`,

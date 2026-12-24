@@ -91,7 +91,6 @@ describe("input rhythm port", () => {
     ["XX000", "unavailable"],
   ])("maps %s to %s", async (code, status) => {
     const { port: rhythm } = port(sqlError(code));
-    expect(await rhythm.remove(TOKEN, "izmisljeni-rad-0001")).toEqual({ status });
     expect(await rhythm.setEnabled(TOKEN, ID, false)).toEqual({ status });
     expect(await rhythm.readEnabled(TOKEN, ID)).toEqual({ status });
     expect(await rhythm.state(TOKEN, "izmisljeni-rad-0001")).toEqual({ status });
@@ -188,12 +187,10 @@ describe("input rhythm port", () => {
     expect(source).not.toMatch(/app\.input_rhythm_set\(/);
   });
 
-  it("deletes on request and counts what went", async () => {
-    const { port: rhythm } = port([{ deleted: 3 }]);
-    expect(await rhythm.remove(TOKEN, "izmisljeni-rad-0001")).toEqual({
-      status: "ok",
-      deleted: 3,
-    });
+  it("holds no deletion: the rhythm goes with the work (D-338)", () => {
+    const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+    expect(source).not.toMatch(/app\.input_rhythm_(delete|remove)\(/);
+    expect(Object.keys(port([]).port)).not.toContain("remove");
   });
 });
 
