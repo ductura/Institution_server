@@ -241,6 +241,8 @@ class Tables {
       // Another table is known there, or this one somewhere else: it is new here.
       const known = [...this.named, ...this.unnamed];
       if (known.some((item) => item.position === position || item.id === id)) return null;
+      // While the whole chain is read, a table that is not known there is new too.
+      if (this.complete) return null;
       this.keep({ id, position, rows });
       return NOTHING;
     }

@@ -155,7 +155,26 @@ describe("the earlier form of a table", () => {
   });
 
   it("when it is not known, the write claims nothing", () => {
-    expect(read([write([["abc"]])])).toEqual([none]);
+    const segments = segmentsOf([[write([["abc"]])], [write([["abcd"]])]]);
+    // The record starts after its first event.
+    for (const event of segments[0]!.events) event.sequence += 1;
+    expect(eventTexts(segments)).toEqual([[none, { insertedCharacters: 1, removesText: false }]]);
+  });
+
+  describe("when the whole record is read, a table that is not known in its place is new", () => {
+    const X = "x".repeat(50);
+    const whole = { insertedCharacters: 50, removesText: true };
+    const other = (type: string) => [insert(2, [{ type, nodeId: null }]), named(2, A)];
+
+    it.each(["pageBreak", "image", "formula"])("written over a block of type %s", (type) => {
+      expect(read(other(type), [write([[X]])])).toEqual([none, whole]);
+      expect(read(other(type), [write([[X]], B)])).toEqual([none, whole]);
+      expect(read([...other(type), write([[X]])])).toEqual([whole]);
+    });
+
+    it("written with an id over a table left without one", () => {
+      expect(read([insert(2, [table([[""]], null)])], [write([[X]])])).toEqual([none, whole]);
+    });
   });
 });
 
