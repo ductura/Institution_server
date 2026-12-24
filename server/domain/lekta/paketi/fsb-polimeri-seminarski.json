@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "fsb",
   "profil": "fsb-polimeri-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fsb/drafts/fsb-polimeri-seminarski.json",
-      "sha256": "8f0892b3f1a6b8f069da1355e3d0b87ea453b23f014805d864d2063122223b3e"
+      "sha256": "805034f320db26b2bbe11574941c4c62e664a80e30eb4405f960b3f4787b3c3a"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
@@ -27,7 +27,10 @@
       "id": "fsb-polimeri-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova (izbor)",
-      "vrijednost": ["Times New Roman", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
@@ -147,6 +150,137 @@
       "sourceId": "fsb-upute-radovi-2021",
       "sourcePage": "PDF str. 3",
       "scored": true
+    },
+    {
+      "id": "fsb-polimeri-seminarski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "fsb-polimeri-seminarski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naziv tablice piše se iznad tablice.",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "fsb-polimeri-seminarski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj natpisa slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "fsb-polimeri-seminarski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Slike treba centrirati, naziv slike piše se ispod slike.",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "fsb-polimeri-seminarski--element-sources",
+      "podrucje": "format",
+      "opis": "Literaturni navod u natpisu tablice i slike",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 3"
+      },
+      "ruleId": "fsb-polimeri-seminarski--element-sources",
+      "checkId": "element-sources",
+      "label": "Literaturni navod u natpisu tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Svaka tablica u natpisu mora imati naznačen literaturni navod iz kojega je preuzeta.",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 3",
+      "scored": true
+    },
+    {
+      "id": "fsb-polimeri-seminarski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa internetskoj stranici",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "fsb-polimeri-seminarski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa internetskoj stranici",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "(datum pristupa toj internet stranici)",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 2",
+      "scored": false
+    },
+    {
+      "id": "fsb-polimeri-seminarski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "uvod",
+        "zakljucak",
+        "literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 1"
+      },
+      "ruleId": "fsb-polimeri-seminarski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Svaki rad započinje uvodom, a završava zaključkom i pregledom literature, te eventualno prilogom",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 1",
+      "scored": true
+    },
+    {
+      "id": "fsb-polimeri-seminarski--citation-style",
+      "podrucje": "citation",
+      "opis": "Numeričko citiranje [1] po redu pojavljivanja",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-upute-radovi-2021.pdf",
+        "lokator": "PDF str. 2"
+      },
+      "ruleId": "fsb-polimeri-seminarski--citation-style",
+      "checkId": "citation-style",
+      "label": "Numeričko citiranje [1] po redu pojavljivanja",
+      "category": "citation",
+      "quote": "Svaki literaturni navod treba označiti brojem [1], koji se poziva na izvor.",
+      "sourceId": "fsb-upute-radovi-2021",
+      "sourcePage": "PDF str. 2",
+      "scored": false
     }
   ]
 }

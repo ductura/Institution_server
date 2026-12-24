@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ffst",
   "profil": "ffst-diplomski",
@@ -10,16 +10,26 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffst/drafts/ffst-diplomski.json",
-      "sha256": "b6b9009e824e244de1aa5afbe5c1a3265a5209b8f537b3c8b1a44e2fbc6de89b"
+      "sha256": "7cbec8f36d4029014d9a3873532dc808980c3d4577d2b302aa2ca4edeae2064c"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
       "sha256": "f1f5f8d14de0780a2e23876bf2330ba3efe2b2e70b5cae57ae889a10648692fc",
       "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga"
+    },
+    {
+      "datoteka": "data/sources/ffst/ffst-pravilnik-zavrsni-diplomski-2024.pdf",
+      "sha256": "3667bb569d505cacc8bddfa99a4af3f3ea9a5d8c7d698431b2e950cb9611c510",
+      "sourceId": "ffst-pravilnik-zavrsni-diplomski-2024"
+    },
+    {
+      "datoteka": "data/sources/ffst/ffst-upute-pisanje-rada.docx",
+      "sha256": "9eb09fc8c958edf3cf808920b3484deb644442e55e2a4c7ae0561d95eaa44c0d",
+      "sourceId": "ffst-upute-pisanje-final-2025"
     }
   ],
   "pravila": [
@@ -27,7 +37,9 @@
       "id": "ffst-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
@@ -47,7 +59,9 @@
       "id": "ffst-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
@@ -167,6 +181,154 @@
       "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
       "sourcePage": "Predlozak, stil Normal + footer2.xml (obvezujuc preko Pravilnik Clanak 9 -> Upute)",
       "scored": true
+    },
+    {
+      "id": "ffst-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Formalni elementi ocjenskog rada",
+      "vrijednost": [
+        "naslovnica",
+        "unutarnja naslovna stranica",
+        "sadržaj",
+        "uvodni dio",
+        "glavni dio",
+        "zaključni dio",
+        "sažetak na hrvatskom i engleskom jeziku",
+        "ključne riječi (3 do 5) na hrvatskom i engleskom jeziku",
+        "popis literature i drugih izvora podataka",
+        "prilozi (ako postoje)",
+        "vlastoručno potpisane izjave"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffst/ffst-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Članak 8."
+      },
+      "ruleId": "ffst-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Formalni elementi ocjenskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Ocjenski rad sadržava sljedeće formalne elemente:",
+      "sourceId": "ffst-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Članak 8.",
+      "scored": true
+    },
+    {
+      "id": "ffst-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Tri do pet ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffst/ffst-pravilnik-zavrsni-diplomski-2024.pdf",
+        "lokator": "Članak 8."
+      },
+      "ruleId": "ffst-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Tri do pet ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "ključne riječi (3 – 5) na hrvatskom i engleskom jeziku",
+      "sourceId": "ffst-pravilnik-zavrsni-diplomski-2024",
+      "sourcePage": "Članak 8.",
+      "scored": true
+    },
+    {
+      "id": "ffst-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 300 riječi (u pravilu)",
+      "vrijednost": {
+        "hrMax": 300,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffst/ffst-upute-pisanje-rada.docx",
+        "lokator": "3.4. Sažetci"
+      },
+      "ruleId": "ffst-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 300 riječi (u pravilu)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Opsega sažetka nije propisan, ali u pravilu ne bi trebao prelaziti više od 200 do 300 riječi",
+      "sourceId": "ffst-upute-pisanje-final-2025",
+      "sourcePage": "3.4. Sažetci",
+      "scored": false
+    },
+    {
+      "id": "ffst-diplomski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Poglavlja i potpoglavlja do treće razine",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffst/ffst-upute-pisanje-rada.docx",
+        "lokator": "3.1. Struktura prema modelu IMRAD"
+      },
+      "ruleId": "ffst-diplomski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Poglavlja i potpoglavlja do treće razine",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Tekst se dijeli u poglavlja i potpoglavlja (do treće razine)",
+      "sourceId": "ffst-upute-pisanje-final-2025",
+      "sourcePage": "3.1. Struktura prema modelu IMRAD",
+      "scored": true
+    },
+    {
+      "id": "ffst-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Broj i naslov grafičkog priloga iznad",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
+        "lokator": "element-caption-rules"
+      },
+      "ruleId": "ffst-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Broj i naslov grafičkog priloga iznad",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Iznad svakoga grafičkoga priloga piše se broj i naslov.",
+      "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "ffst-diplomski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Broj tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffst/ffst-predlozak-zavrsnoga-diplomskoga-final.docx",
+        "lokator": "element-caption-rules"
+      },
+      "ruleId": "ffst-diplomski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Broj tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj tablice (npr. Tablica 1.) piše se iznad tablice, lijevo poravnano i podebljano.",
+      "sourceId": "ffst-predlozak-zavrsnoga-diplomskoga",
+      "sourcePage": null,
+      "scored": false
     }
   ]
 }

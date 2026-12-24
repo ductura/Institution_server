@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ffos",
   "profil": "ffos-povijest-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffos/drafts/ffos-povijest-zavrsni.json",
-      "sha256": "8d0dc29bcb1ef44649addc5c82d9d4446261ebdb39c5dafd3b7ab961f7c9b06f"
+      "sha256": "f95b831950cf5371fbe66e618fd15abff9ff8457d501506793679814b1e05ce6"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.pdf",
@@ -77,7 +77,9 @@
       "id": "ffos-povijest-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffos/ffos-pravilnik-radovi.pdf",
@@ -182,7 +184,11 @@
       "id": "ffos-povijest-zavrsni--font-pravilnik-2025",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman", "Calibri", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Calibri",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
@@ -237,6 +243,62 @@
       "sourceId": "ffos-pravilnik-radovi-2025",
       "sourcePage": "PDF str. 10, Prilog 1, II. Izgled završnog rada",
       "scored": true
+    },
+    {
+      "id": "ffos-povijest-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Natpisi tablica i slika",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 10, Prilog 1, II. Izgled završnog rada"
+      },
+      "ruleId": "ffos-povijest-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Natpisi tablica i slika",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Kratak opis slike stavlja se neposredno ispod slike, a kratak opis tablice iznad tablice.",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 10, Prilog 1, II. Izgled završnog rada",
+      "scored": true
+    },
+    {
+      "id": "ffos-povijest-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline završnog rada",
+      "vrijednost": [
+        "Naslovnica",
+        "Izjava o akademskoj čestitosti",
+        "Sažetak",
+        "Ključne riječi",
+        "Sadržaj",
+        "Uvod",
+        "Glavni dio rada",
+        "Zaključak",
+        "Popis literature",
+        "Prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 10, Prilog 1, I. Osnovne cjeline završnog rada"
+      },
+      "ruleId": "ffos-povijest-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline završnog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Ostale cjeline završnog rada treba poredati kako slijedi:",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 10, Prilog 1, I. Osnovne cjeline završnog rada",
+      "scored": false
     }
   ]
 }

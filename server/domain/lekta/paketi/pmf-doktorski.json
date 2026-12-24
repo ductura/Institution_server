@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "pmf",
   "profil": "pmf-doktorski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pmf/drafts/pmf-doktorski.json",
-      "sha256": "7ecb3c63557a81c9870f6c9091ab06cdf9a08912219d8dedcf109b61d09ea824"
+      "sha256": "d37e05be2d6e3e36a51ac7a90f6649ad500b3ed8ea00942375f66b176120f4ec"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
@@ -27,7 +27,9 @@
       "id": "pmf-doktorski--font-size",
       "podrucje": "format",
       "opis": "Veličina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
@@ -152,7 +154,9 @@
       "id": "pmf-doktorski--font",
       "podrucje": "format",
       "opis": "Font (primjer, ne obveza)",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
@@ -217,6 +221,96 @@
       "quote": "Rad mora sadržavati:",
       "sourceId": "unizg-dr08-doktorski-2025",
       "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "pmf-doktorski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablica",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "lokator": "odjeljak Ilustracije (tablice i slike)"
+      },
+      "ruleId": "pmf-doktorski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi tablica nalaze se uvijek iznad tablica.",
+      "sourceId": "unizg-dr08-doktorski-2025",
+      "sourcePage": "odjeljak Ilustracije (tablice i slike)",
+      "scored": true
+    },
+    {
+      "id": "pmf-doktorski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj naslova slika",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "lokator": "odjeljak Ilustracije (tablice i slike)"
+      },
+      "ruleId": "pmf-doktorski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova slika",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi slika nalaze se uvijek ispod slika.",
+      "sourceId": "unizg-dr08-doktorski-2025",
+      "sourcePage": "odjeljak Ilustracije (tablice i slike)",
+      "scored": true
+    },
+    {
+      "id": "pmf-doktorski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzete ilustracije",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "lokator": "odjeljak Ilustracije (tablice i slike)"
+      },
+      "ruleId": "pmf-doktorski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzete ilustracije",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako ilustracija nije izvoran doprinos autora obavezno je navođenje izvora",
+      "sourceId": "unizg-dr08-doktorski-2025",
+      "sourcePage": "odjeljak Ilustracije (tablice i slike)",
+      "scored": true
+    },
+    {
+      "id": "pmf-doktorski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (znakovi)",
+      "vrijednost": {
+        "hrMaxChars": 1800
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "lokator": "odjeljak Rad mora sadržavati, Sažetak i ključne riječi"
+      },
+      "ruleId": "pmf-doktorski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (znakovi)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak mora biti napisan na jednoj kartici teksta",
+      "sourceId": "unizg-dr08-doktorski-2025",
+      "sourcePage": "odjeljak Rad mora sadržavati, Sažetak i ključne riječi",
       "scored": false
     }
   ]

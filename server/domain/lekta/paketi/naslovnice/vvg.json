@@ -1,11 +1,11 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "vrsta": "naslovnica",
   "id": "vvg",
   "fakultet": "vvg",
-  "naziv": "Veleuciliste Velika Gorica: zavrsni i diplomski rad",
+  "naziv": "Veleučilište Velika Gorica: završni i diplomski rad",
   "status": "potvrdeno",
   "porijeklo": "official",
   "sourceUrl": "https://vvg.hr/app/uploads/2020/02/Upute-za-izradu-i-obranu-zavrs%CC%8Cnog-i-diplomskog-rada-2013.pdf",
@@ -32,7 +32,7 @@
       "sizePt": 14,
       "bold": true,
       "uppercase": true,
-      "fixedText": "VELEUCILISTE VELIKA GORICA"
+      "fixedText": "VELEUČILIŠTE VELIKA GORICA"
     },
     {
       "role": "study",
@@ -67,7 +67,7 @@
       "sizePt": 14,
       "bold": true,
       "uppercase": true,
-      "label": "Vrsta rada (zavrsni ili diplomski)"
+      "label": "Vrsta rada (završni ili diplomski)"
     },
     {
       "role": "mentor",
@@ -101,7 +101,7 @@
   "izvori": [
     {
       "datoteka": "data/title-pages/templates.json",
-      "sha256": "b56b03ab929254cba0d97a16ef2e6fb4766a16c6551befc5aa3d32a9ec03ca81"
+      "sha256": "7f4a27184ced95aa443ba5b7c2f403b04b09b6b1df35912e54ccad1b175b5b6c"
     },
     {
       "datoteka": "data/sources/vvg/vvg.pdf",

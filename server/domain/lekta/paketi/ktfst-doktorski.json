@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ktfst",
   "profil": "ktfst-doktorski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ktfst/drafts/ktfst-doktorski.json",
-      "sha256": "2102aa850aeb3bf8242906a47630bb6ea2560f605b5764d25063c0b1f70bd1ad"
+      "sha256": "96b9aeeeb6ce43220244cefc889a320bceae8c59561fd5fe35d16f94284730a2"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
@@ -47,7 +47,9 @@
       "id": "ktfst-doktorski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
@@ -67,7 +69,9 @@
       "id": "ktfst-doktorski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
@@ -193,6 +197,74 @@
       "quote": "Tekst rada koji sadrži sljedeća poglavlja: Uvod, Opći dio, Metodika, Rezultati i Rasprava, Zaključak, Literatura, Prilozi (neobvezno).",
       "sourceId": "ktfst-upute-formalno-oblikovanje-doktorski",
       "sourcePage": "odjeljak 'Rad mora sadrzavati'",
+      "scored": true
+    },
+    {
+      "id": "ktfst-doktorski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "lokator": "Ilustracije (Tablice i slike)"
+      },
+      "ruleId": "ktfst-doktorski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi tablica nalaze se uvijek iznad tablica.",
+      "sourceId": "ktfst-upute-formalno-oblikovanje-doktorski",
+      "sourcePage": "Ilustracije (Tablice i slike)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-doktorski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj naslova slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "lokator": "Ilustracije (Tablice i slike)"
+      },
+      "ruleId": "ktfst-doktorski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi slika nalaze se uvijek ispod slika.",
+      "sourceId": "ktfst-upute-formalno-oblikovanje-doktorski",
+      "sourcePage": "Ilustracije (Tablice i slike)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-doktorski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu ilustraciju",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktfst-upute-formalno-oblikovanje-doktorski.docx",
+        "lokator": "Ilustracije (Tablice i slike)"
+      },
+      "ruleId": "ktfst-doktorski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu ilustraciju",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako ilustracija nije izvoran doprinos autora obavezno je citiranje izvora (ako je ilustracija već objavljena), odnosno autora (ako ilustracija još nije objavljena) od kojeg je preuzeta.",
+      "sourceId": "ktfst-upute-formalno-oblikovanje-doktorski",
+      "sourcePage": "Ilustracije (Tablice i slike)",
       "scored": true
     }
   ]

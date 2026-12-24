@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ffrz",
   "profil": "ffrz-bakalaureatski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffrz/drafts/ffrz.json",
-      "sha256": "33cda21a9b7119c94b8602d0fd04568bff0d8b7e09bfc1d1187e26346956c685"
+      "sha256": "b9b8b5c8b4532161ca602ddd60cbc9c22beea941fc8a7c9ac9a8872fc3e70bda"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
@@ -27,7 +27,9 @@
       "id": "ffrz-bakalaureatski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
@@ -236,6 +238,159 @@
       "quote": "Obnovljeni zivot za citiranje i referiranje koristi sustav unutartekstnih citatnica (In-Text",
       "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
       "sourcePage": "odjeljak Pravila navoenja unutartekstnih citatnica i bibliografskih jedinica",
+      "scored": true
+    },
+    {
+      "id": "ffrz-bakalaureatski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 500,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "Upute za formalno oblikovanje bakalaureatskoga rada, uvod"
+      },
+      "ruleId": "ffrz-bakalaureatski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "sažetak do 500 riječi te ključne riječi na engleskom i hrvatskom, tj. jeziku različitom od onoga na kojemu je rad napisan",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "Upute za formalno oblikovanje bakalaureatskoga rada, uvod",
+      "scored": false
+    },
+    {
+      "id": "ffrz-bakalaureatski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "Rad mora sadržavati, Sažetak"
+      },
+      "ruleId": "ffrz-bakalaureatski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Na kraju sažetka nalaze se ključne riječi (3-5) koje upućuju na sadržaj rada.",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "Rad mora sadržavati, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "ffrz-bakalaureatski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Najveća dubina naslova",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "Upute za formalno oblikovanje bakalaureatskoga rada, uvod"
+      },
+      "ruleId": "ffrz-bakalaureatski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Najveća dubina naslova",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "do najviše tri razine",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "Upute za formalno oblikovanje bakalaureatskoga rada, uvod",
+      "scored": true
+    },
+    {
+      "id": "ffrz-bakalaureatski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "Ilustracije (tablice i slike)"
+      },
+      "ruleId": "ffrz-bakalaureatski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi tablica nalaze se uvijek iznad tablica. Brojevi i naslovi slika nalaze se uvijek ispod slika.",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "Ilustracije (tablice i slike)",
+      "scored": true
+    },
+    {
+      "id": "ffrz-bakalaureatski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu ilustraciju",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "Ilustracije (tablice i slike)"
+      },
+      "ruleId": "ffrz-bakalaureatski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu ilustraciju",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako ilustracija nije izvoran doprinos autora, obavezno je navesti izvor (ako je ilustracija već objavljena), odnosno autora od kojega je preuzeta (ako ilustracija još nije objavljena).",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "Ilustracije (tablice i slike)",
+      "scored": true
+    },
+    {
+      "id": "ffrz-bakalaureatski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa internetskom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "Popis literature"
+      },
+      "ruleId": "ffrz-bakalaureatski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa internetskom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Za internetske izvore potrebno je u popisu literature navesti DOI ili URL s datumom pristupa u zagradama.",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "Popis literature",
+      "scored": true
+    },
+    {
+      "id": "ffrz-bakalaureatski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz unutartekstnu citatnicu",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffrz/ffrz-oblikovanje-bakalaureatski-2021.pdf",
+        "lokator": "Citiranje u tekstu"
+      },
+      "ruleId": "ffrz-bakalaureatski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz unutartekstnu citatnicu",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Unutartekstna citatnica skraćeni je podatak o bibliografskoj jedinici u popisu literature, a sadržava: prezime (prvog) autora, godinu izdanja te stranicu ili sub voce u citiranom izvoru",
+      "sourceId": "ffrz-oblikovanje-bakalaureatski-2021",
+      "sourcePage": "Citiranje u tekstu",
       "scored": true
     }
   ]

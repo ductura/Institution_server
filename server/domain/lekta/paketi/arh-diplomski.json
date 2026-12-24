@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "arh",
   "profil": "arh-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/arh/drafts/arh.json",
-      "sha256": "629eccf864652035d093bc8a4102230eaa129a2d2e7d6eb19ce9b9debf9f825c"
+      "sha256": "65a9b15a106cb0175e50aab5cfe3c892aa3bf562f3aa5504fde42b709d57b881"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/arh/arh-pravilnik-diplomski-2013.pdf",
@@ -47,7 +47,12 @@
       "id": "arh-diplomski--required-sections",
       "podrucje": "structure",
       "opis": "Obvezne cjeline knjizice diplomskog rada",
-      "vrijednost": ["naslovnica", "sadrzaj", "pisani dio", "literatura"],
+      "vrijednost": [
+        "naslovnica",
+        "sadrzaj",
+        "pisani dio",
+        "literatura"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/arh/arh-pravilnik-diplomski-2013.pdf",
@@ -66,7 +71,7 @@
     {
       "id": "arh-diplomski--paper-size",
       "podrucje": "format",
-      "opis": "Format knjizice (A3) i izlozbenog postera (A0)",
+      "opis": "Format knjižice diplomskog projekta",
       "vrijednost": "A3",
       "status": "nepotvrdeno",
       "izvor": {
@@ -75,7 +80,7 @@
       },
       "ruleId": "arh-diplomski--paper-size",
       "checkId": "paper-size",
-      "label": "Format knjizice (A3) i izlozbenog postera (A0)",
+      "label": "Format knjižice diplomskog projekta",
       "category": "format",
       "quote": "Cetiri primjerka knjizice velicine A3 koja sadrzi:",
       "sourceId": "arh-pravilnik-diplomski-2013",
