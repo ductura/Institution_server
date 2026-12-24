@@ -327,7 +327,7 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     fn: "app.team_document_record",
     why: "no_content",
     note: "the revision, the member and the minute of each segment of a team's document; never the text of a segment",
-    callers: ["server/database/work-team/index.ts"],
+    callers: ["server/database/settings/citation-style.ts", "server/database/work-team/index.ts"],
   },
   // PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV: the saved text the Lekta changes are checked against (20261225290000).
   {

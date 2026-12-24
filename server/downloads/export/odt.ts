@@ -305,7 +305,12 @@ function imageXml(
 function block(ctx: Context, b: ExportBlock, lead: Lead): string {
   switch (b.kind) {
     case "heading":
-      return heading(ctx, span(ctx, plainRun(`${b.number} `)) + runs(ctx, b.runs), b.level, lead);
+      return heading(
+        ctx,
+        (b.unnumbered ? "" : span(ctx, plainRun(`${b.number} `))) + runs(ctx, b.runs),
+        b.level,
+        lead,
+      );
     case "paragraph":
       return para(ctx, runs(ctx, b.runs), lead);
     case "bullet":

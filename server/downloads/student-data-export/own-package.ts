@@ -92,6 +92,8 @@ export type OwnWorksPackageOptions = {
   docxLabels: ExportLabels;
   convertPdf: ConvertDocx | null;
   readme: string;
+  /** Said in the readme of every work whose DOCX and PDF leave the citations out (DAN-1678). */
+  citationsNotPrinted: string;
 };
 
 export type OwnWorksPackageRefusal =
@@ -114,6 +116,8 @@ export const OWN_WORKS_FILES = {
   notes: "biljeske.json",
   manifest: "manifest.json",
 } as const;
+
+const CITATIONS_NOT_PRINTED = "citations_not_printed";
 
 const encoder = new TextEncoder();
 const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
@@ -220,12 +224,18 @@ async function addDocxAndPdf(
   options: OwnWorksPackageOptions,
   withPdf: boolean,
 ): Promise<void> {
-  const docx = renderWorkDocx({ ...version, labels: options.docxLabels });
+  // The style of a work is not among the contents yet (DAN-1679), so the gap says what is missing.
+  const docx = renderWorkDocx({
+    ...version,
+    labels: options.docxLabels,
+    citations: { kind: "legacy" },
+  });
   if (docx.status === "unreadable") {
     files.gaps.push("docx_unreadable");
     return;
   }
   add(files, `${folder}/${stem}.docx`, docx.bytes);
+  if (docx.citationsLeftOut) files.gaps.push(CITATIONS_NOT_PRINTED);
   if (!withPdf) return;
   if (options.convertPdf === null) {
     files.gaps.push("pdf_converter_missing");
@@ -259,6 +269,7 @@ export async function buildOwnWorksPackage(
 
   const all: ZipEntry[] = [];
   const listed: unknown[] = [];
+  const readme = [options.readme];
   for (const [index, work] of works.entries()) {
     const folder = `radovi/${pad(index + 1, 3)}`;
     all.push({
@@ -275,7 +286,7 @@ export async function buildOwnWorksPackage(
     const submissions = contents.submissions
       .filter((s) => s.documentId === work.workId)
       .sort(byKey((s) => `${s.requestedAt} ${s.submissionId}`));
-    const listedSubmissions: unknown[] = [];
+    const listedSubmissions: { readonly gaps: readonly string[]; [fact: string]: unknown }[] = [];
     for (const [at, submission] of submissions.entries()) {
       const sub = `${folder}/predaja-${pad(at + 1, 2)}`;
       const files: Files = { entries: [], names: [], gaps: [] };
@@ -376,6 +387,8 @@ export async function buildOwnWorksPackage(
         workGaps.push("segments_of_other_members");
     }
     if (work.team?.submissionLeftOut === true) workGaps.push("submission_without_this_person");
+    if ([...workGaps, ...listedSubmissions.flatMap((s) => s.gaps)].includes(CITATIONS_NOT_PRINTED))
+      readme.push(`${folder}: ${options.citationsNotPrinted}`);
     listed.push({
       folder,
       workId: work.workId,
@@ -399,7 +412,7 @@ export async function buildOwnWorksPackage(
     text: n.text,
   }));
   all.push(
-    { name: OWN_WORKS_FILES.readme, data: encoder.encode(`${options.readme}\n`) },
+    { name: OWN_WORKS_FILES.readme, data: encoder.encode(`${readme.join("\n\n")}\n`) },
     { name: OWN_WORKS_FILES.keys, data: json({ keys: keys.map(instantsOf) }) },
     { name: OWN_WORKS_FILES.notes, data: json({ notes }) },
   );

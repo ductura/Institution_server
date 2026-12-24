@@ -1,6 +1,7 @@
 export {
   freezeExportSnapshot,
   type ExportCapability,
+  type ExportCitations,
   type ExportCover,
   type ExportSnapshot,
   type ExportSnapshotInput,
