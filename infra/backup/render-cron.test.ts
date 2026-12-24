@@ -89,12 +89,12 @@ describe("the backup cron job of render.yaml", () => {
 describe("the backup cron job of render.staging.yaml", () => {
   it("is the production job from main, its own name, never deployed by a push", () => {
     expect(cronOf(staging)).toHaveLength(1);
-    const { name, branch, autoDeployTrigger, ...job } = stagingCron ?? ({} as Service);
+    const { name, branch, ...job } = stagingCron ?? ({} as Service);
     const { name: productionName, ...productionJob } = cron ?? ({} as Service);
     expect(job).toEqual(productionJob);
     expect(name).toBe("ductura-institution-backup-staging");
     expect(name).not.toBe(productionName);
     expect(branch).toBe("main");
-    expect(autoDeployTrigger).toBe("off");
+    expect([job["autoDeployTrigger"], productionJob["autoDeployTrigger"]]).toEqual(["off", "off"]);
   });
 });
