@@ -1,4 +1,4 @@
--- HR-2 (20261227550000; attack plan Ductus#2085, its row numbers in brackets): the list of public
+-- HR-2 (20261227570000; attack plan Ductus#2085, its row numbers in brackets): the list of public
 -- records of articles on Hrcak. Every article, person and journal is invented.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
