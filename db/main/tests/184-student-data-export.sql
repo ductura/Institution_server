@@ -65,11 +65,11 @@ SELECT is(
   || 'app.request_student_data_export(uuid,boolean,text) ductus_identity true true, '
   || 'app.revoke_registry_clerk(uuid,text) ductus_identity false true, '
   || 'app.student_data_export_actor() ductus_identity false true, '
-  || 'app.student_data_export_document_ids(uuid,uuid) ductus_evidence true true, '
+  || 'app.student_data_export_document_ids(uuid) ductus_evidence true true, '
   || 'app.student_data_export_forward_only() ductus_identity false true, '
   -- SRV-1308: the reads of the package (185-student-data-export-contents.sql).
   || 'app.student_data_export_subject(uuid) ductus_identity true true, '
-  || 'app.student_data_export_submission_ids(uuid,uuid) ductus_evidence true true, '
+  || 'app.student_data_export_submission_ids(uuid) ductus_evidence true true, '
   || 'app.student_data_exports() ductus_identity true true, '
   || 'app.worker_expire_student_data_exports() ductus_identity true true, '
   || 'app.worker_mark_own_student_data_export_ready(uuid) ductus_identity true true, '
@@ -131,8 +131,8 @@ SELECT bag_eq(
         -- 505-student-data-export-shared-work.sql: the shared work of a team; the two rules have no caller but their owner.
         'ductus_worker app.worker_own_student_data_export_team_works(uuid)',
         'ductus_evidence app.worker_own_student_data_export_team_works(uuid)',
-        'ductus_evidence app.student_data_export_submission_ids(uuid,uuid)',
-        'ductus_evidence app.student_data_export_document_ids(uuid,uuid)'],
+        'ductus_evidence app.student_data_export_submission_ids(uuid)',
+        'ductus_evidence app.student_data_export_document_ids(uuid)'],
   'the web role runs the four RPCs, the worker its three steps, nobody else anything');
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole
     AND NOT EXISTS (SELECT 1 FROM aclexplode(c.relacl) a WHERE a.grantee <> c.relowner),

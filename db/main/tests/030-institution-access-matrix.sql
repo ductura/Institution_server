@@ -2960,9 +2960,9 @@ SELECT is_empty(
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['app.own_student_data_export_subject(uuid)',
                              'app.own_student_data_export_documents(uuid)',
-                             'app.student_shared_document_teams(uuid,uuid)',
-                             'app.student_data_export_submission_ids(uuid,uuid)',
-                             'app.student_data_export_document_ids(uuid,uuid)']) f
+                             'app.student_shared_document_teams(uuid)',
+                             'app.student_data_export_submission_ids(uuid)',
+                             'app.student_data_export_document_ids(uuid)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'NF-S-IZVOZ-SVE-SRV: only the identity and evidence owners execute the private steps'
 );

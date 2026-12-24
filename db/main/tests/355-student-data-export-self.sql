@@ -90,9 +90,9 @@ SELECT is(
   'app.own_student_data_export_documents(uuid) ductus_evidence true true, '
   || 'app.own_student_data_export_subject(uuid) ductus_identity true true, '
   || 'app.request_own_student_data_export(bytea) ductus_identity true true, '
-  || 'app.student_data_export_document_ids(uuid,uuid) ductus_evidence true true, '
-  || 'app.student_data_export_submission_ids(uuid,uuid) ductus_evidence true true, '
-  || 'app.student_shared_document_teams(uuid,uuid) ductus_identity true true, '
+  || 'app.student_data_export_document_ids(uuid) ductus_evidence true true, '
+  || 'app.student_data_export_submission_ids(uuid) ductus_evidence true true, '
+  || 'app.student_shared_document_teams(uuid) ductus_identity true true, '
   || 'app.worker_mark_own_student_data_export_ready(uuid) ductus_identity true true, '
   || 'app.worker_own_student_data_export_declarations(uuid) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_evidence(uuid) ductus_evidence true true, '
@@ -136,9 +136,9 @@ SELECT bag_eq(
         'ductus_evidence app.worker_own_student_data_export_evidence(uuid)',
         'ductus_evidence app.worker_own_student_data_export_keys(uuid)',
         'ductus_evidence app.worker_own_student_data_export_team_works(uuid)',
-        'ductus_evidence app.student_data_export_submission_ids(uuid,uuid)',
-        'ductus_evidence app.student_data_export_document_ids(uuid,uuid)',
-        'ductus_evidence app.student_shared_document_teams(uuid,uuid)'],
+        'ductus_evidence app.student_data_export_submission_ids(uuid)',
+        'ductus_evidence app.student_data_export_document_ids(uuid)',
+        'ductus_evidence app.student_shared_document_teams(uuid)'],
   'the web role asks, the worker runs the self job, nobody else anything but the owners');
 
 -- 3. Ana asks: approved at once, for herself, with only her link's hash.
@@ -360,13 +360,13 @@ SELECT is(pg_temp.work(format($$ SELECT string_agg(document_id, ',' ORDER BY doc
 SELECT is(pg_temp.work(format($$ SELECT count(*)::text FROM app.worker_own_student_data_export_evidence(%L)
                                   WHERE document_id = 'doc-a2' $$, (SELECT val FROM ref WHERE name = 'own2'))),
   '0', 'nor its evidence');
-SELECT ok((SELECT bool_and(pg_get_functiondef(f::regprocedure) LIKE '%app.student_data_export_submission_ids(x.institution_id, x.student_id)%')
+SELECT ok((SELECT bool_and(pg_get_functiondef(f::regprocedure) LIKE '%app.student_data_export_submission_ids(p_export_id)%')
              FROM unnest(ARRAY['app.worker_own_student_data_export_submission_documents(uuid)',
                                'app.worker_own_student_data_export_declarations(uuid)',
                                'app.worker_student_data_export_submissions(uuid)',
                                'app.worker_student_data_export_confirmation_codes(uuid)']) AS f)
-          AND pg_get_functiondef('app.student_data_export_submission_ids(uuid,uuid)'::regprocedure)
-            LIKE '%NOT app.team_submission_left(s.id, p_user_id)%',
+          AND pg_get_functiondef('app.student_data_export_submission_ids(uuid)'::regprocedure)
+            LIKE '%NOT app.team_submission_left(s.id, x.student_id)%',
   'nor a submission or declaration made after the holder left the team');
 
 SELECT * FROM finish();

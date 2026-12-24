@@ -21,20 +21,23 @@ GRANT CREATE ON SCHEMA app TO ductus_evidence;
 SET LOCAL ROLE ductus_identity;
 
 -- The teams whose shared document the person works on now, as
--- app.actor_shared_document_teams, for a named person.
-CREATE FUNCTION app.student_shared_document_teams(p_institution_id uuid, p_user_id uuid) RETURNS uuid[]
+-- app.actor_shared_document_teams, for the subject of the export. Like the two
+-- functions below, it takes the export alone: the institution and the person
+-- come from app.student_data_export_subject, never from the caller.
+CREATE FUNCTION app.student_shared_document_teams(p_export_id uuid) RETURNS uuid[]
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   SELECT coalesce(pg_catalog.array_agg(l.team_id), '{}'::uuid[])
     FROM (
-      SELECT DISTINCT ON (e.assignment_id) e.assignment_id, e.team_id, e.action
-        FROM institution.work_team_member_event e
-       WHERE e.student_id = p_user_id AND e.institution_id = p_institution_id
+      SELECT DISTINCT ON (e.assignment_id) e.assignment_id, e.student_id, e.team_id, e.action
+        FROM app.student_data_export_subject(p_export_id) x
+        JOIN institution.work_team_member_event e
+          ON e.student_id = x.student_id AND e.institution_id = x.institution_id
        ORDER BY e.assignment_id, e.seq DESC) l
-   WHERE l.action = 'join' AND app.shared_document_team_of(l.assignment_id, p_user_id) = l.team_id
+   WHERE l.action = 'join' AND app.shared_document_team_of(l.assignment_id, l.student_id) = l.team_id
 $$;
-REVOKE ALL ON FUNCTION app.student_shared_document_teams(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.student_shared_document_teams(uuid, uuid) TO ductus_evidence;
+REVOKE ALL ON FUNCTION app.student_shared_document_teams(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app.student_shared_document_teams(uuid) TO ductus_evidence;
 
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
@@ -43,55 +46,58 @@ SET LOCAL ROLE ductus_evidence;
 -- The standing submissions of a person's data export: their own, and those of
 -- a team's document made while they were a member of the team. Called only by
 -- the functions below, as their owner.
-CREATE FUNCTION app.student_data_export_submission_ids(p_institution_id uuid, p_user_id uuid)
+CREATE FUNCTION app.student_data_export_submission_ids(p_export_id uuid)
 RETURNS TABLE (submission_id uuid)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
-  SELECT s.id FROM evidence.submission s
-   WHERE s.institution_id = p_institution_id AND s.principal_id = p_user_id
-     AND NOT evidence.submission_withdrawn(s.id) AND NOT app.team_submission_left(s.id, p_user_id)
+  SELECT s.id FROM app.student_data_export_subject(p_export_id) x
+    JOIN evidence.submission s ON s.institution_id = x.institution_id AND s.principal_id = x.student_id
+   WHERE NOT evidence.submission_withdrawn(s.id) AND NOT app.team_submission_left(s.id, x.student_id)
   UNION
-  SELECT m.submission_id FROM evidence.team_submission_member m
-   WHERE m.member_id = p_user_id AND m.institution_id = p_institution_id
-     AND NOT evidence.submission_withdrawn(m.submission_id)
+  SELECT m.submission_id FROM app.student_data_export_subject(p_export_id) x
+    JOIN evidence.team_submission_member m ON m.institution_id = x.institution_id AND m.member_id = x.student_id
+   WHERE NOT evidence.submission_withdrawn(m.submission_id)
 $$;
-REVOKE ALL ON FUNCTION app.student_data_export_submission_ids(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.student_data_export_submission_ids(uuid) FROM PUBLIC;
 
 -- The documents of the person's own package: their own, and the shared document
 -- of every team they are in now, have a submission with or wrote in. team_id is
 -- NULL for an individual work; member_now is false for a team the person left;
 -- kept_revision is the last revision submitted with them.
-CREATE FUNCTION app.student_data_export_document_ids(p_institution_id uuid, p_user_id uuid)
+CREATE FUNCTION app.student_data_export_document_ids(p_export_id uuid)
 RETURNS TABLE (document_id text, assignment_id uuid, team_id uuid, holder boolean, member_now boolean,
                kept_revision bigint)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
-  WITH kept AS MATERIALIZED (
+  WITH x AS MATERIALIZED (
+    SELECT e.institution_id, e.student_id FROM app.student_data_export_subject(p_export_id) e
+  ), kept AS MATERIALIZED (
     SELECT q.document_id, max(s.revision) AS revision
-      FROM app.student_data_export_submission_ids(p_institution_id, p_user_id) k
-      JOIN evidence.submission s ON s.id = k.submission_id AND s.institution_id = p_institution_id
+      FROM x CROSS JOIN LATERAL app.student_data_export_submission_ids(p_export_id) k
+      JOIN evidence.submission s ON s.id = k.submission_id AND s.institution_id = x.institution_id
       JOIN evidence.submission_request q ON q.id = s.submission_request_id AND q.institution_id = s.institution_id
      GROUP BY q.document_id
   ), teams AS MATERIALIZED (
-    SELECT u.team_id FROM pg_catalog.unnest(app.student_shared_document_teams(p_institution_id, p_user_id)) u (team_id)
+    SELECT u.team_id FROM pg_catalog.unnest(app.student_shared_document_teams(p_export_id)) u (team_id)
   ), own AS (
     SELECT d.id AS document_id, p.assignment_id, t.team_id,
-           NOT app.team_document_left(p.assignment_id, p_user_id) AS member_now
-      FROM evidence.project p
+           NOT app.team_document_left(p.assignment_id, x.student_id) AS member_now
+      FROM x
+      JOIN evidence.project p ON p.institution_id = x.institution_id AND p.principal_id = x.student_id
       JOIN evidence.document d
         ON d.project_id = p.id AND d.institution_id = p.institution_id AND d.principal_id = p.principal_id
       LEFT JOIN evidence.team_document t ON t.document_id = d.id AND t.institution_id = d.institution_id
-     WHERE p.institution_id = p_institution_id AND p.principal_id = p_user_id AND p.assignment_id IS NOT NULL
+     WHERE p.assignment_id IS NOT NULL
   ), shared AS (
     SELECT t.document_id FROM teams JOIN evidence.team_document t ON t.team_id = teams.team_id
     UNION
     SELECT kept.document_id FROM kept
     UNION
-    SELECT a.document_id FROM evidence.segment_author a
-     WHERE a.author_id = p_user_id AND a.institution_id = p_institution_id
+    SELECT a.document_id FROM x
+      JOIN evidence.segment_author a ON a.author_id = x.student_id AND a.institution_id = x.institution_id
   )
   SELECT o.document_id, o.assignment_id, o.team_id, true, o.member_now, k.revision
-    FROM own o LEFT JOIN kept k ON k.document_id = o.document_id
+    FROM x CROSS JOIN own o LEFT JOIN kept k ON k.document_id = o.document_id
    WHERE o.member_now OR k.revision IS NOT NULL
       OR EXISTS (
            SELECT 1 FROM evidence.package pk
@@ -99,17 +105,17 @@ AS $$
              LEFT JOIN evidence.segment_author a
                ON a.segment_id = g.id AND a.evidence_package_id = g.evidence_package_id
               AND a.institution_id = g.institution_id
-            WHERE pk.document_id = o.document_id AND pk.institution_id = p_institution_id
-              AND pk.principal_id = p_user_id AND coalesce(a.author_id, g.principal_id) = p_user_id)
+            WHERE pk.document_id = o.document_id AND pk.institution_id = x.institution_id
+              AND pk.principal_id = x.student_id AND coalesce(a.author_id, g.principal_id) = x.student_id)
   UNION ALL
   SELECT t.document_id, t.assignment_id, t.team_id, false,
          EXISTS (SELECT 1 FROM teams WHERE teams.team_id = t.team_id), k.revision
-    FROM shared h
+    FROM x CROSS JOIN shared h
     JOIN evidence.team_document t
-      ON t.document_id = h.document_id AND t.institution_id = p_institution_id AND t.holder_id <> p_user_id
+      ON t.document_id = h.document_id AND t.institution_id = x.institution_id AND t.holder_id <> x.student_id
     LEFT JOIN kept k ON k.document_id = t.document_id
 $$;
-REVOKE ALL ON FUNCTION app.student_data_export_document_ids(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app.student_data_export_document_ids(uuid) FROM PUBLIC;
 
 -- The clerk's package: the submitted texts with their receipts.
 CREATE OR REPLACE FUNCTION app.worker_student_data_export_submissions(p_export_id uuid)
@@ -120,7 +126,7 @@ AS $$
   SELECT s.id, s.assignment_id, s.revision, s.requested_at, c.body, r.receipt_payload,
          r.payload_digest_sha256, r.signature
     FROM app.student_data_export_subject(p_export_id) x
-   CROSS JOIN LATERAL app.student_data_export_submission_ids(x.institution_id, x.student_id) k
+   CROSS JOIN LATERAL app.student_data_export_submission_ids(p_export_id) k
     JOIN evidence.submission s ON s.id = k.submission_id AND s.institution_id = x.institution_id
     JOIN evidence.submission_request q ON q.id = s.submission_request_id AND q.institution_id = s.institution_id
     JOIN evidence.document_checkpoint c
@@ -137,7 +143,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   SELECT s.id, c.code
     FROM app.student_data_export_subject(p_export_id) x
-   CROSS JOIN LATERAL app.student_data_export_submission_ids(x.institution_id, x.student_id) k
+   CROSS JOIN LATERAL app.student_data_export_submission_ids(p_export_id) k
     JOIN evidence.submission s ON s.id = k.submission_id AND s.institution_id = x.institution_id
     JOIN evidence.submission_confirmation_code c
       ON c.submission_id = s.id AND c.institution_id = s.institution_id AND c.principal_id = s.principal_id
@@ -151,7 +157,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   SELECT s.id, q.document_id, s.artifact_hash
     FROM app.own_student_data_export_subject(p_export_id) x
-   CROSS JOIN LATERAL app.student_data_export_submission_ids(x.institution_id, x.student_id) k
+   CROSS JOIN LATERAL app.student_data_export_submission_ids(p_export_id) k
     JOIN evidence.submission s ON s.id = k.submission_id AND s.institution_id = x.institution_id
     JOIN evidence.submission_request q ON q.id = s.submission_request_id AND q.institution_id = s.institution_id
    ORDER BY s.id
@@ -164,7 +170,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   SELECT q.document_id, s.revision, st.payload_jcs, st.content_sha256
     FROM app.own_student_data_export_subject(p_export_id) x
-   CROSS JOIN LATERAL app.student_data_export_submission_ids(x.institution_id, x.student_id) k
+   CROSS JOIN LATERAL app.student_data_export_submission_ids(p_export_id) k
     JOIN evidence.submission s ON s.id = k.submission_id AND s.institution_id = x.institution_id
     JOIN evidence.submission_request q ON q.id = s.submission_request_id AND q.institution_id = s.institution_id
     JOIN declaration.statement st
@@ -184,7 +190,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   SELECT l.assignment_id, d.id, d.document_kind, c.revision, c.body, c.created_at
     FROM app.own_student_data_export_subject(p_export_id) x
-   CROSS JOIN LATERAL app.student_data_export_document_ids(x.institution_id, x.student_id) l
+   CROSS JOIN LATERAL app.student_data_export_document_ids(p_export_id) l
     JOIN evidence.document d ON d.id = l.document_id AND d.institution_id = x.institution_id
     LEFT JOIN LATERAL (
       SELECT k.revision, k.body, k.created_at FROM evidence.document_checkpoint k
@@ -208,7 +214,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   SELECT d.id, pk.id, pk.evidence_domain_id, sg.segment_hash, r.receipt_payload, r.signature, sg.own
     FROM app.own_student_data_export_subject(p_export_id) x
-   CROSS JOIN LATERAL app.student_data_export_document_ids(x.institution_id, x.student_id) l
+   CROSS JOIN LATERAL app.student_data_export_document_ids(p_export_id) l
     JOIN evidence.document d ON d.id = l.document_id AND d.institution_id = x.institution_id
     JOIN LATERAL (
       SELECT k.id, k.evidence_domain_id FROM evidence.package k
@@ -251,9 +257,9 @@ AS $$
             WHERE q.document_id = l.document_id AND q.institution_id = x.institution_id
               AND NOT evidence.submission_withdrawn(s.id)
               AND s.id NOT IN (SELECT k.submission_id
-                                 FROM app.student_data_export_submission_ids(x.institution_id, x.student_id) k))
+                                 FROM app.student_data_export_submission_ids(p_export_id) k))
     FROM app.own_student_data_export_subject(p_export_id) x
-   CROSS JOIN LATERAL app.student_data_export_document_ids(x.institution_id, x.student_id) l
+   CROSS JOIN LATERAL app.student_data_export_document_ids(p_export_id) l
    WHERE l.team_id IS NOT NULL
    ORDER BY l.document_id
 $$;
@@ -396,13 +402,13 @@ AS $$
    ORDER BY p.assignment_id, d.id
 $$;
 
-DROP FUNCTION app.student_data_export_document_ids(uuid, uuid);
-DROP FUNCTION app.student_data_export_submission_ids(uuid, uuid);
+DROP FUNCTION app.student_data_export_document_ids(uuid);
+DROP FUNCTION app.student_data_export_submission_ids(uuid);
 
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
-DROP FUNCTION app.student_shared_document_teams(uuid, uuid);
+DROP FUNCTION app.student_shared_document_teams(uuid);
 
 RESET ROLE;
 SET LOCAL ROLE ductus_migrator;

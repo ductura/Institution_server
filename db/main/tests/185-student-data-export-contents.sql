@@ -184,7 +184,7 @@ SELECT is(pg_temp.work($$ SELECT count(*)::text FROM app.worker_student_data_exp
 -- (205-submission-withdrawal.sql tests the predicate, 504 the packages).
 SELECT ok(pg_get_functiondef('app.worker_student_data_export_submissions(uuid)'::regprocedure)
             LIKE '%app.student_data_export_submission_ids(%'
-          AND pg_get_functiondef('app.student_data_export_submission_ids(uuid,uuid)'::regprocedure)
+          AND pg_get_functiondef('app.student_data_export_submission_ids(uuid)'::regprocedure)
             LIKE '%NOT evidence.submission_withdrawn(s.id)%UNION%NOT evidence.submission_withdrawn(m.submission_id)%',
   'the submissions read leaves a withdrawn submission out');
 
