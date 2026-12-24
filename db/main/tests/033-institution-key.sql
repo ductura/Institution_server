@@ -67,7 +67,8 @@ SELECT col_is_unique('evidence', 'signing_key', ARRAY['key_id', 'institution_id'
 -- (KONZ-UREDJAJ-TRAJNI-SRV); and Lekta's waiting list, which on purpose keeps
 -- no account and no institution of who asked, only the names of a faculty
 -- that is not yet one (SRV-LEKTA-ZAHTJEV-USTANOVE, 352); and the public
--- directory of faculties, one list for the whole system (FAK-15-SRV, 495); and
+-- directory of faculties, one list for the whole system (FAK-15-SRV, 495), with the
+-- profiles of their guidelines (FAK-3-SRV, 505); and
 -- the public records of Hrcak and Dabar, one list for every institution
 -- (HR-2, 503).
 SELECT bag_eq(
@@ -75,8 +76,8 @@ SELECT bag_eq(
   ARRAY['identity.institution', 'institution.enrollment_attempt', 'identity.logout_token_jti', 'identity.ops_alarm',
         'identity.ops_alarm_fault', 'identity.maintenance_window',
         'evidence.chain_check', 'identity.app_state_change', 'audit.ops_journal',
-        'identity.device', 'institution.lekta_faculty_request', 'institution.faculty_unit', 'catalogue.record'],
-  'every application table carries institution_id, but for the thirteen listed'
+        'identity.device', 'institution.lekta_faculty_request', 'institution.faculty_unit', 'institution.rules_profile', 'catalogue.record'],
+  'every application table carries institution_id, but for the fourteen listed'
 );
 SELECT is_empty(
   $$ SELECT f.conrelid::regclass || ' ' || f.conname
