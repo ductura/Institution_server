@@ -44,6 +44,7 @@ function revision(text = "Čaj.", extraNodes: InlineNodeV4[] = []) {
       mentor: "demo-mentor",
     },
     expiresAt: "2030-01-02T00:00:00.000Z",
+    citations: { kind: "legacy" },
   } satisfies ExportSnapshotInput;
 }
 

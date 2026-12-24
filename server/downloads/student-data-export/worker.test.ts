@@ -233,6 +233,7 @@ describe("createStudentDataExportJobWorker with own exports", () => {
     docxLabels: {} as never,
     convertPdf: null,
     readme: "Izmišljena obavijest.",
+    citationsNotPrinted: "Izmišljena oznaka.",
   };
 
   it("prepares, stores and marks ready an own export without a delivery channel", async () => {

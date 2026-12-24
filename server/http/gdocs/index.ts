@@ -309,6 +309,8 @@ export function createGdocsRoutes(deps: GdocsDeps): Route[] {
           revision: source.revision,
           savedAt: source.savedAt,
           labels: MERLIN_LABELS.exportLabels,
+          // The style of the work comes with the other packages (DAN-1678).
+          citations: { kind: "legacy" },
         });
         if (docx.status === "unreadable") return sendProblem(response, 503, "unavailable");
         if (docx.bytes.byteLength > MAX_GDOCS_UPLOAD_BYTES)
