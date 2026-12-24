@@ -10,6 +10,8 @@ Zove `app.read_work_export` pod `withActor`. Pristup odlučuje baza istim odnoso
 
 Isti čitač daje i **stil navoda** (LEKTA-IZVOZ-STIL, DAN-1678), u istoj transakciji i po istoj predaji, pa stil i pravila nikad ne dolaze iz dviju predaja. Stil čita `readExportCitationStyle` (`server/database/settings/citation-style.ts`): nastavnik i mentor po radu, student po svojem zadatku, a drugi član tima po zapisu zajedničkog dokumenta. Predaja bez stila i svako drugo prazno čitanje je greška, dakle 503, nikad zamjenski stil. FPZG zamjenjuje samo oznaku koju ovaj kod još ne poznaje.
 
+`createWorkExportRulesStateReader` zove `app.work_export_rules_state` i kaže jesu li ta pravila poznata: `in_force`, `found` ili `not_recorded`. Pristup je isti kao za izvoz, uključujući vježbu i verzije nakon predaje, ali se otvaranje ne zapisuje jer tekst ne izlazi. Odgovor izvan tog popisa je greška, nikad stanje.
+
 ## Tko ga zove
 
 `server/http/work-export` i, za pravila, `server/http/export` (PDF), s tokenom sesije iz kolačića.
@@ -20,7 +22,7 @@ Samo čita: `evidence.document_checkpoint` kroz pomoćnu funkciju uloge evidence
 
 ## Što izvozi
 
-`createWorkExportReader`, `sourceOf`, `createWorkExportFormatReader`, `WorkExportFormat` i tipove iz `index.ts`.
+`createWorkExportReader`, `sourceOf`, `createWorkExportFormatReader`, `createWorkExportRulesStateReader`, `WorkExportFormat` i tipove iz `index.ts`.
 
 ## Što ne smije uvoziti
 

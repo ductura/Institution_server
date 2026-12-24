@@ -844,10 +844,13 @@ export {
 } from "./work-versions/index.ts";
 export {
   createWorkExportFormatReader,
+  createWorkExportRulesStateReader,
   createWorkExportReader,
   type WorkExportFormat,
   type WorkExportFormatReader,
   type WorkExportReader,
+  type WorkExportRulesState,
+  type WorkExportRulesStateReader,
   type WorkExportSource,
 } from "./work-export/index.ts";
 export {

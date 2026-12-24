@@ -796,6 +796,8 @@ export {
   createWorkExportOdtRouteFor,
   createWorkExportRoute,
   createWorkExportRouteFor,
+  createWorkExportRulesRoute,
+  createWorkExportRulesRouteFor,
   createWorkExportTextRoute,
   createWorkExportTextRouteFor,
 } from "./work-export/index.ts";
