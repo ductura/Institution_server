@@ -25,6 +25,8 @@ function row(n: number, overrides: Record<string, unknown> = {}) {
     maxPoints: null,
     previousPoints: null,
     previousMaxPoints: null,
+    rubricVersion: null,
+    justificationVersion: overrides.justification ? 0 : null,
     ...overrides,
   };
 }
@@ -64,6 +66,8 @@ describe("work grade port", () => {
         recordedAt: AT.toISOString(),
         points: null,
         previousPoints: null,
+        rubricVersion: null,
+        justificationRubricVersion: 0,
       },
       {
         id: ID(2),
@@ -76,6 +80,8 @@ describe("work grade port", () => {
         recordedAt: AT.toISOString(),
         points: null,
         previousPoints: null,
+        rubricVersion: 2,
+        justificationRubricVersion: null,
       },
     ]);
     expect(view.official).toBe(false);
@@ -179,6 +185,8 @@ describe("work grade port", () => {
           maxPoints: null,
           previousPoints: null,
           previousMaxPoints: null,
+          rubricVersion: null,
+          justificationVersion: 0,
         },
         {
           id: ID(2),
@@ -191,6 +199,8 @@ describe("work grade port", () => {
           maxPoints: "20.0",
           previousPoints: null,
           previousMaxPoints: null,
+          rubricVersion: 3,
+          justificationVersion: 2,
         },
       ]),
     );
@@ -200,6 +210,10 @@ describe("work grade port", () => {
       value: {
         official: false,
         grade: { id: ID(2), previousGrade: "3", points: { value: 17.5, max: 20 } },
+        history: [
+          { rubricVersion: null, justificationRubricVersion: 0 },
+          { rubricVersion: 3, justificationRubricVersion: 2 },
+        ],
       },
     });
     expect(JSON.stringify(result)).not.toMatch(/author/u);
@@ -207,6 +221,52 @@ describe("work grade port", () => {
       kind: "ok",
       value: { official: false, grade: null, history: [] },
     });
+  });
+
+  // OC-7: the rubric version of a grade.
+  it("fails closed on versions of an unexpected shape", async () => {
+    const published = { published: true, justification: ID(50) };
+    for (const bad of [
+      row(1, { rubricVersion: -1 }),
+      row(1, { rubricVersion: 1.5 }),
+      row(1, { rubricVersion: "1" }),
+      row(1, { rubricVersion: undefined }),
+      row(1, { justificationVersion: 1 }),
+      row(1, { ...published, justificationVersion: null }),
+    ]) {
+      const port = createWorkGrade(actor(() => [bad]));
+      expect(await port.history("t", "doc")).toEqual({ kind: "unavailable" });
+    }
+  });
+
+  it("sends a named version to the one function that compares it", async () => {
+    const calls: { text: string; values: unknown[] }[] = [];
+    const port = createWorkGrade(
+      withRefs(
+        async (_token, run) =>
+          run({
+            async query<Row>(text: string, values?: unknown[]) {
+              if (text.includes("put_work_grade")) calls.push({ text, values: values ?? [] });
+              const rows = text.includes("put_work_grade") ? [{ created: true }] : [];
+              return { rows: rows as Row[], rowCount: rows.length };
+            },
+          }) as never,
+      ),
+    );
+    const input = { grade: "4", reason: null, publish: false, rubricVersion: 0 } as const;
+    await port.put("t", "doc", input);
+    await port.put("t", "doc", { ...input, requestKey: ID(8), points: { value: 1, max: 2 } });
+    await port.put("t", "doc", { ...input, requestKey: ID(8), expectedSubmissionId: ID(7) });
+    // "Shown none" is compared without the key, as without a version.
+    await port.put("t", "doc", { ...input, requestKey: ID(8), expectedSubmissionId: null });
+    expect(calls.map(({ values }) => values)).toEqual([
+      ["doc", 0, false, null, null, "4", null, false, true, null, null],
+      ["doc", 0, false, null, ID(8), "4", null, false, false, "1.0", "2.0"],
+      ["doc", 0, true, ID(7), ID(8), "4", null, false, true, null, null],
+      ["doc", 0, true, null, null, "4", null, false, true, null, null],
+    ]);
+    for (const { text } of calls)
+      expect(text).toContain("put_work_grade_for_rubric($1, $2::integer");
   });
 
   // OCJ-BODOVI-SRV: points next to the grade, only as the teacher wrote them.

@@ -31,10 +31,11 @@ SRV-TEMPO-PISANJA-RUTA (Ductus#2071; Daniel 11. 12. 2026. kroz Graditelja, c.762
   - `no_scope`: zadatak nema raspon riječi;
   - `unavailable`: nema broja riječi (`wordsNow` je `null`).
 - `history`: po jedan redak za svaki od zadnjih 30 dana zaključno s danas. Zadnja spremljena verzija dana (s čuvanom kontrolnom točkom) kaže gdje je dan završio; dan bez verzije nosi prethodni; `change` smije biti negativan. Prazno kad je `wordsNow` `null`. Verzija čije tijelo server ne može pročitati (npr. odrezano predajom) nije točka povijesti.
+- Zajednički dokument tima: `wordsNow` i `history` broje riječi zajedničkog dokumenta. Isti su svakom sadašnjem članu i ne pripisuju se nijednoj osobi.
 
 ## Pristup i podaci
 
-- Pristup iz odnosa (C-23): samo otvoreno studentsko članstvo kolegija zadatka, kao `student.assignments.get`. Čita se samo pozivateljev vlastiti rad; pozivatelja i ustanovu daje sesija, nikad zahtjev.
+- Pristup iz odnosa (C-23): samo otvoreno studentsko članstvo kolegija zadatka, kao `student.assignments.get`. Čita se samo pozivateljev vlastiti rad, a u timu sa zajedničkim dokumentom taj dokument, dok je pozivatelj sadašnji član (D-342); pozivatelja i ustanovu daje sesija, nikad zahtjev.
 - Baza: `institution.student_writing_pace(uuid)` i pomoćna `app.student_own_work_pace_points(uuid, date, date)` (migracija `20261222240000_writing_pace.sql`), obje STABLE SECURITY DEFINER bez pisanja; pgTAP `db/main/tests/343-writing-pace.sql`.
 - Tekst rada ne izlazi sa servera: baza daje samo dokument, reviziju, sažetak i dan; server tijela čita postojećim vlasničkim čitanjem kontrolnih točaka (`app.read_replay_checkpoints`, student ne piše zapis pristupa) i vraća samo brojeve.
 
