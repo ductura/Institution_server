@@ -9,6 +9,10 @@ services:
     name: ductura-institution-server
     runtime: docker
     region: frankfurt
+    # A push to main never deploys by itself: the migrations are run by hand
+    # first, and every production deploy is Daniel's word (docs/DEPLOY.md,
+    # "Objava na produkciju"). Left out, a new service deploys on every push.
+    autoDeployTrigger: "off"
     dockerfilePath: ./infra/web/Dockerfile
     dockerContext: .
     healthCheckPath: /api/v1/health
@@ -99,6 +103,7 @@ services:
     name: ductura-institution-worker
     runtime: docker
     region: frankfurt
+    autoDeployTrigger: "off"
     dockerfilePath: ./infra/web/Dockerfile
     dockerContext: .
     dockerCommand: node --disallow-code-generation-from-strings dist/worker.js
@@ -161,6 +166,7 @@ services:
     name: ductura-institution-backup
     runtime: docker
     region: frankfurt
+    autoDeployTrigger: "off"
     schedule: "15 2 * * *"
     dockerfilePath: ./infra/backup/Dockerfile
     dockerContext: .

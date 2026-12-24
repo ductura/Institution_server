@@ -238,9 +238,24 @@ Treba `psql`, `pg_dump` i `pg_restore` 17, a odredište iz koraka 2 s istim migr
 
 Render baze i `*_prazna` na Neonu brišeš tek kad je prijenos prihvaćen i barem jedna noćna kopija s Neona uspješno vraćena na probu.
 
+## Objava na produkciju
+
+Spajanje na `main` ne smije samo objaviti ništa. Zato sve tri usluge u `render.yaml` imaju `autoDeployTrigger: "off"`. Bez tog polja Render novu uslugu objavljuje na **svaki** push na granu, prije migracija ([Blueprint spec](https://render.com/docs/blueprint-spec)).
+
+Svaka objava ide samo na Danielovu izričitu riječ, a pokreće je Daniel, ovim redom ([OPERATIONS.md](OPERATIONS.md) §4.3):
+
+1. Migracije: `pnpm release:migrate` za svaku bazu koju izdanje mijenja, s točno onog commita koji se objavljuje.
+2. U Renderu na svakoj usluzi **Manual Deploy** istog commita: web, worker, pa cron job kopije.
+3. Provjera: `/api/v1/ready` vraća 200.
+
+Dvije stvari polje samo ne rješava:
+
+- **Auto Sync Blueprinta.** Render promjenu u `render.yaml` zadano primjenjuje čim stigne na granu i ponovno objavljuje pogođene usluge ([dokumentacija](https://render.com/docs/infrastructure-as-code)). Ne piše da ga `autoDeployTrigger: "off"` u tome sprječava. Zato na Blueprintu, **Settings → Auto Sync**, stoji **No**, a promjena se primjenjuje ručno (**Manual sync**).
+- **Prvo stvaranje.** **Deploy Blueprint** odmah pokreće objavu, pa se klikne tek kad su baze, migracije i prijave spremne.
+
 ## Što Daniel radi ručno
 
-1. U Renderu: **New → Blueprint**, repo `ductura/Institution_server`, grana `main`. Render stvori usluge i pita za varijable sa `sync: false`. Baza ne stvara; prije prvog deploya napravi korake 1 i 2 iz „Baza na Neonu”.
+1. U Renderu: **New → Blueprint**, repo `ductura/Institution_server`, grana `main`. Render stvori usluge i pita za varijable sa `sync: false`. Baza ne stvara; prije prvog deploya napravi korake 1 i 2 iz „Baza na Neonu”. Odmah zatim na Blueprintu isključi **Auto Sync** („Objava na produkciju”).
 2. S računala s repoom i direktnim adresama vlasnika na Neonu postavljaš uloge, migracije i prijave („Baza na Neonu”, korak 2). `pnpm db:migrate` koristi `docker compose`, pa na udaljenoj bazi ne radi. Slika ima samo `dist/server.js` i ne može migrirati. Prijave procesa (`app-login.sql`, `auth-login.sql`, `worker-login.sql`) odbijaju TCP i nose lokalne lozinke. Zato iste uloge stvaraš ručno, s vlastitim lozinkama, koje ne idu u repo. Za worker je to prijava s istim atributima kao `db/main/local/worker-login.sql`: `LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`, jedino članstvo u `ductus_worker` (bez `SET`), nikad prijava web procesa ni vlasnik baze. Njezin URL ide u `WORKER_DATABASE_URL` worker usluge, ni u jednu varijablu web usluge.
 3. Prijava radi tek s pravom registracijom kod Srca. Slika testnog servera (`--target test-server`, lažni OIDC) nikad ne ide na Render ni na javni URL (D-09).
 4. Varijable worker usluge `ductura-institution-worker` upisuješ prema tablici „Worker proces”. Blueprint sync stvara worker uslugu i može pokrenuti deploy, pa se PR s ovom izmjenom spaja tek uz Danielov pristanak.
@@ -260,6 +275,7 @@ Postavljanje usluga i baza, registry i deploy nisu dio ovog PR-a.
 - `infra/web/render-blueprint.test.ts` (u `pnpm test`) drži `render.yaml` usklađenim s kodom. Provjerava:
   - jednu Docker web uslugu produkcijske faze s health checkom na postojećoj ruti;
   - worker uslugu iz iste slike i faze, s naredbom `dist/worker.js` i istim zastavicama nodea kao `CMD` slike, sa svim varijablama koje worker čita i bez prijava web procesa;
+  - da nijedna usluga ne objavljuje sama na push (`autoDeployTrigger: "off"`);
   - da svaka varijabla nosi samo ime (`sync: false`, bez vrijednosti);
   - da su navedene sve četiri baze iz `server/database/registry.ts`, sve varijable koje prijava traži i `APP_ORIGIN`;
   - da nijedna varijabla nije prekidač lokalnog rada ili testova (`NODE_ENV`, `DUCTURA_MODE`, `DUCTUS_DEV_SIGNING_KEY_FILE`);
