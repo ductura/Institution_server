@@ -266,6 +266,12 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     callers: ["server/database/statement/index.ts"],
   },
   {
+    fn: "app.team_document_changes_since",
+    why: "owner_only",
+    note: "IP-6: the shared document of the caller's own present team only, for its members; the holder outside a team, a former member and every other relation read not_found",
+    callers: ["server/database/team-document-changes.ts"],
+  },
+  {
     fn: "institution.student_writing_pace",
     why: "owner_only",
     note: "SRV-TEMPO-PISANJA-RUTA: the caller's own work only (principal_id = actor, or the document the caller's present team shares); it names which kept checkpoints end each day and returns no text, the word counts come from app.read_replay_checkpoints; SRV-STU-PLAN reads only the word range, the deadline and today from it",

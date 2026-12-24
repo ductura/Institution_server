@@ -282,6 +282,11 @@ export type {
   ReplaySuggestionsResult,
 } from "./replay-source.ts";
 export type {
+  TeamDocumentChangesReader,
+  TeamDocumentChangesResult,
+  TeamDocumentStoredChange,
+} from "./team-document-changes.ts";
+export type {
   SettingsWriteOutcome,
   SettingsWriter,
   SettingWriteBound,
@@ -534,6 +539,7 @@ export {
   createReplaySource,
   createReplaySuggestionReader,
 } from "./replay-source.ts";
+export { sessionTeamDocumentChanges, teamDocumentChangesResult } from "./team-document-changes.ts";
 export { createReplayRestoreReader, restoresResult } from "./replay-restores/index.ts";
 export type {
   ReplayRestoreMark,
