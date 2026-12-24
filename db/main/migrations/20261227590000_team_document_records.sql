@@ -83,18 +83,17 @@ CREATE FUNCTION app.team_submission_shown(p_submission_id uuid, p_user_id uuid)
  STABLE SECURITY DEFINER
  SET search_path TO ''
 AS $$
-  -- A team's submission names its members, so no time is compared. One without that record was made by
-  -- its holder alone and stays theirs.
+  -- A team's submission names its members, so no time is compared: app.team_submission_left, the rule
+  -- of the data export. One without that record was made by its holder alone and stays theirs.
   SELECT EXISTS (
     SELECT 1 FROM evidence.submission s
      WHERE s.id = p_submission_id
        AND CASE app.team_work_reach(s.assignment_id, s.principal_id, p_user_id)
              WHEN 'all' THEN true
              WHEN 'member' THEN
-               CASE WHEN EXISTS (SELECT 1 FROM evidence.team_submission t WHERE t.submission_id = s.id)
-                 THEN EXISTS (SELECT 1 FROM evidence.team_submission_member m
-                               WHERE m.submission_id = s.id AND m.member_id = p_user_id)
-                 ELSE s.principal_id = p_user_id END
+               NOT app.team_submission_left(s.id, p_user_id)
+               AND (s.principal_id = p_user_id
+                    OR EXISTS (SELECT 1 FROM evidence.team_submission t WHERE t.submission_id = s.id))
              ELSE false END)
 $$;
 REVOKE ALL ON FUNCTION app.team_submission_shown(uuid, uuid) FROM PUBLIC;
