@@ -51,8 +51,8 @@ const { values } = parseArgs({
     sign: { type: "string", default: "20" },
     /** Of a hundred answers, how many never reach the member, who then sends the same bytes again. */
     lose: { type: "string", default: "0" },
-    /** 1: in the trial's own database the lock of the assignment's teams is shared, as IP-7 plans it. */
-    shared: { type: "string", default: "0" },
+    /** 1: in the trial's own database a save takes the assignment's lock alone, as it did before IP-7. */
+    exclusive: { type: "string", default: "0" },
   },
 });
 const option = (name: keyof typeof values) => {
@@ -71,7 +71,7 @@ const plan = {
   trip: option("trip"),
   sign: option("sign"),
   lose: option("lose"),
-  shared: option("shared"),
+  exclusive: option("exclusive"),
 };
 if (plan.writers < 1 || plan.writers > 6) throw new Error("a team has 1 to 6 members");
 
@@ -189,12 +189,12 @@ async function seed(): Promise<void> {
   }
   await admin.query("COMMIT");
 }
-/** Called once the teams stand, so no membership changes under the shared lock. */
-async function shareTeamLock(): Promise<void> {
+/** The order before IP-7, to compare with: the teams of one assignment save one after another. */
+async function saveOneTeamAtATime(): Promise<void> {
   await admin.query(
-    `CREATE OR REPLACE FUNCTION institution.work_team_lock(p_assignment_id uuid) RETURNS void
+    `CREATE OR REPLACE FUNCTION institution.work_team_lock_shared(p_assignment_id uuid) RETURNS void
      LANGUAGE sql VOLATILE SET search_path = ''
-     AS $$ SELECT pg_catalog.pg_advisory_xact_lock_shared(pg_catalog.hashtextextended('work_team:' || p_assignment_id, 0)) $$`,
+     AS $$ SELECT pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('work_team:' || p_assignment_id, 0)) $$`,
   );
 }
 
@@ -440,7 +440,7 @@ try {
     for (const writer of writers) await writer.read();
     teams.push(writers);
   }
-  if (plan.shared === 1) await shareTeamLock();
+  if (plan.exclusive === 1) await saveOneTeamAtATime();
   const lengths = teams.map(([writer]) => writer!.length);
   seen.length = commits.length = 0;
   cost.saved = cost.bytes = 0;
