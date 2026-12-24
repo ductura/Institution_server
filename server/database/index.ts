@@ -845,6 +845,7 @@ export {
 export {
   createWorkExportFormatReader,
   createWorkExportReader,
+  readWorkExport,
   type WorkExportFormat,
   type WorkExportFormatReader,
   type WorkExportReader,

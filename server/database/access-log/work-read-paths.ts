@@ -164,6 +164,7 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
       "server/database/repository-package/index.ts",
       // SRV-PREDANO-7: the teacher's read of a submitted version; the RPC writes the replay row.
       "server/database/teacher-submission-version/index.ts",
+      // DAN-1683: also the teacher's PDF, through readWorkExport; the same row as the Word file.
       "server/database/work-export/work-export.ts",
     ],
   },
