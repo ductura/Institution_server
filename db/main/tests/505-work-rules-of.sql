@@ -102,9 +102,9 @@ SELECT is(pg_temp.rules(), 'institution alfa-test-seminarski', 'the only faculty
 SELECT pg_temp.setting('"gama-test-seminarski"');
 SELECT is(pg_temp.rules(), 'institution gama-test-seminarski', 'and its own, which do not apply by themselves');
 SELECT pg_temp.setting('"nepostojeci-profil"');
-SELECT is(pg_temp.rules(), 'none study (gama-test-seminarski)', 'a setting outside the catalogue is passed over');
+SELECT is(pg_temp.rules(), 'none offered (gama-test-seminarski)', 'a setting outside the catalogue is passed over');
 SELECT pg_temp.setting('{"id": "gama-test-seminarski"}');
-SELECT is(pg_temp.rules(), 'none study (gama-test-seminarski)', 'so is a setting that is no text');
+SELECT is(pg_temp.rules(), 'none offered (gama-test-seminarski)', 'so is a setting that is no text');
 SELECT pg_temp.home('nepoznata.example'), pg_temp.unit(NULL), pg_temp.setting('"gama-test-seminarski"');
 SELECT is(pg_temp.rules(), 'institution gama-test-seminarski', 'outside the directory the setting is the only decision there is');
 SELECT pg_temp.setting(NULL);
