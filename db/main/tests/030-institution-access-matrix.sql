@@ -8,7 +8,7 @@ SET LOCAL lc_messages TO 'C';
 -- F4S-PRISTUP: section 9 counts which functions of the application this file calls.
 SET LOCAL track_functions = 'all';
 
-SELECT plan(11903);
+SELECT plan(11971);
 
 SELECT ok(c.relrowsecurity AND c.relforcerowsecurity
     AND has_table_privilege('ductus_app', c.oid, 'SELECT')
@@ -246,7 +246,7 @@ SELECT bag_eq(
         'course_editor', 'team_substitution', 'work_grant', 'mentorship_request', 'faculty_rule_version', 'faculty_exam_term', 'faculty_exam_term_proposal', 'course_ductura_rollout',
         'work_language_override', 'work_accommodation', 'notice_read', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'lekta_editor_repair', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof',
         'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
-        'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
+        'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'rules_profile', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
         'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'origin_threshold',
         'course_required_source', 'source_proof_request', 'work_literature_seen',
         'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event',
@@ -489,6 +489,7 @@ SELECT bag_eq(
     'assignment_template_pin: assignment_template_pin_owner ALL to ductus_identity',
     'assignment_template_pin_change: assignment_template_pin_change_owner ALL to ductus_identity',
     'faculty_unit: faculty_unit_owner ALL to ductus_identity',
+    'rules_profile: rules_profile_owner ALL to ductus_identity',
     'input_rhythm_unit_setting: input_rhythm_unit_setting_owner ALL to ductus_identity',
     'retention_rule: retention_rule_owner ALL to ductus_identity',
     'faculty_ai_record: faculty_ai_record_owner ALL to ductus_identity',
@@ -1011,6 +1012,7 @@ SELECT bag_eq(
     'calendar_feed_events(p_token_sha256 bytea) definer app',
     -- SRV-PRAVILA-FAKULTETA: the student's choice of rules for a work (346-work-rules-choice.sql).
     'work_rules_choice_of(p_assignment_id uuid) definer app',
+    'work_rules_of(p_assignment_id uuid, p_principal_id uuid)',
     'save_work_rules_choice(p_assignment_id uuid, p_mode text, p_profile_id text) definer app',
     -- SRV-RAD-PROFIL-MIGRACIJA: the data and profile of a student's work (385-work-profile.sql).
     'work_profile_row(p_assignment_id uuid, p_student_id uuid)',
@@ -2929,7 +2931,7 @@ SELECT is(pg_temp.ask_as(c.role, 'anon', format('SELECT count(*)::text FROM app.
   format('NF-S-IZVOZ-SVE-SRV: %s reads %s: %s', c.role, c.fn, c.result))
 FROM (VALUES ('worker_own_student_data_export_works'), ('worker_own_student_data_export_submission_documents'),
              ('worker_own_student_data_export_declarations'), ('worker_own_student_data_export_evidence'),
-             ('worker_own_student_data_export_keys')) AS f (fn)
+             ('worker_own_student_data_export_keys'), ('worker_own_student_data_export_team_works')) AS f (fn)
 CROSS JOIN LATERAL (VALUES
   ('ductus_app', f.fn, '42501: permission denied for function ' || f.fn),
   ('ductus_retention', f.fn, '42501: permission denied for function ' || f.fn),
@@ -2959,9 +2961,12 @@ SELECT is_empty(
            WHERE rolname LIKE 'ductus\_%' AND NOT rolcanlogin AND rolname NOT IN ('ductus_identity', 'ductus_evidence')
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['app.own_student_data_export_subject(uuid)',
-                             'app.own_student_data_export_documents(uuid)']) f
+                             'app.own_student_data_export_documents(uuid)',
+                             'app.student_shared_document_teams(uuid)',
+                             'app.student_data_export_submission_ids(uuid)',
+                             'app.student_data_export_document_ids(uuid)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
-  'NF-S-IZVOZ-SVE-SRV: only the identity and evidence owners execute the two private steps'
+  'NF-S-IZVOZ-SVE-SRV: only the identity and evidence owners execute the private steps'
 );
 INSERT INTO ref VALUES ('rq',pg_temp.ask('ana', $$ SELECT institution.request_mentorship({vesna}, 'bachelor_thesis') $$));
 SELECT matches((SELECT val FROM ref WHERE name = 'rq'), '^[0-9a-f-]{36}$', 'SRV-28: Ana asks Vesna to mentor a thesis');
@@ -5076,7 +5081,7 @@ CROSS JOIN unnest(ARRAY['institution_settings', 'institution_role', 'course', 'c
                         'faculty_rule_version', 'work_language_override', 'work_accommodation',
                         'notice_read', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'lekta_editor_repair', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof', 'deadline_extension', 'late_submission_exception',
                         'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone',
-                        'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
+                        'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'rules_profile', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'mentor_note', 'mentor_working_style', 'course_copy_request', 'submission_withdrawal_setting',
                         'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note',
                         'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event',
                         'mentorship_opening', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'practice_placement', 'practice_entry', 'practice_signoff',
@@ -5092,7 +5097,7 @@ CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) WITH ORDINALITY
 
 SELECT is(
   pg_temp.probe(role, 'anon', tbl, op),
-  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'lekta_editor_repair', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'work_team_document', 'work_team_document_change', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'peer_review_attempt', 'peer_review_decision', 'peer_review_response', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'push_subscription', 'push_preference', 'push_delivery', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus', 'mentorship_transfer', 'mentorship_transfer_item', 'mentor_substitution', 'institution_announcement', 'notification_digest', 'person_offboarding', 'team_deadline_grant', 'isvu_grade_export', 'conversation', 'conversation_member', 'conversation_message', 'conversation_read', 'conversation_member_setting', 'conversation_away_notice', 'peer_review_calibration_sample', 'peer_review_calibration_rating', 'peer_review_usefulness') THEN 'rows=0'
+  CASE WHEN role = 'ductus_app' AND op = 'SELECT' AND tbl NOT IN ('enrollment_attempt', 'faculty_work_rule', 'notification', 'work_source', 'source_note', 'source_annotation', 'student_calendar_feed', 'work_rules_choice', 'work_profile', 'feedback_snippet', 'lekta_faculty_request', 'lekta_faculty_request_quota', 'lekta_editor_repair', 'work_attachment', 'research_attachment', 'research_attachment_version', 'work_drawing', 'work_drawing_version', 'source_proof', 'deadline_extension', 'late_submission_exception', 'merlin_package', 'merlin_package_download', 'consultation_slot', 'work_milestone', 'work_milestone_deadline', 'work_milestone_progress', 'work_milestone_event', 'milestone_template_version', 'assignment_rubric_version', 'assignment_rubric_change', 'work_template_version', 'assignment_template_pin', 'assignment_template_pin_change', 'faculty_unit', 'rules_profile', 'input_rhythm_unit_setting', 'retention_rule', 'faculty_ai_record', 'faculty_ai_record_check', 'course_assistant', 'submission_withdrawal_setting', 'work_interview', 'work_interview_question', 'work_interview_explanation', 'work_interview_note', 'thesis_form', 'thesis_setting', 'work_thesis_form_event', 'work_mentor_consent_event', 'work_thesis_stage_event', 'work_thesis_topic_version', 'work_thesis_topic_decision', 'work_thesis_committee_change', 'work_thesis_committee_member', 'mentorship_opening', 'practice_placement', 'practice_entry', 'practice_signoff', 'assignment_team_setting', 'work_team', 'work_team_member_event', 'work_team_document', 'work_team_document_change', 'peer_review_round', 'peer_review_allocation', 'peer_review', 'peer_review_withdrawal', 'peer_review_attempt', 'peer_review_decision', 'peer_review_response', 'questionnaire', 'questionnaire_question', 'questionnaire_response', 'questionnaire_answer', 'questionnaire_participation', 'qual_material', 'qual_code', 'qual_segment', 'assignment_code_tests', 'course_assistant_setting', 'notification_muted_kinds', 'push_subscription', 'push_preference', 'push_delivery', 'mentor_working_style', 'course_copy_request', 'course_profile', 'course_teaching_hours', 'course_assessment', 'course_assessment_element', 'course_grade_band', 'course_week', 'course_week_material', 'course_week_assignment', 'course_announcement', 'course_syllabus', 'mentorship_transfer', 'mentorship_transfer_item', 'mentor_substitution', 'institution_announcement', 'notification_digest', 'person_offboarding', 'team_deadline_grant', 'isvu_grade_export', 'conversation', 'conversation_member', 'conversation_message', 'conversation_read', 'conversation_member_setting', 'conversation_away_notice', 'peer_review_calibration_sample', 'peer_review_calibration_rating', 'peer_review_usefulness') THEN 'rows=0'
        WHEN role IN ('ductus_app', 'ductus_migrator') THEN 'no table privilege'
        ELSE 'no schema privilege' END,
   format('%s: %s on %s', role, op, tbl)
@@ -6115,6 +6120,9 @@ ORDER BY a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
+  -- IP-13a: read only by app.student_workspace() and by the read policies of the submission
+  -- records; the rows per person are in 503-team-document-records.sql.
+  ('app.my_workspace_works()'), ('app.my_hidden_submission_records()'),
   -- The moderated round and its actor-level checks are in 382-peer-review-moderation.sql.
   ('app.set_peer_review_round_v2(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb,boolean)'),
   ('app.peer_review_round_v2(uuid)'),
@@ -6485,6 +6493,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- ARH-C1: every actor, key and case is in 436-request-key.sql.
   ('collaboration.put_work_grade_with_key(text,uuid,uuid,text,text,boolean,boolean,numeric,numeric)'),
   ('collaboration.save_work_rubric_mark_with_key(text,uuid,uuid,text,smallint,text)'),
+  -- OC-7: every actor, version and case is in 505-work-grade-rubric-version.sql.
+  ('collaboration.put_work_grade_for_rubric(text,integer,boolean,uuid,uuid,text,text,boolean,boolean,numeric,numeric)'),
   -- ARH-S9b: actor-level cases are in 460-request-key-consultations.sql.
   ('institution.request_consultation_slot_with_key(text,uuid,timestamp with time zone,text,text,integer,integer)'),
   ('collaboration.create_consultation_record_with_key(text,uuid,date,bigint,text,text,timestamp with time zone)'),

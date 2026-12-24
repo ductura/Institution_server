@@ -105,9 +105,12 @@ export * from "./writing-pace/index.ts";
 export * from "./push/index.ts";
 // FAK-1-SRV: the faculty behind an AAI@EduHr home organisation.
 export * from "./faculty-directory/index.ts";
+// FAK-3-SRV: the Lekta profile a faculty has for a kind of work.
+export * from "./faculty-profiles/index.ts";
 
 // DAN-1678: what the exports print for the citations of a work, in every style of a faculty.
 export {
+  hasCitations,
   isKnownPrintVersion,
   KNOWN_PRINT_VERSIONS,
   PRINTED_STYLE_IDS,
@@ -115,6 +118,7 @@ export {
   printedReferences,
   type CitationWords,
   type CitingDocument,
+  type PrintedCitation,
   type PrintedReferences,
   type PrintedStyleId,
 } from "./citation/index.ts";

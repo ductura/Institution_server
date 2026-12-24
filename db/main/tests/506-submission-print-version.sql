@@ -1,4 +1,4 @@
--- LEKTA-INACICA-ISPISA (20261227760000; attack plan Ductus#2102): the click that
+-- LEKTA-INACICA-ISPISA (20261227860000; attack plan Ductus#2102): the click that
 -- submits records the version of our printing the server names. A later version
 -- changes nothing for a submitted work, a returned or withdrawn one keeps its
 -- own, a submission from before the record reads as 1, and one with a malformed

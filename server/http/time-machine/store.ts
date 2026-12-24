@@ -14,10 +14,13 @@ type Snapshots =
   | { status: "found"; snapshots: Snapshot[]; submittedHash?: string }
   | { status: "not_found" | "unauthenticated" | "unavailable" };
 
+// A present member of a team reads its shared document as its holder does.
 const VIEWER_SQL = `SELECT CASE
   WHEN EXISTS (SELECT 1 FROM evidence.document d
-                WHERE d.id = $1 AND d.principal_id = actor.user_id
-                  AND d.institution_id = actor.institution_id) THEN 'owner'
+                WHERE d.id = $1 AND d.institution_id = actor.institution_id
+                  AND (d.principal_id = actor.user_id
+                       OR d.id = ANY (app.evidence_visible_keys(
+                         actor.institution_id::text || '/' || actor.user_id::text, 't')))) THEN 'owner'
   WHEN EXISTS (
     SELECT 1 FROM institution.mentorship m
     JOIN institution.assignment a ON a.mentorship_id = m.id AND a.institution_id = m.institution_id

@@ -15,7 +15,6 @@ import { isWorkId, ROUTES, workIdFromPath } from "../../contracts/index.ts";
 import {
   createWorkExportFormatReader,
   createWorkExportReader,
-  NO_EXPORT_FORMAT,
   type WorkExportFormatReader,
   type WorkExportReader,
 } from "../../database/index.ts";
@@ -70,7 +69,7 @@ function askedOf(url: string | undefined): Asked {
 
 export function createWorkExportOdtRoute(
   read: WorkExportReader,
-  format: WorkExportFormatReader = NO_EXPORT_FORMAT,
+  format: WorkExportFormatReader,
 ): Route {
   return {
     contract: CONTRACT,
@@ -96,13 +95,15 @@ export function createWorkExportOdtRoute(
           return sendProblem(response, 503, "unavailable");
         }
         // ED-PAPIR-WORD-SRV: the faculty's page, read after the text as for the DOCX.
-        const pageSetup = pageSetupOf(await formatOf(source.kind));
+        const { faculty, citationStyle } = await formatOf(source.kind);
+        const pageSetup = pageSetupOf(faculty);
         const odt = renderWorkOdt({
           body: source.body,
           revision: source.revision,
           savedAt: source.savedAt,
           labels: merlinHr.exportLabels,
           pageSetup,
+          citations: { kind: "styled", style: citationStyle },
         });
         if (odt.status === "unreadable") {
           unavailable(response, odt.reason);

@@ -86,7 +86,7 @@ export const teacherWorkCitationStyleV2Get = defineRoute({
   inventory: "app/api/teacher/works/[documentId]/citation-style/v2/route.ts",
   access: "course_teacher",
   summary:
-    "The name of the citation style that holds for one work, the same the student reads in student.assignment-format-rules-third.get: for a submitted work the style in force at the moment of submission, also after the institution changes the setting; for a work in progress, withdrawn or returned the current setting of the institution; fpzg when none is set. printVersion is the version of our printing the work is shown under. The answer holds only these two, also while the assignment is graded anonymously. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
+    "The name of the citation style that holds for one work, the same the student reads in student.assignment-format-rules-third.get: for a submitted work the style in force at the moment of submission, also after the institution changes the setting; for a work in progress, withdrawn or returned the current setting of the institution; fpzg when none is set. The answer holds only that name, also while the assignment is graded anonymously. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {
@@ -115,7 +115,7 @@ export const teacherWorkSubmissionCitationStylesGet = defineRoute({
   inventory: "app/api/teacher/works/[documentId]/submissions/citation-styles/route.ts",
   access: "course_teacher",
   summary:
-    "The name of the citation style of every submission of one work, withdrawn and returned submissions too, the oldest first: the style in force at the moment of that submission, also after the institution changes the setting; fpzg when none was set then; with it printVersion, the version of our printing that submission was made under. An empty list when nothing was submitted. While the assignment is graded anonymously the work and its submissions are named by their labels. The answer holds no time. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
+    "The name of the citation style of every submission of one work, withdrawn and returned submissions too, the oldest first: the style in force at the moment of that submission, also after the institution changes the setting; fpzg when none was set then. An empty list when nothing was submitted. While the assignment is graded anonymously the work and its submissions are named by their labels. The answer holds no time. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {

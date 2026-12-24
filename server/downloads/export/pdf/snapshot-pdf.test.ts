@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 import { describe, expect, it, vi } from "vitest";
 
+import { merlinHr } from "../../../../locales/index.ts";
 import { freezeExportSnapshot } from "../../../domain/index.ts";
 import { A4_PAGE, renderWorkDocx, renderWorkDocxWithImages, type ExportLabels } from "../index.ts";
 import { createSnapshotPdf, freezePdfSource } from "./index.ts";
@@ -12,6 +13,8 @@ const LABELS: ExportLabels = {
   image: "Figure",
   source: "Source:",
   imageUnavailable: "Image unavailable.",
+  citations: merlinHr.exportLabels.citations,
+  literature: merlinHr.exportLabels.literature,
   boxes: {
     definition: "",
     theorem: "",
@@ -29,6 +32,7 @@ const SNAPSHOT = freezeExportSnapshot({
   pageSetup: A4_PAGE,
   cover: { institution: "Demo", unit: "", workType: "", student: "", mentor: "" },
   expiresAt: "2026-11-22T00:00:00Z",
+  citations: { kind: "legacy" },
 });
 const PLAIN = Buffer.from("%PDF-1.7\n%%EOF");
 const CANDIDATE = Buffer.from(
@@ -93,7 +97,12 @@ describe("PDF/A labelling is bound to the exact PDF and its report", () => {
 
 describe("freezePdfSource without a hash (the text comes straight from the database)", () => {
   const COVER = { institution: "Demo", unit: "", workType: "", student: "", mentor: "" };
-  const base = { kind: "submitted", cover: COVER, expiresAt: "2026-11-22T00:00:00Z" } as const;
+  const base = {
+    kind: "submitted",
+    cover: COVER,
+    expiresAt: "2026-11-22T00:00:00Z",
+    citations: { kind: "legacy" },
+  } as const;
   const BODY = JSON.stringify({
     schemaVersion: 4,
     sources: [],
@@ -178,6 +187,7 @@ describe("v5 PDF and DOCX share a validated revision and the same page", () => {
     faculty,
     cover: { institution: "", unit: "", workType: "", student: "", mentor: "" },
     expiresAt: "2026-12-20T12:00:00Z",
+    citations: { kind: "legacy" as const },
     kind: "saved" as const,
   };
 
@@ -196,6 +206,7 @@ describe("v5 PDF and DOCX share a validated revision and the same page", () => {
       body,
       revision: 1,
       savedAt: "2026-12-19T12:00:00Z",
+      citations: { kind: "legacy" },
       labels: LABELS,
       pageSetup: saved.pageSetup,
     });
@@ -239,6 +250,7 @@ describe("v5 PDF and DOCX share a validated revision and the same page", () => {
           body: withPhoto,
           revision: 1,
           savedAt: "2026-12-19T12:00:00Z",
+          citations: { kind: "legacy" },
           labels: LABELS,
           pageSetup: snapshot.pageSetup,
         },

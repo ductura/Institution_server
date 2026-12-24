@@ -6,34 +6,48 @@
 // the submission the export follows: the latest one of the asked version, also when it was
 // returned, withdrawn or replaced, otherwise the one that holds. Its profile and release are kept,
 // so later exports have the same page. Null without a profile or a package: the export is then A4
-// as before. A row the port cannot vouch for throws, and the route answers 503. Nothing here writes.
+// as before. LEKTA-IZVOZ-STIL (DAN-1678): the style of the citations comes from the same submission,
+// in the same transaction, or is the one of now without a submission. LEKTA-INACICA-ISPISA (DAN-1684,
+// attack plan Ductus#2102): so does the version of our printing the submission was made under; one
+// this code cannot print throws and is never printed as another. A row the port cannot vouch for throws, and the route answers 503. Nothing here writes.
 import {
   facultyFormatOf,
+  isKnownPrintVersion,
   lektaRulesOf,
+  PRINTED_STYLE_IDS,
   type FacultyFormat,
   type LektaRulesOf,
+  type PrintedStyleId,
 } from "../../domain/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
-import { rulesInForce, type SubmittedRules } from "../settings/index.ts";
-import { withWork } from "../work-ref/index.ts";
+import {
+  printVersionOf,
+  readExportCitationStyle,
+  rulesInForce,
+  type SubmittedRules,
+} from "../settings/index.ts";
+import { withWork, type ResolvedWorkId } from "../work-ref/index.ts";
+
+/** What an export takes from the faculty: the rules of the page, null without any, and the style. */
+export type WorkExportFormat = {
+  readonly faculty: FacultyFormat | null;
+  readonly citationStyle: PrintedStyleId;
+};
 
 /**
  * Asked before the text is read, it notes the submission the export follows; the function it gives
  * reads the rules after the text, with the kind of the text read. That one throws when the
  * submission is another one by then, so the text of one submission never goes out with the rules
- * of another or of now, and when the submission has no record of its rules.
+ * of another or of now, and when the submission has no record of its rules or no citation style.
  */
 export type WorkExportFormatReader = (
   token: string,
   documentId: string,
   revision: number | null,
-) => Promise<(text: "saved" | "submitted") => Promise<FacultyFormat | null>>;
-
-/** ED-PAPIR-WORD-SRV: without a reader of the faculty's rules the page is A4, as before. */
-export const NO_EXPORT_FORMAT: WorkExportFormatReader = async () => async () => null;
+) => Promise<(text: "saved" | "submitted") => Promise<WorkExportFormat>>;
 
 type Row = Record<string, unknown>;
-type Transaction = Pick<ActorTransaction, "query">;
+type Transaction = ActorTransaction;
 /** The submission an export follows; `rules` null: it has no record of them. */
 type Followed = { readonly submissionId: string; readonly rules: SubmittedRules | null };
 
@@ -41,6 +55,7 @@ const FORMAT_SQL =
   'SELECT outcome, mode, profile_id AS "profileId" FROM app.work_export_format($1)';
 const RULES_SQL = `SELECT outcome, submission_id AS "submissionId", rules_source AS "source",
     lekta_release AS "release", profile_id AS "profileId" FROM app.work_export_rules($1, $2::bigint)`;
+const PRINT_VERSION_SQL = 'SELECT app.work_export_print_version($1, $2::uuid) AS "printVersion"';
 const MODES = new Set(["unit", "other", "free"]);
 const SOURCES = new Set(["click", "history", "found"]);
 
@@ -89,6 +104,29 @@ async function readProfileNow(tx: Transaction, id: string): Promise<string | nul
   return profileId;
 }
 
+/** A style this server cannot print, from a newer setting, is FPZG, as on the sheet. */
+function printedStyleOf(style: string): PrintedStyleId {
+  return PRINTED_STYLE_IDS.find((id) => id === style) ?? "fpzg";
+}
+
+/** The access to the work was decided with its text, so a refusal here is a failure, not a 404. */
+async function readStyle(tx: Transaction, id: ResolvedWorkId, followed: Followed | null) {
+  try {
+    return printedStyleOf(await readExportCitationStyle(tx, id, followed?.submissionId ?? null));
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ZD403")
+      throw new Error("work export format: citation style refused", { cause: error });
+    throw error;
+  }
+}
+
+/** Refuses a submission printed under a version this code does not know (0: none was recorded). */
+async function requireKnownPrintVersion(tx: Transaction, id: string, followed: Followed) {
+  const { rows } = await tx.query<Row>(PRINT_VERSION_SQL, [id, followed.submissionId]);
+  if (rows.length !== 1 || !isKnownPrintVersion(printVersionOf(rows[0]?.printVersion)))
+    throw new Error("work export print version: not known");
+}
+
 export function createWorkExportFormatReader(
   withActor: WithActor,
   rulesOf: LektaRulesOf = lektaRulesOf,
@@ -106,16 +144,27 @@ export function createWorkExportFormatReader(
       throw error;
     }
     return async (text) => {
-      const { after, now } = await withWork(withActor, token, documentId, async (tx, { id }) => ({
-        after: await readFollowed(tx, id, revision),
-        now: await readProfileNow(tx, id),
-      }));
+      const { after, now, citationStyle } = await withWork(
+        withActor,
+        token,
+        documentId,
+        async (tx, { id }) => {
+          const followed = await readFollowed(tx, id, revision);
+          if (followed !== null) await requireKnownPrintVersion(tx, id, followed);
+          return {
+            after: followed,
+            now: await readProfileNow(tx, id),
+            citationStyle: await readStyle(tx, id, followed),
+          };
+        },
+      );
       if (after?.submissionId !== before?.submissionId || (text === "submitted" && after === null))
         throw new Error("work export rules: another submission meanwhile");
       if (after !== null && after.rules === null)
         throw new Error("work export rules: not recorded");
       const inForce = rulesInForce(after?.rules ?? null, now, rulesOf);
-      return inForce === null ? null : facultyFormatOf(inForce.profileId, inForce.rules);
+      const faculty = inForce === null ? null : facultyFormatOf(inForce.profileId, inForce.rules);
+      return { faculty, citationStyle };
     };
   };
 }

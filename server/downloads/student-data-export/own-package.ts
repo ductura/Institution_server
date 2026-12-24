@@ -6,6 +6,10 @@
 // gives) and the confirmed declaration; for a work never submitted, only its
 // last saved version and the evidence segments with their receipts. Never the
 // work history or any time per change; the only time is the submission time.
+// A team's shared document (C-23): the shared text and the person's own
+// contribution. Its evidence is always listed, but a segment another member
+// wrote is only its hash, which the chain of the person's own receipts needs.
+// What is left out for that reason is a named gap in the manifest.
 // Nothing here reads a clock, the network or a database; the PDF converter is
 // injected. A missing file is a named gap in the manifest, never a failure.
 import { createHash } from "node:crypto";
@@ -20,7 +24,12 @@ import {
 
 import type { PackageNote, StudentDataExportLabels } from "./package.ts";
 
-export const OWN_WORKS_EXPORT_FORMAT = "ductura-own-works-export-v1";
+/**
+ * v2 added the shared document of a team: `sharedWork` and `evidenceFile` of a
+ * work, and segments of other members in evidencija.json. A v1 package stays
+ * readable: its evidencija.json is the same form without such segments.
+ */
+export const OWN_WORKS_EXPORT_FORMAT = "ductura-own-works-export-v2";
 
 export type OwnWorksKey = {
   keyId: string;
@@ -50,6 +59,8 @@ export type OwnWorksDeclaration = {
 }; // payload = the confirmed declaration's stored JCS text
 export type OwnWorksEvidenceSegment = {
   segmentHash: string;
+  /** False for a segment another member of the team wrote; it never has a receipt here. */
+  own: boolean;
   receipt: { payload: string; signature: unknown } | null;
 };
 export type OwnWork = {
@@ -60,6 +71,8 @@ export type OwnWork = {
   courseName: string;
   academicYear: string;
   latest: { revision: number; body: string; savedAt: string } | null;
+  /** Set for a team's shared document; `submissionLeftOut`: a standing submission made without the person. */
+  team: { holder: boolean; submissionLeftOut: boolean } | null;
   evidence: {
     evidencePackageId: string;
     evidenceDomainId: string;
@@ -79,6 +92,8 @@ export type OwnWorksPackageOptions = {
   docxLabels: ExportLabels;
   convertPdf: ConvertDocx | null;
   readme: string;
+  /** Said in the readme of every work whose DOCX and PDF leave the citations out (DAN-1678). */
+  citationsNotPrinted: string;
 };
 
 export type OwnWorksPackageRefusal =
@@ -101,6 +116,8 @@ export const OWN_WORKS_FILES = {
   notes: "biljeske.json",
   manifest: "manifest.json",
 } as const;
+
+const CITATIONS_NOT_PRINTED = "citations_not_printed";
 
 const encoder = new TextEncoder();
 const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
@@ -165,6 +182,33 @@ function recordKeyOf(key: OwnWorksKey): PortableRecordSource["key"] {
   };
 }
 
+/** evidencija.json of a work, or null when a stored receipt is not JSON. */
+function evidenceFileOf(work: OwnWork, evidence: NonNullable<OwnWork["evidence"]>) {
+  const segments: unknown[] = [];
+  for (const { segmentHash, own, receipt } of evidence.segments) {
+    if (!own) {
+      segments.push({ segmentHash, otherMember: true });
+      continue;
+    }
+    if (receipt === null) {
+      segments.push({ segmentHash, receipt: null });
+      continue;
+    }
+    const payload = parsed(receipt.payload);
+    if (!payload.ok) return null;
+    segments.push({
+      segmentHash,
+      receipt: { payload: payload.value, signature: receipt.signature },
+    });
+  }
+  return json({
+    documentId: work.workId,
+    evidencePackageId: evidence.evidencePackageId,
+    evidenceDomainId: evidence.evidenceDomainId,
+    segments,
+  });
+}
+
 type Files = { entries: ZipEntry[]; names: string[]; gaps: string[] };
 
 function add(files: Files, name: string, data: Uint8Array): void {
@@ -180,12 +224,18 @@ async function addDocxAndPdf(
   options: OwnWorksPackageOptions,
   withPdf: boolean,
 ): Promise<void> {
-  const docx = renderWorkDocx({ ...version, labels: options.docxLabels });
+  // The style of a work is not among the contents yet (DAN-1679), so the gap says what is missing.
+  const docx = renderWorkDocx({
+    ...version,
+    labels: options.docxLabels,
+    citations: { kind: "legacy" },
+  });
   if (docx.status === "unreadable") {
     files.gaps.push("docx_unreadable");
     return;
   }
   add(files, `${folder}/${stem}.docx`, docx.bytes);
+  if (docx.citationsLeftOut) files.gaps.push(CITATIONS_NOT_PRINTED);
   if (!withPdf) return;
   if (options.convertPdf === null) {
     files.gaps.push("pdf_converter_missing");
@@ -219,6 +269,7 @@ export async function buildOwnWorksPackage(
 
   const all: ZipEntry[] = [];
   const listed: unknown[] = [];
+  const readme = [options.readme];
   for (const [index, work] of works.entries()) {
     const folder = `radovi/${pad(index + 1, 3)}`;
     all.push({
@@ -235,7 +286,7 @@ export async function buildOwnWorksPackage(
     const submissions = contents.submissions
       .filter((s) => s.documentId === work.workId)
       .sort(byKey((s) => `${s.requestedAt} ${s.submissionId}`));
-    const listedSubmissions: unknown[] = [];
+    const listedSubmissions: { readonly gaps: readonly string[]; [fact: string]: unknown }[] = [];
     for (const [at, submission] of submissions.entries()) {
       const sub = `${folder}/predaja-${pad(at + 1, 2)}`;
       const files: Files = { entries: [], names: [], gaps: [] };
@@ -292,6 +343,9 @@ export async function buildOwnWorksPackage(
           `${sub}/izjava.json`,
           json({ payload: payload.value, contentSha256: declaration.contentSha256 }),
         );
+      } else if (work.team !== null && !work.team.holder) {
+        // The answers are of the member who submitted.
+        files.gaps.push("declaration_of_other_member");
       }
       all.push(...files.entries);
       listedSubmissions.push({
@@ -309,7 +363,8 @@ export async function buildOwnWorksPackage(
     if (submissions.length === 0) {
       const files: Files = { entries: [], names: [], gaps: workGaps };
       if (work.latest === null) {
-        workGaps.push("no_saved_version");
+        // A person who is no longer a member keeps their evidence, not the shared text.
+        workGaps.push(work.team === null ? "no_saved_version" : "shared_text_not_included");
       } else {
         add(
           files,
@@ -318,32 +373,22 @@ export async function buildOwnWorksPackage(
         );
         await addDocxAndPdf(files, folder, work.latest, "zadnja-verzija", options, false);
       }
-      if (work.evidence !== null) {
-        const segments: unknown[] = [];
-        for (const segment of work.evidence.segments) {
-          let receipt: unknown = null;
-          if (segment.receipt !== null) {
-            const payload = parsed(segment.receipt.payload);
-            if (!payload.ok) return { status: "refused", reason: "evidence_malformed" };
-            receipt = { payload: payload.value, signature: segment.receipt.signature };
-          }
-          segments.push({ segmentHash: segment.segmentHash, receipt });
-        }
-        add(
-          files,
-          `${folder}/evidencija.json`,
-          json({
-            documentId: work.workId,
-            evidencePackageId: work.evidence.evidencePackageId,
-            evidenceDomainId: work.evidence.evidenceDomainId,
-            segments,
-          }),
-        );
-      }
       all.push(...files.entries);
       if (work.latest !== null)
         latestVersion = { revision: work.latest.revision, files: [...files.names].sort(compare) };
     }
+    let evidenceFile: string | null = null;
+    if (work.evidence !== null && (work.team !== null || submissions.length === 0)) {
+      const data = evidenceFileOf(work, work.evidence);
+      if (data === null) return { status: "refused", reason: "evidence_malformed" };
+      evidenceFile = "evidencija.json";
+      all.push({ name: `${folder}/${evidenceFile}`, data });
+      if (work.evidence.segments.some((segment) => !segment.own))
+        workGaps.push("segments_of_other_members");
+    }
+    if (work.team?.submissionLeftOut === true) workGaps.push("submission_without_this_person");
+    if ([...workGaps, ...listedSubmissions.flatMap((s) => s.gaps)].includes(CITATIONS_NOT_PRINTED))
+      readme.push(`${folder}: ${options.citationsNotPrinted}`);
     listed.push({
       folder,
       workId: work.workId,
@@ -352,8 +397,10 @@ export async function buildOwnWorksPackage(
       assignmentTitle: work.assignmentTitle,
       courseName: work.courseName,
       academicYear: work.academicYear,
+      sharedWork: work.team !== null,
       submissions: listedSubmissions,
       latestVersion,
+      evidenceFile,
       gaps: workGaps,
     });
   }
@@ -365,7 +412,7 @@ export async function buildOwnWorksPackage(
     text: n.text,
   }));
   all.push(
-    { name: OWN_WORKS_FILES.readme, data: encoder.encode(`${options.readme}\n`) },
+    { name: OWN_WORKS_FILES.readme, data: encoder.encode(`${readme.join("\n\n")}\n`) },
     { name: OWN_WORKS_FILES.keys, data: json({ keys: keys.map(instantsOf) }) },
     { name: OWN_WORKS_FILES.notes, data: json({ notes }) },
   );

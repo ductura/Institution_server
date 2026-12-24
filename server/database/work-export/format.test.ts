@@ -38,17 +38,44 @@ const held = (over: Row = {}): Row => ({
   ...over,
 });
 
+/**
+ * The answers about the citation style: a teacher has rows of OF_WORK_SUBMISSIONS, a student has
+ * none and is asked for by the assignment of the own work.
+ */
+const TEACHER: Record<string, Row[]> = {
+  "app.work_submission_citation_styles": [
+    { assignmentId: "a1", submissionId: "s1", style: "apa", printVersion: 1 },
+    { assignmentId: "a1", submissionId: "s2", style: "ieee", printVersion: 1 },
+  ],
+  "app.work_citation_style": [{ style: "vancouver" }],
+};
+const STUDENT: Record<string, Row[]> = {
+  "app.work_submission_citation_styles": [],
+  "evidence.document": [{ assignmentId: "a1" }],
+  "app.my_submission_citation_styles": TEACHER["app.work_submission_citation_styles"]!,
+  "app.my_citation_style": [{ style: "vancouver" }],
+};
+const styleOf = (styles: Record<string, Row[]>, sql: string): Row[] | undefined =>
+  Object.entries(styles).find(([name]) => new RegExp(`${name}\\b`, "u").test(sql))?.[1];
+
 /** `followed`: what app.work_export_rules answers before the text and, when it differs, after it. */
 function reader(
   rows: Row[],
   known: string | null = "demo-profil",
   followed: readonly [Row[], Row[]?] = [[NONE]],
+  styles: Record<string, Row[]> = TEACHER,
+  versions: Row[] = [{ printVersion: 1 }],
 ) {
   let asked = 0;
   const query = vi.fn(async (sql: string, _values?: readonly unknown[]) => {
     const answer = sql.includes("app.work_export_rules(")
       ? ((asked++ === 0 ? undefined : followed[1]) ?? followed[0])
-      : rows;
+      : sql.includes("app.work_export_format(")
+        ? rows
+        : sql.includes("app.work_export_print_version(")
+          ? versions
+          : styleOf(styles, sql);
+    if (answer === undefined) throw new Error(`not expected: ${sql}`);
     return { rows: answer, rowCount: answer.length };
   });
   const tokens: string[] = [];
@@ -81,10 +108,15 @@ describe("createWorkExportFormatReader", () => {
         ["app.work_export_rules", ["doc-a", 7]],
         ["app.work_export_rules", ["doc-a", 7]],
         ["app.work_export_format", ["doc-a"]],
+        ["app.work_submission_citation_styles", ["doc-a"]],
+        ["app.work_citation_style", ["doc-a"]],
       ],
     );
     expect(r.packageOf.mock.calls).toEqual([["demo-profil"]]);
-    expect(format).toMatchObject({ profileId: "demo-profil", packageVersion: "7" });
+    expect(format).toMatchObject({
+      faculty: { profileId: "demo-profil", packageVersion: "7" },
+      citationStyle: "vancouver",
+    });
   });
 
   // LEKTA-PRAVILA-PRI-PREDAJI: the submission decides, whatever the work would follow now.
@@ -95,12 +127,14 @@ describe("createWorkExportFormatReader", () => {
   ])("reads %s of a submitted version", async (_, row, asked) => {
     const other = [{ outcome: "found", mode: "unit", profileId: "drugi" }];
     const r = reader(other, "demo-profil", [[row]]);
-    expect(await r.read()).toMatchObject({ profileId: "demo-profil" });
+    expect((await r.read()).faculty).toMatchObject({ profileId: "demo-profil" });
     expect(r.packageOf.mock.calls).toEqual([["demo-profil", asked]]);
   });
 
   it("is null for a version submitted without rules, and never the rules of now without a record", async () => {
-    expect(await reader(now, "demo-profil", [[held({ profileId: null })]]).read()).toBeNull();
+    expect(
+      (await reader(now, "demo-profil", [[held({ profileId: null })]]).read()).faculty,
+    ).toBeNull();
     const none = held({ source: null, release: null, profileId: null });
     await expect(reader(now, "demo-profil", [[none]]).read()).rejects.toThrow("not recorded");
   });
@@ -115,7 +149,7 @@ describe("createWorkExportFormatReader", () => {
 
   it("throws for the text of a submission that no longer holds, submitted and withdrawn between", async () => {
     await expect(reader(now).read("submitted")).rejects.toThrow("meanwhile");
-    expect(await reader(now, "demo-profil", [[held()]]).read("submitted")).not.toBeNull();
+    expect((await reader(now, "demo-profil", [[held()]]).read("submitted")).faculty).not.toBeNull();
   });
 
   it.each([
@@ -148,7 +182,7 @@ describe("createWorkExportFormatReader", () => {
     ["not_found", { outcome: "not_found", mode: null, profileId: null }],
     ["a profile without a package", { outcome: "found", mode: "other", profileId: "nema" }],
   ])("is null for %s", async (_, row) => {
-    expect(await reader([row]).read()).toBeNull();
+    expect((await reader([row]).read()).faculty).toBeNull();
   });
 
   it.each([
@@ -168,5 +202,113 @@ describe("createWorkExportFormatReader", () => {
     ["not_found with a mode", [{ outcome: "not_found", mode: "unit", profileId: null }]],
   ])("throws for %s", async (_, rows) => {
     await expect(reader(rows).read()).rejects.toThrow(/work export format/);
+  });
+});
+
+// LEKTA-IZVOZ-STIL (DAN-1678, attack plan Ductus#2090, condition 1 and scenarios 12 to 15).
+describe("the citation style of an export", () => {
+  const now = [{ outcome: "found", mode: "unit", profileId: "demo-profil" }];
+  const styleWith = async (
+    followed: Row,
+    styles: Record<string, Row[]>,
+    text: "saved" | "submitted" = "saved",
+  ) => (await reader(now, "demo-profil", [[followed]], styles).read(text)).citationStyle;
+
+  it.each([
+    ["the teacher", TEACHER],
+    ["the student", STUDENT],
+  ])("is the one of the submission the rules come from for %s, a saved text too", async (_, by) => {
+    for (const text of ["saved", "submitted"] as const) {
+      expect(await styleWith(held(), by, text)).toBe("apa");
+      expect(await styleWith(held({ submissionId: "s2" }), by, text)).toBe("ieee");
+    }
+    expect(await styleWith(NONE, by)).toBe("vancouver");
+  });
+
+  it("finds the assignment of a team's document its other member exports", async () => {
+    const member = {
+      ...STUDENT,
+      "evidence.document": [],
+      "app.team_document_record": [{ assignmentId: "a1" }],
+    };
+    expect(await styleWith(held(), member)).toBe("apa");
+    const r = reader(now, "demo-profil", [[held()]], member);
+    await r.read();
+    expect(r.query.mock.calls.at(-1)).toEqual([
+      expect.stringContaining("app.my_submission_citation_styles("),
+      ["a1"],
+    ]);
+  });
+
+  it("is FPZG only for a style this server does not know", async () => {
+    const newer = { ...TEACHER, "app.work_citation_style": [{ style: "novi-stil" }] };
+    expect(await styleWith(NONE, newer)).toBe("fpzg");
+  });
+
+  it.each([
+    ["a submission without its style", held({ submissionId: "s3" }), TEACHER],
+    ["a student's submission without its style", held({ submissionId: "s3" }), STUDENT],
+    ["no style of now", NONE, { ...TEACHER, "app.work_citation_style": [{ style: null }] }],
+    ["no row of now", NONE, { ...STUDENT, "app.my_citation_style": [] }],
+    [
+      "a style that is not text",
+      held(),
+      { ...TEACHER, "app.work_submission_citation_styles": [{ submissionId: "s1", style: 7 }] },
+    ],
+    [
+      "a work of no assignment",
+      held(),
+      { ...STUDENT, "evidence.document": [], "app.team_document_record": [] },
+    ],
+  ])("throws for %s, and never prints another one", async (_, followed, styles) => {
+    await expect(styleWith(followed, styles)).rejects.toThrow(/style/u);
+  });
+
+  it("turns a refusal into a failure, so that a route does not answer 404 for it", async () => {
+    let refused = false;
+    const withActor = (async (_token: string, run: (tx: { query: unknown }) => unknown) =>
+      run({
+        query: async (sql: string) => {
+          if (sql.includes("app.work_export_rules(")) return { rows: [NONE] };
+          if (sql.includes("app.work_export_format(")) return { rows: now };
+          refused = true;
+          throw Object.assign(new Error("forbidden"), { code: "ZD403" });
+        },
+      })) as unknown as WithActor;
+    const format = await createWorkExportFormatReader(withRefs(withActor))("t", "doc-a", null);
+    const error: unknown = await format("saved").catch((thrown: unknown) => thrown);
+    expect(refused).toBe(true);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toHaveProperty("code");
+  });
+});
+
+// LEKTA-INACICA-ISPISA (DAN-1684, attack plan Ductus#2102, tests 3, 7a and 12).
+describe("the print version of an export", () => {
+  const now = [{ outcome: "found", mode: "unit", profileId: "demo-profil" }];
+  const read = (followed: Row, versions?: Row[]) =>
+    reader(now, "demo-profil", [[followed]], TEACHER, versions);
+
+  it("is asked for the submission the rules come from, after the text", async () => {
+    const r = read(held({ submissionId: "s2" }));
+    expect((await r.read()).citationStyle).toBe("ieee");
+    const asked = r.query.mock.calls.filter(([sql]) => sql.includes("print_version("));
+    expect(asked.map(([, values]) => values)).toEqual([["doc-a", "s2"]]);
+    expect(r.query.mock.calls.findIndex(([sql]) => sql.includes("print_version("))).toBe(2);
+  });
+
+  it("is not asked for a work without a submission, which prints under the one of now", async () => {
+    const r = read(NONE, []);
+    expect((await r.read()).citationStyle).toBe("vancouver");
+  });
+
+  it.each([
+    ["recorded as no version", [{ printVersion: 0 }]],
+    ["this code does not know", [{ printVersion: 2 }]],
+    ["the database does not name", [{ printVersion: null }]],
+    ["that is not a number", [{ printVersion: "1" }]],
+    ["without a row", []],
+  ])("makes no file for a version %s", async (_, versions) => {
+    await expect(read(held(), versions).read()).rejects.toThrow("print version");
   });
 });

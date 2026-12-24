@@ -91,10 +91,11 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     // F4S-08: the commit reads the owner's own current document; only the
     // owner's session passes the commit context, and an owner's read is not logged.
     // SRV-MOJI-ZADACI-NAPREDAK: the word count reads only the documents
-    // app.student_own_work_heads names, the caller's own works; only the
+    // app.student_own_work_heads names, the caller's own works or the document
+    // their present team shares; only the
     // number leaves the server.
     // SRV-TEMPO-PISANJA-RUTA: the writing pace reads only the checkpoints
-    // app.student_own_work_pace_points names, of the caller's own work; only
+    // app.student_own_work_pace_points names, of the same works; only
     // word counts leave the server.
     callers: [
       "server/database/commit-history.ts",
@@ -225,7 +226,7 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
     fn: "app.read_own_reconstruction_checkpoint",
     why: "owner_only",
-    note: "the owner's own earlier text in the time machine",
+    note: "the owner's own earlier text in the time machine; for a shared document every present member of the team reads it as the holder does",
     callers: ["server/http/time-machine/store.ts"],
   },
   {
@@ -267,7 +268,7 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
   {
     fn: "institution.student_writing_pace",
     why: "owner_only",
-    note: "SRV-TEMPO-PISANJA-RUTA: the caller's own work only (principal_id = actor); it names which kept checkpoints end each day and returns no text, the word counts come from app.read_replay_checkpoints; SRV-STU-PLAN reads only the word range, the deadline and today from it",
+    note: "SRV-TEMPO-PISANJA-RUTA: the caller's own work only (principal_id = actor, or the document the caller's present team shares); it names which kept checkpoints end each day and returns no text, the word counts come from app.read_replay_checkpoints; SRV-STU-PLAN reads only the word range, the deadline and today from it",
     callers: [
       "server/database/student-task-plan/index.ts",
       "server/database/writing-pace/index.ts",
@@ -326,13 +327,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     fn: "app.team_document_record",
     why: "no_content",
     note: "the revision, the member and the minute of each segment of a team's document; never the text of a segment",
-    callers: ["server/database/work-team/index.ts"],
+    callers: ["server/database/settings/citation-style.ts", "server/database/work-team/index.ts"],
   },
   // PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV: the saved text the Lekta changes are checked against (20261225290000).
   {
     fn: "app.work_lekta_revision_texts",
     why: "owner_only",
-    note: "only the student owner of the work (app.origin_work_access owner only, ZD403 for the teacher and everyone else) reads the text of their own revision and the one before, for the server's check of their Lekta changes; the text never leaves the server",
+    note: "only the student owner of the work and a present member of the team that shares it (ZD403 for the teacher and everyone else) read the text of a revision and the one before, for the server's check of their Lekta changes; the text never leaves the server",
     callers: ["server/database/origin-kind/index.ts"],
   },
   {

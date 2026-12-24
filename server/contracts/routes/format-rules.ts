@@ -201,7 +201,7 @@ export const studentAssignmentFormatRulesV3Get = defineRoute({
   inventory: "app/api/student/assignments/[assignmentId]/format-rules/v3/route.ts",
   access: "student_enrolled",
   summary:
-    "The answer of student.assignment-format-rules.get with the citation style that holds for the caller's work: citationStyle is one of the six styles of the catalogue key citation.style. For a submitted work it is the style in force at the moment of submission, also after the institution changes the setting; for a work in progress, withdrawn or returned it is the current setting of the institution; fpzg when none is set; printVersion is the version of our printing the work is shown under. No query. The check built on these rules is advisory and never blocks a submission. An assignment of a course the caller is not a student of, a mentorship assignment, an unknown and a malformed id are the same 404 (C-23).",
+    "The answer of student.assignment-format-rules.get with the citation style that holds for the caller's work: citationStyle is one of the six styles of the catalogue key citation.style. For a submitted work it is the style in force at the moment of submission, also after the institution changes the setting; for a work in progress, withdrawn or returned it is the current setting of the institution; fpzg when none is set. No query. The check built on these rules is advisory and never blocks a submission. An assignment of a course the caller is not a student of, a mentorship assignment, an unknown and a malformed id are the same 404 (C-23).",
   request: {
     params: closed({ assignmentId: Type.String({ minLength: 1 }) }),
     query: Type.Object({}, { maxProperties: 0 }),
@@ -230,7 +230,7 @@ export const studentAssignmentSubmissionCitationStylesGet = defineRoute({
   inventory: "app/api/student/assignments/[assignmentId]/submissions/citation-styles/route.ts",
   access: "student_enrolled",
   summary:
-    "The name of the citation style of every submission of the caller for the assignment, withdrawn and returned submissions too, the oldest first: the style in force at the moment of that submission, also after the institution changes the setting; fpzg when none was set then; with it printVersion, the version of our printing that submission was made under. An empty list when nothing was submitted. Only the caller's own submissions, for a team assignment those of the caller's team. An assignment of a course the caller is not a student of, an unknown and a malformed id are the same 404 (C-23).",
+    "The name of the citation style of every submission of the caller for the assignment, withdrawn and returned submissions too, the oldest first: the style in force at the moment of that submission, also after the institution changes the setting; fpzg when none was set then. An empty list when nothing was submitted. Only the caller's own submissions, for a team assignment those of the caller's team. An assignment of a course the caller is not a student of, an unknown and a malformed id are the same 404 (C-23).",
   request: { params: closed({ assignmentId: Type.String({ minLength: 1 }) }) },
   responses: [
     {

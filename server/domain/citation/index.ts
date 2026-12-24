@@ -17,6 +17,7 @@ export type { CitationWords } from "./footnote-notes.ts";
 export { formatIeeeBibliographyEntry } from "./ieee.ts";
 export { formatNumberedBibliographyEntry } from "./numbered.ts";
 export {
+  hasCitations,
   printedReferences,
   type CitingDocument,
   type PrintedCitation,
