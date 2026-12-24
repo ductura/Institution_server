@@ -4,8 +4,8 @@ Koja Lektina pravila fakultet ima za vrstu rada (FAK-3-SRV, plan napada [Ductus#
 
 `facultyProfileOf` vraća:
 
-- `one`: upute vrijede za sve studije fakulteta na toj razini. `confirmed` je `false` dok je Lekta potvrdila samo dio njih. `seminarRules` je `true` kad esej ili kratki rad prati upute za seminarski rad (D-349);
-- `choose`: upute postoje, ali ovise o studiju, ili je jedini profil samo za odsjek, zavod ili kolegij. Ništa se ne bira;
+- `one`: upute vrijede za sve studije fakulteta na toj razini. `confirmed` je `false` dok je Lekta potvrdila samo dio njih;
+- `choose`: upute postoje, ali ovise o studiju, ili je jedini profil samo za odsjek, zavod ili kolegij. Ništa se ne bira. Tako je i za esej i kratki rad: Lekta za njih nema upute, pa se studentu nude one za seminarski rad (D-349);
 - `none`: nema uputa koje poslužitelj može dati.
 
 ## Podaci

@@ -101,12 +101,18 @@ describe("the profile of a faculty for a kind of work", () => {
     expect(profile("doctoral_thesis")).toMatchObject({ kind: "one", profileId: "agr-doktorski" });
   });
 
-  it("says when an essay or a short paper follows the guidelines for a seminar paper", () => {
-    const seminar = facultyProfileOf("fpzg", "seminar_paper");
-    expect(seminar).toMatchObject({ profileId: "fpzg-opci-akademski-rad", seminarRules: false });
+  it("only offers an essay and a short paper the guidelines for a seminar paper", () => {
+    expect(facultyProfileOf("fpzg", "seminar_paper").kind).toBe("one");
     for (const workType of ["essay", "short_paper"] as const) {
-      expect(facultyProfileOf("fpzg", workType)).toEqual({ ...seminar, seminarRules: true });
+      expect(facultyProfileOf("fpzg", workType)).toEqual({
+        kind: "choose",
+        profileIds: ["fpzg-opci-akademski-rad"],
+      });
       expect(facultyProfileOf("agr", workType)).toEqual({ kind: "none" });
+      for (const { id } of FACULTY_UNITS)
+        expect(idsOf(facultyProfileOf(id, workType))).toEqual(
+          idsOf(facultyProfileOf(id, "seminar_paper")),
+        );
     }
   });
 

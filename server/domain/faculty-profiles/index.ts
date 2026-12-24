@@ -6,8 +6,8 @@ import { PROFILE_ROWS } from "./rows.ts";
 
 /**
  * The kinds of work of an assignment, each with the kind under which Lekta keeps its guidelines. Lekta
- * has none for an essay or a short paper: they follow those for a seminar paper (D-349), and the
- * answer says so.
+ * has none for an essay or a short paper: the student is offered those for a seminar paper and decides
+ * (D-349), so they are never applied by themselves.
  */
 const KINDS = [
   ["short_paper", "seminar"],
@@ -38,9 +38,9 @@ const REVIEWED: ReadonlySet<string> = new Set(REVIEWED_ROWS.map((row) => row.spl
 
 /**
  * - `one`: the faculty has these guidelines for all its studies. `confirmed` is false while Lekta has
- *   confirmed only a part of them; `seminarRules` is true when the work is of another kind and
- *   follows the guidelines for a seminar paper.
- * - `choose`: there are guidelines, but which hold depends on the study; nothing here picks one.
+ *   confirmed only a part of them.
+ * - `choose`: there are guidelines, but which hold depends on the study, or they are written for a
+ *   seminar paper and the work is an essay or a short paper; nothing here picks one.
  * - `none`: no guidelines the server can serve.
  */
 export type FacultyProfile =
@@ -48,7 +48,6 @@ export type FacultyProfile =
       readonly kind: "one";
       readonly profileId: string;
       readonly confirmed: boolean;
-      readonly seminarRules: boolean;
     }
   | { readonly kind: "choose"; readonly profileIds: readonly string[] }
   | { readonly kind: "none" };
@@ -61,12 +60,8 @@ export function facultyProfileOf(unitId: string, workType: FacultyWorkType): Fac
   const [first] = served;
   if (first === undefined) return { kind: "none" };
   // Counted over every profile, also one without a package: then the served one is not the only one.
-  if (all.length > 1 || !REVIEWED.has(first.id) || first.status === "research")
+  const whole = all.length === 1 && REVIEWED.has(first.id) && first.status !== "research";
+  if (!whole || workType === "essay" || workType === "short_paper")
     return { kind: "choose", profileIds: served.map((p) => p.id) };
-  return {
-    kind: "one",
-    profileId: first.id,
-    confirmed: first.status === "verified",
-    seminarRules: kind === "seminar" && workType !== "seminar_paper",
-  };
+  return { kind: "one", profileId: first.id, confirmed: first.status === "verified" };
 }
