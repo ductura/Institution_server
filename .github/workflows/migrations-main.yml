@@ -89,3 +89,8 @@ jobs:
           else
             node scripts/db/squawk-migrations.ts --squawk "$bin" --no-base
           fi
+      # The base above can be older than several pushes; this compares them with each other.
+      - name: Knjiga za svaki push od osnovice
+        env:
+          BASE: ${{ steps.base.outputs.sha }}
+        run: node scripts/db/migrations-history.ts --base "$BASE"

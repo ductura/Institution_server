@@ -97,7 +97,7 @@ describe("migrations-main.yml", () => {
   };
   const commands = workflow.jobs["migrations"]!.steps.filter((step) => step.run !== undefined);
   const LEDGER_STEP = "Knjiga migracija (D-91)";
-  const [baseStep, ledger] = commands as [Step, Step];
+  const [baseStep, ledger, , history] = commands as [Step, Step, Step, Step];
 
   it("runs for every push to main: no path filter, no condition, no group", () => {
     expect(workflow.on).toEqual({ push: { branches: ["main"] } });
@@ -133,7 +133,9 @@ describe("migrations-main.yml", () => {
       "Squawk lint novih migracija",
     ]);
     expect(baseStep.id).toBe("base");
-    expect(commands.slice(1)).toEqual(comparing);
+    expect(commands.slice(1, 3)).toEqual(comparing);
+    expect(commands).toHaveLength(4);
+    expect(Object.entries(history.env!)).toEqual([["BASE", "${{ steps.base.outputs.sha }}"]]);
     expect(workflow.defaults).toEqual(ci.defaults);
     for (const { uses } of workflow.jobs["migrations"]!.steps) {
       if (uses !== undefined) expect(CI).toContain(uses);
@@ -206,15 +208,19 @@ describe("migrations-main.yml", () => {
       expect(result.status, result.stderr).toBe(0);
       return readFileSync(output, "utf8").replace(/^sha=(.*)\n$/, "$1");
     };
-    const check = (head: string, before: string, passed: readonly string[]) =>
-      bash(
+    /** The first of the two ledger steps that fails, or the last one. */
+    const check = (head: string, before: string, passed: readonly string[]) => {
+      const base = baseOf(head, before, passed);
+      const first = bash(
         ledger,
         Object.fromEntries([
-          ["PUSH_BEFORE", baseOf(head, before, passed)],
+          ["PUSH_BEFORE", base],
           ["EVENT_NAME", "push"],
           ["PR_BASE", ""],
         ]),
       );
+      return first.status === 0 ? bash(history, Object.fromEntries([["BASE", base]])) : first;
+    };
 
     beforeEach(() => {
       dir = mkdtempSync(join(tmpdir(), "migrations-main-"));
@@ -259,6 +265,47 @@ describe("migrations-main.yml", () => {
       },
       60_000,
     );
+
+    // Review of #1995: B is good, but its run is late, cancelled or never started, so C is
+    // compared with A. Without the history step all three are green, and stay hidden.
+    it.each([
+      ["adds a lower number", { [LATE]: "b\n" }, /is not above/, { [LATE]: null }],
+      ["changes", { [NEWEST]: "x\n" }, /was changed/, { [NEWEST]: "c\n" }],
+      ["removes", { [NEWEST]: null }, /was removed/, { [NEWEST]: "c\n" }],
+    ] as const)(
+      "a push that %s a migration of a push without a success: red until the repair",
+      (_name, second, error, repair) => {
+        const a = merge({ [FIRST]: GOOD });
+        const b = merge({ [NEWEST]: "c\n" });
+        const c = merge(second);
+        const d = merge({ "20261004000000_d.sql": "d\n" });
+        const repaired = merge(repair);
+        expect(check(b, a, [a]).status).toBe(0);
+        for (const [head, before] of [
+          [c, b],
+          [d, c],
+        ] as const) {
+          const result = check(head, before, [a]);
+          expect(result.status).toBe(1);
+          expect(result.stderr).toMatch(error);
+        }
+        expect(check(repaired, d, [a]).status).toBe(0);
+        // The success of B, seen late, changes nothing.
+        expect(check(c, b, [b, a]).status).toBe(1);
+      },
+      60_000,
+    );
+
+    it("stays red for a push that touches no migration", () => {
+      const a = merge({ [FIRST]: GOOD });
+      const b = merge({ [NEWEST]: "c\n" });
+      const c = merge({ [LATE]: "b\n" });
+      git("commit", "-q", "--allow-empty", "-m", "docs");
+      expect(check(git("rev-parse", "HEAD"), c, [a]).status).toBe(1);
+      git("checkout", "-q", "--detach", b);
+      git("commit", "-q", "--allow-empty", "-m", "docs");
+      expect(check(git("rev-parse", "HEAD"), b, [a]).status).toBe(0);
+    }, 60_000);
 
     it("takes the newest success that is an ancestor, never itself or a later commit", () => {
       const a = merge({ [FIRST]: GOOD });
