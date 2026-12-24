@@ -322,7 +322,7 @@ export function renderDocx(
     mainBody = result.xml;
     hasFooter = result.hasFooter;
   } else {
-    // The historical version endpoint must reproduce its original bytes.
+    // The historical version endpoint keeps its page flow: no counters and no print sections.
     let landscape = false;
     const body: string[] = [];
     for (const b of model.blocks) {
