@@ -37,7 +37,10 @@ import {
 // NF-ORIG-SEDMA-VRSTA (Ductus#2071): the same four routes in a second version
 // that knows the seventh kind unknown_input (.../origin-thresholds-v2 and
 // .../works/{documentId}/origin-thresholds/v2), with the same access, answers
-// and errors; only the list of kinds differs.
+// and errors; only the list of kinds differs. D-343, D-345: unknown_input
+// and typed hold no threshold any more, but the lists here keep them: a kind outside is
+// refused before the role is known, so a teacher would get 422 instead of 403,
+// and removing a threshold from before would be 422 instead of 204.
 const BODY_TIMEOUT_MS = 5_000;
 
 function contractOf(id: string) {
