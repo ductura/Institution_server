@@ -62,10 +62,19 @@ Poslužitelj ih ne može provjeriti, pa ih provjerava onaj tko proces postavlja,
 - radi bez pretvorbe zvuka kroz datoteku (`--convert` u whisper.cpp) i bez ispisa prepoznatog teksta u log;
 - model je učitan pri pokretanju i ima dopustivu licencu.
 
+## Podrijetlo izdiktiranog teksta
+
+Odluka D-343, plan Ductus#2095; vrijedi od spajanja web dijela tog plana. Ova ruta podrijetlo ne bilježi i odgovor ne nosi nikakvu oznaku diktiranja.
+
+- **Potpisani zapis:** editor frazu upisuje kao `keyless-input`, isto kao svaki drugi unos bez pritiska tipke. Zapis se ne mijenja.
+- **Rasponi podrijetla** (`work.origin-segments.post`): web frazu izdiktiranu u Ducturi šalje kao `typed`. Diktiranje samog uređaja editor ne razlikuje od ostalog unosa bez tipke, pa ono ostaje `pasted_unknown` + `unknownInput: true`.
+- **Raniji rasponi** ostaju kakvi su zapisani: jedna revizija upisuje se jednom.
+- **Bez izdvajanja:** nijedan odgovor ne kaže da je tekst izdiktiran, a za diktiranje nema zbroja, filtra ni izvoza.
+- **Provjera trajanja (D-316)** vrijedi i za izdiktirane znakove, jer ulaze u ukupnu duljinu `typed`. Kad granicu ne može objasniti vrijeme, svi rasponi `typed` te revizije spremaju se kao `unknown_input`, i oni koji su doista otipkani. Zato onaj tko postavlja `ORIGIN_TYPED_BOUND` i `ORIGIN_TYPED_RESERVE`, prije uključivanja diktiranja provjerava da podnose govor uz istodobno tipkanje. Vrijednosti se ne pišu u repo.
+
 ## Otvoreno
 
 - **Model i veličina poslužitelja:** DIKTAT-MODEL-MJERENJE-LAB. Granice 8 istodobnih i 25 s provjeriti prema izmjerenom kašnjenju.
 - **DPIA (D-240):** prije stvarnih studenata; glas je osobni podatak.
-- **Podrijetlo izdiktiranog teksta:** kako ga editor bilježi u zapisu rada odlučuje se uz WEB zadatak (DIKTAT-GOVOR-WEB-LOGIKA). Ova ruta podrijetlo ne bilježi.
 - **Diktiranje komentara nastavnika** nije obuhvaćeno: traži pravo pisanja u rad.
 - **Više procesa API-ja:** brojači su u memoriji jednog procesa, kao i ostala ograničenja.
