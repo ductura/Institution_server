@@ -33,7 +33,7 @@ Ne objavljuj privatni ključ, pristupne podatke, datoteke iz state ni .env.
 
 ## Osvježenje na noviji main
 
-Grana `staging/neon-demo-2212` je main `68af6dc0` i ova mapa. Migracije i kod
+Grana `staging/neon-demo-2212` je main `e0ed7273` i ova mapa. Migracije i kod
 moraju biti iz istog commita, a migracije idu prije objave. Tijek vodi
 `osvjezi.mjs`: skriveno pita za vlasničke URL-ove baza `ductura` i
 `ductus_legal` (izravna adresa, bez poolera), ne sprema ih i ne ispisuje,
@@ -48,7 +48,7 @@ node infra/neon-demo/osvjezi.mjs --stanje
 node infra/neon-demo/osvjezi.mjs
 ```
 
-1. `--stanje` ništa ne mijenja. Očekivano: `ductura` 445 primijenjenih i 82 koje
+1. `--stanje` ništa ne mijenja. Očekivano: `ductura` 445 primijenjenih i 148 koje
    čekaju, `ductus_legal` 2 i 3. Kod drugačijeg stanja stani.
 2. Kad skripta zatraži, u Neonu stvori granu `prije-2212` iz glavne grane.
 3. Nakon „GOTOVO” u Renderu na servisu `ductura-neon-demo` dodaj
