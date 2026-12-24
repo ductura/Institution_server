@@ -22773,6 +22773,1929 @@
     }
   },
   {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "checked",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "version": 2
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "version": 2,
+        "checkedAt": "2026-12-15T10:00:00.000Z"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "version": 2
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000540034"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "version": 2
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000540035"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "version": 2
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000540036"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1025"
+      },
+      "rawBody": "{\"unitId\":\"alfa-test\",\"version\":2}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000000540037"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "40"
+      },
+      "rawBody": "{\"unitId\":"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000000540038"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "version": 2
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000540039"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "version": 2
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000540040"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "15"
+      },
+      "rawBody": "{\"hol"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000540041"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"unitId\":\"alfa-test\",\"version\":2}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-000000540042"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"unitId\":\"alfa-test\",\"version\":2"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000540043"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "unauthorized",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "version": 2
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000540044"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "version": 2
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000540045"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "not-an-administrator",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "version": 2
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000540046"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "unit-of-another-institution",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "gama-test",
+        "version": 2
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000540047"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "not-the-version-in-force",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "version": 1
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000000540030"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "version-zero",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "version": 0
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000540031"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "version-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000540032"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record-check.post",
+    "name": "extra-field",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "version": 2,
+        "checkedAt": "2026-12-15T10:00:00.000Z"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000540033"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "first-version",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "version": 1
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "next-version-with-a-quote",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 1,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          },
+          {
+            "name": "Upute studentima (test)",
+            "body": null,
+            "dated": null,
+            "url": "https://alfa.example.invalid/upute.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "level",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": 0,
+            "heading": "Nije dopušteno",
+            "text": "Alati umjetne inteligencije ne koriste se ni u jednom dijelu rada.",
+            "document": 0,
+            "place": "t. 3"
+          },
+          {
+            "topic": "default",
+            "applies": "thesis",
+            "force": "required",
+            "quote": false,
+            "level": 0,
+            "heading": null,
+            "text": "Ako mentor ne odredi drukčije, vrijedi razina 0.",
+            "document": 0,
+            "place": "t. 6"
+          },
+          {
+            "topic": "other",
+            "applies": "all",
+            "force": "recommended",
+            "quote": true,
+            "level": null,
+            "heading": null,
+            "text": "Neovlaštena uporaba smatra se povredom akademskog integriteta.",
+            "document": 1,
+            "place": "poglavlje Posljedice"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "version": 2
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "origin-missing",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000540016"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "origin-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000540017"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "cross-site",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000540018"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "body-too-large",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "524289"
+      },
+      "rawBody": "{\"unitId\":\"alfa-test\",\"expectedVersion\":0,\"documents\":[{\"name\":\"Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)\",\"body\":\"Fakultetsko vijeće\",\"dated\":\"2026-09-21\",\"url\":\"https://alfa.example.invalid/smjernice.pdf\"}],\"items\":[{\"topic\":\"declaration\",\"applies\":\"all\",\"force\":\"required\",\"quote\":false,\"level\":null,\"heading\":null,\"text\":\"Student navodi alat i svrhu.\",\"document\":0,\"place\":\"t. 4\"}]}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000000540019"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "body-timeout",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "40"
+      },
+      "rawBody": "{\"unitId\":"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000000540020"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "content-length-invalid",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000540021"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "content-length-mismatch",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000540022"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "body-stream-error",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "15"
+      },
+      "rawBody": "{\"hol"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000540023"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "unsupported-media-type",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"unitId\":\"alfa-test\",\"expectedVersion\":0,\"documents\":[{\"name\":\"Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)\",\"body\":\"Fakultetsko vijeće\",\"dated\":\"2026-09-21\",\"url\":\"https://alfa.example.invalid/smjernice.pdf\"}],\"items\":[{\"topic\":\"declaration\",\"applies\":\"all\",\"force\":\"required\",\"quote\":false,\"level\":null,\"heading\":null,\"text\":\"Student navodi alat i svrhu.\",\"document\":0,\"place\":\"t. 4\"}]}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-000000540024"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "invalid-json",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"unitId\":\"alfa-test\",\"expectedVersion\":0,\"documents\":[{\"name\":\"Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)\",\"body\":\"Fakultetsko vijeće\",\"dated\":\"2026-09-21\",\"url\":\"https://alfa.example.invalid/smjernice.pdf\"}],\"items\":[{\"topic\":\"declaration\",\"applies\":\"all\",\"force\":\"required\",\"quote\":false,\"level\":null,\"heading\":null,\"text\":\"Student navodi alat i svrhu.\",\"document\":0,\"place\":\"t. 4\"}]"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000540025"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "unauthorized",
+    "request": {
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000540026"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000540027"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "not-an-administrator",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000540028"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "unit-of-another-institution",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "gama-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000540029"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "published-by-somebody-else",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000000540004"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "word-outside-a-quote",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Neovlaštena uporaba smatra se povredom akademskog integriteta.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "unquoted": [
+          {
+            "item": 0,
+            "field": "text"
+          }
+        ],
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000540005"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "word-in-a-heading",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": true,
+            "level": null,
+            "heading": "Povreda akademskog integriteta",
+            "text": "Neovlaštena uporaba smatra se povredom akademskog integriteta.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "unquoted": [
+          {
+            "item": 0,
+            "field": "heading"
+          }
+        ],
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000540006"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "item-without-force",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000540007"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "item-without-place",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000540008"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "document-without-url",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000540009"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "document-url-not-https",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "http://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000540010"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "document-day-malformed",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "21. 9. 2026.",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000540011"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "item-text-empty",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000540012"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "item-topic-unknown",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "score",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000540013"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "no-items",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": []
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000540014"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-record.put",
+    "name": "extra-field",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "expectedVersion": 0,
+        "documents": [
+          {
+            "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+            "body": "Fakultetsko vijeće",
+            "dated": "2026-09-21",
+            "url": "https://alfa.example.invalid/smjernice.pdf"
+          }
+        ],
+        "items": [
+          {
+            "topic": "declaration",
+            "applies": "all",
+            "force": "required",
+            "quote": false,
+            "level": null,
+            "heading": null,
+            "text": "Student navodi alat i svrhu.",
+            "document": 0,
+            "place": "t. 4"
+          }
+        ],
+        "name": "Alfa"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000540015"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-records.get",
+    "name": "units",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "units": [
+          {
+            "unitId": "alfa-test",
+            "name": "Fakultet Alfa (test)",
+            "record": {
+              "version": 2,
+              "documents": [
+                {
+                  "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+                  "body": "Fakultetsko vijeće",
+                  "dated": "2026-09-21",
+                  "url": "https://alfa.example.invalid/smjernice.pdf"
+                },
+                {
+                  "name": "Upute studentima (test)",
+                  "body": null,
+                  "dated": null,
+                  "url": "https://alfa.example.invalid/upute.pdf"
+                }
+              ],
+              "items": [
+                {
+                  "topic": "level",
+                  "applies": "all",
+                  "force": "required",
+                  "quote": false,
+                  "level": 0,
+                  "heading": "Nije dopušteno",
+                  "text": "Alati umjetne inteligencije ne koriste se ni u jednom dijelu rada.",
+                  "document": 0,
+                  "place": "t. 3"
+                },
+                {
+                  "topic": "default",
+                  "applies": "thesis",
+                  "force": "required",
+                  "quote": false,
+                  "level": 0,
+                  "heading": null,
+                  "text": "Ako mentor ne odredi drukčije, vrijedi razina 0.",
+                  "document": 0,
+                  "place": "t. 6"
+                },
+                {
+                  "topic": "other",
+                  "applies": "all",
+                  "force": "recommended",
+                  "quote": true,
+                  "level": null,
+                  "heading": null,
+                  "text": "Neovlaštena uporaba smatra se povredom akademskog integriteta.",
+                  "document": 1,
+                  "place": "poglavlje Posljedice"
+                }
+              ],
+              "publishedByName": "Iva Primjer",
+              "publishedAt": "2026-12-01T09:30:00.000Z",
+              "checkedByName": null,
+              "checkedAt": "2026-12-15T10:00:00.000Z"
+            }
+          },
+          {
+            "unitId": "beta-test",
+            "name": "Fakultet Beta (test)",
+            "record": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-records.get",
+    "name": "no-record",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "units": [
+          {
+            "unitId": "gama-test",
+            "name": "Fakultet Gama (test)",
+            "record": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-records.get",
+    "name": "unauthorized",
+    "request": {
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000540001"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-records.get",
+    "name": "forbidden",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000540002"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-ai-records.get",
+    "name": "unavailable",
+    "request": {
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000540003"
+      }
+    }
+  },
+  {
     "route": "institution.admin-appointment.post",
     "name": "appointed",
     "request": {
@@ -113088,7 +115011,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.447.0",
+        "apiVersion": "1.449.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -113104,7 +115027,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.447.0",
+        "apiVersion": "1.449.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

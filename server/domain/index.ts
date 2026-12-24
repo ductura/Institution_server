@@ -105,3 +105,13 @@ export * from "./writing-pace/index.ts";
 export * from "./push/index.ts";
 // FAK-1-SRV: the faculty behind an AAI@EduHr home organisation.
 export * from "./faculty-directory/index.ts";
+
+// DAN-1678: what the exports print for the citations of a work, in every style of a faculty.
+export {
+  PRINTED_STYLE_IDS,
+  printedReferences,
+  type CitationWords,
+  type CitingDocument,
+  type PrintedReferences,
+  type PrintedStyleId,
+} from "./citation/index.ts";

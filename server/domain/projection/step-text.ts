@@ -5,20 +5,29 @@ import type { EvidenceSegment } from "../forensics/index.ts";
  * What each recorded event did to the text (ED-CELIJA-PODRIJETLO-SRV): how
  * many characters it inserted and whether it removed any.
  *
- * A table is one node whose cells are in its attributes, so writing in a cell
+ * A table is one node that holds its cells itself, so writing in a cell
  * replaces the whole table. The step holds the new table and only the hash of
  * the old one, therefore the last recorded form of every table is kept while
  * the chain is read, from the first segment on, and the two are compared cell
  * by cell. A table whose earlier form is not in these segments counts as
  * nothing, and after a gap in the record no earlier form is known: a figure
  * may miss text, it never claims text that was not there.
+ *
+ * The client writes the replacement in one of two ways: one step over the old
+ * table, or, for a table at the start of the document, the new table without
+ * an id, the removal of the old one next to it and, at the end of the change,
+ * the old id given to the new table. Only that last step says that it is the
+ * same table, so a table without an id is counted once its id is known.
  */
 export type EventText = { insertedCharacters: number; removesText: boolean };
 
 type Rows = readonly (readonly string[])[];
+/** An atom of the document has its fields on the node itself; other blocks have them in `attrs`. */
 type TextNode = {
   type?: unknown;
   text?: unknown;
+  nodeId?: unknown;
+  rows?: unknown;
   attrs?: { nodeId?: unknown; rows?: unknown };
   content?: readonly TextNode[];
 };
@@ -28,7 +37,10 @@ type Step = {
   from?: number;
   to?: number;
   structure?: true;
-  slice?: { content?: readonly TextNode[]; openStart?: number };
+  slice?: { content?: readonly TextNode[]; openStart?: number; openEnd?: number };
+  gapFrom?: number;
+  gapTo?: number;
+  insert?: number;
   attr?: unknown;
   pos?: number;
   value?: unknown;
@@ -40,23 +52,28 @@ const NOTHING: EventText = { insertedCharacters: 0, removesText: false };
 const characters = (text: string): number => [...text].length;
 
 function rowsOf(node: TextNode): Rows | null {
-  const rows = node.type === "table" ? node.attrs?.rows : undefined;
+  const rows = node.type === "table" ? (node.rows ?? node.attrs?.rows) : undefined;
   return Array.isArray(rows) ? (rows as Rows) : null;
 }
+
+const idOf = (node: TextNode): unknown => node.nodeId ?? node.attrs?.nodeId;
+
+const charactersOf = (rows: Rows): number =>
+  rows.flat().reduce((sum, cell) => sum + characters(cell), 0);
 
 /** The text of a node and of everything in it; an atom without text of its own is nothing. */
 function charactersIn(node: TextNode): number {
   // Text itself, or a footnote, whose `content` says the same text again.
   if (typeof node.text === "string") return characters(node.text);
   const rows = rowsOf(node);
-  if (rows) return rows.flat().reduce((sum, cell) => sum + characters(cell), 0);
+  if (rows) return charactersOf(rows);
   return (node.content ?? []).reduce((sum, child) => sum + charactersIn(child), 0);
 }
 
 /** The size of a node in document positions, as ProseMirror counts it. */
 function sizeOf(node: TextNode): number {
   if (node.type === "text") return typeof node.text === "string" ? node.text.length : 0;
-  // An atom: an inline one has no `attrs`, a block one is listed.
+  // An atom has no `attrs`; a block one written with them is listed.
   if (node.attrs === undefined || BLOCK_ATOM_TYPES_V4.has(String(node.type))) return 1;
   return (node.content ?? []).reduce((sum, child) => sum + sizeOf(child), 0) + 2;
 }
@@ -85,9 +102,20 @@ function tableChange(before: Rows, after: Rows): EventText {
     before.length === after.length &&
     before.every((row, index) => row.length === after[index]!.length);
   if (!sameGrid) {
-    // A row, a column or a merge: the cells moved, so only text that is gone is said.
-    const total = (rows: Rows) => rows.flat().reduce((sum, cell) => sum + characters(cell), 0);
-    return { insertedCharacters: 0, removesText: total(after) < total(before) };
+    // A row, a column or a merge: a cell that is there as it was moved; of another one what its place did not have.
+    const old = new Map<string, number>();
+    for (const cell of before.flat()) old.set(cell, (old.get(cell) ?? 0) + 1);
+    const other = after.flatMap((row, r) =>
+      row.map((cell, c) => {
+        const left = old.get(cell) ?? 0;
+        if (left > 0) old.set(cell, left - 1);
+        return left > 0 ? 0 : cellChange(before[r]?.[c] ?? "", cell).insertedCharacters;
+      }),
+    );
+    return {
+      insertedCharacters: other.reduce((sum, count) => sum + count, 0),
+      removesText: charactersOf(after) < charactersOf(before),
+    };
   }
   return add(before.flatMap((row, r) => row.map((cell, c) => cellChange(cell, after[r]![c]!))));
 }
@@ -102,55 +130,191 @@ function add(parts: readonly EventText[]): EventText {
   );
 }
 
-/** The tables of the chain as last recorded, by their id. */
-class Tables {
-  private readonly byId = new Map<string, Rows>();
-  /** Tables just inserted, by position: a new node gets its id in the `attr` step after it. */
-  private unnamed = new Map<number, Rows>();
+/**
+ * Where a position before the step is after it, null when the step removed it. Read for a table, which takes one
+ * position, so a position at the end of the changed range lies behind it.
+ */
+function moved(step: Step, position: number): number | null {
+  const from = step.from ?? 0;
+  const to = step.to ?? 0;
+  if (position < from) return position;
+  const { content = [], openStart = 0, openEnd = 0 } = step.slice ?? {};
+  const added = content.reduce((sum, node) => sum + sizeOf(node), 0) - openStart - openEnd;
+  if (step.stepType === "replace") return position < to ? null : position + added - (to - from);
+  const { gapFrom = from, gapTo = to, insert = 0 } = step;
+  if (position >= to) return position + added - (gapFrom - from) - (to - gapTo);
+  return position >= gapFrom && position < gapTo ? position + insert - (gapFrom - from) : null;
+}
 
-  read(step: Step): EventText {
-    if (step.stepType === "attr") {
-      const rows = step.attr === "nodeId" ? this.unnamed.get(step.pos ?? -1) : undefined;
-      if (rows && typeof step.value === "string") this.byId.set(step.value, rows);
-      return NOTHING;
-    }
-    if (step.stepType !== "replace" && step.stepType !== "replaceAround") return NOTHING;
-    const content = step.slice?.content ?? [];
-    const from = step.from ?? 0;
-    const to = step.to ?? 0;
-    const only = content.length === 1 && to === from + 1 ? content[0]! : null;
-    const rows = only && step.structure !== true ? rowsOf(only) : null;
-    const id = only?.attrs?.nodeId;
-    if (rows && typeof id === "string") {
-      const before = this.byId.get(id);
-      this.byId.set(id, rows);
-      return before ? tableChange(before, rows) : NOTHING;
-    }
-    this.remember(content, from - (step.slice?.openStart ?? 0));
-    return {
-      insertedCharacters: content.reduce((sum, node) => sum + charactersIn(node), 0),
-      // A `replace` over a range, not a change of structure.
-      removesText: step.stepType === "replace" && step.structure !== true && to > from,
-    };
+/** A table of the document as the steps read so far leave it. */
+type Table = { position: number; id: string | null; rows: Rows };
+
+/** A table put in without an id, until the end of its change gives it one. */
+type Unnamed = Table & {
+  id: null;
+  /** The table as it was put in. */
+  first: Rows;
+  /** What was written in it since. */
+  written: EventText;
+  /**
+   * The table the very next step removed right behind it, when it was one: the id of that table, or `unknown` after a
+   * gap of the record. Only with that same id is it the old table, written again.
+   */
+  behind?: { id: string } | "unknown";
+};
+
+/** The tables of the chain as last recorded. */
+class Tables {
+  /** The last form of every table with an id. */
+  private readonly byId = new Map<string, Rows>();
+  /** Every id a table had, also before a gap. */
+  private readonly ids = new Set<string>();
+  /** Where the tables stand; read only to tell which table a step removed. */
+  private named: (Table & { id: string })[] = [];
+  private unnamed: Unnamed[] = [];
+  /** Whether every step from the start of the chain was read, so every table is known. */
+  private complete = true;
+  /** The table put in by the step before this one, when that step did nothing else. */
+  private justPut: Unnamed | null = null;
+
+  /** The text change of one event. */
+  event(steps: readonly Step[]): EventText {
+    const parts = steps.map((step) => this.read(step));
+    // A table left without an id is a new one.
+    parts.push(...this.unnamed.map((table) => inserted(table)));
+    this.unnamed = [];
+    this.justPut = null;
+    return add(parts);
   }
 
   /** What was written in a gap of the record is not known, so no table is. */
   forget(): void {
     this.byId.clear();
-    this.unnamed.clear();
+    this.named = [];
+    this.complete = false;
   }
 
-  private remember(content: readonly TextNode[], start: number): void {
-    this.unnamed = new Map();
+  private read(step: Step): EventText {
+    const put = this.justPut;
+    this.justPut = null;
+    if (step.stepType === "attr") return step.attr === "nodeId" ? this.name(step) : NOTHING;
+    if (step.stepType !== "replace" && step.stepType !== "replaceAround") return NOTHING;
+    const content = step.slice?.content ?? [];
+    const from = step.from ?? 0;
+    const to = step.to ?? 0;
+    const one = to === from + 1 && step.structure !== true;
+    const rows = one && content.length === 1 ? rowsOf(content[0]!) : null;
+    const written = rows ? this.overwrite(idOf(content[0]!), from, rows) : null;
+    if (written) return written;
+
+    const removes = step.stepType === "replace" && step.structure !== true && to > from;
+    if (put && one && removes && content.length === 0 && from === put.position + 1) {
+      if (this.standsFor(put, from)) return add(this.shift(step));
+    }
+    const gone = this.shift(step);
+    this.remember(content, from - (step.slice?.openStart ?? 0), from === to);
+    return add([
+      ...gone,
+      {
+        // The tables without an id are counted when they get it.
+        insertedCharacters: content
+          .filter((node) => rowsOf(node) === null || typeof idOf(node) === "string")
+          .reduce((sum, node) => sum + charactersIn(node), 0),
+        // A `replace` over a range, not a change of structure.
+        removesText: removes,
+      },
+    ]);
+  }
+
+  /** The same table written again in its place; null when the step puts a new table there. */
+  private overwrite(id: unknown, position: number, rows: Rows): EventText | null {
+    if (typeof id === "string") {
+      // The replay takes an id here only over the table that has it.
+      const before = this.byId.get(id);
+      this.keep({ id, position, rows });
+      return before ? tableChange(before, rows) : NOTHING;
+    }
+    const table = this.unnamed.find((item) => item.position === position);
+    if (!table) return null;
+    table.written = add([table.written, tableChange(table.rows, rows)]);
+    table.rows = rows;
+    return NOTHING;
+  }
+
+  /** Whether the table just put in may be the one behind it, which this step removes, written again. */
+  private standsFor(put: Unnamed, position: number): boolean {
+    const earlier = this.unnamed.find((item) => item.position === position);
+    if (earlier) {
+      // That one had no id yet either: the new one takes its place from its first form on.
+      put.first = earlier.first;
+      put.written = add([earlier.written, tableChange(earlier.rows, put.rows)]);
+      if (earlier.behind) put.behind = earlier.behind;
+      this.unnamed.splice(this.unnamed.indexOf(earlier), 1);
+      return true;
+    }
+    const old = this.named.find((item) => item.position === position);
+    if (old) put.behind = { id: old.id };
+    else if (!this.complete) put.behind = "unknown";
+    return put.behind !== undefined;
+  }
+
+  private name(step: Step): EventText {
+    const at = this.unnamed.findIndex((item) => item.position === step.pos);
+    const id = step.value;
+    if (at < 0 || typeof id !== "string") return NOTHING;
+    const table = this.unnamed.splice(at, 1)[0]!;
+    const { behind, first, position, rows, written } = table;
+    const before = this.byId.get(id);
+    const known = this.ids.has(id);
+    this.keep({ id, position, rows });
+    if (behind === "unknown" && known) return written;
+    if (behind && behind !== "unknown" && behind.id === id && before) {
+      return add([tableChange(before, first), written]);
+    }
+    return inserted(table);
+  }
+
+  private keep(table: Table & { id: string }): void {
+    this.byId.set(table.id, table.rows);
+    this.ids.add(table.id);
+    this.named = [...this.named.filter(({ id }) => id !== table.id), table];
+  }
+
+  /** Moves the tables as the step moves them; returns what the removed ones without an id had brought. */
+  private shift(step: Step): EventText[] {
+    const stays = (table: Table): boolean => {
+      const position = moved(step, table.position);
+      if (position !== null) table.position = position;
+      return position !== null;
+    };
+    this.named = this.named.filter(stays);
+    const before = this.unnamed;
+    this.unnamed = before.filter(stays);
+    return before.filter((table) => !this.unnamed.includes(table)).map((table) => inserted(table));
+  }
+
+  private remember(content: readonly TextNode[], start: number, onlyPut: boolean): void {
     let position = start;
     for (const node of content) {
       const rows = rowsOf(node);
-      const id = node.attrs?.nodeId;
-      if (rows && typeof id === "string") this.byId.set(id, rows);
-      else if (rows) this.unnamed.set(position, rows);
+      const id = idOf(node);
+      if (rows && typeof id === "string") this.keep({ id, position, rows });
+      else if (rows) {
+        const table: Unnamed = { id: null, position, rows, first: rows, written: NOTHING };
+        this.unnamed.push(table);
+        if (onlyPut && content.length === 1) this.justPut = table;
+      }
       position += sizeOf(node);
     }
   }
+}
+
+/** A new table: all its text, and the table it was put in front of is gone, if one was removed for it. */
+function inserted({ behind, first, written }: Unnamed): EventText {
+  return add([
+    { insertedCharacters: charactersOf(first), removesText: behind !== undefined },
+    written,
+  ]);
 }
 
 /**
@@ -168,9 +332,7 @@ export function eventTexts(segments: readonly EvidenceSegment[]): EventText[][] 
         (last === undefined || event.beforeDocumentHash === last.afterDocumentHash);
       if (!continues) tables.forget();
       last = event;
-      return add(
-        (event.steps as readonly unknown[] as readonly Step[]).map((step) => tables.read(step)),
-      );
+      return tables.event(event.steps as readonly unknown[] as readonly Step[]);
     }),
   );
 }
