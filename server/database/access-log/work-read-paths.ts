@@ -125,7 +125,7 @@ export const WORK_READ_PATHS: readonly WorkReadPath[] = [
     fn: "app.read_process_summary_restores",
     returns: "summary",
     surfaces: ["process_summary"],
-    proof: "db/main/tests/506-process-summary-restores.sql",
+    proof: "db/main/tests/507-process-summary-restores.sql",
     callers: ["server/database/replay-restores/index.ts"],
   },
   {

@@ -87,6 +87,10 @@ beforeEach(async () => {
       "",
     ),
   );
+  // A profile set by the institution does not reach an essay, the kind of the fixture (D-349).
+  await db.exec(`ALTER TABLE institution.assignment_version DISABLE TRIGGER USER;
+    UPDATE institution.assignment_version SET work_type = 'master_thesis';
+    ALTER TABLE institution.assignment_version ENABLE TRIGGER USER;`);
 });
 afterEach(async () => {
   await db.close();

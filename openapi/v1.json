@@ -227740,6 +227740,7 @@
                       }
                     },
                     "lektaProfileId": {
+                      "description": "The Lekta profile the caller's work follows now: the student's choice for the work, the institution's setting or the faculty that runs the course; null when the work follows none.",
                       "anyOf": [
                         {
                           "minLength": 1,

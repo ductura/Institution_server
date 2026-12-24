@@ -66,6 +66,6 @@ Plan napada: Ductus#2104. `projection.process-summary-details.post` uz `sessionW
 - Vrijede ista pravila kao u reprodukciji: potrebna je zabilježena oznaka **i** oblik vraćanja (`restoreShaped`). Ručno upisan jednak tekst nije vraćanje.
 - `null` znači da se oznake nisu mogle pročitati, što nije isto što i „nema vraćanja”; ostatak odgovora se šalje. Polja nema samo kod starijeg poslužitelja.
 - Oznake se čitaju pri svakom zahtjevu i ne spremaju se uz broj riječi: vraćanje se bilježi nakon potvrde revizije i ne mijenja zadnji segment zapisa.
-- `app.read_process_summary_restores` (migracija `20261227850000`, pgTAP `506`) ima iste čitatelje i isti presjek predaje, a nastavnikovo čitanje bilježi kao `process_summary`, nikad kao `replay`.
+- `app.read_process_summary_restores` (migracija `20261227850000`, pgTAP `507`) ima iste čitatelje i isti presjek predaje, a nastavnikovo čitanje bilježi kao `process_summary`, nikad kao `replay`.
 - Potpisani sažetak se ne mijenja, a `deletionCount` i dalje broji vraćanje kao jedan događaj.
 - Granica: sažetak i oznake čitaju se u dvije transakcije. Ako predaja ili vraćanje uđe točno između njih, taj jedan odgovor može biti bez nove oznake; sljedeći je točan.
