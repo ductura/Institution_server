@@ -414,6 +414,7 @@ describe("route inventory", () => {
       "student.submission-history.get: app/api/student/assignments/[assignmentId]/submission/history/route.ts is not in the inventory",
       "teacher.submission-history.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-history/route.ts is not in the inventory",
       "teacher.submission-history-second.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-history-v2/route.ts is not in the inventory",
+      "teacher.submission-history-third.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-history-v3/route.ts is not in the inventory",
       "teacher.submission-withdrawal.get: app/api/teacher/assignments/[assignmentId]/submission-withdrawal/route.ts is not in the inventory",
       "teacher.submission-withdrawal.post: app/api/teacher/assignments/[assignmentId]/submission-withdrawal/route.ts is not in the inventory",
       "teacher.assignment-copy.post: app/api/teacher/assignments/[assignmentId]/copy/route.ts is not in the inventory",

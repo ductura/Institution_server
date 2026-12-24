@@ -50,10 +50,16 @@ const FRAMING = new Set([
 const WITHDRAW = vectorsOf("student.submission-withdrawal.post").filter(
   (v) => !FRAMING.has(v.code ?? ""),
 );
+const LABEL = "00000000-0000-4000-8000-0000000000f9";
 const MY_HISTORY = vectorsOf("student.submission-history.get");
 const STATE = vectorsOf("student.submission-withdrawal.get");
 const THEIR_HISTORY = vectorsOf("teacher.submission-history.get");
-const THEIR_HISTORY_SECOND = vectorsOf("teacher.submission-history-second.get");
+const THEIR_HISTORY_NEWER = (
+  [
+    ["v2", "teacher.submission-history-second.get"],
+    ["v3", "teacher.submission-history-third.get"],
+  ] as const
+).flatMap(([version, route]) => vectorsOf(route).map((v) => [version, v.name, v] as const));
 const SETTING_GET = vectorsOf("teacher.submission-withdrawal.get");
 const SETTING_POST = vectorsOf("teacher.submission-withdrawal.post").filter(
   (v) => !FRAMING.has(v.code ?? ""),
@@ -386,30 +392,31 @@ describe("the histories", () => {
       >[]
     ).map(portEvent);
 
-  it.each(THEIR_HISTORY_SECOND.map((v) => [v.name, v] as const))(
-    "teacher vector v2 %s",
-    async (_name, v) => {
-      reply("teacherHistory", () => {
-        if (v.response.status === 503) throw new Error("izmisljena greska");
-        if (v.response.status !== 200) return { status: v.code };
-        const { withheld, events } = v.response.body;
-        return {
-          status: "read",
-          withheld,
-          events: withheld
-            ? wholeEvents().slice(0, (events as unknown[]).length)
-            : (events as Record<string, unknown>[]).map(portEvent),
-        };
-      });
-      const base = await start();
-      const { assignmentId, studentId } = v.request.params;
-      const got = await fetch(
-        `${base}/teacher/assignments/${assignmentId}/students/${studentId}/submission-history-v2`,
-        { headers: v.request.headers ?? {} },
-      );
-      await expectAnswer(got, v);
-    },
-  );
+  it.each(THEIR_HISTORY_NEWER)("teacher vector %s %s", async (version, _name, v) => {
+    reply("teacherHistory", () => {
+      if (v.response.status === 503) throw new Error("izmisljena greska");
+      if (v.response.status !== 200) return { status: v.code };
+      const { withheld, events } = v.response.body;
+      return {
+        status: "read",
+        withheld,
+        events: withheld
+          ? // The port's event is whole, its submissionId the label; v2 has no field for it.
+            (events as { submissionId?: string }[]).map(({ submissionId = LABEL }, i) => ({
+              ...wholeEvents()[i]!,
+              submissionId,
+            }))
+          : (events as Record<string, unknown>[]).map(portEvent),
+      };
+    });
+    const base = await start();
+    const { assignmentId, studentId } = v.request.params;
+    const got = await fetch(
+      `${base}/teacher/assignments/${assignmentId}/students/${studentId}/submission-history-${version}`,
+      { headers: v.request.headers ?? {} },
+    );
+    await expectAnswer(got, v);
+  });
 
   it.each([
     ["with events", wholeEvents],

@@ -6879,6 +6879,13 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       method: "GET",
     },
   },
+  "teacher.submission-history-third.get": {
+    request: {
+      path: `/api/v1/teacher/assignments/${IDS.assignment}/students/${IDS.student}/submission-history-v3`,
+      as: "nastavnik",
+      method: "GET",
+    },
+  },
   "teacher.declaration-required.get": {
     request: {
       path: `/api/v1/teacher/assignments/${IDS.assignment}/declaration-required`,
