@@ -1144,6 +1144,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7664131524",
   },
+  // ORIG-UPIS (attack plan Ductus#2106, OU-1a): the shares of origin from the ranges of a revision; Ductus has no such route.
+  "app/api/works/[documentId]/origin-shares/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2106",
+  },
   "app/api/works/[documentId]/origin-changes/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7664131524",

@@ -446,6 +446,7 @@ export const WORK_IDENTITY = {
     "work.origin-composition-second.get",
     "work.origin-composition.get",
     "work.origin-segments.get",
+    "work.origin-shares.get",
     "work.origin-thresholds-second.get",
     "work.origin-thresholds.get",
     "work.prep.get",

@@ -9,13 +9,20 @@
 // SRV-KARTA-RASPON (Ductus#2055): the ranges of origin of a revision
 // (20261218100000, app.work_origin_segments and the writer
 // app.work_origin_segments_record, since PODRIJETLO-LEKTA-SRV
-// app.work_origin_segments_record_lekta with the Lekta changes); ZD409 (or the key, when two race) is a
+// app.work_origin_segments_record_lekta with the Lekta changes, since ORIG-UPIS
+// app.work_origin_segments_record_text with the length of the text); ZD409 (or the key, when two race) is a
 // conflict: the ranges of a revision are recorded once.
 //
 // NF-ORIG-SEDMA-VRSTA (Ductus#2071): the composition of the seven kinds
 // (20261223380000, app.work_origin_composition_v2), unknown_input last; the
 // six-kind composition counts unknown_input as pasted_unknown. A change may be
 // recorded as unknown_input.
+//
+// ORIG-UPIS (attack plan Ductus#2106, OU-1a): the shares of one revision from its
+// ranges (20261227820000, app.work_origin_shares). The ranges are recorded with
+// the length of each block of the saved text, counted here from the text the
+// server holds and never from the request; without that text the length stays
+// unknown and the ranges are recorded as before.
 import { blockTextsById, lektaChangesHold, validateVersionedDocument } from "../../domain/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { withWork } from "../work-ref/index.ts";
@@ -101,6 +108,32 @@ export type OriginSegmentsOutcome =
       readonly lektaEdits: readonly LektaEdit[];
     }
   | Failure;
+/** How far the ranges cover the text of the revision shown (app.work_origin_shares). */
+export const ORIGIN_SHARE_STATES = [
+  "none",
+  "shared_work",
+  "mismatch",
+  "older_revision",
+  "unknown_length",
+  "partial",
+  "complete",
+] as const;
+export type OriginShareStateName = (typeof ORIGIN_SHARE_STATES)[number];
+export type OriginShares = {
+  readonly shownRevision: number;
+  readonly revision: number | null;
+  readonly state: OriginShareStateName;
+  readonly basisCharacters: number;
+  /** The length of the text of the revision shown; null while it is not known. */
+  readonly textCharacters: number | null;
+  readonly parts: readonly {
+    readonly kind: OriginKindWithUnknownName;
+    readonly percent: number;
+    readonly characters: number;
+  }[];
+};
+export type OriginSharesOutcome =
+  { readonly status: "ok"; readonly shares: OriginShares } | Failure;
 export type OriginSegmentsRecordOutcome =
   { readonly status: "ok"; readonly recorded: number } | { readonly status: "conflict" } | Failure;
 
@@ -128,6 +161,8 @@ export type OriginKind = {
     documentId: string,
     revision: number | null,
   ): Promise<OriginSegmentsOutcome>;
+  /** The shares of the ranges for `revision`, for the submitted or the latest one when null. */
+  shares(token: string, documentId: string, revision: number | null): Promise<OriginSharesOutcome>;
   /**
    * The student owner records the ranges of a saved revision and the Lekta
    * changes standing in it, once, in one call. The database checks the ranges
@@ -244,6 +279,50 @@ function toSegments(rows: readonly Record<string, unknown>[]): {
   return { revision, segments };
 }
 
+/** States that give no share: every number is 0 and means that there is no data. */
+const WITHOUT_SHARES: readonly OriginShareStateName[] = ["none", "shared_work", "mismatch"];
+
+function toShares(rows: readonly Record<string, unknown>[]): OriginShares {
+  const first = rows[0];
+  const state = ORIGIN_SHARE_STATES.find((candidate) => candidate === first?.state);
+  const shownRevision = wholeOf(first?.shownRevision);
+  const revision = first?.revision === null ? null : wholeOf(first?.revision);
+  const basisCharacters = wholeOf(first?.basisCharacters);
+  const textCharacters = first?.textCharacters === null ? null : wholeOf(first?.textCharacters);
+  if (
+    rows.length !== ORIGIN_KINDS_WITH_UNKNOWN.length ||
+    state === undefined ||
+    shownRevision === null ||
+    basisCharacters === null ||
+    (textCharacters === null && first?.textCharacters !== null) ||
+    (revision === null) !== (state === "none" || state === "shared_work") ||
+    (revision !== null && revision > shownRevision)
+  ) {
+    throw new Malformed();
+  }
+  const parts = rows.map((row, index) => {
+    const kind = ORIGIN_KINDS_WITH_UNKNOWN[index]!;
+    const percent = typeof row.percent === "string" ? Number(row.percent) : row.percent;
+    const characters = wholeOf(row.characters);
+    if (row.kind !== kind || typeof percent !== "number" || !(percent >= 0 && percent <= 100)) {
+      throw new Malformed();
+    }
+    if (characters === null) throw new Malformed();
+    return { kind, percent, characters };
+  });
+  const recorded = parts.reduce((sum, part) => sum + part.characters, 0);
+  // The numbers must say what the state says, or nothing is answered.
+  const holds = WITHOUT_SHARES.includes(state)
+    ? recorded === 0 && basisCharacters === 0
+    : state === "partial"
+      ? recorded > 0 && recorded < basisCharacters && textCharacters === basisCharacters
+      : recorded > 0 &&
+        recorded === basisCharacters &&
+        textCharacters === (state === "complete" ? basisCharacters : null);
+  if (!holds) throw new Malformed();
+  return { shownRevision, revision, state, basisCharacters, textCharacters, parts };
+}
+
 /** The longest replaced text the database keeps, in code points. */
 const LEKTA_BEFORE_MAX = 2000;
 
@@ -282,6 +361,27 @@ function blocksOfBody(body: unknown): Map<string, string> | null {
   }
   const outcome = validateVersionedDocument(parsed);
   return outcome.ok ? blockTextsById(outcome.doc) : null;
+}
+
+/**
+ * The length of each block of the saved text of a revision in code points, the
+ * unit of the ranges; null when the server holds no such text. Only the revision
+ * itself leaves the database, not the one before it.
+ */
+async function blockLengths(
+  tx: ActorTransaction,
+  documentId: string,
+  revision: number,
+): Promise<Record<string, number> | null> {
+  const { rows } = await tx.query<Record<string, unknown>>(
+    "SELECT body FROM app.work_lekta_revision_texts($1, $2::bigint) WHERE revision = $2::bigint",
+    [documentId, String(revision)],
+  );
+  const texts = rows.length === 1 ? blocksOfBody(rows[0]!.body) : null;
+  if (texts === null) return null;
+  return Object.fromEntries(
+    [...texts].map(([id, text]) => [id.toLowerCase(), Array.from(text).length]),
+  );
 }
 
 /**
@@ -476,6 +576,26 @@ export function createOriginKind(withActor: WithActor, typedBound: TypedBound = 
         return failureOf(thrown);
       }
     },
+    async shares(token, documentId, revision) {
+      try {
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<OriginSharesOutcome> => {
+            const rows = (
+              await tx.query<Record<string, unknown>>(
+                'SELECT kind, percent, characters, shown_revision AS "shownRevision", revision, state, basis_characters AS "basisCharacters", text_characters AS "textCharacters" FROM app.work_origin_shares($1, $2::bigint)',
+                [id, revision === null ? null : String(revision)],
+              )
+            ).rows;
+            return { status: "ok", shares: toShares(rows) };
+          },
+        );
+      } catch (thrown) {
+        return failureOf(thrown);
+      }
+    },
     async recordSegments(token, documentId, revision, segments, lektaEdits = []) {
       try {
         return await withWork(
@@ -493,9 +613,10 @@ export function createOriginKind(withActor: WithActor, typedBound: TypedBound = 
                 throw thrown;
               }
             }
+            const blocks = await blockLengths(tx, id, revision);
             const rows = (
               await tx.query<Record<string, unknown>>(
-                "SELECT app.work_origin_segments_record_lekta($1, $2::bigint, $3::jsonb, $4::integer, $5::integer, $6::jsonb) AS recorded",
+                "SELECT app.work_origin_segments_record_text($1, $2::bigint, $3::jsonb, $4::integer, $5::integer, $6::jsonb, $7::jsonb) AS recorded",
                 [
                   id,
                   String(revision),
@@ -503,6 +624,7 @@ export function createOriginKind(withActor: WithActor, typedBound: TypedBound = 
                   typedBound?.perSecond ?? null,
                   typedBound?.reserve ?? null,
                   JSON.stringify(lektaEdits),
+                  blocks === null ? null : JSON.stringify(blocks),
                 ],
               )
             ).rows;

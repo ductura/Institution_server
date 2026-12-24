@@ -305,6 +305,73 @@ export const originCompositionSecondGet = defineRoute({
   errors: [error(401, "unauthorized"), error(404, "not_found"), error(503, "unavailable")],
 });
 
+// ORIG-UPIS, OU-1a (attack plan Ductus#2106): the shares of a work from the
+// ranges recorded with its revisions (work.origin-segments.post), which the
+// editor records with every save; the two compositions above count the changes of
+// work.origin-changes.post, which it never sends, and stay as they are. The
+// answer is of one revision and says which, how far the ranges cover its text
+// and that they were not compared with the signed record, so a share is never
+// read as more than what was recorded. docs/contracts/origin-shares-v1.md.
+// Database: app.work_origin_shares (20261227820000).
+
+/** How far the ranges cover the text of the revision shown. */
+export const ORIGIN_SHARE_STATES = [
+  "none",
+  "shared_work",
+  "mismatch",
+  "older_revision",
+  "unknown_length",
+  "partial",
+  "complete",
+] as const;
+export type OriginShareState = (typeof ORIGIN_SHARE_STATES)[number];
+
+export const originSharesGet = defineRoute({
+  id: "work.origin-shares.get",
+  method: "GET",
+  path: "/api/v1/works/{documentId}/origin-shares",
+  inventory: "app/api/works/[documentId]/origin-shares/route.ts",
+  access: "owner_or_course_teacher",
+  summary:
+    "The share of each kind of origin in the text of one revision of a work, from the ranges of work.origin-segments.get: always the seven kinds in the order of work.origin-composition-second.get, each with its code points and percent, which is round(100 * characters / basisCharacters, 1), 0 while the basis is 0. shownRevision is ?revision, without it the submitted revision while a submission of this work is in force, otherwise the latest one; revision is the recorded revision at or below it that the ranges belong to. The same answer for the student who owns the work and for its readers. It says where text came from, not who wrote it. A revision the work does not have or a malformed query is 422. Another's, an unknown or a malformed work returns 404.",
+  description:
+    "state says how the shares may be read. complete: every character of the text shown has a range. partial: some has none, and basisCharacters is still the whole text, so the percents do not add up to 100. older_revision: the ranges belong to an earlier revision than the one shown. unknown_length: the length of the text was not recorded. In these two basisCharacters is only the recorded text, so the coverage is not known and the shares must not be shown as those of the text. mismatch: a range stands outside the text of its revision. shared_work: another member of the team wrote in this revision or before it, and a range does not say which member wrote the block; revision is null, though work.origin-segments.get still answers the ranges the student recorded. none: nothing is recorded. In these three every share and basisCharacters are 0, which means no data and never a share of 0. textCharacters is the length of the text of the revision shown, null while it is not known. A share from here is never shown next to a threshold, a flag or a class average of the routes that count work.origin-changes.post: those do not read the ranges, so there in_line and a basis of 0 do not mean that anything was checked. comparedWithSignedRecord is false: the ranges are what the editor recorded and the server has not compared them with the signed record of the work.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    query: closed({
+      revision: Type.Optional(Type.String({ pattern: "^(?:0|[1-9][0-9]{0,15})$" })),
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the shares of the revision and how far they cover its text",
+      body: closed({
+        shownRevision: SegmentRevision,
+        revision: Type.Union([SegmentRevision, Type.Null()]),
+        state: Type.Union(ORIGIN_SHARE_STATES.map((state) => Type.Literal(state))),
+        basisCharacters: Count,
+        textCharacters: Type.Union([Count, Type.Null()]),
+        parts: Type.Array(
+          closed({
+            kind: Type.Union(ORIGIN_KINDS_WITH_UNKNOWN.map((kind) => Type.Literal(kind))),
+            percent: Type.Number({ minimum: 0, maximum: 100 }),
+            characters: Count,
+          }),
+          { minItems: 7, maxItems: 7 },
+        ),
+        comparedWithSignedRecord: Type.Boolean(),
+      }),
+    },
+  ],
+  errors: [
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 /** The largest body of a write of an origin change or of its explanation. */
 export const ORIGIN_CHANGE_MAX_BODY_BYTES = 1024;
 /** The most characters of one origin change (evidence.origin_change). */
@@ -389,6 +456,7 @@ export const originCompositionRoutes = [
   originSegmentsGet,
   originSegmentsPost,
   originCompositionSecondGet,
+  originSharesGet,
   originChangesPost,
   originChangeExplanationPost,
 ] as const;
