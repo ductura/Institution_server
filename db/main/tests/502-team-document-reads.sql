@@ -125,10 +125,12 @@ SELECT matches(pg_temp.ask('vesna', $$ SELECT collaboration.create_comment_draft
 SELECT is(pg_temp.feedback('ana') || ', ' || pg_temp.feedback('dora'), 'f f, f f', 'a draft is no feedback');
 SELECT is(pg_temp.ask('vesna', $$ SELECT count(*)::text FROM collaboration.publish_comments('doc-a') $$), '1', 'and publishes it');
 
--- An individual work of one revision, with its text kept.
-CREATE FUNCTION pg_temp.individual(p_who text, p_text text) RETURNS text LANGUAGE plpgsql AS $$
+-- An individual work of one revision, with its text kept: doc-<key>, the name
+-- of its writer when no key is given.
+CREATE FUNCTION pg_temp.individual(p_who text, p_text text, p_key text DEFAULT NULL) RETURNS text LANGUAGE plpgsql AS $$
 DECLARE
-  v_pkg text := 'pkg-' || p_who; v_doc text := 'doc-' || p_who; v_project text := 'project-' || p_who;
+  v_pkg text := 'pkg-' || coalesce(p_key, p_who); v_doc text := 'doc-' || coalesce(p_key, p_who);
+  v_project text := 'project-' || coalesce(p_key, p_who);
   v_user uuid := pg_temp.id(p_who); v_fak uuid := pg_temp.id('fak_a'); v_z1 uuid := pg_temp.id('z1'); v_out text;
 BEGIN
   SET CONSTRAINTS ALL DEFERRED;
@@ -173,6 +175,11 @@ SELECT is(pg_temp.feedback('ana') || ', ' || pg_temp.feedback('dora') || ', ' ||
 SELECT is(pg_temp.ask('dora', format($$ SELECT item_kind FROM collaboration.mark_work_items_seen('doc-a', ARRAY['comment'], ARRAY[%L]::uuid[]) $$,
   (SELECT id FROM collaboration.comment))), 'comment', 'Dora opens the comment');
 SELECT is(pg_temp.feedback('ana') || ', ' || pg_temp.feedback('dora'), 't t, t f', 'which stays unread for the holder');
+SELECT matches(pg_temp.ask('vesna', $$ SELECT request_id::text FROM collaboration.create_revision_request('doc-a',
+  '{"nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110", "quote": "a", "prefix": "", "suffix": "", "startHint": 0, "endHint": 1}',
+  'Izmišljena uputa.', 4) $$), '^[0-9a-f-]{36}$', 'the teacher asks for a revision');
+SELECT is(pg_temp.feedback('ana') || ', ' || pg_temp.feedback('dora') || ', ' || pg_temp.feedback('boris'), 't t, t t, f f',
+  'which is new feedback for a member too, not for another team');
 -- What a member writes is as it was: a restore is recorded by whoever writes in
 -- the document now, the origin of a revision by the holder.
 SELECT is(pg_temp.ask(who, $$ SELECT outcome FROM app.record_revision_restore('doc-a', 2) $$), answer, format('%s: a restore', who))
@@ -223,14 +230,15 @@ SELECT is(pg_temp.own('dora') || ' ' || pg_temp.own_progress('dora'), '- | - | -
 ROLLBACK TO present;
 
 -- A member's older work of their own is never given in place of the shared one,
--- nor to the others in the team.
+-- nor to the others in the team. Its id sorts before the shared one, so the
+-- order of the ids alone would give it.
 SELECT is(pg_temp.team('dora', 'leave'), 'ok', 'Dora leaves');
-SELECT is(pg_temp.individual('dora', 'dorin'), 'reserved', 'and writes a work of their own');
-SELECT is(pg_temp.own('dora', 'doc-dora'), 'dorin | doc-dora:1 | doc-dora:1', 'which is read as an individual work');
+SELECT is(pg_temp.individual('dora', 'dorin', '0'), 'reserved', 'and writes a work of their own');
+SELECT is(pg_temp.own('dora', 'doc-0'), 'dorin | doc-0:1 | doc-0:1', 'which is read as an individual work');
 SELECT is(pg_temp.team('dora', 'join', pg_temp.team_of('ana')), 'ok', 'Dora is back in the team');
 SELECT is(pg_temp.own('dora'), 'prvi peti | doc-a:5 | doc-a:5', 'and has the shared document only');
-SELECT is(pg_temp.own('ana', 'doc-dora'), '- | doc-a:5 | doc-a:5', 'the holder has nothing of the work of a member');
-SELECT matches(pg_temp.lekta('ana', 'doc-dora'), '^ZD403:', 'nor the text of its revisions');
+SELECT is(pg_temp.own('ana', 'doc-0'), '- | doc-a:5 | doc-a:5', 'the holder has nothing of the work of a member');
+SELECT matches(pg_temp.lekta('ana', 'doc-0'), '^ZD403:', 'nor the text of its revisions');
 
 -- A work that is not a team's is its owner's, also after the owner left the course.
 SELECT is(pg_temp.team('boris', 'leave'), 'ok', 'Boris leaves the other team');
