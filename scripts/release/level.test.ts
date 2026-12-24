@@ -747,6 +747,8 @@ describe("releaseLevel for a new route of the fake server", () => {
       "two new routes over each other",
       table(A, A_ID, route("b.id.get", "GET", "/b/{id}"), route("b.x.get", "GET", "/b/x")),
     ],
+    ["a path the server reads as a pattern", table(A, A_ID, route("b.get", "GET", "/b.x"))],
+    ["a parameter inside a part", table(A, A_ID, route("b.get", "GET", "/b-{id}"))],
     ["a path outside the API", table(A, A_ID, B.replace("/api/v1/b", "/b"))],
     ["a path that is not a literal", table(A, A_ID, B.replace('"/api/v1/b"', "string"))],
     ["a method that is not a literal", table(A, A_ID, B.replace('"GET"', "string"))],
@@ -781,6 +783,88 @@ describe("releaseLevel for a new route of the fake server", () => {
 
   it("is blocked, never minor, when the file does not parse", () => {
     expect(level(before, pack(`${table(A, A_ID, B)}export type = ;\n`))).toBe("blocked");
+  });
+
+  describe("beside the answers of the old routes", () => {
+    const vector = (id: string, name: string, status = 200) => ({
+      route: id,
+      name,
+      request: {},
+      response: { status },
+    });
+    const OLD = [vector("a.get", "ok"), vector("a.get", "no", 404), vector("a.id.get", "ok")];
+    const withVectors = (dts: string, vectors: unknown) => {
+      const out = new Map(pack(dts));
+      out.set(FAKE.replace("index.d.ts", "vectors.json"), JSON.stringify(vectors));
+      return out;
+    };
+    const old = withVectors(table(A, A_ID), OLD);
+    const NEW = vector("b.get", "ok");
+
+    it.each([
+      ["the vectors of the new route", [...OLD, NEW]],
+      ["the new route first", [NEW, ...OLD]],
+      ["a vector after the old ones of its route", [...OLD, vector("a.get", "late", 422), NEW]],
+    ])("is minor for a new route with %s", (_, vectors) => {
+      expect(level(old, withVectors(table(A, A_ID, B), vectors))).toBe("minor");
+    });
+
+    it.each([
+      ["a changed answer", [vector("a.get", "ok", 422), ...OLD.slice(1), NEW]],
+      ["a renamed vector", [vector("a.get", "yes"), ...OLD.slice(1), NEW]],
+      ["a removed vector", [OLD[0], OLD[2], NEW]],
+      ["a removed last vector", [OLD[0], OLD[1], NEW]],
+      ["a vector before the old ones", [vector("a.get", "first", 422), ...OLD, NEW]],
+      ["the old vectors in another order", [OLD[1], OLD[0], OLD[2], NEW]],
+    ])("is major for a new route with %s of an old route", (_, vectors) => {
+      expect(level(old, withVectors(table(A, A_ID, B), vectors))).toBe("major");
+      // The same without a new route: it changes what a client gets either way.
+      expect(level(old, withVectors(table(A, A_ID), vectors))).toBe("major");
+    });
+
+    describe("the number of the contract in the health route", () => {
+      const health = (apiVersion: string, id = "platform.health.get", state = "ok") => ({
+        ...vector(id, "ok"),
+        response: { status: 200, body: { state, apiVersion } },
+      });
+      const levelOf = (was: unknown, now: unknown) =>
+        level(
+          withVectors(table(A, A_ID), [...OLD, was]),
+          withVectors(table(A, A_ID, B), [...OLD, now, NEW]),
+        );
+      it("may rise within its major", () => {
+        expect(levelOf(health("1.4.0"), health("1.5.0"))).toBe("minor");
+      });
+      it.each([
+        ["a new major", health("1.4.0"), health("2.0.0")],
+        ["a lower number", health("1.4.0"), health("1.3.9")],
+        ["something that is no version", health("1.4.0"), health("new")],
+        ["another change beside it", health("1.4.0"), health("1.5.0", undefined, "degraded")],
+        ["the same field of another route", health("1.4.0", "c.get"), health("1.5.0", "c.get")],
+      ])("is major for %s", (_, was, now) => {
+        expect(levelOf(was, now)).toBe("major");
+      });
+    });
+
+    it("names the route whose answer changed", () => {
+      const after = withVectors(table(A, A_ID, B), [vector("a.get", "ok", 422), ...OLD.slice(1)]);
+      const { reasons } = releaseLevel({
+        short: "test-fakes",
+        before: old,
+        after,
+        generatorChanged: false,
+      });
+      expect(reasons).toContain("vectors a.get changed");
+      expect(reasons.join()).not.toContain("a.id.get changed");
+    });
+
+    it.each([
+      ["not a list", {}],
+      ["without a route", [{ name: "ok" }]],
+      ["empty rows", [null]],
+    ])("is blocked for vectors that are %s", (_, vectors) => {
+      expect(level(old, withVectors(table(A, A_ID, B), vectors))).toBe("blocked");
+    });
   });
 
   it("does not lend the rule to contracts", () => {

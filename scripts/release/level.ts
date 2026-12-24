@@ -353,11 +353,14 @@ function routeTable(text: string, path: string): Map<string, Route> | null {
     const route = node && ts.isTypeLiteralNode(node) ? fields(node) : null;
     const method = literal(route?.get("method"));
     const at = literal(route?.get("path"));
-    if (!route || !method || !at?.startsWith("/api/v1/")) return null;
+    if (!route || !method || !at || !PLAIN_PATH.test(at)) return null;
     out.set(name, { fields: [...route.keys()].sort().join(), method, path: at.split("/") });
   }
   return out;
 }
+
+/** Letters, digits, `-`, `_` and whole-part parameters: the fake server reads a path as a pattern, so `.` would match more. */
+const PLAIN_PATH = /^\/api\/v1(?:\/(?:[\w-]+|\{\w+\}))+$/u;
 
 /** Whether one request may reach both routes: the fake server answers with the first. */
 const overlap = (a: Route, b: Route): boolean =>
@@ -383,6 +386,44 @@ function onlyNewRoutes(before: string, after: string, path: string): boolean {
     known.push(route);
   }
   return true;
+}
+
+type Vector = { readonly route?: unknown; readonly response?: { body?: { apiVersion?: unknown } } };
+
+/** The answers of the fake server by route, in file order. */
+function vectorsByRoute(text: string): Map<string, Vector[]> {
+  const rows = JSON.parse(text) as unknown;
+  if (!Array.isArray(rows)) throw new Error("the vectors are not a list");
+  const out = new Map<string, Vector[]>();
+  for (const row of rows as (Vector | null)[]) {
+    if (typeof row?.route !== "string") throw new Error("a vector without a route");
+    out.set(row.route, [...(out.get(row.route) ?? []), row]);
+  }
+  return out;
+}
+
+/** The health route says the number of the contract, which rises with every new route: that rise alone is no change. */
+function sameVector(before: Vector, after: Vector | undefined): boolean {
+  if (after === undefined) return false;
+  const plain = (v: Vector) =>
+    JSON.stringify(v, (key, value: unknown) => (key === "apiVersion" ? "" : value));
+  if (JSON.stringify(before) === JSON.stringify(after)) return true;
+  if (before.route !== "platform.health.get" || plain(before) !== plain(after)) return false;
+  const a = parseVersion(String(before.response?.body?.apiVersion));
+  const b = parseVersion(String(after.response?.body?.apiVersion));
+  return a !== null && b !== null && a[0] === b[0] && compareVersions(b, a) > 0;
+}
+
+/**
+ * The old routes whose answers changed. The fake server answers with the first
+ * vector that matches, so the old ones have to stay the same and first; one
+ * added after them only answers what nothing answered before.
+ */
+function changedAnswers(before: string, after: string): string[] {
+  const now = vectorsByRoute(after);
+  return [...vectorsByRoute(before)]
+    .filter(([route, old]) => old.some((vector, i) => !sameVector(vector, now.get(route)?.[i])))
+    .map(([route]) => route);
 }
 
 export type Surface = { readonly level: Change; readonly reasons: string[] };
@@ -454,6 +495,7 @@ export type LevelResult = { readonly level: Level; readonly reasons: string[] };
 
 const GENERATED = "server/contracts/generated/";
 const FAKE_SERVER = `${GENERATED}fake-server/index.d.ts`;
+const FAKE_VECTORS = `${GENERATED}fake-server/vectors.json`;
 /** Every declaration file tsc can emit: .d.ts, .d.mts, .d.cts and .d.<ext>.ts. */
 const DECLARATION = /\.d\.(?:[mc]?ts|[^/.]+\.ts)$/u;
 type Manifest = { version?: unknown; exports?: Record<string, unknown> };
@@ -514,6 +556,13 @@ function packageLevel(input: LevelInput): LevelResult {
     const parsed = path === "package.json" || DECLARATION.test(path);
     const a = rawA === undefined || !parsed ? undefined : decode(rawA);
     const b = rawB === undefined || !parsed ? undefined : decode(rawB);
+    // D-348 is for new routes only: another answer of an old one may break a client.
+    if (path === FAKE_VECTORS && rawA !== undefined && rawB !== undefined) {
+      const changed = changedAnswers(decode(rawA), decode(rawB));
+      raise(changed.length > 0 ? "major" : "patch", path);
+      reasons.push(...changed.map((route) => `vectors ${route} changed`));
+      continue;
+    }
     if (!parsed) {
       raise(rawA === undefined ? "patch" : rawB === undefined ? "major" : "patch", path);
       continue;
