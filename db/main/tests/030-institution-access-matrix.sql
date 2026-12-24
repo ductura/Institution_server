@@ -771,8 +771,11 @@ SELECT bag_eq(
     -- AI-RAZINE-KOLEGIJ-SRV: private helpers of a course's AI level (424-ai-level-course.sql).
     'course_ai_level(p_course institution.course, OUT ai_policy text, OUT declaration_required boolean)',
     'usable_ai_level_policy(p_key text)', 'course_ai_level_consistent()', 'assignment_level_declaration()',
-    -- FAK-15-SRV: the unit of a course (495-course-unit.sql).
+    -- FAK-15-SRV: the unit of a course (495-course-unit.sql, 496-course-unit-set.sql).
     'course_unit() definer',
+    'write_course_unit(p_course institution.course, p_unit_id text, p_by_university boolean, p_source_course_id uuid, p_actor_id uuid)',
+    'admin_set_course_unit(p_course_id uuid, p_unit_id text, p_by_university boolean) definer app',
+    'admin_carry_course_unit(p_source_course_id uuid, p_target_course_id uuid) definer app',
     'require_actor(OUT user_id uuid, OUT institution_id uuid)',
     'actor_has_role(p_role text) definer app',
     'actor_course_role(p_course_id uuid) definer app',
@@ -6568,6 +6571,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.add_work_interview_note(text,text,text,bytea)'),
   ('institution.add_work_interview_question(text,text,text)'), ('institution.admin_appoint_admin(uuid)'),
   ('institution.admin_create_course(text,text,text,uuid,text)'), ('institution.allow_student_return(uuid,uuid)'),
+  -- FAK-15-SRV: every actor and case is in 496-course-unit-set.sql.
+  ('institution.admin_set_course_unit(uuid,text,boolean)'), ('institution.admin_carry_course_unit(uuid,uuid)'),
   -- SRV-OBAV-ARHIVA: every actor and case is in 316-notification-archive.sql.
   ('institution.archive_notification(uuid)'), ('institution.snooze_notification(uuid,timestamp with time zone)'),
   ('institution.restore_notification(uuid)'), ('institution.notification_states(uuid[])'),

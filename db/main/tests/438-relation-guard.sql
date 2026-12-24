@@ -252,7 +252,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     app.read_thesis_report_filtered app.read_work_template app.publish_work_template
     app.read_styled_work_template app.publish_styled_work_template app.request_student_data_export
     app.student_data_exports institution.institution_courses institution.institution_overview institution.teacher_roles
-    settings.read_institution_values $$),
+    settings.read_institution_values institution.admin_set_course_unit $$),
   ('asks for the role of the institution''s administrator (328 refuses everyone else); its rows say who changed a thesis stage or
     form and when, never the work, the student or the new value', $$ app.admin_action_log $$),
   ('asks institution.actor_assignment_role for the caller as the student of the assignment; returns only the name of a citation style, never a work or a person',
