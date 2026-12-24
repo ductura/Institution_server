@@ -8,8 +8,9 @@
 //
 // Only a break this pull request adds stops it: the same comparison runs for
 // the base. A web that cannot be read or compared never does; it is a warning.
+// A contract the web compares on the base and cannot on the pull request does.
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,6 +28,16 @@ const WEB_FILES = [
 ];
 const MAX_BUFFER = 256 * 1024 * 1024;
 const TIMEOUT = 60_000;
+/** Runs a program as nobody, with no network, no other process in sight and no way to gain a right. */
+const FENCE = [
+  ...(process.getuid?.() === 0 ? [] : ["/usr/bin/sudo", "-n"]),
+  // Root's process, so spawnSync could not stop it; its end takes all of the fence with it.
+  ...["/usr/bin/timeout", "--signal=KILL", String(TIMEOUT / 1000)],
+  ...["/usr/bin/unshare", "--net", "--ipc", "--pid", "--fork", "--kill-child", "--mount-proc"],
+  ...["/usr/bin/setpriv", "--reuid=65534", "--regid=65534", "--clear-groups"],
+  ...["--no-new-privs", "--inh-caps=-all", "--bounding-set=-all"],
+  ...["/usr/bin/env", "-i"],
+];
 
 export type Outcome = { readonly code: 0 | 1; readonly lines: readonly string[] };
 
@@ -47,6 +58,8 @@ function annotation(level: "error" | "warning", title: string, message: string):
   return `::${level} title=${title}::${text}`;
 }
 
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
 /** Decides from the two contracts; `web` gives the commit of the web and its report on a contract. */
 export function decide(
   before: string,
@@ -57,7 +70,13 @@ export function decide(
   try {
     const { commit, report } = web();
     const known = new Set(breaksOf(report(before)));
-    const all = breaksOf(report(after));
+    let all: string[];
+    try {
+      all = breaksOf(report(after));
+    } catch (error) {
+      const why = `Usporedba weba (commit ${commit}) prolazi na osnovici, a na ugovoru iz ovog PR-a ne daje izvještaj: ${messageOf(error)}`;
+      return { code: 1, lines: [annotation("error", "Web ne može usporediti ovaj ugovor", why)] };
+    }
     const added = all.filter((entry) => !known.has(entry));
     const lines = [
       `web-contract: web na commitu ${commit}`,
@@ -69,7 +88,7 @@ export function decide(
     lines.push(annotation("error", "Web ne prihvaća ovaj ugovor", [...added, fix].join("\n")));
     return { code: 1, lines };
   } catch (error) {
-    const why = `Web nije uspoređen, pa ovaj PR nije provjeren prema webu i nije zaustavljen: ${error instanceof Error ? error.message : String(error)}`;
+    const why = `Web nije uspoređen, pa ovaj PR nije provjeren prema webu i nije zaustavljen: ${messageOf(error)}`;
     return { code: 0, lines: [annotation("warning", "Ugovor nije provjeren prema webu", why)] };
   }
 }
@@ -102,6 +121,8 @@ export function fetchWeb(dir: string, url = WEB): string {
   };
   const git = (...args: string[]) => run("git", args, dir, env);
   git("init", "--quiet", ".");
+  // A link of the web would lead its code out of its folder; as a plain file it leads nowhere.
+  git("config", "core.symlinks", "false");
   git("fetch", "--quiet", "--depth=1", "--filter=blob:none", url, "main");
   const commit = git("rev-parse", "FETCH_HEAD").trim();
   git("remote", "add", "origin", url);
@@ -110,21 +131,33 @@ export function fetchWeb(dir: string, url = WEB): string {
   return commit;
 }
 
+/** Throws where the fence cannot be set up: that is this machine's fault, not the web's. */
+export function checkFence(): void {
+  const [cmd = "", ...args] = [...FENCE, "/bin/true"];
+  run(cmd, args, "/", {});
+}
+
 /**
  * Runs the web's comparison on a contract. Its code is not of this repository:
- * it gets no environment variable of the job, reads only `web` and the
- * contract, and can neither write nor start another program.
+ * the fence gives it no variable, process, network or right of the job, and
+ * Node lets it read only `web` and the contract, write nothing and start nothing.
  */
 export function webReport(web: string, spec: string): string {
   const dir = mkdtempSync(join(tmpdir(), "web-contract-spec-"));
   try {
     const file = join(dir, "v1.json");
-    writeFileSync(file, spec);
-    const out = spawnSync(
-      process.execPath,
-      ["--permission", `--allow-fs-read=${web}`, `--allow-fs-read=${dir}`, WEB_SCRIPT, file],
-      { cwd: web, env: {}, encoding: "utf8", maxBuffer: MAX_BUFFER, timeout: TIMEOUT },
-    );
+    writeFileSync(file, spec, { mode: 0o644 });
+    for (const folder of [web, dir]) chmodSync(folder, 0o755);
+    const [cmd = "", ...args] = [
+      ...[...FENCE, process.execPath, "--permission"],
+      ...[`--allow-fs-read=${web}`, `--allow-fs-read=${dir}`, WEB_SCRIPT, file],
+    ];
+    const out = spawnSync(cmd, args, {
+      cwd: web,
+      env: {},
+      encoding: "utf8",
+      maxBuffer: MAX_BUFFER,
+    });
     // 1 is a report with breaks; anything else is no report.
     if (out.error || (out.status !== 0 && out.status !== 1))
       throw new Error(`usporedba weba nije završila (${out.error?.message ?? String(out.status)})`);
@@ -139,9 +172,11 @@ if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(
   const parents = run("git", ["show", "-s", "--format=%P", "HEAD"], ".", process.env);
   if (parents.trim().split(/\s+/u).length !== 2) throw new Error("web-contract: nije spoj PR-a");
   const before = run("git", ["cat-file", "blob", `HEAD^1:${SPEC}`], ".", process.env);
+  const after = readFileSync(SPEC, "utf8");
+  if (before !== after) checkFence();
   const dir = mkdtempSync(join(tmpdir(), "web-contract-"));
   try {
-    const { code, lines } = decide(before, readFileSync(SPEC, "utf8"), () => ({
+    const { code, lines } = decide(before, after, () => ({
       commit: fetchWeb(dir),
       report: (spec) => webReport(dir, spec),
     }));

@@ -1,11 +1,20 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { parse } from "yaml";
 
-import { breaksOf, decide, fetchWeb, webReport } from "./web-contract.ts";
+import { breaksOf, checkFence, decide, fetchWeb, webReport } from "./web-contract.ts";
 
 const PASS = "server-contract-diff: server API 1.451.0\nresult: PASS\n";
 // The web's report (its commit 919b4e37) on openapi/v1.json before and after srv#1997 (c89d16f9).
@@ -65,8 +74,8 @@ describe("decide", () => {
           throw new Error("no\nroute");
         }),
     ],
-    ["report without a result", () => decideWith(PASS, "FAIL a.b.get: x\n")],
-    ["report that lost a line", () => decideWith(PASS, `FAIL a.b.get: x\nresult: FAIL (2)\n`)],
+    ["report without a result", () => decideWith("FAIL a.b.get: x\n", PASS)],
+    ["report that lost a line", () => decideWith(`FAIL a.b.get: x\nresult: FAIL (2)\n`, PASS)],
     ["empty report", () => decideWith("", "")],
   ])("passes with one clear warning for an %s", (_, run) => {
     const { code, lines } = run();
@@ -74,6 +83,12 @@ describe("decide", () => {
     expect(lines).toHaveLength(1);
     expect(lines[0]).toMatch(/^::warning title=Ugovor nije provjeren prema webu::[^\n]+$/u);
     expect(lines[0]).toContain("nije zaustavljen");
+  });
+
+  it("stops a contract that breaks the comparison itself", () => {
+    const { code, lines } = decideWith(PASS, "FAIL a.b.get: x\n");
+    expect(code).toBe(1);
+    expect(lines).toEqual([expect.stringMatching(/^::error title=Web ne može usporediti/u)]);
   });
 
   it("keeps a line of the web from being a command of its own", () => {
@@ -89,8 +104,20 @@ describe("breaksOf", () => {
   });
 });
 
-describe("the web's code", () => {
+/** The fence needs Linux and root (or sudo with no password). CI has both and never leaves these out. */
+const fenced = (() => {
+  if (process.env.CI) return true;
+  try {
+    checkFence();
+    return true;
+  } catch {
+    return false;
+  }
+})();
+
+describe.runIf(fenced)("the web's code", () => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "web-contract-test-")));
+  chmodSync(root, 0o755);
   afterAll(() => rmSync(root, { recursive: true, force: true }));
   const put = (dir: string, file: string, text: string) => {
     mkdirSync(dirname(join(dir, file)), { recursive: true });
@@ -108,6 +135,7 @@ describe("the web's code", () => {
     put(source, "scripts/server-contract-diff.mjs", 'console.log("result: PASS");\n');
     put(source, "src/client/a.ts", "export {};\n");
     put(source, "docs/big.md", "not needed\n");
+    symlinkSync("/etc/passwd", join(source, "scripts/link.mjs"));
     git("init", "--quiet", "-b", "main", ".");
     git("add", ".");
     git("commit", "--quiet", "-m", "one");
@@ -116,6 +144,7 @@ describe("the web's code", () => {
     expect(fetchWeb(web, `file://${source}`)).toBe(git("rev-parse", "main"));
     expect(readFileSync(join(web, "src/client/a.ts"), "utf8")).toBe("export {};\n");
     expect(() => readFileSync(join(web, "docs/big.md"))).toThrow();
+    expect(readFileSync(join(web, "scripts/link.mjs"), "utf8")).toBe("/etc/passwd");
     expect(webReport(web, "{}")).toBe("result: PASS\n");
     expect(() => fetchWeb(join(root, "web"), `file://${join(root, "none")}`)).toThrow();
   });
@@ -133,8 +162,13 @@ describe("the web's code", () => {
       `import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { Worker } from "node:worker_threads";
+import { networkInterfaces } from "node:os";
 console.log("contract", readFileSync(process.argv[2], "utf8"));
-console.log("env", process.env.WEB_CONTRACT_SECRET, process.env.PATH);
+console.log("env", Object.keys(process.env).length);
+console.log("user", process.getuid(), process.getgroups().filter((id) => id !== 65534).length);
+console.log("alone", process.pid, process.ppid, Object.keys(networkInterfaces()).length);
+${attempt("job process", `process.kill(${String(process.pid)}, 0)`)}
+${attempt("job debugger", `process._debugProcess(${String(process.pid)})`)}
 ${attempt("read", `readFileSync(${JSON.stringify(secret)})`)}
 ${attempt("write", 'writeFileSync("x", "")')}
 ${attempt("program", 'execFileSync("/bin/true")')}
@@ -143,7 +177,11 @@ ${attempt("worker", 'new Worker("", { eval: true })')}`,
     try {
       expect(webReport(web, "{}").trim().split("\n")).toEqual([
         "contract {}",
-        "env undefined undefined",
+        "env 0",
+        "user 65534 0",
+        "alone 1 0 0",
+        "job process closed",
+        "job debugger closed",
         "read closed",
         "write closed",
         "program closed",
