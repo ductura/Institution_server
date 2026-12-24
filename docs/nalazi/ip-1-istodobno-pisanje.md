@@ -11,7 +11,7 @@ Mjerenje prije gradnje, 24. 12. 2026. Plan: [ISTODOBNO-PISANJE.md](https://githu
 | Isti tekst kod svih i točna obnova | **Da.** 10.002 sudara na shemi v4 i 10.002 na v5, 2, 4 i 6 pisaca: nijedna razlika                                                                                                                              |
 | 95 posto promjena vidljivo do 2 s  | **Do četvero da, šestero ne.** Četvero uz slanje svake sekunde i čitanje svakih 0,5 s: 99,8 %. Šestero najviše 94,4 %. Uz čitanje svake sekunde: 88 do 94 % na 120 stranica. Na 300 stranica četvero ima 88,4 % |
 | Broj odsječaka                     | **Ne prolazi današnju granicu.** Četvero koji neprekidno pišu potroše 10.000 odsječaka izvoza za oko 40 do 60 minuta                                                                                            |
-| Veličina baze za sat pisanja       | **Previše.** 1,5 do 2,2 GiB po timu na radu od 120 stranica; gotovo sve su cijele kopije teksta                                                                                                                 |
+| Veličina baze za sat pisanja       | **Previše.** 1,5 do 2,1 GiB uz četvero i šestero po timu na radu od 120 stranica; gotovo sve su cijele kopije teksta                                                                                            |
 
 ### Uvjeti
 
@@ -70,7 +70,7 @@ Editori se uvijek slože i obnova je točna, ali tekst ipak može nestati. Testo
 
 - tekst upisan u odlomak koji je drugi upravo obrisao (IP-8);
 - jedan od dva istodobno dodana izvora i jedna od dvije istodobno promijenjene ćelije (IP-9);
-- Enter na početku odlomka kojem drugi mijenja vrstu: gubi se samo novi prazan red (IP-3). To je uzrok svih pet slučajeva koje sam pregledao među onima u kojima se promjena nije mogla zapisati; ukupno ih je bilo 222 na 10.002 sudara sheme v4, jednako na v5.
+- Enter na početku odlomka kojem drugi mijenja vrstu: gubi se samo novi prazan red (IP-3). To je uzrok u svim pregledanim uzorcima promjena koje se nisu mogle zapisati. Takvih je bilo 222 na 10.002 sudara po shemi; svaki pojedini nije pregledan.
 
 U nasumičnim sudarima promjena bez učinka i promjena koja se ne može zapisati više ne ruše zapis. Prva se preskače, a druga se povlači s lista pisca.
 
