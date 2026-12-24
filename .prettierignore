@@ -44,3 +44,7 @@ server/text-analysis/model/weights-v1.json
 
 # Studio snapshots are canonical JSON, hashed byte for byte by the editor.
 server/evidence/fixtures/studio-*.json
+# Citation styles and shared examples, byte for byte as in ductura/Institution_front_web_chrome
+# (DAN-1678); server/domain/citation/examples.test.ts compares their sha256.
+server/domain/citation/styles/
+server/domain/citation/examples.json
