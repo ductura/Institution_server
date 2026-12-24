@@ -307,6 +307,48 @@ describe("a table the client writes without an id", () => {
   });
 });
 
+describe("a second table with the id of one that stands", () => {
+  const X = "x".repeat(50);
+  const remove = (from: number) => ({ stepType: "replace", from, to: from + 1 });
+  const all = { insertedCharacters: 50, removesText: false };
+  const start = created([["", ""]]);
+  const total = (events: unknown[][]) =>
+    read(...events).reduce((sum, { insertedCharacters }) => sum + insertedCharacters, 0);
+  const behind = [insert(3, [table([["", ""]], null)]), named(3, A), remove(3)];
+  const before = [insert(2, [table([["", ""]], null)]), named(2, A), remove(2)];
+
+  it.each([
+    ["behind it", behind],
+    ["in front of it", before],
+  ])("leaves the first one known when it stood %s and is gone", (_, copy) => {
+    expect(read(start, copy, [write([[X, ""]])])[2]).toEqual(all);
+    expect(total([start, [...copy, write([[X, ""]])]])).toBe(50);
+    expect(total([[...start, ...copy, write([[X, ""]])]])).toBe(50);
+  });
+
+  it("is the one that is known when the first one is removed", () => {
+    const copy = [insert(3, [table([["ab", ""]], null)]), named(3, A), remove(2)];
+    expect(read(start, copy, [write([[`ab${X}`, ""]])])).toEqual([
+      none,
+      { insertedCharacters: 2, removesText: true },
+      all,
+    ]);
+  });
+
+  it("is compared with the form of its own place", () => {
+    const copy = [insert(3, [table([[X, ""]], null)]), named(3, A)];
+    expect(total([start, [...copy, write([[X, ""]]), remove(3)]])).toBe(100);
+  });
+
+  it("is a new table when it is written where another one stood", () => {
+    const other = [insert(3, [table([["", ""]], null)]), named(3, B)];
+    expect(read(start, other, [write([[X, ""]], A, 3), remove(2)])[2]).toEqual({
+      insertedCharacters: 50,
+      removesText: true,
+    });
+  });
+});
+
 describe("text outside tables stays counted as before", () => {
   it("counts blocks, a footnote once and a box, and skips an atom without text", () => {
     const text = (value: string) => ({ type: "text", text: value });
