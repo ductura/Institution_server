@@ -1,6 +1,5 @@
 // The rhythm of typing on the dev fake server (PIL-P1-RITAM-SRV, P-1 rule 4):
-// the student who owns the work records bursts of gaps in milliseconds and
-// deletes them; the owner and the readers of the work (readerOf) read the
+// the student who owns the work records bursts of gaps in milliseconds; the owner and the readers of the work (readerOf) read the
 // bursts and the state of the switch; only the teacher of the assignment's
 // course switches it. While it is off nothing is recorded and nothing is read.
 // The real rule is app.input_rhythm_* (20261213100300, 20261213110100). The
@@ -104,14 +103,10 @@ export const INPUT_RHYTHM_HANDLERS: Handlers = {
           .map(({ documentId: _work, ...burst }) => burst);
     return { status: 200, body: { bursts } };
   },
-  "work.input-rhythm.delete": ({ state, account, params }) => {
+  "work.input-rhythm.delete": ({ account }) => {
     if (account === null) return { error: "unauthorized" };
-    const work = workOf(state, account, params.documentId, true);
-    if (work === null) return { error: "not_found" };
-    const list = BURSTS.get(state) ?? [];
-    const kept = list.filter((b) => b.documentId !== work.documentId);
-    BURSTS.set(state, kept);
-    return { status: 200, body: { deleted: list.length - kept.length } };
+    // D-338: the rhythm goes with the work; the student does not delete it, nor does anyone else.
+    return { error: "not_found" };
   },
   "work.input-rhythm-setting.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

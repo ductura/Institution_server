@@ -64,11 +64,6 @@ export type InputRhythm = {
   readCourseEnabled(token: string, courseId: string): Promise<SwitchOutcome>;
   /** The owner and the readers of a work read the state that holds for its assignment. */
   state(token: string, documentId: string): Promise<SwitchOutcome>;
-  /** The student deletes the recorded rhythm of a work on request. */
-  remove(
-    token: string,
-    documentId: string,
-  ): Promise<{ readonly status: "ok"; readonly deleted: number } | Failure>;
   /** The bursts of a work for its owner and readers; none while the switch is off. */
   read(
     token: string,
@@ -203,23 +198,6 @@ export function createInputRhythm(withActor: WithActor): InputRhythm {
         return await withWork(withActor, token, documentId, (tx, { id }) =>
           switchOf(tx, `SELECT ${SWITCH_COLUMNS} FROM app.input_rhythm_state($1)`, [id]),
         );
-      } catch (thrown) {
-        return failureOf(thrown);
-      }
-    },
-    async remove(token, documentId) {
-      try {
-        return await withWork(withActor, token, documentId, async (tx, { id }) => {
-          const rows = (
-            await tx.query<Record<string, unknown>>(
-              "SELECT app.input_rhythm_delete($1) AS deleted",
-              [id],
-            )
-          ).rows;
-          const deleted = rows[0]?.deleted;
-          if (rows.length !== 1 || typeof deleted !== "number") throw new Malformed();
-          return { status: "ok" as const, deleted };
-        });
       } catch (thrown) {
         return failureOf(thrown);
       }
