@@ -250,7 +250,7 @@ Svaka objava ide samo na Danielovu izričitu riječ, a pokreće je Daniel, ovim 
 
 Dvije stvari polje samo ne rješava:
 
-- **Auto Sync Blueprinta.** Render promjenu u `render.yaml` zadano primjenjuje čim stigne na granu i ponovno objavljuje pogođene usluge ([dokumentacija](https://render.com/docs/infrastructure-as-code)). Ne piše da ga `autoDeployTrigger: "off"` u tome sprječava. Zato na Blueprintu, **Settings → Auto Sync**, stoji **No**, a promjena se primjenjuje ručno (**Manual sync**).
+- **Auto Sync Blueprinta.** Render promjenu u `render.yaml` zadano primjenjuje čim stigne na granu i ponovno objavljuje pogođene usluge ([dokumentacija](https://render.com/docs/infrastructure-as-code)). Ne piše da ga `autoDeployTrigger: "off"` u tome sprječava. Zato na Blueprintu, **Settings → Auto Sync**, stoji **No**, a promjena se primjenjuje ručno (**Manual sync**). I **Manual sync** može objaviti pogođene usluge, pa vrijedi isti redoslijed: prvo migracije (korak 1), tek onda **Manual sync**.
 - **Prvo stvaranje.** **Deploy Blueprint** odmah pokreće objavu, pa se klikne tek kad su baze, migracije i prijave spremne.
 
 ## Što Daniel radi ručno
