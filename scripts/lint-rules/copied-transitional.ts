@@ -56,7 +56,6 @@ export const COPIED_LINT_TRANSITIONAL: Readonly<Record<string, readonly string[]
   "server/collaboration/live-route.test.ts": [N, I],
   "server/collaboration/live-route.ts": [N, I],
   "server/collaboration/revision-requests.ts": [I],
-  "server/domain/assistant/croatian-eval-corpus.test.ts": [I],
   "server/domain/citation/bibliography.property.test.ts": [I],
   "server/domain/citation/bibliography.test.ts": [I],
   "server/domain/citation/bibliography.ts": [I],

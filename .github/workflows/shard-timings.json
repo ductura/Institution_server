@@ -578,7 +578,7 @@
     "scripts/evidence-verify/verify.test.ts": 1747,
     "scripts/forbidden-terms/characters.test.ts": 1336,
     "scripts/forbidden-terms/scan.test.ts": 16573,
-    "scripts/forbidden-terms/terms.test.ts": 87,
+    "packages/forbidden-terms/terms.test.ts": 87,
     "scripts/generate-contracts.test.ts": 81,
     "scripts/load/lanac.test.ts": 47,
     "scripts/load/nac/sat-pisanja.test.ts": 1696,
