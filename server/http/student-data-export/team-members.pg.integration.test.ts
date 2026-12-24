@@ -188,6 +188,7 @@ it("puts only the submissions of a person's time in the team in both packages", 
         docxLabels: WORK_DOCX_LABELS,
         convertPdf: null,
         readme: "Izmišljena obavijest paketa.",
+        citationsNotPrinted: "Izmišljena oznaka o navodima.",
       },
     });
     expect(ownPass.failures).toEqual([]);

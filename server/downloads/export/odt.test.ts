@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
+
+import { merlinHr } from "../../../locales/index.ts";
 import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
 import { buildExportModel, renderOdt, type ExportCover, type ExportLabels } from "./index.ts";
 import { crc32 } from "./zip.ts";
@@ -10,6 +12,8 @@ const LABELS: ExportLabels = {
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  citations: merlinHr.exportLabels.citations,
+  literature: merlinHr.exportLabels.literature,
   boxes: {
     definition: "D",
     theorem: "T",
@@ -95,7 +99,7 @@ function expectBalanced(xml: string): void {
 const docOf = (...nodes: object[]): CanonicalDocumentV4 =>
   ({ schemaVersion: 4, sources: [], nodes }) as unknown as CanonicalDocumentV4;
 const renderOf = (doc: CanonicalDocumentV4, images?: Map<string, { bytes: Uint8Array }>) =>
-  renderOdt(buildExportModel(doc, LABELS), COVER, undefined, images);
+  renderOdt(buildExportModel(doc, LABELS, { kind: "legacy" }), COVER, undefined, images);
 const contentOf = (doc: CanonicalDocumentV4, images?: Map<string, { bytes: Uint8Array }>) =>
   text(zipEntries(renderOf(doc, images)), "content.xml");
 
@@ -182,7 +186,7 @@ describe("renderOdt package", () => {
   });
 
   it("takes page shape from the setup, not the document", () => {
-    const a5 = renderOdt(buildExportModel(doc, LABELS), COVER, {
+    const a5 = renderOdt(buildExportModel(doc, LABELS, { kind: "legacy" }), COVER, {
       widthTwips: 8391,
       heightTwips: 11906,
       marginTwips: 1134,

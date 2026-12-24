@@ -6,6 +6,7 @@ import {
   verifyVersionedDocumentSnapshot,
   type FacultyFormat,
   type RichDocument,
+  type ExportCitations,
   type ExportCover,
   type ExportSnapshot,
 } from "../../../domain/index.ts";
@@ -35,6 +36,8 @@ export async function freezePdfSource(source: {
   readonly cover: ExportCover;
   readonly faculty?: FacultyFormat | null;
   readonly expiresAt: string;
+  /** How the citations of the work are printed; there is no default (DAN-1678). */
+  readonly citations: ExportCitations;
 }): Promise<ExportSnapshot | null> {
   let document: RichDocument;
   let versionId: string;
@@ -65,6 +68,7 @@ export async function freezePdfSource(source: {
     cover: { ...source.cover, ...document.cover },
     pageSetup: source.faculty === undefined ? A4_PAGE : pageSetupOf(source.faculty, "preview"),
     expiresAt: source.expiresAt,
+    citations: source.citations,
   });
 }
 

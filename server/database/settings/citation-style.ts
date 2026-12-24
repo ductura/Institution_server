@@ -1,5 +1,5 @@
 import type { ActorTransaction, WithActor } from "../index.ts";
-import { shownSubmissionIds, withWork } from "../work-ref/index.ts";
+import { shownSubmissionIds, withWork, type ResolvedWorkId } from "../work-ref/index.ts";
 
 // ARH-E5: the one reader of which citation style holds; the database resolves
 // it: the style of the assignment's template, then citation.style of the
@@ -186,4 +186,67 @@ export function readWorkSubmissionCitationStyles(
       };
     }),
   );
+}
+
+// LEKTA-IZVOZ-STIL (DAN-1678): the assignment of a work its student exports. The first query is the
+// work the caller holds. The second is for the other members of a team with a shared document: the
+// project stands under its holder, so the assignment is the one whose record names the document.
+const OWN_ASSIGNMENT = `SELECT p.assignment_id::text AS "assignmentId"
+  FROM evidence.document d
+  JOIN evidence.project p
+    ON p.id = d.project_id AND p.institution_id = d.institution_id AND p.principal_id = d.principal_id
+ WHERE d.id = $1`;
+const TEAM_ASSIGNMENT = `WITH shared AS MATERIALIZED (
+  SELECT w.assignment_id FROM app.student_workspace() w
+   WHERE app.assignment_team_document_mode(w.assignment_id) = 'shared_document'
+), team AS MATERIALIZED (
+  SELECT DISTINCT s.assignment_id, t.team_id
+    FROM shared s CROSS JOIN LATERAL app.student_team(s.assignment_id) t
+   WHERE t.row_kind = 'member'
+)
+SELECT DISTINCT t.assignment_id::text AS "assignmentId"
+  FROM team t CROSS JOIN LATERAL app.team_document_record(t.assignment_id, t.team_id) r
+ WHERE r.document_id = $1`;
+
+async function assignmentOfOwnWork(tx: ActorTransaction, id: ResolvedWorkId): Promise<string> {
+  for (const sql of [OWN_ASSIGNMENT, TEAM_ASSIGNMENT]) {
+    const { rows } = await tx.query<{ assignmentId: unknown }>(sql, [id]);
+    if (rows.length === 0) continue;
+    const assignmentId = rows[0]?.assignmentId;
+    if (rows.length > 1 || typeof assignmentId !== "string") break;
+    return assignmentId;
+  }
+  throw new Error("export citation style: no assignment");
+}
+
+/**
+ * The style an export of a work prints: that of the submission it follows, or the one of now when
+ * it follows none. For a caller who may export the work, in the transaction that decided which
+ * submission that is. `submissionId` is the real id, which never leaves the server. A submission
+ * without its style, and anything else the database does not answer, throws: a file the student
+ * keeps never gets another style in its place.
+ */
+export async function readExportCitationStyle(
+  tx: ActorTransaction,
+  id: ResolvedWorkId,
+  submissionId: string | null,
+): Promise<string> {
+  // No row: the caller is not a teacher or mentor of the work, so they export it as its student.
+  const asTeacher = await tx.query<StyleRow>(OF_WORK_SUBMISSIONS, [id]);
+  const assignmentId = asTeacher.rows.length === 0 ? await assignmentOfOwnWork(tx, id) : null;
+  if (submissionId === null) {
+    const style =
+      assignmentId === null
+        ? await readOfWork(tx, OF_WORK, id)
+        : await readMine(tx, MINE, assignmentId);
+    if (style === null) throw new Error("export citation style: no style");
+    return style;
+  }
+  const rows =
+    assignmentId === null
+      ? asTeacher.rows
+      : (await tx.query<StyleRow>(OF_MY_SUBMISSIONS, [assignmentId])).rows;
+  const followed = rows.filter((row) => row.submissionId === submissionId);
+  if (followed.length !== 1) throw new Error("export citation style: no submission");
+  return submissionStyle(OF_WORK_SUBMISSIONS, followed[0]!).citationStyle;
 }

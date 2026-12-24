@@ -5,6 +5,7 @@
 // is a named gap, not a failure; nothing states who wrote the text and no
 // time per change is written. Every value is invented.
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
@@ -53,6 +54,7 @@ const options: OwnWorksPackageOptions = {
   docxLabels: merlinHr.exportLabels,
   convertPdf: null,
   readme: "Izmisljeni opis paketa.",
+  citationsNotPrinted: "Izmisljena oznaka o navodima.",
 };
 const fakePdf = async () => Buffer.from("%PDF-izmisljeni");
 
@@ -159,7 +161,34 @@ const manifestOf = (files: Map<string, Uint8Array>) =>
     files: { name: string; bytes: number; sha256: string }[];
   };
 
+/** One of the shared examples (DAN-1678): a v4 work that cites. */
+const CITING = JSON.stringify(
+  (
+    JSON.parse(
+      readFileSync(new URL("../../domain/citation/examples.json", import.meta.url), "utf8"),
+    ) as { cases: { document: unknown }[] }
+  ).cases[0]!.document,
+);
+
 describe("buildOwnWorksPackage", () => {
+  it("says which work has files without its citations, and nothing for the others", async () => {
+    const c = await contents();
+    const [first, second] = c.works;
+    const citing = { ...first!, latest: { ...first!.latest!, body: CITING } };
+    const files = unzipStored((await built({ ...c, works: [citing, second!] })).bytes);
+    const manifest = manifestOf(files);
+    const marked = manifest.works.filter((work) => work.gaps.includes("citations_not_printed"));
+    expect(marked.map((work) => work.workId)).toEqual([WORK_B]);
+    expect(manifest.works.flatMap((work) => work.submissions.flatMap((s) => s.gaps))).not.toContain(
+      "citations_not_printed",
+    );
+    expect(decoder.decode(files.get("procitaj-me.txt")!)).toBe(
+      `${options.readme}\n\n${marked[0]!.folder}: ${options.citationsNotPrinted}\n`,
+    );
+    // The stored text still holds every citation.
+    expect(decoder.decode(files.get(`${marked[0]!.folder}/zadnja-verzija.json`)!)).toBe(CITING);
+  });
+
   it("holds the expected names, the same portable record bytes and a verifying signature", async () => {
     const c = await contents();
     const result = await built(c, { ...options, convertPdf: fakePdf });

@@ -190,6 +190,7 @@ const SNAPSHOT_INPUT: ExportSnapshotInput = {
     date: "2026.",
   },
   expiresAt: "2030-01-02T00:00:00.000Z",
+  citations: { kind: "legacy" },
 };
 
 /** Export words; in production they come from the message catalogue (locales/merlin.ts). */
@@ -199,6 +200,18 @@ const LABELS: ExportLabels = {
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  citations: {
+    citedAfter: "cit. prema",
+    missingSource: "(izvor nije u popisu)",
+    missingSourceNote: "Izvor nije u popisu.",
+    ibid: "Ibid.",
+    workCited: "nav. dj.",
+    pages: "str.",
+  },
+  literature: {
+    heading: "Literatura",
+    ownHeadings: ["Literatura", "Popis literature", "Bibliografija"],
+  },
   boxes: {
     definition: "Definicija",
     theorem: "Teorem",
@@ -834,7 +847,9 @@ const ROOT = resolve(import.meta.dirname, "..", "..", "..");
 type Model = ReturnType<typeof buildExportModel>;
 
 function docxOf(snapshot: ExportSnapshot, edit: (model: Model) => Model = (m) => m): Uint8Array {
-  const model = buildExportModel(snapshot.document as CanonicalDocumentV4, LABELS);
+  const model = buildExportModel(snapshot.document as CanonicalDocumentV4, LABELS, {
+    kind: "legacy",
+  });
   return renderDocx(edit(model), snapshot.cover, snapshot.pageSetup);
 }
 

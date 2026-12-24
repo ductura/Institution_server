@@ -9,6 +9,7 @@ import { crc32, deflateSync } from "node:zlib";
 
 import { describe, expect, it } from "vitest";
 
+import { merlinHr } from "../../locales/index.ts";
 import { IMPORT_READ_LIMITS } from "../../server/contracts/index.ts";
 import { validateVersionedDocument } from "../../server/domain/index.ts";
 import { renderWorkDocxWithImages, type ExportLabels } from "../../server/downloads/index.ts";
@@ -23,6 +24,8 @@ const LABELS: ExportLabels = {
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  citations: merlinHr.exportLabels.citations,
+  literature: merlinHr.exportLabels.literature,
   boxes: {
     definition: "Definicija",
     theorem: "Teorem",
@@ -468,7 +471,13 @@ async function roundTrip(version: Version, nodes: readonly Json[]) {
   const checked = validateVersionedDocument(doc);
   if (!checked.ok) throw new Error(`not a valid work: ${JSON.stringify(checked.errors)}`);
   const rendered = await renderWorkDocxWithImages(
-    { body: JSON.stringify(doc), revision: 1, savedAt: "2026-12-22T10:00:00.000Z", labels: LABELS },
+    {
+      body: JSON.stringify(doc),
+      revision: 1,
+      savedAt: "2026-12-22T10:00:00.000Z",
+      labels: LABELS,
+      citations: { kind: "legacy" },
+    },
     () => Promise.resolve(new Map([[ATTACHMENT, { bytes: PICTURE }]])),
   );
   if (rendered.status !== "rendered") throw new Error(`not rendered: ${rendered.reason}`);

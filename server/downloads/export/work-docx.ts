@@ -5,7 +5,10 @@
 // has already checked access and read the text.
 import {
   freezeExportSnapshot,
+  hasCitations,
   validateVersionedDocument,
+  type ExportCitations,
+  type ExportSnapshot,
   type RichDocument,
 } from "../../domain/index.ts";
 import type { ExportImages } from "./image.ts";
@@ -24,10 +27,18 @@ export type WorkDocxInput = {
   readonly labels: ExportLabels;
   /** ED-PAPIR-WORD-SRV: the page of the faculty's rules (pageSetupOf); A4_PAGE when absent. */
   readonly pageSetup?: PageSetup;
+  /** How the citations of the work are printed; there is no default (DAN-1678). */
+  readonly citations: ExportCitations;
 };
 
 export type WorkDocx =
-  | { readonly status: "rendered"; readonly bytes: Uint8Array; readonly snapshotSha256: string }
+  | {
+      readonly status: "rendered";
+      readonly bytes: Uint8Array;
+      readonly snapshotSha256: string;
+      /** The work cites, and the file shows neither the citations nor their sources (legacy, up to v4). */
+      readonly citationsLeftOut: boolean;
+    }
   /** The stored text is not a document the export reads; the reason is a closed code. */
   | { readonly status: "unreadable"; readonly reason: "body_not_json" | "body_invalid" };
 
@@ -66,8 +77,19 @@ export function freezeWorkSnapshot(
       ...(checked.doc as RichDocument).cover,
     },
     expiresAt: new Date(Date.parse(input.savedAt) + SNAPSHOT_TTL_MS).toISOString(),
+    citations: input.citations,
   });
   return { status: "frozen", snapshot };
+}
+
+/**
+ * The frozen style is the only one the files print: a snapshot without it has no citations, or was
+ * asked for a legacy export.
+ */
+export function citationsOf({ citationStyle }: ExportSnapshot): ExportCitations {
+  return citationStyle === undefined
+    ? { kind: "legacy" }
+    : { kind: "styled", style: citationStyle };
 }
 
 export function renderWorkDocx(input: WorkDocxInput): WorkDocx {
@@ -109,14 +131,20 @@ function renderFrozen(
   labels: ExportLabels,
   images?: ExportImages,
 ): Extract<WorkDocx, { status: "rendered" }> {
+  const document = snapshot.document as RichDocument;
   const model = buildExportModel(
-    snapshot.document as RichDocument,
+    document,
     labels,
+    citationsOf(snapshot),
     snapshot.pageSetup.layout,
   );
   return {
     status: "rendered",
     bytes: renderDocx(model, snapshot.cover, snapshot.pageSetup, images),
     snapshotSha256: snapshot.sha256,
+    citationsLeftOut:
+      snapshot.citationStyle === undefined &&
+      document.schemaVersion !== 5 &&
+      hasCitations(document),
   };
 }

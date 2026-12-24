@@ -32,6 +32,8 @@ import { readerOf } from "./state.ts";
 
 const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** The fake has no setting of a faculty, so every work has the style of one without a setting. */
+const CITATIONS = { kind: "styled", style: "fpzg" } as const;
 
 export const WORK_EXPORT_HANDLERS: Handlers = {
   "work.export.get": ({ state, account, params, query }) => {
@@ -54,8 +56,13 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
       pageSetup: A4_PAGE,
       cover: { institution: "", unit: "", workType: "", student: "", mentor: "" },
       expiresAt: new Date(Date.parse(work.lastChangeAt) + DAY_MS).toISOString(),
+      citations: CITATIONS,
     });
-    const model = buildExportModel(snapshot.document as CanonicalDocumentV4, merlinHr.exportLabels);
+    const model = buildExportModel(
+      snapshot.document as CanonicalDocumentV4,
+      merlinHr.exportLabels,
+      CITATIONS,
+    );
     return {
       status: 200,
       headers: {
@@ -165,8 +172,13 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
       pageSetup: A4_PAGE,
       cover: { institution: "", unit: "", workType: "", student: "", mentor: "" },
       expiresAt: new Date(Date.parse(work.lastChangeAt) + DAY_MS).toISOString(),
+      citations: CITATIONS,
     });
-    const model = buildExportModel(snapshot.document as CanonicalDocumentV4, merlinHr.exportLabels);
+    const model = buildExportModel(
+      snapshot.document as CanonicalDocumentV4,
+      merlinHr.exportLabels,
+      CITATIONS,
+    );
     return {
       status: 200,
       headers: {

@@ -6,6 +6,6 @@ export {
 } from "./work-export.ts";
 export {
   createWorkExportFormatReader,
-  NO_EXPORT_FORMAT,
+  type WorkExportFormat,
   type WorkExportFormatReader,
 } from "./format.ts";
