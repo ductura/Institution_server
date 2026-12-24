@@ -47,6 +47,7 @@ type Step = {
 };
 
 const NOTHING: EventText = { insertedCharacters: 0, removesText: false };
+const REMOVAL: EventText = { insertedCharacters: 0, removesText: true };
 
 /** Unicode code points, as everywhere in the summary. */
 const characters = (text: string): number => [...text].length;
@@ -157,18 +158,18 @@ type Unnamed = Table & {
   /** What was written in it since. */
   written: EventText;
   /**
-   * The table the very next step removed right behind it, when it was one: the id of that table, or `unknown` after a
-   * gap of the record. Only with that same id is it the old table, written again.
+   * The table the very next step removed right behind it, or `unknown` when a gap of the record hides what stood there.
+   * Only with the id of that table is it the old table, written again.
    */
-  behind?: { id: string } | "unknown";
+  behind?: { id: string; rows: Rows } | "unknown";
 };
 
 /** The tables of the chain as last recorded. */
 class Tables {
-  /** The last form of every table with an id. */
+  /** The form of every table with an id that is known to stand in the document. */
   private readonly byId = new Map<string, Rows>();
-  /** Every id a table had, also before a gap. */
-  private readonly ids = new Set<string>();
+  /** The last form of the tables that stood in the document when the record broke off. */
+  private readonly beforeGap = new Map<string, Rows>();
   /** Where the tables stand; read only to tell which table a step removed. */
   private named: (Table & { id: string })[] = [];
   private unnamed: Unnamed[] = [];
@@ -189,6 +190,7 @@ class Tables {
 
   /** What was written in a gap of the record is not known, so no table is. */
   forget(): void {
+    for (const [id, rows] of this.byId) this.beforeGap.set(id, rows);
     this.byId.clear();
     this.named = [];
     this.complete = false;
@@ -253,7 +255,7 @@ class Tables {
       return true;
     }
     const old = this.named.find((item) => item.position === position);
-    if (old) put.behind = { id: old.id };
+    if (old) put.behind = { id: old.id, rows: old.rows };
     else if (!this.complete) put.behind = "unknown";
     return put.behind !== undefined;
   }
@@ -264,19 +266,19 @@ class Tables {
     if (at < 0 || typeof id !== "string") return NOTHING;
     const table = this.unnamed.splice(at, 1)[0]!;
     const { behind, first, position, rows, written } = table;
-    const before = this.byId.get(id);
-    const known = this.ids.has(id);
+    const last = this.beforeGap.get(id);
     this.keep({ id, position, rows });
-    if (behind === "unknown" && known) return written;
-    if (behind && behind !== "unknown" && behind.id === id && before) {
-      return add([tableChange(before, first), written]);
+    if (behind === "unknown") {
+      // What the gap wrote in the table is counted here too: the text is new since the last form that is known.
+      return last ? add([tableChange(last, first), REMOVAL, written]) : inserted(table);
     }
+    if (behind?.id === id) return add([tableChange(behind.rows, first), written]);
     return inserted(table);
   }
 
   private keep(table: Table & { id: string }): void {
     this.byId.set(table.id, table.rows);
-    this.ids.add(table.id);
+    this.beforeGap.delete(table.id);
     this.named = [...this.named.filter(({ id }) => id !== table.id), table];
   }
 
@@ -287,7 +289,11 @@ class Tables {
       if (position !== null) table.position = position;
       return position !== null;
     };
-    this.named = this.named.filter(stays);
+    this.named = this.named.filter((table) => {
+      const there = stays(table);
+      if (!there) this.byId.delete(table.id);
+      return there;
+    });
     const before = this.unnamed;
     this.unnamed = before.filter(stays);
     return before.filter((table) => !this.unnamed.includes(table)).map((table) => inserted(table));

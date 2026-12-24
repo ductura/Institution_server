@@ -262,10 +262,27 @@ describe("a table the client writes without an id", () => {
     expect(written).toEqual({ insertedCharacters: 1, removesText: false });
   });
 
-  it("claims nothing of its earlier text after a gap of the record", () => {
-    const segments = segmentsOf([first([["Grad"]])], [rewritten([["x".repeat(500)]])]);
-    segments[1]!.events[0]!.sequence += 3;
-    expect(eventTexts(segments)[1]).toEqual([none]);
+  describe("after a gap of the record", () => {
+    const afterGap = (before: unknown[][], event: unknown[]) => {
+      const segments = segmentsOf(before, [event]);
+      segments[1]!.events[0]!.sequence += 3;
+      return eventTexts(segments)[1];
+    };
+
+    it("counts the text it did not have when it was last known", () => {
+      expect(afterGap([first([["Grad"]])], rewritten([["Gradovi"]]))).toEqual([
+        { insertedCharacters: 3, removesText: true },
+      ]);
+    });
+
+    it.each<[string, unknown[][]]>([
+      ["removed before it", [first([["abcde"]]), [remove(0)]]],
+      ["never seen", []],
+    ])("is a new table with the id of a table %s", (_, before) => {
+      expect(afterGap(before, rewritten([["abcde"]]))).toEqual([
+        { insertedCharacters: 5, removesText: true },
+      ]);
+    });
   });
 
   it("counts the text that was not in the table when its shape changes too", () => {
