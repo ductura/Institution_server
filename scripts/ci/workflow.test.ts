@@ -44,18 +44,22 @@ function job(name: string): string {
 }
 
 // CI-BRZINA: a newer push to a pull request or the migration base cancels the
-// older run; a push to main never (its group is the run id).
-const CONCURRENCY = (prefix: string) =>
-  `\nconcurrency:\n  group: ${prefix}-\${{ github.event_name == 'pull_request' && github.ref || github.ref == 'refs/heads/migracija/kopija-ductus-backend' && github.ref || github.run_id }}\n  cancel-in-progress: \${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/migracija/kopija-ductus-backend' }}\n`;
+// older run; a push to main never. The runs of ci.yml on main share one group
+// (one runs, only the newest waits); each main run of verapdf.yml has its own.
+const CI_GROUP = "ci-${{ github.ref }}";
+const VERAPDF_GROUP =
+  "verapdf-${{ github.event_name == 'pull_request' && github.ref || github.ref == 'refs/heads/migracija/kopija-ductus-backend' && github.ref || github.run_id }}";
+const CONCURRENCY = (group: string) =>
+  `\nconcurrency:\n  group: ${group}\n  cancel-in-progress: \${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/migracija/kopija-ductus-backend' }}\n`;
 
 describe("concurrency", () => {
-  it("cancels older pull request and migration base runs, never main", () => {
+  it("cancels older pull request and migration base runs, never a running one on main", () => {
     const verapdf = readFileSync(resolve(ROOT, ".github/workflows/verapdf.yml"), "utf8");
-    for (const [prefix, text] of [
-      ["ci", CI],
-      ["verapdf", verapdf],
+    for (const [group, text] of [
+      [CI_GROUP, CI],
+      [VERAPDF_GROUP, verapdf],
     ] as const) {
-      expect(text).toContain(CONCURRENCY(prefix));
+      expect(text).toContain(CONCURRENCY(group));
       expect([...text.matchAll(/^concurrency:/gm)]).toHaveLength(1);
       expect(text).not.toMatch(/cancel-in-progress:.*refs\/heads\/main/);
     }
