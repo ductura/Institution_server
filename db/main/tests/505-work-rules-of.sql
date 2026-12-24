@@ -1,4 +1,4 @@
--- FAK-3-SRV, part 2a (20261227690000; attack plan Ductus#2098): the guidelines a work follows, where
+-- FAK-3-SRV, part 2a (20261227800000; attack plan Ductus#2098): the guidelines a work follows, where
 -- they come from, or why there are none. Z is a home organisation shared by Alfa and Beta, J has Gama
 -- alone, and no faculty is known for a third one. Faculties, profiles, people and works are invented.
 BEGIN;
@@ -102,9 +102,9 @@ SELECT is(pg_temp.rules(), 'institution alfa-test-seminarski', 'the only faculty
 SELECT pg_temp.setting('"gama-test-seminarski"');
 SELECT is(pg_temp.rules(), 'institution gama-test-seminarski', 'and its own, which do not apply by themselves');
 SELECT pg_temp.setting('"nepostojeci-profil"');
-SELECT is(pg_temp.rules(), 'none study (gama-test-seminarski)', 'a setting outside the catalogue is passed over');
+SELECT is(pg_temp.rules(), 'none offered (gama-test-seminarski)', 'a setting outside the catalogue is passed over');
 SELECT pg_temp.setting('{"id": "gama-test-seminarski"}');
-SELECT is(pg_temp.rules(), 'none study (gama-test-seminarski)', 'so is a setting that is no text');
+SELECT is(pg_temp.rules(), 'none offered (gama-test-seminarski)', 'so is a setting that is no text');
 SELECT pg_temp.home('nepoznata.example'), pg_temp.unit(NULL), pg_temp.setting('"gama-test-seminarski"');
 SELECT is(pg_temp.rules(), 'institution gama-test-seminarski', 'outside the directory the setting is the only decision there is');
 SELECT pg_temp.setting(NULL);

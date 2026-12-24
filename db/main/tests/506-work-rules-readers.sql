@@ -1,4 +1,4 @@
--- FAK-3-SRV, part 2b (20261227700000; attack plan Ductus#2098): everybody who asks which guidelines
+-- FAK-3-SRV, part 2b (20261227810000; attack plan Ductus#2098): everybody who asks which guidelines
 -- a work follows gets one answer: the student (app.my_work_rules), the title page, the export of
 -- the student and of the teacher, and the record of a submission (app.work_rules_profile). The
 -- choice of a team's document is its holder's, for every member. Only the student learns where the
@@ -58,6 +58,13 @@ SELECT is(pg_temp.agreed(), 'beta-test-seminarski', 'at the other faculty every 
 SELECT pg_temp.course(NULL);
 SELECT is(pg_temp.agreed(), '-', 'an unknown faculty has none, for every reader');
 SELECT is(pg_temp.mine('ana', 'reason'), 'no_unit', 'and the student learns why');
+
+SELECT pg_temp.course('beta-test');
+INSERT INTO institution.rules_profile (id, unit_id, work_types, applied_to, confirmed)
+VALUES ('beta-test-seminarski-b', 'beta-test', '{seminar_paper}', '{seminar_paper}', true);
+SELECT is(pg_temp.agreed(), '-', 'two that would both hold by themselves: no reader picks one');
+SELECT is(pg_temp.mine('ana', 'reason'), 'study', 'the student chooses between them');
+DELETE FROM institution.rules_profile WHERE id = 'beta-test-seminarski-b';
 
 -- 2. An offer is not in force: no reader names it until the student takes it (condition 5, 9.20).
 SELECT pg_temp.course('alfa-test'), pg_temp.kind('essay');

@@ -116,9 +116,9 @@ Ako se stvarno stanje razlikuje, ne migriraj: `release:migrate` bi u preflightu 
 
 **Što Daniel radi za prijelaz, redom**
 
-1. Odluči o grani. `render.staging.yaml` s testom već traži `main`, pa sinkronizacija Blueprinta obje usluge (`ductura-institution-server-staging` i `ductura-fake-oidc-staging`) prebacuje na `main`. Isto se može ručno u Renderu: **Settings → Branch** → `main`. `autoDeployTrigger` ostaje `"off"`, pa push ne objavljuje sam. Sinkronizacija Blueprinta ipak može objaviti pogođene usluge ([DEPLOY.md](DEPLOY.md), „Objava na produkciju”), pa prije nje napravi migracije iz koraka 3.
-2. Na računalu: repo na `main` @ commit koji ćeš objaviti, `pnpm install`. Migracije i kod moraju biti iz istog commita.
-3. Migriraj **prije** deploya, s `pnpm release:migrate` ([OPERATIONS.md](OPERATIONS.md) §4.1 i §4.3): `--database main`, zatim `--database logs`. Skripta radi preflight prema knjizi, kopiju prije migracije, migraciju i provjeru `/api/v1/ready`; bez toga nema kopije za put natrag. Pravna baza se ne migrira.
+1. Na računalu: repo na `main` @ commit koji ćeš objaviti, `pnpm install`. Migracije i kod moraju biti iz istog commita.
+2. Migriraj **prije** deploya, s `pnpm release:migrate` ([OPERATIONS.md](OPERATIONS.md) §4.1 i §4.3): `--database main`, zatim `--database logs`. Skripta radi preflight prema knjizi, kopiju prije migracije, migraciju i provjeru `/api/v1/ready`; bez toga nema kopije za put natrag. Pravna baza se ne migrira.
+3. Odluči o grani. `render.staging.yaml` s testom već traži `main`, pa sinkronizacija Blueprinta obje usluge (`ductura-institution-server-staging` i `ductura-fake-oidc-staging`) prebacuje na `main`. Isto se može ručno u Renderu: **Settings → Branch** → `main`. `autoDeployTrigger` ostaje `"off"`, pa push ne objavljuje sam. Sinkronizacija Blueprinta ipak može objaviti pogođene usluge ([DEPLOY.md](DEPLOY.md), „Objava na produkciju”), pa ide tek nakon migracija iz koraka 2.
 4. U Renderu **Manual Deploy** obje usluge na istom commitu `main`: prvo `ductura-fake-oidc-staging`, zatim `ductura-institution-server-staging`.
 5. Provjeri po koraku 7. Novi seed (administrator `demo-operater`, mentorstvo i praksa `demo-student`, kolegij za uvoz) postoji samo ako ga ponovno pustiš po koraku 6; seed je rerun-siguran i ništa ne briše.
 

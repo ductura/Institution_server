@@ -1,6 +1,6 @@
 -- migrate:up
 -- FAK-3-SRV, part 2b (attack plan Ductus#2098): everybody who asks which guidelines a work follows
--- gets the answer of institution.work_rules_of (20261227690000), so the editor, the title page, the
+-- gets the answer of institution.work_rules_of (20261227800000), so the editor, the title page, the
 -- export and the record of a submission cannot differ. From here a work follows the guidelines of
 -- the faculty that runs its course by itself, without a setting of the administrator.
 --
@@ -15,10 +15,100 @@
 --
 -- An essay and a short paper no longer follow the setting of the institution (D-349): the
 -- guidelines for a seminar paper are offered and hold only once the student takes them.
+--
+-- institution.work_rules_of changes in two points of its review (srv#2004): the reason is `study`
+-- only when there are several guidelines to choose between, a single one that does not hold by
+-- itself is `offered`; and if a later migration ever lets two of them hold by themselves, none does.
 SET LOCAL ROLE ductus_migrator;
 -- Only while this migration runs; revoked at the end.
 GRANT CREATE ON SCHEMA app, institution TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
+
+CREATE OR REPLACE FUNCTION institution.work_rules_of(p_assignment_id uuid, p_principal_id uuid)
+RETURNS TABLE (mode text, profile_id text, source text, reason text, confirmed boolean, offered text[])
+LANGUAGE plpgsql STABLE SET search_path = ''
+AS $$
+DECLARE
+  v_institution uuid;
+  v_type text;
+  v_by_university boolean;
+  v_unit text;
+  v_shared boolean;
+  v_profile institution.rules_profile;
+BEGIN
+  -- A home organisation of one faculty names the faculty by itself, also for a mentorship.
+  SELECT a.institution_id, v.work_type, coalesce(c.run_by_university, false), coalesce(c.unit_id, own.id),
+         EXISTS (SELECT 1 FROM institution.faculty_unit u WHERE u.home_org = i.aai_home_org AND u.shares_home_org)
+    INTO v_institution, v_type, v_by_university, v_unit, v_shared
+    FROM institution.assignment a
+    JOIN institution.assignment_version v
+      ON v.assignment_id = a.id AND v.version_no = a.current_version AND v.institution_id = a.institution_id
+    JOIN identity.institution i ON i.id = a.institution_id
+    LEFT JOIN institution.course c ON c.id = a.course_id AND c.institution_id = a.institution_id
+    LEFT JOIN institution.faculty_unit own ON own.home_org = i.aai_home_org AND NOT own.shares_home_org
+   WHERE a.id = p_assignment_id;
+  IF NOT FOUND THEN
+    RETURN;
+  END IF;
+  IF v_by_university THEN
+    v_unit := NULL;
+  END IF;
+
+  offered := ARRAY(
+    SELECT r.id FROM institution.rules_profile r
+     WHERE r.unit_id = v_unit
+       AND CASE WHEN v_type IN ('essay', 'short_paper') THEN 'seminar_paper' ELSE v_type END = ANY (r.work_types)
+     ORDER BY r.id);
+
+  SELECT c.mode, c.profile_id INTO mode, profile_id
+    FROM institution.work_rules_choice c
+   WHERE c.institution_id = v_institution AND c.assignment_id = p_assignment_id AND c.student_id = p_principal_id;
+  mode := coalesce(mode, 'unit');
+
+  IF mode = 'free' THEN
+    reason := 'free';
+  ELSIF mode = 'other' THEN
+    SELECT * INTO v_profile FROM institution.rules_profile r WHERE r.id = profile_id;
+    IF FOUND THEN
+      source := 'student';
+    ELSE
+      reason := 'unavailable';
+    END IF;
+  ELSE
+    SELECT r.* INTO v_profile
+      FROM settings.value v
+      JOIN institution.rules_profile r ON jsonb_typeof(v.value) = 'string' AND r.id = v.value #>> '{}'
+     WHERE v.level = 'institution' AND v.institution_id = v_institution AND v.key = 'lekta.profile'
+       AND v_type = ANY (r.work_types)
+       AND NOT v_by_university
+       AND (NOT v_shared OR r.unit_id = v_unit);
+    IF FOUND THEN
+      source := 'institution';
+    ELSE
+      SELECT * INTO v_profile FROM institution.rules_profile r
+       WHERE r.unit_id = v_unit AND v_type = ANY (r.applied_to)
+         AND NOT EXISTS (SELECT 1 FROM institution.rules_profile other
+                          WHERE other.unit_id = v_unit AND v_type = ANY (other.applied_to) AND other.id <> r.id);
+      IF FOUND THEN
+        source := 'faculty';
+      ELSE
+        reason := CASE
+          WHEN v_by_university THEN 'university'
+          WHEN v_unit IS NULL THEN 'no_unit'
+          WHEN cardinality(offered) = 0 THEN 'no_profile'
+          WHEN v_type IN ('essay', 'short_paper') OR cardinality(offered) = 1 THEN 'offered'
+          ELSE 'study'
+        END;
+      END IF;
+    END IF;
+  END IF;
+
+  source := coalesce(source, 'none');
+  profile_id := v_profile.id;
+  confirmed := v_profile.confirmed;
+  RETURN NEXT;
+END
+$$;
 
 CREATE FUNCTION institution.rules_student_of(p_assignment_id uuid, p_user_id uuid) RETURNS uuid
 LANGUAGE sql STABLE SET search_path = ''
@@ -222,6 +312,89 @@ SET LOCAL ROLE ductus_migrator;
 GRANT CREATE ON SCHEMA app, institution TO ductus_identity;
 SET LOCAL ROLE ductus_identity;
 DROP FUNCTION app.my_work_rules(uuid);
+
+CREATE OR REPLACE FUNCTION institution.work_rules_of(p_assignment_id uuid, p_principal_id uuid)
+RETURNS TABLE (mode text, profile_id text, source text, reason text, confirmed boolean, offered text[])
+LANGUAGE plpgsql STABLE SET search_path = ''
+AS $$
+DECLARE
+  v_institution uuid;
+  v_type text;
+  v_by_university boolean;
+  v_unit text;
+  v_shared boolean;
+  v_profile institution.rules_profile;
+BEGIN
+  -- A home organisation of one faculty names the faculty by itself, also for a mentorship.
+  SELECT a.institution_id, v.work_type, coalesce(c.run_by_university, false), coalesce(c.unit_id, own.id),
+         EXISTS (SELECT 1 FROM institution.faculty_unit u WHERE u.home_org = i.aai_home_org AND u.shares_home_org)
+    INTO v_institution, v_type, v_by_university, v_unit, v_shared
+    FROM institution.assignment a
+    JOIN institution.assignment_version v
+      ON v.assignment_id = a.id AND v.version_no = a.current_version AND v.institution_id = a.institution_id
+    JOIN identity.institution i ON i.id = a.institution_id
+    LEFT JOIN institution.course c ON c.id = a.course_id AND c.institution_id = a.institution_id
+    LEFT JOIN institution.faculty_unit own ON own.home_org = i.aai_home_org AND NOT own.shares_home_org
+   WHERE a.id = p_assignment_id;
+  IF NOT FOUND THEN
+    RETURN;
+  END IF;
+  IF v_by_university THEN
+    v_unit := NULL;
+  END IF;
+
+  offered := ARRAY(
+    SELECT r.id FROM institution.rules_profile r
+     WHERE r.unit_id = v_unit
+       AND CASE WHEN v_type IN ('essay', 'short_paper') THEN 'seminar_paper' ELSE v_type END = ANY (r.work_types)
+     ORDER BY r.id);
+
+  SELECT c.mode, c.profile_id INTO mode, profile_id
+    FROM institution.work_rules_choice c
+   WHERE c.institution_id = v_institution AND c.assignment_id = p_assignment_id AND c.student_id = p_principal_id;
+  mode := coalesce(mode, 'unit');
+
+  IF mode = 'free' THEN
+    reason := 'free';
+  ELSIF mode = 'other' THEN
+    SELECT * INTO v_profile FROM institution.rules_profile r WHERE r.id = profile_id;
+    IF FOUND THEN
+      source := 'student';
+    ELSE
+      reason := 'unavailable';
+    END IF;
+  ELSE
+    SELECT r.* INTO v_profile
+      FROM settings.value v
+      JOIN institution.rules_profile r ON jsonb_typeof(v.value) = 'string' AND r.id = v.value #>> '{}'
+     WHERE v.level = 'institution' AND v.institution_id = v_institution AND v.key = 'lekta.profile'
+       AND v_type = ANY (r.work_types)
+       AND NOT v_by_university
+       AND (NOT v_shared OR r.unit_id = v_unit);
+    IF FOUND THEN
+      source := 'institution';
+    ELSE
+      SELECT * INTO v_profile FROM institution.rules_profile r WHERE r.unit_id = v_unit AND v_type = ANY (r.applied_to);
+      IF FOUND THEN
+        source := 'faculty';
+      ELSE
+        reason := CASE
+          WHEN v_by_university THEN 'university'
+          WHEN v_unit IS NULL THEN 'no_unit'
+          WHEN cardinality(offered) = 0 THEN 'no_profile'
+          WHEN v_type IN ('essay', 'short_paper') THEN 'offered'
+          ELSE 'study'
+        END;
+      END IF;
+    END IF;
+  END IF;
+
+  source := coalesce(source, 'none');
+  profile_id := v_profile.id;
+  confirmed := v_profile.confirmed;
+  RETURN NEXT;
+END
+$$;
 
 CREATE OR REPLACE FUNCTION app.work_rules_profile(p_institution_id uuid, p_assignment_id uuid, p_principal_id uuid)
 RETURNS text
