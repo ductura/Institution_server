@@ -27,12 +27,12 @@ const WEB_FILES = [
   ),
 ];
 const MAX_BUFFER = 256 * 1024 * 1024;
-const TIMEOUT = 60_000;
+const SECONDS = 60;
 /** Runs a program as nobody, with no network, no other process in sight and no way to gain a right. */
-const FENCE = [
+const fence = (seconds: number) => [
   ...(process.getuid?.() === 0 ? [] : ["/usr/bin/sudo", "-n"]),
   // Root's process, so spawnSync could not stop it; its end takes all of the fence with it.
-  ...["/usr/bin/timeout", "--signal=KILL", String(TIMEOUT / 1000)],
+  ...["/usr/bin/timeout", "--signal=KILL", String(seconds)],
   ...["/usr/bin/unshare", "--net", "--ipc", "--pid", "--fork", "--kill-child", "--mount-proc"],
   ...["/usr/bin/setpriv", "--reuid=65534", "--regid=65534", "--clear-groups"],
   ...["--no-new-privs", "--inh-caps=-all", "--bounding-set=-all"],
@@ -60,6 +60,9 @@ function annotation(level: "error" | "warning", title: string, message: string):
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
+/** The operation a break is about. */
+const routeOf = (entry: string) => entry.split(":", 1)[0];
+
 /** Decides from the two contracts; `web` gives the commit of the web and its report on a contract. */
 export function decide(
   before: string,
@@ -69,7 +72,8 @@ export function decide(
   if (before === after) return { code: 0, lines: [`web-contract: ${SPEC} se ne mijenja`] };
   try {
     const { commit, report } = web();
-    const known = new Set(breaksOf(report(before)));
+    const known = breaksOf(report(before));
+    const broken = new Set(known.map(routeOf));
     let all: string[];
     try {
       all = breaksOf(report(after));
@@ -77,11 +81,17 @@ export function decide(
       const why = `Usporedba weba (commit ${commit}) prolazi na osnovici, a na ugovoru iz ovog PR-a ne daje izvještaj: ${messageOf(error)}`;
       return { code: 1, lines: [annotation("error", "Web ne može usporediti ovaj ugovor", why)] };
     }
-    const added = all.filter((entry) => !known.has(entry));
+    const added = all.filter((entry) => !broken.has(routeOf(entry)));
+    const other = all.filter((entry) => broken.has(routeOf(entry)) && !known.includes(entry));
     const lines = [
       `web-contract: web na commitu ${commit}`,
       `web-contract: novih lomova ${added.length}, otprije na mainu ${all.length - added.length}`,
     ];
+    // The web names one break of a route, so another one there need not be of this pull request.
+    if (other.length > 0) {
+      const title = "Ruta koju web na mainu već odbija sada ima drugi lom";
+      lines.push(annotation("warning", title, other.join("\n")));
+    }
     if (added.length === 0) return { code: 0, lines };
     const fix =
       "Web ovo na svojem mainu odbija. Najprije u webu prihvati novi oblik (src/client/migration-contracts.generated.json) i spoji taj PR, zatim ponovno pokreni ovaj posao.";
@@ -99,7 +109,8 @@ function run(cmd: string, args: string[], cwd: string, env: NodeJS.ProcessEnv): 
     env,
     encoding: "utf8",
     maxBuffer: MAX_BUFFER,
-    timeout: TIMEOUT,
+    timeout: SECONDS * 1000,
+    killSignal: "SIGKILL",
     stdio: ["ignore", "pipe", "pipe"],
   });
   if (out.error) throw new Error(`${args[0] ?? cmd}: ${out.error.message}`);
@@ -133,7 +144,7 @@ export function fetchWeb(dir: string, url = WEB): string {
 
 /** Throws where the fence cannot be set up: that is this machine's fault, not the web's. */
 export function checkFence(): void {
-  const [cmd = "", ...args] = [...FENCE, "/bin/true"];
+  const [cmd = "", ...args] = [...fence(SECONDS), "/bin/true"];
   run(cmd, args, "/", {});
 }
 
@@ -142,14 +153,14 @@ export function checkFence(): void {
  * the fence gives it no variable, process, network or right of the job, and
  * Node lets it read only `web` and the contract, write nothing and start nothing.
  */
-export function webReport(web: string, spec: string): string {
+export function webReport(web: string, spec: string, seconds = SECONDS): string {
   const dir = mkdtempSync(join(tmpdir(), "web-contract-spec-"));
   try {
     const file = join(dir, "v1.json");
     writeFileSync(file, spec, { mode: 0o644 });
     for (const folder of [web, dir]) chmodSync(folder, 0o755);
     const [cmd = "", ...args] = [
-      ...[...FENCE, process.execPath, "--permission"],
+      ...[...fence(seconds), process.execPath, "--permission"],
       ...[`--allow-fs-read=${web}`, `--allow-fs-read=${dir}`, WEB_SCRIPT, file],
     ];
     const out = spawnSync(cmd, args, {

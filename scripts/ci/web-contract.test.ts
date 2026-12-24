@@ -60,6 +60,12 @@ describe("decide", () => {
     expect(lines.join("\n")).not.toContain(GRADES[0]);
   });
 
+  it("only warns of another break of a route that is broken on main", () => {
+    const { code, lines } = decideWith(reportOf(["a.b.get: first"]), reportOf(["a.b.get: second"]));
+    expect(code).toBe(0);
+    expect(lines.at(-1)).toMatch(/^::warning title=Ruta koju web .*::a\.b\.get: second$/u);
+  });
+
   it("does not read the web when the contract is the same", () => {
     const web = vi.fn();
     expect(decide("same", "same", web).code).toBe(0);
@@ -190,6 +196,15 @@ ${attempt("worker", 'new Worker("", { eval: true })')}`,
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+
+  it("is stopped at its time also when it ignores the signals", () => {
+    const web = join(root, "endless");
+    const code = 'process.on("SIGTERM", () => {});\nsetInterval(() => {}, 1000);\n';
+    put(web, "scripts/server-contract-diff.mjs", code);
+    const start = Date.now();
+    expect(() => webReport(web, "{}", 1)).toThrow(/nije završila/);
+    expect(Date.now() - start).toBeLessThan(4000);
   });
 
   it("is no report when it crashes", () => {
