@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.450.0",
+    "version": "1.452.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -231447,6 +231447,24 @@
                                   "type": "null"
                                 }
                               ]
+                            },
+                            "rubricVersion": {
+                              "description": "OC-7: the rubric version in force when this value was written; 0 is the built-in criteria. null is not recorded: a grade written before versions were kept, never filled in later.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "justificationRubricVersion": {
+                              "minimum": 0,
+                              "maximum": 2147483647,
+                              "type": "integer"
                             }
                           }
                         },
@@ -231603,6 +231621,24 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "rubricVersion": {
+                            "description": "OC-7: the rubric version in force when this value was written; 0 is the built-in criteria. null is not recorded: a grade written before versions were kept, never filled in later.",
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 2147483647,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "justificationRubricVersion": {
+                            "minimum": 0,
+                            "maximum": 2147483647,
+                            "type": "integer"
                           }
                         }
                       }
@@ -345615,6 +345651,32 @@
                                   "type": "null"
                                 }
                               ]
+                            },
+                            "rubricVersion": {
+                              "description": "OC-7: the rubric version in force when this value was written; 0 is the built-in criteria. null is not recorded: a grade written before versions were kept, never filled in later.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "justificationRubricVersion": {
+                              "description": "OC-7: the rubric version of the justification the entry was published with, which may differ from rubricVersion; null for an unpublished entry.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           }
                         },
@@ -345779,6 +345841,32 @@
                                       "type": "number"
                                     }
                                   }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "rubricVersion": {
+                              "description": "OC-7: the rubric version in force when this value was written; 0 is the built-in criteria. null is not recorded: a grade written before versions were kept, never filled in later.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "justificationRubricVersion": {
+                              "description": "OC-7: the rubric version of the justification the entry was published with, which may differ from rubricVersion; null for an unpublished entry.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
                                 },
                                 {
                                   "type": "null"
@@ -345949,6 +346037,32 @@
                                     "type": "number"
                                   }
                                 }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "rubricVersion": {
+                            "description": "OC-7: the rubric version in force when this value was written; 0 is the built-in criteria. null is not recorded: a grade written before versions were kept, never filled in later.",
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 2147483647,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "justificationRubricVersion": {
+                            "description": "OC-7: the rubric version of the justification the entry was published with, which may differ from rubricVersion; null for an unpublished entry.",
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 2147483647,
+                                "type": "integer"
                               },
                               {
                                 "type": "null"
@@ -346258,6 +346372,12 @@
                     "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
                     "description": "ARH-C1: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers as the first time, from what is stored now; with other content it is 409 conflict. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
                     "type": "string"
+                  },
+                  "rubricVersion": {
+                    "minimum": 0,
+                    "maximum": 2147483647,
+                    "description": "OC-7: the rubric version the teacher was shown (teacher.assignment-rubric.get; 0 without an own rubric). Another one than the one in force is 409 conflict and nothing is written. The same grade under a newer version is then a new entry and needs no reason. Without the field a new value records the version in force, which does not prove what the teacher was shown, and a value already written keeps its own version, also when it is published.",
+                    "type": "integer"
                   }
                 }
               }
@@ -346447,6 +346567,32 @@
                                   "type": "null"
                                 }
                               ]
+                            },
+                            "rubricVersion": {
+                              "description": "OC-7: the rubric version in force when this value was written; 0 is the built-in criteria. null is not recorded: a grade written before versions were kept, never filled in later.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "justificationRubricVersion": {
+                              "description": "OC-7: the rubric version of the justification the entry was published with, which may differ from rubricVersion; null for an unpublished entry.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           }
                         },
@@ -346611,6 +346757,32 @@
                                       "type": "number"
                                     }
                                   }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "rubricVersion": {
+                              "description": "OC-7: the rubric version in force when this value was written; 0 is the built-in criteria. null is not recorded: a grade written before versions were kept, never filled in later.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "justificationRubricVersion": {
+                              "description": "OC-7: the rubric version of the justification the entry was published with, which may differ from rubricVersion; null for an unpublished entry.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
                                 },
                                 {
                                   "type": "null"
@@ -346781,6 +346953,32 @@
                                     "type": "number"
                                   }
                                 }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "rubricVersion": {
+                            "description": "OC-7: the rubric version in force when this value was written; 0 is the built-in criteria. null is not recorded: a grade written before versions were kept, never filled in later.",
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 2147483647,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "justificationRubricVersion": {
+                            "description": "OC-7: the rubric version of the justification the entry was published with, which may differ from rubricVersion; null for an unpublished entry.",
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 2147483647,
+                                "type": "integer"
                               },
                               {
                                 "type": "null"
