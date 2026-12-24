@@ -3,13 +3,13 @@ import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import pg from "pg";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 
-// RITAM-ROK-SRV, part B1 (D-338), migration 20261227496000. pgTAP (db/main/tests/498) runs in one
-// transaction. Here two connections race a burst with the faculty switching the recording off, each
-// side first: once the switch-off is confirmed, no burst enters. A database of its own, since the
+// RITAM-ROK-SRV (D-338), migrations 20261227496000 and 20261227498000. pgTAP runs in one transaction.
+// Here two connections race a burst with everyone who can switch the recording off (the faculty, the
+// teacher for the course and for the assignment), each side first: once the switch-off is confirmed, no burst enters. A database of its own, since the
 // race needs committed rows. People are the invented ones of the shared fixture. Loopback only.
 const ADMIN_URL =
   process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
@@ -20,6 +20,7 @@ requireLoopbackDatabaseUrl(
 const MIGRATIONS = fileURLToPath(new URL("../../db/main/migrations/", import.meta.url));
 const FIXTURE = new URL("../../db/main/tests/fixtures/institution.inc", import.meta.url);
 const FAK_A = "00000000-0000-4000-8000-00000000000a";
+const K1 = "00000000-0000-4000-8000-0000000000c1";
 const Z1 = "00000000-0000-4000-8000-0000000000a1";
 const ANA_ID = "00000000-0000-4000-8000-000000000104";
 const HASH = "a".repeat(64);
@@ -27,6 +28,8 @@ const HASH = "a".repeat(64);
 const ANA = "D".repeat(43);
 /** The session token of iva, the administrator. */
 const IVA = "C".repeat(43);
+/** The session token of vesna, the teacher of the course and its assignment. */
+const VESNA = "A".repeat(43);
 
 function up(file: string) {
   const text = readFileSync(`${MIGRATIONS}${file}`, "utf8");
@@ -65,12 +68,38 @@ async function burst(client: pg.Client) {
     )
   ).rows[0]!.recorded;
 }
-/** The administrator switches the only faculty of the institution, inside the open transaction. */
-async function switchFaculty(client: pg.Client, enabled: boolean) {
-  await client.query("SELECT set_config('app.session_token', $1, true)", [IVA]);
+/** One call as the web role, inside the open transaction of `client`. */
+async function call(client: pg.Client, token: string, sql: string) {
+  await client.query("SELECT set_config('app.session_token', $1, true)", [token]);
   await client.query("SET LOCAL ROLE ductus_app");
-  await client.query("SELECT institution.admin_switch_rhythm_unit('jedini-test', $1)", [enabled]);
+  await client.query(sql);
 }
+/** Everyone who can stop the recording, each on their own level. */
+const SWITCHES = [
+  {
+    who: "the faculty",
+    on: [[IVA, "SELECT institution.admin_switch_rhythm_unit('jedini-test', true)"]],
+    off: [IVA, "SELECT institution.admin_switch_rhythm_unit('jedini-test', false)"],
+  },
+  {
+    who: "the teacher for the course",
+    on: [[VESNA, `SELECT * FROM app.input_rhythm_course_switch('${K1}', true)`]],
+    off: [VESNA, `SELECT * FROM app.input_rhythm_course_switch('${K1}', false)`],
+  },
+  {
+    who: "the teacher for the assignment",
+    on: [[VESNA, `SELECT * FROM app.input_rhythm_switch('${Z1}', true)`]],
+    off: [VESNA, `SELECT * FROM app.input_rhythm_switch('${Z1}', false)`],
+  },
+  {
+    who: "the teacher, giving the assignment back to a course that is off,",
+    on: [
+      [VESNA, `SELECT * FROM app.input_rhythm_course_switch('${K1}', false)`],
+      [VESNA, `SELECT * FROM app.input_rhythm_switch('${Z1}', true)`],
+    ],
+    off: [VESNA, `SELECT * FROM app.input_rhythm_switch_clear('${Z1}')`],
+  },
+] as const;
 async function waitUntilBlocked(client: pg.Client) {
   const pid = (client as unknown as { processID: number }).processID;
   for (let turn = 0; turn < 200; turn += 1) {
@@ -118,46 +147,61 @@ afterAll(async () => {
   await admin.end();
 });
 
-describe("a faculty switches the rhythm of typing off while it is being recorded", () => {
+describe.each(SWITCHES)("$who switches the rhythm of typing off", ({ on, off }) => {
+  const stop = (client: pg.Client) => call(client, off[0], off[1]);
+  let before = 0;
+  beforeEach(async () => {
+    await first.query("BEGIN");
+    for (const [token, sql] of on) await call(first, token, sql);
+    await first.query("COMMIT");
+    before = await bursts();
+  });
+  // A test that fails half-way leaves no open transaction for the next one, and it is on again
+  // for the next level.
+  afterEach(async () => {
+    await second.query("ROLLBACK");
+    await first.query("ROLLBACK; BEGIN");
+    for (const [token, sql] of on) await call(first, token, sql);
+    await first.query("COMMIT");
+  });
+
   it("a burst that waits for the switch-off is not recorded", async () => {
     await first.query("BEGIN");
-    await switchFaculty(first, false);
+    await stop(first);
     await second.query("BEGIN");
     const late = burst(second);
     await waitUntilBlocked(second);
     await first.query("COMMIT");
     expect(await late).toBe(false);
     await second.query("COMMIT");
-    expect(await bursts()).toBe(0);
+    expect(await bursts()).toBe(before);
   });
 
   it("a burst that waits for a switch-off that is given up is recorded", async () => {
     await first.query("BEGIN");
-    await switchFaculty(first, true);
-    await first.query("COMMIT; BEGIN");
-    await switchFaculty(first, false);
+    await stop(first);
     await second.query("BEGIN");
     const waiting = burst(second);
     await waitUntilBlocked(second);
     await first.query("ROLLBACK");
     expect(await waiting).toBe(true);
     await second.query("COMMIT");
-    expect(await bursts()).toBe(1);
+    expect(await bursts()).toBe(before + 1);
   });
 
-  it("a switch-off waits for a burst already on its way, and none enters after it", async () => {
+  it("the switch-off waits for a burst already on its way, and none enters after it", async () => {
     await second.query("BEGIN");
     expect(await burst(second)).toBe(true);
     await first.query("BEGIN");
-    const off = switchFaculty(first, false);
+    const switching = stop(first);
     await waitUntilBlocked(first);
     await second.query("COMMIT");
-    await off;
+    await switching;
     await first.query("COMMIT");
-    expect(await bursts()).toBe(2);
+    expect(await bursts()).toBe(before + 1);
     await second.query("BEGIN");
     expect(await burst(second)).toBe(false);
     await second.query("COMMIT");
-    expect(await bursts()).toBe(2);
+    expect(await bursts()).toBe(before + 1);
   });
 });

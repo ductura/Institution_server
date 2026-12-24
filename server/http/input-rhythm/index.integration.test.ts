@@ -57,7 +57,7 @@ const ROUTES = [
   {
     id: "work.input-rhythm.delete",
     method: "DELETE",
-    call: "remove",
+    call: "state",
     path: (p: Record<string, string>) => `/works/${p.documentId}/input-rhythm`,
   },
   {
@@ -149,8 +149,13 @@ function portAnswer(v: Vector): unknown {
   return { status: "unavailable" };
 }
 
+// D-338: the published success of the student's deletion is no longer answered; its own test is below.
+const NO_LONGER = new Set(["deleted", "nothing"]);
+
 describe.each(ROUTES.map((r) => [r.id, r] as const))("%s", (id, route) => {
-  const vectors = vectorsOf(id).filter((v) => !FRAMING.has(v.name));
+  const vectors = vectorsOf(id).filter(
+    (v) => !FRAMING.has(v.name) && !(id === "work.input-rhythm.delete" && NO_LONGER.has(v.name)),
+  );
   it.each(vectors.map((v) => [v.name, v] as const))("vector %s", async (_name, v) => {
     reply = async () => portAnswer(v);
     const base = await start();
@@ -160,6 +165,27 @@ describe.each(ROUTES.map((r) => [r.id, r] as const))("%s", (id, route) => {
     if (v.response.status < 300) expect(body).toEqual(v.response.body);
     else expect(body).toEqual({ ...v.response.body, requestId: got.headers.get("x-request-id") });
   });
+});
+
+describe("the student does not delete the recorded rhythm (D-338)", () => {
+  it.each([true, false])(
+    "the owner gets 404 and only the access is read, on: %s",
+    async (enabled) => {
+      reply = async () => ({
+        status: "ok",
+        enabled,
+        source: "default",
+        changedBy: null,
+        changedAt: null,
+      });
+      const deletion = vectorsOf("work.input-rhythm.delete").find((v) => v.name === "deleted")!;
+      const path = `/works/${deletion.request.params.documentId}/input-rhythm`;
+      const got = await send(await start(), "DELETE", path, deletion.request);
+      expect(got.status).toBe(404);
+      expect(await got.json()).toMatchObject({ error: "not_found" });
+      expect(calls.map(([name]) => name)).toEqual(["state"]);
+    },
+  );
 });
 
 describe("no key and no derived measure leaves the server", () => {

@@ -114,7 +114,6 @@ const ACTS: readonly Act[] = [
   ...port("input rhythm", createInputRhythm, {
     record: (s) => s.record("t", LABEL, [100, 120]),
     state: (s) => s.state("t", LABEL),
-    remove: (s) => s.remove("t", LABEL),
     read: (s) => s.read("t", LABEL),
   }),
   ...port("interview question suggestions", createInterviewQuestionSuggestions, {
