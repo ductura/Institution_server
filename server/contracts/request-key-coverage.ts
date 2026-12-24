@@ -330,6 +330,10 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
     ["teacher.comment-bank.post", "teacher.feedback-snippets.post"],
   ],
   [
+    "says again that the same version was compared with its source; only the last time is shown, and it is true",
+    ["institution.admin-ai-record-check.post"],
+  ],
+  [
     "a count or a log of a run that no person's record depends on",
     ["support.network-tool-runs.post", "teacher.comment-bank-use.post"],
   ],
