@@ -108,6 +108,7 @@ import {
   createRevisionPointRouteFor,
   createWorkExportOdtRouteFor,
   createWorkExportTextRouteFor,
+  createWorkExportRulesRouteFor,
   createWorkExportRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -1413,6 +1414,13 @@ const SESSION_ROUTES = {
   "work.export-text.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/export/text`,
+    body: () => undefined,
+    live: 404,
+  },
+  // LEKTA-IZVOZ-VERZIJE: the rules of a work it may not read are 404, as a missing work.
+  "work.export-rules.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/export/rules`,
     body: () => undefined,
     live: 404,
   },
@@ -6427,6 +6435,7 @@ const FACTORIES = [
   "createWorkExportRouteFor",
   "createWorkExportOdtRouteFor",
   "createWorkExportTextRouteFor",
+  "createWorkExportRulesRouteFor",
   "createSheetCsvRouteFor",
   "createSheetXlsxRouteFor",
   "createWorkExportSlidesRouteFor",
@@ -6788,6 +6797,7 @@ const MOUNTED = [
   createWorkExportRouteFor(databases.main),
   createWorkExportOdtRouteFor(databases.main),
   createWorkExportTextRouteFor(databases.main),
+  createWorkExportRulesRouteFor(databases.main),
   createSheetCsvRouteFor(databases.main),
   createSheetXlsxRouteFor(databases.main),
   createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),

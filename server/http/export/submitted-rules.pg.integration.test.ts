@@ -31,6 +31,7 @@ import {
   createLayers,
   createWorkExportOdtRoute,
   createWorkExportRoute,
+  createWorkExportRulesRouteFor,
   createWorkExportTextRouteFor,
   startServer,
 } from "../index.ts";
@@ -328,7 +329,10 @@ it.each([
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: [createWorkExportTextRouteFor({ withActor })],
+    routes: [
+      createWorkExportTextRouteFor({ withActor }),
+      createWorkExportRulesRouteFor({ withActor }),
+    ],
   });
   const reads = async () =>
     (
@@ -353,6 +357,13 @@ it.each([
     expect(Buffer.from(await teacher.arrayBuffer()).equals(bytes)).toBe(true);
     expect(await reads()).toBe(before + 1);
 
+    // The reason the Word export of this version is refused, without an opening of the work.
+    for (const name of ["ana", "vesna"]) {
+      const rules = await get(name, `${DOC}/export/rules?versionId=1`);
+      expect([rules.status, await rules.json()]).toEqual([200, { rules: "not_recorded" }]);
+    }
+    expect(await reads()).toBe(before + 1);
+
     // Another student, a teacher and a student without the relation, another institution, an
     // unknown work and an unknown version: one answer.
     // One after another: the test has one connection, and it carries the session of the caller.
@@ -364,6 +375,10 @@ it.each([
       ["iva"],
       ["ana", "doc-nema/export/text?versionId=1"],
       ["ana", `${DOC}/export/text?versionId=2`],
+      ["dora", `${DOC}/export/rules?versionId=1`],
+      ["iva", `${DOC}/export/rules`],
+      ["ana", "doc-nema/export/rules"],
+      ["ana", `${DOC}/export/rules?versionId=2`],
     ] as const) {
       const response = await get(name, path);
       const body = (await response.json()) as Record<string, unknown>;

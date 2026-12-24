@@ -1832,6 +1832,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2089:issuecomment-8040350697",
   },
+  // LEKTA-IZVOZ-VERZIJE (DAN-1677, attack plan Ductus#2089, addition 2): whether the rules of a version are known; Ductus has no such route.
+  "app/api/works/[documentId]/export/rules/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2083:issuecomment-8041038377",
+  },
   // SRV-V13-RUTA-IZVOZ (val 13, Ductus#2058 c.7183811220): the .pptx or the PDF of a saved version of a slides work; Ductus has no such route.
   "app/api/works/[documentId]/export-slides/route.ts": {
     methods: ["GET"],

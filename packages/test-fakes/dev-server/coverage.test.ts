@@ -4564,6 +4564,11 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/export/text`, as: "nastavnik" },
   },
+  // LEKTA-IZVOZ-VERZIJE: the same invented work, whose rules are known.
+  "work.export-rules.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: { path: `/api/v1/works/${IDS.document}/export/rules`, as: "nastavnik" },
+  },
   // SRV-V14-SHEET-CSV: the work holds an invented spreadsheet, so the CSV is an answer, not a 404.
   "work.export-sheet-csv.get": {
     prepare: (state) => {
