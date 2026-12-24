@@ -166,6 +166,7 @@ SELECT bag_eq(
             ('app.my_team_work_state(uuid)'),
             -- NF-S-TIM-DOK-SRV-3: a member's own confirmations of the team's submissions.
             ('app.my_team_submission_confirmations(uuid)'),
+            ('app.my_hidden_submission_records()'), ('app.my_workspace_works()'),
             -- IDE-F3-SRV-PREDAJA-BLOK: what the word range of the third submission major counts.
             ('app.read_submission_word_source(text,bigint)'),
             -- ARH-D2 (D-299): the trash of a student's draft and the deletion request of a submitted work.

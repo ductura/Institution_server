@@ -6104,6 +6104,9 @@ ORDER BY a.k;
 -- is covered by the RPC's row. The list only shrinks.
 CREATE TEMP TABLE rpc_elsewhere (fn text PRIMARY KEY);
 INSERT INTO rpc_elsewhere VALUES
+  -- IP-13a: read only by app.student_workspace() and by the read policies of the submission
+  -- records; the rows per person are in 503-team-document-records.sql.
+  ('app.my_workspace_works()'), ('app.my_hidden_submission_records()'),
   -- The moderated round and its actor-level checks are in 382-peer-review-moderation.sql.
   ('app.set_peer_review_round_v2(uuid,timestamp with time zone,timestamp with time zone,integer,jsonb,boolean)'),
   ('app.peer_review_round_v2(uuid)'),
