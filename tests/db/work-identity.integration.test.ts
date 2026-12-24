@@ -318,6 +318,7 @@ const ANSWER_THE_LABEL = [
   "work.direct-edit.get",
   "work.event-disputes.get",
   "work.event-explanations.get",
+  "work.export-text.get",
   "work.imports.get",
   "work.input-rhythm-setting.get",
   "work.input-rhythm.get",

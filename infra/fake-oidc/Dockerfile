@@ -16,6 +16,7 @@ WORKDIR /src
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/contracts/package.json packages/contracts/
+COPY packages/forbidden-terms/package.json packages/forbidden-terms/
 COPY packages/test-fakes/package.json packages/test-fakes/
 # Only the production dependencies of @ductura/test-fakes, from the lockfile.
 # --ignore-scripts: `prepare` installs git hooks, which a build has no use for.
