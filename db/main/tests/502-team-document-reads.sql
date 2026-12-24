@@ -112,6 +112,48 @@ $$;
 SELECT ok(pg_temp.ask(who, format('SELECT message_id::text FROM collaboration.create_work_message(''doc-a'', %L)', who)) ~ '^[0-9a-f-]{36}$', who || ' writes a message')
   FROM unnest(ARRAY['ana', 'vesna']) WITH ORDINALITY AS w (who, n) ORDER BY n;
 
+-- The texts the server checks Lekta changes against, and the feedback on the work.
+CREATE FUNCTION pg_temp.lekta(p_actor text, p_document text DEFAULT 'doc-a') RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format('SELECT coalesce(string_agg(revision || '':'' || body, '', '' ORDER BY revision DESC), ''-'')
+    FROM app.work_lekta_revision_texts(%L, 3)', p_document))
+$$;
+CREATE FUNCTION pg_temp.feedback(p_actor text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, 'SELECT concat_ws('' '', p.has_feedback, p.feedback_unread) FROM institution.student_assignment_progress() p WHERE p.assignment_id = {z1}')
+$$;
+SELECT matches(pg_temp.ask('vesna', $$ SELECT collaboration.create_comment_draft('doc-a', 'Izmišljeni komentar.',
+  '{"nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110", "quote": "a", "prefix": "", "suffix": "", "startHint": 0, "endHint": 1}')::text $$), '^[0-9a-f-]{36}$', 'the teacher drafts a comment');
+SELECT is(pg_temp.feedback('ana') || ', ' || pg_temp.feedback('dora'), 'f f, f f', 'a draft is no feedback');
+SELECT is(pg_temp.ask('vesna', $$ SELECT count(*)::text FROM collaboration.publish_comments('doc-a') $$), '1', 'and publishes it');
+
+-- An individual work of one revision, with its text kept: doc-<key>, the name
+-- of its writer when no key is given.
+CREATE FUNCTION pg_temp.individual(p_who text, p_text text, p_key text DEFAULT NULL) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE
+  v_pkg text := 'pkg-' || coalesce(p_key, p_who); v_doc text := 'doc-' || coalesce(p_key, p_who);
+  v_project text := 'project-' || coalesce(p_key, p_who);
+  v_user uuid := pg_temp.id(p_who); v_fak uuid := pg_temp.id('fak_a'); v_z1 uuid := pg_temp.id('z1'); v_out text;
+BEGIN
+  SET CONSTRAINTS ALL DEFERRED;
+  SET LOCAL ROLE ductus_evidence;
+  INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id) VALUES (v_project, v_fak, v_z1, v_user);
+  INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+  VALUES (v_doc, v_fak, v_project, v_user, repeat('a', 64));
+  INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
+  VALUES (v_doc, v_fak, 0, v_user, repeat('a', 64));
+  INSERT INTO evidence.package (id, institution_id, evidence_domain_id, document_id, project_id, principal_id, evidence_profile_id, max_payload_bytes)
+  VALUES (v_pkg, v_fak, '00000000-0000-4000-8000-0000000000d1', v_doc, v_project, v_user, 'standard-v1', 2097152);
+  RESET ROLE;
+  v_out := pg_temp.ask(p_who, format(
+    'SELECT outcome FROM app.commit_evidence_segment(%L, %L, 0, %L, %L, %L::jsonb, %L, %L, %L, NULL::jsonb, NULL::jsonb)',
+    v_pkg, 'r-' || p_who, repeat('a', 64), pg_temp.sha(p_text),
+    pg_temp.descriptor(v_pkg, v_doc, 'seg-' || p_who, 1, 1, 1, repeat('6', 64), NULL, 123, 'session-' || p_who)::text,
+    repeat('6', 64), 'synthetic://' || v_pkg || '/r', p_text));
+  SET CONSTRAINTS ALL IMMEDIATE;
+  PERFORM pg_temp.add_kept(v_doc, p_who, 1, p_text);
+  RETURN v_out;
+END
+$$;
+
 -- What the holder reads now; each read has something to give.
 CREATE FUNCTION pg_temp.nothing(p_answer text) RETURNS boolean LANGUAGE sql AS $$
   SELECT p_answer = '-' OR p_answer ~ '^(ZD40[34]:|\(not_found,)'
@@ -123,9 +165,35 @@ SELECT ok(pg_temp.nothing(pg_temp.read(who, label)), format('%s, outside the tea
   FROM read_path, unnest(ARRAY['boris', 'iva']) AS who ORDER BY who, label;
 SELECT is(pg_temp.own('ana'), 'prvi drugi | doc-a:4 | doc-a:4', 'the holder has the text, progress and pace');
 SELECT matches(pg_temp.own_progress('ana'), '^doc-a:4:', 'and the state of the assignment');
+SELECT is(pg_temp.own('dora'), pg_temp.own('ana'), 'a member has the same text, progress and pace');
+SELECT is(pg_temp.own_progress('dora'), pg_temp.own_progress('ana'), 'and the same state of the assignment');
+SELECT is(pg_temp.own(who), '- | - | -', format('%s, outside the team, has none of it', who)) FROM unnest(ARRAY['boris', 'iva']) AS who;
+SELECT is(pg_temp.lekta(who), '3:prvi treći, 2:prvi drugi', format('%s has the texts of two revisions', who)) FROM unnest(ARRAY['ana', 'dora']) AS who;
+SELECT matches(pg_temp.lekta(who), '^ZD403:', format('%s has no text of a revision', who)) FROM unnest(ARRAY['boris', 'iva', 'vesna']) AS who;
+SELECT is(pg_temp.feedback('ana') || ', ' || pg_temp.feedback('dora') || ', ' || pg_temp.feedback('boris'), 't t, t t, f f',
+  'the holder and a member have the feedback, another team does not');
+SELECT is(pg_temp.ask('dora', format($$ SELECT item_kind FROM collaboration.mark_work_items_seen('doc-a', ARRAY['comment'], ARRAY[%L]::uuid[]) $$,
+  (SELECT id FROM collaboration.comment))), 'comment', 'Dora opens the comment');
+SELECT is(pg_temp.feedback('ana') || ', ' || pg_temp.feedback('dora'), 't t, t f', 'which stays unread for the holder');
+SELECT matches(pg_temp.ask('vesna', $$ SELECT request_id::text FROM collaboration.create_revision_request('doc-a',
+  '{"nodeId": "1f0e2d3c-4b5a-4968-8776-655443322110", "quote": "a", "prefix": "", "suffix": "", "startHint": 0, "endHint": 1}',
+  'Izmišljena uputa.', 4) $$), '^[0-9a-f-]{36}$', 'the teacher asks for a revision');
+SELECT is(pg_temp.feedback('ana') || ', ' || pg_temp.feedback('dora') || ', ' || pg_temp.feedback('boris'), 't t, t t, f f',
+  'which is new feedback for a member too, not for another team');
+-- What a member writes is as it was: a restore is recorded by whoever writes in
+-- the document now, the origin of a revision by the holder.
+SELECT is(pg_temp.ask(who, $$ SELECT outcome FROM app.record_revision_restore('doc-a', 2) $$), answer, format('%s: a restore', who))
+  FROM (VALUES ('ana', 'no_matching_revision'), ('dora', 'no_matching_revision'), ('boris', 'not_found'), ('iva', 'not_found')) AS w (who, answer);
+SELECT matches(pg_temp.ask('dora', $$ SELECT recorded::text FROM app.work_origin_segments_record_lekta('doc-a', 3,
+  '[{"blockId": "1f0e2d3c-4b5a-4968-8776-655443322110", "start": 0, "end": 4, "kind": "typed"}]', NULL, NULL, '[]') AS r (recorded) $$),
+  '^ZD403:', 'and no origin of a revision');
 
 SELECT is(pg_temp.team('dora', 'leave'), 'ok', 'Dora leaves the team');
 SELECT ok(pg_temp.nothing(pg_temp.read('dora', label)), format('a former member reads nothing: %s', label)) FROM read_path ORDER BY label;
+SELECT is(pg_temp.own('dora') || ' ' || pg_temp.own_progress('dora'), '- | - | - -', 'nor has the text, progress or pace');
+SELECT matches(pg_temp.lekta('dora'), '^ZD403:', 'nor the text of a revision');
+SELECT is(pg_temp.feedback('dora'), 'f f', 'nor the feedback on it');
+SELECT is(pg_temp.ask('dora', $$ SELECT outcome FROM app.record_revision_restore('doc-a', 2) $$), 'not_found', 'nor a restore');
 SELECT is(pg_temp.read('ana', label), answer, format('and the holder still reads %s', label)) FROM holder_reads ORDER BY label;
 
 SELECT is(pg_temp.team('dora', 'join', pg_temp.team_of('ana')), 'ok', 'Dora joins again');
@@ -134,11 +202,14 @@ SELECT ok(pg_temp.nothing(pg_temp.read('ana', label)), format('a former holder r
 SELECT is(pg_temp.read('dora', label), answer, format('and the member still reads %s', label)) FROM holder_reads ORDER BY label;
 SELECT is(pg_temp.own('ana'), '- | - | -', 'a former holder has no text, progress or pace');
 SELECT is(pg_temp.own_progress('ana'), '-', 'the assignment stays, without a work');
+SELECT matches(pg_temp.lekta('ana'), '^ZD403:', 'and no text of a revision');
+SELECT is(pg_temp.own('dora'), 'prvi drugi | doc-a:4 | doc-a:4', 'the member still has it all');
 SELECT is(pg_temp.messages('ana'), 'ana vesna', 'a former holder keeps their own earlier correspondence (440)');
 
 SELECT is(pg_temp.commit('dora', 'r-5', 'seg-5', 5, 'prvi', 'prvi peti', repeat('5', 64), repeat('4', 64)), 'reserved', 'the team writes on');
 SELECT pg_temp.add_kept('doc-a', 'ana', 5, 'prvi peti');
 SELECT is(pg_temp.own('ana') || ' ' || pg_temp.own_progress('ana'), '- | - | - -', 'and a former holder has none of it');
+SELECT is(pg_temp.own('dora'), 'prvi peti | doc-a:5 | doc-a:5', 'the member who writes on has it');
 SELECT is(pg_temp.team('ana', 'join', pg_temp.team_of('boris')), 'ok', 'Ana joins another team');
 SELECT is(pg_temp.own('ana') || ' ' || pg_temp.own_progress('ana'), '- | - | - -', 'a member of another team has none of it');
 SELECT is(pg_temp.team('ana', 'leave'), 'ok', 'Ana leaves that team');
@@ -148,31 +219,45 @@ SELECT is(pg_temp.own('ana'), 'prvi peti | doc-a:5 | doc-a:5', 'a holder who cam
 SAVEPOINT present;
 SELECT is(pg_temp.ask('vesna', $$ SELECT 'ok' FROM app.set_assignment_team_setting({z1}, false, 2, 3, 'student_choice', 'shared_document') $$), 'ok', 'the teacher turns teams off');
 SELECT is(pg_temp.own('ana'), '- | doc-a:5 | doc-a:5', 'with teams off a holder in the team keeps progress and pace, not the text');
+SELECT is(pg_temp.own('dora') || ' ' || pg_temp.own_progress('dora'), '- | - | - -', 'and a member has none of it');
+SELECT matches(pg_temp.lekta('dora'), '^ZD403:', 'nor the text of a revision');
 ROLLBACK TO present;
+SELECT is(pg_temp.ask('ana', $$ SELECT app.my_team_work_state({z1}) $$), 'in_progress', 'a holder in the team and the course has the state of its work');
 UPDATE institution.course_member SET member_to = now() WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('ana');
-SELECT is(pg_temp.own_text('ana') || ' ' || pg_temp.own_progress('ana'), '- no assignment', 'a holder who left the course has neither text nor assignment');
+SELECT is(pg_temp.own('ana') || ' ' || pg_temp.own_progress('ana'), '- | - | - no assignment', 'a holder who left the course has no text, progress, pace or assignment');
+SELECT is(pg_temp.ask('ana', $$ SELECT app.my_team_work_state({z1}) $$), 'not_started', 'nor the state of the team''s work');
+SELECT is(pg_temp.commit('dora', 'r-6', 'seg-6', 6, 'prvi peti', 'prvi sesti', repeat('6', 64), repeat('5', 64)), 'reserved', 'the team writes on without them');
+SELECT pg_temp.add_kept('doc-a', 'ana', 6, 'prvi sesti');
+SELECT is(pg_temp.own('dora'), 'prvi sesti | doc-a:6 | doc-a:6', 'the member who writes on has it');
+SELECT is(pg_temp.own('ana'), '- | - | -', 'and a holder who left the course has none of it');
+SAVEPOINT unenrolled;
+INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
+  SELECT course_id, institution_id, user_id, role FROM institution.course_member
+  WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('ana');
+SELECT is(pg_temp.own('ana'), 'prvi sesti | doc-a:6 | doc-a:6', 'a holder enrolled again, still in the team, has it all as it is now');
+SELECT is(pg_temp.ask('ana', $$ SELECT app.my_team_work_state({z1}) $$), 'in_progress', 'and the state of the team''s work');
+ROLLBACK TO unenrolled;
+SELECT is(pg_temp.ask('vesna', $$ SELECT 'ok' FROM app.set_assignment_team_setting({z1}, false, 2, 3, 'student_choice', 'shared_document') $$), 'ok', 'the teacher turns teams off');
+SELECT is(pg_temp.own('ana'), '- | - | -', 'nor with teams off');
 ROLLBACK TO present;
+UPDATE institution.course_member SET member_to = now() WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('dora');
+SELECT is(pg_temp.own('dora') || ' ' || pg_temp.own_progress('dora'), '- | - | - no assignment', 'nor has a member who left the course');
+ROLLBACK TO present;
+
+-- A member's older work of their own is never given in place of the shared one,
+-- nor to the others in the team. Its id sorts before the shared one, so the
+-- order of the ids alone would give it.
+SELECT is(pg_temp.team('dora', 'leave'), 'ok', 'Dora leaves');
+SELECT is(pg_temp.individual('dora', 'dorin', '0'), 'reserved', 'and writes a work of their own');
+SELECT is(pg_temp.own('dora', 'doc-0'), 'dorin | doc-0:1 | doc-0:1', 'which is read as an individual work');
+SELECT is(pg_temp.team('dora', 'join', pg_temp.team_of('ana')), 'ok', 'Dora is back in the team');
+SELECT is(pg_temp.own('dora'), 'prvi peti | doc-a:5 | doc-a:5', 'and has the shared document only');
+SELECT is(pg_temp.own('ana', 'doc-0'), '- | doc-a:5 | doc-a:5', 'the holder has nothing of the work of a member');
+SELECT matches(pg_temp.lekta('ana', 'doc-0'), '^ZD403:', 'nor the text of its revisions');
 
 -- A work that is not a team's is its owner's, also after the owner left the course.
 SELECT is(pg_temp.team('boris', 'leave'), 'ok', 'Boris leaves the other team');
-SET CONSTRAINTS ALL DEFERRED;
-SET LOCAL ROLE ductus_evidence;
-INSERT INTO evidence.project (id, institution_id, assignment_id, principal_id)
-VALUES ('project-boris', pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('boris'));
-INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
-VALUES ('doc-boris', pg_temp.id('fak_a'), 'project-boris', pg_temp.id('boris'), repeat('a', 64));
-INSERT INTO evidence.document_revision (document_id, institution_id, revision, principal_id, content_hash)
-VALUES ('doc-boris', pg_temp.id('fak_a'), 0, pg_temp.id('boris'), repeat('a', 64));
-INSERT INTO evidence.package (id, institution_id, evidence_domain_id, document_id, project_id, principal_id, evidence_profile_id, max_payload_bytes)
-VALUES ('pkg-boris', pg_temp.id('fak_a'), '00000000-0000-4000-8000-0000000000d1', 'doc-boris', 'project-boris', pg_temp.id('boris'), 'standard-v1', 2097152);
-RESET ROLE;
-SELECT is(pg_temp.ask('boris', format(
-  'SELECT outcome FROM app.commit_evidence_segment(''pkg-boris'', ''r-boris'', 0, %L, %L, %L::jsonb, %L, ''synthetic://pkg-boris/r-boris'', ''vlastiti'', NULL::jsonb, NULL::jsonb)',
-  repeat('a', 64), pg_temp.sha('vlastiti'),
-  pg_temp.descriptor('pkg-boris', 'doc-boris', 'seg-boris', 1, 1, 1, repeat('6', 64), NULL, 123, 'session-boris')::text, repeat('6', 64))),
-  'reserved', 'Boris writes an individual work');
-SET CONSTRAINTS ALL IMMEDIATE;
-SELECT pg_temp.add_kept('doc-boris', 'boris', 1, 'vlastiti');
+SELECT is(pg_temp.individual('boris', 'vlastiti'), 'reserved', 'Boris writes an individual work');
 SELECT is(pg_temp.own('boris', 'doc-boris'), 'vlastiti | doc-boris:1 | doc-boris:1', 'the owner of an individual work has it all');
 UPDATE institution.course_member SET member_to = now() WHERE course_id = pg_temp.id('k1') AND user_id = pg_temp.id('boris');
 SELECT is(pg_temp.own('boris', 'doc-boris'), 'vlastiti | doc-boris:1 | doc-boris:1', 'also after leaving the course');

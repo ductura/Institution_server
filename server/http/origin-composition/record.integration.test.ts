@@ -48,6 +48,7 @@ const VECTOR_BEFORE = {
 
 let running: Running | undefined;
 const seen: (readonly unknown[] | undefined)[] = [];
+const texts: string[] = [];
 let answer: (text: string) => unknown = () => [];
 
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
@@ -57,6 +58,7 @@ async function start(): Promise<string> {
     const tx: ActorTransaction = {
       async query(text, values) {
         seen.push(values);
+        texts.push(text);
         const rows = answer(text);
         if (rows instanceof Error) throw rows;
         return { rows: rows as never[], rowCount: 0 };
@@ -109,6 +111,7 @@ const savedTexts =
 
 afterEach(async () => {
   seen.length = 0;
+  texts.length = 0;
   answer = () => [];
   await running?.close();
   running = undefined;
@@ -247,7 +250,9 @@ describe("work.origin-segments.post", () => {
       vector.request.params.documentId,
     );
     expect(got.status).toBe(422);
-    expect(seen).toHaveLength(2);
+    // The two reads of the check and the question whose work it is; no record.
+    expect(texts).toHaveLength(3);
+    expect(texts.filter((text) => text.includes("app.work_origin_segments_record"))).toEqual([]);
   });
 
   const lekta = (edit: Record<string, unknown>) => ({

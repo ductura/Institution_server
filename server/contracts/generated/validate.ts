@@ -9421,7 +9421,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (value['expectedSubmissionId'] !== undefined ? ((typeof value['expectedSubmissionId'] === 'string') && local0.test(value['expectedSubmissionId'])) : true) &&
       (value['expectedNoSubmission'] !== undefined ? ((value['expectedNoSubmission'] === true)) : true) &&
       (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local1.test(value['requestKey'])) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['grade', 'reason', 'publish', 'points', 'expectedSubmissionId', 'expectedNoSubmission', 'requestKey'].includes(key))
+      (value['rubricVersion'] !== undefined ? ((typeof value['rubricVersion'] === 'number' && Number.isInteger(value['rubricVersion'])) && value['rubricVersion'] <= 2147483647 && value['rubricVersion'] >= 0) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['grade', 'reason', 'publish', 'points', 'expectedSubmissionId', 'expectedNoSubmission', 'requestKey', 'rubricVersion'].includes(key))
     )
   }
   })(),
@@ -10783,6 +10784,27 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       value['documentId'].length <= 512 &&
       value['documentId'].length >= 1 &&
       Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "work.export-rules.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.export-rules.get:query": (() => {
+  const local0 = /^[1-9][0-9]{0,15}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['versionId'] !== undefined ? ((typeof value['versionId'] === 'string') && local0.test(value['versionId'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['versionId'].includes(key))
     )
   }
   })(),

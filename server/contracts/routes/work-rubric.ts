@@ -507,6 +507,14 @@ const EntryPreviousPoints = Type.Optional(
   }),
 );
 
+// OC-7 (Ductus#2094): the version of the assignment's rubric a grade was given by.
+const EntryRubricVersion = Type.Optional(
+  Type.Union([ExerciseRubricVersion, Type.Null()], {
+    description:
+      "OC-7: the rubric version in force when this value was written; 0 is the default rubric. null is not recorded: a grade written before versions were kept, never filled in later.",
+  }),
+);
+
 export const WorkGradeInput = closed({
   grade: GradeValue,
   /** The teacher's own reason; needed for a change of the value, optional for the first grade. */
@@ -528,6 +536,14 @@ export const WorkGradeInput = closed({
     }),
   ),
   requestKey: RequestKey,
+  rubricVersion: Type.Optional(
+    Type.Integer({
+      minimum: 0,
+      maximum: 2_147_483_647,
+      description:
+        "OC-7: the rubric version the teacher was shown (teacher.assignment-rubric.get; 0 without an own rubric). Another one than the one in force is 409 conflict and nothing is written. The same grade under a newer version is then a new entry and needs no reason. Without the field a new value records the version in force, which does not prove what the teacher was shown, and a value already written keeps its own version, also when it is published.",
+    }),
+  ),
 });
 export type WorkGradeInput = Static<typeof WorkGradeInput>;
 
@@ -545,6 +561,13 @@ export const WorkGradeEntry = closed({
   recordedAt: ExercisePublishedAt,
   points: EntryPoints,
   previousPoints: EntryPreviousPoints,
+  rubricVersion: EntryRubricVersion,
+  justificationRubricVersion: Type.Optional(
+    Type.Union([ExerciseRubricVersion, Type.Null()], {
+      description:
+        "OC-7: the rubric version of the justification the entry was published with, which may differ from rubricVersion; null for an unpublished entry.",
+    }),
+  ),
 });
 export type WorkGradeEntry = Static<typeof WorkGradeEntry>;
 
@@ -570,6 +593,8 @@ export const StudentWorkGradeEntry = closed({
   points: EntryPoints,
   /** The points published before these; null for the first publication or none. */
   previousPoints: EntryPreviousPoints,
+  rubricVersion: EntryRubricVersion,
+  justificationRubricVersion: Type.Optional(ExerciseRubricVersion),
 });
 export type StudentWorkGradeEntry = Static<typeof StudentWorkGradeEntry>;
 

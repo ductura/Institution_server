@@ -704,6 +704,7 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       body.reason,
       body.publish,
       body.points === undefined ? "unsent" : sent,
+      body.rubricVersion ?? "unsent",
     ]);
     if (key.use === "other") return { error: "conflict" };
     if (key.use === "repeat") {
@@ -717,11 +718,20 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     const rows = grades.get(state.assignments) ?? new Map<string, GradeEntry[]>();
     const history = rows.get(params.documentId) ?? [];
     const latest = history.at(-1);
+    // OC-7: another version than the one in force is a conflict; 20261227730000 is the real rule.
+    const inForce = latestRubricIds(state, work.assignmentId).version;
+    if (body.rubricVersion !== undefined && body.rubricVersion !== inForce) {
+      return { error: "conflict" };
+    }
     // Without the field the points of the latest entry stay.
     const points = body.points === undefined ? (latest?.points ?? null) : sent;
+    const same = latest?.grade === body.grade && samePoints(latest.points ?? null, points);
+    // A value already written keeps its version unless the teacher names the one in force.
+    const rubricVersion =
+      same && body.rubricVersion === undefined ? (latest.rubricVersion ?? null) : inForce;
     if (
-      latest?.grade === body.grade &&
-      samePoints(latest.points ?? null, points) &&
+      same &&
+      (latest.rubricVersion ?? null) === rubricVersion &&
       (!body.publish || latest.published)
     ) {
       key.remember();
@@ -749,6 +759,8 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       recordedAt: new Date().toISOString(),
       points,
       previousPoints: latest?.points ?? null,
+      rubricVersion,
+      justificationRubricVersion: body.publish ? justification!.rubricVersion : null,
     };
     rows.set(params.documentId, [...history, entry]);
     grades.set(state.assignments, rows);
@@ -771,7 +783,19 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       ({ published }) => published,
     );
     const history = published.map(
-      ({ id, grade, reason, justificationId, recordedAt, points }, index) => ({
+      (
+        {
+          id,
+          grade,
+          reason,
+          justificationId,
+          recordedAt,
+          points,
+          rubricVersion,
+          justificationRubricVersion,
+        },
+        index,
+      ) => ({
         id,
         grade,
         previousGrade: published[index - 1]?.grade ?? null,
@@ -780,6 +804,8 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
         publishedAt: recordedAt,
         points: points ?? null,
         previousPoints: published[index - 1]?.points ?? null,
+        rubricVersion: rubricVersion ?? null,
+        ...(typeof justificationRubricVersion === "number" ? { justificationRubricVersion } : {}),
       }),
     );
     return { status: 200, body: { official: false, grade: history.at(-1) ?? null, history } };
