@@ -6,6 +6,10 @@
 // gives) and the confirmed declaration; for a work never submitted, only its
 // last saved version and the evidence segments with their receipts. Never the
 // work history or any time per change; the only time is the submission time.
+// A team's shared document (C-23): the shared text and the person's own
+// contribution. Its evidence is always listed, but a segment another member
+// wrote is only its hash, which the chain of the person's own receipts needs.
+// What is left out for that reason is a named gap in the manifest.
 // Nothing here reads a clock, the network or a database; the PDF converter is
 // injected. A missing file is a named gap in the manifest, never a failure.
 import { createHash } from "node:crypto";
@@ -20,7 +24,12 @@ import {
 
 import type { PackageNote, StudentDataExportLabels } from "./package.ts";
 
-export const OWN_WORKS_EXPORT_FORMAT = "ductura-own-works-export-v1";
+/**
+ * v2 added the shared document of a team: `sharedWork` and `evidenceFile` of a
+ * work, and segments of other members in evidencija.json. A v1 package stays
+ * readable: its evidencija.json is the same form without such segments.
+ */
+export const OWN_WORKS_EXPORT_FORMAT = "ductura-own-works-export-v2";
 
 export type OwnWorksKey = {
   keyId: string;
@@ -50,6 +59,8 @@ export type OwnWorksDeclaration = {
 }; // payload = the confirmed declaration's stored JCS text
 export type OwnWorksEvidenceSegment = {
   segmentHash: string;
+  /** False for a segment another member of the team wrote; it never has a receipt here. */
+  own: boolean;
   receipt: { payload: string; signature: unknown } | null;
 };
 export type OwnWork = {
@@ -60,6 +71,8 @@ export type OwnWork = {
   courseName: string;
   academicYear: string;
   latest: { revision: number; body: string; savedAt: string } | null;
+  /** Set for a team's shared document; `submissionLeftOut`: a standing submission made without the person. */
+  team: { holder: boolean; submissionLeftOut: boolean } | null;
   evidence: {
     evidencePackageId: string;
     evidenceDomainId: string;
@@ -163,6 +176,33 @@ function recordKeyOf(key: OwnWorksKey): PortableRecordSource["key"] {
     validTo: key.validTo,
     revokedAt: key.revokedAt,
   };
+}
+
+/** evidencija.json of a work, or null when a stored receipt is not JSON. */
+function evidenceFileOf(work: OwnWork, evidence: NonNullable<OwnWork["evidence"]>) {
+  const segments: unknown[] = [];
+  for (const { segmentHash, own, receipt } of evidence.segments) {
+    if (!own) {
+      segments.push({ segmentHash, otherMember: true });
+      continue;
+    }
+    if (receipt === null) {
+      segments.push({ segmentHash, receipt: null });
+      continue;
+    }
+    const payload = parsed(receipt.payload);
+    if (!payload.ok) return null;
+    segments.push({
+      segmentHash,
+      receipt: { payload: payload.value, signature: receipt.signature },
+    });
+  }
+  return json({
+    documentId: work.workId,
+    evidencePackageId: evidence.evidencePackageId,
+    evidenceDomainId: evidence.evidenceDomainId,
+    segments,
+  });
 }
 
 type Files = { entries: ZipEntry[]; names: string[]; gaps: string[] };
@@ -292,6 +332,9 @@ export async function buildOwnWorksPackage(
           `${sub}/izjava.json`,
           json({ payload: payload.value, contentSha256: declaration.contentSha256 }),
         );
+      } else if (work.team !== null && !work.team.holder) {
+        // The answers are of the member who submitted.
+        files.gaps.push("declaration_of_other_member");
       }
       all.push(...files.entries);
       listedSubmissions.push({
@@ -318,32 +361,20 @@ export async function buildOwnWorksPackage(
         );
         await addDocxAndPdf(files, folder, work.latest, "zadnja-verzija", options, false);
       }
-      if (work.evidence !== null) {
-        const segments: unknown[] = [];
-        for (const segment of work.evidence.segments) {
-          let receipt: unknown = null;
-          if (segment.receipt !== null) {
-            const payload = parsed(segment.receipt.payload);
-            if (!payload.ok) return { status: "refused", reason: "evidence_malformed" };
-            receipt = { payload: payload.value, signature: segment.receipt.signature };
-          }
-          segments.push({ segmentHash: segment.segmentHash, receipt });
-        }
-        add(
-          files,
-          `${folder}/evidencija.json`,
-          json({
-            documentId: work.workId,
-            evidencePackageId: work.evidence.evidencePackageId,
-            evidenceDomainId: work.evidence.evidenceDomainId,
-            segments,
-          }),
-        );
-      }
       all.push(...files.entries);
       if (work.latest !== null)
         latestVersion = { revision: work.latest.revision, files: [...files.names].sort(compare) };
     }
+    let evidenceFile: string | null = null;
+    if (work.evidence !== null && (work.team !== null || submissions.length === 0)) {
+      const data = evidenceFileOf(work, work.evidence);
+      if (data === null) return { status: "refused", reason: "evidence_malformed" };
+      evidenceFile = "evidencija.json";
+      all.push({ name: `${folder}/${evidenceFile}`, data });
+      if (work.evidence.segments.some((segment) => !segment.own))
+        workGaps.push("segments_of_other_members");
+    }
+    if (work.team?.submissionLeftOut === true) workGaps.push("submission_without_this_person");
     listed.push({
       folder,
       workId: work.workId,
@@ -352,8 +383,10 @@ export async function buildOwnWorksPackage(
       assignmentTitle: work.assignmentTitle,
       courseName: work.courseName,
       academicYear: work.academicYear,
+      sharedWork: work.team !== null,
       submissions: listedSubmissions,
       latestVersion,
+      evidenceFile,
       gaps: workGaps,
     });
   }

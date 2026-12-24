@@ -40,6 +40,14 @@ node scripts/evidence-verify/index.ts --record <mapa>
 
 Izlaz je kod 0 i redak `ISPRAVNO: predaja …, kljuc potvrde …, dnevni korijen …` ili kod 1 i `NEISPRAVNO: <kod>` (`PortableRecordProblem`, `usage`, `file_unreadable`). Ključeve u zapisu donosi sam zapis: da su to ključevi ustanove, potvrđuje usporedba ispisanih oznaka ključeva s objavljenim ključevima ustanove ili javna provjera potvrde iz QR-a. Testovi: `portable-record.test.ts` (i kao stvarni proces).
 
+## Lanac rada iz vlastitog izvoza (IST-3)
+
+```sh
+node scripts/evidence-verify/index.ts --own-evidence evidencija.json --keys kljucevi-potvrda.json
+```
+
+Obje datoteke su iz raspakiranog paketa vlastitog izvoza (`evidencija.json` iz mape rada, `kljucevi-potvrda.json` iz korijena paketa). Provjeravaju se potpisi vlastitih potvrda i njihovo mjesto u lancu. Odsječci drugih članova tima navedeni su samo otiskom: redak ih broji, ali njihov sadržaj ne provjerava, i zbog njih provjera ne javlja kvar. Ključeve donosi sam paket; da su to ključevi ustanove, potvrđuje usporedba s objavljenim ključevima. Izlaz je kod 0 ili 1, kao gore. Testovi: `own-evidence.test.ts`.
+
 ## Lanac evidencije jednog rada (DAN-1563)
 
 ```sh

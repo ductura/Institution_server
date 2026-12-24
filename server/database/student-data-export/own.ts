@@ -1,5 +1,5 @@
 // NF-S-IZVOZ-SVE-SRV: the worker's reads of a person's own export of all
-// their works (migration 20261223400000). Every read takes only the export id
+// their works (migrations 20261223400000 and 20261227610000). Every read takes only the export id
 // and answers only while that self export is approved; the person comes from
 // the export row. The rows are checked here before they leave this folder; a
 // row of another form makes the whole read unavailable, never a partial
@@ -31,10 +31,17 @@ export type OwnExportWork = {
   academicYear: string;
   /** The newest checkpoint only; null when the work has none. */
   latest: { revision: number; body: string; savedAt: string } | null;
+  /** Set for a team's shared document; `submissionLeftOut`: a standing submission made without the person. */
+  team: { holder: boolean; submissionLeftOut: boolean } | null;
   evidence: {
     evidencePackageId: string;
     evidenceDomainId: string;
-    segments: { segmentHash: string; receipt: { payload: string; signature: unknown } | null }[];
+    /** `own` is false for a segment another member of the team wrote: only its hash is read. */
+    segments: {
+      segmentHash: string;
+      own: boolean;
+      receipt: { payload: string; signature: unknown } | null;
+    }[];
   } | null;
 };
 export type OwnExportSubmissionDocument = {
@@ -84,8 +91,10 @@ const DECLARATIONS_SQL = `SELECT document_id AS "documentId", revision::text AS 
        content_sha256 AS "contentSha256"
   FROM app.worker_own_student_data_export_declarations($1::uuid)`;
 const EVIDENCE_SQL = `SELECT document_id AS "documentId", evidence_package_id AS "packageId",
-       evidence_domain_id::text AS "domainId", segment_hash AS "segmentHash", receipt_payload AS payload, signature
+       evidence_domain_id::text AS "domainId", segment_hash AS "segmentHash", receipt_payload AS payload, signature, own
   FROM app.worker_own_student_data_export_evidence($1::uuid)`;
+const TEAM_WORKS_SQL = `SELECT document_id AS "documentId", holder, submission_left_out AS "submissionLeftOut"
+  FROM app.worker_own_student_data_export_team_works($1::uuid)`;
 const KEYS_SQL = `SELECT key_id AS "keyId", key_version AS "keyVersion", evidence_domain_id::text AS "domainId",
        key_base64url AS "keyBase64Url", ${iso("valid_from", "validFrom")}, ${iso("valid_to", "validTo")},
        ${iso("revoked_at", "revokedAt")}
@@ -163,6 +172,7 @@ function workOf(row: Row): OwnExportWork | undefined {
     courseName: row.courseName,
     academicYear: row.academicYear,
     latest,
+    team: null,
     evidence: null,
   };
 }
@@ -193,6 +203,24 @@ function keyOf(row: Row): OwnExportKey | undefined {
   };
 }
 
+/** Marks the shared documents; a row of a work not listed or listed twice, or of another form, fails the read. */
+function withTeams(works: OwnExportWork[], rows: Row[]): boolean {
+  const byId = new Map(works.map((work) => [work.workId, work]));
+  for (const { documentId: id, holder, submissionLeftOut } of rows) {
+    const work = typeof id === "string" ? byId.get(id) : undefined;
+    if (
+      work === undefined ||
+      work.team !== null ||
+      typeof holder !== "boolean" ||
+      typeof submissionLeftOut !== "boolean"
+    ) {
+      return false;
+    }
+    work.team = { holder, submissionLeftOut };
+  }
+  return true;
+}
+
 /** Puts each evidence row under its work; a row of a work not listed, or of another form, fails the read. */
 function withEvidence(works: OwnExportWork[], rows: Row[]): boolean {
   const byId = new Map(works.map((work) => [work.workId, work]));
@@ -204,7 +232,10 @@ function withEvidence(works: OwnExportWork[], rows: Row[]): boolean {
       typeof row.domainId !== "string" ||
       !UUID.test(row.domainId) ||
       typeof row.segmentHash !== "string" ||
-      !SHA256.test(row.segmentHash)
+      !SHA256.test(row.segmentHash) ||
+      typeof row.own !== "boolean" ||
+      // Another member's segment: only in a shared document, and never with a receipt.
+      (!row.own && (work.team === null || row.payload !== null || row.signature !== null))
     ) {
       return false;
     }
@@ -229,7 +260,7 @@ function withEvidence(works: OwnExportWork[], rows: Row[]): boolean {
     ) {
       return false;
     }
-    work.evidence.segments.push({ segmentHash: row.segmentHash, receipt });
+    work.evidence.segments.push({ segmentHash: row.segmentHash, own: row.own, receipt });
   }
   return true;
 }
@@ -257,18 +288,21 @@ export function createOwnStudentDataExportWorker(
     },
     async ownReads(exportId) {
       if (!UUID.test(exportId)) return FAIL;
-      const [workRows, submissionRows, declarationRows, evidenceRows, keyRows] = await Promise.all([
-        rowsOf(db, WORKS_SQL, exportId),
-        rowsOf(db, SUBMISSIONS_SQL, exportId),
-        rowsOf(db, DECLARATIONS_SQL, exportId),
-        rowsOf(db, EVIDENCE_SQL, exportId),
-        rowsOf(db, KEYS_SQL, exportId),
-      ]);
+      const [workRows, submissionRows, declarationRows, evidenceRows, teamRows, keyRows] =
+        await Promise.all([
+          rowsOf(db, WORKS_SQL, exportId),
+          rowsOf(db, SUBMISSIONS_SQL, exportId),
+          rowsOf(db, DECLARATIONS_SQL, exportId),
+          rowsOf(db, EVIDENCE_SQL, exportId),
+          rowsOf(db, TEAM_WORKS_SQL, exportId),
+          rowsOf(db, KEYS_SQL, exportId),
+        ]);
       if (
         workRows === undefined ||
         submissionRows === undefined ||
         declarationRows === undefined ||
         evidenceRows === undefined ||
+        teamRows === undefined ||
         keyRows === undefined
       ) {
         return FAIL;
@@ -308,6 +342,7 @@ export function createOwnStudentDataExportWorker(
         submissionDocuments === undefined ||
         declarations === undefined ||
         keys === undefined ||
+        !withTeams(works, teamRows) ||
         !withEvidence(works, evidenceRows)
       ) {
         return FAIL;
