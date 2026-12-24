@@ -1,5 +1,6 @@
 export {
   createWorkExportReader,
+  readWorkExport,
   sourceOf,
   type WorkExportReader,
   type WorkExportSource,
