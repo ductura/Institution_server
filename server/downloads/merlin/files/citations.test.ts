@@ -115,3 +115,26 @@ it("has the letters of European names, the quotes and the dashes of a list of so
   const { body } = await printed(work([paragraph(1, [text(line)])]), "fpzg");
   expect(squeezed(body)).toContain(squeezed(line));
 });
+
+describe("the characters of the PDF", () => {
+  const pdfText = async (value: string) => {
+    const { pdf } = await renderWorkFiles({
+      document: work([paragraph(1, [text(value)])]),
+      student: "Demo Osoba",
+      labels: merlinHr.exportLabels,
+      citationStyle: "fpzg",
+    });
+    return squeezed((await extractText(pdf, { mergePages: true })).text);
+  };
+
+  it.each(["p ≤ 0,05; x ≥ −3; a ≠ b", "√2 ≈ 1,41; ∑ i ∞; A → B", "◦ ▪ ✓ ☐"])(
+    "prints %s",
+    async (value) => {
+      expect(await pdfText(value)).toContain(squeezed(value));
+    },
+  );
+
+  it("prints a letter typed with its accent apart as one letter", async () => {
+    expect(await pdfText("Čačak, šećer".normalize("NFD"))).toContain("Čačak,šećer");
+  });
+});

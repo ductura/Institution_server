@@ -131,10 +131,14 @@ export type Piece = { readonly text: string; readonly raised?: true };
 const RAISED = 0.65;
 const RAISED_BY = 0.35;
 
-/** A character the embedded subset has no glyph for prints as "?", never as nothing. */
+/**
+ * A character the embedded subset has no glyph for prints as "?", never as nothing. A letter typed
+ * with its accent apart ("c" and U+030C) is joined first, so it prints as one letter.
+ */
 function printable(known: ReadonlySet<number>, text: string): string {
   let out = "";
-  for (const ch of text.replace(/\s+/gu, " ")) out += known.has(ch.codePointAt(0)!) ? ch : "?";
+  for (const ch of text.normalize("NFC").replace(/\s+/gu, " "))
+    out += known.has(ch.codePointAt(0)!) ? ch : "?";
   return out;
 }
 

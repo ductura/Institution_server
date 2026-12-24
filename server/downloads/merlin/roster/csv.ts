@@ -5,6 +5,8 @@
 // as a formula (= + - @ or a tab or carriage return first) gets a leading
 // apostrophe; it is never evaluated.
 
+import type { WorkFileLabels } from "../files/index.ts";
+
 import type { MerlinRosterRow } from "./roster.ts";
 
 /** The words of the roster and its files; the caller takes them from locales/merlin.ts. */
@@ -32,8 +34,6 @@ function cell(value: string | boolean | null, labels: MerlinLabels): string {
   if (/^[=+\-@\t\r]/u.test(text)) text = `'${text}`;
   return /[",\r\n]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
-import type { WorkFileLabels } from "../files/index.ts";
-
 export function merlinRosterCsv(rows: readonly MerlinRosterRow[], labels: MerlinLabels): string {
   const at = (value: string | boolean | null) => cell(value, labels);
   const lines = [labels.csvHeader.map(at).join(",")];
