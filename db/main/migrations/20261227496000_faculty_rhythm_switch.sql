@@ -9,6 +9,8 @@
 --   institution.admin_rhythm_units()        the units of the caller's institution with their switch
 --   institution.admin_switch_rhythm_unit    switches one. ZD422 not a unit of this institution, or
 --                                           NULL where the institution is one faculty
+--   app.input_rhythm_record                 takes a lock that switching waits for: once a switch-off
+--                                           is confirmed, no burst enters, also one already on its way
 --
 -- Off holds above the switch of the course and of the assignment (source 'faculty'): nothing is
 -- recorded and nothing is read, for the student and the teacher alike. On changes nothing below it:
@@ -174,16 +176,47 @@ BEGIN
      OR NOT EXISTS (SELECT 1 FROM institution.admin_rhythm_units() r WHERE r.unit_id IS NOT DISTINCT FROM p_unit_id) THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
-  INSERT INTO institution.input_rhythm_unit_setting AS s (institution_id, unit_id, enabled, changed_by)
+  -- Waits for the bursts being recorded in the institution; those after it read the new state.
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('input_rhythm_unit:' || actor.institution_id::text, 0));
+  -- The same state again is no change and leaves no trace; without a row it is on.
+  IF p_enabled = coalesce((SELECT s.enabled FROM institution.input_rhythm_unit_setting s
+                            WHERE s.institution_id = actor.institution_id
+                              AND s.unit_id IS NOT DISTINCT FROM p_unit_id), true) THEN
+    RETURN;
+  END IF;
+  INSERT INTO institution.input_rhythm_unit_setting (institution_id, unit_id, enabled, changed_by)
   VALUES (actor.institution_id, p_unit_id, p_enabled, actor.user_id)
   ON CONFLICT (institution_id, unit_id)
-    DO UPDATE SET enabled = excluded.enabled, changed_by = excluded.changed_by, changed_at = now()
-    WHERE s.enabled <> excluded.enabled;
-  -- The same state again is no change and leaves no trace.
-  IF FOUND THEN
-    INSERT INTO audit.input_rhythm_unit_event (institution_id, unit_id, enabled, actor_id)
-    VALUES (actor.institution_id, p_unit_id, p_enabled, actor.user_id);
+    DO UPDATE SET enabled = excluded.enabled, changed_by = excluded.changed_by, changed_at = now();
+  INSERT INTO audit.input_rhythm_unit_event (institution_id, unit_id, enabled, actor_id)
+  VALUES (actor.institution_id, p_unit_id, p_enabled, actor.user_id);
+END
+$$;
+
+CREATE OR REPLACE FUNCTION app.input_rhythm_record(p_document_id text, p_gaps_ms integer[])
+RETURNS boolean
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_access record;
+  v_institution uuid;
+BEGIN
+  SELECT r.institution_id INTO v_institution FROM institution.require_actor() r;
+  IF p_gaps_ms IS NULL OR array_ndims(p_gaps_ms) IS DISTINCT FROM 1 OR cardinality(p_gaps_ms) < 1
+     OR cardinality(p_gaps_ms) > 5000 OR EXISTS (
+       SELECT 1 FROM unnest(p_gaps_ms) g WHERE g IS NULL OR g < 0 OR g > 3600000) THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
+  SELECT * INTO v_access FROM app.origin_work_access(p_document_id, true);
+  -- institution.admin_switch_rhythm_unit waits for this burst, or this burst for it; the state is
+  -- read in the next statement, after the lock.
+  PERFORM pg_catalog.pg_advisory_xact_lock_shared(
+    pg_catalog.hashtextextended('input_rhythm_unit:' || v_institution::text, 0));
+  IF NOT app.input_rhythm_on(v_access.assignment_id) THEN
+    RETURN false;
+  END IF;
+  RETURN app.input_rhythm_add(v_access.assignment_id, v_access.student_id, p_gaps_ms);
 END
 $$;
 
@@ -258,6 +291,26 @@ AS $$
     FROM app.current_actor() a
     LEFT JOIN app.input_rhythm_course_row(p_course_id) r ON true
     LEFT JOIN identity.person_name n ON n.user_id = r.changed_by AND n.institution_id = a.institution_id
+$$;
+CREATE OR REPLACE FUNCTION app.input_rhythm_record(p_document_id text, p_gaps_ms integer[])
+RETURNS boolean
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_access record;
+BEGIN
+  PERFORM institution.require_actor();
+  IF p_gaps_ms IS NULL OR array_ndims(p_gaps_ms) IS DISTINCT FROM 1 OR cardinality(p_gaps_ms) < 1
+     OR cardinality(p_gaps_ms) > 5000 OR EXISTS (
+       SELECT 1 FROM unnest(p_gaps_ms) g WHERE g IS NULL OR g < 0 OR g > 3600000) THEN
+    RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
+  END IF;
+  SELECT * INTO v_access FROM app.origin_work_access(p_document_id, true);
+  IF NOT app.input_rhythm_on(v_access.assignment_id) THEN
+    RETURN false;
+  END IF;
+  RETURN app.input_rhythm_add(v_access.assignment_id, v_access.student_id, p_gaps_ms);
+END
 $$;
 DROP FUNCTION institution.admin_switch_rhythm_unit(text, boolean);
 DROP FUNCTION institution.admin_rhythm_units();

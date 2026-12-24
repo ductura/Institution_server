@@ -112,6 +112,7 @@ SELECT is(pg_temp.burst(), 'false', 'still nothing is recorded');
 SELECT is(pg_temp.units('iva'), 'gama-test t f, alfa-test f Iva Primjer t, beta-test f Iva Primjer t, - f Iva Primjer t', 'the administrator reads who and when');
 
 -- 7. The same state again is no change; on gives the decision back to the teacher.
+SELECT is(pg_temp.switch('iva', 'gama-test', true), '', 'gama, on from the start, is switched on');
 SELECT is(pg_temp.switch('iva', 'alfa-test', false), '', 'off again');
 SELECT is(pg_temp.switch('iva', 'alfa-test', true), '', 'alfa switches it on');
 SELECT is(pg_temp.state('ana'), 't assignment teacher t', 'the assignment decides again');
