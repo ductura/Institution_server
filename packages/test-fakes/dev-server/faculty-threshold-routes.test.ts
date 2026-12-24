@@ -1,0 +1,54 @@
+// D-343, D-345 on the dev fake server: a faculty holds no threshold for unknown_input or typed, and a
+// rule on pasting does not count unknown_input in either version. All values are invented.
+import { describe, expect, it } from "vitest";
+
+import { createState, IDS } from "./index.ts";
+import { send, signIn } from "./testing.ts";
+
+const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin" };
+const WORK = `/api/v1/works/${IDS.document}`;
+const LIST = "/api/v1/institution/origin-thresholds-v2";
+
+describe("the thresholds of the dev fake server", () => {
+  it.each([
+    ["origin-thresholds", "typed"],
+    ["origin-thresholds-v2", "typed"],
+    ["origin-thresholds-v2", "unknown_input"],
+  ])("%s: refuses %s after the role, removes it with 204 and keeps none", async (list, kind) => {
+    const path = `/api/v1/institution/${list}`;
+    const state = createState();
+    const admin = { ...ORIGIN, ...(await signIn(state, "administrator")) };
+    const teacher = { ...ORIGIN, ...(await signIn(state, "nastavnik")) };
+    const body = { thresholdPercent: 20, strictness: "hard" };
+    const put = (headers: Record<string, string>) =>
+      send(state, `${path}/${kind}`, { method: "PUT", headers, body });
+    expect((await put(admin)).status).toBe(422);
+    expect((await put(teacher)).status).toBe(403);
+    const removed = await send(state, `${path}/${kind}`, {
+      method: "DELETE",
+      headers: admin,
+    });
+    expect(removed.status).toBe(204);
+    expect((await send(state, path, { headers: admin })).json).toEqual({ thresholds: [] });
+  });
+
+  it("compares pasted text with its own share in both versions", async () => {
+    const state = createState();
+    const student = { ...ORIGIN, ...(await signIn(state, "student")) };
+    await send(state, `${LIST}/pasted_unknown`, {
+      method: "PUT",
+      headers: { ...ORIGIN, ...(await signIn(state, "administrator")) },
+      body: { thresholdPercent: 50, strictness: "hard" },
+    });
+    await send(state, `${WORK}/origin-changes`, {
+      headers: student,
+      body: { kind: "unknown_input", characters: 1_000_000 },
+    });
+    const first = await send(state, `${WORK}/origin-thresholds`, { headers: student });
+    const second = await send(state, `${WORK}/origin-thresholds/v2`, { headers: student });
+    expect(first.json).toEqual(second.json);
+    expect(first.json).toMatchObject({
+      comparison: [{ origin: "pasted_unknown", state: "in_line", thresholdPercent: 50 }],
+    });
+  });
+});

@@ -73039,6 +73039,7 @@
       "delete": {
         "operationId": "institution.origin-threshold-second.delete",
         "summary": "An administrator of the institution removes the threshold of one kind of origin of the seven, unknown_input included; the kind has none from then on and nothing is compared for it. 204 also when the kind had none (nothing is recorded then). No body. A kind outside the seven is 422. A teacher, a student and an account without a confirmed administrator role are 403. The removal is recorded in the audit trail in the same transaction.",
+        "description": "Since D-343 and D-345 (24 December 2026) a threshold of unknown_input or typed set before does nothing, but it can still be removed here: 204, with the removal in the audit trail, and 204 without a record when there is none.",
         "x-access": "institution_admin",
         "x-inventory": "app/api/institution/origin-thresholds-v2/[origin]/route.ts",
         "parameters": [
@@ -73558,6 +73559,7 @@
       "put": {
         "operationId": "institution.origin-threshold-second.put",
         "summary": "An administrator of the institution sets the threshold of one kind of origin of the seven, unknown_input included: exactly {thresholdPercent, strictness}, at most 1 KiB, sent as application/json, as institution.origin-threshold.put does for the six. The threshold is a whole percent, 0 to 100, and strictness is hard or soft. changed is false when the kind already held exactly this and nothing is recorded. A kind outside the seven, a value outside these or a malformed body is 422. A teacher, a student and an account without a confirmed administrator role are 403. The change is recorded in the audit trail in the same transaction. Success follows the database commit.",
+        "description": "Since D-343 and D-345 (24 December 2026) unknown_input and typed hold no threshold: this request is 422 invalid_input for them, whatever the value and also when one was set before; nothing is written or recorded. A caller who may not write is still 403 first. The path keeps the seven kinds only so that existing clients get this answer. This supersedes the 'unknown_input included' of the summary.",
         "x-access": "institution_admin",
         "x-inventory": "app/api/institution/origin-thresholds-v2/[origin]/route.ts",
         "parameters": [
@@ -74203,6 +74205,7 @@
       "delete": {
         "operationId": "institution.origin-threshold.delete",
         "summary": "An administrator of the institution removes the threshold of one kind of origin; the kind has none from then on and nothing is compared for it. 204 also when the kind had none (nothing is recorded then). No body. A kind outside the closed list is 422. A teacher, a student and an account without a confirmed administrator role are 403. The removal is recorded in the audit trail in the same transaction.",
+        "description": "Since D-345 (24 December 2026) a threshold of typed set before does nothing, but it can still be removed here: 204, with the removal in the audit trail, and 204 without a record when there is none.",
         "x-access": "institution_admin",
         "x-inventory": "app/api/institution/origin-thresholds/[origin]/route.ts",
         "parameters": [
@@ -74718,6 +74721,7 @@
       "put": {
         "operationId": "institution.origin-threshold.put",
         "summary": "An administrator of the institution sets the threshold of one kind of origin: exactly {thresholdPercent, strictness}, at most 1 KiB, sent as application/json. The kind comes from the path and is one of the closed list; the threshold is a whole percent, 0 to 100, and strictness is hard or soft. changed is false when the kind already held exactly this and nothing is recorded. A kind outside the list, a value outside these or a malformed body is 422. A teacher, a student and an account without a confirmed administrator role are 403. The institution, the author and the time come from the session and the database clock. The change is recorded in the audit trail in the same transaction. Success follows the database commit.",
+        "description": "Since D-345 (24 December 2026) typed holds no threshold: this request is 422 invalid_input for it, whatever the value and also when one was set before; nothing is written or recorded. A caller who may not write is still 403 first. The path keeps the six kinds only so that existing clients get this answer.",
         "x-access": "institution_admin",
         "x-inventory": "app/api/institution/origin-thresholds/[origin]/route.ts",
         "parameters": [
@@ -75359,6 +75363,7 @@
       "get": {
         "operationId": "institution.origin-thresholds-second.get",
         "summary": "The thresholds of the caller's institution per kind of origin, second version, for an administrator of it: at most one per kind of the seven (typed, assistant_inserted, assistant_match, imported_file, pasted_known, pasted_unknown, unknown_input), in this order, an empty list while the faculty has written none (there are no defaults). institution.origin-thresholds.get never lists unknown_input. No query: any query parameter is 422. A teacher, a student and an account without a confirmed administrator role are 403.",
+        "description": "Since D-343 and D-345 (24 December 2026) no institution holds a threshold for unknown_input or typed: the list never names them, also when one was set before. The closed list of the answer keeps the seven kinds only so that existing clients stay valid. This supersedes the 'at most one per kind of the seven' of the summary.",
         "x-access": "institution_admin",
         "x-inventory": "app/api/institution/origin-thresholds-v2/route.ts",
         "responses": {
@@ -75634,6 +75639,7 @@
       "get": {
         "operationId": "institution.origin-thresholds.get",
         "summary": "The thresholds of the caller's institution per kind of origin, for an administrator of it: at most one per kind of the closed list, in the order of the list, an empty list while the faculty has written none (there are no defaults). No query: any query parameter is 422. A teacher, a student and an account without a confirmed administrator role are 403.",
+        "description": "Since D-345 (24 December 2026) no institution holds a threshold for typed: the list never names it, also when one was set before. The closed list of the answer keeps the six kinds only so that existing clients stay valid.",
         "x-access": "institution_admin",
         "x-inventory": "app/api/institution/origin-thresholds/route.ts",
         "responses": {
@@ -415961,6 +415967,7 @@
       "get": {
         "operationId": "work.origin-thresholds-second.get",
         "summary": "The comparison of a work with the thresholds of its faculty, second version: one entry per kind of the seven that HAS a threshold, in the order of the list, each in_line (the share is at or below the threshold), for_review (above a soft threshold) or exceeded (above a hard threshold), with measuredPercent (X), the share of the kind as work.origin-composition-second.get answers it, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. An empty list while the faculty has no thresholds. It is a statement of conformity with the rules of the faculty, not an assessment of the student, and it blocks nothing. Nothing is summed across kinds. The same answer for the student who owns the work and for its readers. Another's, an unknown or a malformed work returns 404.",
+        "description": "Since D-343 and D-345 (24 December 2026) unknown_input and typed are never compared, also when the institution set a threshold for them before; their shares stay in work.origin-composition-second.get. The closed list of the answer keeps the seven kinds only so that existing clients stay valid.",
         "x-access": "owner_or_course_teacher",
         "x-inventory": "app/api/works/[documentId]/origin-thresholds/v2/route.ts",
         "parameters": [
@@ -416249,7 +416256,7 @@
       "get": {
         "operationId": "work.origin-thresholds.get",
         "summary": "The comparison of a work with the thresholds of its faculty: one entry per kind that HAS a threshold, in the order of the closed list, each in_line (the share is at or below the threshold), for_review (above a soft threshold) or exceeded (above a hard threshold). An empty list while the faculty has no thresholds. It holds no share and no number; it is a statement of conformity with the rules of the faculty, not an assessment of the student, and it blocks nothing. The same answer for the student who owns the work and for its readers. Another's, an unknown or a malformed work returns 404.",
-        "description": "Since API 1.252.0 (NF-NAS-6-SRV) each entry also carries two numbers: measuredPercent (X), the share of the kind as work.origin-composition.get answers it and the one the state is decided from, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. This supersedes the 'no share and no number' of the summary. Nothing is summed across kinds.",
+        "description": "Since API 1.252.0 (NF-NAS-6-SRV) each entry also carries two numbers: measuredPercent (X), the share of the kind the state is decided from, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. This supersedes the 'no share and no number' of the summary. Nothing is summed across kinds. Since D-345 (24 December 2026) typed is never compared, also when the institution set a threshold for it before; its share stays in work.origin-composition.get. Since D-343 (24 December 2026) the measuredPercent of pasted_unknown is its share without unknown_input, as in work.origin-thresholds-second.get, so it may be lower than the share of pasted_unknown in work.origin-composition.get, which still counts unknown_input there: no rule on pasting counts text that was not pasted.",
         "x-access": "owner_or_course_teacher",
         "x-inventory": "app/api/works/[documentId]/origin-thresholds/route.ts",
         "parameters": [
