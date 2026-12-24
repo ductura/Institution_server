@@ -2,12 +2,12 @@
 
 **Status: PRIJEDLOG ugovora (samo ugovor, bez baze i ruta).** SRV-V19-GRUPA-UGOVOR `v19-grupa-ugovor`, `Risk: standard`. Izvor: `docs/nalazi/val19-razlika.md` §5 zadatak 6 (WEB #642), nalog na Ductus#2055 (c.7147669559). Baza dolazi u SRV-V19-GRUPA-BAZA, rukovatelji u SRV-V19-GRUPA-RUTE; do tada rute postoje samo u ugovoru i rade nad lažnim serverom (nisu na popisu `CONTRACT_ONLY`).
 
-Ugovor određuje timove studenata na zadatku (postavka nastavnika, osnivanje, pridruživanje, napuštanje, dodavanje i uklanjanje člana) i prikaz doprinosa iz zabilježenih događaja (Ustav C-6 (a), napomena P-B). Svaki član radi vlastiti dio rada; zajedničkog dokumenta nema (OP-V19-3).
+Ugovor određuje timove studenata na zadatku (postavka nastavnika, osnivanje, pridruživanje, napuštanje, dodavanje i uklanjanje člana) i prikaz doprinosa iz zabilježenih događaja (Ustav C-6 (a), napomena P-B). Tim radi u odvojenim dijelovima ili u zajedničkom dokumentu (odjeljak „Zajednički dokument”).
 
 ## Što ugovor ne odlučuje
 
 - **Postotak po članu** (OP-V19-2). Do odluke vlasnika `contribution` nosi samo brojeve znakova (točaka koda) po vrsti podrijetla. Ako vlasnik odobri postotak, dodaje se polje `percent` bez promjene poretka.
-- **Zajednički dokument**, **ocjena**, **rangiranje**, **automatske sankcije** (nema praga, boje, oznake „visoko” i „nisko”) i **obavijesti** (vrste obavijesti su zatvoren skup).
+- **Ocjena**, **rangiranje**, **automatske sankcije** (nema praga, boje, oznake „visoko” i „nisko”) i **obavijesti** (vrste obavijesti su zatvoren skup).
 - **Pravila baze** (RLS): ugovor samo izjavljuje pristup, odlučuje baza.
 - **Stvarni studenti.** Sve što dira rad i podrijetlo ide samo u demu s izmišljenim podacima do pravnog mišljenja i DPIA (OP-V19-4).
 
@@ -69,7 +69,8 @@ Tim sa zajedničkim dokumentom piše **jedan lanac evidencije po radu**. To je v
 
 - **Otvaranje i pisanje.** Član otvara dokument rutom `evidence.open.post`, a piše rutom `evidence.commit.post`, kao svaki rad. Svaki sadašnji član dobiva isti `documentId`. Dokument tima nastaje samo izričitim početkom (`start: true`): rad člana koji ga prvi započne postaje dokument tima. Dok ga nitko nije započeo, otvaranje bez `start` je `409 not_started` i ništa ne mijenja, i kad član već ima vlastiti rad. `workState` u `student.my-assignments.get` i `student.assignment-work.get` tada je za svoj nepredani rad `not_started`; predan i vraćen rad zadržavaju svoje stanje. Ostali članovi ne dobivaju zaseban rad.
 - **Autor.** Lanac zadržava jednog principala, nositelja, u svakom retku i svakoj potpisanoj potvrdi (`principalId`). Zato rekonstrukcija rada, izvoz i provjera bez mreže ostaju nepromijenjeni. Autor svakog odsječka je konkretni član čija ga je sesija poslala (pravilo 8). Baza ga upisuje pri prihvaćanju i nikad ga ne uzima od klijenta.
-- **Sukobi.** Dva člana koja istodobno pišu dobivaju odgovore lanca kao i dva uređaja istog studenta: `409 stale_base` ili `chain_conflict` sa stanjem, odnosno `keep_local` uz razrješenje. Uživo dobivaju odgovor kanala: token pisanja i `conflict`, isti mehanizam kao izravne izmjene nastavnika. Ništa se ne spaja automatski.
+- **Sukobi.** Dva člana koja istodobno pišu dobivaju odgovore lanca kao i dva uređaja istog studenta: `409 stale_base` ili `chain_conflict` sa stanjem, odnosno `keep_local` uz razrješenje. Uživo dobivaju odgovor kanala: token pisanja i `conflict`, isti mehanizam kao izravne izmjene nastavnika. Poslužitelj promjene ne spaja i ne premješta: određuje redoslijed i odbija promjenu koja nije složena nad zadnjim stanjem.
+- **Istodobno pisanje (D-333).** Svi sadašnji članovi smiju pisati istodobno. Kad je promjena odbijena sa `stale_base`, uređaj tog člana preuzme tuđe promjene, svoju premjesti na novo mjesto i pošalje ponovno. To se gradi zadacima IP-3 do IP-19 iz plana [ISTODOBNO-PISANJE.md](https://github.com/ductura/.github/blob/main/docs/plan/reprodukcija-i-editor/ISTODOBNO-PISANJE.md). Dok IP-8 nije uključen, web sukob u timskom radu i dalje pokazuje članu. Odgovori ovog ugovora ostaju isti.
 - **Stari vlastiti rad.** Sadašnji član ne piše ni u jedan drugi rad zadatka, uključujući vlastiti rad započet prije ulaska u tim (commit je `404 not_found`). Jedan lanac je dokument tima. Rad za koji je predaja ikad zatražena, i kad je kasnije povučena, ostaje samo autorov i ne postaje dokument tima: početak s njim je `409 not_accepting` (na `student-work.start.post` `409 conflict`). Dokument tada započinje drugi član, a ovaj ga potom otvara kao i ostali.
 - **Bivši član.** Član koji izađe iz tima, uključujući nositelja, više ne otvara, ne čita i ne šalje ništa od dokumenta. Commit mu je `404 not_found`. Njegove ranije promjene ostaju pripisane njemu.
 - **AI prijenos.** Zapis prijenosa iz asistenta u dokument tima pripada članu koji ga šalje: tekst se uzima iz njegova razgovora na zadatku, a zapis nosi njega, ne nositelja. Odsječak smije povezati samo zapis svog autora. Bivši član ne bilježi prijenos.
