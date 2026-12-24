@@ -106,8 +106,12 @@ it("counts a paste in a table cell by its text, and writing in a cell as no dele
     source: "editor",
     steps: [wrote(pasted + "y".repeat(index + 1))],
   }));
+  // One record without a gap: the sequence goes on over both segments.
+  let sequence = 0;
+  const inOrder = (events: { source: string; steps: unknown[] }[]) =>
+    segmentOf(events.map((event) => ({ ...event, sequence: (sequence += 1) })));
   const segments = [
-    segmentOf([
+    inOrder([
       {
         source: "editor",
         steps: [
@@ -117,7 +121,7 @@ it("counts a paste in a table cell by its text, and writing in a cell as no dele
       },
       { source: "paste", steps: [wrote(pasted)] },
     ]),
-    segmentOf([...letters, { source: "editor", steps: [wrote(pasted.slice(1))] }]),
+    inOrder([...letters, { source: "editor", steps: [wrote(pasted.slice(1))] }]),
   ];
   expect(processSummaryDetails(empty, segments)).toMatchObject({
     largestPasteCharacters: 900,

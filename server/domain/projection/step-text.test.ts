@@ -23,9 +23,19 @@ const write = (rows: string[][], nodeId = A, from = 2) => ({
   to: from + 1,
   slice: { content: [table(rows, nodeId)] },
 });
+/** Each argument is the segments of one record, given by the steps of their events; the record has no gap. */
+const segmentsOf = (...segments: unknown[][][]) => {
+  let sequence = 0;
+  return segments.map((events) => ({
+    events: events.map((steps) => {
+      sequence += 1;
+      const hashes = { beforeDocumentHash: `h${sequence - 1}`, afterDocumentHash: `h${sequence}` };
+      return { steps, sequence, ...hashes };
+    }),
+  })) as unknown as EvidenceSegment[];
+};
 /** Each argument is the steps of one event, all in one segment. */
-const read = (...events: unknown[][]) =>
-  eventTexts([{ events: events.map((steps) => ({ steps })) } as unknown as EvidenceSegment])[0]!;
+const read = (...events: unknown[][]) => eventTexts(segmentsOf(events))[0]!;
 const created = (rows: string[][]) => [insert(2, [table(rows, null)]), named(2, A)];
 const none = { insertedCharacters: 0, removesText: false };
 
@@ -93,13 +103,14 @@ describe("a change of the table's shape", () => {
 
 describe("the earlier form of a table", () => {
   it("is kept across segments and per table", () => {
-    const segment = (steps: unknown[]) => ({ events: [{ steps }] }) as unknown as EvidenceSegment;
-    const result = eventTexts([
-      segment(created([["a"]])),
-      segment([insert(3, [table([["bbb"]], null)]), named(3, B)]),
-      segment([write([["ax"]])]),
-      segment([write([["bbbyy"]], B, 3)]),
-    ]);
+    const result = eventTexts(
+      segmentsOf(
+        [created([["a"]])],
+        [[insert(3, [table([["bbb"]], null)]), named(3, B)]],
+        [[write([["ax"]])]],
+        [[write([["bbbyy"]], B, 3)]],
+      ),
+    );
     expect(result.slice(2)).toEqual([
       [{ insertedCharacters: 1, removesText: false }],
       [{ insertedCharacters: 2, removesText: false }],
@@ -123,6 +134,24 @@ describe("the earlier form of a table", () => {
       [write([["ab"]], A, 15)],
     );
     expect(result).toEqual({ insertedCharacters: 1, removesText: false });
+  });
+
+  it("is known for a table put in with its id, as undo does", () => {
+    const [, result] = read([insert(2, [table([["ab"]], A)])], [write([["abc"]])]);
+    expect(result).toEqual({ insertedCharacters: 1, removesText: false });
+  });
+
+  it.each(["sequence", "document"])("is not known after a gap of the %s", (kind) => {
+    const segments = segmentsOf(
+      [created([["Broj"]])],
+      // In the gap 500 characters were written in the cell, or its text removed.
+      [[write([[`Broj${"x".repeat(500)}abc`]])], [write([[`Broj${"x".repeat(500)}abcd`]])]],
+    );
+    for (const [at, event] of segments[1]!.events.entries()) {
+      if (kind === "sequence") event.sequence += 3;
+      else if (at === 0) event.beforeDocumentHash = "other";
+    }
+    expect(eventTexts(segments)[1]).toEqual([none, { insertedCharacters: 1, removesText: false }]);
   });
 
   it("when it is not known, the write claims nothing", () => {

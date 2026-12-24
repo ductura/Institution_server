@@ -10,7 +10,8 @@ import type { EvidenceSegment } from "../forensics/index.ts";
  * the old one, therefore the last recorded form of every table is kept while
  * the chain is read, from the first segment on, and the two are compared cell
  * by cell. A table whose earlier form is not in these segments counts as
- * nothing: a figure may miss text, it never claims text that was not there.
+ * nothing, and after a gap in the record no earlier form is known: a figure
+ * may miss text, it never claims text that was not there.
  */
 export type EventText = { insertedCharacters: number; removesText: boolean };
 
@@ -133,6 +134,12 @@ class Tables {
     };
   }
 
+  /** What was written in a gap of the record is not known, so no table is. */
+  forget(): void {
+    this.byId.clear();
+    this.unnamed.clear();
+  }
+
   private remember(content: readonly TextNode[], start: number): void {
     this.unnamed = new Map();
     let position = start;
@@ -153,9 +160,17 @@ class Tables {
  */
 export function eventTexts(segments: readonly EvidenceSegment[]): EventText[][] {
   const tables = new Tables();
+  let last: EvidenceSegment["events"][number] | undefined;
   return segments.map((segment) =>
-    segment.events.map((event) =>
-      add((event.steps as readonly unknown[] as readonly Step[]).map((step) => tables.read(step))),
-    ),
+    segment.events.map((event) => {
+      const continues =
+        event.sequence === (last?.sequence ?? 0) + 1 &&
+        (last === undefined || event.beforeDocumentHash === last.afterDocumentHash);
+      if (!continues) tables.forget();
+      last = event;
+      return add(
+        (event.steps as readonly unknown[] as readonly Step[]).map((step) => tables.read(step)),
+      );
+    }),
   );
 }

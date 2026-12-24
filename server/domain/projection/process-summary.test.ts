@@ -11,12 +11,14 @@ import {
   EVIDENCE_CANONICALIZATION_V2,
   EVIDENCE_HASH_ALGORITHM_V2,
   EVIDENCE_SEGMENT_SCHEMA_V2,
+  type EvidenceSegmentV2,
   type EvidenceSourceV2,
   type EvidenceStepV2,
 } from "../forensics/evidence-segment-v2.ts";
 import { canonicalizeJcs } from "../forensics/jcs.ts";
 import {
   EVIDENCE_KINDS,
+  pasteAndDeletionCounts,
   projectProcessSummary,
   PROCESS_SUMMARY_FORMAT_V1,
   type ProcessSummaryV1,
@@ -573,4 +575,31 @@ describe("text in table cells (ED-CELIJA-PODRIJETLO-SRV)", () => {
     ]);
     expect(summary.pastes.listed).toMatchObject([{ characters: 301 }]);
   });
+
+  it.each([{ skipEvents: 3 }, { documentHashBreak: true }])(
+    "claims nothing of what was written in a gap: %j",
+    async (gap) => {
+      const lost = `Broj${"x".repeat(500)}`;
+      const specs = [
+        inTable("10:00", [event("editor", inserted([["Godina", "Broj"]]))]),
+        {
+          ...inTable("10:05", [
+            event("paste", written([["", `${lost}abc`]])),
+            event("paste", written([["", `${lost}abc${"y".repeat(201)}`]])),
+            event("editor", written([["", lost]])),
+          ]),
+          ...gap,
+        },
+      ];
+      const summary = await summarize(specs);
+      expect(summary.recordState).toBe("has_gaps");
+      expect(summary.pastes).toMatchObject({ listed: [{ characters: 201 }], smallerCount: 1 });
+      const { payloads } = await buildPackage(specs);
+      const segments = payloads.map((payload) => JSON.parse(payload) as EvidenceSegmentV2);
+      expect(pasteAndDeletionCounts(segments)).toEqual({
+        largestPasteCharacters: 201,
+        deletionCount: 1,
+      });
+    },
+  );
 });
