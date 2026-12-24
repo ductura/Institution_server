@@ -31,11 +31,13 @@ const SECONDS = 60;
 /** Runs a program as nobody, with no network, no other process in sight and no way to gain a right. */
 const fence = (seconds: number) => [
   ...(process.getuid?.() === 0 ? [] : ["/usr/bin/sudo", "-n"]),
-  // Root's process, so spawnSync could not stop it; its end takes all of the fence with it.
+  // Root's process, so spawnSync could not stop it.
   ...["/usr/bin/timeout", "--signal=KILL", String(seconds)],
   ...["/usr/bin/unshare", "--net", "--ipc", "--pid", "--fork", "--kill-child", "--mount-proc"],
+  // This shell stays as the fence's first process, as root: --kill-child holds for it, not for a
+  // process that changed its user, and its end takes every other process of the fence with it.
   // The sockets of this machine's services have a path, so a network of its own does not hide them.
-  ...["/bin/sh", "-c", 'mount -t tmpfs -o ro,mode=755 tmpfs /run && exec "$@"', "sh"],
+  ...["/bin/sh", "-c", 'mount -t tmpfs -o ro,mode=755 tmpfs /run || exit; "$@"; exit $?', "sh"],
   ...["/usr/bin/setpriv", "--reuid=65534", "--regid=65534", "--clear-groups"],
   ...["--no-new-privs", "--inh-caps=-all", "--bounding-set=-all"],
   ...["/usr/bin/env", "-i"],

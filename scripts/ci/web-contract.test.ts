@@ -174,9 +174,10 @@ import { connect } from "node:net";
 console.log("contract", readFileSync(process.argv[2], "utf8"));
 console.log("env", Object.keys(process.env).length);
 console.log("user", process.getuid(), process.getgroups().filter((id) => id !== 65534).length);
-console.log("alone", process.pid, process.ppid, Object.keys(networkInterfaces()).length);
+console.log("alone", process.ppid, Object.keys(networkInterfaces()).length);
 const reach = (path) => new Promise((done) => connect(path).on("connect", () => done("open")).on("error", (e) => done(e.code)));
 console.log("socket", await reach(${JSON.stringify(join("/run", readdirSync("/run")[0] ?? "none"))}));
+${attempt("fence", "process.kill(1, 0)")}
 ${attempt("job process", `process.kill(${String(process.pid)}, 0)`)}
 ${attempt("job debugger", `process._debugProcess(${String(process.pid)})`)}
 ${attempt("read", `readFileSync(${JSON.stringify(secret)})`)}
@@ -189,8 +190,9 @@ ${attempt("worker", 'new Worker("", { eval: true })')}`,
         "contract {}",
         "env 0",
         "user 65534 0",
-        "alone 1 0 0",
+        "alone 1 0",
         "socket ENOENT",
+        "fence closed",
         "job process closed",
         "job debugger closed",
         "read closed",
