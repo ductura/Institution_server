@@ -30,8 +30,10 @@ export {
   readWorkSubmissionCitationStyles,
   readWorkSubmittedCitationStyle,
   type CitationStyleOutcome,
+  type PrintVersion,
   type SubmissionCitationStyle,
   type SubmissionCitationStylesOutcome,
+  type SubmittedCitationStyleOutcome,
 } from "./citation-style.ts";
 export { readTextCheckConfig, type TextCheckConfig } from "./text-check-config.ts";
 export {

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.451.0",
+    "version": "1.452.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -178811,7 +178811,7 @@
     "/api/v1/student/assignments/{assignmentId}/format-rules/v3": {
       "get": {
         "operationId": "student.assignment-format-rules-third.get",
-        "summary": "The answer of student.assignment-format-rules.get with the citation style that holds for the caller's work: citationStyle is one of the six styles of the catalogue key citation.style. For a submitted work it is the style in force at the moment of submission, also after the institution changes the setting; for a work in progress, withdrawn or returned it is the current setting of the institution; fpzg when none is set. No query. The check built on these rules is advisory and never blocks a submission. An assignment of a course the caller is not a student of, a mentorship assignment, an unknown and a malformed id are the same 404 (C-23).",
+        "summary": "The answer of student.assignment-format-rules.get with the citation style that holds for the caller's work: citationStyle is one of the six styles of the catalogue key citation.style. For a submitted work it is the style in force at the moment of submission, also after the institution changes the setting; for a work in progress, withdrawn or returned it is the current setting of the institution; fpzg when none is set; printVersion is the version of our printing the work is shown under. No query. The check built on these rules is advisory and never blocks a submission. An assignment of a course the caller is not a student of, a mentorship assignment, an unknown and a malformed id are the same 404 (C-23).",
         "x-access": "student_enrolled",
         "x-inventory": "app/api/student/assignments/[assignmentId]/format-rules/v3/route.ts",
         "parameters": [
@@ -179040,6 +179040,18 @@
                           }
                         }
                       }
+                    },
+                    "printVersion": {
+                      "description": "The version of the printing of citations, notes, bibliography and page setup: for a submitted work the one the submission was made under, also after the printing is corrected; for a work in progress, withdrawn or returned the one a submission would record now. null: the submission has no known version. A client that does not know the version, or gets null, must not show the work under another one. Absent from an older server, which knows only version 1.",
+                      "anyOf": [
+                        {
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   }
                 }
@@ -181973,7 +181985,7 @@
     "/api/v1/student/assignments/{assignmentId}/submissions/citation-styles": {
       "get": {
         "operationId": "student.assignment-submission-citation-styles.get",
-        "summary": "The name of the citation style of every submission of the caller for the assignment, withdrawn and returned submissions too, the oldest first: the style in force at the moment of that submission, also after the institution changes the setting; fpzg when none was set then. An empty list when nothing was submitted. Only the caller's own submissions, for a team assignment those of the caller's team. An assignment of a course the caller is not a student of, an unknown and a malformed id are the same 404 (C-23).",
+        "summary": "The name of the citation style of every submission of the caller for the assignment, withdrawn and returned submissions too, the oldest first: the style in force at the moment of that submission, also after the institution changes the setting; fpzg when none was set then; with it printVersion, the version of our printing that submission was made under. An empty list when nothing was submitted. Only the caller's own submissions, for a team assignment those of the caller's team. An assignment of a course the caller is not a student of, an unknown and a malformed id are the same 404 (C-23).",
         "x-access": "student_enrolled",
         "x-inventory": "app/api/student/assignments/[assignmentId]/submissions/citation-styles/route.ts",
         "parameters": [
@@ -182043,6 +182055,18 @@
                               {
                                 "const": "fusnote",
                                 "type": "string"
+                              }
+                            ]
+                          },
+                          "printVersion": {
+                            "description": "The version of the printing of citations, notes, bibliography and page setup: for a submitted work the one the submission was made under, also after the printing is corrected; for a work in progress, withdrawn or returned the one a submission would record now. null: the submission has no known version. A client that does not know the version, or gets null, must not show the work under another one. Absent from an older server, which knows only version 1.",
+                            "anyOf": [
+                              {
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
                               }
                             ]
                           }
@@ -339462,7 +339486,7 @@
     "/api/v1/teacher/works/{documentId}/citation-style/v2": {
       "get": {
         "operationId": "teacher.work-citation-style-second.get",
-        "summary": "The name of the citation style that holds for one work, the same the student reads in student.assignment-format-rules-third.get: for a submitted work the style in force at the moment of submission, also after the institution changes the setting; for a work in progress, withdrawn or returned the current setting of the institution; fpzg when none is set. The answer holds only that name, also while the assignment is graded anonymously. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
+        "summary": "The name of the citation style that holds for one work, the same the student reads in student.assignment-format-rules-third.get: for a submitted work the style in force at the moment of submission, also after the institution changes the setting; for a work in progress, withdrawn or returned the current setting of the institution; fpzg when none is set. printVersion is the version of our printing the work is shown under. The answer holds only these two, also while the assignment is graded anonymously. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
         "x-access": "course_teacher",
         "x-inventory": "app/api/teacher/works/[documentId]/citation-style/v2/route.ts",
         "parameters": [
@@ -339512,6 +339536,18 @@
                         {
                           "const": "fusnote",
                           "type": "string"
+                        }
+                      ]
+                    },
+                    "printVersion": {
+                      "description": "The version of the printing of citations, notes, bibliography and page setup: for a submitted work the one the submission was made under, also after the printing is corrected; for a work in progress, withdrawn or returned the one a submission would record now. null: the submission has no known version. A client that does not know the version, or gets null, must not show the work under another one. Absent from an older server, which knows only version 1.",
+                      "anyOf": [
+                        {
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
                         }
                       ]
                     }
@@ -353551,7 +353587,7 @@
     "/api/v1/teacher/works/{documentId}/submissions/citation-styles": {
       "get": {
         "operationId": "teacher.work-submission-citation-styles.get",
-        "summary": "The name of the citation style of every submission of one work, withdrawn and returned submissions too, the oldest first: the style in force at the moment of that submission, also after the institution changes the setting; fpzg when none was set then. An empty list when nothing was submitted. While the assignment is graded anonymously the work and its submissions are named by their labels. The answer holds no time. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
+        "summary": "The name of the citation style of every submission of one work, withdrawn and returned submissions too, the oldest first: the style in force at the moment of that submission, also after the institution changes the setting; fpzg when none was set then; with it printVersion, the version of our printing that submission was made under. An empty list when nothing was submitted. While the assignment is graded anonymously the work and its submissions are named by their labels. The answer holds no time. Only a reader of the work; the student, another teacher, an unknown work and a malformed id all read the same 404. The read writes nothing in the access log.",
         "x-access": "course_teacher",
         "x-inventory": "app/api/teacher/works/[documentId]/submissions/citation-styles/route.ts",
         "parameters": [
@@ -353614,6 +353650,18 @@
                               {
                                 "const": "fusnote",
                                 "type": "string"
+                              }
+                            ]
+                          },
+                          "printVersion": {
+                            "description": "The version of the printing of citations, notes, bibliography and page setup: for a submitted work the one the submission was made under, also after the printing is corrected; for a work in progress, withdrawn or returned the one a submission would record now. null: the submission has no known version. A client that does not know the version, or gets null, must not show the work under another one. Absent from an older server, which knows only version 1.",
+                            "anyOf": [
+                              {
+                                "minimum": 1,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
                               }
                             ]
                           }
