@@ -277,6 +277,26 @@ describe("a page typed with its own word", () => {
     expect(performance.now() - start).toBeLessThan(1_000);
   });
 
+  // CodeQL: a long run of white space, wherever it stands, is read once.
+  it.each([
+    ["after a page", (run: string) => `1${run}y`],
+    ["after a page word", (run: string) => `str.${run}y`],
+    ["after a comma", (run: string) => `1,${run}y`],
+    ["before a dash", (run: string) => `y${run}y-1`],
+  ])("reads 50 000 tabs %s at once", (_, of) => {
+    const typed = of("\t".repeat(50_000));
+    const start = performance.now();
+    const shown = normalizePages(typed, style);
+    expect(performance.now() - start).toBeLessThan(50);
+    expect(shown).toBe(typed.replace("-", "–"));
+  });
+
+  it("reads any white space as one space beside a page word, and leaves other text as typed", () => {
+    expect(normalizePages("str.\t\u00a012,  str. 14", style)).toBe("12, 14");
+    expect(normalizePages("12,  14", style)).toBe("12,  14");
+    expect(normalizePages("12 - - 14", style)).toBe("12––14");
+  });
+
   it("prints no word where the style has none", () => {
     const source = book([person("Horvat", "Ana")], 2010);
     expect(formatInText(source, style, "str. 12")).toBe("(Horvat, 2010: 12)");

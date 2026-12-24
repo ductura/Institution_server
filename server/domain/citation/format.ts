@@ -29,27 +29,33 @@ function checkSource(source: Source): void {
  * not become "str. str. 12". Next to anything else ("pogl. 3, str. 12") the word says what the number
  * is, and it stays. "S12" is a page of a supplement, not "s." and 12.
  */
-const PAGE_WORD =
-  /(?:(?:str|pp?|s)(?=[.:\s])\.?|(?:stran(?:ic)?[aeu]|pages?)(?=[:\s]))\s*(?::\s*)?/iu.source;
+const PAGE_WORD = /(?:(?:str|pp?|s)(?=[.: ])\.?|(?:stran(?:ic)?[aeu]|pages?)(?=[: ])) ?(?:: ?)?/iu
+  .source;
 const PAGE = /(?:[a-z]?\d+[a-z]?\.?|[ivxlcdm]+)(?![\p{L}\d.])/iu.source;
-const BETWEEN_PAGES = /(?:\s*[,;\-‐‑‒–—−]\s*|\s+(?:i|and)\s+)/iu.source;
-const AND_ON = /(?:\s*(?:ff?\.?|i dalje|i sl\.))?/iu.source;
+const BETWEEN_PAGES = /(?: ?[,;\-‐‑‒–—−] ?| (?:i|and) )/iu.source;
+const AND_ON = /(?: ?(?:ff?\.?|i dalje|i sl\.))?/iu.source;
 const NOT_INSIDE_A_WORD = /(?<![\p{L}\d.])/u.source;
 const ONLY_PAGES = new RegExp(
   `^(?:${PAGE_WORD})?${PAGE}(?:${BETWEEN_PAGES}(?:${PAGE_WORD})?${PAGE})*${AND_ON}$`,
   "iu",
 );
 const WORDS_OF_PAGES = new RegExp(`${NOT_INSIDE_A_WORD}${PAGE_WORD}(?=${PAGE})`, "giu");
+/** Longer than any list of pages; the patterns above read no more than this. */
+const LONGEST_PAGES = 1000;
 
 function withoutPageWords(pages: string): string {
-  return ONLY_PAGES.test(pages) ? pages.replace(WORDS_OF_PAGES, "") : pages;
+  // White space is one space before the patterns, so none of them has a run of it to try again.
+  const spaced = pages.replace(/\s+/gu, " ");
+  if (spaced.length > LONGEST_PAGES || !ONLY_PAGES.test(spaced)) return pages;
+  const bare = spaced.replace(WORDS_OF_PAGES, "");
+  return bare === spaced ? pages : bare;
 }
 
 /** Page or page range; a hyphen or minus between numbers becomes the style's range dash. */
 export function normalizePages(pages: string, style: CitationStyle): string {
   return withoutPageWords(required(pages, "pages"))
-    .replace(/\s*[-‐‑‒—−]\s*/g, style.rangeDash)
-    .replace(/\s*–\s*/g, style.rangeDash);
+    .replace(/(?:(?<!\s)\s+)?[-‐‑‒—−]\s*/g, style.rangeDash)
+    .replace(/(?:(?<!\s)\s+)?–\s*/g, style.rangeDash);
 }
 
 function joinList(items: readonly string[], lastJoiner: string): string {
