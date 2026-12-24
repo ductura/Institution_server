@@ -1,4 +1,4 @@
--- FAK-3-SRV, part 2a (20261227690000; attack plan Ductus#2098): the guidelines a work follows, where
+-- FAK-3-SRV, part 2a (20261227800000; attack plan Ductus#2098): the guidelines a work follows, where
 -- they come from, or why there are none. Z is a home organisation shared by Alfa and Beta, J has Gama
 -- alone, and no faculty is known for a third one. Faculties, profiles, people and works are invented.
 BEGIN;
