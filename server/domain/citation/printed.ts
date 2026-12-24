@@ -182,12 +182,12 @@ function inFootnotes(
   style: CitationStyle,
   words: CitationWords,
 ): PrintedCitation[] {
-  const notes = footnoteNotes(style, words);
   const known = new Map(
     [...cited].filter(
       ([, source]) => formatted(() => formatBibliographyEntry(source, style)) !== null,
     ),
   );
+  const notes = footnoteNotes(style, words, known);
   return places.flatMap((place) => {
     if (place.kind === "footnote") {
       notes.plain();
