@@ -197,12 +197,15 @@ const returnWork = () =>
     INSERT INTO evidence.submission_return (submission_id, institution_id, principal_id, assignment_id,
                                             document_id, returned_by, comment)
     SELECT s.id, s.institution_id, s.principal_id, s.assignment_id, '${DOC}', pg_temp.id('vesna'), 'Dopuni.'
-      FROM evidence.submission s;
+      FROM evidence.submission s
+      JOIN evidence.submission_request r ON r.id = s.submission_request_id AND r.document_id = '${DOC}';
     RESET ROLE;`);
 const recorded = async () =>
   (
     await db.query<{ release: string | null; profile: string | null }>(
-      "SELECT lekta_release AS release, rules_profile_id AS profile FROM evidence.submission_request",
+      `SELECT lekta_release AS release, rules_profile_id AS profile
+         FROM evidence.submission_request WHERE document_id = $1`,
+      [DOC],
     )
   ).rows;
 
@@ -257,7 +260,7 @@ it("gives a work in progress the new rules, and a submission without a release t
   await db.exec(`ALTER TABLE evidence.submission_return DISABLE TRIGGER USER;
     DELETE FROM evidence.submission_return;
     ALTER TABLE evidence.submission_request DISABLE TRIGGER USER;
-    UPDATE evidence.submission_request SET lekta_release = NULL;`);
+    UPDATE evidence.submission_request SET lekta_release = NULL WHERE document_id = '${DOC}';`);
   await institutionProfile(OTHER);
   expect(await seen(NEW)).toMatchObject({
     rules: { spacing: 1, font: "Demo Font" },
@@ -270,12 +273,14 @@ it("answers unavailable, never other rules, for a release it does not know or a 
   await submit();
   const ana = await tokenOf("ana");
   await db.exec(`ALTER TABLE evidence.submission_request DISABLE TRIGGER USER;
-    UPDATE evidence.submission_request SET lekta_release = 'eeeeeeeeeeee';`);
+    UPDATE evidence.submission_request SET lekta_release = 'eeeeeeeeeeee' WHERE document_id = '${DOC}';`);
   const format = createWorkExportFormatReader(withActor, NEW);
   expect(await readPdfSource(withActor, format)(ana, ASSIGNMENT, DOC)).toEqual({
     status: "unavailable",
   });
-  await db.exec("UPDATE evidence.submission_request SET lekta_release = NULL");
+  await db.exec(
+    `UPDATE evidence.submission_request SET lekta_release = NULL WHERE document_id = '${DOC}'`,
+  );
   const withdrawnMeanwhile: typeof format = async (...args) => {
     await returnWork();
     return format(...args);
