@@ -44,20 +44,15 @@ SELECT is_empty(
      CROSS JOIN unnest(ARRAY['app.origin_change_add(uuid,uuid,text,integer)', 'app.origin_change_explain(uuid,uuid,uuid)',
        'app.origin_composition_of(uuid,uuid)', 'app.input_rhythm_add(uuid,uuid,integer[])',
        'app.input_rhythm_setting_put(uuid,boolean)', 'app.input_rhythm_remove(uuid,uuid)',
-       'app.input_rhythm_of(uuid,uuid)', 'app.input_rhythm_purge_due()']) f
+       'app.input_rhythm_of(uuid,uuid)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'the workers belong to the evidence and identity roles only');
-SELECT bag_eq(
-  $$ SELECT r::text FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth']) AS r
-      WHERE has_function_privilege(r, 'app.input_rhythm_purge()', 'EXECUTE') $$,
-  $$ VALUES ('ductus_retention') $$,
-  'only the retention role runs the purge');
 SELECT ok(NOT has_schema_privilege('ductus_identity', 'app', 'CREATE') AND NOT has_schema_privilege('ductus_evidence', 'app', 'CREATE'),
   'after the migration no role keeps CREATE on the schema');
--- The rhythm has gaps, a time and a date of deletion; no column could hold a key, a content or a measure.
+-- The rhythm has gaps, and a time, and no date of deletion (D-338); no column could hold a key, a content or a measure.
 SELECT bag_eq(
   $$ SELECT column_name::text FROM information_schema.columns WHERE table_schema = 'evidence' AND table_name = 'input_rhythm' $$,
-  ARRAY['id', 'seq', 'institution_id', 'assignment_id', 'student_id', 'gaps_ms', 'recorded_at', 'delete_after'],
+  ARRAY['id', 'seq', 'institution_id', 'assignment_id', 'student_id', 'gaps_ms', 'recorded_at'],
   'the rhythm table has only the gaps and their bookkeeping');
 SELECT is_empty(
   $$ SELECT p.proname::text FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
@@ -124,10 +119,6 @@ SELECT is(pg_temp.ask('vesna', $$ SELECT count(*) FROM app.input_rhythm_read('do
 SELECT matches(pg_temp.ask('dora', $$ SELECT count(*) FROM app.input_rhythm_read('doc-a') $$), '^ZD403', 'another student does not');
 SELECT matches(pg_temp.ask('vesna', $$ SELECT app.input_rhythm_record('doc-a', ARRAY[5]) $$), '^ZD403', 'a teacher records no rhythm');
 SELECT matches(pg_temp.ask('vesna', $$ SELECT app.input_rhythm_delete('doc-a') $$), '^ZD403', 'a teacher deletes no rhythm');
--- RITAM-ROK-30D (20261220510000, Constitution v1.11 C-14): kept until 30 days
--- after the submission, so a burst of a work not yet submitted has no date yet.
-SELECT is((SELECT count(*) FROM evidence.input_rhythm WHERE delete_after IS NULL), 2::bigint,
-  'each row of a work not yet submitted waits for the submission for its date of deletion');
 
 -- 8. The switch holds from the moment of switching off. It is the teacher's
 -- (20261213110100, Daniel 22. 11. 2026.); the student no longer switches it.
@@ -140,15 +131,10 @@ SELECT is(pg_temp.ask('vesna', format($$ SELECT enabled FROM app.input_rhythm_sw
 SELECT is(pg_temp.ask('ana', $$ SELECT count(*) FROM app.input_rhythm_read('doc-a') $$), '2', 'the earlier bursts are there again');
 SELECT matches(pg_temp.ask('vesna', format($$ SELECT enabled FROM app.input_rhythm_switch(%L, NULL) $$, pg_temp.id('z1'))), '^ZD422', 'a null switch is refused');
 
--- 9. Deletion on request, and the retention job.
+-- 9. Deletion on request. What the deletion of the work does is in 276.
 SELECT is(pg_temp.ask('ana', $$ SELECT app.input_rhythm_delete('doc-a') $$), '2', 'Ana deletes the recorded rhythm');
 SELECT is((SELECT count(*) FROM evidence.input_rhythm), 0::bigint, 'nothing is left');
 SELECT is(pg_temp.ask('ana', $$ SELECT app.input_rhythm_record('doc-a', ARRAY[5]) $$), 'true', 'a new burst is recorded');
-SELECT is(pg_temp.ask_as('ductus_retention', 'anon', 'SELECT app.input_rhythm_purge()'), '0', 'the job deletes nothing that is not due');
-SET LOCAL ROLE ductus_evidence;
-UPDATE evidence.input_rhythm SET recorded_at = now() - interval '13 months', delete_after = now() - interval '1 month';
-RESET ROLE;
-SELECT is(pg_temp.ask_as('ductus_retention', 'anon', 'SELECT app.input_rhythm_purge()'), '1', 'the job deletes what is due');
 
 SELECT * FROM finish();
 ROLLBACK;

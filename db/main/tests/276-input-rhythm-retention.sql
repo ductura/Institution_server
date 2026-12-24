@@ -1,227 +1,109 @@
--- RITAM-ROK-30D (20261220510000; Constitution v1.11 C-14, owner decision O1 of
--- 22. 11. 2026.): the rhythm of typing is kept for 30 days after the
--- submission. A burst of a work not yet submitted has no date of deletion and
--- the retention job keeps it; a submission gives every burst of its work the
--- submission's time + 30 days, never a later date than it had; a withdrawal or
--- a return lets the bursts that date set wait for the next submission; a burst written
--- while a live submission stands gets that date, and none is written once the
--- date has passed; the rows recorded before the migration are shortened to the
--- same rule. All people are the invented ones of the shared fixture; no text
--- of a real work.
+-- RITAM-ROK-SRV, part A (20261227495000; owner decision D-338 of 24. 12. 2026.): the
+-- rhythm of typing is kept with the work and deleted together with it. No date of
+-- deletion, no job, no change through a submission, however old; a burst is recorded as
+-- long as the work exists; when its last document goes, the bursts of that work go in
+-- the same transaction and nothing else does. The migration over rows with a date and
+-- the race of a burst with the deletion are in tests/db/rhythm-with-the-work.integration.test.ts.
+-- All people are the invented ones of the shared fixture; no text of a real work.
 BEGIN;
 SET LOCAL lc_messages TO 'C';
 \ir fixtures/evidence-acceptance.inc
 SELECT no_plan();
 
--- Revisions 1..3 of Ana's work, so that each attempt names its own revision.
+-- 1. Catalogue: the rule of 30 days is gone, whole.
+SELECT hasnt_column('evidence', 'input_rhythm', 'delete_after', 'a burst has no date of deletion');
+SELECT is_empty(
+  $$ SELECT p.oid::regprocedure::text FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+      WHERE n.nspname IN ('app', 'evidence') AND (p.proname ~ 'rhythm_(purge|due|shorten|lock|retention)'
+         OR (p.proname ~ 'rhythm' AND p.prosrc ~ 'delete_after')) $$,
+  'no function sets, reads or runs out a date of the rhythm');
+SELECT is(
+  (SELECT t.tgtype::text || ' ' || t.tgenabled::text || ' ' || t.tgdeferrable::text || ' ' || t.tgfoid::regproc::text
+     FROM pg_trigger t
+    WHERE t.tgrelid = 'evidence.document'::regclass AND t.tgname = 'evidence_document_takes_its_rhythm'),
+  '9 O false evidence.delete_rhythm_with_the_work', 'after each deleted document; enabled, not deferrable');
+SELECT ok(p.proowner = 'ductus_evidence'::regrole AND p.prosecdef AND 'search_path=""' = ANY (p.proconfig),
+  'the trigger function is SECURITY DEFINER of the evidence role and pins an empty search_path')
+  FROM pg_proc p WHERE p.oid = 'evidence.delete_rhythm_with_the_work()'::regprocedure;
+SELECT is_empty(
+  $$ SELECT r FROM unnest(ARRAY['public', 'ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth',
+                                'ductus_identity']) AS r
+      WHERE has_function_privilege(r, 'evidence.delete_rhythm_with_the_work()', 'EXECUTE') $$,
+  'no runtime role executes it');
+SELECT is_empty(
+  $$ SELECT r || ' ' || t FROM unnest(ARRAY['ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth']) AS r
+      CROSS JOIN unnest(ARRAY['evidence.document', 'evidence.input_rhythm']) AS t WHERE has_table_privilege(r, t, 'DELETE') $$,
+  'no runtime role deletes a document or a burst directly');
+SELECT is_empty(
+  $$ SELECT problem || ' ' || subject FROM evidence.owner_separation_problems() WHERE problem LIKE 'trigger%' $$,
+  'the daily check of the triggers knows the change');
+SELECT ok(NOT has_schema_privilege('ductus_evidence', 'app', 'CREATE')
+          AND NOT has_schema_privilege('ductus_evidence', 'evidence', 'CREATE')
+          AND NOT has_schema_privilege('ductus_identity', 'app', 'CREATE'),
+  'after the migration no role keeps CREATE on the schemas');
+
+-- 2. A burst is recorded before the submission and long after it.
+SELECT is(pg_temp.ask('ana', $$ SELECT app.input_rhythm_record('doc-a', ARRAY[120, 80]) $$), 'true',
+  'a burst is recorded before the submission');
 SET CONSTRAINTS ALL DEFERRED;
 INSERT INTO evidence.document_revision (document_id, institution_id, revision, base_revision, principal_id, content_hash)
-SELECT 'doc-a', pg_temp.id('fak_a'), n, n - 1, pg_temp.id('ana'), pg_temp.h('a') FROM generate_series(1, 3) n;
+VALUES ('doc-a', pg_temp.id('fak_a'), 1, 0, pg_temp.id('ana'), pg_temp.h('a'));
 SET CONSTRAINTS ALL IMMEDIATE;
 SET CONSTRAINTS evidence.evidence_document_current_revision_fkey DEFERRED;
-
--- A submission of Ana's work (attempt n) requested at p_at, recorded by the
--- evidence role as app.record_submission records it. The request is written
--- by the test's own role (no declaration is pinned for it).
-CREATE FUNCTION pg_temp.submit(p_attempt integer, p_at timestamptz) RETURNS uuid
-LANGUAGE plpgsql AS $$
+DO $$
 DECLARE
   v_request uuid := gen_random_uuid();
-  v_due timestamptz := (SELECT due_at FROM institution.assignment_version
-                         WHERE assignment_id = pg_temp.id('z1') AND version_no = 1);
-  v_id uuid;
+  v_due timestamptz;
 BEGIN
+  SELECT v.due_at INTO v_due FROM institution.assignment_version v
+   WHERE v.assignment_id = pg_temp.id('z1') AND v.version_no = 1;
   INSERT INTO evidence.submission_request (id, institution_id, assignment_id, assignment_version, project_id,
     document_id, principal_id, revision, content_hash, requested_at, attempt)
   VALUES (v_request, pg_temp.id('fak_a'), pg_temp.id('z1'), 1, 'project-a', 'doc-a', pg_temp.id('ana'),
-          p_attempt, pg_temp.h('a'), p_at, p_attempt);
+          1, pg_temp.h('a'), now() - interval '13 months', 1);
   SET LOCAL ROLE ductus_evidence;
   INSERT INTO evidence.submission (submission_request_id, institution_id, principal_id, assignment_id,
     assignment_version, revision, artifact_hash, requested_at, due_at, recorded_at)
-  VALUES (v_request, pg_temp.id('fak_a'), pg_temp.id('ana'), pg_temp.id('z1'), 1, p_attempt, pg_temp.h('a'),
-          p_at, v_due, p_at + interval '1 minute')
-  RETURNING id INTO v_id;
-  RESET ROLE;
-  RETURN v_id;
-END
-$$;
--- A teacher's return of a submission for revision: it is no longer the live one.
-CREATE FUNCTION pg_temp.give_back(p_submission uuid) RETURNS void
-LANGUAGE plpgsql AS $$
-BEGIN
-  SET LOCAL ROLE ductus_evidence;
-  INSERT INTO evidence.submission_return (submission_id, institution_id, principal_id, assignment_id, document_id,
-    returned_by, comment)
-  VALUES (p_submission, pg_temp.id('fak_a'), pg_temp.id('ana'), pg_temp.id('z1'), 'doc-a', pg_temp.id('vesna'),
-          'Izmišljeni komentar za doradu.');
+  VALUES (v_request, pg_temp.id('fak_a'), pg_temp.id('ana'), pg_temp.id('z1'), 1, 1, pg_temp.h('a'),
+         now() - interval '13 months', v_due, now() - interval '13 months');
   RESET ROLE;
 END
 $$;
--- A row as the table holds it, written by its owner (for the rows of another
--- student and the rows from before the migration).
-CREATE FUNCTION pg_temp.row_of(p_student text, p_recorded timestamptz, p_due timestamptz) RETURNS uuid
-LANGUAGE plpgsql AS $$
-DECLARE
-  v_id uuid;
-BEGIN
-  SET LOCAL ROLE ductus_evidence;
-  INSERT INTO evidence.input_rhythm (institution_id, assignment_id, student_id, gaps_ms, recorded_at, delete_after)
-  VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id(p_student), ARRAY[100, 200], p_recorded, p_due)
-  RETURNING id INTO v_id;
-  RESET ROLE;
-  RETURN v_id;
-END
-$$;
-CREATE FUNCTION pg_temp.due_of(p_id uuid) RETURNS timestamptz LANGUAGE sql AS $$
-  SELECT delete_after FROM evidence.input_rhythm WHERE id = p_id
-$$;
-CREATE FUNCTION pg_temp.purge() RETURNS text LANGUAGE sql AS $$
-  SELECT pg_temp.ask_as('ductus_retention', 'anon', 'SELECT app.input_rhythm_purge()')
-$$;
-
--- 1. Catalogue: days, not months; private helpers of the evidence role.
-SELECT hasnt_function('app', 'input_rhythm_retention_months', 'the constant in months is gone');
-SELECT is(app.input_rhythm_retention_days(), 30, 'the rhythm is kept 30 days after the submission');
-SELECT col_is_null('evidence', 'input_rhythm', 'delete_after', 'a burst may wait for the submission for its date');
-SELECT is_empty(
-  $$ SELECT conname::text FROM pg_constraint WHERE conrelid = 'evidence.input_rhythm'::regclass AND conname = 'input_rhythm_check' $$,
-  'the date no longer follows the record');
-SELECT is_empty(
-  $$ SELECT p.oid::regprocedure::text FROM pg_proc p
-      WHERE p.oid IN ('evidence.input_rhythm_due(uuid,uuid,uuid)'::regprocedure,
-                      'evidence.input_rhythm_due_on_submission()'::regprocedure,
-                      'evidence.input_rhythm_shorten_due()'::regprocedure,
-                      'evidence.input_rhythm_lock(uuid,uuid,uuid)'::regprocedure,
-                      'app.input_rhythm_retention_days()'::regprocedure)
-        AND (p.proowner <> 'ductus_evidence'::regrole OR p.prosecdef OR NOT 'search_path=""' = ANY (p.proconfig)) $$,
-  'the helpers belong to the evidence role, are not SECURITY DEFINER and pin an empty search_path');
-SELECT is_empty(
-  $$ SELECT r || ' ' || f FROM unnest(ARRAY['public', 'ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth',
-                                            'ductus_identity']) AS r
-      CROSS JOIN unnest(ARRAY['evidence.input_rhythm_due(uuid,uuid,uuid)', 'evidence.input_rhythm_due_on_submission()',
-                              'evidence.input_rhythm_shorten_due()', 'evidence.input_rhythm_lock(uuid,uuid,uuid)',
-                              'app.input_rhythm_retention_days()']) AS f
-      WHERE has_function_privilege(r, f, 'EXECUTE') $$,
-  'no runtime role executes the helpers');
-SELECT is(
-  (SELECT t.tgtype::text || ' ' || t.tgenabled::text || ' ' || t.tgdeferrable::text FROM pg_trigger t
-    WHERE t.tgrelid = 'evidence.submission'::regclass AND t.tgname = 'evidence_submission_sets_rhythm_due'),
-  '5 O false', 'after each inserted submission row; enabled, not deferrable');
-SELECT ok(NOT has_schema_privilege('ductus_evidence', 'app', 'CREATE')
-          AND NOT has_schema_privilege('ductus_evidence', 'evidence', 'CREATE'),
-  'after the migration the evidence role keeps no CREATE on the schemas');
-
--- 1a. A burst and a submission of the same work take one transaction lock of
--- that work before they read or set the date (Codex review on #909): with READ
--- COMMITTED neither would otherwise see the other's uncommitted row, and the
--- burst would keep no date for good. Each path is seen holding the lock inside
--- a savepoint; rolling it back releases the lock again.
-CREATE FUNCTION pg_temp.rhythm_lock_held() RETURNS boolean LANGUAGE sql AS $$
-  SELECT EXISTS (
-    SELECT 1 FROM pg_locks l,
-      LATERAL (SELECT hashtextextended('evidence.input_rhythm:' || pg_temp.id('fak_a') || ':' || pg_temp.id('z1')
-                                       || ':' || pg_temp.id('ana'), 0) AS k) h
-     WHERE l.locktype = 'advisory' AND l.pid = pg_backend_pid() AND l.granted AND l.objsubid = 1
-       AND l.classid::bigint = (h.k >> 32) & 4294967295 AND l.objid::bigint = h.k & 4294967295)
-$$;
-SELECT ok(NOT pg_temp.rhythm_lock_held(), 'no lock of Ana''s rhythm is held before anything');
-SAVEPOINT lock_burst;
-SELECT is(pg_temp.ask('ana', $$ SELECT app.input_rhythm_record('doc-a', ARRAY[1]) $$), 'true', 'a burst is recorded');
-SELECT ok(pg_temp.rhythm_lock_held(), 'recording a burst holds the lock of the work');
-ROLLBACK TO SAVEPOINT lock_burst;
-SELECT ok(NOT pg_temp.rhythm_lock_held(), 'released with the savepoint');
-SAVEPOINT lock_submission;
-DO $$ BEGIN PERFORM pg_temp.submit(1, now()); END $$;
-SELECT ok(pg_temp.rhythm_lock_held(), 'recording a submission holds the same lock');
-ROLLBACK TO SAVEPOINT lock_submission;
-SELECT ok(NOT pg_temp.rhythm_lock_held() AND NOT EXISTS (SELECT 1 FROM evidence.submission),
-  'released with the savepoint, and no submission is left');
-
--- 2. Before the submission: no date, and the job keeps the burst.
-SELECT is(pg_temp.ask('ana', $$ SELECT app.input_rhythm_record('doc-a', ARRAY[120, 80]) $$), 'true', 'a burst is recorded');
-SELECT is((SELECT count(*) FROM evidence.input_rhythm WHERE delete_after IS NULL), 1::bigint,
-  'a burst of a work not yet submitted has no date of deletion');
-CREATE TEMP TABLE dora_row AS SELECT pg_temp.row_of('dora', now() - interval '1 day', NULL) AS id;
-SELECT is(pg_temp.purge(), '0', 'the job deletes no burst that waits for the submission');
-
--- 3. The submission sets the date: requested_at + 30 days; another student's work keeps waiting.
-CREATE TEMP TABLE s1 AS SELECT pg_temp.submit(1, now() - interval '2 days') AS id;
-SELECT is((SELECT count(*) FROM evidence.input_rhythm
-            WHERE student_id = pg_temp.id('ana') AND delete_after = now() - interval '2 days' + interval '30 days'),
-  1::bigint, 'the submission gives Ana''s burst its time + 30 days');
-SELECT is(pg_temp.due_of((SELECT id FROM dora_row)), NULL, 'Dora''s burst on the same assignment still waits');
-SELECT is(pg_temp.purge(), '0', 'not yet due 28 days before the date');
-
--- 4. Written while the submission is live: the same date.
 SELECT is(pg_temp.ask('ana', $$ SELECT app.input_rhythm_record('doc-a', ARRAY[5]) $$), 'true',
-  'a burst after the submission is recorded');
-SELECT is((SELECT count(*) FROM evidence.input_rhythm
-            WHERE student_id = pg_temp.id('ana') AND delete_after = now() - interval '2 days' + interval '30 days'),
-  2::bigint, 'and gets the date of the live submission');
+  'and 13 months after the submission');
+SELECT is(pg_temp.ask('vesna', $$ SELECT count(*) FROM app.input_rhythm_read('doc-a') $$), '2',
+  'the teacher still reads both');
 
--- 5. Returned for revision: every burst of the work waits for the next submission (20261220910000).
-DO $$ BEGIN PERFORM pg_temp.give_back((SELECT id FROM s1)); END $$;
-SELECT is(pg_temp.ask('ana', $$ SELECT app.input_rhythm_record('doc-a', ARRAY[7, 8]) $$), 'true',
-  'a burst of the revision is recorded');
-SELECT is((SELECT count(*) FROM evidence.input_rhythm WHERE student_id = pg_temp.id('ana') AND delete_after IS NULL),
-  3::bigint, 'every burst of the work waits for the next submission');
-SELECT is((SELECT count(*) FROM evidence.input_rhythm
-            WHERE student_id = pg_temp.id('ana') AND delete_after = now() - interval '2 days' + interval '30 days'),
-  0::bigint, 'no burst keeps the date of the returned submission');
-
--- 6. The next submission, 31 days ago: every burst is due, never later than it was; the job deletes them.
-CREATE TEMP TABLE s2 AS SELECT pg_temp.submit(2, now() - interval '31 days') AS id;
-SELECT is((SELECT count(*) FROM evidence.input_rhythm
-            WHERE student_id = pg_temp.id('ana') AND delete_after = now() - interval '1 day'),
-  3::bigint, 'the earlier submission time shortens every date of the work to its + 30 days');
-SELECT is(pg_temp.ask('ana', $$ SELECT app.input_rhythm_record('doc-a', ARRAY[9]) $$), 'false',
-  'more than 30 days after the live submission nothing is recorded');
-SELECT is((SELECT count(*) FROM evidence.input_rhythm WHERE student_id = pg_temp.id('ana')), 3::bigint,
-  'and no row was added');
-SELECT is(pg_temp.purge(), '3', 'the job deletes the bursts 30 days after the submission');
-SELECT is((SELECT count(*) FROM evidence.input_rhythm WHERE student_id = pg_temp.id('ana')), 0::bigint,
-  'nothing of Ana''s rhythm is left');
-SELECT is((SELECT count(*) FROM evidence.input_rhythm WHERE id = (SELECT id FROM dora_row)), 1::bigint,
-  'Dora''s burst, never submitted, is kept');
-
--- 7. A later submission never lengthens a date.
-DO $$ BEGIN PERFORM pg_temp.give_back((SELECT id FROM s2)); END $$;
-CREATE TEMP TABLE early AS SELECT pg_temp.row_of('ana', now() - interval '3 days', now() + interval '5 days') AS id;
-CREATE TEMP TABLE s3 AS SELECT pg_temp.submit(3, now() - interval '1 hour') AS id;
-SELECT is(pg_temp.due_of((SELECT id FROM early)), now() + interval '5 days', 'an earlier date stays');
-
--- 8. The rows from before the migration (12 months after the record) are shortened by the same rule.
-DO $$ BEGIN PERFORM pg_temp.give_back((SELECT id FROM s3)); END $$;
-CREATE TEMP TABLE old AS SELECT * FROM (VALUES
-  -- recorded before the first submission still on record (s1, 2 days ago)
-  ('before', pg_temp.row_of('ana', now() - interval '10 days', now() + interval '12 months')),
-  -- recorded after every submission, none of them live (all returned): keeps its date
-  ('after', pg_temp.row_of('ana', now() - interval '10 minutes', now() + interval '12 months')),
-  -- another student's work, never submitted: keeps its date
-  ('dora', pg_temp.row_of('dora', now() - interval '10 days', now() + interval '12 months'))
-) AS o (name, id);
--- The migration's own statement, run by the owner as the migration runs it.
-CREATE FUNCTION pg_temp.shorten() RETURNS integer
-LANGUAGE plpgsql AS $$
-DECLARE
-  v_n integer;
-BEGIN
-  SET LOCAL ROLE ductus_evidence;
-  v_n := evidence.input_rhythm_shorten_due();
-  RESET ROLE;
-  RETURN v_n;
-END
+-- 3. Only the last document of the work takes the rhythm, and only that work's. The rows that
+-- point to the document are taken away first: what a deletion of a work does with them is its own step.
+SET LOCAL ROLE ductus_evidence;
+INSERT INTO evidence.input_rhythm (institution_id, assignment_id, student_id, gaps_ms) VALUES
+  (pg_temp.id('fak_b'), pg_temp.id('z3'), pg_temp.id('tomo'), ARRAY[1, 2]),
+  (pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora'), ARRAY[3, 4]);
+SET CONSTRAINTS ALL DEFERRED;
+INSERT INTO evidence.document (id, institution_id, project_id, principal_id, current_content_hash)
+VALUES ('doc-a2', pg_temp.id('fak_a'), 'project-a', pg_temp.id('ana'), pg_temp.h('a'));
+RESET ROLE;
+CREATE FUNCTION pg_temp.of(p_student text) RETURNS bigint LANGUAGE sql AS $$
+  SELECT count(*) FROM evidence.input_rhythm WHERE student_id = pg_temp.id(p_student)
 $$;
-SELECT is(pg_temp.shorten(), 1, 'the backfill shortens only the row a submission covers');
-SELECT is(pg_temp.shorten(), 0, 'running it again changes nothing');
--- s2 was recorded 31 days ago, before the row; the first one recorded after it is s1.
-SELECT is(pg_temp.due_of((SELECT id FROM old WHERE name = 'before')), now() - interval '2 days' + interval '30 days',
-  'a row recorded before a submission gets that submission''s time + 30 days');
-SELECT is(pg_temp.due_of((SELECT id FROM old WHERE name = 'after')), now() + interval '12 months',
-  'a row recorded after a returned submission keeps its date until the next submission');
-SELECT is(pg_temp.due_of((SELECT id FROM old WHERE name = 'dora')), now() + interval '12 months',
-  'a row of a work never submitted keeps its date');
-SELECT is(pg_temp.due_of((SELECT id FROM early)), now() + interval '5 days', 'an earlier date is never lengthened');
+CREATE TEMP TABLE kept AS SELECT (SELECT count(*) FROM evidence.submission) AS submissions,
+  (SELECT count(*) FROM evidence.document_revision) AS revisions;
+DELETE FROM evidence.document WHERE id = 'doc-a2';
+SET CONSTRAINTS ALL IMMEDIATE;
+SELECT is(pg_temp.of('ana'), 2::bigint, 'while the work has another document, its rhythm stays');
+SAVEPOINT deletion;
+-- The keys that point to the document would stop the deletion; only they are off, the trigger is not.
+ALTER TABLE evidence.document DISABLE TRIGGER ALL;
+ALTER TABLE evidence.document ENABLE TRIGGER USER;
+DELETE FROM evidence.document WHERE id = 'doc-a';
+SELECT is(pg_temp.of('ana'), 0::bigint, 'with the last document the rhythm of the work goes, in the same transaction');
+SELECT is(pg_temp.of('tomo'), 1::bigint, 'the rhythm of another work stays');
+SELECT is(pg_temp.of('dora'), 1::bigint, 'and that of another student on the same assignment');
+SELECT is((SELECT count(*) FROM evidence.submission), (SELECT submissions FROM kept), 'no submission goes with it');
+SELECT is((SELECT count(*) FROM evidence.document_revision), (SELECT revisions FROM kept), 'and no revision');
+ROLLBACK TO SAVEPOINT deletion;
+SELECT is(pg_temp.of('ana'), 2::bigint, 'a deletion that is rolled back leaves the rhythm');
 
 SELECT * FROM finish();
 ROLLBACK;
