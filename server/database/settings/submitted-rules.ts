@@ -1,4 +1,4 @@
-// LEKTA-PRAVILA-PRI-PREDAJI (DAN-1671; migration 20261227500000): the rules a submitted work keeps.
+// LEKTA-PRAVILA-PRI-PREDAJI (DAN-1671; migration 20261227520000): the rules a submitted work keeps.
 // The click that submits recorded the Lekta release the server served and the profile the work
 // followed; both readers below answer them for the submission that holds, and no row for a work in
 // progress, withdrawn or returned, or one the caller has no relation with.
@@ -13,7 +13,10 @@ const SQL = {
   mine: 'SELECT lekta_release AS "release", profile_id AS "profileId" FROM app.my_submitted_rules($1::uuid)',
 } as const;
 
-/** What the submission recorded; `release` null: submitted before releases were recorded. */
+/**
+ * What the submission recorded. `release` null: the server named none, as only one from before the
+ * record did; it served the first release. `profileId` null: the work followed no rules.
+ */
 export type SubmittedRules = { readonly release: string | null; readonly profileId: string | null };
 
 const textOrNull = (value: unknown): value is string | null =>
@@ -36,15 +39,15 @@ export async function readSubmittedRules(
 
 /**
  * The profile and the rules a work follows: those of its submission, or `profileId`, which it
- * follows now, in the current release. A submission without a record keeps the first release with
- * the profile of now, since nobody wrote down another. Null: no profile, or no package for it.
+ * follows now, in the current release. Null: no profile, or no package for it in that release.
+ * Throws for a release the server does not know, so a submitted work never gets other rules.
  */
 export function rulesInForce(
   submitted: SubmittedRules | null,
   profileId: string | null,
   rulesOf: LektaRulesOf,
 ): { profileId: string; rules: LektaRules } | null {
-  const kept = submitted === null || submitted.release === null ? profileId : submitted.profileId;
+  const kept = submitted === null ? profileId : submitted.profileId;
   if (kept === null) return null;
   const rules =
     submitted === null ? rulesOf(kept) : rulesOf(kept, submitted.release ?? LEKTA_FIRST_RELEASE);

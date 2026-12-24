@@ -68,12 +68,19 @@ describe("createWorkExportFormatReader", () => {
   // LEKTA-PRAVILA-PRI-PREDAJI: the submission decides, whatever the work would follow now.
   it.each([
     ["the recorded release and profile", "aaaaaaaaaaaa", "demo-profil", "aaaaaaaaaaaa"],
-    ["the first release for a submission without a record", null, null, LEKTA_FIRST_RELEASE],
+    ["the first release when none was named", null, "demo-profil", LEKTA_FIRST_RELEASE],
   ])("reads %s of a submitted work", async (_, release, profileId, asked) => {
-    const now = { outcome: "found", mode: "unit", profileId: release ? "drugi" : "demo-profil" };
+    const now = { outcome: "found", mode: "unit", profileId: "drugi" };
     const r = reader([now], "demo-profil", [{ release, profileId }]);
     expect(await r.read("t", "doc-a")).toMatchObject({ profileId: "demo-profil" });
     expect(r.packageOf.mock.calls).toEqual([["demo-profil", asked]]);
+  });
+
+  it("throws for the text of a submission that no longer holds", async () => {
+    const now = [{ outcome: "found", mode: "unit", profileId: "demo-profil" }];
+    await expect(reader(now).read("t", "a", true)).rejects.toThrow("withdrawn");
+    const held = [{ release: null, profileId: "demo-profil" }];
+    expect(await reader(now, "demo-profil", held).read("t", "a", true)).not.toBeNull();
   });
 
   it("is null for a work submitted without rules, and throws for a malformed record", async () => {

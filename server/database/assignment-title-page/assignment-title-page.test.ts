@@ -86,8 +86,9 @@ describe("read", () => {
       [{ release, profileId: "efzg-diplomski" }, true],
       [{ release, profileId: "adu-kazalisna-rezija-diplomski" }, false],
       [{ release, profileId: null }, false],
-      // Nothing recorded: the profile of now, in the first release.
-      [{ release: null, profileId: null }, true],
+      // No release named: the recorded profile, in the first release.
+      [{ release: null, profileId: "efzg-diplomski" }, true],
+      [{ release: null, profileId: null }, false],
     ] as const) {
       const now = [{ ...ROW, profileId: "efzg-diplomski" }];
       const found = await port(now, [recorded]).port.read(TOKEN, A);

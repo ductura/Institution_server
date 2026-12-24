@@ -1,4 +1,4 @@
--- LEKTA-PRAVILA-PRI-PREDAJI (20261227500000; attack plan Ductus#2082): the click
+-- LEKTA-PRAVILA-PRI-PREDAJI (20261227520000; attack plan Ductus#2082): the click
 -- that submits records the Lekta release and the profile the work followed.
 -- A later choice of the student, a later setting of the institution and a later
 -- release change nothing for a submitted work; a withdrawn or returned one has
@@ -59,9 +59,13 @@ SELECT is(pg_temp.all_r('ana'), pg_temp.same('aaaaaaaaaaaa:demo-profil-a'), 'the
 SELECT is(pg_temp.ask('vesna', format('SELECT profile_id FROM app.work_export_format(%L)', pg_temp.val('doc_ana'))), 'demo-profil-b',
   'the reader of the current rules still names the current choice');
 
+SELECT pg_temp.style('fak_a', 'vesna', NULL, '"ieee"', '1 minute');
+SELECT is(pg_temp.ask('ana', $$ SELECT app.my_submitted_citation_style({z1}) $$), 'fpzg', 'as it keeps its citation style');
+
 -- 4. Withdrawn: none; the next submission records its own, the first stays as it was.
 SELECT pg_temp.withdraw('ana');
 SELECT is(pg_temp.all_r('ana'), pg_temp.same('none'), 'a withdrawn submission no longer holds');
+SELECT is(pg_temp.ask('ana', $$ SELECT app.my_submitted_citation_style({z1}) $$), 'ieee', 'nor does its citation style: both follow what is current');
 SELECT pg_temp.submit('ana', 2, '2 hours');
 SELECT is(pg_temp.all_r('ana'), pg_temp.same('bbbbbbbbbbbb:demo-profil-b'), 'the second submission records the release and the choice of its own moment');
 SELECT results_eq($$ SELECT lekta_release || ':' || rules_profile_id FROM evidence.submission_request
@@ -75,17 +79,20 @@ SELECT is(pg_temp.all_r('dora'), pg_temp.same('bbbbbbbbbbbb:-'), 'free is record
 SELECT is(pg_temp.ask('dora', $$ SELECT mode FROM institution.save_work_rules_choice({z1}, 'unit', NULL) $$), 'unit', 'Dora goes back to her faculty''s rules');
 SELECT is(pg_temp.all_r('dora'), pg_temp.same('bbbbbbbbbbbb:-'), 'and her submitted work still has none');
 
--- 6. A click without a release, or with a malformed one: written, without a
--- record, so its reader takes the first release. Returned: none.
+-- 6. A click without a release, or with a malformed one: written with its
+-- profile and no release, so its reader takes the first one. Returned: none.
 DO $$ BEGIN PERFORM set_config('app.lekta_release', '', true); END $$;
 SELECT pg_temp.profile('fak_b', '"demo-profil-b"');
 SELECT pg_temp.submit('tomo', 1, '3 hours');
-SELECT is(pg_temp.all_r('tomo'), pg_temp.same('-:-'), 'submitted without a named release: a live submission without a record');
+SELECT is(pg_temp.all_r('tomo'), pg_temp.same('-:demo-profil-b'), 'submitted without a named release: the profile is recorded');
+SELECT is(pg_temp.ask('tomo', $$ SELECT app.my_submitted_citation_style({z3}) $$), 'fpzg', 'the submitted work keeps the style of its moment');
+SELECT pg_temp.style('fak_b', 'petra', NULL, '"apa"', '1 minute');
 SELECT pg_temp.return_work('tomo', 'petra');
 SELECT is(pg_temp.all_r('tomo'), pg_temp.same('none'), 'a returned submission no longer holds');
+SELECT is(pg_temp.ask('tomo', $$ SELECT app.my_submitted_citation_style({z3}) $$), 'apa', 'nor does its citation style: both follow what is current');
 DO $$ BEGIN PERFORM set_config('app.lekta_release', E'aaaaaaaaaaaa\n; DROP', true); END $$;
 SELECT lives_ok($$ SELECT pg_temp.submit('tomo', 2, '2 hours') $$, 'a malformed release refuses no submission');
-SELECT is(pg_temp.all_r('tomo'), pg_temp.same('-:-'), 'a malformed release is recorded as none');
+SELECT is(pg_temp.all_r('tomo'), pg_temp.same('-:demo-profil-b'), 'a malformed release is recorded as none');
 SELECT pg_temp.return_work('tomo', 'petra');
 DO $$ BEGIN PERFORM set_config('app.lekta_release', 'cccccccccccc', true); END $$;
 SELECT pg_temp.profile('fak_b', '{"not": "a text"}');
@@ -108,11 +115,7 @@ SELECT matches(pg_temp.ask_as('ductus_evidence', 'ana', $$ UPDATE evidence.submi
   'append-only', 'the owner changes no recorded release');
 SELECT matches(pg_temp.ask('ana', $$ UPDATE evidence.submission_request SET rules_profile_id = 'demo-profil-c' RETURNING 1 $$),
   '^42501', 'the web role changes no recorded profile');
-SELECT throws_ok($$ INSERT INTO evidence.submission_request (id, institution_id, assignment_id, assignment_version, project_id, document_id,
-    principal_id, revision, content_hash, requested_at, attempt, rules_profile_id)
-  SELECT gen_random_uuid(), institution_id, assignment_id, assignment_version, project_id, document_id,
-    principal_id, revision, content_hash, requested_at, 9, 'demo-profil-a' FROM evidence.submission_request WHERE attempt = 3 $$,
-  '23514', NULL, 'a profile without a release is no record');
+SELECT is((SELECT array_agg(DISTINCT rules_source) FROM evidence.submission_request), ARRAY['click'], 'every click says that it recorded its rules');
 
 -- 9. The functions: definer, fixed search_path, no grant beyond the callers.
 SELECT is(

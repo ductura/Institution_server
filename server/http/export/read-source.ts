@@ -79,7 +79,7 @@ export function readPdfSource(
         return { status: "unavailable" };
       return {
         status: "found",
-        faculty: await readFormat(token, document),
+        faculty: await readFormat(token, document, row.outcome === "submitted"),
         kind: row.outcome === "submitted" ? "submitted" : "saved",
         hash: row.hash,
         body: row.body,

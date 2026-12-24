@@ -19,7 +19,7 @@ Predani rad zadržava pravila oblikovanja koja su vrijedila pri predaji, a rad u
 
 - Klik predaje (`server/evidence/submission.ts`) u istoj transakciji javlja bazi izdanje Lekte koje poslužitelj koristi. Okidač `pin_format_rules` uz zahtjev za predaju bilježi to izdanje i profil koji rad slijedi.
 - `readSubmittedRules` čita zapis žive predaje: `"work"` za onoga tko smije izvesti rad (`app.work_submitted_rules`), `"mine"` za studenta zadatka (`app.my_submitted_rules`). Povučen ili vraćen rad nema živu predaju.
-- `rulesInForce` iz zapisa bira profil i pravila. Predaja od prije zapisa nema izdanje, pa dobiva prvo izdanje (`LEKTA_FIRST_RELEASE`) i profil koji rad slijedi sada.
+- `rulesInForce` iz zapisa bira profil i pravila. Predan rad uvijek slijedi zapisani profil. Zapis bez izdanja (klik na poslužitelju od prije ove izmjene) dobiva prvo izdanje (`LEKTA_FIRST_RELEASE`). Predajama od prije zapisa profil je jednom upisala migracija `20261227530000`.
 - Pravila starijih izdanja vraća `lektaRulesOf(profil, izdanje)` iz `server/domain/lekta/history.json`, u kojem su samo razlike.
 
 ## Osobne postavke

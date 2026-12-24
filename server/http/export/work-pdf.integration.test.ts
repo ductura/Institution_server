@@ -56,9 +56,12 @@ function sourceReader(
         ];
       }
       expect(args).toEqual(["demo-work"]);
-      // LEKTA-PRAVILA-PRI-PREDAJI: these works have no recorded rules; the recorded ones are
-      // in submitted-rules.pg.integration.test.ts.
-      if (sql.includes("app.work_submitted_rules(")) return [];
+      // LEKTA-PRAVILA-PRI-PREDAJI: the submitted work recorded the profile it follows; the rules
+      // of releases are in submitted-rules.pg.integration.test.ts.
+      if (sql.includes("app.work_submitted_rules("))
+        return outcome === "submitted" && !(choice instanceof Error)
+          ? [{ release: null, profileId: choice.profileId }]
+          : [];
       expect(sql).toContain("app.work_export_format(");
       if (choice instanceof Error) throw choice;
       return [

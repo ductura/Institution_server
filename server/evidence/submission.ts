@@ -37,7 +37,7 @@ import type { SubmissionTimeStamping } from "./submission-timestamp.ts";
  * the earlier majors, unchanged. The message is never in the receipt and
  * never in a log or an error code.
  *
- * LEKTA-PRAVILA-PRI-PREDAJI (20261227500000): the click names the Lekta release
+ * LEKTA-PRAVILA-PRI-PREDAJI (20261227520000): the click names the Lekta release
  * the server serves, for its transaction alone, and the database records it on
  * the request with the profile the work follows; the formatting rules of a
  * submitted work are read from that record.

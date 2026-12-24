@@ -189,7 +189,7 @@ SELECT is_empty(
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
                    ORDER BY x.grantee) = ARRAY['ductus_identity'::regrole::oid]
        )
-       -- 20261227500000: the rules a work follows, asked by the trigger of the click, and the
+       -- 20261227520000: the rules a work follows, asked by the trigger of the click, and the
        -- rules the live submission recorded, asked by the two readers. No runtime role runs either.
        AND NOT (
          p.oid = 'app.work_rules_profile(uuid,uuid,uuid)'::regprocedure

@@ -14,12 +14,16 @@
 -- release in app.lekta_release for that transaction; it keeps the rules of
 -- every release it served (server/domain/lekta/history.json).
 --
+-- The moment is the click (evidence.submission_request), not the later record
+-- of the submission; a repeated click writes no request, so it changes nothing.
+--
 --   evidence.submission_request.lekta_release     the commit of the release;
---                       null: not recorded (submitted before this migration,
---                       or to a server that did not name one). The reader then
---                       takes the first release, the only one until then, and
---                       the profile the work follows now.
+--                       null: the server named none. Only a server from before
+--                       this migration does that, and it served one release,
+--                       the first, which the reader takes.
 --   evidence.submission_request.rules_profile_id  the profile then; null: none
+--   evidence.submission_request.rules_source  click: recorded by the click;
+--                       history, found: 20261227530000, for earlier ones
 --   app.work_rules_profile   the profile a work follows now; called by the
 --                            trigger only
 --   app.live_submission_rules  what the live submission recorded; called by
@@ -62,13 +66,14 @@ REVOKE CREATE ON SCHEMA app FROM ductus_identity;
 GRANT CREATE ON SCHEMA evidence, app TO ductus_evidence;
 SET LOCAL ROLE ductus_evidence;
 
--- NOT VALID: they hold for every new row at once; 20261227510000 checks the
+-- NOT VALID: they hold for every new row at once; 20261227530000 checks the
 -- earlier rows without blocking a submission.
 ALTER TABLE evidence.submission_request
   ADD COLUMN lekta_release text,
   ADD COLUMN rules_profile_id text,
+  ADD COLUMN rules_source text,
   ADD CONSTRAINT submission_request_lekta_release CHECK (lekta_release ~ '^[0-9a-f]{12}$') NOT VALID,
-  ADD CONSTRAINT submission_request_rules_recorded CHECK (lekta_release IS NOT NULL OR rules_profile_id IS NULL) NOT VALID;
+  ADD CONSTRAINT submission_request_rules_source CHECK (rules_source IN ('click', 'history', 'found')) NOT VALID;
 
 CREATE FUNCTION evidence.pin_format_rules() RETURNS trigger
 LANGUAGE plpgsql SET search_path = ''
@@ -77,8 +82,10 @@ BEGIN
   -- As declaration.pin_request: only the click itself, which runs as the owner.
   IF current_user <> 'ductus_evidence' THEN RETURN NEW; END IF;
   NEW.lekta_release := substring(current_setting('app.lekta_release', true) FROM '^[0-9a-f]{12}$');
-  NEW.rules_profile_id := CASE WHEN NEW.lekta_release IS NOT NULL
-    THEN app.work_rules_profile(NEW.institution_id, NEW.assignment_id, NEW.principal_id) END;
+  -- One statement reads the choice and the setting, so a change of either at
+  -- the same moment is recorded whole or not at all.
+  NEW.rules_profile_id := app.work_rules_profile(NEW.institution_id, NEW.assignment_id, NEW.principal_id);
+  NEW.rules_source := 'click';
   RETURN NEW;
 END
 $$;
@@ -162,7 +169,7 @@ SET LOCAL ROLE ductus_evidence;
 DROP FUNCTION app.live_submission_rules(uuid, uuid, uuid);
 DROP TRIGGER pin_format_rules ON evidence.submission_request;
 DROP FUNCTION evidence.pin_format_rules();
-ALTER TABLE evidence.submission_request DROP COLUMN lekta_release, DROP COLUMN rules_profile_id;
+ALTER TABLE evidence.submission_request DROP COLUMN lekta_release, DROP COLUMN rules_profile_id, DROP COLUMN rules_source;
 SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
 DROP FUNCTION app.work_rules_profile(uuid, uuid, uuid);

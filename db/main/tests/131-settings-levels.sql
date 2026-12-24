@@ -185,7 +185,7 @@ SELECT is_empty(
                                 WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
                 AND (SELECT count(*) FROM regexp_matches(p.prosrc, 'settings\.(value|change)\M', 'g')) = 2
                 AND (SELECT count(*) FROM regexp_matches(p.prosrc, '\mkey = ''citation\.style''', 'g')) = 2)
-       -- LEKTA-PRAVILA-PRI-PREDAJI (20261227500000): the click that submits records the profile of
+       -- LEKTA-PRAVILA-PRI-PREDAJI (20261227520000): the click that submits records the profile of
        -- the work, so this reads (STABLE, so it cannot write) the one key lekta.profile once, as the
        -- export format does; only the owner of the click may execute it.
        AND NOT (p.oid = 'app.work_rules_profile(uuid,uuid,uuid)'::regprocedure

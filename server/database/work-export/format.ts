@@ -15,9 +15,14 @@ import type { WithActor } from "../index.ts";
 import { readSubmittedRules, rulesInForce } from "../settings/index.ts";
 import { withWork } from "../work-ref/index.ts";
 
+/**
+ * `textIsSubmitted`: the caller holds the text of a submission. When that submission was withdrawn
+ * in the meantime the reader throws, so submitted text never goes out with the rules of now.
+ */
 export type WorkExportFormatReader = (
   token: string,
   documentId: string,
+  textIsSubmitted?: boolean,
 ) => Promise<FacultyFormat | null>;
 
 /** ED-PAPIR-WORD-SRV: without a reader of the faculty's rules the page is A4, as before. */
@@ -30,7 +35,7 @@ export function createWorkExportFormatReader(
   withActor: WithActor,
   rulesOf: LektaRulesOf = lektaRulesOf,
 ): WorkExportFormatReader {
-  return async (token, documentId) => {
+  return async (token, documentId, textIsSubmitted = false) => {
     const { rows, submitted } = await withWork(
       withActor,
       token,
@@ -53,6 +58,7 @@ export function createWorkExportFormatReader(
       (mode === "other" && profileId === null)
     )
       throw new Error("work export format: row");
+    if (textIsSubmitted && submitted === null) throw new Error("work export format: withdrawn");
     const inForce = rulesInForce(submitted, profileId, rulesOf);
     return inForce === null ? null : facultyFormatOf(inForce.profileId, inForce.rules);
   };

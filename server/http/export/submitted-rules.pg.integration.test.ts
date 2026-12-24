@@ -156,8 +156,8 @@ async function seen(rulesOf: LektaRulesOf) {
   }
 }
 
-/** The work saved and submitted by Ana with the server's own click. */
-async function submit(attempt = 1): Promise<void> {
+/** The work saved and submitted by Ana with the server's own click; `between`: before the record. */
+async function submit(attempt = 1, between = async () => {}): Promise<void> {
   const ana = await tokenOf("ana");
   if (attempt === 1) {
     expect(await createLiveStates(withActor).publish(ana, DOC, null, BODY, 1)).toMatchObject({
@@ -172,10 +172,15 @@ async function submit(attempt = 1): Promise<void> {
   }
   const none = () => Promise.reject(new Error("not under test"));
   const deps = { withActor, payloads: { read: none }, signer: { current: none } };
-  await submitWork(deps as unknown as SubmissionDependencies, ana, {
-    documentId: DOC,
-    revision: 1,
-  }).catch(() => undefined);
+  const click = () =>
+    submitWork(deps as unknown as SubmissionDependencies, ana, {
+      documentId: DOC,
+      revision: 1,
+    }).catch(() => undefined);
+  await click();
+  await between();
+  // The same click again, as the browser repeats it, before the submission is recorded.
+  await click();
   // The reconstruction and the receipt are not under test: the submission of that request.
   await db.exec(`SET LOCAL ROLE ductus_evidence;
     INSERT INTO evidence.submission (submission_request_id, institution_id, principal_id, assignment_id,
@@ -235,17 +240,47 @@ it("keeps every export, the rules and the title page of a submitted work", async
   for (const path of ["export?format=docx", "export/odt"]) expect(now[path]).not.toBe(then[path]);
 });
 
-it("gives a work in progress the new rules, and a submission without a record the first release", async () => {
+it("records the rules of the click, not of the later record or of a repeated click", async () => {
+  await institutionProfile(HELD);
+  await submit(1, () => institutionProfile(OTHER));
+  expect(await recorded()).toEqual([{ release: LEKTA_RELEASE, profile: HELD }]);
+  expect(await seen(OLD)).toMatchObject({ rules: { font: "Demo Font" } });
+});
+
+it("gives a work in progress the new rules, and a submission without a release the first one", async () => {
   await institutionProfile(HELD);
   await submit();
   await returnWork();
   expect(await seen(NEW)).toMatchObject({ rules: { spacing: 1.5 }, titlePage: true });
 
-  // As submitted before the migration: the same submission, with nothing recorded.
+  // As clicked on a server from before the record: the same submission, without a release.
   await db.exec(`ALTER TABLE evidence.submission_return DISABLE TRIGGER USER;
     DELETE FROM evidence.submission_return;
     ALTER TABLE evidence.submission_request DISABLE TRIGGER USER;
-    UPDATE evidence.submission_request SET lekta_release = NULL, rules_profile_id = NULL;`);
-  expect(await seen(NEW)).toEqual(await seen(OLD));
-  expect(await seen(NEW)).toMatchObject({ rules: { spacing: 1 }, titlePage: false });
+    UPDATE evidence.submission_request SET lekta_release = NULL;`);
+  await institutionProfile(OTHER);
+  expect(await seen(NEW)).toMatchObject({
+    rules: { spacing: 1, font: "Demo Font" },
+    titlePage: false,
+  });
+});
+
+it("answers unavailable, never other rules, for a release it does not know or a text withdrawn meanwhile", async () => {
+  await institutionProfile(HELD);
+  await submit();
+  const ana = await tokenOf("ana");
+  await db.exec(`ALTER TABLE evidence.submission_request DISABLE TRIGGER USER;
+    UPDATE evidence.submission_request SET lekta_release = 'eeeeeeeeeeee';`);
+  const format = createWorkExportFormatReader(withActor, NEW);
+  expect(await readPdfSource(withActor, format)(ana, ASSIGNMENT, DOC)).toEqual({
+    status: "unavailable",
+  });
+  await db.exec("UPDATE evidence.submission_request SET lekta_release = NULL");
+  const withdrawnMeanwhile: typeof format = async (...args) => {
+    await returnWork();
+    return format(...args);
+  };
+  expect(await readPdfSource(withActor, withdrawnMeanwhile)(ana, ASSIGNMENT, DOC)).toEqual({
+    status: "unavailable",
+  });
 });

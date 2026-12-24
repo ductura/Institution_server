@@ -462,12 +462,10 @@ describe("the faculty's rules of a submitted work", () => {
     for (const version of ["", "/v2"]) expect(await ask(version, recorded)).toEqual([200, "3.2.1"]);
   });
 
-  it("keeps the first release for a submission without a record, and no rules where none held", async () => {
-    expect(await ask("/v3", [{ release: null, profileId: null }])).toEqual([200, "3.0.0"]);
-    expect(await ask("/v3", [{ release: "aaaaaaaaaaaa", profileId: null }])).toEqual([
-      200,
-      undefined,
-    ]);
+  it("keeps the first release when the click named none, and no rules where none held", async () => {
+    expect(await ask("/v3", [{ release: null, profileId: PROFILE }])).toEqual([200, "3.0.0"]);
+    for (const release of [null, "aaaaaaaaaaaa"])
+      expect(await ask("/v3", [{ release, profileId: null }])).toEqual([200, undefined]);
   });
 
   it("is 503 for a release the server never had, never other rules", async () => {
