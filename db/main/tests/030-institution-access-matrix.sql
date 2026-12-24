@@ -6658,6 +6658,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('institution.calendar_feed_revoke()'), ('institution.calendar_feed_events(bytea)'),
   -- SRV-PRAVILA-FAKULTETA: every relation, input and institution cell is in 346-work-rules-choice.sql.
   ('institution.work_rules_choice_of(uuid)'), ('institution.save_work_rules_choice(uuid,text,text)'), ('app.my_lekta_profile()'),
+  -- FAK-5-SRV: every session and institution cell is in 494-my-home-org.sql.
+  ('app.my_home_org()'),
   -- SRV-RAD-PROFIL-MIGRACIJA: every relation, input and institution cell is in 385-work-profile.sql.
   ('institution.work_profile_of(uuid,uuid)'), ('institution.save_work_profile(uuid,jsonb)'),
   -- POST-SRV-PREDLOSCI-KOMENTARA: every role, relation, input and institution cell is in 351-feedback-snippet.sql.

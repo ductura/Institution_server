@@ -13,9 +13,19 @@
 // read in the same statement through app.my_lekta_profile, as a student reads
 // it); its name is the institution's. The institution is the one the AAI@EduHr
 // home organisation chose at login, so the unit is never the person's input.
-// Null without a profile the catalogue knows or a package for it, and for an
-// account settings.read_institution_values does not serve.
-import { lektaPackageOf, lektaProfileOf, type LektaPackage } from "../domain/index.ts";
+//
+// FAK-5-SRV: without such a profile, and for an account that
+// settings.read_institution_values does not serve, the unit is the faculty the
+// directory names for the home organisation (app.my_home_org), for every role.
+// Null for a home organisation that several faculties share or the directory
+// does not know: nothing here picks one.
+import {
+  facultyOfHomeOrg,
+  facultyUnit,
+  lektaPackageOf,
+  lektaProfileOf,
+  type LektaPackage,
+} from "../domain/index.ts";
 
 import type { WithActor } from "./with-actor.ts";
 
@@ -37,14 +47,18 @@ export type MyAccount = {
   readonly unit: MyUnit | null;
 };
 
-/** The unit of the institution's stored Lekta profile, or null (see above). */
+/** The unit of the institution's stored Lekta profile, else of its home organisation, or null (see above). */
 export function unitOf(
   storedProfile: unknown,
+  homeOrg: string | null,
   institutionDisplayName: string | null,
   packageOf: (profileId: string | null) => LektaPackage | null = lektaPackageOf,
 ): MyUnit | null {
   const pkg = packageOf(lektaProfileOf(storedProfile));
-  return pkg === null ? null : { slug: pkg.fakultet, displayName: institutionDisplayName };
+  const faculty = facultyOfHomeOrg(homeOrg);
+  const slug = pkg?.fakultet ?? (faculty.kind === "one" ? faculty.unit.id : null);
+  if (slug === null) return null;
+  return { slug, displayName: institutionDisplayName ?? facultyUnit(slug)?.name ?? null };
 }
 
 export type MyAccountResult =
@@ -60,6 +74,7 @@ export type MyAccountReader = (token: string) => Promise<MyAccountResult>;
 
 const READ_SQL = `SELECT m.institution_slug, m.institution_display_name AS "institutionDisplayName",
        m.display_name AS "displayName", m.roles, app.my_lekta_profile() AS "lektaProfile",
+       app.my_home_org() AS "homeOrg",
        a.user_id::text AS "userId", a.institution_id::text AS "institutionId"
   FROM app.my_account() m CROSS JOIN app.current_actor() a`;
 
@@ -69,6 +84,7 @@ type Row = {
   displayName: unknown;
   roles: unknown;
   lektaProfile: unknown;
+  homeOrg: unknown;
   userId: unknown;
   institutionId: unknown;
 };
@@ -90,6 +106,7 @@ function resultOf(rows: readonly Row[]): MyAccountResult & { ok: true } {
     typeof row.institution_slug !== "string" ||
     !isTextOrNull(row.institutionDisplayName) ||
     !isTextOrNull(row.displayName) ||
+    !isTextOrNull(row.homeOrg) ||
     !Array.isArray(row.roles) ||
     !row.roles.every(isRole)
   ) {
@@ -101,7 +118,7 @@ function resultOf(rows: readonly Row[]): MyAccountResult & { ok: true } {
       institution: { slug: row.institution_slug, displayName: row.institutionDisplayName },
       roles: Object.freeze([...(row.roles as MyAccountRole[])]),
       displayName: row.displayName,
-      unit: unitOf(row.lektaProfile, row.institutionDisplayName),
+      unit: unitOf(row.lektaProfile, row.homeOrg, row.institutionDisplayName),
     },
     userId: row.userId,
     institutionId: row.institutionId,
