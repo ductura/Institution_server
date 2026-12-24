@@ -77,6 +77,8 @@ describe("server/institution public interface", () => {
       "registerPurgeOrphanWorkData",
       "setWorkAccommodation",
       "studentCoursesOf",
+      // FAK-10-SRV: forbidden words of a faculty's AI rules outside a quotation (unquoted-terms.ts).
+      "unquotedTerms",
     ]);
   });
 

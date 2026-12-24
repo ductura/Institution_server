@@ -256,6 +256,7 @@ import {
   createCourseOpeningRoutesFor,
   createCourseUnitRoutesFor,
   createRhythmUnitRoutesFor,
+  createAiRecordRoutesFor,
   createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
   createReviewFlagsRouteFor,
@@ -399,6 +400,31 @@ function rubricCriterion() {
   const level = { label: "Dobro", descriptor: "Izmišljeni opis." };
   return { id: "tema", title: "Izmišljena tema", levels: [level, level, level] };
 }
+
+/** FAK-10-SRV: a record of a faculty that does not exist. */
+const AI_RECORD = {
+  documents: [
+    {
+      name: "Smjernice Fakulteta Alfa (test)",
+      body: null,
+      dated: null,
+      url: "https://alfa.example.invalid/smjernice.pdf",
+    },
+  ],
+  items: [
+    {
+      topic: "declaration",
+      applies: "all",
+      force: "required",
+      quote: false,
+      level: null,
+      heading: null,
+      text: "Student navodi alat i svrhu.",
+      document: 0,
+      place: "t. 4",
+    },
+  ],
+};
 
 const SESSION_ROUTES = {
   // F4-PM2-R08-SRV: a live session that is no student or holder of the work gets 404.
@@ -5561,6 +5587,24 @@ const SESSION_ROUTES = {
     body: () => ({ holderId: randomUUID(), expectedHolderId: null }),
     live: 403,
   },
+  // FAK-10-SRV: a live session without a confirmed administrator role gets 403.
+  "institution.admin-ai-records.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/ai-records",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.admin-ai-record.put": {
+    method: "PUT",
+    path: "/api/v1/institution/admin/ai-records",
+    body: () => ({ unitId: "alfa-test", expectedVersion: 0, ...AI_RECORD }),
+    live: 403,
+  },
+  "institution.admin-ai-record-check.post": {
+    path: "/api/v1/institution/admin/ai-records/check",
+    body: () => ({ unitId: "alfa-test", version: 1 }),
+    live: 403,
+  },
   // RITAM-ROK-SRV: a live session without a confirmed administrator role gets 403.
   "institution.admin-rhythm-units.get": {
     method: "GET",
@@ -6572,6 +6616,7 @@ const FACTORIES = [
   "createCourseOpeningRoutesFor",
   "createCourseUnitRoutesFor",
   "createRhythmUnitRoutesFor",
+  "createAiRecordRoutesFor",
   "createYearOpeningRoutesFor",
   "createMerlinRosterRoutesFor",
   "createMerlinPackageRoutesFor",
@@ -6954,6 +6999,7 @@ const MOUNTED = [
   ...createCourseOpeningRoutesFor(databases.main),
   ...createCourseUnitRoutesFor(databases.main),
   ...createRhythmUnitRoutesFor(databases.main),
+  ...createAiRecordRoutesFor(databases.main),
   ...createYearOpeningRoutesFor(databases.main),
   ...createMerlinRosterRoutesFor(databases.main),
   ...createMerlinPackageRoutesFor(databases.main),
