@@ -276,6 +276,40 @@ describe("table (contract v4 §5.1)", () => {
     }
   });
 
+  // TABLICA-WORD-SRV: a merged area that ends in the last row has the line below too, and one
+  // that goes on below the heading row has none in the middle.
+  it.each([
+    [
+      { row: 1, column: 0, rowSpan: 2, columnSpan: 2 },
+      [["top bottom", "top bottom", "top bottom"], ["bottom", ""], ["bottom"]],
+    ],
+    [
+      { row: 0, column: 0, rowSpan: 2, columnSpan: 1 },
+      [
+        ["top", "top bottom", "top bottom"],
+        ["", ""],
+        ["bottom", "bottom", "bottom"],
+      ],
+    ],
+  ])("draws only horizontal lines: above, under the heading row and below (%o)", (merge, lines) => {
+    const content = contentOf(docOf(table(1, { merges: [merge] })));
+    const linesOf = new Map(
+      [
+        ...content.matchAll(/style:name="(\w+)" style:family="table-cell">(.*?)<\/style:style>/gu),
+      ].map(([, name, props]) => [
+        name,
+        [...props!.matchAll(/fo:border-(\w+)="0\.5pt solid #000000"/gu)].map((m) => m[1]).join(" "),
+      ]),
+    );
+    const rows = [...content.matchAll(/<table:table-row>.*?<\/table:table-row>/gu)].map(([row]) =>
+      [...row.matchAll(/<table:table-cell table:style-name="(\w+)"/gu)].map((m) =>
+        linesOf.get(m[1]),
+      ),
+    );
+    expect(rows).toEqual(lines);
+    expect(content).not.toMatch(/fo:border-(?:left|right)|fo:border="0/u);
+  });
+
   it("has no header block without a header row", () => {
     expect(contentOf(docOf(table(2, { header: false })))).not.toContain("table-header-rows");
   });

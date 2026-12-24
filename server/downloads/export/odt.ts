@@ -181,10 +181,17 @@ function tableCell(
     fills.get(`${r},${c}`) ??
     (inHeader ? b.headerFill : undefined) ??
     (b.stripes && !inHeader && bodyIndex % 2 === 1 ? STRIPE_FILL : undefined);
+  // TABLICA-WORD-SRV: the three lines of docx-table.ts; here a line belongs to the cells it touches.
+  // An area that starts in the heading row and goes on below it has no line in the middle.
+  const rowSpan = merge?.rowSpan ?? 1;
+  const lines = [
+    ...(r === 0 ? ["top"] : []),
+    ...((inHeader && rowSpan === 1) || r + rowSpan === b.rows.length ? ["bottom"] : []),
+  ];
   const style = ctx.cells.get(
-    fill ?? "",
+    `${fill ?? ""} ${lines.join(" ")}`,
     (name) =>
-      `<style:style style:name="${name}" style:family="table-cell"><style:table-cell-properties fo:padding="0.04in" fo:border="0.5pt solid #808080"${fill ? ` fo:background-color="${xmlEscape(fill)}"` : ""}/></style:style>`,
+      `<style:style style:name="${name}" style:family="table-cell"><style:table-cell-properties fo:padding="0.04in" fo:border="none"${lines.map((side) => ` fo:border-${side}="0.5pt solid #000000"`).join("")}${fill ? ` fo:background-color="${xmlEscape(fill)}"` : ""}/></style:style>`,
   );
   const spans =
     merge === undefined
@@ -196,7 +203,7 @@ function tableCell(
   return `<table:table-cell table:style-name="${style}"${spans} office:value-type="string">${inner}</table:table-cell>`;
 }
 
-/** Table: caption above, grid of equal columns, merged areas, fills and stripes, source below. */
+/** Table: caption above, equal columns, merged areas, fills and stripes, three lines, source below. */
 function tableXml(ctx: Context, b: TableBlock, widthTwips: number, lead: Lead): string {
   const columns = b.rows[0]?.length ?? 1;
   const fills = new Map(b.cellFills.map((f) => [`${f.row},${f.column}`, f.color]));
