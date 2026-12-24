@@ -1,4 +1,4 @@
--- FAK-3-SRV, part 2b (20261227810000; attack plan Ductus#2098): everybody who asks which guidelines
+-- FAK-3-SRV, part 2b (20261227830000; attack plan Ductus#2098): everybody who asks which guidelines
 -- a work follows gets one answer: the student (app.my_work_rules), the title page, the export of
 -- the student and of the teacher, and the record of a submission (app.work_rules_profile). The
 -- choice of a team's document is its holder's, for every member. Only the student learns where the
