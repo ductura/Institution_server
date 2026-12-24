@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "fazos",
   "profil": "fazos-doktorski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fazos/drafts/fazos-doktorski.json",
-      "sha256": "16d9cb2593d33ec3b5ba4eddbb918d2eacb93edb4bb406510802df11ea06f090"
+      "sha256": "bc88891c433cc0523b6c5954ba092a2b05982b327b7dfe1353ae7378b80c01a3"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/fazos/fazos-obrazac13-doktorski-2024.docx",
@@ -47,7 +47,9 @@
       "id": "fazos-doktorski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fazos/fazos-obrazac13-doktorski-2024.docx",
@@ -102,6 +104,62 @@
       "sourceId": "fazos-obrazac13-doktorski-2024",
       "sourcePage": "Obrazac 13, odjeljak 1. UVOD (opseg i oblikovanje doktorskog rada)",
       "scored": true
+    },
+    {
+      "id": "fazos-doktorski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg (100 do 200 stranica)",
+      "vrijednost": {
+        "min": 100,
+        "max": 200
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-obrazac13-doktorski-2024.docx",
+        "lokator": "Obrazac 13, odjeljak 1. UVOD (opseg i oblikovanje doktorskog rada)"
+      },
+      "ruleId": "fazos-doktorski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg (100 do 200 stranica)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Opseg doktorskog rada ne propisuje se precizno, ali u pravilu ne treba biti manji od 100 niti veći od 200 stranica",
+      "sourceId": "fazos-obrazac13-doktorski-2024",
+      "sourcePage": "Obrazac 13, odjeljak 1. UVOD (opseg i oblikovanje doktorskog rada)",
+      "scored": false
+    },
+    {
+      "id": "fazos-doktorski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi doktorskog rada",
+      "vrijednost": [
+        "Uvod",
+        "Pregled literature",
+        "Cilj istraživanja",
+        "Materijal i metode rada",
+        "Rezultati istraživanja",
+        "Rasprava",
+        "Zaključci",
+        "Literatura",
+        "Sažetak",
+        "Summary",
+        "Prilog",
+        "Životopis"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fazos/fazos-obrazac13-doktorski-2024.docx",
+        "lokator": "Obrazac 13, odjeljak 1. UVOD (opseg i oblikovanje doktorskog rada)"
+      },
+      "ruleId": "fazos-doktorski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi doktorskog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Doktorski rad mora sadržavati slijedeće dijelove: Uvod, Pregled literature, Cilj istraživanja, Materijal i metode rada, Rezultate istraživanja, Raspravu, Zaključke, Literaturu, Sažetak, Summary, (Prilog) i Životopis.",
+      "sourceId": "fazos-obrazac13-doktorski-2024",
+      "sourcePage": "Obrazac 13, odjeljak 1. UVOD (opseg i oblikovanje doktorskog rada)",
+      "scored": false
     }
   ]
 }

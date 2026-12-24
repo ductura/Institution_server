@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "gradri",
   "profil": "gradri-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/gradri/drafts/gradri-zavrsni.json",
-      "sha256": "65b775cb2990d5cab129347d05c7c9b5a449578818be1f9b860731323615e508"
+      "sha256": "d4642bef6669e16442ecc1e71786914dfad11bfbbd67a0a61aed036c6386c587"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/gradri/gradri-upute-2022.pdf",
@@ -58,6 +58,199 @@
       "sourceId": "gradri-upute-2022",
       "sourcePage": "Odjeljak 3.1 \"Tekst opcenito\", str. 7",
       "scored": true
+    },
+    {
+      "id": "gradri-zavrsni--paper-size",
+      "podrucje": "format",
+      "opis": "Format papira A4",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/gradri/gradri-upute-2022.pdf",
+        "lokator": "paper-size"
+      },
+      "ruleId": "gradri-zavrsni--paper-size",
+      "checkId": "paper-size",
+      "label": "Format papira A4",
+      "category": "format",
+      "quote": "rad oblikovati kao dokument formata A4",
+      "sourceId": "gradri-upute-2022",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "gradri-zavrsni--font-size",
+      "podrucje": "format",
+      "opis": "Veličina slova glavnoga teksta",
+      "vrijednost": [
+        12
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/gradri/gradri-upute-2022.pdf",
+        "lokator": "font-size"
+      },
+      "ruleId": "gradri-zavrsni--font-size",
+      "checkId": "font-size",
+      "label": "Veličina slova glavnoga teksta",
+      "category": "format",
+      "quote": "u tekstu rada koristiti veličinu slova 12 pt.",
+      "sourceId": "gradri-upute-2022",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "gradri-zavrsni--line-spacing",
+      "podrucje": "format",
+      "opis": "Prored glavnoga teksta",
+      "vrijednost": 1.5,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/gradri/gradri-upute-2022.pdf",
+        "lokator": "line-spacing"
+      },
+      "ruleId": "gradri-zavrsni--line-spacing",
+      "checkId": "line-spacing",
+      "label": "Prored glavnoga teksta",
+      "category": "format",
+      "quote": "prored 1,5.",
+      "sourceId": "gradri-upute-2022",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "gradri-zavrsni--margins",
+      "podrucje": "format",
+      "opis": "Margine za uvez",
+      "vrijednost": {
+        "top": 2.5,
+        "right": 2.5,
+        "bottom": 2.5,
+        "left": 3
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/gradri/gradri-upute-2022.pdf",
+        "lokator": "margins"
+      },
+      "ruleId": "gradri-zavrsni--margins",
+      "checkId": "margins",
+      "label": "Margine za uvez",
+      "category": "format",
+      "quote": "margine dolje, gore i desno po 2,5 cm, margina lijevo 3 cm",
+      "sourceId": "gradri-upute-2022",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "gradri-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/gradri/gradri-upute-2022.pdf",
+        "lokator": "justify"
+      },
+      "ruleId": "gradri-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "quote": "odabrati poravnavanje na obje strane",
+      "sourceId": "gradri-upute-2022",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "gradri-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 5,
+        "max": 8
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/gradri/gradri-upute-2022.pdf",
+        "lokator": "keywords"
+      },
+      "ruleId": "gradri-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Uz sažetak treba navesti 5-8 ključnih riječi.",
+      "sourceId": "gradri-upute-2022",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "gradri-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa internetskom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/gradri/gradri-upute-2022.pdf",
+        "lokator": "access-date"
+      },
+      "ruleId": "gradri-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa internetskom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Internetski izvori pišu se na sljedeći način: Prezime, Ime: Naziv članka, adresa izvora, datum pristupa (preuzimanja).",
+      "sourceId": "gradri-upute-2022",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "gradri-zavrsni--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/gradri/gradri-upute-2022.pdf",
+        "lokator": "element-caption-rules"
+      },
+      "ruleId": "gradri-zavrsni--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice dolazi iznad nje.",
+      "sourceId": "gradri-upute-2022",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "gradri-zavrsni--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj naslova slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/gradri/gradri-upute-2022.pdf",
+        "lokator": "element-caption-rules"
+      },
+      "ruleId": "gradri-zavrsni--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov slike dolazi ispod nje i svaka slika mora biti numerirana.",
+      "sourceId": "gradri-upute-2022",
+      "sourcePage": null,
+      "scored": false
     }
   ]
 }

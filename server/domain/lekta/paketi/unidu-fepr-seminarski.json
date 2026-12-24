@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "unidu",
   "profil": "unidu-fepr-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unidu/drafts/unidu-fepr-seminarski.json",
-      "sha256": "d52fe13cefc83f36a06c9decfe2414d0d7065d16bfdfa3692f830346d83bab9f"
+      "sha256": "a2288e21d8319068f603ec7adcd933954a8fcbf5a721c1b2ee39636b6fce8f07"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unidu/unidu-fepr-predlozak-ocjenski-2024.pdf",
@@ -71,7 +71,9 @@
         {
           "key": "intro",
           "label": "Uvod",
-          "terms": ["Uvod"]
+          "terms": [
+            "Uvod"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -141,6 +143,47 @@
       "quote": "Svaku sliku treba označiti labelom „Slika“, rednim brojem (prema njezinom pojavljivanju u tekstu) i opisom ispod slike.",
       "sourceId": "unidu-fepr-predlozak-ocjenski-2024",
       "sourcePage": "PDF str. 12, odjeljak 3.3.2 Oblikovanje slika",
+      "scored": false
+    },
+    {
+      "id": "unidu-fepr-seminarski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Dubina razrade naslova (do 4. razine)",
+      "vrijednost": {
+        "maxLevel": 4
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-fepr-predlozak-ocjenski-2024.pdf",
+        "lokator": "PDF str. 8, Napomene uz poglavlje 1 Uvod"
+      },
+      "ruleId": "unidu-fepr-seminarski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Dubina razrade naslova (do 4. razine)",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Razradu sadržaja poglavlja na 5. i dublje razine ne treba koristiti!",
+      "sourceId": "unidu-fepr-predlozak-ocjenski-2024",
+      "sourcePage": "PDF str. 8, Napomene uz poglavlje 1 Uvod",
+      "scored": false
+    },
+    {
+      "id": "unidu-fepr-seminarski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (IEEE)",
+      "vrijednost": "ieee",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-fepr-predlozak-ocjenski-2024.pdf",
+        "lokator": "PDF str. 9, odjeljak 2.1.1 Citiranje i referenciranje"
+      },
+      "ruleId": "unidu-fepr-seminarski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (IEEE)",
+      "category": "citation",
+      "quote": "Na kraju rada u poglavlju s popisom literature trebaju se navesti svi citirani izvori prema redosljedu citiranja u tekstu rada, korištenjem pravila IEEE sustava referenciranja [1].",
+      "sourceId": "unidu-fepr-predlozak-ocjenski-2024",
+      "sourcePage": "PDF str. 9, odjeljak 2.1.1 Citiranje i referenciranje",
       "scored": false
     }
   ]

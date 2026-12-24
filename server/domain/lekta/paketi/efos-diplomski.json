@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "efos",
   "profil": "efos-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/efos/drafts/efos-diplomski.json",
-      "sha256": "7c9c29d245ec9f47655ff0e196700f25598bc552a207c32abf59c3226eeb8cdb"
+      "sha256": "7504d1e4ecb69138566b4c1eaddc2183a5e508df5d758dc1aa644f2aa3ee1857"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
@@ -72,7 +72,9 @@
       "id": "efos-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
@@ -149,6 +151,176 @@
       "quote": "Obujam rada: diplomski rad treba imati između 30 i 50 stranica ne računajući sažetak, sadržaj, popis literature i priloge.",
       "sourceId": "efos-upute-studentski-2023",
       "sourcePage": "Obujam rada",
+      "scored": true
+    },
+    {
+      "id": "efos-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 250,
+        "enMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Diplomski rad na sveučilišnom diplomskom studiju"
+      },
+      "ruleId": "efos-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "250 riječi te 3 do 5 ključnih riječi (na hrvatskom i engleskom jeziku)",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Diplomski rad na sveučilišnom diplomskom studiju",
+      "scored": true
+    },
+    {
+      "id": "efos-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Diplomski rad na sveučilišnom diplomskom studiju"
+      },
+      "ruleId": "efos-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "250 riječi te 3 do 5 ključnih riječi (na hrvatskom i engleskom jeziku)",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Diplomski rad na sveučilišnom diplomskom studiju",
+      "scored": true
+    },
+    {
+      "id": "efos-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "naslovnica",
+        "naslovnica na engleskom jeziku",
+        "izjava o akademskoj cestitosti",
+        "sazetak i kljucne rijeci",
+        "abstract and keywords",
+        "sadrzaj",
+        "uvod",
+        "teorijska podloga i prethodna istrazivanja",
+        "metodologija rada",
+        "opis istrazivanja i rezultati istrazivanja",
+        "rasprava",
+        "zakljucak",
+        "literatura",
+        "popis tablica",
+        "popis slika",
+        "popis grafikona",
+        "prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Diplomski rad na sveučilišnom diplomskom studiju"
+      },
+      "ruleId": "efos-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Dijelovi koje diplomski rad OBVEZNO treba sadržavati:",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Diplomski rad na sveučilišnom diplomskom studiju",
+      "scored": true
+    },
+    {
+      "id": "efos-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Opće upute za oblikovanje rada"
+      },
+      "ruleId": "efos-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "upotrijebljenu literaturu treba na kraju rada popisati abecednim redom (prezimena autora) i to u skladu s pravilima odgovarajućega stila citiranja, parafraziranja i interpretiranja u struci, odnosno prema harvardskom stilu citiranja i referenciranja",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Opće upute za oblikovanje rada",
+      "scored": true
+    },
+    {
+      "id": "efos-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Opće upute za oblikovanje rada"
+      },
+      "ruleId": "efos-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj i kratak opis stavlja se iznad tablice, a ispod slike i grafikona.",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Opće upute za oblikovanje rada",
+      "scored": true
+    },
+    {
+      "id": "efos-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Referenca uz preuzetu tablicu ili sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Opće upute za oblikovanje rada"
+      },
+      "ruleId": "efos-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Referenca uz preuzetu tablicu ili sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako su tablica ili slika preuzete od drugih autora, potrebno je uz naslov tablice ili slike staviti referencu na izvornik.",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Opće upute za oblikovanje rada",
+      "scored": true
+    },
+    {
+      "id": "efos-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efos/efos-upute-studentski-2023.docx",
+        "lokator": "Stil citiranja, parafraziranja, interpretiranja i navođenja literature"
+      },
+      "ruleId": "efos-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Pri tome je bitno preuzeti tekst ili izgovorene riječi označiti navodnim znakovima kako bi se jasno izdvojili od autorova teksta i navesti stranicu s koje je preuzet citat.",
+      "sourceId": "efos-upute-studentski-2023",
+      "sourcePage": "Stil citiranja, parafraziranja, interpretiranja i navođenja literature",
       "scored": true
     }
   ]

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "izvori": [
     {
@@ -38,32 +38,66 @@
     {
       "vrsta": "clanak",
       "predlozak": "{authors}. {title}. {container} {year}; {volume}: {pages}.",
-      "obaveznaPolja": ["authors", "title", "container", "year", "volume", "pages"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "container",
+        "year",
+        "volume",
+        "pages"
+      ]
     },
     {
       "vrsta": "knjiga",
       "predlozak": "{authors}. {title}. {place}: {publisher}; {year}.",
-      "obaveznaPolja": ["authors", "title", "place", "publisher", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "place",
+        "publisher",
+        "year"
+      ]
     },
     {
       "vrsta": "poglavlje",
       "predlozak": "{authors}. {title}. U: {editor}, ur. {container}. {place}: {publisher}; {year}[[. str. {pages}]].",
-      "obaveznaPolja": ["authors", "title", "editor", "container", "place", "publisher", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "editor",
+        "container",
+        "place",
+        "publisher",
+        "year"
+      ]
     },
     {
       "vrsta": "mrezni",
       "predlozak": "{authors}. {title}.[[ {container}.]] Dostupno na: {url} (pristupljeno {accessed}).",
-      "obaveznaPolja": ["authors", "title", "url", "accessed"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "url",
+        "accessed"
+      ]
     },
     {
       "vrsta": "zavrsni",
       "predlozak": "{authors}. {title} (diplomski rad). {place}: {institution}; {year}.",
-      "obaveznaPolja": ["authors", "title", "institution", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "institution",
+        "year"
+      ]
     },
     {
       "vrsta": "propis",
       "predlozak": "{title}. {container}[[ {issue}]].",
-      "obaveznaPolja": ["title", "container"]
+      "obaveznaPolja": [
+        "title",
+        "container"
+      ]
     }
   ],
   "lokator": "data/tools/citation-specs/verified/biotech.json"

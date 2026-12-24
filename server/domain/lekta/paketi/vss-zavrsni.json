@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "vss",
   "profil": "vss-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vss/drafts/vss-zavrsni.json",
-      "sha256": "6db91f22b612fa617ddb5af10eabcf86c9d3745d37544fda4a0c04c27abc8fe7"
+      "sha256": "f1c998e0f1f095dc231fc9d78cfe2b8602387329f95731879dc39e210a5a61ec"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
@@ -27,7 +27,9 @@
       "id": "vss-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
@@ -47,7 +49,9 @@
       "id": "vss-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
@@ -187,6 +191,190 @@
       "sourceId": "vss-upute-zavrsni-2023",
       "sourcePage": "Odjeljak \"LITERATURA\", str. 18",
       "scored": true
+    },
+    {
+      "id": "vss-zavrsni--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Numeriranje počinje od Uvoda",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "lokator": "page-number-start-at-intro"
+      },
+      "ruleId": "vss-zavrsni--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Numeriranje počinje od Uvoda",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numeracija stranica započinje s uvodom počevši od broja 1 do kraja rada.",
+      "sourceId": "vss-upute-zavrsni-2023",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "vss-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Izjava o akademskoj čestitosti",
+      "vrijednost": [
+        {
+          "key": "integrity",
+          "label": "Izjava o akademskoj čestitosti",
+          "terms": [
+            "izjava o akademskoj cestitosti"
+          ]
+        }
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "lokator": "required-sections"
+      },
+      "ruleId": "vss-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Izjava o akademskoj čestitosti",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "U radu mora biti umetnuta Izjava o akademskoj čestitosti.",
+      "sourceId": "vss-upute-zavrsni-2023",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "vss-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (stranice teksta)",
+      "vrijednost": {
+        "min": 25,
+        "max": 40
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "lokator": "1.1. Opće upute, opseg rada"
+      },
+      "ruleId": "vss-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada (stranice teksta)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Optimalan opseg rada je između 25 i 40 stranica teksta",
+      "sourceId": "vss-upute-zavrsni-2023",
+      "sourcePage": "1.1. Opće upute, opseg rada",
+      "scored": false
+    },
+    {
+      "id": "vss-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "lokator": "1.2.3. Sažetak (i ključne riječi)"
+      },
+      "ruleId": "vss-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sadrži minimalno 150 riječi (do maksimalno 250 riječi)",
+      "sourceId": "vss-upute-zavrsni-2023",
+      "sourcePage": "1.2.3. Sažetak (i ključne riječi)",
+      "scored": true
+    },
+    {
+      "id": "vss-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "lokator": "1.2.3. Sažetak (i ključne riječi)"
+      },
+      "ruleId": "vss-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "navode se 3–5 ključnih riječi",
+      "sourceId": "vss-upute-zavrsni-2023",
+      "sourcePage": "1.2.3. Sažetak (i ključne riječi)",
+      "scored": true
+    },
+    {
+      "id": "vss-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "lokator": "1.1. Opće upute"
+      },
+      "ruleId": "vss-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice piše se iznad tablice, a naslov slike ispod slike",
+      "sourceId": "vss-upute-zavrsni-2023",
+      "sourcePage": "1.1. Opće upute",
+      "scored": true
+    },
+    {
+      "id": "vss-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu tablicu ili sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "lokator": "1.1. Opće upute"
+      },
+      "ruleId": "vss-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu tablicu ili sliku",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Dozvoljeno je napraviti vlastitu preradu slika, grafikona ili tablica tako da se zadrži isti smisao sadržaja, ali promijeni izgled. U takvim se slučajevima također obvezno u nazivu navodi referenca izvornog djela",
+      "sourceId": "vss-upute-zavrsni-2023",
+      "sourcePage": "1.1. Opće upute",
+      "scored": true
+    },
+    {
+      "id": "vss-zavrsni--heading-rules",
+      "podrucje": "structure",
+      "opis": "Dubina podjele poglavlja",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vss/vss-upute-zavrsni-2023.pdf",
+        "lokator": "Numeriranje i naslovi poglavlja"
+      },
+      "ruleId": "vss-zavrsni--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Dubina podjele poglavlja",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Preporučeno je poglavlje razdijeliti do treće razine (npr. 2.1.1.).",
+      "sourceId": "vss-upute-zavrsni-2023",
+      "sourcePage": "Numeriranje i naslovi poglavlja",
+      "scored": false
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ffos",
   "profil": "ffos-psihologija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffos/drafts/ffos-psihologija-diplomski.json",
-      "sha256": "17fdb18b663b283090efd35064cc5218ef18e5b1b687383352366225a5c05e8d"
+      "sha256": "cedf098cb344d9ea9fe37a8809f45ad8218c11d9cee1889fa2f29dc50644585f"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
@@ -32,7 +32,9 @@
       "id": "ffos-psihologija-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
@@ -52,7 +54,9 @@
       "id": "ffos-psihologija-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
@@ -157,7 +161,11 @@
       "id": "ffos-psihologija-diplomski--font-pravilnik-2025",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman", "Calibri", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Calibri",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
@@ -197,6 +205,82 @@
       "sourceId": "ffos-pravilnik-radovi-2025",
       "sourcePage": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada",
       "scored": true
+    },
+    {
+      "id": "ffos-psihologija-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Natpisi tablica i slika",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada"
+      },
+      "ruleId": "ffos-psihologija-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Natpisi tablica i slika",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Kratak opis slike stavlja se neposredno ispod slike, a kratak opis tablice iznad tablice.",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ffos-psihologija-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (APA, 6. izdanje)",
+      "vrijednost": "apa7",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-psihologija-diplomski-2015.pdf",
+        "lokator": "PDF str. 1, uvodni dio uputa"
+      },
+      "ruleId": "ffos-psihologija-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (APA, 6. izdanje)",
+      "category": "citation",
+      "modality": "obligation",
+      "quote": "Formalno uređenje teksta treba biti sukladno APA standardima (6. izdanje) za objavljivanje znanstvenih radova",
+      "sourceId": "ffos-psihologija-diplomski-2015",
+      "sourcePage": "PDF str. 1, uvodni dio uputa",
+      "scored": false
+    },
+    {
+      "id": "ffos-psihologija-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline diplomskog rada",
+      "vrijednost": [
+        "Naslovnica",
+        "Izjava o akademskoj čestitosti",
+        "Sažetak",
+        "Ključne riječi",
+        "Sadržaj",
+        "Uvod",
+        "Glavni dio rada",
+        "Zaključak",
+        "Popis literature",
+        "Prilozi"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 12, Prilog 3, I. Osnovne cjeline diplomskog rada"
+      },
+      "ruleId": "ffos-psihologija-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline diplomskog rada",
+      "category": "structure",
+      "modality": "obligation",
+      "quote": "Ostale cjeline diplomskog rada treba poredati kako slijedi:",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 12, Prilog 3, I. Osnovne cjeline diplomskog rada",
+      "scored": false
     }
   ]
 }

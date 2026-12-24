@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "efri",
   "profil": "efri-specijalisticki",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/efri/drafts/efri-specijalisticki.json",
-      "sha256": "68ba4916ddb5e79cb9306d926b1159044cb8f474e0eb5eca6d1cb0e9750ec205"
+      "sha256": "63a81701766b4b2f938a79a0403b305d88d183ff3584fd4ea6b98ea107143dda"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/efri/efri-pravilnik-specijalisticki-2024.pdf",
@@ -70,7 +70,9 @@
       "id": "efri-specijalisticki--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/efri/efri-pravilnik-specijalisticki-2024.pdf",
@@ -90,7 +92,9 @@
       "id": "efri-specijalisticki--font-size",
       "podrucje": "format",
       "opis": "Veličina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/efri/efri-pravilnik-specijalisticki-2024.pdf",
@@ -196,6 +200,45 @@
       "sourceId": "efri-pravilnik-specijalisticki-2024",
       "sourcePage": "čl. 3., st. 2., str. 1.",
       "scored": false
+    },
+    {
+      "id": "efri-specijalisticki--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Harvard)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-specijalisticki-2024.pdf",
+        "lokator": "Članak 6., st. 2."
+      },
+      "ruleId": "efri-specijalisticki--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Harvard)",
+      "category": "citation",
+      "quote": "Za citiranje u tekstu i preuzimanje tuđih spoznaja koriste se pravila citiranja i sastavljanja literature prema Harvard sustavu.",
+      "sourceId": "efri-pravilnik-specijalisticki-2024",
+      "sourcePage": "Članak 6., st. 2.",
+      "scored": false
+    },
+    {
+      "id": "efri-specijalisticki--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor rezultata uz ilustraciju",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-specijalisticki-2024.pdf",
+        "lokator": "Članak 5., st. 2."
+      },
+      "ruleId": "efri-specijalisticki--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor rezultata uz ilustraciju",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Svaka ilustracija treba imati redni broj (pišu se arapski brojevi), naslov i izvor rezultata istraživanja.",
+      "sourceId": "efri-pravilnik-specijalisticki-2024",
+      "sourcePage": "Članak 5., st. 2.",
+      "scored": true
     }
   ]
 }
