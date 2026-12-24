@@ -8,7 +8,10 @@
 // the same transaction. Nothing else is written. A row this reader cannot
 // vouch for throws, so the caller answers 503 and never a partial roster.
 // Rows become camelCase only here (docs/CODE_STYLE.md §9).
+import type { PrintedStyleId } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
+import { readSubmittedRevisionStyles, type SubmittedRevisionStyle } from "../settings/index.ts";
+import { printedStyleOf } from "../work-export/index.ts";
 import { namesWithheld, shownStudentIds } from "../work-ref/index.ts";
 
 export type SubmittedWorkSource = {
@@ -25,6 +28,14 @@ export type SubmittedWorkSource = {
     readonly revision: number;
     /** The JCS text of the document at that revision. */
     readonly body: string;
+    /**
+     * The submission the text is of: its minute, as in the list of the submissions, and the style
+     * its citations print in (DAN-1678). Null when this revision is not the submitted one now.
+     */
+    readonly submission: {
+      readonly requestedMinute: string;
+      readonly citationStyle: PrintedStyleId;
+    } | null;
   } | null;
 };
 
@@ -103,9 +114,13 @@ export function sourceOf(row: Row): Omit<SubmittedWorkSource, "shownId"> {
       submitted: row.submitted,
       revision: Number(row.revision),
       body: row.body,
+      submission: null,
     },
   };
 }
+
+const submissionOf = (read: SubmittedRevisionStyle | undefined) =>
+  read === undefined ? null : { ...read, citationStyle: printedStyleOf(read.citationStyle) };
 
 export function createSubmittedWorksReader(withActor: WithActor): SubmittedWorksReader {
   return async (token, assignmentId) => {
@@ -114,6 +129,12 @@ export function createSubmittedWorksReader(withActor: WithActor): SubmittedWorks
         const read = (await tx.query<Row>(SQL, [assignmentId])).rows.map(sourceOf);
         const ids = read.map((s) => s.studentId);
         if (new Set(ids).size !== ids.length) throw new Error("duplicate work row");
+        // After the texts, so a submission made in between shows as another revision or minute.
+        const styles = await readSubmittedRevisionStyles(
+          tx,
+          assignmentId,
+          read.flatMap(({ studentId, work }) => (work?.submitted ? [{ studentId, ...work }] : [])),
+        );
         const shown = await shownStudentIds(tx, assignmentId, ids);
         // Asked last, so the answer holds for everything read above.
         const withheld = await namesWithheld(tx, assignmentId);
@@ -123,7 +144,12 @@ export function createSubmittedWorksReader(withActor: WithActor): SubmittedWorks
           if (shownId === undefined || (withheld && shownId === s.studentId)) {
             throw new Error("work row without a shown id");
           }
-          return { ...s, ...(withheld ? NO_NAMES : {}), shownId };
+          return {
+            ...s,
+            ...(withheld ? NO_NAMES : {}),
+            shownId,
+            work: s.work && { ...s.work, submission: submissionOf(styles.get(s.studentId)) },
+          };
         });
         return { status: "read", students, withheld };
       });

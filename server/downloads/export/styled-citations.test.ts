@@ -258,10 +258,7 @@ it("only the named exports still print the citations as before", () => {
     "server/downloads/export/work-docx.ts",
     // The exact text is not an export in the style of the work: it only lists what is stored.
     "server/downloads/export/work-text.ts",
-    // Until they take the style (DAN-1678, the next PR; DAN-1679 for the personal data).
-    "server/downloads/merlin/files/render.ts",
+    // Until it takes the style (DAN-1679).
     "server/downloads/student-data-export/own-package.ts",
-    "server/http/gdocs/index.ts",
-    "server/http/work-export/repository-package.ts",
   ]);
 });

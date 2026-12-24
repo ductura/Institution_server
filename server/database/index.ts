@@ -848,6 +848,7 @@ export {
   createWorkExportFormatReader,
   createWorkExportRulesStateReader,
   createWorkExportReader,
+  readWorkExport,
   type WorkExportFormat,
   type WorkExportFormatReader,
   type WorkExportReader,
