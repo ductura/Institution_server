@@ -147,6 +147,7 @@ export const REQUEST_KEY_EXEMPT: ReadonlyMap<string, readonly string[]> = new Ma
       "projection.process-summary-details.post",
       "public.verification.post",
       "public.verification-code.post",
+      "sources.hrcak-search.post",
       "sources.lookup.post",
       "sources.lookup-url.post",
       "sources.search.post",
