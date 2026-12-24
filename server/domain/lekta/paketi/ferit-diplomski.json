@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ferit",
   "profil": "ferit-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ferit/drafts/ferit-diplomski.json",
-      "sha256": "33ec8238aa080b7d75c9b08348341fd363c2548a36e5a8c59b17a86c73fc925d"
+      "sha256": "a0f1fb33cd8f7e0bcaaff516fe580dbe75dc2c629c765852a63cb647563edf2f"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
@@ -67,7 +67,9 @@
       "id": "ferit-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
@@ -126,6 +128,59 @@
       "quote": "Margine teksta trebaju biti: lijeva 25 mm, desna 20 mm, gornja i donja 25 mm.",
       "sourceId": "ferit-upute-diplomski",
       "sourcePage": "t. 2.4",
+      "scored": true
+    },
+    {
+      "id": "ferit-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "Uvod",
+        "Glavni dio",
+        "Zaključak",
+        "Popis upotrijebljene literature",
+        "Sažetak",
+        "Životopis",
+        "Prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
+        "lokator": "2.4."
+      },
+      "ruleId": "ferit-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Rad mora sadržavati:",
+      "sourceId": "ferit-upute-diplomski",
+      "sourcePage": "2.4.",
+      "scored": false
+    },
+    {
+      "id": "ferit-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ferit/ferit-upute-diplomski.pdf",
+        "lokator": "2.6."
+      },
+      "ruleId": "ferit-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numerička oznaka i opis slike pišu se neposredno ispod slike, a numerička oznaka i opis tablice iznad tablice",
+      "sourceId": "ferit-upute-diplomski",
+      "sourcePage": "2.6.",
       "scored": true
     }
   ]

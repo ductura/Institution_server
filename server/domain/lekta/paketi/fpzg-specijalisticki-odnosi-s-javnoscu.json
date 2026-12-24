@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "fpzg",
   "profil": "fpzg-specijalisticki-odnosi-s-javnoscu",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fpzg/drafts/fpzg-drafts.json",
-      "sha256": "ff7e0a07b393b253b05095d70d5982a78f09fb944efc572055ec9d3e23167df2"
+      "sha256": "d77787a97db9ea6168f122a597b2f6d273868d9bead2987b4535041f38417b7d"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
@@ -29,10 +29,52 @@
   ],
   "pravila": [
     {
+      "id": "fpzg-specijalisticki-odnosi-s-javnoscu--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanje 15 klasičnih znanstvenih izvora",
+      "vrijednost": 15,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "Popis literature"
+      },
+      "ruleId": "fpzg-specijalisticki-odnosi-s-javnoscu--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanje 15 klasičnih znanstvenih izvora",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Temeljna literatura za izradu diplomskog, odnosno završnog specijalističkog rada sadrži najmanje 15 klasičnih znanstvenih izvora (knjige, poglavlja u zbornicima, članci u časopisima), od čega najmanje tri knjige.",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "Popis literature",
+      "scored": false
+    },
+    {
+      "id": "fpzg-specijalisticki-odnosi-s-javnoscu--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod svake ilustracije",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "Popis ilustracija"
+      },
+      "ruleId": "fpzg-specijalisticki-odnosi-s-javnoscu--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod svake ilustracije",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ispod svake je ilustracije obavezno navesti izvor, prema pravilima za citiranje.",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "Popis ilustracija",
+      "scored": true
+    },
+    {
       "id": "fpzg-specijalisticki-odnosi-s-javnoscu--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
@@ -51,7 +93,9 @@
       "id": "fpzg-specijalisticki-odnosi-s-javnoscu--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
@@ -150,22 +194,36 @@
         {
           "key": "declaration",
           "label": "izjava o autorstvu",
-          "terms": ["izjava o autorstvu", "izjava o izvornosti", "izjava o akademskoj cestitosti"]
+          "terms": [
+            "izjava o autorstvu",
+            "izjava o izvornosti",
+            "izjava o akademskoj cestitosti"
+          ]
         },
         {
           "key": "toc",
           "label": "sadržaj",
-          "terms": ["sadrzaj", "contents", "table of contents"]
+          "terms": [
+            "sadrzaj",
+            "contents",
+            "table of contents"
+          ]
         },
         {
           "key": "intro",
           "label": "uvod",
-          "terms": ["uvod", "introduction"]
+          "terms": [
+            "uvod",
+            "introduction"
+          ]
         },
         {
           "key": "conclusion",
           "label": "zaključak",
-          "terms": ["zakljucak", "conclusion"]
+          "terms": [
+            "zakljucak",
+            "conclusion"
+          ]
         },
         {
           "key": "refs",
@@ -181,12 +239,18 @@
         {
           "key": "abstract",
           "label": "sažetak / abstract",
-          "terms": ["sazetak", "abstract"]
+          "terms": [
+            "sazetak",
+            "abstract"
+          ]
         },
         {
           "key": "keywords",
           "label": "ključne riječi / keywords",
-          "terms": ["kljucne rijeci", "keywords"]
+          "terms": [
+            "kljucne rijeci",
+            "keywords"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -340,7 +404,11 @@
       "podrucje": "structure",
       "opis": "Nedostajuci obvezni dijelovi (izjava, sazetak, kljucne rijeci)",
       "vrijednost": {
-        "order": ["originality-statement", "summary-hr", "keywords-hr"],
+        "order": [
+          "originality-statement",
+          "summary-hr",
+          "keywords-hr"
+        ],
         "labels": {
           "originality-statement": "Izjava o autorstvu",
           "summary-hr": "Sažetak",

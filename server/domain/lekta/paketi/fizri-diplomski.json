@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "fizri",
   "profil": "fizri-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fizri/drafts/fizri-diplomski.json",
-      "sha256": "289983748b9f79091bcdbd1584d702ae67f95a97438aa833cb5adf693dfc4ed5"
+      "sha256": "b6d39ec7f69211cbb6ee529df2971ffd30431acf550a57137b7e501350ed13fa"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/fizri/fizri.pdf",
@@ -103,6 +103,34 @@
       "quote": "Diplomski rad mora biti otisnut računalnim pisačem na papiru formata A4 (21 x 29,7 cm) i mora imati najmanje 30 stranica. Preporuča se da diplomski rad ima najviše 100 stranica. Glavni tekst mora imati veličinu slova 12 i širinu proreda 1,5 normalnih proreda.",
       "sourceId": "fizri-pravilnik-radovi-2023",
       "sourcePage": "Pravilnik, cl. 8",
+      "scored": true
+    },
+    {
+      "id": "fizri-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Sastavni dijelovi diplomskog rada",
+      "vrijednost": [
+        "Korice",
+        "Potkorice",
+        "Sadržaj",
+        "Sažetak i ključne riječi",
+        "Uvod, razrada teme i zaključak",
+        "Popis literature i drugih izvora",
+        "Popis priloga"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fizri/fizri.pdf",
+        "lokator": "Pravilnik, čl. 8"
+      },
+      "ruleId": "fizri-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Sastavni dijelovi diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski rad sastoji se od:",
+      "sourceId": "fizri-pravilnik-radovi-2023",
+      "sourcePage": "Pravilnik, čl. 8",
       "scored": true
     }
   ]

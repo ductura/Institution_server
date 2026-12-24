@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "fzsri",
   "profil": "fzsri-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fzsri/drafts/fzsri-diplomski.json",
-      "sha256": "0decd7852b4567023cce37953966f8d31cd3fc5dd312262b392b6e809a19f1e0"
+      "sha256": "2d0839849aa19f98cbddb5e0890d56a39af3107834da22a6510724502344d761"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/fzsri/fzsri.pdf",
@@ -132,7 +132,11 @@
       "id": "fzsri-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova (Calibri/TNR/Arial)",
-      "vrijednost": ["Calibri", "Times New Roman", "Arial"],
+      "vrijednost": [
+        "Calibri",
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fzsri/fzsri.pdf",
@@ -147,6 +151,195 @@
       "sourceId": "fzsri-upute-radovi-2022",
       "sourcePage": "Upute, tč. 3.1 Format teksta i oznacavanje unutar teksta (str. 10)",
       "scored": true
+    },
+    {
+      "id": "fzsri-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg diplomskog rada najmanje 40 stranica",
+      "vrijednost": {
+        "min": 40
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "lokator": "1. Uvod"
+      },
+      "ruleId": "fzsri-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg diplomskog rada najmanje 40 stranica",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Preporučeni opseg završnog rada je minimalno 30 stranica, a diplomskog rada 40 stranica",
+      "sourceId": "fzsri-upute-radovi-2022",
+      "sourcePage": "1. Uvod",
+      "scored": false
+    },
+    {
+      "id": "fzsri-diplomski--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanje trideset izvora (rad s istraživanjem)",
+      "vrijednost": 30,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "lokator": "2.16 Literatura"
+      },
+      "ruleId": "fzsri-diplomski--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanje trideset izvora (rad s istraživanjem)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "U izradi završnog ili diplomskog rada s istraživanjem u pravilu je potrebno koristiti najmanje trideset izvora",
+      "sourceId": "fzsri-upute-radovi-2022",
+      "sourcePage": "2.16 Literatura",
+      "scored": false
+    },
+    {
+      "id": "fzsri-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Najviše osam ključnih riječi",
+      "vrijednost": {
+        "max": 8
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "lokator": "2.7 Sažetak"
+      },
+      "ruleId": "fzsri-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Najviše osam ključnih riječi",
+      "category": "scope",
+      "quote": "Ispod Sažetka navode se ključne riječi (ne više od osam), prema MeSH tezaurusu",
+      "sourceId": "fzsri-upute-radovi-2022",
+      "sourcePage": "2.7 Sažetak",
+      "scored": false
+    },
+    {
+      "id": "fzsri-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak 200 do 250 riječi, hrvatski i engleski",
+      "vrijednost": {
+        "hrMax": 250,
+        "enMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "lokator": "2.7 Sažetak"
+      },
+      "ruleId": "fzsri-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak 200 do 250 riječi, hrvatski i engleski",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "uobičajeno ima od 200 do 250 riječi",
+      "sourceId": "fzsri-upute-radovi-2022",
+      "sourcePage": "2.7 Sažetak",
+      "scored": false
+    },
+    {
+      "id": "fzsri-diplomski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Numeracija naslova najviše četiri razine",
+      "vrijednost": {
+        "maxLevel": 4
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "lokator": "3.3. Oblikovanje poglavlja"
+      },
+      "ruleId": "fzsri-diplomski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Numeracija naslova najviše četiri razine",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "(najviše 4 u nizu)",
+      "sourceId": "fzsri-upute-radovi-2022",
+      "sourcePage": "3.3. Oblikovanje poglavlja",
+      "scored": false
+    },
+    {
+      "id": "fzsri-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslov tablice iznad, naslov slike ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "lokator": "3.5. Tablice i slike"
+      },
+      "ruleId": "fzsri-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice iznad, naslov slike ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi slika nalaze se uvijek ispod slika, a naslovi tablica nalaze se uvijek iznad tablica.",
+      "sourceId": "fzsri-upute-radovi-2022",
+      "sourcePage": "3.5. Tablice i slike",
+      "scored": true
+    },
+    {
+      "id": "fzsri-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod preuzete tablice ili slike",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "lokator": "3.5. Tablice i slike"
+      },
+      "ruleId": "fzsri-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod preuzete tablice ili slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako je tablica ili slika preuzeta iz literature, potrebno je ispod nje navesti točan izvor",
+      "sourceId": "fzsri-upute-radovi-2022",
+      "sourcePage": "3.5. Tablice i slike",
+      "scored": true
+    },
+    {
+      "id": "fzsri-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi rada s istraživanjem",
+      "vrijednost": [
+        "NASLOVNA STRANICA NA HRVATSKOM JEZIKU",
+        "NASLOVNA STRANICA NA ENGLESKOM JEZIKU",
+        "OBVEZATNI LISTOVI RADA",
+        "SADRŽAJ",
+        "POPIS KRATICA (ako je primjenjivo)",
+        "SAŽETAK I KLJUČNE RIJEČI NA HRVATSKOM I ENGLESKOM JEZIKU",
+        "UVOD",
+        "CILJEVI I HIPOTEZE",
+        "ISPITANICI (MATERIJALI) I METODE",
+        "REZULTATI",
+        "RASPRAVA",
+        "ZAKLJUČAK",
+        "LITERATURA",
+        "PRIVITCI",
+        "KRATAK ŽIVOTOPIS PRISTUPNIKA"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fzsri/fzsri.pdf",
+        "lokator": "2.1. Struktura rada s istraživanjem"
+      },
+      "ruleId": "fzsri-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi rada s istraživanjem",
+      "category": "structure",
+      "quote": "Rad s istraživanjem ima sljedeće dijelove:",
+      "sourceId": "fzsri-upute-radovi-2022",
+      "sourcePage": "2.1. Struktura rada s istraživanjem",
+      "scored": false
     }
   ]
 }

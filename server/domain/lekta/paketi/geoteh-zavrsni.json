@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "geoteh",
   "profil": "geoteh-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/geoteh/drafts/geoteh-zavrsni.json",
-      "sha256": "263d7ac992c44766314c62e148e1d71eeb94b1276775b2246387b6426409a405"
+      "sha256": "7586364b8ecd4f30fadba63e41f5693cc649844ba2af9d85796ba353191b559b"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
@@ -72,7 +72,10 @@
       "id": "geoteh-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Arial", "Times New Roman"],
+      "vrijednost": [
+        "Arial",
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
@@ -92,7 +95,9 @@
       "id": "geoteh-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
@@ -223,7 +228,10 @@
       "id": "geoteh-zavrsni--required-sections",
       "podrucje": "structure",
       "opis": "Obvezne cjeline rada (sazetak, kljucne rijeci)",
-      "vrijednost": ["sazetak", "kljucne rijeci"],
+      "vrijednost": [
+        "sazetak",
+        "kljucne rijeci"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
@@ -238,6 +246,72 @@
       "sourceId": "geoteh-upute-zavrsni-2026",
       "sourcePage": "PDF str. 1",
       "scored": true
+    },
+    {
+      "id": "geoteh-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
+        "lokator": "Elementi rada: Sažetak"
+      },
+      "ruleId": "geoteh-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak uključuje ime i prezime autora, naslov rada i najkraći opis rada do 250 riječi.",
+      "sourceId": "geoteh-upute-zavrsni-2026",
+      "sourcePage": "Elementi rada: Sažetak",
+      "scored": false
+    },
+    {
+      "id": "geoteh-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
+        "lokator": "Elementi rada: Ključne riječi"
+      },
+      "ruleId": "geoteh-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ključne riječi: 3 do 5 ključnih riječi koje najbolje prezentiraju temu završnog rada.",
+      "sourceId": "geoteh-upute-zavrsni-2026",
+      "sourcePage": "Elementi rada: Ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "geoteh-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/geoteh/geoteh-upute-zavrsni-2026.pdf",
+        "lokator": "Citiranje literature: Podaci s Interneta"
+      },
+      "ruleId": "geoteh-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Datum skidanja sadržaja s Interneta",
+      "sourceId": "geoteh-upute-zavrsni-2026",
+      "sourcePage": "Citiranje literature: Podaci s Interneta",
+      "scored": false
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-zdravstvo-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-zdravstvo-zavrsni.json",
-      "sha256": "9de1dd398ee1b7edeb871772dcd741c38c101440da182e277c1ea2478a903392"
+      "sha256": "204ce097fe3ca371d464bce7c66d0a0e11cb77d1f43122662aa8a1a047f193a4"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
@@ -27,7 +27,9 @@
       "id": "unizd-zdravstvo-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
@@ -47,7 +49,9 @@
       "id": "unizd-zdravstvo-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
@@ -109,7 +113,12 @@
       "podrucje": "structure",
       "opis": "Struktura zavrsnog rada (Prilog 4)",
       "vrijednost": {
-        "order": ["originality-statement", "abbreviation-list", "summary-hr", "appendices"],
+        "order": [
+          "originality-statement",
+          "abbreviation-list",
+          "summary-hr",
+          "appendices"
+        ],
         "labels": {
           "originality-statement": "Izjava o akademskoj čestitosti",
           "abbreviation-list": "Popis kratica i simbola",
@@ -159,6 +168,126 @@
       "sourceId": "unizd-zdravstvo-pravilnik-2022",
       "sourcePage": "str. 13 (Prilog 4. Kako bi rad trebao tehnicki izgledati)",
       "scored": false
+    },
+    {
+      "id": "unizd-zdravstvo-zavrsni--char-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 16 kartica)",
+      "vrijednost": {
+        "min": 28800
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "lokator": "Članak 8."
+      },
+      "ruleId": "unizd-zdravstvo-zavrsni--char-count",
+      "checkId": "char-count",
+      "label": "Opseg (najmanje 16 kartica)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Završni rad, bez priloga, treba sadržavati najmanje 16 kartica ispisanih fontom Times New Roman 12 Pt, ne računajući naslovnu stranicu, sadržaj, sažetke, popis literature i priloge (kartica iznosi u prosjeku 1800 znakova s razmacima).",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022",
+      "sourcePage": "Članak 8.",
+      "scored": false
+    },
+    {
+      "id": "unizd-zdravstvo-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 250,
+        "enMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "lokator": "Prilog 4. Kako bi rad trebao tehnički izgledati"
+      },
+      "ruleId": "unizd-zdravstvo-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak- najviše 250 riječi na hrvatskom i engleskom jeziku.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022",
+      "sourcePage": "Prilog 4. Kako bi rad trebao tehnički izgledati",
+      "scored": true
+    },
+    {
+      "id": "unizd-zdravstvo-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 2,
+        "max": 6
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "lokator": "Prilog 4. Kako bi rad trebao tehnički izgledati"
+      },
+      "ruleId": "unizd-zdravstvo-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "navesti 2-6 ključnih riječi karakterističnih za glavnu temu rada također na hrvatskom odnosno engleskom jeziku.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022",
+      "sourcePage": "Prilog 4. Kako bi rad trebao tehnički izgledati",
+      "scored": true
+    },
+    {
+      "id": "unizd-zdravstvo-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Autori reprodukcija slika i tablica",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "lokator": "Prilog 4. Kako bi rad trebao tehnički izgledati"
+      },
+      "ruleId": "unizd-zdravstvo-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Autori reprodukcija slika i tablica",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Za reprodukcije slika i tablica iz drugih izvora naznačiti njihove autore.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022",
+      "sourcePage": "Prilog 4. Kako bi rad trebao tehnički izgledati",
+      "scored": true
+    },
+    {
+      "id": "unizd-zdravstvo-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Podjela rada",
+      "vrijednost": [
+        "Sažetak na hrvatskom jeziku",
+        "Sažetak na engleskom jeziku",
+        "Uvod",
+        "Razrada teme (pregledni rad) ili Materijali i metode istraživanja (istraživački rad)",
+        "Rezultati",
+        "Rasprava",
+        "Zaključak",
+        "Literatura",
+        "Prilozi",
+        "Životopis"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-zdravstvo-pravilnik-zavrsni-2022.pdf",
+        "lokator": "Prilog 4. Kako bi rad trebao tehnički izgledati"
+      },
+      "ruleId": "unizd-zdravstvo-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Podjela rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Rad podijeliti ovako: Sažetak na hrvatskom jeziku, Sažetak na engleskom jeziku s navedenim naslovom na engleskom jeziku, Uvod, Razrada teme( za pregledni rad)/ Materijali i metode istraživanja (Ispitanici i postupci- za istraživački rad), Rezultati, Rasprava, Zaključak, Literatura, Prilozi, Životopis.",
+      "sourceId": "unizd-zdravstvo-pravilnik-2022",
+      "sourcePage": "Prilog 4. Kako bi rad trebao tehnički izgledati",
+      "scored": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-psihologija-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-psihologija-zavrsni.json",
-      "sha256": "59ee0ba6492ef1654c63b49c2217610fedf37e6d36066dafe4318a0f20f1ee97"
+      "sha256": "d37f6d7bc16962c8f330496fbdca072346f1a90bb5934f5556aefa2af05113c4"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
@@ -72,7 +72,9 @@
       "id": "unizd-psihologija-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
@@ -240,6 +242,152 @@
       "sourceId": "unizd-psihologija-upute",
       "sourcePage": "str. 2 (odjeljak 2. Izgled zavrsnog rada)",
       "scored": false
+    },
+    {
+      "id": "unizd-psihologija-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+        "lokator": "Odjeljak 3 \"Osnovne cjeline završnog rada\", Treća i četvrta stranica"
+      },
+      "ruleId": "unizd-psihologija-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "te 3-5 ključnih riječi na hrvatskom jeziku. Četvrta stranica sadržava naslov rada na engleskom jeziku, sažetak na engleskom jeziku (prored 1), te 3-5 ključnih riječi na engleskom jeziku.",
+      "sourceId": "unizd-psihologija-upute",
+      "sourcePage": "Odjeljak 3 \"Osnovne cjeline završnog rada\", Treća i četvrta stranica",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 300,
+        "enMax": 300,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+        "lokator": "Odjeljak 3 \"Osnovne cjeline završnog rada\", Treća i četvrta stranica"
+      },
+      "ruleId": "unizd-psihologija-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "U sažetku treba u 250 - 300 riječi opisati kratak uvod, cilj, metodu te dobivene rezultate završnog rada.",
+      "sourceId": "unizd-psihologija-upute",
+      "sourcePage": "Odjeljak 3 \"Osnovne cjeline završnog rada\", Treća i četvrta stranica",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-zavrsni--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Natpis tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+        "lokator": "Odjeljak 5 \"Načela tabličnog i grafičkog prikazivanja rezultata\", Tablice"
+      },
+      "ruleId": "unizd-psihologija-zavrsni--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Natpis tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice nalazi se iznad tablice, centriran.",
+      "sourceId": "unizd-psihologija-upute",
+      "sourcePage": "Odjeljak 5 \"Načela tabličnog i grafičkog prikazivanja rezultata\", Tablice",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-zavrsni--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Natpis slike ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+        "lokator": "Odjeljak 5 \"Načela tabličnog i grafičkog prikazivanja rezultata\", Grafički prikazi"
+      },
+      "ruleId": "unizd-psihologija-zavrsni--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Natpis slike ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Redni broj i naslov grafičkog prikaza (slike) nalazi se ispod grafičkog prikaza.",
+      "sourceId": "unizd-psihologija-upute",
+      "sourcePage": "Odjeljak 5 \"Načela tabličnog i grafičkog prikazivanja rezultata\", Grafički prikazi",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-zavrsni--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz doslovni citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+        "lokator": "Odjeljak 4 \"Navođenje literature\", Literatura u tekstu"
+      },
+      "ruleId": "unizd-psihologija-zavrsni--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz doslovni citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Ukoliko se iz nekog objavljenog izvora doslovno prepisuje dio teksta (citat) onda taj citat treba staviti u navodnike i napisati na kojoj stranici izvornika se nalazi.",
+      "sourceId": "unizd-psihologija-upute",
+      "sourcePage": "Odjeljak 4 \"Navođenje literature\", Literatura u tekstu",
+      "scored": true
+    },
+    {
+      "id": "unizd-psihologija-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline rada",
+      "vrijednost": [
+        "Sažetak i ključne riječi (hrvatski i engleski)",
+        "Uvod",
+        "Cilj",
+        "Problemi",
+        "Hipoteze",
+        "Metodologija istraživanja",
+        "Rezultati",
+        "Rasprava",
+        "Zaključak",
+        "Literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-psihologija-upute.pdf",
+        "lokator": "Odjeljak 2 \"Izgled završnog rada\""
+      },
+      "ruleId": "unizd-psihologija-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Treba sadržavati sljedeće cjeline: sažetak i ključne riječi na hrvatskom i engleskom jeziku, uvod (koji slijedi princip lijevka te na kraju kojeg se navodi polazište u istraživanje),",
+      "sourceId": "unizd-psihologija-upute",
+      "sourcePage": "Odjeljak 2 \"Izgled završnog rada\"",
+      "scored": true
     }
   ]
 }

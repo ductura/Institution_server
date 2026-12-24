@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ffos",
   "profil": "ffos-povijest-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffos/drafts/ffos-povijest-diplomski.json",
-      "sha256": "f9bcc3eccc8f0ace282fa1e3b94f7a02cbccaf055b8cbb624fd4db3b8b156224"
+      "sha256": "5e0076531a0bbc56679c44101fcff1c09679d3cf58c5d5dd4b9a4ce80b2f97b6"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ffos/ffos-upute-diplomski.docx",
@@ -77,7 +77,9 @@
       "id": "ffos-povijest-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffos/ffos-upute-diplomski.docx",
@@ -182,7 +184,11 @@
       "id": "ffos-povijest-diplomski--font-pravilnik-2025",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman", "Calibri", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Calibri",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
@@ -237,6 +243,62 @@
       "sourceId": "ffos-pravilnik-radovi-2025",
       "sourcePage": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada",
       "scored": true
+    },
+    {
+      "id": "ffos-povijest-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Natpisi tablica i slika",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada"
+      },
+      "ruleId": "ffos-povijest-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Natpisi tablica i slika",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Kratak opis slike stavlja se neposredno ispod slike, a kratak opis tablice iznad tablice.",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 12, Prilog 3, II. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "ffos-povijest-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezne cjeline diplomskog rada",
+      "vrijednost": [
+        "Naslovnica",
+        "Izjava o akademskoj čestitosti",
+        "Sažetak",
+        "Ključne riječi",
+        "Sadržaj",
+        "Uvod",
+        "Glavni dio rada",
+        "Zaključak",
+        "Popis literature",
+        "Prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pravilnik-radovi-2025-procisceni.pdf",
+        "lokator": "PDF str. 12, Prilog 3, I. Osnovne cjeline diplomskog rada"
+      },
+      "ruleId": "ffos-povijest-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezne cjeline diplomskog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Ostale cjeline diplomskog rada treba poredati kako slijedi:",
+      "sourceId": "ffos-pravilnik-radovi-2025",
+      "sourcePage": "PDF str. 12, Prilog 3, I. Osnovne cjeline diplomskog rada",
+      "scored": false
     }
   ]
 }

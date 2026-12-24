@@ -1,11 +1,11 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "izvori": [
     {
       "datoteka": "data/tools/citation-specs/verified/kbf.json",
-      "sha256": "336cf2b0e312525e9840bda077effd31cce5ed5c061c2d567d9403ef1d154ee2"
+      "sha256": "85d68ff4e56b43a2244315d07094df7fb6e1e862ab977c9c1c75dcb9bd455577"
     }
   ],
   "vrsta": "citati",
@@ -21,7 +21,7 @@
   "autori": {
     "order": "given-first",
     "initials": "none",
-    "separator": " � ",
+    "separator": " – ",
     "finalJoiner": null
   },
   "uTekstu": {
@@ -35,32 +35,63 @@
     {
       "vrsta": "knjiga",
       "predlozak": "{authors}, {title}, {place}, {year}.",
-      "obaveznaPolja": ["authors", "title", "place", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "place",
+        "year"
+      ]
     },
     {
       "vrsta": "poglavlje",
       "predlozak": "{authors}, {title}, u: {editor} (ur.), {container}, {place}, {year}.",
-      "obaveznaPolja": ["authors", "title", "editor", "container", "place", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "editor",
+        "container",
+        "place",
+        "year"
+      ]
     },
     {
       "vrsta": "clanak",
       "predlozak": "{authors}, {title}, u: {container}, {year}.",
-      "obaveznaPolja": ["authors", "title", "container", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "container",
+        "year"
+      ]
     },
     {
       "vrsta": "mrezni",
       "predlozak": "{authors}, {title}[[ ({year})]], u: {url} ({accessed}).",
-      "obaveznaPolja": ["authors", "title", "url", "accessed"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "url",
+        "accessed"
+      ]
     },
     {
       "vrsta": "zavrsni",
       "predlozak": "{authors}, {title}, {institution}, {place}, {year}.",
-      "obaveznaPolja": ["authors", "title", "institution", "place", "year"]
+      "obaveznaPolja": [
+        "authors",
+        "title",
+        "institution",
+        "place",
+        "year"
+      ]
     },
     {
       "vrsta": "propis",
       "predlozak": "{title}, u: {container}[[, br. {issue}]][[, {year}]].",
-      "obaveznaPolja": ["title", "container"]
+      "obaveznaPolja": [
+        "title",
+        "container"
+      ]
     }
   ],
   "lokator": "data/tools/citation-specs/verified/kbf.json"

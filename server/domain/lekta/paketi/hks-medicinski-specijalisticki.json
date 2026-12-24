@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "hks",
   "profil": "hks-medicinski-specijalisticki",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/hks/drafts/hks-medicinski-specijalisticki.json",
-      "sha256": "30d6908ecf47c2781d2022e1335f9ea900d634fc3d3679cfb34309e0cc910c54"
+      "sha256": "dcde015ccb06819c98a7a41262472baac178cb8606d5cb9d936282821f99368e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
@@ -27,7 +27,9 @@
       "id": "hks-medicinski-specijalisticki--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Book Antiqua"],
+      "vrijednost": [
+        "Book Antiqua"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
@@ -47,7 +49,9 @@
       "id": "hks-medicinski-specijalisticki--font-size",
       "podrucje": "format",
       "opis": "Veličina slova",
-      "vrijednost": [11],
+      "vrijednost": [
+        11
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
@@ -146,6 +150,116 @@
       "quote": "U radu se broje (numeriraju) sve stranice počevši od Uvoda do kraja rada. Uvezani privici se ne broje. Broj stranice se piše u donjem desnom kutu stranice, Slika 8.",
       "sourceId": "hks-upute-oblikovanje-specijalisticki-2025",
       "sourcePage": "str. 4",
+      "scored": true
+    },
+    {
+      "id": "hks-medicinski-specijalisticki--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (ICMJE, Vancouver)",
+      "vrijednost": "vancouver",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "lokator": "Citiranje i literatura"
+      },
+      "ruleId": "hks-medicinski-specijalisticki--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (ICMJE, Vancouver)",
+      "category": "citation",
+      "quote": "Obvezna je primjena pravila citiranja prema International Committee of Medical Journal Editors – ICMJE (ranije Vancouverski stil).",
+      "sourceId": "hks-upute-oblikovanje-specijalisticki-2025",
+      "sourcePage": "Citiranje i literatura",
+      "scored": false
+    },
+    {
+      "id": "hks-medicinski-specijalisticki--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "lokator": "Uvodne stranice, 4. stranica Sažetak i ključne riječi"
+      },
+      "ruleId": "hks-medicinski-specijalisticki--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak na hrvatskom jeziku mora sadržavati sve bitne činjenice iznesene u radu i opsegom ne smije prijeći 250 riječi.",
+      "sourceId": "hks-upute-oblikovanje-specijalisticki-2025",
+      "sourcePage": "Uvodne stranice, 4. stranica Sažetak i ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "hks-medicinski-specijalisticki--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 6
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "lokator": "Uvodne stranice, 4. stranica Sažetak i ključne riječi"
+      },
+      "ruleId": "hks-medicinski-specijalisticki--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ispod sažetka se navodi 3 do 6 ključnih riječi koje najbolje opisuju rad.",
+      "sourceId": "hks-upute-oblikovanje-specijalisticki-2025",
+      "sourcePage": "Uvodne stranice, 4. stranica Sažetak i ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "hks-medicinski-specijalisticki--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "lokator": "Ilustracije"
+      },
+      "ruleId": "hks-medicinski-specijalisticki--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi tablica nalaze se uvijek iznad tablica. Brojevi i naslovi slika nalaze se uvijek ispod slika.",
+      "sourceId": "hks-upute-oblikovanje-specijalisticki-2025",
+      "sourcePage": "Ilustracije",
+      "scored": true
+    },
+    {
+      "id": "hks-medicinski-specijalisticki--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz ilustraciju koja nije autorova",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-upute-oblikovanje-specijalisticki-2025.pdf",
+        "lokator": "Ilustracije"
+      },
+      "ruleId": "hks-medicinski-specijalisticki--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz ilustraciju koja nije autorova",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ukoliko ilustracija nije izvorni doprinos autora specijalističkog rada, obavezno je navođenje izvora",
+      "sourceId": "hks-upute-oblikovanje-specijalisticki-2025",
+      "sourcePage": "Ilustracije",
       "scored": true
     }
   ]

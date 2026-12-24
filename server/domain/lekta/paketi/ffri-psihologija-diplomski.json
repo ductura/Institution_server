@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-psihologija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffri/drafts/ffri-psihologija-diplomski.json",
-      "sha256": "dc27073e48756ab5aec4363eed0f84bcb4792e6af9ee2dc68833693d28e80374"
+      "sha256": "bf1b64945d77d692ad1c70d2fd54ec38af28726ea931dea72139e3a095e319b0"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
@@ -27,7 +27,9 @@
       "id": "ffri-psihologija-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
@@ -47,7 +49,9 @@
       "id": "ffri-psihologija-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
@@ -128,7 +132,11 @@
       "podrucje": "structure",
       "opis": "Obvezni dijelovi diplomskog rada (odjeljak 6.3)",
       "vrijednost": {
-        "order": ["originality-statement", "summary-hr", "appendices"],
+        "order": [
+          "originality-statement",
+          "summary-hr",
+          "appendices"
+        ],
         "labels": {
           "originality-statement": "Izjava o autorstvu, vlastoručno potpisana",
           "summary-hr": "Sažetak s ključnim riječima",
@@ -198,6 +206,74 @@
       "sourceId": "ffri-psihologija-brosura-2022",
       "sourcePage": "str. 10 (odjeljak 6.3.5 Literatura)",
       "scored": false
+    },
+    {
+      "id": "ffri-psihologija-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (stranice)",
+      "vrijednost": {
+        "min": 30
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "lokator": "str. 9, odjeljak 6. Kako mora izgledati diplomski rad?"
+      },
+      "ruleId": "ffri-psihologija-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada (stranice)",
+      "category": "scope",
+      "modality": "obligation",
+      "quote": "Tekst diplomskoga rada po opsegu mora imati najmanje 30 stranica (1 stranica = 30 redaka).",
+      "sourceId": "ffri-psihologija-brosura-2022",
+      "sourcePage": "str. 9, odjeljak 6. Kako mora izgledati diplomski rad?",
+      "scored": false
+    },
+    {
+      "id": "ffri-psihologija-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja",
+      "vrijednost": "apa7",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "lokator": "str. 10, odjeljak 6.3.5 Literatura"
+      },
+      "ruleId": "ffri-psihologija-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "popisuje u skladu sa standardom navođenja literature u znanstvenim radovima (vidi APA priručnik i časopis Psihologijske teme)",
+      "sourceId": "ffri-psihologija-brosura-2022",
+      "sourcePage": "str. 10, odjeljak 6.3.5 Literatura",
+      "scored": false
+    },
+    {
+      "id": "ffri-psihologija-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "Izjava o autorstvu",
+        "Sadržaj",
+        "Sažetak s ključnim riječima",
+        "Tekst rada",
+        "Literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-psihologija-brosura-2022.pdf",
+        "lokator": "str. 10, odjeljak 6.3 Dijelovi rada"
+      },
+      "ruleId": "ffri-psihologija-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Dijelovi rada su ovim redom:",
+      "sourceId": "ffri-psihologija-brosura-2022",
+      "sourcePage": "str. 10, odjeljak 6.3 Dijelovi rada",
+      "scored": true
     }
   ]
 }

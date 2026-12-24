@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "grafos",
   "profil": "grafos-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/grafos/drafts/grafos-diplomski.json",
-      "sha256": "4b3fcfbcb795cac2f2c260cda7ec9e93ddf7ee6fbc58bd07e9b8d5681aa74f33"
+      "sha256": "695886c60f3d3b4f62c5f009af01a6c80f3aaacb076ce956227c57e525fa8097"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
@@ -47,7 +47,11 @@
       "id": "grafos-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman", "Arial", "Arial Narrow"],
+      "vrijednost": [
+        "Times New Roman",
+        "Arial",
+        "Arial Narrow"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
@@ -147,6 +151,189 @@
       "sourceId": "grafos-smjernice-2022",
       "sourcePage": "t. 3.1",
       "scored": true
+    },
+    {
+      "id": "grafos-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi završnog i diplomskog rada",
+      "vrijednost": [
+        "naslovna stranica rada",
+        "zadatak za završni/diplomski rad",
+        "sažetak i ključne riječi",
+        "sadržaj",
+        "uvod",
+        "glavni dio rada",
+        "zaključak",
+        "literatura",
+        "dodaci i prilozi (po potrebi)"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "lokator": "2. Struktura rada"
+      },
+      "ruleId": "grafos-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi završnog i diplomskog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Završni i diplomski radovi trebaju imati sljedeće dijelove:",
+      "sourceId": "grafos-smjernice-2022",
+      "sourcePage": "2. Struktura rada",
+      "scored": false
+    },
+    {
+      "id": "grafos-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Tri do pet ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "lokator": "2. Struktura rada"
+      },
+      "ruleId": "grafos-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Tri do pet ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Na kraju sažetka potrebno je navesti 3 do 5 ključnih riječi rada.",
+      "sourceId": "grafos-smjernice-2022",
+      "sourcePage": "2. Struktura rada",
+      "scored": true
+    },
+    {
+      "id": "grafos-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak približno 200 riječi, hrvatski i engleski",
+      "vrijednost": {
+        "hrMax": 200,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "lokator": "2. Struktura rada"
+      },
+      "ruleId": "grafos-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak približno 200 riječi, hrvatski i engleski",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak rada treba se sastojati od približno 200 riječi.",
+      "sourceId": "grafos-smjernice-2022",
+      "sourcePage": "2. Struktura rada",
+      "scored": false
+    },
+    {
+      "id": "grafos-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Oznaka i opis slike ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "lokator": "3.2. Numeriranje i opisi slika i tablica"
+      },
+      "ruleId": "grafos-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Oznaka i opis slike ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numerička oznaka i opis slike pišu se neposredno ispod slike.",
+      "sourceId": "grafos-smjernice-2022",
+      "sourcePage": "3.2. Numeriranje i opisi slika i tablica",
+      "scored": true
+    },
+    {
+      "id": "grafos-diplomski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Oznaka i opis tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "lokator": "3.2. Numeriranje i opisi slika i tablica"
+      },
+      "ruleId": "grafos-diplomski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Oznaka i opis tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Numerička oznaka i opis tablice pišu iznad tablice.",
+      "sourceId": "grafos-smjernice-2022",
+      "sourcePage": "3.2. Numeriranje i opisi slika i tablica",
+      "scored": true
+    },
+    {
+      "id": "grafos-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Referenca uz preuzetu sliku ili tablicu",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "lokator": "3.2. Numeriranje i opisi slika i tablica"
+      },
+      "ruleId": "grafos-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Referenca uz preuzetu sliku ili tablicu",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako se slika ili tablica preuzima iz literature, obavezno je navođenje reference.",
+      "sourceId": "grafos-smjernice-2022",
+      "sourcePage": "3.2. Numeriranje i opisi slika i tablica",
+      "scored": true
+    },
+    {
+      "id": "grafos-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupanja mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "lokator": "3.4. Citiranje i uređivanje popisa literature"
+      },
+      "ruleId": "grafos-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupanja mrežnom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "datum pristupanja mrežnom izvoru",
+      "sourceId": "grafos-smjernice-2022",
+      "sourcePage": "3.4. Citiranje i uređivanje popisa literature",
+      "scored": true
+    },
+    {
+      "id": "grafos-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Numerirani popis literature u uglatim zagradama",
+      "vrijednost": "ieee",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grafos/grafos-smjernice-2022.docx",
+        "lokator": "3.4. Citiranje i uređivanje popisa literature"
+      },
+      "ruleId": "grafos-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Numerirani popis literature u uglatim zagradama",
+      "category": "citation",
+      "quote": "Popis literature se numerira arapskim brojevima u uglatim zagradama, prema redoslijedu pojavljivanja u tekstu",
+      "sourceId": "grafos-smjernice-2022",
+      "sourcePage": "3.4. Citiranje i uređivanje popisa literature",
+      "scored": false
     }
   ]
 }

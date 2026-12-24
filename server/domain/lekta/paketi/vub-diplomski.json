@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "vub",
   "profil": "vub-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vub/drafts/vub-diplomski.json",
-      "sha256": "4e143e9faaa340cfa41d293e855d517ea72806377a9084c5b366725325117731"
+      "sha256": "76acbe9b86473148704ae0381d2c6b45c95f2e75f0c0a13017e0cc181fe5793a"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/vub/vub.pdf",
@@ -47,7 +47,9 @@
       "id": "vub-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vub/vub.pdf",
@@ -167,6 +169,147 @@
       "sourceId": "vub-upute-diplomski-2025",
       "sourcePage": "Upute, citiranje",
       "scored": true
+    },
+    {
+      "id": "vub-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 250
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub.pdf",
+        "lokator": "PDF str. 19"
+      },
+      "ruleId": "vub-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Duljina sažetka obično iznosi do 250 riječi (najviše 1 kartica teksta).",
+      "sourceId": "vub-upute-diplomski-2025",
+      "sourcePage": "PDF str. 19",
+      "scored": false
+    },
+    {
+      "id": "vub-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub.pdf",
+        "lokator": "PDF str. 21"
+      },
+      "ruleId": "vub-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ispod sažetka navodi se 3 do 5 ključnih riječi koje najbolje opisuju temu rada.",
+      "sourceId": "vub-upute-diplomski-2025",
+      "sourcePage": "PDF str. 21",
+      "scored": true
+    },
+    {
+      "id": "vub-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub.pdf",
+        "lokator": "PDF str. 24"
+      },
+      "ruleId": "vub-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "numerička oznaka i opis slike pišu se neposredno ispod slike (slika se potpisuje), a oznaka i opis tablice iznad tablice (tablica se natpisuje)",
+      "sourceId": "vub-upute-diplomski-2025",
+      "sourcePage": "PDF str. 24",
+      "scored": true
+    },
+    {
+      "id": "vub-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa internetskom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub.pdf",
+        "lokator": "PDF str. 26"
+      },
+      "ruleId": "vub-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa internetskom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Za internetske izvore u diplomskom radu potrebno je navesti tip medija (online, elektronička knjiga ili brošura, elektronički časopis itd.), poveznicu i datum zadnjeg pristupa",
+      "sourceId": "vub-upute-diplomski-2025",
+      "sourcePage": "PDF str. 26",
+      "scored": true
+    },
+    {
+      "id": "vub-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz sliku preuzetu iz literature",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub.pdf",
+        "lokator": "PDF str. 24"
+      },
+      "ruleId": "vub-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz sliku preuzetu iz literature",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ukoliko je slika preuzeta iz literature, iza opisa je potrebno pozvati se na izvor na isti način kako se poziva i na izvor u tekstu",
+      "sourceId": "vub-upute-diplomski-2025",
+      "sourcePage": "PDF str. 24",
+      "scored": true
+    },
+    {
+      "id": "vub-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "Uvod",
+        "Cilj rada",
+        "Materijal, metode, ispitanici",
+        "Rezultati",
+        "Rasprava",
+        "Zaključak",
+        "Literatura",
+        "Oznake i kratice",
+        "Sažetak",
+        "Sažetak na engleskom jeziku (Abstract)"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub.pdf",
+        "lokator": "PDF str. 7"
+      },
+      "ruleId": "vub-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "OBVEZNI DIJELOVI DIPLOMSKOG RADA (redoslijedom kako je navedeno)",
+      "sourceId": "vub-upute-diplomski-2025",
+      "sourcePage": "PDF str. 7",
+      "scored": false
     }
   ]
 }

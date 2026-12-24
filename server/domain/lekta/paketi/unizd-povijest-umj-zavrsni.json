@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-povijest-umj-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-povijest-umj-zavrsni.json",
-      "sha256": "89c683e1abc3ec90a264ee5e0b8cf42b3a000dea85d75b606a1179ac89c5cab2"
+      "sha256": "637505b653c87884389ad5102d37c411430a44287a5a296db8bfbd876a1aa093"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
@@ -47,7 +47,9 @@
       "id": "unizd-povijest-umj-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
@@ -195,6 +197,168 @@
       "quote": "stranice numerirati arapskim brojkama u donjem desnom kutu - naslovnu stranicu te stranice sa sadržajem i sažecima ne numerirati ... Tekst (započeti numeraciju stranica) 1. Uvod: objašnjenje teme i prezentacija njene građe.",
       "sourceId": "unizd-povijest-umj-upute-2019",
       "sourcePage": "str. 4-5 (odjeljak 6. Upute za pisanje zavrsnoga rada, Propisana struktura rada)",
+      "scored": false
+    },
+    {
+      "id": "unizd-povijest-umj-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka na hrvatskom (riječi)",
+      "vrijednost": {
+        "hrMax": 250
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
+        "lokator": "6. Upute za pisanje završnoga rada"
+      },
+      "ruleId": "unizd-povijest-umj-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka na hrvatskom (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak na hrvatskom, do 250 riječi",
+      "sourceId": "unizd-povijest-umj-upute-2019",
+      "sourcePage": "6. Upute za pisanje završnoga rada",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
+        "lokator": "6. Upute za pisanje završnoga rada"
+      },
+      "ruleId": "unizd-povijest-umj-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ključne riječi na hrvatskom, 3-5 pojmova",
+      "sourceId": "unizd-povijest-umj-upute-2019",
+      "sourcePage": "6. Upute za pisanje završnoga rada",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
+        "lokator": "Oblikovanje likovnih priloga, tablica i sl."
+      },
+      "ruleId": "unizd-povijest-umj-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice stavlja se iznad, a izvor ispod nje.",
+      "sourceId": "unizd-povijest-umj-upute-2019",
+      "sourcePage": "Oblikovanje likovnih priloga, tablica i sl.",
+      "scored": true
+    },
+    {
+      "id": "unizd-povijest-umj-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
+        "lokator": "Oblikovanje likovnih priloga, tablica i sl."
+      },
+      "ruleId": "unizd-povijest-umj-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Naslov tablice stavlja se iznad, a izvor ispod nje.",
+      "sourceId": "unizd-povijest-umj-upute-2019",
+      "sourcePage": "Oblikovanje likovnih priloga, tablica i sl.",
+      "scored": false
+    },
+    {
+      "id": "unizd-povijest-umj-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum učitavanja mrežnog izvora",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
+        "lokator": "Naputci o navođenju literature i citiranju"
+      },
+      "ruleId": "unizd-povijest-umj-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum učitavanja mrežnog izvora",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "navesti izvor (http://) i datum učitavanja",
+      "sourceId": "unizd-povijest-umj-upute-2019",
+      "sourcePage": "Naputci o navođenju literature i citiranju",
+      "scored": false
+    },
+    {
+      "id": "unizd-povijest-umj-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Harvardski uz podnožne bilješke)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
+        "lokator": "Naputci o navođenju literature i citiranju"
+      },
+      "ruleId": "unizd-povijest-umj-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Harvardski uz podnožne bilješke)",
+      "category": "citation",
+      "quote": "Oblikovanje popisa korištene literature i izvora prema tzv. Harvardskom stilu (AUTOR, GODINA, str.) ali s podnožnim bilješkama",
+      "sourceId": "unizd-povijest-umj-upute-2019",
+      "sourcePage": "Naputci o navođenju literature i citiranju",
+      "scored": false
+    },
+    {
+      "id": "unizd-povijest-umj-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Orijentacijska struktura rada",
+      "vrijednost": [
+        "Korice",
+        "Naslovna stranica",
+        "Izjava o akademskoj čestitosti",
+        "Sadržaj",
+        "Naslov rada i sažetak na hrvatskom jeziku, ključne riječi",
+        "Uvod",
+        "Pregled dosadašnjih istraživanja / historiografija",
+        "Ciljevi",
+        "Razrada teme i rasprava",
+        "Zaključak",
+        "Literatura",
+        "Naslov rada i sažetak na engleskom jeziku, ključne riječi",
+        "Prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-povijest-umj-upute-2019.pdf",
+        "lokator": "6. Upute za pisanje završnoga rada"
+      },
+      "ruleId": "unizd-povijest-umj-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Orijentacijska struktura rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Orijentacijska struktura završnoga rada:",
+      "sourceId": "unizd-povijest-umj-upute-2019",
+      "sourcePage": "6. Upute za pisanje završnoga rada",
       "scored": false
     }
   ]
