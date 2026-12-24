@@ -159,6 +159,103 @@ describe("the earlier form of a table", () => {
   });
 });
 
+describe("a table the client writes without an id", () => {
+  /** As the web writes an atom: its fields on the node itself, the id `null` until the change ends. */
+  const flat = (rows: string[][]) => ({ type: "table", nodeId: null, header: true, rows });
+  const over = (rows: string[][], position = 0) => ({
+    stepType: "replace",
+    from: position,
+    to: position + 1,
+    slice: { content: [flat(rows)] },
+  });
+  const remove = (from: number, to = from + 1) => ({ stepType: "replace", from, to });
+  /** The first table of a document rewritten: the new one, the removal of the old one, the old id. */
+  const rewritten = (rows: string[][], id = A) => [
+    insert(0, [flat(rows)]),
+    remove(1),
+    named(0, id),
+  ];
+  const first = (rows: string[][]) => [insert(0, [flat(rows)]), named(0, A)];
+
+  it("is the same table when it gets the id of the one removed next to it", () => {
+    const [, written, shortened] = read(
+      first([["Grad", ""]]),
+      rewritten([["Grad", "abc"]]),
+      rewritten([["Grad", "c"]]),
+    );
+    expect(written).toEqual({ insertedCharacters: 3, removesText: false });
+    expect(shortened).toEqual({ insertedCharacters: 0, removesText: true });
+  });
+
+  it("is a new table, and the removal a removal, when it gets an id of its own", () => {
+    const [, replaced] = read(first([["Grad"]]), rewritten([["abcde"]], B));
+    expect(replaced).toEqual({ insertedCharacters: 5, removesText: true });
+  });
+
+  it("stays a new table when the removal is not next to it", () => {
+    const [, result] = read(first([["Grad"]]), [
+      insert(0, [flat([["abcde"]])]),
+      remove(5),
+      named(0, B),
+    ]);
+    expect(result).toEqual({ insertedCharacters: 5, removesText: true });
+  });
+
+  it("is followed through the steps of the same change", () => {
+    const text = (from: number, value: string) => insert(from, [{ type: "text", text: value }]);
+    const [, twice, behind] = read(
+      first([["ab"]]),
+      // Rewritten twice in one change: the id comes only at the end.
+      [
+        insert(0, [flat([["abc"]])]),
+        remove(1),
+        insert(0, [flat([["abcd"]])]),
+        remove(1),
+        named(0, A),
+      ],
+      // Put in behind a paragraph that then grows, and written in before it has an id.
+      [insert(9, [flat([["x"]])]), text(3, "de"), over([["xyz"]], 11), named(11, B)],
+    );
+    expect(twice).toEqual({ insertedCharacters: 2, removesText: false });
+    expect(behind).toEqual({ insertedCharacters: 1 + 2 + 2, removesText: false });
+  });
+
+  it("moves with a block wrapped in front of it", () => {
+    const wrap = {
+      stepType: "replaceAround",
+      from: 0,
+      to: 4,
+      gapFrom: 0,
+      gapTo: 4,
+      insert: 1,
+      structure: true,
+      slice: { content: [{ type: "box", attrs: { nodeId: null } }] },
+    };
+    const [, written] = read(
+      [insert(4, [flat([["ab"]])]), wrap, named(6, A)],
+      [write([["abc"]], A, 6)],
+    );
+    expect(written).toEqual({ insertedCharacters: 1, removesText: false });
+  });
+
+  it("claims nothing of its earlier text after a gap of the record", () => {
+    const segments = segmentsOf([first([["Grad"]])], [rewritten([["x".repeat(500)]])]);
+    segments[1]!.events[0]!.sequence += 3;
+    expect(eventTexts(segments)[1]).toEqual([none]);
+  });
+
+  it("counts the text a paste adds together with rows", () => {
+    const [, grown] = read(
+      first([["a", ""]]),
+      rewritten([
+        ["a", "bcd"],
+        ["ef", "g"],
+      ]),
+    );
+    expect(grown).toEqual({ insertedCharacters: 6, removesText: false });
+  });
+});
+
 describe("text outside tables stays counted as before", () => {
   it("counts blocks, a footnote once and a box, and skips an atom without text", () => {
     const text = (value: string) => ({ type: "text", text: value });
