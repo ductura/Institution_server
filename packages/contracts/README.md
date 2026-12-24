@@ -48,6 +48,20 @@ pnpm add https://github.com/ductura/Institution_server/releases/download/contrac
 
 Tarball je isti onaj koji je `publish.yml` provjerio i objavio; njegov sha256 je u bilješci izdanja.
 
+## Izdanje 7.0.0
+
+Glavno izdanje nakon `contracts-v6.0.0` (OpenAPI 1.444.0 → 1.452.0). API ostaje v1 i nijedna operacija nije uklonjena. Odgovori su zatvoreni, pa klijent iz 6.x odbija odgovor čim stigne novo polje.
+
+- `version` u `package.json` je `7.0.0` (dno majora). „Automatsko izdanje” (`release.yml`) dotad staje s `contracts:major`; oznaku `contracts-v7.0.0` stvara vlasnik ili orkestrator po njegovu odobrenju.
+- **Nova neobavezna polja u postojećim operacijama** (prijelomno po pravilu klasifikatora):
+  - `offByFaculty` (`true`: fakultet je isključio bilježenje ritma, D-338; `source` tada izostaje) u odgovoru 200: `teacher.input-rhythm.get`, `.put` i `.delete`, `teacher.course-input-rhythm.get` i `.put`, `work.input-rhythm-setting.get`;
+  - `rubricVersion` i `justificationRubricVersion` (inačica rubrike po kojoj je ocjena dana, OC-7) u svakom zapisu ocjene: `student.work-grade.get`, `teacher.work-grade.get`, `teacher.work-grade.put`;
+  - `rubricVersion` u tijelu zahtjeva `teacher.work-grade.put`: inačica koju je nastavnik vidio. Ako u međuvremenu vrijedi druga, odgovor je 409 i ništa se ne zapisuje. Bez polja se ne uspoređuje.
+- **Ponašanje se mijenja uz isti oblik:**
+  - `work.input-rhythm.delete` uvijek odgovara 404: ritam briše fakultet svojim rokom, a ne student (D-338);
+  - `institution.origin-threshold.put` za `typed`, a `institution.origin-threshold-second.put` i za `unknown_input`, odgovara 422, jer te vrste više nemaju prag (D-343, D-345).
+- **Nove rute:** `institution.admin-ai-records.get`, `institution.admin-ai-record.put`, `institution.admin-ai-record-check.post`, `institution.admin-rhythm-units.get`, `institution.admin-rhythm-unit.put`, `sources.hrcak-search.post`, `work.export-rules.get`, `work.export-text.get`.
+
 ## Izdanje 6.0.0
 
 Glavno izdanje za rad v5 (ED-OGL-POPISI-SRV-2; vlasnikova odluka (A), Ductus#2074 c.7859574659). API ostaje v1 (`API_VERSION` 1.386.0, rute `/api/v1`).

@@ -181,18 +181,27 @@ describe("the repo's own versions", () => {
   // (run 47579520392); the owner approved the major, so 6.0.0 was the floor.
   // 19. 12.: ED-OGL-POPISI-SRV-2 widens evidence.open.post workSchemaVersion to 5;
   // the owner approved contracts:major and 6.0.0 (Ductus#2074 c.7859574659), so
-  // 6.0.0 is the floor. 5.0.0 was never tagged.
-  it("keeps contracts tags on the 6.x line", () => {
+  // 6.0.0 was the floor. 5.0.0 was never tagged.
+  // 24. 12.: offByFaculty in six rhythm answers (D-338) and the rubric versions
+  // of a grade (OC-7) are a major by the #92 rule; the owner approved it, so 7.0.0 is the floor.
+  it("keeps contracts tags on the 7.x line", () => {
     expect(() => checkTag(input("contracts-v4.1.0", real))).toThrow(/version/);
     expect(() => checkTag(input("contracts-v5.0.0", real))).toThrow(/version/);
     expect(() => checkTag(input("contracts-v5.1.0", real))).toThrow(/version/);
-    expect(checkTag(input("contracts-v6.0.0", real))).toBe("contracts");
-    expect(checkTag(input("contracts-v6.1.0", real))).toBe("contracts");
-    expect(() => checkTag(input("contracts-v7.0.0", real))).toThrow(/version/);
+    expect(() => checkTag(input("contracts-v6.0.0", real))).toThrow(/version/);
+    expect(() => checkTag(input("contracts-v6.99.0", real))).toThrow(/version/);
+    expect(checkTag(input("contracts-v7.0.0", real))).toBe("contracts");
+    expect(checkTag(input("contracts-v7.1.0", real))).toBe("contracts");
+    expect(() => checkTag(input("contracts-v8.0.0", real))).toThrow(/version/);
   });
 
-  it("takes test-fakes-v7.0.0 and refuses the 6.x and older lines", () => {
+  // 24. 12.: old routes answer otherwise (D-338, D-343, D-345), so 8.0.0 is the
+  // floor by D-348; the owner approved the major.
+  it("takes test-fakes-v8.0.0 and refuses the 7.x and older lines", () => {
     for (const name of [
+      "test-fakes-v7.0.0",
+      "test-fakes-v7.0.1",
+      "test-fakes-v7.1.0",
       "test-fakes-v6.0.0",
       "test-fakes-v6.99.0",
       "test-fakes-v5.0.0",
@@ -209,10 +218,10 @@ describe("the repo's own versions", () => {
       "test-fakes-v0.2.1",
     ])
       expect(() => checkTag(input(name, real))).toThrow(/version/);
-    expect(() => checkTag(input("test-fakes-v8.0.0", real))).toThrow(/version 8\.0\.0/);
-    expect(checkTag(input("test-fakes-v7.0.0", real))).toBe("test-fakes");
-    expect(checkTag(input("test-fakes-v7.0.1", real))).toBe("test-fakes");
-    expect(checkTag(input("test-fakes-v7.1.0", real))).toBe("test-fakes");
+    expect(() => checkTag(input("test-fakes-v9.0.0", real))).toThrow(/version 9\.0\.0/);
+    expect(checkTag(input("test-fakes-v8.0.0", real))).toBe("test-fakes");
+    expect(checkTag(input("test-fakes-v8.0.1", real))).toBe("test-fakes");
+    expect(checkTag(input("test-fakes-v8.1.0", real))).toBe("test-fakes");
   });
 });
 
