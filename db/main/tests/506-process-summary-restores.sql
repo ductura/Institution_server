@@ -1,4 +1,4 @@
--- VR-2b: the restores of a record for its process summary (20261227810000).
+-- VR-2b: the restores of a record for its process summary (20261227850000).
 -- Acceptance: (1) app.read_process_summary_restores answers the very rows of
 -- app.read_process_summary_restores, for the same readers and up to the same submission
 -- cut, and nothing for anyone else, as for a missing document; (2) a teacher's

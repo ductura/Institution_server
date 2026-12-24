@@ -85,7 +85,7 @@ export function createReplayRestoreReader(
   return restoreReader(withActor, token, RESTORES_SQL);
 }
 
-/** The same reader for the process summary details (20261227810000). */
+/** The same reader for the process summary details (20261227850000). */
 export function createSummaryRestoreReader(
   withActor: WithActor,
   token: string,
