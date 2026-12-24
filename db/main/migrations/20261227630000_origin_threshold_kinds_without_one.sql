@@ -16,8 +16,8 @@
 --                                        pasted_unknown, so the rule on pasting still counted it.
 --   app.origin_threshold_clear           unchanged: an old threshold can still be removed.
 --
--- A threshold set before this stays as a row that nothing reads: a DELETE here would leave the trail
--- with "set" and no "cleared", and there is no person to name. So the new check is NOT VALID and must
+-- A threshold from before stays as a row that nothing reads: a DELETE here would leave a trail that
+-- never says it was cleared, and there is no person to name. So the new check is NOT VALID and must
 -- stay so: VALIDATE would fail on such a row. The check of audit.origin_threshold_event keeps the
 -- seven kinds, because removing an old threshold still writes "cleared". No right changes.
 SET LOCAL ROLE ductus_migrator;
