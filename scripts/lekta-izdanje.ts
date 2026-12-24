@@ -3,24 +3,29 @@
 // to server/domain/lekta/paketi/. Nothing is built here: Lekta builds the packages from the tagged
 // commit (its docs/deploy/PAKETI_PRAVILA.md) and Ductura only checks and stores them.
 //   node scripts/lekta-izdanje.ts [--oznaka vX.Y.Z] [--izvjestaj <file.md>]   (default: the last release)
-// Behind a proxy: NODE_USE_ENV_PROXY=1. No token is needed, the releases are public.
+// Behind a proxy: NODE_USE_ENV_PROXY=1. No token is needed, the releases are public. Afterwards format
+// catalog.ts and history.json with Prettier.
 // Before anything is written: the archive's SHA-256 is the published one, the manifest names the tag's
 // version and commit, the archive holds exactly the manifest's files with their SHA-256, every profile
 // package parses, and the release is not older than the one here. The manifest is stored beside the
-// packages, so tests/unit/lekta/izdanje.test.ts finds any later change by hand.
+// packages, so tests/unit/lekta/izdanje.test.ts finds any later change by hand. What the replaced
+// release said is kept in history.json (scripts/lekta-povijest.ts), for the works submitted under it.
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 
-import { parseLektaPackage } from "../server/domain/lekta/index.ts";
+import { parseLektaPackage, type LektaCatalog } from "../server/domain/lekta/index.ts";
+import { LEKTA_PROFILE_IDS } from "../server/domain/settings/index.ts";
 import { rewriteBoundary, rewriteCatalog } from "./lekta-katalog.ts";
+import { pastRelease } from "./lekta-povijest.ts";
 
 const REPO_API = "https://api.github.com/repos/danielrisavi77-create/Lekta";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LEKTA = join(ROOT, "server/domain/lekta");
 const CATALOG = join(LEKTA, "catalog.ts");
+const HISTORY = join(LEKTA, "history.json");
 const BOUNDARY = join(ROOT, "scripts/lint-rules/import-boundary.ts");
 const FILE_NAME = /^(?:(?:naslovnice|izjave|citati)\/)?[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
 const TAG = /^v\d+\.\d+\.\d+$/;
@@ -138,6 +143,22 @@ export function assertNotOlder(current: string, next: string): void {
     throw new Error(`release ${next} is older than ${current}, which is already here`);
 }
 
+/** The packages of the served profiles (LEKTA_PROFILE_IDS), read as server/domain/lekta/catalog.ts does. */
+export function catalogOf(
+  files: ReadonlyMap<string, Buffer>,
+  served: readonly string[],
+): LektaCatalog {
+  return Object.fromEntries(
+    [...files]
+      .filter(([name]) => served.includes(name.slice(0, -".json".length)))
+      .map(([name, body]) => {
+        const parsed = parseLektaPackage(JSON.parse(body.toString("utf8")));
+        if (!parsed.ok) throw new Error(`${name} is not a valid package`);
+        return [name.slice(0, -".json".length), parsed.value];
+      }),
+  );
+}
+
 const show = (value: unknown): string => {
   const text = (JSON.stringify(value) ?? "nema").replaceAll("|", "\\|");
   return text.length > 120 ? `${text.slice(0, 119)}…` : text;
@@ -244,12 +265,20 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const before = new Map(
     here.datoteke.map((f) => [f.datoteka, readFileSync(join(LEKTA, "paketi", f.datoteka))]),
   );
+  // Made before anything is written, since it throws for an entry that would lose a rule. The same
+  // release taken again replaces nothing.
+  const replaced = here.lektaCommit !== manifest.lektaCommit;
+  const past = replaced
+    ? [pastRelease(catalogOf(before, LEKTA_PROFILE_IDS), catalogOf(files, LEKTA_PROFILE_IDS))]
+    : [];
   for (const name of before.keys()) if (!files.has(name)) rmSync(join(LEKTA, "paketi", name));
   for (const [name, body] of files) {
     mkdirSync(dirname(join(LEKTA, "paketi", name)), { recursive: true });
     writeFileSync(join(LEKTA, "paketi", name), body);
   }
   writeFileSync(join(LEKTA, "izdanje.json"), assets.manifest);
+  const history = JSON.parse(readFileSync(HISTORY, "utf8")) as unknown[];
+  writeFileSync(HISTORY, `${JSON.stringify([...history, ...past], null, 2)}\n`);
   const ids = [...files.keys()].filter((f) => !f.includes("/")).map((f) => f.slice(0, -5));
   writeFileSync(CATALOG, rewriteCatalog(readFileSync(CATALOG, "utf8"), ids.sort()));
   writeFileSync(BOUNDARY, rewriteBoundary(readFileSync(BOUNDARY, "utf8"), ids));
@@ -261,5 +290,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   );
   const added = [...files.keys()].filter((f) => !f.includes("/") && !before.has(f));
   if (added.length > 0)
-    console.log(`new profiles, add to LEKTA_PROFILE_IDS where served: ${added.join(", ")}`);
+    console.log(
+      `new profiles, add to LEKTA_PROFILE_IDS where served and take the release again from a clean tree: ${added.join(", ")}`,
+    );
 }

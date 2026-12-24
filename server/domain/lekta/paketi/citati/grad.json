@@ -1,11 +1,11 @@
 {
-  "packageVersion": "2.2.26",
-  "lektaCommit": "f686d6c03965",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "izvori": [
     {
       "datoteka": "data/tools/citation-specs/verified/grad.json",
-      "sha256": "c4a6c94248086b506b3a7198e04f5b8ddd693f2190b8c2fc3f2aeb8fa51151ef"
+      "sha256": "7e0267b8d3f8f84135c79171cf66c81cdb845b4dc7c0b0195e788859f2d20f31"
     }
   ],
   "vrsta": "citati",
@@ -14,7 +14,7 @@
   "stil": "grad",
   "status": "potvrdeno",
   "ishod": "custom-spec",
-  "naziv": "Numeričko navođenje u uglatim zagradama (službeni predlozak GRAD)",
+  "naziv": "Numeričko navođenje u uglatim zagradama (službeni predložak GRAD)",
   "sourceId": "grad-predlozak-2024",
   "potvrdeno": "2026-07-10",
   "datumPristupa": true,

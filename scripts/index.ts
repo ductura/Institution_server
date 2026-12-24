@@ -23,9 +23,11 @@ export {
 export { buildNaslovnica, inRange, readTemplates } from "./lekta-naslovnice.ts";
 export {
   assertNotOlder,
+  catalogOf,
   readTar,
   ruleReport,
   verifyRelease,
   type ReleaseAssets,
   type ReleaseManifest,
 } from "./lekta-izdanje.ts";
+export { pastRelease, rulesFingerprint } from "./lekta-povijest.ts";

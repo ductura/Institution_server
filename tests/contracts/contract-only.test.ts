@@ -92,6 +92,7 @@ import {
   createCourseCopyRouteFor,
   createCourseOpeningRoutesFor,
   createCourseUnitRoutesFor,
+  createRhythmUnitRoutesFor,
   createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
   createReviewFlagsRouteFor,
@@ -1161,6 +1162,12 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createCourseUnitRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    // RITAM-ROK-SRV: the administrator switches the rhythm of typing per faculty (unit).
+    call: "...createRhythmUnitRoutesFor(databases.main)",
+    ids: ["institution.admin-rhythm-units.get", "institution.admin-rhythm-unit.put"],
+    routes: () => createRhythmUnitRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     // NF-A-NOVA-GODINA-SRV: the administrator prepares and confirms the opening of a year.
     call: "...createYearOpeningRoutesFor(databases.main)",
     ids: ["institution.admin-year-opening-preview.post", "institution.admin-year-openings.post"],
@@ -2190,6 +2197,8 @@ describe("routes the entry point mounts itself", () => {
       "institution.admin-course-handover.post",
       "institution.admin-course-units.get",
       "institution.admin-course-unit.put",
+      "institution.admin-rhythm-units.get",
+      "institution.admin-rhythm-unit.put",
       "institution.admin-year-opening-preview.post",
       "institution.admin-year-openings.post",
       "teacher.merlin-roster.get",

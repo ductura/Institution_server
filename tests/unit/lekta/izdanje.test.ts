@@ -8,6 +8,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   assertNotOlder,
+  catalogOf,
+  pastRelease,
   readTar,
   ruleReport,
   verifyRelease,
@@ -157,6 +159,25 @@ describe("verifyRelease", () => {
     expect(() => verifyRelease(release({ "zzz-drugi.json": pkg("zzz-zavrsni") }))).toThrow(
       /not a valid package of its profile/,
     );
+  });
+});
+
+describe("catalogOf", () => {
+  it("reads the served profiles only, so the replaced release can be kept in the history", () => {
+    const { files } = verifyRelease(release());
+    const after = catalogOf(files, ["zzz-zavrsni"]);
+    expect(Object.keys(after)).toEqual(["zzz-zavrsni"]);
+    const old = pkg("zzz-zavrsni", [rule("size", 12)], { lektaCommit: "f".repeat(12) });
+    const before = catalogOf(new Map([["zzz-zavrsni.json", Buffer.from(old)]]), ["zzz-zavrsni"]);
+    expect(pastRelease(before, after)).toMatchObject({
+      commit: "f".repeat(12),
+      next: COMMIT.slice(0, 12),
+      profiles: { "zzz-zavrsni": { old: [{ id: "zzz--size" }] } },
+    });
+    // A profile the server does not serve is in no catalogue, so not in the history either.
+    expect(catalogOf(files, ["zzz-drugi"])).toEqual({});
+    const broken = new Map([["zzz.json", Buffer.from("{}")]]);
+    expect(() => catalogOf(broken, ["zzz"])).toThrow(/not a valid/);
   });
 });
 

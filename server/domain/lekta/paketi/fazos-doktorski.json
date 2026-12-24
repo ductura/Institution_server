@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.26",
-  "lektaCommit": "f686d6c03965",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "fazos",
   "profil": "fazos-doktorski",
@@ -14,7 +14,7 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/fazos/fazos-obrazac13-doktorski-2024.docx",

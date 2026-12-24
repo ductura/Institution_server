@@ -165,6 +165,8 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
     app.operator_infrastructure_grant app.put_institution_branding app.set_app_state'),
   ('not_admin', '
     app.approve_mentorship_request_with_work app.consume_my_data_export app.decide_work_thesis_topic
+    app.input_rhythm_course_switch app.input_rhythm_record app.input_rhythm_record_with_key
+    app.input_rhythm_switch app.input_rhythm_switch_clear
     app.open_mentorship app.request_student_data_export app.set_work_mentor_consent app.set_work_thesis_topic
     identity.submit_course_problem_report identity.submit_problem_report institution.create_course
     institution.post_course_announcement institution.post_course_announcement_with_key
@@ -172,6 +174,7 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
     institution.start_conversation_with_key institution.submit_lekta_faculty_request
     institution.submit_lekta_faculty_request_with_key institution.teacher_open_course'),
   ('no_route', '
+    institution.admin_set_retention_rule institution.admin_clear_retention_rule
     institution.end_group_assignment'),
   ('admin', '
     app.ai_level_create app.ai_level_rename app.ai_level_retire app.approve_work_deletion
@@ -185,7 +188,7 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
     app.transfer_mentorships identity.appoint_network_engineer identity.revoke_network_engineer
     institution.add_faculty_exam_term institution.add_faculty_exam_term_v2 institution.admin_appoint_admin
     institution.admin_carry_course_unit institution.admin_create_course institution.admin_resolve_teacher_course
-    institution.admin_set_course_unit
+    institution.admin_set_course_unit institution.admin_switch_rhythm_unit
     institution.admin_year_opening_preview institution.clear_course_rollout
     institution.confirm_faculty_exam_term_proposal institution.confirm_roster_import
     institution.confirm_teacher_import institution.confirm_teacher_role

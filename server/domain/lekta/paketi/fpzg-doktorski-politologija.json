@@ -1,6 +1,6 @@
 {
-  "packageVersion": "2.2.26",
-  "lektaCommit": "f686d6c03965",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "fpzg",
   "profil": "fpzg-doktorski-politologija",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fpzg/drafts/fpzg-drafts.json",
-      "sha256": "19c306789ebdcb2cd2e0d1e77524ae60e231ac373680246f6f72d454924408da"
+      "sha256": "d77787a97db9ea6168f122a597b2f6d273868d9bead2987b4535041f38417b7d"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "4a4dc0dbcbabd86aa89a579aa42c1741befb7040249d5a1d7105fd2b0dc78855"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/fpzg/fpzg-drsc08-doktorski-oblikovanje.doc",
@@ -25,6 +25,11 @@
       "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
       "sha256": "2bbd3be0b660b49e4dfd5ef35a2438b338c4708b395946a8934cff9c4f8344a0",
       "sourceId": "unizg-dr08-doktorski-2025"
+    },
+    {
+      "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+      "sha256": "8d003172c9ca69b2491816848e17affe2522ea4c8f94f7abfd5678322fc26c0c",
+      "sourceId": "fpzg-upute-akademski-radovi"
     },
     {
       "datoteka": "data/sources/fpzg/fpzg-pravila-navodenja-citiranja-2026.pdf",
@@ -156,6 +161,48 @@
       "quote": "Stranice trebaju biti numerirane. Broje se sve stranice od Uvoda do kraja rada. Numeracija se piše u donjem desnom kutu.",
       "sourceId": "unizg-dr08-doktorski-2025",
       "sourcePage": "uvodni dio, prije odjeljka 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
+    },
+    {
+      "id": "fpzg-doktorski-politologija--page-number-start-at-intro",
+      "podrucje": "format",
+      "opis": "Numeriranje počinje od Uvoda",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizg/unizg-dr08-doktorski-oblikovanje-2025-02-06.doc",
+        "lokator": "uvodni dio, prije odjeljka 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)"
+      },
+      "ruleId": "fpzg-doktorski-politologija--page-number-start-at-intro",
+      "checkId": "page-number-start-at-intro",
+      "label": "Numeriranje počinje od Uvoda",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broje se sve stranice od Uvoda do kraja rada.",
+      "sourceId": "unizg-dr08-doktorski-2025",
+      "sourcePage": "uvodni dio, prije odjeljka 'Postavke stranice' (DR.08, Upute za oblikovanje doktorskoga rada, 25-02-06)",
+      "scored": true
+    },
+    {
+      "id": "fpzg-doktorski-politologija--bibliography-rules",
+      "podrucje": "citation",
+      "opis": "Popis literature",
+      "vrijednost": {
+        "sort": "alphabetical",
+        "authorYearSuffixes": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzg/fpzg-upute-akademski-radovi-2026.pdf",
+        "lokator": "str. 18, odjeljak 'Popis literature'"
+      },
+      "ruleId": "fpzg-doktorski-politologija--bibliography-rules",
+      "checkId": "bibliography-rules",
+      "label": "Popis literature",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Popis literature gradi se tako da se izvori redaju abecedno prema prezimenu autora i kronoloskim redom za radove istog autora. Ako se navodi vise radova istog autora koji imaju istu godinu izdanja, treba ih razlikovati slovima (a, b, c itd) iza godine izdanja.",
+      "sourceId": "fpzg-upute-akademski-radovi",
+      "sourcePage": "str. 18, odjeljak 'Popis literature'"
     },
     {
       "id": "fpzg-doktorski-politologija--citation-style",

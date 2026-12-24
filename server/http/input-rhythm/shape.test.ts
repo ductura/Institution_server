@@ -84,7 +84,7 @@ describe("input rhythm contracts", () => {
     expect(Value.Check(recorded, { recorded: true, speed: 1 })).toBe(false);
   });
 
-  it("only the owner writes and only the teacher switches", () => {
+  it("only the owner writes; the teacher and, for a faculty, the administrator switch", () => {
     expect(routeOf("work.input-rhythm.post").access).toBe("student_owner");
     expect(routeOf("work.input-rhythm.delete").access).toBe("student_owner");
     expect(routeOf("work.input-rhythm-setting.get").method).toBe("GET");
@@ -99,7 +99,9 @@ describe("input rhythm contracts", () => {
       "teacher.input-rhythm.put",
       "teacher.input-rhythm.delete",
       "teacher.course-input-rhythm.put",
+      "institution.admin-rhythm-unit.put",
     ]);
+    expect(routeOf("institution.admin-rhythm-unit.put").access).toBe("institution_admin");
     expect(routeOf("teacher.input-rhythm.delete").access).toBe("course_teacher");
     expect(routeOf("teacher.course-input-rhythm.put").access).toBe("course_teacher");
   });
@@ -115,6 +117,10 @@ describe("input rhythm contracts", () => {
       Value.Check(state, { enabled: true, source: "default", changedBy: null, changedAt: null }),
     ).toBe(true);
     expect(Value.Check(state, { ...base, ...at })).toBe(true);
+    const faculty = { enabled: false, changedBy: null, ...at };
+    expect(Value.Check(state, { ...faculty, offByFaculty: true })).toBe(true);
+    expect(Value.Check(state, { ...faculty, offByFaculty: false })).toBe(false);
+    expect(Value.Check(state, { ...faculty, source: "faculty" })).toBe(false);
     expect(Value.Check(state, { ...base, ...at, source: "student" })).toBe(false);
     expect(Value.Check(state, { ...base, ...at, source: "course", courseId: "x" })).toBe(false);
   });

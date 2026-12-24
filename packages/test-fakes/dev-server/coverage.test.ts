@@ -4216,7 +4216,9 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [RHYTHM_POST],
     request: { path: `/api/v1/works/${IDS.document}/input-rhythm`, as: "nastavnik", method: "GET" },
   },
+  // D-338: a student does not delete the rhythm; it goes with the work.
   "work.input-rhythm.delete": {
+    refused: "not_found",
     before: [RHYTHM_POST],
     request: {
       path: `/api/v1/works/${IDS.document}/input-rhythm`,
@@ -7059,6 +7061,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/institution/admin/course-units",
       as: "administrator",
       query: "?academicYear=2026/2027",
+    },
+  },
+  "institution.admin-rhythm-units.get": {
+    request: {
+      path: "/api/v1/institution/admin/input-rhythm",
+      as: "administrator",
+      method: "GET",
+    },
+  },
+  "institution.admin-rhythm-unit.put": {
+    request: {
+      path: "/api/v1/institution/admin/input-rhythm",
+      as: "administrator",
+      method: "PUT",
+      body: { unitId: null, enabled: false },
     },
   },
   "institution.admin-course-unit.put": {

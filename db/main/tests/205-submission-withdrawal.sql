@@ -144,6 +144,9 @@ SELECT is_empty(
 -- 2. Ana's first submission: revision 1, requested and recorded.
 SELECT is(pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(), 0, repeat('a', 64), repeat('d', 64),
                        repeat('b', 64)), 'reserved', 'fixture: Ana commits revision 1');
+-- RITAM-ROK-SRV, part C2 (Ductus#2084, 6.6a and 6.6b): each submission keeps the retention rule of its own click.
+SELECT is(pg_temp.ask('iva', $$ SELECT institution.admin_set_retention_rule(NULL, 'essay', 'years', 5, 'closed', 'Popis (test)', NULL)::text $$),
+  '', 'essays are kept 5 years');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome || ' ' || revision FROM app.request_submission('doc-a', 1) $$),
   'requested 1', 'fixture: Ana requests revision 1');
 SELECT is(pg_temp.ask('ana', format(
@@ -325,8 +328,16 @@ SELECT is(pg_temp.call('ana', 'pkg-a', 'request-2',
     pg_temp.descriptor(p_segment => 'segment-a-2', p_sequence_from => 2, p_sequence_to => 2,
                        p_hash => repeat('c', 64), p_predecessor => repeat('b', 64)),
     1, repeat('d', 64), repeat('e', 64), repeat('c', 64)), 'reserved', 'Ana commits revision 2 after withdrawing');
+SELECT is((SELECT string_agg(q.attempt || ':' || r.years, ' ' ORDER BY q.attempt)
+             FROM evidence.submission_request q JOIN evidence.submission_request_retention r ON r.request_id = q.id),
+  '1:5', 'the withdrawn submission keeps its retention rule');
+SELECT is(pg_temp.ask('iva', $$ SELECT institution.admin_set_retention_rule(NULL, 'essay', 'years', 1, 'closed', 'Popis (test)', NULL)::text $$),
+  '', 'then essays are kept 1 year');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome || ' ' || revision FROM app.request_submission('doc-a', 2) $$),
   'requested 2', 'and requests it: a new request');
+SELECT is((SELECT string_agg(q.attempt || ':' || r.years, ' ' ORDER BY q.attempt)
+             FROM evidence.submission_request q JOIN evidence.submission_request_retention r ON r.request_id = q.id),
+  '1:5 2:1', 'the new submission has the new rule and the withdrawn one its own');
 SELECT is((SELECT string_agg(attempt || ':' || revision, ' ' ORDER BY attempt) FROM evidence.submission_request),
   '1:1 2:2', 'attempt 2 names revision 2; attempt 1 is unchanged');
 SELECT is(pg_temp.ask('ana', $$ SELECT outcome || ' ' || revision FROM app.request_submission('doc-a', 1) $$),
