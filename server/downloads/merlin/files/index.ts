@@ -4,6 +4,7 @@ export {
   exportModelOf,
   renderWorkFiles,
   renderWorkPdf,
+  type WorkFileLabels,
   type WorkFiles,
   type WorkFilesInput,
 } from "./render.ts";

@@ -7,7 +7,11 @@
 // A refusal of the thesis RPCs (ZD404: not a thesis or not the caller's) and of
 // the owner test is one `not_found`, so another's work reads like a missing one
 // (C-23); ZD401 is `unauthenticated`. The rows are checked before they leave.
+import type { PrintedStyleId } from "../../domain/index.ts";
 import type { ActorTransaction as Tx, WithActor } from "../index.ts";
+import { readExportCitationStyle } from "../settings/index.ts";
+import { printedStyleOf, readFollowed } from "../work-export/index.ts";
+import { resolveWork } from "../work-ref/index.ts";
 
 export type RepositoryPackageSource =
   | {
@@ -34,6 +38,8 @@ export type RepositoryPackageSource =
       /** The exact stored bytes of the text of the revision. */
       readonly body: string;
       readonly savedAt: string;
+      /** The style of the submission of that revision, also after the institution chose another. */
+      readonly citationStyle: PrintedStyleId;
     }
   | { readonly status: "not_found" }
   | { readonly status: "unauthenticated" }
@@ -181,6 +187,11 @@ export function createRepositoryPackageReader(withActor: WithActor): RepositoryP
           return MALFORMED;
         }
         if (saved.kind !== "submitted") return { status: "not_submitted" };
+        const { id } = await resolveWork(tx, documentId);
+        const revision = Number(saved.revision);
+        const followed = await readFollowed(tx, id, revision);
+        if (followed === null) throw new Error("repository package: no submission");
+        const style = await readExportCitationStyle(tx, id, followed.submissionId);
         return {
           status: "found",
           student: me.student,
@@ -192,10 +203,11 @@ export function createRepositoryPackageReader(withActor: WithActor): RepositoryP
           abstract,
           date: when.toISOString(),
           committee,
-          revision: Number(saved.revision),
+          revision,
           kind: saved.kind,
           body: saved.body,
           savedAt: saved.savedAt.toISOString(),
+          citationStyle: printedStyleOf(style),
         };
       });
     } catch (error) {

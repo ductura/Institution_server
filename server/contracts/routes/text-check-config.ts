@@ -35,7 +35,11 @@ export const studentTextCheckConfigGet = defineRoute({
         enabledCheckIds: Type.Array(Type.String({ minLength: 1, maxLength: 32 }), {
           maxItems: 32,
         }),
-        lektaProfileId: Type.Union([Type.String({ minLength: 1, maxLength: 128 }), Type.Null()]),
+        // FAK-3-SRV; the summary stays as published (contracts:breaking holds it).
+        lektaProfileId: Type.Union([Type.String({ minLength: 1, maxLength: 128 }), Type.Null()], {
+          description:
+            "The Lekta profile the caller's work follows now: the student's choice for the work, the institution's setting or the faculty that runs the course; null when the work follows none.",
+        }),
         citationStyle: Type.Optional(
           Type.Union(
             CITATION_STYLES.map((style) => Type.Literal(style)),

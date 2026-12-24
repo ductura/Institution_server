@@ -4,7 +4,7 @@ Uvoz iz Google Docsa i izvoz u Google Docs, SRV-GDOCS (Graditelj, Ductus#2071 c.
 
 - `GET /api/v1/gdocs` (`gdocs.status.get`): `enabled` i `connected`; web prema `enabled` prikazuje ili skriva gumbe „Uvezi iz Google Docsa” i „Izvezi u Google Docs”.
 - `POST /api/v1/gdocs/connect` (`gdocs.connect.post`): stranica Googleova pristanka (PKCE S256, opseg `drive.file`, bez offline pristupa) koja nije vezana uz vrata uvoza jednog rada. Google vraća preglednik na postojeći `cloud-imports.callback.get`, koji token sprema u istu memorijsku pohranu.
-- `POST /api/v1/works/{documentId}/gdocs-export` (`work.gdocs-export.post`): isti DOCX kao `work.export.get` (isti čitač, ista prava: vlasnik i nastavnik zadatka; čitanje nastavnika upisuje dnevnik pristupa), poslan Driveu jednim multipart zahtjevom s pretvorbom u Google dokument.
+- `POST /api/v1/works/{documentId}/gdocs-export` (`work.gdocs-export.post`): isti DOCX kao `work.export.get` (isti čitač, ista pravila fakulteta i stil navoda, ista prava: vlasnik i nastavnik zadatka; čitanje nastavnika upisuje dnevnik pristupa), poslan Driveu jednim multipart zahtjevom s pretvorbom u Google dokument.
 
 Uključeno je samo uz prekidač `GDOCS_ENABLED` (`server/domain/gdocs`, zadano isključeno), Googleov OAuth klijent u okolini, `APP_ORIGIN` i Google izvor uključen za ustanovu sesije (`config/faculties/<fakultet>/import-sources.json`). Inače 503 `gdocs_disabled`.
 

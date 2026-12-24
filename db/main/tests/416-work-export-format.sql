@@ -12,6 +12,7 @@ SET LOCAL lc_messages TO 'C';
 SET CONSTRAINTS institution.assignment_current_version_institution_fkey DEFERRED;
 \ir fixtures/mentorship.inc
 SET CONSTRAINTS institution.assignment_current_version_institution_fkey IMMEDIATE;
+\ir fixtures/rules-profiles.inc
 SELECT no_plan();
 
 CREATE TEMP TABLE log_before AS SELECT count(*) AS n FROM audit.access_log;

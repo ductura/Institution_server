@@ -19,8 +19,9 @@ import { CITATION_STYLES } from "./text-check-config.ts";
 // so no minimum), and font, size and spacing are null until the Lekta package is available
 // (Q-11). No new table and no migration.
 //
-// SRV-LEKTA-VEZA (additive): when the institution has set a Lekta profile
-// (lekta.profile, SRV-7E) and the catalogue has a package for it
+// SRV-LEKTA-VEZA (additive): when the work follows a Lekta profile (FAK-3-SRV:
+// the student's choice, the institution's setting or the faculty that runs the
+// course, app.my_work_rules) and the catalogue has a package for it
 // (SRV-LEKTA-SVI-GEN), font, size and spacing are the verified rules of that
 // package and `facultyRules` lists every rule of it with its status, so the
 // editor can show the faculty's requirements (C-31). Without a profile or a
