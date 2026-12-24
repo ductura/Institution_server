@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-kroatistika-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffri/drafts/ffri-kroatistika-zavrsni.json",
-      "sha256": "2478b74c75c430f356d99258ec411ce7fe4f9e6e4460fc706ea22c7b5d0adf5b"
+      "sha256": "1cff39b53c57e0862aaa25fc1927fb3a442491b8136679d20018567e4c29b46d"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
@@ -32,7 +32,9 @@
       "id": "ffri-kroatistika-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
@@ -52,7 +54,9 @@
       "id": "ffri-kroatistika-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova (tijelo, 14pt - odstupa od opce FFRI vrijednosti)",
-      "vrijednost": [14],
+      "vrijednost": [
+        14
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
@@ -137,7 +141,9 @@
       "id": "ffri-kroatistika-zavrsni--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fusnota",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
@@ -192,6 +198,59 @@
       "sourceId": "ffri-pravilnik-zavrsni-2026",
       "sourcePage": "Clanak 8(2)",
       "scored": true
+    },
+    {
+      "id": "ffri-kroatistika-zavrsni--char-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (najmanje 30 kartica)",
+      "vrijednost": {
+        "min": 54000
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "lokator": "2. Izgled zavrsnoga rada"
+      },
+      "ruleId": "ffri-kroatistika-zavrsni--char-count",
+      "checkId": "char-count",
+      "label": "Opseg rada (najmanje 30 kartica)",
+      "category": "scope",
+      "quote": "Preporuka je da zavrsni rad ima najmanje 30 kartica teksta (broj znakova s razmacima/1800) ne racunajuci priloge.",
+      "sourceId": "ffri-hjk-upute-zavrsni",
+      "sourcePage": "2. Izgled zavrsnoga rada",
+      "scored": false
+    },
+    {
+      "id": "ffri-kroatistika-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Bitni dijelovi zavrsnoga rada",
+      "vrijednost": [
+        "omotna ili vanjska stranica",
+        "unutarnja naslovna stranica",
+        "Izjava o izvornosti zavrsnoga rada",
+        "Sadrzaj/Kazalo",
+        "Uvod",
+        "Metodologija",
+        "izlaganje teme",
+        "Zakljucak",
+        "Popis literature",
+        "Prilozi (slikovni, graficki i zvucni zapisi)",
+        "Sazetak i kljucne rijeci (na hrvatskome jeziku)",
+        "Naslov i kljucne rijeci (na engleskom jeziku)"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-hjk-upute-zavrsni.doc",
+        "lokator": "2. Izgled zavrsnoga rada"
+      },
+      "ruleId": "ffri-kroatistika-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Bitni dijelovi zavrsnoga rada",
+      "category": "structure",
+      "quote": "Bitni dijelovi zavrsnoga rada i njihov redoslijed:",
+      "sourceId": "ffri-hjk-upute-zavrsni",
+      "sourcePage": "2. Izgled zavrsnoga rada",
+      "scored": false
     }
   ]
 }

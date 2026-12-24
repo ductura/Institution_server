@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "pravo",
   "profil": "pravo-specijalisticki-pravni-opci",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
-      "sha256": "1b1425c9d603d7d27c886479ab6b78d00038bcf0404abd11a0a0dc2e52891470"
+      "sha256": "85d0fe624939aa70b64f3e8280dc583963c5d1b2df8335f8d22aaf05d936947e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
@@ -27,7 +27,9 @@
       "id": "pravo-specijalisticki-pravni-opci--font",
       "podrucje": "format",
       "opis": "Font glavnog teksta",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
@@ -46,7 +48,9 @@
       "id": "pravo-specijalisticki-pravni-opci--font-size",
       "podrucje": "format",
       "opis": "Velicina fonta glavnog teksta",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
@@ -127,17 +131,31 @@
         {
           "key": "intro",
           "label": "uvod",
-          "terms": ["uvod", "uvodni dio", "introduction"]
+          "terms": [
+            "uvod",
+            "uvodni dio",
+            "introduction"
+          ]
         },
         {
           "key": "body",
           "label": "sredisnji dio",
-          "terms": ["sredisnji dio", "razrada", "poglavlje", "glava", "chapter"]
+          "terms": [
+            "sredisnji dio",
+            "razrada",
+            "poglavlje",
+            "glava",
+            "chapter"
+          ]
         },
         {
           "key": "conclusion",
           "label": "zakljucak",
-          "terms": ["zakljucak", "zakljucni dio", "conclusion"]
+          "terms": [
+            "zakljucak",
+            "zakljucni dio",
+            "conclusion"
+          ]
         },
         {
           "key": "refs",
@@ -189,7 +207,9 @@
       "id": "pravo-specijalisticki-pravni-opci--footnote-font",
       "podrucje": "format",
       "opis": "Font fusnota",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",
@@ -209,7 +229,9 @@
       "id": "pravo-specijalisticki-pravni-opci--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fonta fusnota",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-upute-oblikovanje-diplomski-zavrsni-2024.pdf",

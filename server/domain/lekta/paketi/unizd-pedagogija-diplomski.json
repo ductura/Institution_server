@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-pedagogija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-pedagogija-diplomski.json",
-      "sha256": "69c799e26b4790e805478147c6ac58a819d7d65a1246f9518c38ab77d95f2222"
+      "sha256": "139a2c78c01d69f4f08f2647db519de67620096b0643229eb5647d9b13565514"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
@@ -27,7 +27,9 @@
       "id": "unizd-pedagogija-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
@@ -197,7 +199,13 @@
       "podrucje": "structure",
       "opis": "Okvirna struktura diplomskog rada",
       "vrijednost": {
-        "order": ["originality-statement", "table-list", "figure-list", "appendices", "summary-hr"],
+        "order": [
+          "originality-statement",
+          "table-list",
+          "figure-list",
+          "appendices",
+          "summary-hr"
+        ],
         "labels": {
           "originality-statement": "Izjava o akademskoj čestitosti (nepotpisana inačica)",
           "table-list": "Popis tablica",
@@ -276,6 +284,164 @@
       "quote": "Tablice i slike moraju imati naznaku (Tablica, Slika i sl.), odgovarajući redni broj, naslov i izvor podataka (izuzev u slučaju originalno kreiranih grafičkih prikaza). Naslovi tablica pišu se iznad dotične tablice, a naslovi slika (fotografija, dijagrama i sl.) pišu se ispod istih uz navođenje izvora (ukoliko ih nije izradio diplomand/ica).",
       "sourceId": "unizd-pedagogija-upute-2019",
       "sourcePage": "str. 6 (odjeljak 11. Opce upute)",
+      "scored": false
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Najmanji broj stranica od uvoda do zaključka",
+      "vrijednost": {
+        "min": 35
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "11. Opće upute"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Najmanji broj stranica od uvoda do zaključka",
+      "category": "scope",
+      "quote": "Minimalan broj stranica diplomskog rada od uvoda do zaključka je 35 - 40.",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "11. Opće upute",
+      "scored": false
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 6
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "10. Sažetak i Ključne riječi/Summary & Key words"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "ključne riječi/key words (3 do 6 riječi)",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "10. Sažetak i Ključne riječi/Summary & Key words",
+      "scored": true
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 300
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "10. Sažetak i Ključne riječi/Summary & Key words"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak treba iznositi između 200 i 300 riječi.",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "10. Sažetak i Ključne riječi/Summary & Key words",
+      "scored": true
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor podataka uz tablice i slike",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "11. Opće upute"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor podataka uz tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tablice i slike moraju imati naznaku (Tablica, Slika i sl.), odgovarajući redni broj, naslov i izvor podataka (izuzev u slučaju originalno kreiranih grafičkih prikaza).",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "11. Opće upute",
+      "scored": true
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "7. Popis literature"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "web stranicu i datum pristupa mrežnoj stranici",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "7. Popis literature",
+      "scored": true
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz izravni citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "11. Opće upute"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz izravni citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "U slučaju izravnog navođenja, tj. citiranja navodi se izvor podataka u zagradama i to prezime autora, godina izdanja, dvotočka te stranica na kojoj se nalazi navedeni podatak.",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "11. Opće upute",
+      "scored": true
+    },
+    {
+      "id": "unizd-pedagogija-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Okvirna struktura diplomskog rada",
+      "vrijednost": [
+        "Korice i naslovnica",
+        "Izjava o akademskoj čestitosti (nepotpisana inačica)",
+        "Sadržaj",
+        "Uvod",
+        "Teorijski dio rada",
+        "Metodologija istraživanja (predmet, cilj, zadaci, hipoteze i postupak istraživanja)",
+        "Analiza i interpretacija rezultata",
+        "Zaključak",
+        "Literatura",
+        "Popis tablica i popis slika",
+        "Prilozi",
+        "Naslov, Sažetak i Ključne riječi / Title, Summary & Key words"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pedagogija-upute-2019.pdf",
+        "lokator": "1. Okvirna struktura diplomskog rada"
+      },
+      "ruleId": "unizd-pedagogija-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Okvirna struktura diplomskog rada",
+      "category": "structure",
+      "quote": "Okvirna struktura diplomskog rada",
+      "sourceId": "unizd-pedagogija-upute-2019",
+      "sourcePage": "1. Okvirna struktura diplomskog rada",
       "scored": false
     }
   ]

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "veleri",
   "profil": "veleri-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/veleri/drafts/veleri-zavrsni.json",
-      "sha256": "d5a3c182ea0db4cf3bf2d66a0d059fb5cc0ca8348236e2631179ed1b507ca06f"
+      "sha256": "21d73b8809b61b89fb219e2cf6e794d2a0390b6892998c2e2c01bc86b8a1fb1f"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/veleri/veleri.pdf",
@@ -47,7 +47,9 @@
       "id": "veleri-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/veleri/veleri.pdf",
@@ -152,7 +154,9 @@
       "id": "veleri-zavrsni--footnote-font",
       "podrucje": "format",
       "opis": "Vrsta slova biljeske",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/veleri/veleri.pdf",
@@ -172,7 +176,9 @@
       "id": "veleri-zavrsni--footnote-size",
       "podrucje": "format",
       "opis": "Velicina slova biljeske",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/veleri/veleri.pdf",
@@ -208,6 +214,169 @@
       "quote": "Opseg završnog/diplomskog rada na prijediplomskim studijima treba biti minimalno 30 stranica teksta bez priloga, a na diplomskim studijima minimalno 40 stranica teksta bez priloga.",
       "sourceId": "veleri-upute-formalni-izgled",
       "sourcePage": "Upute, opseg",
+      "scored": true
+    },
+    {
+      "id": "veleri-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Sastavni dijelovi rada",
+      "vrijednost": [
+        "korice",
+        "druga unutarnja stranica",
+        "sazetak i kljucne rijeci",
+        "sadrzaj",
+        "uvod",
+        "razrada teme",
+        "zakljucak",
+        "popis literature i drugih izvora podataka",
+        "popis pokrata",
+        "popis tablica, grafikona i slika",
+        "popis priloga"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "odjeljak 1. Sastavni dijelovi završnog/diplomskog rada"
+      },
+      "ruleId": "veleri-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Sastavni dijelovi rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Završni/diplomski rad sastoji se od:",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "odjeljak 1. Sastavni dijelovi završnog/diplomskog rada",
+      "scored": false
+    },
+    {
+      "id": "veleri-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 200 riječi",
+      "vrijednost": {
+        "hrMax": 200
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "odjeljak 4. Sažetak rada i ključne riječi"
+      },
+      "ruleId": "veleri-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 200 riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak se piše u jednom odlomku i obuhvaća najviše 200 riječi.",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "odjeljak 4. Sažetak rada i ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "veleri-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (najviše pet)",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "odjeljak 4. Sažetak rada i ključne riječi"
+      },
+      "ruleId": "veleri-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (najviše pet)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Na kraju sažetka navode se ključne riječi u radu (najviše pet ključnih riječi).",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "odjeljak 4. Sažetak rada i ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "veleri-zavrsni--heading-rules",
+      "podrucje": "structure",
+      "opis": "Najviše četiri razine naslova",
+      "vrijednost": {
+        "maxLevel": 4
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "odjeljak 3. Tehničko uređivanje teksta"
+      },
+      "ruleId": "veleri-zavrsni--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Najviše četiri razine naslova",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Ne preporučuje se korištenje više od 4 razine naslova u radu.",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "odjeljak 3. Tehničko uređivanje teksta",
+      "scored": false
+    },
+    {
+      "id": "veleri-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Broj i naslov iznad tablice, grafikona i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "odjeljak 11. Tablice, grafikoni, slike"
+      },
+      "ruleId": "veleri-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Broj i naslov iznad tablice, grafikona i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj i naslov navodi se iznad tablice, grafikona, shema, fotografija i sl.",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "odjeljak 11. Tablice, grafikoni, slike",
+      "scored": true
+    },
+    {
+      "id": "veleri-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor podataka uz tablice, grafikone i slike",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "odjeljak 11. Tablice, grafikoni, slike"
+      },
+      "ruleId": "veleri-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor podataka uz tablice, grafikone i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Pored broja i naziva moraju imati izvor podataka.",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "odjeljak 11. Tablice, grafikoni, slike",
+      "scored": true
+    },
+    {
+      "id": "veleri-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnoj stranici",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/veleri/veleri.pdf",
+        "lokator": "odjeljak 10. Popis literature"
+      },
+      "ruleId": "veleri-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnoj stranici",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "web-stranica i datum pristupa",
+      "sourceId": "veleri-upute-formalni-izgled",
+      "sourcePage": "odjeljak 10. Popis literature",
       "scored": true
     }
   ]

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-informacijske-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffzg/drafts/ffzg.json",
-      "sha256": "db3df857d29461f6da16e643d0748f6cb401b739f40df19b1797c712775dd7e1"
+      "sha256": "356139520b6cad96c69fa9f1bf2a152530be53ac0c382f69948ca9149018ec77"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ffzg/ffzg-inf-diplomski-2024.pdf",
@@ -97,7 +97,10 @@
       "id": "ffzg-informacijske-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Arial", "Times New Roman"],
+      "vrijednost": [
+        "Arial",
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffzg/ffzg-inf-diplomski-2024.pdf",
@@ -148,6 +151,31 @@
       "quote": "U radu je potrebno koristiti Harvardski, APA ili neki drugi stil citiranja, a odreuje ga mentor.",
       "sourceId": "ffzg-inf-diplomski-2024",
       "sourcePage": "odjeljak 3.6. Literatura"
+    },
+    {
+      "id": "ffzg-informacijske-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Natpisi: broj i naslov tablice iznad, slike ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-inf-diplomski-2024.pdf",
+        "lokator": "str. 7, odjeljak 3.5. Slike i tablice"
+      },
+      "ruleId": "ffzg-informacijske-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Natpisi: broj i naslov tablice iznad, slike ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Redni broj i naslov stavljaju se iznad tablica, ali uvijek ispod slika i grafikona.",
+      "sourceId": "ffzg-inf-diplomski-2024",
+      "sourcePage": "str. 7, odjeljak 3.5. Slike i tablice",
+      "scored": true
     }
   ]
 }

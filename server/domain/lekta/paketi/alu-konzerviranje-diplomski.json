@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "alu",
   "profil": "alu-konzerviranje-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/alu/drafts/alu-konzerviranje-diplomski.json",
-      "sha256": "a4efcf866d54ea8da0f3363a90c33b62fc133964b68cf9b1ab4ab6a740a7d359"
+      "sha256": "1ef143abc4920bc99f34599195f78bcddf6b90c79a6d89c13262618ea1f498f9"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/alu/alu-okiru-upute-2015.pdf",
@@ -27,7 +27,9 @@
       "id": "alu-konzerviranje-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/alu/alu-okiru-upute-2015.pdf",
@@ -47,7 +49,9 @@
       "id": "alu-konzerviranje-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/alu/alu-okiru-upute-2015.pdf",
@@ -152,7 +156,9 @@
       "id": "alu-konzerviranje-diplomski--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fusnota",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/alu/alu-okiru-upute-2015.pdf",
@@ -187,6 +193,81 @@
       "sourceId": "alu-okiru-upute-2015",
       "sourcePage": "Clanak 92. Pravilnika o diplomskom radu i diplomskom ispitu ALU (implementirano ovom Uputom)",
       "scored": true
+    },
+    {
+      "id": "alu-konzerviranje-diplomski--char-count",
+      "podrucje": "scope",
+      "opis": "Opseg pisanog dijela (min. 30 autorskih kartica)",
+      "vrijednost": {
+        "min": 43500
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-2015.pdf",
+        "lokator": "char-count"
+      },
+      "ruleId": "alu-konzerviranje-diplomski--char-count",
+      "checkId": "char-count",
+      "label": "Opseg pisanog dijela (min. 30 autorskih kartica)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "najmanje 30 kartica teksta /autorsku karticu čini 1450 slovnih mjesta, slovna mjesta sa praznim prostorom",
+      "sourceId": "alu-okiru-upute-2015",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "alu-konzerviranje-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Poglavlja pisanog dijela diplomskog rada",
+      "vrijednost": [
+        "temeljna dokumentacijska kartica",
+        "sazetak / summary",
+        "sadrzaj",
+        "uvod",
+        "identifikacija materijala / stratigrafska analiza",
+        "konzervatorsko-restauratorska istrazivanja",
+        "konzervatorsko-restauratorski radovi",
+        "zakljucak",
+        "popis literature",
+        "kratki zivotopis",
+        "izjava o autorstvu",
+        "prilozi",
+        "zahvala"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-2015.pdf",
+        "lokator": "required-sections"
+      },
+      "ruleId": "alu-konzerviranje-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Poglavlja pisanog dijela diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski rad u pisanom obliku sastoji se od slijedećih poglavlja:",
+      "sourceId": "alu-okiru-upute-2015",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "alu-konzerviranje-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Oblik popisa literature i bilješki (opisno)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/alu/alu-okiru-upute-2015.pdf",
+        "lokator": "citation-style"
+      },
+      "ruleId": "alu-konzerviranje-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Oblik popisa literature i bilješki (opisno)",
+      "category": "citation",
+      "quote": "Ime (Inicijala) PREZIME autora, Naslov članka",
+      "sourceId": "alu-okiru-upute-2015",
+      "sourcePage": null,
+      "scored": false
     }
   ]
 }

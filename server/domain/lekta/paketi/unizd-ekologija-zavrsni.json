@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-ekologija-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-ekologija-zavrsni.json",
-      "sha256": "21bf2683fb40f57104ac89a255d38600aae73c9d78095575cefac07a15527b98"
+      "sha256": "952e36b7f6f020c716d6e5edb5316ec6d0f0ec93d742cd0dfca700e0c90f0fae"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
@@ -27,7 +27,9 @@
       "id": "unizd-ekologija-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
@@ -47,7 +49,9 @@
       "id": "unizd-ekologija-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
@@ -170,7 +174,11 @@
       "podrucje": "structure",
       "opis": "Obvezni dijelovi zavrsnog rada",
       "vrijednost": {
-        "order": ["originality-statement", "summary-hr", "abstract"],
+        "order": [
+          "originality-statement",
+          "summary-hr",
+          "abstract"
+        ],
         "labels": {
           "originality-statement": "Izjava o akademskoj čestitosti",
           "summary-hr": "Sažetak na hrvatskom jeziku",
@@ -247,6 +255,112 @@
       "quote": "Svaku tablicu, crtež, sliku i grafikon valja označiti odgovarajućim rednim brojem. Njihov naslov mora ukratko sadržavati odgovor na pitanja što se njima želi pokazati te se uz njih, mora naznačiti i izvor iz kojeg su preuzeti. ... Naslov tablice se piše iznad tablice, a slike i grafikona i dr. ispod u veličini pisma 12.",
       "sourceId": "unizd-ekologija-upute",
       "sourcePage": "str. 9 (odjeljak Tablice, crtezi, slike i grafikoni)",
+      "scored": false
+    },
+    {
+      "id": "unizd-ekologija-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj kljucnih rijeci",
+      "vrijednost": {
+        "min": 3,
+        "max": 10
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "lokator": "Prilog 2, Pisanje završnog rada, Sažetak"
+      },
+      "ruleId": "unizd-ekologija-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj kljucnih rijeci",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Iza sažetka treba navesti minimalno 3 do 10 ključnih riječi/key words.",
+      "sourceId": "unizd-ekologija-upute",
+      "sourcePage": "Prilog 2, Pisanje završnog rada, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "unizd-ekologija-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sazetka (hr i en)",
+      "vrijednost": {
+        "hrMax": 250,
+        "enMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "lokator": "Prilog 2, Pisanje završnog rada, Sažetak"
+      },
+      "ruleId": "unizd-ekologija-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sazetka (hr i en)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Poželjan opseg sažetka je do 250 riječi. Sažetak mora biti strukturiran sukladno strukturi završnog rada (bez podnaslova). Sažetak se piše na hrvatskom i engleskom jeziku.",
+      "sourceId": "unizd-ekologija-upute",
+      "sourcePage": "Prilog 2, Pisanje završnog rada, Sažetak",
+      "scored": false
+    },
+    {
+      "id": "unizd-ekologija-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mreznom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "lokator": "Prilog 2, Popis literature, Rad objavljen na web stranicama"
+      },
+      "ruleId": "unizd-ekologija-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mreznom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Prezime autora, inicijal imena (godina objavljivanja): Naslov rada, web. Stranica objavljivanja, datum pristupanja informaciji",
+      "sourceId": "unizd-ekologija-upute",
+      "sourcePage": "Prilog 2, Popis literature, Rad objavljen na web stranicama",
+      "scored": true
+    },
+    {
+      "id": "unizd-ekologija-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu, crtez, sliku i grafikon",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "lokator": "Prilog 2, Tablice, crteži, slike i grafikoni"
+      },
+      "ruleId": "unizd-ekologija-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu, crtez, sliku i grafikon",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Njihov naslov mora ukratko sadržavati odgovor na pitanja što se njima želi pokazati te se uz njih, mora naznačiti i izvor iz kojeg su preuzeti.",
+      "sourceId": "unizd-ekologija-upute",
+      "sourcePage": "Prilog 2, Tablice, crteži, slike i grafikoni",
+      "scored": true
+    },
+    {
+      "id": "unizd-ekologija-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (modificirani harvardski)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-ekologija-upute-zavrsni.pdf",
+        "lokator": "Prilog 2, Izgled završnog rada"
+      },
+      "ruleId": "unizd-ekologija-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (modificirani harvardski)",
+      "category": "citation",
+      "quote": "Literatura se navodi sažeto abecedno (modificirani harvardski stil)",
+      "sourceId": "unizd-ekologija-upute",
+      "sourcePage": "Prilog 2, Izgled završnog rada",
       "scored": false
     }
   ]

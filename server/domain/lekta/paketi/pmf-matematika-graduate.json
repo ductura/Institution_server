@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "pmf",
   "profil": "pmf-matematika-graduate",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pmf/drafts/pmf-matematika-graduate.json",
-      "sha256": "93db8c7d00c458601b38d6d3dd1a66355259be59b4ce386727ee58f1099bd565"
+      "sha256": "cfa72637577313567a6878799a2d653475e0a151c8df6b1cf88686b4de201bc4"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
@@ -167,6 +167,51 @@
       "quote": "Diplomski rad treba sadrzavati sljedee cjeline: sadrzaj, uvod, glavni dio, literaturu, sazetak, summary i zivotopis, navedenim redoslijedom.",
       "sourceId": "pmf-math-upute-diplomski-2024",
       "sourcePage": "Prilog 1: Upute za izradu diplomskog rada, I. Osnovne cjeline diplomskog rada"
+    },
+    {
+      "id": "pmf-matematika-graduate--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj opisa tablica i slika",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "below",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "lokator": "Prilog 1, II. Izgled diplomskog rada"
+      },
+      "ruleId": "pmf-matematika-graduate--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj opisa tablica i slika",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Opis slike i tablice stavlja se neposredno ispod slike odnosno ispod tablice.",
+      "sourceId": "pmf-math-upute-diplomski-2024",
+      "sourcePage": "Prilog 1, II. Izgled diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "pmf-matematika-graduate--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupanja dokumentu s interneta",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pmf/pmf-math-pravilnik-prilozi-2024.pdf",
+        "lokator": "Prilog 1, II. Izgled diplomskog rada"
+      },
+      "ruleId": "pmf-matematika-graduate--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupanja dokumentu s interneta",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "dokument s interneta: ime autora (ako je poznat), ime dokumenta, www adresa dokumenta, datum pristupanja.",
+      "sourceId": "pmf-math-upute-diplomski-2024",
+      "sourcePage": "Prilog 1, II. Izgled diplomskog rada",
+      "scored": false
     }
   ]
 }
