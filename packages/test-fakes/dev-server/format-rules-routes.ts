@@ -2,6 +2,7 @@ import { facultyFormatOf, lektaPackageOf } from "../../../server/domain/index.ts
 
 import { citationStyleOf, pinsOf } from "./assignment-template-routes.ts";
 import type { Context, Handlers } from "./server.ts";
+import { submissionIdsOf } from "./submission-withdrawal-routes.ts";
 
 // SRV-V17-FORMAT-RULES: the format rules of an assignment on the dev fake server, composed as
 // the real route does: the word range of the assignment, the skeleton frozen on it (none: no
@@ -66,8 +67,22 @@ const styledFormatRules = (input: Parameters<typeof formatRules>[0]) => {
   return { ...answer, body: { ...answer.body, citationStyle } };
 };
 
+const submissionCitationStyles = (input: Omit<Parameters<typeof formatRules>[0], "query">) => {
+  if (input.account === null) return { error: "unauthorized" } as const;
+  const answer = styledFormatRules({ ...input, query: {} });
+  if ("error" in answer) return { error: "not_found" } as const;
+  const { citationStyle } = answer.body;
+  const submissions = submissionIdsOf(
+    input.state,
+    input.params.assignmentId.toLowerCase(),
+    input.account.id,
+  ).map((submissionId) => ({ submissionId, citationStyle }));
+  return { status: 200 as const, body: { submissions } };
+};
+
 export const FORMAT_RULES_HANDLERS: Handlers = {
   "student.assignment-format-rules.get": formatRules,
   "student.assignment-format-rules-second.get": styledFormatRules,
   "student.assignment-format-rules-third.get": styledFormatRules,
+  "student.assignment-submission-citation-styles.get": submissionCitationStyles,
 };

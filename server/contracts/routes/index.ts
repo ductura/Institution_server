@@ -331,6 +331,7 @@ export {
   studentAssignmentFormatRulesGet,
   studentAssignmentFormatRulesV2Get,
   studentAssignmentFormatRulesV3Get,
+  studentAssignmentSubmissionCitationStylesGet,
 } from "./format-rules.ts";
 export {
   LektaProfileId,
@@ -495,6 +496,7 @@ export {
   teacherWorkCitationStyleGet,
   teacherWorkCitationStyleV2Get,
   teacherWorkRoutes,
+  teacherWorkSubmissionCitationStylesGet,
 } from "./teacher-work.ts";
 export { teacherWorkSubmittedVersionRoutes } from "./teacher-submitted-version.ts";
 export { originCompositionRoutes, ORIGIN_KINDS } from "./origin-composition.ts";

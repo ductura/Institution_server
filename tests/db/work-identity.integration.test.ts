@@ -252,7 +252,8 @@ async function readAll(course: Course, refs: Refs): Promise<Seen[]> {
 const idsOf = (seen: readonly Seen[]) => seen.map(({ id }) => id).toSorted();
 
 const planned = new Set<string>(TO_SWITCH.flatMap((group) => WORK_IDENTITY[group]));
-const named = new Set<string>(WORK_IDENTITY.named);
+// A conversation names its members, so its work is what the list leaves out; a test below reads it.
+const named = new Set<string>([...WORK_IDENTITY.named, "messages.conversations.get"]);
 /** The answers that carry an id or a submission minute their route may not write while the assignment hides the names. */
 const forbidden = (seen: readonly Seen[]) =>
   seen.filter(
@@ -299,6 +300,7 @@ const ANSWER_THE_LABEL = [
   "teacher.work-grade.get",
   "teacher.work-rubric-aids.get",
   "teacher.work-rubric.get",
+  "teacher.work-submission-citation-styles.get",
   "teacher.work.get",
   "teacher.working-criteria.get",
   "work.agreements.get",
@@ -350,6 +352,23 @@ let withLabels: Seen[];
 let inOpen: Seen[];
 let withUnknown: Seen[];
 
+/** A conversation of the teacher and the student about the work, begun a day before it is submitted. */
+async function insertConversation({ world, scene }: Course): Promise<void> {
+  await inOneTransaction(admin, async (client) => {
+    const id = randomUUID();
+    await client.query(
+      `INSERT INTO institution.conversation (id, institution_id, kind, created_by, context_work_id, created_at)
+       VALUES ($1, $2, 'group', $3, $4, now() - interval '1 day')`,
+      [id, world.institution, world.teacher.id, scene.document],
+    );
+    await client.query(
+      `INSERT INTO institution.conversation_member (conversation_id, institution_id, user_id)
+       VALUES ($1, $2, $3), ($1, $2, $4)`,
+      [id, world.institution, world.teacher.id, world.student.id],
+    );
+  });
+}
+
 beforeAll(async () => {
   for (const { world, scene } of [hidden, open]) await insertWorld(admin, world, [scene]);
   await inOneTransaction(admin, async (client) => {
@@ -368,6 +387,7 @@ beforeAll(async () => {
     labels = rows[0]!;
   });
   for (const { world, scene } of [hidden, open]) await submitWork(admin, world, scene);
+  for (const course of [hidden, open]) await insertConversation(course);
 
   await startServer();
   withReal = await readAll(hidden, realIds(hidden));
@@ -399,6 +419,7 @@ describe("the ids in the answers of the real server", () => {
     // What this scene has; a route switched in a later part adds its data here.
     expect(idsOf(inOpen.filter(({ work }) => work))).toEqual(
       expect.arrayContaining([
+        "messages.conversations.get",
         "teacher.course-students.get",
         "teacher.pending-summary-second.get",
         "teacher.pending-summary.get",
@@ -424,6 +445,7 @@ describe("the ids in the answers of the real server", () => {
         "teacher.submission-history-second.get",
         "teacher.submission-history.get",
         "teacher.submissions-third.get",
+        "teacher.work-submission-citation-styles.get",
         "work.submission-acceptance.get",
       ]),
     );
@@ -469,6 +491,24 @@ describe("the ids in the answers of the real server", () => {
     );
     expect(idsOf(answered)).toEqual(ANSWER_THE_LABEL);
     expect(answered.find(({ id }) => id === "teacher.work.get")?.answer).toContain(labels.student);
+  });
+
+  it("a conversation names its members, so under anonymous grading not its work", async () => {
+    const contextsOf = async ({ world }: Course) => {
+      const { status, text } = await get("/api/v1/conversations", world.teacher.token);
+      expect(status).toBe(200);
+      expect(text).toContain(world.student.id);
+      const { conversations } = JSON.parse(bodyOf(text)) as {
+        conversations: { context: unknown }[];
+      };
+      return { text, contexts: conversations.map(({ context }) => context) };
+    };
+    const shown = await contextsOf(hidden);
+    expect(shown.contexts).toEqual([null]);
+    expect(shown.text).not.toContain(labels.document);
+    expect((await contextsOf(open)).contexts).toEqual([
+      expect.objectContaining({ kind: "work", workId: open.scene.document }),
+    ]);
   });
 
   it("a switched list answers with the labels, and its first version refuses", async () => {

@@ -106,6 +106,8 @@ SELECT pg_temp.submit('ana', 3, '10 minutes');
 SELECT is(pg_temp.setpin('vesna', 'z1', false), '0', 'removed after the third submission');
 SELECT is(pg_temp.both('ana') || ' / ' || pg_temp.both('ana', ''), 'fusnote | fusnote / vancouver | vancouver', 'which keeps the template it was submitted under');
 SELECT is(pg_temp.both('tomo'), 'vancouver | vancouver', 'nothing of this reaches the other institution');
+SELECT is(regexp_replace(pg_temp.all_mine('ana', 'z1'), '[0-9a-f-]{36}:', '', 'g'), 'ieee chicago fusnote', 'the withdrawn, the returned and the last submission each keep the template of their moment');
+SELECT is(pg_temp.all_theirs('vesna', pg_temp.val('doc_ana')), pg_temp.all_mine('ana', 'z1'), 'and the teacher reads the same');
 
 -- 6. The history of the pins: one row for every change, append only, nobody's grant.
 SELECT is((SELECT string_agg(coalesce(template_version::text, '-'), ' ' ORDER BY id) FROM institution.assignment_template_pin_change

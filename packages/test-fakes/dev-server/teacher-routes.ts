@@ -20,6 +20,7 @@ import {
   type Mentorship,
   type State,
 } from "./state.ts";
+import { submissionIdsOf } from "./submission-withdrawal-routes.ts";
 import { fakeConfirmationCode, processSummary, textBlocks } from "./work.ts";
 import { submissionChanged } from "./work-rubric-routes.ts";
 
@@ -531,6 +532,17 @@ function workCitationStyle(state: State, account: Account | null, documentId: st
   };
 }
 
+/** The fake keeps no history of styles, so every submission has the one that holds now. */
+function workSubmissionCitationStyles(state: State, account: Account | null, documentId: string) {
+  const style = workCitationStyle(state, account, documentId);
+  if ("error" in style) return style;
+  const work = state.works.find((w) => w.documentId === documentId)!;
+  const submissions = submissionIdsOf(state, work.assignmentId, work.studentId).map(
+    (submissionId) => ({ submissionId, ...style.body }),
+  );
+  return { status: 200 as const, body: { submissions } };
+}
+
 export const TEACHER_HANDLERS: Handlers = {
   "course.aggregate.get": ({ state, account, params, header }) => {
     const site = header("sec-fetch-site");
@@ -789,6 +801,8 @@ export const TEACHER_HANDLERS: Handlers = {
     workCitationStyle(state, account, params.documentId),
   "teacher.work-citation-style-second.get": ({ state, account, params }) =>
     workCitationStyle(state, account, params.documentId),
+  "teacher.work-submission-citation-styles.get": ({ state, account, params }) =>
+    workSubmissionCitationStyles(state, account, params.documentId),
   // SRV-2003: one work by its document id and its neighbours in the assignment, among the works the caller may read.
   "teacher.work.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
