@@ -501,3 +501,86 @@ it("gives the holder, a member and a former member their own evidence and submis
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+it("gives a former member without a submission their own evidence alone", async () => {
+  const db = await createTestDatabase("main", { authority: true });
+  const directory = await mkdtemp(join(tmpdir(), "izvoz-bez-predaje-"));
+  try {
+    const record = await signedRecord();
+    await db.exec(institution);
+    await db.exec(NINA_STUDIES);
+    // The team submits only after Nina has left.
+    await db.exec(
+      seed(
+        record.documentId,
+        [
+          ["ana", "join"],
+          ["dora", "join"],
+          ["nina", "join"],
+          ["nina", "leave"],
+        ],
+        [
+          teamSent(LATER_REQUEST, record.documentId, record.receipts.length, LATER_TEXT, [
+            "ana",
+            "dora",
+          ]),
+        ],
+      ),
+    );
+    await storeEvidence(db, record);
+    const workerDb = workerOn(db);
+    const storage = studentDataExportStorage(directory);
+    await requestOwnExport(db, OWN_EXPORT, "nina");
+    const pass = await runOwnStudentDataExportPass({
+      exports: {
+        contents: createStudentDataExportWorker(workerDb).contents,
+        ...createOwnStudentDataExportWorker(workerDb),
+      },
+      storage,
+      options: OWN_OPTIONS,
+    });
+    expect(pass.failures).toEqual([]);
+
+    const bytes = await storage.read(OWN_EXPORT);
+    const files = unzipStored(bytes);
+    const file = (name: string) => files.get(name)!;
+    const read = (name: string) => JSON.parse(Buffer.from(file(name)).toString("utf8")) as never;
+    // No text and nothing of the later submission.
+    expect([...files.keys()].filter((name) => name.startsWith("radovi/"))).toEqual([
+      "radovi/001/evidencija.json",
+      "radovi/001/rad.json",
+    ]);
+    expect(textOf(bytes)).not.toContain((await submissionIdOf(db))(LATER_REQUEST));
+    expect(read("manifest.json")).toMatchObject({
+      works: [
+        {
+          submissions: [],
+          latestVersion: null,
+          evidenceFile: "evidencija.json",
+          gaps: ["shared_text_not_included", "segments_of_other_members"],
+        },
+      ],
+    });
+    // Ana's segment as its hash, then Nina's own; the chain ends there.
+    const [first, own] = record.receipts;
+    expect(read("radovi/001/evidencija.json")).toMatchObject({
+      segments: [
+        { segmentHash: first!.payload.segmentHash, otherMember: true },
+        { segmentHash: own!.payload.segmentHash, receipt: { payload: own!.payload } },
+      ],
+    });
+    const packed: Record<string, Uint8Array> = {
+      evidence: file("radovi/001/evidencija.json"),
+      keys: file("kljucevi-potvrda.json"),
+    };
+    expect(
+      await runOwnEvidenceVerify(
+        ["--own-evidence", "evidence", "--keys", "keys"],
+        async (path) => packed[path] ?? null,
+      ),
+    ).toMatchObject({ exitCode: 0, problem: null });
+  } finally {
+    await db.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});

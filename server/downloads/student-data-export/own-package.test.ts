@@ -357,6 +357,26 @@ describe("buildOwnWorksPackage", () => {
     expect(shared!.submissions[0]!.gaps).toContain("declaration_of_other_member");
   });
 
+  it("keeps the evidence of shared work without a submission and names the text it leaves out", async () => {
+    const c = await contents();
+    const [workB, workA] = c.works;
+    const team = { holder: false, submissionLeftOut: false };
+    const result = await built({ ...c, works: [{ ...workB!, latest: null, team }, workA!] });
+    const work = manifestOf(unzipStored(result.bytes)).works[1]!;
+    expect(work).toMatchObject({
+      workId: WORK_B,
+      sharedWork: true,
+      submissions: [],
+      latestVersion: null,
+      evidenceFile: "evidencija.json",
+      gaps: ["shared_text_not_included"],
+    });
+    expect(result.names.filter((name) => name.startsWith("radovi/002/"))).toEqual([
+      "radovi/002/evidencija.json",
+      "radovi/002/rad.json",
+    ]);
+  });
+
   it("says that shared work has a submission made without this person", async () => {
     const c = await contents();
     const [workB, workA] = c.works;

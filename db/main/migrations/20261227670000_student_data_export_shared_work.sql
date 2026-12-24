@@ -9,7 +9,9 @@
 --  * Evidence: receipts only of the segments the person wrote. A segment of
 --    another member is present as its hash alone, which the chain of the
 --    person's own receipts needs, with nothing on when or how it was written.
---  * A person who left the team keeps what was made while they were a member.
+--  * A person who left the team keeps what was made while they were a member:
+--    the submissions, and their own segments also when no submission stands,
+--    without the text and without anything made later.
 -- Individual works are unchanged. Existing functions keep owner and grants;
 -- the one whose result changes is created again with the same grant.
 SET LOCAL ROLE ductus_migrator;
@@ -56,8 +58,8 @@ $$;
 REVOKE ALL ON FUNCTION app.student_data_export_submission_ids(uuid, uuid) FROM PUBLIC;
 
 -- The documents of the person's own package: their own, and the shared document
--- of every team they are in now or have a submission with. team_id is NULL for
--- an individual work; member_now is false for a team the person left;
+-- of every team they are in now, have a submission with or wrote in. team_id is
+-- NULL for an individual work; member_now is false for a team the person left;
 -- kept_revision is the last revision submitted with them.
 CREATE FUNCTION app.student_data_export_document_ids(p_institution_id uuid, p_user_id uuid)
 RETURNS TABLE (document_id text, assignment_id uuid, team_id uuid, holder boolean, member_now boolean,
@@ -84,10 +86,21 @@ AS $$
     SELECT t.document_id FROM teams JOIN evidence.team_document t ON t.team_id = teams.team_id
     UNION
     SELECT kept.document_id FROM kept
+    UNION
+    SELECT a.document_id FROM evidence.segment_author a
+     WHERE a.author_id = p_user_id AND a.institution_id = p_institution_id
   )
   SELECT o.document_id, o.assignment_id, o.team_id, true, o.member_now, k.revision
     FROM own o LEFT JOIN kept k ON k.document_id = o.document_id
    WHERE o.member_now OR k.revision IS NOT NULL
+      OR EXISTS (
+           SELECT 1 FROM evidence.package pk
+             JOIN evidence.segment g ON g.evidence_package_id = pk.id AND g.institution_id = pk.institution_id
+             LEFT JOIN evidence.segment_author a
+               ON a.segment_id = g.id AND a.evidence_package_id = g.evidence_package_id
+              AND a.institution_id = g.institution_id
+            WHERE pk.document_id = o.document_id AND pk.institution_id = p_institution_id
+              AND pk.principal_id = p_user_id AND coalesce(a.author_id, g.principal_id) = p_user_id)
   UNION ALL
   SELECT t.document_id, t.assignment_id, t.team_id, false,
          EXISTS (SELECT 1 FROM teams WHERE teams.team_id = t.team_id), k.revision
@@ -162,8 +175,8 @@ AS $$
 $$;
 
 -- The person's works, with the shared document of a team for each member. For a
--- team the person left it is listed only for the submissions that are theirs,
--- without its last saved version.
+-- team the person left it is listed only for the submissions and segments that
+-- are theirs, without its last saved version.
 CREATE OR REPLACE FUNCTION app.own_student_data_export_documents(p_export_id uuid)
 RETURNS TABLE (assignment_id uuid, document_id text, document_kind text, latest_revision bigint, latest_body text,
                latest_saved_at timestamptz)

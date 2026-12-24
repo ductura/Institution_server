@@ -32,8 +32,8 @@ Paket: za svaku predaju predani tekst, DOCX, PDF kad je pretvarač postavljen (`
 
 Oblik paketa je `ductura-own-works-export-v2`. Zajednički rad (`sharedWork` u manifestu) nosi zajednički tekst i vlastiti doprinos osobe koja izvozi (IST-3):
 
-- `evidencija.json` u mapi rada je lanac odsječaka redom. Vlastiti odsječak ima otisak i potvrdu; odsječak drugog člana samo otisak i `otherMember: true`, bez vremena, broja događaja i sesije. Lanac bivšeg člana završava zadnjim odsječkom teksta koji ima.
-- Praznine u manifestu: `segments_of_other_members` (lanac ima odsječke drugih članova), `declaration_of_other_member` (izjavu je potvrdio drugi član), `submission_without_this_person` (rad ima predaju nastalu dok osoba nije bila član, pa je nema u paketu).
+- `evidencija.json` u mapi rada je lanac odsječaka redom. Vlastiti odsječak ima otisak i potvrdu; odsječak drugog člana samo otisak i `otherMember: true`, bez vremena, broja događaja i sesije. Lanac bivšeg člana završava zadnjim vlastitim odsječkom ili zadnjim odsječkom predaje koju ima, što je kasnije. Vlastiti odsječci ostaju mu i kad nema nijedne predaje, bez zajedničkog teksta; isto vrijedi za sve članove kad se timovi na zadatku isključe.
+- Praznine u manifestu: `segments_of_other_members` (lanac ima odsječke drugih članova), `declaration_of_other_member` (izjavu je potvrdio drugi član), `shared_text_not_included` (rad nema predaje osobe, a zajednički tekst nije u paketu), `submission_without_this_person` (rad ima predaju nastalu dok osoba nije bila član, pa je nema u paketu).
 - Lanac se provjerava bez mreže: `scripts/evidence-verify` s `--own-evidence evidencija.json --keys kljucevi-potvrda.json`. Odsječci drugih članova nisu kvar. Paketi starijeg oblika ostaju kakvi jesu.
 
 ## Tko ga zove

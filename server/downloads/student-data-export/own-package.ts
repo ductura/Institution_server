@@ -352,7 +352,8 @@ export async function buildOwnWorksPackage(
     if (submissions.length === 0) {
       const files: Files = { entries: [], names: [], gaps: workGaps };
       if (work.latest === null) {
-        workGaps.push("no_saved_version");
+        // A person who is no longer a member keeps their evidence, not the shared text.
+        workGaps.push(work.team === null ? "no_saved_version" : "shared_text_not_included");
       } else {
         add(
           files,

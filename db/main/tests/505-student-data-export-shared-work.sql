@@ -138,7 +138,7 @@ $$;
 -- The submissions in all four reads (they must agree), with their texts.
 CREATE FUNCTION pg_temp.submissions(p_who text) RETURNS text LANGUAGE sql AS $$
   SELECT CASE WHEN count(DISTINCT v.ids) = 1
-              THEN replace(replace(min(v.ids), pg_temp.id('first')::text, 'first'), coalesce(pg_temp.id('second')::text, '?'), 'second')
+              THEN replace(replace(min(v.ids), coalesce(pg_temp.id('first')::text, '?'), 'first'), coalesce(pg_temp.id('second')::text, '?'), 'second')
               ELSE 'different: ' || string_agg(f.kind || ' ' || f.fn || ' ' || v.ids, '; ') END
          || ' / ' || pg_temp.read_package(p_who, 'clerk',
               $q$ SELECT coalesce(string_agg(body, ',' ORDER BY revision), '-') FROM app.worker_student_data_export_submissions(%L) $q$)
@@ -172,6 +172,27 @@ CREATE FUNCTION pg_temp.evidence(p_who text) RETURNS text LANGUAGE sql AS $$
     FROM app.worker_own_student_data_export_evidence(%L) WITH ORDINALITY AS e
       (document_id, evidence_package_id, evidence_domain_id, segment_hash, receipt_payload, signature, own, n) $q$)
 $$;
+-- What the packages of a person hold once a membership has ended another way,
+-- undone after the read: a course member taken off the course, or teams turned off.
+CREATE FUNCTION pg_temp.after_end(p_who text, p_how text) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+  IF p_how = 'removed' THEN
+    UPDATE institution.course_member SET member_to = now()
+     WHERE user_id = pg_temp.id(p_who) AND course_id = pg_temp.id('k1') AND member_to IS NULL;
+    ASSERT FOUND, 'the person was on the course';
+  ELSE
+    SET LOCAL ROLE ductus_identity;
+    INSERT INTO institution.assignment_team_setting
+      (institution_id, assignment_id, enabled, min_size, max_size, formation, document_mode, set_by)
+    VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), false, 2, 3, 'student_choice', 'shared_document', pg_temp.id('vesna'));
+    RESET ROLE;
+  END IF;
+  RAISE EXCEPTION USING ERRCODE = 'ZZ506',
+    MESSAGE = pg_temp.submissions(p_who) || ' ' || pg_temp.works(p_who) || ' ' || pg_temp.evidence(p_who);
+EXCEPTION WHEN SQLSTATE 'ZZ506' THEN
+  RETURN SQLERRM;
+END
+$$;
 
 -- 1. Three members write one document.
 SELECT is(pg_temp.ask('iva', $$ SELECT institution.admin_set_retention_rule(NULL, 'essay', 'years', 5, 'closed', 'Popis (test)', NULL)::text $$),
@@ -189,6 +210,12 @@ SELECT is(pg_temp.works(m), 'doc-a:inačica 3 ' || (m = 'ana') || ' false', m ||
 SELECT is(pg_temp.evidence(v.who), v.own, v.who || ' has receipts of their own segments only, the others as a hash')
   FROM (VALUES ('ana', '1+! 2 3'), ('dora', '1 2+! 3'), ('nina', '1 2 3+!')) AS v (who, own);
 SELECT is(pg_temp.works('boris') || pg_temp.evidence('boris'), '--', 'a student outside the team has nothing of it');
+-- D-344: a person keeps what they made as a member. Without a submission that is
+-- their own segments alone: no text, and nothing after their last segment.
+SELECT is(pg_temp.after_end(v.who, v.how), v.sees, v.who || ', ' || v.how || ', nothing submitted')
+  FROM (VALUES ('dora', 'removed', '- / - doc-a:- false false 1 2+!'), ('ana', 'removed', '- / - doc-a:- true false 1+!'),
+               ('ana', 'teams off', '- / - doc-a:- true false 1+!'), ('dora', 'teams off', '- / - doc-a:- false false 1 2+!'),
+               ('nina', 'teams off', '- / - doc-a:- false false 1 2 3+!')) AS v (who, how, sees);
 
 -- 2. The team submits: each member has the submission, the holder its declaration.
 SELECT pg_temp.declare_revision(3, 1);
@@ -199,6 +226,10 @@ SELECT is(pg_temp.submissions('boris'), '- / -', 'a student outside the team doe
 SELECT is(pg_temp.declarations(v.who), v.revisions, v.who || ': declarations ' || v.revisions)
   FROM (VALUES ('ana', '3'), ('dora', '-'), ('nina', '-')) AS v (who, revisions);
 SELECT is(pg_temp.evidence('dora'), '1 2+! 3', 'the evidence of a shared work stays beside its submission');
+SELECT is(pg_temp.after_end(v.who, v.how), 'first / inačica 3 ' || v.sees, v.who || ', ' || v.how || ', submitted')
+  FROM (VALUES ('dora', 'removed', 'doc-a:- false false 1 2+! 3'), ('ana', 'removed', 'doc-a:- true false 1+! 2 3'),
+               ('ana', 'teams off', 'doc-a:- true false 1+! 2 3'), ('dora', 'teams off', 'doc-a:- false false 1 2+! 3'),
+               ('nina', 'teams off', 'doc-a:- false false 1 2 3+!')) AS v (who, how, sees);
 
 -- 3. Nina leaves and the others go on.
 SELECT pg_temp.membership('nina', 'leave');
@@ -206,8 +237,8 @@ SELECT is(pg_temp.submissions('nina'), 'first / inačica 3', 'the submission mad
 SELECT is(pg_temp.ask('vesna', $$ SELECT outcome FROM app.return_work_for_revision('doc-a', 'Doradite uvod.', NULL) $$),
   'returned', 'the teacher returns the work for revision');
 SELECT is(pg_temp.write('dora', 4), 'reserved signed', 'Dora writes revision 4');
-SELECT is(pg_temp.submissions('nina') || ' ' || pg_temp.works('nina') || ' ' || pg_temp.evidence('nina'), '- / - - -',
-  'a returned submission does not stand, so Nina has nothing of the work any more');
+SELECT is(pg_temp.submissions('nina') || ' ' || pg_temp.works('nina') || ' ' || pg_temp.evidence('nina'), '- / - doc-a:- false false 1 2 3+!',
+  'a returned submission does not stand, so Nina keeps their own segments, without the text and without anything later');
 SELECT is(pg_temp.evidence(v.who), v.own, v.who || ' after Nina left')
   FROM (VALUES ('ana', '1+! 2 3 4'), ('dora', '1 2+! 3 4+!')) AS v (who, own);
 
@@ -216,7 +247,7 @@ SELECT pg_temp.declare_revision(4, 2);
 SELECT is(pg_temp.submit('dora', 4, 'inačica 4', 'second'), 'recorded', 'the team submits again');
 SELECT is(pg_temp.submissions(v.who) || ' ' || pg_temp.works(v.who), v.sees, v.who || ' after the second submission')
   FROM (VALUES ('ana', 'second / inačica 4 doc-a:inačica 4 true false'), ('dora', 'second / inačica 4 doc-a:inačica 4 false false'),
-               ('nina', '- / - -')) AS v (who, sees);
+               ('nina', '- / - doc-a:- false false')) AS v (who, sees);
 SELECT pg_temp.membership('nina', 'join');
 SELECT is(pg_temp.submissions('nina') || ' ' || pg_temp.works('nina') || ' ' || pg_temp.evidence('nina'),
   '- / - doc-a:inačica 4 false true 1 2 3+! 4',
