@@ -2,9 +2,11 @@
 // work changed during the day, with the CLI's chain check, and its alarm.
 export {
   MAX_NIGHTLY_CHAIN_CHECK_WORKS,
+  MAX_NIGHTLY_READ_ATTEMPTS,
   NIGHTLY_CHAIN_CHECK_EVERY_MS,
   NIGHTLY_CHAIN_CHECK_JOB,
   NIGHTLY_CHAIN_CHECK_PAGE,
+  NIGHTLY_UNREADABLE_REASONS,
   NightlyChainCheckError,
   nightlyChainCheckJob,
   nightlyCheckDay,
@@ -19,6 +21,7 @@ export {
   type NightlyChainRead,
   type NightlyReceiptMismatch,
   type NightlyChainReader,
+  type NightlyUnreadableReason,
   type NightlyWorksReader,
   type RegisterNightlyJob,
 } from "./job.ts";

@@ -345,7 +345,14 @@ describe("the nightly chain check in the worker process (SRV-DNEVNIK-WORKER-PRAV
     expect(lines.find((line) => line.event === NIGHTLY_CHAIN_PASS_EVENT)).toEqual({
       level: "error",
       event: NIGHTLY_CHAIN_PASS_EVENT,
-      fields: { day: "2026-12-12", checked: 6, broken: 4, gone: 0, pendingSegments: 1 },
+      fields: {
+        day: "2026-12-12",
+        checked: 6,
+        broken: 4,
+        gone: 0,
+        unverified: 0,
+        pendingSegments: 1,
+      },
     });
     expect(
       lines.find((line) => line.event === NIGHTLY_CHAIN_CHECK_RUN_EVENT)?.fields,
@@ -375,6 +382,7 @@ describe("the nightly chain check in the worker process (SRV-DNEVNIK-WORKER-PRAV
       checked: 1,
       broken: 0,
       gone: 0,
+      unverified: 0,
       pendingSegments: hashes.length - 1,
     });
     expect(payloads.readImmutable).toHaveBeenCalledTimes(1);
@@ -393,6 +401,7 @@ describe("the nightly chain check in the worker process (SRV-DNEVNIK-WORKER-PRAV
       checked: 1,
       broken: 0,
       gone: 0,
+      unverified: 0,
       pendingSegments: hashes.length,
     });
     expect(alarms(lines)).toEqual([]);
@@ -402,10 +411,37 @@ describe("the nightly chain check in the worker process (SRV-DNEVNIK-WORKER-PRAV
     const payloads = {
       readImmutable: vi.fn(async () => ({ status: "unavailable" as const, reason: "timeout" })),
     };
-    const { worker, lines } = mounted({ [WORK_INTACT]: chainRows(WORK_INTACT) }, payloads);
+    const { worker, lines } = mounted(
+      { [WORK_INTACT]: chainRows(WORK_INTACT), [WORK_PENDING]: chainRows(WORK_PENDING) },
+      payloads,
+    );
     expect(await worker.runPass()).toEqual([
       expect.objectContaining({ count: null, code: "chain_unavailable" }),
     ]);
     expect(alarms(lines)).toEqual([]);
+  });
+
+  it("finishes the slot with an unreadable work as its own outcome, and does not run it again", async () => {
+    const { worker, lines } = mounted({
+      // A position that is no number: the database port answers invalid_row for this work alone.
+      [WORK_INTACT]: chainRows(WORK_INTACT).map((row) => ({ ...row, position: "x" })),
+      [WORK_PENDING]: chainRows(WORK_PENDING),
+    });
+    expect(await worker.runPass()).toEqual([expect.objectContaining({ count: 1, code: null })]);
+    expect(alarms(lines)).toEqual([
+      expect.objectContaining({
+        evidencePackageId: WORK_INTACT,
+        problem: "unreadable",
+        detail: "database_invalid_row",
+      }),
+    ]);
+    expect(lines).toContainEqual(
+      expect.objectContaining({
+        level: "error",
+        event: NIGHTLY_CHAIN_PASS_EVENT,
+        fields: expect.objectContaining({ checked: 1, broken: 0, unverified: 1 }),
+      }),
+    );
+    expect(await worker.runPass()).toEqual([]);
   });
 });

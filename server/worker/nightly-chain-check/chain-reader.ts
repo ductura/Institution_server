@@ -18,9 +18,12 @@
 // What says something about the record is passed on, so the check reports it
 // as a break of that one work: a segment the institution's storage says it
 // does not hold is handed over as no bytes (`invalid_segment` at its place), a
-// revision 0 that is no JSON as its text (`invalid_document`). What a retry
-// may cure (a database or storage that does not answer, the keys unread, a
-// work over the export's size) is `unavailable`, and the slot runs again.
+// revision 0 that is no JSON as its text (`invalid_document`). What could not
+// be read (a database or storage that does not answer, an object the storage
+// refuses to hand over, a work over the export's size) is `unavailable` with a
+// closed reason: the job goes on with the other works and reads this one again
+// after them. Unread keys and a stopped worker are `unavailable` too, but they
+// are no work's own and fail the slot.
 // A confirmed receipt that names another package than the one asked for, or
 // another domain than the worker's, is handed over with its place
 // (`receiptMismatch`): the job raises it as `receipt_segment_mismatch` for that
@@ -59,6 +62,18 @@ export type NightlyChainReaderDeps = {
 };
 
 type StartingDocument = NonNullable<NightlyChain["initialDocument"]>["document"];
+
+/**
+ * The storage's answers about one object: it is there, but not as recorded, or
+ * the request for it is refused before it is sent. Every other `unavailable`
+ * may be an outage.
+ */
+const OBJECT_FAULTS: ReadonlySet<string> = new Set([
+  "storage_object_corrupt",
+  "storage_object_too_large",
+  "storage_get_encoded",
+  "storage_request_invalid",
+]);
 
 const unavailable = (reason: string): NightlyChainRead => ({ status: "unavailable", reason });
 
@@ -160,8 +175,11 @@ export function createNightlyChainReader(deps: NightlyChainReaderDeps): {
         segments.push(new Uint8Array(0));
         continue;
       }
-      if (stored?.status !== "found" || !(stored.bytes instanceof Uint8Array))
-        return unavailable("storage_unavailable");
+      if (stored?.status !== "found")
+        return unavailable(
+          OBJECT_FAULTS.has(stored?.reason) ? "storage_object_invalid" : "storage_unavailable",
+        );
+      if (!(stored.bytes instanceof Uint8Array)) return unavailable("storage_object_invalid");
       total += stored.bytes.byteLength;
       if (total > maxBytes) return unavailable("too_large");
       segments.push(stored.bytes);

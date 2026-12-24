@@ -207,7 +207,7 @@ describe("createNightlyChainReader", () => {
     expect(await ports.readChain("pkg-a", signal())).toEqual({ status: "not_found" });
   });
 
-  it("is unavailable, for the slot to run again, when a retry may cure it", async () => {
+  it("is unavailable with a closed reason when the chain cannot be read", async () => {
     const cases: [string, ReturnType<typeof reader>][] = [
       ["database_source_failed", reader({ status: "unavailable", reason: "source_failed" })],
       [
@@ -222,7 +222,6 @@ describe("createNightlyChainReader", () => {
           },
         }),
       ],
-      ["too_large", reader(chainRead(), { maxBytes: 7 })],
       [
         "keys_unavailable",
         reader(chainRead(), { keys: async () => ({ status: "unavailable", reason: "x" }) }),
@@ -245,6 +244,26 @@ describe("createNightlyChainReader", () => {
       status: "unavailable",
       reason: "aborted",
     });
+  });
+
+  it("tells a work's own fault from storage that does not answer", async () => {
+    const cases: [string, ReturnType<typeof reader>][] = [
+      ["too_large", reader(chainRead(), { maxBytes: 7 })],
+      ["database_invalid_row", reader({ status: "unavailable", reason: "invalid_row" })],
+      ["database_invalid_request", reader({ status: "unavailable", reason: "invalid_request" })],
+      ...[
+        "storage_object_corrupt",
+        "storage_object_too_large",
+        "storage_get_encoded",
+        "storage_request_invalid",
+      ].map((reason): [string, ReturnType<typeof reader>] => [
+        "storage_object_invalid",
+        reader(chainRead(), { stored: () => ({ status: "unavailable", reason }) }),
+      ]),
+    ];
+    for (const [reason, { ports }] of cases) {
+      expect(await ports.readChain("pkg-a", signal())).toEqual({ status: "unavailable", reason });
+    }
   });
 
   it("lists the works of the window through the database and throws when it cannot", async () => {
