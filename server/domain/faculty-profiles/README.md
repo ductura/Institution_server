@@ -1,6 +1,6 @@
 # server/domain/faculty-profiles
 
-Koja Lektina pravila fakultet ima za vrstu rada (FAK-3-SRV, plan napada [Ductus#2098](https://github.com/danielrisavi77-create/Ductus/issues/2098)). Čisti podaci i funkcija, bez I/O-a. Još ih ništa ne koristi.
+Koja Lektina pravila fakultet ima za vrstu rada (FAK-3-SRV, plan napada [Ductus#2098](https://github.com/danielrisavi77-create/Ductus/issues/2098)). Čisti podaci i funkcija, bez I/O-a. Isti su podaci u tablici `institution.rules_profile`, iz koje `institution.work_rules_of` određuje pravila jednog rada; jednakost čuva `server/database/work-rules/rules-profile.integration.test.ts`. Kad se podaci ovdje promijene, treba i migracija. Još ih ništa ne koristi.
 
 `facultyProfileOf` vraća:
 
@@ -23,3 +23,9 @@ Uz svaki pregledani profil je otisak onoga što je pregledano: red iz `rows.ts` 
 - Lektina napomena nije u otisku, pa njezina promjena ne traži nov pregled.
 - Profil bez paketa pravila ne nudi se, ali se broji: fakultet s dvama profilima nema jedan jedini.
 - Vrste `project` i `article` ne postoje među vrstama zadataka, pa se ne biraju.
+
+## Postavka ustanove
+
+- Domena koju dijeli više fakulteta: postavka vrijedi samo za radove fakulteta kojem profil pripada.
+- Domena jednog fakulteta: vrijedi i profil drugog fakulteta, jer je to izričita odluka te ustanove.
+- Uvijek mora odgovarati vrsti rada, a na esej i kratki rad ne primjenjuje se.
