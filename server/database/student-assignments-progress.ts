@@ -1,6 +1,6 @@
 // SRV-MOJI-ZADACI-NAPREDAK (Ductus#2063 c.7411124023): the port of
 // institution.student_assignment_progress() (20261221630000), how far the
-// caller's own work on each assignment of the caller's open student courses
+// caller's own work, or the document their present team shares, on each assignment of the caller's open student courses
 // is. One withActor transaction: the progress statement (STABLE, nothing
 // written), then, for each own text work, the body of its current revision
 // through the owner read of the checkpoints (app.read_replay_checkpoints; a

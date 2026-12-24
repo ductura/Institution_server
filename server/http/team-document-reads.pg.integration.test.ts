@@ -1,7 +1,8 @@
 // IP-13a (docs/contracts/work-team-v1.md, "Zajednički dokument") over real
 // HTTP: a team's shared document is read by its current members only, in the
 // state of the assignment, the writing pace and one version of the work. An
-// individual work stays its owner's.
+// individual work stays its owner's. Every current member reads what the holder
+// reads, also after the holder left the team.
 // pgTAP 502 covers the database side. Every person, id and text is invented.
 import { readFileSync } from "node:fs";
 
@@ -173,12 +174,18 @@ it("answers the reads of a shared document to its current members only", async (
     const shared = { progress: 3, edited: true, pace: 3, version: true };
     const none = { progress: null, edited: false, pace: 0, version: 404 };
     expect(await reads("ana", "doc-a", SHARED), "the holder").toEqual(shared);
+    expect(await reads("dora", "doc-a", SHARED), "a member").toEqual(shared);
     expect((await get("boris", "works/doc-a/versions/1")).status, "outside the team").toBe(404);
 
     expect(await ask("ana", "SELECT 'ok' FROM app.team_action({z1}, 'leave', NULL)")).toBe("ok");
     expect(await reads("ana", "doc-a", SHARED), "a former member").toEqual(none);
+    expect(await reads("dora", "doc-a", SHARED), "a member without the holder").toEqual(shared);
     expect(await ask("ana", join)).toBe("ok");
     expect(await reads("ana", "doc-a", SHARED), "a member again").toEqual(shared);
+
+    expect(await ask("dora", "SELECT 'ok' FROM app.team_action({z1}, 'leave', NULL)")).toBe("ok");
+    expect(await reads("dora", "doc-a", SHARED), "a member who left").toEqual(none);
+    expect(await reads("ana", "doc-a", SHARED), "the holder alone").toEqual(shared);
 
     expect(await reads("boris", "doc-boris", OWN), "an individual work").toEqual(shared);
   } finally {

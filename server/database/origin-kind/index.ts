@@ -286,10 +286,11 @@ function blocksOfBody(body: unknown): Map<string, string> | null {
 
 /**
  * PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV: the Lekta changes checked against the
- * saved text, in the transaction of the record and before it. The owner's
- * read of the text of the revision and of the one before
- * (app.work_lekta_revision_texts, ZD403 for anyone else) and the changes
- * recorded with the one before; a change that does not hold is LektaMismatch.
+ * saved text, in the transaction of the record and before it. The read of the
+ * text of the revision and of the one before (app.work_lekta_revision_texts:
+ * the owner and a present member of the team of a shared document, ZD403 for
+ * anyone else) and the changes recorded with the one before; a change that
+ * does not hold is LektaMismatch.
  */
 async function checkLektaEdits(
   tx: ActorTransaction,
@@ -327,6 +328,20 @@ async function checkLektaEdits(
   if (!lektaChangesHold(lektaEdits, { current, previous, previousChanges })) {
     throw new LektaMismatch();
   }
+}
+
+/**
+ * Only the owner records, so only the owner is told that a change does not
+ * hold; anyone else who reads the text gets the answer of the record itself.
+ */
+async function ownsWork(tx: ActorTransaction, documentId: string): Promise<boolean> {
+  const { rows } = await tx.query(
+    `SELECT 1 FROM evidence.document d JOIN app.current_actor() a
+         ON a.user_id = d.principal_id AND a.institution_id = d.institution_id
+      WHERE d.id = $1`,
+    [documentId],
+  );
+  return rows.length === 1;
 }
 
 /** The bound of typed ranges (server/settings/origin-typed-bound.ts); null when the check is off. */
@@ -468,7 +483,16 @@ export function createOriginKind(withActor: WithActor, typedBound: TypedBound = 
           token,
           documentId,
           async (tx, { id }): Promise<OriginSegmentsRecordOutcome> => {
-            if (lektaEdits.length > 0) await checkLektaEdits(tx, id, revision, lektaEdits);
+            if (lektaEdits.length > 0) {
+              try {
+                await checkLektaEdits(tx, id, revision, lektaEdits);
+              } catch (thrown) {
+                if (thrown instanceof LektaMismatch && !(await ownsWork(tx, id))) {
+                  return { status: "not_found" };
+                }
+                throw thrown;
+              }
+            }
             const rows = (
               await tx.query<Record<string, unknown>>(
                 "SELECT app.work_origin_segments_record_lekta($1, $2::bigint, $3::jsonb, $4::integer, $5::integer, $6::jsonb) AS recorded",
