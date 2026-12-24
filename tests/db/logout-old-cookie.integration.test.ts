@@ -107,6 +107,7 @@ import {
   createRevisionRestoreRouteFor,
   createRevisionPointRouteFor,
   createWorkExportOdtRouteFor,
+  createWorkExportTextRouteFor,
   createWorkExportRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -1405,6 +1406,13 @@ const SESSION_ROUTES = {
   "work.export-odt.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/export/odt`,
+    body: () => undefined,
+    live: 404,
+  },
+  // LEKTA-IZVOZ-VERZIJE: the saved text of a work it may not read is 404, as a missing work.
+  "work.export-text.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/export/text`,
     body: () => undefined,
     live: 404,
   },
@@ -6418,6 +6426,7 @@ const FACTORIES = [
   "createWorkVersionsSecondRouteFor",
   "createWorkExportRouteFor",
   "createWorkExportOdtRouteFor",
+  "createWorkExportTextRouteFor",
   "createSheetCsvRouteFor",
   "createSheetXlsxRouteFor",
   "createWorkExportSlidesRouteFor",
@@ -6778,6 +6787,7 @@ const MOUNTED = [
   createRevisionPointRouteFor(databases.main),
   createWorkExportRouteFor(databases.main),
   createWorkExportOdtRouteFor(databases.main),
+  createWorkExportTextRouteFor(databases.main),
   createSheetCsvRouteFor(databases.main),
   createSheetXlsxRouteFor(databases.main),
   createWorkExportSlidesRouteFor(databases.main, process.env, process.cwd()),
