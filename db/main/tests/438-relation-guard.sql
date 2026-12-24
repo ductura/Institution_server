@@ -201,7 +201,7 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     institution.student_faculty_rule_versions institution.student_late_submission_exceptions institution.student_mentored_assignments
     institution.student_nearest_faculty_exam_term institution.student_profile_tools institution.student_writing_pace$$),
   ('the caller''s own team', $$ app.student_team app.team_action app.team_document_record_change app.team_document_not_started
-    app.my_team_work_state $$),
+    app.my_team_work_state app.my_workspace_works app.my_hidden_submission_records $$),
   ('the caller''s own part in a peer review', $$
     app.add_peer_review app.add_peer_review_v2 app.peer_review_task_info app.peer_review_tasks app.peer_review_tasks_v2 app.peer_review_work
     app.peer_reviews_received app.peer_reviews_received_v2 app.peer_review_usefulness_received app.rate_peer_review_usefulness
@@ -375,10 +375,9 @@ SELECT p.who, c.sql, pg_temp.try(p.who, c.sql) AS r FROM (SELECT DISTINCT sql FR
 -- What the caller may be told without a relation to the work, with the reason.
 CREATE TEMP TABLE told AS
 SELECT w.who, w.target, f.name, w.reason FROM (VALUES
-  ('goran', 'goran', 'the former holder''s own accommodation, language and archive',
-   'app.my_session_actor institution.student_archive
+  ('goran', 'goran', 'the former holder''s own accommodation and language',
+   'app.my_session_actor
     institution.work_accommodation institution.work_accommodation_kinds institution.work_language'),
-  ('goran', 'hana', 'the former holder''s own archive', 'institution.student_archive'),
   ('goran', 'dora', 'the ids and sizes of the teams a student may join', 'app.student_team'),
   ('marko', 'ana', 'the mentor''s own substitutions name the mentorship', 'app.mentor_substitutions'),
   ('zlata', 'ana', 'the substitute''s own substitutions name the mentorship', 'app.mentor_substitutions'),

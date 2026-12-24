@@ -49,8 +49,10 @@ const saved =
     texts: Record<number, string | null>,
     previous: unknown[] = [],
     recorded: unknown = [{ recorded: 1 }],
+    owns = true,
   ) =>
   (text: string) => {
+    if (text.includes("FROM evidence.document d")) return owns ? [{}] : [];
     if (text.includes("app.work_lekta_revision_texts")) {
       return Object.entries(texts)
         .sort(([a], [b]) => Number(b) - Number(a))
@@ -379,6 +381,16 @@ describe("origin composition port", () => {
         kuca,
       );
       expect(await outcome).toEqual({ status: "ok", recorded: 1 });
+    });
+
+    it("is not_found for a member who reads a shared document but does not own it", async () => {
+      const texts = { 7: "Kuća je bijela.", 6: "Kuca je bijela." };
+      const invented = [{ ...kuca[0], before: "Moja kuca" }];
+      const { seen, outcome } = record(saved(texts, [], undefined, false), invented);
+      expect(await outcome).toEqual({ status: "not_found" });
+      expect(seen.some((query) => query.text.includes("record_lekta"))).toBe(false);
+      const refused = record(saved(texts, [], sqlError("ZD403"), false), kuca);
+      expect(await refused.outcome).toEqual({ status: "not_found" });
     });
 
     it("is not_found when another reads the texts, unavailable for a row of another revision", async () => {

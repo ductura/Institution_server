@@ -85,14 +85,16 @@ async function contents(): Promise<OwnWorksPackageContents> {
           segments: [
             {
               segmentHash: "b".repeat(64),
+              own: true,
               receipt: {
                 payload: JSON.stringify({ demo: "potvrda-segmenta" }),
                 signature: { demo: 1 },
               },
             },
-            { segmentHash: "c".repeat(64), receipt: null },
+            { segmentHash: "c".repeat(64), own: true, receipt: null },
           ],
         },
+        team: null,
       },
       {
         workId: WORK_A,
@@ -103,6 +105,7 @@ async function contents(): Promise<OwnWorksPackageContents> {
         academicYear: "2026/2027",
         latest: { revision: 7, body: BODY, savedAt: SAVED_AT },
         evidence: null,
+        team: null,
       },
     ],
     submissions: [
@@ -155,7 +158,9 @@ const manifestOf = (files: Map<string, Uint8Array>) =>
       folder: string;
       workId: string;
       submissions: { folder: string; files: string[]; gaps: string[] }[];
+      sharedWork: boolean;
       latestVersion: { revision: number; files: string[] } | null;
+      evidenceFile: string | null;
       gaps: string[];
     }[];
     files: { name: string; bytes: number; sha256: string }[];
@@ -254,8 +259,12 @@ describe("buildOwnWorksPackage", () => {
     ]);
     expect(manifest.works[1]!.latestVersion).toEqual({
       revision: 2,
-      files: ["evidencija.json", "zadnja-verzija.docx", "zadnja-verzija.json"],
+      files: ["zadnja-verzija.docx", "zadnja-verzija.json"],
     });
+    expect(manifest.works.map((w) => [w.sharedWork, w.evidenceFile, w.gaps])).toEqual([
+      [false, null, []],
+      [false, "evidencija.json", []],
+    ]);
     expect(manifest.files.map((f) => f.name)).toEqual(result.names.slice(1));
     for (const entry of manifest.files) {
       const bytes = files.get(entry.name)!;
@@ -329,6 +338,92 @@ describe("buildOwnWorksPackage", () => {
     expect(manifest.works[0]!.submissions[0]!.gaps).toContain(
       "portable_record_unavailable:key_missing",
     );
+  });
+
+  it("carries another member's segment as its hash alone and says so", async () => {
+    const c = await contents();
+    const [workB, workA] = c.works;
+    const evidence = workB!.evidence!;
+    const [mine] = evidence.segments;
+    const result = await built({
+      ...c,
+      works: [
+        workB!,
+        {
+          ...workA!,
+          latest: null,
+          evidence: {
+            ...evidence,
+            segments: [{ segmentHash: "e".repeat(64), own: false, receipt: null }, mine!],
+          },
+          team: { holder: false, submissionLeftOut: false },
+        },
+      ],
+      declarations: [],
+    });
+    const files = unzipStored(result.bytes);
+    // The submitted text of the team is there, also for a member who is not the holder.
+    expect(result.names).toContain("radovi/001/predaja-01/predani-tekst.json");
+    expect(result.names).toContain("radovi/001/predaja-01/prenosivi-zapis.zip");
+    expect(JSON.parse(decoder.decode(files.get("radovi/001/evidencija.json")!))).toEqual({
+      documentId: WORK_A,
+      evidencePackageId: "demo-paket-b",
+      evidenceDomainId: PAYLOAD.evidenceDomainId,
+      segments: [
+        { segmentHash: "e".repeat(64), otherMember: true },
+        {
+          segmentHash: "b".repeat(64),
+          receipt: { payload: { demo: "potvrda-segmenta" }, signature: { demo: 1 } },
+        },
+      ],
+    });
+    const [shared] = manifestOf(files).works;
+    expect(shared).toMatchObject({
+      sharedWork: true,
+      evidenceFile: "evidencija.json",
+      gaps: ["segments_of_other_members"],
+    });
+    expect(shared!.submissions[0]!.gaps).toContain("declaration_of_other_member");
+  });
+
+  it("keeps the evidence of shared work without a submission and names the text it leaves out", async () => {
+    const c = await contents();
+    const [workB, workA] = c.works;
+    const team = { holder: false, submissionLeftOut: false };
+    const result = await built({ ...c, works: [{ ...workB!, latest: null, team }, workA!] });
+    const work = manifestOf(unzipStored(result.bytes)).works[1]!;
+    expect(work).toMatchObject({
+      workId: WORK_B,
+      sharedWork: true,
+      submissions: [],
+      latestVersion: null,
+      evidenceFile: "evidencija.json",
+      gaps: ["shared_text_not_included"],
+    });
+    expect(result.names.filter((name) => name.startsWith("radovi/002/"))).toEqual([
+      "radovi/002/evidencija.json",
+      "radovi/002/rad.json",
+    ]);
+  });
+
+  it("says that shared work has a submission made without this person", async () => {
+    const c = await contents();
+    const [workB, workA] = c.works;
+    const team = { holder: true, submissionLeftOut: true };
+    const result = await built({ ...c, works: [{ ...workB!, team }, workA!] });
+    const work = manifestOf(unzipStored(result.bytes)).works[1]!;
+    expect(work.workId).toBe(WORK_B);
+    expect(work.sharedWork).toBe(true);
+    expect(work.latestVersion?.revision).toBe(2);
+    expect(work.gaps).toEqual(["submission_without_this_person"]);
+  });
+
+  it("writes the evidence of individual work only while it is not submitted", async () => {
+    const c = await contents();
+    const [workB, workA] = c.works;
+    const result = await built({ ...c, works: [workB!, { ...workA!, evidence: workB!.evidence }] });
+    expect(result.names).not.toContain("radovi/001/evidencija.json");
+    expect(manifestOf(unzipStored(result.bytes)).works[0]!.evidenceFile).toBeNull();
   });
 
   it("states no authorship and no time per change", async () => {

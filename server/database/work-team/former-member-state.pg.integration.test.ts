@@ -182,7 +182,7 @@ type Case = Awaited<ReturnType<typeof setUp>>;
 type States = [list: string, work: string, submission: string, works: number];
 
 const NOTHING: States = ["not_started", "not_started", "none", 0];
-/** The holder of a document they still open has it among "Moji radovi"; another member has no work of their own. */
+/** Every member has the document they open among "Moji radovi", its holder and the others alike. */
 const working = (works: number): States => ["in_progress", "in_progress", "none", works];
 const returned = (works: number): States => ["returned", "in_progress", "none", works];
 const submitted = (works: number): States => ["submitted", "submitted", "ceka", works];
@@ -198,9 +198,9 @@ const back = async (t: Case) => {
 };
 /** [what happened, how, the states of Ana, who holds the document, and of Dora]. */
 const CASES: [string, (t: Case) => Promise<void>, States, States][] = [
-  ["the team works", (t) => t.team(), working(1), working(0)],
-  ["the team submitted", sent, submitted(1), submitted(0)],
-  ["the submission was returned", back, returned(1), returned(0)],
+  ["the team works", (t) => t.team(), working(1), working(1)],
+  ["the team submitted", sent, submitted(1), submitted(1)],
+  ["the submission was returned", back, returned(1), returned(1)],
   [
     "the holder left",
     async (t) => {
@@ -208,7 +208,7 @@ const CASES: [string, (t: Case) => Promise<void>, States, States][] = [
       await t.leave("ana");
     },
     NOTHING,
-    working(0),
+    working(1),
   ],
   [
     "the teacher removed the holder",
@@ -217,7 +217,7 @@ const CASES: [string, (t: Case) => Promise<void>, States, States][] = [
       await t.remove("ana");
     },
     NOTHING,
-    working(0),
+    working(1),
   ],
   [
     "the holder left after a return",
@@ -226,7 +226,7 @@ const CASES: [string, (t: Case) => Promise<void>, States, States][] = [
       await t.leave("ana");
     },
     NOTHING,
-    returned(0),
+    returned(1),
   ],
   [
     "the holder left and the team submitted",
@@ -237,7 +237,7 @@ const CASES: [string, (t: Case) => Promise<void>, States, States][] = [
       await t.submit("dora");
     },
     NOTHING,
-    submitted(0),
+    submitted(1),
   ],
   [
     "the holder left and joined again",
@@ -247,7 +247,7 @@ const CASES: [string, (t: Case) => Promise<void>, States, States][] = [
       await t.join("ana", "dora");
     },
     working(1),
-    working(0),
+    working(1),
   ],
   [
     "the holder is in a new team without a document",
@@ -258,7 +258,7 @@ const CASES: [string, (t: Case) => Promise<void>, States, States][] = [
       await t.join("nina", "ana");
     },
     NOTHING,
-    working(0),
+    working(1),
   ],
   [
     "the holder is in a new team with a document of another member",
@@ -269,8 +269,8 @@ const CASES: [string, (t: Case) => Promise<void>, States, States][] = [
       await t.join("nina", "ana");
       await t.start("nina");
     },
-    working(0),
-    working(0),
+    working(1),
+    working(1),
   ],
   [
     "another member left",
