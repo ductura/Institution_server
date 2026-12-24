@@ -21,3 +21,4 @@ export {
   status as lektaStatus,
 } from "./lekta-izvadak.ts";
 export { buildNaslovnica, inRange, readTemplates } from "./lekta-naslovnice.ts";
+export { pastRelease, rulesFingerprint } from "./lekta-povijest.ts";

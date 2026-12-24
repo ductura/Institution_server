@@ -8,7 +8,7 @@
 // rules package of the institution's Lekta profile, read after the word range.
 // ARH-E5: the v2 route is the same answer with the citation style the database
 // resolves as current; the first route keeps the style of the template. The v3 route
-// (D-332) gives a submitted work the style of the moment of its submission.
+// (D-332) gives a submitted work the style and the faculty's rules of the moment of its submission.
 // The submission styles route (D-332) names the style of every submission of the caller.
 import { Value } from "@sinclair/typebox/value";
 
@@ -26,9 +26,10 @@ import {
   readAssignmentSubmissionCitationStyles,
   readAssignmentSubmittedCitationStyle,
   readFacultyFormat,
+  readSubmittedFacultyFormat,
+  type LektaRulesOf,
   type AssignmentTemplate,
   type FacultyFormat,
-  type LektaPackageOf,
   type MySubmissionStateReader,
   type SubmissionCitationStyle,
   type WithActor,
@@ -125,21 +126,24 @@ const PROBLEM = {
   503: "unavailable",
 } as const;
 
-/** `packageOf` is the bundled Lekta catalogue; tests may pass another. */
+/** `rulesOf` is the bundled Lekta catalogue with its history; tests may pass another. */
 export function createFormatRulesRoutesFor(
   main: { withActor: WithActor },
-  packageOf?: LektaPackageOf,
+  rulesOf?: LektaRulesOf,
 ): Route[] {
   const requirements = createMySubmissionStateReader(main.withActor);
   const template = createAssignmentTemplate(main.withActor);
   const faculty: FacultyFormatReader = (token, id) =>
-    readFacultyFormat(main.withActor, token, id, packageOf);
-  const rulesOf = (token: string, assignmentId: string) =>
-    readFormatRules(requirements, template, token, assignmentId, faculty);
+    readFacultyFormat(main.withActor, token, id, rulesOf);
+  // LEKTA-PRAVILA-PRI-PREDAJI: only v3 keeps the rules of the submission, as its style.
+  const submittedFaculty: FacultyFormatReader = (token, id) =>
+    readSubmittedFacultyFormat(main.withActor, token, id, rulesOf);
+  const read = (token: string, assignmentId: string, format = faculty) =>
+    readFormatRules(requirements, template, token, assignmentId, format);
   const rulesWith =
-    (readStyle: typeof readAssignmentCitationStyle) =>
+    (readStyle: typeof readAssignmentCitationStyle, format = faculty) =>
     async (token: string, assignmentId: string): Promise<AnswerV2> => {
-      const answer = await rulesOf(token, assignmentId);
+      const answer = await read(token, assignmentId, format);
       if (answer.status !== 200) return answer;
       // Read only after the word range has shown a student of the course (C-23).
       const style = await readStyle(main.withActor, token, assignmentId);
@@ -200,9 +204,12 @@ export function createFormatRulesRoutesFor(
     };
   };
   return [
-    route(studentAssignmentFormatRulesGet, rulesOf),
+    route(studentAssignmentFormatRulesGet, (token, id) => read(token, id)),
     route(studentAssignmentFormatRulesV2Get, rulesWith(readAssignmentCitationStyle)),
-    route(studentAssignmentFormatRulesV3Get, rulesWith(readAssignmentSubmittedCitationStyle)),
+    route(
+      studentAssignmentFormatRulesV3Get,
+      rulesWith(readAssignmentSubmittedCitationStyle, submittedFaculty),
+    ),
     route(studentAssignmentSubmissionCitationStylesGet, submissionStyles),
   ];
 }

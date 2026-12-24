@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { LektaPackage, WithActor } from "../../database/index.ts";
+import {
+  LEKTA_FIRST_RELEASE,
+  type LektaPackage,
+  type LektaRulesOf,
+  type WithActor,
+} from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createFormatRulesRoutesFor } from "./index.ts";
@@ -32,13 +37,15 @@ type Answer = {
   /** settings.read_institution_values() rows (SRV-LEKTA-VEZA); none stored by default. */
   settings?: object[] | Error;
   /** The Lekta catalogue; the bundled one by default. */
-  packageOf?: (profileId: string | null) => LektaPackage | null;
+  packageOf?: LektaRulesOf;
   /** institution.work_rules_choice_of rows (SRV-PRAVILA-FAKULTETA); unit by default. */
   choice?: object[] | Error;
   /** app.my_citation_style rows (ARH-E5); only the second version of the route reads them. */
   style?: object[] | Error;
   /** app.my_submitted_citation_style rows (D-332); only the third version reads them. */
   submittedStyle?: object[] | Error;
+  /** app.my_submitted_rules rows (LEKTA-PRAVILA-PRI-PREDAJI); a work in progress by default. */
+  submittedRules?: object[] | Error;
   /** app.my_submission_citation_styles rows (D-332); only the submission styles route reads them. */
   submissionStyles?: object[] | Error;
 };
@@ -47,24 +54,26 @@ type Answer = {
 async function serve(answer: Answer) {
   await running?.close();
   const query = vi.fn(async (sql: string) => {
-    const rows = sql.includes("my_assignment_requirements")
-      ? answer.requirements
-      : sql.includes("app.my_submission_citation_styles")
-        ? (answer.submissionStyles ?? new Error("the format rules never read this list"))
-        : sql.includes("app.my_citation_style")
-          ? (answer.style ?? new Error("the first version never reads the style"))
-          : sql.includes("app.my_submitted_citation_style")
-            ? (answer.submittedStyle ??
-              new Error("only the third version reads the style of the work"))
-            : sql.includes("assignment_institution_config")
-              ? []
-              : sql.includes("work_rules_choice_of")
-                ? (answer.choice ?? [{ mode: "unit", profileId: null }])
-                : sql.includes("student_workspace")
-                  ? [{}]
-                  : sql.includes("read_institution_values")
-                    ? (answer.settings ?? [])
-                    : answer.template;
+    const rows = sql.includes("app.my_submitted_rules")
+      ? (answer.submittedRules ?? [])
+      : sql.includes("my_assignment_requirements")
+        ? answer.requirements
+        : sql.includes("app.my_submission_citation_styles")
+          ? (answer.submissionStyles ?? new Error("the format rules never read this list"))
+          : sql.includes("app.my_citation_style")
+            ? (answer.style ?? new Error("the first version never reads the style"))
+            : sql.includes("app.my_submitted_citation_style")
+              ? (answer.submittedStyle ??
+                new Error("only the third version reads the style of the work"))
+              : sql.includes("assignment_institution_config")
+                ? []
+                : sql.includes("work_rules_choice_of")
+                  ? (answer.choice ?? [{ mode: "unit", profileId: null }])
+                  : sql.includes("student_workspace")
+                    ? [{}]
+                    : sql.includes("read_institution_values")
+                      ? (answer.settings ?? [])
+                      : answer.template;
     if (rows instanceof Error) throw rows;
     return rows;
   });
@@ -418,6 +427,52 @@ describe.each([
     expect((await send(`/student/assignments/nije-uuid/format-rules/${version}`)).status).toBe(404);
     expect((await send(LATER, {})).status).toBe(401);
     expect(query).not.toHaveBeenCalled();
+  });
+});
+
+// LEKTA-PRAVILA-PRI-PREDAJI: v3 alone gives a submitted work the rules of its submission.
+describe("the faculty's rules of a submitted work", () => {
+  const OLDER: LektaPackage = { ...INVENTED, packageVersion: "3.0.0" };
+  const rulesOf: LektaRulesOf = (id, release) => {
+    if (release === undefined) return INVENTED_CATALOG(id);
+    if (release !== "aaaaaaaaaaaa" && release !== LEKTA_FIRST_RELEASE)
+      throw new Error("secret detail");
+    return id === PROFILE ? OLDER : null;
+  };
+  const ask = async (version: string, submittedRules: object[], settings = profile(PROFILE)) => {
+    const { send } = await serve({
+      requirements: RANGE,
+      template: [FROZEN_ROW],
+      settings,
+      packageOf: rulesOf,
+      style: [{ style: "apa" }],
+      submittedStyle: [{ style: "apa" }],
+      submittedRules,
+    });
+    const response = await send(`${PATH}${version}`);
+    const body = (await response.json()) as { facultyRules?: { packageVersion: string } };
+    return [response.status, body.facultyRules?.packageVersion];
+  };
+  const recorded = [{ release: "aaaaaaaaaaaa", profileId: PROFILE }];
+
+  it("keeps the recorded release and profile in v3 and names the rules of now before it", async () => {
+    expect(await ask("/v3", recorded)).toEqual([200, "3.0.0"]);
+    expect(await ask("/v3", recorded, profile("drugi-profil"))).toEqual([200, "3.0.0"]);
+    expect(await ask("/v3", [])).toEqual([200, "3.2.1"]);
+    for (const version of ["", "/v2"]) expect(await ask(version, recorded)).toEqual([200, "3.2.1"]);
+  });
+
+  it("keeps the first release for a submission without a record, and no rules where none held", async () => {
+    expect(await ask("/v3", [{ release: null, profileId: null }])).toEqual([200, "3.0.0"]);
+    expect(await ask("/v3", [{ release: "aaaaaaaaaaaa", profileId: null }])).toEqual([
+      200,
+      undefined,
+    ]);
+  });
+
+  it("is 503 for a release the server never had, never other rules", async () => {
+    const unknown = [{ release: "ffffffffffff", profileId: PROFILE }];
+    expect(await ask("/v3", unknown)).toEqual([503, undefined]);
   });
 });
 

@@ -1,0 +1,251 @@
+// LEKTA-PRAVILA-PRI-PREDAJI (DAN-1671; attack plan Ductus#2082, 1 to 7 and 14): over the real
+// database, the click of submitWork and HTTP. A work is submitted under one Lekta release; then a
+// release with another line spacing and a required title page comes, the student chooses another
+// profile and the institution sets another one. The submitted work keeps its DOCX, ODT, PDF source,
+// format rules and title page for the student and the teacher; a withdrawn one follows the new
+// rules. Invented people, texts, profiles and rules only.
+import { readFileSync } from "node:fs";
+
+import { afterEach, beforeEach, expect, it } from "vitest";
+
+import { pastRelease } from "../../../scripts/index.ts";
+import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
+import {
+  createAssignmentTitlePage,
+  createLiveStates,
+  createWorkExportFormatReader,
+  createWorkExportReader,
+  type WithActor,
+  LEKTA_CATALOG,
+  LEKTA_RELEASE,
+  lektaRulesFrom,
+  type LektaCatalog,
+  type LektaPackage,
+  type LektaRulesOf,
+} from "../../database/index.ts";
+import { submitWork, type SubmissionDependencies } from "../../evidence/index.ts";
+import {
+  createDatabases,
+  createFormatRulesRoutesFor,
+  createLayers,
+  createWorkExportOdtRoute,
+  createWorkExportRoute,
+  startServer,
+} from "../index.ts";
+import { readPdfSource } from "./read-source.ts";
+
+const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
+const ASSIGNMENT = "00000000-0000-4000-8000-0000000000a1";
+const DOC = "doc-a";
+const BODY =
+  '{"nodes":[{"children":[{"marks":[],"text":"Izmisljeni tekst rada.","type":"text"}],"id":"00000000-0000-4000-8000-000000000001","type":"paragraph"}],"schemaVersion":1}';
+// Real ids, since the settings and the choice take only those; their rules here are invented.
+const [HELD, OTHER] = ["efzg-diplomski", "agr-diplomski"] as const;
+
+const rules = (commit: string, spacing: number, sections: string[]): LektaCatalog =>
+  Object.fromEntries(
+    [HELD, OTHER].map((profil) => {
+      const rule = (checkId: string, vrijednost: unknown) => ({
+        id: `${profil}--${checkId}`,
+        checkId,
+        podrucje: "format",
+        category: "format",
+        opis: checkId,
+        vrijednost,
+        status: "potvrdeno" as const,
+        izvor: { datoteka: "demo.json", lokator: "/x" },
+      });
+      const pkg: LektaPackage = {
+        ...(LEKTA_CATALOG[profil] as LektaPackage),
+        lektaCommit: commit,
+        pravila: [
+          rule("font", profil === HELD ? "Demo Font" : "Drugi Font"),
+          rule("line-spacing", spacing),
+          rule("required-sections", sections),
+        ],
+      };
+      return [profil, pkg];
+    }),
+  );
+const before = rules(LEKTA_RELEASE, 1, ["uvod"]);
+const after = rules("ffffffffffff", 1.5, ["naslovnica", "uvod"]);
+const OLD = lektaRulesFrom(before, []).rulesOf;
+const NEW = lektaRulesFrom(after, [pastRelease(before, after)]).rulesOf;
+
+let db: TestDatabase;
+beforeEach(async () => {
+  db = await createTestDatabase("main", { authority: true });
+  await db.exec(readFileSync(new URL("institution.inc", FIXTURES), "utf8"));
+  await db.exec(
+    readFileSync(new URL("evidence-acceptance.inc", FIXTURES), "utf8").replace(
+      /^\\ir institution\.inc\r?\n/mu,
+      "",
+    ),
+  );
+});
+afterEach(async () => {
+  await db.close();
+});
+
+const withActor: WithActor = async (token, run) => {
+  await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
+  await db.exec("SET LOCAL ROLE ductus_app");
+  try {
+    return await run({
+      async query<Row>(sql: string, args?: readonly unknown[]) {
+        const { rows } = await db.query<Row>(sql, [...(args ?? [])]);
+        return { rows, rowCount: rows.length };
+      },
+    });
+  } finally {
+    await db.exec("RESET ROLE");
+  }
+};
+const tokenOf = async (name: string) =>
+  (await db.query<{ token: string }>("SELECT token FROM tok WHERE name = $1", [name])).rows[0]!
+    .token;
+const institutionProfile = (profile: string) =>
+  db.exec(`DELETE FROM settings.value WHERE key = 'lekta.profile';
+    INSERT INTO settings.value (level, institution_id, key, value)
+    VALUES ('institution', pg_temp.id('fak_a'), 'lekta.profile', '"${profile}"')`);
+
+/** Everything a rule of the faculty shapes, as the student and the teacher get it. */
+async function seen(rulesOf: LektaRulesOf) {
+  const [ana, vesna] = [await tokenOf("ana"), await tokenOf("vesna")];
+  const format = createWorkExportFormatReader(withActor, rulesOf);
+  const read = createWorkExportReader(withActor);
+  const running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
+    routes: [
+      createWorkExportRoute(read, format),
+      createWorkExportOdtRoute(read, format),
+      ...createFormatRulesRoutesFor({ withActor }, rulesOf),
+    ],
+  });
+  try {
+    const get = async (path: string, token: string) => {
+      const response = await fetch(`http://127.0.0.1:${running.port}/api/v1${path}`, {
+        headers: { cookie: `__Host-ductus_session=${token}` },
+      });
+      expect(response.status, path).toBe(200);
+      return response;
+    };
+    const file = async (path: string, token: string) => {
+      const response = await get(`/works/${DOC}/${path}`, token);
+      const bytes = Buffer.from(await response.arrayBuffer()).toString("base64");
+      return `${response.headers.get("x-export-snapshot-sha256")} ${bytes}`;
+    };
+    const kept: Record<string, unknown> = {};
+    for (const path of ["export?format=docx", "export/odt"]) {
+      kept[path] = await file(path, ana);
+      expect(await file(path, vesna), `the teacher's ${path}`).toBe(kept[path]);
+    }
+    const pdf = await readPdfSource(withActor, format)(ana, ASSIGNMENT, DOC);
+    kept.pdf = pdf.status === "found" ? pdf.faculty : pdf.status;
+    kept.rules = await (
+      await get(`/student/assignments/${ASSIGNMENT}/format-rules/v3`, ana)
+    ).json();
+    const page = await createAssignmentTitlePage(withActor, rulesOf).read(ana, ASSIGNMENT);
+    kept.titlePage = page.status === "found" && page.page.titlePageRequired;
+    return kept;
+  } finally {
+    await running.close();
+  }
+}
+
+/** The work saved and submitted by Ana with the server's own click. */
+async function submit(attempt = 1): Promise<void> {
+  const ana = await tokenOf("ana");
+  if (attempt === 1) {
+    expect(await createLiveStates(withActor).publish(ana, DOC, null, BODY, 1)).toMatchObject({
+      status: "accepted",
+    });
+    const { rows } = await db.query<{ outcome: string }>(
+      `SELECT pg_temp.call('ana', 'pkg-a', 'demo-rules', pg_temp.descriptor(),
+                           0, repeat('a', 64), $1, repeat('b', 64)) AS outcome`,
+      [BODY],
+    );
+    expect(rows[0]?.outcome).toBe("reserved");
+  }
+  const none = () => Promise.reject(new Error("not under test"));
+  const deps = { withActor, payloads: { read: none }, signer: { current: none } };
+  await submitWork(deps as unknown as SubmissionDependencies, ana, {
+    documentId: DOC,
+    revision: 1,
+  }).catch(() => undefined);
+  // The reconstruction and the receipt are not under test: the submission of that request.
+  await db.exec(`SET LOCAL ROLE ductus_evidence;
+    INSERT INTO evidence.submission (submission_request_id, institution_id, principal_id, assignment_id,
+      assignment_version, revision, artifact_hash, requested_at, due_at, recorded_at)
+    SELECT r.id, r.institution_id, r.principal_id, r.assignment_id, r.assignment_version, r.revision,
+           r.content_hash, r.requested_at, r.due_at, clock_timestamp()
+      FROM evidence.submission_request r
+     WHERE r.document_id = '${DOC}' AND NOT EXISTS (
+       SELECT 1 FROM evidence.submission s WHERE s.submission_request_id = r.id);
+    RESET ROLE;`);
+}
+const returnWork = () =>
+  db.exec(`SET LOCAL ROLE ductus_evidence;
+    INSERT INTO evidence.submission_return (submission_id, institution_id, principal_id, assignment_id,
+                                            document_id, returned_by, comment)
+    SELECT s.id, s.institution_id, s.principal_id, s.assignment_id, '${DOC}', pg_temp.id('vesna'), 'Dopuni.'
+      FROM evidence.submission s;
+    RESET ROLE;`);
+const recorded = async () =>
+  (
+    await db.query<{ release: string | null; profile: string | null }>(
+      "SELECT lekta_release AS release, rules_profile_id AS profile FROM evidence.submission_request",
+    )
+  ).rows;
+
+it("keeps every export, the rules and the title page of a submitted work", async () => {
+  await institutionProfile(HELD);
+  await submit();
+  expect(await recorded()).toEqual([{ release: LEKTA_RELEASE, profile: HELD }]);
+  const then = await seen(OLD);
+  expect(then).toMatchObject({
+    pdf: { profileId: HELD, spacing: 1 },
+    rules: { spacing: 1, font: "Demo Font" },
+    titlePage: false,
+  });
+
+  // A later release alone; then the student's choice and the institution's profile too.
+  expect(await seen(NEW)).toEqual(then);
+  await withActor(await tokenOf("ana"), (tx) =>
+    tx.query("SELECT mode FROM institution.save_work_rules_choice($1::uuid, 'other', $2)", [
+      ASSIGNMENT,
+      OTHER,
+    ]),
+  );
+  expect(await seen(NEW)).toEqual(then);
+  await institutionProfile(OTHER);
+  expect(await seen(NEW)).toEqual(then);
+
+  // Returned for revision, the work follows the rules of now.
+  await returnWork();
+  const now = await seen(NEW);
+  expect(now).toMatchObject({
+    pdf: { profileId: OTHER, spacing: 1.5 },
+    rules: { spacing: 1.5, font: "Drugi Font" },
+    titlePage: true,
+  });
+  for (const path of ["export?format=docx", "export/odt"]) expect(now[path]).not.toBe(then[path]);
+});
+
+it("gives a work in progress the new rules, and a submission without a record the first release", async () => {
+  await institutionProfile(HELD);
+  await submit();
+  await returnWork();
+  expect(await seen(NEW)).toMatchObject({ rules: { spacing: 1.5 }, titlePage: true });
+
+  // As submitted before the migration: the same submission, with nothing recorded.
+  await db.exec(`ALTER TABLE evidence.submission_return DISABLE TRIGGER USER;
+    DELETE FROM evidence.submission_return;
+    ALTER TABLE evidence.submission_request DISABLE TRIGGER USER;
+    UPDATE evidence.submission_request SET lekta_release = NULL, rules_profile_id = NULL;`);
+  expect(await seen(NEW)).toEqual(await seen(OLD));
+  expect(await seen(NEW)).toMatchObject({ rules: { spacing: 1 }, titlePage: false });
+});
