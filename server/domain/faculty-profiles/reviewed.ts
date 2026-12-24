@@ -230,6 +230,7 @@ vkjs-diplomski faculty e8fbbfbdda8c
 vkjs-seminarski faculty a6dfa1a0ad0c
 vkjs-zavrsni faculty 10013ec2d1ea
 vnt-diplomski faculty 3521ef7cb7c2
+vnt-zavrsni faculty 2dc977f0fe06
 vsig-diplomski faculty d9f8005bc7e6
 vsig-zavrsni faculty 9d5e30641ec1
 vsite-diplomski faculty e07342720626
