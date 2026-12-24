@@ -75,7 +75,6 @@
     "prepare": "lefthook install"
   },
   "devDependencies": {
-    "@ductura/forbidden-terms": "workspace:*",
     "@ductura/test-fakes": "workspace:*",
     "@fast-check/vitest": "0.6.2",
     "@smithy/signature-v4": "5.7.6",
@@ -104,6 +103,7 @@
     "@aws-sdk/client-kms": "3.1193.0",
     "@cantoo/fontkit": "2.0.12",
     "@cantoo/pdf-lib": "2.11.1",
+    "@ductura/forbidden-terms": "workspace:*",
     "@sinclair/typebox": "0.34.52",
     "@tiptap/core": "3.35.2",
     "@tiptap/extension-bold": "3.35.2",

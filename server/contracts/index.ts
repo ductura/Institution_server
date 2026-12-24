@@ -97,6 +97,7 @@ import {
   courseOpeningRoutes,
   courseUnitRoutes,
   rhythmUnitRoutes,
+  aiRecordRoutes,
   merlinRosterRoutes,
   rosterImportRoutes,
   isvuCoursesGet,
@@ -1071,6 +1072,13 @@ export { ProblemReportInput, problemReportsPost } from "./routes/index.ts";
 export { adminCourseUnitPut, adminCourseUnitsGet, CourseUnitInput } from "./routes/index.ts";
 export { adminRhythmUnitPut, adminRhythmUnitsGet, RhythmUnitInput } from "./routes/index.ts";
 export {
+  adminAiRecordCheckPost,
+  adminAiRecordPut,
+  adminAiRecordsGet,
+  AiRecordCheckInput,
+  AiRecordInput,
+} from "./routes/index.ts";
+export {
   adminCourseHandoverPost,
   adminCourseOpeningResolutionPost,
   adminCourseOpeningsGet,
@@ -1326,6 +1334,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...courseOpeningRoutes,
   ...courseUnitRoutes,
   ...rhythmUnitRoutes,
+  ...aiRecordRoutes,
   ...merlinRosterRoutes,
   ...rosterImportRoutes,
   ...isvuSourceRoutes,

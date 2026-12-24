@@ -1,5 +1,16 @@
-import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse, stringify } from "yaml";
@@ -44,21 +55,132 @@ function job(name: string): string {
 }
 
 // CI-BRZINA: a newer push to a pull request or the migration base cancels the
-// older run; a push to main never (its group is the run id).
-const CONCURRENCY = (prefix: string) =>
-  `\nconcurrency:\n  group: ${prefix}-\${{ github.event_name == 'pull_request' && github.ref || github.ref == 'refs/heads/migracija/kopija-ductus-backend' && github.ref || github.run_id }}\n  cancel-in-progress: \${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/migracija/kopija-ductus-backend' }}\n`;
+// older run; a push to main never. The runs of ci.yml on main share one group
+// (one runs, only the newest waits); each main run of verapdf.yml has its own.
+const CI_GROUP = "ci-${{ github.ref }}";
+const VERAPDF_GROUP =
+  "verapdf-${{ github.event_name == 'pull_request' && github.ref || github.ref == 'refs/heads/migracija/kopija-ductus-backend' && github.ref || github.run_id }}";
+const CONCURRENCY = (group: string) =>
+  `\nconcurrency:\n  group: ${group}\n  cancel-in-progress: \${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/migracija/kopija-ductus-backend' }}\n`;
 
 describe("concurrency", () => {
-  it("cancels older pull request and migration base runs, never main", () => {
+  it("cancels older pull request and migration base runs, never a running one on main", () => {
     const verapdf = readFileSync(resolve(ROOT, ".github/workflows/verapdf.yml"), "utf8");
-    for (const [prefix, text] of [
-      ["ci", CI],
-      ["verapdf", verapdf],
+    for (const [group, text] of [
+      [CI_GROUP, CI],
+      [VERAPDF_GROUP, verapdf],
     ] as const) {
-      expect(text).toContain(CONCURRENCY(prefix));
+      expect(text).toContain(CONCURRENCY(group));
       expect([...text.matchAll(/^concurrency:/gm)]).toHaveLength(1);
       expect(text).not.toMatch(/cancel-in-progress:.*refs\/heads\/main/);
     }
+  });
+});
+
+// CI-MAIN-JEDAN: ci.yml skips a push to main that a newer one overtakes. The checks that compare
+// a push with the commit before it must not be skipped, so they have a workflow of their own.
+describe("migrations-main.yml", () => {
+  type Step = { name?: string; uses?: string; if?: string; run?: string; env?: object };
+  const source = readFileSync(resolve(ROOT, ".github/workflows/migrations-main.yml"), "utf8");
+  const workflow = parse(source) as {
+    on: unknown;
+    permissions: unknown;
+    defaults: unknown;
+    jobs: Record<string, { if?: string; needs?: string; steps: Step[] }>;
+  };
+  const steps = workflow.jobs["migrations"]!.steps;
+  const LEDGER_STEP = "Knjiga migracija (D-91)";
+  const ledger = steps.find((step) => step.name === LEDGER_STEP)!;
+
+  it("runs for every push to main: no path filter, no condition, no group", () => {
+    expect(workflow.on).toEqual({ push: { branches: ["main"] } });
+    expect(source).not.toMatch(/^\s*(?:concurrency|if|continue-on-error|paths(?:-ignore)?):/m);
+    expect(Object.keys(workflow.jobs)).toEqual(["migrations"]);
+    expect(workflow.jobs["migrations"]!.needs).toBeUndefined();
+    expect(workflow.permissions).toEqual({ contents: "read" });
+    expect(source).toContain("persist-credentials: false");
+  });
+
+  it("holds every step of ci.yml that compares with the commit before the push, unchanged", () => {
+    const ci = parse(CI) as { jobs: Record<string, { steps: Step[] }>; defaults: unknown };
+    const comparing = Object.values(ci.jobs)
+      .flatMap((entry) => entry.steps)
+      .filter((step) => JSON.stringify(step).includes("github.event.before"))
+      .map(({ if: _leg, ...step }) => step);
+    expect(comparing.map((step) => step.name)).toEqual([
+      LEDGER_STEP,
+      "Squawk lint novih migracija",
+    ]);
+    expect(steps.filter((step) => step.run !== undefined)).toEqual(comparing);
+    expect(workflow.defaults).toEqual(ci.defaults);
+    for (const { uses } of steps.filter((step) => step.uses !== undefined))
+      expect(CI).toContain(uses);
+  });
+
+  // Three quick merges, A, B and C: ci.yml works on A, B is overtaken and only C runs next.
+  describe("three quick merges with a bad migration in the middle one", () => {
+    const FIRST = "20261001000000_a.sql";
+    const LAST = "20261003000000_c.sql";
+    const bad = {
+      "changes an accepted migration": [FIRST, "create table a (x int);\n", /changed/],
+      "adds a migration below the newest": ["20261002000000_b.sql", "b\n", /is not above/],
+    } as const;
+
+    it.each(Object.entries(bad))(
+      "%s: the run of B is red",
+      (_name, [file, text, error]) => {
+        const dir = mkdtempSync(join(tmpdir(), "migrations-main-"));
+        try {
+          const git = (...args: string[]) =>
+            execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
+          const migrations = join(dir, "db/main/migrations");
+          const merge = (name: string, body: string) => {
+            writeFileSync(join(migrations, name), body);
+            execFileSync("node", ["scripts/db/migrations-ledger.ts", "--write"], { cwd: dir });
+            git("add", "db");
+            git("commit", "-q", "-m", name);
+            return git("rev-parse", "HEAD");
+          };
+          // The step itself, as GitHub runs it for the push that ends at `head`.
+          const run = (head: string, before: string) => {
+            git("checkout", "-q", "--detach", head);
+            const args = ["--noprofile", "--norc", "-eo", "pipefail", "-c", ledger.run!];
+            return spawnSync("bash", args, {
+              cwd: dir,
+              encoding: "utf8",
+              env: Object.fromEntries([
+                ...Object.entries(process.env),
+                ["EVENT_NAME", "push"],
+                ["PR_BASE", ""],
+                ["PUSH_BEFORE", before],
+              ]) as NodeJS.ProcessEnv,
+            });
+          };
+          git("init", "-q");
+          git("config", "user.email", "ci@example.test");
+          git("config", "user.name", "CI");
+          git("config", "commit.gpgsign", "false");
+          git("remote", "add", "origin", dir);
+          cpSync(resolve(ROOT, "scripts/db"), join(dir, "scripts/db"), { recursive: true });
+          for (const { migrationsDir } of DATABASES) {
+            mkdirSync(join(dir, migrationsDir), { recursive: true });
+          }
+          const start = merge(FIRST, "create table a ();\n");
+          const a = merge(LAST, "c\n");
+          const b = merge(file, text);
+          const c = merge("20261004000000_d.sql", "d\n");
+          expect(run(a, start).status).toBe(0);
+          const middle = run(b, a);
+          expect(middle.status).toBe(1);
+          expect(middle.stderr).toMatch(error);
+          // C alone does not see it, so a skipped B would have passed main unnoticed.
+          expect(run(c, b).status).toBe(0);
+        } finally {
+          rmSync(dir, { recursive: true, force: true });
+        }
+      },
+      60_000,
+    );
   });
 });
 
