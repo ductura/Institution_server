@@ -9,9 +9,13 @@ import type { EvidenceSegment } from "../forensics/index.ts";
  * replaces the whole table. The step holds the new table and only the hash of
  * the old one, therefore the last recorded form of every table is kept while
  * the chain is read, from the first segment on, and the two are compared cell
- * by cell. A table whose earlier form is not in these segments counts as
- * nothing, and after a gap in the record no earlier form is known: a figure
- * may miss text, it never claims text that was not there.
+ * by cell. A table is known by the place where it stands, never by its id
+ * alone: within one event two tables can have the same id.
+ *
+ * After a gap in the record no table is known to stand. One written again in a
+ * single step counts as nothing the first time; one put in anew is compared
+ * with its last form before the gap, so it also counts what the gap wrote, or
+ * counts as a new table when it had none.
  *
  * The client writes the replacement in one of two ways: one step over the old
  * table, or, for a table at the start of the document, the new table without
@@ -47,6 +51,7 @@ type Step = {
 };
 
 const NOTHING: EventText = { insertedCharacters: 0, removesText: false };
+const REMOVAL: EventText = { insertedCharacters: 0, removesText: true };
 
 /** Unicode code points, as everywhere in the summary. */
 const characters = (text: string): number => [...text].length;
@@ -157,19 +162,17 @@ type Unnamed = Table & {
   /** What was written in it since. */
   written: EventText;
   /**
-   * The table the very next step removed right behind it, when it was one: the id of that table, or `unknown` after a
-   * gap of the record. Only with that same id is it the old table, written again.
+   * The table the very next step removed right behind it, or `unknown` when a gap of the record hides what stood there.
+   * Only with the id of that table is it the old table, written again.
    */
-  behind?: { id: string } | "unknown";
+  behind?: { id: string; rows: Rows } | "unknown";
 };
 
 /** The tables of the chain as last recorded. */
 class Tables {
-  /** The last form of every table with an id. */
-  private readonly byId = new Map<string, Rows>();
-  /** Every id a table had, also before a gap. */
-  private readonly ids = new Set<string>();
-  /** Where the tables stand; read only to tell which table a step removed. */
+  /** The last form of the tables that stood in the document when the record broke off. */
+  private readonly beforeGap = new Map<string, Rows>();
+  /** The tables with an id that are known to stand in the document, each by its place. */
   private named: (Table & { id: string })[] = [];
   private unnamed: Unnamed[] = [];
   /** Whether every step from the start of the chain was read, so every table is known. */
@@ -189,7 +192,7 @@ class Tables {
 
   /** What was written in a gap of the record is not known, so no table is. */
   forget(): void {
-    this.byId.clear();
+    for (const { id, rows } of this.named) this.beforeGap.set(id, rows);
     this.named = [];
     this.complete = false;
   }
@@ -229,10 +232,19 @@ class Tables {
   /** The same table written again in its place; null when the step puts a new table there. */
   private overwrite(id: unknown, position: number, rows: Rows): EventText | null {
     if (typeof id === "string") {
-      // The replay takes an id here only over the table that has it.
-      const before = this.byId.get(id);
+      const old = this.named.find((item) => item.position === position);
+      if (old?.id === id) {
+        const change = tableChange(old.rows, rows);
+        old.rows = rows;
+        return change;
+      }
+      // Another table is known there, or this one somewhere else: it is new here.
+      const known = [...this.named, ...this.unnamed];
+      if (known.some((item) => item.position === position || item.id === id)) return null;
+      // While the whole chain is read, a table that is not known there is new too.
+      if (this.complete) return null;
       this.keep({ id, position, rows });
-      return before ? tableChange(before, rows) : NOTHING;
+      return NOTHING;
     }
     const table = this.unnamed.find((item) => item.position === position);
     if (!table) return null;
@@ -253,31 +265,33 @@ class Tables {
       return true;
     }
     const old = this.named.find((item) => item.position === position);
-    if (old) put.behind = { id: old.id };
+    if (old) put.behind = { id: old.id, rows: old.rows };
     else if (!this.complete) put.behind = "unknown";
     return put.behind !== undefined;
   }
 
   private name(step: Step): EventText {
-    const at = this.unnamed.findIndex((item) => item.position === step.pos);
     const id = step.value;
-    if (at < 0 || typeof id !== "string") return NOTHING;
+    if (typeof id !== "string") return NOTHING;
+    const renamed = this.named.find((item) => item.position === step.pos);
+    if (renamed) renamed.id = id;
+    const at = this.unnamed.findIndex((item) => item.position === step.pos);
+    if (at < 0) return NOTHING;
     const table = this.unnamed.splice(at, 1)[0]!;
     const { behind, first, position, rows, written } = table;
-    const before = this.byId.get(id);
-    const known = this.ids.has(id);
+    const last = this.beforeGap.get(id);
     this.keep({ id, position, rows });
-    if (behind === "unknown" && known) return written;
-    if (behind && behind !== "unknown" && behind.id === id && before) {
-      return add([tableChange(before, first), written]);
+    if (behind === "unknown") {
+      // What the gap wrote in the table is counted here too: the text is new since the last form that is known.
+      return last ? add([tableChange(last, first), REMOVAL, written]) : inserted(table);
     }
+    if (behind?.id === id) return add([tableChange(behind.rows, first), written]);
     return inserted(table);
   }
 
   private keep(table: Table & { id: string }): void {
-    this.byId.set(table.id, table.rows);
-    this.ids.add(table.id);
-    this.named = [...this.named.filter(({ id }) => id !== table.id), table];
+    this.beforeGap.delete(table.id);
+    this.named.push(table);
   }
 
   /** Moves the tables as the step moves them; returns what the removed ones without an id had brought. */
