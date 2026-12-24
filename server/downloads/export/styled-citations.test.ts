@@ -95,8 +95,7 @@ function files(document: RichDocument, style: PrintedStyleId): Record<string, Pr
   const docx = renderWorkDocx(input(document, style));
   if (docx.status !== "rendered") throw new Error(docx.reason);
   const open = renderWorkOdt(input(document, style));
-  // A v5 work has no ODT yet.
-  if (open.status !== "rendered") return { word: word(docx.bytes) };
+  if (open.status !== "rendered") throw new Error(open.reason);
   return { word: word(docx.bytes), odt: odt(open.bytes) };
 }
 

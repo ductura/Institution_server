@@ -312,7 +312,13 @@ describe("stored DOCX v5", () => {
     expect(xml).toContain('<w:ind w:left="720"/><w:jc w:val="right"/>');
     expect(xml.match(/<w:b\/><w:strike\/>/g)).toHaveLength(2);
     expect(files.has("word/numbering.xml")).toBe(false);
-    expect(renderWorkOdt(work)).toEqual({ status: "unreadable", reason: "body_invalid" });
+    const odt = renderWorkOdt(work);
+    if (odt.status !== "rendered") throw new Error(odt.reason);
+    expect(odt.snapshotSha256).toBe(frozen.snapshot.sha256);
+    const content = entries(odt.bytes).get("content.xml")!;
+    expect(content).toContain('fo:margin-left="1.2500in" fo:text-align="justify"');
+    expect(content).toContain('fo:margin-left="0.5000in" fo:text-align="end"');
+    expect(content).toContain('style:text-line-through-style="solid"');
   });
   const item = (n: number, level: number, type = "orderedItem") => ({
     type,

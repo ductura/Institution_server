@@ -27,7 +27,7 @@ const sum = (widths: readonly number[]): number => widths.reduce((all, width) =>
  * The widths of the columns in twips. Widths of the document (v5) are shares of the whole text
  * width: each edge is rounded, not each width, so the columns always fill it exactly.
  */
-function gridOf(b: TableBlock, columns: number, textWidthTwips: number): number[] {
+export function gridOf(b: TableBlock, columns: number, textWidthTwips: number): number[] {
   if (!b.columnWidths) {
     return new Array<number>(columns).fill(Math.floor(textWidthTwips / columns));
   }
