@@ -40,14 +40,20 @@ function entry(bytes: Uint8Array, wanted: string): string {
   }
   return "";
 }
+const ENTITIES: Readonly<Record<string, string>> = {
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&apos;": "'",
+  "&#39;": "'",
+  "&amp;": "&",
+};
+/** The character data between the tags, each entity read once. */
 const plain = (xml: string) =>
-  xml
-    .replace(/<[^>]*>/gu, "")
-    .replace(/&lt;/gu, "<")
-    .replace(/&gt;/gu, ">")
-    .replace(/&quot;/gu, '"')
-    .replace(/&(?:apos|#39);/gu, "'")
-    .replace(/&amp;/gu, "&");
+  (xml.match(/<[^>]*>|[^<]+/gu) ?? [])
+    .filter((part) => !part.startsWith("<"))
+    .join("")
+    .replace(/&(?:lt|gt|quot|apos|#39|amp);/gu, (entity) => ENTITIES[entity]!);
 
 type Printed = { paragraphs: string[]; notes: string[] };
 const input = (document: RichDocument, style: PrintedStyleId) => ({
