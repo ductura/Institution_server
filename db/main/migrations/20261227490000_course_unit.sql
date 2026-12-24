@@ -230,3 +230,4 @@ DROP TRIGGER course_unit ON institution.course;
 DROP FUNCTION institution.course_unit();
 ALTER TABLE institution.course DROP COLUMN unit_id;
 DROP TABLE institution.faculty_unit;
+RESET ROLE;

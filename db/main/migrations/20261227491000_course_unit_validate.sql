@@ -4,6 +4,7 @@
 SET LOCAL ROLE ductus_migrator;
 SET LOCAL ROLE ductus_identity;
 ALTER TABLE institution.course VALIDATE CONSTRAINT course_unit_fkey;
+RESET ROLE;
 
 -- migrate:down
 -- Local only; staging and production only go forward (docs/BACKEND.md §6). A validated constraint
