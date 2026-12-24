@@ -11,7 +11,8 @@ import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 // (db/main/tests/496) runs in one transaction and cannot race the two, so here two real connections
 // do, in both orders. A correction that comes while the first submission is not yet committed waits
 // for it and is refused; a submission that comes while a correction is not yet committed waits for it
-// and is recorded in the corrected course. Every person, course, text and unit is invented; random
+// and is recorded in the corrected course. RITAM-ROK-SRV, part C2 (Ductus#2084, 6.3b and 6.5b): the
+// retention rule bound at the click is the whole rule of one moment, whatever changes meanwhile. Every person, course, text and unit is invented; random
 // ids of one random institution, removed afterwards. Loopback only.
 const ADMIN_URL =
   process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
@@ -35,12 +36,21 @@ const institutionId = randomUUID();
 const person = () => ({ id: randomUUID(), token: randomBytes(32).toString("base64url") });
 const people = { iva: person(), vesna: person(), ana: person() };
 /** One course, assignment and work of Ana per order. */
-const race = () => ({
+const race = (known = true) => ({
+  known,
   course: randomUUID(),
   assignment: randomUUID(),
   document: `doc-${randomUUID()}`,
 });
-const races = { submissionFirst: race(), correctionFirst: race() };
+const races = {
+  submissionFirst: race(),
+  correctionFirst: race(),
+  ruleUncommitted: race(),
+  ruleDuringClick: race(),
+  clickUncommitted: race(),
+  unitUncommitted: race(false),
+  unitAfterClick: race(false),
+};
 const TEXT = `{"nodes":[{"children":[{"text":"Izmisljeni tekst ${suffix}.","type":"text"}],"id":"00000000-0000-4000-8000-000000000001","type":"paragraph"}],"schemaVersion":1}`;
 const HASH = createHash("sha256").update(TEXT, "utf8").digest("hex");
 
@@ -59,6 +69,35 @@ const correct = (course: string) => async (tx: ActorTransaction) => {
   await tx.query("SELECT institution.admin_set_course_unit($1, $2, false)", [course, units.beta]);
   return "corrected";
 };
+/** Every field of the rule names the same moment, so a mixture would show. */
+const rule = (years: number, starts: "created" | "closed") => ({
+  years,
+  starts,
+  listName: `Popis ${years} (test)`,
+  listMark: `${years}.1`,
+});
+const OLD = rule(5, "closed");
+const NEW = rule(1, "created");
+const putRule = (value: typeof OLD, unit: string) => async (tx: ActorTransaction) => {
+  await tx.query(
+    "SELECT institution.admin_set_retention_rule($1, 'essay', 'years', $2, $3, $4, $5)",
+    [unit, value.years, value.starts, value.listName, value.listMark],
+  );
+  return "written";
+};
+const firstUnit = (course: string) => async (tx: ActorTransaction) => {
+  await tx.query("SELECT institution.admin_set_course_unit($1, $2, false)", [course, units.alfa]);
+  return "written";
+};
+const bound = async (assignment: string) =>
+  (
+    await admin.query<typeof OLD>(
+      `SELECT r.years, r.starts, r.list_name AS "listName", r.list_mark AS "listMark"
+         FROM evidence.submission_request q JOIN evidence.submission_request_retention r ON r.request_id = q.id
+        WHERE q.assignment_id = $1`,
+      [assignment],
+    )
+  ).rows;
 const settle = (promise: Promise<string>) =>
   promise.catch((error: { code?: string }) => error.code ?? "no code");
 
@@ -157,11 +196,17 @@ beforeAll(() =>
       "INSERT INTO institution.institution_role (institution_id, user_id, role, confirmed_at) VALUES ($1, $2, 'teacher', now())",
       [institutionId, people.vesna.id],
     );
-    for (const { course, assignment, document } of Object.values(races)) {
+    for (const { course, assignment, document, known } of Object.values(races)) {
       await client.query(
         `INSERT INTO institution.course (id, institution_id, name, academic_year, ai_policy, created_by, unit_id)
          VALUES ($1, $2, $3, '2026/2027', 'partially_allowed', $4, $5)`,
-        [course, institutionId, `Kolegij ${course.slice(0, 8)}`, people.vesna.id, units.alfa],
+        [
+          course,
+          institutionId,
+          `Kolegij ${course.slice(0, 8)}`,
+          people.vesna.id,
+          known ? units.alfa : null,
+        ],
       );
       await client.query(
         `INSERT INTO institution.course_member (course_id, institution_id, user_id, role)
@@ -218,7 +263,10 @@ afterAll(async () => {
       );
       for (const table of [
         "audit.course_unit_event",
+        "audit.retention_rule_event",
         "audit.access_log",
+        "institution.retention_rule",
+        "evidence.submission_request_retention",
         "evidence.submission",
         "evidence.submission_request",
         "evidence.document_checkpoint",
@@ -277,4 +325,82 @@ it("a submission waits for a correction and is then recorded in the corrected co
     events: 1,
     submissions: 1,
   });
+});
+
+it("a click while a change of the rule is not yet confirmed binds the whole old rule", async () => {
+  await withActor(people.iva.token, putRule(OLD, units.alfa));
+  const change = hold(people.iva.token, putRule(NEW, units.alfa));
+  expect(await change.answered).toBe("written");
+  try {
+    expect(await withActor(people.ana.token, submit(races.ruleUncommitted.document))).toBe(
+      "recorded",
+    );
+  } finally {
+    change.release();
+  }
+  await change.done;
+  expect(await bound(races.ruleUncommitted.assignment)).toEqual([OLD]);
+});
+
+it("a click that began before the change and writes after it binds the whole new rule", async () => {
+  await withActor(people.iva.token, putRule(OLD, units.alfa));
+  const blocker = await admin.connect();
+  let click: Promise<string>;
+  try {
+    await blocker.query("BEGIN");
+    await blocker.query("SELECT 1 FROM evidence.document WHERE id = $1 FOR UPDATE", [
+      races.ruleDuringClick.document,
+    ]);
+    click = settle(withActor(people.ana.token, submit(races.ruleDuringClick.document)));
+    await waitForBlocked();
+    await withActor(people.iva.token, putRule(NEW, units.alfa));
+  } finally {
+    await blocker.query("ROLLBACK");
+    blocker.release();
+  }
+  expect(await click).toBe("recorded");
+  expect(await bound(races.ruleDuringClick.assignment)).toEqual([NEW]);
+});
+
+it("a change after the click, before it is confirmed, does not reach it", async () => {
+  await withActor(people.iva.token, putRule(OLD, units.alfa));
+  const click = hold(people.ana.token, submit(races.clickUncommitted.document));
+  expect(await click.answered).toBe("recorded");
+  try {
+    await withActor(people.iva.token, putRule(NEW, units.alfa));
+  } finally {
+    click.release();
+  }
+  await click.done;
+  expect(await bound(races.clickUncommitted.assignment)).toEqual([OLD]);
+});
+
+it("the first faculty of a course does not reach a click made before it is confirmed", async () => {
+  await withActor(people.iva.token, putRule(OLD, units.alfa));
+  const unit = hold(people.iva.token, firstUnit(races.unitUncommitted.course));
+  expect(await unit.answered).toBe("written");
+  try {
+    expect(await withActor(people.ana.token, submit(races.unitUncommitted.document))).toBe(
+      "recorded",
+    );
+  } finally {
+    unit.release();
+  }
+  await unit.done;
+  expect((await state(races.unitUncommitted))?.unit).toBe(units.alfa);
+  expect(await bound(races.unitUncommitted.assignment)).toEqual([]);
+});
+
+it("nor is a rule added to a submission when the faculty is written after the click", async () => {
+  await withActor(people.iva.token, putRule(OLD, units.alfa));
+  const click = hold(people.ana.token, submit(races.unitAfterClick.document));
+  expect(await click.answered).toBe("recorded");
+  try {
+    await withActor(people.iva.token, firstUnit(races.unitAfterClick.course));
+  } finally {
+    click.release();
+  }
+  await click.done;
+  expect((await state(races.unitAfterClick))?.unit).toBe(units.alfa);
+  expect(await bound(races.unitAfterClick.assignment)).toEqual([]);
 });
