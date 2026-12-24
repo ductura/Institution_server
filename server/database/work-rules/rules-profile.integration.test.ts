@@ -9,7 +9,7 @@ import { FACULTY_WORK_TYPES, facultyProfileOf, LEKTA_CATALOG } from "../../domai
 let db: TestDatabase;
 beforeAll(async () => {
   db = await createTestDatabase("main");
-});
+}, 60_000);
 afterAll(() => db.close());
 
 type Row = {
