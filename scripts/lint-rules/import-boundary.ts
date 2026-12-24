@@ -46,6 +46,14 @@ export const JSON_IMPORTS: Readonly<Record<string, string | readonly string[]>> 
   // (tests/unit/lekta/catalog.test.ts keeps this list equal to paketi/).
   // FAK-1-SRV: the names of the faculties and their AAI@EduHr domains.
   "server/domain/faculty-directory/directory.ts": "./directory.json",
+  // DAN-1678: the citation styles, the same bytes as in the web (downloads/export/citation-examples.test.ts).
+  "server/domain/citation/styles.ts": [
+    "./fpzg/citation.json",
+    "./styles/apa.json",
+    "./styles/chicago.json",
+    "./styles/ieee.json",
+    "./styles/vancouver.json",
+  ],
   // LEKTA-PRAVILA-PRI-PREDAJI: what each release changed (tests/unit/lekta/history.test.ts).
   "server/domain/lekta/history.ts": "./history.json",
   "server/domain/lekta/catalog.ts": Object.freeze([

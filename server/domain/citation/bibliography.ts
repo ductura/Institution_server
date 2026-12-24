@@ -9,13 +9,21 @@ import {
   assignYearSuffixes,
   formatBibliographyEntry,
   formatCitationInText,
+  formatNumericCitation,
   sortBibliography,
 } from "./format.ts";
+import { formatNumberedBibliographyEntry } from "./numbered.ts";
 import type { CitationStyle } from "./style.ts";
 import type { Source } from "./types.ts";
 
 /** One entry: the cited source with its derived year suffix, and its text in the style. */
-export type BibliographyEntry = { sourceId: SourceId; source: Source; text: string };
+export type BibliographyEntry = {
+  sourceId: SourceId;
+  source: Source;
+  text: string;
+  /** Numeric styles only: 1, 2, ... by first citation in the document. */
+  number?: number;
+};
 
 /**
  * The bibliography of a document v2 (contract document-schema-v2 §4). It is
@@ -66,6 +74,20 @@ export function deriveBibliography(
         cited.set(source.id, { ...withoutId(source), sourceId: source.id });
     }
   }
+  if (style.style === "numeric") {
+    // Numbers follow the first citation of each source, in document order.
+    const entries = [...cited.values()].map(({ sourceId, ...rest }, index) => {
+      const source = rest as Source;
+      const number = index + 1;
+      return {
+        sourceId,
+        source,
+        number,
+        text: formatNumberedBibliographyEntry(number, source, style),
+      };
+    });
+    return { entries, orphanCitations };
+  }
   const ordered = sortBibliography(assignYearSuffixes([...cited.values()].sort(compareIds)));
   const entries = ordered.map(({ sourceId, ...rest }) => {
     const source = rest as Source;
@@ -85,7 +107,8 @@ export function formatCitation(
   style: CitationStyle,
 ): string | undefined {
   const entry = bibliography.entries.find((e) => e.sourceId === citation.sourceId);
-  return entry === undefined
-    ? undefined
-    : formatCitationInText(entry.source, style, citation.locator);
+  if (entry === undefined) return undefined;
+  if (style.style === "numeric")
+    return formatNumericCitation(entry.number!, style, citation.locator);
+  return formatCitationInText(entry.source, style, citation.locator);
 }
