@@ -511,7 +511,7 @@ const EntryPreviousPoints = Type.Optional(
 const EntryRubricVersion = Type.Optional(
   Type.Union([ExerciseRubricVersion, Type.Null()], {
     description:
-      "OC-7: the rubric version in force when this value was written; 0 is the built-in criteria. null is not recorded: a grade written before versions were kept, never filled in later.",
+      "OC-7: the rubric version in force when this value was written; 0 is the default rubric. null is not recorded: a grade written before versions were kept, never filled in later.",
   }),
 );
 
