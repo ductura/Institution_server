@@ -178,6 +178,7 @@ INSERT INTO institution.faculty_unit (id, name, home_org, shares_home_org) VALUE
   ('zvu', 'Zdravstveno veleučilište', NULL, false);
 
 ALTER TABLE institution.course ADD COLUMN unit_id text;
+-- Validated in the next migration: in this transaction it would hold a lock against every read.
 ALTER TABLE institution.course ADD CONSTRAINT course_unit_fkey
   FOREIGN KEY (unit_id) REFERENCES institution.faculty_unit (id) NOT VALID;
 
@@ -187,7 +188,6 @@ UPDATE institution.course c SET unit_id = u.id
   FROM identity.institution i
   JOIN institution.faculty_unit u ON u.home_org = i.aai_home_org AND NOT u.shares_home_org
  WHERE i.id = c.institution_id;
-ALTER TABLE institution.course VALIDATE CONSTRAINT course_unit_fkey;
 
 -- SECURITY DEFINER: a role that RLS refuses is refused by RLS, not by a missing right on these tables.
 CREATE FUNCTION institution.course_unit() RETURNS trigger
