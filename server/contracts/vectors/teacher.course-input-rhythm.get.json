@@ -49,6 +49,28 @@
       }
     },
     {
+      "name": "faculty-off",
+      "kind": "success",
+      "request": {
+        "params": {
+          "courseId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-nastavnika-000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "enabled": false,
+          "offByFaculty": true,
+          "changedBy": null,
+          "changedAt": "2026-12-01T09:30:00.000Z"
+        }
+      }
+    },
+    {
       "name": "unauthorized",
       "kind": "error",
       "code": "unauthorized",

@@ -95,6 +95,7 @@ import {
   courseCopyRoutes,
   courseOpeningRoutes,
   courseUnitRoutes,
+  rhythmUnitRoutes,
   merlinRosterRoutes,
   rosterImportRoutes,
   isvuCoursesGet,
@@ -1065,6 +1066,7 @@ export { DOCUMENT_FORMAT_V5, type DocumentFormatV5 } from "./routes/index.ts";
 export { STAFF_AFFILIATION_SOURCES } from "./routes/index.ts";
 export { ProblemReportInput, problemReportsPost } from "./routes/index.ts";
 export { adminCourseUnitPut, adminCourseUnitsGet, CourseUnitInput } from "./routes/index.ts";
+export { adminRhythmUnitPut, adminRhythmUnitsGet, RhythmUnitInput } from "./routes/index.ts";
 export {
   adminCourseHandoverPost,
   adminCourseOpeningResolutionPost,
@@ -1320,6 +1322,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...courseCopyRoutes,
   ...courseOpeningRoutes,
   ...courseUnitRoutes,
+  ...rhythmUnitRoutes,
   ...merlinRosterRoutes,
   ...rosterImportRoutes,
   ...isvuSourceRoutes,

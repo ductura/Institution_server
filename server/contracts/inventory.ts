@@ -2938,6 +2938,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT"],
     source: "danielrisavi77-create/Ductus#2080",
   },
+  // RITAM-ROK-SRV: an administrator switches the rhythm of typing per faculty (unit).
+  "app/api/institution/admin/input-rhythm/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2077",
+  },
   // SRV-1109 (Val 11, N-18, C-16, D-286): the Merlin roster and its CSV; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/merlin/roster/route.ts": {
     methods: ["GET"],

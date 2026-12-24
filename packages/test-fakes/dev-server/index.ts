@@ -68,6 +68,7 @@ import { ASSISTANT_MATCH_HANDLERS } from "./assistant-match-routes.ts";
 import { REPORT_EXCLUSION_HANDLERS } from "./report-exclusion-routes.ts";
 import { LTI13_HANDLERS } from "./lti13-routes.ts";
 import { INPUT_RHYTHM_HANDLERS } from "./input-rhythm-routes.ts";
+import { RHYTHM_UNIT_HANDLERS } from "./rhythm-unit-routes.ts";
 import { AUTOTYPER_FLAG_HANDLERS } from "./autotyper-flag-routes.ts";
 import { REVIEW_FLAGS_HANDLERS } from "./review-flags-routes.ts";
 import { FACULTY_THRESHOLD_HANDLERS } from "./faculty-threshold-routes.ts";
@@ -306,6 +307,7 @@ export const DEV_HANDLERS: Handlers = {
   ...LTI13_HANDLERS,
   ...AI_TRANSFER_HANDLERS,
   ...INPUT_RHYTHM_HANDLERS,
+  ...RHYTHM_UNIT_HANDLERS,
   ...AUTOTYPER_FLAG_HANDLERS,
   ...REVIEW_FLAGS_HANDLERS,
   ...FACULTY_THRESHOLD_HANDLERS,

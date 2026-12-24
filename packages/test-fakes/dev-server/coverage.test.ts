@@ -7063,6 +7063,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       query: "?academicYear=2026/2027",
     },
   },
+  "institution.admin-rhythm-units.get": {
+    request: {
+      path: "/api/v1/institution/admin/input-rhythm",
+      as: "administrator",
+      method: "GET",
+    },
+  },
+  "institution.admin-rhythm-unit.put": {
+    request: {
+      path: "/api/v1/institution/admin/input-rhythm",
+      as: "administrator",
+      method: "PUT",
+      body: { unitId: null, enabled: false },
+    },
+  },
   "institution.admin-course-unit.put": {
     request: {
       path: `/api/v1/institution/admin/courses/${IDS.course}/unit`,

@@ -230,6 +230,7 @@ import {
   createCourseCopyRouteFor,
   createCourseOpeningRoutesFor,
   createCourseUnitRoutesFor,
+  createRhythmUnitRoutesFor,
   createYearOpeningRoutesFor,
   createMerlinRosterRoutesFor,
   createMerlinPackageRoutesFor,
@@ -1208,6 +1209,8 @@ async function main(): Promise<void> {
       ...createCourseOpeningRoutesFor(databases.main),
       // FAK-15-SRV: the administrator reads and sets which faculty (unit) runs a course.
       ...createCourseUnitRoutesFor(databases.main),
+      // RITAM-ROK-SRV: the administrator switches the rhythm of typing per faculty (unit).
+      ...createRhythmUnitRoutesFor(databases.main),
       // NF-A-NOVA-GODINA-SRV: the administrator prepares and confirms the opening of an academic year.
       ...createYearOpeningRoutesFor(databases.main),
       // SRV-1109: the Merlin roster of an assignment and its CSV, for its teacher.
