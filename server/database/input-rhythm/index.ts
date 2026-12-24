@@ -31,9 +31,12 @@ export type RhythmSwitchChanger = {
 };
 
 /** The level a state comes from. */
-export type RhythmSwitchSource = "assignment" | "course" | "default";
+export type RhythmSwitchSource = "faculty" | "assignment" | "course" | "default";
 
-/** The state of the teacher's switch; changedBy and changedAt are null while the default holds. */
+/**
+ * The state of the teacher's switch; changedBy and changedAt are null while the default holds. While
+ * the faculty has the recording switched off (D-338), changedBy is null and changedAt is when.
+ */
 export type RhythmSwitch = {
   readonly enabled: boolean;
   readonly source: RhythmSwitchSource;
@@ -114,7 +117,7 @@ function toBurst(row: Record<string, unknown>): RhythmBurst {
 }
 
 const SWITCH_COLUMNS = "enabled, source, changed_by_role, changed_by_name, changed_at";
-const SOURCES: readonly unknown[] = ["assignment", "course", "default"];
+const SOURCES: readonly unknown[] = ["faculty", "assignment", "course", "default"];
 
 function toSwitch(row: Record<string, unknown>): RhythmSwitch {
   const { enabled, source, changed_by_role: role, changed_by_name: name, changed_at: at } = row;
@@ -123,6 +126,10 @@ function toSwitch(row: Record<string, unknown>): RhythmSwitch {
   if (level === "default") {
     if (!enabled || role !== null || name !== null || at !== null) throw new Malformed();
     return { enabled, source: level, changedBy: null, changedAt: null };
+  }
+  if (level === "faculty") {
+    if (enabled || role !== null || name !== null || !(at instanceof Date)) throw new Malformed();
+    return { enabled, source: level, changedBy: null, changedAt: at.toISOString() };
   }
   if (
     (role !== "teacher" && role !== "mentor") ||

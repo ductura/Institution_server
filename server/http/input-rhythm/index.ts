@@ -119,9 +119,10 @@ async function bodyOf(
   return { ok: true, value: json.value };
 }
 
+// While the faculty has it switched off (D-338) the state names offByFaculty in place of a source.
 const switchOf = (ok: Record<string, unknown>) => ({
   enabled: ok.enabled,
-  source: ok.source,
+  ...(ok.source === "faculty" ? { offByFaculty: true } : { source: ok.source }),
   changedBy: ok.changedBy,
   changedAt: ok.changedAt,
 });

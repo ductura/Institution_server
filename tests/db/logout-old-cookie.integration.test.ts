@@ -254,6 +254,7 @@ import {
   createCourseCopyRouteFor,
   createCourseOpeningRoutesFor,
   createCourseUnitRoutesFor,
+  createRhythmUnitRoutesFor,
   createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
   createReviewFlagsRouteFor,
@@ -5552,6 +5553,19 @@ const SESSION_ROUTES = {
     body: () => ({ holderId: randomUUID(), expectedHolderId: null }),
     live: 403,
   },
+  // RITAM-ROK-SRV: a live session without a confirmed administrator role gets 403.
+  "institution.admin-rhythm-units.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/input-rhythm",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.admin-rhythm-unit.put": {
+    method: "PUT",
+    path: "/api/v1/institution/admin/input-rhythm",
+    body: () => ({ unitId: null, enabled: false }),
+    live: 403,
+  },
   // FAK-15-SRV: a live session without a confirmed administrator role gets 403.
   "institution.admin-course-units.get": {
     method: "GET",
@@ -6548,6 +6562,7 @@ const FACTORIES = [
   "createCourseCopyRouteFor",
   "createCourseOpeningRoutesFor",
   "createCourseUnitRoutesFor",
+  "createRhythmUnitRoutesFor",
   "createYearOpeningRoutesFor",
   "createMerlinRosterRoutesFor",
   "createMerlinPackageRoutesFor",
@@ -6928,6 +6943,7 @@ const MOUNTED = [
   createCourseCopyRouteFor(databases.main),
   ...createCourseOpeningRoutesFor(databases.main),
   ...createCourseUnitRoutesFor(databases.main),
+  ...createRhythmUnitRoutesFor(databases.main),
   ...createYearOpeningRoutesFor(databases.main),
   ...createMerlinRosterRoutesFor(databases.main),
   ...createMerlinPackageRoutesFor(databases.main),

@@ -137,6 +137,11 @@ const send = (base: string, method: string, path: string, v: Vector["request"]) 
 
 function portAnswer(v: Vector): unknown {
   const { status, body } = v.response;
+  // The port names the level "faculty"; the answer says offByFaculty in place of a source.
+  if (status === 200 && body.offByFaculty === true) {
+    const { enabled, changedBy, changedAt } = body;
+    return { status: "ok", enabled, source: "faculty", changedBy, changedAt };
+  }
   if (status === 200) return { status: "ok", ...body };
   if (status === 401) return { status: "unauthenticated" };
   if (status === 404) return { status: "not_found" };

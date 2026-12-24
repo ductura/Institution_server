@@ -804,6 +804,13 @@ export {
   type CourseUnitsResult,
 } from "./course-units/index.ts";
 export {
+  createRhythmUnits,
+  type RhythmUnit,
+  type RhythmUnitChange,
+  type RhythmUnits,
+  type RhythmUnitsResult,
+} from "./rhythm-units/index.ts";
+export {
   createSubmittedWorksReader,
   type SubmittedWorkSource,
   type SubmittedWorksOutcome,
