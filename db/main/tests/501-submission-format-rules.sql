@@ -1,4 +1,4 @@
--- LEKTA-PRAVILA-PRI-PREDAJI (20261227499000; attack plan Ductus#2082): the click
+-- LEKTA-PRAVILA-PRI-PREDAJI (20261227500000; attack plan Ductus#2082): the click
 -- that submits records the Lekta release and the profile the work followed.
 -- A later choice of the student, a later setting of the institution and a later
 -- release change nothing for a submitted work; a withdrawn or returned one has

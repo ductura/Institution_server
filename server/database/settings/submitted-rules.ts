@@ -1,4 +1,4 @@
-// LEKTA-PRAVILA-PRI-PREDAJI (DAN-1671; migration 20261227499000): the rules a submitted work keeps.
+// LEKTA-PRAVILA-PRI-PREDAJI (DAN-1671; migration 20261227500000): the rules a submitted work keeps.
 // The click that submits recorded the Lekta release the server served and the profile the work
 // followed; both readers below answer them for the submission that holds, and no row for a work in
 // progress, withdrawn or returned, or one the caller has no relation with.
