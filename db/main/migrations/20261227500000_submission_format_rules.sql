@@ -62,11 +62,13 @@ REVOKE CREATE ON SCHEMA app FROM ductus_identity;
 GRANT CREATE ON SCHEMA evidence, app TO ductus_evidence;
 SET LOCAL ROLE ductus_evidence;
 
+-- NOT VALID: they hold for every new row at once; 20261227510000 checks the
+-- earlier rows without blocking a submission.
 ALTER TABLE evidence.submission_request
   ADD COLUMN lekta_release text,
   ADD COLUMN rules_profile_id text,
-  ADD CONSTRAINT submission_request_lekta_release CHECK (lekta_release ~ '^[0-9a-f]{12}$'),
-  ADD CONSTRAINT submission_request_rules_recorded CHECK (lekta_release IS NOT NULL OR rules_profile_id IS NULL);
+  ADD CONSTRAINT submission_request_lekta_release CHECK (lekta_release ~ '^[0-9a-f]{12}$') NOT VALID,
+  ADD CONSTRAINT submission_request_rules_recorded CHECK (lekta_release IS NOT NULL OR rules_profile_id IS NULL) NOT VALID;
 
 CREATE FUNCTION evidence.pin_format_rules() RETURNS trigger
 LANGUAGE plpgsql SET search_path = ''
