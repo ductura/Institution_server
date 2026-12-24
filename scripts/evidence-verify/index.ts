@@ -9,12 +9,15 @@
 // DAN-1563: the evidence chain of one work from its files (segments, receipts,
 // Merkle proof) against public keys given apart from the package:
 //   node scripts/evidence-verify/index.ts --chain <directory> --public-keys keys.json [--json]
+// NF-S-IZVOZ-SVE-SRV: evidencija.json of one work in a person's own export:
+//   node scripts/evidence-verify/index.ts --own-evidence evidencija.json --keys kljucevi-potvrda.json
 import { open, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 
 import { runChainVerify } from "./chain.ts";
 import { runCheckpointVerify } from "./checkpoint.ts";
+import { runOwnEvidenceVerify } from "./own-evidence.ts";
 import { runPortableRecordVerify, type ListDirectory } from "./portable-record.ts";
 import { runEvidenceVerify, type ReadFile } from "./verify.ts";
 
@@ -33,6 +36,11 @@ export {
   runCheckpointVerify,
   type CheckpointOutcome,
 } from "./checkpoint.ts";
+export {
+  OWN_EVIDENCE_USAGE,
+  runOwnEvidenceVerify,
+  type OwnEvidenceOutcome,
+} from "./own-evidence.ts";
 export { runEvidenceVerify, parseArgs, parseEntries, USAGE, type VerifyOutcome } from "./verify.ts";
 export {
   checkDailyRootSignature,
@@ -94,7 +102,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
             listDirectory: listLocalDirectory,
             join,
           })
-        : await runEvidenceVerify(argv, readLocalFile);
+        : argv.includes("--own-evidence")
+          ? await runOwnEvidenceVerify(argv, readLocalFile)
+          : await runEvidenceVerify(argv, readLocalFile);
   // --json is for a program: its one object goes to stdout whatever the answer.
   const toStdout = outcome.exitCode === 0 || (chain && argv.includes("--json"));
   (toStdout ? process.stdout : process.stderr).write(`${outcome.line}\n`);

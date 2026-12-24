@@ -116,6 +116,7 @@ import {
   createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createWorkExportTextRouteFor,
+  createWorkExportRulesRouteFor,
   createWorkExportSlidesRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -892,6 +893,8 @@ async function main(): Promise<void> {
       createWorkExportOdtRouteFor(databases.main),
       // LEKTA-IZVOZ-VERZIJE: the exact saved text of a version, without the faculty's formatting.
       createWorkExportTextRouteFor(databases.main),
+      // LEKTA-IZVOZ-VERZIJE: whether the rules of a version are known, for the reason of a refused export.
+      createWorkExportRulesRouteFor(databases.main),
       // SRV-V14-SHEET-CSV: the CSV of one sheet of a spreadsheet work, the same readers as the DOCX.
       createSheetCsvRouteFor(databases.main),
       // SRV-V14-SHEET-XLSX: the .xlsx of a saved version of a spreadsheet work, formulas computed again.

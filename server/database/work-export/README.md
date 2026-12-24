@@ -8,6 +8,8 @@ Zove `app.read_work_export` pod `withActor`. Pristup odlučuje baza istim odnoso
 
 `createWorkExportFormatReader` (LEKTA-IZVOZ-VERZIJE, DAN-1677) daje pravila fakulteta po kojima se verzija oblikuje. Zove se prije čitanja teksta i pamti predaju koju izvoz slijedi (`app.work_export_rules`): zadnju predaju tražene verzije, i kad je vraćena, povučena ili zamijenjena, a inače onu koja vrijedi. Funkcija koju vrati zove se nakon teksta. Ona baca grešku, a ruta odgovara 503, kad se predaja u međuvremenu promijenila i kad predaja nema zapis pravila. Bez predaje vrijede trenutačna pravila (`app.work_export_format`).
 
+`createWorkExportRulesStateReader` zove `app.work_export_rules_state` i kaže jesu li ta pravila poznata: `in_force`, `found` ili `not_recorded`. Pristup je isti kao za izvoz, uključujući vježbu i verzije nakon predaje, ali se otvaranje ne zapisuje jer tekst ne izlazi. Odgovor izvan tog popisa je greška, nikad stanje.
+
 ## Tko ga zove
 
 `server/http/work-export` i, za pravila, `server/http/export` (PDF), s tokenom sesije iz kolačića.
@@ -18,7 +20,7 @@ Samo čita: `evidence.document_checkpoint` kroz pomoćnu funkciju uloge evidence
 
 ## Što izvozi
 
-`createWorkExportReader`, `sourceOf`, `createWorkExportFormatReader`, `NO_EXPORT_FORMAT` i tipove iz `index.ts`.
+`createWorkExportReader`, `sourceOf`, `createWorkExportFormatReader`, `createWorkExportRulesStateReader`, `NO_EXPORT_FORMAT` i tipove iz `index.ts`.
 
 ## Što ne smije uvoziti
 

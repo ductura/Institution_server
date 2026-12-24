@@ -298,6 +298,7 @@ import {
   createWorkCompareRouteFor,
   createWorkExportOdtRouteFor,
   createWorkExportTextRouteFor,
+  createWorkExportRulesRouteFor,
   createWorkExportRouteFor,
   createSheetCsvRouteFor,
   createSheetXlsxRouteFor,
@@ -888,6 +889,7 @@ const ENTRY_ROUTES: readonly (readonly [string, () => readonly Route[]])[] = [
   ["createWorkExportRouteFor", () => [createWorkExportRouteFor(STAND_IN)]],
   ["createWorkExportOdtRouteFor", () => [createWorkExportOdtRouteFor(STAND_IN)]],
   ["createWorkExportTextRouteFor", () => [createWorkExportTextRouteFor(STAND_IN)]],
+  ["createWorkExportRulesRouteFor", () => [createWorkExportRulesRouteFor(STAND_IN)]],
   ["createSheetCsvRouteFor", () => [createSheetCsvRouteFor(STAND_IN)]],
   ["createSheetXlsxRouteFor", () => [createSheetXlsxRouteFor(STAND_IN)]],
   [

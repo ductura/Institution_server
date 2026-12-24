@@ -83,16 +83,22 @@ SELECT is(
                         'own_student_data_export_documents', 'worker_own_student_data_export_works',
                         'worker_own_student_data_export_submission_documents',
                         'worker_own_student_data_export_declarations', 'worker_own_student_data_export_evidence',
-                        'worker_own_student_data_export_keys')
+                        'worker_own_student_data_export_keys', 'worker_own_student_data_export_team_works',
+                        'student_data_export_submission_ids', 'student_data_export_document_ids',
+                        'student_shared_document_teams')
       AND p.pronamespace = 'app'::regnamespace),
   'app.own_student_data_export_documents(uuid) ductus_evidence true true, '
   || 'app.own_student_data_export_subject(uuid) ductus_identity true true, '
   || 'app.request_own_student_data_export(bytea) ductus_identity true true, '
+  || 'app.student_data_export_document_ids(uuid) ductus_evidence true true, '
+  || 'app.student_data_export_submission_ids(uuid) ductus_evidence true true, '
+  || 'app.student_shared_document_teams(uuid) ductus_identity true true, '
   || 'app.worker_mark_own_student_data_export_ready(uuid) ductus_identity true true, '
   || 'app.worker_own_student_data_export_declarations(uuid) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_evidence(uuid) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_keys(uuid) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_submission_documents(uuid) ductus_evidence true true, '
+  || 'app.worker_own_student_data_export_team_works(uuid) ductus_evidence true true, '
   || 'app.worker_own_student_data_export_works(uuid) ductus_identity true true, '
   || 'app.worker_own_student_data_exports_to_prepare() ductus_identity true true',
   'owners of their tables, SECURITY DEFINER and an empty search_path');
@@ -110,7 +116,9 @@ SELECT bag_eq(
                           'own_student_data_export_documents', 'worker_own_student_data_export_works',
                           'worker_own_student_data_export_submission_documents',
                           'worker_own_student_data_export_declarations', 'worker_own_student_data_export_evidence',
-                          'worker_own_student_data_export_keys')
+                          'worker_own_student_data_export_keys', 'worker_own_student_data_export_team_works',
+                          'student_data_export_submission_ids', 'student_data_export_document_ids',
+                          'student_shared_document_teams')
         AND has_function_privilege(r, p.oid, 'EXECUTE') $$,
   ARRAY['ductus_app app.request_own_student_data_export(bytea)',
         'ductus_worker app.worker_own_student_data_exports_to_prepare()',
@@ -120,12 +128,17 @@ SELECT bag_eq(
         'ductus_worker app.worker_own_student_data_export_declarations(uuid)',
         'ductus_worker app.worker_own_student_data_export_evidence(uuid)',
         'ductus_worker app.worker_own_student_data_export_keys(uuid)',
+        'ductus_worker app.worker_own_student_data_export_team_works(uuid)',
         'ductus_evidence app.own_student_data_export_subject(uuid)',
         'ductus_evidence app.own_student_data_export_documents(uuid)',
         'ductus_evidence app.worker_own_student_data_export_submission_documents(uuid)',
         'ductus_evidence app.worker_own_student_data_export_declarations(uuid)',
         'ductus_evidence app.worker_own_student_data_export_evidence(uuid)',
-        'ductus_evidence app.worker_own_student_data_export_keys(uuid)'],
+        'ductus_evidence app.worker_own_student_data_export_keys(uuid)',
+        'ductus_evidence app.worker_own_student_data_export_team_works(uuid)',
+        'ductus_evidence app.student_data_export_submission_ids(uuid)',
+        'ductus_evidence app.student_data_export_document_ids(uuid)',
+        'ductus_evidence app.student_shared_document_teams(uuid)'],
   'the web role asks, the worker runs the self job, nobody else anything but the owners');
 
 -- 3. Ana asks: approved at once, for herself, with only her link's hash.
@@ -249,21 +262,23 @@ SELECT is(pg_temp.work(format($$ SELECT ((SELECT count(*) FROM app.worker_own_st
                                       + (SELECT count(*) FROM app.worker_own_student_data_export_submission_documents(%1$s))
                                       + (SELECT count(*) FROM app.worker_own_student_data_export_declarations(%1$s))
                                       + (SELECT count(*) FROM app.worker_own_student_data_export_evidence(%1$s))
+                                      + (SELECT count(*) FROM app.worker_own_student_data_export_team_works(%1$s))
                                       + (SELECT count(*) FROM app.worker_own_student_data_export_keys(%1$s)))::text $$,
                               e.id)), '0', e.label || ' reads nothing')
   FROM (VALUES ('''00000000-0000-4000-8000-0000000003f2''::uuid', 'the registry office''s export'),
                ('''00000000-0000-4000-8000-0000000003ff''::uuid', 'an unknown export'),
                ('NULL::uuid', 'no export')) AS e (id, label);
 
--- 8. The evidence read leaves out every work that has a submission that
--- stands and takes only the person's own package and signed receipts.
+-- 8. The evidence read leaves out every individual work that has a submission
+-- that stands and takes only the document holder's package and, of the signed
+-- receipts, only those of the person's own segments.
 SELECT ok(pg_get_functiondef('app.worker_own_student_data_export_evidence(uuid)'::regprocedure)
-            LIKE '%WHERE NOT EXISTS (%NOT evidence.submission_withdrawn(s.id))%'
+            LIKE '%WHERE l.team_id IS NOT NULL OR l.kept_revision IS NULL%'
           AND pg_get_functiondef('app.worker_own_student_data_export_evidence(uuid)'::regprocedure)
             LIKE '%k.principal_id = d.principal_id%'
           AND pg_get_functiondef('app.worker_own_student_data_export_evidence(uuid)'::regprocedure)
-            LIKE '%y.status = ''signed''%',
-  'the evidence of a work never submitted, from the person''s own package and signed receipts only');
+            LIKE '%WHERE sg.own AND %y.status = ''signed''%',
+  'the evidence of a work never submitted, from the document''s own package and the person''s own signed receipts only');
 SELECT is(pg_temp.work(format($$ SELECT count(*)::text FROM app.worker_own_student_data_export_evidence(%L)
                                   WHERE document_id = 'doc-a' $$, (SELECT val FROM ref WHERE name = 'own'))),
   '0', 'the submitted work has no evidence in the export (its portable record has the receipt)');
@@ -345,9 +360,12 @@ SELECT is(pg_temp.work(format($$ SELECT string_agg(document_id, ',' ORDER BY doc
 SELECT is(pg_temp.work(format($$ SELECT count(*)::text FROM app.worker_own_student_data_export_evidence(%L)
                                   WHERE document_id = 'doc-a2' $$, (SELECT val FROM ref WHERE name = 'own2'))),
   '0', 'nor its evidence');
-SELECT ok(pg_get_functiondef('app.worker_own_student_data_export_submission_documents(uuid)'::regprocedure)
-            LIKE '%NOT app.team_submission_left(s.id, x.student_id)%'
-          AND pg_get_functiondef('app.worker_own_student_data_export_declarations(uuid)'::regprocedure)
+SELECT ok((SELECT bool_and(pg_get_functiondef(f::regprocedure) LIKE '%app.student_data_export_submission_ids(p_export_id)%')
+             FROM unnest(ARRAY['app.worker_own_student_data_export_submission_documents(uuid)',
+                               'app.worker_own_student_data_export_declarations(uuid)',
+                               'app.worker_student_data_export_submissions(uuid)',
+                               'app.worker_student_data_export_confirmation_codes(uuid)']) AS f)
+          AND pg_get_functiondef('app.student_data_export_submission_ids(uuid)'::regprocedure)
             LIKE '%NOT app.team_submission_left(s.id, x.student_id)%',
   'nor a submission or declaration made after the holder left the team');
 

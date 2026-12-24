@@ -410,6 +410,7 @@ export const WORK_IDENTITY = {
     "work.event-explanations.get",
     "work.export-odt.get",
     "work.export-pdf.get",
+    "work.export-rules.get",
     "work.export-sheet-csv.get",
     "work.export-sheet-xlsx.get",
     "work.export-slides.get",
