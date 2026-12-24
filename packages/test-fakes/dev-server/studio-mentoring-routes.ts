@@ -7,6 +7,7 @@
 // every caller without the relation gets 404.
 import type { Operations } from "../../contracts/index.ts";
 
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import {
   readerOf,
@@ -321,13 +322,27 @@ export const STUDIO_MENTORING_HANDLERS: Handlers = {
     if (readerOf(state, work, account) !== "teacher") return { error: "not_found" };
     const store = storeOf(state);
     if (body.action === "create") {
+      if (blank(body.text)) return { error: "invalid_input" };
+      // ARH-S9b: a repeat answers with the agreement as it is now, past the limit too.
+      const key = requestKeyOf(state, account.id, "teacher.agreement.post", body.requestKey, [
+        work!.documentId,
+        body.text,
+        body.before,
+        body.after,
+      ]);
+      if (key.use === "other") return { error: "conflict" };
+      if (key.use === "repeat") {
+        const made = store.agreements.find((a) => a.id === key.outcomeId);
+        if (made === undefined) return { error: "not_found" };
+        return { status: 201, body: { id: made.id, revision: made.revision } };
+      }
       if (
-        blank(body.text) ||
         store.agreements.filter((a) => a.documentId === work!.documentId).length >= AGREEMENTS_MAX
       ) {
         return { error: "invalid_input" };
       }
       const id = newId(store);
+      key.remember(id);
       store.agreements.push({
         documentId: work!.documentId,
         id,
@@ -400,12 +415,24 @@ export const STUDIO_MENTORING_HANDLERS: Handlers = {
       lineBad(body.group) ||
       /@|\d{6}/u.test(body.group) ||
       blank(body.intro) ||
-      body.steps.some(lineBad) ||
-      store.guides.filter((g) => g.assignmentId === assignment.id).length >= GUIDES_MAX
+      body.steps.some(lineBad)
     ) {
       return { error: "invalid_input" };
     }
+    const key = requestKeyOf(state, account.id, "teacher.group-guides.post", body.requestKey, [
+      assignment.id,
+      body.title,
+      body.group,
+      body.intro,
+      body.steps,
+    ]);
+    if (key.use === "other") return { error: "conflict" };
+    if (key.use === "repeat") return { status: 201, body: { id: key.outcomeId! } };
+    if (store.guides.filter((g) => g.assignmentId === assignment.id).length >= GUIDES_MAX) {
+      return { error: "invalid_input" };
+    }
     const id = newId(store);
+    key.remember(id);
     store.guides.push({
       assignmentId: assignment.id,
       id,

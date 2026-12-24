@@ -44,6 +44,25 @@ describe("createAnonymousGrading", () => {
     expect(calls).toEqual([{ token: TOKEN, text: ANONYMOUS_GRADING_SQL.read, values: [ID] }]);
   });
 
+  it("reads the state with whether work has started, in one statement", async () => {
+    for (const worksStarted of [true, false]) {
+      const { store, calls } = fake(() => [{ ...ROW, worksStarted }]);
+      expect(await store.readSecond(TOKEN, ID)).toEqual({
+        status: "ok",
+        view: {
+          state: "hidden",
+          changedAt: "2026-12-19T10:15:00.000Z",
+          changedByName: "Vesna Vesnić",
+          ungradedCount: 2,
+          worksStarted,
+        },
+      });
+      expect(calls).toEqual([
+        { token: TOKEN, text: ANONYMOUS_GRADING_SQL.readSecond, values: [ID] },
+      ]);
+    }
+  });
+
   it("writes the value and reveals, answering whether anything was recorded", async () => {
     const put = fake(() => [{ changed: true }]);
     expect(await put.store.put(TOKEN, ID, false)).toEqual({ status: "ok", changed: true });
@@ -66,6 +85,7 @@ describe("createAnonymousGrading", () => {
   ])("maps %s to %s for every call", async (code, status) => {
     const { store } = fake(thrown(code));
     expect(await store.read(TOKEN, ID)).toEqual({ status });
+    expect(await store.readSecond(TOKEN, ID)).toEqual({ status });
     expect(await store.put(TOKEN, ID, true)).toEqual({ status });
     expect(await store.reveal(TOKEN, ID)).toEqual({ status });
   });
@@ -73,6 +93,9 @@ describe("createAnonymousGrading", () => {
   it("is unavailable for an answer of another shape", async () => {
     for (const rows of [[], [ROW, ROW], [{ ...ROW, state: "shown" }], [{ ...ROW, ungraded: -1 }]]) {
       expect(await fake(() => rows).store.read(TOKEN, ID)).toEqual({ status: "unavailable" });
+    }
+    for (const rows of [[], [ROW], [{ ...ROW, worksStarted: "t" }], [{ worksStarted: true }]]) {
+      expect(await fake(() => rows).store.readSecond(TOKEN, ID)).toEqual({ status: "unavailable" });
     }
     for (const rows of [[], [{ changed: "true" }], [{ changed: true }, { changed: true }]]) {
       expect(await fake(() => rows).store.put(TOKEN, ID, true)).toEqual({ status: "unavailable" });

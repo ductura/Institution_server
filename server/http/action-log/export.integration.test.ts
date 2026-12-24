@@ -31,6 +31,20 @@ const scopeAnswer = vi.fn<(view: unknown, course: unknown) => unknown>();
 const namesAnswer = vi.fn<(ids: unknown) => unknown>();
 const rowsAnswer = vi.fn<(values: readonly unknown[]) => unknown>();
 
+/** The shown id of a work, by its own id; null when the caller may not be shown the work. */
+const shown = new Map<string, string | null>();
+const shownWork = (work: string) => {
+  const shownId = shown.has(work) ? shown.get(work) : work;
+  return shownId === null
+    ? []
+    : [
+        Object.fromEntries([
+          ["id", work],
+          ["shown_id", shownId],
+        ]),
+      ];
+};
+
 const withActor: WithActor = (token, run) => {
   expect(token).toBe(TOKEN);
   return run({
@@ -39,7 +53,9 @@ const withActor: WithActor = (token, run) => {
         ? scopeAnswer(values?.[0], values?.[1])
         : text.includes("app.action_log_actor_names(")
           ? namesAnswer(values?.[0])
-          : new Error(`unexpected statement: ${text}`);
+          : text.includes("collaboration.shown_work_refs(")
+            ? (values?.[0] as string[]).flatMap(shownWork)
+            : new Error(`unexpected statement: ${text}`);
       if (result instanceof Error) throw result;
       return { rows: result } as never;
     },
@@ -84,6 +100,7 @@ beforeEach(() => {
   namesAnswer.mockReset().mockReturnValue([]);
   rowsAnswer.mockReset().mockReturnValue([]);
   appended.length = 0;
+  shown.clear();
 });
 
 function get(path: string, headers: Record<string, string> = { cookie: COOKIE }) {
@@ -111,6 +128,17 @@ const afterOf = (values: readonly unknown[]) => Number(values[6]);
 const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 describe("the administrator's extract", () => {
+  it("names a work by the id shown to the administrator, on every page", async () => {
+    rowsAnswer.mockImplementation((values) => (afterOf(values) === 0 ? fullPage(0) : [row(1001)]));
+    namesAnswer.mockReturnValue([
+      { userId: TEACHER, givenName: "Vesna", familyName: "Izmišljena" },
+    ]);
+    shown.set(WORK, id("0a"));
+    const text = await (await get(PATH)).text();
+    expect(text.split(`;work;${id("0a")};`)).toHaveLength(1 + 1001);
+    expect(text).not.toContain(WORK);
+  });
+
   it("writes every page of the window as one CSV and records it once", async () => {
     rowsAnswer.mockImplementation((values) =>
       afterOf(values) === 0

@@ -32,6 +32,7 @@ const row = (id: unknown, over: Record<string, unknown> = {}): object => ({
     ["receipt_payload", null],
     ["payload_digest_sha256", null],
     ["signature", null],
+    ["team_state", null],
   ),
   ...over,
 });
@@ -103,6 +104,15 @@ describe("my assignment submissions: refusals", () => {
     ["a repeated assignment", [row(A), row(A, ceka)]],
     ["no state row for the assignment (LEFT JOIN)", [row(A, { state: null })]],
     ["not_found from the state function", [row(A, { state: "not_found" })]],
+    [
+      "not_found for a team's present member",
+      [row(A, { state: "not_found", ...cols(["team_state", "in_progress"]) })],
+    ],
+    [
+      "a submission a former member of the team cannot have",
+      [row(A, { ...ceka, ...cols(["team_state", "not_started"]) })],
+    ],
+    ["none for a former member of the team", [row(A, cols(["team_state", "not_started"]))]],
     ["an unknown state", [row(A, { state: "povuceno" })]],
     ["none with a revision", [row(A, { revision: "1" })]],
     ["ceka without a microsecond instant", [row(A, { ...ceka, ...at("2026-11-20") })]],
@@ -125,6 +135,7 @@ describe("my assignment submissions: the list", () => {
     expect(seen[0]?.values).toEqual([]);
     expect(seen[0]?.text).toContain("app.student_workspace()");
     expect(seen[0]?.text).toContain("app.my_submission_state(w.assignment_id)");
+    expect(seen[0]?.text).toContain("app.my_team_work_state(w.assignment_id) AS team_state");
     expect(seen[0]?.text).not.toMatch(/\b(INSERT|UPDATE|DELETE)\b/i);
   });
 
@@ -145,6 +156,18 @@ describe("my assignment submissions: the list", () => {
             signature: { alg: "izmisljeno" },
           },
         },
+      ],
+    });
+  });
+
+  it("gives a former member of a team no submission of it, next to their other works", async () => {
+    const left = cols(["state", "not_found"], ["team_state", "not_started"]);
+    const { port } = reader([row(B, left), row(A, ceka)]);
+    expect(await port.read(TOKEN)).toEqual({
+      ok: true,
+      value: [
+        { assignmentId: A, stored: { state: "ceka", revision: 3, requestedAt: AT } },
+        { assignmentId: B, stored: { state: "none" } },
       ],
     });
   });

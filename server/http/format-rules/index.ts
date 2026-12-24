@@ -6,17 +6,31 @@
 // id is the same 404 (C-23); a query is 422; an answer outside the contract, or a throw, is 503
 // and the throw is reported. SRV-LEKTA-VEZA: font, size, spacing and facultyRules come from the
 // rules package of the institution's Lekta profile, read after the word range.
+// ARH-E5: the v2 route is the same answer with the citation style the database
+// resolves as current; the first route keeps the style of the template. The v3 route
+// (D-332) gives a submitted work the style of the moment of its submission.
+// The submission styles route (D-332) names the style of every submission of the caller.
 import { Value } from "@sinclair/typebox/value";
 
-import { studentAssignmentFormatRulesGet, type FormatRules } from "../../contracts/index.ts";
+import {
+  studentAssignmentFormatRulesGet,
+  studentAssignmentFormatRulesV2Get,
+  studentAssignmentFormatRulesV3Get,
+  studentAssignmentSubmissionCitationStylesGet,
+  type FormatRules,
+} from "../../contracts/index.ts";
 import {
   createAssignmentTemplate,
   createMySubmissionStateReader,
+  readAssignmentCitationStyle,
+  readAssignmentSubmissionCitationStyles,
+  readAssignmentSubmittedCitationStyle,
   readFacultyFormat,
   type AssignmentTemplate,
   type FacultyFormat,
   type LektaPackageOf,
   type MySubmissionStateReader,
+  type SubmissionCitationStyle,
   type WithActor,
 } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
@@ -96,6 +110,14 @@ export async function readFormatRules(
   };
 }
 
+type AnswerV2 =
+  | { status: 200; body: Omit<FormatRules, "citationStyle"> & { citationStyle: string } }
+  | Exclude<Answer, { status: 200 }>;
+
+type StylesAnswer =
+  | { status: 200; body: { submissions: readonly SubmissionCitationStyle[] } }
+  | { status: 401 | 404 };
+
 const PROBLEM = {
   401: "unauthorized",
   404: "not_found",
@@ -112,29 +134,54 @@ export function createFormatRulesRoutesFor(
   const template = createAssignmentTemplate(main.withActor);
   const faculty: FacultyFormatReader = (token, id) =>
     readFacultyFormat(main.withActor, token, id, packageOf);
-  const contract = studentAssignmentFormatRulesGet;
-  const success = contract.responses[0];
-  return [
-    {
+  const rulesOf = (token: string, assignmentId: string) =>
+    readFormatRules(requirements, template, token, assignmentId, faculty);
+  const rulesWith =
+    (readStyle: typeof readAssignmentCitationStyle) =>
+    async (token: string, assignmentId: string): Promise<AnswerV2> => {
+      const answer = await rulesOf(token, assignmentId);
+      if (answer.status !== 200) return answer;
+      // Read only after the word range has shown a student of the course (C-23).
+      const style = await readStyle(main.withActor, token, assignmentId);
+      if (style.status === "unauthenticated") return { status: 401 };
+      if (style.status === "not_found") return { status: 404 };
+      return { status: 200, body: { ...answer.body, citationStyle: style.citationStyle } };
+    };
+  const submissionStyles = async (token: string, assignmentId: string): Promise<StylesAnswer> => {
+    const read = await readAssignmentSubmissionCitationStyles(main.withActor, token, assignmentId);
+    if (read.status === "unauthenticated") return { status: 401 };
+    if (read.status === "not_found") return { status: 404 };
+    return { status: 200, body: { submissions: read.submissions } };
+  };
+  const route = (
+    contract:
+      | typeof studentAssignmentFormatRulesGet
+      | typeof studentAssignmentFormatRulesV2Get
+      | typeof studentAssignmentFormatRulesV3Get
+      | typeof studentAssignmentSubmissionCitationStylesGet,
+    read: (token: string, assignmentId: string) => Promise<AnswerV2 | StylesAnswer>,
+  ): Route => {
+    const success = contract.responses[0];
+    return {
       contract,
       async handle(request, response, params) {
         const token = liveSessionTokenFromCookie(request.headers.cookie);
         if (token === undefined) return sendProblem(response, 401, "unauthorized");
         const target = request.url ?? "";
         const queryAt = target.indexOf("?");
-        if (queryAt >= 0 && new URLSearchParams(target.slice(queryAt + 1)).size > 0) {
+        // The submission styles route declares no query, so it ignores one.
+        const closedQuery = "query" in contract.request;
+        if (
+          closedQuery &&
+          queryAt >= 0 &&
+          new URLSearchParams(target.slice(queryAt + 1)).size > 0
+        ) {
           return sendProblem(response, 422, "invalid_input");
         }
         const sent = params?.assignmentId ?? "";
         if (!UUID.test(sent)) return sendProblem(response, 404, "not_found");
         try {
-          const answer = await readFormatRules(
-            requirements,
-            template,
-            token,
-            sent.toLowerCase(),
-            faculty,
-          );
+          const answer = await read(token, sent.toLowerCase());
           if (answer.status !== 200) {
             return sendProblem(response, answer.status, PROBLEM[answer.status]);
           }
@@ -150,6 +197,12 @@ export function createFormatRulesRoutesFor(
         }
         return sendProblem(response, 503, "unavailable");
       },
-    },
+    };
+  };
+  return [
+    route(studentAssignmentFormatRulesGet, rulesOf),
+    route(studentAssignmentFormatRulesV2Get, rulesWith(readAssignmentCitationStyle)),
+    route(studentAssignmentFormatRulesV3Get, rulesWith(readAssignmentSubmittedCitationStyle)),
+    route(studentAssignmentSubmissionCitationStylesGet, submissionStyles),
   ];
 }

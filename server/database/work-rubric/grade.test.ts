@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { WithActor } from "../index.ts";
 
 import { createWorkGrade, teacherGradeOf } from "./grade.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const ID = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const AT = new Date("2026-12-01T10:00:00.000Z");
@@ -29,14 +30,16 @@ function row(n: number, overrides: Record<string, unknown> = {}) {
 }
 
 function actor(answer: (text: string) => unknown[] | Error): WithActor {
-  return async (_token, run) =>
-    run({
-      async query<Row>(text: string) {
-        const result = answer(text);
-        if (result instanceof Error) throw result;
-        return { rows: result as Row[], rowCount: result.length };
-      },
-    }) as never;
+  return withRefs(
+    async (_token, run) =>
+      run({
+        async query<Row>(text: string) {
+          const result = answer(text);
+          if (result instanceof Error) throw result;
+          return { rows: result as Row[], rowCount: result.length };
+        },
+      }) as never,
+  );
 }
 
 const coded = (code: string) => Object.assign(new Error("refused"), { code });
@@ -269,7 +272,7 @@ describe("work grade port", () => {
           return { rows: rows as Row[], rowCount: rows.length };
         },
       }) as never;
-    const port = createWorkGrade(withActor);
+    const port = createWorkGrade(withRefs(withActor));
 
     await port.put("t", "doc", { grade: "4", reason: null, publish: false });
     expect(calls[0]?.text).toContain("put_work_grade($1, $2, $3, $4)");
@@ -299,13 +302,46 @@ describe("work grade port", () => {
     } as const;
     await port.put("t", "doc", bound);
     await port.put("t", "doc", { ...bound, points: { value: 1, max: 2 } });
+    await port.put("t", "doc", { ...bound, expectedSubmissionId: null }); // shown none
     const writes = calls.filter(({ text }) => text.includes("put_work_grade"));
     expect(writes.map(({ values }) => values)).toEqual([
       ["doc", ID(7), "4", null, false, true, null, null],
       ["doc", ID(7), "4", null, false, false, "1.0", "2.0"],
+      ["doc", null, "4", null, false, true, null, null],
     ]);
     for (const { text } of writes)
       expect(text).toContain("put_work_grade_for_submission($1, $2::uuid");
+
+    // "Shown none" keeps the function that refuses it: the one with a key would not compare it.
+    calls.length = 0;
+    await port.put("t", "doc", { ...bound, expectedSubmissionId: null, requestKey: ID(8) });
+    const none = calls.filter(({ text }) => text.includes("put_work_grade"));
+    expect(none.map(({ values }) => values)).toEqual([
+      ["doc", null, "4", null, false, true, null, null],
+    ]);
+    expect(none[0]?.text).toContain("put_work_grade_for_submission(");
+
+    // A request key comes first in the statement, with or without a submission.
+    calls.length = 0;
+    await port.put("t", "doc", {
+      grade: "4",
+      reason: null,
+      publish: true,
+      points: { value: 1, max: 2 },
+      requestKey: ID(8),
+    });
+    await port.put("t", "doc", { ...bound, requestKey: ID(8) });
+    // Shown none: the function with the key would not compare it, so the other one refuses it.
+    await port.put("t", "doc", { ...bound, expectedSubmissionId: null, requestKey: ID(8) });
+    const keyed = calls.filter(({ text }) => text.includes("put_work_grade"));
+    expect(keyed.map(({ values }) => values)).toEqual([
+      ["doc", ID(8), null, "4", null, true, false, "1.0", "2.0"],
+      ["doc", ID(8), ID(7), "4", null, false, true, null, null],
+      ["doc", null, "4", null, false, true, null, null],
+    ]);
+    expect(keyed[2]?.text).toContain("put_work_grade_for_submission($1, $2::uuid");
+    for (const { text } of keyed.slice(0, 2))
+      expect(text).toContain("put_work_grade_with_key($1, $2::uuid, $3::uuid");
 
     calls.length = 0;
     for (const points of [

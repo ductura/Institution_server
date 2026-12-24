@@ -17,6 +17,7 @@ import { WORK_INTERVIEW_HANDLERS } from "./work-interview.ts";
 import { MENTORSHIP_REQUEST_HANDLERS } from "./mentorship-requests.ts";
 import { MENTORSHIP_CONSULTATION_HANDLERS } from "./mentorship-consultation-routes.ts";
 import { KEY_DATES_HANDLERS } from "./key-dates.ts";
+import { MENTORSHIP_ASSIGNMENT_HANDLERS } from "./mentorship-assignment.ts";
 import { TEACHING_TEAM_HANDLERS } from "./teaching-team-routes.ts";
 import { WORK_TEAM_HANDLERS } from "./work-team-routes.ts";
 import { successBody } from "./contract.ts";
@@ -52,6 +53,7 @@ import { MILESTONE_VERSION_HANDLERS } from "./milestone-version-routes.ts";
 import { ASSIGNMENT_COPY_HANDLERS } from "./assignment-copy-routes.ts";
 import { COURSE_COPY_HANDLERS } from "./course-copy-routes.ts";
 import { COURSE_OPENINGS_HANDLERS } from "./course-openings-routes.ts";
+import { COURSE_UNIT_HANDLERS } from "./course-unit-routes.ts";
 import { YEAR_OPENINGS_HANDLERS } from "./year-openings-routes.ts";
 import { CONSULTATION_HANDLERS } from "./consultation-routes.ts";
 import { EVENT_DISPUTE_HANDLERS } from "./event-dispute-routes.ts";
@@ -243,6 +245,7 @@ export const DEV_HANDLERS: Handlers = {
   ...MENTORSHIP_REQUEST_HANDLERS,
   ...MENTORSHIP_CONSULTATION_HANDLERS,
   ...KEY_DATES_HANDLERS,
+  ...MENTORSHIP_ASSIGNMENT_HANDLERS,
   ...TEACHING_TEAM_HANDLERS,
   ...WORK_TEAM_HANDLERS,
   ...MENTOR_NOTES_HANDLERS,
@@ -292,6 +295,7 @@ export const DEV_HANDLERS: Handlers = {
   ...ASSIGNMENT_COPY_HANDLERS,
   ...COURSE_COPY_HANDLERS,
   ...COURSE_OPENINGS_HANDLERS,
+  ...COURSE_UNIT_HANDLERS,
   ...YEAR_OPENINGS_HANDLERS,
   ...CONSULTATION_HANDLERS,
   ...EVENT_DISPUTE_HANDLERS,

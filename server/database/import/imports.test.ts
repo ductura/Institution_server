@@ -4,6 +4,7 @@
 // db/main/tests/208-import-event.sql.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { WithActor } from "../index.ts";
 
 import { createImports } from "./imports.ts";
@@ -25,7 +26,7 @@ function scripted(results: (Row[] | Error)[]) {
         return { rows: next, rowCount: next.length };
       },
     } as never)) as WithActor;
-  return { port: createImports(withActor), calls };
+  return { port: createImports(withRefs(withActor)), calls };
 }
 const dbError = (code: string) => Object.assign(new Error("izmišljena greška"), { code });
 
@@ -77,6 +78,21 @@ describe("createImports.prepare", () => {
     expect(run.calls[0]!.values).toEqual(["doc-a", IMPORT_ID, "{}", HASH, null]);
   });
 
+  it("ARH-S9b: with ids of a request key asks the function that answers a repeat", async () => {
+    const run = scripted([
+      [{ outcome: "prepared", baseRevision: "7", preparedAt: AT }],
+      dbError("ZD422"),
+    ]);
+    expect(await run.port.prepare("t", { ...input, once: true })).toMatchObject({
+      status: "prepared",
+      baseRevision: 7,
+    });
+    expect(run.calls[0]!.text).toContain("collaboration.prepare_import_once($1, $2, $3, $4, $5)");
+    expect(run.calls[0]!.values).toEqual(["doc-a", IMPORT_ID, "{}", HASH, null]);
+    // The same id with another file: the row is there with other content.
+    expect(await run.port.prepare("t", { ...input, once: true })).toEqual({ status: "invalid" });
+  });
+
   it("answers not_allowed, and unavailable for a bad revision or time", async () => {
     expect(
       await scripted([
@@ -95,6 +111,10 @@ describe("createImports.prepare", () => {
       ]).port.prepare("t", input),
     ).toEqual({ status: "unavailable" });
     expect(await scripted([dbError("ZD422")]).port.prepare("t", input)).toEqual({
+      status: "invalid",
+    });
+    // ARH-S9b: the id of an earlier request with other content; the routes declare no 409.
+    expect(await scripted([dbError("ZD409")]).port.prepare("t", { ...input, once: true })).toEqual({
       status: "invalid",
     });
   });
@@ -193,6 +213,20 @@ describe("createImports.list", () => {
           eventId: null,
         }),
       ],
+    });
+  });
+
+  it("leaves out the file name while the names are withheld, and nothing else", async () => {
+    const inner = (async (_token: unknown, run: (tx: unknown) => Promise<unknown>) =>
+      run({ query: async () => ({ rows: [confirmed] }) })) as WithActor;
+    const list = (ref: string, labels: Record<string, string>) =>
+      createImports(withRefs(inner, labels)).list("t", ref);
+    const open = await list("doc-a", {});
+    if (open.status !== "listed") throw new Error("the list was expected");
+    expect(open.imports[0]!.fileName).toBe("izmisljeni-esej.docx");
+    expect(await list("label-a", { "label-a": "doc-a" })).toEqual({
+      status: "listed",
+      imports: [{ ...open.imports[0], fileName: null }],
     });
   });
 

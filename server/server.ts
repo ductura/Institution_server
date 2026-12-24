@@ -63,7 +63,7 @@ import {
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
-  createTeacherPendingSummaryRouteFor,
+  createTeacherPendingSummaryRoutesFor,
   createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
@@ -112,6 +112,7 @@ import {
   createWorkDrawingRoutesFor,
   createPushRoutesFor,
   createWorkVersionsRouteFor,
+  createWorkVersionsSecondRouteFor,
   createWorkExportOdtRouteFor,
   createWorkExportRouteFor,
   createWorkExportSlidesRouteFor,
@@ -148,12 +149,13 @@ import {
   createCitationCheckRoutesFor,
   createPublicVerificationRoutesFor,
   createTeacherReadRoutesFor,
-  createTeacherSubmissionDetailRouteFor,
+  createTeacherSubmissionDetailRoutesFor,
   createStatusExportRoutesFor,
   createTeacherDeclarationConversationRouteFor,
   createTeacherDeclarationRouteFor,
   createTeacherDeclarationV2RouteFor,
   createTeacherDeclarationV3RouteFor,
+  createTeacherDeclarationV4RouteFor,
   createTeacherSubmissionNotesRouteFor,
   createCourseAggregateRouteFor,
   createInstitutionUsageMetricsRouteFor,
@@ -193,8 +195,10 @@ import {
   createOperatorProblemReportRoutesFor,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
+  createAdminActionLogSecondPageRouteFor,
   createWorkAccessTrailRouteFor,
   createAccessListRoutesFor,
+  createInstitutionUsersRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
   createFacultyExamTermRoutesFor,
@@ -225,6 +229,7 @@ import {
   createAssignmentCopyRouteFor,
   createCourseCopyRouteFor,
   createCourseOpeningRoutesFor,
+  createCourseUnitRoutesFor,
   createYearOpeningRoutesFor,
   createMerlinRosterRoutesFor,
   createMerlinPackageRoutesFor,
@@ -238,6 +243,7 @@ import {
   createTeacherMentorshipRequestRoutesFor,
   createInstitutionAssignmentRoutesFor,
   createAssignmentCurrentVersionRouteFor,
+  createMentorshipAssignmentRouteFor,
   createEnrollmentCodeStateRouteFor,
   createTeacherRoleRoutesFor,
   createMentorshipTransferRoutesFor,
@@ -259,6 +265,7 @@ import {
   createCollaborationCommentsRouteFor,
   createCommentConfirmationRouteFor,
   createCommentPlaceRouteFor,
+  createPlacedCommentRouteFor,
   createRevisionRequestsRouteFor,
   createRevisionSendRouteFor,
   createCommentRoutesFor,
@@ -755,6 +762,7 @@ async function main(): Promise<void> {
       // A course's new assignment and an assignment's next version (SRV-14, Ductus#2028).
       ...createInstitutionAssignmentRoutesFor(databases.main, recordTeaching),
       createAssignmentCurrentVersionRouteFor(databases.main),
+      createMentorshipAssignmentRouteFor(databases.main),
       createAssignmentGradeRouteFor(databases.main),
       // A course's seminar groups and their teachers (SRV-15, Ductus#2028).
       ...createInstitutionGroupRoutesFor(databases.main),
@@ -774,6 +782,8 @@ async function main(): Promise<void> {
       createCommentConfirmationRouteFor(databases.main),
       // SRV-ED-KOM-VISE-MJESTA (D56): the teacher adds a further place to a comment.
       createCommentPlaceRouteFor(databases.main),
+      // ED-OGL-18-MJESTO-SRV: the teacher's comment on the title or on a whole node of the text.
+      createPlacedCommentRouteFor(databases.main),
       // SRV-2006: revision requests (DAN-314), the teacher asks for a rework of a passage.
       createRevisionRequestsRouteFor(databases.main),
       createRevisionSendRouteFor(databases.main),
@@ -873,6 +883,7 @@ async function main(): Promise<void> {
       createEvidenceReplayRouteFor(databases.main, evidenceDeps),
       // SRV-9A: the versions of a work, the same page for its owner and its teacher.
       createWorkVersionsRouteFor(databases.main),
+      createWorkVersionsSecondRouteFor(databases.main),
       // SRV-1310: the DOCX of a saved version of a work, rendered from its export snapshot.
       createWorkExportRouteFor(databases.main, imageStore),
       createWorkExportOdtRouteFor(databases.main),
@@ -986,7 +997,7 @@ async function main(): Promise<void> {
       createUpcomingDeadlinesRouteFor(databases.main),
       // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor, one statement per read.
       createTeacherDeadlineCalendarRouteFor(databases.main),
-      createTeacherPendingSummaryRouteFor(databases.main),
+      ...createTeacherPendingSummaryRoutesFor(databases.main),
       // STU-KALENDAR-VEZA: the student's calendar link and its public feed (no session, D-09).
       ...createCalendarFeedRoutesFor(databases.main),
       // EVID-KLIJENT-PROVJERA-SRV: inclusion and consistency proofs of the evidence log and the
@@ -1002,12 +1013,13 @@ async function main(): Promise<void> {
       createIsvuSyncRouteFor(databases.main),
       // The teacher's courses and access for the teacher shell (SRV-13, Ductus#2028).
       ...createTeacherReadRoutesFor(databases.main),
-      createTeacherSubmissionDetailRouteFor(databases.main),
+      ...createTeacherSubmissionDetailRoutesFor(databases.main),
       // NF-N-IZVOZ-SRV: the teacher's export of submission states, CSV or XLSX.
       ...createStatusExportRoutesFor(databases.main),
       createTeacherDeclarationRouteFor(databases.main),
       createTeacherDeclarationV2RouteFor(databases.main),
       createTeacherDeclarationV3RouteFor(databases.main),
+      createTeacherDeclarationV4RouteFor(databases.main),
       // F4-NAS-R04-SRV: the conversations attached to the bound declaration.
       createTeacherDeclarationConversationRouteFor(databases.main),
       createTeacherSubmissionNotesRouteFor(databases.main),
@@ -1066,12 +1078,16 @@ async function main(): Promise<void> {
       createAdminActionLogRouteFor(databases.main),
       // NF-A-DNEVNIK-IMENA-SRV: the same log by pages, filtered, with who acted.
       createAdminActionLogPageRouteFor(databases.main),
+      createAdminActionLogSecondPageRouteFor(databases.main),
       // NF-A-TRAG-PRISTUPA-SRV: the administrator's trail of the openings of
       // works (audit.access_log), by pages; each read is recorded as log_read.
       createWorkAccessTrailRouteFor(databases.main, consoleLog),
       // PRISTUP-POPIS-SRV: the monthly access list of the institution and its
       // CSV extract; each read is recorded as log_read.
       ...createAccessListRoutesFor(databases.main, consoleLog),
+      // ADM-KOR-1-SRV: the users of the institution, by pages; each read is
+      // recorded as log_read.
+      ...createInstitutionUsersRoutesFor(databases.main, consoleLog),
       // ARH-D1: the administrators and network engineers of the institution,
       // their appointment and the revocation of a network engineer (D-297);
       // each read of the list is recorded as log_read.
@@ -1190,6 +1206,8 @@ async function main(): Promise<void> {
       createCourseCopyRouteFor(databases.main, recordTeaching),
       // NAS-KOLEGIJ-SRV: a teacher opens a course as a fallback; the administrator keeps or merges it.
       ...createCourseOpeningRoutesFor(databases.main),
+      // FAK-15-SRV: the administrator reads and sets which faculty (unit) runs a course.
+      ...createCourseUnitRoutesFor(databases.main),
       // NF-A-NOVA-GODINA-SRV: the administrator prepares and confirms the opening of an academic year.
       ...createYearOpeningRoutesFor(databases.main),
       // SRV-1109: the Merlin roster of an assignment and its CSV, for its teacher.

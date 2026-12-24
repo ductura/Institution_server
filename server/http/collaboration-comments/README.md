@@ -45,3 +45,15 @@ Brisanje: nijedna funkcija ne briše nit s prijedlogom. `delete_comment` samo oz
 ## Vrsta odmah objavljenog komentara
 
 Nastavnik rada pri otvaranju niti s poljem `revision` može dodati `kind` (`must`, `sugg`, `q` ili `praise`). To vrijedi za opći komentar, komentar sa sidrom i komentar s prijedlogom zamjene citata. Funkcija `collaboration.create_typed_comment` zapisuje vrstu samo uz početni komentar u istoj transakciji. Odgovori je ne nasljeđuju. Na popisu obje strane vide `kind` i `mandatory` (istinito za `must`). Vlasniku rada kao studentu nije dopušteno zadati vrstu (403), a nepoznata vrsta ili izostavljena revizija uz vrstu daju 422. Pozivi bez vrste ostaju nepromijenjeni.
+
+## Komentar na naslov ili cijeli čvor (ED-OGL-18-MJESTO-SRV)
+
+`placed.ts` postavlja rutu `POST /api/v1/placed-comments` (`collaboration.placed-comment.post`), zasebnu uz rutu komentara jer bi novi oblik sidra promijenio postojeće sheme (`contracts:breaking`). Tijelo `{body, documentId, place, revision, kind?}`: nastavnik rada otvara objavljenu nit na naslovu rada (`place` je `{type: "title", quote}`) ili na jednom cijelom čvoru teksta (`{type: "node", nodeId, quote}`). Odgovor je 200 `{id}`.
+
+U jednoj transakciji ruta zaključava prikazano stanje ako je klijent poslao zaglavlje `ductus-shown-state`, zatim poziva `collaboration.create_placed_comment` (migracija `20261227280000_comment_named_place.sql`), a čvor provjerava prema trenutačnom tekstu rada (`nodeQuote`). Baza odlučuje odnos (svi osim nastavnika rada 403) i naslov (409 ako rad nema taj naslov). Čvor koji nije u tekstu ili ima drugi tekst baca grešku, pa se nit vraća s transakcijom (409).
+
+`list` na prvom komentaru takve niti vraća `place`, a `anchor` je `null`; na ostalim komentarima i nitima `place` je `null`. Ugovor: `docs/contracts/comment-named-place-v1.md`.
+
+Rad se u istoj transakciji nalazi po oznaci iz zahtjeva (`withWork`, [work-ref](../../database/work-ref/README.md)); dok su imena skrivena, stvarni id daje isti odgovor kao nepoznat.
+
+Neobvezni `requestKey` (ARH-S9b) čini ponovljeno slanje sigurnim: isti ključ i isti sadržaj vraćaju ishod prvog poziva bez novog zapisa, a isti ključ s drugim sadržajem je 409. Vrijedi za komentar, odgovor na komentar i komentar na naslov ili čvor. Ključ se bazi predaje malim slovima. Obrazac: [server/database/README.md](../../database/README.md), „Ključ zahtjeva”.

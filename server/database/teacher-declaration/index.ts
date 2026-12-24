@@ -4,6 +4,9 @@
 // and records the opening of a bound declaration in the access log; a refusal
 // (ZD403) is the same 404 as an unknown id.
 import type { WithActor } from "../index.ts";
+import { namesWithheld, withStudent } from "../work-ref/index.ts";
+
+import { withheldDeclaration, type WithheldDeclaration } from "./withheld.ts";
 
 export {
   createTeacherDeclarationConversationReader,
@@ -27,8 +30,8 @@ const ANSWER_SQL = `SELECT question, answer FROM app.teacher_declaration_answer(
 const REFLECTION_SQL = `SELECT app.teacher_declaration_reflection($1::uuid, $2::uuid) AS reflection`;
 const UNBOUND_SQL = `SELECT app.teacher_declaration_unbound($1::uuid, $2::uuid) AS unbound`;
 
-type Question = { questionId: string; text: string } | null;
-type Answer = { questionId: string; questionText: string; text: string } | null;
+export type Question = { questionId: string; text: string } | null;
+export type Answer = { questionId: string; questionText: string; text: string } | null;
 export type UnboundTransfer = { aiTransferId: string; aiTransferSha256: string };
 
 export type TeacherDeclaration = (
@@ -41,14 +44,21 @@ export type TeacherDeclaration = (
     }
 ) & { question?: Question; questionAnswer?: Answer; reflection?: string | null };
 
+type ReadDeclaration =
+  | { status: "ok"; body: TeacherDeclaration; withheld: false }
+  | {
+      status: "ok";
+      body: Extract<TeacherDeclaration, { state: "none" }> | WithheldDeclaration;
+      /** The names are hidden: a route without the withheld state answers 503, `none` included. */
+      withheld: true;
+    }
+  | { status: "unauthenticated" | "not_found" | "unavailable" };
+
 export type TeacherDeclarationReader = (
   token: string,
   assignmentId: string,
   studentId: string,
-) => Promise<
-  | { status: "ok"; body: TeacherDeclaration }
-  | { status: "unauthenticated" | "not_found" | "unavailable" }
->;
+) => Promise<ReadDeclaration>;
 
 export function createTeacherDeclarationReader(
   withActor: WithActor,
@@ -63,15 +73,24 @@ export function createTeacherDeclarationReader(
     let extra: Record<string, unknown>[];
     let reflectionRows: Record<string, unknown>[];
     let unboundRows: Record<string, unknown>[] | undefined;
+    let withheld: boolean;
     try {
-      [rows, extra, reflectionRows, unboundRows] = await withActor(token, async (tx) => [
-        (await tx.query<Record<string, unknown>>(SQL, [assignmentId, studentId])).rows,
-        (await tx.query<Record<string, unknown>>(ANSWER_SQL, [assignmentId, studentId])).rows,
-        (await tx.query<Record<string, unknown>>(REFLECTION_SQL, [assignmentId, studentId])).rows,
-        options.unbound === true
-          ? (await tx.query<Record<string, unknown>>(UNBOUND_SQL, [assignmentId, studentId])).rows
-          : undefined,
-      ]);
+      [rows, extra, reflectionRows, unboundRows, withheld] = await withStudent(
+        withActor,
+        token,
+        { assignmentId, ref: studentId },
+        async (tx, student) => {
+          const read = async (sql: string) =>
+            (await tx.query<Record<string, unknown>>(sql, [assignmentId, student.id])).rows;
+          return [
+            await read(SQL),
+            await read(ANSWER_SQL),
+            await read(REFLECTION_SQL),
+            options.unbound === true ? await read(UNBOUND_SQL) : undefined,
+            await namesWithheld(tx, assignmentId),
+          ];
+        },
+      );
     } catch (error) {
       const code = error instanceof Error && "code" in error ? error.code : undefined;
       if (code === "ZD401") return { status: "unauthenticated" };
@@ -100,6 +119,7 @@ export function createTeacherDeclarationReader(
           questionAnswer,
           reflection,
         },
+        withheld,
       };
     }
     if (
@@ -119,8 +139,13 @@ export function createTeacherDeclarationReader(
     // The list's shape is checked against the contract at the HTTP edge.
     const unbound = unboundRows?.length === 1 ? unboundRows[0]!.unbound : undefined;
     if (unboundRows !== undefined && !Array.isArray(unbound)) return { status: "unavailable" };
+    if (withheld) {
+      const body = withheldDeclaration(payload, unbound, question, questionAnswer);
+      return body === undefined ? { status: "unavailable" } : { status: "ok", body, withheld };
+    }
     return {
       status: "ok",
+      withheld,
       body: {
         state: "bound",
         payload,

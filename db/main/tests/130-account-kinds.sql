@@ -153,7 +153,10 @@ SELECT is_empty(
 -- network engineer role in the person's own data, and app.my_second_factor
 -- (ARH-S2), which reads it for admin_required, and
 -- identity.operator_aps_allowed (ARH-S7c), which reads app_admin to refuse
--- an application administrator the code for Aplication_server; no SECURITY
+-- an application administrator the code for Aplication_server, and
+-- app.institution_users (ADM-KOR-1-SRV) and its search by name
+-- (app.search_institution_users), which read the appointments for the role
+-- and app_admin to leave the application administrator out; no SECURITY
 -- DEFINER function runs dynamic SQL, which could name a table without
 -- spelling it; and no view, rule or materialised view reads one. Each
 -- function and table it names is one row, marked "writes" when the source
@@ -185,6 +188,7 @@ SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
         'settings.read_values(text,uuid) network_engineer_appointment reads',
         'app.my_account() network_engineer_appointment reads',
         'institution.roster_import_ineligible(uuid,uuid) network_engineer_appointment reads',
+        'institution.has_left(uuid) network_engineer_appointment reads',
         'identity.problem_report_reader() network_engineer_appointment reads',
         'identity.live_session_rows(boolean) network_engineer_appointment reads',
         'identity.network_tool_actor() network_engineer_appointment reads',
@@ -193,6 +197,10 @@ SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
         'identity.usage_account_role(uuid) network_engineer_appointment reads',
         'app.institution_exit_sources() network_engineer_appointment reads',
         'app.institution_access_list() network_engineer_appointment reads',
+        'app.institution_users(integer,text,text) app_admin reads',
+        'app.institution_users(integer,text,text) network_engineer_appointment reads',
+        'app.search_institution_users(text,text,text,boolean) app_admin reads',
+        'app.search_institution_users(text,text,text,boolean) network_engineer_appointment reads',
         'app.my_data_export_contents(uuid) network_engineer_appointment reads',
         'app.my_second_factor() network_engineer_appointment reads',
         'identity.app_admin_actor() app_admin reads',
@@ -229,6 +237,7 @@ SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
         'settings.read_values(text,uuid) network_engineer_appointment reads',
         'app.my_account() network_engineer_appointment reads',
         'institution.roster_import_ineligible(uuid,uuid) network_engineer_appointment reads',
+        'institution.has_left(uuid) network_engineer_appointment reads',
         'identity.problem_report_reader() network_engineer_appointment reads',
         'identity.live_session_rows(boolean) network_engineer_appointment reads',
         'identity.network_tool_actor() network_engineer_appointment reads',
@@ -237,6 +246,10 @@ SELECT bag_eq('SELECT found FROM pg_temp.touching_function',
         'identity.usage_account_role(uuid) network_engineer_appointment reads',
         'app.institution_exit_sources() network_engineer_appointment reads',
         'app.institution_access_list() network_engineer_appointment reads',
+        'app.institution_users(integer,text,text) app_admin reads',
+        'app.institution_users(integer,text,text) network_engineer_appointment reads',
+        'app.search_institution_users(text,text,text,boolean) app_admin reads',
+        'app.search_institution_users(text,text,text,boolean) network_engineer_appointment reads',
         'app.my_data_export_contents(uuid) network_engineer_appointment reads',
         'app.my_second_factor() network_engineer_appointment reads',
         'identity.app_admin_actor() app_admin reads',

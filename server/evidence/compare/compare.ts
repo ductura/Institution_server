@@ -28,6 +28,8 @@ import {
   REVISION_ZERO_V3_JCS,
   REVISION_ZERO_V4_JCS,
   REVISION_ZERO_V5_JCS,
+  SHEET_STEP_FORMAT_V1,
+  SLIDE_STEP_FORMAT_V1,
   verifyCanonicalEvidencePayloadV2,
 } from "../../domain/index.ts";
 import type { InstitutionEvidencePayloadReader } from "../../external/storage/index.ts";
@@ -198,6 +200,9 @@ function replayFor<TV1, TV3, TV2, TV4, TV5>(
   return Promise.resolve<Texts>("unsupported_format");
 }
 
+/** The step formats of the works that are not text: slides and spreadsheets. */
+const WITHOUT_BLOCKS: ReadonlySet<string> = new Set([SLIDE_STEP_FORMAT_V1, SHEET_STEP_FORMAT_V1]);
+
 /**
  * The difference between revision `from` and revision `to` (from < to) of
  * the work `documentId`, by blocks. Input that cannot be a pair of versions
@@ -229,7 +234,8 @@ async function readComparison<TV1, TV3, TV2, TV4, TV5>(
   if (to > hashes.length) return { status: "not_found" };
   if (to > MAX_COMPARE_SEGMENTS) return { status: "too_large" };
 
-  const { institutionId, evidencePackageId } = source;
+  // The segments name the work by its real id, never by the label the request may hold.
+  const { institutionId, evidencePackageId, documentId: recordedId } = source;
   let readBytes = 0;
   const next: NextSegment = async (index) => {
     let stored;
@@ -252,7 +258,7 @@ async function readComparison<TV1, TV3, TV2, TV4, TV5>(
     if (
       verified.sha256 !== hashes[index] ||
       verified.segment.predecessorSegmentHash !== (index === 0 ? null : hashes[index - 1]) ||
-      verified.segment.documentId !== documentId
+      verified.segment.documentId !== recordedId
     ) {
       return "segment_mismatch";
     }
@@ -260,6 +266,10 @@ async function readComparison<TV1, TV3, TV2, TV4, TV5>(
   };
 
   const first = await next(0);
+  // The difference is by blocks of text; a deck and a spreadsheet have none.
+  if (typeof first !== "string" && WITHOUT_BLOCKS.has(first.captureContext.transactionFormat)) {
+    return { status: "invalid_input" };
+  }
   const texts =
     typeof first === "string" ? first : await replayFor(deps.replayers, first, next, from, to);
   if (texts === "too_large") return { status: "too_large" };

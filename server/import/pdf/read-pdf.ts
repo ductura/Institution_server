@@ -170,7 +170,11 @@ async function readPage(page: PdfPage, addLine: (line: string) => boolean): Prom
 }
 
 /** Run in the PDF import worker. Only the text layer is passed out. */
-export async function readPdf(bytes: Uint8Array, limits: ImportReadLimitsV1): Promise<PdfRead> {
+export async function readPdf(
+  bytes: Uint8Array,
+  limits: ImportReadLimitsV1,
+  uuid?: () => string,
+): Promise<PdfRead> {
   if (bytes.length === 0) return { ok: false, code: "FILE_EMPTY" };
   if (bytes.length > limits.maxInputBytes) return { ok: false, code: "FILE_TOO_LARGE" };
   if (!hasPdfHeader(bytes)) return { ok: false, code: "FORMAT_NOT_ALLOWED" };
@@ -201,7 +205,7 @@ export async function readPdf(bytes: Uint8Array, limits: ImportReadLimitsV1): Pr
         if (text === "") return true;
         const node: DocumentNodeV2 = {
           type: "paragraph",
-          id: newNodeId(),
+          id: newNodeId(uuid),
           children: [{ type: "text", text, marks: [] }],
         };
         contentBytes += Buffer.byteLength(canonicalizeJcs(node)) + (nodes.length > 0 ? 1 : 0);

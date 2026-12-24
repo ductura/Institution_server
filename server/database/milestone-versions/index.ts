@@ -7,13 +7,20 @@
 // work and a milestone of another assignment are one not_found (ZD403). The answer is a
 // closed status, never a database message. No file name or other metadata ever reaches it.
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type MilestoneVersionRefusal = {
   readonly status: "unauthenticated" | "not_found" | "invalid" | "unavailable";
 };
 export type MilestoneVersionFormat = "docx" | "odt";
 export type MilestoneVersionPrepared =
-  { readonly status: "prepared"; readonly preparedAt: string } | { readonly status: "not_allowed" };
+  | {
+      readonly status: "prepared";
+      readonly preparedAt: string;
+      /** ARH-S9b: the version was already kept by the first request under this key. */
+      readonly replayed?: true;
+    }
+  | { readonly status: "not_allowed" };
 export type MilestoneVersionConfirmRejection =
   "NOT_FOUND" | "MANIFEST_MISMATCH" | "EXPIRED" | "IMPORT_NOT_ALLOWED";
 export type MilestoneVersionConfirmed =
@@ -48,6 +55,11 @@ export type PrepareMilestoneVersionInput = {
   readonly rawByteLength: number;
   readonly content: string;
   readonly contentSha256: string;
+  /**
+   * ARH-S9b: the version id is read from a request key, so a row already there with
+   * the same content is this same request again; absent, an existing row is refused.
+   */
+  readonly once?: boolean;
 };
 
 export type MilestoneVersions = {
@@ -80,6 +92,8 @@ export type MilestoneVersions = {
 const SQL = {
   prepare:
     'SELECT outcome, prepared_at AS "preparedAt" FROM collaboration.prepare_milestone_version($1, $2, $3, $4, $5, $6, $7)',
+  prepareOnce:
+    'SELECT outcome, prepared_at AS "preparedAt", replayed FROM collaboration.prepare_milestone_version_once($1, $2, $3, $4, $5, $6, $7)',
   confirm:
     'SELECT outcome, confirmed_at AS "confirmedAt" FROM collaboration.confirm_milestone_version($1, $2, $3, $4)',
   share:
@@ -116,7 +130,8 @@ function refusal(thrown: unknown): MilestoneVersionRefusal {
   const code = codeOf(thrown);
   if (code === "ZD401") return { status: "unauthenticated" };
   if (code === "ZD403") return { status: "not_found" };
-  if (code === "ZD422") return { status: "invalid" };
+  // ZD409 is only the id of an earlier request with other content; the routes declare no 409.
+  if (code === "ZD422" || code === "ZD409") return { status: "invalid" };
   return { status: "unavailable" };
 }
 
@@ -161,6 +176,24 @@ export function createMilestoneVersions(withActor: WithActor): MilestoneVersions
       return refusal(thrown);
     }
   }
+  /** The rows of a read that also a teacher asks for: the work first, then the other parameters. */
+  async function rowsOfWork(
+    token: string,
+    sql: string,
+    documentId: string,
+    rest: readonly unknown[] = [],
+  ): Promise<Record<string, unknown>[] | MilestoneVersionRefusal> {
+    try {
+      return await withWork(
+        withActor,
+        token,
+        documentId,
+        async (tx, { id }) => (await tx.query<Record<string, unknown>>(sql, [id, ...rest])).rows,
+      );
+    } catch (thrown) {
+      return refusal(thrown);
+    }
+  }
   async function one(
     token: string,
     sql: string,
@@ -176,7 +209,7 @@ export function createMilestoneVersions(withActor: WithActor): MilestoneVersions
 
   return {
     async prepare(token, input) {
-      const row = await one(token, SQL.prepare, [
+      const row = await one(token, input.once === true ? SQL.prepareOnce : SQL.prepare, [
         input.documentId,
         input.milestoneId,
         input.versionId,
@@ -190,7 +223,11 @@ export function createMilestoneVersions(withActor: WithActor): MilestoneVersions
         return { status: "not_allowed" };
       try {
         if (row.outcome !== "prepared") throw new Malformed();
-        return { status: "prepared", preparedAt: instantOf(row.preparedAt) };
+        return {
+          status: "prepared",
+          preparedAt: instantOf(row.preparedAt),
+          ...(row.replayed === true ? { replayed: true as const } : {}),
+        };
       } catch (thrown) {
         return refusal(thrown);
       }
@@ -236,7 +273,7 @@ export function createMilestoneVersions(withActor: WithActor): MilestoneVersions
     },
 
     async list(token, documentId) {
-      const rows = await rowsOf(token, SQL.list, [documentId]);
+      const rows = await rowsOfWork(token, SQL.list, documentId);
       if (!Array.isArray(rows)) return rows;
       try {
         if (rows.length > MAX_LISTED) throw new Malformed();
@@ -247,7 +284,7 @@ export function createMilestoneVersions(withActor: WithActor): MilestoneVersions
     },
 
     async pair(token, documentId, from, to) {
-      const rows = await rowsOf(token, SQL.pair, [documentId, from, to]);
+      const rows = await rowsOfWork(token, SQL.pair, documentId, [from, to]);
       if (!Array.isArray(rows)) return rows;
       const contents = new Map<string, string>();
       for (const row of rows) {

@@ -5,6 +5,7 @@
 // invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createOriginKind, ORIGIN_KINDS, type TypedBound } from "./index.ts";
@@ -27,7 +28,7 @@ function port(answer: unknown, typedBound: TypedBound = null) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createOriginKind(withActor, typedBound), seen };
+  return { port: createOriginKind(withRefs(withActor), typedBound), seen };
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 /** The paragraph of the saved bodies: the BLOCK of the ranges below. */
@@ -147,6 +148,25 @@ describe("origin composition port", () => {
     const bad = port([{ id: "nije-uuid" }]);
     expect(await bad.port.record(TOKEN, "izmisljeni-rad-0001", "typed", 12)).toEqual({
       status: "unavailable",
+    });
+  });
+
+  const KEY = "00000000-0000-4000-8000-0000000000d1";
+
+  it("ARH-S9b: with a request key asks the function with the key", async () => {
+    const { port: origin, seen } = port([{ id: ID }]);
+    expect(await origin.record(TOKEN, "izmisljeni-rad-0001", "typed", 12, KEY)).toEqual({
+      status: "ok",
+      id: ID,
+    });
+    expect(seen[0]!.text).toContain("app.work_origin_record_with_key($1, $2::uuid, $3, $4)");
+    expect(seen[0]!.values).toEqual(["izmisljeni-rad-0001", KEY, "typed", 12]);
+  });
+
+  it("ARH-S9b: a key with other content (ZD409) is invalid; the route declares no 409", async () => {
+    const { port: origin } = port(Object.assign(new Error("izmisljeno"), { code: "ZD409" }));
+    expect(await origin.record(TOKEN, "izmisljeni-rad-0001", "typed", 12, KEY)).toEqual({
+      status: "invalid",
     });
   });
 

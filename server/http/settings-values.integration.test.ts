@@ -11,6 +11,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type {
   AppAdminReader,
+  MyAccountReader,
+  MyAccountRole,
   SecondFactorStatus,
   SecondFactorStatusReader,
   SettingsWriteOutcome,
@@ -69,6 +71,21 @@ const teacherRole =
     institutionId: "40516273-8d9e-4fa0-b1c2-d3e4f5061728",
   });
 
+/** The caller's own account with these roles (POST-SRV-OPERATER-OSOBNO); by default none. */
+const accountOf =
+  (...roles: MyAccountRole[]): MyAccountReader =>
+  async () => ({
+    ok: true,
+    value: {
+      institution: { slug: "izmisljena", displayName: null },
+      roles,
+      displayName: null,
+      unit: null,
+    },
+    userId: "3f405162-7c8d-4e9f-a0b1-c2d3e4f50617",
+    institutionId: "40516273-8d9e-4fa0-b1c2-d3e4f5061728",
+  });
+
 /** The second-factor state server.ts's gate reads (IDE-2FA-SRV-PROVEDBA). */
 const factor =
   (required: boolean): SecondFactorStatusReader =>
@@ -98,6 +115,7 @@ async function start(
   appAdmin: AppAdminReader = NOT_APP_ADMIN,
   teacherAccess: TeacherAccessReader = teacherRole("denied"),
   secondFactor: SecondFactorStatusReader = NO_FACTOR_ASKED,
+  readAccount: MyAccountReader = accountOf(),
 ) {
   answer = async () => outcome();
   const writer: SettingsWriter = {
@@ -113,7 +131,16 @@ async function start(
     databases: createDatabases(),
     // As server.ts mounts it: behind the second-factor gate.
     routes: withSecondFactorGate(
-      [createSettingsValuesPutRoute({ writer, trail, appAdmin, teacherAccess, timeoutMs: 300 })],
+      [
+        createSettingsValuesPutRoute({
+          writer,
+          trail,
+          appAdmin,
+          teacherAccess,
+          readAccount,
+          timeoutMs: 300,
+        }),
+      ],
       secondFactor,
     ),
   });
@@ -533,5 +560,56 @@ describe("the teacher's own defaults", () => {
     const got = await put(teacherBody);
     expect(got.status).toBe(200);
     expect(calls.map((call) => call.write.key)).toEqual(["teacher.default_late"]);
+  });
+});
+
+// POST-SRV-OPERATER-OSOBNO (Daniel 12. 12. 2026.): an operator.* key is the
+// network engineer's alone. The contract of this route has a 403 forbidden, so
+// every other role gets it, before the port.
+describe("the operator's own settings", () => {
+  const operatorBody = (value: unknown = 30) =>
+    JSON.stringify({ ...BODY, key: "operator.refresh_seconds", value });
+  const as = (readAccount: MyAccountReader) =>
+    start(
+      () => ({
+        status: "saved",
+        key: "operator.refresh_seconds",
+        value: 30,
+        bound: null,
+        changed: true,
+      }),
+      PASS,
+      NOT_APP_ADMIN,
+      teacherRole("allowed"),
+      NO_FACTOR_ASKED,
+      readAccount,
+    );
+
+  it.each<[string, MyAccountRole[]]>([
+    ["no role", []],
+    ["a student", ["student"]],
+    ["a teacher", ["teacher"]],
+    ["an institution administrator", ["institution_admin", "teacher"]],
+  ])("refuses %s with 403 and writes nothing", async (_name, roles) => {
+    await as(accountOf(...roles));
+    for (const value of [30, null]) {
+      const got = await put(operatorBody(value));
+      expect(got.status).toBe(403);
+      expect(refusal(got).code).toBe("forbidden");
+    }
+    expect(calls).toEqual([]);
+  });
+
+  it("passes a network engineer's write to the port", async () => {
+    await as(accountOf("network_engineer"));
+    expect((await put(operatorBody())).status).toBe(200);
+    expect(calls.map((call) => call.write.key)).toEqual(["operator.refresh_seconds"]);
+  });
+
+  it("answers 401 for a closed session and 422 for a value outside the limits", async () => {
+    await as(async () => ({ ok: false, reason: "unauthenticated" }));
+    expect((await put(operatorBody())).status).toBe(401);
+    expect((await put(operatorBody(9))).status).toBe(422);
+    expect(calls).toEqual([]);
   });
 });

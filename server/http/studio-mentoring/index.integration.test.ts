@@ -553,3 +553,51 @@ describe("teacher.reading-note.post", () => {
     expect(calls).toEqual([]);
   });
 });
+
+describe("the request key of an agreement and a group guide (ARH-S9b)", () => {
+  const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+  const KEYED = [
+    [
+      "teacher.agreement.post",
+      "created",
+      `/api/v1/teacher/works/${WORK}/agreements`,
+      "agreements.create",
+    ],
+    [
+      "teacher.group-guides.post",
+      "published",
+      `/api/v1/teacher/assignments/${ASSIGNMENT}/group-guides`,
+      "groupGuides.publish",
+    ],
+  ] as const;
+
+  it.each(KEYED)("%s hands the port the key in lower case", async (id, name, path, port) => {
+    const v = vector(load(id), name);
+    const base = await start();
+    const got = await send(base, v, path, JSON.stringify({ ...v.request.body, requestKey: KEY }));
+    expect(got.status).toBe(v.response.status);
+    const call = calls.find((c) => c.method === port);
+    expect(call?.args.at(-1)).toMatchObject({ requestKey: KEY.toLowerCase() });
+  });
+
+  it.each(KEYED)("%s refuses a key that is not one before the port", async (id, name, path) => {
+    const v = vector(load(id), name);
+    const base = await start();
+    const body = JSON.stringify({ ...v.request.body, requestKey: "nije-uuid" });
+    const got = await send(base, v, path, body);
+    expect(got.status).toBe(422);
+    expect(await problem(got)).toBe("invalid_input");
+    expect(calls).toEqual([]);
+  });
+
+  it.each(KEYED)(
+    "%s answers 409 when the port says the key is taken",
+    async (id, name, path, port) => {
+      answers = { [port]: () => ({ status: "conflict" }) };
+      const v = vector(load(id), name);
+      const base = await start();
+      const got = await send(base, v, path, JSON.stringify({ ...v.request.body, requestKey: KEY }));
+      expect(got.status).toBe(409);
+    },
+  );
+});

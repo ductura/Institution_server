@@ -55,7 +55,7 @@ it.each(vectors.map((vector) => [vector.name, vector] as const))(
       .fn<TeacherDeclarationReader>()
       .mockResolvedValue(
         status === 200
-          ? { status: "ok", body: body as TeacherDeclaration }
+          ? { status: "ok", withheld: false, body: body as TeacherDeclaration }
           : { status: status === 404 ? "not_found" : "unavailable" },
       );
     const response = await get(read, vector);
@@ -79,6 +79,7 @@ it("answers 503 for a bound payload outside the contract", async () => {
   const payload = { ...(bound.response.body.payload as object), declarationSchema: "other" };
   const read = vi.fn<TeacherDeclarationReader>().mockResolvedValue({
     status: "ok",
+    withheld: false,
     body: { state: "bound", payload, declarationSha256: "b".repeat(64) },
   });
   const response = await get(read, bound);
@@ -97,11 +98,14 @@ const third = (
 
 it.each([
   ["teacher.declaration-third.get", "declaration-v3", 200],
+  ["teacher.declaration-fourth.get", "declaration-v4", 200],
   ["teacher.declaration-second.get", "declaration-v2", 503],
 ] as const)("SRV-IZJAVA-AI-UNBOUND: %s answers %i for ai.unbound", async (id, path, status) => {
-  const read = vi
-    .fn<TeacherDeclarationReader>()
-    .mockResolvedValue({ status: "ok", body: third.response.body as TeacherDeclaration });
+  const read = vi.fn<TeacherDeclarationReader>().mockResolvedValue({
+    status: "ok",
+    withheld: false,
+    body: third.response.body as TeacherDeclaration,
+  });
   running = await startServer({
     host: "127.0.0.1",
     port: 0,
@@ -116,4 +120,46 @@ it.each([
   );
   expect(response.status).toBe(status);
   if (status === 200) expect(await response.json()).toEqual(third.response.body);
+});
+
+// While the names of an assignment are hidden only v4 answers; the older routes have no such form.
+const withheld = (
+  JSON.parse(
+    readFileSync(
+      new URL("../../contracts/vectors/teacher.declaration-fourth.get.json", import.meta.url),
+      "utf8",
+    ),
+  ) as { vectors: Vector[] }
+).vectors.find((vector) => vector.name === "withheld")!;
+
+const NONE = { state: "none", payload: null, declarationSha256: null };
+
+it.each([
+  ["teacher.declaration.get", "declaration", withheld.response.body, 503],
+  ["teacher.declaration-second.get", "declaration-v2", withheld.response.body, 503],
+  ["teacher.declaration-third.get", "declaration-v3", withheld.response.body, 503],
+  ["teacher.declaration.get", "declaration", NONE, 503],
+  ["teacher.declaration-second.get", "declaration-v2", NONE, 503],
+  ["teacher.declaration-third.get", "declaration-v3", NONE, 503],
+  ["teacher.declaration-fourth.get", "declaration-v4", withheld.response.body, 200],
+  ["teacher.declaration-fourth.get", "declaration-v4", NONE, 200],
+] as const)("hidden names: %s (%s) with %j answers %i", async (id, path, body, status) => {
+  const answer = { status: "ok", withheld: true, body } as Awaited<
+    ReturnType<TeacherDeclarationReader>
+  >;
+  const read = vi.fn<TeacherDeclarationReader>().mockResolvedValue(answer);
+  running = await startServer({
+    host: "127.0.0.1",
+    port: 0,
+    databases: createDatabases(),
+    layers: createLayers({ expectedOrigin: ORIGIN }),
+    routes: [createTeacherDeclarationRoute(read, id)],
+  });
+  const { assignmentId, studentId } = withheld.request.params;
+  const response = await fetch(
+    `http://127.0.0.1:${running.port}/api/v1/teacher/assignments/${assignmentId}/students/${studentId}/${path}`,
+    { ...(withheld.request.headers === undefined ? {} : { headers: withheld.request.headers }) },
+  );
+  expect(response.status).toBe(status);
+  if (status === 200) expect(await response.json()).toEqual(body);
 });

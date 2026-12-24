@@ -52,6 +52,7 @@ function body(text: string): string {
 function student(n: number, familyName: string, givenName: string, revision: number | null) {
   return {
     studentId: sid(n),
+    shownId: sid(n),
     familyName,
     givenName,
     work:
@@ -77,6 +78,7 @@ async function roster(): Promise<MerlinRoster> {
       student(3, "Anić", "Demo", 2),
     ],
     LABELS.exportLabels,
+    false,
   );
 }
 
@@ -146,7 +148,10 @@ describe("buildMerlinPackageZip", () => {
   });
 
   it("carries only the CSV and the fingerprints without a submission", () => {
-    const zip = buildMerlinPackageZip({ rows: [], files: [], studentIds: [] }, LABELS);
+    const zip = buildMerlinPackageZip(
+      { rows: [], files: [], studentIds: [], withheld: false },
+      LABELS,
+    );
     expect(readZip(zip.bytes).map((e) => e.name)).toEqual([
       MERLIN_PACKAGE_CSV,
       MERLIN_PACKAGE_FINGERPRINTS,

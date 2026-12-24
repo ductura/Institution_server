@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, type Running, startServer } from "../index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 import { createOriginCompositionRoutesFor } from "./index.ts";
 
@@ -61,7 +62,7 @@ async function start(): Promise<string> {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: createOriginCompositionRoutesFor({ withActor }),
+    routes: createOriginCompositionRoutesFor({ withActor: withRefs(withRefs(withActor)) }),
   });
   return `http://127.0.0.1:${running.port}/api/v1`;
 }
@@ -196,5 +197,20 @@ describe("work.origin-change-explanation.post", () => {
     answer = () => sqlError("ZD403");
     const other = await post(base, "origin-changes/explanation", EXPLAINED.request.body);
     expect(other.status).toBe(404);
+  });
+});
+
+describe("ARH-S9b: the request key of work.origin-changes.post", () => {
+  it("reaches the database lower-cased; other content under it is 422", async () => {
+    const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+    const body = { kind: "unknown_input", characters: 30, requestKey: KEY };
+    answer = () => sqlError("ZD409");
+    const base = await start();
+    expect((await post(base, "origin-changes", body)).status).toBe(422);
+    expect(seen[0]!.text).toContain("app.work_origin_record_with_key(");
+    expect(seen[0]!.values).toEqual([WORK, KEY.toLowerCase(), "unknown_input", 30]);
+    const malformed = { ...body, requestKey: "nije-uuid" };
+    expect((await post(base, "origin-changes", malformed)).status).toBe(422);
+    expect(seen).toHaveLength(1);
   });
 });

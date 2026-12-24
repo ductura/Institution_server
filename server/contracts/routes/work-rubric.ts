@@ -7,7 +7,8 @@ import {
   RUBRIC_MAX_CRITERIA,
   RubricCriterion,
 } from "./assignment-rubric.ts";
-import { MUTATION_GUARD } from "./shared.ts";
+import { requestKeyAnswering, RequestKeyWithConflict } from "./request-key.ts";
+import { ExpectedShownSubmissionId, MUTATION_GUARD, ShownSubmissionId } from "./shared.ts";
 
 // SRV-V17-RUBRIC-LEVEL (Ductus#2055, val 17): the teacher's mark of a level per criterion of the
 // assignment's rubric (SRV-V17-RUBRIC-DEF), on one work, like a private note (D-130). A level is
@@ -74,6 +75,14 @@ const ExpectedSubmissionId = Type.Optional(
   }),
 );
 
+const RequestKey = Type.Optional(
+  Type.String({
+    pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+    description:
+      "ARH-C1: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers as the first time, from what is stored now; with other content it is 409 conflict. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
+  }),
+);
+
 export const teacherWorkRubricMarkPut = defineRoute({
   id: "teacher.work-rubric-mark.put",
   method: "PUT",
@@ -123,7 +132,42 @@ export const teacherWorkRubricMarkForSubmissionPut = defineRoute({
       level: Level,
       note: Note,
       expectedSubmissionId: Type.String({ pattern: UUID }),
+      requestKey: RequestKey,
     }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the saved mark",
+      body: WorkRubricMark,
+      headers: ["cache-control"],
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(409, "conflict"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
+export const teacherWorkRubricMarkForDraftPut = defineRoute({
+  id: "teacher.work-rubric-mark-for-draft.put",
+  method: "PUT",
+  path: "/api/v1/teacher/works/{documentId}/rubric/{criterionId}/draft",
+  inventory: "app/api/teacher/works/[documentId]/rubric/[criterionId]/draft/route.ts",
+  access: "course_teacher",
+  summary:
+    "ARH-C1: teacher.work-rubric-mark.put for a work the teacher was shown without a submission: exactly {level, note}, at most 8 KiB, sent as application/json. The mark is saved only while the work has no live submission; one that was handed in meanwhile, recorded or not yet, is 409 conflict and nothing is written. A withdrawn or returned submission is none. level, note, the answer and every other refusal are those of teacher.work-rubric-mark.put; whoever is not the teacher of the work reads the same 404. The author comes from the session, never from the body.",
+  request: {
+    params: closed({ documentId: WorkId, criterionId: Type.String({ minLength: 1 }) }),
+    contentType: "application/json",
+    maxBodyBytes: 8 * 1024,
+    body: closed({ level: Level, note: Note }),
   },
   responses: [
     {
@@ -155,7 +199,10 @@ const ExerciseRubricFields = {
   selectedLevels: Type.Array(ExerciseRubricSelection, { maxItems: RUBRIC_MAX_CRITERIA }),
   feedback: Note,
 };
-export const ExerciseRubricPublicationInput = closed(ExerciseRubricFields);
+export const ExerciseRubricPublicationInput = closed({
+  ...ExerciseRubricFields,
+  expectedSubmissionId: ExpectedShownSubmissionId,
+});
 export type ExerciseRubricPublicationInput = Static<typeof ExerciseRubricPublicationInput>;
 
 const ExercisePublishedAt = Type.String({
@@ -266,7 +313,17 @@ export const teacherExerciseRubricDefinitionGet = defineRoute({
 
 const PublicationId = Type.String({ pattern: UUID });
 
-export const AssessmentPublicationInput = closed(ExerciseRubricFields);
+export const AssessmentPublicationInput = closed({
+  ...ExerciseRubricFields,
+  expectedSubmissionId: ExpectedShownSubmissionId,
+  expectedPublicationId: Type.Optional(
+    Type.Union([PublicationId, Type.Null()], {
+      description:
+        "ARH-S9b: the latest publication of the work the teacher was shown; null when there was none. A correction that would replace another one is 409 conflict and nothing is written. Without the field the publication is not compared.",
+    }),
+  ),
+  requestKey: RequestKeyWithConflict,
+});
 export type AssessmentPublicationInput = Static<typeof AssessmentPublicationInput>;
 
 export const AssessmentPublication = closed({
@@ -279,8 +336,20 @@ export const AssessmentPublication = closed({
 export type AssessmentPublication = Static<typeof AssessmentPublication>;
 
 export const AssessmentDraftsInput = closed({
+  requestKey: requestKeyAnswering(
+    "409 conflict",
+    "The same key with the same content writes nothing more and answers with the latest publication of each work. The content includes the caller's own marks at that moment, so a mark changed since then is other content.",
+  ),
   rubricVersion: ExerciseRubricVersion,
   works: Type.Array(closed({ documentId: WorkId, feedback: Note }), { minItems: 1, maxItems: 50 }),
+  expectedSubmissionIds: Type.Optional(
+    Type.Array(ShownSubmissionId, {
+      minItems: 1,
+      maxItems: 50,
+      description:
+        "ARH-C1: for each of works, in the same order and number, the live submission the teacher was shown, null when they were shown none. One work with another submission is 409 conflict for the whole call and nothing is written. Without the field nothing is compared.",
+    }),
+  ),
 });
 export type AssessmentDraftsInput = Static<typeof AssessmentDraftsInput>;
 
@@ -327,6 +396,8 @@ export const teacherAssessmentPublicationPost = defineRoute({
   access: "course_teacher",
   summary:
     "The teacher of a submitted graded work publishes selected rubric levels and a justification to its student: exactly {rubricVersion, selectedLevels, feedback}, at most 16 KiB, application/json. rubricVersion must be the current rubric version of the assignment; each level is 0, 1 or 2, a position and never points; feedback is the teacher's own text of 1 to 2000 characters or null; at least one level or feedback. Answers the latest {id, rubricVersion, selectedLevels, feedback, replaces, publishedAt}: the same content as the latest publication adds nothing, a different one is a new correction whose replaces names the earlier one, which stays unchanged. A work not yet submitted and a stale rubric version are 409 conflict. Private marks and notes are never read. Another teacher, a co-mentor, an administrator, a student and an unknown or practice work are the same 403. No grade, points or sum; the submission and the evidence are not changed.",
+  description:
+    "The body also takes optional expectedSubmissionId, expectedPublicationId and requestKey (ARH-S9b). The same requestKey with the same content adds nothing, even after a later correction, and answers the publication of the first time; with other content it is 409. expectedPublicationId refuses with 409 a correction of a publication the teacher was not shown, with or without a key.",
   request: {
     params: closed({ documentId: WorkId }),
     contentType: "application/json",
@@ -450,6 +521,13 @@ export const WorkGradeInput = closed({
     }),
   ),
   expectedSubmissionId: ExpectedSubmissionId,
+  expectedNoSubmission: Type.Optional(
+    Type.Literal(true, {
+      description:
+        "ARH-C1: the teacher was shown no submission. The answer is then always 409 conflict and nothing is written: the work has a submission the teacher has not seen, or none to grade. Together with expectedSubmissionId it is 422 invalid_input. Without the field nothing is compared.",
+    }),
+  ),
+  requestKey: RequestKey,
 });
 export type WorkGradeInput = Static<typeof WorkGradeInput>;
 
@@ -635,6 +713,7 @@ export const workRubricRoutes = [
   teacherWorkRubricGet,
   teacherWorkRubricMarkPut,
   teacherWorkRubricMarkForSubmissionPut,
+  teacherWorkRubricMarkForDraftPut,
   teacherExerciseRubricPublicationPut,
   studentExerciseRubricPublicationGet,
   teacherExerciseRubricDefinitionGet,

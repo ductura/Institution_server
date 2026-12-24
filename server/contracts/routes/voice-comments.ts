@@ -3,6 +3,7 @@ import { Type, type Static } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { Id, Instant, TextAnchor, WorkId } from "./comments.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // GLASOVNI-KOMENTAR-SRV (Ductus#2074, N-04; D-240; docs/contracts/voice-comment-v1.md):
@@ -83,6 +84,7 @@ export const workVoiceCommentsPost = defineRoute({
     contentType: "application/json",
     maxBodyBytes: VOICE_COMMENT_MAX_BODY_BYTES,
     body: closed({
+      requestKey: RequestKeyWithoutConflict,
       anchor: TextAnchor,
       mediaType: MediaType,
       durationMs: Type.Integer({ minimum: 1, maximum: VOICE_COMMENT_MAX_MS }),

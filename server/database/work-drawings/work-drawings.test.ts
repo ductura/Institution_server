@@ -3,6 +3,7 @@
 // versions into drawings and the refusals as outcomes. Every value is invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createWorkDrawings, type WorkDrawingUpload } from "./work-drawings.ts";
@@ -52,6 +53,10 @@ const coded = (code: string) => Object.assign(new Error("izmišljeno"), { code }
 
 /** Each statement is answered from `answers` in order; a throw rolls back. */
 function fake(...answers: (unknown[] | Error)[]) {
+  return fakeOf(answers);
+}
+
+function fakeOf(answers: (unknown[] | Error)[], labels = {}, withheld = false) {
   const seen: { sql: string; values: readonly unknown[] }[] = [];
   let rolledBack = 0;
   const withActor = (async (_token, fn) => {
@@ -69,7 +74,11 @@ function fake(...answers: (unknown[] | Error)[]) {
       throw error;
     }
   }) as WithActor;
-  return { port: createWorkDrawings(withActor), seen, rolledBack: () => rolledBack };
+  return {
+    port: createWorkDrawings(withRefs(withActor, labels, withheld)),
+    seen,
+    rolledBack: () => rolledBack,
+  };
 }
 
 describe("add", () => {
@@ -223,6 +232,17 @@ describe("list and read", () => {
     await expect(
       fake([row({ storageRef: "ima razmak" })]).port.list(TOKEN, ASSIGNMENT, null),
     ).rejects.toThrow();
+  });
+
+  it("lists the student a label names, and nobody while the names are withheld", async () => {
+    const told = fakeOf([[row()]], { [OTHER]: STUDENT });
+    expect(await told.port.list(TOKEN, ASSIGNMENT, OTHER)).toMatchObject({ status: "read" });
+    expect(told.seen.map((q) => q.values)).toEqual([[ASSIGNMENT, STUDENT]]);
+    const withheld = fakeOf([], { [OTHER]: STUDENT }, true);
+    expect(await withheld.port.list(TOKEN, ASSIGNMENT, OTHER)).toEqual({ status: "not_found" });
+    expect(withheld.seen).toEqual([]);
+    const file = { ...row(), assignmentId: ASSIGNMENT, studentId: STUDENT };
+    expect(await fakeOf([[file]], {}, true).port.read(TOKEN, V1)).toEqual({ status: "not_found" });
   });
 
   it("reads one version with its work, and maps a refusal", async () => {

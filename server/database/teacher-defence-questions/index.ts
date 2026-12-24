@@ -6,9 +6,12 @@
 // or writes the document, and the student has no call that reaches one. The
 // answer is a closed status, never a database message or SQLSTATE: ZD401 is
 // unauthenticated, ZD403 not_found (one answer for "not yours", "not there"
-// and "no relation", C-23), ZD422 invalid, anything else unavailable. A row of
+// and "no relation", C-23), ZD422 invalid, ZD409 (the request key was used
+// for other content) invalid too, because the route declares no 409, anything else unavailable. A row of
 // an unexpected shape is unavailable too.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type DefenceQuestion = {
   readonly questionId: string;
@@ -28,6 +31,7 @@ export type TeacherDefenceQuestions = {
     documentId: string,
     body: string,
     anchor: Readonly<Record<string, unknown>> | null,
+    requestKey?: string,
   ): Promise<
     | { readonly status: "created"; readonly id: string; readonly createdAt: string }
     | DefenceQuestionRefusal
@@ -43,6 +47,8 @@ export type TeacherDefenceQuestions = {
 const SQL = {
   create:
     'SELECT question_id AS id, created_at AS "createdAt" FROM collaboration.create_defence_question($1, $2, $3::jsonb)',
+  createWithKey:
+    'SELECT question_id AS id, created_at AS "createdAt" FROM collaboration.create_defence_question_with_key($1, $2::uuid, $3, $4::jsonb)',
   list: 'SELECT question_id AS "questionId", body, anchor, created_at AS "createdAt" FROM collaboration.list_defence_questions($1)',
 } as const;
 
@@ -64,7 +70,7 @@ function refusal(thrown: unknown): DefenceQuestionRefusal {
   const code = codeOf(thrown);
   if (code === "ZD401") return { status: "unauthenticated" };
   if (code === "ZD403") return { status: "not_found" };
-  if (code === "ZD422") return { status: "invalid" };
+  if (code === "ZD422" || code === "ZD409") return { status: "invalid" };
   return { status: "unavailable" };
 }
 
@@ -97,10 +103,11 @@ function toQuestion(row: Record<string, unknown>): DefenceQuestion {
 export function createTeacherDefenceQuestions(withActor: WithActor): TeacherDefenceQuestions {
   async function run<T>(
     token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
   ): Promise<T | DefenceQuestionRefusal> {
     try {
-      return await withActor(token, fn);
+      return await withWork(withActor, token, documentId, (tx, { id }) => fn(tx, id));
     } catch (thrown) {
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
@@ -109,13 +116,13 @@ export function createTeacherDefenceQuestions(withActor: WithActor): TeacherDefe
     (await tx.query<Record<string, unknown>>(sql, params)).rows;
 
   return {
-    create: (token, documentId, body, anchor) =>
-      run(token, async (tx) => {
-        const rows = await rowsOf(tx, SQL.create, [
-          documentId,
-          body,
-          anchor === null ? null : JSON.stringify(anchor),
-        ]);
+    create: (token, documentId, body, anchor, requestKey) =>
+      run(token, documentId, async (tx, workId) => {
+        const stored = anchor === null ? null : JSON.stringify(anchor);
+        const rows =
+          requestKey === undefined
+            ? await rowsOf(tx, SQL.create, [workId, body, stored])
+            : await rowsOf(tx, SQL.createWithKey, [workId, requestKey, body, stored]);
         if (rows.length !== 1) throw new Malformed();
         return {
           status: "created" as const,
@@ -124,9 +131,9 @@ export function createTeacherDefenceQuestions(withActor: WithActor): TeacherDefe
         };
       }),
     list: (token, documentId) =>
-      run(token, async (tx) => ({
+      run(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
-        items: (await rowsOf(tx, SQL.list, [documentId])).map(toQuestion),
+        items: (await rowsOf(tx, SQL.list, [workId])).map(toQuestion),
       })),
   };
 }

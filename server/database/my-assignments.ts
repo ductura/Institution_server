@@ -19,6 +19,11 @@ export type MyAssignmentsReader = (token: string) => Promise<MyAssignmentsRead>;
 // document and the live submission. The last *recorded* attempt distinguishes
 // a teacher return from a withdrawal. The four evidence tables read under the
 // existing owner-and-institution RLS, without widening the session's rights.
+// Own work of a member whose team has not started its shared document is
+// not_started, as an opening without a start answers; a recorded submission
+// and a return keep their own state. Where the work belongs to a team,
+// app.my_team_work_state (20261227380500) answers for it before the caller's
+// own submissions are compared: those rows are the holder's, not the member's.
 export const MY_ASSIGNMENTS_SQL = `SELECT a.assignment_id AS "assignmentId", a.title, a.course_id AS "courseId",
   a.course_name AS "courseName", a.opens_at AS "opensAt",
   coalesce(a.extended_due_at, a.due_at) AS "dueAt",
@@ -26,17 +31,21 @@ export const MY_ASSIGNMENTS_SQL = `SELECT a.assignment_id AS "assignmentId", a.t
     WHEN w.assignment_id IS NULL OR w.course_id IS DISTINCT FROM a.course_id
       OR w.current_version IS DISTINCT FROM a.current_version
       OR w.opens_at IS DISTINCT FROM a.opens_at
-      OR (last.id IS NOT NULL AND last.document_id IS DISTINCT FROM w.document_id)
+      THEN NULL
+    WHEN team.state IS NOT NULL THEN team.state
+    WHEN (last.id IS NOT NULL AND last.document_id IS DISTINCT FROM w.document_id)
       OR w.submitted_revision IS DISTINCT FROM
         (CASE WHEN rt.id IS NULL AND wd.id IS NULL THEN last.revision END)
       THEN NULL
     WHEN w.submitted_revision IS NOT NULL THEN 'submitted'
     WHEN w.document_id IS NULL THEN 'not_started'
     WHEN rt.id IS NOT NULL AND wd.id IS NULL THEN 'returned'
+    WHEN app.team_document_not_started(a.assignment_id) THEN 'not_started'
     ELSE 'in_progress'
   END AS "workState"
   FROM institution.student_assignments() a
   LEFT JOIN app.student_workspace() w ON w.assignment_id = a.assignment_id
+  LEFT JOIN LATERAL (SELECT app.my_team_work_state(a.assignment_id) AS state) team ON true
   LEFT JOIN LATERAL (
     SELECT s.id, s.institution_id, s.principal_id, s.revision, q.document_id
       FROM evidence.submission s

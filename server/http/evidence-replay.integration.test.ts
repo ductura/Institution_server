@@ -12,6 +12,7 @@ import { connect } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ActorReader, ActorTransaction, WithActor } from "../database/index.ts";
+import { withRefs } from "../../test-support/work-ref/index.ts";
 import { InMemoryEvidencePayloadStore } from "../external/storage/index.ts";
 
 import { createDatabases } from "./databases.ts";
@@ -215,7 +216,7 @@ beforeAll(async () => {
     routes: [
       createEvidenceReplayRoute({
         actorReader: actors,
-        withActor,
+        withActor: withRefs(withActor),
         payloads: store,
         timeoutMs: 300,
       }),
@@ -355,7 +356,7 @@ describe("B. the closed body", () => {
     expect(queries).toEqual([]);
   });
 
-  it.each(["", "doc ", "a\tb", "d".repeat(257)])(
+  it.each(["", "doc ", "a\tb", "rad\u0000", "rad\ud800", "d".repeat(257)])(
     "B11: the id %j cannot exist: 404 and the database is never asked",
     async (documentId) => {
       const answer = await post(JSON.stringify({ documentId, from: 0 }));

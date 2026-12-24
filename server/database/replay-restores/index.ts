@@ -8,6 +8,7 @@
 // only here, and every row is checked before it leaves this folder.
 import { isSha256Hex } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 /** One segment whose revision restored the text of `restoredFromRevision`. */
 export type ReplayRestoreMark = {
@@ -83,7 +84,11 @@ export function createReplayRestoreReader(
     async readRestores(documentId) {
       let rows: Row[];
       try {
-        rows = (await withActor(token, (tx) => tx.query<Row>(RESTORES_SQL, [documentId]))).rows;
+        rows = (
+          await withWork(withActor, token, documentId, (tx, { id }) =>
+            tx.query<Row>(RESTORES_SQL, [id]),
+          )
+        ).rows;
       } catch (error) {
         if (isUnauthenticated(error)) return { status: "unauthenticated" };
         throw error;

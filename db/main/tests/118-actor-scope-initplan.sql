@@ -56,9 +56,9 @@ INSERT INTO old_qual VALUES
      OR (institution.actor_course_role(course_id) = 'teacher')$q$),
   ('work_grant', $q$(institution_id = (SELECT app.current_institution_id()))
      AND ((grantee_id = (SELECT app.current_user_id())) OR (student_id = (SELECT app.current_user_id()))
-          OR (institution.actor_assignment_role(assignment_id) = 'teacher'))$q$),
+          OR (student_id IS NOT NULL AND institution.actor_assignment_role(assignment_id) = 'teacher'))$q$),
   ('work_language_override', $q$(institution_id = (SELECT app.current_institution_id()))
-     AND ((student_id = (SELECT app.current_user_id())) OR (institution.actor_assignment_role(assignment_id) = 'teacher'))$q$);
+     AND ((student_id = (SELECT app.current_user_id())) OR (student_id IS NOT NULL AND institution.actor_assignment_role(assignment_id) = 'teacher'))$q$);
 GRANT SELECT ON old_qual TO PUBLIC;
 
 SELECT is(
@@ -219,6 +219,28 @@ SELECT is(
   'the synthetic copies hold the cross products and the real rows'
 );
 
+-- The policies of works read the caller's open works from the real rows, so over
+-- the synthetic ones they ask the installed function itself with its two tables
+-- replaced by their copies; nothing of its text is repeated here.
+DO $$
+DECLARE
+  v_def text := pg_get_functiondef('institution.actor_open_work_keys()'::regprocedure);
+BEGIN
+  IF v_def !~ 'FROM institution\.work_grant ' OR v_def !~ 'FROM institution\.work_language_override ' THEN
+    RAISE EXCEPTION 'actor_open_work_keys does not read the two tables of the synthetic copies';
+  END IF;
+  -- A teacher reads no row without a student (44 synthetic ones), and no real
+  -- row can be one: old_qual says so, and the columns say so here.
+  IF (SELECT count(*) FROM pg_attribute WHERE attname = 'student_id' AND attnotnull
+        AND attrelid IN ('institution.work_grant'::regclass, 'institution.work_language_override'::regclass)) <> 2 THEN
+    RAISE EXCEPTION 'student_id of a work grant or a language override may be NULL';
+  END IF;
+  v_def := replace(v_def, 'FUNCTION institution.actor_open_work_keys', 'FUNCTION pg_temp.actor_open_work_keys');
+  v_def := replace(v_def, 'FROM institution.work_grant ', 'FROM pg_temp.syn_work_grant ');
+  EXECUTE replace(v_def, 'FROM institution.work_language_override ', 'FROM pg_temp.syn_work_language_override ');
+END
+$$;
+
 -- "differing/visible" for one actor on one table: rows where the old and the
 -- installed expression disagree on whether the row is visible, and rows the
 -- installed one shows. Only TRUE shows a row, so NULL and false are one.
@@ -226,7 +248,7 @@ CREATE FUNCTION pg_temp.policy_diff(p_actor text, p_tbl text) RETURNS text
 LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format(
     'SELECT count(*) FILTER (WHERE ((%1$s) IS TRUE) <> ((%2$s) IS TRUE)) || ''/'' || count(*) FILTER (WHERE (%2$s) IS TRUE) FROM %3$I',
-    o.qual, p.qual, 'syn_' || p_tbl))
+    o.qual, replace(p.qual, 'institution.actor_open_work_keys()', 'pg_temp.actor_open_work_keys()'), 'syn_' || p_tbl))
   FROM old_qual o
   JOIN pg_policies p ON p.schemaname = 'institution' AND p.tablename = o.tbl AND p.policyname = o.tbl || '_read'
   WHERE o.tbl = p_tbl
@@ -287,7 +309,7 @@ SELECT is(
   (SELECT string_agg(format('%s=%s', check_name, s), ' ' ORDER BY check_name) FROM (
      SELECT check_name, sum(split_part(result, '/', 2)::bigint) AS s FROM run
      WHERE phase = 'A' AND result ~ '^\d+/\d+$' GROUP BY check_name) x),
-  'helpers=30 policies=4352 rls=53',
+  'helpers=30 policies=4308 rls=53',
   'phase A is not empty: the same rows as before are visible in all'
 );
 

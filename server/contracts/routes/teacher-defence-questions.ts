@@ -3,6 +3,7 @@ import { Type } from "@sinclair/typebox";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { CommentText, Id, Instant, TextAnchor, WorkId } from "./comments.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-PREDANO-2 (Ductus#2071, LAB-EDITOR c.7667121802, approved 13. 12. 2026;
@@ -62,7 +63,11 @@ export const teacherDefenceQuestionsPost = defineRoute({
     params: closed({ documentId: WorkId }),
     contentType: "application/json",
     maxBodyBytes: 8 * 1024,
-    body: closed({ text: CommentText, anchor: Type.Union([TextAnchor, Type.Null()]) }),
+    body: closed({
+      text: CommentText,
+      anchor: Type.Union([TextAnchor, Type.Null()]),
+      requestKey: RequestKeyWithoutConflict,
+    }),
   },
   responses: [
     {

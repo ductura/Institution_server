@@ -140,8 +140,28 @@ describe("the text and the record", () => {
     expect(await got.text()).not.toContain("Lorem");
   });
 
+  it("ARH-S9b: passes the request key lower-cased; other content under it is 422", async () => {
+    const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
+    const body = { responseId: RECORD.responseId, text: "Lorem", requestKey: KEY };
+    answer = rows([rowOf(RECORD)]);
+    expect((await send({ ...request, body })).status).toBe(201);
+    expect(calls[0]![1]).toContain("assistant.create_ai_transfer_with_key(");
+    expect(calls[0]![2]).toEqual([
+      request.params.documentId,
+      KEY.toLowerCase(),
+      RECORD.responseId,
+      "Lorem",
+    ]);
+    answer = fails("ZD409");
+    expect((await send({ ...request, body })).status).toBe(422);
+  });
+
   it.each([
     ["a text over 40000 characters", { responseId: RECORD.responseId, text: "a".repeat(40_001) }],
+    [
+      "a malformed request key",
+      { responseId: RECORD.responseId, text: "Lorem", requestKey: "nije-uuid" },
+    ],
     ["a response id that is not a uuid", { responseId: "nije-uuid", text: "Lorem" }],
     [
       "a key outside the contract",

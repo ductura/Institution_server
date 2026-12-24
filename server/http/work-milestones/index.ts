@@ -78,21 +78,35 @@ export function createWorkMilestonesRoutesFor(main: { withActor: WithActor }): R
           if (!Value.Check(WorkMilestoneRevisionInput, json.value)) {
             return sendProblem(response, 422, "invalid_input");
           }
-          const { comment, revisionDueAt } = json.value;
+          const { comment, revisionDueAt, expectedSubmittedRevisionId } = json.value;
           return sendJson(
             response,
             200,
-            await store.requestRevision(token, documentId, milestoneId, comment, revisionDueAt),
+            await store.requestRevision(
+              token,
+              documentId,
+              milestoneId,
+              comment,
+              revisionDueAt,
+              expectedSubmittedRevisionId,
+            ),
           );
         }
         if (contract.id === "work.milestones.approve.post") {
           if (!Value.Check(WorkMilestoneApprovalInput, json.value)) {
             return sendProblem(response, 422, "invalid_input");
           }
+          const { message, expectedSubmittedRevisionId } = json.value;
           return sendJson(
             response,
             200,
-            await store.approve(token, documentId, milestoneId, json.value.message),
+            await store.approve(
+              token,
+              documentId,
+              milestoneId,
+              message,
+              expectedSubmittedRevisionId,
+            ),
           );
         }
         if (contract.id === "work.milestones.details.patch") {
@@ -112,6 +126,10 @@ export function createWorkMilestonesRoutesFor(main: { withActor: WithActor }): R
         return sendJson(response, 200, updated);
       } catch (error) {
         const code = error && typeof error === "object" && "code" in error ? error.code : undefined;
+        // Only the student submits; to anybody else the work answers as an unknown one.
+        if (code === "ZD403" && contract.id === "work.milestones.submit.post") {
+          return refuse(response, 404, "not_found");
+        }
         const refusal = ERRORS.get(code);
         if (refusal !== undefined) return sendProblem(response, ...refusal);
         reportServerError("route", error, requestIdOf(response), contract.id);

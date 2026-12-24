@@ -20,7 +20,11 @@ export {
   type ReplayResolution,
 } from "./replay.ts";
 // SRV-9A: the versions of a work, the same page for its owner and its teacher.
-export { answerWorkVersions, type WorkVersionsAnswer } from "./versions/index.ts";
+export {
+  answerWorkVersions,
+  answerWorkVersionsSecond,
+  type WorkVersionsAnswer,
+} from "./versions/index.ts";
 // The worker's signing of a pending receipt v2 (DAN-820, 820c); only the
 // worker process builds it, over its own store and signer (D-71, D-102).
 export { createSignPendingReceipt, type SignPendingReceiptDeps } from "./sign-pending-receipt.ts";
@@ -115,6 +119,7 @@ export {
   verifyCanonicalEvidencePayloadV2,
   verifyVersionedDocumentSnapshot,
 } from "../domain/index.ts";
+export { verifyWorkSnapshot, workKindFields } from "./work-snapshot.ts";
 
 // The reconstruction checkpoints the worker writes (SRV-1503, F4-PM2-R02): its
 // reads of the due packages and of one chain, the per-package recorder and the

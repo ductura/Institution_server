@@ -58,6 +58,13 @@ const STATES = [
 const RosterRow = Type.Union(
   NAMES.flatMap((names) => STATES.map((state) => closed({ ...names, ...state }))),
 );
+/** A submitted work of an assignment whose names are withheld: no name, no time. */
+const WithheldRow = closed({
+  ...NAMES[1],
+  ...STATES[1],
+  submittedMinute: Type.Null(),
+  afterDeadline: Type.Null(),
+});
 const ExtensionReason = closed({
   studentId: Type.Union([Uuid, Type.Null()]),
   dueAt: Instant,
@@ -96,6 +103,29 @@ export const teacherMerlinRosterGet = defineRoute({
   errors: ERRORS,
 });
 
+export const teacherMerlinRosterSecondGet = defineRoute({
+  id: "teacher.merlin-roster-second.get",
+  method: "GET",
+  path: "/api/v1/teacher/assignments/{assignmentId}/merlin/roster-v2",
+  inventory: `${INVENTORY}/roster-v2/route.ts`,
+  access: "course_teacher",
+  summary:
+    "teacher.merlin-roster.get with a form for an assignment whose names are withheld: the names, the submission minute and the deadline column are then null for every row, the rows and the file names follow the label of the student, and extensionReasons leaves out the records that name one student. Otherwise the same rows, columns, order and errors.",
+  request: { params },
+  responses: [
+    {
+      status: 200,
+      description: "the roster, possibly with no rows",
+      body: closed({
+        rows: Type.Array(Type.Union([...RosterRow.anyOf, WithheldRow])),
+        extensionReasons: Type.Array(ExtensionReason),
+      }),
+      headers: ["cache-control"],
+    },
+  ],
+  errors: ERRORS,
+});
+
 export const teacherMerlinRosterCsvGet = defineRoute({
   id: "teacher.merlin-roster-csv.get",
   method: "GET",
@@ -115,4 +145,8 @@ export const teacherMerlinRosterCsvGet = defineRoute({
   errors: ERRORS,
 });
 
-export const merlinRosterRoutes = [teacherMerlinRosterGet, teacherMerlinRosterCsvGet] as const;
+export const merlinRosterRoutes = [
+  teacherMerlinRosterGet,
+  teacherMerlinRosterSecondGet,
+  teacherMerlinRosterCsvGet,
+] as const;

@@ -162,6 +162,8 @@ async function depsOf(record: Built, answer?: ReplaySourceResult) {
       async (): Promise<ReplaySourceResult> =>
         answer ?? {
           status: "found",
+          documentId: DOCUMENT,
+          withheld: false,
           institutionId: INSTITUTION,
           evidencePackageId: PACKAGE,
           head: { segmentHash: record.hashes.at(-1)!, segmentCount: record.hashes.length },
@@ -294,6 +296,8 @@ describe("compareWorkVersions", () => {
     listed[0] = sha("another segment");
     const changed = await depsOf(record, {
       status: "found",
+      documentId: DOCUMENT,
+      withheld: false,
       institutionId: INSTITUTION,
       evidencePackageId: PACKAGE,
       head: { segmentHash: listed.at(-1)!, segmentCount: 3 },
@@ -306,11 +310,21 @@ describe("compareWorkVersions", () => {
   });
 
   it("answers a segment of another document or bytes that are no segment as unavailable", async () => {
-    const deps = await depsOf(threeRevisions());
-    expect(await compareWorkVersions(deps, "doc-test-other", 1, 2)).toStrictEqual({
+    const record = threeRevisions();
+    const other = await depsOf(record, {
+      status: "found",
+      documentId: "doc-test-other",
+      withheld: false,
+      institutionId: INSTITUTION,
+      evidencePackageId: PACKAGE,
+      head: { segmentHash: record.hashes.at(-1)!, segmentCount: 3 },
+      segmentHashes: [...record.hashes],
+    });
+    expect(await compareWorkVersions(other, "doc-test-other", 1, 2)).toStrictEqual({
       status: "unavailable",
       reason: "segment_mismatch",
     });
+    const deps = await depsOf(record);
     deps.payloads.readImmutable.mockResolvedValueOnce({
       status: "found",
       bytes: new TextEncoder().encode("{}"),
@@ -319,6 +333,16 @@ describe("compareWorkVersions", () => {
       status: "unavailable",
       reason: "invalid_segment",
     });
+  });
+
+  // The request may hold the label of a work; the segments name the work itself.
+  it("compares the versions of a work asked for by its label", async () => {
+    const deps = await depsOf(threeRevisions());
+    const byId = await compareWorkVersions(deps, DOCUMENT, 1, 3);
+    const byLabel = await compareWorkVersions(deps, "wl1-label-of-the-work", 1, 3);
+    expect(byLabel.status).toBe("ok");
+    expect(byLabel).toStrictEqual(byId);
+    expect(JSON.stringify(byLabel)).not.toContain(DOCUMENT);
   });
 
   // B-12: the removed range of revision 3 does not hash to its removedSha256.

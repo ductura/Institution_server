@@ -13,7 +13,8 @@
 // ZD401 unauthorized, ZD403 not_found (one answer for every refusal, C-23),
 // ZD422 invalid_input (also a work at its bound of 200 attachments or
 // 100 MiB). Anything else is thrown.
-import type { WithActor } from "../index.ts";
+import type { ActorTransaction, WithActor } from "../index.ts";
+import { namesWithheld, withStudent } from "../work-ref/index.ts";
 
 export const WORK_ATTACHMENT_MEDIA_TYPES = ["image/png", "image/jpeg", "image/svg+xml"] as const;
 export type WorkAttachmentMediaType = (typeof WORK_ATTACHMENT_MEDIA_TYPES)[number];
@@ -40,6 +41,8 @@ export type WorkAttachment = {
 export type WorkAttachmentRecord = WorkAttachment & {
   readonly assignmentId: string;
   readonly studentId: string;
+  /** Whether this reader may not be told who made the work: the file is then sent without what names its author. */
+  readonly namesWithheld: boolean;
 };
 
 export type WorkAttachmentInput = {
@@ -239,10 +242,17 @@ export function createWorkAttachments(withActor: WithActor) {
       if (!isId(assignmentId) || (studentId !== null && !isId(studentId)))
         return { status: "not_found" };
       try {
-        return await withActor(token, async (tx) => {
-          const { rows } = await tx.query<Row>(LIST_SQL, [assignmentId, studentId]);
+        const read = async (
+          tx: ActorTransaction,
+          id: string | null,
+        ): Promise<WorkAttachmentList> => {
+          const { rows } = await tx.query<Row>(LIST_SQL, [assignmentId, id]);
           return { status: "read", attachments: rows.map(attachmentOf) };
-        });
+        };
+        if (studentId === null) return await withActor(token, (tx) => read(tx, null));
+        return await withStudent(withActor, token, { assignmentId, ref: studentId }, (tx, { id }) =>
+          read(tx, id),
+        );
       } catch (error) {
         const refusal = refusalOf(codeOf(error));
         if (refusal !== undefined) return refusal;
@@ -265,12 +275,14 @@ export function createWorkAttachments(withActor: WithActor) {
           ) {
             throw new Error("invalid work attachment row");
           }
+          const withheld = await namesWithheld(tx, row.assignmentId);
           return {
             status: "read",
             attachment: {
               ...attachmentOf(row),
               assignmentId: row.assignmentId,
               studentId: row.studentId,
+              namesWithheld: withheld,
             },
           };
         });

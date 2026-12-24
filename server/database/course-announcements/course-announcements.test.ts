@@ -13,6 +13,8 @@ const GROUP = "00000000-0000-4000-8000-0000000d0001";
 const AUTHOR = "00000000-0000-4000-8000-000000000101";
 const AT = new Date("2026-12-01T08:00:00.123Z");
 
+const KEY = "0f0f0f0f-0000-4000-8000-0000000000ab";
+
 const idOf = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
 const rowOf = (i: number, over: Record<string, unknown> = {}) => ({
   id: idOf(i),
@@ -98,6 +100,8 @@ describe("post", () => {
     ["ZD403", "forbidden"],
     ["ZD404", "not_found"],
     ["ZD422", "invalid_input"],
+    // The request key with other content (ARH-S9b); the route declares no 409.
+    ["ZD409", "invalid_input"],
     ["22P05", "invalid_input"],
     ["22P02", "invalid_input"],
   ])("maps %s to %s and reads nothing back", async (code, status) => {
@@ -210,5 +214,53 @@ describe("reads", () => {
       ).rejects.toThrow();
     const many = Array.from({ length: 52 }, (_, i) => rowOf(i + 1));
     await expect(over({ student: many }).port.readAsStudent("t", COURSE, null)).rejects.toThrow();
+  });
+});
+
+describe("post with a request key (ARH-S9b)", () => {
+  // The teacher's pages from the newest row down to row 1, by the function's own cursor.
+  function paged(newest: number, id: string) {
+    const seen: { text: string; values: readonly unknown[] | undefined }[] = [];
+    const withActor = (async (_token: string, run: (tx: unknown) => unknown) =>
+      run({
+        async query(text: string, values?: readonly unknown[]) {
+          seen.push({ text, values });
+          if (kindOf(text) === "post") return { rows: [{ id }], rowCount: 1 };
+          const before = values?.[1];
+          const from = before === null ? newest : Number(String(before).slice(-12)) - 1;
+          const rows = Array.from({ length: Math.min(from, 51) }, (_, i) => rowOf(from - i));
+          return { rows, rowCount: rows.length };
+        },
+      })) as unknown as WithActor;
+    return { port: createCourseAnnouncementsPort(withActor), seen };
+  }
+
+  it("asks the function with the key, the key after the course", async () => {
+    const { port, seen } = paged(1, idOf(1));
+    expect(await port.post("t", COURSE, { ...DRAFT, requestKey: KEY })).toEqual({
+      status: "created",
+      announcement: ANNOUNCEMENT(1),
+    });
+    expect(seen[0]?.text).toContain("institution.post_course_announcement_with_key(");
+    expect(seen[0]?.values).toEqual([COURSE, KEY, null, DRAFT.title, DRAFT.body, null]);
+  });
+
+  it("pages back to the announcement of a repeated request", async () => {
+    const { port, seen } = paged(120, idOf(3));
+    expect(await port.post("t", COURSE, { ...DRAFT, requestKey: KEY })).toEqual({
+      status: "created",
+      announcement: ANNOUNCEMENT(3),
+    });
+    expect(seen.slice(1).map((s) => s.values?.[1])).toEqual([null, idOf(71), idOf(21)]);
+  });
+
+  it("throws when it is on no page, and without a key reads only the first page", async () => {
+    await expect(
+      paged(60, idOf(900)).port.post("t", COURSE, { ...DRAFT, requestKey: KEY }),
+    ).rejects.toThrow();
+    const { port, seen } = paged(120, idOf(3));
+    await expect(port.post("t", COURSE, DRAFT)).rejects.toThrow();
+    expect(seen).toHaveLength(2);
+    expect(seen[0]?.text).not.toContain("with_key");
   });
 });

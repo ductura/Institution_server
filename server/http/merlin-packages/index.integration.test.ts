@@ -318,11 +318,13 @@ describe("the whole way over the real service", () => {
       students: [
         {
           studentId: S,
+          shownId: S,
           givenName: "Demo",
           familyName: "Anić",
           work: { documentId: "rad-1", submitted: true, revision: 3, body: document },
         },
       ],
+      withheld: false,
     }),
     labels: MERLIN_LABELS,
   });

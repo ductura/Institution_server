@@ -5,6 +5,7 @@
 // only a seminar group included) reads the plan as a teacher. Everyone else: teacher writes 403
 // (404 for an unknown or malformed course), the reads and the download 404. The plan lives per fake state; the real rules
 // are in migration 20261221940000.
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { type Account, type Course, courseTeachers, type State } from "./state.ts";
 
@@ -186,6 +187,16 @@ export const COURSE_WEEKLY_PLAN_HANDLERS: Handlers = {
       if (mediaType === null) return { error: "invalid_input" };
     }
     const courseId = found.course.id;
+    // ARH-S9b: a repeat answers with the plan as it is now and stores nothing.
+    const key = requestKeyOf(
+      state,
+      account!.id,
+      "teacher.course-week-materials.post",
+      body.requestKey,
+      [courseId, weekNumber, body.kind, body.title, body.fileName, body.fileBase64, body.url],
+    );
+    if (key.use === "other") return { error: "invalid_input" };
+    if (key.use === "repeat") return { status: 200, body: planOf(state, courseId) } as never;
     const weeks = weeksOf(state, courseId);
     const week = weeks.get(weekNumber) ?? {
       weekNumber,
@@ -208,6 +219,7 @@ export const COURSE_WEEKLY_PLAN_HANDLERS: Handlers = {
       addedAt: now.toISOString(),
       removed: false,
     });
+    key.remember();
     weeks.set(weekNumber, week);
     return { status: 200, body: planOf(state, courseId) } as never;
   },

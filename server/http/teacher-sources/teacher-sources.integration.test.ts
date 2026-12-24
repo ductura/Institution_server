@@ -8,6 +8,7 @@ import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createTeacherSourceRoutes } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
 const HOLDER = "H".repeat(43);
@@ -168,7 +169,7 @@ async function fixture(options: { breakAnswer?: boolean } = {}) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createTeacherSourceRoutes({ withActor, recordActivity: touched }),
+    routes: createTeacherSourceRoutes({ withActor: withRefs(withActor), recordActivity: touched }),
   });
   return { base: `http://127.0.0.1:${running.port}`, calls, touched };
 }

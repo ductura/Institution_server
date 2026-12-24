@@ -13,16 +13,18 @@ SET CONSTRAINTS institution.assignment_current_version_institution_fkey DEFERRED
 SET CONSTRAINTS institution.assignment_current_version_institution_fkey IMMEDIATE;
 SELECT no_plan();
 
--- 1. Grants: the application calls the four functions and nothing else; nobody reads the table.
+-- 1. Grants: the application calls the five functions and nothing else; nobody reads the table.
 SELECT ok(has_function_privilege('ductus_app', f, 'EXECUTE'), 'the app role calls ' || f)
   FROM (VALUES ('collaboration.anonymous_grading_state(uuid)'),
                ('collaboration.set_anonymous_grading(uuid,boolean)'),
                ('collaboration.reveal_anonymous_grading(uuid)'),
+               ('collaboration.anonymous_grading_works_started(uuid)'),
                ('collaboration.anonymous_grading_hides(uuid)')) AS t(f);
 SELECT ok(NOT has_function_privilege(r, f, 'EXECUTE'), r || ' cannot call ' || f)
   FROM (VALUES ('collaboration.anonymous_grading_state(uuid)'),
                ('collaboration.set_anonymous_grading(uuid,boolean)'),
                ('collaboration.reveal_anonymous_grading(uuid)'),
+               ('collaboration.anonymous_grading_works_started(uuid)'),
                ('collaboration.anonymous_grading_hides(uuid)')) AS t(f)
   CROSS JOIN (VALUES ('ductus_worker'), ('public')) AS u(r);
 SELECT ok(NOT has_function_privilege('ductus_app', f, 'EXECUTE'), 'the app role cannot call ' || f)
@@ -64,6 +66,10 @@ CREATE FUNCTION pg_temp.hides(p_actor text, p_assignment text) RETURNS text
 LANGUAGE sql AS $$
   SELECT pg_temp.ask(p_actor, format('SELECT collaboration.anonymous_grading_hides(%s)::text', p_assignment))
 $$;
+CREATE FUNCTION pg_temp.started(p_actor text, p_assignment text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.ask(p_actor, format('SELECT collaboration.anonymous_grading_works_started(%s)::text', p_assignment))
+$$;
 
 -- 2. Off by default: no row reads as off.
 SELECT is(pg_temp.state('vesna', pg_temp.z('z1')), 'off|-|-|0', 'Z1 starts off, nothing submitted');
@@ -76,6 +82,13 @@ SELECT is(pg_temp.reveal('anon', pg_temp.z('z1')), 'ZD401: not authenticated', '
 SELECT is(pg_temp.hides('anon', pg_temp.z('z1')), 'ZD401: not authenticated', 'the mask needs a session');
 SELECT is(pg_temp.state(a, pg_temp.z('z1')), 'ZD403: forbidden', a || ' cannot read the state of Z1')
   FROM (VALUES ('marko'), ('ana'), ('dora'), ('iva'), ('boris'), ('nina'), ('lea'), ('petra'), ('tomo')) AS t(a);
+SELECT is(pg_temp.started('anon', pg_temp.z('z1')), 'ZD401: not authenticated', 'whether works have started needs a session');
+SELECT is(pg_temp.started(a, pg_temp.z('z1')), 'ZD403: forbidden', a || ' is not told whether works of Z1 have started')
+  FROM (VALUES ('marko'), ('ana'), ('dora'), ('iva'), ('boris'), ('nina'), ('lea'), ('petra'), ('tomo')) AS t(a);
+SELECT is(pg_temp.started('vesna', pg_temp.z(z)), 'ZD403: forbidden', 'nor is Vesna about ' || z)
+  FROM (VALUES ('z2'), ('z3')) AS t(z);
+SELECT is(pg_temp.started(a, 'NULL'), want, 'the question needs an assignment: ' || a)
+  FROM (VALUES ('vesna', 'ZD422: invalid input'), ('anon', 'ZD401: not authenticated')) AS t(a, want);
 SELECT is(pg_temp.set(a, pg_temp.z('z1'), 'true'), 'ZD403: forbidden', a || ' cannot turn on Z1')
   FROM (VALUES ('marko'), ('ana'), ('dora'), ('iva'), ('boris'), ('nina'), ('lea'), ('petra'), ('tomo')) AS t(a);
 SELECT is(pg_temp.reveal(a, pg_temp.z('z1')), 'ZD403: forbidden', a || ' cannot reveal Z1')
@@ -118,6 +131,9 @@ SELECT is(pg_temp.state('marko', pg_temp.z('z1')), 'hidden|vesna|-|0', 'the grou
 SELECT is(pg_temp.hides('marko', pg_temp.z('z1')), 'true', 'and is masked');
 SELECT is(pg_temp.set('marko', pg_temp.z('z1'), 'false'), 'ZD403: forbidden', 'but does not turn it off');
 SELECT is(pg_temp.reveal('marko', pg_temp.z('z1')), 'ZD403: forbidden', 'nor reveal');
+SELECT is(pg_temp.started('vesna', pg_temp.z('z1')), 'true', 'the teacher learns that works on Z1 have started');
+SELECT is(pg_temp.started('marko', pg_temp.z('z1')), 'true', 'the group teacher learns the same');
+SELECT is(pg_temp.started('marko', pg_temp.z('z2')), 'false', 'no work has started on Z2');
 
 -- 5b. A team assignment is never graded anonymously (the teams list names every member): Marko,
 -- course teacher of K2, cannot turn it on for Z2 while teams are on, nor teams on while hidden.

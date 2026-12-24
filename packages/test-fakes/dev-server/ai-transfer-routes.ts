@@ -11,12 +11,18 @@ import {
   canonicalAiTransferRecordV1,
   parseAiTransferRecordV1Text,
 } from "../../../server/contracts/index.ts";
+import type { Operations } from "../../contracts/index.ts";
 
 import { ANSWER_TEXT, CONVERSATION, MESSAGE } from "./assistant-match-routes.ts";
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
-import { readerOf } from "./state.ts";
+import { readerOf, type State } from "./state.ts";
 
 const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
+
+type Created = Operations["work.ai-transfer.post"]["success"]["body"];
+/** ARH-S9b: the answers of requests with a key, by the id of the transfer. */
+const KEPT = new WeakMap<State, Map<string, Created>>();
 
 export const AI_TRANSFER_HANDLERS: Handlers = {
   "work.ai-transfer.post": ({ state, account, params, body, now }) => {
@@ -27,6 +33,16 @@ export const AI_TRANSFER_HANDLERS: Handlers = {
     }
     if (body.responseId !== MESSAGE) return { error: "not_found" };
     if (!ANSWER_TEXT.includes(body.text)) return { error: "invalid_input" };
+    const key = requestKeyOf(state, account.id, "work.ai-transfer.post", body.requestKey, [
+      work.documentId,
+      body.responseId,
+      body.text,
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
+    const kept = KEPT.get(state) ?? new Map<string, Created>();
+    KEPT.set(state, kept);
+    const first = key.outcomeId === null ? undefined : kept.get(key.outcomeId);
+    if (first !== undefined) return { status: 201, body: first };
     const text = canonicalAiTransferRecordV1({
       transferSchema: "ductus-ai-transfer-v1",
       transferId: randomUUID(),
@@ -44,13 +60,13 @@ export const AI_TRANSFER_HANDLERS: Handlers = {
     });
     const parsed = parseAiTransferRecordV1Text(text);
     if (!parsed.ok) throw new Error(`dev fake ai transfer record: ${parsed.code}`);
-    return {
-      status: 201,
-      body: {
-        aiTransferId: parsed.record.transferId,
-        aiTransferSha256: sha256(text),
-        record: parsed.record,
-      },
+    const created = {
+      aiTransferId: parsed.record.transferId,
+      aiTransferSha256: sha256(text),
+      record: parsed.record,
     };
+    kept.set(created.aiTransferId, created);
+    key.remember(created.aiTransferId);
+    return { status: 201, body: created };
   },
 };

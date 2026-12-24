@@ -232,6 +232,8 @@ SELECT bag_eq(
             ('ai_transfer_phase ductus_identity false search_path=""'),
             ('ai_transfer_max ductus_identity false search_path=""'),
             ('create_ai_transfer ductus_identity true search_path=""'),
+            -- ARH-S9b: the same record with a request key; 450 tests it.
+            ('create_ai_transfer_with_key ductus_identity true search_path=""'),
             -- SRV-1809: the hash of a record for the v4 segment's link; 275 tests it.
             ('ai_transfer_link_sha256 ductus_identity true search_path=""'),
             -- F4-PRE-R02-SRV2: the last transferred seq of each conversation; 286 tests it.
@@ -261,6 +263,8 @@ SELECT bag_eq(
             ('ductus_app assistant.read_request_limit()'), ('ductus_app assistant.set_request_limit(integer,integer)'),
             -- SRV-1809: the student owner records a transfer.
             ('ductus_app assistant.create_ai_transfer(text,uuid,text)'),
+            -- ARH-S9b: and records it once per request key.
+            ('ductus_app assistant.create_ai_transfer_with_key(text,uuid,uuid,text)'),
             -- PROC-RAZGOVOR-SRV: the teacher or mentor reserves and ends a suggestion (326).
             ('ductus_app assistant.begin_interview_suggestion(text,text)'),
             ('ductus_app assistant.finish_interview_suggestion(uuid,boolean,bigint)'),

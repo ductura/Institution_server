@@ -239,6 +239,8 @@ const SQL_EXCEPTIONS: Record<string, string> = {
   // SET clause of a function header (DAN-184), which PostgreSQL undoes when
   // the call returns, so it never stays on the pooled connection.
   "db/main/migrations/20261114100000_ops_alarm.sql: SET lock_timeout = '2000ms'": FUNCTION_SET,
+  // The same second SET clause, on the wait for the shared lock of one assignment.
+  "db/main/migrations/20261227420000_work_ref.sql: SET lock_timeout = '3s'": FUNCTION_SET,
   "db/main/local/migrator.sql: SET ROLE ductus_migrator;":
     "local provisioning over its own psql session, ended with RESET ROLE; never the pool",
   "db/main/tests/010-roles-and-privileges.sql: SET on ductus_app for the local login is noticed'":

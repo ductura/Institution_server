@@ -307,7 +307,7 @@ describe("pullRequestFloor", () => {
 describe("engineering-gate.yml", () => {
   it("pins the shared check and its gate-sha to the same full SHA", () => {
     const pinned =
-      /uses: ductura\/\.github\/\.github\/workflows\/engineering-gate\.yml@([0-9a-f]{40}) #/.exec(
+      /uses: ductura\/zajednicke-provjere\/\.github\/workflows\/engineering-gate\.yml@([0-9a-f]{40}) #/.exec(
         GATE,
       )?.[1];
     expect(pinned).toMatch(/^[0-9a-f]{40}$/);

@@ -1,7 +1,7 @@
 import { Value } from "@sinclair/typebox/value";
 
 import { ROUTES } from "../../contracts/index.ts";
-import type { WithActor } from "../../database/index.ts";
+import { withWork, type WithActor } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 
 import {
@@ -20,6 +20,7 @@ import { ACTS, execute, type Action } from "./store.ts";
 
 export { createCommentConfirmationRouteFor } from "./confirmation.ts";
 export { createCommentPlaceRouteFor } from "./place.ts";
+export { createPlacedCommentRouteFor } from "./placed.ts";
 
 const CONTRACT = ROUTES.find((route) => route.id === "collaboration.comments.post")!;
 const BODY = CONTRACT.request.body!;
@@ -98,7 +99,12 @@ export function createCollaborationCommentsRouteFor(main: { withActor: WithActor
         return sendProblem(response, 422, "invalid_input");
       }
       try {
-        const result = await main.withActor(token, (tx) => execute(tx, action, input, shown));
+        const result =
+          typeof input.documentId === "string"
+            ? await withWork(main.withActor, token, input.documentId, (tx, { id }) =>
+                execute(tx, action, { ...input, documentId: id }, shown),
+              )
+            : await main.withActor(token, (tx) => execute(tx, action, input, shown));
         if (result.status === 204) {
           response.writeHead(204, { "cache-control": "no-store" });
           return void response.end();

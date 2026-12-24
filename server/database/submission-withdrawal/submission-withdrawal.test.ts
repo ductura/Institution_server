@@ -4,6 +4,7 @@
 // ZD422 are outcomes. Every id, key and date below is invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createSubmissionWithdrawals } from "./submission-withdrawal.ts";
@@ -18,8 +19,13 @@ const DIGEST = "a1".repeat(32);
 const SIG = { algorithm: "Ed25519", keyId: "izmisljeni-kljuc" };
 const AT = new Date("2026-12-20T21:40:00.654Z");
 
-/** Answers each query in turn with the next of `answers`. */
-function port(...answers: unknown[]) {
+const LABEL = "00000000-0000-4000-8000-0000000000f1";
+const SUBMISSION_LABEL = "00000000-0000-4000-8000-0000000000f2";
+
+/** Answers each query in turn with the next of `answers`; the names are not withheld. */
+const port = (...answers: unknown[]) => portWith({}, false, answers);
+
+function portWith(labels: Record<string, string>, withheld: boolean, answers: unknown[]) {
   const seen: { text: string; values: readonly unknown[] | undefined }[] = [];
   const withActor = (async (_token, fn) => {
     const tx: ActorTransaction = {
@@ -32,7 +38,7 @@ function port(...answers: unknown[]) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createSubmissionWithdrawals(withActor), seen };
+  return { port: createSubmissionWithdrawals(withRefs(withActor, labels, withheld)), seen };
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 const frozen = (over: Record<string, unknown> = {}) => ({
@@ -236,6 +242,59 @@ describe("histories", () => {
     const read = await p.teacherHistory(TOKEN, A, S);
     expect(read.status === "read" && "teamConfirmedAt" in read.events[0]!).toBe(false);
     expect(seen[0]?.text).not.toContain("my_team_submission_confirmations");
+    expect(read).toMatchObject({ withheld: false });
+  });
+
+  it("the teacher's history reads the student a label names, and says so", async () => {
+    const { port: p, seen } = portWith({ [LABEL]: S }, true, [[event()]]);
+    expect(await p.teacherHistory(TOKEN, A, LABEL)).toMatchObject({
+      status: "read",
+      withheld: true,
+    });
+    expect(seen.map(({ values }) => values)).toEqual([[A, S]]);
+  });
+
+  it("while the names are hidden an event names its submission by the label", async () => {
+    const { port: p } = portWith({ [LABEL]: S, [SUBMISSION_LABEL]: X }, true, [
+      [event(), event({ kind: "withdrawal", afterDeadline: null })],
+    ]);
+    const read = await p.teacherHistory(TOKEN, A, LABEL);
+    if (read.status !== "read") throw new Error(read.status);
+    expect(read.events.map(({ submissionId }) => submissionId)).toEqual([
+      SUBMISSION_LABEL,
+      SUBMISSION_LABEL,
+    ]);
+    // Open names: the id itself, although a label exists.
+    const open = await portWith({ [SUBMISSION_LABEL]: X }, false, [[event()]]).port.teacherHistory(
+      TOKEN,
+      A,
+      S,
+    );
+    expect(open).toMatchObject({ withheld: false, events: [{ submissionId: X }] });
+  });
+
+  it("a submission without a label is thrown, not left out and not shown by its id", async () => {
+    const withActor = (async (_token, fn) => {
+      const tx: ActorTransaction = {
+        query: async (text) => ({
+          rows: (text.includes("shown_submission_refs") ? [] : [event()]) as never[],
+          rowCount: 0,
+        }),
+      };
+      const refs = withRefs(async (_t, run) => run(tx), {}, true);
+      return refs("", (inner) =>
+        fn({
+          query: ((text: string, values?: readonly unknown[]) =>
+            (text.includes("shown_submission_refs") ? tx : inner).query(
+              text,
+              values,
+            )) as ActorTransaction["query"],
+        }),
+      );
+    }) as WithActor;
+    await expect(
+      createSubmissionWithdrawals(withActor).teacherHistory(TOKEN, A, S),
+    ).rejects.toThrow("has no label");
   });
 
   it("not a student of the assignment is not_found, without reading the events", async () => {

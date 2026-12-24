@@ -47,6 +47,19 @@ function canonical(text: string, value: unknown): boolean {
   }
 }
 
+const REQUEST_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+
+/** ARH-S9b: the body without its optional request key, and the key; null when the key is not one. */
+function splitKey(value: unknown): { rest: unknown; key?: string } | null {
+  if (value === null || typeof value !== "object" || !Object.hasOwn(value, "requestKey")) {
+    return { rest: value };
+  }
+  const { requestKey, ...rest } = value as Record<string, unknown>;
+  return typeof requestKey === "string" && REQUEST_KEY.test(requestKey)
+    ? { rest, key: requestKey.toLowerCase() }
+    : null;
+}
+
 /** The problem report service over the database port; it never throws on input. */
 export function createSupportService(deps: { store: ProblemReportStore }): SupportService {
   return {
@@ -60,9 +73,15 @@ export function createSupportService(deps: { store: ProblemReportStore }): Suppo
       } catch {
         return fail(PROBLEM_REPORT_INVALID_JSON);
       }
-      const report = canonical(text, value) ? parseProblemReport(value) : null;
-      if (report === null) return fail(PROBLEM_REPORT_INVALID_BODY);
-      return deps.store.submit(token, report);
+      const sent = canonical(text, value) ? splitKey(value) : null;
+      const report = sent === null ? null : parseProblemReport(sent.rest);
+      if (sent === null || report === null) return fail(PROBLEM_REPORT_INVALID_BODY);
+      return sent.key === undefined
+        ? deps.store.submit(token, report)
+        : deps.store.submit(token, report, undefined, {
+            route: "support.problem-report.post",
+            value: sent.key,
+          });
     },
   };
 }

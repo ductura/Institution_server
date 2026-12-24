@@ -5,6 +5,7 @@ import type { WithActor } from "../database/index.ts";
 import { createStudentNotes } from "./student-notes-route.ts";
 
 const ASSIGNMENT = "00000000-0000-4000-8000-0000000000a1";
+const KEY = "00000000-0000-4000-8000-00000000c0fe";
 const TOKEN = "D".repeat(43);
 const ROW = {
   id: "00000000-0000-4000-8000-00000000019a",
@@ -116,6 +117,36 @@ describe("student notes over the caller's transaction", () => {
       [ASSIGNMENT, text],
     );
     expect(finish).toHaveBeenCalledExactlyOnceWith("commit");
+  });
+
+  it("ARH-S9b: with a request key asks the function with the key", async () => {
+    const { notes, query } = fixture();
+    const body = { assignmentId: ASSIGNMENT, text: NOTE.text, requestKey: KEY.toUpperCase() };
+    await expect(notes.add(TOKEN, body)).resolves.toEqual({ status: "added", note: NOTE });
+    expect(query).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining(
+        "FROM app.add_submission_note_with_key($1::uuid, $2::uuid, $3::text)",
+      ),
+      [ASSIGNMENT, KEY, NOTE.text],
+    );
+  });
+
+  it.each([null, "", "nije-kljuc", 1, `${KEY}0`, [KEY]])(
+    "ARH-S9b: rejects the request key %j before the database call",
+    async (requestKey) => {
+      const { notes, query } = fixture();
+      const body = { assignmentId: ASSIGNMENT, text: NOTE.text, requestKey };
+      await expect(notes.add(TOKEN, body)).resolves.toEqual({ status: "invalid_input" });
+      expect(query).not.toHaveBeenCalled();
+    },
+  );
+
+  it("ARH-S9b: a key with other content (ZD409) is invalid; the route declares no 409", async () => {
+    const { notes, query, finish } = fixture();
+    query.mockRejectedValue({ code: "ZD409" });
+    const body = { assignmentId: ASSIGNMENT, text: NOTE.text, requestKey: KEY };
+    await expect(notes.add(TOKEN, body)).resolves.toEqual({ status: "invalid_input" });
+    expect(finish).toHaveBeenCalledExactlyOnceWith("rollback");
   });
 
   it.each([

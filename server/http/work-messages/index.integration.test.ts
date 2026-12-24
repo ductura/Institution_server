@@ -2,12 +2,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 import { createWorkMessagesRoutesFor } from "./index.ts";
 
 const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "A".repeat(43);
 const ID = "7b6c5d4e-3f2a-4b1c-8d9e-0a1b2c3d4e01";
+const KEY = "0F0F0F0F-0000-4000-8000-0000000000AB";
 const AT = new Date("2026-11-21T09:00:00.000Z");
 const ROW = { id: ID, senderRole: "student", text: "Izmišljena poruka.", createdAt: AT };
 const MESSAGE = { ...ROW, createdAt: AT.toISOString() };
@@ -23,7 +25,7 @@ beforeEach(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: createWorkMessagesRoutesFor({ withActor }),
+    routes: createWorkMessagesRoutesFor({ withActor: withRefs(withRefs(withActor)) }),
   });
 });
 afterEach(() => server.close());
@@ -58,11 +60,27 @@ it("stores a message and answers 201 with it", async () => {
   expect(query.mock.calls[0]![1]).toEqual(["izmisljeni-rad", "Izmišljena poruka."]);
 });
 
+it("ARH-S9b: passes the request key lower-cased; other content under it is 422", async () => {
+  query.mockResolvedValueOnce({ rows: [ROW], rowCount: 1 });
+  const body = JSON.stringify({ text: "Izmišljena poruka.", requestKey: KEY });
+  expect((await post(body)).status).toBe(201);
+  expect(query.mock.calls[0]![1]).toEqual([
+    "izmisljeni-rad",
+    KEY.toLowerCase(),
+    "Izmišljena poruka.",
+  ]);
+  query.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ZD409" }));
+  const refused = await post(body);
+  expect(refused.status).toBe(422);
+  expect(await refused.json()).toMatchObject({ error: "invalid_input" });
+});
+
 it.each([
   ["empty", { text: "" }],
   ["blank", { text: "  \n " }],
   ["unknown key", { text: "x", extra: 1 }],
   ["no text", {}],
+  ["malformed request key", { text: "x", requestKey: "nije-uuid" }],
   ["control character", { text: "a\u0000b" }],
   ["bidi override", { text: "a‮b" }],
   ["not normalized", { text: "é" }],

@@ -24,6 +24,7 @@ import {
   createTeacherImportRoutesFor,
   createIsvuSourceRoutesFor,
   createAssignmentCurrentVersionRouteFor,
+  createMentorshipAssignmentRouteFor,
   createAssignmentGradeRouteFor,
   createAttachmentRoutesFor,
   createResearchAttachmentRoutesFor,
@@ -38,6 +39,7 @@ import {
   createRevisionSendRouteFor,
   createCommentConfirmationRouteFor,
   createCommentPlaceRouteFor,
+  createPlacedCommentRouteFor,
   createSuggestionRoutesFor,
   createConsultationRecordRoutesFor,
   createEventDisputeRoutesFor,
@@ -101,6 +103,7 @@ import {
   createCloudSessionStore,
   createGdocsRoutesFor,
   createWorkVersionsRouteFor,
+  createWorkVersionsSecondRouteFor,
   createRevisionRestoreRouteFor,
   createRevisionPointRouteFor,
   createWorkExportOdtRouteFor,
@@ -139,7 +142,7 @@ import {
   createStudentMentoredAssignmentsRouteFor,
   createUpcomingDeadlinesRouteFor,
   createTeacherDeadlineCalendarRouteFor,
-  createTeacherPendingSummaryRouteFor,
+  createTeacherPendingSummaryRoutesFor,
   createCalendarFeedRoutesFor,
   createEvidenceLogRoutesFor,
   createStudentAccessLogRouteFor,
@@ -169,11 +172,12 @@ import {
   createCitationCheckRoutesFor,
   createPublicVerificationRoutesFor,
   createTeacherReadRoutesFor,
-  createTeacherSubmissionDetailRouteFor,
+  createTeacherSubmissionDetailRoutesFor,
   createStatusExportRoutesFor,
   createTeacherDeclarationRouteFor,
   createTeacherDeclarationV2RouteFor,
   createTeacherDeclarationV3RouteFor,
+  createTeacherDeclarationV4RouteFor,
   createTeacherDeclarationConversationRouteFor,
   createTeacherNotesRoutesFor,
   createTeacherDefenceQuestionsRoutesFor,
@@ -214,8 +218,10 @@ import {
   createAppStateRoutesFor,
   createAdminActionLogRouteFor,
   createAdminActionLogPageRouteFor,
+  createAdminActionLogSecondPageRouteFor,
   createWorkAccessTrailRouteFor,
   createAccessListRoutesFor,
+  createInstitutionUsersRoutesFor,
   createInstitutionAppointmentRoutesFor,
   createRetentionRouteFor,
   createFacultyRuleRoutesFor,
@@ -247,6 +253,7 @@ import {
   createAssignmentCopyRouteFor,
   createCourseCopyRouteFor,
   createCourseOpeningRoutesFor,
+  createCourseUnitRoutesFor,
   createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
   createReviewFlagsRouteFor,
@@ -481,6 +488,17 @@ const SESSION_ROUTES = {
       threadId: randomUUID(),
     }),
     live: 404,
+  },
+  // ED-OGL-18-MJESTO-SRV: a work that is not the caller's is 403, as for a new comment.
+  "collaboration.placed-comment.post": {
+    path: "/api/v1/placed-comments",
+    body: () => ({
+      body: "Izmišljeni komentar.",
+      documentId: randomUUID(),
+      place: { type: "title", quote: "Izmišljeni naslov" },
+      revision: 1,
+    }),
+    live: 403,
   },
   // SRV-ED42-PRIJEDLOZI: a work or suggestion that is not the caller's is 404.
   "collaboration.suggestions-list.post": {
@@ -1109,6 +1127,11 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "work.review-second.post": {
+    path: `/api/v1/works/${randomUUID()}/review/v2`,
+    body: () => ({ reviewedRevision: 1 }),
+    live: 404,
+  },
   "work.changes-since-review.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/changes-since-review`,
@@ -1340,6 +1363,12 @@ const SESSION_ROUTES = {
   "work.versions.get": {
     method: "GET",
     path: `/api/v1/works/${randomUUID()}/versions`,
+    body: () => undefined,
+    live: 404,
+  },
+  "work.versions-second.get": {
+    method: "GET",
+    path: `/api/v1/works/${randomUUID()}/versions-v2`,
     body: () => undefined,
     live: 404,
   },
@@ -1764,6 +1793,11 @@ const SESSION_ROUTES = {
   "teacher.work-teams.post": {
     path: `/api/v1/teacher/assignments/${randomUUID()}/teams`,
     body: () => undefined,
+    live: 404,
+  },
+  "teacher.work-teams-second.post": {
+    path: `/api/v1/teacher/assignments/${randomUUID()}/teams-v2`,
+    body: () => ({ requestKey: randomUUID() }),
     live: 404,
   },
   "teacher.work-team-member.post": {
@@ -2210,6 +2244,13 @@ const SESSION_ROUTES = {
     // The live actor of this test is no teacher, as for the calendar below.
     live: 403,
   },
+  // ARH-S8c: the same list, with the works whose names are withheld.
+  "teacher.pending-summary-second.get": {
+    method: "GET",
+    path: "/api/v1/teacher/pending-summary-v2",
+    body: () => undefined,
+    live: 403,
+  },
   // NF-N-KAL-SRV: the deadline calendar of a teacher and mentor.
   "teacher.deadline-calendar.get": {
     method: "GET",
@@ -2571,6 +2612,18 @@ const SESSION_ROUTES = {
     body: () => ({ expectedVersion: 0, titlePage: [], sections: [], citationStyle: "fpzg" }),
     live: 403,
   },
+  "institution.work-template-second.get": {
+    method: "GET",
+    path: "/api/v1/institution/work-templates/seminar_paper/v2",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.work-template-second.put": {
+    method: "PUT",
+    path: "/api/v1/institution/work-templates/seminar_paper/v2",
+    body: () => ({ expectedVersion: 0, titlePage: [], sections: [], citationStyle: null }),
+    live: 403,
+  },
   // SRV-V17-TEMPLATE-ASSIGN: a live session that teaches no such assignment gets 404.
   "teacher.assignment-template.put": {
     method: "PUT",
@@ -2581,6 +2634,12 @@ const SESSION_ROUTES = {
   "student.assignment-template.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${randomUUID()}/template`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assignment-template-second.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/template/v2`,
     body: () => undefined,
     live: 404,
   },
@@ -2595,6 +2654,12 @@ const SESSION_ROUTES = {
   "teacher.anonymous-grading.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/anonymous-grading`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.anonymous-grading-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/anonymous-grading-v2`,
     body: () => undefined,
     live: 404,
   },
@@ -2613,6 +2678,25 @@ const SESSION_ROUTES = {
   "student.assignment-format-rules.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${randomUUID()}/format-rules`,
+    body: () => undefined,
+    live: 404,
+  },
+  // ARH-E5: a live session that is no student of the assignment's course gets 404.
+  "student.assignment-format-rules-second.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/format-rules/v2`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assignment-format-rules-third.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/format-rules/v3`,
+    body: () => undefined,
+    live: 404,
+  },
+  "student.assignment-submission-citation-styles.get": {
+    method: "GET",
+    path: `/api/v1/student/assignments/${randomUUID()}/submissions/citation-styles`,
     body: () => undefined,
     live: 404,
   },
@@ -2693,6 +2777,25 @@ const SESSION_ROUTES = {
   "student.text-check-config.get": {
     method: "GET",
     path: `/api/v1/student/assignments/${ASSIGNMENT}/text-check-config`,
+    body: () => undefined,
+    live: 404,
+  },
+  // ARH-E5: a live session that teaches no such work gets 404 on its citation style.
+  "teacher.work-citation-style.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/citation-style",
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.work-citation-style-second.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/citation-style/v2",
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.work-submission-citation-styles.get": {
+    method: "GET",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/submissions/citation-styles",
     body: () => undefined,
     live: 404,
   },
@@ -3676,6 +3779,16 @@ const SESSION_ROUTES = {
     body: () => ({ assessment: 1, note: null }),
     live: 404,
   },
+  "teacher.working-criterion-for-submission.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/working-criteria/sources/submission",
+    body: () => ({
+      expectedSubmissionId: "00000000-0000-4000-8000-00000000c101",
+      assessment: 1,
+      note: null,
+    }),
+    live: 404,
+  },
   "work.studio-assessments.get": {
     method: "GET",
     path: "/api/v1/works/izmisljeni-rad-0001/studio-assessments",
@@ -3867,10 +3980,25 @@ const SESSION_ROUTES = {
     body: () => ({ text: "Izmišljeni osvrt." }),
     live: 404,
   },
+  "teacher.work-conclusion-for-submission.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion/submission",
+    body: () => ({
+      expectedSubmissionId: "00000000-0000-4000-8000-00000000c101",
+      text: "Izmišljeni osvrt.",
+    }),
+    live: 404,
+  },
   "teacher.work-conclusion-publish.post": {
     method: "POST",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion/publish",
     body: () => undefined,
+    live: 404,
+  },
+  "teacher.work-conclusion-publish-for-submission.post": {
+    method: "POST",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/conclusion/publish/submission",
+    body: () => ({ expectedSubmissionId: "00000000-0000-4000-8000-00000000c101" }),
     live: 404,
   },
   "student.work-conclusion.get": {
@@ -3938,6 +4066,12 @@ const SESSION_ROUTES = {
     }),
     live: 404,
   },
+  "teacher.work-rubric-mark-for-draft.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/draft",
+    body: () => ({ level: 1, note: null }),
+    live: 404,
+  },
   "teacher.work-rubric-aids.get": {
     method: "GET",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric-aids",
@@ -3950,10 +4084,25 @@ const SESSION_ROUTES = {
     body: () => ({ passages: ["blok-1"] }),
     live: 404,
   },
+  "teacher.work-rubric-passages-for-submission.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/passages/submission",
+    body: () => ({
+      expectedSubmissionId: "00000000-0000-4000-8000-00000000c101",
+      passages: ["blok-1"],
+    }),
+    live: 404,
+  },
   "teacher.work-rubric-examples.put": {
     method: "PUT",
     path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/examples",
     body: () => ({ examples: [] }),
+    live: 404,
+  },
+  "teacher.work-rubric-examples-for-submission.put": {
+    method: "PUT",
+    path: "/api/v1/teacher/works/izmisljeni-rad-0001/rubric/sources/examples/submission",
+    body: () => ({ expectedSubmissionId: "00000000-0000-4000-8000-00000000c101", examples: [] }),
     live: 404,
   },
   "teacher.exercise-rubric-publication.put": {
@@ -4128,6 +4277,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "teacher.submission-receipt-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/students/${randomUUID()}/submission-v2`,
+    body: () => undefined,
+    live: 404,
+  },
   // The receipt PDF reads through the same readers: no submission of the caller is 404.
   "student.receipt-pdf.get": {
     method: "GET",
@@ -4159,6 +4314,12 @@ const SESSION_ROUTES = {
   "teacher.declaration-third.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/students/${randomUUID()}/declaration-v3`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.declaration-fourth.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/students/${randomUUID()}/declaration-v4`,
     body: () => undefined,
     live: 404,
   },
@@ -4561,9 +4722,21 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "teacher.submissions-third.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${ASSIGNMENT}/submissions-v3`,
+    body: () => undefined,
+    live: 200,
+  },
   "teacher.submission-detail.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${ASSIGNMENT}/submissions/${randomUUID()}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.submission-detail-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${ASSIGNMENT}/submissions/${randomUUID()}/detail-v2`,
     body: () => undefined,
     live: 404,
   },
@@ -4592,9 +4765,21 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 200,
   },
+  "teacher.assignment-overview-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${ASSIGNMENT}/overview-v2`,
+    body: () => undefined,
+    live: 200,
+  },
   "teacher.assignment-follow-up.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${ASSIGNMENT}/follow-up`,
+    body: () => undefined,
+    live: 200,
+  },
+  "teacher.assignment-follow-up-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${ASSIGNMENT}/follow-up-v2`,
     body: () => undefined,
     live: 200,
   },
@@ -4804,9 +4989,21 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  "ops.operator-actions-second.get": {
+    method: "GET",
+    path: "/api/v1/ops/operator-actions-v2",
+    body: () => undefined,
+    live: 403,
+  },
   "institution.operator-actions.get": {
     method: "GET",
     path: "/api/v1/institution/operator-actions",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.operator-actions-second.get": {
+    method: "GET",
+    path: "/api/v1/institution/operator-actions-v2",
     body: () => undefined,
     live: 403,
   },
@@ -4842,6 +5039,12 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 403,
   },
+  "institution.admin-actions-second.page.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin-actions-v2/page",
+    body: () => undefined,
+    live: 403,
+  },
   // NF-A-TRAG-PRISTUPA-SRV: the administrator's trail of openings; the live
   // actor is no administrator (403).
   "institution.work-access.get": {
@@ -4861,6 +5064,20 @@ const SESSION_ROUTES = {
   "institution.access-list-export.get": {
     method: "GET",
     path: "/api/v1/institution/access-list/export?format=csv",
+    body: () => undefined,
+    live: 403,
+  },
+  // ADM-KOR-1-SRV: the users of the own institution; the live actor is no administrator (403).
+  "institution.users.get": {
+    method: "GET",
+    path: "/api/v1/institution/users",
+    body: () => undefined,
+    live: 403,
+  },
+  // D1: the search of those users by name, refused in the same way.
+  "institution.users-search.get": {
+    method: "GET",
+    path: "/api/v1/institution/users/search?name=an",
     body: () => undefined,
     live: 403,
   },
@@ -5277,6 +5494,18 @@ const SESSION_ROUTES = {
     body: () => undefined,
     live: 404,
   },
+  "teacher.submission-history-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/students/${randomUUID()}/submission-history-v2`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.submission-history-third.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/students/${randomUUID()}/submission-history-v3`,
+    body: () => undefined,
+    live: 404,
+  },
   "teacher.submission-withdrawal.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/submission-withdrawal`,
@@ -5323,6 +5552,19 @@ const SESSION_ROUTES = {
     body: () => ({ holderId: randomUUID(), expectedHolderId: null }),
     live: 403,
   },
+  // FAK-15-SRV: a live session without a confirmed administrator role gets 403.
+  "institution.admin-course-units.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/course-units?academicYear=2026%2F2027",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.admin-course-unit.put": {
+    method: "PUT",
+    path: `/api/v1/institution/admin/courses/${randomUUID()}/unit`,
+    body: () => ({ unitId: null, runByUniversity: true }),
+    live: 403,
+  },
   // NF-A-NOVA-GODINA-SRV: a live session without a confirmed administrator role gets 403.
   "institution.admin-year-opening-preview.post": {
     path: "/api/v1/institution/admin/year-openings/preview",
@@ -5352,6 +5594,12 @@ const SESSION_ROUTES = {
   "teacher.merlin-roster.get": {
     method: "GET",
     path: `/api/v1/teacher/assignments/${randomUUID()}/merlin/roster`,
+    body: () => undefined,
+    live: 404,
+  },
+  "teacher.merlin-roster-second.get": {
+    method: "GET",
+    path: `/api/v1/teacher/assignments/${randomUUID()}/merlin/roster-v2`,
     body: () => undefined,
     live: 404,
   },
@@ -5475,6 +5723,11 @@ const SESSION_ROUTES = {
   },
   "teacher.assignment-submissions.post": {
     path: "/api/v1/teacher/assignment-submissions",
+    body: () => ({ assignmentIds: [ASSIGNMENT] }),
+    live: 200,
+  },
+  "teacher.assignment-submissions-second.post": {
+    path: "/api/v1/teacher/assignment-submissions-v2",
     body: () => ({ assignmentIds: [ASSIGNMENT] }),
     live: 200,
   },
@@ -5632,6 +5885,12 @@ const SESSION_ROUTES = {
   "institution.assignment.get": {
     method: "GET",
     path: `/api/v1/institution/assignments/${ASSIGNMENT}`,
+    body: () => undefined,
+    live: 404,
+  },
+  "mentorship.assignment.get": {
+    method: "GET",
+    path: `/api/v1/mentorship-assignments/${ASSIGNMENT}`,
     body: () => undefined,
     live: 404,
   },
@@ -6081,6 +6340,7 @@ const FACTORIES = [
   "createMentorSubstitutionRoutesFor",
   "createInstitutionAssignmentRoutesFor",
   "createAssignmentCurrentVersionRouteFor",
+  "createMentorshipAssignmentRouteFor",
   "createAssignmentGradeRouteFor",
   "createInstitutionGroupRoutesFor",
   "createAdminCourseRouteFor",
@@ -6091,6 +6351,7 @@ const FACTORIES = [
   "createCollaborationCommentsRouteFor",
   "createCommentConfirmationRouteFor",
   "createCommentPlaceRouteFor",
+  "createPlacedCommentRouteFor",
   "createRevisionRequestsRouteFor",
   "createRevisionSendRouteFor",
   "createWorkMessagesRoutesFor",
@@ -6140,6 +6401,7 @@ const FACTORIES = [
   "createEvidenceCommitRouteFor",
   "createEvidenceReplayRouteFor",
   "createWorkVersionsRouteFor",
+  "createWorkVersionsSecondRouteFor",
   "createWorkExportRouteFor",
   "createWorkExportOdtRouteFor",
   "createSheetCsvRouteFor",
@@ -6201,7 +6463,7 @@ const FACTORIES = [
   "createStudentMentoredAssignmentsRouteFor",
   "createUpcomingDeadlinesRouteFor",
   "createTeacherDeadlineCalendarRouteFor",
-  "createTeacherPendingSummaryRouteFor",
+  "createTeacherPendingSummaryRoutesFor",
   "createCalendarFeedRoutesFor",
   "createEvidenceLogRoutesFor",
   "createStudentAccessLogRouteFor",
@@ -6210,11 +6472,12 @@ const FACTORIES = [
   "createStaffAffiliationRouteFor",
   "createIsvuSyncRouteFor",
   "createTeacherReadRoutesFor",
-  "createTeacherSubmissionDetailRouteFor",
+  "createTeacherSubmissionDetailRoutesFor",
   "createStatusExportRoutesFor",
   "createTeacherDeclarationRouteFor",
   "createTeacherDeclarationV2RouteFor",
   "createTeacherDeclarationV3RouteFor",
+  "createTeacherDeclarationV4RouteFor",
   "createTeacherDeclarationConversationRouteFor",
   "createTeacherSubmissionNotesRouteFor",
   "createCourseAggregateRouteFor",
@@ -6236,8 +6499,10 @@ const FACTORIES = [
   "createOperatorProblemReportRoutesFor",
   "createAdminActionLogRouteFor",
   "createAdminActionLogPageRouteFor",
+  "createAdminActionLogSecondPageRouteFor",
   "createWorkAccessTrailRouteFor",
   "createAccessListRoutesFor",
+  "createInstitutionUsersRoutesFor",
   "createInstitutionAppointmentRoutesFor",
   "createNetworkToolsRoutesFor",
   "createInfrastructurePermissionRoutesFor",
@@ -6282,6 +6547,7 @@ const FACTORIES = [
   "createAssignmentCopyRouteFor",
   "createCourseCopyRouteFor",
   "createCourseOpeningRoutesFor",
+  "createCourseUnitRoutesFor",
   "createYearOpeningRoutesFor",
   "createMerlinRosterRoutesFor",
   "createMerlinPackageRoutesFor",
@@ -6405,6 +6671,7 @@ const MOUNTED = [
   ...createMentorSubstitutionRoutesFor(databases.main),
   ...createInstitutionAssignmentRoutesFor(databases.main),
   createAssignmentCurrentVersionRouteFor(databases.main),
+  createMentorshipAssignmentRouteFor(databases.main),
   createAssignmentGradeRouteFor(databases.main),
   ...createInstitutionGroupRoutesFor(databases.main),
   createAdminCourseRouteFor(databases.main),
@@ -6415,6 +6682,7 @@ const MOUNTED = [
   createCollaborationCommentsRouteFor(databases.main),
   createCommentConfirmationRouteFor(databases.main),
   createCommentPlaceRouteFor(databases.main),
+  createPlacedCommentRouteFor(databases.main),
   createRevisionRequestsRouteFor(databases.main),
   createRevisionSendRouteFor(databases.main),
   ...createWorkMessagesRoutesFor(databases.main),
@@ -6490,6 +6758,7 @@ const MOUNTED = [
   createEvidenceCommitRouteFor(databases.main, evidenceDeps, true, true),
   createEvidenceReplayRouteFor(databases.main, evidenceDeps),
   createWorkVersionsRouteFor(databases.main),
+  createWorkVersionsSecondRouteFor(databases.main),
   createRevisionRestoreRouteFor(databases.main),
   createRevisionPointRouteFor(databases.main),
   createWorkExportRouteFor(databases.main),
@@ -6553,7 +6822,7 @@ const MOUNTED = [
   createStudentMentoredAssignmentsRouteFor(databases.main),
   createUpcomingDeadlinesRouteFor(databases.main),
   createTeacherDeadlineCalendarRouteFor(databases.main),
-  createTeacherPendingSummaryRouteFor(databases.main),
+  ...createTeacherPendingSummaryRoutesFor(databases.main),
   ...createCalendarFeedRoutesFor(databases.main),
   ...createEvidenceLogRoutesFor(databases.main, evidenceDeps),
   createStudentAccessLogRouteFor(databases.main),
@@ -6562,11 +6831,12 @@ const MOUNTED = [
   createStaffAffiliationRouteFor(databases.main),
   createIsvuSyncRouteFor(databases.main),
   ...createTeacherReadRoutesFor(databases.main),
-  createTeacherSubmissionDetailRouteFor(databases.main),
+  ...createTeacherSubmissionDetailRoutesFor(databases.main),
   ...createStatusExportRoutesFor(databases.main),
   createTeacherDeclarationRouteFor(databases.main),
   createTeacherDeclarationV2RouteFor(databases.main),
   createTeacherDeclarationV3RouteFor(databases.main),
+  createTeacherDeclarationV4RouteFor(databases.main),
   createTeacherDeclarationConversationRouteFor(databases.main),
   createTeacherSubmissionNotesRouteFor(databases.main),
   createCourseAggregateRouteFor(databases.main),
@@ -6596,8 +6866,10 @@ const MOUNTED = [
   ...createOperatorProblemReportRoutesFor(databases.main),
   createAdminActionLogRouteFor(databases.main),
   createAdminActionLogPageRouteFor(databases.main),
+  createAdminActionLogSecondPageRouteFor(databases.main),
   createWorkAccessTrailRouteFor(databases.main),
   ...createAccessListRoutesFor(databases.main),
+  ...createInstitutionUsersRoutesFor(databases.main),
   ...createInstitutionAppointmentRoutesFor(databases.main),
   // MI-ALATI-SRV: no cache to clear here; the session is asked of the real database.
   ...createNetworkToolsRoutesFor(databases.main, { health: databases.health, caches: [] }),
@@ -6655,6 +6927,7 @@ const MOUNTED = [
   createAssignmentCopyRouteFor(databases.main),
   createCourseCopyRouteFor(databases.main),
   ...createCourseOpeningRoutesFor(databases.main),
+  ...createCourseUnitRoutesFor(databases.main),
   ...createYearOpeningRoutesFor(databases.main),
   ...createMerlinRosterRoutesFor(databases.main),
   ...createMerlinPackageRoutesFor(databases.main),

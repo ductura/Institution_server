@@ -99,6 +99,22 @@ describe("add", () => {
     expect(Buffer.isBuffer(image) && image.equals(JPEG)).toBe(true);
   });
 
+  it("ARH-S9b: with a request key asks the function with the key", async () => {
+    const row = { id: PROOF, page: "14", note: null };
+    const { port, seen } = fake([row]);
+    const outcome = await port.add(TOKEN, input({ note: null, requestKey: PROOF }));
+    expect(outcome).toEqual({ status: "added", proof: row });
+    expect(seen[0]!.sql).toContain("institution.add_source_proof_with_key(");
+    expect(seen[0]!.values).toEqual([ASSIGNMENT, PROOF, SOURCE, "14", null, JPEG]);
+  });
+
+  it("ARH-S9b: a key with other content (ZD409) is invalid; the route declares no 409", async () => {
+    const { port } = fake(coded("ZD409"));
+    expect(await port.add(TOKEN, input({ requestKey: PROOF }))).toEqual({
+      status: "invalid_input",
+    });
+  });
+
   it("refuses a PDF, a bad page or note before the database", async () => {
     const { port, seen } = fake();
     for (const bad of [
@@ -106,6 +122,7 @@ describe("add", () => {
       input({ page: "" }),
       input({ page: "x".repeat(31) }),
       input({ note: " razmak" }),
+      input({ requestKey: "nije-uuid" }),
     ]) {
       expect(await port.add(TOKEN, bad)).toEqual({ status: "invalid_input" });
     }

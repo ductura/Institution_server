@@ -22,7 +22,7 @@
 // is about when it starts (institution.start_conversation with five arguments); every member must
 // have a relation to it, else ZD404 as for an unknown account. Beside every listed conversation its
 // context (institution.my_conversation_contexts, one call per page), null when it names none.
-import type { ActorTransaction, WithActor } from "../index.ts";
+import { shownWorkIds, withWork, type ActorTransaction, type WithActor } from "../index.ts";
 
 export {
   createAwayPort,
@@ -106,6 +106,8 @@ export type ConversationDraft = {
   readonly body: string;
   /** What it is about; every member must have a relation to it. */
   readonly context?: ConversationContext | null;
+  /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+  readonly requestKey?: string;
 };
 
 export type MessagesRefusal = {
@@ -139,8 +141,13 @@ export type MessagesPort = {
   ): Promise<ConversationMessagesResult>;
   /** Starts a conversation (or reuses the direct one of the pair) with the first message. */
   start(token: string, draft: ConversationDraft): Promise<ConversationStartResult>;
-  /** A member writes a message. */
-  post(token: string, conversationId: string, body: string): Promise<ConversationMessagePostResult>;
+  /** A member writes a message; requestKey as in ConversationDraft. */
+  post(
+    token: string,
+    conversationId: string,
+    body: string,
+    requestKey?: string,
+  ): Promise<ConversationMessagePostResult>;
   /** A member has read the conversation up to its newest message. */
   markRead(token: string, conversationId: string): Promise<ConversationReadResult>;
   /** A member mutes the conversation for themselves (null unmutes it). */
@@ -167,6 +174,11 @@ const MESSAGES_SQL = `SELECT id, sender_id AS "senderId", body, created_at AS "c
 const START_SQL = `SELECT conversation_id AS "conversationId", message_id AS "messageId"
   FROM institution.start_conversation($1::uuid[], $2::text, $3::text, $4::uuid, $5::text)`;
 const POST_SQL = "SELECT institution.post_conversation_message($1::uuid, $2::text) AS id";
+const START_WITH_KEY_SQL = `SELECT conversation_id AS "conversationId", message_id AS "messageId"
+  FROM institution.start_conversation_with_key(
+    $1::uuid, $2::uuid[], $3::text, $4::text, $5::uuid, $6::text)`;
+const POST_WITH_KEY_SQL =
+  "SELECT institution.post_conversation_message_with_key($1::uuid, $2::uuid, $3::text) AS id";
 const READ_SQL = "SELECT institution.read_conversation($1::uuid)";
 const SETTINGS_SQL = `SELECT conversation_id AS "conversationId", muted, muted_until AS "mutedUntil",
   archived FROM institution.my_conversation_settings($1::uuid[])`;
@@ -193,8 +205,9 @@ const INPUT_REFUSALS = new Set(["22P05", "22P02"]);
 function refusalOf(error: unknown, writing: boolean): MessagesRefusal | undefined {
   const code = (error as { code?: unknown } | null)?.code;
   if (code === "ZD401") return { status: "unauthorized" };
-  if (code === "ZD404") return { status: "not_found" };
-  if (code === "ZD422") return { status: "invalid_input" };
+  if (code === "ZD403" || code === "ZD404") return { status: "not_found" };
+  // ZD409 is only the request key with other content; the routes declare no 409.
+  if (code === "ZD422" || code === "ZD409") return { status: "invalid_input" };
   if (code === "ZD429") return { status: "too_many_attempts" };
   if (writing && typeof code === "string" && INPUT_REFUSALS.has(code)) {
     return { status: "invalid_input" };
@@ -331,6 +344,15 @@ async function conversationsOf(tx: Tx, before: string | null): Promise<Conversat
       contexts.set(id, contextOf(row));
     }
   }
+  const works = [...contexts.values()].flatMap((c) => (c.kind === "work" ? [c.workId] : []));
+  const shown = await shownWorkIds(tx, works);
+  for (const [id, context] of contexts) {
+    // The members are named, so a work whose author the caller may not be told is left out: its
+    // label beside a name would say whose work it is.
+    if (context.kind === "work" && shown.get(context.workId) !== context.workId) {
+      contexts.delete(id);
+    }
+  }
   const conversations = page.map((c) => {
     const { muted, mutedUntil, archived } = settings.get(c.conversationId) ?? NO_SETTING;
     const awayMemberIds = away.get(c.conversationId) ?? [];
@@ -455,32 +477,48 @@ export function createMessagesPort(withActor: WithActor): MessagesPort {
       if (context?.kind === "course" && !LOWER_UUID.test(context.courseId)) {
         return { status: "not_found" };
       }
+      const startAbout = async (
+        tx: Tx,
+        workId: string | null,
+      ): Promise<ConversationStartResult> => {
+        const content = [
+          draft.participantIds,
+          draft.title,
+          draft.body,
+          context?.kind === "course" ? context.courseId : null,
+          workId,
+        ];
+        const { rows } =
+          draft.requestKey === undefined
+            ? await tx.query<Row>(START_SQL, content)
+            : await tx.query<Row>(START_WITH_KEY_SQL, [draft.requestKey, ...content]);
+        const row = rows.length === 1 ? rows[0] : undefined;
+        if (row === undefined) throw invalid();
+        const conversationId = idOf(row.conversationId);
+        const messageId = idOf(row.messageId);
+        // Read back by id: another member may commit a newer message in between (READ
+        // COMMITTED), so the new message need not be the conversation's latest one.
+        const conversation = await findConversation(tx, conversationId);
+        const message = await findMessage(tx, conversationId, messageId);
+        return { status: "created" as const, conversation, message };
+      };
       return guarded(true, () =>
-        withActor(token, async (tx) => {
-          const { rows } = await tx.query<Row>(START_SQL, [
-            draft.participantIds,
-            draft.title,
-            draft.body,
-            context?.kind === "course" ? context.courseId : null,
-            context?.kind === "work" ? context.workId : null,
-          ]);
-          const row = rows.length === 1 ? rows[0] : undefined;
-          if (row === undefined) throw invalid();
-          const conversationId = idOf(row.conversationId);
-          const messageId = idOf(row.messageId);
-          // Read back by id: another member may commit a newer message in between (READ
-          // COMMITTED), so the new message need not be the conversation's latest one.
-          const conversation = await findConversation(tx, conversationId);
-          const message = await findMessage(tx, conversationId, messageId);
-          return { status: "created" as const, conversation, message };
-        }),
+        context?.kind === "work"
+          ? withWork(withActor, token, context.workId, async (tx, { id, shownId }) =>
+              // Only the real id starts a conversation: accepting a label would confirm whose it is.
+              shownId === id ? startAbout(tx, id) : { status: "not_found" as const },
+            )
+          : withActor(token, (tx) => startAbout(tx, null)),
       );
     },
-    async post(token, conversationId, body) {
+    async post(token, conversationId, body, requestKey) {
       if (!LOWER_UUID.test(conversationId)) return { status: "not_found" };
       return guarded(true, () =>
         withActor(token, async (tx) => {
-          const { rows } = await tx.query<Row>(POST_SQL, [conversationId, body]);
+          const { rows } =
+            requestKey === undefined
+              ? await tx.query<Row>(POST_SQL, [conversationId, body])
+              : await tx.query<Row>(POST_WITH_KEY_SQL, [conversationId, requestKey, body]);
           const id = idOf(rows.length === 1 ? rows[0]?.id : undefined);
           // Read back by id, as start does: newer messages of others may come first.
           const message = await findMessage(tx, conversationId, id);

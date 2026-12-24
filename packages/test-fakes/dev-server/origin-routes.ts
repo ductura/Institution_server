@@ -21,6 +21,7 @@
 // app.origin_composition_of does.
 import { randomUUID } from "node:crypto";
 
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, type State } from "./state.ts";
 
@@ -170,10 +171,18 @@ export const ORIGIN_HANDLERS: Handlers = {
     if (work === undefined || readerOf(state, work, account) !== "owner") {
       return { error: "not_found" };
     }
-    const input = body as { kind: FakeOriginKind; characters: number };
-    if (input.kind === "pasted_known") return { error: "invalid_input" };
-    const change = { id: randomUUID(), documentId: work.documentId, ...input };
+    const { kind, characters } = body as { kind: FakeOriginKind; characters: number };
+    if (kind === "pasted_known") return { error: "invalid_input" };
+    const key = requestKeyOf(state, account.id, "work.origin-changes.post", body.requestKey, [
+      work.documentId,
+      kind,
+      characters,
+    ]);
+    if (key.use === "other") return { error: "invalid_input" };
+    if (key.outcomeId !== null) return { status: 201, body: { changeId: key.outcomeId } };
+    const change = { id: randomUUID(), documentId: work.documentId, kind, characters };
     CHANGES.set(state, [...(CHANGES.get(state) ?? []), change]);
+    key.remember(change.id);
     return { status: 201, body: { changeId: change.id } };
   },
   "work.origin-change-explanation.post": ({ state, account, params, body }) => {

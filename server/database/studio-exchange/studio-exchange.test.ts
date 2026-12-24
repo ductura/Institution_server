@@ -1,5 +1,6 @@
 import { expect, it, vi } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 import { createStudioExchange } from "./index.ts";
 
@@ -12,7 +13,7 @@ function fixture(rows: unknown[]) {
     expect(token).toBe("session");
     return work({ query } as ActorTransaction);
   };
-  return { store: createStudioExchange(withActor), query };
+  return { store: createStudioExchange(withRefs(withActor)), query };
 }
 
 it("reads the feed in the actor transaction for just the requested lane", async () => {
@@ -35,6 +36,20 @@ it("passes the exact command to the write RPC and returns only a confirmation", 
   expect(query).toHaveBeenCalledExactlyOnceWith(
     expect.stringContaining("write_studio_exchange($1, $2, $3)"),
     ["work", "mentors", JSON.stringify(body)],
+  );
+});
+
+it("sends the request key beside the command, not in it", async () => {
+  const command = { op: "create", lane: "private", text: "Izmišljeni zapis." };
+  const requestKey = "0f0e0d0c-0b0a-4000-8000-0000000000aa";
+  const { store, query } = fixture([{ saved: true }]);
+  expect(await store.write("session", "work", "private", { ...command, requestKey })).toEqual({
+    status: "ok",
+    body: { saved: true },
+  });
+  expect(query).toHaveBeenCalledExactlyOnceWith(
+    expect.stringContaining("write_studio_exchange_with_key($1, $2, $3, $4)"),
+    ["work", "private", JSON.stringify(command), requestKey],
   );
 });
 
@@ -64,8 +79,10 @@ it.each([
   ["ZD422", "invalid"],
   ["XX000", "unavailable"],
 ])("does not pass on database text for %s", async (code, status) => {
-  const store = createStudioExchange(async () => {
-    throw Object.assign(new Error("private"), { code });
-  });
+  const store = createStudioExchange(
+    withRefs(async () => {
+      throw Object.assign(new Error("private"), { code });
+    }),
+  );
   expect(await store.write("session", "work", "portfolio", {})).toEqual({ status });
 });

@@ -21,7 +21,10 @@ export {
   type AssistantSettingSource,
   type FacultyAssistantSwitch,
 } from "./assistant-setting.ts";
-export { readAssignmentCurrentVersion } from "./assignment-current-version/index.ts";
+export {
+  readAssignmentCurrentVersion,
+  readMentorshipAssignment,
+} from "./assignment-current-version/index.ts";
 export {
   type EnrollmentCodeStateRead,
   readEnrollmentCodeState,
@@ -69,7 +72,11 @@ export {
   type StudentSubmissionAnswer,
   type StudentSubmissionState,
 } from "./student-submission-route.ts";
-export { readTeacherSubmission } from "./teacher-submission-route.ts";
+export {
+  readTeacherSubmission,
+  type TeacherSubmissionAnswer,
+  type WithheldSubmissionState,
+} from "./teacher-submission-route.ts";
 export {
   readStudentRequirements,
   type StudentRequirementsAnswer,

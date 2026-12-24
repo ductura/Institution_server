@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { Type } from "@sinclair/typebox";
+import { type TSchema, Type } from "@sinclair/typebox";
+import { Value } from "@sinclair/typebox/value";
 import { describe, expect, it } from "vitest";
 
 import { generate, OUT_DIR, toPosix } from "../../scripts/index.ts";
@@ -177,6 +178,9 @@ describe("route inventory", () => {
       "student.course-literature.get: app/api/student/courses/[courseId]/required-literature/route.ts is not in the inventory",
       "student.source-proof-requests.get: app/api/student/assignments/[assignmentId]/source-proof-requests/route.ts is not in the inventory",
       "teacher.work.get: app/api/teacher/works/[documentId]/route.ts is not in the inventory",
+      "teacher.work-citation-style.get: app/api/teacher/works/[documentId]/citation-style/route.ts is not in the inventory",
+      "teacher.work-citation-style-second.get: app/api/teacher/works/[documentId]/citation-style/v2/route.ts is not in the inventory",
+      "teacher.work-submission-citation-styles.get: app/api/teacher/works/[documentId]/submissions/citation-styles/route.ts is not in the inventory",
       "teacher.work.submitted-version.get: app/api/teacher/works/[documentId]/submitted-versions/[revision]/route.ts is not in the inventory",
       "work.origin-composition.get: app/api/works/[documentId]/origin-composition/route.ts is not in the inventory",
       "work.origin-segments.get: app/api/works/[documentId]/origin-segments/route.ts is not in the inventory",
@@ -225,6 +229,7 @@ describe("route inventory", () => {
       "institution.ai-level-retire.post: app/api/institution/ai-levels/[key]/retire/route.ts is not in the inventory",
       "teacher.working-criteria.get: app/api/teacher/works/[documentId]/working-criteria/route.ts is not in the inventory",
       "teacher.working-criterion.put: app/api/teacher/works/[documentId]/working-criteria/[criterionId]/route.ts is not in the inventory",
+      "teacher.working-criterion-for-submission.put: app/api/teacher/works/[documentId]/working-criteria/[criterionId]/submission/route.ts is not in the inventory",
       "student.working-criteria.get: app/api/student/works/[documentId]/working-criteria/route.ts is not in the inventory",
       "teacher.private-notes.get: app/api/teacher/works/[documentId]/private-notes/route.ts is not in the inventory",
       "teacher.private-notes.put: app/api/teacher/works/[documentId]/private-notes/route.ts is not in the inventory",
@@ -282,6 +287,7 @@ describe("route inventory", () => {
       "teacher.work-rubric.get: app/api/teacher/works/[documentId]/rubric/route.ts is not in the inventory",
       "teacher.work-rubric-mark.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/route.ts is not in the inventory",
       "teacher.work-rubric-mark-for-submission.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/submission/route.ts is not in the inventory",
+      "teacher.work-rubric-mark-for-draft.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/draft/route.ts is not in the inventory",
       "teacher.exercise-rubric-publication.put: app/api/teacher/works/[documentId]/rubric-publication/route.ts is not in the inventory",
       "student.exercise-rubric-publication.get: app/api/works/[documentId]/rubric-publication/route.ts is not in the inventory",
       "teacher.exercise-rubric-definition.get: app/api/teacher/works/[documentId]/rubric-publication/definition/route.ts is not in the inventory",
@@ -294,7 +300,9 @@ describe("route inventory", () => {
       "teacher.course-work-grades.get: app/api/teacher/courses/[courseId]/work-grades/route.ts is not in the inventory",
       "teacher.work-rubric-aids.get: app/api/teacher/works/[documentId]/rubric-aids/route.ts is not in the inventory",
       "teacher.work-rubric-passages.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/passages/route.ts is not in the inventory",
+      "teacher.work-rubric-passages-for-submission.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/passages/submission/route.ts is not in the inventory",
       "teacher.work-rubric-examples.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/examples/route.ts is not in the inventory",
+      "teacher.work-rubric-examples-for-submission.put: app/api/teacher/works/[documentId]/rubric/[criterionId]/examples/submission/route.ts is not in the inventory",
       "course.aggregate.get: app/api/courses/[id]/aggregate/route.ts is not in the inventory",
       "ops.pilot-metrics.get: app/api/ops/pilot-metrics/route.ts is not in the inventory",
       "institution.usage-metrics.get: app/api/institution/usage-metrics/route.ts is not in the inventory",
@@ -322,7 +330,9 @@ describe("route inventory", () => {
       // SRV-PREDANO-4: the mentor's closing review of a submitted work.
       "teacher.work-conclusion.get: app/api/teacher/works/[documentId]/conclusion/route.ts is not in the inventory",
       "teacher.work-conclusion.put: app/api/teacher/works/[documentId]/conclusion/route.ts is not in the inventory",
+      "teacher.work-conclusion-for-submission.put: app/api/teacher/works/[documentId]/conclusion/submission/route.ts is not in the inventory",
       "teacher.work-conclusion-publish.post: app/api/teacher/works/[documentId]/conclusion/publish/route.ts is not in the inventory",
+      "teacher.work-conclusion-publish-for-submission.post: app/api/teacher/works/[documentId]/conclusion/publish/submission/route.ts is not in the inventory",
       "student.work-conclusion.get: app/api/works/[documentId]/conclusion/route.ts is not in the inventory",
       // SRV-PREDANO-6: the locked draft, the package and the export of the published fields.
       "teacher.work-conclusion-draft.get: app/api/teacher/works/[documentId]/conclusion/draft/route.ts is not in the inventory",
@@ -354,6 +364,7 @@ describe("route inventory", () => {
       "institution.access-list.get: app/api/institution/access-list/route.ts is not in the inventory",
       "institution.access-list-export.get: app/api/institution/access-list/export/route.ts is not in the inventory",
       "institution.users.get: app/api/institution/users/route.ts is not in the inventory",
+      "institution.users-search.get: app/api/institution/users/search/route.ts is not in the inventory",
       "teacher.deadline-extensions.get: app/api/teacher/assignments/[assignmentId]/deadline-extensions/route.ts is not in the inventory",
       "teacher.deadline-extension.post: app/api/teacher/assignments/[assignmentId]/deadline-extensions/route.ts is not in the inventory",
       "student.deadline-history.get: app/api/student/assignments/[assignmentId]/deadline-extensions/route.ts is not in the inventory",
@@ -402,6 +413,8 @@ describe("route inventory", () => {
       "student.submission-withdrawal.get: app/api/student/assignments/[assignmentId]/submission/withdrawal/route.ts is not in the inventory",
       "student.submission-history.get: app/api/student/assignments/[assignmentId]/submission/history/route.ts is not in the inventory",
       "teacher.submission-history.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-history/route.ts is not in the inventory",
+      "teacher.submission-history-second.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-history-v2/route.ts is not in the inventory",
+      "teacher.submission-history-third.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-history-v3/route.ts is not in the inventory",
       "teacher.submission-withdrawal.get: app/api/teacher/assignments/[assignmentId]/submission-withdrawal/route.ts is not in the inventory",
       "teacher.submission-withdrawal.post: app/api/teacher/assignments/[assignmentId]/submission-withdrawal/route.ts is not in the inventory",
       "teacher.assignment-copy.post: app/api/teacher/assignments/[assignmentId]/copy/route.ts is not in the inventory",
@@ -412,7 +425,10 @@ describe("route inventory", () => {
       "institution.admin-year-opening-preview.post: app/api/institution/admin/year-openings/preview/route.ts is not in the inventory",
       "institution.admin-year-openings.post: app/api/institution/admin/year-openings/route.ts is not in the inventory",
       "institution.admin-course-handover.post: app/api/institution/admin/courses/[courseId]/handover/route.ts is not in the inventory",
+      "institution.admin-course-units.get: app/api/institution/admin/course-units/route.ts is not in the inventory",
+      "institution.admin-course-unit.put: app/api/institution/admin/courses/[courseId]/unit/route.ts is not in the inventory",
       "teacher.merlin-roster.get: app/api/teacher/assignments/[assignmentId]/merlin/roster/route.ts is not in the inventory",
+      "teacher.merlin-roster-second.get: app/api/teacher/assignments/[assignmentId]/merlin/roster-v2/route.ts is not in the inventory",
       "teacher.merlin-roster-csv.get: app/api/teacher/assignments/[assignmentId]/merlin/csv/route.ts is not in the inventory",
       "institution.roster-imports.post: app/api/institution/admin/courses/[courseId]/roster-imports/route.ts is not in the inventory",
       "institution.roster-import-confirm.post: app/api/institution/admin/roster-imports/[importId]/confirm/route.ts is not in the inventory",
@@ -432,10 +448,12 @@ describe("route inventory", () => {
       "support.my-problem-reports.get: app/api/me/problem-reports/route.ts is not in the inventory",
       "institution.admin-actions.get: app/api/institution/admin-actions/route.ts is not in the inventory",
       "institution.admin-actions.page.get: app/api/institution/admin-actions/page/route.ts is not in the inventory",
+      "institution.admin-actions-second.page.get: app/api/institution/admin-actions-v2/page/route.ts is not in the inventory",
       "projection.process-summary-details.post: app/api/process-summary/details/route.ts is not in the inventory",
       "collaboration.revision-send.post: app/api/revision-send/route.ts is not in the inventory",
       "collaboration.comment-confirmation.post: app/api/comment-confirmation/[action]/route.ts is not in the inventory",
       "collaboration.comment-place.post: app/api/comment-places/route.ts is not in the inventory",
+      "collaboration.placed-comment.post: app/api/placed-comments/route.ts is not in the inventory",
       "teacher.comments-publish.post: app/api/teacher/assignments/[assignmentId]/comments-publish/route.ts is not in the inventory",
       "work.consultation-slots.get: app/api/works/[documentId]/consultation-slots/route.ts is not in the inventory",
       "work.consultation-slots.post: app/api/works/[documentId]/consultation-slots/route.ts is not in the inventory",
@@ -495,6 +513,7 @@ describe("route inventory", () => {
       "student.work-team.post: app/api/student/assignments/[assignmentId]/team/route.ts is not in the inventory",
       "teacher.work-teams.get: app/api/teacher/assignments/[assignmentId]/teams/route.ts is not in the inventory",
       "teacher.work-teams.post: app/api/teacher/assignments/[assignmentId]/teams/route.ts is not in the inventory",
+      "teacher.work-teams-second.post: app/api/teacher/assignments/[assignmentId]/teams-v2/route.ts is not in the inventory",
       "teacher.work-team-member.post: app/api/teacher/assignments/[assignmentId]/teams/[teamId]/members/route.ts is not in the inventory",
       "student.work-team-contribution.get: app/api/student/assignments/[assignmentId]/team/contribution/route.ts is not in the inventory",
       "teacher.work-team-contribution.get: app/api/teacher/assignments/[assignmentId]/teams/[teamId]/contribution/route.ts is not in the inventory",
@@ -520,6 +539,7 @@ describe("route inventory", () => {
       "institution.course-groups.post: app/api/institution/courses/[courseId]/groups/route.ts is not in the inventory",
       "institution.course-group-teachers.post: app/api/institution/groups/[groupId]/teachers/route.ts is not in the inventory",
       "institution.assignment.get: app/api/institution/assignments/[assignmentId]/route.ts is not in the inventory",
+      "mentorship.assignment.get: app/api/mentorship-assignments/[assignmentId]/route.ts is not in the inventory",
       "teacher.assignment-grade.get: app/api/teacher/assignments/[assignmentId]/grade/route.ts is not in the inventory",
       "institution.enrollment-code-state.get: app/api/institution/courses/[courseId]/enrollment-code/state/route.ts is not in the inventory",
       "institution.admin-courses.get: app/api/institution/admin/courses/route.ts is not in the inventory",
@@ -528,17 +548,24 @@ describe("route inventory", () => {
       "institution.teacher-imports.post: app/api/institution/admin/teacher-imports/route.ts is not in the inventory",
       "institution.teacher-import-confirm.post: app/api/institution/admin/teacher-imports/[importId]/confirm/route.ts is not in the inventory",
       "institution.teacher-import.get: app/api/institution/admin/teacher-imports/[importId]/route.ts is not in the inventory",
+      "teacher.submissions-third.get: app/api/teacher/assignments/[assignmentId]/submissions-v3/route.ts is not in the inventory",
       "teacher.submission-detail.get: app/api/teacher/assignments/[assignmentId]/submissions/[studentId]/route.ts is not in the inventory",
+      "teacher.submission-detail-second.get: app/api/teacher/assignments/[assignmentId]/submissions/[studentId]/detail-v2/route.ts is not in the inventory",
       "teacher.declaration.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration/route.ts is not in the inventory",
       "teacher.declaration-second.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v2/route.ts is not in the inventory",
       "teacher.declaration-third.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v3/route.ts is not in the inventory",
+      "teacher.declaration-fourth.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v4/route.ts is not in the inventory",
       "teacher.declaration-conversation.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration/conversations/[conversationId]/route.ts is not in the inventory",
       "teacher.assignment-submissions.post: app/api/teacher/assignment-submissions/route.ts is not in the inventory",
+      "teacher.assignment-submissions-second.post: app/api/teacher/assignment-submissions-v2/route.ts is not in the inventory",
       "teacher.access.get: app/api/teacher/access/route.ts is not in the inventory",
       "teacher.course-students.get: app/api/teacher/courses/[courseId]/students/route.ts is not in the inventory",
       "teacher.assignment-overview.get: app/api/teacher/assignments/[assignmentId]/overview/route.ts is not in the inventory",
+      "teacher.assignment-overview-second.get: app/api/teacher/assignments/[assignmentId]/overview-v2/route.ts is not in the inventory",
       "teacher.assignment-follow-up.get: app/api/teacher/assignments/[assignmentId]/follow-up/route.ts is not in the inventory",
+      "teacher.assignment-follow-up-second.get: app/api/teacher/assignments/[assignmentId]/follow-up-v2/route.ts is not in the inventory",
       "teacher.submission-receipt.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission/route.ts is not in the inventory",
+      "teacher.submission-receipt-second.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-v2/route.ts is not in the inventory",
       "teacher.submission-confirmation-code.get: app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission/confirmation-code/route.ts is not in the inventory",
       "teacher.mentorship-requests.get: app/api/teacher/mentorship-requests/route.ts is not in the inventory",
       "teacher.mentorship-request-decision.post: app/api/teacher/mentorship-requests/decision/route.ts is not in the inventory",
@@ -562,6 +589,7 @@ describe("route inventory", () => {
       "public.verification.post: app/api/public/verification/route.ts is not in the inventory",
       "public.verification-code.post: app/api/public/verification/code/route.ts is not in the inventory",
       "work.versions.get: app/api/works/[documentId]/versions/route.ts is not in the inventory",
+      "work.versions-second.get: app/api/works/[documentId]/versions-v2/route.ts is not in the inventory",
       "work.restore.post: app/api/works/[documentId]/restores/route.ts is not in the inventory",
       "work.checkpoints.post: app/api/works/[documentId]/checkpoints/route.ts is not in the inventory",
       "work.export.get: app/api/works/[documentId]/export/route.ts is not in the inventory",
@@ -634,6 +662,7 @@ describe("route inventory", () => {
       "teacher.comment-bank-entry.put: app/api/teacher/comment-bank/[entryId]/route.ts is not in the inventory",
       "teacher.comment-bank.delete: app/api/teacher/comment-bank/[entryId]/route.ts is not in the inventory",
       "work.review.post: app/api/works/[documentId]/review/route.ts is not in the inventory",
+      "work.review-second.post: app/api/works/[documentId]/review/v2/route.ts is not in the inventory",
       "work.changes-since-review.get: app/api/works/[documentId]/changes-since-review/route.ts is not in the inventory",
       "work.changes-since-review-structured.get: app/api/works/[documentId]/changes-since-review/structured/route.ts is not in the inventory",
       "work.submitted-round.get: app/api/works/[documentId]/submitted-round/route.ts is not in the inventory",
@@ -730,13 +759,20 @@ describe("route inventory", () => {
       "work.milestone-plan.apply-template.post: app/api/works/[documentId]/milestone-plan/apply-template/route.ts is not in the inventory",
       "institution.work-template.get: app/api/institution/work-templates/[workType]/route.ts is not in the inventory",
       "institution.work-template.put: app/api/institution/work-templates/[workType]/route.ts is not in the inventory",
+      "institution.work-template-second.get: app/api/institution/work-templates/[workType]/v2/route.ts is not in the inventory",
+      "institution.work-template-second.put: app/api/institution/work-templates/[workType]/v2/route.ts is not in the inventory",
       "teacher.assignment-template.put: app/api/teacher/assignments/[assignmentId]/template/route.ts is not in the inventory",
       "student.assignment-template.get: app/api/student/assignments/[assignmentId]/template/route.ts is not in the inventory",
+      "student.assignment-template-second.get: app/api/student/assignments/[assignmentId]/template/v2/route.ts is not in the inventory",
       "student.assignment-title-page.get: app/api/student/assignments/[assignmentId]/title-page/route.ts is not in the inventory",
       "teacher.anonymous-grading.get: app/api/teacher/assignments/[assignmentId]/anonymous-grading/route.ts is not in the inventory",
+      "teacher.anonymous-grading-second.get: app/api/teacher/assignments/[assignmentId]/anonymous-grading-v2/route.ts is not in the inventory",
       "teacher.anonymous-grading.put: app/api/teacher/assignments/[assignmentId]/anonymous-grading/route.ts is not in the inventory",
       "teacher.anonymous-grading.reveal.post: app/api/teacher/assignments/[assignmentId]/anonymous-grading/reveal/route.ts is not in the inventory",
       "student.assignment-format-rules.get: app/api/student/assignments/[assignmentId]/format-rules/route.ts is not in the inventory",
+      "student.assignment-format-rules-second.get: app/api/student/assignments/[assignmentId]/format-rules/v2/route.ts is not in the inventory",
+      "student.assignment-format-rules-third.get: app/api/student/assignments/[assignmentId]/format-rules/v3/route.ts is not in the inventory",
+      "student.assignment-submission-citation-styles.get: app/api/student/assignments/[assignmentId]/submissions/citation-styles/route.ts is not in the inventory",
       "student.work-rules.get: app/api/student/assignments/[assignmentId]/work-rules/route.ts is not in the inventory",
       "student.work-rules.put: app/api/student/assignments/[assignmentId]/work-rules/route.ts is not in the inventory",
       "student.work-profile.get: app/api/student/assignments/[assignmentId]/work-profile/route.ts is not in the inventory",
@@ -833,6 +869,8 @@ describe("route inventory", () => {
       "platform.service-notices.get: app/api/service-notices/route.ts is not in the inventory",
       "ops.operator-actions.get: app/api/ops/operator-actions/route.ts is not in the inventory",
       "institution.operator-actions.get: app/api/institution/operator-actions/route.ts is not in the inventory",
+      "ops.operator-actions-second.get: app/api/ops/operator-actions-v2/route.ts is not in the inventory",
+      "institution.operator-actions-second.get: app/api/institution/operator-actions-v2/route.ts is not in the inventory",
       "institution.assignment-late-submission.put: app/api/institution/assignments/[assignmentId]/late-submission/route.ts is not in the inventory",
       "student.assignment-late-submission.get: app/api/student/assignments/[assignmentId]/late-submission/route.ts is not in the inventory",
       "teacher.assignment-late-submission.get: app/api/teacher/assignments/[assignmentId]/late-submission/route.ts is not in the inventory",
@@ -853,6 +891,7 @@ describe("route inventory", () => {
       "public.calendar-feed.get: app/api/public/calendar/[token]/route.ts is not in the inventory",
       "teacher.deadline-calendar.get: app/api/teacher/deadline-calendar/route.ts is not in the inventory",
       "teacher.pending-summary.get: app/api/teacher/pending-summary/route.ts is not in the inventory",
+      "teacher.pending-summary-second.get: app/api/teacher/pending-summary-v2/route.ts is not in the inventory",
       "evidence.log-inclusion.get: app/api/evidence/log/inclusion/route.ts is not in the inventory",
       "evidence.log-consistency.get: app/api/evidence/log/consistency/route.ts is not in the inventory",
       "evidence.log-keys.get: app/api/evidence/log/keys/route.ts is not in the inventory",
@@ -1192,6 +1231,190 @@ describe("generated client", () => {
     expect(f.calls[0]?.init.body).toBe("logout_token=izmisljeni.token");
     expect(f.calls[0]?.init.headers).toEqual({
       "content-type": "application/x-www-form-urlencoded",
+    });
+  });
+});
+
+// ARH-S8c: while the name is hidden, the answer takes only the fields listed for it.
+describe("the withheld answers", () => {
+  type Body = Record<string, unknown>;
+  const withheld = (id: string, state: string) => {
+    const { vectors } = JSON.parse(
+      readFileSync(new URL(`./vectors/${id}.json`, import.meta.url), "utf8"),
+    ) as { vectors: { response: { body: Body } }[] };
+    const { responses } = ROUTES.find((route) => route.id === id)! as RouteContract;
+    const schema = (responses.find(({ status }) => status === 200) as { body: TSchema }).body;
+    const bodyOf = (name: string) =>
+      vectors.find(({ response }) => response.body.state === name)!.response.body;
+    return {
+      schema,
+      body: bodyOf(state),
+      bodyOf,
+      accepts: (value: Body) => Value.Check(schema, value),
+    };
+  };
+
+  // Every key of the state's schema, at all levels: a field added at the source of a
+  // referenced schema changes this list.
+  const keysOf = (schema: TSchema, state: string) => {
+    const paths = new Set<string>();
+    const walk = (node: TSchema, path: string) => {
+      for (const member of (node.anyOf ?? []) as TSchema[]) walk(member, path);
+      if (node.items !== undefined) walk(node.items as TSchema, `${path}[]`);
+      if (node.type === "object") expect(node.additionalProperties, path).toBe(false);
+      for (const [key, value] of Object.entries((node.properties ?? {}) as Body)) {
+        const next = path === "" ? key : `${path}.${key}`;
+        paths.add(next);
+        walk(value as TSchema, next);
+      }
+    };
+    const members = (schema.anyOf as TSchema[]).filter(
+      (member) => (member.properties as { state: TSchema }).state.const === state,
+    );
+    expect(members).toHaveLength(1);
+    walk(members[0]!, "");
+    return [...paths].toSorted();
+  };
+
+  it.each([
+    ["zadrzano_ceka", ["revision", "state"]],
+    ["zadrzano", ["assignmentVersion", "evidenceRecord", "revision", "state"]],
+  ])("%s has no deadline, no id, no day or time and no receipt", (state, keys) => {
+    const { schema, body, bodyOf, accepts } = withheld(
+      "teacher.submission-receipt-second.get",
+      state,
+    );
+    expect(keysOf(schema, state)).toEqual(keys);
+    expect(accepts(body)).toBe(true);
+    for (const whole of ["ceka", "potvrdeno"])
+      expect(accepts({ ...bodyOf(whole), state }), whole).toBe(false);
+    for (const extra of [
+      { dueAt: "2026-12-20T22:59:00.000000Z" },
+      { dueAt: null },
+      { afterDeadline: false },
+      { principalId: "e1000000-0000-4000-8000-000000000002" },
+      { submissionId: "e1000000-0000-4000-8000-000000000003" },
+      { documentId: "izmisljeni-rad-1" },
+      { requestedAt: "2026-12-20T21:14:05.123456Z" },
+      { requestedOn: "2026-12-20" },
+      { payloadDigestSha256: "a".repeat(64) },
+      { receipt: null },
+    ])
+      expect(accepts({ ...body, ...extra }), JSON.stringify(extra)).toBe(false);
+  });
+
+  describe("the declaration has no id, no hash and no exact time", () => {
+    const { schema, body, bodyOf, accepts } = withheld(
+      "teacher.declaration-fourth.get",
+      "withheld",
+    );
+    const payload = body.payload as Body & { ai: Body & { attachments: Body[] } };
+    const [conversation, external] = payload.ai.attachments as [Body, Body];
+    const uuid = "e1000000-0000-4000-8000-000000000002";
+    const sha256 = "a".repeat(64);
+    const transfer = { aiTransferId: uuid, aiTransferSha256: sha256 };
+    const inPayload = (extra: Body) => ({ ...body, payload: { ...payload, ...extra } });
+    const inAi = (extra: Body) => inPayload({ ai: { ...payload.ai, ...extra } });
+    const attached = (item: Body, extra: Body = {}) =>
+      inAi({ attachments: [{ ...item, ...extra }] });
+
+    const wholeConversation = {
+      conversationId: uuid,
+      throughSeq: 4,
+      messagesSha256: sha256,
+      reason: "student_added",
+    };
+    const wholeExternal = {
+      externalAttachmentId: uuid,
+      format: "text/plain",
+      byteLength: 2048,
+      contentSha256: sha256,
+      reason: "external_upload",
+    };
+    const bound = bodyOf("bound") as Body & { payload: Body & { ai: Body } };
+
+    it("has exactly the listed keys at every level", () => {
+      expect(keysOf(schema, "withheld")).toEqual([
+        "ai",
+        "ai.hasUnbound",
+        "declarationSha256",
+        "payload",
+        "payload.ai",
+        "payload.ai.attachments",
+        "payload.ai.attachments[].format",
+        "payload.ai.attachments[].reason",
+        "payload.ai.declaredTools",
+        "payload.ai.declaredTools[].phaseText",
+        "payload.ai.declaredTools[].purposeText",
+        "payload.ai.declaredTools[].toolLabel",
+        "payload.ai.hasRecorded",
+        "payload.ai.use",
+        "payload.assignmentId",
+        "payload.assignmentVersion",
+        "payload.declarationSchema",
+        "payload.form",
+        "payload.form.formId",
+        "payload.form.formSha256",
+        "payload.form.formVersion",
+        "payload.humanHelp",
+        "payload.humanHelp.entries",
+        "payload.humanHelp.entries[].kind",
+        "payload.humanHelp.entries[].text",
+        "payload.humanHelp.received",
+        "payload.ownWork",
+        "payload.ownWork.confirmed",
+        "payload.revision",
+        "question",
+        "question.questionId",
+        "question.text",
+        "questionAnswer",
+        "questionAnswer.questionId",
+        "questionAnswer.questionText",
+        "questionAnswer.text",
+        "state",
+      ]);
+    });
+
+    it("refuses attachments and a payload that are whole in bound", () => {
+      const inBound = (attachments: Body[]) => ({
+        ...bound,
+        payload: { ...bound.payload, ai: { ...bound.payload.ai, attachments } },
+      });
+      // The same values are valid in bound, so only the withheld state refuses them.
+      expect(accepts(inBound([wholeConversation, wholeExternal]))).toBe(true);
+      expect(accepts(attached(wholeConversation))).toBe(false);
+      expect(accepts(attached(wholeExternal))).toBe(false);
+      expect(accepts({ ...body, payload: bound.payload })).toBe(false);
+      expect(accepts({ ...bound, state: "withheld" })).toBe(false);
+    });
+
+    it("accepts the listed fields", () => {
+      expect(conversation).toEqual({ reason: "student_added" });
+      expect(external).toEqual({ reason: "external_upload", format: "text/plain" });
+      for (const value of [body, attached(conversation), attached(external)])
+        expect(accepts(value)).toBe(true);
+    });
+
+    it.each<[string, Body]>([
+      ["principalId", inPayload({ principalId: uuid })],
+      ["declarationId", inPayload({ declarationId: uuid })],
+      ["declarationVersion", inPayload({ declarationVersion: 1 })],
+      ["documentId", inPayload({ documentId: "izmisljeni-rad-1" })],
+      ["confirmedAt", inPayload({ confirmedAt: "2026-11-20T10:00:00.000000Z" })],
+      ["declarationSha256", { ...body, declarationSha256: sha256 }],
+      ["ai.recorded", inAi({ recorded: [] })],
+      ["ai.recorded with a transfer", inAi({ recorded: [transfer] })],
+      ["ai.unbound", { ...body, ai: { hasUnbound: true, unbound: [] } }],
+      ["ai.aiTransferId", { ...body, ai: { hasUnbound: true, aiTransferId: uuid } }],
+      ["ai.aiTransferSha256", { ...body, ai: { hasUnbound: true, aiTransferSha256: sha256 } }],
+      ["conversationId", attached(conversation, { conversationId: uuid })],
+      ["throughSeq", attached(conversation, { throughSeq: 4 })],
+      ["messagesSha256", attached(conversation, { messagesSha256: sha256 })],
+      ["externalAttachmentId", attached(external, { externalAttachmentId: uuid })],
+      ["byteLength", attached(external, { byteLength: 2048 })],
+      ["contentSha256", attached(external, { contentSha256: sha256 })],
+    ])("refuses %s", (_field, value) => {
+      expect(accepts(value)).toBe(false);
     });
   });
 });

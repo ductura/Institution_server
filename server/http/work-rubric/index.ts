@@ -42,6 +42,9 @@ const SAVE = ROUTES.find((route) => route.id === "teacher.work-rubric-mark.put")
 const SAVE_FOR_SUBMISSION = ROUTES.find(
   (route) => route.id === "teacher.work-rubric-mark-for-submission.put",
 )!;
+const SAVE_FOR_DRAFT = ROUTES.find(
+  (route) => route.id === "teacher.work-rubric-mark-for-draft.put",
+)!;
 const PUBLISH_EXERCISE = ROUTES.find(
   (route) => route.id === "teacher.exercise-rubric-publication.put",
 )!;
@@ -180,8 +183,9 @@ export function createWorkRubricRoutesFor(
         sendJson(response, 200, body);
       },
     },
-    // ARH-C1: one handler for both contracts; only the second one takes and compares the submission.
-    ...[SAVE, SAVE_FOR_SUBMISSION].map((contract): Route => ({
+    // ARH-C1: one handler for the three contracts; the second one takes and compares the
+    // submission, the third one saves only while there is none.
+    ...[SAVE, SAVE_FOR_SUBMISSION, SAVE_FOR_DRAFT].map((contract): Route => ({
       contract,
       async handle(request, response, params) {
         const token = liveSessionTokenFromCookie(request.headers.cookie);
@@ -206,10 +210,11 @@ export function createWorkRubricRoutesFor(
         if (!Value.Check(contract.request.body!, json.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const { level, note, expectedSubmissionId } = json.value as {
+        const { level, note, expectedSubmissionId, requestKey } = json.value as {
           level: WorkRubricLevel | null;
           note: string | null;
           expectedSubmissionId?: string;
+          requestKey?: string;
         };
         if (!validNoteText(note)) {
           return sendProblem(response, 422, "invalid_input");
@@ -220,7 +225,8 @@ export function createWorkRubricRoutesFor(
           criterionId,
           level,
           note,
-          expectedSubmissionId,
+          contract === SAVE_FOR_DRAFT ? null : expectedSubmissionId,
+          requestKey?.toLowerCase(),
         );
         if (result.status !== "saved") {
           if (result.status === "unauthenticated") {
@@ -239,8 +245,9 @@ export function createWorkRubricRoutesFor(
         sendJson(response, 200, body);
         void recordActivity(token, withActor).catch(() => undefined);
         // KONZ-NASTAVA-SRV: the first level of a criterion is a grade given; any later
-        // change or removal of it a grade changed; a note alone is no grade.
-        const gradeAction = gradeActionOf(result.previousLevel, saved);
+        // change or removal of it a grade changed; a note alone is no grade. A repeated request
+        // (ARH-C1) saved nothing, so it is no second action.
+        const gradeAction = result.replayed ? null : gradeActionOf(result.previousLevel, saved);
         if (gradeAction !== null) recordTeaching(token, response, gradeAction, "work", documentId);
       },
     })),
@@ -266,9 +273,11 @@ export function createWorkRubricRoutesFor(
         if (!Value.Check(PUBLISH_EXERCISE.request.body!, json.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const input = json.value as ExerciseRubricPublicationInput;
+        const { expectedSubmissionId, ...input } = json.value as ExerciseRubricPublicationInput & {
+          expectedSubmissionId?: string | null;
+        };
         if (!validNoteText(input.feedback)) return sendProblem(response, 422, "invalid_input");
-        const result = await publication.publish(token, documentId, input);
+        const result = await publication.publish(token, documentId, input, expectedSubmissionId);
         if (result.kind === "unauthenticated") return sendProblem(response, 401, "unauthorized");
         if (result.kind === "not_found") return sendProblem(response, 404, "not_found");
         if (result.kind === "invalid") return sendProblem(response, 422, "invalid_input");
@@ -340,9 +349,18 @@ export function createWorkRubricRoutesFor(
         if (!Value.Check(PUBLISH_ASSESSMENT.request.body!, body.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const input = body.value as AssessmentPublicationInput;
+        const { requestKey, ...input } = body.value as AssessmentPublicationInput & {
+          expectedSubmissionId?: string | null;
+          expectedPublicationId?: string | null;
+          requestKey?: string;
+        };
         if (!validNoteText(input.feedback)) return sendProblem(response, 422, "invalid_input");
-        const result = await assessment.publish(token, documentId, input);
+        const result = await assessment.publish(
+          token,
+          documentId,
+          input,
+          requestKey?.toLowerCase(),
+        );
         if (result.kind !== "ok") {
           return refusedPublication(response, PUBLISH_ASSESSMENT.id, result.kind);
         }
@@ -365,13 +383,16 @@ export function createWorkRubricRoutesFor(
         if (!Value.Check(PUBLISH_DRAFTS.request.body!, body.value)) {
           return sendProblem(response, 422, "invalid_input");
         }
-        const { rubricVersion, works } = body.value as {
+        const { rubricVersion, works, expectedSubmissionIds, requestKey } = body.value as {
           rubricVersion: number;
           works: AssessmentDraftItem[];
+          expectedSubmissionIds?: (string | null)[];
+          requestKey?: string;
         };
         const ids = works.map(({ documentId }) => documentId);
         if (
           new Set(ids).size !== ids.length ||
+          (expectedSubmissionIds !== undefined && expectedSubmissionIds.length !== works.length) ||
           works.some(({ feedback }) => !validNoteText(feedback))
         ) {
           return sendProblem(response, 422, "invalid_input");
@@ -381,6 +402,8 @@ export function createWorkRubricRoutesFor(
           assignmentId,
           rubricVersion,
           works.map(({ documentId, feedback }) => ({ documentId, feedback })),
+          expectedSubmissionIds,
+          requestKey?.toLowerCase(),
         );
         if (result.kind !== "ok") {
           return refusedPublication(response, PUBLISH_DRAFTS.id, result.kind);
@@ -448,15 +471,25 @@ export function createWorkRubricRoutesFor(
           publish,
           points,
           expectedSubmissionId,
-        } = body.value as WorkGradeInput;
+          expectedNoSubmission,
+          requestKey,
+        } = body.value as Omit<WorkGradeInput, "expectedSubmissionId"> & {
+          expectedSubmissionId?: string;
+          expectedNoSubmission?: true;
+        };
         if (!validNoteText(reason)) return sendProblem(response, 422, "invalid_input");
+        if (expectedNoSubmission && expectedSubmissionId !== undefined) {
+          return sendProblem(response, 422, "invalid_input");
+        }
+        const shown = expectedNoSubmission ? null : expectedSubmissionId;
         // OCJ-BODOVI-SRV: points only when sent; without the field the latest points stay.
         const input = {
           grade: value,
           reason,
           publish,
           ...(points === undefined ? {} : { points }),
-          ...(expectedSubmissionId === undefined ? {} : { expectedSubmissionId }),
+          ...(shown === undefined ? {} : { expectedSubmissionId: shown }),
+          ...(requestKey === undefined ? {} : { requestKey: requestKey.toLowerCase() }),
         };
         const result = await grade.put(token, documentId, input);
         if (result.kind !== "ok") return refusedPublication(response, PUT_GRADE.id, result.kind);

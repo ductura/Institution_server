@@ -54,6 +54,7 @@ const TEACHER_TEAMS = `SELECT team_id AS "teamId", student_id AS "studentId", gi
     family_name AS "familyName", work_state AS "workState"
   FROM app.teacher_teams($1::uuid)`;
 const CREATE_TEAM = "SELECT app.teacher_create_team($1::uuid) AS id";
+const CREATE_TEAM_ONCE = "SELECT app.teacher_create_team_with_key($1::uuid, $2::uuid) AS id";
 const TEAM_MEMBER = "SELECT app.teacher_team_member($1::uuid, $2::uuid, $3::uuid, $4::text)";
 // NF-S-TIM-DOK-SRV-2: the segments of a team's shared document with their authors.
 const TEAM_DOCUMENT = `SELECT document_id AS "documentId", revision, author_id AS "authorId",
@@ -298,6 +299,16 @@ export function createWorkTeamStore(withActor: WithActor, source: ContributionSo
     createTeam: (token: string, assignmentId: string) =>
       withActor(token, async (tx) => {
         const { rows } = await tx.query<{ id: string }>(CREATE_TEAM, [assignmentId]);
+        if (rows.length !== 1 || !rows[0]) throw new Error("missing created team");
+        return { teamId: rows[0].id };
+      }),
+    /** ARH-S9b: the same key answers with the team of the first request. */
+    createTeamOnce: (token: string, assignmentId: string, requestKey: string) =>
+      withActor(token, async (tx) => {
+        const { rows } = await tx.query<{ id: string }>(CREATE_TEAM_ONCE, [
+          assignmentId,
+          requestKey,
+        ]);
         if (rows.length !== 1 || !rows[0]) throw new Error("missing created team");
         return { teamId: rows[0].id };
       }),

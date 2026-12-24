@@ -46,7 +46,7 @@ function keysOf(value: unknown, into = new Set<string>()): Set<string> {
 }
 
 describe("work team contract", () => {
-  it("has eleven routes; the two contribution routes and the two document routes each share one body", () => {
+  it("has twelve routes; the two contribution routes and the two document routes each share one body", () => {
     expect(workTeamRoutes.map((r) => r.id)).toEqual([
       "institution.assignment-team-setting.put",
       "institution.assignment-team-setting.get",
@@ -54,6 +54,7 @@ describe("work team contract", () => {
       "student.work-team.post",
       "teacher.work-teams.get",
       "teacher.work-teams.post",
+      "teacher.work-teams-second.post",
       "teacher.work-team-member.post",
       "student.work-team-contribution.get",
       "teacher.work-team-contribution.get",

@@ -13,7 +13,7 @@ Prije rada provjereno je što postoji: u kodu i redu nema LTI-ja; jedino `server
 ## Načela
 
 - **Launch nikad ne otvara sesiju** (D-09). Provjereni launch samo kaže „ovaj kontekst platforme traži ovaj resurs”. Osoba se i dalje prijavljuje isključivo kroz AAI@EduHr; tek tada se launch preuzima (`lti.launch-claim.post`) i tek tada se korisnik platforme veže uz račun.
-- **Pristup iz odnosa, ne iz uloge** (C-23). Uloga koju platforma tvrdi (`ltiRole`) samo je podatak za prikaz. Poveznicu, Deep Linking, ocjenu i popis smije samo nastavnik zadatka po odnosu u Ducturi (`institution.require_course_assignment_teacher`); token koji tvrdi i nastavnika i studenta je `other`.
+- **Pristup iz odnosa, ne iz uloge** (C-23). Uloga koju platforma tvrdi (`ltiRole`) samo je podatak za prikaz. Poveznicu, Deep Linking, ocjenu i popis smije samo nastavnik zadatka po odnosu u Ducturi (`institution.require_course_assignment_teacher`). Slanje ocjene uz to traži isti odnos kao čitanje studentova rada, a za rad u timu zajedničkog dokumenta tima; inače 404 `not_found`. Odnos se utvrđuje u trenutku upisa. Token koji tvrdi i nastavnika i studenta je `other`.
 - **Ductura ne čuva ocjenu** (PG-10). Prije slanja, u vlastitoj transakciji, zapisuje se pokušaj za svaku platformu (tko šalje čiju ocjenu, kojoj platformi, kada), a nakon slanja njegov ishod: `sent`, `refused` ili `unknown` (platforma nije odgovorila na vrijeme pa je možda primila). Dok platforma odgovara, nijedna transakcija nije otvorena. Odbije li ili ne odgovori ijedna platforma, odgovor je 503, a platforme koje su primile ocjenu zadržavaju je; ponovno slanje je zamjenjuje (neovisni pregled #1811, točke 1 i 2).
 - **Ocjena samo uz potvrdu.** Tijelo zahtjeva mora imati `confirmed: true`; šalje se kao `Completed` i `FullyGraded`.
 - **Bez AI postotka i bez detektora.** Nijedan broj osim ocjene koju je nastavnik upisao.
@@ -50,9 +50,11 @@ Oblici zahtjeva i odgovora su u `server/contracts/routes/lti13.ts`; vektori u `s
 - `institution.lti_launch`: pokušaj, zatim provjereni token, zatim preuzimanje; samo naprijed, briše se nakon jednog dana. Ustanova se upisuje tek pri preuzimanju (U1: nijedna funkcija ne prima ustanovu od pozivatelja).
 - `institution.lti_account_link`: korisnik platforme (uz `iss`) ↔ račun, jedan prema jednom; nastaje samo kad token navodi AAI@EduHr identitet tog računa; nikad se ne mijenja.
 - `institution.lti_resource_link`: poveznica resursa ↔ zadatak, s retkom ocjene i popisom; prepisuje je samo nastavnik i starog zadatka.
-- `audit.lti_score_event`: jedan redak po platformi, zapisan prije slanja; mijenja se samo jednom, ishod iz `pending` u konačni; nikad se ne briše; bez ocjene.
+- `audit.lti_score_event`: jedan redak po platformi, zapisan prije slanja; mijenja se samo jednom, ishod iz `pending` u konačni; nikad se ne briše; bez ocjene. Retke jednog slanja veže `attempt_id`, oznaka prvog od njih (migracija `20261227392900`).
 
-Sve tablice imaju prisilni RLS i samo vlasnikovu politiku; aplikacija samo kroz osam funkcija `app.lti_*`. Matrica: `db/main/tests/422-lti13-tool.sql`, retci u 002, 030, 032 i 080.
+Sve tablice imaju prisilni RLS i samo vlasnikovu politiku; aplikacija samo kroz deset funkcija `app.lti_*`. Matrica: `db/main/tests/422-lti13-tool.sql`, retci u 002, 030, 032 i 080.
+
+Slanje ocjene prima neobavezan `requestKey` (ARH-S9b, test `483-request-key-lti-scores.sql`). Ključ se uzima u istoj transakciji koja upisuje retke `pending`, prije slanja, pa poslužitelj pod jednim ključem nikad ne šalje dvaput. Ponovljen ključ odgovara 200 s istim brojem samo kad su svi retci tog slanja `sent`; inače, i dok prvi zahtjev još šalje, odgovor je 503. Uz ključ 503 znači „ishod nije potvrđen”: neka platforma možda već ima ocjenu. Web to kaže nastavniku prije novog pokušaja, a novi pokušaj traži nov ključ. Isti ključ s drugim sadržajem je 409. Ako poslužitelj padne između slanja i upisa ishoda, redak ostaje `pending` i ponavljanje daje 503.
 
 ## Konfiguracija (tajne, §6)
 

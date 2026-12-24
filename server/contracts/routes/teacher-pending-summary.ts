@@ -118,4 +118,54 @@ export const teacherPendingSummaryGet = defineRoute({
   ],
 });
 
-export const teacherPendingSummaryRoutes = [teacherPendingSummaryGet] as const;
+/** The label of a withheld work and nothing that would tell whose it is. */
+const WITHHELD = { ...ASSIGNMENT, documentId: Uuid, student: Type.Null() } as const;
+const { works, questions, ...REQUESTS } = PendingSummaryBody.properties;
+
+export const PendingSummaryV2Body = closed({
+  ...REQUESTS,
+  works: closed({
+    ...works.properties,
+    items: list(
+      Type.Union([
+        works.properties.items.items,
+        closed({
+          ...WITHHELD,
+          submittedAt: Type.Null(),
+          afterDeadline: Type.Null(),
+          gradeDraft: Type.Boolean(),
+        }),
+      ]),
+    ),
+  }),
+  questions: closed({
+    ...questions.properties,
+    items: list(
+      Type.Union([
+        questions.properties.items.items,
+        closed({ ...WITHHELD, waitingSince: Type.Null() }),
+      ]),
+    ),
+  }),
+});
+
+export const teacherPendingSummaryV2Get = defineRoute({
+  ...teacherPendingSummaryGet,
+  id: "teacher.pending-summary-second.get",
+  path: "/api/v1/teacher/pending-summary-v2",
+  inventory: "app/api/teacher/pending-summary-v2/route.ts",
+  summary: `teacher.pending-summary.get with the works whose names are withheld. While an assignment is graded anonymously, an item of works and questions carries a label for documentId, and student, submittedAt, afterDeadline and waitingSince are null. Such items come after the others, ordered by the label, and count in total but not in late. The first version answers 503 while one waits. At most ${PENDING_SUMMARY_LIMITS.maxItems} items of each list; the access, the refusals and everything else are those of the first version.`,
+  responses: [
+    {
+      status: 200,
+      description: "the four lists, possibly empty",
+      body: PendingSummaryV2Body,
+      headers: ["cache-control"],
+    },
+  ],
+});
+
+export const teacherPendingSummaryRoutes = [
+  teacherPendingSummaryGet,
+  teacherPendingSummaryV2Get,
+] as const;

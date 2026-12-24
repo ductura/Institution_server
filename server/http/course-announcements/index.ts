@@ -159,6 +159,7 @@ export function createCourseAnnouncementsRoutes(port: CourseAnnouncementsPort): 
         body: string;
         groupId?: string | null;
         correctsId?: string | null;
+        requestKey?: string;
       };
       const courseId = idOf(params?.courseId);
       if (courseId === null) return sendProblem(response, 404, "not_found");
@@ -167,6 +168,7 @@ export function createCourseAnnouncementsRoutes(port: CourseAnnouncementsPort): 
         body: input.body,
         groupId: idOf(input.groupId),
         correctsId: idOf(input.correctsId),
+        ...(input.requestKey === undefined ? {} : { requestKey: input.requestKey.toLowerCase() }),
       };
       await guarded(response, teacherCourseAnnouncementsPost.id, async () => {
         const result = await port.post(token, courseId, draft);

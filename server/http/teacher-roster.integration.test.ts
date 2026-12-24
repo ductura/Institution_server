@@ -14,7 +14,9 @@ const TOKEN = "T".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
 const ROSTER = `/api/v1/teacher/courses/${ID}/students`;
 const OVERVIEW = `/api/v1/teacher/assignments/${ID}/overview`;
+const OVERVIEW_SECOND = `${OVERVIEW}-v2`;
 const FOLLOW_UP = `/api/v1/teacher/assignments/${ID}/follow-up`;
+const FOLLOW_UP_SECOND = `${FOLLOW_UP}-v2`;
 const student = { student_id: STUDENT, given_name: null, family_name: null, groupName: "Grupa B" };
 const minute = new Date("2026-11-20T12:34:00.000Z");
 
@@ -44,7 +46,7 @@ function get(path: string, headers: Record<string, string> = { cookie: COOKIE })
   return fetch(`http://127.0.0.1:${server.port}${path}`, { headers });
 }
 
-describe.each([ROSTER, OVERVIEW, FOLLOW_UP])("%s", (path) => {
+describe.each([ROSTER, OVERVIEW, OVERVIEW_SECOND, FOLLOW_UP, FOLLOW_UP_SECOND])("%s", (path) => {
   it.each(["nije-uuid", "%ZZ", "%00", "%2530", "%2F", `${ID}%0A`])(
     "returns the same empty answer for malformed %s and for a database refusal",
     async (id) => {
@@ -252,6 +254,7 @@ it.each(["continuous", "with_gaps", null])(
       rows: [
         {
           ...student,
+          withheld: false,
           submitted: true,
           requestedMinute: minute,
           afterDeadline: true,
@@ -284,6 +287,7 @@ it.each(["continuous", "with_gaps", null])(
 it("fails the entire overview for an invalid row after a valid one", async () => {
   const unsubmitted = {
     ...student,
+    withheld: false,
     submitted: false,
     requestedMinute: null,
     afterDeadline: null,
@@ -299,11 +303,21 @@ it("fails the entire overview for an invalid row after a valid one", async () =>
   expect((await get(OVERVIEW)).status).toBe(503);
 });
 
+// Database rows have snake_case columns; the test writes them in camelCase.
+const row = (fields: Record<string, unknown>) =>
+  Object.fromEntries(
+    Object.entries(fields).map(([key, value]) => [
+      key.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`),
+      value,
+    ]),
+  );
+
 describe("follow-up (SRV-NF4-POTVRDE-DORADE)", () => {
   const STUDENT_2 = "00000000-0000-4000-8000-0000000000b2";
   const window = new Date("2026-11-20T12:35:00.000Z");
   const full = {
     studentId: STUDENT,
+    withheld: false,
     noticeReadMinute: minute,
     noticeAcknowledgedMinute: minute,
     noticeVersionNo: 2,
@@ -314,6 +328,7 @@ describe("follow-up (SRV-NF4-POTVRDE-DORADE)", () => {
   };
   const none = {
     studentId: STUDENT_2,
+    withheld: false,
     noticeReadMinute: null,
     noticeAcknowledgedMinute: null,
     noticeVersionNo: null,
@@ -321,15 +336,6 @@ describe("follow-up (SRV-NF4-POTVRDE-DORADE)", () => {
     revisionChangedWindow: null,
     openRevisionCount: 0,
   };
-
-  // Database rows have snake_case columns; the test writes them in camelCase.
-  const row = (fields: Record<string, unknown>) =>
-    Object.fromEntries(
-      Object.entries(fields).map(([key, value]) => [
-        key.replace(/[A-Z]/gu, (c) => `_${c.toLowerCase()}`),
-        value,
-      ]),
-    );
 
   it("returns closed rows with minutes, the five-minute window and nulls", async () => {
     query.mockResolvedValue({ rows: [row(full), row(none)] });
@@ -359,7 +365,7 @@ describe("follow-up (SRV-NF4-POTVRDE-DORADE)", () => {
         },
       ],
     });
-    expect(Value.Check(routes[2]!.contract.responses[0]!.body!, body)).toBe(true);
+    expect(Value.Check(routes[3]!.contract.responses[0]!.body!, body)).toBe(true);
     expect(JSON.stringify(body)).not.toContain("izmisljena-uputa");
   });
 
@@ -378,6 +384,8 @@ describe("follow-up (SRV-NF4-POTVRDE-DORADE)", () => {
     ["a count as text", { openRevisionCount: "1" }],
     ["an uppercase id", { studentId: STUDENT.toUpperCase() }],
     ["a missing id", { studentId: null }],
+    ["a missing state of the names", { withheld: null }],
+    ["a time in a withheld row", { withheld: true }],
   ])("fails the entire answer for %s after a valid row", async (_, change) => {
     query.mockResolvedValue({ rows: [row(none), row({ ...full, ...change })] });
     const answer = await get(FOLLOW_UP);
@@ -397,5 +405,81 @@ describe("follow-up (SRV-NF4-POTVRDE-DORADE)", () => {
       expect.stringContaining("FROM app.assignment_follow_up($1::uuid)"),
       [ID],
     );
+  });
+});
+
+// ARH-S8c: the first version has no shape for a withheld row, the second one does.
+describe("a list of an assignment that hides the names", () => {
+  const overview = {
+    ...student,
+    groupName: null,
+    withheld: true,
+    submitted: true,
+    requestedMinute: null,
+    afterDeadline: null,
+    evidenceRecord: "continuous",
+  };
+  const followUp = row({
+    studentId: STUDENT,
+    withheld: true,
+    noticeReadMinute: null,
+    noticeAcknowledgedMinute: null,
+    noticeVersionNo: null,
+    revisionState: "open",
+    revisionChangedWindow: null,
+    openRevisionCount: 1,
+  });
+
+  it.each([
+    [
+      "overview",
+      OVERVIEW,
+      OVERVIEW_SECOND,
+      overview,
+      {
+        studentId: STUDENT,
+        givenName: null,
+        familyName: null,
+        groupName: null,
+        submitted: true,
+        requestedMinute: null,
+        afterDeadline: null,
+        evidenceRecord: "continuous",
+      },
+    ],
+    [
+      "follow-up",
+      FOLLOW_UP,
+      FOLLOW_UP_SECOND,
+      followUp,
+      { studentId: STUDENT, withheld: true, revisionState: "open", openRevisionCount: 1 },
+    ],
+  ])(
+    "%s: 503 on the first version, the row on the second",
+    async (_, first, second, listed, sent) => {
+      query.mockResolvedValue({ rows: [listed] });
+      const refused = await get(first);
+      expect(refused.status).toBe(503);
+      expect(await refused.text()).not.toContain(STUDENT);
+      const answer = await get(second);
+      expect(answer.status).toBe(200);
+      const body: unknown = await answer.json();
+      expect(body).toEqual({ students: [sent] });
+      const { contract } = routes.find(({ contract: { path } }) =>
+        second.endsWith(path.slice(path.lastIndexOf("/"))),
+      )!;
+      expect(Value.Check(contract.responses[0]!.body!, body)).toBe(true);
+    },
+  );
+
+  it.each([
+    ["a name", { given_name: "Izmišljeno", family_name: "Ime" }],
+    ["a group", { groupName: "Grupa B" }],
+    ["a minute", { requestedMinute: minute }],
+    ["the lateness", { afterDeadline: true }],
+    ["no label", { student_id: null }],
+  ])("the overview refuses a withheld row with %s", async (_, change) => {
+    query.mockResolvedValue({ rows: [{ ...overview, ...change }] });
+    expect((await get(OVERVIEW_SECOND)).status).toBe(503);
   });
 });

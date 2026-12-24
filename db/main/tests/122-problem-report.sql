@@ -58,7 +58,8 @@ SELECT is(
   'problem_report_retention() interval i search_path="" | problem_report_routed_to(p_category text, p_course_id uuid, '
   'p_user_id uuid, p_is_admin boolean, p_is_engineer boolean) text s search_path="" | '
   'problem_report_status_event_guard() trigger v search_path="" | purge_problem_reports(p_before timestamp with time '
-  'zone) integer v definer search_path="" | routed_problem_reports() '
+  'zone) integer v definer search_path="" | require_problem_report_course(p_course_id uuid) void v search_path="" | '
+  'routed_problem_reports() '
   'TABLE(reference text, category text, routed_to text, course_id uuid, description text, route text, app_version text, '
   'browser_family text, browser_major integer, sync_state text, created_at timestamp with time zone, status text, '
   'status_changed_at timestamp with time zone, status_changed_by_role text, status_changed_by_me boolean, '
@@ -67,11 +68,19 @@ SELECT is(
   'search_path="" app | submit_course_problem_report(p_course_id uuid, p_description text, p_route text, '
   'p_app_version text, p_browser_family text, p_browser_major integer, p_sync_state text) text v definer search_path="" app'
   ' | submit_problem_report(p_category text, p_description text, p_route text, p_app_version text, p_browser_family text, '
-  'p_browser_major integer, p_sync_state text) text v definer search_path="" app',
+  'p_browser_major integer, p_sync_state text) text v definer search_path="" app | '
+  -- ARH-S9b: the same two reports with a request key, and their shared helper.
+  'submit_problem_report_with_key(p_request_key uuid, p_course_id uuid, p_category text, p_description text, p_route '
+  'text, p_app_version text, p_browser_family text, p_browser_major integer, p_sync_state text) text v definer '
+  'search_path="" app | submit_support_problem_report_with_key(p_request_key uuid, p_category text, p_description text, '
+  'p_route text, p_app_version text, p_browser_family text, p_browser_major integer, p_sync_state text) text v definer '
+  'search_path="" app | take_problem_report(p_action text, p_request_key uuid, p_course_id uuid, p_category text, '
+  'p_description text, p_route text, p_app_version text, p_browser_family text, p_browser_major integer, p_sync_state '
+  'text) text v search_path=""',
   'the calls for ductus_app (submit, the course report, and since SRV-ADMIN-1 the routed read and the state) take no '
   'user, institution or work, the helpers (since PIL-PRIJAVA-PROBLEMA-SRV also role, retention and trail guard) are '
   'the owner''s, the purge is not the web role''s (340), since NF-O-PRIJAVE-SRV (360) the operator''s inbox, its '
-  'change (whose only account is an operator as assignee), the escalation and the own reports, and PUBLIC calls none'
+  'change (whose only account is an operator as assignee), the escalation and the own reports, since ARH-S9b both reports with a request key, and PUBLIC calls none'
 );
 SELECT ok(
   (SELECT c.relrowsecurity AND c.relforcerowsecurity AND c.relowner = 'ductus_identity'::regrole

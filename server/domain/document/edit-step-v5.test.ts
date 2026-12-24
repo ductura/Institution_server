@@ -170,6 +170,106 @@ describe("ductus-edit-steps-v5 reader (§9)", () => {
   });
 });
 
+// ED-POB-64-SRV: the optional table and image fields of v5 (§2.4 to §2.7, §9 t. 5).
+const HASH = "0123456789abcdef".repeat(4);
+const CHART = { kind: "bar", tableId: P1, tableSha256: HASH };
+const image = (attrs: object, nodeId: string | null = null) => ({
+  type: "image",
+  attrs: { nodeId, align: "left", landscape: false, widthPercent: 60, ...attrs },
+});
+const table = (attrs: object, nodeId: string | null = null) => ({
+  type: "table",
+  attrs: {
+    nodeId,
+    rows: [["Grad", "Udio"]],
+    header: false,
+    stripes: false,
+    landscape: false,
+    ...attrs,
+  },
+});
+const FIELDS: [string, object][] = [
+  ["alt", image({ alt: "Graf prihoda" })],
+  ["wrap", image({ wrap: true })],
+  ["chartSource", image({ chartSource: CHART })],
+  ["columnWidths", table({ columnWidths: [60, 140] })],
+];
+/** An atom changed in place (§9 t. 3): one position, the same id, the old one recorded. */
+const change = (atom: object) => ({
+  ...insert([atom]),
+  to: 2,
+  removedSha256: HASH,
+});
+
+describe("the table and image fields of v5 in a step (§9 t. 5)", () => {
+  it.each(FIELDS)("reads %s on a new atom, with sorted keys", (_field, atom) => {
+    const outcome = v5(insert([atom]));
+    expect(outcome).toEqual({ ok: true, steps: [insert([atom])] });
+    if (!outcome.ok) return;
+    const { slice } = outcome.steps[0] as unknown as {
+      slice: { content: [{ attrs: object }] };
+    };
+    const keys = Object.keys(slice.content[0].attrs);
+    expect(keys).toEqual([...keys].sort());
+  });
+
+  it("reads a change of every field on an atom that keeps its id", () => {
+    const all = image({ alt: "Graf", wrap: true, chartSource: CHART }, T1);
+    expect(v5(change(all)).ok).toBe(true);
+    expect(v5(change(table({ columnWidths: [100, 100] }, T1))).ok).toBe(true);
+    // Taking a field away writes the atom without it.
+    expect(v5(change(image({}, T1))).ok).toBe(true);
+  });
+
+  it("reads an image the browser writes with its attributes flat", () => {
+    const { type, attrs } = image({ alt: "Graf", wrap: true, chartSource: CHART });
+    expect(v5(insert([{ type, ...attrs }]))).toEqual(v5(insert([{ type, attrs }])));
+    expect(v5(insert([{ type, ...attrs }])).ok).toBe(true);
+  });
+
+  it("refuses a bad value with invalid_value at the attribute, null too", () => {
+    const wrong: [string, object][] = [
+      ["alt", image({ alt: "" })],
+      ["alt", image({ alt: null })],
+      ["wrap", image({ wrap: false })],
+      ["wrap", image({ wrap: null })],
+      ["wrap", image({ align: "center", wrap: true })],
+      ["wrap", image({ landscape: true, wrap: true })],
+      ["chartSource", image({ chartSource: null })],
+      ["chartSource", image({ chartSource: { ...CHART, kind: "pie" } })],
+      ["columnWidths", table({ columnWidths: null })],
+      ["columnWidths", table({ columnWidths: [100] })],
+      ["columnWidths", table({ columnWidths: [100, 101] })],
+    ];
+    for (const [field, atom] of wrong) {
+      expect(v5(insert([atom]))).toEqual({
+        ok: false,
+        code: "invalid_value",
+        path: `$[0].slice.content[0].attrs.${field}`,
+      });
+    }
+  });
+
+  it("refuses an unknown key of chartSource and a field on the other atom", () => {
+    expect(v5(insert([image({ chartSource: { ...CHART, rows: [] } })]))).toEqual({
+      ok: false,
+      code: "unknown_field",
+      path: "$[0].slice.content[0].attrs.chartSource.rows",
+    });
+    expect(refused(v5(insert([table({ alt: "Graf" })])))).toBe("unknown_field");
+    expect(refused(v5(insert([image({ columnWidths: [100] })])))).toBe("unknown_field");
+    expect(refused(v5(markup("paragraph", { alt: "Graf" })))).toBe("unknown_field");
+  });
+
+  it.each(FIELDS)("is refused by the v4 reader: %s", (field, atom) => {
+    expect(v4(insert([atom]))).toEqual({
+      ok: false,
+      code: "unknown_field",
+      path: `$[0].slice.content[0].attrs.${field}`,
+    });
+  });
+});
+
 describe("ductus-edit-steps-v4 refuses what v5 adds", () => {
   it("refuses align and indent as unknown fields", () => {
     expect(refused(v4(markup("paragraph", { align: "center" })))).toBe("unknown_field");

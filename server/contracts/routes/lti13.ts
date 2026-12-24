@@ -2,6 +2,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyOfScoreSending } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // LTI13-SRV (Ductus#2077; Daniel 18 Dec 2026 "Može da"): Ductura as an LTI 1.3
@@ -254,6 +255,7 @@ export const ltiScoresPost = defineRoute({
       scoreGiven: Type.Integer({ minimum: 0, maximum: LTI_SCORE_MAX }),
       scoreMaximum: Type.Integer({ minimum: 1, maximum: LTI_SCORE_MAX }),
       comment: Type.Optional(Type.String({ minLength: 1, maxLength: LTI_COMMENT_MAX })),
+      requestKey: RequestKeyOfScoreSending,
       confirmed: Type.Literal(true),
     }),
   },

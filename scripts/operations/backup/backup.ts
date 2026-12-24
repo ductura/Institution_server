@@ -25,7 +25,7 @@
 // closed code, names, sizes, hashes and durations are printed, never a URL.
 import { pathToFileURL } from "node:url";
 
-import { DATABASES } from "../../db/index.ts";
+import { DATABASES, isPooledUrl } from "../../db/index.ts";
 import {
   AGE_RECIPIENT_ENV,
   BackupError,
@@ -136,6 +136,14 @@ export async function main(
   const missing = DATABASES.map((db) => urlEnvOf(db.name)).filter((name) => !env[name]);
   if (missing.length > 0) {
     write(`backup refused: url_missing (${missing.join(", ")})`);
+    return 2;
+  }
+  // pg_dump needs one session for the whole copy; a transaction pooler gives none.
+  const pooled = DATABASES.map((db) => urlEnvOf(db.name)).filter((name) =>
+    isPooledUrl(env[name] ?? ""),
+  );
+  if (pooled.length > 0) {
+    write(`backup refused: url_pooled (${pooled.join(", ")})`);
     return 2;
   }
   const databases = DATABASES.map((db) => ({

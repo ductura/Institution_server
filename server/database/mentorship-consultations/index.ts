@@ -1,5 +1,6 @@
 import type { ActorTransaction as Tx, WithActor } from "../index.ts";
 import { withStates } from "../notifications/index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 // SRV-MENTOR-1 (NF-6: MK-7, MK-3, MK-10, MK-5): each call is RPCs of the main
 // database in one transaction. The functions take the actor from the session
@@ -19,6 +20,8 @@ const SLOT_DETAILS_SQL = `SELECT id, starts_at, proposed_at, state, topic, close
   FROM institution.consultation_slot_details($1)`;
 const REQUEST_SQL = `SELECT institution.request_consultation_slot_detail(
   $1, $2::timestamptz, $3::text, $4::text, $5::integer, $6::integer) AS id`;
+const REQUEST_WITH_KEY_SQL = `SELECT institution.request_consultation_slot_with_key(
+  $1, $7::uuid, $2::timestamptz, $3::text, $4::text, $5::integer, $6::integer) AS id`;
 const CLOSE_SQL =
   "SELECT institution.close_consultation_slot($1, $2::uuid, $3::text, $4::text) AS id";
 // SRV-ED-1 (NAST-5): each task with its kind and deadline, null when it has none,
@@ -31,6 +34,8 @@ const TASKS_SQL = `SELECT t.id, t.record_id, t.task_position, t.body, t.done, t.
   ORDER BY t.n`;
 const ADD_TASK_SQL =
   "SELECT collaboration.add_consultation_task_v2($1, $2::uuid, $3::text, $4::text, $5::date) AS id";
+const ADD_TASK_WITH_KEY_SQL =
+  "SELECT collaboration.add_consultation_task_with_key($1, $6::uuid, $2::uuid, $3::text, $4::text, $5::date) AS id";
 const MARK_TASK_SQL =
   "SELECT collaboration.mark_consultation_task($1, $2::uuid, $3::boolean) AS id";
 
@@ -224,8 +229,8 @@ export function createMentorshipConsultationStore(withActor: WithActor) {
       }),
     /** MK-3, MK-10: every slot of the work with topic, closing and preparation. */
     slots: (token: string, documentId: string) =>
-      withActor(token, async (tx) => {
-        const { rows } = await tx.query<Row>(SLOT_DETAILS_SQL, [documentId]);
+      withWork(withActor, token, documentId, async (tx, { id }) => {
+        const { rows } = await tx.query<Row>(SLOT_DETAILS_SQL, [id]);
         return rows.map(slotOf);
       }),
     request: (
@@ -234,17 +239,22 @@ export function createMentorshipConsultationStore(withActor: WithActor) {
       startsAt: string,
       topic: string | null,
       preparation: SlotPreparation | null,
+      requestKey?: string,
     ) =>
-      withActor(token, async (tx) => {
-        const id = await idOf(tx, REQUEST_SQL, [
-          documentId,
+      withWork(withActor, token, documentId, async (tx, work) => {
+        const values = [
+          work.id,
           startsAt,
           topic,
           preparation?.text ?? null,
           preparation?.changedParagraphs ?? null,
           preparation?.resolvedComments ?? null,
-        ]);
-        return slot(tx, documentId, id);
+        ];
+        const id =
+          requestKey === undefined
+            ? await idOf(tx, REQUEST_SQL, values)
+            : await idOf(tx, REQUEST_WITH_KEY_SQL, [...values, requestKey]);
+        return slot(tx, work.id, id);
       }),
     close: (
       token: string,
@@ -253,14 +263,14 @@ export function createMentorshipConsultationStore(withActor: WithActor) {
       action: string,
       reason: string | null,
     ) =>
-      withActor(token, async (tx) => {
-        const id = await idOf(tx, CLOSE_SQL, [documentId, slotId, action, reason]);
-        return slot(tx, documentId, id);
+      withWork(withActor, token, documentId, async (tx, work) => {
+        const id = await idOf(tx, CLOSE_SQL, [work.id, slotId, action, reason]);
+        return slot(tx, work.id, id);
       }),
     /** MK-5: the agreed tasks of the work's records. */
     tasks: (token: string, documentId: string) =>
-      withActor(token, async (tx) => {
-        const { rows } = await tx.query<Row>(TASKS_SQL, [documentId]);
+      withWork(withActor, token, documentId, async (tx, { id }) => {
+        const { rows } = await tx.query<Row>(TASKS_SQL, [id]);
         return rows.map(taskOf);
       }),
     addTask: (
@@ -269,25 +279,24 @@ export function createMentorshipConsultationStore(withActor: WithActor) {
       recordId: string,
       body: string,
       detail: ConsultationTaskDetail = { kind: null, dueOn: null },
+      requestKey?: string,
     ) =>
-      withActor(token, async (tx) => {
+      withWork(withActor, token, documentId, async (tx, work) => {
         // A day that does not exist is the same invalid input as one out of range.
         if (detail.dueOn !== null && !isDay(detail.dueOn)) {
           throw Object.assign(new Error("invalid input"), { code: "ZD422" });
         }
-        const id = await idOf(tx, ADD_TASK_SQL, [
-          documentId,
-          recordId,
-          body,
-          detail.kind,
-          detail.dueOn,
-        ]);
-        return task(tx, documentId, id);
+        const values = [work.id, recordId, body, detail.kind, detail.dueOn];
+        const id =
+          requestKey === undefined
+            ? await idOf(tx, ADD_TASK_SQL, values)
+            : await idOf(tx, ADD_TASK_WITH_KEY_SQL, [...values, requestKey]);
+        return task(tx, work.id, id);
       }),
     markTask: (token: string, documentId: string, taskId: string, done: boolean) =>
-      withActor(token, async (tx) => {
-        const id = await idOf(tx, MARK_TASK_SQL, [documentId, taskId, done]);
-        return task(tx, documentId, id);
+      withWork(withActor, token, documentId, async (tx, work) => {
+        const id = await idOf(tx, MARK_TASK_SQL, [work.id, taskId, done]);
+        return task(tx, work.id, id);
       }),
   };
 }

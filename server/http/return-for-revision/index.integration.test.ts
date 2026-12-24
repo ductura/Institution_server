@@ -10,6 +10,7 @@ import {
 } from "../index.ts";
 
 import { createReturnForRevisionRoutesFor } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const TOKEN = "R".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
@@ -54,7 +55,7 @@ async function serve(answer: object[] | Error) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createReturnForRevisionRoutesFor({ withActor }, recordTeaching),
+    routes: createReturnForRevisionRoutesFor({ withActor: withRefs(withActor) }, recordTeaching),
   });
   const post = (body: unknown, { origin = ORIGIN, cookie = COOKIE, work = "doc%3Aa" } = {}) =>
     fetch(`http://127.0.0.1:${running!.port}/api/v1/works/${work}/return-for-revision`, {

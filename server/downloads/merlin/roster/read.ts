@@ -54,9 +54,14 @@ export function createMerlinRosterReader(deps: MerlinRosterDeps): MerlinRosterRe
       submissions.submissions.get(assignmentId) ?? [],
       works.students,
       deps.labels.exportLabels,
+      works.withheld,
     );
+    // An extension of one student stays out while the names are withheld: beside the rows it
+    // would tell the students apart.
     const extensionReasons = extensions.extensions.flatMap((e) =>
-      e.reasonId === null ? [] : [{ studentId: e.studentId, dueAt: e.dueAt, reasonId: e.reasonId }],
+      e.reasonId === null || (works.withheld && e.studentId !== null)
+        ? []
+        : [{ studentId: e.studentId, dueAt: e.dueAt, reasonId: e.reasonId }],
     );
     return { status: "read", roster, extensionReasons };
   };

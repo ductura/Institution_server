@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 
 import { type DocumentSchemaVersion, readWorkVersion } from "./evidence-work-version.ts";
 import type { ActorTransaction, WithActor } from "./with-actor.ts";
+import { withWork } from "./work-ref/index.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const HASH = /^[0-9a-f]{64}$/;
@@ -98,6 +99,47 @@ async function versionAllowed(
   return work === null ? schemaVersion === 1 : work.schemaVersion === schemaVersion;
 }
 
+/**
+ * The read inside a transaction the caller has open, for a port that first has
+ * to find the work in the same one. A refusal of the database is thrown.
+ */
+export async function readLiveState(
+  tx: ActorTransaction,
+  documentId: string,
+  known: string | null,
+): Promise<LiveReadOutcome> {
+  const { rows } = await tx.query<Row>(READ_SQL, [documentId, known]);
+  const row = rows.length === 1 ? rows[0] : undefined;
+  const hash =
+    typeof row?.content_hash === "string" && HASH.test(row.content_hash)
+      ? row.content_hash
+      : undefined;
+  if (row?.outcome === "empty") return { status: "empty" };
+  if (row?.outcome === "unchanged" && hash !== undefined && hash === known) {
+    return { status: "not_modified", hash, submitted: false };
+  }
+  // After the submission the bytes are the submitted revision, never the live state.
+  const submitted = row?.outcome === "submitted";
+  if (submitted && row.body === null && hash !== undefined && hash === known) {
+    return { status: "not_modified", hash, submitted: true };
+  }
+  if (
+    (row?.outcome === "state" || submitted) &&
+    hash !== undefined &&
+    typeof row?.body === "string"
+  ) {
+    const bytes = Buffer.from(row.body, "utf8");
+    // The database keeps the hash of these bytes; a row that disagrees is not served.
+    if (createHash("sha256").update(bytes).digest("hex") === hash) {
+      return { status: "state", hash, bytes: new Uint8Array(bytes), submitted };
+    }
+  }
+  // The submitted text cannot be shown; the live state is never served in its place.
+  if (row?.outcome === "unavailable")
+    return { status: "unavailable", reason: "submitted_unavailable" };
+  return MALFORMED;
+}
+
 export function createLiveStates(withActor: WithActor): LiveStates {
   return {
     async publish(token, documentId, expected, text, schemaVersion) {
@@ -129,41 +171,13 @@ export function createLiveStates(withActor: WithActor): LiveStates {
     },
 
     async read(token, documentId, known) {
-      let rows: Row[];
       try {
-        rows = (await withActor(token, (tx) => tx.query<Row>(READ_SQL, [documentId, known]))).rows;
+        return await withWork(withActor, token, documentId, (tx, { id }) =>
+          readLiveState(tx, id, known),
+        );
       } catch (thrown) {
         return refusalFor(thrown);
       }
-      const row = rows.length === 1 ? rows[0] : undefined;
-      const hash =
-        typeof row?.content_hash === "string" && HASH.test(row.content_hash)
-          ? row.content_hash
-          : undefined;
-      if (row?.outcome === "empty") return { status: "empty" };
-      if (row?.outcome === "unchanged" && hash !== undefined && hash === known) {
-        return { status: "not_modified", hash, submitted: false };
-      }
-      // After the submission the bytes are the submitted revision, never the live state.
-      const submitted = row?.outcome === "submitted";
-      if (submitted && row.body === null && hash !== undefined && hash === known) {
-        return { status: "not_modified", hash, submitted: true };
-      }
-      if (
-        (row?.outcome === "state" || submitted) &&
-        hash !== undefined &&
-        typeof row?.body === "string"
-      ) {
-        const bytes = Buffer.from(row.body, "utf8");
-        // The database keeps the hash of these bytes; a row that disagrees is not served.
-        if (createHash("sha256").update(bytes).digest("hex") === hash) {
-          return { status: "state", hash, bytes: new Uint8Array(bytes), submitted };
-        }
-      }
-      // The submitted text cannot be shown; the live state is never served in its place.
-      if (row?.outcome === "unavailable")
-        return { status: "unavailable", reason: "submitted_unavailable" };
-      return MALFORMED;
     },
   };
 }

@@ -2,12 +2,13 @@ import { isSuggestionAnchorAt, type ActorTransaction } from "../../database/inde
 import { verifyVersionedDocumentSnapshot } from "../../evidence/index.ts";
 
 import type { ShownState } from "../shown-state/index.ts";
+import { writeOnce } from "./request-key.ts";
 
 const LIST = `SELECT thread_id AS "threadId", comment_id AS "commentId",
   comment_position AS position, author_role AS "authorRole", is_own AS "isOwn",
   body, anchor, state, created_window AS "createdWindow", deleted_window AS "deletedWindow",
   revision, kind, confirmed, also, suggestion_id AS "suggestionId", suggestion_text AS "suggestionText",
-  suggestion_state AS "suggestionState" FROM collaboration.list_comments_v2($1)`;
+  suggestion_state AS "suggestionState", place FROM collaboration.list_comments_v3($1)`;
 // INT-15-SRV: every new thread names a revision (the teacher must, the
 // student may); the RPC checks that it exists and that the caller may read it.
 const CREATE = "SELECT collaboration.create_revision_comment($1, $2, $3::jsonb, $4) AS id";
@@ -18,8 +19,15 @@ const CREATE_WITH_SUGGESTION =
 const CREATE_WITH_KIND =
   "SELECT collaboration.create_typed_comment($1, $2, $3::jsonb, $4, $5, $6, $7) AS id";
 export const ACTS = {
-  create: { keys: ["documentId", "body", "anchor"], optional: ["revision", "suggestion", "kind"] },
-  reply: { keys: ["threadId", "body"], sql: "SELECT collaboration.reply_comment($1, $2) AS id" },
+  create: {
+    keys: ["documentId", "body", "anchor"],
+    optional: ["revision", "suggestion", "kind", "requestKey"],
+  },
+  reply: {
+    keys: ["threadId", "body"],
+    optional: ["requestKey"],
+    sql: "SELECT collaboration.reply_comment($1, $2) AS id",
+  },
   resolve: { keys: ["threadId"], sql: "SELECT collaboration.resolve_thread($1)" },
   reopen: { keys: ["threadId"], sql: "SELECT collaboration.reopen_thread($1)" },
   delete: { keys: ["commentId"], sql: "SELECT collaboration.delete_comment($1)" },
@@ -37,7 +45,7 @@ export type Anchor = {
 };
 type Answer = { status: 200; body: unknown } | { status: 204 | 409 | 422 | 503 };
 
-type VerifiedSnapshot = Extract<
+export type VerifiedSnapshot = Extract<
   Awaited<ReturnType<typeof verifyVersionedDocumentSnapshot>>,
   { ok: true }
 >;
@@ -58,6 +66,29 @@ function anchorText(document: VerifiedSnapshot["document"], nodeId: string): str
   return undefined;
 }
 
+/** The verified text the teacher reads now: the submitted revision when one exists. */
+export async function readShownText(
+  tx: ActorTransaction,
+  documentId: unknown,
+): Promise<
+  { document: VerifiedSnapshot["document"]; sha256: string } | { status: 409 } | { status: 503 }
+> {
+  // This RPC checks the same relationship as create_comment and selects the
+  // submitted revision when one exists. It records the teacher's access.
+  const { rows } = await tx.query(
+    "SELECT outcome, content_hash AS hash, body FROM collaboration.read_live_state($1, NULL)",
+    [documentId],
+  );
+  const row = rows.length === 1 ? rows[0] : undefined;
+  if (row?.outcome === "empty") return { status: 409 };
+  if ((row?.outcome !== "state" && row?.outcome !== "submitted") || typeof row.body !== "string") {
+    return { status: 503 };
+  }
+  const snapshot = await verifyVersionedDocumentSnapshot(Buffer.from(row.body, "utf8"));
+  if (!snapshot.ok || snapshot.sha256 !== row.hash) return { status: 503 };
+  return { document: snapshot.document, sha256: snapshot.sha256 };
+}
+
 /** 200 when the anchor selects its quote exactly in the current text; also for a further place (comment-place). */
 export async function checkAnchor(
   tx: ActorTransaction,
@@ -75,19 +106,8 @@ async function checkAnchorAt(
 ): Promise<{ status: 200; hash: string; canSuggest: boolean } | { status: 409 | 422 | 503 }> {
   const { startHint: start, endHint: end, quote, prefix, suffix } = anchor;
   if (end - start !== quote.length) return { status: 422 };
-  // This RPC checks the same relationship as create_comment and selects the
-  // submitted revision when one exists. It records the teacher's access.
-  const { rows } = await tx.query(
-    "SELECT outcome, content_hash AS hash, body FROM collaboration.read_live_state($1, NULL)",
-    [documentId],
-  );
-  const row = rows.length === 1 ? rows[0] : undefined;
-  if (row?.outcome === "empty") return { status: 409 };
-  if ((row?.outcome !== "state" && row?.outcome !== "submitted") || typeof row.body !== "string") {
-    return { status: 503 };
-  }
-  const snapshot = await verifyVersionedDocumentSnapshot(Buffer.from(row.body, "utf8"));
-  if (!snapshot.ok || snapshot.sha256 !== row.hash) return { status: 503 };
+  const snapshot = await readShownText(tx, documentId);
+  if (!("document" in snapshot)) return snapshot;
   const text = anchorText(snapshot.document, anchor.nodeId);
   if (text === undefined) return { status: 409 };
   // Hints are UTF-16 offsets. For a new comment the selection must still be
@@ -172,6 +192,75 @@ async function submittedRevisions(
 const iso = (value: unknown) =>
   value instanceof Date && Number.isFinite(value.getTime()) ? value.toISOString() : value;
 
+const REPLY_WITH_KEY = "SELECT collaboration.reply_comment_with_key($1, $2::uuid, $3) AS id";
+
+async function createThread(
+  tx: ActorTransaction,
+  input: Record<string, unknown>,
+  shown: ShownState | undefined,
+): Promise<Answer> {
+  const { documentId, body, anchor } = input;
+  const revision = input.revision ?? null;
+  if (input.kind !== undefined && revision === null) return { status: 422 };
+  let hash: string | undefined;
+  let canSuggest = false;
+  if (anchor !== null) {
+    const checked = await checkAnchorAt(tx, documentId, anchor as Anchor);
+    if (checked.status !== 200) return { status: checked.status };
+    hash = checked.hash;
+    canSuggest = checked.canSuggest;
+  }
+  const params = [documentId, body, anchor === null ? null : JSON.stringify(anchor), revision];
+  // The contract allows a suggestion only with an anchor; an empty text is one.
+  if (input.suggestion !== undefined) {
+    if (hash === undefined) return { status: 422 };
+    // The exact selection must be replaceable without consuming inline atoms.
+    if (!canSuggest) return { status: 409 };
+  }
+  if (shown) {
+    // Validate the same bytes as the anchor. Then lock the current pair until
+    // the write commits, including general comments and typed suggestions.
+    if (hash !== undefined && hash !== shown.hash) return { status: 409 };
+    const { rows } = await tx.query(
+      "SELECT collaboration.guard_shown_comment($1, $2, $3, $4) AS matched",
+      [documentId, revision, shown.submitted, shown.hash],
+    );
+    if (rows.length !== 1 || rows[0]?.matched !== true) return { status: 503 };
+  }
+  if (input.kind !== undefined) {
+    const { rows } = await tx.query(CREATE_WITH_KIND, [
+      ...params,
+      input.kind,
+      input.suggestion ?? null,
+      input.suggestion === undefined ? null : hash,
+    ]);
+    return { status: 200, body: rows[0] };
+  }
+  if (input.suggestion !== undefined) {
+    const { rows } = await tx.query(CREATE_WITH_SUGGESTION, [...params, input.suggestion, hash]);
+    return { status: 200, body: rows[0] };
+  }
+  const { rows } = await tx.query(CREATE, params);
+  return { status: 200, body: rows[0] };
+}
+
+/** ARH-S9b: a refused creation has to throw, so the transaction gives the key back. */
+async function createKeyedThread(
+  tx: ActorTransaction,
+  input: Record<string, unknown>,
+  shown: ShownState | undefined,
+): Promise<Answer> {
+  const keyed = input as { documentId: string; requestKey: string };
+  const body = await writeOnce(tx, "collaboration.comments.create", keyed, async () => {
+    const answer = await createThread(tx, input, shown);
+    if (answer.status !== 200) {
+      throw Object.assign(new Error("comment refused"), { code: `ZD${answer.status}` });
+    }
+    return answer.body as { id: string };
+  });
+  return { status: 200, body };
+}
+
 export async function execute(
   tx: ActorTransaction,
   action: Action,
@@ -179,48 +268,16 @@ export async function execute(
   shown?: ShownState,
 ): Promise<Answer> {
   if (action === "create") {
-    const { documentId, body, anchor } = input;
-    const revision = input.revision ?? null;
-    if (input.kind !== undefined && revision === null) return { status: 422 };
-    let hash: string | undefined;
-    let canSuggest = false;
-    if (anchor !== null) {
-      const checked = await checkAnchorAt(tx, documentId, anchor as Anchor);
-      if (checked.status !== 200) return { status: checked.status };
-      hash = checked.hash;
-      canSuggest = checked.canSuggest;
-    }
-    const params = [documentId, body, anchor === null ? null : JSON.stringify(anchor), revision];
-    // The contract allows a suggestion only with an anchor; an empty text is one.
-    if (input.suggestion !== undefined) {
-      if (hash === undefined) return { status: 422 };
-      // The exact selection must be replaceable without consuming inline atoms.
-      if (!canSuggest) return { status: 409 };
-    }
-    if (shown) {
-      // Validate the same bytes as the anchor. Then lock the current pair until
-      // the write commits, including general comments and typed suggestions.
-      if (hash !== undefined && hash !== shown.hash) return { status: 409 };
-      const { rows } = await tx.query(
-        "SELECT collaboration.guard_shown_comment($1, $2, $3, $4) AS matched",
-        [documentId, revision, shown.submitted, shown.hash],
-      );
-      if (rows.length !== 1 || rows[0]?.matched !== true) return { status: 503 };
-    }
-    if (input.kind !== undefined) {
-      const { rows } = await tx.query(CREATE_WITH_KIND, [
-        ...params,
-        input.kind,
-        input.suggestion ?? null,
-        input.suggestion === undefined ? null : hash,
-      ]);
-      return { status: 200, body: rows[0] };
-    }
-    if (input.suggestion !== undefined) {
-      const { rows } = await tx.query(CREATE_WITH_SUGGESTION, [...params, input.suggestion, hash]);
-      return { status: 200, body: rows[0] };
-    }
-    const { rows } = await tx.query(CREATE, params);
+    return input.requestKey === undefined
+      ? createThread(tx, input, shown)
+      : createKeyedThread(tx, input, shown);
+  }
+  if (action === "reply" && input.requestKey !== undefined) {
+    const { rows } = await tx.query(REPLY_WITH_KEY, [
+      input.threadId,
+      String(input.requestKey).toLowerCase(),
+      input.body,
+    ]);
     return { status: 200, body: rows[0] };
   }
   const { keys, sql } = ACTS[action];
@@ -252,6 +309,9 @@ export async function execute(
         confirmed: row.confirmed === true,
         // D56: the further places of the thread (20261221520000), on the opening comment.
         also: Array.isArray(row.also) ? row.also : [],
+        // ED-OGL-18-MJESTO-SRV (20261227280000): the title or the node the
+        // thread stands on, on the opening comment; its anchor is then null.
+        place: row.place ?? null,
         // ED-D-PRIJEDLOG-SRV (20261221710000): the suggestion written with the
         // thread, on the opening comment; also after the student decided it.
         suggestion:

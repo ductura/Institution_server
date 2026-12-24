@@ -62,6 +62,9 @@ export type Course = {
    * teacher, e.g. those an administrator's merge brought in, NAS-KOLEGIJ-SRV).
    */
   teacherIds?: string[];
+  /** FAK-15-SRV: the faculty (unit) that runs the course; absent with runByUniversity absent: undecided. */
+  unitId?: string;
+  runByUniversity?: boolean;
   codes: EnrollmentCode[];
   /** Removed students, refused by a code until a teacher lets them back. */
   removed: string[];
@@ -606,6 +609,8 @@ export type State = {
   confirmedThreads: Set<string>;
   /** SRV-ED-KOM-VISE-MJESTA (D56): thread id -> its further places (text anchors), in order. */
   threadPlaces: Map<string, Record<string, unknown>[]>;
+  /** ED-OGL-18-MJESTO-SRV: thread id -> the title or node it stands on. */
+  threadPlace: Map<string, Operations["collaboration.placed-comment.post"]["body"]["place"]>;
   revisionRequests: RevisionRequest[];
   revisionSends: RevisionSend[];
   suggestions: DevSuggestion[];
@@ -959,6 +964,7 @@ export function createState(
     threads: new Map(),
     confirmedThreads: new Set(),
     threadPlaces: new Map(),
+    threadPlace: new Map(),
     revisionRequests: [],
     revisionSends: [],
     suggestions: [],

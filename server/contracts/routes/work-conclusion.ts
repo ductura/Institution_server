@@ -2,7 +2,8 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
-import { MUTATION_GUARD } from "./shared.ts";
+import { RequestKeyWithConflict } from "./request-key.ts";
+import { ExpectedShownSubmissionId, MUTATION_GUARD, ShownSubmissionId } from "./shared.ts";
 
 // SRV-PREDANO-4 (Ductus#2071, LAB-EDITOR proposal c.7667121802, approved by the
 // orchestrator 13. 12. 2026): the mentor's closing review of a submitted work.
@@ -88,6 +89,42 @@ export const teacherWorkConclusionPut = defineRoute({
   ],
 });
 
+export const teacherWorkConclusionForSubmissionPut = defineRoute({
+  id: "teacher.work-conclusion-for-submission.put",
+  method: "PUT",
+  path: `${TEACHER_PATH}/submission`,
+  inventory: "app/api/teacher/works/[documentId]/conclusion/submission/route.ts",
+  access: "course_teacher",
+  summary:
+    "ARH-C1: teacher.work-conclusion.put for the submission the teacher was shown: the same body and answer, with expectedSubmissionId. The draft is written only while that is still the live submission of the work, null while it has none; any other is 409 conflict and nothing is written. Only the teacher of the work; everyone else reads 404.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    contentType: "application/json",
+    maxBodyBytes: 64 * 1024,
+    body: closed({
+      text: Type.Union([ConclusionText, Type.Null()]),
+      expectedSubmissionId: ShownSubmissionId,
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the saved draft and the latest publication",
+      body: TeacherConclusion,
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
+    error(503, "unavailable"),
+  ],
+});
+
 export const teacherWorkConclusionPublishPost = defineRoute({
   id: "teacher.work-conclusion-publish.post",
   method: "POST",
@@ -109,6 +146,45 @@ export const teacherWorkConclusionPublishPost = defineRoute({
     error(401, "unauthorized"),
     error(404, "not_found"),
     error(409, "conflict"),
+    error(503, "unavailable"),
+  ],
+});
+
+// ARH-C1: a route of its own, because the one above takes no body and its refusals are closed.
+export const teacherWorkConclusionPublishForSubmissionPost = defineRoute({
+  id: "teacher.work-conclusion-publish-for-submission.post",
+  method: "POST",
+  path: "/api/v1/teacher/works/{documentId}/conclusion/publish/submission",
+  inventory: "app/api/teacher/works/[documentId]/conclusion/publish/submission/route.ts",
+  access: "course_teacher",
+  summary:
+    "ARH-C1: teacher.work-conclusion-publish.post for the submission the teacher was shown: exactly {expectedSubmissionId}, at most 1 KiB, sent as application/json. The draft is published only while expectedSubmissionId is the live submission of the work; another one, or none, is 409 conflict and nothing is written. null says that the teacher was shown no submission, which is always 409, as only a submitted work has a closing review. The answer and every other refusal are those of teacher.work-conclusion-publish.post; whoever is not a teacher of the work reads the same 404 whatever the id.",
+  description:
+    "The body also takes an optional requestKey (ARH-S9b). The same requestKey with the same content publishes nothing again, whatever the draft says by then, and answers the draft and the publication as they stand now; with other content it is 409.",
+  request: {
+    params: closed({ documentId: WorkId }),
+    contentType: "application/json",
+    maxBodyBytes: 1024,
+    body: closed({
+      expectedSubmissionId: ShownSubmissionId,
+      requestKey: RequestKeyWithConflict,
+    }),
+  },
+  responses: [
+    {
+      status: 200,
+      description: "the draft and the publication now shown",
+      body: TeacherConclusion,
+    },
+  ],
+  errors: [
+    ...MUTATION_GUARD,
+    error(401, "unauthorized"),
+    error(404, "not_found"),
+    error(409, "conflict"),
+    error(415, "unsupported_media_type"),
+    error(400, "invalid_json"),
+    error(422, "invalid_input"),
     error(503, "unavailable"),
   ],
 });
@@ -208,6 +284,7 @@ export const teacherWorkConclusionDraftPut = defineRoute({
     body: closed({
       text: Type.Union([ConclusionText, Type.Null()]),
       rev: Type.Union([DraftRev, Type.Null()]),
+      expectedSubmissionId: ExpectedShownSubmissionId,
     }),
   },
   responses: [
@@ -241,7 +318,15 @@ export const teacherWorkConclusionPackagesPost = defineRoute({
     params: closed({ documentId: WorkId }),
     contentType: "application/json",
     maxBodyBytes: 1024,
-    body: closed({ rev: DraftRev }),
+    body: closed({
+      rev: DraftRev,
+      expectedSubmissionId: Type.Optional(
+        Type.Union(ShownSubmissionId.anyOf, {
+          description:
+            "ARH-C1: the live submission the teacher was shown, null when they were shown none. When the work has another one, or none, or for null any, the answer is 409 conflict and nothing is written, a retry of a published revision too. Without the field nothing is compared.",
+        }),
+      ),
+    }),
   },
   responses: [
     {
@@ -311,7 +396,9 @@ export const studentWorkConclusionExportGet = defineRoute({
 export const workConclusionRoutes = [
   teacherWorkConclusionGet,
   teacherWorkConclusionPut,
+  teacherWorkConclusionForSubmissionPut,
   teacherWorkConclusionPublishPost,
+  teacherWorkConclusionPublishForSubmissionPost,
   studentWorkConclusionGet,
   teacherWorkConclusionDraftGet,
   teacherWorkConclusionDraftPut,

@@ -11,7 +11,9 @@
 //   2. lock works in document order and answer in selection order. A guarded batch is rolled
 //      back on any changed selection, including a submission that appeared or disappeared.
 //      Null means the teacher saw no submission and must never trigger a return.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { resolveSubmissionRef, shownSubmissionIds, withWorks } from "../work-ref/index.ts";
 
 import type { WorkReturn } from "./index.ts";
 
@@ -68,7 +70,7 @@ export class WorkBatchRefused extends Error {
   }
 }
 
-function codeOf(thrown: unknown): unknown {
+export function codeOf(thrown: unknown): unknown {
   try {
     return thrown && typeof thrown === "object" && "code" in thrown ? thrown.code : undefined;
   } catch {
@@ -138,22 +140,33 @@ export function createReturnsForRevision(withActor: WithActor) {
         return { status: "invalid" };
       }
       try {
-        const { rows } = await withActor(token, (tx) =>
-          tx.query<SubmissionRow>(SUBMISSIONS_SQL, [assignmentId, documentIds]),
+        const { rows, works, shown } = await withWorks(
+          withActor,
+          token,
+          documentIds,
+          async (tx, found) => {
+            const ids = found.map((work) => work.id);
+            const read = await tx.query<SubmissionRow>(SUBMISSIONS_SQL, [assignmentId, ids]);
+            const submitted = read.rows.flatMap((row) => row.submissionId ?? []);
+            const shown = await shownSubmissionIds(tx, assignmentId, submitted);
+            return { rows: read.rows, works: found, shown };
+          },
         );
         const byId = new Map(rows.map((row) => [row.documentId, row]));
         if (
-          rows.length !== documentIds.length ||
-          byId.size !== documentIds.length ||
-          documentIds.some((id) => !byId.has(id))
+          rows.length !== works.length ||
+          byId.size !== works.length ||
+          works.some((work) => !byId.has(work.id))
         )
           return { status: "not_found" };
-        const items = documentIds.map((documentId) => {
-          const { submissionId, revision } = byId.get(documentId)!;
+        const items = works.map(({ id, shownId: documentId }) => {
+          const { submissionId, revision } = byId.get(id)!;
           if ((submissionId === null) !== (revision === null)) throw new ChangedSelection();
+          const shownSubmissionId = submissionId === null ? null : shown.get(submissionId);
+          if (shownSubmissionId === undefined) throw new ChangedSelection();
           return {
             documentId,
-            submissionId,
+            submissionId: shownSubmissionId,
             revision: revision === null ? null : Number(revision),
           };
         });
@@ -188,15 +201,18 @@ export function createReturnsForRevision(withActor: WithActor) {
       ) {
         return { status: "invalid" };
       }
-      const positions = new Map(documentIds.map((id, i) => [id, i]));
-      const ordered = [...documentIds].sort();
       try {
-        const items = await withActor(token, async (tx) => {
+        const items = await withWorks(withActor, token, documentIds, async (tx, works) => {
+          const ids: string[] = works.map(({ id }) => id);
+          const positions = new Map(ids.map((id, i) => [id, i]));
+          // Two references of one work would return it twice.
+          if (positions.size !== ids.length) throw new WorkBatchRefused("not_found");
+          const ordered = [...ids].sort();
           const states = await requireWorksOf(tx, assignmentId, ordered);
           if (expectedSubmissionIds !== undefined) {
             // At READ COMMITTED, individual membership probes can see different
             // snapshots. Check every skipped work together before the first write.
-            const skipped = documentIds.filter((_, i) => expectedSubmissionIds[i] === null);
+            const skipped = ids.filter((_, i) => expectedSubmissionIds[i] === null);
             if (skipped.length > 0) {
               const { rows } = await tx.query<SubmissionRow>(SUBMISSIONS_SQL, [
                 assignmentId,
@@ -214,28 +230,32 @@ export function createReturnsForRevision(withActor: WithActor) {
               if (unseen.size !== 0) throw new ChangedSelection();
             }
             // Submitted works must still match their expected ID under the RPC's locks.
-            for (const [i, id] of documentIds.entries()) {
+            for (const [i, id] of ids.entries()) {
               if (expectedSubmissionIds[i] !== null && states.get(id) === "nije_predano")
                 throw new ChangedSelection();
             }
           }
           const out: WorkReturnItem[] = [];
-          for (const documentId of ordered) {
-            const i = positions.get(documentId)!;
+          for (const id of ordered) {
+            const i = positions.get(id)!;
+            const documentId = works[i]!.shownId;
             const expected = expectedSubmissionIds?.[i];
             const empty =
               expectedSubmissionIds === undefined
-                ? states.get(documentId) === "nije_predano"
+                ? states.get(id) === "nije_predano"
                 : expected === null;
             if (empty) {
               out[i] = { documentId, outcome: "skipped", reason: "not_submitted" };
               continue;
             }
-            const values = [documentId, comment, revisionDueAt ?? null];
+            const values = [id, comment, revisionDueAt ?? null];
             const { rows } =
-              expectedSubmissionIds === undefined
+              expected === undefined
                 ? await tx.query<Row>(RETURN_SQL, values)
-                : await tx.query<Row>(GUARDED_RETURN_SQL, [...values, expected]);
+                : await tx.query<Row>(GUARDED_RETURN_SQL, [
+                    ...values,
+                    await resolveSubmissionRef(tx, id, expected),
+                  ]);
             const [row] = rows;
             if (rows.length !== 1 || row === undefined) throw new Error("Expected one outcome");
             switch (row.outcome) {

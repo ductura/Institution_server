@@ -4,10 +4,14 @@
 // collaboration; the RPCs decide who may (a teacher of the work, and only the author reads the
 // rows). The answer is a closed status, never a database message or SQLSTATE: ZD401 is
 // unauthenticated, ZD403 not_found (one answer for "not yours", "not there", "no relation" and
-// "no such criterion in the latest rubric version", C-23), ZD422 invalid, anything else
-// unavailable. A row of an unexpected shape is unavailable too. Nothing here reads or writes the
-// work, and no number is computed from an aid.
+// "no such criterion in the latest rubric version", C-23), ZD409 conflict (another submission
+// than the shown one, ARH-C1), ZD422 invalid, anything else unavailable. A row of an unexpected
+// shape is unavailable too. Nothing here reads or writes the work, and no number is computed from
+// an aid.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { holdShownSubmission } from "../shown-submission/index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type WorkRubricAidExample = {
   readonly kind: "good" | "problem";
@@ -23,7 +27,7 @@ export type WorkRubricAidEntry = {
 };
 
 export type WorkRubricAidRefusal = {
-  readonly status: "unauthenticated" | "not_found" | "invalid" | "unavailable";
+  readonly status: "unauthenticated" | "not_found" | "conflict" | "invalid" | "unavailable";
 };
 
 export type WorkRubricAidStore = {
@@ -46,6 +50,8 @@ export type WorkRubricAidStore = {
     change:
       | { readonly kind: "passages"; readonly list: readonly string[] }
       | { readonly kind: "examples"; readonly list: readonly WorkRubricAidExample[] },
+    /** ARH-C1: the submission the teacher was shown (null: none), if given. */
+    expectedSubmissionId?: string | null,
   ): Promise<{ readonly status: "saved"; readonly aid: WorkRubricAidEntry } | WorkRubricAidRefusal>;
 };
 
@@ -73,6 +79,7 @@ function refusal(thrown: unknown): WorkRubricAidRefusal {
   const code = codeOf(thrown);
   if (code === "ZD401") return { status: "unauthenticated" };
   if (code === "ZD403") return { status: "not_found" };
+  if (code === "ZD409") return { status: "conflict" };
   if (code === "ZD422") return { status: "invalid" };
   return { status: "unavailable" };
 }
@@ -109,10 +116,11 @@ function toRow(row: Record<string, unknown>): Row {
 export function createWorkRubricAid(withActor: WithActor): WorkRubricAidStore {
   async function run<T>(
     token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
   ): Promise<T | WorkRubricAidRefusal> {
     try {
-      return await withActor(token, fn);
+      return await withWork(withActor, token, documentId, (tx, { id }) => fn(tx, id));
     } catch (thrown) {
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
@@ -122,8 +130,8 @@ export function createWorkRubricAid(withActor: WithActor): WorkRubricAidStore {
 
   return {
     list: (token, documentId) =>
-      run(token, async (tx) => {
-        const rows = (await rowsOf(tx, SQL.list, [documentId])).map(toRow);
+      run(token, documentId, async (tx, workId) => {
+        const rows = (await rowsOf(tx, SQL.list, [workId])).map(toRow);
         const first = rows[0];
         if (first === undefined) throw new Malformed();
         if (rows.some((row) => row.version !== first.version)) throw new Malformed();
@@ -135,10 +143,11 @@ export function createWorkRubricAid(withActor: WithActor): WorkRubricAidStore {
           criteria: rows.map((row) => row.entry),
         };
       }),
-    save: (token, documentId, criterionId, change) =>
-      run(token, async (tx) => {
+    save: (token, documentId, criterionId, change, expectedSubmissionId) =>
+      run(token, documentId, async (tx, workId) => {
+        await holdShownSubmission(tx, workId, expectedSubmissionId);
         const rows = await rowsOf(tx, SQL.save, [
-          documentId,
+          workId,
           criterionId,
           change.kind,
           JSON.stringify(change.list),

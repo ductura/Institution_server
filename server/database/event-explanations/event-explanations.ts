@@ -19,6 +19,7 @@
 // without them, and nothing tells them that one was left out.
 import { isPasteSignEventId, parseEventExplanationBody } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 const LOWER_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const EVENT_ID = /^[a-z][a-z0-9_.:/-]{0,127}$/u;
@@ -140,29 +141,34 @@ export function createEventExplanations(withActor: WithActor) {
       input: EventExplanationWorkInput,
     ): Promise<EventExplanationAdd> {
       try {
-        return await withActor(token, async (tx): Promise<EventExplanationAdd> => {
-          const { rows } = await tx.query<Row>(ADD_SQL, [
-            documentId,
-            input.eventId,
-            input.context,
-            input.text,
-            input.supersedes,
-          ]);
-          const row = rows[0];
-          if (rows.length !== 1 || row === undefined) {
-            throw new Error("unconfirmed event explanation");
-          }
-          const record = recordOf(row);
-          if (
-            record.eventId !== input.eventId ||
-            record.context !== input.context ||
-            record.text !== input.text ||
-            record.supersedes !== input.supersedes
-          ) {
-            throw new Error("unconfirmed event explanation");
-          }
-          return { status: "added", record };
-        });
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<EventExplanationAdd> => {
+            const { rows } = await tx.query<Row>(ADD_SQL, [
+              id,
+              input.eventId,
+              input.context,
+              input.text,
+              input.supersedes,
+            ]);
+            const row = rows[0];
+            if (rows.length !== 1 || row === undefined) {
+              throw new Error("unconfirmed event explanation");
+            }
+            const record = recordOf(row);
+            if (
+              record.eventId !== input.eventId ||
+              record.context !== input.context ||
+              record.text !== input.text ||
+              record.supersedes !== input.supersedes
+            ) {
+              throw new Error("unconfirmed event explanation");
+            }
+            return { status: "added", record };
+          },
+        );
       } catch (error) {
         const code = codeOf(error);
         if (code === "ZD422") return { status: "invalid_input" };
@@ -178,23 +184,29 @@ export function createEventExplanations(withActor: WithActor) {
      */
     async listForWork(token: string, documentId: string): Promise<EventExplanationList> {
       try {
-        return await withActor(token, async (tx): Promise<EventExplanationList> => {
-          const { rows } = await tx.query<Row>(LIST_SQL, [documentId]);
-          const records = rows.map(recordOf);
-          if (!records.some((record) => isPasteSignEventId(record.eventId))) {
-            return { status: "read", records };
-          }
-          // Asked after the list: a submission withdrawn in between leaves the notes out.
-          const audience = (await tx.query<Audience>(AUDIENCE_SQL, [documentId])).rows[0];
-          const submitted = typeof audience?.state === "string" && audience.state !== NOT_SUBMITTED;
-          return {
-            status: "read",
-            records:
-              audience?.own === true || submitted
-                ? records
-                : records.filter((record) => !isPasteSignEventId(record.eventId)),
-          };
-        });
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<EventExplanationList> => {
+            const { rows } = await tx.query<Row>(LIST_SQL, [id]);
+            const records = rows.map(recordOf);
+            if (!records.some((record) => isPasteSignEventId(record.eventId))) {
+              return { status: "read", records };
+            }
+            // Asked after the list: a submission withdrawn in between leaves the notes out.
+            const audience = (await tx.query<Audience>(AUDIENCE_SQL, [id])).rows[0];
+            const submitted =
+              typeof audience?.state === "string" && audience.state !== NOT_SUBMITTED;
+            return {
+              status: "read",
+              records:
+                audience?.own === true || submitted
+                  ? records
+                  : records.filter((record) => !isPasteSignEventId(record.eventId)),
+            };
+          },
+        );
       } catch (error) {
         const refusal = refusalOf(codeOf(error));
         if (refusal !== undefined) return refusal;

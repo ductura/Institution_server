@@ -7,6 +7,7 @@ import type { WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createConsultationRecordRoutesFor } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const TOKEN = "V".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
@@ -14,6 +15,7 @@ const ORIGIN = "https://ductura.example.invalid";
 const DOCUMENT = "izmisljeni-rad-0001";
 const RECORD = "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11";
 const ADDITION = "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21";
+const REQUEST_KEY = "6A5B4C3D-2E1F-4A0B-9C8D-7E6F5A4B3C99";
 const MINUTE = new Date("2026-11-19T09:30:00.000Z");
 
 let running: Running | undefined;
@@ -43,7 +45,7 @@ async function serve(answer: object[] | Error, confirmations: object[] = []) {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createConsultationRecordRoutesFor({ withActor }),
+    routes: createConsultationRecordRoutesFor({ withActor: withRefs(withActor) }),
   });
   const base = `http://127.0.0.1:${running.port}/api/v1/works`;
   return { base, statements };
@@ -145,6 +147,44 @@ it("creates a record: 201 with the record and no additions", async () => {
     null,
   ]);
   expect(statements[0]?.sql).toContain("create_consultation_record_v2(");
+});
+
+it("sends the request key of a record and of an addition in lowercase (ARH-S9b)", async () => {
+  const { base, statements } = await serve([{ id: RECORD, createdAt: MINUTE }]);
+  const url = `${base}/${DOCUMENT}/consultation-records`;
+  const requestKey = REQUEST_KEY;
+  expect((await write(url, { ...RECORD_BODY, requestKey })).status).toBe(201);
+  const addition = await write(`${url}/${RECORD}/additions`, { text: "Dopuna.", requestKey });
+  expect(addition.status).toBe(201);
+  expect(statements.map((s) => s.values?.at(-1))).toEqual([
+    REQUEST_KEY.toLowerCase(),
+    REQUEST_KEY.toLowerCase(),
+  ]);
+  expect(statements[0]?.sql).toContain("create_consultation_record_with_key(");
+  expect(statements[1]?.sql).toContain("add_consultation_addition_with_key(");
+});
+
+it("answers 422 for the key of a record or of an addition with other content (ARH-S9b)", async () => {
+  const { base } = await serve(coded("ZD409"));
+  const url = `${base}/${DOCUMENT}/consultation-records`;
+  const requestKey = REQUEST_KEY;
+  for (const response of [
+    await write(url, { ...RECORD_BODY, requestKey }),
+    await write(`${url}/${RECORD}/additions`, { text: "Dopuna.", requestKey }),
+  ]) {
+    expect(response.status).toBe(422);
+    expect(await response.json()).toMatchObject({ code: "invalid_input" });
+  }
+});
+
+it("refuses a request key that is not a UUID before the database (ARH-S9b)", async () => {
+  const { base, statements } = await serve([{ id: RECORD }]);
+  const url = `${base}/${DOCUMENT}/consultation-records`;
+  const requestKey = "nije-uuid";
+  const record = await write(url, { ...RECORD_BODY, requestKey });
+  const addition = await write(`${url}/${RECORD}/additions`, { text: "Dopuna.", requestKey });
+  expect([record.status, addition.status]).toEqual([422, 422]);
+  expect(statements).toEqual([]);
 });
 
 it("creates a record with the time it was held: sent as given, answered as its whole minute", async () => {

@@ -35,6 +35,8 @@ const AiPurpose = Type.Union(
   ].map((key) => Type.Literal(key)),
 );
 const LevelKey = Type.String({ pattern: "^[a-z][a-z0-9_-]{0,39}$", maxLength: 40 });
+// NUL and a lone surrogate are 422 too, where every JSON body is read
+// (server/http/storable-body.ts): a pattern added here would be a breaking change of a published schema.
 const Name = Type.String({ minLength: 1, maxLength: 80 });
 const Description = Type.String({ minLength: 1, maxLength: 1000 });
 const Names = {

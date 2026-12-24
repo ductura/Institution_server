@@ -5,8 +5,9 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import type { WithActor } from "../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "./index.ts";
-import { createWorkVersionsRoute } from "./work-versions.ts";
+import { createWorkVersionsRoute, createWorkVersionsSecondRoute } from "./work-versions.ts";
 import { createWorkVersionsReader } from "../database/index.ts";
+import { withRefs } from "../../test-support/work-ref/index.ts";
 
 const TOKEN = "V".repeat(43);
 const COOKIE = `__Host-ductus_session=${TOKEN}`;
@@ -19,7 +20,7 @@ afterEach(async () => {
   running = undefined;
 });
 
-async function serve(answer: object[] | Error) {
+async function serve(answer: object[] | Error, labels: Record<string, string> = {}) {
   const spy = vi.fn(async (_sql: string, _values?: readonly unknown[]) => {
     if (answer instanceof Error) throw answer;
     return answer;
@@ -33,12 +34,13 @@ async function serve(answer: object[] | Error) {
       },
     });
   };
+  const read = createWorkVersionsReader(withRefs(withActor, labels));
   running = await startServer({
     host: "127.0.0.1",
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: [createWorkVersionsRoute(createWorkVersionsReader(withActor))],
+    routes: [createWorkVersionsRoute(read), createWorkVersionsSecondRoute(read)],
   });
   const url = (path = DOCUMENT, search = "") =>
     `http://127.0.0.1:${running!.port}/api/v1/works/${path}/versions${search}`;
@@ -222,4 +224,34 @@ it("does not add the extra header to a refusal", async () => {
   expect(response.status).toBe(404);
   expect(response.headers.has("ductus-shown-revision")).toBe(false);
   expect(response.headers.has("ductus-comment-state")).toBe(false);
+});
+
+it("answers the second version without the time of the submission when the names are withheld", async () => {
+  const label = "00000000-0000-4000-8000-0000000000e1";
+  const rows = [
+    {
+      outcome: "found",
+      kind: "submission",
+      revision: "42",
+      savedMinute: MINUTE,
+      afterDeadline: true,
+    },
+  ];
+  const second = async (url: string) => (await get(`${url}-v2`)).json();
+  const hidden = (await serve(rows, { [label]: DOCUMENT })).url(label);
+  const version = { kind: "submission", revision: 42 };
+  expect(await second(hidden)).toEqual({
+    versions: [{ ...version, savedMinute: null, afterDeadline: null }],
+    nextBeforeRevision: null,
+  });
+  // The first version has no way to say so and hands over nothing.
+  expect((await get(hidden)).status).toBe(503);
+  await running?.close();
+  // With the names shown both versions answer the same.
+  const shown = (await serve(rows)).url();
+  expect(await (await get(shown)).json()).toEqual(await second(shown));
+  expect(await second(shown)).toEqual({
+    versions: [{ ...version, savedMinute: MINUTE.toISOString(), afterDeadline: true }],
+    nextBeforeRevision: null,
+  });
 });

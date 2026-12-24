@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
@@ -29,6 +30,7 @@ const vector = (id: string, name: string) => load(id).find((entry) => entry.name
 const ORIGIN = "https://ductura.example.invalid";
 const TOKEN = "P".repeat(43);
 const WORK = "izmisljeni-rad-0001";
+const LABEL = "oznaka-rada-0001";
 const PLAN = "00000000-0000-4000-8000-00000000e401";
 
 const query = vi.fn<ActorTransaction["query"]>();
@@ -47,7 +49,7 @@ beforeEach(async () => {
     port: 0,
     layers: createLayers({ expectedOrigin: ORIGIN }),
     databases: createDatabases(),
-    routes: createRevisionPlanMarksRoutes(withActor),
+    routes: createRevisionPlanMarksRoutes(withRefs(withActor, { [LABEL]: WORK })),
   });
 });
 afterEach(() => server.close());
@@ -108,6 +110,21 @@ describe("work.marked-revision-plans.post", () => {
         })),
       ),
     ]);
+  });
+
+  it("confirms the plan on the work a label names", async () => {
+    rows(
+      ...answer.items.map((item, at) => ({
+        planId: PLAN,
+        planAt: minute(answer.createdAt),
+        itemId: item.id,
+        position: at + 1,
+      })),
+    );
+    const result = await call(`/api/v1/works/${LABEL}/marked-revision-plans`, request.body);
+    expect(result.status).toBe(201);
+    expect(await result.text()).not.toContain(WORK);
+    expect(query.mock.calls[0]![1]![0]).toBe(WORK);
   });
 
   it.each([
@@ -258,5 +275,49 @@ describe("the pure checks", () => {
       }) as const;
     expect(requestsDistinct([item(null), item(null), item()])).toBe(true);
     expect(requestsDistinct([item(PLAN), item(PLAN)])).toBe(false);
+  });
+});
+
+/** The key as a client may write it; the database gets it in lowercase. */
+const REQUEST_KEY = "6A5B4C3D-2E1F-4A0B-9C8D-7E6F5A4B3C99";
+const STORED_KEY = REQUEST_KEY.toLowerCase();
+
+describe("work.marked-revision-plans.post with a request key (ARH-S9b)", () => {
+  const path = `/api/v1/works/${WORK}/marked-revision-plans`;
+  const { request, response } = vector("work.marked-revision-plans.post", "created");
+  const answer = response.body as { createdAt: string; items: { id: string }[] };
+  const keyed = { ...request.body, requestKey: REQUEST_KEY };
+
+  it("goes to the function that answers a repeat, with the same items", async () => {
+    rows(
+      ...answer.items.map((item, at) => ({
+        planId: PLAN,
+        planAt: minute(answer.createdAt),
+        itemId: item.id,
+        position: at + 1,
+      })),
+    );
+    const result = await call(path, keyed);
+    expect(result.status).toBe(201);
+    expect(await result.json()).toEqual(response.body);
+    const [sql, params] = query.mock.calls[0]!;
+    expect(sql).toContain(
+      "collaboration.create_marked_revision_plan_with_key($1, $2::uuid, $3::bigint, $4::jsonb)",
+    );
+    expect(params!.slice(0, 3)).toEqual([WORK, STORED_KEY, 3]);
+    const items = (request.body as { items: Record<string, unknown>[] }).items;
+    expect(JSON.parse(params![3] as string)).toEqual(
+      items.map((item) => ({ nodeId: null, requestId: null, ...item })),
+    );
+  });
+
+  it("other content under the key is 422, as is a bad key, unread", async () => {
+    refuse("ZD409");
+    const result = await call(path, keyed);
+    expect(result.status).toBe(422);
+    expect(((await result.json()) as { code: string }).code).toBe("invalid_input");
+    query.mockReset();
+    expect((await call(path, { ...keyed, requestKey: "nije-uuid" })).status).toBe(422);
+    expect(query).not.toHaveBeenCalled();
   });
 });

@@ -5,6 +5,7 @@ import { SHA256_HEX_PATTERN, UUID_V4_PATTERN } from "../import/index.ts";
 import { closed, defineRoute, error } from "../schema/index.ts";
 
 import { WorkId } from "./collaboration.ts";
+import { RequestKeyWithoutConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 
 // SRV-1809 (Ductus#2059 c.7208831876; evidence-segment-v4, step 3): the student
@@ -35,6 +36,7 @@ export const aiTransferPost = defineRoute({
     body: closed({
       responseId: Type.String({ pattern: UUID_V4_PATTERN }),
       text: Type.String({ minLength: 1, maxLength: AI_TRANSFER_TEXT_MAX }),
+      requestKey: RequestKeyWithoutConflict,
     }),
   },
   responses: [

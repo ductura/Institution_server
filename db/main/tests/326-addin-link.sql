@@ -1,7 +1,7 @@
 -- PROC-DODATAK-SRV (Ductus#2064, Ustav v1.13 C-14, C-45, N-1): the reception of
 -- the add-in for Word and the extension for LibreOffice. The tables
 -- institution.addin_link and institution.addin_record belong to the identity
--- role and have no privilege for any other role; the seven app.addin_* RPCs are
+-- role and have no privilege for any other role; the eight app.addin_* RPCs are
 -- the only way in. The student of a work (of the assignment's course or of its
 -- mentorship) creates a short-lived code, the add-in pairs with its SHA-256 and
 -- then sends snapshots and the length of pastes with the SHA-256 of its token.
@@ -65,13 +65,14 @@ SELECT is(
    FROM pg_proc p WHERE p.pronamespace = 'app'::regnamespace AND p.proname LIKE 'addin\_%'
      AND p.prosecdef AND has_function_privilege('ductus_app', p.oid, 'EXECUTE') AND NOT has_function_privilege('public', p.oid, 'EXECUTE')
      AND p.proconfig = ARRAY['search_path=""'] ),
-  'app.addin_link_create(uuid,text) | app.addin_link_current(uuid) | app.addin_link_revoke(uuid) | app.addin_pair(text,text,text) | app.addin_record_add(text,text,text,text,integer) | app.addin_record_read(uuid,uuid) | app.addin_records(uuid,integer)',
-  'seven SECURITY DEFINER RPCs with an empty search_path for ductus_app, none for PUBLIC');
+  'app.addin_link_create(uuid,text) | app.addin_link_current(uuid) | app.addin_link_revoke(uuid) | app.addin_pair(text,text,text) | app.addin_record_add(text,text,text,text,integer) | app.addin_record_add_with_key(text,uuid,text,text,text,integer) | app.addin_record_read(uuid,uuid) | app.addin_records(uuid,integer)',
+  'eight SECURITY DEFINER RPCs with an empty search_path for ductus_app, none for PUBLIC');
 SELECT is_empty(
   $$ SELECT p.oid::regprocedure::text FROM pg_proc p
      WHERE p.pronamespace IN ('institution'::regnamespace, 'app'::regnamespace) AND p.proname ~ '^addin_'
        AND p.proname NOT IN ('addin_link_create', 'addin_link_current', 'addin_link_revoke', 'addin_records',
-                             'addin_record_read', 'addin_pair', 'addin_record_add')
+                             'addin_record_read', 'addin_pair', 'addin_record_add',
+                             'addin_record_add_with_key')
        AND (has_function_privilege('ductus_app', p.oid, 'EXECUTE') OR has_function_privilege('public', p.oid, 'EXECUTE')) $$,
   'the helpers (guards, relation check, actor, state) are for neither ductus_app nor PUBLIC');
 
@@ -198,6 +199,9 @@ SELECT is(pg_temp.ask('dora', 'SELECT * FROM app.addin_link_create({z2}, {h_cd1}
 SELECT is(pg_temp.state('ana', 'app.addin_link_current({z1})'), 'paired/addin_word', 'Ana''s link is still paired');
 
 -- 11. An expired code (a link made past the guard, by the owner role) does not pair.
+-- Dora has been on the course for an hour, so the code of twenty minutes ago is of this membership.
+SELECT is(pg_temp.own(format($q$ WITH x AS (UPDATE institution.course_member SET member_from = now() - interval '1 hour' WHERE course_id = %L::uuid AND user_id = %L::uuid RETURNING 1) SELECT count(*)::text FROM x $q$,
+    pg_temp.id('k1'), pg_temp.id('dora'))), '1', 'Dora has been on the course for an hour');
 SELECT is(pg_temp.own(format($q$ WITH x AS (INSERT INTO institution.addin_link (institution_id, assignment_id, student_id, code_hash, created_at, code_expires_at)
     VALUES (%L::uuid, %L::uuid, %L::uuid, %L, now() - interval '20 minutes', now() - interval '10 minutes') RETURNING 1) SELECT count(*)::text FROM x $q$,
     pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('dora'), (SELECT val FROM ref WHERE name = 'h_cexp'))), '1', 'an expired code is in place');

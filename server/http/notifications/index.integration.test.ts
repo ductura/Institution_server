@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
 
 import { createNotificationsRoutesFor } from "./index.ts";
@@ -14,13 +15,14 @@ const query = vi.fn<ActorTransaction["query"]>();
 // here by `days` (no stored value unless a test sets one); every other query goes to `query`.
 let days: { key?: string; value: unknown }[] = [];
 const settingsRead = vi.fn((sql: string) => sql.includes("settings.read_values"));
-const withActor: WithActor = (_token, run) =>
+const withActor: WithActor = withRefs((_token, run) =>
   run({
     query: ((...args: Parameters<ActorTransaction["query"]>) =>
       settingsRead(String(args[0]))
         ? Promise.resolve({ rows: days, rowCount: days.length })
         : query(...args)) as ActorTransaction["query"],
-  });
+  }),
+);
 let running: Running;
 
 beforeEach(async () => {
@@ -174,6 +176,22 @@ it("lists the notifications of returned work with the work, the comment and the 
     nextBefore: rows[49]?.id,
   });
   expect(query.mock.calls[0]?.[1]).toEqual([REVISION_ID]);
+});
+
+it("leaves out a returned work whose return the caller cannot read", async () => {
+  const row = (i: number) => ({
+    ...revisionRow(i),
+    createdAt: new Date(AT),
+    revisionDueAt: null,
+  });
+  const unreadable = { ...row(2), documentId: null, comment: null };
+  query.mockResolvedValueOnce({ rows: [row(1), unreadable, row(3)], rowCount: 3 });
+  const response = await get("/returned-for-revision");
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({
+    notifications: [revisionRow(1), revisionRow(3)],
+    nextBefore: null,
+  });
 });
 
 it("answers the returned-for-revision list like the inbox: session, query and cursor", async () => {

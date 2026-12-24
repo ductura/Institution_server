@@ -21,6 +21,18 @@ export {
   type PersonalSettingsWrite,
   type PersonalSettingWrite,
 } from "./personal.ts";
+export {
+  readAssignmentCitationStyle,
+  readAssignmentSubmissionCitationStyles,
+  readAssignmentSubmittedCitationStyle,
+  readMySubmittedCitationStyle,
+  readWorkCitationStyle,
+  readWorkSubmissionCitationStyles,
+  readWorkSubmittedCitationStyle,
+  type CitationStyleOutcome,
+  type SubmissionCitationStyle,
+  type SubmissionCitationStylesOutcome,
+} from "./citation-style.ts";
 export { readTextCheckConfig, type TextCheckConfig } from "./text-check-config.ts";
 export {
   readFacultyFormat,

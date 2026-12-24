@@ -6,7 +6,9 @@
 // (collaboration.revision-send.post), so it opens the same next round under the
 // same rule. Another's work, the other side and an unknown plan are 404. The marks
 // and reviews live beside the state, never in a view of the work. Invented data only.
+import type { Operations } from "../../contracts/index.ts";
 import { COLLABORATION_HANDLERS } from "./collaboration-routes.ts";
+import { contentOf, requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { readerOf, type State } from "./state.ts";
 import { TEACHER_EDITOR_HANDLERS } from "./teacher-editor-routes.ts";
@@ -31,11 +33,31 @@ function ledgerOf(state: State): Ledger {
 
 const minuteOf = (date: Date): string => `${date.toISOString().slice(0, 16)}:00.000Z`;
 
-type PlanReply = {
-  status?: number;
-  error?: string;
-  body?: { id: string; revision: number; createdAt: string; items: { id: string }[] };
-};
+type Plan = { id: string; revision: number; createdAt: string; items: { id: string }[] };
+type PlanReply = { status?: number; error?: string; body?: Plan };
+type MarkedPlans = Operations["work.marked-revision-plans.post"];
+
+/** The answer to a marked plan: the sent items with the ids and marks kept for them. */
+function markedPlan(
+  plan: Plan,
+  body: MarkedPlans["body"],
+  ledger: Ledger,
+): MarkedPlans["success"]["body"] {
+  return {
+    id: plan.id,
+    revision: plan.revision,
+    createdAt: plan.createdAt,
+    items: body.items.map((item, at) => ({
+      id: plan.items[at]!.id,
+      position: at + 1,
+      text: item.text,
+      nodeId: item.nodeId ?? null,
+      requestId: ledger.marks.find((m) => m.itemId === plan.items[at]!.id)?.requestId ?? null,
+      label: item.label,
+      priority: item.priority,
+    })),
+  };
+}
 
 export const REVISION_PLAN_MARK_HANDLERS: Handlers = {
   "work.marked-revision-plans.post": (ctx) => {
@@ -43,6 +65,16 @@ export const REVISION_PLAN_MARK_HANDLERS: Handlers = {
     if (account === null) return { error: "unauthorized" };
     const work = state.works.find((w) => w.documentId === params.documentId);
     if (readerOf(state, work, account) !== "teacher") return { error: "not_found" };
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "work.marked-revision-plans.post",
+      body.requestKey,
+      [params.documentId, ...contentOf(body)],
+    );
+    if (key.use === "other") return { error: "invalid_input" };
+    const first = state.revisionPlans.find((p) => p.id === key.outcomeId);
+    if (first !== undefined) return { status: 201, body: markedPlan(first, body, ledgerOf(state)) };
     const named = body.items.flatMap((item) => (item.requestId ? [item.requestId] : []));
     const open = (id: string) =>
       state.revisionRequests.some(
@@ -67,34 +99,17 @@ export const REVISION_PLAN_MARK_HANDLERS: Handlers = {
     }
     const plan = reply.body;
     const ledger = ledgerOf(state);
-    const marked = body.items.map((item, at) => {
-      const mark = {
+    for (const [at, item] of body.items.entries()) {
+      ledger.marks.push({
         planId: plan.id,
         itemId: plan.items[at]!.id,
         requestId: item.requestId ?? null,
         label: item.label,
         priority: item.priority,
-      };
-      ledger.marks.push(mark);
-      return mark;
-    });
-    return {
-      status: 201,
-      body: {
-        id: plan.id,
-        revision: plan.revision,
-        createdAt: plan.createdAt,
-        items: body.items.map((item, at) => ({
-          id: marked[at]!.itemId,
-          position: at + 1,
-          text: item.text,
-          nodeId: item.nodeId ?? null,
-          requestId: marked[at]!.requestId,
-          label: item.label,
-          priority: item.priority,
-        })),
-      },
-    };
+      });
+    }
+    key.remember(plan.id);
+    return { status: 201, body: markedPlan(plan, body, ledger) };
   },
   "work.revision-plan-marks.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };

@@ -4,9 +4,12 @@ import { PDFDocument } from "pdf-lib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { receiptPdfHr } from "../../locales/index.ts";
-import { MY_SUBMISSION_STATE_DATABASE_ERROR } from "../database/index.ts";
+import {
+  MY_SUBMISSION_STATE_DATABASE_ERROR,
+  type MySubmissionStateReader,
+} from "../database/index.ts";
 import { renderReceiptPdf } from "../downloads/index.ts";
-import type { StudentSubmissionAnswer } from "../institution/index.ts";
+import { readTeacherSubmission, type StudentSubmissionAnswer } from "../institution/index.ts";
 
 import { createDatabases } from "./databases.ts";
 import { createLayers } from "./pipeline.ts";
@@ -35,6 +38,25 @@ type ReadCode = Parameters<typeof createReceiptPdfRoutes>[1];
 /** An invented confirmation code (Crockford, uppercase). */
 const CODE = "DK7M-4Q9P-X2HT-R8VN";
 let running: Running | undefined;
+
+/** The stored receipt of the vector, whoever was asked about. */
+const readerOf = (studentId: string) =>
+  ({
+    teacherState: async () => {
+      const { payload, payloadDigestSha256, signature } = CONFIRMED.receipt;
+      const sorted = Object.entries(payload).sort(([a], [b]) => (a < b ? -1 : 1));
+      const receiptPayload = JSON.stringify(Object.fromEntries(sorted));
+      const { revision } = payload;
+      const stored = {
+        state: "potvrdeno",
+        revision,
+        receiptPayload,
+        payloadDigestSha256,
+        signature,
+      };
+      return { ok: true, value: { studentId, withheld: false, stored } };
+    },
+  }) as unknown as MySubmissionStateReader;
 
 async function start(
   read: Read,
@@ -188,12 +210,31 @@ describe("receipt PDF downloads", () => {
   );
 
   it("refuses a receipt for the wrong student", async () => {
-    const read = vi.fn<Read>().mockResolvedValue({ status: 200, body: CONFIRMED });
+    // The reader refuses it (teacher-submission-route.ts); the PDF passes the refusal on.
+    const read = vi.fn<Read>(async (token, id, asked) =>
+      readTeacherSubmission(readerOf(asked!), token, id, asked!),
+    );
     const other = TEACHER.replace(principalId, "00000000-0000-4000-8000-0000000000ff");
-    const response = await fetch((await start(read)) + other, { headers: SESSION });
+    const host = await start(read);
+    expect((await fetch(host + TEACHER, { headers: SESSION })).status).toBe(200);
+    const response = await fetch(host + other, { headers: SESSION });
     expect(response.status).toBe(503);
     expect(await response.json()).not.toHaveProperty("pdfBase64");
   });
+
+  it.each(["zadrzano", "zadrzano_ceka"] as const)(
+    "hands out no PDF while the names are hidden (%s)",
+    async (state) => {
+      const read = vi.fn<Read>().mockResolvedValue({
+        status: 200,
+        withheld: true,
+        body: { state, revision: 1, assignmentVersion: 1, evidenceRecord: "continuous" },
+      });
+      const response = await fetch((await start(read)) + TEACHER, { headers: SESSION });
+      expect(response.status).toBe(404);
+      expect(await response.json()).not.toHaveProperty("pdfBase64");
+    },
+  );
 
   it("refuses to derive the verification origin from request headers", async () => {
     const read = vi.fn<Read>();

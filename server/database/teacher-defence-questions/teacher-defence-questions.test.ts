@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { WithActor } from "../index.ts";
 
 import { createTeacherDefenceQuestions } from "./index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 const QUESTION = "4b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d11";
 const AT = new Date("2026-12-13T09:00:00.000Z");
@@ -33,7 +34,7 @@ function scripted(rows: Record<string, unknown>[], error?: unknown) {
       },
     } as never);
   }) as WithActor;
-  return { port: createTeacherDefenceQuestions(withActor), calls, tokens };
+  return { port: createTeacherDefenceQuestions(withRefs(withActor)), calls, tokens };
 }
 const dbError = (code: string) => Object.assign(new Error("izmišljena greška"), { code });
 
@@ -51,6 +52,22 @@ describe("createTeacherDefenceQuestions", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]!.text).toContain("collaboration.create_defence_question($1, $2, $3::jsonb)");
     expect(calls[0]!.values).toEqual(["doc-a", "Koga uzorak ne obuhvaća?", JSON.stringify(ANCHOR)]);
+  });
+
+  it("writes a question with a request key through create_defence_question_with_key", async () => {
+    const key = "0b6e1d52-3c47-4f8a-9d10-5e2f7a8b9c0d";
+    const { port, calls } = scripted([{ id: QUESTION, createdAt: AT }]);
+    await expect(port.create("t", "doc-a", "Cijeli rad?", null, key)).resolves.toMatchObject({
+      status: "created",
+      id: QUESTION,
+    });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.text).toContain("collaboration.create_defence_question_with_key(");
+    expect(calls[0]!.values).toEqual(["doc-a", key, "Cijeli rad?", null]);
+    const used = scripted([], dbError("ZD409"));
+    await expect(used.port.create("t", "doc-a", "Drugo?", null, key)).resolves.toEqual({
+      status: "invalid",
+    });
   });
 
   it("sends a null anchor for a question on the whole work", async () => {

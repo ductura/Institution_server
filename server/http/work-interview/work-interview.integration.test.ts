@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 import type { ActorTransaction, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 
 import { createWorkInterviewRoutesFor } from "./index.ts";
 
@@ -31,7 +32,7 @@ beforeAll(async () => {
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: ORIGIN }),
-    routes: createWorkInterviewRoutesFor({ withActor }),
+    routes: createWorkInterviewRoutesFor({ withActor: withRefs(withRefs(withActor)) }),
   });
 });
 afterAll(async () => server.close());
@@ -183,9 +184,42 @@ describe("work interview preparation", () => {
     });
   });
 
+  it("hands the request key of an explanation on and refuses it for another one with 422", async () => {
+    const requestKey = "0B6E1D52-3C47-4F8A-9D10-5E2F7A8B9C0D";
+    const explain = () =>
+      call(
+        "POST",
+        `${PATH}/explanations`,
+        STUDENT,
+        JSON.stringify({ questionId: null, text: "Objašnjenje.", requestKey }),
+      );
+    query.mockReturnValueOnce([
+      { result: { id: ID, questionId: null, text: "Objašnjenje.", createdAt: CREATED } },
+    ]);
+    expect((await explain()).status).toBe(201);
+    expect(query).toHaveBeenLastCalledWith(
+      STUDENT,
+      expect.stringContaining("institution.add_work_interview_explanation_with_key("),
+      ["doc-izmisljeni", requestKey.toLowerCase(), null, "Objašnjenje."],
+    );
+    query.mockImplementationOnce(() => {
+      throw Object.assign(new Error("conflict"), { code: "ZD409" });
+    });
+    const refused = await explain();
+    expect(refused.status).toBe(422);
+    expect(await refused.json()).toMatchObject({ code: "invalid_input" });
+  });
+
+  it("keeps the 409 of a second invitation", async () => {
+    query.mockImplementationOnce(() => {
+      throw Object.assign(new Error("not allowed"), { code: "ZD409" });
+    });
+    expect((await call("POST", `${PATH}/invite`, TEACHER)).status).toBe(409);
+  });
+
   it.each([
     ["POST", `${PATH}/invite`, undefined, undefined, 401],
-    ["GET", PATH.replace("doc-izmisljeni", "%00"), STUDENT, undefined, 404],
+    ["GET", PATH.replaceAll("doc-izmisljeni", "%00"), STUDENT, undefined, 404],
     ["DELETE", `${PATH}/questions/neispravan-id`, TEACHER, undefined, 404],
     ["POST", `${PATH}/questions`, TEACHER, "{", 400],
     ["POST", `${PATH}/questions`, TEACHER, '{"questionText":""}', 422],

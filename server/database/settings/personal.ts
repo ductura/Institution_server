@@ -7,6 +7,10 @@
 // throws, withActor rolls the transaction back, and no key is changed. The
 // rows become every personal key of the catalogue with the value that holds
 // (personalSettingsOf), as readSettingsValues adds the catalogue's defaults.
+// messages.allow_from also needs the value of the caller's institution
+// (settings.read_institution_allow_from, ARH-SRV-10), and every key says whether that
+// institution locked it (settings.read_institution_locks, ARH-E5: names of keys, no
+// values); both are read in the same transaction.
 import { type PersonalSetting, personalSettingsOf } from "../../domain/index.ts";
 
 import type { WithActor } from "../index.ts";
@@ -44,6 +48,8 @@ export type PersonalSettingsWrite =
 
 const READ_SQL =
   "SELECT key, value, updated_at FROM settings.read_values('personal', NULL) ORDER BY key";
+const INSTITUTION_SQL = 'SELECT settings.read_institution_allow_from() AS "allowFrom"';
+const LOCKS_SQL = "SELECT key FROM settings.read_institution_locks() AS key";
 const SET_SQL = "SELECT settings.set_value('personal', NULL, $1, $2::jsonb, NULL) AS change";
 
 const REFUSED: ReadonlyMap<unknown, Exclude<PersonalSettingsWrite, { status: "saved" }>> = new Map([
@@ -55,13 +61,24 @@ const REFUSED: ReadonlyMap<unknown, Exclude<PersonalSettingsWrite, { status: "sa
 type Row = { key: unknown; value: unknown; updated_at: unknown };
 type Transaction = Parameters<Parameters<WithActor>[1]>[0];
 
-async function readRows(tx: Transaction): Promise<PersonalSettingRow[]> {
+async function readShown(tx: Transaction): Promise<readonly PersonalSetting[]> {
   const { rows } = await tx.query<Row>(READ_SQL);
-  return rows.map(({ key, value, updated_at: updatedAt }) => {
+  const own = rows.map(({ key, value, updated_at: updatedAt }) => {
     if (typeof key !== "string" || !(updatedAt instanceof Date))
       throw new Error("invalid personal settings row");
     return { key, value, updatedAt: updatedAt.toISOString() };
   });
+  const institution = await tx.query<{ allowFrom: unknown }>(INSTITUTION_SQL);
+  const allowFrom = institution.rows[0]?.allowFrom;
+  if (institution.rows.length !== 1 || (allowFrom !== null && typeof allowFrom !== "string"))
+    throw new Error("malformed settings.read_institution_allow_from answer");
+  const locks = await tx.query<{ key: unknown }>(LOCKS_SQL);
+  const locked = locks.rows.map(({ key }) => {
+    if (typeof key !== "string")
+      throw new Error("malformed settings.read_institution_locks answer");
+    return key;
+  });
+  return personalSettingsOf(own, allowFrom, new Set(locked));
 }
 
 /** The database's own refusal, or undefined for any other error (thrown again by the caller). */
@@ -72,7 +89,7 @@ export async function readPersonalSettings(
   token: string,
 ): Promise<PersonalSettingsRead> {
   try {
-    return { status: "read", values: personalSettingsOf(await withActor(token, readRows)) };
+    return { status: "read", values: await withActor(token, readShown) };
   } catch (error) {
     if (refusalOf(error)?.status === "unauthenticated") return { status: "unauthenticated" };
     throw error;
@@ -85,7 +102,7 @@ export async function writePersonalSettings(
   writes: readonly PersonalSettingWrite[],
 ): Promise<PersonalSettingsWrite> {
   try {
-    const { rows, done } = await withActor(token, async (tx) => {
+    const { values, done } = await withActor(token, async (tx) => {
       // settings.set_value takes a transaction-level advisory lock per key
       // (not per person): writing in key order means two sets naming the same
       // keys in another order wait for each other instead of deadlocking.
@@ -97,11 +114,11 @@ export async function writePersonalSettings(
         if (answer.rows.length !== 1) throw new Error("malformed settings.set_value answer");
         if (answer.rows[0]?.change !== null) keys.add(key);
       }
-      return { rows: await readRows(tx), done: keys };
+      return { values: await readShown(tx), done: keys };
     });
     // changed keeps the order of the request.
     const changed = writes.map(({ key }) => key).filter((key) => done.has(key));
-    return { status: "saved", values: personalSettingsOf(rows), changed };
+    return { status: "saved", values, changed };
   } catch (error) {
     // Only the code is read; the message never leaves this folder.
     const refused = refusalOf(error);

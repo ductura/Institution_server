@@ -31,12 +31,12 @@ function stateAt(revision: number): State {
   } as unknown as State;
 }
 
-const save = (state: State, name: string, account: object | null = STUDENT) =>
+const save = (state: State, name: string, account: object | null = STUDENT, requestKey?: string) =>
   (VERSIONS_HANDLERS["work.checkpoints.post"] as (input: unknown) => unknown)({
     state,
     account,
     params: { documentId: DOCUMENT },
-    body: { name },
+    body: { name, requestKey },
     query: {},
   });
 const list = (state: State) =>
@@ -76,6 +76,34 @@ describe("the fake name of a saved point", () => {
     expect(save(stateAt(0), "Prva")).toEqual({
       status: 200,
       body: { outcome: "no_saved_revision" },
+    });
+  });
+
+  it("ARH-S9b: a repeated request answers as the first and names no later revision", () => {
+    const state = stateAt(4);
+    const key = "0f0f0f0f-0000-4000-8000-0000000000ab";
+    const first = { status: 200, body: { outcome: "saved", revision: 4 } };
+    expect(save(state, "Prva", STUDENT, key)).toEqual(first);
+    (state.works[0] as { revision: number }).revision = 5;
+    expect(save(state, "Prva", STUDENT, key)).toEqual(first);
+    expect(save(state, "Druga", STUDENT, key)).toEqual({ error: "invalid_input" });
+    // Revision 5 got no name, and revision 4 keeps the one it was given.
+    expect(list(state)).toMatchObject({ body: { versions: [{ revision: 5 }] } });
+    expect(JSON.stringify(list(state))).not.toContain('"name"');
+    (state.works[0] as { revision: number }).revision = 4;
+    expect(list(state)).toMatchObject({ body: { versions: [{ revision: 4, name: "Prva" }] } });
+    expect(save(state, "Prva", OTHER, key)).toEqual({ error: "not_found" });
+  });
+
+  it("ARH-S9b: a request that kept nothing leaves its key free", () => {
+    const state = stateAt(0);
+    const key = "0f0f0f0f-0000-4000-8000-0000000000ac";
+    expect(save(state, "Prva", STUDENT, key)).toMatchObject({
+      body: { outcome: "no_saved_revision" },
+    });
+    (state.works[0] as { revision: number }).revision = 1;
+    expect(save(state, "Prva", STUDENT, key)).toMatchObject({
+      body: { outcome: "saved", revision: 1 },
     });
   });
 

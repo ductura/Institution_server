@@ -71,6 +71,7 @@ function roster(over: Partial<BulkRoster> = {}): BulkRoster {
       { name: row.docxName, bytes: docx },
     ],
     studentIds: [A, B],
+    withheld: false,
     ...over,
   };
 }

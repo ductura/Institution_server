@@ -2,6 +2,8 @@
 
 Priključak baze za nastavnikovu oznaku razine po kriteriju rubrike zadatka na radu (SRV-V17-RUBRIC-LEVEL): `collaboration.list_work_rubric` i `save_work_rubric_mark`. Svaki poziv je jedna `withActor` transakcija nad jednim RPC-om.
 
+Rad se u istoj transakciji nalazi po oznaci iz zahtjeva (`withWork`, [work-ref](../work-ref/README.md)); dok su imena skrivena, stvarni id daje isti odgovor kao nepoznat.
+
 - Čita i piše samo nastavnik rada koji je autor; student, drugi nastavnik, nepoznat rad i kriterij izvan zadnje verzije rubrike dobivaju isti `not_found`.
 - Oznaka je razina 0, 1 ili 2 (položaj razine u kriteriju) ili `null`, uz kratku bilješku; iz nje se ništa ne računa.
 - Oznaka je vezana uz verziju rubrike; dok nastavnik nije postavio rubriku, verzija je 0 i kriteriji su zadanih šest.
@@ -13,6 +15,12 @@ Radna ocjena rada (NF-N-OCJENA-SRV, `grade.ts`): `collaboration.put_work_grade`,
 
 Ocjena i oznaka vezane uz predaju (ARH-C1, `grade.ts` i `index.ts`): `collaboration.put_work_grade_for_submission` i `save_work_rubric_mark_for_submission` (migracija `20261226520000`). Uz `expectedSubmissionId` baza u istoj transakciji provjeri odnos, zaključa rad, usporedi zadnju predaju i tek onda piše; druga, povučena ili vraćena predaja je ZD409 (`conflict`). Bez polja se zovu prijašnje funkcije.
 
+Uz `requestKey` (ARH-C1) zovu se `collaboration.put_work_grade_with_key` i `save_work_rubric_mark_with_key` (migracija `20261227380000`), po obrascu iz [server/database/README.md](../README.md), „Ključ zahtjeva”. Kod ocjene je očekivana predaja i dalje neobvezna. Ponovljen zahtjev ne upisuje ništa ni kad je u međuvremenu upisana novija ocjena ili oznaka; odgovor nosi ono što je sada spremljeno.
+
+Objava ocjene (`assessment.ts`, migracija `20261227399800`): uz `expectedPublicationId` zove se `collaboration.publish_assessment_expecting`, a uz `requestKey` `collaboration.publish_assessment_with_key`. Obje pod istom bravom usporede predaju i zadnju objavu; razlika je ZD409 (`conflict`). Zastavica uz id razlikuje izostavljeno polje od `null`. Ponovljen ključ vraća prvu objavu.
+
 Popis radnih ocjena kolegija (SRV-OCJENE-KOLEGIJ-POPIS, `course-grades.ts`): radovi dolaze iz `app.assignment_work_activity`, a zadnja ocjena svakog iz `collaboration.read_work_grade_history`, pa ne daje nijedno novo pravo i nema migracije. Popis je jedna transakcija, a ocjene se čitaju u serijama od najviše 100 radova jednog zadatka, svaka u svojoj transakciji, jer čitanje povijesti zaključava redak zadatka. Odbijena serija ili ocjena koje više nema čini cijelo čitanje `unavailable`, nikad djelomičan popis.
 
 Pomoćna sredstva nastavnika uz kriterij rada (STUDIO-07-SRV, `aid.ts`): `collaboration.list_work_rubric_aid` i `save_work_rubric_aid` (migracija `20261224020000`). Uz svaki kriterij zadnje verzije rubrike nastavnik čuva povezane odlomke (do 20 id-ova blokova) i do 8 obrazloženih primjera `{kind, title, text, why}`; zamjena jednog popisa ne dira drugi, a redak bez ijednog popisa se briše. Vidi i čita samo nastavnik rada koji je autor; student, drugi nastavnik, nepoznat rad i kriterij izvan zadnje verzije dobivaju isti `not_found`. Iz toga se ništa ne računa i ništa ne ide studentu; s radom ih briše `collaboration.purge_orphan_work_data`.
+
+ARH-C1: spremanje odlomaka i primjera kriterija i objava rubrike vježbe primaju neobavezni zadnji argument, id predaje koju je nastavnik vidio (`null`: bez predaje); ocjena ga prima u ulazu. Druga predaja daje `conflict` i ništa se ne upisuje. Pravila su u [shown-submission](../shown-submission/README.md).

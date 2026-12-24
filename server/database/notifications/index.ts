@@ -1,7 +1,8 @@
 import { defaultOf, digestScheduleOf, reminderDays } from "../../domain/index.ts";
 import type { WithActor } from "../index.ts";
+import { namesWithheld, shownWorkIds } from "../work-ref/index.ts";
 
-import { withStates } from "./states.ts";
+import { type Queryable, withStates } from "./states.ts";
 
 const REMINDER_OFFSETS = "notifications.reminder_offsets";
 const REMINDER_OFFSETS_SQL = `SELECT value FROM settings.read_values('personal', NULL)
@@ -43,6 +44,41 @@ async function outcome(run: () => Promise<unknown>): Promise<NotificationStateCh
     if (refusal !== undefined) return refusal;
     throw error;
   }
+}
+
+/**
+ * The rows with the id of the work the caller may be shown; a row whose work the caller may not be
+ * told about is left out.
+ */
+async function withShownWorks<T extends { documentId: string }>(
+  tx: Queryable,
+  rows: readonly T[],
+): Promise<T[]> {
+  const shown = await shownWorkIds(tx, [...new Set(rows.map((row) => row.documentId))]);
+  return rows.flatMap((row) => {
+    const documentId = shown.get(row.documentId);
+    return documentId === undefined ? [] : [{ ...row, documentId }];
+  });
+}
+
+/**
+ * The rows without the student where the names of the assignment are withheld: the time of the
+ * event stands beside the student, so the row gives the id of the notification instead, which
+ * names nobody and is the same in no other row. A mentorship request is made by a named student.
+ */
+async function withShownStudents(
+  tx: Queryable,
+  rows: readonly WorkEventRow[],
+): Promise<WorkEventRow[]> {
+  const works = rows.filter((row) => row.kind !== "mentorship_requested");
+  const withheld = new Set<string>();
+  for (const assignmentId of new Set(works.map((row) => row.targetId)))
+    if (await namesWithheld(tx, assignmentId)) withheld.add(assignmentId);
+  return rows.map((row) =>
+    row.kind !== "mentorship_requested" && withheld.has(row.targetId)
+      ? { ...row, studentId: row.id }
+      : row,
+  );
 }
 
 const KIND_ORDER = [
@@ -128,6 +164,11 @@ type RevisionRow = {
   revisionDueAt: Date | null;
   createdAt: Date;
   readAt: Date | null;
+};
+/** A notification whose return the caller cannot read: the LEFT JOIN found no row. */
+type UnreadableRevisionRow = Omit<RevisionRow, "documentId" | "comment"> & {
+  documentId: null;
+  comment: null;
 };
 
 type MessageSlotRow = {
@@ -254,15 +295,25 @@ export type InstitutionAnnouncementAudience =
 export type InstitutionAnnouncementDraft = InstitutionAnnouncementAudience & {
   readonly title: string;
   readonly body: string;
+  /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+  readonly requestKey?: string;
 };
 export type InstitutionAnnouncementPosted =
   | {
       readonly status: "sent";
       readonly announcementId: string;
       readonly recipientCount: number;
-      /** The accounts told, for the server's e-mail only; never sent to the client. */
+      /**
+       * The accounts told, for the server's e-mail only; never sent to the client. Empty for a
+       * repeated request (requestKey): those accounts had their e-mail the first time.
+       */
       readonly recipientIds: readonly string[];
       readonly createdAt: string;
+      /**
+       * Only for a repeated request: the e-mails the first call sent, null while that number is not
+       * known (the first call has not recorded it yet, or never will).
+       */
+      readonly repeated?: { readonly emailSentCount: number | null };
     }
   | { readonly status: "unauthorized" | "forbidden" | "not_found" | "invalid_input" };
 
@@ -274,6 +325,8 @@ const POST_REFUSALS = new Map<
   ["ZD403", "forbidden"],
   ["ZD404", "not_found"],
   ["ZD422", "invalid_input"],
+  // Only the request key with other content; the route declares no 409.
+  ["ZD409", "invalid_input"],
 ]);
 
 type PostedRow = {
@@ -281,10 +334,12 @@ type PostedRow = {
   recipientCount: unknown;
   recipientIds: unknown;
   createdAt: unknown;
+  /** Only from the function with a key. */
+  emailSentCount?: unknown;
 };
 
 /** The one row of post_institution_announcement, checked; anything else is thrown. */
-function postedOf(rows: readonly PostedRow[]): InstitutionAnnouncementPosted {
+function postedOf(rows: readonly PostedRow[], keyed: boolean): InstitutionAnnouncementPosted {
   const row = rows.length === 1 ? rows[0] : undefined;
   if (
     row === undefined ||
@@ -292,10 +347,23 @@ function postedOf(rows: readonly PostedRow[]): InstitutionAnnouncementPosted {
     !Number.isSafeInteger(row.recipientCount) ||
     (row.recipientCount as number) < 1 ||
     !Array.isArray(row.recipientIds) ||
-    row.recipientIds.length !== row.recipientCount ||
+    !(row.recipientIds.length === row.recipientCount || (keyed && row.recipientIds.length === 0)) ||
     !row.recipientIds.every((id) => typeof id === "string") ||
     !(row.createdAt instanceof Date) ||
     !Number.isFinite(row.createdAt.getTime())
+  )
+    throw new Error("unexpected institution announcement result");
+  // A new announcement always has somebody to tell, so no accounts means a repeat.
+  const repeated = row.recipientIds.length === 0;
+  const sent = row.emailSentCount ?? null;
+  if (
+    sent !== null &&
+    !(
+      repeated &&
+      Number.isSafeInteger(sent) &&
+      (sent as number) >= 0 &&
+      sent <= row.recipientCount!
+    )
   )
     throw new Error("unexpected institution announcement result");
   return {
@@ -304,6 +372,7 @@ function postedOf(rows: readonly PostedRow[]): InstitutionAnnouncementPosted {
     recipientCount: row.recipientCount as number,
     recipientIds: row.recipientIds as string[],
     createdAt: row.createdAt.toISOString(),
+    ...(repeated ? { repeated: { emailSentCount: sent as number | null } } : {}),
   };
 }
 
@@ -335,20 +404,23 @@ export function createNotifications(withActor: WithActor) {
     // SRV-1607: the notifications of work returned for revision. The inbox rows come from
     // institution.list_revision_notifications (the caller's own); the work, the comment
     // and the due date are read from the return itself with the caller's rights, so only
-    // the student owner reads them. Up to 51 rows: one more than a page.
+    // the student owner reads them. The LEFT JOIN keeps the function in every plan: an inner
+    // join over an empty table skips it, and with it the refusal of a caller who is not signed
+    // in. A row whose return the caller cannot read is left out. Up to 51 rows: one more than a page.
     listReturnedForRevision: (token: string, before: string | null) =>
       withActor(token, async (tx) => {
-        const result = await tx.query<RevisionRow>(
+        const result = await tx.query<RevisionRow | UnreadableRevisionRow>(
           `SELECT n.id, n.target_id AS "targetId", r.document_id AS "documentId", r.comment,
                   r.revision_due_at AS "revisionDueAt", n.created_at AS "createdAt", n.read_at AS "readAt"
              FROM institution.list_revision_notifications($1) n
-             JOIN evidence.submission_return r ON r.id = n.return_id
+             LEFT JOIN evidence.submission_return r ON r.id = n.return_id
             ORDER BY n.created_at DESC, n.id DESC`,
           [before],
         );
+        const readable = result.rows.filter((row): row is RevisionRow => row.documentId !== null);
         return withStates(
           tx,
-          result.rows.map(({ createdAt, readAt, revisionDueAt, ...row }) => ({
+          readable.map(({ createdAt, readAt, revisionDueAt, ...row }) => ({
             ...row,
             revisionDueAt: revisionDueAt === null ? null : revisionDueAt.toISOString(),
             createdAt: createdAt.toISOString(),
@@ -369,7 +441,7 @@ export function createNotifications(withActor: WithActor) {
         );
         return withStates(
           tx,
-          result.rows.map(({ createdAt, readAt, ...row }) => ({
+          (await withShownWorks(tx, result.rows)).map(({ createdAt, readAt, ...row }) => ({
             ...row,
             createdAt: createdAt.toISOString(),
             readAt: readAt === null ? null : readAt.toISOString(),
@@ -410,7 +482,7 @@ export function createNotifications(withActor: WithActor) {
         );
         return withStates(
           tx,
-          result.rows.map(({ createdAt, readAt, ...row }) => ({
+          (await withShownStudents(tx, result.rows)).map(({ createdAt, readAt, ...row }) => ({
             ...row,
             createdAt: createdAt.toISOString(),
             readAt: readAt === null ? null : readAt.toISOString(),
@@ -453,7 +525,7 @@ export function createNotifications(withActor: WithActor) {
         );
         return withStates(
           tx,
-          result.rows.map(({ createdAt, readAt, ...row }) => ({
+          (await withShownWorks(tx, result.rows)).map(({ createdAt, readAt, ...row }) => ({
             ...row,
             createdAt: createdAt.toISOString(),
             readAt: readAt === null ? null : readAt.toISOString(),
@@ -618,20 +690,26 @@ export function createNotifications(withActor: WithActor) {
     ): Promise<InstitutionAnnouncementPosted> => {
       try {
         const rows = await withActor(token, async (tx) => {
+          const keyed = draft.requestKey !== undefined;
           const result = await tx.query<PostedRow>(
             `SELECT id, recipient_count AS "recipientCount", recipient_ids AS "recipientIds",
-                    created_at AS "createdAt"
-               FROM institution.post_institution_announcement($1, $2, $3::uuid, $4, $5)`,
+                    created_at AS "createdAt"${keyed ? ', email_sent_count AS "emailSentCount"' : ""}
+               FROM institution.${
+                 keyed
+                   ? "post_institution_announcement_with_key($6::uuid, $1, $2, $3::uuid, $4, $5)"
+                   : "post_institution_announcement($1, $2, $3::uuid, $4, $5)"
+               }`,
             [
               draft.audience,
               draft.audience === "study_year" ? draft.studyYear : null,
               draft.audience === "course" ? draft.courseId : null,
               draft.title,
               draft.body,
+              ...(keyed ? [draft.requestKey] : []),
             ],
           );
           // Checked inside the transaction: an answer outside the shape rolls the post back.
-          return postedOf(result.rows);
+          return postedOf(result.rows, keyed);
         });
         return rows;
       } catch (error) {
@@ -640,6 +718,19 @@ export function createNotifications(withActor: WithActor) {
         throw error;
       }
     },
+    // ARH-S9b: the e-mails sent for the announcement under the key, recorded once after the sending,
+    // for the answer to a repeat. Every refusal is thrown: the caller only logs it.
+    recordInstitutionAnnouncementEmails: (
+      token: string,
+      requestKey: string,
+      sent: number,
+    ): Promise<void> =>
+      withActor(token, async (tx) => {
+        await tx.query("SELECT institution.record_institution_announcement_emails($1::uuid, $2)", [
+          requestKey,
+          sent,
+        ]);
+      }),
     markRead: (token: string, id: string) =>
       withActor(token, async (tx) => {
         const result = await tx.query<{ updated: boolean }>(

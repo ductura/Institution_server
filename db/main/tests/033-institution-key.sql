@@ -66,14 +66,15 @@ SELECT col_is_unique('evidence', 'signing_key', ARRAY['key_id', 'institution_id'
 -- institution or an account, and is read only by identity.open_session
 -- (KONZ-UREDJAJ-TRAJNI-SRV); and Lekta's waiting list, which on purpose keeps
 -- no account and no institution of who asked, only the names of a faculty
--- that is not yet one (SRV-LEKTA-ZAHTJEV-USTANOVE, 352).
+-- that is not yet one (SRV-LEKTA-ZAHTJEV-USTANOVE, 352); and the public
+-- directory of faculties, one list for the whole system (FAK-15-SRV, 495).
 SELECT bag_eq(
   $$ SELECT name FROM app_class WHERE NOT pg_temp.has_key(oid) $$,
   ARRAY['identity.institution', 'institution.enrollment_attempt', 'identity.logout_token_jti', 'identity.ops_alarm',
         'identity.ops_alarm_fault', 'identity.maintenance_window',
         'evidence.chain_check', 'identity.app_state_change', 'audit.ops_journal',
-        'identity.device', 'institution.lekta_faculty_request'],
-  'every application table carries institution_id, but for the eleven listed'
+        'identity.device', 'institution.lekta_faculty_request', 'institution.faculty_unit'],
+  'every application table carries institution_id, but for the twelve listed'
 );
 SELECT is_empty(
   $$ SELECT f.conrelid::regclass || ' ' || f.conname
@@ -146,6 +147,55 @@ SELECT is_empty(
          AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
                    ORDER BY x.grantee) <@ ARRAY['ductus_identity'::regrole::oid, 'ductus_evidence'::regrole::oid]
+       )
+       -- ARH-E5 (20261227380600): the citation style's private helper. The
+       -- readers app.my_citation_style and app.work_citation_style take no
+       -- institution: they pass the one of the admitted relation. Nobody but
+       -- the owner may execute it.
+       AND NOT (
+         p.oid = 'app.citation_style_of(uuid,uuid)'::regprocedure
+         AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
+         AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
+                         WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
+       )
+       -- ARH-E5 (20261227380700): the two private helpers of the style a submitted
+       -- work keeps. Their readers app.my_submitted_citation_style and
+       -- app.work_submitted_citation_style take no institution either. Nobody but
+       -- the owner may execute the first, only ductus_identity the second.
+       AND NOT (
+         p.oid = 'app.citation_style_of(uuid,uuid,uuid)'::regprocedure
+         AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
+         AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
+                         WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
+       )
+       AND NOT (
+         p.oid = 'app.live_submission_requested_at(uuid,uuid,uuid)'::regprocedure
+         AND p.proowner = 'ductus_evidence'::regrole AND p.proacl IS NOT NULL
+         AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
+                   WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
+                   ORDER BY x.grantee) = ARRAY['ductus_identity'::regrole::oid]
+       )
+       -- 20261227479000: the style of every submission, the same two shapes.
+       AND NOT (
+         p.oid = 'app.submission_citation_styles_of(uuid,uuid,uuid)'::regprocedure
+         AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
+         AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
+                         WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
+       )
+       AND NOT (
+         p.oid = 'app.submission_moments(uuid,uuid,uuid)'::regprocedure
+         AND p.proowner = 'ductus_evidence'::regrole AND p.proacl IS NOT NULL
+         AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
+                   WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
+                   ORDER BY x.grantee) = ARRAY['ductus_identity'::regrole::oid]
+       )
+       -- 20261227462000: the template's part of the same style, called only by
+       -- app.citation_style_of. Nobody but the owner may execute it.
+       AND NOT (
+         p.oid = 'institution.assignment_template_style(uuid,uuid,timestamptz)'::regprocedure
+         AND p.proowner = 'ductus_identity'::regrole AND p.proacl IS NOT NULL
+         AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) x
+                         WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner)
        ) $$,
   'only the private submitted-round bridge has an institution among its input parameters'
 );

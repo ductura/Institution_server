@@ -1,4 +1,5 @@
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 /**
  * SRV-1521: the template of milestones of an institution (a version is only ever
@@ -53,9 +54,9 @@ function planOf(row: PlanRow): PlanItem {
 }
 
 export function createMilestoneTemplate(withActor: WithActor) {
-  function plan(token: string, sql: string, values: unknown[]) {
-    return withActor(token, async (tx) => {
-      const { rows } = await tx.query<PlanRow>(`SELECT ${PLAN_COLUMNS} FROM ${sql}`, values);
+  function plan(token: string, sql: string, documentId: string, rest: readonly unknown[] = []) {
+    return withWork(withActor, token, documentId, async (tx, { id }) => {
+      const { rows } = await tx.query<PlanRow>(`SELECT ${PLAN_COLUMNS} FROM ${sql}`, [id, ...rest]);
       return rows.map(planOf);
     });
   }
@@ -102,22 +103,36 @@ export function createMilestoneTemplate(withActor: WithActor) {
       });
     },
     plan(token: string, documentId: string) {
-      return plan(token, "app.read_work_milestone_plan($1)", [documentId]);
+      return plan(token, "app.read_work_milestone_plan($1)", documentId);
     },
     add(
       token: string,
       documentId: string,
-      milestone: { title: string; dueAt?: string | undefined; submits: MilestoneSubmits },
+      milestone: {
+        title: string;
+        dueAt?: string | undefined;
+        submits: MilestoneSubmits;
+        /** ARH-S9b: the key of one press of the button, any case; absent means a new request. */
+        requestKey?: string | undefined;
+      },
     ) {
-      return plan(token, "app.add_work_milestone($1, $2, $3, $4)", [
-        documentId,
-        milestone.title,
-        milestone.dueAt ?? null,
-        milestone.submits,
+      const { title, dueAt = null, submits, requestKey } = milestone;
+      if (requestKey === undefined)
+        return plan(token, "app.add_work_milestone($1, $2, $3, $4)", documentId, [
+          title,
+          dueAt,
+          submits,
+        ]);
+      // The same key with other content is ZD409, as the route already declares it.
+      return plan(token, "app.add_work_milestone_with_key($1, $2, $3, $4, $5)", documentId, [
+        requestKey.toLowerCase(),
+        title,
+        dueAt,
+        submits,
       ]);
     },
     applyTemplate(token: string, documentId: string) {
-      return plan(token, "app.apply_milestone_template_to_work($1)", [documentId]);
+      return plan(token, "app.apply_milestone_template_to_work($1)", documentId);
     },
   };
 }

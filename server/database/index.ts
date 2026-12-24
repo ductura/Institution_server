@@ -225,6 +225,9 @@ export type {
   AssignmentSubmission,
   AssignmentSubmissionsOutcome,
   AssignmentSubmissionsReader,
+  ShownAssignmentSubmission,
+  ShownSubmissionsOutcome,
+  ShownSubmissionsReader,
 } from "./assignment-submissions.ts";
 export type {
   NoticeAcknowledgmentOutcome,
@@ -540,12 +543,21 @@ export type {
 export { createSettingsWriter } from "./settings-writer.ts";
 export {
   createIdleMinutesFor,
+  readAssignmentCitationStyle,
+  readAssignmentSubmissionCitationStyles,
+  readAssignmentSubmittedCitationStyle,
   readFacultyFormat,
   readPersonalSettings,
   readSettingsValues,
   readTextCheckConfig,
+  readWorkCitationStyle,
+  readWorkSubmissionCitationStyles,
+  readWorkSubmittedCitationStyle,
   settingsCatalogue,
   writePersonalSettings,
+  type CitationStyleOutcome,
+  type SubmissionCitationStyle,
+  type SubmissionCitationStylesOutcome,
   type PersonalSettingWrite,
   type FacultyFormat,
   type LektaPackage,
@@ -785,6 +797,13 @@ export {
   type ResolutionResult,
 } from "./course-openings/index.ts";
 export {
+  createCourseUnits,
+  type CourseUnit,
+  type CourseUnitChange,
+  type CourseUnits,
+  type CourseUnitsResult,
+} from "./course-units/index.ts";
+export {
   createSubmittedWorksReader,
   type SubmittedWorkSource,
   type SubmittedWorksOutcome,
@@ -958,6 +977,8 @@ export {
   type AnonymousGradingReadOutcome,
   type AnonymousGradingState,
   type AnonymousGradingStore,
+  type AnonymousGradingSecondReadOutcome,
+  type AnonymousGradingSecondView,
   type AnonymousGradingView,
   type AnonymousGradingWriteOutcome,
 } from "./anonymous-grading/index.ts";
@@ -998,7 +1019,12 @@ export type {
 export { createInstitutionCourses } from "./institution-courses.ts";
 export { createInstitutionMembers } from "./institution-members.ts";
 export { createWorkLanguages } from "./work-language.ts";
-export { createAssignmentSubmissionsReader, submissionOf } from "./assignment-submissions.ts";
+export {
+  createAssignmentSubmissionsReader,
+  createShownSubmissionsReader,
+  shownSubmissionOf,
+  submissionOf,
+} from "./assignment-submissions.ts";
 export {
   createTeacherSubmissionReader,
   type TeacherSubmissionReader,
@@ -1068,7 +1094,7 @@ export {
   type TeacherSubmissionNotesReader,
 } from "./teacher-submission-notes/index.ts";
 export { createMentoredWorksReader } from "./mentored-works.ts";
-export { createLiveStates } from "./live-state.ts";
+export { createLiveStates, readLiveState } from "./live-state.ts";
 export { createNoticeAcknowledgments } from "./notice-acknowledgment.ts";
 export {
   createInstitutionEnrollment,
@@ -1149,6 +1175,19 @@ export {
   type TeacherWorkOptions,
   type TeacherWorkState,
 } from "./teacher-work/index.ts";
+export {
+  namesWithheld,
+  shownStudentIds,
+  shownWorkIds,
+  withStudent,
+  withWork,
+  withWorks,
+  WorkRefMalformed,
+  type ResolvedStudent,
+  type ResolvedStudentId,
+  type ResolvedWork,
+  type ResolvedWorkId,
+} from "./work-ref/index.ts";
 export {
   createTeacherSubmittedVersion,
   type SubmittedVersionOutcome,
@@ -1754,6 +1793,7 @@ export {
   type ProblemReportRetentionCode,
   type RetentionPool,
 } from "./problem-report-retention.ts";
+export { createRequestKeyRetention, PURGE_REQUEST_KEYS_SQL } from "./request-key-retention.ts";
 
 /**
  * The metric_sample port of the metrics collector over the logs database
@@ -2002,6 +2042,7 @@ export {
 export {
   createMilestoneCloudSources,
   type CloudMilestoneVersionInput,
+  type KeptCloudMilestoneVersion,
   type MilestoneCloudSources,
   type MilestoneCloudSourceRefusal,
 } from "./milestone-cloud-sources/index.ts";
@@ -2041,7 +2082,9 @@ export {
 } from "./problem-report-inbox/index.ts";
 export {
   createAdminActionLog,
+  ADMIN_ACTION_LOG_KINDS_SECOND,
   type AdminActionFilter,
+  type AdminActionSecondFilter,
   type AdminActionLog,
   type AdminActionRow,
 } from "./admin-action-log/index.ts";
@@ -2105,6 +2148,7 @@ export {
 export {
   createOperatorActionLog,
   OPERATOR_ACTION_KINDS,
+  OPERATOR_ACTION_KINDS_SECOND,
   OPERATOR_ACTION_RESULTS,
   OPERATOR_ACTION_LOG_LIMIT,
   type OperatorActionRow,
@@ -2181,6 +2225,17 @@ export {
   type AccessListResult,
   type AccessListRow,
 } from "./access-list/index.ts";
+// ADM-KOR-1-SRV: a page of the users of the institution, for server/http/institution-users.
+export {
+  createInstitutionUsersReader,
+  type InstitutionUserFoundRow,
+  type InstitutionUserRow,
+  type InstitutionUsersQuery,
+  type InstitutionUsersReader,
+  type InstitutionUsersResult,
+  type InstitutionUsersSearchQuery,
+  type InstitutionUsersSearchResult,
+} from "./institution-users/index.ts";
 // SRV-V15-HTTP: the pure, stateless analysis of val 15, for the HTTP adapter (http may not import domain).
 export {
   ANALYSIS_IDS as ANALYSIS_DOMAIN_IDS,

@@ -23,9 +23,13 @@ export type RevisionPoint = (
   token: string,
   documentId: string,
   name: string,
+  /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+  requestKey?: string,
 ) => Promise<RevisionPointRecord>;
 
 const SQL = "SELECT outcome, revision::text AS revision FROM app.record_revision_point($1, $2)";
+const SQL_WITH_KEY =
+  "SELECT outcome, revision::text AS revision FROM app.record_revision_point_with_key($1, $2::uuid, $3)";
 const REVISION = /^[1-9][0-9]{0,15}$/;
 /** The longest name in code points, as the contract (POINT_NAME_MAX) and the table's check. */
 export const POINT_NAME_LIMIT = 80;
@@ -67,17 +71,22 @@ function codeOf(thrown: unknown): unknown {
 }
 
 export function createRevisionPoint(withActor: WithActor): RevisionPoint {
-  return async (token, documentId, name) => {
+  return async (token, documentId, name, requestKey) => {
     if (!isPointName(name)) return { status: "invalid" };
     let rows: Record<string, unknown>[];
     try {
       rows = (
-        await withActor(token, (tx) => tx.query<Record<string, unknown>>(SQL, [documentId, name]))
+        await withActor(token, (tx) =>
+          requestKey === undefined
+            ? tx.query<Record<string, unknown>>(SQL, [documentId, name])
+            : tx.query<Record<string, unknown>>(SQL_WITH_KEY, [documentId, requestKey, name]),
+        )
       ).rows;
     } catch (error) {
       const code = codeOf(error);
       if (code === "ZD401") return { status: "unauthenticated" };
-      if (code === "ZD422") return { status: "invalid" };
+      // ZD409 is only the request key with another name; the route declares no 409.
+      if (code === "ZD422" || code === "ZD409") return { status: "invalid" };
       return { status: "unavailable" };
     }
     const row = rows.length === 1 ? rows[0] : undefined;

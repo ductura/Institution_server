@@ -17,7 +17,7 @@ import {
   workIdFromPath,
   type RouteContract,
 } from "../../contracts/index.ts";
-import type { WithActor } from "../../database/index.ts";
+import { withWork, type WithActor } from "../../database/index.ts";
 import { liveSessionTokenFromCookie, recordActivity } from "../../session/index.ts";
 
 import {
@@ -139,17 +139,25 @@ export function createRevisionPlanMarksRoutes(withActor: WithActor): Route[] {
         if (body === null) return;
         const documentId = workOf(params?.documentId);
         if (documentId === null) return sendProblem(response, 404, "not_found");
-        const { revision, items } = body as { revision: number; items: MarkedItemInput[] };
+        const { revision, items, requestKey } = body as {
+          revision: number;
+          items: MarkedItemInput[];
+          requestKey?: string;
+        };
         if (!items.every((item) => isCleanText(item.text)) || !requestsDistinct(items)) {
           return sendProblem(response, 422, "invalid_input");
         }
         try {
-          const answer = await withActor(token, (tx) =>
-            createMarkedPlan(tx, documentId, revision, items),
+          const answer = await withWork(withActor, token, documentId, (tx, { id }) =>
+            createMarkedPlan(tx, id, revision, items, requestKey?.toLowerCase()),
           );
           if (answer.status !== "ok") return unexpected(response, markedRevisionPlansPost.id);
           sendJson(response, 201, answer.plan);
         } catch (error) {
+          // Only a request key used for other content conflicts here; the route has no 409.
+          if (refusalOf(error)?.status === "conflict") {
+            return sendProblem(response, 422, "invalid_input");
+          }
           return failed(response, markedRevisionPlansPost.id, error);
         }
         active(token);
@@ -163,7 +171,9 @@ export function createRevisionPlanMarksRoutes(withActor: WithActor): Route[] {
         const documentId = workOf(params?.documentId);
         if (documentId === null) return sendProblem(response, 404, "not_found");
         try {
-          const answer = await withActor(token, (tx) => readMarks(tx, documentId));
+          const answer = await withWork(withActor, token, documentId, (tx, { id }) =>
+            readMarks(tx, id),
+          );
           if (answer.status !== "ok") return unexpected(response, revisionPlanMarksGet.id);
           sendJson(response, 200, { marks: answer.marks, reviews: answer.reviews });
         } catch (error) {
@@ -185,8 +195,8 @@ export function createRevisionPlanMarksRoutes(withActor: WithActor): Route[] {
         }
         if (!isMessage(body.message)) return sendProblem(response, 422, "invalid_input");
         try {
-          const answer = await withActor(token, (tx) =>
-            requestReview(tx, documentId, planId, body.message as string | null),
+          const answer = await withWork(withActor, token, documentId, (tx, { id }) =>
+            requestReview(tx, id, planId, body.message as string | null),
           );
           if (answer.status !== "ok") return unexpected(response, revisionPlanReviewPost.id);
           sendJson(response, 201, answer.review);

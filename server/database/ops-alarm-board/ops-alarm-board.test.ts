@@ -22,6 +22,7 @@ function fakeWithActor(answer: (sql: string) => Answer) {
 }
 
 const TOKEN = "izmisljeni-token-operatera";
+const KEY = "00000000-0000-4000-8000-0000000000d1";
 const OPERATOR = "acc00000-0000-4000-8000-0000000000f1";
 const OTHER_OPERATOR = "acc00000-0000-4000-8000-0000000000f2";
 const ALARM = "a1a10000-0000-4000-8000-000000000001";
@@ -314,6 +315,46 @@ describe("incidents", () => {
 });
 
 describe("open", () => {
+  it("ARH-S9b: with a request key asks the function with the key", async () => {
+    const { withActor, calls } = fakeWithActor(() => ({
+      rows: [{ ...incident(), operatorId: OPERATOR, replayed: false }],
+    }));
+    const result = await createOpsAlarmBoard(withActor).open(TOKEN, { ...OPEN, requestKey: KEY });
+    expect(result).toMatchObject({ status: "ok", incident: { incidentId: INCIDENT } });
+    expect(calls[0]!.sql).toContain("app.operator_ops_incident_open_with_key(");
+    expect(calls[0]!.values).toEqual([
+      KEY,
+      FAK,
+      ALARM,
+      "investigating",
+      "Spremište ne odgovara.",
+      "Predaja kasni.",
+    ]);
+  });
+
+  it("ARH-S9b: a repeat answers with the incident as it is now, a first write must match", async () => {
+    const open = (replayed: boolean) =>
+      createOpsAlarmBoard(
+        fakeWithActor(() => ({
+          rows: [{ ...incident({ state: "monitoring" }), operatorId: OPERATOR, replayed }],
+        })).withActor,
+      ).open(TOKEN, { ...OPEN, requestKey: KEY });
+    await expect(open(true)).resolves.toMatchObject({
+      status: "ok",
+      incident: { state: "monitoring" },
+    });
+    await expect(open(false)).resolves.toEqual({ status: "unavailable" });
+  });
+
+  it("ARH-S9b: a key with other content (ZD409) is invalid; the route declares no 409", async () => {
+    const { withActor } = fakeWithActor(() => {
+      throw coded("ZD409");
+    });
+    await expect(
+      createOpsAlarmBoard(withActor).open(TOKEN, { ...OPEN, requestKey: KEY }),
+    ).resolves.toEqual({ status: "invalid" });
+  });
+
   it("passes the input in order and maps the incident", async () => {
     const { withActor, calls } = fakeWithActor(() => ({
       rows: [{ ...incident(), operatorId: OPERATOR }],
@@ -373,6 +414,17 @@ describe("update", () => {
     note: "Riješeno.",
     publicMessage: null,
   };
+
+  it("ARH-S9b: with a request key asks the function with the key", async () => {
+    const { withActor, calls } = fakeWithActor(() => ({
+      rows: [{ ...incident(), operatorId: OPERATOR, replayed: true }],
+    }));
+    const board = createOpsAlarmBoard(withActor);
+    const result = await board.update(TOKEN, { ...UPDATE, requestKey: KEY });
+    expect(result).toMatchObject({ status: "ok", incident: { state: "investigating" } });
+    expect(calls[0]!.sql).toContain("app.operator_ops_incident_update_with_key(");
+    expect(calls[0]!.values).toEqual([INCIDENT, KEY, "resolved", "Riješeno.", null]);
+  });
 
   it("resolves an incident", async () => {
     const { withActor, calls } = fakeWithActor(() => ({

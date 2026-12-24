@@ -1,4 +1,5 @@
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 /** The preparation as the database returns it: timestamps as the database writes them in JSON. */
 type RawInterview = {
@@ -66,12 +67,19 @@ const APPOINTMENT_SQL =
   "SELECT institution.set_work_interview_appointment($1, $2::uuid, $3, $4::timestamptz) AS result";
 const HELD_SQL = "SELECT institution.mark_work_interview_held($1, $2::date) AS result";
 const EXPLAIN_SQL = "SELECT institution.add_work_interview_explanation($1, $2::uuid, $3) AS result";
+const EXPLAIN_WITH_KEY_SQL =
+  "SELECT institution.add_work_interview_explanation_with_key($1, $2::uuid, $3::uuid, $4) AS result";
 const NOTE_SQL = "SELECT institution.add_work_interview_note($1, $2, $3, $4::bytea) AS result";
 
 export function createWorkInterviewStore(withActor: WithActor) {
-  async function one<T>(token: string, sql: string, values: readonly unknown[]): Promise<T> {
-    return withActor(token, async (tx) => {
-      const { rows } = await tx.query<{ result: T }>(sql, values);
+  async function one<T>(
+    token: string,
+    sql: string,
+    documentId: string,
+    rest: readonly unknown[] = [],
+  ): Promise<T> {
+    return withWork(withActor, token, documentId, async (tx, { id }) => {
+      const { rows } = await tx.query<{ result: T }>(sql, [id, ...rest]);
       if (rows.length !== 1) throw new Error("expected one work interview result");
       return rows[0]!.result;
     });
@@ -79,7 +87,7 @@ export function createWorkInterviewStore(withActor: WithActor) {
 
   return {
     get: async (token: string, documentId: string) =>
-      interview(await one<RawInterview>(token, GET_SQL, [documentId])),
+      interview(await one<RawInterview>(token, GET_SQL, documentId)),
     addQuestion: async (
       token: string,
       documentId: string,
@@ -87,13 +95,13 @@ export function createWorkInterviewStore(withActor: WithActor) {
       questionText: string,
     ) =>
       question(
-        await one<RawQuestion>(token, ADD_QUESTION_SQL, [documentId, paragraphRef, questionText]),
+        await one<RawQuestion>(token, ADD_QUESTION_SQL, documentId, [paragraphRef, questionText]),
       ),
     removeQuestion: async (token: string, documentId: string, questionId: string) => {
-      await one<unknown>(token, REMOVE_QUESTION_SQL, [documentId, questionId]);
+      await one<unknown>(token, REMOVE_QUESTION_SQL, documentId, [questionId]);
     },
     invite: async (token: string, documentId: string) =>
-      interview(await one<RawInterview>(token, INVITE_SQL, [documentId])),
+      interview(await one<RawInterview>(token, INVITE_SQL, documentId)),
     setAppointment: async (
       token: string,
       documentId: string,
@@ -103,26 +111,36 @@ export function createWorkInterviewStore(withActor: WithActor) {
         await one<RawInterview>(
           token,
           APPOINTMENT_SQL,
+          documentId,
           "consultationSlotId" in appointment
-            ? [documentId, appointment.consultationSlotId, null, null]
-            : [documentId, null, appointment.place, appointment.at],
+            ? [appointment.consultationSlotId, null, null]
+            : [null, appointment.place, appointment.at],
         ),
       ),
     markHeld: async (token: string, documentId: string, date: string) =>
-      interview(await one<RawInterview>(token, HELD_SQL, [documentId, date])),
+      interview(await one<RawInterview>(token, HELD_SQL, documentId, [date])),
     addExplanation: async (
       token: string,
       documentId: string,
       questionId: string | null,
       text: string,
-    ) => explanation(await one<RawExplanation>(token, EXPLAIN_SQL, [documentId, questionId, text])),
+      requestKey?: string,
+    ) =>
+      explanation(
+        requestKey === undefined
+          ? await one<RawExplanation>(token, EXPLAIN_SQL, documentId, [questionId, text])
+          : await one<RawExplanation>(token, EXPLAIN_WITH_KEY_SQL, documentId, [
+              requestKey,
+              questionId,
+              text,
+            ]),
+      ),
     addNote: async (
       token: string,
       documentId: string,
       note: { fileName: string; mediaType: RawNote["mediaType"]; content: Uint8Array },
     ) => {
-      const raw = await one<RawNote>(token, NOTE_SQL, [
-        documentId,
+      const raw = await one<RawNote>(token, NOTE_SQL, documentId, [
         note.fileName,
         note.mediaType,
         Buffer.from(note.content),

@@ -214,16 +214,20 @@ const PRIVACY = [
   "sound.event.deadline_reminder=true default",
   "sound.event.operator_alarm=true default",
   // POST-SRV-PORUKE-POSTAVKE: the personal keys of messages.
-  "messages.allow_from=institution default",
+  "messages.allow_from=courses_and_mentors default",
   "messages.read_receipts=false default",
   "messages.notify=svaka default",
   "messages.enter_sends=true default",
-  // POST-SRV-NASTAVNIK-ZADANO: the teacher's defaults come last.
+  // POST-SRV-NASTAVNIK-ZADANO: the teacher's defaults.
   "teacher.default_deadline_days=7 default",
   "teacher.default_deadline_hour=23 default",
   "teacher.default_late=ne_prima default",
   "teacher.review_start=prvi_neprocitani default",
   "teacher.submission_notify=svaka default",
+  // POST-SRV-OPERATER-OSOBNO: the network engineer's own keys come last.
+  "operator.alert_levels=sve default",
+  "operator.refresh_seconds=15 default",
+  "operator.default_view=stanje default",
 ];
 // The display and accessibility keys (POST-SRV-PRIKAZ-KLJUCEVI) are never written here either.
 const DISPLAY = [

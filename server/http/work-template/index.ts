@@ -5,7 +5,12 @@
 // an answer outside the contract or a throw is 503 and the throw is reported.
 import { Value } from "@sinclair/typebox/value";
 
-import { WorkTemplateInput, WorkTemplateType, workTemplateRoutes } from "../../contracts/index.ts";
+import {
+  StyledWorkTemplateInput,
+  WorkTemplateInput,
+  WorkTemplateType,
+  workTemplateRoutes,
+} from "../../contracts/index.ts";
 import { createWorkTemplate, type WithActor } from "../../database/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
 import {
@@ -72,14 +77,22 @@ export function createWorkTemplateRoutesFor(main: { withActor: WithActor }): Rou
             sendProblem(res, 422, "invalid_input");
             return undefined;
           }
-          if (contract.id === "institution.work-template.get") {
+          // ARH-E5: the second version of both routes carries the style the template chose.
+          const styled =
+            contract.id === "institution.work-template-second.get" ||
+            contract.id === "institution.work-template-second.put";
+          const history = () =>
+            styled
+              ? store.styledVersions(sessionToken, workType)
+              : store.versions(sessionToken, workType);
+          if (contract.method === "GET") {
             const target = req.url ?? "";
             const queryAt = target.indexOf("?");
             if (queryAt >= 0 && new URLSearchParams(target.slice(queryAt + 1)).size > 0) {
               sendProblem(res, 422, "invalid_input");
               return undefined;
             }
-            const versions = await store.versions(sessionToken, workType);
+            const versions = await history();
             return { status: 200, body: { current: versions.at(-1) ?? null, versions } };
           }
 
@@ -101,16 +114,18 @@ export function createWorkTemplateRoutesFor(main: { withActor: WithActor }): Rou
             sendProblem(res, 400, "invalid_json");
             return undefined;
           }
-          if (!Value.Check(WorkTemplateInput, parsed.value)) {
+          const sent = parsed.value;
+          let version: number;
+          if (styled && Value.Check(StyledWorkTemplateInput, sent)) {
+            version = await store.publishStyled(sessionToken, workType, sent.expectedVersion, sent);
+          } else if (!styled && Value.Check(WorkTemplateInput, sent)) {
+            version = await store.publish(sessionToken, workType, sent.expectedVersion, sent);
+          } else {
             sendProblem(res, 422, "invalid_input");
             return undefined;
           }
-          const sent = parsed.value;
-          const version = await store.publish(sessionToken, workType, sent.expectedVersion, sent);
           // The version is stored and never changes: its moment comes from the chain.
-          const stored = (await store.versions(sessionToken, workType)).find(
-            (v) => v.version === version,
-          );
+          const stored = (await history()).find((v) => v.version === version);
           if (stored === undefined) throw new Error("published work template not found");
           return { status: 200, body: stored };
         }

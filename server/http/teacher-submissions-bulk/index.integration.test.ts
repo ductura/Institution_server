@@ -69,10 +69,19 @@ const document = (text: string) =>
     schemaVersion: 1,
   });
 
+/** What the teacher sees in place of an id while the names are withheld. */
+const LABEL_OF: Record<string, string> = {
+  [STUDENT_A.id]: "f2000000-0000-4000-8000-000000000000",
+  [STUDENT_B.id]: "f1000000-0000-4000-8000-000000000000",
+  [STUDENT_C]: "f3000000-0000-4000-8000-000000000000",
+};
+
 type Opening = { token: string; assignmentId: string; students: string[] };
 
 /** The ports as the database answers them; `log` stands for audit.access_log. */
-async function fakePorts(over: { principalOfA?: string } = {}) {
+async function fakePorts(
+  over: { principalOfA?: string; withheld?: boolean; receiptsWithheld?: boolean } = {},
+) {
   const log: Opening[] = [];
   const teaches = (token: string, assignmentId: string) =>
     token === TEACHER && assignmentId === ASSIGNMENT;
@@ -97,7 +106,14 @@ async function fakePorts(over: { principalOfA?: string } = {}) {
   const reader = {
     teacherState: async (token: string | undefined, assignmentId: string, studentId: string) =>
       token !== undefined && teaches(token, assignmentId) && states.has(studentId)
-        ? { ok: true, value: states.get(studentId)! }
+        ? {
+            ok: true,
+            value: {
+              studentId,
+              withheld: over.receiptsWithheld ?? false,
+              stored: states.get(studentId)!,
+            },
+          }
         : { ok: false, error: { code: "MY_SUBMISSION_STATE_NOT_FOUND" } },
   } as unknown as MySubmissionStateReader;
   const roster = createMerlinRosterReader({
@@ -166,7 +182,16 @@ async function fakePorts(over: { principalOfA?: string } = {}) {
         assignmentId,
         students: students.filter((s) => s.work !== null).map((s) => s.studentId),
       });
-      return { status: "read", students };
+      const withheld = over.withheld ?? false;
+      return {
+        status: "read",
+        students: students.map((s) => ({
+          ...s,
+          ...(withheld ? { givenName: null, familyName: null } : {}),
+          shownId: withheld ? LABEL_OF[s.studentId]! : s.studentId,
+        })),
+        withheld,
+      };
     },
     labels: MERLIN_LABELS,
   });
@@ -280,6 +305,39 @@ describe("teacher.submissions-bulk-link.post and teacher.submissions-bulk.get", 
       Buffer.from(await renderReceiptPdf(signed, ORIGIN, LABELS)),
     );
     expect(await shownText(receipt)).toContain(CODE);
+  });
+
+  it("hands over only works named by a label while the names are withheld", async () => {
+    const { deps } = await fakePorts({ withheld: true });
+    const receipt = vi.fn(deps.receipt);
+    const code = vi.fn(deps.code);
+    const host = await start({ ...deps, receipt, code });
+    const answer = await get(host, (await linkFor(host, "pdf")).downloadPath, TEACHER);
+    expect(answer.status).toBe(200);
+    const files = unzipStored(new Uint8Array(await answer.arrayBuffer()));
+    expect([...files.keys()]).toEqual([
+      "student-f1000000.pdf",
+      "student-f2000000.pdf",
+      BULK_FINGERPRINTS,
+    ]);
+    expect(receipt).not.toHaveBeenCalled();
+    expect(code).not.toHaveBeenCalled();
+  });
+
+  it("hands over the works without a receipt when the names are withheld as the receipts are read", async () => {
+    const { deps } = await fakePorts({ receiptsWithheld: true });
+    const receipt = vi.fn(deps.receipt);
+    const code = vi.fn(deps.code);
+    const host = await start({ ...deps, receipt, code });
+    const answer = await get(host, (await linkFor(host, "pdf")).downloadPath, TEACHER);
+    expect(answer.status).toBe(200);
+    const names = [...unzipStored(new Uint8Array(await answer.arrayBuffer())).keys()];
+    expect(names).toHaveLength(3);
+    expect(names.filter((name) => name.includes("potvrda"))).toEqual([]);
+    // One confirmed and one waiting submission, each in its withheld form.
+    const read = await Promise.all(receipt.mock.results.map(({ value }) => value));
+    expect(read.map(({ body }) => body.state).toSorted()).toEqual(["zadrzano", "zadrzano_ceka"]);
+    expect(code).not.toHaveBeenCalled();
   });
 
   it("answers 503 and no ZIP when a bound code cannot be read", async () => {

@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { LektaPackage, WithActor } from "../../database/index.ts";
 import { createDatabases, createLayers, startServer, type Running } from "../index.ts";
@@ -35,6 +35,12 @@ type Answer = {
   packageOf?: (profileId: string | null) => LektaPackage | null;
   /** institution.work_rules_choice_of rows (SRV-PRAVILA-FAKULTETA); unit by default. */
   choice?: object[] | Error;
+  /** app.my_citation_style rows (ARH-E5); only the second version of the route reads them. */
+  style?: object[] | Error;
+  /** app.my_submitted_citation_style rows (D-332); only the third version reads them. */
+  submittedStyle?: object[] | Error;
+  /** app.my_submission_citation_styles rows (D-332); only the submission styles route reads them. */
+  submissionStyles?: object[] | Error;
 };
 
 /** The word range comes from app.my_assignment_requirements, the skeleton from the template. */
@@ -43,15 +49,22 @@ async function serve(answer: Answer) {
   const query = vi.fn(async (sql: string) => {
     const rows = sql.includes("my_assignment_requirements")
       ? answer.requirements
-      : sql.includes("assignment_institution_config")
-        ? []
-        : sql.includes("work_rules_choice_of")
-          ? (answer.choice ?? [{ mode: "unit", profileId: null }])
-          : sql.includes("student_workspace")
-            ? [{}]
-            : sql.includes("read_institution_values")
-              ? (answer.settings ?? [])
-              : answer.template;
+      : sql.includes("app.my_submission_citation_styles")
+        ? (answer.submissionStyles ?? new Error("the format rules never read this list"))
+        : sql.includes("app.my_citation_style")
+          ? (answer.style ?? new Error("the first version never reads the style"))
+          : sql.includes("app.my_submitted_citation_style")
+            ? (answer.submittedStyle ??
+              new Error("only the third version reads the style of the work"))
+            : sql.includes("assignment_institution_config")
+              ? []
+              : sql.includes("work_rules_choice_of")
+                ? (answer.choice ?? [{ mode: "unit", profileId: null }])
+                : sql.includes("student_workspace")
+                  ? [{}]
+                  : sql.includes("read_institution_values")
+                    ? (answer.settings ?? [])
+                    : answer.template;
     if (rows instanceof Error) throw rows;
     return rows;
   });
@@ -346,4 +359,114 @@ it("refuses a query before the database, and needs a session", async () => {
 it("reads an upper-case id as its lower-case form", async () => {
   const { send } = await serve({ requirements: RANGE, template: [] });
   expect((await send(`/student/assignments/${ID.toUpperCase()}/format-rules`)).status).toBe(200);
+});
+
+// ARH-E5: the later versions give the same rules, v2 with the current style of the
+// institution and v3 (D-332) with the style of the work; each asks its own reader.
+describe.each([
+  ["v2", "app.my_citation_style", "style"],
+  ["v3", "app.my_submitted_citation_style", "submittedStyle"],
+] as const)("GET …/format-rules/%s", (version, reader, answers) => {
+  const LATER = `${PATH}/${version}`;
+  const readsStyle = (query: { mock: { calls: string[][] } }) =>
+    query.mock.calls.some(([sql]) => sql!.includes(reader));
+
+  it.each(["fpzg", "apa", "chicago", "ieee", "vancouver", "fusnote"])(
+    "gives %s as the database resolves it, and the rest as the first version does",
+    async (style) => {
+      const { send } = await serve({
+        requirements: RANGE,
+        template: [FROZEN_ROW],
+        [answers]: [{ style }],
+      });
+      const [first, later] = [await send(PATH), await send(LATER)];
+      expect([first.status, later.status]).toEqual([200, 200]);
+      const body = (await first.json()) as { citationStyle: string };
+      expect(body.citationStyle).toBe("fpzg");
+      expect(await later.json()).toEqual({ ...body, citationStyle: style });
+    },
+  );
+
+  it("answers a foreign assignment as 404 and never reads its style", async () => {
+    const { send, query } = await serve({
+      requirements: NOT_ENROLLED,
+      template: [],
+      [answers]: [{ style: "apa" }],
+    });
+    const response = await send(LATER);
+    expect(response.status).toBe(404);
+    expect(await response.text()).not.toContain("apa");
+    expect(readsStyle(query)).toBe(false);
+  });
+
+  it.each([
+    ["no session in the database", failure("ZD401"), 401],
+    ["a refused relation", failure("ZD403"), 404],
+    ["a failing read", new Error("secret detail"), 503],
+    ["no style", [{ style: null }], 503],
+    ["a style outside the list", [{ style: "secret detail" }], 503],
+  ])("maps %s", async (_name, style, status) => {
+    const { send } = await serve({ requirements: RANGE, template: [], [answers]: style });
+    const response = await send(LATER);
+    expect(response.status).toBe(status);
+    expect(await response.text()).not.toContain("secret detail");
+  });
+
+  it("refuses a query, a malformed id and a missing session before the database", async () => {
+    const { send, query } = await serve({ requirements: RANGE, template: [] });
+    expect((await send(`${LATER}?x=1`)).status).toBe(422);
+    expect((await send(`/student/assignments/nije-uuid/format-rules/${version}`)).status).toBe(404);
+    expect((await send(LATER, {})).status).toBe(401);
+    expect(query).not.toHaveBeenCalled();
+  });
+});
+
+// D-332: the style of every submission of the caller, each frozen at its own moment.
+describe("GET …/submissions/citation-styles", () => {
+  const STYLES = `/student/assignments/${ID}/submissions/citation-styles`;
+  const FIRST = "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a01";
+  const SECOND = "6f1d2c3a-4b5e-4f60-8a7b-9c0d1e2f3a02";
+  const styles = (submissionStyles: object[] | Error) =>
+    serve({ requirements: RANGE, template: [], submissionStyles });
+
+  it("gives the id and the style of every submission and nothing else", async () => {
+    const { send } = await styles([
+      { submissionId: FIRST, style: "apa", requestedAt: "2026-10-01T10:00:00.000Z" },
+      { submissionId: SECOND, style: "ieee" },
+    ]);
+    const response = await send(STYLES);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      submissions: [
+        { submissionId: FIRST, citationStyle: "apa" },
+        { submissionId: SECOND, citationStyle: "ieee" },
+      ],
+    });
+  });
+
+  it("gives an empty list when nothing was submitted", async () => {
+    const response = await (await styles([])).send(STYLES);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ submissions: [] });
+  });
+
+  it.each([
+    ["no session in the database", failure("ZD401"), 401],
+    ["a refused relation", failure("ZD403"), 404],
+    ["a failing read", new Error("secret detail"), 503],
+    ["no style", [{ submissionId: FIRST, style: null }], 503],
+    ["a style outside the list", [{ submissionId: FIRST, style: "secret detail" }], 503],
+  ])("maps %s", async (_name, answer, status) => {
+    const response = await (await styles(answer)).send(STYLES);
+    expect(response.status).toBe(status);
+    expect(await response.text()).not.toContain("secret detail");
+  });
+
+  it("refuses a malformed id and a missing session before the database", async () => {
+    const { send, query } = await styles([]);
+    const malformed = "/student/assignments/nije-uuid/submissions/citation-styles";
+    expect((await send(malformed)).status).toBe(404);
+    expect((await send(STYLES, {})).status).toBe(401);
+    expect(query).not.toHaveBeenCalled();
+  });
 });

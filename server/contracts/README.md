@@ -39,7 +39,7 @@ Ovaj dio samo izjavljuje odredište. Tok prijave ga šalje od DAN-1081-Sb.
 
 ## Oblik dokumenta v5 (ED-OGL-POPISI-SRV)
 
-`routes/document-format-v5.json` nosi konstante dokumenta v5 za klijenta ([ugovor](../../docs/contracts/document-schema-v5.md)): verziju sheme, format koraka, poravnanja odlomka, najveću uvlaku, broj razina popisa i kanonski redoslijed oznaka. `routes/document-format.ts` je čita strogo (`readDocumentFormatV5`): višak ili manjak ključa, drugi `format`, verzija ili format koraka, prazan ili ponovljen popis i broj koji nije cijeli ruše učitavanje. Izvozi je kao `DOCUMENT_FORMAT_V5`, a `@ductura/contracts` je objavljuje kao `document/format-v5.json`. To je dopušteni uvoz JSON-a (`JSON_IMPORTS`). Svaku vrijednost test u `tests/contracts/` veže za konstante domene (`server/domain/document/schema.ts`), jer `server/contracts` ne smije uvoziti domenu.
+`routes/document-format-v5.json` nosi konstante dokumenta v5 za klijenta ([ugovor](../../docs/contracts/document-schema-v5.md)): verziju sheme, format koraka, poravnanja odlomka, najveću uvlaku, broj razina popisa, granice neobaveznih polja tablice i slike (najdulji opis slike, jedinica i najmanja širina stupca, vrste grafikona) i kanonski redoslijed oznaka. `routes/document-format.ts` je čita strogo (`readDocumentFormatV5`): višak ili manjak ključa, drugi `format`, verzija ili format koraka, prazan ili ponovljen popis i broj koji nije cijeli ruše učitavanje. Izvozi je kao `DOCUMENT_FORMAT_V5`, a `@ductura/contracts` je objavljuje kao `document/format-v5.json`. To je dopušteni uvoz JSON-a (`JSON_IMPORTS`). Svaku vrijednost test u `tests/contracts/` veže za konstante domene (`server/domain/document/schema.ts`), jer `server/contracts` ne smije uvoziti domenu.
 
 ## Zajednička greška `internal` (DAN-776)
 
@@ -57,7 +57,7 @@ Ovaj dio samo izjavljuje odredište. Tok prijave ga šalje od DAN-1081-Sb.
   - stanje rada po zadatku DAN-989 (`student.assignment-work.get`, handler u 989-2);
   - manifest preuzimanja DAN-931 (`downloads.manifest.get`; handler je montiran u DAN-932, pa ruta više nije na popisu);
   - operatorsko čitanje događaja DAN-843-1 (`ops.events.get`; handler je montiran u DAN-843-2, pa ruta više nije na popisu);
-  - ARH-A3: `institution.users.get` (ADM-KOR-1-SRV, čitanje korisnika ustanove čeka vlasnikovu odluku o novom pravu) i tri rute profila rada RAD-PROFIL (`student.work-profile.get`, `student.work-profile.patch`, `teacher.work-profile.get`). Pada ako je na popisu ruta izvan tih popisa, ruta bez ugovora ili ruta montirana u nekom području, te ako ruta s tih popisa s ugovorom i bez handlera nije na popisu (Ductus#1836 c.6905207008, potvrda c.6905290513).
+  - ARH-A3: `institution.users.get` (ADM-KOR-1-SRV; handler je montiran u ARH-SRV-8, pa ruta više nije na popisu) i tri rute profila rada RAD-PROFIL (`student.work-profile.get`, `student.work-profile.patch`, `teacher.work-profile.get`). Pada ako je na popisu ruta izvan tih popisa, ruta bez ugovora ili ruta montirana u nekom području, te ako ruta s tih popisa s ugovorom i bez handlera nije na popisu (Ductus#1836 c.6905207008, potvrda c.6905290513).
 
   `tests/contracts/ops-events-step-8.test.ts` (ARH-A3) provjerava svaku rutu ugovora, ne samo zamrznute popise, nad tablicom ruta ulaza (`ENTRY_ROUTES`, tvornica po tvornica jednaka `server/server.ts`). Pada ako ruta s ugovorom nema handler u toj tablici, a nije u `CONTRACT_ONLY`, ili ako je u `CONTRACT_ONLY` ruta koja handler ima.
 
@@ -74,6 +74,14 @@ Operatorska ruta se izjavljuje dvaput: staza je `/api/v1/ops` ili ispod nje (to 
 - svaka montirana ruta koja je operatorska po id-u ili po stazi na pokrenutom poslužitelju bez kolačića dobiva 401 koraka 8.
 
 Poslužitelj pokrenut tek nakon pokretanja (na zahtjev ili timer) brojač ne vidi. Test provodi samo izjavu rute: ruta izvan `/api/v1/ops` koja mijenja operatorske razine (npr. `settings.values.put`) nije operatorska ruta u tom smislu i nju štiti baza.
+
+## Oznaka rada i studenta (ARH-S8c-3b)
+
+`work-identity.ts` za svaku rutu koja nosi id rada ili osobe kaže kojim identitetom govori: stvarnim (`own`, `named`, `unrelated`), odbijena je dok je zadatak ocjenjivan anonimno (`refused`), dotad je zatvorena kao za nepoznat rad (`closed`), nosi samo svoj id i sadržaj (`item`), još nema obradu (`unmounted`), pripada mentorskom radu, čiji se zadatak ne može ocjenjivati anonimno (`mentored`), ili govori oznakom (`label`). Skupine iz `TO_SWITCH` bile su rute koje na oznaku tek prelaze i sada su prazne. Oznake su uključene jednim prekidačem u bazi (`collaboration.work_refs_use_labels()`, migracija 20261227475000), pa nova ruta s id-em govori oznakom od prve verzije.
+
+- `work-identity.test.ts` takve rute nalazi u `openapi/v1.json`; nova ruta pada dok se ne upiše u točno jednu skupinu.
+- `tests/db/work-identity.integration.test.ts` pokreće stvarni server i u odgovorima ruta za čitanje traži stvarni id rada i studenta. Smiju ga imati samo rute koje popis tako vodi.
+- Oznaku u stvarni id pretvara samo `server/database/work-ref`.
 
 ## Operatorsko čitanje događaja (DAN-843-1)
 
@@ -94,6 +102,6 @@ Vektori su zahtjevi i odgovori koje stvarni server može dati (DAN-843-1b, Ductu
 - redak `traffic.request` je ono što piše `createTrafficRecorder` (`anonymous`, `not_checked`, `requestId` kao UUID v4);
 - ostali retci (`authz.operator_denied`, `traffic.ip_denied`) su ono što stvarni koraci 3 i 8 iz `createLayers` zapišu kroz `createOperatorDenialLog` za zahtjev retka `traffic.request` s istim `requestId`, i to sa statusom tog retka. Retci prijave (`authn.login_*`) više nisu u vektoru, jer ih nijedan proizvođač ovog servera ne piše u zapis;
 - prozor svakog vektora osim 422 je onaj koji `operator_log` čita: `from` prije `to`, najviše 24 sata;
-- status retka `traffic.request` je onaj koji ruta može dati: izjavljeni za tu metodu ili 405 za metodu koju nijedna ruta na stazi nema, 404 za rutu `none`, 429, 499 i 500 svugdje, 401, 403 i 503 samo na operatorskoj stazi (`isOpsPath`) te 403 koraka 7 samo gdje ga stvarni sloj porijekla daje (ne na ruti pružatelja identiteta). Model je server s rutama koje `server.ts` stvarno montira, među njima i ovom (843-2); ruta iz `CONTRACT_ONLY` (od ARH-A3 četiri) nije u routeru: daje 405 ako je na istoj stazi montirana druga ruta, inače 404. Provjera ide za svaku rutu iz `inventory.ts`.
+- status retka `traffic.request` je onaj koji ruta može dati: izjavljeni za tu metodu ili 405 za metodu koju nijedna ruta na stazi nema, 404 za rutu `none`, 429, 499 i 500 svugdje, 401, 403 i 503 samo na operatorskoj stazi (`isOpsPath`) te 403 koraka 7 samo gdje ga stvarni sloj porijekla daje (ne na ruti pružatelja identiteta). Model je server s rutama koje `server.ts` stvarno montira, među njima i ovom (843-2); ruta iz `CONTRACT_ONLY` (od ARH-SRV-8 tri) nije u routeru: daje 405 ako je na istoj stazi montirana druga ruta, inače 404. Provjera ide za svaku rutu iz `inventory.ts`.
 
 TS preslika maske provjerava se na svih 14 slučajeva pgTAP 040. Poznata granica: uzorak `requestId` u tijelima grešaka je zajednički `REQUEST_ID_PATTERN` i završava s `$` (DAN-1098). Test uzoraka ga izuzima samo po točnom tekstu.

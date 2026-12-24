@@ -107,3 +107,24 @@ describe("read", () => {
     expect(await port(sqlError("ZD403")).port.read(TOKEN, A)).toEqual({ status: "not_found" });
   });
 });
+
+// ARH-E5: the same template with the style in force for the caller's work.
+describe("readStyled", () => {
+  it("has no template while there is no pin, and does not ask for the style", async () => {
+    const { port: p, seen } = port([]);
+    expect(await p.readStyled(TOKEN, A)).toEqual({ status: "no_template" });
+    expect(seen).toHaveLength(1);
+  });
+
+  it("answers a malformed id as not found, before the database", async () => {
+    const { port: p, seen } = port([FROZEN]);
+    expect(await p.readStyled(TOKEN, "x")).toEqual({ status: "not_found" });
+    expect(seen).toHaveLength(0);
+  });
+
+  it("maps a stranger to not found", async () => {
+    expect(await port(sqlError("ZD403")).port.readStyled(TOKEN, A)).toEqual({
+      status: "not_found",
+    });
+  });
+});

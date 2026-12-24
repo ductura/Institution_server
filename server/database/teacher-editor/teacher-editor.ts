@@ -5,6 +5,7 @@
 // refuse a step out of order with ZD409. Nothing here updates or deletes a
 // plan: a plan, an item and a step are only added.
 import type { WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type TemplateUsage = {
   readonly id: string;
@@ -71,6 +72,8 @@ export type TeacherEditorStore = {
     documentId: string,
     revision: number,
     items: readonly PlanItemInput[],
+    /** The same key answers the first plan again, without a second one. */
+    requestKey?: string,
   ): Promise<PlanAnswer>;
   addStep(
     token: string,
@@ -78,6 +81,8 @@ export type TeacherEditorStore = {
     planId: string,
     itemId: string,
     input: StepInput,
+    /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+    requestKey?: string,
   ): Promise<StepAnswer>;
 };
 
@@ -97,8 +102,13 @@ const PLANS = `SELECT plan_id AS "planId", plan_revision::text AS revision, plan
 const CREATE = `SELECT plan_id AS "planId", plan_minute AS "planAt", item_id AS "itemId",
     item_position AS position
   FROM collaboration.create_revision_plan($1, $2::bigint, $3::jsonb)`;
+const CREATE_WITH_KEY = `SELECT plan_id AS "planId", plan_minute AS "planAt", item_id AS "itemId",
+    item_position AS position
+  FROM collaboration.create_revision_plan_with_key($1, $2::uuid, $3::bigint, $4::jsonb)`;
 const STEP = `SELECT step_seq AS seq, step_minute AS "stepAt"
   FROM collaboration.add_revision_plan_step($1, $2::uuid, $3::uuid, $4, $5, $6)`;
+const STEP_WITH_KEY = `SELECT step_seq AS seq, step_minute AS "stepAt"
+  FROM collaboration.add_revision_plan_step_with_key($1, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7)`;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const REVISION = /^[1-9][0-9]{0,15}$/u;
@@ -260,13 +270,15 @@ export function createTeacherEditorStore(withActor: WithActor): TeacherEditorSto
       }),
     plans: (token, documentId) =>
       guarded(async () => {
-        const { rows } = await withActor(token, (tx) => tx.query<Row>(PLANS, [documentId]));
+        const { rows } = await withWork(withActor, token, documentId, (tx, { id }) =>
+          tx.query<Row>(PLANS, [id]),
+        );
         const plans = plansOf(rows);
         return plans === null
           ? { status: "unavailable" as const }
           : { status: "ok" as const, plans };
       }),
-    createPlan: (token, documentId, revision, input) =>
+    createPlan: (token, documentId, revision, input, requestKey) =>
       guarded(async () => {
         if (!Number.isSafeInteger(revision) || revision < 1) {
           return { status: "invalid_input" as const };
@@ -278,8 +290,10 @@ export function createTeacherEditorStore(withActor: WithActor): TeacherEditorSto
             threadId: item.threadId,
           })),
         );
-        const { rows } = await withActor(token, (tx) =>
-          tx.query<Row>(CREATE, [documentId, revision, payload]),
+        const { rows } = await withWork(withActor, token, documentId, (tx, { id }) =>
+          requestKey === undefined
+            ? tx.query<Row>(CREATE, [id, revision, payload])
+            : tx.query<Row>(CREATE_WITH_KEY, [id, requestKey, revision, payload]),
         );
         const planId = rows[0]?.planId;
         const createdAt = minuteOf(rows[0]?.planAt);
@@ -313,11 +327,21 @@ export function createTeacherEditorStore(withActor: WithActor): TeacherEditorSto
         }
         return { status: "ok" as const, plan: { id: planId, revision, createdAt, items } };
       }),
-    addStep: (token, documentId, planId, itemId, input) =>
+    addStep: (token, documentId, planId, itemId, input, requestKey) =>
       guarded(async () => {
         const text = input.text ?? null;
-        const { rows } = await withActor(token, (tx) =>
-          tx.query<Row>(STEP, [documentId, planId, itemId, input.kind, input.state, text]),
+        const { rows } = await withWork(withActor, token, documentId, (tx, { id }) =>
+          requestKey === undefined
+            ? tx.query<Row>(STEP, [id, planId, itemId, input.kind, input.state, text])
+            : tx.query<Row>(STEP_WITH_KEY, [
+                id,
+                requestKey,
+                planId,
+                itemId,
+                input.kind,
+                input.state,
+                text,
+              ]),
         );
         const row = rows.length === 1 ? rows[0] : undefined;
         const createdAt = minuteOf(row?.stepAt);

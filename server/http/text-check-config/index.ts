@@ -10,8 +10,9 @@ import { reportServerError, requestIdOf, sendJson, sendProblem, type Route } fro
 // (student.text-check-config.get, SRV-1101, C-12). One withActor transaction:
 // the assignment must be in the caller's workspace (app.student_workspace, the
 // same access as the work itself), then the institution settings the caller may
-// read (settings.read_institution_values, SRV-7E: the editor reads only
-// lekta.profile and citation.style). Nothing of any work is read or returned.
+// read (settings.read_institution_values, SRV-7E: lekta.profile) and the
+// citation style that holds for the caller's work (app.my_submitted_citation_style,
+// ARH-E5). No content of any work is read or returned.
 const CONTRACT = ROUTES.find((route) => route.id === "student.text-check-config.get")!;
 const BODY = CONTRACT.responses.find((response) => response.status === 200)!.body!;
 

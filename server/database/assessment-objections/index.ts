@@ -11,7 +11,8 @@
 // answer for every refusal, C-23) but forbidden for the trail (not an administrator); ZD404
 // not_found; ZD409 conflict (not the latest publication, an objection is open, or already
 // answered); ZD410 not_open (the period has passed); ZD422 invalid_input. Anything else is thrown.
-import type { WithActor } from "../index.ts";
+import type { ActorTransaction, WithActor } from "../index.ts";
+import { shownStudentIds, shownWorkIds, withWork } from "../work-ref/index.ts";
 
 const STATES = ["received", "answered", "corrected"] as const;
 const TRAIL_ACTIONS = ["filed", "answered", "corrected"] as const;
@@ -299,6 +300,26 @@ function one<T>(rows: Row[], map: (row: Row) => T): T {
   return map(rows[0]);
 }
 
+/** The rows with the references that the caller may see (../work-ref). */
+async function shown(
+  tx: ActorTransaction,
+  assignmentId: string,
+  rows: readonly TeacherAssessmentObjectionRow[],
+): Promise<TeacherAssessmentObjectionRow[]> {
+  const works = await shownWorkIds(tx, [...new Set(rows.map((row) => row.documentId))]);
+  const students = await shownStudentIds(tx, assignmentId, [
+    ...new Set(rows.map((row) => row.studentId)),
+  ]);
+  return rows.map((row) => {
+    const documentId = works.get(row.documentId);
+    const studentId = students.get(row.studentId);
+    if (documentId === undefined || studentId === undefined) {
+      throw new Error("an assessment objection without a reference");
+    }
+    return { ...row, documentId, studentId };
+  });
+}
+
 export function createAssessmentObjections(withActor: WithActor) {
   return {
     /** The window of the latest publication and the owner's own objections, in one transaction. */
@@ -306,10 +327,10 @@ export function createAssessmentObjections(withActor: WithActor) {
       if (!isWorkId(documentId)) return { status: "not_found" };
       return attempt<OwnAssessmentObjectionsRead, OwnAssessmentObjectionsRead>(
         () =>
-          withActor(token, async (tx) => {
-            const windows = (await tx.query<Row>(WINDOW_SQL, [documentId])).rows;
+          withWork(withActor, token, documentId, async (tx, { id }) => {
+            const windows = (await tx.query<Row>(WINDOW_SQL, [id])).rows;
             if (windows.length > 1) throw new Error("unexpected assessment objection window");
-            const { rows } = await tx.query<Row>(OWN_SQL, [documentId]);
+            const { rows } = await tx.query<Row>(OWN_SQL, [id]);
             return {
               status: "read",
               window: windows[0] === undefined ? null : windowOf(windows[0]),
@@ -332,9 +353,9 @@ export function createAssessmentObjections(withActor: WithActor) {
       }
       return attempt<AssessmentObjectionFile, AssessmentObjectionFile>(
         () =>
-          withActor(token, async (tx) => {
+          withWork(withActor, token, input.documentId, async (tx, { id }) => {
             const { rows } = await tx.query<Row>(FILE_SQL, [
-              input.documentId,
+              id,
               input.publicationId,
               input.text,
               input.criterionId,
@@ -365,7 +386,10 @@ export function createAssessmentObjections(withActor: WithActor) {
         () =>
           withActor(token, async (tx) => {
             const { rows } = await tx.query<Row>(TEACHER_SQL, [assignmentId]);
-            return { status: "read", objections: rows.map(teacherOf) };
+            return {
+              status: "read",
+              objections: await shown(tx, assignmentId, rows.map(teacherOf)),
+            };
           }),
         READ,
       );
@@ -403,7 +427,8 @@ export function createAssessmentObjections(withActor: WithActor) {
             ) {
               throw new Error("unconfirmed assessment objection answer");
             }
-            return { status: "answered", objection };
+            const [answer] = await shown(tx, input.assignmentId, [objection]);
+            return { status: "answered", objection: answer! };
           }),
         [...READ, "conflict", "invalid_input"],
       );

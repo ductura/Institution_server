@@ -3,9 +3,11 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
 import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
+import { SHEET_SNAPSHOT, SLIDES_SNAPSHOT } from "../../../test-support/work-snapshots/index.ts";
 import { createWorkVersionsReader, type WithActor } from "../../database/index.ts";
-import { STORAGE_NOT_CONFIGURED } from "../index.ts";
+import { createDatabases, createLayers, startServer, STORAGE_NOT_CONFIGURED } from "../index.ts";
 
+import { createWorkVersionRoute } from "./index.ts";
 import { createTimeMachineStore } from "./store.ts";
 
 const fixtures = new URL("../../../db/main/tests/fixtures/", import.meta.url);
@@ -13,7 +15,7 @@ const fixture = (name: string) => readFileSync(new URL(`${name}.inc`, fixtures),
 const document =
   '{"nodes":[{"children":[{"marks":[],"text":"Izmišljeni tekst.","type":"text"}],"id":"a0000000-0000-4000-8000-000000000001","type":"paragraph"}],"schemaVersion":1}';
 
-async function setup(db: TestDatabase) {
+async function setup(db: TestDatabase, body = document) {
   await db.exec(
     fixture("evidence-acceptance").replace(/^\\ir institution\.inc$/mu, () =>
       fixture("institution"),
@@ -40,16 +42,29 @@ async function setup(db: TestDatabase) {
     `SELECT pg_temp.call('ana', 'pkg-m1', 'zahtjev-m1',
        pg_temp.descriptor(p_package => 'pkg-m1', p_document => 'doc-m1', p_segment => 'segment-m1'),
        0, repeat('a', 64), $1, repeat('b', 64)) AS outcome`,
-    [document],
+    [body],
   );
   expect(rows[0]?.outcome).toBe("reserved");
   const recorded = await db.query<{ outcome: string }>(
     `SELECT pg_temp.ask_as('ductus_worker', 'anon', format(
        'SELECT app.worker_record_reconstruction_checkpoint(%L::uuid, %L, 1, %L, %L)',
        '00000000-0000-4000-8000-0000000000d1', 'pkg-m1', repeat('b', 64), $1::text)) AS outcome`,
-    [document],
+    [body],
   );
   expect(recorded.rows[0]?.outcome).toBe("recorded");
+}
+
+async function submit(db: TestDatabase, body: string) {
+  const requested = await db.query<{ outcome: string }>(
+    `SELECT pg_temp.ask('ana', 'SELECT outcome FROM app.request_submission(''doc-m1'', 1)') AS outcome`,
+  );
+  expect(requested.rows[0]?.outcome).toBe("requested");
+  const submitted = await db.query<{ outcome: string }>(
+    `SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
+      (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-m1'), pg_temp.sha($1))) AS outcome`,
+    [body],
+  );
+  expect(submitted.rows[0]?.outcome).toBe("recorded");
 }
 
 function actingIn(db: TestDatabase): WithActor {
@@ -108,16 +123,7 @@ it("reads an exact checkpoint for the owner and only a submitted revision for th
     expect(await store.read("vesna", "doc-a", [1])).toEqual({ status: "not_found" });
     expect(await list("vesna", "doc-a", null)).toMatchObject({ status: "found" });
 
-    const requested = await db.query<{ outcome: string }>(
-      `SELECT pg_temp.ask('ana', 'SELECT outcome FROM app.request_submission(''doc-m1'', 1)') AS outcome`,
-    );
-    expect(requested.rows[0]?.outcome).toBe("requested");
-    const submitted = await db.query<{ outcome: string }>(
-      `SELECT pg_temp.ask('ana', format('SELECT outcome FROM app.record_submission(%L::uuid, %L)',
-        (SELECT id FROM evidence.submission_request WHERE document_id = 'doc-m1'), pg_temp.sha($1))) AS outcome`,
-      [document],
-    );
-    expect(submitted.rows[0]?.outcome).toBe("recorded");
+    await submit(db, document);
     const ownerList = await list("ana", "doc-m1", null);
     expect(ownerList).toMatchObject({
       status: "found",
@@ -142,3 +148,58 @@ it("reads an exact checkpoint for the owner and only a submitted revision for th
     await db.close();
   }
 });
+
+it.each([
+  ["slides", SLIDES_SNAPSHOT, { documentKind: "slides", workKind: "slides" }],
+  ["spreadsheet", SHEET_SNAPSHOT, { workKind: "spreadsheet" }],
+] as const)(
+  "answers a submitted %s work to the active mentor, and 404 once the mentorship ended",
+  async (_kind, body, kindFields) => {
+    const db = await createTestDatabase("main", { authority: true });
+    try {
+      await setup(db, body);
+      const store = createTimeMachineStore(actingIn(db), STORAGE_NOT_CONFIGURED);
+      let actor = "marko";
+      const running = await startServer({
+        host: "127.0.0.1",
+        port: 0,
+        layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
+        databases: createDatabases(),
+        // The database knows the actors by name; the cookie only has to be well formed.
+        routes: [
+          createWorkVersionRoute((_token, documentId, revisions) =>
+            store.read(actor, documentId, revisions),
+          ),
+        ],
+      });
+      try {
+        const get = () =>
+          fetch(`http://127.0.0.1:${running.port}/api/v1/works/doc-m1/versions/1`, {
+            headers: { cookie: `__Host-ductus_session=${"A".repeat(43)}` },
+          });
+        // Not submitted yet: the mentor learns nothing of it.
+        expect((await get()).status).toBe(404);
+        await submit(db, body);
+        const read = await get();
+        expect(read.status).toBe(200);
+        expect(await read.json()).toEqual({
+          revision: 1,
+          document: body,
+          sameAsSubmitted: true,
+          ...kindFields,
+        });
+        actor = "petra";
+        expect((await get()).status).toBe(404);
+        actor = "marko";
+        await db.exec(
+          "UPDATE institution.mentorship SET ended_at = now() WHERE id = pg_temp.id('ms1')",
+        );
+        expect((await get()).status).toBe(404);
+      } finally {
+        await running.close();
+      }
+    } finally {
+      await db.close();
+    }
+  },
+);

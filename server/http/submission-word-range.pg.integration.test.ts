@@ -119,10 +119,7 @@ beforeEach(async () => {
     expect(await ask(who, `SELECT 'ok' FROM app.team_action({z1}, 'join', '${team}')`)).toBe("ok");
   }
   expect(
-    await ask(
-      "ana",
-      "SELECT outcome || ' ' || document_id FROM app.open_student_work({z1}, false)",
-    ),
+    await ask("ana", "SELECT outcome || ' ' || document_id FROM app.open_student_work({z1}, true)"),
   ).toBe("opened doc-a");
   const committed = await db.query<{ outcome: string }>(
     `SELECT pg_temp.ask('ana', format(

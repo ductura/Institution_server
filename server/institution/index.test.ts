@@ -63,6 +63,7 @@ describe("server/institution public interface", () => {
       "readInstitutionCourses",
       "readLogo",
       // F4-PM2-R08-SRV: the accommodation mark of a work over HTTP (work-accommodation.ts).
+      "readMentorshipAssignment",
       "readOwnWorkAccommodation",
       "readStudentAccessLog",
       // SRV-NF1-PREDANO: when each own submission was confirmed.

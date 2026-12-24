@@ -5,6 +5,7 @@ import { randomBytes } from "node:crypto";
 
 import type { Operations } from "../../contracts/index.ts";
 import { successBody } from "./contract.ts";
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { teachesCourse, type Account, type FakeProblemReport, type State } from "./state.ts";
 
@@ -78,19 +79,20 @@ type SentReport = {
   readonly route?: string | null;
   readonly browser?: { family: "chromium" | "firefox" | "safari" | "other"; major: number | null };
   readonly syncState?: FakeProblemReport["syncState"];
+  readonly requestKey?: string;
 };
 
-function submitReport({
-  state,
-  account,
-  body,
-  now,
-}: {
-  state: State;
-  account: Account | null;
-  body: SentReport;
-  now: Date;
-}) {
+type SentReportCall = {
+  readonly state: State;
+  readonly account: Account | null;
+  readonly body: SentReport;
+  readonly now: Date;
+};
+
+function submitReport(
+  action: "support.problem-report.post" | "support.problem-reports.post",
+  { state, account, body, now }: SentReportCall,
+) {
   if (account === null) return { error: "unauthorized" } as const;
   // SRV-ADMIN-1 (OA-7): only a course report names a course, one the fake holds.
   if (
@@ -99,6 +101,11 @@ function submitReport({
   ) {
     return { error: "invalid_input" } as const;
   }
+  // ARH-S9b: a repeat answers with the first reference, past the limit too; each route has its keys.
+  const { requestKey, ...content } = body;
+  const key = requestKeyOf(state, account.id, action, requestKey, [content]);
+  if (key.use === "other") return { error: "invalid_input" } as const;
+  if (key.use === "repeat") return { status: 201, body: { reference: key.outcomeId! } } as const;
   const sent = state.reports.get(account.id) ?? 0;
   if (sent >= MAX_REPORTS) return { error: "too_many_reports" } as const;
   state.reports.set(account.id, sent + 1);
@@ -119,22 +126,38 @@ function submitReport({
     statusChangedById: null,
     reporterId: account.id,
   });
+  key.remember(reference);
   return { status: 201, body: { reference } } as const;
 }
 
 type PersonalValues = Operations["settings.personal.get"]["success"]["body"]["values"];
 
+/** The institution holds the key under a lock. */
+const isLocked = (state: State, key: string): boolean => {
+  const bound = state.settings.get(`institution:-:-:${key}`)?.bound ?? null;
+  return bound !== null && "locked" in bound;
+};
+
 /**
  * POST-SRV-OSOBNO-TEMELJ: every personal key of the catalogue with the
- * caller's own row or the default, as server/domain personalSettingsOf.
+ * caller's own row or the default, as server/domain personalSettingsOf. A key
+ * the institution locked says so (ARH-E5).
  */
 function personalValues(state: State, account: Account): PersonalValues {
   return catalogue()
     .keys.filter((k) => k.levels.includes("personal"))
     .map((k) => {
       const row = state.settings.get(`personal:-:${account.id}:${k.key}`);
-      return row === undefined || row.value === null
-        ? { key: k.key, value: k.default, source: "default" as const, bound: null, updatedAt: null }
+      const locked = isLocked(state, k.key);
+      const bound = locked ? ({ locked: true } as const) : null;
+      return row === undefined || row.value === null || locked
+        ? {
+            key: k.key,
+            value: k.default,
+            source: locked ? ("institution" as const) : ("default" as const),
+            bound,
+            updatedAt: null,
+          }
         : {
             key: k.key,
             value: row.value,
@@ -159,6 +182,8 @@ export const SETTINGS_HANDLERS: Handlers = {
       !body.values.every((item) => validValue(item.key, "personal", item.value))
     )
       return { error: "invalid_input" };
+    if (body.values.some(({ key, value }) => value !== null && isLocked(state, key)))
+      return { error: "bound_crossed" };
     const changed: string[] = [];
     for (const { key, value } of body.values) {
       const name = `personal:-:${account.id}:${key}`;
@@ -213,8 +238,12 @@ export const SETTINGS_HANDLERS: Handlers = {
       JSON.stringify([body.value, bound]);
     if (body.value === null && bound === null) state.settings.delete(name);
     else state.settings.set(name, { value: body.value, bound, updatedAt: now.toISOString() });
+    // As settings.set_value: an institution's lock removes the personal rows it crosses.
+    if (body.level === "institution" && body.locked)
+      for (const row of [...state.settings.keys()])
+        if (row.startsWith("personal:") && row.endsWith(`:${body.key}`)) state.settings.delete(row);
     return { status: 200, body: { key: body.key, value: body.value, bound, changed } };
   },
-  "support.problem-report.post": submitReport,
-  "support.problem-reports.post": submitReport,
+  "support.problem-report.post": (call) => submitReport("support.problem-report.post", call),
+  "support.problem-reports.post": (call) => submitReport("support.problem-reports.post", call),
 };

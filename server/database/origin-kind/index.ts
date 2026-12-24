@@ -18,6 +18,7 @@
 // recorded as unknown_input.
 import { blockTextsById, lektaChangesHold, validateVersionedDocument } from "../../domain/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export const ORIGIN_KINDS = [
   "typed",
@@ -113,6 +114,8 @@ export type OriginKind = {
     documentId: string,
     kind: OriginRecordKind,
     characters: number,
+    /** ARH-S9b: the key of one press of the button, in lower case; absent means a new request. */
+    requestKey?: string,
   ): Promise<OriginRecordOutcome>;
   /** pasted_unknown becomes pasted_known; the original kind stays recorded. */
   explain(token: string, documentId: string, changeId: string): Promise<OriginExplainOutcome>;
@@ -333,119 +336,157 @@ export function createOriginKind(withActor: WithActor, typedBound: TypedBound = 
   return {
     async composition(token, documentId) {
       try {
-        return await withActor(token, async (tx): Promise<OriginCompositionOutcome> => {
-          const rows = (
-            await tx.query<Record<string, unknown>>(
-              "SELECT kind, percent, characters, changes FROM app.work_origin_composition($1)",
-              [documentId],
-            )
-          ).rows;
-          const parts = toParts(rows, ORIGIN_KINDS);
-          return { status: "ok", parts, basis: basisOf(parts) };
-        });
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<OriginCompositionOutcome> => {
+            const rows = (
+              await tx.query<Record<string, unknown>>(
+                "SELECT kind, percent, characters, changes FROM app.work_origin_composition($1)",
+                [id],
+              )
+            ).rows;
+            const parts = toParts(rows, ORIGIN_KINDS);
+            return { status: "ok", parts, basis: basisOf(parts) };
+          },
+        );
       } catch (thrown) {
         return failureOf(thrown);
       }
     },
     async compositionSecond(token, documentId) {
       try {
-        return await withActor(token, async (tx): Promise<OriginCompositionSecondOutcome> => {
-          const rows = (
-            await tx.query<Record<string, unknown>>(
-              "SELECT kind, percent, characters, changes FROM app.work_origin_composition_v2($1)",
-              [documentId],
-            )
-          ).rows;
-          const parts = toParts(rows, ORIGIN_KINDS_WITH_UNKNOWN);
-          return { status: "ok", parts, basis: basisOf(parts) };
-        });
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<OriginCompositionSecondOutcome> => {
+            const rows = (
+              await tx.query<Record<string, unknown>>(
+                "SELECT kind, percent, characters, changes FROM app.work_origin_composition_v2($1)",
+                [id],
+              )
+            ).rows;
+            const parts = toParts(rows, ORIGIN_KINDS_WITH_UNKNOWN);
+            return { status: "ok", parts, basis: basisOf(parts) };
+          },
+        );
       } catch (thrown) {
         return failureOf(thrown);
       }
     },
-    async record(token, documentId, kind, characters) {
+    async record(token, documentId, kind, characters, requestKey) {
       try {
-        return await withActor(token, async (tx): Promise<OriginRecordOutcome> => {
-          const rows = (
-            await tx.query<Record<string, unknown>>(
-              "SELECT app.work_origin_record($1, $2, $3)::text AS id",
-              [documentId, kind, characters],
-            )
-          ).rows;
-          const id = rows[0]?.id;
-          if (rows.length !== 1 || typeof id !== "string" || !UUID.test(id)) throw new Malformed();
-          return { status: "ok", id };
-        });
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, work): Promise<OriginRecordOutcome> => {
+            const rows = (
+              requestKey === undefined
+                ? await tx.query<Record<string, unknown>>(
+                    "SELECT app.work_origin_record($1, $2, $3)::text AS id",
+                    [work.id, kind, characters],
+                  )
+                : await tx.query<Record<string, unknown>>(
+                    "SELECT app.work_origin_record_with_key($1, $2::uuid, $3, $4)::text AS id",
+                    [work.id, requestKey, kind, characters],
+                  )
+            ).rows;
+            const id = rows[0]?.id;
+            if (rows.length !== 1 || typeof id !== "string" || !UUID.test(id))
+              throw new Malformed();
+            return { status: "ok", id };
+          },
+        );
       } catch (thrown) {
+        // ZD409 is only the request key with other content; the route declares no 409.
+        if (codeOf(thrown) === "ZD409") return { status: "invalid" };
         return failureOf(thrown);
       }
     },
     async explain(token, documentId, changeId) {
       try {
-        return await withActor(token, async (tx): Promise<OriginExplainOutcome> => {
-          const rows = (
-            await tx.query<Record<string, unknown>>(
-              "SELECT app.work_origin_explain($1, $2::uuid) AS explained",
-              [documentId, changeId],
-            )
-          ).rows;
-          const explained = rows[0]?.explained;
-          if (rows.length !== 1 || typeof explained !== "boolean") throw new Malformed();
-          return { status: "ok", explained };
-        });
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<OriginExplainOutcome> => {
+            const rows = (
+              await tx.query<Record<string, unknown>>(
+                "SELECT app.work_origin_explain($1, $2::uuid) AS explained",
+                [id, changeId],
+              )
+            ).rows;
+            const explained = rows[0]?.explained;
+            if (rows.length !== 1 || typeof explained !== "boolean") throw new Malformed();
+            return { status: "ok", explained };
+          },
+        );
       } catch (thrown) {
         return failureOf(thrown);
       }
     },
     async segments(token, documentId, revision) {
       try {
-        return await withActor(token, async (tx): Promise<OriginSegmentsOutcome> => {
-          const rows = (
-            await tx.query<Record<string, unknown>>(
-              'SELECT revision, block_id AS "blockId", start_at AS "start", end_at AS "end", kind, segment_ref AS "segmentRef" FROM app.work_origin_segments($1, $2::bigint)',
-              [documentId, revision === null ? null : String(revision)],
-            )
-          ).rows;
-          const { revision: answered, segments } = toSegments(rows);
-          // PODRIJETLO-LEKTA-SRV: the Lekta changes of exactly the revision answered.
-          const lektaEdits =
-            answered === null
-              ? []
-              : toLektaEdits(
-                  (
-                    await tx.query<Record<string, unknown>>(
-                      'SELECT block_id AS "blockId", start_at AS "start", end_at AS "end", before_text AS "before" FROM app.work_lekta_edits($1, $2::bigint)',
-                      [documentId, String(answered)],
-                    )
-                  ).rows,
-                );
-          return { status: "ok", revision: answered, segments, lektaEdits };
-        });
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<OriginSegmentsOutcome> => {
+            const rows = (
+              await tx.query<Record<string, unknown>>(
+                'SELECT revision, block_id AS "blockId", start_at AS "start", end_at AS "end", kind, segment_ref AS "segmentRef" FROM app.work_origin_segments($1, $2::bigint)',
+                [id, revision === null ? null : String(revision)],
+              )
+            ).rows;
+            const { revision: answered, segments } = toSegments(rows);
+            // PODRIJETLO-LEKTA-SRV: the Lekta changes of exactly the revision answered.
+            const lektaEdits =
+              answered === null
+                ? []
+                : toLektaEdits(
+                    (
+                      await tx.query<Record<string, unknown>>(
+                        'SELECT block_id AS "blockId", start_at AS "start", end_at AS "end", before_text AS "before" FROM app.work_lekta_edits($1, $2::bigint)',
+                        [id, String(answered)],
+                      )
+                    ).rows,
+                  );
+            return { status: "ok", revision: answered, segments, lektaEdits };
+          },
+        );
       } catch (thrown) {
         return failureOf(thrown);
       }
     },
     async recordSegments(token, documentId, revision, segments, lektaEdits = []) {
       try {
-        return await withActor(token, async (tx): Promise<OriginSegmentsRecordOutcome> => {
-          if (lektaEdits.length > 0) await checkLektaEdits(tx, documentId, revision, lektaEdits);
-          const rows = (
-            await tx.query<Record<string, unknown>>(
-              "SELECT app.work_origin_segments_record_lekta($1, $2::bigint, $3::jsonb, $4::integer, $5::integer, $6::jsonb) AS recorded",
-              [
-                documentId,
-                String(revision),
-                JSON.stringify(segments),
-                typedBound?.perSecond ?? null,
-                typedBound?.reserve ?? null,
-                JSON.stringify(lektaEdits),
-              ],
-            )
-          ).rows;
-          const recorded = rows[0]?.recorded;
-          if (rows.length !== 1 || typeof recorded !== "number") throw new Malformed();
-          return { status: "ok", recorded };
-        });
+        return await withWork(
+          withActor,
+          token,
+          documentId,
+          async (tx, { id }): Promise<OriginSegmentsRecordOutcome> => {
+            if (lektaEdits.length > 0) await checkLektaEdits(tx, id, revision, lektaEdits);
+            const rows = (
+              await tx.query<Record<string, unknown>>(
+                "SELECT app.work_origin_segments_record_lekta($1, $2::bigint, $3::jsonb, $4::integer, $5::integer, $6::jsonb) AS recorded",
+                [
+                  id,
+                  String(revision),
+                  JSON.stringify(segments),
+                  typedBound?.perSecond ?? null,
+                  typedBound?.reserve ?? null,
+                  JSON.stringify(lektaEdits),
+                ],
+              )
+            ).rows;
+            const recorded = rows[0]?.recorded;
+            if (rows.length !== 1 || typeof recorded !== "number") throw new Malformed();
+            return { status: "ok", recorded };
+          },
+        );
       } catch (thrown) {
         const code = codeOf(thrown);
         // A second snapshot of the same revision, also when two race (the key).

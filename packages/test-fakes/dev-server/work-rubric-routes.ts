@@ -2,6 +2,7 @@ import type { Operations } from "../../contracts/index.ts";
 
 import { latestRubricDefinition, latestRubricIds } from "./assignment-rubric-routes.ts";
 import { hidesNames } from "./anonymous-grading-routes.ts";
+import { requestKeyOf } from "./request-key.ts";
 import type { Handlers } from "./server.ts";
 import { storedPassingRules } from "./teacher-course-passing-rules-routes.ts";
 import { taughtWork } from "./teacher-routes.ts";
@@ -144,6 +145,16 @@ type AssessmentOutcome =
   | { readonly error: "forbidden" | "conflict" | "invalid_input" }
   | { readonly publication: Omit<Assessment, "criteria">; readonly created: boolean };
 
+/** What a teacher's answer names of a stored publication (the student's read has more fields). */
+const teacherPublication = ({
+  id,
+  rubricVersion,
+  selectedLevels,
+  feedback,
+  replaces,
+  publishedAt,
+}: Assessment) => ({ id, rubricVersion, selectedLevels, feedback, replaces, publishedAt });
+
 /** One work of a graded, submitted assignment that the account teaches; appends a correction. */
 function publishAssessment(
   state: State,
@@ -152,6 +163,7 @@ function publishAssessment(
   rubricVersion: number,
   levels: readonly { criterionId: string; level: 0 | 1 | 2 }[],
   feedback: string | null,
+  expectedPublicationId?: string | null,
 ): AssessmentOutcome {
   const work = state.works.find((w) => w.documentId === documentId);
   const assignment = state.assignments.find(({ id }) => id === work?.assignmentId);
@@ -187,18 +199,11 @@ function publishAssessment(
     latest.feedback === feedback &&
     JSON.stringify(latest.selectedLevels) === JSON.stringify(selectedLevels)
   ) {
-    const { id, rubricVersion: savedVersion, replaces, publishedAt } = latest;
-    return {
-      publication: {
-        id,
-        rubricVersion: savedVersion,
-        selectedLevels: latest.selectedLevels,
-        feedback: latest.feedback,
-        replaces,
-        publishedAt,
-      },
-      created: false,
-    };
+    return { publication: teacherPublication(latest), created: false };
+  }
+  // ARH-S9b: only a new publication is compared with the one the teacher was shown.
+  if (expectedPublicationId !== undefined && expectedPublicationId !== (latest?.id ?? null)) {
+    return { error: "conflict" };
   }
   const publication = {
     id: crypto.randomUUID(),
@@ -224,11 +229,20 @@ function assignmentOfWork(state: State, documentId: string): string | undefined 
 }
 
 /** The submission the teacher sees now; null while the work is not submitted. */
-function liveSubmission(state: State, documentId: string): string | null {
+export function liveSubmission(state: State, documentId: string): string | null {
   const work = state.works.find((entry) => entry.documentId === documentId);
   return work?.state === "submitted"
     ? (work.submissionReceipt?.payload.submissionId ?? null)
     : null;
+}
+
+/** The optional check: a request without the field carries undefined and is not checked. */
+export function submissionChanged(
+  state: State,
+  documentId: string,
+  expected: string | null | undefined,
+): boolean {
+  return expected !== undefined && expected !== liveSubmission(state, documentId);
 }
 
 function saveMark(
@@ -256,6 +270,60 @@ function saveMark(
   };
 }
 
+function savePassages(
+  state: State,
+  account: Account | null,
+  params: { documentId: string; criterionId: string },
+  body: Operations["teacher.work-rubric-passages.put"]["body"],
+) {
+  if (account === null) return { error: "unauthorized" as const };
+  const assignmentId = assignmentOfWork(state, params.documentId);
+  if (assignmentId === undefined || !taughtWork(state, account, params.documentId)) {
+    return { error: "not_found" as const };
+  }
+  const { version, ids } = latestRubricIds(state, assignmentId);
+  if (!ids.includes(params.criterionId)) return { error: "not_found" as const };
+  if (new Set(body.passages).size !== body.passages.length)
+    return { error: "invalid_input" as const };
+  const all = aids.get(state.assignments) ?? new Map<string, Aid>();
+  const key = keyOf(account.id, params.documentId, version, params.criterionId);
+  const aid = { passages: [...body.passages], examples: all.get(key)?.examples ?? [] };
+  if (aid.passages.length === 0 && aid.examples.length === 0) all.delete(key);
+  else all.set(key, aid);
+  aids.set(state.assignments, all);
+  return { status: 200 as const, body: { criterionId: params.criterionId, ...aid } };
+}
+
+function saveExamples(
+  state: State,
+  account: Account | null,
+  params: { documentId: string; criterionId: string },
+  body: Operations["teacher.work-rubric-examples.put"]["body"],
+) {
+  if (account === null) return { error: "unauthorized" as const };
+  const assignmentId = assignmentOfWork(state, params.documentId);
+  if (assignmentId === undefined || !taughtWork(state, account, params.documentId)) {
+    return { error: "not_found" as const };
+  }
+  const { version, ids } = latestRubricIds(state, assignmentId);
+  if (!ids.includes(params.criterionId)) return { error: "not_found" as const };
+  if (
+    body.examples.some(({ title, text, why }) => [title, text, why].some((x) => x.trim() === ""))
+  ) {
+    return { error: "invalid_input" as const };
+  }
+  const all = aids.get(state.assignments) ?? new Map<string, Aid>();
+  const key = keyOf(account.id, params.documentId, version, params.criterionId);
+  const aid = {
+    passages: all.get(key)?.passages ?? [],
+    examples: body.examples.map((e) => ({ ...e })),
+  };
+  if (aid.passages.length === 0 && aid.examples.length === 0) all.delete(key);
+  else all.set(key, aid);
+  aids.set(state.assignments, all);
+  return { status: 200 as const, body: { criterionId: params.criterionId, ...aid } };
+}
+
 export const WORK_RUBRIC_HANDLERS: Handlers = {
   "teacher.work-rubric.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -280,10 +348,35 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     saveMark(state, account, params, body),
   "teacher.work-rubric-mark-for-submission.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
-    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
-    if (body.expectedSubmissionId.toLowerCase() !== liveSubmission(state, params.documentId)) {
-      return { error: "conflict" };
+    const { documentId, criterionId } = params;
+    if (!taughtWork(state, account, documentId)) return { error: "not_found" };
+    if (body.note !== null && body.note.trim() === "") return { error: "invalid_input" };
+    const expected = body.expectedSubmissionId.toLowerCase();
+    const action = "teacher.work-rubric-mark-for-submission.put";
+    const content = [documentId, criterionId, expected, body.level, body.note];
+    const key = requestKeyOf(state, account.id, action, body.requestKey, content);
+    if (key.use === "other") return { error: "conflict" };
+    if (key.use === "repeat") {
+      const { version, ids } = latestRubricIds(state, assignmentOfWork(state, documentId)!);
+      if (!ids.includes(criterionId)) return { error: "not_found" };
+      const mark = marks
+        .get(state.assignments)
+        ?.get(keyOf(account.id, documentId, version, criterionId));
+      return {
+        status: 200,
+        body: { criterionId, level: mark?.level ?? null, note: mark?.note ?? null },
+      };
     }
+    if (expected !== liveSubmission(state, documentId)) return { error: "conflict" };
+    const saved = saveMark(state, account, params, body);
+    if ("status" in saved) key.remember();
+    return saved;
+  },
+  "teacher.work-rubric-mark-for-draft.put": ({ state, account, params, body }) => {
+    if (account === null) return { error: "unauthorized" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    const work = state.works.find((entry) => entry.documentId === params.documentId);
+    if (work?.state === "submitted") return { error: "conflict" };
     return saveMark(state, account, params, body);
   },
   "teacher.work-rubric-aids.get": ({ state, account, params }) => {
@@ -305,46 +398,25 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       },
     };
   },
-  "teacher.work-rubric-passages.put": ({ state, account, params, body }) => {
+  "teacher.work-rubric-passages.put": ({ state, account, params, body }) =>
+    savePassages(state, account, params, body),
+  "teacher.work-rubric-passages-for-submission.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
-    const assignmentId = assignmentOfWork(state, params.documentId);
-    if (assignmentId === undefined || !taughtWork(state, account, params.documentId)) {
-      return { error: "not_found" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId)) {
+      return { error: "conflict" };
     }
-    const { version, ids } = latestRubricIds(state, assignmentId);
-    if (!ids.includes(params.criterionId)) return { error: "not_found" };
-    if (new Set(body.passages).size !== body.passages.length) return { error: "invalid_input" };
-    const all = aids.get(state.assignments) ?? new Map<string, Aid>();
-    const key = keyOf(account.id, params.documentId, version, params.criterionId);
-    const aid = { passages: [...body.passages], examples: all.get(key)?.examples ?? [] };
-    if (aid.passages.length === 0 && aid.examples.length === 0) all.delete(key);
-    else all.set(key, aid);
-    aids.set(state.assignments, all);
-    return { status: 200, body: { criterionId: params.criterionId, ...aid } };
+    return savePassages(state, account, params, body);
   },
-  "teacher.work-rubric-examples.put": ({ state, account, params, body }) => {
+  "teacher.work-rubric-examples.put": ({ state, account, params, body }) =>
+    saveExamples(state, account, params, body),
+  "teacher.work-rubric-examples-for-submission.put": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
-    const assignmentId = assignmentOfWork(state, params.documentId);
-    if (assignmentId === undefined || !taughtWork(state, account, params.documentId)) {
-      return { error: "not_found" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "not_found" };
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId)) {
+      return { error: "conflict" };
     }
-    const { version, ids } = latestRubricIds(state, assignmentId);
-    if (!ids.includes(params.criterionId)) return { error: "not_found" };
-    if (
-      body.examples.some(({ title, text, why }) => [title, text, why].some((x) => x.trim() === ""))
-    ) {
-      return { error: "invalid_input" };
-    }
-    const all = aids.get(state.assignments) ?? new Map<string, Aid>();
-    const key = keyOf(account.id, params.documentId, version, params.criterionId);
-    const aid = {
-      passages: all.get(key)?.passages ?? [],
-      examples: body.examples.map((e) => ({ ...e })),
-    };
-    if (aid.passages.length === 0 && aid.examples.length === 0) all.delete(key);
-    else all.set(key, aid);
-    aids.set(state.assignments, all);
-    return { status: 200, body: { criterionId: params.criterionId, ...aid } };
+    return saveExamples(state, account, params, body);
   },
   "teacher.exercise-rubric-definition.get": ({ state, account, params }) => {
     if (account === null) return { error: "unauthorized" };
@@ -368,6 +440,9 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       !taughtWork(state, account, params.documentId)
     ) {
       return { error: "not_found" };
+    }
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId)) {
+      return { error: "conflict" };
     }
     const { version, ids } = latestRubricIds(state, assignment.id);
     if (body.rubricVersion !== version) return { error: "conflict" };
@@ -421,6 +496,37 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
   },
   "teacher.assessment-publication.post": ({ state, account, params, body }) => {
     if (account === null) return { error: "unauthorized" };
+    if (!taughtWork(state, account, params.documentId)) return { error: "forbidden" };
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "teacher.assessment-publication.post",
+      body.requestKey,
+      [
+        params.documentId,
+        body.expectedSubmissionId !== undefined,
+        body.expectedSubmissionId ?? null,
+        body.expectedPublicationId !== undefined,
+        body.expectedPublicationId ?? null,
+        body.rubricVersion,
+        body.selectedLevels,
+        body.feedback,
+      ],
+    );
+    if (key.use === "other") return { error: "conflict" };
+    if (key.use === "repeat") {
+      const first = assessmentPublicationsOf(state, params.documentId).find(
+        ({ id }) => id === key.outcomeId,
+      );
+      if (first === undefined) return { error: "unavailable" };
+      const { id, rubricVersion, selectedLevels, feedback, replaces, publishedAt } = first;
+      return {
+        status: 200,
+        body: { id, rubricVersion, selectedLevels, feedback, replaces, publishedAt },
+      };
+    }
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId))
+      return { error: "conflict" };
     const outcome = publishAssessment(
       state,
       account,
@@ -428,8 +534,10 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       body.rubricVersion,
       body.selectedLevels,
       body.feedback,
+      body.expectedPublicationId,
     );
     if ("error" in outcome) return { error: outcome.error };
+    key.remember(outcome.publication.id);
     return { status: 200, body: outcome.publication };
   },
   "teacher.assessment-publications.post": ({ state, account, params, body }) => {
@@ -437,6 +545,8 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     const ids = body.works.map(({ documentId }) => documentId);
     if (
       new Set(ids).size !== ids.length ||
+      (body.expectedSubmissionIds !== undefined &&
+        body.expectedSubmissionIds.length !== ids.length) ||
       body.works.some(({ feedback }) => badFeedback(feedback))
     )
       return { error: "invalid_input" };
@@ -446,6 +556,28 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       )
     )
       return { error: "forbidden" };
+    if (!ids.every((documentId) => taughtWork(state, account, documentId)))
+      return { error: "forbidden" };
+    // ARH-S9b: a repeat writes nothing and answers with what the student reads now.
+    const key = requestKeyOf(
+      state,
+      account.id,
+      "teacher.assessment-publications.post",
+      body.requestKey,
+      [params.assignmentId, body.rubricVersion, body.works, body.expectedSubmissionIds ?? "none"],
+    );
+    if (key.use === "other") return { error: "conflict" };
+    if (key.use === "repeat") {
+      const latest = assessments.get(state.assignments);
+      const publications = ids.map((documentId) => ({
+        documentId,
+        created: false,
+        publication: teacherPublication(latest!.get(documentId)!.at(-1)!),
+      }));
+      return { status: 200, body: { publications } };
+    }
+    if (body.expectedSubmissionIds?.some((id, at) => id !== liveSubmission(state, ids[at]!)))
+      return { error: "conflict" };
     // All or none: the drafts are checked before anything is stored.
     const saved = assessments.get(state.assignments);
     const before = saved === undefined ? undefined : new Map(saved);
@@ -473,6 +605,7 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       }
       publications.push({ documentId, ...outcome });
     }
+    key.remember();
     return { status: 200, body: { publications } };
   },
   "student.assessment-publication.get": ({ state, account, params }) => {
@@ -561,11 +694,24 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     }
     const sent = body.points === undefined ? null : checkedPoints(body.points);
     if (sent === undefined) return { error: "invalid_input" };
+    if (body.expectedNoSubmission === true) {
+      return { error: body.expectedSubmissionId === undefined ? "conflict" : "invalid_input" };
+    }
+    const key = requestKeyOf(state, account.id, "teacher.work-grade.put", body.requestKey, [
+      params.documentId,
+      body.expectedSubmissionId?.toLowerCase() ?? null,
+      body.grade,
+      body.reason,
+      body.publish,
+      body.points === undefined ? "unsent" : sent,
+    ]);
+    if (key.use === "other") return { error: "conflict" };
+    if (key.use === "repeat") {
+      const stored = grades.get(state.assignments)?.get(params.documentId) ?? [];
+      return { status: 200, body: teacherGrade(stored) };
+    }
     if (work.state !== "submitted") return { error: "conflict" };
-    if (
-      body.expectedSubmissionId !== undefined &&
-      body.expectedSubmissionId.toLowerCase() !== liveSubmission(state, params.documentId)
-    ) {
+    if (submissionChanged(state, params.documentId, body.expectedSubmissionId?.toLowerCase())) {
       return { error: "conflict" };
     }
     const rows = grades.get(state.assignments) ?? new Map<string, GradeEntry[]>();
@@ -578,6 +724,7 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
       samePoints(latest.points ?? null, points) &&
       (!body.publish || latest.published)
     ) {
+      key.remember();
       return { status: 200, body: teacherGrade(history) };
     }
     const shown = history.findLast(({ published }) => published);
@@ -605,6 +752,7 @@ export const WORK_RUBRIC_HANDLERS: Handlers = {
     };
     rows.set(params.documentId, [...history, entry]);
     grades.set(state.assignments, rows);
+    key.remember();
     return { status: 200, body: teacherGrade([...history, entry]) };
   },
   "student.work-grade.get": ({ state, account, params }) => {

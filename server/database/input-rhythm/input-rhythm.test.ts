@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createInputRhythm, RHYTHM_MAX_GAPS_PER_BURST } from "./index.ts";
@@ -24,7 +25,7 @@ function port(answer: unknown) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createInputRhythm(withActor), seen };
+  return { port: createInputRhythm(withRefs(withActor)), seen };
 }
 const rowOf = (gaps: unknown, at: unknown) =>
   Object.fromEntries([
@@ -35,6 +36,27 @@ const rowOf = (gaps: unknown, at: unknown) =>
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 
 describe("input rhythm port", () => {
+  const KEY = "00000000-0000-4000-8000-0000000000d1";
+
+  it("ARH-S9b: with a request key asks the function with the key", async () => {
+    const { port: rhythm, seen } = port([{ recorded: true }]);
+    expect(await rhythm.record(TOKEN, "izmisljeni-rad-0001", [90, 120], KEY)).toEqual({
+      status: "ok",
+      recorded: true,
+    });
+    expect(seen[0]!.text).toContain(
+      "app.input_rhythm_record_with_key($1, $2::uuid, $3::integer[])",
+    );
+    expect(seen[0]!.values).toEqual(["izmisljeni-rad-0001", KEY, [90, 120]]);
+  });
+
+  it("ARH-S9b: a key with other content (ZD409) is invalid; the route declares no 409", async () => {
+    const { port: rhythm } = port(sqlError("ZD409"));
+    expect(await rhythm.record(TOKEN, "izmisljeni-rad-0001", [90, 120], KEY)).toEqual({
+      status: "invalid",
+    });
+  });
+
   it("records a burst and reports whether the switch let it through", async () => {
     const on = port([{ recorded: true }]);
     expect(await on.port.record(TOKEN, "izmisljeni-rad-0001", [120, 80])).toEqual({

@@ -10,6 +10,7 @@
 // and "no relation"), ZD422 invalid, anything else unavailable. A row of an
 // unexpected shape is unavailable too.
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 export type WorkPlace = { readonly nodeId: string; readonly offset: number };
 export type SelfNoteState = {
@@ -216,6 +217,17 @@ export function createMentorshipFollow(withActor: WithActor): MentorshipFollow {
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
   }
+  async function runOfWork<T>(
+    token: string,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
+  ): Promise<T | FollowRefusal> {
+    try {
+      return await withWork(withActor, token, documentId, (tx, work) => fn(tx, work.id));
+    } catch (thrown) {
+      return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
+    }
+  }
   const rowsOf = async (tx: ActorTransaction, sql: string, params: unknown[]) =>
     (await tx.query<Record<string, unknown>>(sql, params)).rows;
   const state = (token: string, sql: string, params: unknown[]) =>
@@ -230,20 +242,20 @@ export function createMentorshipFollow(withActor: WithActor): MentorshipFollow {
       state(token, SQL.writeReading, [documentId, JSON.stringify(at)]),
     clear: (token, documentId, part) => state(token, SQL.clear, [documentId, part]),
     markSeen: (token, documentId, items) =>
-      run(token, async (tx) => ({
+      runOfWork(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
         items: (
           await rowsOf(tx, SQL.mark, [
-            documentId,
+            workId,
             items.map((item) => item.kind),
             items.map((item) => item.id),
           ])
         ).map(toMark),
       })),
     seenByStudent: (token, documentId) =>
-      run(token, async (tx) => ({
+      runOfWork(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
-        items: (await rowsOf(tx, SQL.seen, [documentId, SEEN_READ_LIMIT])).map(toMark),
+        items: (await rowsOf(tx, SQL.seen, [workId, SEEN_READ_LIMIT])).map(toMark),
       })),
     overview: (token) =>
       run(token, async (tx) => ({

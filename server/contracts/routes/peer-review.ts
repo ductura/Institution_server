@@ -15,6 +15,7 @@ import { Type } from "@sinclair/typebox";
 
 import { closed, defineRoute, error } from "../schema/index.ts";
 
+import { RequestKeyWithConflict } from "./request-key.ts";
 import { MUTATION_GUARD } from "./shared.ts";
 import { CODE_POINT, END } from "./teacher.ts";
 
@@ -546,7 +547,12 @@ export const peerReviewCalibrationSamplePost = defineRoute({
     "The teacher adds an example text to the round in force with their own level (1 to 5) for every rubric of the round, exactly those keys, each once. The title is one line of 1 to 120 code points and the text 1 to 6000 code points; it is the teacher's own or an invented text, never a student's work. At most 5 samples per round; a sixth is 409 conflict, one after the due time 409 closed. A round that does not exist, an inaccessible, unknown or malformed assignment reads 404; levels that do not match the rubrics are 422 invalid_input. Reviewers of the round see the samples at student.peer-review-calibration.get.",
   request: {
     params: AssignmentParams,
-    body: closed({ title: Label, text: SampleText, levels: Levels }),
+    body: closed({
+      title: Label,
+      text: SampleText,
+      levels: Levels,
+      requestKey: RequestKeyWithConflict,
+    }),
     contentType: "application/json",
     maxBodyBytes: 32768,
   },

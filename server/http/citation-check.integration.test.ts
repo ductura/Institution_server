@@ -45,6 +45,7 @@ async function open(
     const actor = {
       ["institution_slug"]: row.slug ?? "demo-fakultet",
       institutionDisplayName: null,
+      homeOrg: null,
       displayName: null,
       roles: [row.role ?? "student"],
       userId: "00000000-0000-0000-0000-000000000001",

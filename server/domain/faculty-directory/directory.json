@@ -1,0 +1,854 @@
+{
+  "source": "https://www.aaiedu.hr/ustanove",
+  "copiedOn": "2026-12-23",
+  "universities": {
+    "unizg.hr": "Sveučilište u Zagrebu",
+    "uniri.hr": "Sveučilište u Rijeci",
+    "unist.hr": "Sveučilište u Splitu",
+    "unios.hr": "Sveučilište Josipa Jurja Strossmayera u Osijeku",
+    "unipu.hr": "Sveučilište Jurja Dobrile u Puli",
+    "unisb.hr": "Sveučilište u Slavonskom Brodu"
+  },
+  "units": [
+    {
+      "id": "adu",
+      "name": "Akademija dramske umjetnosti",
+      "university": "unizg.hr",
+      "homeOrg": "adu.hr"
+    },
+    {
+      "id": "agr",
+      "name": "Agronomski fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "agr.hr"
+    },
+    {
+      "id": "agromed",
+      "name": "Agromediteranski fakultet",
+      "university": "unist.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "algebra",
+      "name": "Sveučilište Algebra Bernays",
+      "university": null,
+      "homeOrg": "algebra.hr"
+    },
+    {
+      "id": "alu",
+      "name": "Akademija likovnih umjetnosti",
+      "university": "unizg.hr",
+      "homeOrg": "alu.hr"
+    },
+    {
+      "id": "apuri",
+      "name": "Akademija primijenjenih umjetnosti u Rijeci",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "arca",
+      "name": "Veleučilište Arca",
+      "university": null,
+      "homeOrg": "velarca.hr"
+    },
+    {
+      "id": "arh",
+      "name": "Arhitektonski fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "arhitekt.hr"
+    },
+    {
+      "id": "aspira",
+      "name": "Veleučilište Aspira",
+      "university": null,
+      "homeOrg": "aspira.hr"
+    },
+    {
+      "id": "bak",
+      "name": "Veleučilište Baltazar Zaprešić",
+      "university": null,
+      "homeOrg": "bak.hr"
+    },
+    {
+      "id": "biolos",
+      "name": "Odjel za biologiju u Osijeku",
+      "university": "unios.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "biotech",
+      "name": "Fakultet biotehnologije i razvoja lijekova, Rijeka",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "btho",
+      "name": "Biotehnički odjel u Slavonskom Brodu",
+      "university": "unisb.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "cps",
+      "name": "Centar za poslijediplomske studije",
+      "university": "unizg.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "ebus",
+      "name": "Europska poslovna škola Zagreb",
+      "university": null,
+      "homeOrg": "epsz.hr"
+    },
+    {
+      "id": "effectus",
+      "name": "EFFECTUS veleučilište",
+      "university": null,
+      "homeOrg": "vsfp.hr"
+    },
+    {
+      "id": "efos",
+      "name": "Ekonomski fakultet u Osijeku",
+      "university": "unios.hr",
+      "homeOrg": "efos.hr"
+    },
+    {
+      "id": "efri",
+      "name": "Ekonomski fakultet u Rijeci",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "efst",
+      "name": "Ekonomski fakultet u Splitu",
+      "university": "unist.hr",
+      "homeOrg": "efst.hr"
+    },
+    {
+      "id": "efzg",
+      "name": "Ekonomski fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "efzg.hr"
+    },
+    {
+      "id": "erf",
+      "name": "Edukacijsko-rehabilitacijski fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "erf.hr"
+    },
+    {
+      "id": "evtos",
+      "name": "Evanđeosko teološko veleučilište",
+      "university": null,
+      "homeOrg": "etvos.hr"
+    },
+    {
+      "id": "fazos",
+      "name": "Fakultet agrobiotehničkih znanosti Osijek",
+      "university": "unios.hr",
+      "homeOrg": "fazos.hr"
+    },
+    {
+      "id": "fbf",
+      "name": "Farmaceutsko-biokemijski fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "pharma.hr"
+    },
+    {
+      "id": "fdmri",
+      "name": "Fakultet dentalne medicine Rijeka",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "fdmz",
+      "name": "Fakultet za dentalnu medicinu i zdravstvo Osijek",
+      "university": "unios.hr",
+      "homeOrg": "fdmz.hr"
+    },
+    {
+      "id": "fer",
+      "name": "Fakultet elektrotehnike i računarstva",
+      "university": "unizg.hr",
+      "homeOrg": "fer.hr"
+    },
+    {
+      "id": "ferit",
+      "name": "Fakultet elektrotehnike, računarstva i informacijskih tehnologija Osijek",
+      "university": "unios.hr",
+      "homeOrg": "etfos.hr"
+    },
+    {
+      "id": "fesb",
+      "name": "Fakultet elektrotehnike, strojarstva i brodogradnje u Splitu",
+      "university": "unist.hr",
+      "homeOrg": "fesb.hr"
+    },
+    {
+      "id": "fetpu",
+      "name": "Fakultet ekonomije i turizma Dr. Mijo Mirković, Pula",
+      "university": "unipu.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "ffos",
+      "name": "Filozofski fakultet Osijek",
+      "university": "unios.hr",
+      "homeOrg": "ffos.hr"
+    },
+    {
+      "id": "ffpu",
+      "name": "Filozofski fakultet u Puli",
+      "university": "unipu.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "ffri",
+      "name": "Filozofski fakultet u Rijeci",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "ffrz",
+      "name": "Fakultet filozofije i religijskih znanosti",
+      "university": "unizg.hr",
+      "homeOrg": "ffrz.hr"
+    },
+    {
+      "id": "ffst",
+      "name": "Filozofski fakultet u Splitu",
+      "university": "unist.hr",
+      "homeOrg": "ffst.hr"
+    },
+    {
+      "id": "ffzg",
+      "name": "Filozofski fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "ffzg.hr"
+    },
+    {
+      "id": "fgag",
+      "name": "Fakultet građevinarstva, arhitekture i geodezije u Splitu",
+      "university": "unist.hr",
+      "homeOrg": "gradst.hr"
+    },
+    {
+      "id": "fhs",
+      "name": "Fakultet hrvatskih studija",
+      "university": "unizg.hr",
+      "homeOrg": "fhs.hr"
+    },
+    {
+      "id": "fipu",
+      "name": "Fakultet informatike u Puli",
+      "university": "unipu.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "fizos",
+      "name": "Odjel za fiziku u Osijeku",
+      "university": "unios.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "fizri",
+      "name": "Fakultet za fiziku u Rijeci",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "fkit",
+      "name": "Fakultet kemijskog inženjerstva i tehnologije",
+      "university": "unizg.hr",
+      "homeOrg": "fkit.hr"
+    },
+    {
+      "id": "fmtu",
+      "name": "Fakultet za menadžment u turizmu i ugostiteljstvu, Opatija",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "foi",
+      "name": "Fakultet organizacije i informatike",
+      "university": "unizg.hr",
+      "homeOrg": "foi.hr"
+    },
+    {
+      "id": "foozos",
+      "name": "Fakultet za odgojne i obrazovne znanosti Osijek",
+      "university": "unios.hr",
+      "homeOrg": "foozos.hr"
+    },
+    {
+      "id": "foozpu",
+      "name": "Fakultet za odgojne i obrazovne znanosti, Pula",
+      "university": "unipu.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "forenzika",
+      "name": "Fakultet za forenzične znanosti",
+      "university": "unist.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "fpz",
+      "name": "Fakultet prometnih znanosti",
+      "university": "unizg.hr",
+      "homeOrg": "fpz.hr"
+    },
+    {
+      "id": "fpzg",
+      "name": "Fakultet političkih znanosti",
+      "university": "unizg.hr",
+      "homeOrg": "fpzg.hr"
+    },
+    {
+      "id": "fpzpu",
+      "name": "Fakultet prirodnih znanosti u Puli",
+      "university": "unipu.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "fsb",
+      "name": "Fakultet strojarstva i brodogradnje",
+      "university": "unizg.hr",
+      "homeOrg": "fsb.hr"
+    },
+    {
+      "id": "ftrr",
+      "name": "Fakultet turizma i ruralnog razvoja u Požegi",
+      "university": "unios.hr",
+      "homeOrg": "ftrr.hr"
+    },
+    {
+      "id": "fzsri",
+      "name": "Fakultet zdravstvenih studija u Rijeci",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "geof",
+      "name": "Geodetski fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "geof.hr"
+    },
+    {
+      "id": "geoteh",
+      "name": "Geotehnički fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "gfv.hr"
+    },
+    {
+      "id": "grad",
+      "name": "Građevinski fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "grad.hr"
+    },
+    {
+      "id": "gradri",
+      "name": "Građevinski fakultet u Rijeci",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "grafos",
+      "name": "Građevinski i arhitektonski fakultet Osijek",
+      "university": "unios.hr",
+      "homeOrg": "gfos.hr"
+    },
+    {
+      "id": "grf",
+      "name": "Grafički fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "grf.hr"
+    },
+    {
+      "id": "hig",
+      "name": "Samostalni sveučilišni studij Hotelijerstvo i gastronomija",
+      "university": "unist.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "hks",
+      "name": "Hrvatsko katoličko sveučilište",
+      "university": null,
+      "homeOrg": "unicath.hr"
+    },
+    {
+      "id": "inf",
+      "name": "Fakultet informatike i digitalnih tehnologija, Rijeka",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "iv",
+      "name": "Istarsko veleučilište",
+      "university": null,
+      "homeOrg": "iv.hr"
+    },
+    {
+      "id": "kbf",
+      "name": "Katolički bogoslovni fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "kbf.hr"
+    },
+    {
+      "id": "kbfdj",
+      "name": "Katolički bogoslovni fakultet u Đakovu",
+      "university": "unios.hr",
+      "homeOrg": "djkbf.hr"
+    },
+    {
+      "id": "kbfst",
+      "name": "Katolički bogoslovni fakultet u Splitu",
+      "university": "unist.hr",
+      "homeOrg": "kbf-st.hr"
+    },
+    {
+      "id": "kemos",
+      "name": "Odjel za kemiju u Osijeku",
+      "university": "unios.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "kif",
+      "name": "Kineziološki fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "kif.hr"
+    },
+    {
+      "id": "kifos",
+      "name": "Kineziološki fakultet Osijek",
+      "university": "unios.hr",
+      "homeOrg": "kifos.hr"
+    },
+    {
+      "id": "kifst",
+      "name": "Kineziološki fakultet u Splitu",
+      "university": "unist.hr",
+      "homeOrg": "kifst.hr"
+    },
+    {
+      "id": "ktfst",
+      "name": "Kemijsko-tehnološki fakultet u Splitu",
+      "university": "unist.hr",
+      "homeOrg": "ktf-split.hr"
+    },
+    {
+      "id": "libertas",
+      "name": "Sveučilište Libertas",
+      "university": null,
+      "homeOrg": "libertas.hr"
+    },
+    {
+      "id": "logri",
+      "name": "Fakultet za logopediju Rijeka",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "mapu",
+      "name": "Muzička akademija u Puli",
+      "university": "unipu.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "matematika",
+      "name": "Fakultet za matematiku u Rijeci",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "mathos",
+      "name": "Fakultet primijenjene matematike i informatike u Osijeku",
+      "university": "unios.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "medri",
+      "name": "Medicinski fakultet u Rijeci",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "mef",
+      "name": "Medicinski fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "mef.hr"
+    },
+    {
+      "id": "mefos",
+      "name": "Medicinski fakultet Osijek",
+      "university": "unios.hr",
+      "homeOrg": "mefos.hr"
+    },
+    {
+      "id": "mefst",
+      "name": "Medicinski fakultet u Splitu",
+      "university": "unist.hr",
+      "homeOrg": "mefst.hr"
+    },
+    {
+      "id": "mev",
+      "name": "Međimursko veleučilište u Čakovcu",
+      "university": null,
+      "homeOrg": "mev.hr"
+    },
+    {
+      "id": "mfpu",
+      "name": "Medicinski fakultet u Puli",
+      "university": "unipu.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "more",
+      "name": "Fakultet znanosti o moru u Splitu",
+      "university": "unist.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "muza",
+      "name": "Muzička akademija",
+      "university": "unizg.hr",
+      "homeOrg": "muza.hr"
+    },
+    {
+      "id": "mvi",
+      "name": "Teološki fakultet Matija Vlačić Ilirik",
+      "university": null,
+      "homeOrg": "tfmvi.hr"
+    },
+    {
+      "id": "odhz",
+      "name": "Odjel društveno-humanističkih znanosti u Slavonskom Brodu",
+      "university": "unisb.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "oss",
+      "name": "Sveučilišni odjel za stručne studije u Splitu",
+      "university": "unist.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "ozs",
+      "name": "Fakultet zdravstvenih znanosti u Splitu",
+      "university": "unist.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "par",
+      "name": "Veleučilište PAR",
+      "university": null,
+      "homeOrg": "par.hr"
+    },
+    {
+      "id": "pbf",
+      "name": "Prehrambeno-biotehnološki fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "pbf.hr"
+    },
+    {
+      "id": "pfri",
+      "name": "Pomorski fakultet u Rijeci",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "pfst",
+      "name": "Pomorski fakultet u Splitu",
+      "university": "unist.hr",
+      "homeOrg": "pfst.hr"
+    },
+    {
+      "id": "pmf",
+      "name": "Prirodoslovno-matematički fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "pmf.hr"
+    },
+    {
+      "id": "pmfst",
+      "name": "Prirodoslovno-matematički fakultet u Splitu",
+      "university": "unist.hr",
+      "homeOrg": "pmfst.hr"
+    },
+    {
+      "id": "pravo",
+      "name": "Pravni fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "pravo.hr"
+    },
+    {
+      "id": "pravos",
+      "name": "Pravni fakultet Osijek",
+      "university": "unios.hr",
+      "homeOrg": "pravos.hr"
+    },
+    {
+      "id": "pravri",
+      "name": "Pravni fakultet u Rijeci",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "pravst",
+      "name": "Pravni fakultet u Splitu",
+      "university": "unist.hr",
+      "homeOrg": "pravst.hr"
+    },
+    {
+      "id": "ptfos",
+      "name": "Prehrambeno-tehnološki fakultet Osijek",
+      "university": "unios.hr",
+      "homeOrg": "ptfos.hr"
+    },
+    {
+      "id": "pvzg",
+      "name": "Poslovno veleučilište Zagreb",
+      "university": null,
+      "homeOrg": "pvzg.hr"
+    },
+    {
+      "id": "rgnf",
+      "name": "Rudarsko-geološko-naftni fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "rgn.hr"
+    },
+    {
+      "id": "rit",
+      "name": "RIT Croatia",
+      "university": null,
+      "homeOrg": "ritcroatia.hr"
+    },
+    {
+      "id": "riteh",
+      "name": "Tehnički fakultet u Rijeci",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "rrif",
+      "name": "Veleučilište RRiF",
+      "university": null,
+      "homeOrg": "rvs.hr"
+    },
+    {
+      "id": "securus",
+      "name": "Veleučilište menadžmenta i sigurnosti Securus",
+      "university": null,
+      "homeOrg": "vs-securus.hr"
+    },
+    {
+      "id": "sfsb",
+      "name": "Strojarski fakultet u Slavonskom Brodu",
+      "university": "unisb.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "sfzg",
+      "name": "Stomatološki fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "sfzg.hr"
+    },
+    {
+      "id": "simet",
+      "name": "Metalurški fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "simet.hr"
+    },
+    {
+      "id": "sois-ft",
+      "name": "Sveučilište obrane i sigurnosti \"Dr. Franjo Tuđman\"",
+      "university": null,
+      "homeOrg": "sois-ft.hr"
+    },
+    {
+      "id": "sumfak",
+      "name": "Fakultet šumarstva i drvne tehnologije",
+      "university": "unizg.hr",
+      "homeOrg": "sumfak.hr"
+    },
+    {
+      "id": "teho",
+      "name": "Tehnički odjel u Slavonskom Brodu",
+      "university": "unisb.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "tfpu",
+      "name": "Tehnički fakultet u Puli",
+      "university": "unipu.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "ttf",
+      "name": "Tekstilno-tehnološki fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "ttf.hr"
+    },
+    {
+      "id": "tvz",
+      "name": "Tehničko veleučilište u Zagrebu",
+      "university": null,
+      "homeOrg": "tvz.hr"
+    },
+    {
+      "id": "uaos",
+      "name": "Akademija za umjetnost i kulturu u Osijeku",
+      "university": "unios.hr",
+      "homeOrg": "uaos.hr"
+    },
+    {
+      "id": "ufri",
+      "name": "Učiteljski fakultet u Rijeci",
+      "university": "uniri.hr",
+      "homeOrg": null
+    },
+    {
+      "id": "ufzg",
+      "name": "Učiteljski fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "ufzg.hr"
+    },
+    {
+      "id": "umas",
+      "name": "Umjetnička akademija u Splitu",
+      "university": "unist.hr",
+      "homeOrg": "umas.hr"
+    },
+    {
+      "id": "unidu",
+      "name": "Sveučilište u Dubrovniku",
+      "university": null,
+      "homeOrg": "unidu.hr"
+    },
+    {
+      "id": "unin",
+      "name": "Sveučilište Sjever",
+      "university": null,
+      "homeOrg": "unin.hr"
+    },
+    {
+      "id": "unizd",
+      "name": "Sveučilište u Zadru",
+      "university": null,
+      "homeOrg": "unizd.hr"
+    },
+    {
+      "id": "vef",
+      "name": "Veterinarski fakultet",
+      "university": "unizg.hr",
+      "homeOrg": "vef.hr"
+    },
+    {
+      "id": "veleknin",
+      "name": "Veleučilište Marko Marulić u Kninu",
+      "university": null,
+      "homeOrg": "veleknin.hr"
+    },
+    {
+      "id": "veleri",
+      "name": "Veleučilište u Rijeci",
+      "university": null,
+      "homeOrg": "veleri.hr"
+    },
+    {
+      "id": "vern",
+      "name": "Sveučilište VERN'",
+      "university": null,
+      "homeOrg": "univern.hr"
+    },
+    {
+      "id": "vevu",
+      "name": "Veleučilište Lavoslav Ružička u Vukovaru",
+      "university": null,
+      "homeOrg": "vevu.hr"
+    },
+    {
+      "id": "vguk",
+      "name": "Veleučilište u Križevcima",
+      "university": null,
+      "homeOrg": "vguk.hr"
+    },
+    {
+      "id": "vhzk",
+      "name": "Veleučilište Hrvatsko zagorje Krapina",
+      "university": null,
+      "homeOrg": "vhzk.hr"
+    },
+    {
+      "id": "vkjs",
+      "name": "Veleučilište kriminalistike i javne sigurnosti",
+      "university": null,
+      "homeOrg": "fkz.hr"
+    },
+    {
+      "id": "vnt",
+      "name": "Veleučilište Nikola Tesla u Gospiću",
+      "university": null,
+      "homeOrg": "velegs-nikolatesla.hr"
+    },
+    {
+      "id": "vsig",
+      "name": "Veleučilište Ivanić-Grad",
+      "university": null,
+      "homeOrg": "vsig.hr"
+    },
+    {
+      "id": "vsite",
+      "name": "Veleučilište suvremenih informacijskih tehnologija",
+      "university": null,
+      "homeOrg": "vsite.hr"
+    },
+    {
+      "id": "vss",
+      "name": "Veleučilište studija sigurnosti",
+      "university": null,
+      "homeOrg": "vss.hr"
+    },
+    {
+      "id": "vub",
+      "name": "Veleučilište u Bjelovaru",
+      "university": null,
+      "homeOrg": "vub.hr"
+    },
+    {
+      "id": "vuka",
+      "name": "Veleučilište u Karlovcu",
+      "university": null,
+      "homeOrg": "vuka.hr"
+    },
+    {
+      "id": "vus",
+      "name": "Veleučilište u Šibeniku",
+      "university": null,
+      "homeOrg": "vus.hr"
+    },
+    {
+      "id": "vuv",
+      "name": "Veleučilište u Virovitici",
+      "university": null,
+      "homeOrg": "vuv.hr"
+    },
+    {
+      "id": "vvg",
+      "name": "Veleučilište Velika Gorica",
+      "university": null,
+      "homeOrg": "vvg.hr"
+    },
+    {
+      "id": "zsem",
+      "name": "Zagrebačka škola ekonomije i managementa",
+      "university": null,
+      "homeOrg": "zsem.hr"
+    },
+    {
+      "id": "zvu",
+      "name": "Zdravstveno veleučilište",
+      "university": null,
+      "homeOrg": null
+    }
+  ]
+}

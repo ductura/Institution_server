@@ -3,7 +3,8 @@ import {
   blocksOf,
   diffBlocks,
   MAX_COMPARE_BLOCKS,
-  verifyVersionedDocumentSnapshot,
+  verifyWorkSnapshot,
+  workKindFields,
 } from "../../evidence/index.ts";
 import type { InstitutionEvidencePayloadReader } from "../../external/storage/index.ts";
 import { liveSessionTokenFromCookie } from "../../session/index.ts";
@@ -57,27 +58,35 @@ export function createWorkVersionRoute(read: TimeMachineStore["read"]): Route {
         if (readout.status === "unauthenticated") return sendProblem(response, 401, "unauthorized");
         if (readout.status === "not_found") return sendProblem(response, 404, "not_found");
         if (readout.status !== "found") return sendProblem(response, 503, "unavailable");
-        const texts: string[] = [];
+        const versions: { text: string; kind: Parameters<typeof workKindFields>[0] }[] = [];
         for (const { body, hash } of readout.snapshots) {
-          const checked = await verifyVersionedDocumentSnapshot(Buffer.from(body, "utf8"));
+          const checked = await verifyWorkSnapshot(Buffer.from(body, "utf8"));
           if (!checked.ok || checked.sha256 !== hash)
             return sendProblem(response, 503, "unavailable");
-          texts.push(checked.text);
+          versions.push(checked);
         }
-        if (from === null && texts.length === 1) {
+        if (from === null && versions.length === 1) {
           const sameAsSubmitted =
             readout.submittedHash === undefined
               ? undefined
               : readout.snapshots[0]!.hash === readout.submittedHash;
           return sendJson(response, 200, {
             revision,
-            document: texts[0],
+            document: versions[0]!.text,
+            ...workKindFields(versions[0]!.kind),
             ...(sameAsSubmitted === undefined ? {} : { sameAsSubmitted }),
           });
         }
-        if (from === null || texts.length !== 2) return sendProblem(response, 503, "unavailable");
-        const before = blocksOf(texts[0]!);
-        const after = blocksOf(texts[1]!);
+        if (from === null || versions.length !== 2)
+          return sendProblem(response, 503, "unavailable");
+        // The comparison has blocks of text only, so there is none to give for the
+        // versions of a deck or of a spreadsheet: the request is refused, and the
+        // 503 stays for a record the server could not read.
+        if (versions.some(({ kind }) => Object.keys(workKindFields(kind)).length !== 0)) {
+          return sendProblem(response, 422, "invalid_input");
+        }
+        const before = blocksOf(versions[0]!.text);
+        const after = blocksOf(versions[1]!.text);
         if (before === null || after === null) return sendProblem(response, 503, "unavailable");
         if (before.length > MAX_COMPARE_BLOCKS || after.length > MAX_COMPARE_BLOCKS) {
           return sendProblem(response, 422, "invalid_input");

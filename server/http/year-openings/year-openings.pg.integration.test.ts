@@ -4,7 +4,8 @@
 // groups) is to be created, K2 without a holder is not, and nothing is written; (3) another
 // institution's administrator does not find K1 (404) and K2 is 409; (4) confirming creates K1
 // with its holder and its groups, empty, and no student; confirming again answers the same and
-// creates nothing, and the preview then shows K1 as exists; (5) a year of two years is 422. Every person, course and text is invented; the people and K1 to
+// creates nothing, and the new K1 is run by the faculty of the old one (FAK-15-SRV), which the
+// trail names as its source; the preview then shows K1 as exists; (5) a year of two years is 422. Every person, course and text is invented; the people and K1 to
 // K3 are those of the shared pgTAP fixture.
 import { readFileSync } from "node:fs";
 
@@ -44,6 +45,13 @@ it("the administrator previews and confirms the opening of an academic year", as
        VALUES ($1, $2, 'Grupa 1', $3), ($1, $2, 'Grupa 2', $3)`,
       [K1, FAK_A, VESNA_ID],
     );
+    // A university of two units on one home organisation; Alfa runs K1.
+    await db.exec(`
+      INSERT INTO institution.faculty_unit (id, name, home_org, shares_home_org) VALUES
+        ('alfa-test', 'Fakultet Alfa (test)', 'zajednicka.example', true),
+        ('beta-test', 'Fakultet Beta (test)', 'zajednicka.example', true);
+      UPDATE identity.institution SET aai_home_org = 'zajednicka.example' WHERE id = '${FAK_A}';
+      UPDATE institution.course SET unit_id = 'alfa-test' WHERE id = '${K1}';`);
     const withActor: WithActor = async (token, run) => {
       await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
       await db.exec("SET LOCAL ROLE ductus_app");
@@ -139,10 +147,16 @@ it("the administrator previews and confirms the opening of an academic year", as
     );
     expect(members.rows).toEqual([{ userId: VESNA_ID, role: "teacher" }]);
     const course = await db.query(
-      'SELECT name, ai_policy AS "aiPolicy" FROM institution.course WHERE id = $1',
+      'SELECT name, ai_policy AS "aiPolicy", unit_id AS "unitId" FROM institution.course WHERE id = $1',
       [created.courseId],
     );
-    expect(course.rows).toEqual([{ name: "K1", aiPolicy: "partially_allowed" }]);
+    expect(course.rows).toEqual([
+      { name: "K1", aiPolicy: "partially_allowed", unitId: "alfa-test" },
+    ]);
+    const trail = await db.query(
+      'SELECT course_id AS "courseId", source_course_id AS "source" FROM audit.course_unit_event',
+    );
+    expect(trail.rows).toEqual([{ courseId: created.courseId, source: K1 }]);
     expect(await count(`institution.seminar_group WHERE course_id = '${created.courseId}'`)).toBe(
       2,
     );

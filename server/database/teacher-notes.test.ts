@@ -4,6 +4,7 @@
 // shape. The database itself is db/main/tests/158-teacher-notes-access.sql.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../test-support/work-ref/index.ts";
 import { createTeacherNotes } from "./teacher-notes.ts";
 import type { WithActor } from "./with-actor.ts";
 
@@ -44,7 +45,7 @@ function scripted(rows: Record<string, unknown>[], error?: unknown) {
       },
     } as never);
   }) as WithActor;
-  return { port: createTeacherNotes(withActor), calls, tokens };
+  return { port: createTeacherNotes(withRefs(withActor)), calls, tokens };
 }
 const dbError = (code: string) => Object.assign(new Error("izmišljena greška"), { code });
 

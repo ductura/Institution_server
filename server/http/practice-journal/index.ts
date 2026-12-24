@@ -55,6 +55,8 @@ function refusalOf(contract: unknown, error: unknown): readonly [number, string]
       return [422, "invalid_input"];
     case "ZD409": {
       if (contract === practiceSignoffsPost) return [409, "nothing_to_sign"];
+      // Another content under the same request key; the route declares no 409.
+      if (contract === practicePlacementsPost) return [422, "invalid_input"];
       if (contract !== practiceEntriesPost) return undefined;
       const message = error instanceof Error ? error.message : "";
       return message === PLACEMENT_CLOSED ? [409, "placement_closed"] : [409, "conflict"];
@@ -116,10 +118,12 @@ export function createPracticeJournalRoutesFor({ withActor }: { withActor: WithA
             organisationName: string;
             startsOn: string;
             endsOn: string;
+            requestKey?: string;
           };
           body = await store.openPlacement(token, {
             ...placement,
             mentorshipId: placement.mentorshipId.toLowerCase(),
+            requestKey: placement.requestKey?.toLowerCase(),
           });
         } else if (contract === practicePlacementsGet) {
           body = { placements: await store.placements(token) };
@@ -131,9 +135,11 @@ export function createPracticeJournalRoutesFor({ withActor }: { withActor: WithA
             hours: number;
             text: string;
             correctsEntryId?: string;
+            requestKey?: string;
           };
           body = await store.addEntry(token, placementId, {
             ...entry,
+            requestKey: entry.requestKey?.toLowerCase(),
             ...(entry.correctsEntryId === undefined
               ? {}
               : { correctsEntryId: entry.correctsEntryId.toLowerCase() }),

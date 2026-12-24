@@ -7,10 +7,14 @@
 // (20261220200000). The answer is a closed
 // status, never a database message or SQLSTATE: ZD401 is unauthenticated,
 // ZD403 not_found (one answer for "not yours", "not there" and "no relation",
-// C-23), ZD422 invalid, anything else unavailable. A row of an unexpected shape
+// C-23), ZD409 conflict (another submission than the shown one, ARH-C1), ZD422
+// invalid, anything else unavailable. A row of an unexpected shape
 // is unavailable too. Nothing here reads or writes the work, and no number is
 // computed from an assessment.
+// The work is first named by the reference of the request (../work-ref).
 import type { ActorTransaction, WithActor } from "../index.ts";
+import { holdShownSubmission } from "../shown-submission/index.ts";
+import { withWork } from "../work-ref/index.ts";
 
 /**
  * The six criteria of the prototype (S.rubric) in their fixed order. The label is
@@ -36,7 +40,7 @@ export type WorkingCriterion = {
 };
 
 export type Refusal = {
-  readonly status: "unauthenticated" | "not_found" | "invalid" | "unavailable";
+  readonly status: "unauthenticated" | "not_found" | "conflict" | "invalid" | "unavailable";
 };
 
 export type TeacherWorkingCriteria = {
@@ -50,6 +54,8 @@ export type TeacherWorkingCriteria = {
     criterionId: WorkingCriterionId,
     assessment: Assessment | null,
     note: string | null,
+    /** ARH-C1: the submission the teacher was shown (null: none), if given. */
+    expectedSubmissionId?: string | null,
   ): Promise<{ readonly status: "saved"; readonly criterion: WorkingCriterion } | Refusal>;
   /** The owner student's read: each teacher's six criteria, never merged. */
   forStudent(
@@ -129,6 +135,7 @@ function refusal(thrown: unknown): Refusal {
   const code = codeOf(thrown);
   if (code === "ZD401") return { status: "unauthenticated" };
   if (code === "ZD403") return { status: "not_found" };
+  if (code === "ZD409") return { status: "conflict" };
   if (code === "ZD422") return { status: "invalid" };
   return { status: "unavailable" };
 }
@@ -147,10 +154,11 @@ function toCriterion(row: Record<string, unknown>): WorkingCriterion {
 export function createTeacherWorkingCriteria(withActor: WithActor): TeacherWorkingCriteria {
   async function run<T>(
     token: string,
-    fn: (tx: ActorTransaction) => Promise<T>,
+    documentId: string,
+    fn: (tx: ActorTransaction, workId: string) => Promise<T>,
   ): Promise<T | Refusal> {
     try {
-      return await withActor(token, fn);
+      return await withWork(withActor, token, documentId, (tx, { id }) => fn(tx, id));
     } catch (thrown) {
       return thrown instanceof Malformed ? { status: "unavailable" } : refusal(thrown);
     }
@@ -160,18 +168,19 @@ export function createTeacherWorkingCriteria(withActor: WithActor): TeacherWorki
 
   return {
     list: (token, documentId) =>
-      run(token, async (tx) => {
-        const criteria = inOrder((await rowsOf(tx, SQL.list, [documentId])).map(toCriterion));
+      run(token, documentId, async (tx, workId) => {
+        const criteria = inOrder((await rowsOf(tx, SQL.list, [workId])).map(toCriterion));
         return { status: "ok" as const, criteria };
       }),
     forStudent: (token, documentId) =>
-      run(token, async (tx) => ({
+      run(token, documentId, async (tx, workId) => ({
         status: "ok" as const,
-        teachers: byTeacher(await rowsOf(tx, SQL.forStudent, [documentId])),
+        teachers: byTeacher(await rowsOf(tx, SQL.forStudent, [workId])),
       })),
-    save: (token, documentId, criterionId, assessment, note) =>
-      run(token, async (tx) => {
-        const rows = await rowsOf(tx, SQL.save, [documentId, criterionId, assessment, note]);
+    save: (token, documentId, criterionId, assessment, note, expectedSubmissionId) =>
+      run(token, documentId, async (tx, workId) => {
+        await holdShownSubmission(tx, workId, expectedSubmissionId);
+        const rows = await rowsOf(tx, SQL.save, [workId, criterionId, assessment, note]);
         if (rows.length !== 1) throw new Malformed();
         const criterion = toCriterion(rows[0]!);
         if (criterion.id !== criterionId) throw new Malformed();

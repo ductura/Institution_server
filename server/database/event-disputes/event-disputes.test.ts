@@ -4,6 +4,7 @@
 // date and text below is invented.
 import { describe, expect, it } from "vitest";
 
+import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
 import { createEventDisputes } from "./event-disputes.ts";
@@ -35,7 +36,7 @@ function port(answer: unknown) {
     };
     return fn(tx);
   }) as WithActor;
-  return { port: createEventDisputes(withActor), seen };
+  return { port: createEventDisputes(withRefs(withActor)), seen };
 }
 const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"), { code });
 const input = {
@@ -179,6 +180,23 @@ describe("by work (SRV-1315)", () => {
     expect(answer).toMatchObject({ status: "added", record: { id: D, kind: "dispute" } });
     expect(seen[0]?.text).toContain("app.add_work_event_dispute");
     expect(seen[0]?.values).toEqual(["izmisljeni-rad-0001", "dispute", "pastes/0", work.text]);
+  });
+  it("adds through the function that takes the request key; a used key is refused", async () => {
+    const { port: p, seen } = port([row()]);
+    const requestKey = "0f0e0d0c-0b0a-4000-8000-0000000000aa";
+    const answer = await p.addToWork(TOKEN, "izmisljeni-rad-0001", { ...work, requestKey });
+    expect(answer).toMatchObject({ status: "added", record: { id: D } });
+    expect(seen[0]?.text).toContain("app.add_work_event_dispute_with_key(");
+    expect(seen[0]?.values).toEqual([
+      "izmisljeni-rad-0001",
+      requestKey,
+      "dispute",
+      "pastes/0",
+      work.text,
+    ]);
+    expect(
+      await port(sqlError("ZD409")).port.addToWork(TOKEN, "x", { ...work, requestKey }),
+    ).toEqual({ status: "invalid_input" });
   });
   it("refuses bad input before the database", async () => {
     const { port: p, seen } = port([row()]);

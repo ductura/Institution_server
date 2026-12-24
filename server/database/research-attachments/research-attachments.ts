@@ -22,7 +22,8 @@ import {
   type ResearchAttachmentKind,
   type ResearchAttachmentMediaType,
 } from "../../domain/index.ts";
-import type { WithActor } from "../index.ts";
+import type { ActorTransaction, WithActor } from "../index.ts";
+import { namesWithheld, withStudent } from "../work-ref/index.ts";
 
 export type ResearchAttachment = {
   readonly id: string;
@@ -255,6 +256,21 @@ function descriptionParams(description: ResearchAttachmentDescription): unknown[
   ];
 }
 
+async function listOf(
+  tx: ActorTransaction,
+  assignmentId: string,
+  studentId: string | null,
+): Promise<ResearchAttachmentList> {
+  const files = await tx.query<Row>(LIST_SQL, [assignmentId, studentId]);
+  const pack = await tx.query<Row>(PACKAGE_SQL, [assignmentId, studentId]);
+  if (pack.rows.length !== 1) throw new Error("invalid research attachment package");
+  return {
+    status: "read",
+    attachments: files.rows.map(attachmentOf),
+    submission: packageOf(pack.rows[0]),
+  };
+}
+
 export function createResearchAttachments(withActor: WithActor) {
   return {
     /** The student of the work records a file whose bytes are already stored, with its first description. */
@@ -334,7 +350,7 @@ export function createResearchAttachments(withActor: WithActor) {
         throw error;
       }
     },
-    /** The files of one work and the package of its submission: the caller's own (studentId null) or, for a reader, a student's. */
+    /** The files of one work and the package of its submission: the caller's own (studentId null) or, for a reader, a student's; not found for a reader who is not told the names. */
     async list(
       token: string,
       assignmentId: string,
@@ -343,23 +359,25 @@ export function createResearchAttachments(withActor: WithActor) {
       if (!isId(assignmentId) || (studentId !== null && !isId(studentId)))
         return { status: "not_found" };
       try {
-        return await withActor(token, async (tx) => {
-          const files = await tx.query<Row>(LIST_SQL, [assignmentId, studentId]);
-          const pack = await tx.query<Row>(PACKAGE_SQL, [assignmentId, studentId]);
-          if (pack.rows.length !== 1) throw new Error("invalid research attachment package");
-          return {
-            status: "read",
-            attachments: files.rows.map(attachmentOf),
-            submission: packageOf(pack.rows[0]),
-          };
-        });
+        if (studentId === null) {
+          return await withActor(token, (tx) => listOf(tx, assignmentId, null));
+        }
+        return await withStudent(
+          withActor,
+          token,
+          { assignmentId, ref: studentId },
+          async (tx, student): Promise<ResearchAttachmentList> =>
+            (await namesWithheld(tx, assignmentId))
+              ? { status: "not_found" }
+              : listOf(tx, assignmentId, student.id),
+        );
       } catch (error) {
         const refusal = refusalOf(codeOf(error));
         if (refusal !== undefined) return refusal;
         throw error;
       }
     },
-    /** One file by id, for the student of its work or a reader of it. */
+    /** One file by id, for the student of its work or a reader of it who may be told the names. */
     async read(token: string, attachmentId: string): Promise<ResearchAttachmentRead> {
       if (!isId(attachmentId)) return { status: "not_found" };
       try {
@@ -375,6 +393,7 @@ export function createResearchAttachments(withActor: WithActor) {
           ) {
             throw new Error("invalid research attachment row");
           }
+          if (await namesWithheld(tx, row.assignmentId)) return { status: "not_found" };
           return {
             status: "read",
             attachment: {

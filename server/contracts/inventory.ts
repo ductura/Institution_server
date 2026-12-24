@@ -152,6 +152,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7147669559",
   },
+  "app/api/teacher/assignments/[assignmentId]/teams-v2/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7952305638 (ARH-S9b)",
+  },
   "app/api/teacher/assignments/[assignmentId]/teams/[teamId]/members/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7147669559",
@@ -189,6 +193,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/mentorships/[id]/key-dates/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7064828009",
+  },
+  // ARH-S9a: the mentor reads the current version of the mentorship's assignment.
+  "app/api/mentorship-assignments/[assignmentId]/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7949094351",
   },
   // SRV-1412 (Plan M2.1 to M2.3): the student starts the own work and reads the own works.
   "app/api/assignments/[assignmentId]/start/route.ts": {
@@ -568,6 +577,21 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-7024185874",
   },
+  // ARH-E5: the name of the citation style that holds for a work; Ductus has no such route.
+  "app/api/teacher/works/[documentId]/citation-style/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7951461045",
+  },
+  // ARH-E5 (D-332): the same name, for a submitted work as it was at the submission; Ductus has no such route.
+  "app/api/teacher/works/[documentId]/citation-style/v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7964256927",
+  },
+  // ARH-E5 (D-332): the same name for every submission of the work; Ductus has no such route.
+  "app/api/teacher/works/[documentId]/submissions/citation-styles/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7964256927",
+  },
   // F4-NAS-R20-SRV (Ductus#2059 c.7213112541, owner decision 27. 11. 2026): the course teacher's read of the submitted revision of a work; work.version.get stays owner_or_mentor.
   "app/api/teacher/works/[documentId]/submitted-versions/[revision]/route.ts": {
     methods: ["GET"],
@@ -942,6 +966,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2077:issuecomment-7927634492",
   },
+  // ARH-S8c: the same list, with the works whose names are withheld.
+  "app/api/teacher/pending-summary-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
+  },
   // EVID-KLIJENT-PROVJERA-SRV (Ductus#2063 c.7426274361): inclusion and consistency proofs of the
   // evidence log (RFC 9162) and the public signing keys; Ductus has no such routes.
   "app/api/evidence/log/inclusion/route.ts": {
@@ -1134,9 +1163,19 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7817858162",
   },
+  // ARH-C1: the same action, bound to the submission the teacher saw.
+  "app/api/teacher/works/[documentId]/rubric/[criterionId]/passages/submission/route.ts": {
+    methods: ["PUT"],
+    source: "server/contracts/routes/work-rubric-aid.ts",
+  },
   "app/api/teacher/works/[documentId]/rubric/[criterionId]/examples/route.ts": {
     methods: ["PUT"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7817858162",
+  },
+  // ARH-C1: the same action, bound to the submission the teacher saw.
+  "app/api/teacher/works/[documentId]/rubric/[criterionId]/examples/submission/route.ts": {
+    methods: ["PUT"],
+    source: "server/contracts/routes/work-rubric-aid.ts",
   },
   // SRV-1107 (Ductus#2051 c.7048423903, wave 11, B-9): the teacher's private working criteria; Ductus has no such route.
   "app/api/teacher/works/[documentId]/working-criteria/route.ts": {
@@ -1146,6 +1185,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/works/[documentId]/working-criteria/[criterionId]/route.ts": {
     methods: ["PUT"],
     source: "danielrisavi77-create/Ductus#2051:issuecomment-7048423903",
+  },
+  // ARH-C1: the same action, bound to the submission the teacher saw.
+  "app/api/teacher/works/[documentId]/working-criteria/[criterionId]/submission/route.ts": {
+    methods: ["PUT"],
+    source: "server/contracts/routes/teacher-working-criteria.ts",
   },
   // SRV-ED35-KRITERIJI-STUDENT (Daniel 26. 11. 2026, replacing B-9): the owner
   // student reads each teacher's working criteria; no Ductus route.
@@ -1293,6 +1337,12 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2064:issuecomment-7584924250",
   },
+  // ARH-S9d: the second version of the two logs, with every kind the database
+  // records; no Ductus route.
+  "app/api/institution/admin-actions-v2/page/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7950966133",
+  },
   // MI-ALATI-SRV (Daniel 10. 12. 2026.): the network engineer's tools and their
   // trail; no Ductus route.
   "app/api/network-tools/route.ts": {
@@ -1409,6 +1459,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7641736910",
   },
+  // ARH-S9d: the second version of the same log; no Ductus route.
+  "app/api/ops/operator-actions-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7950966133",
+  },
+  "app/api/institution/operator-actions-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7950966133",
+  },
   // SRV-INFRA-METRIKE (Daniel 10. 12. 2026.): the infrastructure view behind
   // the permission infrastructure; no Ductus route.
   "app/api/infrastructure/metrics/route.ts": {
@@ -1488,6 +1547,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/users/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074 (ADM-KOR-1-SRV)",
+  },
+  // D1 (Ductus#2077): the search of those users by name; no Ductus route.
+  "app/api/institution/users/search/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (D1)",
   },
   // PRISTUP-POPIS-SRV: the administrator's monthly review of who holds which access
   // role in the institution, as a list and as a CSV extract; no Ductus route.
@@ -1722,6 +1786,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/works/[documentId]/versions/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-7041078855",
+  },
+  // ARH-S8c: the same page with a form for a submission whose minute is left out.
+  "app/api/works/[documentId]/versions-v2/route.ts": {
+    methods: ["GET"],
+    source: "ductura/Institution_server",
   },
   // INT-21 C (red.json INT-21; database ductura/Institution_server#645): the owner records a restore; Ductus has no such route.
   "app/api/works/[documentId]/restores/route.ts": {
@@ -2024,6 +2093,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7060877557",
   },
+  // ARH-C1: the review that names the seen revision; Ductus has no such route.
+  "app/api/works/[documentId]/review/v2/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7948626939",
+  },
   "app/api/works/[documentId]/changes-since-review/structured/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7318020170",
@@ -2303,6 +2377,10 @@ export const SERVER_SOURCES: Readonly<
     methods: ["PUT"],
     source: "server/contracts/routes/work-rubric.ts",
   },
+  "app/api/teacher/works/[documentId]/rubric/[criterionId]/draft/route.ts": {
+    methods: ["PUT"],
+    source: "server/contracts/routes/work-rubric.ts",
+  },
   "app/api/teacher/works/[documentId]/rubric-publication/route.ts": {
     methods: ["PUT"],
     source: "FUN-VJEZBA-RUBRIKA-OBJAVA-SRV",
@@ -2362,6 +2440,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7146993897",
   },
+  // ARH-E5: the same template with the citation style it chose; Ductus has no such route.
+  "app/api/institution/work-templates/[workType]/v2/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7951461045",
+  },
   // SRV-V17-TEMPLATE-ASSIGN (val 17): the work template frozen on an assignment; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/template/route.ts": {
     methods: ["PUT"],
@@ -2370,6 +2453,10 @@ export const SERVER_SOURCES: Readonly<
   "app/api/student/assignments/[assignmentId]/template/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7147483503",
+  },
+  "app/api/student/assignments/[assignmentId]/template/v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7951461045",
   },
   // ED-POCETNI-PAPIR-SRV: the title page of the student's own work; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/title-page/route.ts": {
@@ -2381,6 +2468,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2074",
   },
+  // ARH-S8c: the same state with whether work has started.
+  "app/api/teacher/assignments/[assignmentId]/anonymous-grading-v2/route.ts": {
+    methods: ["GET"],
+    source: "ductura/Institution_server",
+  },
   "app/api/teacher/assignments/[assignmentId]/anonymous-grading/reveal/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2074",
@@ -2389,6 +2481,21 @@ export const SERVER_SOURCES: Readonly<
   "app/api/student/assignments/[assignmentId]/format-rules/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2055:issuecomment-7149374472",
+  },
+  // ARH-E5: the same rules with the citation style that holds for the work; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/format-rules/v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7951461045",
+  },
+  // ARH-E5 (D-332): the same rules, for a submitted work with the style of the submission; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/format-rules/v3/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7964256927",
+  },
+  // ARH-E5 (D-332): the same name for every submission of the student's own work; Ductus has no such route.
+  "app/api/student/assignments/[assignmentId]/submissions/citation-styles/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7964256927",
   },
   // SRV-PRAVILA-FAKULTETA (ED-PRAVILA-FAKULTETA): the student's choice of rules for the own work; Ductus has no such route.
   "app/api/student/assignments/[assignmentId]/work-rules/route.ts": {
@@ -2424,6 +2531,11 @@ export const SERVER_SOURCES: Readonly<
   "app/api/comment-places/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7386231250",
+  },
+  // ED-OGL-18-MJESTO-SRV (Ductus#2077): the teacher's comment on the title or on a whole node.
+  "app/api/placed-comments/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077:issuecomment-7944254284",
   },
   // SRV-ED42-PRIJEDLOZI (Ductus#2058, PITANJE ED-42): a teacher's text suggestions; the student owner accepts or rejects.
   "app/api/suggestions/route.ts": {
@@ -2541,6 +2653,34 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2028:issuecomment-7009405737",
+  },
+  "app/api/teacher/assignments/[assignmentId]/submissions/[studentId]/detail-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/submissions-v3/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/merlin/roster-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/overview-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/follow-up-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
+  },
+  "app/api/teacher/assignment-submissions-v2/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-v2/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
   },
   "app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration/route.ts": {
     methods: ["GET"],
@@ -2738,6 +2878,16 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7064494920",
   },
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-history-v2/route.ts":
+    {
+      methods: ["GET"],
+      source: "danielrisavi77-create/Ductus#2052:issuecomment-7064494920",
+    },
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/submission-history-v3/route.ts":
+    {
+      methods: ["GET"],
+      source: "danielrisavi77-create/Ductus#2052:issuecomment-7064494920",
+    },
   "app/api/teacher/assignments/[assignmentId]/submission-withdrawal/route.ts": {
     methods: ["GET", "POST"],
     source: "danielrisavi77-create/Ductus#2052:issuecomment-7064494920",
@@ -2778,6 +2928,15 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/admin/courses/[courseId]/handover/route.ts": {
     methods: ["POST"],
     source: "ductura/.github#232",
+  },
+  // FAK-15-SRV: an administrator reads and sets which faculty (unit) runs a course.
+  "app/api/institution/admin/course-units/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2080",
+  },
+  "app/api/institution/admin/courses/[courseId]/unit/route.ts": {
+    methods: ["PUT"],
+    source: "danielrisavi77-create/Ductus#2080",
   },
   // SRV-1109 (Val 11, N-18, C-16, D-286): the Merlin roster and its CSV; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/merlin/roster/route.ts": {
@@ -2826,6 +2985,10 @@ export const SERVER_SOURCES: Readonly<
   "app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v3/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2059:issuecomment-7214299921 (AI-RECORDED-5000)",
+  },
+  "app/api/teacher/assignments/[assignmentId]/students/[studentId]/declaration-v4/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2077 (ARH-S8c)",
   },
   "app/api/teacher/assignments/[assignmentId]/merlin/packages/[packageId]/download/route.ts": {
     methods: ["GET"],
@@ -2898,9 +3061,18 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
   },
+  // ARH-C1: the same action, bound to the submission the teacher saw.
+  "app/api/teacher/works/[documentId]/conclusion/submission/route.ts": {
+    methods: ["PUT"],
+    source: "server/contracts/routes/work-conclusion.ts",
+  },
   "app/api/teacher/works/[documentId]/conclusion/publish/route.ts": {
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7667121802",
+  },
+  "app/api/teacher/works/[documentId]/conclusion/publish/submission/route.ts": {
+    methods: ["POST"],
+    source: "server/contracts/routes/work-conclusion.ts",
   },
   "app/api/works/[documentId]/conclusion/route.ts": {
     methods: ["GET"],
@@ -3096,9 +3268,6 @@ export const SERVER_SOURCES: Readonly<
  * server/server.ts does not mount must be here (tests/contracts/ops-events-step-8.test.ts).
  */
 export const CONTRACT_ONLY: readonly string[] = [
-  // ADM-KOR-1-SRV: no SECURITY DEFINER read of the institution's users exists yet;
-  // a new read of the accounts is a new right, decided by the owner (routes/institution-users.ts).
-  "institution.users.get",
   // RAD-PROFIL (ED-OGL-2): institution.work_profile is in the database, no handler reads it yet.
   "student.work-profile.get",
   "student.work-profile.patch",
