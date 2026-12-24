@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-arheologija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-arheologija-diplomski.json",
-      "sha256": "9c7a4d4e2951b5eb64a80b125cfd3784865e11943701b6aed8e538f18f3696e4"
+      "sha256": "7346335ad871aa58bd07f5ccad44587cdffe4f79e028d0365c34740af9ea2250"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
@@ -92,7 +92,9 @@
       "id": "unizd-arheologija-diplomski--font",
       "podrucje": "format",
       "opis": "Font (preporuka)",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
@@ -110,7 +112,9 @@
       "id": "unizd-arheologija-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova (preporuka)",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
@@ -141,6 +145,54 @@
       "quote": "Kako bi rad bio pregledan i sustavno oblikovan, preporucuje se vrsta slova Times New Roman, velicina slova 12 i prored 1.5.",
       "sourceId": "unizd-arheologija-pravilnik-diplomski-2016",
       "sourcePage": "Clanak 7"
+    },
+    {
+      "id": "unizd-arheologija-diplomski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Dubina numeracije naslova",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+        "lokator": "Članak 7 (Izgled diplomskog rada)"
+      },
+      "ruleId": "unizd-arheologija-diplomski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Dubina numeracije naslova",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Pojedini dijelovi rada navode se u Sadržaju i izlažu u radu po poglavljima (1, 2, 3 itd.) i podpoglavljima (1.1., 1.2., 1.1.1. itd.).",
+      "sourceId": "unizd-arheologija-pravilnik-diplomski-2016",
+      "sourcePage": "Članak 7 (Izgled diplomskog rada)",
+      "scored": false
+    },
+    {
+      "id": "unizd-arheologija-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi (struktura rada)",
+      "vrijednost": [
+        "Sažetak",
+        "Uvod",
+        "Središnja poglavlja",
+        "Zaključak",
+        "Literatura"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-arheologija-pravilnik-diplomski-2016.pdf",
+        "lokator": "Članak 8 (Struktura rada)"
+      },
+      "ruleId": "unizd-arheologija-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi (struktura rada)",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Sažetak: maksimalno 200 riječi plus prijevod (abstract) na engleskom jeziku.",
+      "sourceId": "unizd-arheologija-pravilnik-diplomski-2016",
+      "sourcePage": "Članak 8 (Struktura rada)",
+      "scored": false
     }
   ]
 }

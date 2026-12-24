@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "foozos",
   "profil": "foozos-doktorski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/foozos/drafts/foozos-doktorski.json",
-      "sha256": "1d1cb88b292f6915111cf4236e8e67c7b1c6a7582262606604ad0ff601c140f3"
+      "sha256": "514e8a498cafb00b4ec9a3fbe6a1d7e3046c3f8d65e2fa3eda316d2af4f4d56b"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
@@ -27,7 +27,9 @@
       "id": "foozos-doktorski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
@@ -47,7 +49,9 @@
       "id": "foozos-doktorski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
@@ -186,6 +190,130 @@
       "quote": "Literatura (APA)",
       "sourceId": "foozos-upute-doktorski-2026",
       "sourcePage": "PDF str. 2",
+      "scored": true
+    },
+    {
+      "id": "foozos-doktorski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (stranice)",
+      "vrijednost": {
+        "min": 100
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "lokator": "Upute za pisanje doktorskog rada, uvod"
+      },
+      "ruleId": "foozos-doktorski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada (stranice)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Opseg doktorskog rada ne propisuje se precizno, ali u pravilu ne treba biti manji od 100 stranica",
+      "sourceId": "foozos-upute-doktorski-2026",
+      "sourcePage": "Upute za pisanje doktorskog rada, uvod",
+      "scored": false
+    },
+    {
+      "id": "foozos-doktorski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (znakovi s razmacima)",
+      "vrijednost": {
+        "hrMaxChars": 1800,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "lokator": "Doktorski rad mora sadržavati, stavka 7"
+      },
+      "ruleId": "foozos-doktorski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (znakovi s razmacima)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak i ključne riječi na hrvatskom i engleskom jeziku - 1800 znakova uključujući razmake",
+      "sourceId": "foozos-upute-doktorski-2026",
+      "sourcePage": "Doktorski rad mora sadržavati, stavka 7",
+      "scored": false
+    },
+    {
+      "id": "foozos-doktorski--required-sections",
+      "podrucje": "structure",
+      "opis": "Elementi doktorskog rada",
+      "vrijednost": [
+        "naslovnica",
+        "sazetak i kljucne rijeci",
+        "sadrzaj",
+        "uvod",
+        "pregled dosadasnjih istrazivanja",
+        "cilj istrazivanja, hipoteza/istrazivacka pitanja",
+        "korpus i metodologija istrazivanja",
+        "rezultati istrazivanja",
+        "rasprava",
+        "zakljucak",
+        "literatura",
+        "popis ilustracija",
+        "zivotopis"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "lokator": "Upute za pisanje doktorskog rada, popis elemenata"
+      },
+      "ruleId": "foozos-doktorski--required-sections",
+      "checkId": "required-sections",
+      "label": "Elementi doktorskog rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Doktorski rad mora sadržavati sljedeće elemente:",
+      "sourceId": "foozos-upute-doktorski-2026",
+      "sourcePage": "Upute za pisanje doktorskog rada, popis elemenata",
+      "scored": false
+    },
+    {
+      "id": "foozos-doktorski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "lokator": "17. Popis ilustracija"
+      },
+      "ruleId": "foozos-doktorski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice stavlja se iznad tablice, a naslov slike (grafičkog prikaza, fotografije, crteža, sheme, dijagrama…) ispod slike",
+      "sourceId": "foozos-upute-doktorski-2026",
+      "sourcePage": "17. Popis ilustracija",
+      "scored": true
+    },
+    {
+      "id": "foozos-doktorski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu ilustraciju",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-doktorski-2026.pdf",
+        "lokator": "17. Popis ilustracija"
+      },
+      "ruleId": "foozos-doktorski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu ilustraciju",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako ilustracija nije izvoran doprinos autora, u naslovu je obvezno navođenje izvora (ako je ilustracija već objavljena), odnosno autora (ako ilustracija nije objavljena) od kojeg je preuzeta.",
+      "sourceId": "foozos-upute-doktorski-2026",
+      "sourcePage": "17. Popis ilustracija",
       "scored": true
     }
   ]

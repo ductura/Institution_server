@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "hks",
   "profil": "hks-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/hks/drafts/hks-diplomski.json",
-      "sha256": "8c5250d484be00840baeb5853dc6c1b0a5cb6c035d63e0533633d3fe5ca6ce7d"
+      "sha256": "0c6e9eb0babcc60af2b3bb080c56979b3ae935a1dfb16a29ef6e4c1cb6324f6a"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
@@ -47,7 +47,9 @@
       "id": "hks-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Book Antiqua"],
+      "vrijednost": [
+        "Book Antiqua"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
@@ -152,7 +154,9 @@
       "id": "hks-diplomski--footnote-size",
       "podrucje": "format",
       "opis": "Veličina slova u bilješkama",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
@@ -206,6 +210,97 @@
       "quote": "bilješke se pišu na dnu stranice (footnote), a pismo (font) je veličine 10, prored jednostruk s obostranim poravnanjem",
       "sourceId": "hks-opce-upute-diplomski-2023",
       "sourcePage": "Opce upute, dio I. (Diplomski rad pise se), str. 1",
+      "scored": true
+    },
+    {
+      "id": "hks-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (znakovi)",
+      "vrijednost": {
+        "hrMaxChars": 1800,
+        "enMaxChars": 1800,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
+        "lokator": "dio II. Formalni izgled diplomskog rada, točka 9"
+      },
+      "ruleId": "hks-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (znakovi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak (do 1800 znakova)/Abstract (do 1800 znakova)",
+      "sourceId": "hks-opce-upute-diplomski-2023",
+      "sourcePage": "dio II. Formalni izgled diplomskog rada, točka 9",
+      "scored": true
+    },
+    {
+      "id": "hks-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
+        "lokator": "Temeljna dokumentacijska kartica, Ključne riječi"
+      },
+      "ruleId": "hks-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Do 5 pojmova/termina",
+      "sourceId": "hks-opce-upute-diplomski-2023",
+      "sourcePage": "Temeljna dokumentacijska kartica, Ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "hks-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
+        "lokator": "dio I. (Diplomski rad se piše), str. 1"
+      },
+      "ruleId": "hks-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "svaki ilustrativni prilog mora biti numeriran (Slika 1., Slika 2., itd.) i naveden (pod prilogom) a svaka tablica numerirana (Tablica 1., Tablica 2., itd.) i naslovljena (iznad tablice)",
+      "sourceId": "hks-opce-upute-diplomski-2023",
+      "sourcePage": "dio I. (Diplomski rad se piše), str. 1",
+      "scored": false
+    },
+    {
+      "id": "hks-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz prikaz koji nije autorski",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/hks/hks-opce-upute-diplomski-2023.pdf",
+        "lokator": "dio I. (Diplomski rad se piše), str. 1"
+      },
+      "ruleId": "hks-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz prikaz koji nije autorski",
+      "category": "format",
+      "modality": "directive",
+      "quote": "ako prilog nije autorski mora sadržavati zapis o izvoru podataka",
+      "sourceId": "hks-opce-upute-diplomski-2023",
+      "sourcePage": "dio I. (Diplomski rad se piše), str. 1",
       "scored": true
     }
   ]

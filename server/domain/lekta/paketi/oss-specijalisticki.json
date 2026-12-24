@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "oss",
   "profil": "oss-specijalisticki",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/oss/drafts/oss-specijalisticki.json",
-      "sha256": "0a7c926ec1568e5120ad93c31602f0f5dbe4d9435ec5f1bf5c226a8ec77bbbf7"
+      "sha256": "4d5601d9416962379837eb3eae8f4740cef37faeba6799ff168868962e20301c"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
@@ -47,7 +47,9 @@
       "id": "oss-specijalisticki--font-size",
       "podrucje": "format",
       "opis": "Veličina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
@@ -125,6 +127,145 @@
       "sourceId": "oss-upute-zavrsni-strucni-2018",
       "sourcePage": "str. 2",
       "scored": true
+    },
+    {
+      "id": "oss-specijalisticki--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi završnog rada",
+      "vrijednost": [
+        "naslovna stranica",
+        "prva stranica",
+        "sadrzaj",
+        "naslov i sazetak (hrvatski i engleski)",
+        "uvod",
+        "izlaganje tematike",
+        "zakljucak",
+        "literatura",
+        "popis slika",
+        "popis tablica",
+        "prilozi"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "lokator": "2. Struktura završnog rada"
+      },
+      "ruleId": "oss-specijalisticki--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi završnog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad sadrži slijedeće dijelove:",
+      "sourceId": "oss-upute-zavrsni-strucni-2018",
+      "sourcePage": "2. Struktura završnog rada",
+      "scored": true
+    },
+    {
+      "id": "oss-specijalisticki--citation-style",
+      "podrucje": "citation",
+      "opis": "Način navođenja literature (redni broj u uglatim zagradama)",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "lokator": "Pozivanje na literaturu"
+      },
+      "ruleId": "oss-specijalisticki--citation-style",
+      "checkId": "citation-style",
+      "label": "Način navođenja literature (redni broj u uglatim zagradama)",
+      "category": "citation",
+      "quote": "Za navođenje referenci prilikom pisanja teksta predlaže se korištenje sustava redni broj u uglatim zagradama",
+      "sourceId": "oss-upute-zavrsni-strucni-2018",
+      "sourcePage": "Pozivanje na literaturu",
+      "scored": false
+    },
+    {
+      "id": "oss-specijalisticki--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj naslova slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "lokator": "2.7. Slike"
+      },
+      "ruleId": "oss-specijalisticki--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Slike u završnom radu se numeriraju i opisuju i to ispod slike.",
+      "sourceId": "oss-upute-zavrsni-strucni-2018",
+      "sourcePage": "2.7. Slike",
+      "scored": true
+    },
+    {
+      "id": "oss-specijalisticki--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "lokator": "2.8. Tablice"
+      },
+      "ruleId": "oss-specijalisticki--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Tablice u završnom radu se numeriraju i opisuju i to iznad tablice.",
+      "sourceId": "oss-upute-zavrsni-strucni-2018",
+      "sourcePage": "2.8. Tablice",
+      "scored": true
+    },
+    {
+      "id": "oss-specijalisticki--element-sources",
+      "podrucje": "format",
+      "opis": "Referenca uz preuzetu sliku ili tablicu",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "lokator": "2.7. Slike"
+      },
+      "ruleId": "oss-specijalisticki--element-sources",
+      "checkId": "element-sources",
+      "label": "Referenca uz preuzetu sliku ili tablicu",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako se slika preuzima iz literature, na kraju naziva se treba navesti referencu pod rednim brojem pod kojim se pojavljuju u popisu, u uglatim zagradama (npr. [4]).",
+      "sourceId": "oss-upute-zavrsni-strucni-2018",
+      "sourcePage": "2.7. Slike",
+      "scored": true
+    },
+    {
+      "id": "oss-specijalisticki--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/oss/oss-upute-zavrsni-strucni-2018.pdf",
+        "lokator": "Popis literature, primjer navođenja"
+      },
+      "ruleId": "oss-specijalisticki--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Oznaka sveska/godišta/volumena (broj), godina izdanja, str. početna-završna, web stranica [datum pristupa]",
+      "sourceId": "oss-upute-zavrsni-strucni-2018",
+      "sourcePage": "Popis literature, primjer navođenja",
+      "scored": false
     }
   ]
 }

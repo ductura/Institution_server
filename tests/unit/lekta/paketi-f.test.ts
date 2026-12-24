@@ -3,6 +3,17 @@ import { describe, expect, it } from "vitest";
 import { LEKTA_PROFILE_IDS } from "../../../server/domain/settings/index.ts";
 import { parseLektaPackage } from "../../../server/domain/lekta/index.ts";
 
+// The release the packages were taken from; izdanje.test.ts checks every file against it.
+const RELEASE = JSON.parse(
+  readFileSync(new URL("../../../server/domain/lekta/izdanje.json", import.meta.url), "utf8"),
+) as {
+  lektaCommit: string;
+  profila: number;
+  naslovnica: number;
+  izjava: number;
+  citatnihStilova: number;
+};
+
 // SRV-LEKTA-SVI-2: packages for institutions whose Lekta folder starts with "f".
 const PROFILI = [
   "fbf-specijalisticki",
@@ -47,7 +58,7 @@ describe("f* institution packages", () => {
     expect(ids.has(p)).toBe(true);
     const raw = load(p);
     expect(raw.profil).toBe(p);
-    expect(raw.lektaCommit).toBe("272ea0f90c42");
+    expect(raw.lektaCommit).toBe(RELEASE.lektaCommit.slice(0, 12));
     expect(raw.pravila.length).toBeGreaterThan(0);
     expect(parseLektaPackage(raw).ok).toBe(true);
   });

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "pravo",
   "profil": "pravo-socijalne-djelatnosti-specijalisticki",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pravo/drafts/law-drafts.json",
-      "sha256": "1b1425c9d603d7d27c886479ab6b78d00038bcf0404abd11a0a0dc2e52891470"
+      "sha256": "85d0fe624939aa70b64f3e8280dc583963c5d1b2df8335f8d22aaf05d936947e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
@@ -27,7 +27,10 @@
       "id": "pravo-socijalne-djelatnosti-specijalisticki--font",
       "podrucje": "format",
       "opis": "Font glavnog teksta",
-      "vrijednost": ["Times New Roman", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
@@ -46,7 +49,9 @@
       "id": "pravo-socijalne-djelatnosti-specijalisticki--font-size",
       "podrucje": "format",
       "opis": "Velicina fonta glavnog teksta",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
@@ -131,22 +136,37 @@
         {
           "key": "toc",
           "label": "sadržaj",
-          "terms": ["sadržaj", "contents", "table of contents"]
+          "terms": [
+            "sadržaj",
+            "contents",
+            "table of contents"
+          ]
         },
         {
           "key": "intro",
           "label": "uvod",
-          "terms": ["uvod", "introduction"]
+          "terms": [
+            "uvod",
+            "introduction"
+          ]
         },
         {
           "key": "conclusion",
           "label": "zaključak",
-          "terms": ["zaključak", "conclusion"]
+          "terms": [
+            "zaključak",
+            "conclusion"
+          ]
         },
         {
           "key": "refs",
           "label": "literatura",
-          "terms": ["literatura", "popis literature", "bibliografija", "references"]
+          "terms": [
+            "literatura",
+            "popis literature",
+            "bibliografija",
+            "references"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -222,6 +242,68 @@
       "quote": "Specijalisticki zavrsni rad duzinom u pravilu treba obuhvatiti izmedju 20 000 i 25 000 rijeci (izmedju 70 i 90 kartica).",
       "sourceId": "pravo-scsr-upute-poslijediplomski",
       "sourcePage": "str. 4, Specijalisticki zavrsni rad"
+    },
+    {
+      "id": "pravo-socijalne-djelatnosti-specijalisticki--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "lokator": "Upute za oblikovanje tablica i slika"
+      },
+      "ruleId": "pravo-socijalne-djelatnosti-specijalisticki--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice i slike",
+      "category": "format",
+      "quote": "Naslov tablice stavlja se iznad nje, a slike ispod nje.",
+      "sourceId": "pravo-scsr-upute-poslijediplomski",
+      "sourcePage": "Upute za oblikovanje tablica i slika",
+      "scored": false
+    },
+    {
+      "id": "pravo-socijalne-djelatnosti-specijalisticki--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod preuzete tablice ili slike",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "lokator": "Upute za oblikovanje tablica i slika"
+      },
+      "ruleId": "pravo-socijalne-djelatnosti-specijalisticki--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod preuzete tablice ili slike",
+      "category": "format",
+      "quote": "potrebno je ispod nje navesti točan izvor (npr. Izvor:….)",
+      "sourceId": "pravo-scsr-upute-poslijediplomski",
+      "sourcePage": "Upute za oblikovanje tablica i slika",
+      "scored": false
+    },
+    {
+      "id": "pravo-socijalne-djelatnosti-specijalisticki--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pravo/pravo-scsr-upute-poslijediplomski.pdf",
+        "lokator": "Navođenje literature, mrežni izvori"
+      },
+      "ruleId": "pravo-socijalne-djelatnosti-specijalisticki--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "quote": "navodi i naslov mrežne stranice i datum pristupa",
+      "sourceId": "pravo-scsr-upute-poslijediplomski",
+      "sourcePage": "Navođenje literature, mrežni izvori",
+      "scored": false
     }
   ]
 }

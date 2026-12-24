@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ffzg",
   "profil": "ffzg-psihologija-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffzg/drafts/ffzg-psihologija-diplomski.json",
-      "sha256": "334d53a59be664a49ac3efb705d64bdc715cac5b3207c9e0234fc4cbef741e2c"
+      "sha256": "92471b6fad9a321431a0714bb41d7de413233b8b32431f215b128bacf889dfd8"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
@@ -27,7 +27,9 @@
       "id": "ffzg-psihologija-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
@@ -231,6 +233,120 @@
       "quote": "Forma teksta uobicajena je za pisanje znanstvenog rada, a sadrzi sljedece osnovne elemente: Uvod, Cilj, Problem, Metoda, Rezultati, Rasprava, Zakljucak, Literatura",
       "sourceId": "ffzg-psihologija-diplomski-2024",
       "sourcePage": "odjeljak Forma teksta"
+    },
+    {
+      "id": "ffzg-psihologija-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Opseg sažetka (200 do 300 riječi)",
+      "vrijednost": {
+        "hrMax": 300,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
+        "lokator": "4. stranica, Sažetak"
+      },
+      "ruleId": "ffzg-psihologija-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Opseg sažetka (200 do 300 riječi)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak treba biti opsega između 200 i 300 riječi.",
+      "sourceId": "ffzg-psihologija-diplomski-2024",
+      "sourcePage": "4. stranica, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "ffzg-psihologija-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi (3 do 5)",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
+        "lokator": "4. stranica, Sažetak i ključne riječi"
+      },
+      "ruleId": "ffzg-psihologija-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi (3 do 5)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Treba navesti 3-5 ključnih riječi.",
+      "sourceId": "ffzg-psihologija-diplomski-2024",
+      "sourcePage": "4. stranica, Sažetak i ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "ffzg-psihologija-diplomski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Natpis tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
+        "lokator": "Tablice, točka b"
+      },
+      "ruleId": "ffzg-psihologija-diplomski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Natpis tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Redni broj i naslov tablice nalaze se iznad tablice.",
+      "sourceId": "ffzg-psihologija-diplomski-2024",
+      "sourcePage": "Tablice, točka b",
+      "scored": true
+    },
+    {
+      "id": "ffzg-psihologija-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Natpis slike iznad slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
+        "lokator": "Grafički prikazi, točka b"
+      },
+      "ruleId": "ffzg-psihologija-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Natpis slike iznad slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Redni broj i naslov grafičkog prikaza (slike) nalazi se iznad grafičkog prikaza.",
+      "sourceId": "ffzg-psihologija-diplomski-2024",
+      "sourcePage": "Grafički prikazi, točka b",
+      "scored": true
+    },
+    {
+      "id": "ffzg-psihologija-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz doslovni citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffzg/ffzg-psihologija-diplomski-2024.docx",
+        "lokator": "Navođenje autora u tekstu"
+      },
+      "ruleId": "ffzg-psihologija-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz doslovni citat",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "onda taj citat treba staviti u navodnike i napisati na kojoj stranici izvornika se nalazi.",
+      "sourceId": "ffzg-psihologija-diplomski-2024",
+      "sourcePage": "Navođenje autora u tekstu",
+      "scored": true
     }
   ]
 }

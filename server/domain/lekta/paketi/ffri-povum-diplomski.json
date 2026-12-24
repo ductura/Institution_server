@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ffri",
   "profil": "ffri-povum-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffri/drafts/ffri-povum-diplomski.json",
-      "sha256": "67cf9885a790e637ed3042458577cc5044bd16f8f9784c8ed8e266f2add813a9"
+      "sha256": "3413205e969cea8c3f4c9a3393ce43c92fd377488f2d95e5c6341dcc6e6004b9"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
@@ -32,7 +32,9 @@
       "id": "ffri-povum-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
@@ -52,7 +54,9 @@
       "id": "ffri-povum-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
@@ -132,7 +136,9 @@
       "id": "ffri-povum-diplomski--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fusnota",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
@@ -167,6 +173,29 @@
       "sourceId": "ffri-povum-upute-diplomski",
       "sourcePage": "str. 2, odjeljak o izgledu diplomskog rada",
       "scored": false
+    },
+    {
+      "id": "ffri-povum-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada (stranice)",
+      "vrijednost": {
+        "min": 50,
+        "max": 100
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffri/ffri-povum-upute-diplomski.pdf",
+        "lokator": "str. 14 dokumenta (snimka str. 2), odjeljak Izgled diplomskog rada, parametri OPU"
+      },
+      "ruleId": "ffri-povum-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada (stranice)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "OPU utvrđuje opseg i duljinu diplomskog rada s minimalno 50, a maksimalno 100 stranica teksta",
+      "sourceId": "ffri-povum-upute-diplomski",
+      "sourcePage": "str. 14 dokumenta (snimka str. 2), odjeljak Izgled diplomskog rada, parametri OPU",
+      "scored": true
     }
   ]
 }

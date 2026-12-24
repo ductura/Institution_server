@@ -18,6 +18,7 @@ import {
   createWorkExportReader,
   type WithActor,
   LEKTA_CATALOG,
+  LEKTA_FIRST_RELEASE,
   LEKTA_RELEASE,
   lektaRulesFrom,
   type LektaCatalog,
@@ -69,10 +70,11 @@ const rules = (commit: string, spacing: number, sections: string[]): LektaCatalo
       return [profil, pkg];
     }),
   );
+const first = rules(LEKTA_FIRST_RELEASE, 2, ["uvod"]);
 const before = rules(LEKTA_RELEASE, 1, ["uvod"]);
 const after = rules("ffffffffffff", 1.5, ["naslovnica", "uvod"]);
 const OLD = lektaRulesFrom(before, []).rulesOf;
-const NEW = lektaRulesFrom(after, [pastRelease(before, after)]).rulesOf;
+const NEW = lektaRulesFrom(after, [pastRelease(first, before), pastRelease(before, after)]).rulesOf;
 
 let db: TestDatabase;
 beforeEach(async () => {
@@ -265,7 +267,7 @@ it("gives a work in progress the new rules, and a submission without a release t
     UPDATE evidence.submission_request SET lekta_release = NULL WHERE document_id = '${DOC}';`);
   await institutionProfile(OTHER);
   expect(await seen(NEW)).toMatchObject({
-    rules: { spacing: 1, font: "Demo Font" },
+    rules: { spacing: 2, font: "Demo Font" },
     titlePage: false,
   });
 });

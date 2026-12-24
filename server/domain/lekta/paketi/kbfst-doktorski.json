@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "kbfst",
   "profil": "kbfst-doktorski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/kbfst/drafts/kbfst-doktorski.json",
-      "sha256": "637f48c05a2d27cd23ef6a6c0b8ab24c48b14ee2937575d4baafe9982a3ee305"
+      "sha256": "2e51efcc8c47c4bbb15997619d46a9c38f11d53b937fd723fa2cda39b01d535d"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/kbfst/kbfst-pravilnik-pds-izmjene-2022.pdf",
@@ -27,7 +27,9 @@
       "id": "kbfst-doktorski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/kbfst/kbfst-pravilnik-pds-izmjene-2022.pdf",
@@ -47,7 +49,9 @@
       "id": "kbfst-doktorski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/kbfst/kbfst-pravilnik-pds-izmjene-2022.pdf",
@@ -102,6 +106,28 @@
       "sourceId": "kbfst-pravilnik-pds-izmjene-2022",
       "sourcePage": "PDF str. 19, Pojedinosti o tehnickim postavkama pisanoga licencijatskog/doktorskog rada",
       "scored": true
+    },
+    {
+      "id": "kbfst-doktorski--char-count",
+      "podrucje": "scope",
+      "opis": "Najmanji opseg doktorskog rada (160 kartica)",
+      "vrijednost": {
+        "min": 288000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/kbfst/kbfst-pravilnik-pds-izmjene-2022.pdf",
+        "lokator": "Članak 36(5)"
+      },
+      "ruleId": "kbfst-doktorski--char-count",
+      "checkId": "char-count",
+      "label": "Najmanji opseg doktorskog rada (160 kartica)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Doktorski rad treba iznositi najmanje 160 kartica.",
+      "sourceId": "kbfst-pravilnik-pds-izmjene-2022",
+      "sourcePage": "Članak 36(5)",
+      "scored": false
     }
   ]
 }

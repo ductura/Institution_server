@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ktfst",
   "profil": "ktfst-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ktfst/drafts/ktfst-zavrsni.json",
-      "sha256": "c90516b349389c4fcab1556c285eb5014456c268ea22e1a9102232a448706c4e"
+      "sha256": "80e401aef8e241962231e2f81d799df501f97387980b867e2e5629cdeb6e2e07"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
@@ -72,7 +72,10 @@
       "id": "ktfst-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova (TNR ili Arial)",
-      "vrijednost": ["Times New Roman", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
@@ -146,6 +149,52 @@
       "quote": "Tekst od Zadatka rada do Priloga piše: na papiru formata A4, margine: gornja 2,5 cm, donja 2,5 cm, lijeva 3,5 cm i desna 2,5 cm, slova naslova: Times New Roman ili Arial veličine 14 pt (točaka), prored 1,5, slova teksta: Times New Roman ili Arial veličine 12 pt (točaka), prored 1,5, poravnanje reda: obostrano.",
       "sourceId": "ktf-prilog3-zavrsni",
       "sourcePage": "Prilog (format-blok: od Zadatka rada do Priloga)",
+      "scored": true
+    },
+    {
+      "id": "ktfst-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka (znakovi s razmacima)",
+      "vrijednost": {
+        "hrMaxChars": 1800,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "lokator": "Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "ktfst-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka (znakovi s razmacima)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak: (do 1800 znakova uključujući razmake)",
+      "sourceId": "ktf-prilog3-zavrsni",
+      "sourcePage": "Temeljna dokumentacijska kartica",
+      "scored": false
+    },
+    {
+      "id": "ktfst-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 6
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ktfst/ktf-prilog3-zavrsni.docx",
+        "lokator": "Sažetak (predložak)"
+      },
+      "ruleId": "ktfst-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ključne riječi: (3-6 riječi)",
+      "sourceId": "ktf-prilog3-zavrsni",
+      "sourcePage": "Sažetak (predložak)",
       "scored": true
     }
   ]

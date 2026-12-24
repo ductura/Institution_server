@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "vnt",
   "profil": "vnt-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vnt/drafts/vnt-diplomski.json",
-      "sha256": "99009e9cae02efe715d519c87242b64c4d097b3708925a96849d2bccaac11528"
+      "sha256": "822cd059c2bbb913d48e8eaf57839c1443469eed8f6c7c0180f5adcc96e2a40d"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
@@ -47,7 +47,9 @@
       "id": "vnt-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
@@ -67,7 +69,9 @@
       "id": "vnt-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
@@ -178,32 +182,54 @@
         {
           "key": "sazetak",
           "label": "Sažetak",
-          "terms": ["sažetak", "sazetak", "summary"]
+          "terms": [
+            "sažetak",
+            "sazetak",
+            "summary"
+          ]
         },
         {
           "key": "abstract",
           "label": "Abstract (sažetak na engleskom)",
-          "terms": ["abstract"]
+          "terms": [
+            "abstract"
+          ]
         },
         {
           "key": "sadrzaj",
           "label": "Sadržaj",
-          "terms": ["sadržaj", "sadrzaj", "table of contents"]
+          "terms": [
+            "sadržaj",
+            "sadrzaj",
+            "table of contents"
+          ]
         },
         {
           "key": "uvod",
           "label": "Uvod",
-          "terms": ["uvod", "introduction"]
+          "terms": [
+            "uvod",
+            "introduction"
+          ]
         },
         {
           "key": "zakljucak",
           "label": "Zaključak",
-          "terms": ["zaključak", "zakljucak", "conclusion"]
+          "terms": [
+            "zaključak",
+            "zakljucak",
+            "conclusion"
+          ]
         },
         {
           "key": "literatura",
           "label": "Popis literature",
-          "terms": ["literatura", "popis literature", "references", "bibliografija"]
+          "terms": [
+            "literatura",
+            "popis literature",
+            "references",
+            "bibliografija"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -220,6 +246,118 @@
       "sourceId": "vnt-pravilnik-zavrsni-2025",
       "sourcePage": "Članak 14. (PDF str. 4-5), odjeljak '3.1. Sastavni dijelovi završnog rada/diplomskog rada'",
       "scored": true
+    },
+    {
+      "id": "vnt-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka",
+      "vrijednost": {
+        "hrMaxChars": 1200
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 19."
+      },
+      "ruleId": "vnt-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak se piše u jednom odlomku i ne smije prelaziti 1200 znakova s razmacima.",
+      "sourceId": "vnt-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 19.",
+      "scored": true
+    },
+    {
+      "id": "vnt-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 19."
+      },
+      "ruleId": "vnt-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Nakon sažetka navodi se tri do pet ključnih riječi.",
+      "sourceId": "vnt-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 19.",
+      "scored": true
+    },
+    {
+      "id": "vnt-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Broj i naslov iznad tablice i slikovnog prikaza",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 31."
+      },
+      "ruleId": "vnt-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Broj i naslov iznad tablice i slikovnog prikaza",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj i naslov navodi se iznad tablice, grafikona, shema, fotografija i sl.",
+      "sourceId": "vnt-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 31.",
+      "scored": true
+    },
+    {
+      "id": "vnt-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor podataka ispod tablice i grafikona",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 31."
+      },
+      "ruleId": "vnt-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor podataka ispod tablice i grafikona",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Izvori podataka navode se ispod tablica, grafikona, fotografija, shema itd.",
+      "sourceId": "vnt-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 31.",
+      "scored": true
+    },
+    {
+      "id": "vnt-diplomski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Najviše četiri razine numeracije",
+      "vrijednost": {
+        "maxLevel": 4
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vnt/vnt-pravilnik-zavrsni-2025.pdf",
+        "lokator": "Članak 30."
+      },
+      "ruleId": "vnt-diplomski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Najviše četiri razine numeracije",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "a u pravilu najviše četiri decimalne jedinice arapskih brojeva",
+      "sourceId": "vnt-pravilnik-zavrsni-2025",
+      "sourcePage": "Članak 30.",
+      "scored": false
     }
   ]
 }
