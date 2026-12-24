@@ -75,6 +75,7 @@ async function open(
               {
                 ["institution_slug"]: account.slug ?? "demo-fakultet",
                 institutionDisplayName: null,
+                homeOrg: null,
                 displayName: null,
                 roles: [account.role ?? "student"],
                 userId: "00000000-0000-0000-0000-000000000001",

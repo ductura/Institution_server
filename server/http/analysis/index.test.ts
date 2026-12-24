@@ -29,6 +29,7 @@ const CANARY = "izmisljena-celija-canary-v15";
 const ACCOUNT_ROW = {
   ["institution_slug"]: "izmisljena-ustanova",
   institutionDisplayName: null,
+  homeOrg: null,
   displayName: null,
   roles: ["student"],
   userId: "11111111-1111-4111-8111-111111111111",
