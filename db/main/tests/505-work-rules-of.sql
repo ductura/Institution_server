@@ -110,6 +110,13 @@ SELECT is(pg_temp.rules(), 'institution gama-test-seminarski', 'outside the dire
 SELECT pg_temp.setting(NULL);
 SELECT is(pg_temp.rules(), 'none no_unit', 'without it nothing is guessed');
 
+INSERT INTO settings.value (level, institution_id, key, value)
+VALUES ('institution', pg_temp.id('fak_b'), 'lekta.profile', '"gama-test-seminarski"');
+SELECT is(pg_temp.rules(), 'none no_unit', 'the setting of another institution is not read');
+DELETE FROM settings.value WHERE institution_id = pg_temp.id('fak_b') AND key = 'lekta.profile';
+SELECT pg_temp.home('jedna.example'), pg_temp.unit(NULL, true), pg_temp.setting('"gama-test-seminarski"');
+SELECT is(pg_temp.rules(), 'none university', 'a course of the university passes over the setting also with one faculty');
+
 -- 6. An essay and a short paper are only offered the guidelines for a seminar paper (9.20, 9.21).
 SELECT pg_temp.home('zajednicka.example'), pg_temp.unit('alfa-test'), pg_temp.setting('"alfa-test-seminarski"');
 SELECT pg_temp.kind('essay');
@@ -125,6 +132,7 @@ SELECT is(pg_temp.rules(), 'student beta-test-diplomski-a', 'the student may tak
 SELECT is(pg_temp.rules('z1', 'dora'), 'institution alfa-test-seminarski', 'the other student''s work is untouched');
 SELECT pg_temp.choice('free');
 SELECT is(pg_temp.rules(), 'none free (alfa-test-seminarski)', 'or none');
+SELECT is(pg_temp.rules('z2'), 'none no_unit', 'for that one work: another work of the same student is not free of them');
 SELECT pg_temp.choice('other', 'povucen-profil');
 SELECT is(pg_temp.rules(), 'none unavailable (alfa-test-seminarski)', 'a chosen profile no longer served is not replaced in silence');
 SELECT is((SELECT profile_id FROM institution.work_rules_choice WHERE assignment_id = pg_temp.id('z1') AND student_id = pg_temp.id('ana')),
