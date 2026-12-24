@@ -9433,7 +9433,8 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (value['expectedSubmissionId'] !== undefined ? ((typeof value['expectedSubmissionId'] === 'string') && local0.test(value['expectedSubmissionId'])) : true) &&
       (value['expectedNoSubmission'] !== undefined ? ((value['expectedNoSubmission'] === true)) : true) &&
       (value['requestKey'] !== undefined ? ((typeof value['requestKey'] === 'string') && local1.test(value['requestKey'])) : true) &&
-      Object.getOwnPropertyNames(value).every(key => ['grade', 'reason', 'publish', 'points', 'expectedSubmissionId', 'expectedNoSubmission', 'requestKey'].includes(key))
+      (value['rubricVersion'] !== undefined ? ((typeof value['rubricVersion'] === 'number' && Number.isInteger(value['rubricVersion'])) && value['rubricVersion'] <= 2147483647 && value['rubricVersion'] >= 0) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['grade', 'reason', 'publish', 'points', 'expectedSubmissionId', 'expectedNoSubmission', 'requestKey', 'rubricVersion'].includes(key))
     )
   }
   })(),

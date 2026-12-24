@@ -3,6 +3,7 @@
 // largest size the export accepts is refused or kept whole, never cut without a trace.
 import { describe, expect, it } from "vitest";
 
+import { merlinHr } from "../../locales/index.ts";
 import { IMPORT_READ_LIMITS } from "../../server/contracts/index.ts";
 import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../server/domain/index.ts";
 import { buildExportModel, renderOdt, type ExportLabels } from "../../server/downloads/index.ts";
@@ -14,6 +15,8 @@ const LABELS: ExportLabels = {
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  citations: merlinHr.exportLabels.citations,
+  literature: merlinHr.exportLabels.literature,
   boxes: {
     definition: "D",
     theorem: "T",
@@ -31,7 +34,7 @@ const COVER = { institution: "", unit: "", workType: "", student: "", mentor: ""
 
 function exported(nodes: object[]): Uint8Array {
   const doc = { schemaVersion: 4, sources: [], nodes } as unknown as CanonicalDocumentV4;
-  return renderOdt(buildExportModel(doc, LABELS), COVER);
+  return renderOdt(buildExportModel(doc, LABELS, { kind: "legacy" }), COVER);
 }
 function imported(bytes: Uint8Array) {
   let n = 0;

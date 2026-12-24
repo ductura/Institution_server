@@ -203,6 +203,11 @@ function inFootnotes(
   });
 }
 
+/** Whether the document cites anything, in its text, a box or a note. */
+export function hasCitations(document: CitingDocument): boolean {
+  return placesOf(document).some((place) => place.kind === "citation");
+}
+
 export function printedReferences(
   document: CitingDocument,
   styleId: PrintedStyleId,

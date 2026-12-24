@@ -72,6 +72,10 @@ function sourceReader(
           : [{ outcome: "none" }];
       }
       expect(args).toEqual(["demo-work"]);
+      // The style of the citations, as a teacher reads it; the student's is in format.test.ts.
+      if (sql.includes("app.work_submission_citation_styles("))
+        return [{ assignmentId: ASSIGNMENT, submissionId: "s1", style: "apa" }];
+      if (sql.includes("app.work_citation_style(")) return [{ style: "ieee" }];
       expect(sql).toContain("app.work_export_format(");
       if (choice instanceof Error) throw choice;
       return [
@@ -99,12 +103,14 @@ it("uses the owner's assignment profile for saved and submitted work", async () 
     status: "found",
     kind: "saved",
     faculty: { profileId: "efzg-zavrsni" },
+    citationStyle: "ieee",
   });
   const other = sourceReader({ mode: "other", profileId: "agr-diplomski" }, "submitted");
   expect(await other.read(OWNER, ASSIGNMENT, "demo-work")).toMatchObject({
     status: "found",
     kind: "submitted",
     faculty: { profileId: "agr-diplomski" },
+    citationStyle: "apa",
   });
 });
 
@@ -168,7 +174,8 @@ it("downloads a private PDF and same-snapshot DOCX only after the reader authori
       title: "Demo",
       institution: "demo",
       student: "Demo Student",
-      ...(token === OWNER ? { faculty: null } : {}),
+      faculty: null,
+      citationStyle: "fpzg",
     };
   });
   const convert = vi.fn(async (_docx: Buffer) => PDF);

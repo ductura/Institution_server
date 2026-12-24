@@ -851,7 +851,7 @@ export const teamChanges = defineRoute({
     "revision of the page. Everyone but a present member gets 404, and so does every member while " +
     "the institution has teams switched off. While a submission stands the record ends at the " +
     "submitted revision. A revision past the end of the record is 409 record_changed, never an " +
-    "empty list; a segment that does not verify is 503, never a shorter page. Since 1.452.0.",
+    "empty list; a segment that does not verify is 503, never a shorter page. Since 1.453.0.",
   request: {
     contentType: "application/json",
     maxBodyBytes: 1024,

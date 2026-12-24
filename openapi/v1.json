@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.452.0",
+    "version": "1.453.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -26375,7 +26375,7 @@
     "/api/v1/evidence/team-changes": {
       "post": {
         "operationId": "evidence.team-changes.post",
-        "summary": "The changes of a team's shared document after revision `fromRevision`, for a present member of the team: the exact stored segment texts in chain order, each with the member whose session sent it. The body is exactly {documentId, fromRevision}, the revision as decimal digits (\"0\" for the whole record); any other shape is 422. Same Origin, `ductus-protocol: 1`. When nothing is new the list is empty. While `hasMore` is true, ask again from the last revision of the page. Everyone but a present member gets 404, and so does every member while the institution has teams switched off. While a submission stands the record ends at the submitted revision. A revision past the end of the record is 409 record_changed, never an empty list; a segment that does not verify is 503, never a shorter page. Since 1.452.0.",
+        "summary": "The changes of a team's shared document after revision `fromRevision`, for a present member of the team: the exact stored segment texts in chain order, each with the member whose session sent it. The body is exactly {documentId, fromRevision}, the revision as decimal digits (\"0\" for the whole record); any other shape is 422. Same Origin, `ductus-protocol: 1`. When nothing is new the list is empty. While `hasMore` is true, ask again from the last revision of the page. Everyone but a present member gets 404, and so does every member while the institution has teams switched off. While a submission stands the record ends at the submitted revision. A revision past the end of the record is 409 record_changed, never an empty list; a segment that does not verify is 503, never a shorter page. Since 1.453.0.",
         "x-access": "student_enrolled",
         "x-inventory": "app/api/evidence/team-changes/route.ts",
         "requestBody": {
@@ -231839,6 +231839,24 @@
                                   "type": "null"
                                 }
                               ]
+                            },
+                            "rubricVersion": {
+                              "description": "OC-7: the rubric version in force when this value was written; 0 is the default rubric. null is not recorded: a grade written before versions were kept, never filled in later.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "justificationRubricVersion": {
+                              "minimum": 0,
+                              "maximum": 2147483647,
+                              "type": "integer"
                             }
                           }
                         },
@@ -231995,6 +232013,24 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "rubricVersion": {
+                            "description": "OC-7: the rubric version in force when this value was written; 0 is the default rubric. null is not recorded: a grade written before versions were kept, never filled in later.",
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 2147483647,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "justificationRubricVersion": {
+                            "minimum": 0,
+                            "maximum": 2147483647,
+                            "type": "integer"
                           }
                         }
                       }
@@ -346007,6 +346043,32 @@
                                   "type": "null"
                                 }
                               ]
+                            },
+                            "rubricVersion": {
+                              "description": "OC-7: the rubric version in force when this value was written; 0 is the default rubric. null is not recorded: a grade written before versions were kept, never filled in later.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "justificationRubricVersion": {
+                              "description": "OC-7: the rubric version of the justification the entry was published with, which may differ from rubricVersion; null for an unpublished entry.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           }
                         },
@@ -346171,6 +346233,32 @@
                                       "type": "number"
                                     }
                                   }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "rubricVersion": {
+                              "description": "OC-7: the rubric version in force when this value was written; 0 is the default rubric. null is not recorded: a grade written before versions were kept, never filled in later.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "justificationRubricVersion": {
+                              "description": "OC-7: the rubric version of the justification the entry was published with, which may differ from rubricVersion; null for an unpublished entry.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
                                 },
                                 {
                                   "type": "null"
@@ -346341,6 +346429,32 @@
                                     "type": "number"
                                   }
                                 }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "rubricVersion": {
+                            "description": "OC-7: the rubric version in force when this value was written; 0 is the default rubric. null is not recorded: a grade written before versions were kept, never filled in later.",
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 2147483647,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "justificationRubricVersion": {
+                            "description": "OC-7: the rubric version of the justification the entry was published with, which may differ from rubricVersion; null for an unpublished entry.",
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 2147483647,
+                                "type": "integer"
                               },
                               {
                                 "type": "null"
@@ -346650,6 +346764,12 @@
                     "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
                     "description": "ARH-C1: one key per press of the button, repeated when the same request is sent again. The same key with the same content writes nothing more and answers as the first time, from what is stored now; with other content it is 409 conflict. Kept for 24 hours, for the caller and this action only. Without the field every request is a new one.",
                     "type": "string"
+                  },
+                  "rubricVersion": {
+                    "minimum": 0,
+                    "maximum": 2147483647,
+                    "description": "OC-7: the rubric version the teacher was shown (teacher.assignment-rubric.get; 0 without an own rubric). Another one than the one in force is 409 conflict and nothing is written. The same grade under a newer version is then a new entry and needs no reason. Without the field a new value records the version in force, which does not prove what the teacher was shown, and a value already written keeps its own version, also when it is published.",
+                    "type": "integer"
                   }
                 }
               }
@@ -346839,6 +346959,32 @@
                                   "type": "null"
                                 }
                               ]
+                            },
+                            "rubricVersion": {
+                              "description": "OC-7: the rubric version in force when this value was written; 0 is the default rubric. null is not recorded: a grade written before versions were kept, never filled in later.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "justificationRubricVersion": {
+                              "description": "OC-7: the rubric version of the justification the entry was published with, which may differ from rubricVersion; null for an unpublished entry.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             }
                           }
                         },
@@ -347003,6 +347149,32 @@
                                       "type": "number"
                                     }
                                   }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "rubricVersion": {
+                              "description": "OC-7: the rubric version in force when this value was written; 0 is the default rubric. null is not recorded: a grade written before versions were kept, never filled in later.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "justificationRubricVersion": {
+                              "description": "OC-7: the rubric version of the justification the entry was published with, which may differ from rubricVersion; null for an unpublished entry.",
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "maximum": 2147483647,
+                                  "type": "integer"
                                 },
                                 {
                                   "type": "null"
@@ -347173,6 +347345,32 @@
                                     "type": "number"
                                   }
                                 }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "rubricVersion": {
+                            "description": "OC-7: the rubric version in force when this value was written; 0 is the default rubric. null is not recorded: a grade written before versions were kept, never filled in later.",
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 2147483647,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "justificationRubricVersion": {
+                            "description": "OC-7: the rubric version of the justification the entry was published with, which may differ from rubricVersion; null for an unpublished entry.",
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "maximum": 2147483647,
+                                "type": "integer"
                               },
                               {
                                 "type": "null"

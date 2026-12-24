@@ -852,7 +852,7 @@ export {
   createWorkExportFormatReader,
   createWorkExportRulesStateReader,
   createWorkExportReader,
-  NO_EXPORT_FORMAT,
+  type WorkExportFormat,
   type WorkExportFormatReader,
   type WorkExportReader,
   type WorkExportRulesState,

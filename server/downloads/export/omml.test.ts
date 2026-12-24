@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+
+import { merlinHr } from "../../../locales/index.ts";
 import { newNodeId, type CanonicalDocumentV4, type NodeId } from "../../domain/index.ts";
 import { buildExportModel, renderDocx, type ExportCover, type ExportLabels } from "./index.ts";
 import { MATH_NS, MAX_TEX_LENGTH, texToOmml } from "./omml.ts";
@@ -9,6 +11,8 @@ const LABELS: ExportLabels = {
   image: "Slika",
   source: "Izvor:",
   imageUnavailable: "Slika nije dostupna.",
+  citations: merlinHr.exportLabels.citations,
+  literature: merlinHr.exportLabels.literature,
   boxes: {
     definition: "D",
     theorem: "T",
@@ -43,7 +47,7 @@ function wellFormed(xml: string): boolean {
 }
 
 function documentXml(doc: CanonicalDocumentV4): string {
-  const bytes = renderDocx(buildExportModel(doc, LABELS), COVER);
+  const bytes = renderDocx(buildExportModel(doc, LABELS, { kind: "legacy" }), COVER);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let at = 0;
   while (view.getUint32(at, true) === 0x04034b50) {
