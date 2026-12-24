@@ -6488,6 +6488,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- ARH-C1: every actor, key and case is in 436-request-key.sql.
   ('collaboration.put_work_grade_with_key(text,uuid,uuid,text,text,boolean,boolean,numeric,numeric)'),
   ('collaboration.save_work_rubric_mark_with_key(text,uuid,uuid,text,smallint,text)'),
+  -- OC-7: every actor, version and case is in 505-work-grade-rubric-version.sql.
+  ('collaboration.put_work_grade_for_rubric(text,integer,boolean,uuid,uuid,text,text,boolean,boolean,numeric,numeric)'),
   -- ARH-S9b: actor-level cases are in 460-request-key-consultations.sql.
   ('institution.request_consultation_slot_with_key(text,uuid,timestamp with time zone,text,text,integer,integer)'),
   ('collaboration.create_consultation_record_with_key(text,uuid,date,bigint,text,text,timestamp with time zone)'),

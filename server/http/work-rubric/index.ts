@@ -473,6 +473,7 @@ export function createWorkRubricRoutesFor(
           expectedSubmissionId,
           expectedNoSubmission,
           requestKey,
+          rubricVersion,
         } = body.value as Omit<WorkGradeInput, "expectedSubmissionId"> & {
           expectedSubmissionId?: string;
           expectedNoSubmission?: true;
@@ -490,6 +491,7 @@ export function createWorkRubricRoutesFor(
           ...(points === undefined ? {} : { points }),
           ...(shown === undefined ? {} : { expectedSubmissionId: shown }),
           ...(requestKey === undefined ? {} : { requestKey: requestKey.toLowerCase() }),
+          ...(rubricVersion === undefined ? {} : { rubricVersion }),
         };
         const result = await grade.put(token, documentId, input);
         if (result.kind !== "ok") return refusedPublication(response, PUT_GRADE.id, result.kind);
