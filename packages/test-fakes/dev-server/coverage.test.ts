@@ -2470,6 +2470,11 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "sources.search.post": {
     request: { path: "/api/v1/sources/search", as: "student", body: { query: "izmisljeni rad" } },
   },
+  // HR-1: switched off on the platform until the DPIA is done.
+  "sources.hrcak-search.post": {
+    request: { path: "/api/v1/sources/hrcak/search", as: "student", body: { query: "tema" } },
+    refused: "unavailable",
+  },
   "citations.verify-existence.get": {
     request: {
       path: "/api/v1/citations/verify-existence",

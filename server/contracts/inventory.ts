@@ -1772,6 +1772,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "danielrisavi77-create/Ductus#2063:issuecomment-7379913976",
   },
+  // HR-1 (D-340; ductura/.github docs/plan/HRCAK-PRETRAGA.md): search of Ductura's own list of Hrcak articles; Ductus has no such route.
+  "app/api/sources/hrcak/search/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2085",
+  },
   // SRV-9B (✓ C-6): Ductus has no public check of a receipt.
   "app/api/public/verification/route.ts": {
     methods: ["POST"],
@@ -3282,6 +3287,8 @@ export const CONTRACT_ONLY: readonly string[] = [
   "student.work-profile.get",
   "student.work-profile.patch",
   "teacher.work-profile.get",
+  // HR-1: the handler follows with HR-4, switched off until the DPIA is done.
+  "sources.hrcak-search.post",
 ];
 
 /**

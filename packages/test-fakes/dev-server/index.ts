@@ -71,6 +71,7 @@ import { INPUT_RHYTHM_HANDLERS } from "./input-rhythm-routes.ts";
 import { RHYTHM_UNIT_HANDLERS } from "./rhythm-unit-routes.ts";
 import { AUTOTYPER_FLAG_HANDLERS } from "./autotyper-flag-routes.ts";
 import { REVIEW_FLAGS_HANDLERS } from "./review-flags-routes.ts";
+import { HRCAK_SEARCH_HANDLERS } from "./hrcak-search-routes.ts";
 import { FACULTY_THRESHOLD_HANDLERS } from "./faculty-threshold-routes.ts";
 import { TEACHER_SOURCE_HANDLERS } from "./teacher-source-routes.ts";
 import { MILESTONE_HANDLERS } from "./milestone-routes.ts";
@@ -310,6 +311,7 @@ export const DEV_HANDLERS: Handlers = {
   ...RHYTHM_UNIT_HANDLERS,
   ...AUTOTYPER_FLAG_HANDLERS,
   ...REVIEW_FLAGS_HANDLERS,
+  ...HRCAK_SEARCH_HANDLERS,
   ...FACULTY_THRESHOLD_HANDLERS,
   ...TEACHER_SOURCE_HANDLERS,
   ...MILESTONE_HANDLERS,

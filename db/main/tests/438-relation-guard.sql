@@ -375,11 +375,10 @@ SELECT p.who, c.sql, pg_temp.try(p.who, c.sql) AS r FROM (SELECT DISTINCT sql FR
 -- What the caller may be told without a relation to the work, with the reason.
 CREATE TEMP TABLE told AS
 SELECT w.who, w.target, f.name, w.reason FROM (VALUES
-  ('goran', 'goran', 'the former holder''s own accommodation, language, archive and progress',
-   'app.my_session_actor institution.student_archive institution.student_assignment_progress
+  ('goran', 'goran', 'the former holder''s own accommodation, language and archive',
+   'app.my_session_actor institution.student_archive
     institution.work_accommodation institution.work_accommodation_kinds institution.work_language'),
-  ('goran', 'hana', 'the former holder''s own archive and progress',
-   'institution.student_archive institution.student_assignment_progress'),
+  ('goran', 'hana', 'the former holder''s own archive', 'institution.student_archive'),
   ('goran', 'dora', 'the ids and sizes of the teams a student may join', 'app.student_team'),
   ('marko', 'ana', 'the mentor''s own substitutions name the mentorship', 'app.mentor_substitutions'),
   ('zlata', 'ana', 'the substitute''s own substitutions name the mentorship', 'app.mentor_substitutions'),

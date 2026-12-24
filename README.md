@@ -5,6 +5,7 @@ Zajednički API za sva Ductura sučelja: prijava AAI@EduHr, ovlasti, baza i poza
 ## Preduvjeti
 
 - Node.js 24 (`.nvmrc`; `engines` u `package.json` traži barem 24).
+- Čeka: nadogradnja Nodea kad izdanje 24.x dobije ispravak [nodejs/node#66366](https://github.com/nodejs/node/issues/66366). Tada se podižu `.nvmrc` i bazne slike, a `--no-wasm-code-gc` briše iz `vitest.config.ts`.
 - pnpm 10 (`packageManager` u `package.json`; najlakše preko `corepack enable`).
 
 ## Pokretanje
