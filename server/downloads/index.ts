@@ -22,6 +22,7 @@ export {
   renderWorkDocxWithImages,
   type WorkImageLoader,
   renderWorkOdt,
+  renderWorkText,
   ODT_TYPE,
   pageSetupOf,
   texToOmml,

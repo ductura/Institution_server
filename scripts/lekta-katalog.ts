@@ -2,8 +2,8 @@
 // SRV-LEKTA-OSVJEZI: rewrites the three lists that name every file in
 // server/domain/lekta/paketi/*.json (the imports and the data object of
 // server/domain/lekta/catalog.ts, and the JSON_IMPORTS entry in
-// scripts/lint-rules/import-boundary.ts) from the directory. Run it after
-// scripts/lekta-izvadak.ts, then `pnpm exec prettier --write` the two files.
+// scripts/lint-rules/import-boundary.ts) from the directory. scripts/lekta-izdanje.ts
+// does this for a new release; by hand, `pnpm exec prettier --write` the two files after it.
 //   node scripts/lekta-katalog.ts
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

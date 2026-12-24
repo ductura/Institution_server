@@ -56,6 +56,7 @@ import { seedDeadlineRequest } from "./deadline-request-routes.ts";
 import { seedDeletionRequest, seedTrashedDraft } from "./work-deletion-routes.ts";
 import { seedAssessmentObjection } from "./assessment-objection-routes.ts";
 import { seedSubstitution } from "./mentor-substitution-routes.ts";
+import { EXAMPLE_AI_RECORD } from "./ai-record-routes.ts";
 import { silentWav } from "./dictation-routes.ts";
 import { seedVoiceComment } from "./voice-comment-routes.ts";
 import { seedAssessmentPublication } from "./work-rubric-routes.ts";
@@ -4559,6 +4560,11 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     before: [commit("izmisljena-transakcija-1", 0)],
     request: { path: `/api/v1/works/${IDS.document}/export/odt`, as: "nastavnik" },
   },
+  // LEKTA-IZVOZ-VERZIJE: the same invented work as the DOCX, so its text is an answer, not a 404.
+  "work.export-text.get": {
+    before: [commit("izmisljena-transakcija-1", 0)],
+    request: { path: `/api/v1/works/${IDS.document}/export/text`, as: "nastavnik" },
+  },
   // SRV-V14-SHEET-CSV: the work holds an invented spreadsheet, so the CSV is an answer, not a 404.
   "work.export-sheet-csv.get": {
     prepare: (state) => {
@@ -7066,6 +7072,25 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       path: "/api/v1/institution/admin/course-units",
       as: "administrator",
       query: "?academicYear=2026/2027",
+    },
+  },
+  "institution.admin-ai-records.get": {
+    request: { path: "/api/v1/institution/admin/ai-records", as: "administrator", method: "GET" },
+  },
+  "institution.admin-ai-record.put": {
+    request: {
+      path: "/api/v1/institution/admin/ai-records",
+      as: "administrator",
+      method: "PUT",
+      body: { unitId: "primjer-ekonomski", expectedVersion: 0, ...EXAMPLE_AI_RECORD },
+    },
+  },
+  "institution.admin-ai-record-check.post": {
+    request: {
+      path: "/api/v1/institution/admin/ai-records/check",
+      as: "administrator",
+      method: "POST",
+      body: { unitId: "primjer-filozofski", version: 1 },
     },
   },
   "institution.admin-rhythm-units.get": {

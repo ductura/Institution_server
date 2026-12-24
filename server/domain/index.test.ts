@@ -26,6 +26,8 @@ const TEST_PACKAGES = new Set([
   "vitest",
   "fast-check",
   "@fast-check/vitest",
+  // The dictionary of the interface (Ductus docs/PRODUCT.md §5).
+  "@ductura/forbidden-terms",
 ]);
 
 function sources(dir: string): string[] {
@@ -37,14 +39,9 @@ function sources(dir: string): string[] {
 }
 
 const LOADER = path.join(ROOT, "forensics", "golden-vectors", "load.ts");
-// Test data outside the folder that copied Ductus tests read, never code:
-// the forbidden-terms dictionary (Ductus docs/PRODUCT.md §5) and the revision
-// text cases shared with tests/db/ductus/revision-input-agreement.
-const TEST_FILES_OUTSIDE = new Set(
-  ["scripts/forbidden-terms/terms.ts", "tests/unit/revision-text-cases.ts"].map((file) =>
-    path.resolve(ROOT, "..", "..", file),
-  ),
-);
+// Test data outside the folder that copied Ductus tests read, never code: the revision text cases
+// shared with tests/db/ductus/revision-input-agreement.
+const TEST_FILES_OUTSIDE = new Set([path.resolve(ROOT, "../../tests/unit/revision-text-cases.ts")]);
 const URL_REF = /new URL\(\s*["'`]([^"'`$]+)["'`]\s*,\s*import\.meta\.url\s*\)/g;
 
 function inside(file: string, spec: string): boolean {

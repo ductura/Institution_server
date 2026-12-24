@@ -1827,6 +1827,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2074:issuecomment-7843751534",
   },
+  // LEKTA-IZVOZ-VERZIJE (DAN-1677, attack plan Ductus#2089): the exact saved text of a version; Ductus has no such route.
+  "app/api/works/[documentId]/export/text/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2089:issuecomment-8040350697",
+  },
   // SRV-V13-RUTA-IZVOZ (val 13, Ductus#2058 c.7183811220): the .pptx or the PDF of a saved version of a slides work; Ductus has no such route.
   "app/api/works/[documentId]/export-slides/route.ts": {
     methods: ["GET"],
@@ -2947,6 +2952,15 @@ export const SERVER_SOURCES: Readonly<
   "app/api/institution/admin/input-rhythm/route.ts": {
     methods: ["GET", "PUT"],
     source: "danielrisavi77-create/Ductus#2077",
+  },
+  // FAK-10-SRV: an administrator publishes what each faculty (unit) writes about AI.
+  "app/api/institution/admin/ai-records/route.ts": {
+    methods: ["GET", "PUT"],
+    source: "danielrisavi77-create/Ductus#2086",
+  },
+  "app/api/institution/admin/ai-records/check/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2086",
   },
   // SRV-1109 (Val 11, N-18, C-16, D-286): the Merlin roster and its CSV; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/merlin/roster/route.ts": {

@@ -814,6 +814,48 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "institution.admin-ai-record-check.post:body": (() => {
+  const local0 = /^[a-z0-9]+(?:-[a-z0-9]+)*(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['unitId'] === 'string') &&
+      value['unitId'].length <= 120 &&
+      value['unitId'].length >= 1 &&
+      local0.test(value['unitId']) &&
+      (typeof value['version'] === 'number' && Number.isInteger(value['version'])) &&
+      value['version'] <= 2147483647 &&
+      value['version'] >= 1 &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "institution.admin-ai-record.put:body": (() => {
+  const local0 = /^[a-z0-9]+(?:-[a-z0-9]+)*(?![\s\S])/;
+  const local1 = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+  const local2 = /^https:\/\/[!-;=?-~]+$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['unitId'] === 'string') &&
+      value['unitId'].length <= 120 &&
+      value['unitId'].length >= 1 &&
+      local0.test(value['unitId']) &&
+      (typeof value['expectedVersion'] === 'number' && Number.isInteger(value['expectedVersion'])) &&
+      value['expectedVersion'] <= 2147483646 &&
+      value['expectedVersion'] >= 0 &&
+      Array.isArray(value['documents']) &&
+      value['documents'].length <= 5 &&
+      value['documents'].length >= 1 &&
+      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (typeof value['name'] === 'string') && value['name'].length <= 300 && value['name'].length >= 1 && (((typeof value['body'] === 'string') && value['body'].length <= 200 && value['body'].length >= 1) || ((value['body'] === null))) && (((typeof value['dated'] === 'string') && local1.test(value['dated'])) || ((value['dated'] === null))) && (typeof value['url'] === 'string') && value['url'].length <= 2048 && local2.test(value['url']) && Object.getOwnPropertyNames(value).length === 4))) { return false }; return true; })(value['documents']) &&
+      Array.isArray(value['items']) &&
+      value['items'].length <= 100 &&
+      value['items'].length >= 1 &&
+      ((array: unknown[]) => { for(const value of array as Record<string, unknown>[]) if(!(((typeof value === 'object' && value !== null && !Array.isArray(value)) && (((value['topic'] === 'level')) || ((value['topic'] === 'allowed')) || ((value['topic'] === 'not_allowed')) || ((value['topic'] === 'default')) || ((value['topic'] === 'declaration')) || ((value['topic'] === 'approval')) || ((value['topic'] === 'precedence')) || ((value['topic'] === 'personal_data')) || ((value['topic'] === 'accessibility')) || ((value['topic'] === 'earlier_works')) || ((value['topic'] === 'other'))) && (((value['applies'] === 'all')) || ((value['applies'] === 'course')) || ((value['applies'] === 'assessment')) || ((value['applies'] === 'thesis'))) && (((value['force'] === 'required')) || ((value['force'] === 'recommended'))) && (typeof value['quote'] === 'boolean') && (((typeof value['level'] === 'number' && Number.isInteger(value['level'])) && value['level'] <= 9 && value['level'] >= 0) || ((value['level'] === null))) && (((typeof value['heading'] === 'string') && value['heading'].length <= 200 && value['heading'].length >= 1) || ((value['heading'] === null))) && (typeof value['text'] === 'string') && value['text'].length <= 2000 && value['text'].length >= 1 && (typeof value['document'] === 'number' && Number.isInteger(value['document'])) && value['document'] <= 4 && value['document'] >= 0 && (typeof value['place'] === 'string') && value['place'].length <= 100 && value['place'].length >= 1 && Object.getOwnPropertyNames(value).length === 9))) { return false }; return true; })(value['items']) &&
+      Object.getOwnPropertyNames(value).length === 4
+    )
+  }
+  })(),
   "institution.admin-appointment.post:params": (() => {
   const local0 = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   return function check(value: Record<string, unknown>): boolean {
@@ -10805,6 +10847,27 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       (((value['format'] === 'pptx')) || ((value['format'] === 'pdf'))) &&
       (value['versionId'] !== undefined ? ((typeof value['versionId'] === 'string') && local0.test(value['versionId'])) : true) &&
       Object.getOwnPropertyNames(value).every(key => ['format', 'versionId'].includes(key))
+    )
+  }
+  })(),
+  "work.export-text.get:params": (() => {
+  const local0 = /^(?!\s)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]){1,256}(?<!\s)(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      local0.test(value['documentId']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
+  "work.export-text.get:query": (() => {
+  const local0 = /^[1-9][0-9]{0,15}$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (value['versionId'] !== undefined ? ((typeof value['versionId'] === 'string') && local0.test(value['versionId'])) : true) &&
+      Object.getOwnPropertyNames(value).every(key => ['versionId'].includes(key))
     )
   }
   })(),
