@@ -102,52 +102,29 @@ END $$;
 CREATE FUNCTION pg_temp.burst() RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.ask('ana', $q$ SELECT app.input_rhythm_record('doc-a', ARRAY[40, 60]) $q$)
 $$;
-CREATE FUNCTION pg_temp.rhythm_row(p_due timestamptz) RETURNS uuid LANGUAGE plpgsql AS $$
-DECLARE
-  v_id uuid;
-BEGIN
-  SET LOCAL ROLE ductus_evidence;
-  INSERT INTO evidence.input_rhythm (institution_id, assignment_id, student_id, gaps_ms, recorded_at, delete_after)
-  VALUES (pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('ana'), ARRAY[100, 200], now() - interval '1 day', p_due)
-  RETURNING id INTO v_id;
-  RESET ROLE;
-  RETURN v_id;
-END $$;
--- The dates of Ana's bursts that the given submission set, and those with none.
-CREATE FUNCTION pg_temp.dated_by(p_submission uuid) RETURNS bigint LANGUAGE sql AS $$
-  SELECT count(*) FROM evidence.input_rhythm r, evidence.submission s
-   WHERE s.id = p_submission AND r.student_id = pg_temp.id('ana')
-     AND r.delete_after = s.requested_at + interval '30 days'
-$$;
-CREATE FUNCTION pg_temp.undated() RETURNS bigint LANGUAGE sql AS $$
-  SELECT count(*) FROM evidence.input_rhythm r WHERE r.student_id = pg_temp.id('ana') AND r.delete_after IS NULL
+-- Ana's bursts, whole: nothing about them may change with a submission.
+CREATE FUNCTION pg_temp.bursts() RETURNS text LANGUAGE sql AS $$
+  SELECT string_agg(r::text, ' ' ORDER BY r.seq) FROM evidence.input_rhythm r WHERE r.student_id = pg_temp.id('ana')
 $$;
 
 -- 1. Catalogue.
 SELECT is_empty(
   $$ SELECT p.oid::regprocedure::text FROM pg_proc p
-      WHERE p.oid IN ('app.submission_withdrawal_limit()'::regprocedure,
-                      'evidence.input_rhythm_due_on_uncount()'::regprocedure)
+      WHERE p.oid = 'app.submission_withdrawal_limit()'::regprocedure
         AND (p.proowner <> 'ductus_evidence'::regrole OR p.prosecdef OR NOT 'search_path=""' = ANY (p.proconfig)) $$,
   'the new helpers belong to the evidence role, are not SECURITY DEFINER and pin an empty search_path');
 SELECT is_empty(
   $$ SELECT r || ' ' || f FROM unnest(ARRAY['public', 'ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth',
                                             'ductus_identity']) AS r
-      CROSS JOIN unnest(ARRAY['app.submission_withdrawal_limit()', 'evidence.input_rhythm_due_on_uncount()']) AS f
+      CROSS JOIN unnest(ARRAY['app.submission_withdrawal_limit()']) AS f
       WHERE has_function_privilege(r, f, 'EXECUTE') $$,
   'no runtime role executes the new helpers');
 SELECT is(app.submission_withdrawal_limit(), 5, 'a work is withdrawn at most five times');
-SELECT is(
-  (SELECT string_agg(t.tgrelid::regclass::text || ' ' || t.tgtype::text || ' ' || t.tgenabled::text || ' '
-                     || t.tgdeferrable::text, ', ' ORDER BY t.tgrelid::regclass::text)
-     FROM pg_trigger t
-    WHERE t.tgname IN ('evidence_submission_withdrawal_sets_rhythm_due', 'evidence_submission_return_sets_rhythm_due')
-      AND t.tgfoid = 'evidence.input_rhythm_due_on_uncount()'::regprocedure),
-  'evidence.submission_return 5 O false, evidence.submission_withdrawal 5 O false',
-  'after each inserted withdrawal or return row; enabled, not deferrable');
-SELECT ok(pg_get_functiondef('evidence.input_rhythm_due_on_uncount()'::regprocedure)
-            LIKE '%evidence.input_rhythm_lock(NEW.institution_id, NEW.assignment_id, NEW.principal_id)%',
-  'the date is set under the rhythm lock of the work');
+SELECT is_empty(
+  $$ SELECT t.tgname::text FROM pg_trigger t WHERE t.tgname ~ 'rhythm'
+      AND t.tgrelid IN ('evidence.submission'::regclass, 'evidence.submission_withdrawal'::regclass,
+                        'evidence.submission_return'::regclass) $$,
+  'no submission, withdrawal or return touches the rhythm (D-338)');
 SELECT ok(NOT has_schema_privilege('ductus_evidence', 'app', 'CREATE')
           AND NOT has_schema_privilege('ductus_evidence', 'evidence', 'CREATE')
           AND NOT has_schema_privilege('ductus_evidence', 'declaration', 'CREATE'),
@@ -224,26 +201,19 @@ SELECT is(pg_temp.submit(), 'not_open', 'after both dates the next attempt is re
 ROLLBACK TO SAVEPOINT revision_past;
 ROLLBACK TO SAVEPOINT revision_due;
 
--- 6. F4S-12: a withdrawal or a return gives the dates that submission set to the next one.
+-- 6. D-338: the rhythm stays as it was through a submission, a return and a withdrawal.
 SAVEPOINT rhythm;
 SELECT is(pg_temp.burst(), 'true', 'a burst is recorded before the submission');
-CREATE TEMP TABLE other_row AS SELECT pg_temp.rhythm_row(now() + interval '5 days') AS id;
+CREATE TEMP TABLE before_all AS SELECT pg_temp.bursts() AS bursts;
 SELECT is(pg_temp.submit(), 'requested', 'fixture: Ana requests revision 1');
 SELECT is(pg_temp.record(1), 'recorded', 'fixture: her submission is recorded');
-SELECT is(pg_temp.dated_by(pg_temp.sub(1)), 1::bigint, 'the submission dates the burst');
+SELECT is(pg_temp.bursts(), (SELECT bursts FROM before_all), 'the submission leaves the burst as it was');
 SELECT is(pg_temp.give_back(NULL), 'returned', 'the teacher returns the work');
-SELECT is(pg_temp.dated_by(pg_temp.sub(1)), 0::bigint, 'no burst keeps the date of the returned submission');
-SELECT is(pg_temp.undated(), 1::bigint, 'the burst waits for the next submission');
-SELECT is((SELECT delete_after FROM evidence.input_rhythm WHERE id = (SELECT id FROM other_row)),
-  now() + interval '5 days', 'a burst with an earlier date of its own keeps it');
+SELECT is(pg_temp.bursts(), (SELECT bursts FROM before_all), 'the return leaves the burst as it was');
 SELECT is(pg_temp.submit(), 'requested', 'she submits again');
 SELECT is(pg_temp.record(2), 'recorded', 'the next attempt is recorded');
-SELECT is(pg_temp.dated_by(pg_temp.sub(2)), 1::bigint, 'the next submission dates the burst');
 DO $$ BEGIN PERFORM pg_temp.withdrawn(pg_temp.sub(2)); END $$;
-SELECT is(pg_temp.dated_by(pg_temp.sub(2)), 0::bigint, 'no burst keeps the date of the withdrawn submission');
-SELECT is(pg_temp.undated(), 1::bigint, 'the burst waits again for the next submission');
-SELECT is((SELECT delete_after FROM evidence.input_rhythm WHERE id = (SELECT id FROM other_row)),
-  now() + interval '5 days', 'the burst with its own date still keeps it');
+SELECT is(pg_temp.bursts(), (SELECT bursts FROM before_all), 'the withdrawal leaves the burst as it was');
 ROLLBACK TO SAVEPOINT rhythm;
 
 -- 7. F4S-14: a work is withdrawn at most app.submission_withdrawal_limit() times.
