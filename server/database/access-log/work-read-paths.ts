@@ -437,6 +437,13 @@ export const NOT_A_PERSON_READ: readonly NotAPersonRead[] = [
     note: "PRAVO-IZVOZ-USTANOVA: the constant list of the source tables of an institution's exit with their data class, never a row",
     callers: ["server/database/institution-exit/index.ts"],
   },
+  // LEKTA-IZVOZ-VERZIJE: whether the rules of an exported version are known (DAN-1677).
+  {
+    fn: "app.work_export_rules_state",
+    why: "no_content",
+    note: "asks app.work_export_rows only whether the version may be exported; the answer is one of four words (in_force, found, not_recorded, not_found), never text, a profile or a time",
+    callers: ["server/database/work-export/state.ts"],
+  },
   {
     fn: "app.operator_institution_exit_rows",
     why: "operator_exit",
