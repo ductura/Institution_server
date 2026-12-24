@@ -9,6 +9,7 @@ export {
   type RosterRow,
   type RosterRowProblem,
 } from "./roster-import.ts";
+export { type UnquotedTerm, unquotedTerms } from "./unquoted-terms.ts";
 export {
   facultyRuleRefusal,
   publishFacultyRule,

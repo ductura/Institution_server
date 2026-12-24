@@ -803,6 +803,15 @@ export {
   type CourseUnitsResult,
 } from "./course-units/index.ts";
 export {
+  type AiRecord,
+  type AiRecordChange,
+  type AiRecordCheck,
+  type AiRecords,
+  type AiRecordsResult,
+  type AiRecordUnit,
+  createAiRecords,
+} from "./ai-records/index.ts";
+export {
   createRhythmUnits,
   type RhythmUnit,
   type RhythmUnitChange,

@@ -1,0 +1,176 @@
+{
+  "route": "institution.admin-ai-records.get",
+  "vectors": [
+    {
+      "name": "units",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "units": [
+            {
+              "unitId": "alfa-test",
+              "name": "Fakultet Alfa (test)",
+              "record": {
+                "version": 2,
+                "documents": [
+                  {
+                    "name": "Smjernice Fakulteta Alfa o umjetnoj inteligenciji (test)",
+                    "body": "Fakultetsko vijeće",
+                    "dated": "2026-09-21",
+                    "url": "https://alfa.example.invalid/smjernice.pdf"
+                  },
+                  {
+                    "name": "Upute studentima (test)",
+                    "body": null,
+                    "dated": null,
+                    "url": "https://alfa.example.invalid/upute.pdf"
+                  }
+                ],
+                "items": [
+                  {
+                    "topic": "level",
+                    "applies": "all",
+                    "force": "required",
+                    "quote": false,
+                    "level": 0,
+                    "heading": "Nije dopušteno",
+                    "text": "Alati umjetne inteligencije ne koriste se ni u jednom dijelu rada.",
+                    "document": 0,
+                    "place": "t. 3"
+                  },
+                  {
+                    "topic": "default",
+                    "applies": "thesis",
+                    "force": "required",
+                    "quote": false,
+                    "level": 0,
+                    "heading": null,
+                    "text": "Ako mentor ne odredi drukčije, vrijedi razina 0.",
+                    "document": 0,
+                    "place": "t. 6"
+                  },
+                  {
+                    "topic": "other",
+                    "applies": "all",
+                    "force": "recommended",
+                    "quote": true,
+                    "level": null,
+                    "heading": null,
+                    "text": "Neovlaštena uporaba smatra se povredom akademskog integriteta.",
+                    "document": 1,
+                    "place": "poglavlje Posljedice"
+                  }
+                ],
+                "publishedByName": "Iva Primjer",
+                "publishedAt": "2026-12-01T09:30:00.000Z",
+                "checkedByName": null,
+                "checkedAt": "2026-12-15T10:00:00.000Z"
+              }
+            },
+            {
+              "unitId": "beta-test",
+              "name": "Fakultet Beta (test)",
+              "record": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-record",
+      "kind": "success",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "units": [
+            {
+              "unitId": "gama-test",
+              "name": "Fakultet Gama (test)",
+              "record": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000540001"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-000000540002"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000540003"
+        }
+      }
+    }
+  ]
+}

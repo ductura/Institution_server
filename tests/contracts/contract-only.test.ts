@@ -93,6 +93,7 @@ import {
   createCourseOpeningRoutesFor,
   createCourseUnitRoutesFor,
   createRhythmUnitRoutesFor,
+  createAiRecordRoutesFor,
   createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
   createReviewFlagsRouteFor,
@@ -1173,6 +1174,16 @@ const ENTRY_MOUNTED: readonly { call: string; ids: string[]; routes: () => strin
     routes: () => createRhythmUnitRoutesFor(NO_ACTOR).map((route) => route.contract.id),
   },
   {
+    // FAK-10-SRV: the administrator publishes what each faculty (unit) writes about AI.
+    call: "...createAiRecordRoutesFor(databases.main)",
+    ids: [
+      "institution.admin-ai-records.get",
+      "institution.admin-ai-record.put",
+      "institution.admin-ai-record-check.post",
+    ],
+    routes: () => createAiRecordRoutesFor(NO_ACTOR).map((route) => route.contract.id),
+  },
+  {
     // NF-A-NOVA-GODINA-SRV: the administrator prepares and confirms the opening of a year.
     call: "...createYearOpeningRoutesFor(databases.main)",
     ids: ["institution.admin-year-opening-preview.post", "institution.admin-year-openings.post"],
@@ -2204,6 +2215,9 @@ describe("routes the entry point mounts itself", () => {
       "institution.admin-course-unit.put",
       "institution.admin-rhythm-units.get",
       "institution.admin-rhythm-unit.put",
+      "institution.admin-ai-records.get",
+      "institution.admin-ai-record.put",
+      "institution.admin-ai-record-check.post",
       "institution.admin-year-opening-preview.post",
       "institution.admin-year-openings.post",
       "teacher.merlin-roster.get",
