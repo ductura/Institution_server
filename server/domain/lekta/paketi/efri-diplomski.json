@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "efri",
   "profil": "efri-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/efri/drafts/efri-diplomski.json",
-      "sha256": "199acd1b01a78763dea7153412c69a54ab7437d6bc10f2a0e479429489f2105e"
+      "sha256": "2d325a170840094bc4f1b8273e53a4fad579b9549a4c23cc63fcbec6017c4fa9"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
@@ -47,7 +47,9 @@
       "id": "efri-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
@@ -188,6 +190,124 @@
       "quote": "Za citiranje doslovno preuzetih dijelova i parafraziranih dijelova teksta koristi se Harvardski sustav citiranja.",
       "sourceId": "efri-pravilnik-diplomski-2014",
       "sourcePage": "Članak 5.",
+      "scored": true
+    },
+    {
+      "id": "efri-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Obavezni dijelovi diplomskog rada",
+      "vrijednost": [
+        "korica diplomskog rada",
+        "naslovna stranica diplomskog rada",
+        "sažetak s ključnim riječima",
+        "sadržaj",
+        "uvod",
+        "glavna poglavlja",
+        "zaključak",
+        "popis korištene literature",
+        "popis tablica, shema, grafikona (i ostalih ilustracija)",
+        "popis priloga (ako postoji)",
+        "izjava"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
+        "lokator": "Članak 3."
+      },
+      "ruleId": "efri-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Obavezni dijelovi diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Obavezni dijelovi diplomskog rada su: korica diplomskog rada, naslovna stranica diplomskog rada, sažetak s ključnim riječima, sadržaj, uvod, glavna poglavlja, zaključak, popis korištene literature, popis tablica, shema, grafikona (i ostalih ilustracija), popis priloga (ako postoji) i izjava, a navedeni dijelovi rada moraju se navesti tim redoslijedom.",
+      "sourceId": "efri-pravilnik-diplomski-2014",
+      "sourcePage": "Članak 3.",
+      "scored": true
+    },
+    {
+      "id": "efri-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi (najmanje pet)",
+      "vrijednost": {
+        "min": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
+        "lokator": "Članak 4., st. 2."
+      },
+      "ruleId": "efri-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi (najmanje pet)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak mora imati minimalno 1000, a maksimalno 1800 znakova te minimalno pet ključnih riječi.",
+      "sourceId": "efri-pravilnik-diplomski-2014",
+      "sourcePage": "Članak 4., st. 2.",
+      "scored": true
+    },
+    {
+      "id": "efri-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka (najviše 1800 znakova)",
+      "vrijednost": {
+        "hrMaxChars": 1800
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
+        "lokator": "Članak 4., st. 2."
+      },
+      "ruleId": "efri-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka (najviše 1800 znakova)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak mora imati minimalno 1000, a maksimalno 1800 znakova",
+      "sourceId": "efri-pravilnik-diplomski-2014",
+      "sourcePage": "Članak 4., st. 2.",
+      "scored": true
+    },
+    {
+      "id": "efri-diplomski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Dubina numeracije naslova (najviše 2.2.1.)",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
+        "lokator": "Članak 6., st. 2."
+      },
+      "ruleId": "efri-diplomski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Dubina numeracije naslova (najviše 2.2.1.)",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "numeriraju s dvoznamenkastim odnosno troznamenkastim brojevima (primjer 2., 2.1., 2.2., 2.2.1., 2.2.2. itd.), ali ne više od toga.",
+      "sourceId": "efri-pravilnik-diplomski-2014",
+      "sourcePage": "Članak 6., st. 2.",
+      "scored": false
+    },
+    {
+      "id": "efri-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor podataka ispod ilustracije",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/efri/efri-pravilnik-diplomski-2014.pdf",
+        "lokator": "Članak 5., st. 4."
+      },
+      "ruleId": "efri-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor podataka ispod ilustracije",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ispod ilustracije treba navesti i izvor podataka.",
+      "sourceId": "efri-pravilnik-diplomski-2014",
+      "sourcePage": "Članak 5., st. 4.",
       "scored": true
     }
   ]

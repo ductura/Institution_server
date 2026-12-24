@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "grf",
   "profil": "grf-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/grf/drafts/grf.json",
-      "sha256": "768b061afa44fce9eaf90f5bb795cb0e217347625946fd911c32761ab4f9ba0a"
+      "sha256": "20ae73238c2532c99366748e6d3b4914f02d8931454c1b731b7ed4dd854db38b"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
@@ -27,7 +27,9 @@
       "id": "grf-zavrsni--font",
       "podrucje": "format",
       "opis": "Pismo (font)",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
@@ -231,6 +233,26 @@
       "quote": "Literatura se obiljezava rednim brojem",
       "sourceId": "grf-upute-zavrsni",
       "sourcePage": "odjeljak 2. Sastavljanje zavrsnog rada (6. Literatura)"
+    },
+    {
+      "id": "grf-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum posjeta mrežnoj stranici",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/grf/grf-upute-zavrsni.pdf",
+        "lokator": "6. Literatura, za web stranice"
+      },
+      "ruleId": "grf-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum posjeta mrežnoj stranici",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "te u nastavku potpunu web adresu i svakako datum posjeta toj web stranici",
+      "sourceId": "grf-upute-zavrsni",
+      "sourcePage": "6. Literatura, za web stranice",
+      "scored": true
     }
   ]
 }

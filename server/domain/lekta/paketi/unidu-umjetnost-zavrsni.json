@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "unidu",
   "profil": "unidu-umjetnost-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unidu/drafts/unidu-umjetnost-zavrsni.json",
-      "sha256": "ec1313a334500308cad50d51037938b4ec778681586820a50d024c58a6970f41"
+      "sha256": "755779814203535dc7574f943d620d2277a8475e3de6fbaf6c3fd9a15912bc70"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
@@ -92,7 +92,10 @@
       "id": "unidu-umjetnost-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
@@ -112,7 +115,9 @@
       "id": "unidu-umjetnost-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
@@ -146,6 +151,139 @@
       "quote": "Rad pisati u formatu dokumenta A4. Margine: lijeva 3 cm, desna 2,5 cm, gornja 2,5 cm, donja 2,5 cm. Prored (Line spacing) 1,15 (osim za biljeske). Za pisanje rada koristiti font slova Times New Roman ili Arial. Glavni tekst pisati velicinom slova 12 pt, poravnanje obostrano.",
       "sourceId": "unidu-umjetnost-naputak-zavrsni",
       "sourcePage": "II.II. Tehnicko uredjivanje, str. 5",
+      "scored": true
+    },
+    {
+      "id": "unidu-umjetnost-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (fusnotni)",
+      "vrijednost": "chicago-notes",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "lokator": "III. Upute za navodjenje bibliografskih i drugih izvora (str. 6)"
+      },
+      "ruleId": "unidu-umjetnost-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (fusnotni)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Ovaj nastavni materijal temelji se na fusnotnom stilu citiranja",
+      "sourceId": "unidu-umjetnost-naputak-zavrsni",
+      "sourcePage": "III. Upute za navodjenje bibliografskih i drugih izvora (str. 6)",
+      "scored": false
+    },
+    {
+      "id": "unidu-umjetnost-zavrsni--element-caption-figure",
+      "podrucje": "format",
+      "opis": "Redni broj i opis slike ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "lokator": "II.II. Tehnicko uredjivanje (str. 6)"
+      },
+      "ruleId": "unidu-umjetnost-zavrsni--element-caption-figure",
+      "checkId": "element-caption-rules",
+      "label": "Redni broj i opis slike ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Redni broj i opis piše se ispod svake slike",
+      "sourceId": "unidu-umjetnost-naputak-zavrsni",
+      "sourcePage": "II.II. Tehnicko uredjivanje (str. 6)",
+      "scored": true
+    },
+    {
+      "id": "unidu-umjetnost-zavrsni--element-caption-table",
+      "podrucje": "format",
+      "opis": "Numeracija i opis tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "lokator": "II.II. Tehnicko uredjivanje (str. 6)"
+      },
+      "ruleId": "unidu-umjetnost-zavrsni--element-caption-table",
+      "checkId": "element-caption-rules",
+      "label": "Numeracija i opis tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Svaka tablica u radu treba biti numerirana i opisana, što se piše iznad tablice",
+      "sourceId": "unidu-umjetnost-naputak-zavrsni",
+      "sourcePage": "II.II. Tehnicko uredjivanje (str. 6)",
+      "scored": true
+    },
+    {
+      "id": "unidu-umjetnost-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Elementi rada",
+      "vrijednost": [
+        {
+          "key": "abstractHr",
+          "label": "Sažetak",
+          "terms": [
+            "Sažetak",
+            "Sažetak i ključne riječi"
+          ]
+        },
+        {
+          "key": "abstractEn",
+          "label": "Sažetak na engleskom jeziku",
+          "terms": [
+            "Abstract",
+            "Summary"
+          ]
+        },
+        {
+          "key": "toc",
+          "label": "Sadržaj",
+          "terms": [
+            "Sadržaj"
+          ]
+        },
+        {
+          "key": "intro",
+          "label": "Uvod",
+          "terms": [
+            "Uvod"
+          ]
+        },
+        {
+          "key": "conclusion",
+          "label": "Zaključak",
+          "terms": [
+            "Zaključak"
+          ]
+        },
+        {
+          "key": "references",
+          "label": "Literatura",
+          "terms": [
+            "Literatura"
+          ]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-umjetnost-naputak-zavrsni.pdf",
+        "lokator": "II.I Elementi rada (str. 4)"
+      },
+      "ruleId": "unidu-umjetnost-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Elementi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Rad sadrži:",
+      "sourceId": "unidu-umjetnost-naputak-zavrsni",
+      "sourcePage": "II.I Elementi rada (str. 4)",
       "scored": true
     }
   ]

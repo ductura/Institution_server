@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "rrif",
   "profil": "rrif-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/rrif/drafts/rrif-zavrsni.json",
-      "sha256": "bcb59d7ef76e416e4e5861a64dc742667eb180f35bc3630e9d822036329ef793"
+      "sha256": "613dbc7610c8595bb6e04a47a0cf8197e68ab55a51db26c3f6aefa1ae5dbd5b7"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
@@ -110,7 +110,9 @@
       "id": "rrif-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
@@ -169,6 +171,97 @@
       "quote": "Margine su 3 cm sa lijeve i 2,5 cm sa desne strane, margine gore i dolje 2,5 cm.",
       "sourceId": "rrif-upute-zavrsni",
       "sourcePage": "tč. 3.4.4 Margine (str. 10)",
+      "scored": true
+    },
+    {
+      "id": "rrif-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 150 riječi, hrvatski i engleski",
+      "vrijednost": {
+        "hrMax": 150,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "lokator": "odjeljak 3.4.7. Sažetak i ključne riječi"
+      },
+      "ruleId": "rrif-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 150 riječi, hrvatski i engleski",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak treba sadržavati 100-150 riječi.",
+      "sourceId": "rrif-upute-zavrsni",
+      "sourcePage": "odjeljak 3.4.7. Sažetak i ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "rrif-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (3 do 5)",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "lokator": "odjeljak 3.4.7. Sažetak i ključne riječi"
+      },
+      "ruleId": "rrif-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (3 do 5)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Nakon sažetka navodi se 3-5 ključnih riječi.",
+      "sourceId": "rrif-upute-zavrsni",
+      "sourcePage": "odjeljak 3.4.7. Sažetak i ključne riječi",
+      "scored": true
+    },
+    {
+      "id": "rrif-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Broj, naziv i izvor ispod tablice, slike i grafikona",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "below",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "lokator": "odjeljak 3.4.9. Tablice, slike, grafikoni"
+      },
+      "ruleId": "rrif-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Broj, naziv i izvor ispod tablice, slike i grafikona",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj, naziv i izvor navode se ispod tablice, slike ili grafikona",
+      "sourceId": "rrif-upute-zavrsni",
+      "sourcePage": "odjeljak 3.4.9. Tablice, slike, grafikoni",
+      "scored": true
+    },
+    {
+      "id": "rrif-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablicu, sliku i grafikon",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/rrif/rrif-upute-zavrsni.pdf",
+        "lokator": "odjeljak 3.4.9. Tablice, slike, grafikoni"
+      },
+      "ruleId": "rrif-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablicu, sliku i grafikon",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Broj, naziv i izvor navode se ispod tablice, slike ili grafikona",
+      "sourceId": "rrif-upute-zavrsni",
+      "sourcePage": "odjeljak 3.4.9. Tablice, slike, grafikoni",
       "scored": true
     }
   ]

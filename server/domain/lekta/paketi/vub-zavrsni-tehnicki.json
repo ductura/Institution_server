@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "vub",
   "profil": "vub-zavrsni-tehnicki",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vub/drafts/vub-zavrsni-tehnicki.json",
-      "sha256": "35230b7d07bc711647ec978760bb642a3bff8052417ffccfc51dcf87d0500e48"
+      "sha256": "9414b3967833d39960b1f46c6f62f77b97097b86c821194fda0c3c559f28f815"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
@@ -47,7 +47,9 @@
       "id": "vub-zavrsni-tehnicki--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
@@ -67,7 +69,9 @@
       "id": "vub-zavrsni-tehnicki--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
@@ -166,6 +170,128 @@
       "quote": "Rad treba pisati na papiru formata A4. Pri pisanju koristiti font Times New Roman (12 pt). Poravnanje treba biti obostrano, prored 1,5. Velicine margina: sve cetiri margine trebaju biti 25 mm. Literatura se navodi vancouverskim stilom citiranja.",
       "sourceId": "vub-tehnicki-upute-zavrsni",
       "sourcePage": "2.1. Opce upute",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-tehnicki--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka",
+      "vrijednost": {
+        "hrMax": 300
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
+        "lokator": "1. Struktura završnog rada, točka 10. Sažetak"
+      },
+      "ruleId": "vub-zavrsni-tehnicki--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak nije zaključak i ne smije biti predug (od 100 do najviše 300 riječi).",
+      "sourceId": "vub-tehnicki-upute-zavrsni",
+      "sourcePage": "1. Struktura završnog rada, točka 10. Sažetak",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-tehnicki--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
+        "lokator": "1. Struktura završnog rada, točka 10. Sažetak"
+      },
+      "ruleId": "vub-zavrsni-tehnicki--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Ključne riječi navode se ispod sažetka (3 do 5 riječi koje najbolje opisuju vaš rad)",
+      "sourceId": "vub-tehnicki-upute-zavrsni",
+      "sourcePage": "1. Struktura završnog rada, točka 10. Sažetak",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-tehnicki--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
+        "lokator": "2.3. Tablice, slike i programski kod"
+      },
+      "ruleId": "vub-zavrsni-tehnicki--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "numerička oznaka i opis slike pišu se neposredno ispod slike (slika se potpisuje), a oznaka i opis tablice/programskog koda iznad tablice/programskog koda (tablica/programski kod se natpisuje)",
+      "sourceId": "vub-tehnicki-upute-zavrsni",
+      "sourcePage": "2.3. Tablice, slike i programski kod",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-tehnicki--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz sliku preuzetu iz literature",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
+        "lokator": "2.3. Tablice, slike i programski kod"
+      },
+      "ruleId": "vub-zavrsni-tehnicki--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz sliku preuzetu iz literature",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ukoliko je slika preuzeta iz literature, iza opisa je potrebno pozvati se na izvor na isti način kako se poziva i na izvor u tekstu",
+      "sourceId": "vub-tehnicki-upute-zavrsni",
+      "sourcePage": "2.3. Tablice, slike i programski kod",
+      "scored": true
+    },
+    {
+      "id": "vub-zavrsni-tehnicki--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        "Naslovna stranica",
+        "ZR obrazac",
+        "Sadržaj",
+        "Uvod",
+        "Glavni dio rada",
+        "Zaključak",
+        "Literatura",
+        "Sažetak",
+        "Sažetak na engleskom jeziku",
+        "Izjava o autorstvu",
+        "Suglasnost za pravo pristupa završnom radu"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vub/vub-tehnicki-upute-zavrsni.docx",
+        "lokator": "1. Struktura završnog rada"
+      },
+      "ruleId": "vub-zavrsni-tehnicki--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Pri izradi završnog rada potrebno je poštivati sljedeći redoslijed sastavnica završnog rada:",
+      "sourceId": "vub-tehnicki-upute-zavrsni",
+      "sourcePage": "1. Struktura završnog rada",
       "scored": true
     }
   ]

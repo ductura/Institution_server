@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "algebra",
   "profil": "algebra-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/algebra/drafts/algebra-diplomski.json",
-      "sha256": "ec88c68e69cdc1bffb9a6acee9087e935c64acf2772367d3f0f2b65b4e2edee0"
+      "sha256": "17c0580828d10edb82de528a55fc276b6c20fad4978bbee43087dbb99f8be0d5"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/algebra/algebra-pravilnik-2026-hr.pdf",
@@ -54,8 +54,10 @@
     {
       "id": "algebra-diplomski--font",
       "podrucje": "format",
-      "opis": "Font (predlozak, currency-rizik)",
-      "vrijednost": ["Times New Roman"],
+      "opis": "Font · samo ako koristite diplomski predložak iz 2017.",
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
@@ -63,7 +65,7 @@
       },
       "ruleId": "algebra-diplomski--font",
       "checkId": "font",
-      "label": "Font (predlozak, currency-rizik)",
+      "label": "Font · samo ako koristite diplomski predložak iz 2017.",
       "category": "format",
       "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
       "sourceId": "algebra-diplomski-predlozak-2017-wayback",
@@ -72,8 +74,10 @@
     {
       "id": "algebra-diplomski--font-size",
       "podrucje": "format",
-      "opis": "Velicina slova (predlozak, currency-rizik)",
-      "vrijednost": [12],
+      "opis": "Velicina slova · samo ako koristite diplomski predložak iz 2017.",
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
@@ -81,7 +85,7 @@
       },
       "ruleId": "algebra-diplomski--font-size",
       "checkId": "font-size",
-      "label": "Velicina slova (predlozak, currency-rizik)",
+      "label": "Velicina slova · samo ako koristite diplomski predložak iz 2017.",
       "category": "format",
       "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
       "sourceId": "algebra-diplomski-predlozak-2017-wayback",
@@ -90,7 +94,7 @@
     {
       "id": "algebra-diplomski--line-spacing",
       "podrucje": "format",
-      "opis": "Prored (predlozak, currency-rizik)",
+      "opis": "Prored · samo ako koristite diplomski predložak iz 2017.",
       "vrijednost": 1.5,
       "status": "nepotvrdeno",
       "izvor": {
@@ -99,7 +103,7 @@
       },
       "ruleId": "algebra-diplomski--line-spacing",
       "checkId": "line-spacing",
-      "label": "Prored (predlozak, currency-rizik)",
+      "label": "Prored · samo ako koristite diplomski predložak iz 2017.",
       "category": "format",
       "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
       "sourceId": "algebra-diplomski-predlozak-2017-wayback",
@@ -108,7 +112,7 @@
     {
       "id": "algebra-diplomski--justify",
       "podrucje": "format",
-      "opis": "Poravnanje (predlozak, currency-rizik)",
+      "opis": "Poravnanje · samo ako koristite diplomski predložak iz 2017.",
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
@@ -117,7 +121,7 @@
       },
       "ruleId": "algebra-diplomski--justify",
       "checkId": "justify",
-      "label": "Poravnanje (predlozak, currency-rizik)",
+      "label": "Poravnanje · samo ako koristite diplomski predložak iz 2017.",
       "category": "format",
       "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
       "sourceId": "algebra-diplomski-predlozak-2017-wayback",
@@ -126,7 +130,7 @@
     {
       "id": "algebra-diplomski--paper-size",
       "podrucje": "format",
-      "opis": "Format papira A4 (predlozak, currency-rizik)",
+      "opis": "Format papira A4 · samo ako koristite diplomski predložak iz 2017.",
       "vrijednost": true,
       "status": "nepotvrdeno",
       "izvor": {
@@ -135,7 +139,7 @@
       },
       "ruleId": "algebra-diplomski--paper-size",
       "checkId": "paper-size",
-      "label": "Format papira A4 (predlozak, currency-rizik)",
+      "label": "Format papira A4 · samo ako koristite diplomski predložak iz 2017.",
       "category": "format",
       "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
       "sourceId": "algebra-diplomski-predlozak-2017-wayback",
@@ -144,7 +148,7 @@
     {
       "id": "algebra-diplomski--margins",
       "podrucje": "format",
-      "opis": "Margine (predlozak, currency-rizik)",
+      "opis": "Margine · samo ako koristite diplomski predložak iz 2017.",
       "vrijednost": {
         "top": 2.5,
         "right": 2.5,
@@ -158,11 +162,81 @@
       },
       "ruleId": "algebra-diplomski--margins",
       "checkId": "margins",
-      "label": "Margine (predlozak, currency-rizik)",
+      "label": "Margine · samo ako koristite diplomski predložak iz 2017.",
       "category": "format",
       "quote": "Osnovni stil pisanja je Times New Roman 12 pt. [dokazano iz sectPr/stilova predloska: prored 1,5, Justify, A4, margine tijela top/bottom/right 2,5cm lijevo 3,0cm. NAPOMENA: 9-godisnja Wayback kopija internog predloska, ne moze se dokazati bajt-identicnost s trenutnom verzijom u studentskoj referadi - advisory zbog rizika zastarjelosti.]",
       "sourceId": "algebra-diplomski-predlozak-2017-wayback",
       "sourcePage": "Prilog \"Izrazi ili formule\" + sectPr (Wayback 2021 snimka 2017 predloska)"
+    },
+    {
+      "id": "algebra-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom i engleskom, najviše 400 riječi",
+      "vrijednost": {
+        "hrMax": 400,
+        "enMax": 400,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+        "lokator": "abstract-length"
+      },
+      "ruleId": "algebra-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom, najviše 400 riječi",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak ne smije biti dulji od 400 riječi.",
+      "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "algebra-diplomski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Najveća dubina naslova je treća (1.1.1.)",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+        "lokator": "heading-rules"
+      },
+      "ruleId": "algebra-diplomski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Najveća dubina naslova je treća (1.1.1.)",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Napomena: nikako nemojte kreirati veću dubinu od treće, npr. 1.1.1.1, jer to, s obzirom na opseg rada, nema smisla.",
+      "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "algebra-diplomski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Natpis slike ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/algebra/algebra-diplomski-predlozak-2017-wayback.docx",
+        "lokator": "element-caption-rules"
+      },
+      "ruleId": "algebra-diplomski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Natpis slike ispod slike",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Odaberite labelu Sl. i pritisnite OK. Nakon toga napišite tekst koji treba ići ispod slike.",
+      "sourceId": "algebra-diplomski-predlozak-2017-wayback",
+      "sourcePage": null,
+      "scored": false
     }
   ]
 }

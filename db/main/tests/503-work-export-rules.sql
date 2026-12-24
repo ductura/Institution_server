@@ -1,4 +1,4 @@
--- LEKTA-IZVOZ-VERZIJE (20261227580000; attack plan Ductus#2089): the export of one
+-- LEKTA-IZVOZ-VERZIJE (20261227620000; attack plan Ductus#2089): the export of one
 -- version follows the rules of the latest submission of that version, returned,
 -- withdrawn or replaced too; any other version follows the submission that holds,
 -- or none. K1/Z1 (fak-a) and K3/Z3 (fak-b) of institution.inc; names and

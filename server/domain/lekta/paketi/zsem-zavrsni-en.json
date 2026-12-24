@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "zsem",
   "profil": "zsem-zavrsni-en",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/zsem/drafts/zsem-zavrsni-en.json",
-      "sha256": "78db5df02b03af2ae238d1bcf17ff2d05390f19ba691b8db09e4aa81b8f25d35"
+      "sha256": "bc839c539acd58b3258abe16b9d309df8d8016c5c584366261937439f3076d9f"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/zsem/zsem-pravilnik-zavrsni-2023.pdf",
@@ -47,7 +47,9 @@
       "id": "zsem-zavrsni-en--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/zsem/zsem-pravilnik-zavrsni-2023.pdf",
@@ -144,6 +146,27 @@
       "sourceId": "zsem-pravilnik-zavrsni-2023",
       "sourcePage": "poglavlje Tehnicko uredenje zavrsnog rada (str. 3)",
       "scored": true
+    },
+    {
+      "id": "zsem-zavrsni-en--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom i engleskom jeziku",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/zsem/zsem-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Članak 11."
+      },
+      "ruleId": "zsem-zavrsni-en--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom jeziku",
+      "category": "scope",
+      "quote": "Naziv teme, sažetak i ključne riječi završnog rada, osim na hrvatskom obvezno je napisati i na engleskom jeziku.",
+      "sourceId": "zsem-pravilnik-zavrsni-2023",
+      "sourcePage": "Članak 11.",
+      "scored": false
     }
   ]
 }

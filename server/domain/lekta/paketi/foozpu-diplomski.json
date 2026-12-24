@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "foozpu",
   "profil": "foozpu-diplomski",
@@ -10,16 +10,21 @@
   "izvori": [
     {
       "datoteka": "data/profiles/foozpu/drafts/foozpu-diplomski.json",
-      "sha256": "5539fadadff10b291199e13cd115f47e53110a256255a4f7fc4376fa366d15ff"
+      "sha256": "0bfa505272595ceeba2bb2a56bbddd4bf8a8f42c137f2fb4f3ac18dc0fe30522"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unipu/fooz-upute-radovi.doc",
       "sha256": "0a592d1f58fcbf2a34f05584f81b095e01536b477af5aed410c18abb899e4430",
       "sourceId": "fooz-upute-radovi"
+    },
+    {
+      "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+      "sha256": "a1e273dbb25df236c81fba2fec3def3626acc9403a7532b94aac0d3fa31da920",
+      "sourceId": "fooz-upute-seminarski-2023"
     }
   ],
   "pravila": [
@@ -47,7 +52,9 @@
       "id": "foozpu-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Arial"],
+      "vrijednost": [
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unipu/fooz-upute-radovi.doc",
@@ -149,6 +156,169 @@
       "sourceId": "fooz-upute-radovi",
       "sourcePage": "Naputak, opseg",
       "scored": true
+    },
+    {
+      "id": "foozpu-diplomski--char-count",
+      "podrucje": "scope",
+      "opis": "Opseg (najmanje 50 stranica, 90000 znakova)",
+      "vrijednost": {
+        "min": 90000
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "DIPLOMSKI RAD"
+      },
+      "ruleId": "foozpu-diplomski--char-count",
+      "checkId": "char-count",
+      "label": "Opseg (najmanje 50 stranica, 90000 znakova)",
+      "category": "scope",
+      "quote": "rad treba sadržavati najmanje 50 stranica teksta (90.000 slovnih mjesta uključujući razmake)",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "DIPLOMSKI RAD",
+      "scored": false
+    },
+    {
+      "id": "foozpu-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "APA stil citiranja",
+      "vrijednost": "apa7",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "CITIRANJE I NAVOĐENJE IZVORA"
+      },
+      "ruleId": "foozpu-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "APA stil citiranja",
+      "category": "citation",
+      "quote": "Na Fakultetu za odgojne i obrazovne znanosti za pisanje završnih i diplomskih radova koristi se APA stil.",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "CITIRANJE I NAVOĐENJE IZVORA",
+      "scored": false
+    },
+    {
+      "id": "foozpu-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (do pet)",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "DIPLOMSKI RAD"
+      },
+      "ruleId": "foozpu-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (do pet)",
+      "category": "scope",
+      "quote": "Uz sažetak potrebno je navesti i do pet ključnih riječi na hrvatskom jeziku, jeziku na kojem je rad napisan i na engleskom jeziku.",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "DIPLOMSKI RAD",
+      "scored": false
+    },
+    {
+      "id": "foozpu-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom, jeziku rada i engleskom",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "DIPLOMSKI RAD"
+      },
+      "ruleId": "foozpu-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom, jeziku rada i engleskom",
+      "category": "scope",
+      "quote": "Sažetak na hrvatskom jeziku, jeziku na kojem je rad pisan i na engleskom jeziku.",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "DIPLOMSKI RAD",
+      "scored": false
+    },
+    {
+      "id": "foozpu-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum preuzimanja mrežnog izvora",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "IZVORI S INTERNETA"
+      },
+      "ruleId": "foozpu-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum preuzimanja mrežnog izvora",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Datum preuzimanja informacije s Interneta – navodi se datum nakon izraza Pristupljeno",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "IZVORI S INTERNETA",
+      "scored": true
+    },
+    {
+      "id": "foozpu-diplomski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz tekst preuzet iz knjige",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "CITIRANJE I REFERENCIRANJE KNJIGA"
+      },
+      "ruleId": "foozpu-diplomski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz tekst preuzet iz knjige",
+      "category": "citation",
+      "quote": "Kada se u tekstu citiraju dijelovi teksta iz knjiga drugih autora, potrebno je navesti i broj stranice na kojoj (kojima) se nalazi preuzeti tekst.",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "CITIRANJE I REFERENCIRANJE KNJIGA",
+      "scored": false
+    },
+    {
+      "id": "foozpu-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Referenca izvora uz sliku",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "SLIKE (ILUSTRACIJE, FOTOGRAFIJE, MAPE, GRAFIKONI)"
+      },
+      "ruleId": "foozpu-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Referenca izvora uz sliku",
+      "category": "format",
+      "quote": "Naziv slike, koji se uobičajeno navodi ispod slike, treba sadržavati i referencu",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "SLIKE (ILUSTRACIJE, FOTOGRAFIJE, MAPE, GRAFIKONI)",
+      "scored": false
+    },
+    {
+      "id": "foozpu-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naziv slike ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozpu/fooz-upute-seminarski-2023.pdf",
+        "lokator": "SLIKE (ILUSTRACIJE, FOTOGRAFIJE, MAPE, GRAFIKONI)"
+      },
+      "ruleId": "foozpu-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naziv slike ispod slike",
+      "category": "format",
+      "quote": "Naziv slike, koji se uobičajeno navodi ispod slike",
+      "sourceId": "fooz-upute-seminarski-2023",
+      "sourcePage": "SLIKE (ILUSTRACIJE, FOTOGRAFIJE, MAPE, GRAFIKONI)",
+      "scored": false
     }
   ]
 }

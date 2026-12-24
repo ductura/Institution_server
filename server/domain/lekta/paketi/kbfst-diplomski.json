@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "kbfst",
   "profil": "kbfst-diplomski",
@@ -14,7 +14,7 @@
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/kbfst/kbfst.pdf",
@@ -27,7 +27,9 @@
       "id": "kbfst-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/kbfst/kbfst.pdf",
@@ -47,7 +49,10 @@
       "id": "kbfst-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova (12 ili 13)",
-      "vrijednost": [12, 13],
+      "vrijednost": [
+        12,
+        13
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/kbfst/kbfst.pdf",
@@ -87,7 +92,9 @@
       "id": "kbfst-diplomski--footnote-font",
       "podrucje": "format",
       "opis": "Vrsta slova biljeske",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/kbfst/kbfst.pdf",
@@ -107,7 +114,9 @@
       "id": "kbfst-diplomski--footnote-size",
       "podrucje": "format",
       "opis": "Velicina slova biljeske",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/kbfst/kbfst.pdf",

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "mev",
   "profil": "mev-zavrsni-drustveni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/mev/drafts/mev-zavrsni-drustveni.json",
-      "sha256": "32239e09cd178b8cf830aee715c83204872482fadfb82160949abe1bf1ae02cd"
+      "sha256": "422c7b968acba1cfeb3d05d1b1c85403422abcb10fb43650d66fe31099a5d7c5"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
@@ -72,7 +72,9 @@
       "id": "mev-zavrsni-drustveni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
@@ -92,7 +94,9 @@
       "id": "mev-zavrsni-drustveni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova (tekst rada)",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
@@ -152,7 +156,9 @@
       "id": "mev-zavrsni-drustveni--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fusnota",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
@@ -167,6 +173,133 @@
       "sourceId": "mev-predlozak-prilog2",
       "sourcePage": "Prilog 2, str. 3",
       "scored": true
+    },
+    {
+      "id": "mev-zavrsni-drustveni--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi",
+      "vrijednost": {
+        "min": 5,
+        "max": 7
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "lokator": "Prilog 2, Sažetak"
+      },
+      "ruleId": "mev-zavrsni-drustveni--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "ključne riječi rada, 5 – 7 riječi",
+      "sourceId": "mev-predlozak-prilog2",
+      "sourcePage": "Prilog 2, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "mev-zavrsni-drustveni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Numeracija tablice i slike iznad sadržaja",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "lokator": "Prilog 2, poglavlje 4. Tablice i ilustracije"
+      },
+      "ruleId": "mev-zavrsni-drustveni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Numeracija tablice i slike iznad sadržaja",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Kod označavanja tablica, grafikona, slika i crteža, numeracija se piše iznad sadržaja označavanja, a izvor iz kojeg su preuzeti piše se ispod tablice.",
+      "sourceId": "mev-predlozak-prilog2",
+      "sourcePage": "Prilog 2, poglavlje 4. Tablice i ilustracije",
+      "scored": false
+    },
+    {
+      "id": "mev-zavrsni-drustveni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod preuzetog prikaza",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "lokator": "Prilog 2, poglavlje 4. Tablice i ilustracije"
+      },
+      "ruleId": "mev-zavrsni-drustveni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod preuzetog prikaza",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ukoliko je tablica, grafikon, slika ili crtež preuzet iz drugih izvora, potrebno je navesti izvor ispod istih.",
+      "sourceId": "mev-predlozak-prilog2",
+      "sourcePage": "Prilog 2, poglavlje 4. Tablice i ilustracije",
+      "scored": true
+    },
+    {
+      "id": "mev-zavrsni-drustveni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja autor-datum",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "lokator": "Prilog 2, poglavlje 3. Navođenje referenci"
+      },
+      "ruleId": "mev-zavrsni-drustveni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja autor-datum",
+      "category": "citation",
+      "quote": "Za navođenje referenci prilikom pisanja teksta predlaže se korištenje stila autor-datum.",
+      "sourceId": "mev-predlozak-prilog2",
+      "sourcePage": "Prilog 2, poglavlje 3. Navođenje referenci",
+      "scored": false
+    },
+    {
+      "id": "mev-zavrsni-drustveni--quote-locator",
+      "podrucje": "citation",
+      "opis": "Broj stranice uz citat",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "lokator": "Prilog 2, poglavlje 3.1. Primjeri pisanja citata u tekstu"
+      },
+      "ruleId": "mev-zavrsni-drustveni--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Broj stranice uz citat",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "broj stranice poželjno je dodati radi lakšeg praćenja izvora.",
+      "sourceId": "mev-predlozak-prilog2",
+      "sourcePage": "Prilog 2, poglavlje 3.1. Primjeri pisanja citata u tekstu",
+      "scored": false
+    },
+    {
+      "id": "mev-zavrsni-drustveni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum posjete mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/mev/mev-predlozak-prilog2.pdf",
+        "lokator": "Prilog 2, poglavlje 3.2.5. Mrežna stranica, e-izvori"
+      },
+      "ruleId": "mev-zavrsni-drustveni--access-date",
+      "checkId": "access-date",
+      "label": "Datum posjete mrežnom izvoru",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "Dostupno na: URL (datum posjete stranici)",
+      "sourceId": "mev-predlozak-prilog2",
+      "sourcePage": "Prilog 2, poglavlje 3.2.5. Mrežna stranica, e-izvori",
+      "scored": false
     }
   ]
 }

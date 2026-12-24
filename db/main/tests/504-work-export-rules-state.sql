@@ -1,4 +1,4 @@
--- LEKTA-IZVOZ-VERZIJE (20261227590000; attack plan Ductus#2089, addition 2): what is
+-- LEKTA-IZVOZ-VERZIJE (20261227680000; attack plan Ductus#2089, addition 2): what is
 -- known about the rules an export of one version follows, answered to exactly the
 -- people and for exactly the versions app.read_work_export answers. K1/Z1 (fak-a)
 -- of institution.inc and one practice assignment; names, texts and profiles are

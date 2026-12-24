@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "vevu",
   "profil": "vevu-fizioterapija-seminarski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/vevu/drafts/vevu-fizioterapija-seminarski.json",
-      "sha256": "b7c9e59bef82aff02601ec8be93ad66797d462397b473c2dd079ca2614dbf878"
+      "sha256": "407e7c3f43f1116b653c995f542d39318cab4976a3927ba1409f21478a82b25d"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
@@ -27,7 +27,9 @@
       "id": "vevu-fizioterapija-seminarski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
@@ -72,7 +74,9 @@
       "id": "vevu-fizioterapija-seminarski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "nepotvrdeno",
       "izvor": {
         "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
@@ -106,6 +110,54 @@
       "quote": "Tekst se piše veličinom slova 12, prored 1,5.",
       "sourceId": "vevu-fizioterapija-upute-seminarski-2012",
       "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "vevu-fizioterapija-seminarski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj natpisa slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
+        "lokator": "Tehničke karakteristike rada"
+      },
+      "ruleId": "vevu-fizioterapija-seminarski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa slike",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "i piše se ispod slike",
+      "sourceId": "vevu-fizioterapija-upute-seminarski-2012",
+      "sourcePage": "Tehničke karakteristike rada",
+      "scored": false
+    },
+    {
+      "id": "vevu-fizioterapija-seminarski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/vevu/vevu-fizioterapija-upute-seminarski-2012.doc",
+        "lokator": "Tehničke karakteristike rada"
+      },
+      "ruleId": "vevu-fizioterapija-seminarski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ukoliko se koriste tablice, ili grafikoni oni se označavaju isto kao i slike, ali se piše iznad.",
+      "sourceId": "vevu-fizioterapija-upute-seminarski-2012",
+      "sourcePage": "Tehničke karakteristike rada",
       "scored": false
     }
   ]

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ftrr",
   "profil": "ftrr-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ftrr/drafts/ftrr-diplomski.json",
-      "sha256": "19d04434f7324b06ad83728db2dc425b15d0fda01e648f8bf0bd8bc855e43022"
+      "sha256": "9abccbcd8fd9c56ce563baebe32b22c3d5ee3d61fec285502b5491dee2c55775"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
@@ -27,7 +27,9 @@
       "id": "ftrr-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
@@ -47,7 +49,9 @@
       "id": "ftrr-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
@@ -126,6 +130,163 @@
       "quote": "Zavrsni/diplomski rad se pise na racunalu na papiru formata A4.",
       "sourceId": "ftrr-pravilnik-zavrsni-diplomski",
       "sourcePage": "Clanak 12., stavak 1",
+      "scored": true
+    },
+    {
+      "id": "ftrr-diplomski--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg rada od Uvoda do Zaključka (40 do 50 str.)",
+      "vrijednost": {
+        "min": 40,
+        "max": 50
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "čl. 12. st. 3"
+      },
+      "ruleId": "ftrr-diplomski--page-count",
+      "checkId": "page-count",
+      "label": "Opseg rada od Uvoda do Zaključka (40 do 50 str.)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Rad bez priloga bi trebao sadržavati, na prijediplomskim studijima najmanje 20 stranica i ne više od 40, a na diplomskim studijima najmanje 40 stranica i ne više od 50, od Uvoda do Zaključka.",
+      "sourceId": "ftrr-pravilnik-zavrsni-diplomski",
+      "sourcePage": "čl. 12. st. 3",
+      "scored": false
+    },
+    {
+      "id": "ftrr-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 300 riječi, hrvatski i engleski ili njemački",
+      "vrijednost": {
+        "hrMax": 300,
+        "enMax": 300,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "čl. 12. st. 2."
+      },
+      "ruleId": "ftrr-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 300 riječi, hrvatski i engleski ili njemački",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "sažetka (od 100 do 300 riječi) i ključnih riječi (od 3 do 5 ključnih riječi) na hrvatskom i engleskom ili njemačkom jeziku",
+      "sourceId": "ftrr-pravilnik-zavrsni-diplomski",
+      "sourcePage": "čl. 12. st. 2.",
+      "scored": false
+    },
+    {
+      "id": "ftrr-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (3 do 5)",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "čl. 12. st. 2."
+      },
+      "ruleId": "ftrr-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (3 do 5)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "sažetka (od 100 do 300 riječi) i ključnih riječi (od 3 do 5 ključnih riječi) na hrvatskom i engleskom ili njemačkom jeziku",
+      "sourceId": "ftrr-pravilnik-zavrsni-diplomski",
+      "sourcePage": "čl. 12. st. 2.",
+      "scored": true
+    },
+    {
+      "id": "ftrr-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Harvardski način citiranja",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "čl. 23. st. 1."
+      },
+      "ruleId": "ftrr-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Harvardski način citiranja",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Student u tekstu završnog/diplomskog rada obvezno navodi izvor korištene literature harvardskim načinom citiranja",
+      "sourceId": "ftrr-pravilnik-zavrsni-diplomski",
+      "sourcePage": "čl. 23. st. 1.",
+      "scored": true
+    },
+    {
+      "id": "ftrr-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslov iznad tablice i slike, izvor ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "čl. 24. st. 5."
+      },
+      "ruleId": "ftrr-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslov iznad tablice i slike, izvor ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice, slike, sheme, grafikona i formule se piše iznad same tablice, izvor ispod.",
+      "sourceId": "ftrr-pravilnik-zavrsni-diplomski",
+      "sourcePage": "čl. 24. st. 5.",
+      "scored": true
+    },
+    {
+      "id": "ftrr-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablice, slike, sheme i grafikone",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "čl. 23. st. 2."
+      },
+      "ruleId": "ftrr-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablice, slike, sheme i grafikone",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Kada je student autor tablica, slika, shema, grafikona, formula i priloga, kao izvor navodi se",
+      "sourceId": "ftrr-pravilnik-zavrsni-diplomski",
+      "sourcePage": "čl. 23. st. 2.",
+      "scored": true
+    },
+    {
+      "id": "ftrr-diplomski--heading-rules",
+      "podrucje": "structure",
+      "opis": "Decimalna numeracija do tri jedinice",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ftrr/ftrr-pravilnik-zavrsni-diplomski.pdf",
+        "lokator": "čl. 18. st. 2."
+      },
+      "ruleId": "ftrr-diplomski--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Decimalna numeracija do tri jedinice",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "ali najviše do tri decimalne jedinice arapskih brojeva",
+      "sourceId": "ftrr-pravilnik-zavrsni-diplomski",
+      "sourcePage": "čl. 18. st. 2.",
       "scored": true
     }
   ]

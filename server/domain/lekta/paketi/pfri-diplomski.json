@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "pfri",
   "profil": "pfri-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pfri/drafts/pfri-diplomski.json",
-      "sha256": "d131c5fb2c2c9480f689a6f55e659bbf97e6e44c1bed8f13ec955f63eb97de7c"
+      "sha256": "077216ca19fb91c29b74d37cbc665fc694505003f0d3daf19d46da6f4bdb02d0"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
@@ -27,7 +27,9 @@
       "id": "pfri-diplomski--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
@@ -149,6 +151,167 @@
       "sourceId": "pfri-upute-diplomski-2025",
       "sourcePage": "poglavlje 3. Tehnicke upute (str. 3)",
       "scored": true
+    },
+    {
+      "id": "pfri-diplomski--required-sections",
+      "podrucje": "structure",
+      "opis": "Cjeline diplomskog rada",
+      "vrijednost": [
+        "Sažetak/Summary",
+        "Sadržaj",
+        "Uvod",
+        "Razradu teme",
+        "Zaključak",
+        "Literaturu",
+        "Popis tablica (ukoliko ih ima)",
+        "Popis grafikona (ukoliko ih ima)",
+        "Prilog (ukoliko ih ima)"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "lokator": "4.1. Osnovne cjeline diplomskog rada"
+      },
+      "ruleId": "pfri-diplomski--required-sections",
+      "checkId": "required-sections",
+      "label": "Cjeline diplomskog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Diplomski rad treba sadržavati sljedeće cjeline:",
+      "sourceId": "pfri-upute-diplomski-2025",
+      "sourcePage": "4.1. Osnovne cjeline diplomskog rada",
+      "scored": true
+    },
+    {
+      "id": "pfri-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak i Summary do 150 riječi svaki",
+      "vrijednost": {
+        "hrMax": 150,
+        "enMax": 150,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "lokator": "4.1.1. Sažetak/Summary"
+      },
+      "ruleId": "pfri-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak i Summary do 150 riječi svaki",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak i Summary pišu se zajedno na jednoj stranici rada, maksimalno do 150 riječi svaki.",
+      "sourceId": "pfri-upute-diplomski-2025",
+      "sourcePage": "4.1.1. Sažetak/Summary",
+      "scored": true
+    },
+    {
+      "id": "pfri-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Do pet ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "lokator": "4.1.1. Sažetak/Summary"
+      },
+      "ruleId": "pfri-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Do pet ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "ključne riječi/key words: do pet riječi, navedene abecednim redom.",
+      "sourceId": "pfri-upute-diplomski-2025",
+      "sourcePage": "4.1.1. Sažetak/Summary",
+      "scored": true
+    },
+    {
+      "id": "pfri-diplomski--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanje 10 bibliografskih jedinica",
+      "vrijednost": 10,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "lokator": "4.2.1. Povijesno-teorijski dio"
+      },
+      "ruleId": "pfri-diplomski--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanje 10 bibliografskih jedinica",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Prilikom istraživanja i pisanja diplomskog rada student treba koristiti minimalno 10bibliografskih jedinica",
+      "sourceId": "pfri-upute-diplomski-2025",
+      "sourcePage": "4.2.1. Povijesno-teorijski dio",
+      "scored": true
+    },
+    {
+      "id": "pfri-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslov tablice iznad, ostalih ilustracija ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "lokator": "4.9.1. Uređivanje ilustracija"
+      },
+      "ruleId": "pfri-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice iznad, ostalih ilustracija ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice se stavlja iznad tablice, a za sve ostale ilustracije naslov se piše ispod slike.",
+      "sourceId": "pfri-upute-diplomski-2025",
+      "sourcePage": "4.9.1. Uređivanje ilustracija",
+      "scored": true
+    },
+    {
+      "id": "pfri-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Bilješka o izvoru uz tablicu, grafikon i fotografiju",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "lokator": "4.9.1. Uređivanje ilustracija"
+      },
+      "ruleId": "pfri-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Bilješka o izvoru uz tablicu, grafikon i fotografiju",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Svaka tablica, grafikon, fotografija mora imati naslov i bilješku o izvoru",
+      "sourceId": "pfri-upute-diplomski-2025",
+      "sourcePage": "4.9.1. Uređivanje ilustracija",
+      "scored": true
+    },
+    {
+      "id": "pfri-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa internetskom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-diplomski-2025.pdf",
+        "lokator": "4.5. Literatura, internetski izvori"
+      },
+      "ruleId": "pfri-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa internetskom izvoru",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "6. datum pristupa podacima u zagradi.",
+      "sourceId": "pfri-upute-diplomski-2025",
+      "sourcePage": "4.5. Literatura, internetski izvori",
+      "scored": false
     }
   ]
 }

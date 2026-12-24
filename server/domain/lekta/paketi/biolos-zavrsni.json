@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "biolos",
   "profil": "biolos-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/biolos/drafts/biolos-zavrsni.json",
-      "sha256": "806a295941b9e78c973ab84ed0972a7a254badf3cbcf1b9d077f86d20e631a32"
+      "sha256": "145b26109f479eb770810e54681e2137ad5b0165e2d83e0c92ebecaa74eab11a"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
@@ -27,7 +27,10 @@
       "id": "biolos-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman", "Arial"],
+      "vrijednost": [
+        "Times New Roman",
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
@@ -47,7 +50,9 @@
       "id": "biolos-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
@@ -147,6 +152,115 @@
       "sourceId": "biolos-pravilnik-zavrsni-2023",
       "sourcePage": "Prilog \"Upute za izradu zavrsnog rada\", odjeljak 6. Sadrzaj rada (str. 6 PDF-a)",
       "scored": true
+    },
+    {
+      "id": "biolos-zavrsni--justify",
+      "podrucje": "format",
+      "opis": "Obostrano poravnanje",
+      "vrijednost": true,
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "lokator": "justify"
+      },
+      "ruleId": "biolos-zavrsni--justify",
+      "checkId": "justify",
+      "label": "Obostrano poravnanje",
+      "category": "format",
+      "modality": "directive",
+      "quote": "s poravnanjem po objema marginama.",
+      "sourceId": "biolos-pravilnik-zavrsni-2023",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "biolos-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Najveća duljina sažetka",
+      "vrijednost": {
+        "hrMax": 150
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Upute: Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "biolos-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Najveća duljina sažetka",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak se piše u jednom odlomku i ne smije biti duži od 150 riječi.",
+      "sourceId": "biolos-pravilnik-zavrsni-2023",
+      "sourcePage": "Upute: Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "biolos-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Upute: Temeljna dokumentacijska kartica"
+      },
+      "ruleId": "biolos-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "odabrati do 5 ključnih riječi vezanih za problematiku koja se obrađuje u završnom radu.",
+      "sourceId": "biolos-pravilnik-zavrsni-2023",
+      "sourcePage": "Upute: Temeljna dokumentacijska kartica",
+      "scored": true
+    },
+    {
+      "id": "biolos-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj opisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Upute: Rezultati"
+      },
+      "ruleId": "biolos-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj opisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice piše se iznad tablice, a naslov slike ispod slike uz centralno poravnanje.",
+      "sourceId": "biolos-pravilnik-zavrsni-2023",
+      "sourcePage": "Upute: Rezultati",
+      "scored": true
+    },
+    {
+      "id": "biolos-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz sliku",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/biolos/biolos-pravilnik-zavrsni-2023.pdf",
+        "lokator": "Upute: Rezultati"
+      },
+      "ruleId": "biolos-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz sliku",
+      "category": "format",
+      "modality": "recommendation",
+      "quote": "Uz slike se obavezno navodi i izvor, ukoliko slika nije izravan doprinos autora diplomskog rada.",
+      "sourceId": "biolos-pravilnik-zavrsni-2023",
+      "sourcePage": "Upute: Rezultati",
+      "scored": false
     }
   ]
 }
