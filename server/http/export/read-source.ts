@@ -1,5 +1,6 @@
 import {
   createWorkExportFormatReader,
+  type WorkExportFormatReader,
   namesWithheld,
   withWork,
   type FacultyFormat,
@@ -54,8 +55,10 @@ export type ReadPdfSource = (
   document: string,
 ) => Promise<PdfSource>;
 
-export function readPdfSource(withActor: WithActor): ReadPdfSource {
-  const readFormat = createWorkExportFormatReader(withActor);
+export function readPdfSource(
+  withActor: WithActor,
+  readFormat: WorkExportFormatReader = createWorkExportFormatReader(withActor),
+): ReadPdfSource {
   return async (token, assignment, document) => {
     try {
       const { rows, withheld } = await withWork(withActor, token, document, async (tx, { id }) => ({
@@ -76,7 +79,7 @@ export function readPdfSource(withActor: WithActor): ReadPdfSource {
         return { status: "unavailable" };
       return {
         status: "found",
-        faculty: await readFormat(token, document),
+        faculty: await readFormat(token, document, row.outcome === "submitted"),
         kind: row.outcome === "submitted" ? "submitted" : "saved",
         hash: row.hash,
         body: row.body,
