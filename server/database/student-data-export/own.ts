@@ -1,5 +1,5 @@
 // NF-S-IZVOZ-SVE-SRV: the worker's reads of a person's own export of all
-// their works (migrations 20261223400000 and 20261227610000). Every read takes only the export id
+// their works (migrations 20261223400000 and 20261227670000). Every read takes only the export id
 // and answers only while that self export is approved; the person comes from
 // the export row. The rows are checked here before they leave this folder; a
 // row of another form makes the whole read unavailable, never a partial
