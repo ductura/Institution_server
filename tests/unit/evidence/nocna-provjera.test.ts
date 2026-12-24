@@ -610,7 +610,11 @@ describe("the nightly chain check (SRV-DNEVNIK-NOCNA-PROVJERA)", () => {
 
   describe("the outcome of each work is independent of the others", () => {
     const WORKS = [WORK_A, WORK_B, WORK_C];
-    const intactOf = () => ({ [WORK_A]: intact, [WORK_B]: intactB, [WORK_C]: intactC });
+    const intactOf = (): Record<string, NightlyChain> => ({
+      [WORK_A]: intact,
+      [WORK_B]: intactB,
+      [WORK_C]: intactC,
+    });
     /** A, B and C, intact but for the reads given. */
     const three = (reads: Record<string, unknown>): Record<string, NightlyChainRead> => ({
       ...Object.fromEntries(Object.entries(intactOf()).map(([id, c]) => [id, found(c)])),
