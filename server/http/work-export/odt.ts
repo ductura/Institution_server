@@ -84,6 +84,8 @@ export function createWorkExportOdtRoute(
       const asked = askedOf(request.url);
       if (asked === "invalid") return sendProblem(response, 422, "invalid_input");
       try {
+        // The submission the export follows is noted before the text and checked after it.
+        const formatOf = await format(token, documentId, asked.revision);
         const source = await read(token, documentId, asked.revision);
         if (source.status !== "found") {
           if (source.status === "unauthenticated")
@@ -94,7 +96,7 @@ export function createWorkExportOdtRoute(
           return sendProblem(response, 503, "unavailable");
         }
         // ED-PAPIR-WORD-SRV: the faculty's page, read after the text as for the DOCX.
-        const pageSetup = pageSetupOf(await format(token, documentId));
+        const pageSetup = pageSetupOf(await formatOf(source.kind));
         const odt = renderWorkOdt({
           body: source.body,
           revision: source.revision,

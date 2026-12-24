@@ -31,7 +31,7 @@ BEGIN
 END $$;
 
 -- A recorded submission, requested p_ago before now.
-CREATE FUNCTION pg_temp.submit(p_owner text, p_attempt integer, p_ago interval) RETURNS void
+CREATE FUNCTION pg_temp.submit(p_owner text, p_attempt integer, p_ago interval, p_revision bigint DEFAULT 1) RETURNS void
 LANGUAGE plpgsql AS $$
 DECLARE
   v_doc text := pg_temp.val('doc_' || p_owner);
@@ -48,11 +48,11 @@ BEGIN
   INSERT INTO evidence.submission_request (id, institution_id, assignment_id, assignment_version, project_id, document_id,
                                            principal_id, revision, content_hash, requested_at, attempt)
   VALUES (v_request, v_z.institution_id, v_z.assignment_id, v_z.current_version, 'project-' || v_doc, v_doc,
-          pg_temp.id(p_owner), 1, pg_temp.text_hash(), now() - p_ago, p_attempt);
+          pg_temp.id(p_owner), p_revision, pg_temp.text_hash(), now() - p_ago, p_attempt);
   INSERT INTO evidence.submission (id, submission_request_id, institution_id, principal_id, assignment_id, assignment_version,
                                    revision, artifact_hash, requested_at, due_at, recorded_at)
   VALUES (v_submission, v_request, v_z.institution_id, pg_temp.id(p_owner), v_z.assignment_id, v_z.current_version,
-          1, pg_temp.text_hash(), now() - p_ago, v_z.due_at, now());
+          p_revision, pg_temp.text_hash(), now() - p_ago, v_z.due_at, now());
   SET CONSTRAINTS ALL IMMEDIATE;
   RESET ROLE;
   DELETE FROM ref WHERE name = 'live_' || p_owner;

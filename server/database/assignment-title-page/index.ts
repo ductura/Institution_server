@@ -150,7 +150,7 @@ export function createAssignmentTitlePage(
           if (rows.length !== 1 || row === undefined) {
             throw new Error("invalid assignment title page");
           }
-          const submitted = await readSubmittedRules(tx, "mine", assignmentId);
+          const submitted = await readSubmittedRules(tx, assignmentId);
           return { status: "found", page: pageOf(row, submitted, rulesOf) };
         });
       } catch (error) {

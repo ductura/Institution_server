@@ -53,7 +53,7 @@ export async function readSubmittedFacultyFormat(
   assignmentId: string,
   rulesOf: LektaRulesOf = lektaRulesOf,
 ): Promise<FacultyFormat | null> {
-  const submitted = await withActor(token, (tx) => readSubmittedRules(tx, "mine", assignmentId));
+  const submitted = await withActor(token, (tx) => readSubmittedRules(tx, assignmentId));
   // A submitted work needs no profile of now.
   const now = submitted !== null ? null : await profileOf(withActor, token, assignmentId);
   const inForce = rulesInForce(submitted, now, rulesOf);

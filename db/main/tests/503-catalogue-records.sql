@@ -151,6 +151,7 @@ INSERT INTO refused VALUES
   ('a version without a licence', '{"licence_version": "4.0"}'), ('a version of a copyright', '{"licence": "in_copyright", "licence_version": "4.0"}'),
   ('a version in words', '{"licence": "cc_by", "licence_version": "4"}'), ('another access', '{"access": "openAccess"}'),
   ('a URN as an address', '{"urn": "https://urn.nsk.hr/urn:nbn:hr:123:456789"}'), ('a foreign URN', '{"urn": "urn:nbn:si:123:456789"}'),
+  ('a URN of 11 digits', '{"urn": "urn:nbn:hr:123:12345678901"}'), ('a URN of a repository of 11', '{"urn": "urn:nbn:hr:12345678901:1"}'),
   ('the day of receipt', '{"received_at": "2026-01-01"}'), ('a publisher with a line break', '{"publisher": "Izmišljeni\nfakultet"}'),
   ('a day after tomorrow', jsonb_build_object('changed_on', ((now() AT TIME ZONE 'UTC')::date + 2)::text)), ('the year 9999', '{"changed_on": "9999-12-31"}'),
   ('a journal of 1001', jsonb_build_object('journal', repeat('č', 1001))), ('an author of 1001', jsonb_build_object('authors', jsonb_build_array(repeat('č', 1001)))),
@@ -196,7 +197,7 @@ SELECT is((SELECT count(*) FROM catalogue.record), :before - 2::bigint, 'and onl
 SELECT ok(EXISTS (SELECT 1 FROM catalogue.record WHERE record_id = 'izmisljeni_12'), 'the work of Dabar with that mark stays');
 SELECT is(pg_temp.remove($$ 'hrcak', ARRAY['900003'] $$), '0', 'once more is no error');
 SELECT is(pg_temp.remove(a), 'ZD422: invalid input', a || ' is refused')
-  FROM unnest(ARRAY['NULL, ARRAY[''1'']', '''drugi'', ARRAY[''1'']', '''hrcak'', NULL', '''hrcak'', ''{}''', '''hrcak'', ARRAY[''1'', NULL]',
+  FROM unnest(ARRAY['NULL, ARRAY[''1'']', '''drugi'', ARRAY[''1'']', '''hrcak'', NULL', '''hrcak'', ''{}''', '''hrcak'', ARRAY[''1'', NULL]', '''hrcak'', ARRAY[[''1''], [''2'']]',
                     '''hrcak'', array_fill(''1''::text, ARRAY[101])']) a;
 
 -- 7. The whole list of a catalogue goes (3.6).

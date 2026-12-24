@@ -207,6 +207,14 @@ SELECT is_empty(
                    WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
                    ORDER BY x.grantee) = ARRAY['ductus_identity'::regrole::oid]
        )
+       -- 20261227620000: the submission the export of one version follows, asked by its reader.
+       AND NOT (
+         p.oid = 'app.submission_rules_of(uuid,uuid,uuid,text,bigint)'::regprocedure
+         AND p.proowner = 'ductus_evidence'::regrole AND p.proacl IS NOT NULL
+         AND ARRAY(SELECT x.grantee FROM aclexplode(p.proacl) x
+                   WHERE x.privilege_type = 'EXECUTE' AND x.grantee <> p.proowner
+                   ORDER BY x.grantee) = ARRAY['ductus_identity'::regrole::oid]
+       )
        -- 20261227462000: the template's part of the same style, called only by
        -- app.citation_style_of. Nobody but the owner may execute it.
        AND NOT (

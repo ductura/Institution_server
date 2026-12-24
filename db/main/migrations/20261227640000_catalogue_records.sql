@@ -178,7 +178,7 @@ DECLARE
   v_removed integer;
 BEGIN
   IF p_catalogue IS NULL OR p_catalogue NOT IN ('hrcak', 'dabar') OR coalesce(cardinality(p_record_ids), 0) NOT BETWEEN 1 AND 100
-     OR array_position(p_record_ids, NULL) IS NOT NULL THEN
+     OR array_ndims(p_record_ids) <> 1 OR EXISTS (SELECT 1 FROM unnest(p_record_ids) i WHERE i IS NULL) THEN
     RAISE EXCEPTION 'invalid input' USING ERRCODE = 'ZD422';
   END IF;
   -- Locked in the order of the store.
