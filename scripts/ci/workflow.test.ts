@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parse, stringify } from "yaml";
 import { DATABASES } from "../db/index.ts";
 import { DEFAULT_PORTS, EPHEMERAL_PORTS } from "../stack/index.ts";
@@ -78,9 +78,16 @@ describe("concurrency", () => {
 });
 
 // CI-MAIN-JEDAN: ci.yml skips a push to main that a newer one overtakes. The checks that compare
-// a push with the commit before it must not be skipped, so they have a workflow of their own.
+// a push with an earlier commit must not be skipped, so they have a workflow of their own.
 describe("migrations-main.yml", () => {
-  type Step = { name?: string; uses?: string; if?: string; run?: string; env?: object };
+  type Step = {
+    name?: string;
+    id?: string;
+    uses?: string;
+    if?: string;
+    run?: string;
+    env?: Record<string, string>;
+  };
   const source = readFileSync(resolve(ROOT, ".github/workflows/migrations-main.yml"), "utf8");
   const workflow = parse(source) as {
     on: unknown;
@@ -88,99 +95,200 @@ describe("migrations-main.yml", () => {
     defaults: unknown;
     jobs: Record<string, { if?: string; needs?: string; steps: Step[] }>;
   };
-  const steps = workflow.jobs["migrations"]!.steps;
+  const commands = workflow.jobs["migrations"]!.steps.filter((step) => step.run !== undefined);
   const LEDGER_STEP = "Knjiga migracija (D-91)";
-  const ledger = steps.find((step) => step.name === LEDGER_STEP)!;
+  const [baseStep, ledger] = commands as [Step, Step];
 
   it("runs for every push to main: no path filter, no condition, no group", () => {
     expect(workflow.on).toEqual({ push: { branches: ["main"] } });
     expect(source).not.toMatch(/^\s*(?:concurrency|if|continue-on-error|paths(?:-ignore)?):/m);
     expect(Object.keys(workflow.jobs)).toEqual(["migrations"]);
     expect(workflow.jobs["migrations"]!.needs).toBeUndefined();
-    expect(workflow.permissions).toEqual({ contents: "read" });
     expect(source).toContain("persist-credentials: false");
   });
 
-  it("holds every step of ci.yml that compares with the commit before the push, unchanged", () => {
+  it("reads the code and the list of runs, and writes nothing", () => {
+    expect(workflow.permissions).toEqual({ contents: "read", actions: "read" });
+    expect([...source.matchAll(/permissions:/g)]).toHaveLength(1);
+    expect(source).not.toMatch(/secrets\.|gh api [^\n]*(?:-X|--method|-f |-F )/);
+    expect([...source.matchAll(/github\.token/g)]).toHaveLength(1);
+  });
+
+  it("runs every command of ci.yml that compares with the commit before the push, unchanged", () => {
     const ci = parse(CI) as { jobs: Record<string, { steps: Step[] }>; defaults: unknown };
     const comparing = Object.values(ci.jobs)
       .flatMap((entry) => entry.steps)
       .filter((step) => JSON.stringify(step).includes("github.event.before"))
-      .map(({ if: _leg, ...step }) => step);
+      .map(({ if: _leg, ...step }) => ({
+        ...step,
+        env: Object.fromEntries(
+          Object.entries(step.env ?? {}).map(([name, value]) => [
+            name,
+            value.replace("github.event.before", "steps.base.outputs.sha"),
+          ]),
+        ),
+      }));
     expect(comparing.map((step) => step.name)).toEqual([
       LEDGER_STEP,
       "Squawk lint novih migracija",
     ]);
-    expect(steps.filter((step) => step.run !== undefined)).toEqual(comparing);
+    expect(baseStep.id).toBe("base");
+    expect(commands.slice(1)).toEqual(comparing);
     expect(workflow.defaults).toEqual(ci.defaults);
-    for (const { uses } of steps.filter((step) => step.uses !== undefined))
-      expect(CI).toContain(uses);
+    for (const { uses } of workflow.jobs["migrations"]!.steps) {
+      if (uses !== undefined) expect(CI).toContain(uses);
+    }
   });
 
-  // Three quick merges, A, B and C: ci.yml works on A, B is overtaken and only C runs next.
-  describe("three quick merges with a bad migration in the middle one", () => {
+  // Quick merges to main; the two steps run as GitHub runs them, over a real repository. Only the
+  // list of runs is a stand-in for `gh`, and it goes through the step's own filter.
+  describe("a bad migration merged to main", () => {
     const FIRST = "20261001000000_a.sql";
-    const LAST = "20261003000000_c.sql";
-    const bad = {
-      "changes an accepted migration": [FIRST, "create table a (x int);\n", /changed/],
-      "adds a migration below the newest": ["20261002000000_b.sql", "b\n", /is not above/],
-    } as const;
+    const NEWEST = "20261003000000_c.sql";
+    const LATE = "20261002000000_b.sql";
+    const GOOD = "create table a ();\n";
+    type Files = Readonly<Record<string, string | null>>;
+    // What B merges, how a later commit repairs it, and the error in between.
+    const cases: readonly (readonly [string, Files, Files, RegExp])[] = [
+      [
+        "a changed accepted migration, repaired by restoring it",
+        { [FIRST]: "create table a (x int);\n" },
+        { [FIRST]: GOOD },
+        /was changed/,
+      ],
+      [
+        "a migration below the newest, repaired by a new number",
+        { [LATE]: "b\n" },
+        { [LATE]: null, "20261005000000_b.sql": "b\n" },
+        /is not above/,
+      ],
+    ];
+    let dir = "";
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
+    const merge = (files: Files) => {
+      for (const [name, body] of Object.entries(files)) {
+        const file = join(dir, "db/main/migrations", name);
+        if (body === null) rmSync(file);
+        else writeFileSync(file, body);
+      }
+      execFileSync("node", ["scripts/db/migrations-ledger.ts", "--write"], { cwd: dir });
+      git("add", "db");
+      git("commit", "-q", "-m", "x");
+      return git("rev-parse", "HEAD");
+    };
+    const bash = (step: Step, env: Readonly<Record<string, string>>) =>
+      spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", step.run!], {
+        cwd: dir,
+        encoding: "utf8",
+        env: Object.fromEntries([
+          ...Object.entries(process.env),
+          ["PATH", `${join(dir, "bin")}:${process.env["PATH"]}`],
+          ...Object.entries(env),
+        ]) as NodeJS.ProcessEnv,
+      });
+    /** The base for the push `before`..`head`, when the runs of `passed` (newest first) succeeded. */
+    const baseOf = (head: string, before: string, passed: readonly string[]) => {
+      git("checkout", "-q", "--detach", head);
+      const output = join(dir, "output");
+      writeFileSync(output, "");
+      const runs = `{"workflow_runs":[${passed.map((sha) => `{"head_sha":"${sha}"}`).join(",")}]}`;
+      const result = bash(
+        baseStep,
+        Object.fromEntries([
+          ["REPO", "o/r"],
+          ["HEAD_SHA", head],
+          ["PUSH_BEFORE", before],
+          ["RUNS", runs],
+          ["GITHUB_OUTPUT", output],
+        ]),
+      );
+      expect(result.status, result.stderr).toBe(0);
+      return readFileSync(output, "utf8").replace(/^sha=(.*)\n$/, "$1");
+    };
+    const check = (head: string, before: string, passed: readonly string[]) =>
+      bash(
+        ledger,
+        Object.fromEntries([
+          ["PUSH_BEFORE", baseOf(head, before, passed)],
+          ["EVENT_NAME", "push"],
+          ["PR_BASE", ""],
+        ]),
+      );
 
-    it.each(Object.entries(bad))(
-      "%s: the run of B is red",
-      (_name, [file, text, error]) => {
-        const dir = mkdtempSync(join(tmpdir(), "migrations-main-"));
-        try {
-          const git = (...args: string[]) =>
-            execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
-          const migrations = join(dir, "db/main/migrations");
-          const merge = (name: string, body: string) => {
-            writeFileSync(join(migrations, name), body);
-            execFileSync("node", ["scripts/db/migrations-ledger.ts", "--write"], { cwd: dir });
-            git("add", "db");
-            git("commit", "-q", "-m", name);
-            return git("rev-parse", "HEAD");
-          };
-          // The step itself, as GitHub runs it for the push that ends at `head`.
-          const run = (head: string, before: string) => {
-            git("checkout", "-q", "--detach", head);
-            const args = ["--noprofile", "--norc", "-eo", "pipefail", "-c", ledger.run!];
-            return spawnSync("bash", args, {
-              cwd: dir,
-              encoding: "utf8",
-              env: Object.fromEntries([
-                ...Object.entries(process.env),
-                ["EVENT_NAME", "push"],
-                ["PR_BASE", ""],
-                ["PUSH_BEFORE", before],
-              ]) as NodeJS.ProcessEnv,
-            });
-          };
-          git("init", "-q");
-          git("config", "user.email", "ci@example.test");
-          git("config", "user.name", "CI");
-          git("config", "commit.gpgsign", "false");
-          git("remote", "add", "origin", dir);
-          cpSync(resolve(ROOT, "scripts/db"), join(dir, "scripts/db"), { recursive: true });
-          for (const { migrationsDir } of DATABASES) {
-            mkdirSync(join(dir, migrationsDir), { recursive: true });
-          }
-          const start = merge(FIRST, "create table a ();\n");
-          const a = merge(LAST, "c\n");
-          const b = merge(file, text);
-          const c = merge("20261004000000_d.sql", "d\n");
-          expect(run(a, start).status).toBe(0);
-          const middle = run(b, a);
-          expect(middle.status).toBe(1);
-          expect(middle.stderr).toMatch(error);
-          // C alone does not see it, so a skipped B would have passed main unnoticed.
-          expect(run(c, b).status).toBe(0);
-        } finally {
-          rmSync(dir, { recursive: true, force: true });
+    beforeEach(() => {
+      dir = mkdtempSync(join(tmpdir(), "migrations-main-"));
+      git("init", "-q");
+      git("config", "user.email", "ci@example.test");
+      git("config", "user.name", "CI");
+      git("config", "commit.gpgsign", "false");
+      git("remote", "add", "origin", dir);
+      cpSync(resolve(ROOT, "scripts/db"), join(dir, "scripts/db"), { recursive: true });
+      for (const { migrationsDir } of DATABASES) {
+        mkdirSync(join(dir, migrationsDir), { recursive: true });
+      }
+      mkdirSync(join(dir, "bin"));
+      const gh =
+        '#!/usr/bin/env bash\n[ "$3" = --jq ] && [ -n "$RUNS" ] && jq -r "$4" <<< "$RUNS"\n';
+      writeFileSync(join(dir, "bin/gh"), gh, { mode: 0o755 });
+    });
+    afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+    // B is absent from the list whether it failed, was cancelled or never ran ([skip ci]).
+    it.each(cases)(
+      "%s: red from B until the repair",
+      (_name, bad, repair, error) => {
+        const start = merge({ [FIRST]: GOOD });
+        const a = merge({ [NEWEST]: "c\n" });
+        const b = merge(bad);
+        const c = merge({ "20261004000000_d.sql": "d\n" });
+        const repaired = merge(repair);
+        const next = merge({ "20261006000000_e.sql": "e\n" });
+        const passed = [a, start];
+        expect(check(a, start, [start]).status).toBe(0);
+        for (const [head, before] of [
+          [b, a],
+          [c, b],
+        ] as const) {
+          const result = check(head, before, passed);
+          expect(result.status).toBe(1);
+          expect(result.stderr).toMatch(error);
         }
+        expect(check(repaired, c, passed).status).toBe(0);
+        expect(check(next, repaired, [repaired, ...passed]).status).toBe(0);
       },
       60_000,
     );
+
+    it("takes the newest success that is an ancestor, never itself or a later commit", () => {
+      const a = merge({ [FIRST]: GOOD });
+      const b = merge({ [NEWEST]: "c\n" });
+      const c = merge({ "20261004000000_d.sql": "d\n" });
+      const d = merge({ "20261005000000_e.sql": "e\n" });
+      git("checkout", "-q", "--detach", a);
+      const aside = merge({ "20261006000000_f.sql": "f\n" });
+      const unknown = "f".repeat(40);
+      expect(baseOf(c, b, [b, a])).toBe(b);
+      expect(baseOf(c, b, [d, c, aside, unknown, a])).toBe(a);
+      // The first run, and a list without any ancestor: the commit before the push.
+      expect(baseOf(c, b, [])).toBe(b);
+      expect(baseOf(c, b, [d, aside])).toBe(b);
+    }, 60_000);
+
+    it("is red when the runs cannot be read or the list holds no commit", () => {
+      const head = merge({ [FIRST]: GOOD });
+      const env = (runs: string) =>
+        Object.fromEntries([
+          ["REPO", "o/r"],
+          ["HEAD_SHA", head],
+          ["PUSH_BEFORE", head],
+          ["RUNS", runs],
+          ["GITHUB_OUTPUT", join(dir, "output")],
+        ]);
+      for (const runs of ["", "not json", '{"workflow_runs":[{"head_sha":"--all"}]}']) {
+        expect(bash(baseStep, env(runs)).status, runs).not.toBe(0);
+      }
+    });
   });
 });
 

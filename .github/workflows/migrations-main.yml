@@ -1,17 +1,20 @@
 name: Migracije na mainu
 
 # CI-MAIN-JEDAN: ci.yml runs one push to main at a time and skips the ones that
-# a newer push overtakes. Both checks below compare a push with the commit just
-# before it, so a skipped push would leave its migrations unchecked: the next
-# run compares only with the skipped commit. This workflow therefore runs for
-# every push to main and has no concurrency group. Both steps are those of
-# ci.yml, word for word (scripts/ci/workflow.test.ts); ci.yml keeps them for
-# pull requests.
+# a newer push overtakes, so the two checks that compare a push with an earlier
+# commit run here for every push to main, with no concurrency group.
+# The base is the newest commit of main that passed here, not the commit just
+# before the push: a bad migration then keeps main red until it is repaired,
+# also when its own run was cancelled or never started, and the repair is green.
+# The commands are those of ci.yml, word for word (scripts/ci/workflow.test.ts);
+# ci.yml keeps them for pull requests.
 on:
   push:
     branches: [main]
 permissions:
   contents: read
+  # Only to list the earlier runs of this workflow.
+  actions: read
 defaults:
   run:
     shell: bash
@@ -23,15 +26,38 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The whole history: the base must be an ancestor of this commit.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+      # A failed request fails the step: an unknown base is never a pass. Without
+      # an earlier success the base is the commit before the push.
+      - name: Osnovica usporedbe
+        id: base
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          base="$PUSH_BEFORE"
+          passed="$(gh api "repos/$REPO/actions/workflows/migrations-main.yml/runs?branch=main&event=push&status=success&per_page=100" --jq '.workflow_runs[].head_sha')"
+          for sha in $passed; do
+            [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
+            if [ "$sha" != "$HEAD_SHA" ] && git merge-base --is-ancestor "$sha" "$HEAD_SHA"; then
+              base="$sha"
+              break
+            fi
+          done
+          echo "Osnovica: $base"
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
       - name: Knjiga migracija (D-91)
         env:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_BEFORE: ${{ steps.base.outputs.sha }}
         run: |
           base=""
           if [ "$EVENT_NAME" = pull_request ]; then base="$PR_BASE"; elif [ "$EVENT_NAME" = push ]; then base="$PUSH_BEFORE"; fi
@@ -46,7 +72,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_BEFORE: ${{ steps.base.outputs.sha }}
         run: |
           set -euo pipefail
           bin="$RUNNER_TEMP/squawk-2.70.0/squawk"
