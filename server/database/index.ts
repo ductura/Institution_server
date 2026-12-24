@@ -797,6 +797,13 @@ export {
   type ResolutionResult,
 } from "./course-openings/index.ts";
 export {
+  createCourseUnits,
+  type CourseUnit,
+  type CourseUnitChange,
+  type CourseUnits,
+  type CourseUnitsResult,
+} from "./course-units/index.ts";
+export {
   createSubmittedWorksReader,
   type SubmittedWorkSource,
   type SubmittedWorksOutcome,

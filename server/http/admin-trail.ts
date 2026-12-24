@@ -60,6 +60,7 @@ export const ADMIN_TRAIL_ACTIONS: ReadonlyMap<string, string> = new Map([
   ["institution.admin-courses.post", "manage_courses_and_members"],
   ["institution.admin-course-opening-resolution.post", "manage_courses_and_members"],
   ["institution.admin-course-handover.post", "manage_courses_and_members"],
+  ["institution.admin-course-unit.put", "manage_courses_and_members"],
   ["institution.admin-year-openings.post", "manage_courses_and_members"],
   ["institution.roster-import-confirm.post", "manage_courses_and_members"],
   ["institution.teacher-import-confirm.post", "manage_courses_and_members"],

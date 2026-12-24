@@ -288,6 +288,7 @@ export {
   createCourseOpeningRoutesFor,
   createTeacherCourseOpeningRoute,
 } from "./course-openings/index.ts";
+export { createCourseUnitRoutes, createCourseUnitRoutesFor } from "./course-units/index.ts";
 export {
   createAdminYearOpeningPreviewRoute,
   createAdminYearOpeningsRoute,

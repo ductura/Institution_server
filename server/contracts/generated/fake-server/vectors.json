@@ -24890,6 +24890,922 @@
     }
   },
   {
+    "route": "institution.admin-course-unit.put",
+    "name": "unit-set",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "runByUniversity": false
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "courseId": "00000000-0000-4000-8000-000000494001",
+        "unitId": "alfa-test",
+        "runByUniversity": false
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "run-by-the-university",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": null,
+        "runByUniversity": true
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "courseId": "00000000-0000-4000-8000-000000494001",
+        "unitId": null,
+        "runByUniversity": true
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "origin-missing",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "runByUniversity": false
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_missing",
+        "code": "origin_missing",
+        "messageKey": "errors.originMissing",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000494102"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "origin-mismatch",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://drugo.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "runByUniversity": false
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "origin_mismatch",
+        "code": "origin_mismatch",
+        "messageKey": "errors.originMismatch",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000494103"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "cross-site",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "runByUniversity": false
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "cross_site",
+        "code": "cross_site",
+        "messageKey": "errors.crossSite",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000494104"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "body-too-large",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1025"
+      },
+      "rawBody": "{\"holderId\":\"00000000-0000-4000-8000-0000003d4002\"}"
+    },
+    "response": {
+      "status": 413,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_too_large",
+        "code": "body_too_large",
+        "messageKey": "errors.bodyTooLarge",
+        "status": 413,
+        "requestId": "00000000-0000-4000-8000-000000494105"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "body-timeout",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "13"
+      },
+      "rawBody": "{\"holderId\":"
+    },
+    "response": {
+      "status": 408,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_timeout",
+        "code": "body_timeout",
+        "messageKey": "errors.bodyTimeout",
+        "status": 408,
+        "requestId": "00000000-0000-4000-8000-000000494106"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "content-length-invalid",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "-1"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "runByUniversity": false
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_invalid",
+        "code": "content_length_invalid",
+        "messageKey": "errors.contentLengthInvalid",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000494107"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "content-length-mismatch",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "1"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "runByUniversity": false
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "content_length_mismatch",
+        "code": "content_length_mismatch",
+        "messageKey": "errors.contentLengthMismatch",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000494108"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "body-stream-error",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "content-length": "15"
+      },
+      "rawBody": "{\"hol"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "body_stream_error",
+        "code": "body_stream_error",
+        "messageKey": "errors.bodyStreamError",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000494109"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "unsupported-media-type",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "text/plain"
+      },
+      "rawBody": "{\"holderId\":\"00000000-0000-4000-8000-0000003d4002\"}"
+    },
+    "response": {
+      "status": 415,
+      "contentType": "application/json",
+      "body": {
+        "error": "unsupported_media_type",
+        "code": "unsupported_media_type",
+        "messageKey": "errors.unsupportedMediaType",
+        "status": 415,
+        "requestId": "00000000-0000-4000-8000-000000494110"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "invalid-json",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "rawBody": "{\"holderId\":\"00000000-0000-4000-8000-0000003d4002\""
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_json",
+        "code": "invalid_json",
+        "messageKey": "errors.invalidJson",
+        "status": 400,
+        "requestId": "00000000-0000-4000-8000-000000494111"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "unauthorized",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "runByUniversity": false
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000494112"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "unavailable",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "runByUniversity": false
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000494113"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "not-an-administrator",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "runByUniversity": false
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000494114"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "unit-of-another-institution",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "gama-test",
+        "runByUniversity": false
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000494115"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "undecided",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": null,
+        "runByUniversity": false
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000494116"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "unit-and-the-university",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "runByUniversity": true
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000494117"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "unit-malformed",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "Alfa Test",
+        "runByUniversity": false
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000494118"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "run-by-university-missing",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000494119"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "extra-field",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "runByUniversity": false,
+        "name": "Alfa"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000494120"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "course-of-another-institution",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "runByUniversity": false
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000494121"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "not-found",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "runByUniversity": false
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000494122"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "malformed-course",
+    "request": {
+      "params": {
+        "courseId": "nije-id"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "runByUniversity": false
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json",
+      "body": {
+        "error": "not_found",
+        "code": "not_found",
+        "messageKey": "errors.notFound",
+        "status": 404,
+        "requestId": "00000000-0000-4000-8000-000000494123"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-unit.put",
+    "name": "submitted-already",
+    "request": {
+      "params": {
+        "courseId": "00000000-0000-4000-8000-000000494001"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001",
+        "origin": "https://ductura.example.invalid",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json"
+      },
+      "body": {
+        "unitId": "alfa-test",
+        "runByUniversity": false
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json",
+      "body": {
+        "error": "conflict",
+        "code": "conflict",
+        "messageKey": "errors.conflict",
+        "status": 409,
+        "requestId": "00000000-0000-4000-8000-000000494124"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-units.get",
+    "name": "courses",
+    "request": {
+      "query": {
+        "academicYear": "2026/2027"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "academicYear": "2026/2027",
+        "units": [
+          {
+            "unitId": "alfa-test",
+            "name": "Fakultet Alfa (test)"
+          },
+          {
+            "unitId": "beta-test",
+            "name": "Fakultet Beta (test)"
+          }
+        ],
+        "universityMayRun": true,
+        "courses": [
+          {
+            "courseId": "00000000-0000-4000-8000-000000494001",
+            "name": "Akademsko pisanje",
+            "unitId": null,
+            "runByUniversity": false,
+            "changeable": true
+          },
+          {
+            "courseId": "00000000-0000-4000-8000-000000494002",
+            "name": "Metodologija",
+            "unitId": "alfa-test",
+            "runByUniversity": false,
+            "changeable": false
+          },
+          {
+            "courseId": "00000000-0000-4000-8000-000000494003",
+            "name": "Tjelesna kultura",
+            "unitId": null,
+            "runByUniversity": true,
+            "changeable": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-units.get",
+    "name": "no-courses",
+    "request": {
+      "query": {
+        "academicYear": "2025/2026"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "body": {
+        "academicYear": "2025/2026",
+        "units": [
+          {
+            "unitId": "alfa-test",
+            "name": "Fakultet Alfa (test)"
+          }
+        ],
+        "universityMayRun": false,
+        "courses": []
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-units.get",
+    "name": "unauthorized",
+    "request": {
+      "query": {
+        "academicYear": "2026/2027"
+      },
+      "headers": {}
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json",
+      "body": {
+        "error": "unauthorized",
+        "code": "unauthorized",
+        "messageKey": "errors.unauthorized",
+        "status": 401,
+        "requestId": "00000000-0000-4000-8000-000000494202"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-units.get",
+    "name": "forbidden",
+    "request": {
+      "query": {
+        "academicYear": "2026/2027"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json",
+      "body": {
+        "error": "forbidden",
+        "code": "forbidden",
+        "messageKey": "errors.forbidden",
+        "status": 403,
+        "requestId": "00000000-0000-4000-8000-000000494203"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-units.get",
+    "name": "invalid-input",
+    "request": {
+      "query": {
+        "academicYear": "2026/2028"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json",
+      "body": {
+        "error": "invalid_input",
+        "code": "invalid_input",
+        "messageKey": "errors.invalidInput",
+        "status": 422,
+        "requestId": "00000000-0000-4000-8000-000000494204"
+      }
+    }
+  },
+  {
+    "route": "institution.admin-course-units.get",
+    "name": "unavailable",
+    "request": {
+      "query": {
+        "academicYear": "2026/2027"
+      },
+      "headers": {
+        "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json",
+      "body": {
+        "error": "unavailable",
+        "code": "unavailable",
+        "messageKey": "errors.unavailable",
+        "status": 503,
+        "requestId": "00000000-0000-4000-8000-000000494205"
+      }
+    }
+  },
+  {
     "route": "institution.admin-courses.get",
     "name": "courses",
     "request": {
@@ -111518,7 +112434,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.443.0",
+        "apiVersion": "1.444.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -111534,7 +112450,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.443.0",
+        "apiVersion": "1.444.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }

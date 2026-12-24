@@ -856,6 +856,12 @@ export {
   YearOpeningPreviewInput,
 } from "./course-openings.ts";
 export {
+  adminCourseUnitPut,
+  adminCourseUnitsGet,
+  CourseUnitInput,
+  courseUnitRoutes,
+} from "./course-units.ts";
+export {
   InstitutionConfigInput,
   InstitutionConfigVersion,
   InstitutionRules,

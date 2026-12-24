@@ -7054,6 +7054,21 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       body: { holderId: IDS.teacher2, expectedHolderId: IDS.teacher },
     },
   },
+  "institution.admin-course-units.get": {
+    request: {
+      path: "/api/v1/institution/admin/course-units",
+      as: "administrator",
+      query: "?academicYear=2026/2027",
+    },
+  },
+  "institution.admin-course-unit.put": {
+    request: {
+      path: `/api/v1/institution/admin/courses/${IDS.course}/unit`,
+      as: "administrator",
+      method: "PUT",
+      body: { unitId: null, runByUniversity: true },
+    },
+  },
   "institution.admin-year-opening-preview.post": {
     request: {
       path: "/api/v1/institution/admin/year-openings/preview",

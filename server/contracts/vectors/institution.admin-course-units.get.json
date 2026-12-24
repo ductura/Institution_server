@@ -1,0 +1,185 @@
+{
+  "route": "institution.admin-course-units.get",
+  "vectors": [
+    {
+      "name": "courses",
+      "kind": "success",
+      "request": {
+        "query": {
+          "academicYear": "2026/2027"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "academicYear": "2026/2027",
+          "units": [
+            {
+              "unitId": "alfa-test",
+              "name": "Fakultet Alfa (test)"
+            },
+            {
+              "unitId": "beta-test",
+              "name": "Fakultet Beta (test)"
+            }
+          ],
+          "universityMayRun": true,
+          "courses": [
+            {
+              "courseId": "00000000-0000-4000-8000-000000494001",
+              "name": "Akademsko pisanje",
+              "unitId": null,
+              "runByUniversity": false,
+              "changeable": true
+            },
+            {
+              "courseId": "00000000-0000-4000-8000-000000494002",
+              "name": "Metodologija",
+              "unitId": "alfa-test",
+              "runByUniversity": false,
+              "changeable": false
+            },
+            {
+              "courseId": "00000000-0000-4000-8000-000000494003",
+              "name": "Tjelesna kultura",
+              "unitId": null,
+              "runByUniversity": true,
+              "changeable": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "no-courses",
+      "kind": "success",
+      "request": {
+        "query": {
+          "academicYear": "2025/2026"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "headers": {
+          "cache-control": "no-store"
+        },
+        "body": {
+          "academicYear": "2025/2026",
+          "units": [
+            {
+              "unitId": "alfa-test",
+              "name": "Fakultet Alfa (test)"
+            }
+          ],
+          "universityMayRun": false,
+          "courses": []
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "query": {
+          "academicYear": "2026/2027"
+        },
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000000494202"
+        }
+      }
+    },
+    {
+      "name": "forbidden",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "query": {
+          "academicYear": "2026/2027"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-000000494203"
+        }
+      }
+    },
+    {
+      "name": "invalid-input",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "query": {
+          "academicYear": "2026/2028"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000000494204"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "query": {
+          "academicYear": "2026/2027"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-admina-0000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000000494205"
+        }
+      }
+    }
+  ]
+}

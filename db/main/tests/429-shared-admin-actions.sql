@@ -172,7 +172,7 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
     institution.start_conversation_with_key institution.submit_lekta_faculty_request
     institution.submit_lekta_faculty_request_with_key institution.teacher_open_course'),
   ('no_route', '
-    institution.admin_set_course_unit institution.end_group_assignment'),
+    institution.end_group_assignment'),
   ('admin', '
     app.ai_level_create app.ai_level_rename app.ai_level_retire app.approve_work_deletion
     app.reject_work_deletion institution.hand_over_course
@@ -185,6 +185,7 @@ SELECT c.kind, regexp_split_to_table(btrim(c.names, E' \n'), '\s+') AS name FROM
     app.transfer_mentorships identity.appoint_network_engineer identity.revoke_network_engineer
     institution.add_faculty_exam_term institution.add_faculty_exam_term_v2 institution.admin_appoint_admin
     institution.admin_carry_course_unit institution.admin_create_course institution.admin_resolve_teacher_course
+    institution.admin_set_course_unit
     institution.admin_year_opening_preview institution.clear_course_rollout
     institution.confirm_faculty_exam_term_proposal institution.confirm_roster_import
     institution.confirm_teacher_import institution.confirm_teacher_role

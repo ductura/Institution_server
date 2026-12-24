@@ -491,6 +491,20 @@ export type Operations = {
     success: { status: 200; body: { "courses": ({ "courseId": string; "name": string; "academicYear": string; "aiPolicy": "prohibited" | "partially_allowed" | "encouraged"; "openedBy": string; "openedAt": string; "state": "pending" | "kept" | "merged"; "resolvedAt": string | null; "mergedInto": string | null; "similarCourseId": string | null })[]; "truncated": boolean }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
   };
+  "institution.admin-course-unit.put": {
+    params: { "courseId": string };
+    query: undefined;
+    body: { "unitId": string | null; "runByUniversity": boolean };
+    success: { status: 200; body: { "courseId": string; "unitId": string | null; "runByUniversity": boolean }; headers: { "cache-control"?: string } };
+    errorCode: "origin_missing" | "origin_mismatch" | "cross_site" | "body_too_large" | "body_timeout" | "content_length_invalid" | "content_length_mismatch" | "body_stream_error" | "unauthorized" | "unsupported_media_type" | "invalid_json" | "invalid_input" | "forbidden" | "not_found" | "conflict" | "unavailable";
+  };
+  "institution.admin-course-units.get": {
+    params: undefined;
+    query: { "academicYear": string };
+    body: undefined;
+    success: { status: 200; body: { "academicYear": string; "units": ({ "unitId": string; "name": string })[]; "universityMayRun": boolean; "courses": ({ "courseId": string; "name": string; "unitId": string | null; "runByUniversity": boolean; "changeable": boolean })[] }; headers: { "cache-control"?: string } };
+    errorCode: "unauthorized" | "forbidden" | "invalid_input" | "unavailable";
+  };
   "institution.admin-courses.get": {
     params: undefined;
     query: { "academicYear": string };
