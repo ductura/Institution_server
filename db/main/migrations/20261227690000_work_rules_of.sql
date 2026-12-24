@@ -484,7 +484,7 @@ INSERT INTO institution.rules_profile (id, unit_id, work_types, applied_to, conf
   ('vkjs-zavrsni', 'vkjs', '{bachelor_thesis}', '{bachelor_thesis}', false),
   ('vnt-diplomski', 'vnt', '{master_thesis}', '{master_thesis}', false),
   ('vnt-seminarski', 'vnt', '{seminar_paper}', '{}', false),
-  ('vnt-zavrsni', 'vnt', '{bachelor_thesis}', '{}', false),
+  ('vnt-zavrsni', 'vnt', '{bachelor_thesis}', '{bachelor_thesis}', false),
   ('vsig-diplomski', 'vsig', '{master_thesis}', '{master_thesis}', false),
   ('vsig-zavrsni', 'vsig', '{bachelor_thesis}', '{bachelor_thesis}', false),
   ('vsite-diplomski', 'vsite', '{master_thesis}', '{master_thesis}', false),
