@@ -160,6 +160,11 @@ export const LOCALE_IMPORT_ALLOWED: Readonly<
     specifier: "../../../locales/index.ts",
     name: "merlinHr",
   }),
+  // LEKTA-IZVOZ-VERZIJE: the words of the readable copy of the saved text.
+  "server/http/work-export/text.ts": Object.freeze({
+    specifier: "../../../locales/index.ts",
+    name: "merlinHr",
+  }),
   // SRV-V13-RUTA-IZVOZ: the words the .pptx of a slides work prints.
   "server/http/work-export-slides/index.ts": Object.freeze({
     specifier: "../../../locales/index.ts",

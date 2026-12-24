@@ -596,6 +596,7 @@ describe("route inventory", () => {
       "work.checkpoints.post: app/api/works/[documentId]/checkpoints/route.ts is not in the inventory",
       "work.export.get: app/api/works/[documentId]/export/route.ts is not in the inventory",
       "work.export-odt.get: app/api/works/[documentId]/export/odt/route.ts is not in the inventory",
+      "work.export-text.get: app/api/works/[documentId]/export/text/route.ts is not in the inventory",
       "work.export-sheet-csv.get: app/api/works/[documentId]/export/csv/route.ts is not in the inventory",
       "work.export-sheet-xlsx.get: app/api/works/[documentId]/export/xlsx/route.ts is not in the inventory",
       "work.export-slides.get: app/api/works/[documentId]/export-slides/route.ts is not in the inventory",
