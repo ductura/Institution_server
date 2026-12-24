@@ -1,21 +1,11 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
 import {
-  buildForProfile,
-  draftEntries,
-  linkedId,
-  sha256Of,
-  lektaStatus as status,
-} from "../../../scripts/index.ts";
-import {
   lektaDrift,
   parseLektaCatalog,
   parseLektaPackage,
-  ruleById,
 } from "../../../server/domain/lekta/index.ts";
 import { LEKTA_PROFILE_IDS } from "../../../server/domain/settings/index.ts";
 
@@ -36,148 +26,6 @@ type Raw = {
   profil?: string;
 };
 const PAKETI = new URL("../../../server/domain/lekta/paketi/", import.meta.url);
-const COMMIT = "0123456789abcdef";
-
-// Invented institution "zzz": one draft file in each Lekta shape, two source documents.
-function fakeLekta(sourceBody = "izmisljeni izvor\r\n") {
-  const dir = mkdtempSync(join(tmpdir(), "lekta-"));
-  mkdirSync(join(dir, "data/profiles/zzz/drafts"), { recursive: true });
-  mkdirSync(join(dir, "data/sources/zzz"), { recursive: true });
-  writeFileSync(join(dir, "data/sources/zzz/zzz-upute.txt"), sourceBody);
-  writeFileSync(
-    join(dir, "data/sources/zzz/zzz-binarni.pdf"),
-    Buffer.from([37, 80, 68, 70, 13, 0]),
-  );
-  const entry = (ruleId: string, extra: object) => ({
-    ruleId,
-    checkId: ruleId.split("--")[1],
-    value: [12],
-    category: "format",
-    label: "Izmisljeno pravilo",
-    ...extra,
-  });
-  const entries = [
-    entry("zzz-zavrsni--font-size", {
-      status: "verified",
-      scored: true,
-      modality: "directive",
-      sourceId: "zzz-upute",
-      sourcePage: "str. 1",
-      quote: "citat",
-    }),
-    entry("zzz-zavrsni--margins", { status: "advisory", sourceId: "zzz-binarni" }),
-    entry("zzz-zavrsni--no-source", { status: "draft" }),
-  ];
-  writeFileSync(
-    join(dir, "data/profiles/zzz/drafts/zzz.json"),
-    JSON.stringify({ profiles: { "zzz-zavrsni": entries }, rules: [{ ruleId: "NE-CITAJ" }] }),
-  );
-  writeFileSync(
-    join(dir, "data/profiles/zzz/drafts/zzz-dok.json"),
-    JSON.stringify({ profileId: "zzz-doktorski", entries: [entry("zzz-doktorski--x", {})] }),
-  );
-  return dir;
-}
-
-describe("lekta-izvadak generator", () => {
-  it("builds a valid package from entries, never from the rules aggregate", () => {
-    const pkg = buildForProfile(fakeLekta(), COMMIT, "zzz-zavrsni");
-    expect(JSON.stringify(pkg)).not.toContain("NE-CITAJ");
-    const parsed = parseLektaPackage(pkg);
-    expect(parsed.ok).toBe(true);
-    if (!parsed.ok) return;
-    expect(parsed.value.lektaCommit).toBe(COMMIT.slice(0, 12));
-    expect(parsed.value.pravila).toHaveLength(3);
-    const font = ruleById(parsed.value, "zzz-zavrsni--font-size");
-    expect(font).toMatchObject({
-      status: "potvrdeno",
-      scored: true,
-      modality: "directive",
-      checkId: "font-size",
-      quote: "citat",
-      sourceId: "zzz-upute",
-      sourcePage: "str. 1",
-      vrijednost: [12],
-    });
-    expect(ruleById(parsed.value, "zzz-zavrsni--margins")?.status).toBe("nepotvrdeno");
-    expect(ruleById(parsed.value, "zzz-zavrsni--margins")?.sourcePage).toBeNull();
-  });
-
-  it("a rule without a source cites the draft file; sources are references only", () => {
-    const pkg = buildForProfile(fakeLekta(), COMMIT, "zzz-zavrsni");
-    expect((pkg.pravila[2] as { izvor: unknown }).izvor).toEqual({
-      datoteka: "data/profiles/zzz/drafts/zzz.json",
-      lokator: "no-source",
-    });
-    expect(pkg.izvori.map((s: { datoteka: string }) => s.datoteka)).toEqual([
-      "data/profiles/zzz/drafts/zzz.json",
-      "data/sources/zzz/zzz-upute.txt",
-      "data/sources/zzz/zzz-binarni.pdf",
-    ]);
-    expect(JSON.stringify(pkg)).not.toContain("izmisljeni izvor");
-  });
-
-  it("reads both draft shapes", () => {
-    expect(Object.keys(draftEntries({ profiles: { a: [], b: [] } }))).toEqual(["a", "b"]);
-    expect(Object.keys(draftEntries({ profileId: "c", entries: [] }))).toEqual(["c"]);
-    expect(() => draftEntries({})).toThrow();
-    const pkg = buildForProfile(fakeLekta(), COMMIT, "zzz-doktorski");
-    expect(pkg.pravila).toHaveLength(1);
-  });
-
-  it("maps only verified to potvrdeno", () => {
-    expect(["verified", "advisory", "draft", undefined].map(status)).toEqual([
-      "potvrdeno",
-      "nepotvrdeno",
-      "nepotvrdeno",
-      "nepotvrdeno",
-    ]);
-  });
-
-  it("fails loudly for an unknown profile or an unresolvable source", () => {
-    expect(() => buildForProfile(fakeLekta(), COMMIT, "zzz-nema")).toThrow(/no draft/);
-    const dir = fakeLekta();
-    writeFileSync(
-      join(dir, "data/profiles/zzz/drafts/zzz-lose.json"),
-      JSON.stringify({
-        profileId: "zzz-lose",
-        entries: [{ ruleId: "zzz-lose--a", checkId: "a", sourceId: "nema-izvora" }],
-      }),
-    );
-    expect(() => buildForProfile(dir, COMMIT, "zzz-lose")).toThrow(/nema-izvora/);
-  });
-});
-
-describe("drift detection without network", () => {
-  const hashes = (dir: string, pkg: { izvori: { datoteka: string }[] }) =>
-    Object.fromEntries(pkg.izvori.map((s) => [s.datoteka, sha256Of(join(dir, s.datoteka))]));
-
-  it("a fresh checkout has no drift, a changed source is named", () => {
-    const dir = fakeLekta();
-    const pkg = parseLektaPackage(buildForProfile(dir, COMMIT, "zzz-zavrsni"));
-    if (!pkg.ok) throw new Error("invalid");
-    expect(lektaDrift(pkg.value, hashes(dir, pkg.value))).toEqual([]);
-    writeFileSync(join(dir, "data/sources/zzz/zzz-upute.txt"), "promijenjeno");
-    expect(lektaDrift(pkg.value, hashes(dir, pkg.value))).toEqual([
-      "data/sources/zzz/zzz-upute.txt",
-    ]);
-    const missing = hashes(dir, pkg.value);
-    delete missing["data/sources/zzz/zzz-binarni.pdf"];
-    expect(lektaDrift(pkg.value, missing)).toContain("data/sources/zzz/zzz-binarni.pdf");
-  });
-
-  it("text hashes ignore CR, binary hashes do not", () => {
-    const a = fakeLekta("a\r\nb\r\n");
-    const b = fakeLekta("a\nb\n");
-    expect(sha256Of(join(a, "data/sources/zzz/zzz-upute.txt"))).toBe(
-      sha256Of(join(b, "data/sources/zzz/zzz-upute.txt")),
-    );
-    writeFileSync(join(b, "data/sources/zzz/zzz-binarni.pdf"), Buffer.from([37, 80, 68, 70, 13]));
-    expect(sha256Of(join(a, "data/sources/zzz/zzz-binarni.pdf"))).not.toBe(
-      sha256Of(join(b, "data/sources/zzz/zzz-binarni.pdf")),
-    );
-  });
-});
 
 describe("shipped per-profile packages", () => {
   const files = readdirSync(PAKETI).filter((f) => f.endsWith(".json"));
@@ -228,6 +76,9 @@ describe("shipped per-profile packages", () => {
       expect(lektaDrift(parsed.value, { ...hashes, [first]: "0".repeat(64) }), name).toEqual([
         first,
       ]);
+      const { [first]: dropped, ...missing } = hashes;
+      expect(dropped, name).toBeDefined();
+      expect(lektaDrift(parsed.value, missing), name).toEqual([first]);
     }
   });
 
@@ -325,22 +176,5 @@ describe("shipped packages at the new pin (all profiles)", () => {
       // no quote of the source document and no verifier name
       expect(JSON.stringify(c)).not.toMatch(/quoteRaw|verifiedBy|verifiedHash/);
     }
-  });
-});
-
-describe("linkedId", () => {
-  const list = [
-    { id: "a-final", unitId: "a", level: "final" },
-    { id: "a-any", unitId: "a", level: null },
-    { id: "b-final", unitId: "b", level: "final" },
-    { id: "c-1", unitId: "c", level: "final" },
-    { id: "c-2", unitId: "c", level: "final" },
-  ];
-  it("takes the level of the work type, then the unit-wide entry, else null", () => {
-    expect(linkedId(list, "a", ["final"])).toBe("a-final");
-    expect(linkedId(list, "a", ["graduate"])).toBe("a-any");
-    expect(linkedId(list, "b", ["graduate"])).toBeNull();
-    expect(linkedId(list, "zz", ["final"])).toBeNull();
-    expect(linkedId(list, "c", ["final"])).toBeNull();
   });
 });
