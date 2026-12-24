@@ -4,8 +4,9 @@
 // LEKTA-IZVOZ-STIL (DAN-1678) adds what the sheet does not know: a citation inside a note of the
 // student, which stays text of that note. Pure: nothing is stored.
 import { formatBibliographyEntry, normalizePages } from "./format.ts";
+import { join, shortWorkNames } from "./short-work-names.ts";
 import type { CitationStyle } from "./style.ts";
-import type { Author, Source } from "./types.ts";
+import type { Source } from "./types.ts";
 
 /** The words around a citation; interface text, so the caller brings it from locales/. */
 export type CitationWords = {
@@ -27,27 +28,20 @@ export type Cited = {
   readonly via?: string | undefined;
 };
 
-function shortName(author: Author): string {
-  return author.kind === "person"
-    ? author.family.trim()
-    : author.acronym?.trim() || author.name.trim();
-}
-
-function authorsShort(source: Source, style: CitationStyle): string {
-  const names = source.authors.map(shortName);
-  const t = style.inText;
-  if (names.length > t.maxNamedAuthors) return `${names[0]}${t.manyAuthorsSuffix}`;
-  if (names.length <= 1) return names.join("");
-  return `${names.slice(0, -1).join(", ")}${t.twoAuthorsJoiner}${names[names.length - 1]}`;
-}
-
 const ended = (text: string): string => (text.endsWith(".") ? text : `${text}.`);
 
 /**
  * The notes of one document, asked in its order. Year suffixes are not given here: a note shows
- * the record as stored, as on the sheet.
+ * the record as stored, as on the sheet. `cited` holds every work the document cites, in notes too.
+ * "Ibid." always means one work: only a citation in the text makes a note it can follow, and that note
+ * holds nothing else.
  */
-export function footnoteNotes(style: CitationStyle, words: CitationWords) {
+export function footnoteNotes(
+  style: CitationStyle,
+  words: CitationWords,
+  cited: ReadonlyMap<string, Source>,
+) {
+  const names = shortWorkNames(cited, style);
   const seen = new Set<string>();
   let previous: string | undefined;
 
@@ -60,7 +54,7 @@ export function footnoteNotes(style: CitationStyle, words: CitationWords) {
   /** The source in full the first time, then short; with `via` after the work it is cited from. */
   const named = ({ sourceId, locator, via }: Cited, source: Source): string => {
     const text = seen.has(sourceId)
-      ? `${authorsShort(source, style)}, ${words.workCited}`
+      ? join(names.get(sourceId)!, words.workCited)
       : formatBibliographyEntry(source, style).replace(/\.$/, "");
     seen.add(sourceId);
     return withPage(via ? `${via}, ${words.citedAfter}: ${text}` : text, locator);
