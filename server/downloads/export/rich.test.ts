@@ -163,7 +163,9 @@ describe("table (contract v4 §5.1)", () => {
     ["Izvori podataka: DZS", "Izvor: Izvori podataka: DZS"],
     ["Izvor podataka DZS", "Izvor: Izvor podataka DZS"],
   ])("says the word before a source once: %s", (source, printed) => {
-    const model = buildExportModel(docOf(table(1, { source }), image(2, { source })), LABELS);
+    const model = buildExportModel(docOf(table(1, { source }), image(2, { source })), LABELS, {
+      kind: "legacy",
+    });
     expect(model.blocks.map((b) => ("source" in b ? b.source : ""))).toEqual([printed, printed]);
   });
 
