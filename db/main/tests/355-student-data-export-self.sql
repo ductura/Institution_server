@@ -346,10 +346,10 @@ SELECT is(pg_temp.work(format($$ SELECT count(*)::text FROM app.worker_own_stude
                                   WHERE document_id = 'doc-a2' $$, (SELECT val FROM ref WHERE name = 'own2'))),
   '0', 'nor its evidence');
 SELECT ok(pg_get_functiondef('app.worker_own_student_data_export_submission_documents(uuid)'::regprocedure)
-            LIKE '%NOT app.team_document_left(s.assignment_id, x.student_id)%'
+            LIKE '%NOT app.team_submission_left(s.id, x.student_id)%'
           AND pg_get_functiondef('app.worker_own_student_data_export_declarations(uuid)'::regprocedure)
-            LIKE '%NOT app.team_document_left(s.assignment_id, x.student_id)%',
-  'nor a submission or declaration of a team''s document the holder left');
+            LIKE '%NOT app.team_submission_left(s.id, x.student_id)%',
+  'nor a submission or declaration made after the holder left the team');
 
 SELECT * FROM finish();
 ROLLBACK;
