@@ -18,7 +18,7 @@ import {
 // The test stands with the exports because the words come from locales/, which the domain never reads.
 const CITATION = new URL("../../domain/citation/", import.meta.url);
 const SHARED: Readonly<Record<string, string>> = {
-  "./examples.json": "3a7eea31dfbf1ebcdb9dac4da93ac50b95aea634bccbcc404dbd5ee0cde4d1df",
+  "./examples.json": "43b714f9366dfad3542d00f3e0b04e68dd91fc04e55beaccb72f44ad2c741252",
   "./fpzg/citation.json": "8a9378a020a7af2d532a54295d0ecab66e9a872d35ea873751a3d84166ff1ae8",
   "./styles/apa.json": "6ed2ebf52e8a46fea1a14501ffc5bbc4c87fe7ee134db04cfa736a7f06cf0428",
   "./styles/chicago.json": "fea6015abf3071d0871ccb928ca1ff7643844aa4cfa3bf036a1cfb979b2a16ac",
@@ -102,5 +102,16 @@ describe("notes in the footnote system", () => {
     const { citations } = printedReferences(documentOf("navod unutar fusnote"), "fusnote", words);
     expect(citations[0]!.footnote).toBe(false);
     expect(citations[0]!.text).toMatch(/, str\. 12$/);
+  });
+
+  // The sheet has no citations inside notes, so this case is not among the shared examples (DAN-1685).
+  it("counts a work that only a note cites when it decides on the title", () => {
+    const document = documentOf("navod unutar fusnote");
+    const [knjiga, clanak] = document.sources;
+    Object.assign(knjiga!, { authors: clanak!.authors });
+    const paragraph = document.nodes[0] as { children: { type: string; sourceId?: string }[] };
+    paragraph.children = paragraph.children.filter((child) => child.sourceId !== clanak!.id);
+    const { citations } = printedReferences(document, "fusnote", words);
+    expect(citations.at(-1)!.text).toBe("Łukasz i Žarić, Ogledna knjiga, nav. dj.");
   });
 });
