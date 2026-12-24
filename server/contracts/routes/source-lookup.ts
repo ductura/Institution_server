@@ -5,7 +5,7 @@ import { MUTATION_GUARD } from "./shared.ts";
 
 const Text = Type.String({ minLength: 1, maxLength: 1000 });
 const OptionalText = Type.Optional(Text);
-const Source = closed({
+export const Source = closed({
   type: Type.Union([
     Type.Literal("book"),
     Type.Literal("chapter"),

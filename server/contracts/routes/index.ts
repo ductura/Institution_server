@@ -440,6 +440,7 @@ export {
   adminActionsSecondPageGet,
 } from "./admin-action-log.ts";
 export { sourceLookupPost, sourceLookupUrlPost, sourceSearchPost } from "./source-lookup.ts";
+export { hrcakSearchPost } from "./hrcak-search.ts";
 export {
   citationCheckRoutes,
   citationEnrichGet,
