@@ -591,6 +591,8 @@ export {
 } from "./work-sources/index.ts";
 export {
   createWorkRules,
+  RULES_REASONS,
+  RULES_SOURCES,
   type WorkRules,
   type WorkRulesChoice,
   type WorkRulesChoiceInput,
