@@ -23,7 +23,13 @@ Automatska razina izdanja (DAN-804, POTVRDA UGOVORA w804a):
   - Kad ijedna stara `.d.ts` paketa tipizira prostor imena modula (`typeof import(…)`, `import * as`, `export * as`, `import x = require(…)`), nijedno novo izvezeno ime nije minor, jer tom tipu dodaje člana.
   - Nova deklaracija čije se ime pojavljuje kao identifikator (AST) u ijednoj staroj `.d.ts` datoteci paketa (i globalna imena poput `Date`) je major, jer ga može zasjeniti.
   - Što se ne može pouzdano odrediti (neparsabilan `.d.ts`, nečitljiv dokument) je `blocked`, nikad patch.
-- **Prihvaćena granica (ugovor t. 4):** nova ruta u `contracts` je minor iako širi `OperationId` (`keyof Operations`); potrošač s `Record<OperationId, …>` ili iscrpnim `switch` mora dodati granu. To je značenje nove rute u API-ju v1.
+- **Nova ruta u `test-fakes` je minor (D-348).** Paket nema dokument, pa dokaz daje sama `ROUTE_TABLE` lažnog poslužitelja (`server/contracts/generated/fake-server/index.d.ts`):
+  - sve stare rute su ostale iste, a `scripts/generate-contracts.ts` nije mijenjan;
+  - nova ruta ima ista polja kao stare, a `method` i `path` su doslovni i pod `/api/v1/`;
+  - nijedan zahtjev koji stigne na novu rutu ne odgovara staroj ni drugoj novoj ruti (ista metoda, isti broj dijelova putanje, jednaki dijelovi ili parametar), jer lažni poslužitelj odgovara prvom rutom koja odgovara.
+  - Uklonjena ili promijenjena ruta, novo polje, zasjenjeno ime i sve što se ne može pročitati ostaje major ili blocked. Isti `ROUTE_TABLE` u drugoj datoteci paketa ne vrijedi.
+  - Vektori (`vectors.json`) nisu dio tipa: njihova je promjena patch, kao i prije.
+- **Prihvaćena granica (ugovor t. 4):** nova ruta u `contracts` i `test-fakes` je minor iako širi `OperationId` (`keyof Operations`); potrošač s `Record<OperationId, …>` ili iscrpnim `switch` mora dodati granu. To je značenje nove rute u API-ju v1.
 - **Opće pravilo:** kad klasifikator ne može dokazati da promjena nije lomljiva, rezultat je `major` (vlasnička odluka) ili `blocked`, nikad niža razina.
 - `nextVersion`: minor ili patch od zadnjeg taga, nikad ispod `version` iz `package.json`. Viši major u `package.json` znači da major čeka vlasnički tag, pa se ništa ne označava.
 - `auto.ts`: `pnpm release:level`. Stari paket priprema **kodom taga** (`git worktree`, `pnpm install`, `check.ts --stage-only`), a novi kodom HEAD-a. U `$GITHUB_OUTPUT` piše `releases` (tagove za stvaranje) i `stopped` (`<paket>:major|blocked`). Svaki pad (git, instalacija, priprema) je `blocked`. Sam ne stvara tag.

@@ -155,8 +155,9 @@ function topLevel(node: ts.Node): boolean {
  * Members of a type literal or interface, by name. Hard cut (orchestrator,
  * #92 c.6906398937): no new member of an existing type is proven safe (keyof,
  * Required, implements, extends, intersections, index signatures), so every
- * new member is major, except a new route in a generated contracts route
- * table backed by a minor rise of the OpenAPI document ("required").
+ * new member is major, except a new route ("required"): in a generated
+ * contracts route table backed by a minor rise of the OpenAPI document, and in
+ * the fake server's route table when onlyNewRoutes proves it.
  */
 function members(a: ts.Node, b: ts.Node, fa: ts.SourceFile, fb: ts.SourceFile): Change {
   const ma = keyed((a as ts.TypeLiteralNode).members, fa, true);
@@ -319,6 +320,71 @@ function declarations(text: string, path: string): Declarations {
   };
 }
 
+type Route = { readonly fields: string; readonly method: string; readonly path: string[] };
+
+/** The routes of the only top-level ROUTE_TABLE of a .d.ts by name, or null when any is not read for sure. */
+function routeTable(text: string, path: string): Map<string, Route> | null {
+  const { file, names } = declarations(text, path);
+  // A second table (topLevel) could grow instead of this one.
+  if (names.has("Operations")) return null;
+  const tables = file.statements
+    .filter(ts.isVariableStatement)
+    .flatMap((s) => [...s.declarationList.declarations])
+    .filter((d) => ts.isIdentifier(d.name) && d.name.text === "ROUTE_TABLE");
+  const type = tables[0]?.type;
+  if (tables.length !== 1 || !type || !ts.isTypeLiteralNode(type)) return null;
+  const literal = (node: ts.TypeNode | undefined): string | null =>
+    node && ts.isLiteralTypeNode(node) && ts.isStringLiteral(node.literal)
+      ? node.literal.text
+      : null;
+  // A property by its written name; anything else, or an optional one, is not read.
+  const fields = (node: ts.TypeLiteralNode): Map<string, ts.TypeNode | undefined> | null => {
+    const out = new Map<string, ts.TypeNode | undefined>();
+    for (const m of node.members) {
+      if (!ts.isPropertySignature(m) || m.questionToken) return null;
+      if (!ts.isIdentifier(m.name) && !ts.isStringLiteral(m.name)) return null;
+      if (out.has(m.name.text)) return null;
+      out.set(m.name.text, m.type);
+    }
+    return out;
+  };
+  const out = new Map<string, Route>();
+  for (const [name, node] of fields(type) ?? [["", undefined] as const]) {
+    const route = node && ts.isTypeLiteralNode(node) ? fields(node) : null;
+    const method = literal(route?.get("method"));
+    const at = literal(route?.get("path"));
+    if (!route || !method || !at?.startsWith("/api/v1/")) return null;
+    out.set(name, { fields: [...route.keys()].sort().join(), method, path: at.split("/") });
+  }
+  return out;
+}
+
+/** Whether one request may reach both routes: the fake server answers with the first. */
+const overlap = (a: Route, b: Route): boolean =>
+  a.method === b.method &&
+  a.path.length === b.path.length &&
+  a.path.every((part, i) => part === b.path[i] || part.includes("{") || b.path[i]!.includes("{"));
+
+/**
+ * Whether the new members of the fake server's ROUTE_TABLE are proven to be
+ * new routes and nothing else (D-348): each has the fields of the old ones and
+ * no request that an old or another new route answers. The old members were
+ * compared before this. What is not read for sure is not proven.
+ */
+function onlyNewRoutes(before: string, after: string, path: string): boolean {
+  const old = routeTable(before, path);
+  const now = routeTable(after, path);
+  if (!old || !now || old.size === 0) return false;
+  const known = [...old.values()];
+  const shape = known[0]!.fields;
+  for (const [name, route] of now) {
+    if (old.has(name)) continue;
+    if (route.fields !== shape || known.some((other) => overlap(route, other))) return false;
+    known.push(route);
+  }
+  return true;
+}
+
 export type Surface = { readonly level: Change; readonly reasons: string[] };
 
 /** The declaration change from `before` to `after` of one .d.ts. */
@@ -387,6 +453,7 @@ export type LevelInput = {
 export type LevelResult = { readonly level: Level; readonly reasons: string[] };
 
 const GENERATED = "server/contracts/generated/";
+const FAKE_SERVER = `${GENERATED}fake-server/index.d.ts`;
 /** Every declaration file tsc can emit: .d.ts, .d.mts, .d.cts and .d.<ext>.ts. */
 const DECLARATION = /\.d\.(?:[mc]?ts|[^/.]+\.ts)$/u;
 type Manifest = { version?: unknown; exports?: Record<string, unknown> };
@@ -484,7 +551,15 @@ function packageLevel(input: LevelInput): LevelResult {
       // A new file is read like a new name in an empty one: an augmentation in it is major.
       if (a === undefined) raise("minor", `${path} added`);
       const surface = declarationChange(a ?? "", b, path, used, frozen);
-      const required = backed && path.startsWith(GENERATED) ? "minor" : "major";
+      // The fakes carry no document: the route table itself has to prove it (D-348).
+      const proven =
+        input.short === "contracts"
+          ? backed && path.startsWith(GENERATED)
+          : path === FAKE_SERVER &&
+            surface.level === "required" &&
+            !input.generatorChanged &&
+            onlyNewRoutes(a ?? "", b, path);
+      const required = proven ? "minor" : "major";
       const to = { same: "patch", optional: "minor", required, changed: "major" } as const;
       raise(to[surface.level], path);
       reasons.push(...surface.reasons);
