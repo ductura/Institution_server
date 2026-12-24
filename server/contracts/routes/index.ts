@@ -103,6 +103,7 @@ export { teacherSubmissionNotesGet } from "./teacher-submission-notes.ts";
 export { POINT_NAME_MAX, RESTORE_MAX_FROM_REVISION, versionsRoutes } from "./versions.ts";
 export { workExportDocxRoutes } from "./work-export-docx.ts";
 export { workExportOdtRoutes } from "./work-export-odt.ts";
+export { workExportTextRoutes } from "./work-export-text.ts";
 export { workExportSheetCsvRoutes } from "./work-export-sheet-csv.ts";
 export { workExportSheetXlsxRoutes } from "./work-export-sheet-xlsx.ts";
 export { workExportSlidesRoutes } from "./work-export-slides.ts";
