@@ -52,15 +52,30 @@ export type FacultyProfile =
   | { readonly kind: "choose"; readonly profileIds: readonly string[] }
   | { readonly kind: "none" };
 
-/** What the faculty (Lekta's unit id) has for this kind of work. */
-export function facultyProfileOf(unitId: string, workType: FacultyWorkType): FacultyProfile {
+type Known = {
+  readonly profiles: readonly Profile[];
+  readonly reviewed: ReadonlySet<string>;
+  readonly isServed: (profileId: string) => boolean;
+};
+const KNOWN: Known = {
+  profiles: PROFILES,
+  reviewed: REVIEWED,
+  isServed: (id) => Object.hasOwn(LEKTA_CATALOG, id),
+};
+
+/** What the faculty (Lekta's unit id) has for this kind of work; a test may pass other profiles. */
+export function facultyProfileOf(
+  unitId: string,
+  workType: FacultyWorkType,
+  { profiles, reviewed, isServed }: Known = KNOWN,
+): FacultyProfile {
   const kind = KIND_OF.get(workType) ?? "";
-  const all = PROFILES.filter((p) => p.unit === unitId && p.kinds.includes(kind));
-  const served = all.filter((p) => Object.hasOwn(LEKTA_CATALOG, p.id));
+  const all = profiles.filter((p) => p.unit === unitId && p.kinds.includes(kind));
+  const served = all.filter((p) => isServed(p.id));
   const [first] = served;
   if (first === undefined) return { kind: "none" };
   // Counted over every profile, also one without a package: then the served one is not the only one.
-  const whole = all.length === 1 && REVIEWED.has(first.id) && first.status !== "research";
+  const whole = all.length === 1 && reviewed.has(first.id) && first.status !== "research";
   if (!whole || workType === "essay" || workType === "short_paper")
     return { kind: "choose", profileIds: served.map((p) => p.id) };
   return { kind: "one", profileId: first.id, confirmed: first.status === "verified" };

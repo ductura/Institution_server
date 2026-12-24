@@ -11,12 +11,15 @@ Koja Lektina pravila fakultet ima za vrstu rada (FAK-3-SRV, plan napada [Ductus#
 ## Podaci
 
 - `rows.ts`: svi Lektini profili. Piše ga `scripts/lekta-fakulteti.ts` iz Lektina `verified-profiles-index.json`.
-- `reviewed.ts`: profili kojima je 24. 12. 2026. pregledan naslov izvora, popis studija i napomena u Lekti, i koji vrijede za cijeli fakultet. Profil izvan popisa ne primjenjuje se sam. Dvojben nije na popisu: `fsb-zavrsni` (jedna katedra), `fer-zavrsni` (jedan zavod), `oss-zavrsni` (društveni studiji), `algebra-zavrsni` (bez dizajnerskih studija).
+- `reviewed.ts`: profili kojima su 24. 12. 2026. pregledani popis studija i napomena u Lekti te naslov i doseg svakog dokumenta iz `izvori` paketa (ne samo izvora koji Lekta navodi), i koji vrijede za cijeli fakultet. Profil izvan popisa ne primjenjuje se sam. Dvojben nije na popisu: `fsb-zavrsni` (jedna katedra), `fer-zavrsni` (jedan zavod), `oss-zavrsni` (društveni studiji), `algebra-zavrsni` (bez dizajnerskih studija).
+  Dokumenti su skinuli i: `efzg-seminarski` (pravilnik samo za dva preddiplomska studija), `fgag-*` (predlošci i protokol za građevinarstvo), `fpzpu-*` (Znanost o moru), `kbfst-diplomski` (teološko-katehetski studij), `vub-diplomski` (sestrinstvo), `zsem-diplomski` (MBA), `logri-diplomski` (smjernice preddiplomskog studija), `vss-diplomski` (upute za završni rad), `vnt-zavrsni` (Upravni studij traži bilješke, ostali navode u tekstu) i `pmf-doktorski` (odsjeci imaju vlastite upute koje još nisu preuzete).
 
 Uz svaki pregledani profil je otisak onoga što je pregledano: red iz `rows.ts` i SHA-256 dokumenata iz kojih su pravila. Kad novo izdanje Lekte promijeni nešto od toga, test imenuje profil i traži nov pregled.
 
 ## Granice
 
-- Pregledani su podaci u Lekti, a ne svaki izvorni dokument ponovno.
+- Pregledani su naslov i doseg dokumenata, a ne ponovno svako pravilo u njima. LaTeX predlošci u `.rar` (`mathos-*`) nisu otvarani; njihovi pravilnici jesu.
+- Doktorski profili stoje na dokumentu sveučilišta, koji obvezuje sve sastavnice. Ima li fakultet uz njega i strožu vlastitu uputu, Lekta za neke još nije provjerila.
+- Lektina napomena nije u otisku, pa njezina promjena ne traži nov pregled.
 - Profil bez paketa pravila ne nudi se, ali se broji: fakultet s dvama profilima nema jedan jedini.
 - Vrste `project` i `article` ne postoje među vrstama zadataka, pa se ne biraju.

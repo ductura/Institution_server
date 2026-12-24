@@ -1,5 +1,6 @@
 // The profiles whose source speaks for every study of the faculty at that level, read one by one on
-// 2026-12-24 in Lekta (title of the source, programmes, note and authority). Only these are applied by
+// 2026-12-24: in Lekta its programmes, note and authority, and the title and scope of every data/sources/
+// document of its package, not only of the source Lekta names. Only these are applied by
 // themselves; a profile that is not here is offered. One row: profile, whose document it is ("faculty",
 // or "university" for one that binds every faculty of the university) and the pin of what was read.
 // The documents are the data/sources/ entries of "izvori" in ../lekta/paketi/<profile>.json.
@@ -34,7 +35,6 @@ efst-diplomski faculty 53e30298fdf5
 efst-specijalisticki faculty 55dfe54395f8
 efst-zavrsni faculty d214e2fbb1ec
 efzg-doktorski university d4b2fa1c7ab0
-efzg-seminarski faculty d407da551b3e
 efzg-specijalisticki faculty aae5f8b3ec71
 erf-diplomski faculty 8be8664b03c5
 erf-doktorski university ee90c3fa6412
@@ -66,9 +66,6 @@ ffrz-doktorski university c842aad9ab48
 ffst-diplomski faculty 0e4c548357db
 ffst-zavrsni faculty 8cbbeb1d2467
 ffzg-doktorski university 9d681bc09e98
-fgag-diplomski faculty 2db3b2ef1baa
-fgag-doktorski faculty 9c20923ed90d
-fgag-zavrsni faculty 67682cfd9193
 fhs-diplomski faculty 533b231fd9d1
 fhs-doktorski university 0adca2b33fa8
 fhs-zavrsni faculty f22093791568
@@ -97,8 +94,6 @@ fpz-doktorski university b928ff5a3222
 fpz-zavrsni faculty ad24871f3a65
 fpzg-doktorski-politologija university d8c259192f1e
 fpzg-opci-akademski-rad faculty 687496e9ba9b
-fpzpu-diplomski faculty b64516b60d82
-fpzpu-zavrsni faculty f39b221a1c56
 fsb-doktorski university 1fc71cdc216b
 fsb-specijalisticki faculty 66fa5abe2b5f
 ftrr-diplomski faculty 0a43f8c4070e
@@ -133,7 +128,6 @@ kbf-diplomski faculty 807976022be9
 kbf-doktorski university 4fbb69539116
 kbf-zavrsni faculty c00e0d7233f6
 kbfdj-diplomski faculty c96b8042d235
-kbfst-diplomski faculty d94620e9414f
 kbfst-doktorski faculty 98f192fdd770
 kemos-diplomski faculty f5d995805eaa
 kemos-zavrsni faculty ad805e6117c0
@@ -147,7 +141,6 @@ ktfst-diplomski faculty f10351d9bce6
 ktfst-doktorski faculty d5beef1d3e59
 ktfst-zavrsni faculty 5845c5219f5a
 libertas-seminarski faculty fb658c5a78dc
-logri-diplomski faculty 29b2d9d2e217
 math-uniri-zavrsni faculty 154b313f4ed2
 mathos-diplomski faculty 5d2cc425a21f
 mathos-zavrsni faculty 7547a1a5eb44
@@ -176,7 +169,6 @@ pfri-doktorski university 29ff2419680f
 pfri-zavrsni faculty 05db434ce6bc
 pfst-diplomski faculty 733b9797f671
 pfst-zavrsni faculty 3841d3434fdd
-pmf-doktorski university 69800a496f3b
 pravos-diplomski faculty f569c3085f63
 pravos-doktorski faculty 8c1ae0fcc7a0
 pravos-zavrsni faculty a7debe4e6160
@@ -238,14 +230,11 @@ vkjs-diplomski faculty e8fbbfbdda8c
 vkjs-seminarski faculty a6dfa1a0ad0c
 vkjs-zavrsni faculty 10013ec2d1ea
 vnt-diplomski faculty 3521ef7cb7c2
-vnt-zavrsni faculty 2dc977f0fe06
 vsig-diplomski faculty d9f8005bc7e6
 vsig-zavrsni faculty 9d5e30641ec1
 vsite-diplomski faculty e07342720626
 vsite-zavrsni faculty 7108dbca6622
-vss-diplomski faculty 68b88ebff56b
 vss-zavrsni faculty 53911586a1eb
-vub-diplomski faculty ddd564147e98
 vus-diplomski faculty e36571cb20c2
 vus-zavrsni faculty 8b41d6677fea
 vuv-diplomski faculty 41eee0dfe2b8
@@ -253,6 +242,5 @@ vuv-seminarski faculty 76c76fdf4eed
 vuv-zavrsni faculty 89b308c51740
 vvg-diplomski faculty d0eaf7f8f655
 vvg-zavrsni faculty 3d26896abab8
-zsem-diplomski faculty 78b7ed508358
 zvu-specijalisticki faculty f58c3d47ceda
 zvu-zavrsni faculty 7253761ebce7`.split("\n");

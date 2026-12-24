@@ -145,6 +145,38 @@ describe("the profile of a faculty for a kind of work", () => {
     expect(facultyProfileOf(unit, kind)).toEqual({ kind: "choose", profileIds: [id] });
   });
 
+  it.each([
+    // Each document names one study, though Lekta lists the profile for the whole faculty.
+    ["efzg", "seminar_paper", "efzg-seminarski"],
+    ["fgag", "bachelor_thesis", "fgag-zavrsni"],
+    ["fpzpu", "master_thesis", "fpzpu-diplomski"],
+    ["kbfst", "master_thesis", "kbfst-diplomski"],
+    // The rulebook asks for footnotes in one study and for references in the text in the others.
+    ["vnt", "bachelor_thesis", "vnt-zavrsni"],
+    // The departments have their own guidelines, which Lekta does not have yet.
+    ["pmf", "doctoral_thesis", "pmf-doktorski"],
+  ] as const)("is only offered when its documents are for a part: %s %s", (unit, kind, id) => {
+    expect(facultyProfileOf(unit, kind)).toEqual({ kind: "choose", profileIds: [id] });
+  });
+
+  it("needs a review, a finished profile and no other one, also of those without a package", () => {
+    const a = { id: "a", unit: "alfa", kinds: ["seminar"], status: "verified" };
+    const b = { ...a, id: "b" };
+    const found = (profiles: readonly (typeof a)[], reviewed = ["a"]) =>
+      facultyProfileOf("alfa", "seminar_paper", {
+        profiles,
+        reviewed: new Set(reviewed),
+        isServed: (id) => id === "a",
+      });
+    expect(found([a])).toEqual({ kind: "one", profileId: "a", confirmed: true });
+    expect(found([{ ...a, status: "partial" }])).toMatchObject({ kind: "one", confirmed: false });
+    const offered = { kind: "choose", profileIds: ["a"] };
+    expect(found([a], [])).toEqual(offered);
+    expect(found([{ ...a, status: "research" }])).toEqual(offered);
+    expect(found([a, b])).toEqual(offered);
+    expect(found([b])).toEqual({ kind: "none" });
+  });
+
   it("is not picked when the other guidelines have no package", () => {
     const found = facultyProfileOf("alu", "master_thesis");
     expect(found.kind).toBe("choose");
