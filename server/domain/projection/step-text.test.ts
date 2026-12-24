@@ -192,13 +192,37 @@ describe("a table the client writes without an id", () => {
     expect(replaced).toEqual({ insertedCharacters: 5, removesText: true });
   });
 
-  it("stays a new table when the removal is not next to it", () => {
-    const [, result] = read(first([["Grad"]]), [
-      insert(0, [flat([["abcde"]])]),
-      remove(5),
-      named(0, B),
-    ]);
-    expect(result).toEqual({ insertedCharacters: 5, removesText: true });
+  it.each<[string, unknown[], boolean]>([
+    [
+      "the removal is not next to it",
+      [insert(0, [flat([["abcde"]])]), remove(5), named(0, A)],
+      true,
+    ],
+    ["the removal takes more", [insert(0, [flat([["abcde"]])]), remove(1, 3), named(0, A)], true],
+    ["the removal comes first", [remove(0), insert(0, [flat([["abcde"]])]), named(0, A)], true],
+    [
+      "another step stands between",
+      [insert(0, [flat([["abcde"]])]), insert(1, [flat([[""]])]), remove(2), named(0, A)],
+      true,
+    ],
+    ["nothing is removed", [insert(0, [flat([["abcde"]])]), named(0, B)], false],
+    ["it never gets an id", [insert(0, [flat([["abcde"]])]), remove(1)], true],
+    ["it is put over the old one in one step", [over([["abcde"]]), named(0, A)], true],
+  ])("is a new table when %s", (_, steps, removesText) => {
+    expect(read(first([["abcd"]]), steps)[1]).toEqual({ insertedCharacters: 5, removesText });
+  });
+
+  it("is a new table when what goes behind it is another block", () => {
+    const pageBreak = { type: "pageBreak", nodeId: null };
+    const breaks = [insert(0, [pageBreak]), named(0, B)];
+    const steps = [insert(0, [flat([["abcde"]])]), remove(1), named(0, A)];
+    const placed = [over([["abcde"]]), named(0, A)];
+    for (const event of [steps, placed]) {
+      expect(read(first([["abcd"]]), breaks, event)[2]).toEqual({
+        insertedCharacters: 5,
+        removesText: true,
+      });
+    }
   });
 
   it("is followed through the steps of the same change", () => {
@@ -242,6 +266,16 @@ describe("a table the client writes without an id", () => {
     const segments = segmentsOf([first([["Grad"]])], [rewritten([["x".repeat(500)]])]);
     segments[1]!.events[0]!.sequence += 3;
     expect(eventTexts(segments)[1]).toEqual([none]);
+  });
+
+  it("counts the text that was not in the table when its shape changes too", () => {
+    const [, other, moved] = read(
+      first([["abc", "de"]]),
+      rewritten([["xyzw"], ["de"]]),
+      rewritten([["de"], ["xyzw"], [""]]),
+    );
+    expect(other).toEqual({ insertedCharacters: 4, removesText: false });
+    expect(moved).toEqual(none);
   });
 
   it("counts the text a paste adds together with rows", () => {
