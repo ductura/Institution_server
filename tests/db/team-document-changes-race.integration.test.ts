@@ -3,7 +3,12 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { createWithActor, sessionTeamDocumentChanges, type WithActor } from "../index.ts";
+import {
+  createWithActor,
+  sessionTeamDocumentChanges,
+  type WithActor,
+} from "../../server/database/index.ts";
+import { requireLoopbackDatabaseUrl } from "./loopback-database-url.ts";
 
 // IP-6: the changes of a team's shared document read next to a member's
 // leaving, a new change and a submission. pgTAP (506-team-document-changes-since.sql)
@@ -16,11 +21,10 @@ import { createWithActor, sessionTeamDocumentChanges, type WithActor } from "../
 // course and faculty here is invented.
 const SAFE_ADMIN_URL: string =
   process.env.DATABASE_URL ?? "postgres://ductus:ductus-local-only@127.0.0.1:54329/ductura";
-const LOCAL_HOSTS = ["127.0.0.1", "localhost", "[::1]"];
-if (!LOCAL_HOSTS.includes(new URL(SAFE_ADMIN_URL).hostname))
-  throw new Error(
-    "The team changes race test runs only against a loopback database (DATABASE_URL).",
-  );
+requireLoopbackDatabaseUrl(
+  SAFE_ADMIN_URL,
+  "this test creates a login and deletes the rows it wrote",
+);
 const suffix = randomBytes(5).toString("hex");
 // The login exists only while this file runs.
 const login = `it_team_changes_race_${suffix}`;
