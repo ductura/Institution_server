@@ -6,9 +6,11 @@ Izvor izvoza DOCX-a jednog rada (SRV-1310, plan M8.4): jedna spremljena verzija 
 
 Zove `app.read_work_export` pod `withActor`. Pristup odlučuje baza istim odnosom kao `app.read_work_versions` (`collaboration.document_scope` i `actor_role`): tuđi, nepoznat i neispravan rad te nepoznata verzija daju isti odgovor `not_found` (C-23). Verzije se režu na predanoj reviziji. Čitanje nastavnika upisuje redak dnevnika pristupa u istoj transakciji. Redak se provjerava prije izlaska iz mape.
 
+`createWorkExportFormatReader` (LEKTA-IZVOZ-VERZIJE, DAN-1677) daje pravila fakulteta po kojima se verzija oblikuje. Zove se prije čitanja teksta i pamti predaju koju izvoz slijedi (`app.work_export_rules`): zadnju predaju tražene verzije, i kad je vraćena, povučena ili zamijenjena, a inače onu koja vrijedi. Funkcija koju vrati zove se nakon teksta. Ona baca grešku, a ruta odgovara 503, kad se predaja u međuvremenu promijenila i kad predaja nema zapis pravila. Bez predaje vrijede trenutačna pravila (`app.work_export_format`).
+
 ## Tko ga zove
 
-`server/http/work-export` s tokenom sesije iz kolačića.
+`server/http/work-export` i, za pravila, `server/http/export` (PDF), s tokenom sesije iz kolačića.
 
 ## Koje podatke dira
 
@@ -16,7 +18,7 @@ Samo čita: `evidence.document_checkpoint` kroz pomoćnu funkciju uloge evidence
 
 ## Što izvozi
 
-`createWorkExportReader`, `sourceOf` i tipove iz `index.ts`.
+`createWorkExportReader`, `sourceOf`, `createWorkExportFormatReader`, `NO_EXPORT_FORMAT` i tipove iz `index.ts`.
 
 ## Što ne smije uvoziti
 

@@ -1,17 +1,14 @@
 // LEKTA-PRAVILA-PRI-PREDAJI (DAN-1671; migration 20261227520000): the rules a submitted work keeps.
 // The click that submits recorded the Lekta release the server served and the profile the work
-// followed; both readers below answer them for the submission that holds, and no row for a work in
-// progress, withdrawn or returned, or one the caller has no relation with.
+// followed; app.my_submitted_rules answers them to the student of the assignment for the submission
+// that holds, and no row for a work in progress, withdrawn or returned, or for anybody else. The
+// exports read them by version (../work-export/format.ts).
 import { LEKTA_FIRST_RELEASE, type LektaRules, type LektaRulesOf } from "../../domain/index.ts";
 
 import type { ActorTransaction } from "../index.ts";
 
-const SQL = {
-  /** For whoever may export the work of this document. */
-  work: 'SELECT lekta_release AS "release", profile_id AS "profileId" FROM app.work_submitted_rules($1)',
-  /** For the student of this assignment. */
-  mine: 'SELECT lekta_release AS "release", profile_id AS "profileId" FROM app.my_submitted_rules($1::uuid)',
-} as const;
+const SQL =
+  'SELECT lekta_release AS "release", profile_id AS "profileId" FROM app.my_submitted_rules($1::uuid)';
 
 /**
  * What the submission recorded. `release` null: the server named none, as only one from before the
@@ -25,10 +22,9 @@ const textOrNull = (value: unknown): value is string | null =>
 /** The recorded rules, or null without a submission that holds. Throws for a row it cannot vouch for. */
 export async function readSubmittedRules(
   tx: Pick<ActorTransaction, "query">,
-  of: keyof typeof SQL,
-  id: string,
+  assignmentId: string,
 ): Promise<SubmittedRules | null> {
-  const { rows } = await tx.query<Record<string, unknown>>(SQL[of], [id]);
+  const { rows } = await tx.query<Record<string, unknown>>(SQL, [assignmentId]);
   const row = rows[0];
   if (row === undefined) return null;
   const { release, profileId } = row;

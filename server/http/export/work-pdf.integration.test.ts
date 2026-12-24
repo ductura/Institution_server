@@ -55,13 +55,23 @@ function sourceReader(
           },
         ];
       }
-      expect(args).toEqual(["demo-work"]);
       // LEKTA-PRAVILA-PRI-PREDAJI: the submitted work recorded the profile it follows; the rules
       // of releases are in submitted-rules.pg.integration.test.ts.
-      if (sql.includes("app.work_submitted_rules("))
+      if (sql.includes("app.work_export_rules(")) {
+        expect(args).toEqual(["demo-work", null]);
         return outcome === "submitted" && !(choice instanceof Error)
-          ? [{ release: null, profileId: choice.profileId }]
-          : [];
+          ? [
+              {
+                outcome: "submitted",
+                submissionId: "s1",
+                source: "click",
+                release: null,
+                profileId: choice.profileId,
+              },
+            ]
+          : [{ outcome: "none" }];
+      }
+      expect(args).toEqual(["demo-work"]);
       expect(sql).toContain("app.work_export_format(");
       if (choice instanceof Error) throw choice;
       return [
@@ -132,10 +142,12 @@ it("uses the same rules for mentors, with no lookup for denied or empty work", a
   expect(mentor).toMatchObject({ status: "found", body: BODY });
   expect(mentor).toMatchObject({ faculty: { profileId: "efzg-zavrsni" } });
   expect(await read(NO_ACCESS, ASSIGNMENT, "demo-work")).toEqual({ status: "not_found" });
-  expect(query).toHaveBeenCalledTimes(4);
+  const lookups = (calls: typeof query) =>
+    calls.mock.calls.filter(([, sql]) => sql.includes("app.work_export_format(")).length;
+  expect(lookups(query)).toBe(1);
   const empty = sourceReader({ mode: "unit", profileId: null }, "empty");
   expect(await empty.read(OWNER, ASSIGNMENT, "demo-work")).toEqual({ status: "not_found" });
-  expect(empty.query).toHaveBeenCalledTimes(1);
+  expect(lookups(empty.query)).toBe(0);
 });
 
 it("stops export without leaking an error when the owner's rules cannot be read", async () => {

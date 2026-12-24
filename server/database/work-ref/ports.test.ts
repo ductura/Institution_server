@@ -105,7 +105,7 @@ const ACTS: readonly Act[] = [
     list: (s) => s.listForWork("t", LABEL),
   }),
   ["work export", (withActor) => createWorkExportReader(withActor)("t", LABEL, null)],
-  ["work export: format", (withActor) => createWorkExportFormatReader(withActor)("t", LABEL)],
+  ["work export: format", (withActor) => createWorkExportFormatReader(withActor)("t", LABEL, null)],
   ...port("faculty thresholds", createFacultyThresholds, {
     compare: (s) => s.compare("t", LABEL),
     "compare, second": (s) => s.compareSecond("t", LABEL),
