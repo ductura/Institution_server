@@ -8,7 +8,7 @@ import { contractProblems, send, signIn } from "./testing.ts";
 
 const ORIGIN = { origin: "http://127.0.0.1:4010", "sec-fetch-site": "same-origin" };
 const ADMIN = "/api/v1/institution/admin";
-const UNIT = "izmisljeni-filozofski";
+const UNIT = "primjer-filozofski";
 
 async function setUp() {
   const state = createState();

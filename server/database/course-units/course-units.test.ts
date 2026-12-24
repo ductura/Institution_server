@@ -72,7 +72,7 @@ describe("course units", () => {
 
   it("sends the change as given", async () => {
     const { port: units, seen } = port([], [{}]);
-    expect(await units.set(TOKEN, C1, null, true)).toEqual({ status: "set" });
+    expect(await units.set(TOKEN, C1, null, true)).toEqual({ status: "written" });
     expect(seen).toEqual([[C1, null, true]]);
   });
 

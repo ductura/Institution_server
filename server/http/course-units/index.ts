@@ -32,7 +32,7 @@ import {
 const BODY_TIMEOUT_MS = 5_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
-type Refused = Exclude<CourseUnitChange["status"], "set">;
+type Refused = Exclude<CourseUnitChange["status"], "written">;
 const REFUSED: ReadonlyMap<Refused, number> = new Map([
   ["unauthorized", 401],
   ["forbidden", 403],
@@ -116,7 +116,7 @@ function createAdminCourseUnitRoute(port: CourseUnits): Route {
       if (!UUID.test(courseId)) return sendProblem(response, 404, "not_found");
       try {
         const result = await port.set(token, courseId, unitId, runByUniversity);
-        if (result.status !== "set") return refused(response, result.status);
+        if (result.status !== "written") return refused(response, result.status);
         return sendChecked(response, contract, { courseId, unitId, runByUniversity });
       } catch (error) {
         return unavailable(response, contract, error);

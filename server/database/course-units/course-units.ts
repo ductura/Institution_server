@@ -22,7 +22,7 @@ export type CourseUnitsResult =
     }
   | Refusal;
 
-export type CourseUnitChange = { readonly status: "set" } | Refusal;
+export type CourseUnitChange = { readonly status: "written" } | Refusal;
 
 type Refusal = {
   readonly status: "unauthorized" | "forbidden" | "not_found" | "conflict" | "invalid_input";
@@ -106,7 +106,7 @@ export function createCourseUnits(withActor: WithActor) {
       return refusing(() =>
         withActor(token, async (tx) => {
           await tx.query(SET_SQL, [courseId, unitId, runByUniversity]);
-          return { status: "set" } as const;
+          return { status: "written" } as const;
         }),
       );
     },

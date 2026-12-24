@@ -148,13 +148,13 @@ describe("institution.admin-course-unit.put", () => {
   });
 
   it.each(SET.map((v) => [v.name, v] as const))("vector %s", async (name, v) => {
-    answer = answerFor(v, { status: "set" });
+    answer = answerFor(v, { status: "written" });
     await expectVector(await put(await start(), v), v);
     expect(calls.length).toBe(BEFORE_PORT.includes(name) ? 0 : 1);
   });
 
   it("sends the id in lower case, the unit and the university", async () => {
-    answer = async () => ({ status: "set" });
+    answer = async () => ({ status: "written" });
     const base = await start();
     const got = await put(
       base,

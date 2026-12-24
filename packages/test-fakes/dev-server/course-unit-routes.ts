@@ -9,9 +9,9 @@ import type { Handlers } from "./server.ts";
 import type { Course, State } from "./state.ts";
 
 const UNITS = [
-  { unitId: "izmisljeni-ekonomski", name: "Izmišljeni ekonomski fakultet" },
-  { unitId: "izmisljeni-filozofski", name: "Izmišljeni filozofski fakultet" },
-  { unitId: "izmisljeni-tehnicki", name: "Izmišljeni tehnički fakultet" },
+  { unitId: "primjer-ekonomski", name: "Primjer: ekonomski fakultet" },
+  { unitId: "primjer-filozofski", name: "Primjer: filozofski fakultet" },
+  { unitId: "primjer-tehnicki", name: "Primjer: tehnički fakultet" },
 ];
 const byName = new Intl.Collator("hr");
 

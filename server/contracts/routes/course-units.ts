@@ -41,7 +41,7 @@ export const adminCourseUnitsGet = defineRoute({
   responses: [
     {
       status: 200,
-      description: "the courses, possibly none, and the units to choose from",
+      description: "the courses, possibly none, and the units an administrator may choose",
       body: closed({
         academicYear: AcademicYear,
         units: Type.Array(closed({ unitId: UnitId, name: Label })),
