@@ -26,11 +26,6 @@
               "origin": "pasted_unknown",
               "thresholdPercent": 15,
               "strictness": "soft"
-            },
-            {
-              "origin": "unknown_input",
-              "thresholdPercent": 20,
-              "strictness": "hard"
             }
           ]
         }

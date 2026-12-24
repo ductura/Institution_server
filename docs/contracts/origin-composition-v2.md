@@ -65,11 +65,23 @@ Student vlasnik objašnjava jedno zabilježeno lijepljenje, točno `{ changeId }
 
 Iste semantike kao v1 ([SRV-1111](../../server/contracts/routes/origin-thresholds.ts)): nema zadanih pragova, prag je cijeli postotak 0–100, `hard` ili `soft`. Svaka izmjena i uklanjanje bilježi se u revizijski trag u istoj transakciji. Usporedba daje jednu od tri riječi (`in_line`, `for_review`, `exceeded`) s `measuredPercent` (X) i `thresholdPercent` (Y), a `in_line` je uvijek X ≤ Y. Razlika je samo popis vrsta:
 
-- v2 popis i usporedba znaju sedam vrsta. X je udio iz `work.origin-composition-second.get`, dakle `pasted_unknown` i `unknown_input` svaki sa svojim udjelom.
-- v1 popis (`institution.origin-thresholds.get`) nikad ne prikazuje prag `unknown_input`. v1 usporedba ga ne uspoređuje, a `pasted_unknown` uspoređuje s udjelom iz v1 sastava, gdje je `unknown_input` pribrojen `pasted_unknown`. Tako je X u v1 uvijek jednak udjelu koji v1 klijent vidi.
-- Prag `unknown_input` postavlja se i uklanja samo kroz v2 (`PUT`/`DELETE .../origin-thresholds-v2/unknown_input`). v1 `PUT` i `DELETE` ga ne poznaju (422), kao i prije.
+- v2 popis i usporedba u ugovoru znaju sedam vrsta, a v1 šest.
+- X je u obje verzije udio iz `work.origin-composition-second.get`.
 
-Isti rad za `pasted_unknown` može zato imati različito stanje u v1 i v2. To je namjerno: svaka verzija uspoređuje udjele koje sama prikazuje.
+### Dvije vrste nemaju prag (D-343, D-345)
+
+Od 24. 12. 2026. ustanova ne može imati prag za dvije vrste (Daniel, Ductus#2083 c.8040971477 i c.8042319412; plan napada Ductus#2093):
+
+- `unknown_input` (D-343): istu vrstu daju mobilna tipkovnica, mrtva tipka i diktiranje uređaja, pa bi se prag računao protiv načina na koji netko piše.
+- `typed` (D-345): prag javlja samo kad je nečega previše, pa bi oznaku dobio student koji je sve napisao u Ducturi.
+
+Udio obiju vrsta u sastavu ostaje kakav je bio, isti za studenta i nastavnika. Za `typed` pravilo vrijedi u obje verzije ruta, a v1 `unknown_input` ionako ne poznaje.
+
+- `PUT` je 422 `invalid_input` za svaku vrijednost, i kad je prag od prije upisan. Odluku donosi baza iza provjere uloge, pa je onaj tko ne smije pisati i dalje 403. Poslužitelj ne odgovara uspjehom na prag koji nije zapisao.
+- `DELETE` ostaje 204: prag od prije može se ukloniti, uz zapis u tragu.
+- Popis i usporedba nikad ih ne vraćaju. Prag od prije ostaje zapisan zajedno s tragom, ali ga nitko ne čita. Usporedba se računa pri čitanju i nigdje se ne sprema, pa oznaka za te vrste nestaje i kod već predanih radova.
+- Zatvoreni popisi ruta zadržavaju sve svoje vrste, da upit i odgovor starijeg klijenta ostanu valjani.
+- **v1 usporedba** za `pasted_unknown` više ne broji nepoznat unos, pa u obje verzije daje isto stanje, X i Y. `measuredPercent` u v1 zato može biti manji od udjela `pasted_unknown` u v1 sastavu, gdje je nepoznat unos i dalje pribrojen. Do D-343 X u v1 bio je jednak udjelu iz v1 sastava, pa je prag na lijepljenje brojio i tekst koji nije zalijepljen.
 
 ## Pohrana
 
@@ -79,6 +91,8 @@ Migracija `20261223390000_origin_change_unknown_input.sql`:
 - `app.work_origin_record`, `app.origin_threshold_put` i `app.origin_threshold_clear` primaju `unknown_input`; potpis, vlasnik i prava su nepromijenjeni. `pasted_known` je i dalje ZD422 pri upisu.
 - `app.origin_composition_of` (v1) broji `unknown_input` kao `pasted_unknown`; `app.origin_thresholds_read` (v1) izostavlja `unknown_input`. `app.work_origin_threshold_status` (v1) je nepromijenjen: spaja šest vrsta sastava v1, pa prag `unknown_input` u njemu ne nastaje.
 - nove funkcije: `app.origin_composition_v2_of` (vlasnik `ductus_evidence`, izvršava samo `ductus_identity`), `app.work_origin_composition_v2`, `app.origin_thresholds_read_v2` i `app.work_origin_threshold_status_v2` (vlasnik `ductus_identity`, izvršava samo `ductus_app`). Sve su SECURITY DEFINER s praznim `search_path`. Pristup je isti kao u prvoj verziji: `app.origin_work_access` za rad, `app.origin_threshold_admin` za pragove.
+
+Migracija `20261227650000_origin_threshold_kinds_without_one.sql` (D-343, D-345): `app.origin_threshold_put` odbija `typed` i `unknown_input` (ZD422), `app.origin_thresholds_read`, `app.origin_thresholds_read_v2` i `app.work_origin_threshold_status_v2` ih izostavljaju, a `app.work_origin_threshold_status` uz to čita sastav v2. Ograničenje `origin_threshold_kinds_without_one` na `institution.origin_threshold` je `NOT VALID` i tako mora ostati, jer bi `VALIDATE` pao na retku od prije. `audit.origin_threshold_event` i dalje dopušta te vrste, da se uklanjanje može zapisati. Prava su nepromijenjena.
 
 ## Usklađivanje WEB-a
 

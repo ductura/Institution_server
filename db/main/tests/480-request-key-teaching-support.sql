@@ -20,7 +20,7 @@ INSERT INTO institution.assignment (id, course_id, institution_id, current_versi
     FROM institution.assignment WHERE id = pg_temp.id('z1');
 INSERT INTO institution.assignment_version
   SELECT (jsonb_populate_record(v, jsonb_build_object('assignment_id', pg_temp.id('z1b')))).*
-    FROM institution.assignment_version v WHERE v.assignment_id = pg_temp.id('z1');
+    FROM institution.assignment_version v WHERE v.assignment_id = pg_temp.id('z1') ORDER BY v.version_no;
 SET CONSTRAINTS ALL IMMEDIATE;
 
 -- The work of another student of the same teacher.
