@@ -19,11 +19,19 @@ import { MUTATION_GUARD } from "./shared.ts";
 // nothing. The student sees the same answer as the teacher.
 //
 // NF-NAS-6-SRV (Ductus#2064; Daniel 8 Dec 2026: the student and the teacher both
-// see X and Y): each entry also carries the share measured (X, the share of
-// work.origin-composition.get the state is decided from) and the threshold of
+// see X and Y): each entry also carries the share measured (X, the share the
+// state is decided from) and the threshold of
 // the faculty (Y), so the state always follows from the two: X <= Y is in_line.
 // Optional only because a new required field breaks API v1 clients; the server
 // always sends both.
+//
+// D-343, D-345 (Daniel 24 Dec 2026, attack plan Ductus#2093): a faculty holds no
+// threshold for unknown_input, which a phone keyboard or the device's dictation
+// give too, nor for typed, which would mark the student who wrote everything in
+// Ductura. This holds in both versions. The closed lists keep their kinds, so an
+// older client's request and answer stay valid; the summaries are kept word for
+// word (a changed summary breaks clients in contracts:breaking) and the
+// descriptions below supersede them.
 
 const Kind = Type.Union(ORIGIN_KINDS.map((kind) => Type.Literal(kind)));
 const Strictness = Type.Union([Type.Literal("hard"), Type.Literal("soft")]);
@@ -43,6 +51,8 @@ export const originThresholdsGet = defineRoute({
   access: "institution_admin",
   summary:
     "The thresholds of the caller's institution per kind of origin, for an administrator of it: at most one per kind of the closed list, in the order of the list, an empty list while the faculty has written none (there are no defaults). No query: any query parameter is 422. A teacher, a student and an account without a confirmed administrator role are 403.",
+  description:
+    "Since D-345 (24 December 2026) no institution holds a threshold for typed: the list never names it, also when one was set before. The closed list of the answer keeps the six kinds only so that existing clients stay valid.",
   request: { query: Type.Object({}, { maxProperties: 0 }) },
   responses: [
     {
@@ -70,6 +80,8 @@ export const originThresholdPut = defineRoute({
   access: "institution_admin",
   summary:
     "An administrator of the institution sets the threshold of one kind of origin: exactly {thresholdPercent, strictness}, at most 1 KiB, sent as application/json. The kind comes from the path and is one of the closed list; the threshold is a whole percent, 0 to 100, and strictness is hard or soft. changed is false when the kind already held exactly this and nothing is recorded. A kind outside the list, a value outside these or a malformed body is 422. A teacher, a student and an account without a confirmed administrator role are 403. The institution, the author and the time come from the session and the database clock. The change is recorded in the audit trail in the same transaction. Success follows the database commit.",
+  description:
+    "Since D-345 (24 December 2026) typed holds no threshold: this request is 422 invalid_input for it, whatever the value and also when one was set before; nothing is written or recorded. A caller who may not write is still 403 first. The path keeps the six kinds only so that existing clients get this answer.",
   request: {
     params: OriginParam,
     contentType: "application/json",
@@ -106,6 +118,8 @@ export const originThresholdDelete = defineRoute({
   access: "institution_admin",
   summary:
     "An administrator of the institution removes the threshold of one kind of origin; the kind has none from then on and nothing is compared for it. 204 also when the kind had none (nothing is recorded then). No body. A kind outside the closed list is 422. A teacher, a student and an account without a confirmed administrator role are 403. The removal is recorded in the audit trail in the same transaction.",
+  description:
+    "Since D-345 (24 December 2026) a threshold of typed set before does nothing, but it can still be removed here: 204, with the removal in the audit trail, and 204 without a record when there is none.",
   request: { params: OriginParam },
   responses: [{ status: 204, description: "the kind has no threshold" }],
   errors: [
@@ -128,7 +142,7 @@ export const workOriginThresholdsGet = defineRoute({
   // The summary is kept word for word (a changed summary breaks v1 clients in
   // contracts:breaking); the description supersedes its "no share and no number".
   description:
-    "Since API 1.252.0 (NF-NAS-6-SRV) each entry also carries two numbers: measuredPercent (X), the share of the kind as work.origin-composition.get answers it and the one the state is decided from, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. This supersedes the 'no share and no number' of the summary. Nothing is summed across kinds.",
+    "Since API 1.252.0 (NF-NAS-6-SRV) each entry also carries two numbers: measuredPercent (X), the share of the kind the state is decided from, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. This supersedes the 'no share and no number' of the summary. Nothing is summed across kinds. Since D-345 (24 December 2026) typed is never compared, also when the institution set a threshold for it before; its share stays in work.origin-composition.get. Since D-343 (24 December 2026) the measuredPercent of pasted_unknown is its share without unknown_input, as in work.origin-thresholds-second.get, so it may be lower than the share of pasted_unknown in work.origin-composition.get, which still counts unknown_input there: no rule on pasting counts text that was not pasted.",
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {
@@ -160,11 +174,10 @@ export const workOriginThresholdsGet = defineRoute({
 // thresholds knows the seventh kind unknown_input (docs/contracts/
 // origin-composition-v2.md). The faculty writes its threshold only through the
 // second version; the first version never shows it (its list and its
-// comparison keep the six kinds) and compares pasted_unknown with the share of
-// work.origin-composition.get, where unknown_input is counted as
-// pasted_unknown. The second version compares each of the seven kinds with the
+// comparison keep the six kinds). Both versions compare each kind with the
 // share of work.origin-composition-second.get. The path of the institution's
 // list is -v2 (/origin-thresholds/v2 would collide with /{origin}).
+//
 
 const KindWithUnknown = Type.Union(ORIGIN_KINDS_WITH_UNKNOWN.map((kind) => Type.Literal(kind)));
 const State = Type.Union([
@@ -187,6 +200,8 @@ export const originThresholdsSecondGet = defineRoute({
   access: "institution_admin",
   summary:
     "The thresholds of the caller's institution per kind of origin, second version, for an administrator of it: at most one per kind of the seven (typed, assistant_inserted, assistant_match, imported_file, pasted_known, pasted_unknown, unknown_input), in this order, an empty list while the faculty has written none (there are no defaults). institution.origin-thresholds.get never lists unknown_input. No query: any query parameter is 422. A teacher, a student and an account without a confirmed administrator role are 403.",
+  description:
+    "Since D-343 and D-345 (24 December 2026) no institution holds a threshold for unknown_input or typed: the list never names them, also when one was set before. The closed list of the answer keeps the seven kinds only so that existing clients stay valid. This supersedes the 'at most one per kind of the seven' of the summary.",
   request: { query: Type.Object({}, { maxProperties: 0 }) },
   responses: [
     {
@@ -212,6 +227,8 @@ export const originThresholdSecondPut = defineRoute({
   access: "institution_admin",
   summary:
     "An administrator of the institution sets the threshold of one kind of origin of the seven, unknown_input included: exactly {thresholdPercent, strictness}, at most 1 KiB, sent as application/json, as institution.origin-threshold.put does for the six. The threshold is a whole percent, 0 to 100, and strictness is hard or soft. changed is false when the kind already held exactly this and nothing is recorded. A kind outside the seven, a value outside these or a malformed body is 422. A teacher, a student and an account without a confirmed administrator role are 403. The change is recorded in the audit trail in the same transaction. Success follows the database commit.",
+  description:
+    "Since D-343 and D-345 (24 December 2026) unknown_input and typed hold no threshold: this request is 422 invalid_input for them, whatever the value and also when one was set before; nothing is written or recorded. A caller who may not write is still 403 first. The path keeps the seven kinds only so that existing clients get this answer. This supersedes the 'unknown_input included' of the summary.",
   request: {
     params: OriginParamWithUnknown,
     contentType: "application/json",
@@ -248,6 +265,8 @@ export const originThresholdSecondDelete = defineRoute({
   access: "institution_admin",
   summary:
     "An administrator of the institution removes the threshold of one kind of origin of the seven, unknown_input included; the kind has none from then on and nothing is compared for it. 204 also when the kind had none (nothing is recorded then). No body. A kind outside the seven is 422. A teacher, a student and an account without a confirmed administrator role are 403. The removal is recorded in the audit trail in the same transaction.",
+  description:
+    "Since D-343 and D-345 (24 December 2026) a threshold of unknown_input or typed set before does nothing, but it can still be removed here: 204, with the removal in the audit trail, and 204 without a record when there is none.",
   request: { params: OriginParamWithUnknown },
   responses: [{ status: 204, description: "the kind has no threshold" }],
   errors: [
@@ -267,6 +286,8 @@ export const workOriginThresholdsSecondGet = defineRoute({
   access: "owner_or_course_teacher",
   summary:
     "The comparison of a work with the thresholds of its faculty, second version: one entry per kind of the seven that HAS a threshold, in the order of the list, each in_line (the share is at or below the threshold), for_review (above a soft threshold) or exceeded (above a hard threshold), with measuredPercent (X), the share of the kind as work.origin-composition-second.get answers it, and thresholdPercent (Y), the threshold of the faculty; in_line is always X <= Y. An empty list while the faculty has no thresholds. It is a statement of conformity with the rules of the faculty, not an assessment of the student, and it blocks nothing. Nothing is summed across kinds. The same answer for the student who owns the work and for its readers. Another's, an unknown or a malformed work returns 404.",
+  description:
+    "Since D-343 and D-345 (24 December 2026) unknown_input and typed are never compared, also when the institution set a threshold for them before; their shares stay in work.origin-composition-second.get. The closed list of the answer keeps the seven kinds only so that existing clients stay valid.",
   request: { params: closed({ documentId: WorkId }) },
   responses: [
     {
