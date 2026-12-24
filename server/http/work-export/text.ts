@@ -45,10 +45,10 @@ function unavailable(response: ServerResponse, reason: string): void {
   }
 }
 
-type Asked = { readonly revision: number | null } | "invalid";
+export type Asked = { readonly revision: number | null } | "invalid";
 
 /** The closed query: only versionId, a revision, once. */
-function askedOf(url: string | undefined): Asked {
+export function askedOf(url: string | undefined): Asked {
   const query = new URLSearchParams((url ?? "").split("?").slice(1).join("?"));
   if ([...query.keys()].some((key) => key !== "versionId")) return "invalid";
   if (query.getAll("versionId").length > 1) return "invalid";

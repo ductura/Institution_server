@@ -119,6 +119,17 @@ export const WORK_EXPORT_HANDLERS: Handlers = {
       body: new Blob([xlsx.bytes], { type: XLSX_TYPE }),
     };
   },
+  // LEKTA-IZVOZ-VERZIJE: the fake keeps no submission without a record, so the rules are known.
+  "work.export-rules.get": ({ state, account, params, query }) => {
+    if (account === null) return { error: "unauthorized" };
+    const work = state.works.find((w) => w.documentId === params.documentId);
+    if (work === undefined || readerOf(state, work, account) === null)
+      return { error: "not_found" };
+    if (Object.keys(query).some((key) => key !== "versionId")) return { error: "invalid_input" };
+    const asked = query.versionId === undefined ? work.revision : Number(query.versionId);
+    if (work.revision < 1 || asked !== work.revision) return { error: "not_found" };
+    return { status: 200, body: { rules: "in_force" } };
+  },
   // LEKTA-IZVOZ-VERZIJE: the exact text of the current revision, without the faculty's formatting.
   // As the other ZIP files, the fake answers the headers without the bytes.
   "work.export-text.get": ({ state, account, params, query }) => {
