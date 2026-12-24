@@ -29,7 +29,7 @@ import { createOriginKind } from "../origin-kind/index.ts";
 import { createReplayRestoreReader } from "../replay-restores/index.ts";
 import { createReportExclusions } from "../report-exclusions/index.ts";
 import { createReviewFlagsReader } from "../review-flags/index.ts";
-import { readWorkCitationStyle } from "../settings/index.ts";
+import { readWorkCitationStyle, readWorkSubmissionCitationStyles } from "../settings/index.ts";
 import { createSourceNotebook } from "../source-notebook/index.ts";
 import { createStudioAssessments } from "../studio-assessment/index.ts";
 import { createStudioExchange } from "../studio-exchange/index.ts";
@@ -81,6 +81,10 @@ const ACTS: readonly Act[] = [
     explain: (s) => s.explain("t", LABEL, ID, OTHER_ID, "Izmišljeno objašnjenje."),
   }),
   ["citation style: read", (withActor) => readWorkCitationStyle(withActor, "t", LABEL)],
+  [
+    "citation style: of submissions",
+    (withActor) => readWorkSubmissionCitationStyles(withActor, "t", LABEL),
+  ],
   ...port("consultation slots", createConsultationSlotStore, {
     list: (s) => s.list("t", LABEL),
     request: (s) => s.request("t", LABEL, AT, null),

@@ -73,6 +73,12 @@ function teacherHistoryOf({
   return historyOf(state, found.assignment.id, studentId);
 }
 
+/** The ids of the submissions of one student's work, oldest first. */
+export const submissionIdsOf = (state: State, assignmentId: string, studentId: string) =>
+  historyOf(state, assignmentId, studentId).flatMap((event) =>
+    event.kind === "submission" ? [event.submissionId] : [],
+  );
+
 /** Withdrawn rounds, then the live submission, oldest first. */
 function historyOf(state: State, assignmentId: string, studentId: string): Event[] {
   const events: Event[] = [];
