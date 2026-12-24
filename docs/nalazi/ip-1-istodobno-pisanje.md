@@ -16,7 +16,7 @@ Mjerenje prije gradnje, 24. 12. 2026. Plan: [ISTODOBNO-PISANJE.md](https://githu
 ### Uvjeti
 
 1. **IP-17 prije IP-8, ne poslije.** Ne čuvati cijeli tekst pri svakoj reviziji (dovoljni su zadnji i svaki n-ti, ostalo daje obnova) i podići granicu od 10.000 odsječaka u izvozu te 20.000 u lancu.
-2. **IP-7 je nužan za više timova.** S 10 timova na istom zadatku tuđa se promjena vidi tek za 5,6 s (p95). Kad je brava zajednička, za 2,1 s.
+2. **IP-7 je nužan za više timova.** S 10 timova na istom zadatku tuđa se promjena vidi tek za 5,6 s (p95). Kad je brava zajednička, za 2,1 s. IP-7 je tu bravu uveo; mjerenje nakon izmjene je niže.
 3. **Za šestero nije dovoljno češće ispitivanje.** Učestalije slanje stvara više odbijanja: 3,9 po spremljenom odsječku. Prag za šestero treba ponovno izmjeriti uz IP-10 (javljanje promjena) ili uz odgovor `stale_base` koji odmah nosi promjene koje nedostaju.
 
 ## Brojke
@@ -42,11 +42,33 @@ Spor potpis (4 pisca, 120 stranica, 1 s / 1 s): uz 100 ms p95 je 2,18 s, uz 300 
 
 **Timovi istog zadatka** (po 4 pisca, 10 stranica, 1 s / 1 s):
 
-| Timova | Potpis | Današnja brava p95 | Zajednička brava p95 |
-| -----: | -----: | -----------------: | -------------------: |
-|      5 |  20 ms |             2,19 s |         nije mjereno |
-|     10 |  20 ms |         **5,63 s** |               2,06 s |
-|      5 | 100 ms |         **4,96 s** |               2,16 s |
+| Timova | Potpis | Brava prije IP-7 p95 | Zajednička brava p95 |
+| -----: | -----: | -------------------: | -------------------: |
+|      5 |  20 ms |               2,19 s |         nije mjereno |
+|     10 |  20 ms |           **5,63 s** |               2,06 s |
+|      5 | 100 ms |           **4,96 s** |               2,16 s |
+
+**Nakon IP-7** (isti uvjeti, obje brave mjerene jedna za drugom na istom stroju, sporijem nego u tablici iznad; brojke se uspoređuju samo unutar retka):
+
+| Timova | Potpis | Isključiva brava p95 | Dijeljena brava p95 | Do 2 s, isključiva / dijeljena |
+| -----: | -----: | -------------------: | ------------------: | -----------------------------: |
+|      5 |  20 ms |               2,90 s |              2,05 s |                61,8 % / 93,8 % |
+|     10 |  20 ms |              10,47 s |       2,31 i 2,44 s |         10,7 % / 85,3 i 83,3 % |
+|      5 | 100 ms |               5,62 s |              2,16 s |                19,4 % / 90,3 % |
+
+S 10 timova p95 je i dalje iznad 2 s, malo više nego s jednim timom. Redak s 10 timova i dijeljenom bravom mjeren je dvaput, ostali jednom. Isključiva brava se za usporedbu uključuje s `--exclusive 1`.
+
+**Čekanje na bravu nakon IP-7** (jedno mjerenje na lokalnom stroju; prag je 15 s bez ijednog isteka, a provjerava ga `tests/db/team-writing-race.pg.integration.test.ts`):
+
+| Što čeka                          | Uz što                                       |       Medijan | Najdulje |
+| --------------------------------- | -------------------------------------------- | ------------: | -------: |
+| Uklanjanje člana                  | pet istodobnih slanja istog tima, potpis 1 s | jedan zahtjev |   1,05 s |
+| Uklanjanje člana                  | slanje istog tima zadržano 1 s               | jedan zahtjev |   1,23 s |
+| 20 slanja drugih timova           | u redu iza tog uklanjanja                    |        1,56 s |   1,69 s |
+| 30 ulazaka u timove               | 5 timova piše bez stanke, potpis 100 ms      |        0,35 s |   0,55 s |
+| 30 otvaranja postojećeg dokumenta | 5 timova piše bez stanke, potpis 100 ms      |        0,53 s |   0,89 s |
+
+Slanja onih pet timova za to su vrijeme trajala najviše 0,63 s uz ulaske i 0,97 s uz otvaranja. Uklanjanje uz pet istodobnih slanja čeka oko jednog potpisa: jedno slanje se zapiše, a ostala četiri dobiju novo stanje bez novog potpisa.
 
 U pregledniku rad od 120 stranica nije usko grlo: složiti i potpisati otisak odsječka traje 14 do 15 ms (p50), premještanje svojih promjena oko 3 ms (p95).
 
@@ -57,7 +79,7 @@ U pregledniku rad od 120 stranica nije usko grlo: složiti i potpisati otisak od
 | Napad ili kvar                                        | Traženi ishod                                                                                                            | Stanje                                                                                                                                                    |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Dvostruki tekst: odgovor se izgubi, uređaj šalje opet | Isti bajtovi daju `duplicate` s istom revizijom, i kad su drugi u međuvremenu pisali; svako slovo je u radu točno jednom | Provjereno ovdje (`--lose`): 32 izgubljenih odgovora, broj znakova točan. Pravilo za IP-4: novi se odsječak slaže tek kad je jasno da stari nije primljen |
-| Uklonjen član i dalje šalje                           | Odbijeno pod bravom, neposlani tekst ostaje na uređaju                                                                   | Baza: pgTAP `348`. Uz zajedničku bravu (IP-7) treba nov test istodobnog uklanjanja i slanja                                                               |
+| Uklonjen član i dalje šalje                           | Odbijeno pod bravom, neposlani tekst ostaje na uređaju                                                                   | Baza: pgTAP `348`. Istodobno uklanjanje i slanje: `tests/db/team-writing-race.pg.integration.test.ts` (IP-7)                                              |
 | Lažan autor u zahtjevu                                | Autor dolazi samo iz sesije                                                                                              | Baza: pgTAP `348`. IP-6 mora autora čitati iz `segment_author`, nikad iz odsječka                                                                         |
 | Pomaknut sat uređaja                                  | Minuta ne može biti u budućnosti; redoslijed određuje samo poslužitelj                                                   | Poslužitelj odbija više od 2 min unaprijed. IP-4: premještanje čuva izvornu minutu, a tuđa minuta ne utječe na moju                                       |
 | Prekid usred slanja                                   | Ništa izgubljeno ni udvostručeno nakon ponovnog otvaranja                                                                | Nije provjereno; IP-5, zatvaranje u svakoj točki                                                                                                          |
