@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 
 import { shownText, unreadableCharacters } from "./characters.ts";
-import { PHRASE_BREAK, findForbiddenTerms } from "./terms.ts";
+import { PHRASE_BREAK, findForbiddenTerms } from "@ductura/forbidden-terms";
 
 const cp = (...codes: number[]): string => String.fromCodePoint(...codes);
 const code = (value: number): string => `U+${value.toString(16).toUpperCase().padStart(4, "0")}`;
