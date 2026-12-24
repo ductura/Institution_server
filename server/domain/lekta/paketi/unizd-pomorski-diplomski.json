@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "unizd",
   "profil": "unizd-pomorski-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unizd/drafts/unizd-pomorski-diplomski.json",
-      "sha256": "206307587c3b6fd5f92bec712dfd236bbe0de1ad9507e1ab34e979b9e3495235"
+      "sha256": "fd70e583a47cc2616c953969b0998e0920a26fa8eedf89505382c5741f7fb8ba"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
@@ -27,7 +27,9 @@
       "id": "unizd-pomorski-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Merriweather"],
+      "vrijednost": [
+        "Merriweather"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
@@ -47,7 +49,9 @@
       "id": "unizd-pomorski-diplomski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
@@ -122,6 +126,137 @@
       "sourceId": "unizd-pomorski-pravilnik-upute",
       "sourcePage": "Upute diplomski",
       "scored": true
+    },
+    {
+      "id": "unizd-pomorski-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Duljina sažetka (riječi)",
+      "vrijednost": {
+        "hrMax": 250,
+        "enMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "lokator": "Pisanje diplomskog rada, Sažetak"
+      },
+      "ruleId": "unizd-pomorski-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Duljina sažetka (riječi)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Poželjan opseg sažetka je do 250 riječi.",
+      "sourceId": "unizd-pomorski-pravilnik-upute",
+      "sourcePage": "Pisanje diplomskog rada, Sažetak",
+      "scored": false
+    },
+    {
+      "id": "unizd-pomorski-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 10
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "lokator": "Pisanje diplomskog rada, Sažetak"
+      },
+      "ruleId": "unizd-pomorski-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Iza sažetka treba navesti minimalno 3 do 10 ključnih riječi/keywords.",
+      "sourceId": "unizd-pomorski-pravilnik-upute",
+      "sourcePage": "Pisanje diplomskog rada, Sažetak",
+      "scored": true
+    },
+    {
+      "id": "unizd-pomorski-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablica i slika",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "lokator": "Tablice, crteži, slike i grafikoni"
+      },
+      "ruleId": "unizd-pomorski-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablica i slika",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice se piše iznad tablice, a slike i grafikona i dr. ispod",
+      "sourceId": "unizd-pomorski-pravilnik-upute",
+      "sourcePage": "Tablice, crteži, slike i grafikoni",
+      "scored": true
+    },
+    {
+      "id": "unizd-pomorski-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz tablice, slike i grafikone",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "lokator": "Tablice, crteži, slike i grafikoni"
+      },
+      "ruleId": "unizd-pomorski-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz tablice, slike i grafikone",
+      "category": "format",
+      "modality": "directive",
+      "quote": "te se uz njih, mora naznačiti i izvor iz kojeg su preuzeti",
+      "sourceId": "unizd-pomorski-pravilnik-upute",
+      "sourcePage": "Tablice, crteži, slike i grafikoni",
+      "scored": true
+    },
+    {
+      "id": "unizd-pomorski-diplomski--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "lokator": "Popis literature, 4. Rad objavljen na web stranicama"
+      },
+      "ruleId": "unizd-pomorski-diplomski--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "datum pristupanja informaciji",
+      "sourceId": "unizd-pomorski-pravilnik-upute",
+      "sourcePage": "Popis literature, 4. Rad objavljen na web stranicama",
+      "scored": true
+    },
+    {
+      "id": "unizd-pomorski-diplomski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (modificirani harvardski)",
+      "vrijednost": "harvard",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unizd/unizd-pomorski-upute-diplomski.pdf",
+        "lokator": "Izgled diplomskog rada"
+      },
+      "ruleId": "unizd-pomorski-diplomski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (modificirani harvardski)",
+      "category": "citation",
+      "quote": "Literatura se navodi sažeto abecedno (modificirani harvardski stil)",
+      "sourceId": "unizd-pomorski-pravilnik-upute",
+      "sourcePage": "Izgled diplomskog rada",
+      "scored": false
     }
   ]
 }

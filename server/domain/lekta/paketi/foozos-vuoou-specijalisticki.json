@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "foozos",
   "profil": "foozos-vuoou-specijalisticki",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/foozos/drafts/foozos-vuoou-specijalisticki.json",
-      "sha256": "c70b3f89c360cd8c47c45848c0fb8a955998b25329c8ba2143e9d83479aa5548"
+      "sha256": "638fde044caa4771dda7cde0781d33fa64d171ec9ab89aa492de221bd06bac58"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
@@ -47,7 +47,9 @@
       "id": "foozos-vuoou-specijalisticki--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
@@ -67,7 +69,9 @@
       "id": "foozos-vuoou-specijalisticki--font-size",
       "podrucje": "format",
       "opis": "Veličina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
@@ -183,6 +187,132 @@
       "quote": "Literatura se navodi koristeći se APA stilom navođenja koji je dostupan i na sljedećoj poveznici:",
       "sourceId": "foozos-upute-specijalisticki-2026",
       "sourcePage": "str. 7",
+      "scored": true
+    },
+    {
+      "id": "foozos-vuoou-specijalisticki--required-sections",
+      "podrucje": "structure",
+      "opis": "Struktura specijalističkoga rada",
+      "vrijednost": [
+        "naslov specijalistickoga rada",
+        "sazetak na hrvatskom jeziku",
+        "kljucne rijeci",
+        "naslov i sazetak rada na engleskom jeziku",
+        "kljucne rijeci na engleskom jeziku",
+        "sadrzaj",
+        "uvod",
+        "pregled relevantne literature/dosadasnjih istrazivanja",
+        "metodologija",
+        "rezultati istrazivanja i interpretacija",
+        "rasprava",
+        "zakljucak",
+        "popis literature",
+        "prilozi",
+        "izjava o samostalnoj izradi rada"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
+        "lokator": "Struktura specijalističkoga rada"
+      },
+      "ruleId": "foozos-vuoou-specijalisticki--required-sections",
+      "checkId": "required-sections",
+      "label": "Struktura specijalističkoga rada",
+      "category": "structure",
+      "quote": "Struktura specijalističkoga rada treba sadržavati sljedeće dijelove:",
+      "sourceId": "foozos-upute-specijalisticki-2026",
+      "sourcePage": "Struktura specijalističkoga rada",
+      "scored": false
+    },
+    {
+      "id": "foozos-vuoou-specijalisticki--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
+        "lokator": "Ključne riječi"
+      },
+      "ruleId": "foozos-vuoou-specijalisticki--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Preporučuje se da se u popisu ključnih riječi navodi od 3 do 5 zaista ključnih riječi poredanih abecednim redom.",
+      "sourceId": "foozos-upute-specijalisticki-2026",
+      "sourcePage": "Ključne riječi",
+      "scored": false
+    },
+    {
+      "id": "foozos-vuoou-specijalisticki--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa mrežnom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
+        "lokator": "Popis literature"
+      },
+      "ruleId": "foozos-vuoou-specijalisticki--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa mrežnom izvoru",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Ukoliko se neki od korištenih izvora preuzimaju s interneta, onda je potrebno navesti mrežnu stranicu i datum pristupanja istoj",
+      "sourceId": "foozos-upute-specijalisticki-2026",
+      "sourcePage": "Popis literature",
+      "scored": true
+    },
+    {
+      "id": "foozos-vuoou-specijalisticki--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Položaj naslova tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
+        "lokator": "Rezultati istraživanja i interpretacija"
+      },
+      "ruleId": "foozos-vuoou-specijalisticki--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi tablica nalaze se iznad tablica i počinju oznakom i numeracijom: Tablica 1., Tablica 2., Tablica X.",
+      "sourceId": "foozos-upute-specijalisticki-2026",
+      "sourcePage": "Rezultati istraživanja i interpretacija",
+      "scored": true
+    },
+    {
+      "id": "foozos-vuoou-specijalisticki--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Položaj naslova slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/foozos/foozos-upute-specijalisticki-2026.pdf",
+        "lokator": "Rezultati istraživanja i interpretacija"
+      },
+      "ruleId": "foozos-vuoou-specijalisticki--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Položaj naslova slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi slika (grafova, dijagrama, crteža, fotografija) nalaze se ispod slike i počinju oznakom i numeracijom: Slika 1., Slika 2., Slika X.",
+      "sourceId": "foozos-upute-specijalisticki-2026",
+      "sourcePage": "Rezultati istraživanja i interpretacija",
       "scored": true
     }
   ]

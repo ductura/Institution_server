@@ -360,6 +360,8 @@ CREATE VIEW pg_temp.matrix_row AS
     ('institution', 'faculty_exam_term', '315-faculty-exam-term.sql'),
     ('institution', 'input_rhythm_unit_setting', '498-faculty-rhythm-switch.sql'),
     ('institution', 'retention_rule', '499-faculty-retention-rule.sql'),
+    ('institution', 'faculty_ai_record', '502-faculty-ai-record.sql'),
+    ('institution', 'faculty_ai_record_check', '502-faculty-ai-record.sql'),
     ('institution', 'faculty_exam_term_proposal', '317-faculty-exam-term-proposal.sql'),
     ('institution', 'course_ductura_rollout', '420-course-ductura-rollout.sql'),
     ('institution', 'faculty_rule_version', '030-institution-access-matrix.sql'),
@@ -500,7 +502,7 @@ CREATE VIEW pg_temp.matrix_stale AS
 -- 1. The database as migrated.
 SELECT is_empty('SELECT found FROM pg_temp.matrix_gap', 'every table has a row in the list of access tests');
 SELECT is_empty('SELECT found FROM pg_temp.matrix_stale', 'every row of the list names a table that exists');
-SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 404, 'the list has the expected number of rows');
+SELECT is((SELECT count(*)::int FROM pg_temp.matrix_row), 406, 'the list has the expected number of rows');
 SELECT is_empty(
   'SELECT schema_name, table_name FROM pg_temp.matrix_row GROUP BY 1, 2 HAVING count(*) > 1',
   'no table has two rows');

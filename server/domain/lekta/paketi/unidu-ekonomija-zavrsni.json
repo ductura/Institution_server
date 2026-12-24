@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "unidu",
   "profil": "unidu-ekonomija-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/unidu/drafts/unidu-ekonomija-zavrsni.json",
-      "sha256": "ff45cadca9fedce6e1665494c6cadabdf433fb6038e69d96ce6dffb9a77c3b0c"
+      "sha256": "ca98f708aec4570f318bc768deec6523462cb997277336b61247ce22a6621a90"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
@@ -72,7 +72,9 @@
       "id": "unidu-ekonomija-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Calibri"],
+      "vrijednost": [
+        "Calibri"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
@@ -126,6 +128,149 @@
       "quote": "Pri oblikovanju teksta pratite sljedeće smjernice: veličina stranice: A4 (210 x 297 mm); margine (sve): 2,5 cm; font slova: Calibri, 12pt; tekst: obostrano poravnano.",
       "sourceId": "unidu-ekonomija-prirucnik-2024",
       "sourcePage": "Prirucnik, oblikovanje teksta (str. 13)",
+      "scored": true
+    },
+    {
+      "id": "unidu-ekonomija-zavrsni--page-count",
+      "podrucje": "scope",
+      "opis": "Opseg zavrsnog rada (30 do 40 stranica)",
+      "vrijednost": {
+        "min": 30,
+        "max": 40
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "lokator": "Prirucnik, Kako treba izgledati napisani rad? (str. 13)"
+      },
+      "ruleId": "unidu-ekonomija-zavrsni--page-count",
+      "checkId": "page-count",
+      "label": "Opseg zavrsnog rada (30 do 40 stranica)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Za završni rad prihvatljiv opseg je od 30 do 40 stranica, dok diplomski rad treba biti opsežniji te imati između 40 i 60 stranica.",
+      "sourceId": "unidu-ekonomija-prirucnik-2024",
+      "sourcePage": "Prirucnik, Kako treba izgledati napisani rad? (str. 13)",
+      "scored": false
+    },
+    {
+      "id": "unidu-ekonomija-zavrsni--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja (Harvard)",
+      "vrijednost": "harvard",
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "lokator": "Prirucnik, Kako citirati koristene izvore i napraviti popis literature? (str. 12)"
+      },
+      "ruleId": "unidu-ekonomija-zavrsni--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja (Harvard)",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Citirajte uporabom tzv. Harvardskog stila citiranja.",
+      "sourceId": "unidu-ekonomija-prirucnik-2024",
+      "sourcePage": "Prirucnik, Kako citirati koristene izvore i napraviti popis literature? (str. 12)",
+      "scored": true
+    },
+    {
+      "id": "unidu-ekonomija-zavrsni--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanje 20 izvora u literaturi",
+      "vrijednost": 20,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "lokator": "Prirucnik, Pisanje rada u skladu s propisanom strukturom, odjeljak Literatura (str. 10)"
+      },
+      "ruleId": "unidu-ekonomija-zavrsni--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanje 20 izvora u literaturi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "U literaturu uključite minimalno 20 izvora.",
+      "sourceId": "unidu-ekonomija-prirucnik-2024",
+      "sourcePage": "Prirucnik, Pisanje rada u skladu s propisanom strukturom, odjeljak Literatura (str. 10)",
+      "scored": true
+    },
+    {
+      "id": "unidu-ekonomija-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi rada",
+      "vrijednost": [
+        {
+          "key": "abstractHr",
+          "label": "Sažetak",
+          "terms": [
+            "Sažetak"
+          ]
+        },
+        {
+          "key": "abstractEn",
+          "label": "Sažetak na engleskom jeziku",
+          "terms": [
+            "Abstract",
+            "Summary"
+          ]
+        },
+        {
+          "key": "toc",
+          "label": "Sadržaj",
+          "terms": [
+            "Sadržaj"
+          ]
+        },
+        {
+          "key": "intro",
+          "label": "Uvod",
+          "terms": [
+            "Uvod"
+          ]
+        },
+        {
+          "key": "conclusion",
+          "label": "Zaključak",
+          "terms": [
+            "Zaključak"
+          ]
+        },
+        {
+          "key": "references",
+          "label": "Literatura",
+          "terms": [
+            "Literatura",
+            "Popis literature"
+          ]
+        },
+        {
+          "key": "appendices",
+          "label": "Prilozi",
+          "terms": [
+            "Prilozi"
+          ]
+        },
+        {
+          "key": "authorshipStatement",
+          "label": "Izjava o autorstvu i izvornosti rada",
+          "terms": [
+            "Izjava o autorstvu i izvornosti rada",
+            "Izjava o autorstvu"
+          ]
+        }
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/unidu/unidu-ekonomija-prirucnik-2024.pdf",
+        "lokator": "Prirucnik, Pisanje rada u skladu s propisanom strukturom (str. 9)"
+      },
+      "ruleId": "unidu-ekonomija-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "U teorijski rad uključite sljedeće dijelove:",
+      "sourceId": "unidu-ekonomija-prirucnik-2024",
+      "sourcePage": "Prirucnik, Pisanje rada u skladu s propisanom strukturom (str. 9)",
       "scored": true
     }
   ]

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "fsb",
   "profil": "fsb-specijalisticki",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fsb/drafts/fsb-specijalisticki.json",
-      "sha256": "9bba4d4186b9e211a0a1a7e67809044757ffc07c3a7a3f7a1d04fb4619bb5078"
+      "sha256": "4e08e7f6e5e5e5110229b17280593c0378cd037e45bea718e0f0532062c0d64e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/fsb/fsb-obveze-specijalisticki-web.html",
@@ -47,7 +47,9 @@
       "id": "fsb-specijalisticki--font-size",
       "podrucje": "format",
       "opis": "Veličina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fsb/fsb-obveze-specijalisticki-web.html",
@@ -82,6 +84,103 @@
       "sourceId": "fsb-obveze-specijalisticki-web",
       "sourcePage": "odjeljak Predaja zavrsnog rada (mrezna stranica)",
       "scored": true
+    },
+    {
+      "id": "fsb-specijalisticki--keywords",
+      "podrucje": "scope",
+      "opis": "Broj ključnih riječi",
+      "vrijednost": {
+        "max": 10
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-obveze-specijalisticki-web.html",
+        "lokator": "keywords"
+      },
+      "ruleId": "fsb-specijalisticki--keywords",
+      "checkId": "keywords",
+      "label": "Broj ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "(do deset riječi) na hrvatskom i na engleskom jeziku",
+      "sourceId": "fsb-obveze-specijalisticki-web",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "fsb-specijalisticki--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak na hrvatskom i engleskom",
+      "vrijednost": {
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-obveze-specijalisticki-web.html",
+        "lokator": "abstract-length"
+      },
+      "ruleId": "fsb-specijalisticki--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak na hrvatskom i engleskom",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "SAŽETAK NA ENGLESKOM JEZIKU – najviše 1 stranica,",
+      "sourceId": "fsb-obveze-specijalisticki-web",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "fsb-specijalisticki--required-sections",
+      "podrucje": "structure",
+      "opis": "Obvezni dijelovi završnog rada",
+      "vrijednost": [
+        "predgovor",
+        "sazetak rada na hrvatskom jeziku",
+        "sazetak na engleskom jeziku",
+        "kljucne rijeci",
+        "popis oznaka",
+        "popis slika",
+        "popis tablica",
+        "uvod",
+        "razrada problema",
+        "zakljucak",
+        "literatura",
+        "kratki zivotopis",
+        "kratki zivotopis na engleskom jeziku"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-obveze-specijalisticki-web.html",
+        "lokator": "required-sections"
+      },
+      "ruleId": "fsb-specijalisticki--required-sections",
+      "checkId": "required-sections",
+      "label": "Obvezni dijelovi završnog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Nakon navedenog sadržaja završni rad mora sadržavati:",
+      "sourceId": "fsb-obveze-specijalisticki-web",
+      "sourcePage": null,
+      "scored": false
+    },
+    {
+      "id": "fsb-specijalisticki--citation-style",
+      "podrucje": "citation",
+      "opis": "Numeričko citiranje [n] po redu pojavljivanja",
+      "vrijednost": "custom",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fsb/fsb-obveze-specijalisticki-web.html",
+        "lokator": "citation-style"
+      },
+      "ruleId": "fsb-specijalisticki--citation-style",
+      "checkId": "citation-style",
+      "label": "Numeričko citiranje [n] po redu pojavljivanja",
+      "category": "citation",
+      "quote": "redoslijedni broj literature u uglatoj zagradi, inicijali imena i puno prezime autora, naziv knjige, izdavač, mjesto i godina izdanja.",
+      "sourceId": "fsb-obveze-specijalisticki-web",
+      "sourcePage": null,
+      "scored": false
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "fbf",
   "profil": "fbf-specijalisticki",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fbf/drafts/fbf.json",
-      "sha256": "c06b2ad3501b728aa82c891ae0067cf2220f1ef409e9bacb51c1c6b70768dce5"
+      "sha256": "c1a0bf58e5b6c1eb53ee37ed38bcbf0db57f31e2dad46c8723e457430f763449"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
@@ -219,6 +219,53 @@
       "quote": "Sadrzaj specijalistickog rada navodi poglavlja i brojeve stranica na kojima poglavlja",
       "sourceId": "fbf-upute-spec-2014",
       "sourcePage": "odjeljak B.4. Sadrzaj specijalistickog rada"
+    },
+    {
+      "id": "fbf-specijalisticki--abstract-length",
+      "podrucje": "scope",
+      "opis": "Opseg sažetka",
+      "vrijednost": {
+        "hrMax": 250
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "lokator": "odjeljak B. Oblikovanje završnog specijalističkog rada, točka 3. Sažetak"
+      },
+      "ruleId": "fbf-specijalisticki--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Opseg sažetka",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Strukturirani Sažetak rada na hrvatskom jeziku (jedna do dvije stranice teksta, uobičajeno 200-250 riječi)",
+      "sourceId": "fbf-upute-spec-2014",
+      "sourcePage": "odjeljak B. Oblikovanje završnog specijalističkog rada, točka 3. Sažetak",
+      "scored": false
+    },
+    {
+      "id": "fbf-specijalisticki--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Položaj natpisa tablice i slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fbf/fbf-upute-spec-2014.pdf",
+        "lokator": "odjeljak B. Oblikovanje završnog specijalističkog rada, točka 5. Prilozi"
+      },
+      "ruleId": "fbf-specijalisticki--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Položaj natpisa tablice i slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi slika nalaze se uvijek ispod slika, a naslovi tablica nalaze se uvijek iznad tablica.",
+      "sourceId": "fbf-upute-spec-2014",
+      "sourcePage": "odjeljak B. Oblikovanje završnog specijalističkog rada, točka 5. Prilozi",
+      "scored": true
     }
   ]
 }

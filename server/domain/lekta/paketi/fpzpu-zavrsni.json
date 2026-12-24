@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "fpzpu",
   "profil": "fpzpu-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/fpzpu/drafts/fpzpu-zavrsni.json",
-      "sha256": "d9a5b8e0cbd091d263f3fa5b6d87c3f3a64976e04a08ef3a98ae020cdfd762af"
+      "sha256": "49eed95e084bfb32148999e4a2bea8ee571bd15fca6d5be498dd957a7a38dc64"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
@@ -27,7 +27,9 @@
       "id": "fpzpu-zavrsni--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Arial"],
+      "vrijednost": [
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
@@ -47,7 +49,9 @@
       "id": "fpzpu-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
@@ -132,7 +136,9 @@
       "id": "fpzpu-zavrsni--footnote-size",
       "podrucje": "format",
       "opis": "Velicina fusnota",
-      "vrijednost": [10],
+      "vrijednost": [
+        10
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
@@ -167,6 +173,38 @@
       "sourceId": "fpzpu-pravilnik-zavrsni-2019-procisceni",
       "sourcePage": "Clanak 5, stavak 1",
       "scored": true
+    },
+    {
+      "id": "fpzpu-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Sastavni dijelovi završnog rada",
+      "vrijednost": [
+        "prva ili vanjska naslovna stranica",
+        "druga ili unutarnja naslovna stranica",
+        "izjava o akademskoj cestitosti",
+        "izjava o koristenju autorskog djela",
+        "sadrzaj",
+        "uvod",
+        "obrada teme",
+        "zakljucak",
+        "popis literature i drugih izvora",
+        "prilozi",
+        "sazetak",
+        "kljucne rijeci"
+      ],
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/fpzpu/fpzpu-pravilnik-zavrsni-2019-procisceni.pdf",
+        "lokator": "Pravilnik, članak o obliku i sastavu završnog rada, stavak (1)"
+      },
+      "ruleId": "fpzpu-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Sastavni dijelovi završnog rada",
+      "category": "structure",
+      "quote": "a sastoji se od:",
+      "sourceId": "fpzpu-pravilnik-zavrsni-2019-procisceni",
+      "sourcePage": "Pravilnik, članak o obliku i sastavu završnog rada, stavak (1)",
+      "scored": false
     }
   ]
 }

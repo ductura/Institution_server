@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "pfri",
   "profil": "pfri-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/pfri/drafts/pfri-zavrsni.json",
-      "sha256": "3f985e8a99354de06b4ea33e848cc98042d60f5c2119360b693605f6cea9493a"
+      "sha256": "cc1e34ca98df6edcaf0d0742120d61509f390f22309f8313f8ef62f85803672e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
@@ -27,7 +27,9 @@
       "id": "pfri-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
@@ -149,6 +151,167 @@
       "sourceId": "pfri-upute-zavrsni-2025",
       "sourcePage": "poglavlje 3. Tehnicke upute (str. 3)",
       "scored": true
+    },
+    {
+      "id": "pfri-zavrsni--required-sections",
+      "podrucje": "structure",
+      "opis": "Cjeline završnog rada",
+      "vrijednost": [
+        "Sažetak/Summary",
+        "Sadržaj",
+        "Uvod",
+        "Razradu teme",
+        "Zaključak",
+        "Literaturu",
+        "Popis tablica (ukoliko ih ima)",
+        "Popis grafikona (ukoliko ih ima)",
+        "Prilog (ukoliko ih ima)"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
+        "lokator": "4.1. Osnovne cjeline završnog rada"
+      },
+      "ruleId": "pfri-zavrsni--required-sections",
+      "checkId": "required-sections",
+      "label": "Cjeline završnog rada",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Završni rad treba sadržavati sljedeće cjeline:",
+      "sourceId": "pfri-upute-zavrsni-2025",
+      "sourcePage": "4.1. Osnovne cjeline završnog rada",
+      "scored": true
+    },
+    {
+      "id": "pfri-zavrsni--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak i Summary do 150 riječi svaki",
+      "vrijednost": {
+        "hrMax": 150,
+        "enMax": 150,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
+        "lokator": "4.1.1. Sažetak/Summary"
+      },
+      "ruleId": "pfri-zavrsni--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak i Summary do 150 riječi svaki",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Sažetak i Summary pišu se zajedno na jednoj stranici rada, maksimalno do 150 riječi svaki.",
+      "sourceId": "pfri-upute-zavrsni-2025",
+      "sourcePage": "4.1.1. Sažetak/Summary",
+      "scored": true
+    },
+    {
+      "id": "pfri-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Do pet ključnih riječi",
+      "vrijednost": {
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
+        "lokator": "4.1.1. Sažetak/Summary"
+      },
+      "ruleId": "pfri-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Do pet ključnih riječi",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "ključne riječi/key words: do pet riječi, navedene abecednim redom.",
+      "sourceId": "pfri-upute-zavrsni-2025",
+      "sourcePage": "4.1.1. Sažetak/Summary",
+      "scored": true
+    },
+    {
+      "id": "pfri-zavrsni--reference-count",
+      "podrucje": "scope",
+      "opis": "Najmanje 10 bibliografskih jedinica",
+      "vrijednost": 10,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
+        "lokator": "4.5. Literatura"
+      },
+      "ruleId": "pfri-zavrsni--reference-count",
+      "checkId": "reference-count",
+      "label": "Najmanje 10 bibliografskih jedinica",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Student/studentica tijekom istraživanja i pisanja treba koristiti minimalno 10 bibliografskih jedinica",
+      "sourceId": "pfri-upute-zavrsni-2025",
+      "sourcePage": "4.5. Literatura",
+      "scored": true
+    },
+    {
+      "id": "pfri-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslov tablice iznad, ostalih ilustracija ispod",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
+        "lokator": "4.9.1. Uređivanje ilustracija"
+      },
+      "ruleId": "pfri-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslov tablice iznad, ostalih ilustracija ispod",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslov tablice se stavlja iznad tablice, a za sve ostale ilustracije naslov se piše ispod slike.",
+      "sourceId": "pfri-upute-zavrsni-2025",
+      "sourcePage": "4.9.1. Uređivanje ilustracija",
+      "scored": true
+    },
+    {
+      "id": "pfri-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Bilješka o izvoru uz tablicu, grafikon i fotografiju",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
+        "lokator": "4.9.1. Uređivanje ilustracija"
+      },
+      "ruleId": "pfri-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Bilješka o izvoru uz tablicu, grafikon i fotografiju",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Svaka tablica, grafikon, fotografija mora imati naslov i bilješku o izvoru",
+      "sourceId": "pfri-upute-zavrsni-2025",
+      "sourcePage": "4.9.1. Uređivanje ilustracija",
+      "scored": true
+    },
+    {
+      "id": "pfri-zavrsni--access-date",
+      "podrucje": "citation",
+      "opis": "Datum pristupa internetskom izvoru",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/pfri/pfri-upute-zavrsni-2025.pdf",
+        "lokator": "4.5. Literatura, internetski izvori"
+      },
+      "ruleId": "pfri-zavrsni--access-date",
+      "checkId": "access-date",
+      "label": "Datum pristupa internetskom izvoru",
+      "category": "citation",
+      "modality": "recommendation",
+      "quote": "6. datum pristupa podacima u zagradi.",
+      "sourceId": "pfri-upute-zavrsni-2025",
+      "sourcePage": "4.5. Literatura, internetski izvori",
+      "scored": false
     }
   ]
 }

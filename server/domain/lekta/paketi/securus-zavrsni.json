@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "securus",
   "profil": "securus-zavrsni",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/securus/drafts/securus-zavrsni.json",
-      "sha256": "e21e1d2d090744b87b393134c17b2e69a9834b74a337c0d921386b6b2a650c54"
+      "sha256": "e3bbe2e39013d174949e3b023aa0f542a423be8da0d15ac1a8743e41b8d7d3a3"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/securus/securus-pravilnik-zavrsni-2023.pdf",
@@ -72,7 +72,9 @@
       "id": "securus-zavrsni--font",
       "podrucje": "format",
       "opis": "Vrsta slova",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/securus/securus-pravilnik-zavrsni-2023.pdf",
@@ -92,7 +94,9 @@
       "id": "securus-zavrsni--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/securus/securus-pravilnik-zavrsni-2023.pdf",
@@ -156,37 +160,55 @@
         {
           "key": "sazetak",
           "label": "Sažetak (na hrvatskom jeziku)",
-          "terms": ["sažetak"]
+          "terms": [
+            "sažetak"
+          ]
         },
         {
           "key": "abstract",
           "label": "Abstract (sažetak na engleskom jeziku)",
-          "terms": ["abstract"]
+          "terms": [
+            "abstract"
+          ]
         },
         {
           "key": "kljucne-rijeci",
           "label": "Popis ključnih riječi (HR i EN)",
-          "terms": ["ključne riječi", "key words", "keywords"]
+          "terms": [
+            "ključne riječi",
+            "key words",
+            "keywords"
+          ]
         },
         {
           "key": "sadrzaj",
           "label": "Sadržaj",
-          "terms": ["sadržaj"]
+          "terms": [
+            "sadržaj"
+          ]
         },
         {
           "key": "uvod",
           "label": "Uvod",
-          "terms": ["uvod"]
+          "terms": [
+            "uvod"
+          ]
         },
         {
           "key": "zakljucak",
           "label": "Zaključak",
-          "terms": ["zaključak"]
+          "terms": [
+            "zaključak"
+          ]
         },
         {
           "key": "literatura",
           "label": "Popis literature i drugih izvora podataka",
-          "terms": ["popis literature", "literatura", "izvori podataka"]
+          "terms": [
+            "popis literature",
+            "literatura",
+            "izvori podataka"
+          ]
         }
       ],
       "status": "nepotvrdeno",
@@ -202,6 +224,118 @@
       "sourceId": "securus-pravilnik-zavrsni-2023",
       "sourcePage": "Članak 11. stavak 6.",
       "scored": false
+    },
+    {
+      "id": "securus-zavrsni--char-count",
+      "podrucje": "scope",
+      "opis": "Opseg razrade (25 do 70 kartica)",
+      "vrijednost": {
+        "min": 45000,
+        "max": 126000
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/securus/securus-pravilnik-zavrsni-2023.pdf",
+        "lokator": "čl. 11. st. 4."
+      },
+      "ruleId": "securus-zavrsni--char-count",
+      "checkId": "char-count",
+      "label": "Opseg razrade (25 do 70 kartica)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "ne može biti manji od 25 autorskih kartica (45.000 znakova) čistog teksta za Završni rad, a preporuča se da ne bude veći od 70 autorskih kartica (126.000 znakova) ne računajući priloge.",
+      "sourceId": "securus-pravilnik-zavrsni-2023",
+      "sourcePage": "čl. 11. st. 4.",
+      "scored": false
+    },
+    {
+      "id": "securus-zavrsni--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (najmanje pet)",
+      "vrijednost": {
+        "min": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/securus/securus-pravilnik-zavrsni-2023.pdf",
+        "lokator": "čl. 15. st. 2."
+      },
+      "ruleId": "securus-zavrsni--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (najmanje pet)",
+      "category": "scope",
+      "modality": "directive",
+      "quote": "Iza sažetka piše se popis minimalno pet ključnih riječi odvojenih zarezom.",
+      "sourceId": "securus-pravilnik-zavrsni-2023",
+      "sourcePage": "čl. 15. st. 2.",
+      "scored": true
+    },
+    {
+      "id": "securus-zavrsni--heading-rules",
+      "podrucje": "structure",
+      "opis": "Sadržaj do treće razine",
+      "vrijednost": {
+        "maxLevel": 3
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/securus/securus-pravilnik-zavrsni-2023.pdf",
+        "lokator": "čl. 14. st. 3."
+      },
+      "ruleId": "securus-zavrsni--heading-rules",
+      "checkId": "heading-rules",
+      "label": "Sadržaj do treće razine",
+      "category": "structure",
+      "modality": "directive",
+      "quote": "Sadržaj treba biti strukturiran najviše do treće razine.",
+      "sourceId": "securus-pravilnik-zavrsni-2023",
+      "sourcePage": "čl. 14. st. 3.",
+      "scored": true
+    },
+    {
+      "id": "securus-zavrsni--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslovi slika i tablica iznad",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/securus/securus-pravilnik-zavrsni-2023.pdf",
+        "lokator": "čl. 18. st. 2."
+      },
+      "ruleId": "securus-zavrsni--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslovi slika i tablica iznad",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Naslovi slika i tablica pišu se iznad ovih ilustracija.",
+      "sourceId": "securus-pravilnik-zavrsni-2023",
+      "sourcePage": "čl. 18. st. 2.",
+      "scored": true
+    },
+    {
+      "id": "securus-zavrsni--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor ispod preuzetih tablica, grafova i slika",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/securus/securus-pravilnik-zavrsni-2023.pdf",
+        "lokator": "čl. 18. st. 4."
+      },
+      "ruleId": "securus-zavrsni--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor ispod preuzetih tablica, grafova i slika",
+      "category": "format",
+      "modality": "directive",
+      "quote": "treba navesti izvor odakle su prenesene ispod prikaza",
+      "sourceId": "securus-pravilnik-zavrsni-2023",
+      "sourcePage": "čl. 18. st. 4.",
+      "scored": true
     }
   ]
 }

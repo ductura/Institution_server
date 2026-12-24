@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ffos",
   "profil": "ffos-pedagogija-doktorski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ffos/drafts/ffos-pedagogija-doktorski.json",
-      "sha256": "3a8770baa5a5faa17a2635a2ffd18ec28e2e98fa477f677b64714d118eeb17e8"
+      "sha256": "57aa4a912f6128e37f59136eb98e5e3459ebe2ad7771cee27f5ec1c49251567f"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
@@ -52,7 +52,9 @@
       "id": "ffos-pedagogija-doktorski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Times New Roman"],
+      "vrijednost": [
+        "Times New Roman"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
@@ -72,7 +74,9 @@
       "id": "ffos-pedagogija-doktorski--font-size",
       "podrucje": "format",
       "opis": "Velicina slova",
-      "vrijednost": [12],
+      "vrijednost": [
+        12
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
@@ -127,6 +131,170 @@
       "sourceId": "ffos-pedagogija-upute-doktorski-2022",
       "sourcePage": "odjeljak o parametrima oblika dokumenta u Wordu (Upute za oblikovanje doktorskoga rada, Pedagogija 2022)",
       "scored": true
+    },
+    {
+      "id": "ffos-pedagogija-doktorski--element-caption-rules-table",
+      "podrucje": "format",
+      "opis": "Natpis tablice iznad tablice",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
+        "lokator": "odjeljak 2, Ilustracije (tablice i slike)"
+      },
+      "ruleId": "ffos-pedagogija-doktorski--element-caption-rules-table",
+      "checkId": "element-caption-rules",
+      "label": "Natpis tablice iznad tablice",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi tablica nalaze se uvijek iznad tablica.",
+      "sourceId": "ffos-pedagogija-upute-doktorski-2022",
+      "sourcePage": "odjeljak 2, Ilustracije (tablice i slike)",
+      "scored": true
+    },
+    {
+      "id": "ffos-pedagogija-doktorski--element-caption-rules-figure",
+      "podrucje": "format",
+      "opis": "Natpis slike ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
+        "lokator": "odjeljak 2, Ilustracije (tablice i slike)"
+      },
+      "ruleId": "ffos-pedagogija-doktorski--element-caption-rules-figure",
+      "checkId": "element-caption-rules",
+      "label": "Natpis slike ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi slika i grafikona nalaze se uvijek ispod slika.",
+      "sourceId": "ffos-pedagogija-upute-doktorski-2022",
+      "sourcePage": "odjeljak 2, Ilustracije (tablice i slike)",
+      "scored": true
+    },
+    {
+      "id": "ffos-pedagogija-doktorski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz ilustraciju",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
+        "lokator": "odjeljak 2, Ilustracije (tablice i slike)"
+      },
+      "ruleId": "ffos-pedagogija-doktorski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz ilustraciju",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako ilustracija nije izvoran doprinos autora obavezno je navođenje izvora (ako je ilustracija već objavljena), odnosno autora (ako ilustracija još nije objavljena) od kojeg je preuzeta. Izvor se navodi neposredno ispod ilustracije.",
+      "sourceId": "ffos-pedagogija-upute-doktorski-2022",
+      "sourcePage": "odjeljak 2, Ilustracije (tablice i slike)",
+      "scored": true
+    },
+    {
+      "id": "ffos-pedagogija-doktorski--quote-locator",
+      "podrucje": "citation",
+      "opis": "Stranica uz citat ili upućivanje na dio djela",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
+        "lokator": "odjeljak 3, Navodi i citati u tekstu rada"
+      },
+      "ruleId": "ffos-pedagogija-doktorski--quote-locator",
+      "checkId": "quote-locator",
+      "label": "Stranica uz citat ili upućivanje na dio djela",
+      "category": "citation",
+      "modality": "directive",
+      "quote": "Ako se citira neki specifični dio teksta djela ili se upućuje, primjerice, na slikovni prikaz, tada je uz prezime i godinu potrebno navesti i stranicu ili stranice",
+      "sourceId": "ffos-pedagogija-upute-doktorski-2022",
+      "sourcePage": "odjeljak 3, Navodi i citati u tekstu rada",
+      "scored": true
+    },
+    {
+      "id": "ffos-pedagogija-doktorski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Opseg sažetka (obično 1 kartica)",
+      "vrijednost": {
+        "hrMaxChars": 1800,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
+        "lokator": "odjeljak 3, Sažetak i ključne riječi"
+      },
+      "ruleId": "ffos-pedagogija-doktorski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Opseg sažetka (obično 1 kartica)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Sažetak ne treba biti predugačak (obično obuhvaća 1 karticu teksta).",
+      "sourceId": "ffos-pedagogija-upute-doktorski-2022",
+      "sourcePage": "odjeljak 3, Sažetak i ključne riječi",
+      "scored": false
+    },
+    {
+      "id": "ffos-pedagogija-doktorski--citation-style",
+      "podrucje": "citation",
+      "opis": "Stil citiranja APA 7",
+      "vrijednost": "apa7",
+      "status": "nepotvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
+        "lokator": "odjeljak 3, Struktura doktorskoga rada (stilovi referiranja)"
+      },
+      "ruleId": "ffos-pedagogija-doktorski--citation-style",
+      "checkId": "citation-style",
+      "label": "Stil citiranja APA 7",
+      "category": "citation",
+      "quote": "koji doktorand treba dosljedno primjenjivati u svom radu. U ovim Uputama za izradu i oblikovanje doktorskoga rada pružaju se primjeri citiranja i referiranja prema stilu APA opisanom u Publication Manual of the American Psychological Association (7. izdanje, 2019)",
+      "sourceId": "ffos-pedagogija-upute-doktorski-2022",
+      "sourcePage": "odjeljak 3, Struktura doktorskoga rada (stilovi referiranja)",
+      "scored": false
+    },
+    {
+      "id": "ffos-pedagogija-doktorski--required-sections",
+      "podrucje": "structure",
+      "opis": "Dijelovi doktorskoga rada",
+      "vrijednost": [
+        "Naslovnice",
+        "Izjava o akademskoj čestitosti",
+        "Stranica s informacijama o mentoru/mentorima",
+        "Zahvale (neobavezno)",
+        "Sažetak na jeziku na kojemu je rad napisan",
+        "Ključne riječi",
+        "Sadržaj",
+        "Tekst rada (počevši s Uvodom)",
+        "Zaključak",
+        "Popis literature",
+        "Prilozi (neobavezno)",
+        "Životopis autora s popisom objavljenih djela",
+        "Izjava lektora"
+      ],
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ffos/ffos-pedagogija-upute-doktorski-2022.docx",
+        "lokator": "odjeljak 3, Struktura doktorskoga rada, sadržaj i oblikovanje dijelova rada"
+      },
+      "ruleId": "ffos-pedagogija-doktorski--required-sections",
+      "checkId": "required-sections",
+      "label": "Dijelovi doktorskoga rada",
+      "category": "structure",
+      "modality": "recommendation",
+      "quote": "Doktorski rad u polju pedagogije obuhvaća, u pravilu, sljedeće dijelove:",
+      "sourceId": "ffos-pedagogija-upute-doktorski-2022",
+      "sourcePage": "odjeljak 3, Struktura doktorskoga rada, sadržaj i oblikovanje dijelova rada",
+      "scored": false
     }
   ]
 }

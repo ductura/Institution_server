@@ -1,6 +1,6 @@
 {
-  "packageVersion": "1.0.0",
-  "lektaCommit": "272ea0f90c42",
+  "packageVersion": "2.2.33",
+  "lektaCommit": "cd2de0a33e53",
   "jezik": "hr",
   "fakultet": "ttf",
   "profil": "ttf-diplomski",
@@ -10,11 +10,11 @@
   "izvori": [
     {
       "datoteka": "data/profiles/ttf/drafts/ttf.json",
-      "sha256": "2985b1f3332c47327d8ab8b55ff7d6a095ee7ba8182f44f7b4c000264dd82a0d"
+      "sha256": "9186757c3dcdc799ef5ae014a3125f6b7b4320979dec1ea0a68a48d6beebe72e"
     },
     {
       "datoteka": "data/profiles/verified-profiles.json",
-      "sha256": "dc09469d6e7f175e77e02f5d31a6275bc8459dd1dfa37778fcd2b000218c1e4c"
+      "sha256": "d94ef14c1eb6cdb43b41b43c62e8f45ab5cc309bdd307b0526df8280da2ccfdd"
     },
     {
       "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
@@ -27,7 +27,9 @@
       "id": "ttf-diplomski--font",
       "podrucje": "format",
       "opis": "Font",
-      "vrijednost": ["Arial"],
+      "vrijednost": [
+        "Arial"
+      ],
       "status": "potvrdeno",
       "izvor": {
         "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
@@ -176,22 +178,37 @@
         {
           "key": "toc",
           "label": "sadrzaj",
-          "terms": ["sadrzaj", "contents", "table of contents"]
+          "terms": [
+            "sadrzaj",
+            "contents",
+            "table of contents"
+          ]
         },
         {
           "key": "intro",
           "label": "uvod",
-          "terms": ["uvod", "introduction"]
+          "terms": [
+            "uvod",
+            "introduction"
+          ]
         },
         {
           "key": "conclusion",
           "label": "zakljucak",
-          "terms": ["zakljucak", "conclusion"]
+          "terms": [
+            "zakljucak",
+            "conclusion"
+          ]
         },
         {
           "key": "refs",
           "label": "popis literature",
-          "terms": ["literatura", "popis literature", "references", "bibliography"]
+          "terms": [
+            "literatura",
+            "popis literature",
+            "references",
+            "bibliography"
+          ]
         }
       ],
       "status": "potvrdeno",
@@ -226,6 +243,98 @@
       "quote": "U podrucju tehnickih znanosti treba koristiti Vancouver stil referenciranja, a u drustvenom,",
       "sourceId": "ttf-upute-zavrsni-diplomski",
       "sourcePage": "Citiranje i referenciranje"
+    },
+    {
+      "id": "ttf-diplomski--abstract-length",
+      "podrucje": "scope",
+      "opis": "Sažetak do 250 riječi, hrvatski i engleski",
+      "vrijednost": {
+        "hrMax": 250,
+        "enMax": 250,
+        "bilingual": true
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Struktura završnog/diplomskog rada"
+      },
+      "ruleId": "ttf-diplomski--abstract-length",
+      "checkId": "abstract-length",
+      "label": "Sažetak do 250 riječi, hrvatski i engleski",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "Poželjno je da sažetak nema više od 250 riječi",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Struktura završnog/diplomskog rada",
+      "scored": false
+    },
+    {
+      "id": "ttf-diplomski--keywords",
+      "podrucje": "scope",
+      "opis": "Ključne riječi (3 do 5)",
+      "vrijednost": {
+        "min": 3,
+        "max": 5
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Struktura završnog/diplomskog rada"
+      },
+      "ruleId": "ttf-diplomski--keywords",
+      "checkId": "keywords",
+      "label": "Ključne riječi (3 do 5)",
+      "category": "scope",
+      "modality": "recommendation",
+      "quote": "te da je istaknuto tri (3) do pet (5) ključnih riječi",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Struktura završnog/diplomskog rada",
+      "scored": false
+    },
+    {
+      "id": "ttf-diplomski--element-caption-rules",
+      "podrucje": "format",
+      "opis": "Naslov iznad tablice, ispod slike",
+      "vrijednost": {
+        "captionPosition": {
+          "table": "above",
+          "figure": "below"
+        }
+      },
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Tablice, slike i formule"
+      },
+      "ruleId": "ttf-diplomski--element-caption-rules",
+      "checkId": "element-caption-rules",
+      "label": "Naslov iznad tablice, ispod slike",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Brojevi i naslovi tablica nalaze se uvijek iznad tablica. Brojevi i naslovi slika nalaze se uvijek ispod slika.",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Tablice, slike i formule",
+      "scored": true
+    },
+    {
+      "id": "ttf-diplomski--element-sources",
+      "podrucje": "format",
+      "opis": "Izvor uz preuzetu ilustraciju",
+      "vrijednost": true,
+      "status": "potvrdeno",
+      "izvor": {
+        "datoteka": "data/sources/ttf/ttf-upute-zavrsni-diplomski.pdf",
+        "lokator": "Tablice, slike i formule"
+      },
+      "ruleId": "ttf-diplomski--element-sources",
+      "checkId": "element-sources",
+      "label": "Izvor uz preuzetu ilustraciju",
+      "category": "format",
+      "modality": "directive",
+      "quote": "Ako ilustracija nije izvoran doprinos autora obavezno je navođenje izvora",
+      "sourceId": "ttf-upute-zavrsni-diplomski",
+      "sourcePage": "Tablice, slike i formule",
+      "scored": true
     }
   ]
 }
