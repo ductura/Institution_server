@@ -112,7 +112,8 @@ SELECT is(pg_temp.add('iva', v.name, v.day, v.url), 'ZD422: invalid input', v.wh
 SELECT is(pg_temp.ask('iva', $$SELECT institution.add_faculty_exam_term(NULL, '2027-02-01', 'https://fak-a.example/x')::text$$),
           'ZD422: invalid input', 'a null name');
 SELECT is(pg_temp.ask('iva', 'SELECT count(*)::text FROM institution.faculty_exam_terms()'), '3', 'nothing invalid was written');
-SELECT ok(pg_temp.add('iva', repeat('r', 120), '2027-02-01', 'https://fak-a.example:8443/' || repeat('a', 2021)) ~ '^[0-9a-f-]{36}$',
+-- After every other term of fak-a, whatever the day of the run, so section 6 still reads the summer term next.
+SELECT ok(pg_temp.add('iva', repeat('r', 120), (SELECT (today + 200)::text FROM day_of), 'https://fak-a.example:8443/' || repeat('a', 2021)) ~ '^[0-9a-f-]{36}$',
           'a name of 120 characters and a link of 2048 with a port are accepted');
 
 -- 5. The student reads the nearest term that has not passed, with its source.
