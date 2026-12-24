@@ -944,6 +944,17 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "institution.admin-rhythm-unit.put:body": (() => {
+  const local0 = /^[a-z0-9]+(?:-[a-z0-9]+)*(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((typeof value['unitId'] === 'string') && value['unitId'].length <= 120 && value['unitId'].length >= 1 && local0.test(value['unitId'])) || ((value['unitId'] === null))) &&
+      (typeof value['enabled'] === 'boolean') &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
   "institution.admin-year-opening-preview.post:body": (() => {
   const local0 = /^[0-9]{4}\/[0-9]{4}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {

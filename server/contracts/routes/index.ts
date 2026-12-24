@@ -862,6 +862,12 @@ export {
   courseUnitRoutes,
 } from "./course-units.ts";
 export {
+  adminRhythmUnitPut,
+  adminRhythmUnitsGet,
+  RhythmUnitInput,
+  rhythmUnitRoutes,
+} from "./rhythm-units.ts";
+export {
   InstitutionConfigInput,
   InstitutionConfigVersion,
   InstitutionRules,

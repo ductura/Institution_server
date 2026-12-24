@@ -33,7 +33,7 @@ SELECT is_empty(
            UNION ALL SELECT 'public') AS r
      CROSS JOIN unnest(ARRAY['app.work_origin_record(text,text,integer)', 'app.work_origin_explain(text,uuid)',
        'app.work_origin_composition(text)', 'app.input_rhythm_record(text,integer[])', 'app.input_rhythm_set(boolean)',
-       'app.input_rhythm_delete(text)', 'app.input_rhythm_read(text)', 'app.origin_work_access(text,boolean)']) f
+       'app.input_rhythm_read(text)', 'app.origin_work_access(text,boolean)']) f
      WHERE has_function_privilege(r.rolname, f, 'EXECUTE') $$,
   'only the web role (and the owner) execute the RPCs');
 SELECT is_empty(
@@ -118,7 +118,7 @@ SELECT is(pg_temp.ask('ana', $$ SELECT count(*) FROM app.input_rhythm_read('doc-
 SELECT is(pg_temp.ask('vesna', $$ SELECT count(*) FROM app.input_rhythm_read('doc-a') $$), '2', 'the teacher reads them too');
 SELECT matches(pg_temp.ask('dora', $$ SELECT count(*) FROM app.input_rhythm_read('doc-a') $$), '^ZD403', 'another student does not');
 SELECT matches(pg_temp.ask('vesna', $$ SELECT app.input_rhythm_record('doc-a', ARRAY[5]) $$), '^ZD403', 'a teacher records no rhythm');
-SELECT matches(pg_temp.ask('vesna', $$ SELECT app.input_rhythm_delete('doc-a') $$), '^ZD403', 'a teacher deletes no rhythm');
+SELECT matches(pg_temp.ask('vesna', $$ SELECT app.input_rhythm_delete('doc-a') $$), '^42501', 'a teacher deletes no rhythm');
 
 -- 8. The switch holds from the moment of switching off. It is the teacher's
 -- (20261213110100, Daniel 22. 11. 2026.); the student no longer switches it.
@@ -131,9 +131,15 @@ SELECT is(pg_temp.ask('vesna', format($$ SELECT enabled FROM app.input_rhythm_sw
 SELECT is(pg_temp.ask('ana', $$ SELECT count(*) FROM app.input_rhythm_read('doc-a') $$), '2', 'the earlier bursts are there again');
 SELECT matches(pg_temp.ask('vesna', format($$ SELECT enabled FROM app.input_rhythm_switch(%L, NULL) $$, pg_temp.id('z1'))), '^ZD422', 'a null switch is refused');
 
--- 9. Deletion on request. What the deletion of the work does is in 276.
-SELECT is(pg_temp.ask('ana', $$ SELECT app.input_rhythm_delete('doc-a') $$), '2', 'Ana deletes the recorded rhythm');
-SELECT is((SELECT count(*) FROM evidence.input_rhythm), 0::bigint, 'nothing is left');
+-- 9. No runtime role reaches the deletion.
+SELECT is_empty(
+  $$ SELECT r || ' ' || f FROM unnest(ARRAY['public', 'ductus_app', 'ductus_worker', 'ductus_retention', 'ductus_auth', 'ductus_test_stranger']) r
+      CROSS JOIN unnest(ARRAY['app.input_rhythm_delete(text)', 'app.input_rhythm_remove(uuid,uuid)']) f
+      WHERE has_function_privilege(r, f, 'EXECUTE') $$, 'nobody but the owners executes the deletion');
+
+-- 10. The student does not delete it (D-338, 20261227497000). What the deletion of the work does is in 276.
+SELECT matches(pg_temp.ask('ana', $$ SELECT app.input_rhythm_delete('doc-a') $$), '^42501', 'Ana does not delete the recorded rhythm');
+SELECT is((SELECT count(*) FROM evidence.input_rhythm), 2::bigint, 'every burst is still there');
 SELECT is(pg_temp.ask('ana', $$ SELECT app.input_rhythm_record('doc-a', ARRAY[5]) $$), 'true', 'a new burst is recorded');
 
 SELECT * FROM finish();
