@@ -14,11 +14,12 @@
 // it); its name is the institution's. The institution is the one the AAI@EduHr
 // home organisation chose at login, so the unit is never the person's input.
 //
-// FAK-5-SRV: without such a profile, and for an account that
-// settings.read_institution_values does not serve, the unit is the faculty the
-// directory names for the home organisation (app.my_home_org), for every role.
-// Null for a home organisation that several faculties share or the directory
-// does not know: nothing here picks one.
+// FAK-5-SRV: when no profile is set, the unit is the faculty the directory names
+// for the home organisation, for every role. app.my_home_org is null when one is
+// set, so an account that may not read the profile, or a profile without a
+// package, gives no unit instead of one the administrator's choice may
+// contradict. Null too for a home organisation that several faculties share or
+// the directory does not know: nothing here picks one.
 import {
   facultyOfHomeOrg,
   facultyUnit,

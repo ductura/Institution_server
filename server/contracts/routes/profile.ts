@@ -101,13 +101,16 @@ export const meGet = defineRoute({
         sessionTag: SessionTag,
         /**
          * SRV-PRAVILA-FAKULTETA (ED-PRAVILA-FAKULTETA, Daniel 9. 12. 2026.): the unit
-         * (sastavnica) of the signed-in person, whose rules a work follows by default
-         * (student.work-rules.get, mode unit). It is the faculty of the Lekta profile that the
-         * institution chosen by the AAI@EduHr home organisation has set, else (FAK-5-SRV) the
-         * faculty that the directory names for that home organisation, for every role; never the
-         * student's input. displayName is the institution's, else the faculty's. Null when no
-         * profile is set and the home organisation is shared by several faculties or unknown. Optional only because a new
-         * required response field breaks API v1; the server always sends it.
+         * (sastavnica) of the signed-in person. It is the faculty of the Lekta profile that the
+         * institution chosen by the AAI@EduHr home organisation has set; a work follows its rules
+         * by default (student.work-rules.get, mode unit). When none is set (FAK-5-SRV), it is the
+         * faculty that the directory names for that home organisation, for every role; a work does
+         * not follow that faculty's rules yet (FAK-3-SRV), so a client must not say that it does.
+         * Never the student's input. displayName is the institution's, else the faculty's. Null
+         * when no profile is set and the home organisation is shared by several faculties or
+         * unknown, and when a profile is set that the caller may not read or that has no package.
+         * Optional only because a new required response field breaks API v1; the server always
+         * sends it.
          */
         unit: Type.Optional(
           Type.Union([
