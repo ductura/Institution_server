@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type {
   FacultyFormat,
+  WorkExportFormat,
   WorkExportFormatReader,
   WorkExportReader,
 } from "../../database/index.ts";
@@ -47,6 +48,11 @@ const FORMAT: FacultyFormat = {
   ],
 };
 
+const formatOf = (faculty: FacultyFormat | null): WorkExportFormat => ({
+  faculty,
+  citationStyle: "fpzg",
+});
+
 const found: WorkExportReader = async () => ({
   status: "found",
   revision: 3,
@@ -61,15 +67,16 @@ afterEach(async () => {
   running = undefined;
 });
 
-async function serve(read: WorkExportReader, format?: WorkExportFormatReader) {
+async function serve(
+  read: WorkExportReader,
+  format: WorkExportFormatReader = async () => async () => formatOf(null),
+) {
   running = await startServer({
     host: "127.0.0.1",
     port: 0,
     databases: createDatabases(),
     layers: createLayers({ expectedOrigin: "https://ductura.example.invalid" }),
-    routes: format
-      ? [createWorkExportRoute(read, format), createWorkExportOdtRoute(read, format)]
-      : [createWorkExportRoute(read), createWorkExportOdtRoute(read)],
+    routes: [createWorkExportRoute(read, format), createWorkExportOdtRoute(read, format)],
   });
   return (format: "docx" | "odt") =>
     fetch(
@@ -96,11 +103,11 @@ describe.each([
   ["docx", "word/styles.xml", "w:docDefaults"],
   ["odt", "styles.xml", "style:default-style"],
 ] as const)("the %s route", (kind, styles, defaults) => {
-  it("gives the same bytes and fingerprint without the faculty's rules as without a reader", async () => {
+  it("asks for the version and gives the plain page without the faculty's rules", async () => {
     const before = await (await serve(found))(kind);
     const beforeBytes = Buffer.from(await before.arrayBuffer());
     await running?.close();
-    const format = vi.fn<WorkExportFormatReader>(async () => async () => null);
+    const format = vi.fn<WorkExportFormatReader>(async () => async () => formatOf(null));
     const after = await (await serve(found, format))(kind);
     expect(after.status).toBe(200);
     expect(Buffer.from(await after.arrayBuffer()).equals(beforeBytes)).toBe(true);
@@ -114,7 +121,7 @@ describe.each([
   it("writes the faculty's page, and the fingerprint follows it", async () => {
     const plain = await (await serve(found))(kind);
     await running?.close();
-    const shaped = await (await serve(found, async () => async () => FORMAT))(kind);
+    const shaped = await (await serve(found, async () => async () => formatOf(FORMAT)))(kind);
     expect(shaped.status).toBe(200);
     const bytes = Buffer.from(await shaped.arrayBuffer());
     expect(entry(bytes, styles)).toContain(defaults);
@@ -125,7 +132,7 @@ describe.each([
   });
 
   it("does not read the format when the text is refused", async () => {
-    const rules = vi.fn(async () => FORMAT);
+    const rules = vi.fn(async () => formatOf(FORMAT));
     const answer = await (
       await serve(
         async () => ({ status: "not_found" }),
