@@ -253,6 +253,7 @@ import {
   createAssignmentCopyRouteFor,
   createCourseCopyRouteFor,
   createCourseOpeningRoutesFor,
+  createCourseUnitRoutesFor,
   createYearOpeningRoutesFor,
   createAutotyperFlagRouteFor,
   createReviewFlagsRouteFor,
@@ -5551,6 +5552,19 @@ const SESSION_ROUTES = {
     body: () => ({ holderId: randomUUID(), expectedHolderId: null }),
     live: 403,
   },
+  // FAK-15-SRV: a live session without a confirmed administrator role gets 403.
+  "institution.admin-course-units.get": {
+    method: "GET",
+    path: "/api/v1/institution/admin/course-units?academicYear=2026%2F2027",
+    body: () => undefined,
+    live: 403,
+  },
+  "institution.admin-course-unit.put": {
+    method: "PUT",
+    path: `/api/v1/institution/admin/courses/${randomUUID()}/unit`,
+    body: () => ({ unitId: null, runByUniversity: true }),
+    live: 403,
+  },
   // NF-A-NOVA-GODINA-SRV: a live session without a confirmed administrator role gets 403.
   "institution.admin-year-opening-preview.post": {
     path: "/api/v1/institution/admin/year-openings/preview",
@@ -6533,6 +6547,7 @@ const FACTORIES = [
   "createAssignmentCopyRouteFor",
   "createCourseCopyRouteFor",
   "createCourseOpeningRoutesFor",
+  "createCourseUnitRoutesFor",
   "createYearOpeningRoutesFor",
   "createMerlinRosterRoutesFor",
   "createMerlinPackageRoutesFor",
@@ -6912,6 +6927,7 @@ const MOUNTED = [
   createAssignmentCopyRouteFor(databases.main),
   createCourseCopyRouteFor(databases.main),
   ...createCourseOpeningRoutesFor(databases.main),
+  ...createCourseUnitRoutesFor(databases.main),
   ...createYearOpeningRoutesFor(databases.main),
   ...createMerlinRosterRoutesFor(databases.main),
   ...createMerlinPackageRoutesFor(databases.main),

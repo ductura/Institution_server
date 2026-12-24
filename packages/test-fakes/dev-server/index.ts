@@ -53,6 +53,7 @@ import { MILESTONE_VERSION_HANDLERS } from "./milestone-version-routes.ts";
 import { ASSIGNMENT_COPY_HANDLERS } from "./assignment-copy-routes.ts";
 import { COURSE_COPY_HANDLERS } from "./course-copy-routes.ts";
 import { COURSE_OPENINGS_HANDLERS } from "./course-openings-routes.ts";
+import { COURSE_UNIT_HANDLERS } from "./course-unit-routes.ts";
 import { YEAR_OPENINGS_HANDLERS } from "./year-openings-routes.ts";
 import { CONSULTATION_HANDLERS } from "./consultation-routes.ts";
 import { EVENT_DISPUTE_HANDLERS } from "./event-dispute-routes.ts";
@@ -294,6 +295,7 @@ export const DEV_HANDLERS: Handlers = {
   ...ASSIGNMENT_COPY_HANDLERS,
   ...COURSE_COPY_HANDLERS,
   ...COURSE_OPENINGS_HANDLERS,
+  ...COURSE_UNIT_HANDLERS,
   ...YEAR_OPENINGS_HANDLERS,
   ...CONSULTATION_HANDLERS,
   ...EVENT_DISPUTE_HANDLERS,

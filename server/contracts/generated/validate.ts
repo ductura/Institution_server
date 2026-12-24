@@ -877,6 +877,36 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
       Object.getOwnPropertyNames(value).length <= 0
     )
   }),
+  "institution.admin-course-unit.put:params": (function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['courseId'] === 'string') &&
+      value['courseId'].length >= 1 &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }),
+  "institution.admin-course-unit.put:body": (() => {
+  const local0 = /^[a-z0-9]+(?:-[a-z0-9]+)*(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (((typeof value['unitId'] === 'string') && value['unitId'].length <= 120 && value['unitId'].length >= 1 && local0.test(value['unitId'])) || ((value['unitId'] === null))) &&
+      (typeof value['runByUniversity'] === 'boolean') &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
+  "institution.admin-course-units.get:query": (() => {
+  const local0 = /^[0-9]{4}\/[0-9]{4}(?![\s\S])/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['academicYear'] === 'string') &&
+      local0.test(value['academicYear']) &&
+      Object.getOwnPropertyNames(value).length === 1
+    )
+  }
+  })(),
   "institution.admin-courses.get:query": (() => {
   const local0 = /^[0-9]{4}\/[0-9]{4}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {

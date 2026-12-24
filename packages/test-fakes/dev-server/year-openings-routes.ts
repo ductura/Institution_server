@@ -93,7 +93,11 @@ export const YEAR_OPENINGS_HANDLERS: Handlers = {
     const courses = picked.map((row) => {
       if (row.action === "create") {
         const id = randomUUID();
+        // FAK-15-SRV: the new course is run by who runs its source.
+        const { unitId, runByUniversity } = state.courses.find((c) => c.id === row.sourceCourseId)!;
         state.courses.push({
+          ...(unitId === undefined ? {} : { unitId }),
+          ...(runByUniversity === undefined ? {} : { runByUniversity }),
           id,
           name: row.name,
           academicYear: body.academicYear,

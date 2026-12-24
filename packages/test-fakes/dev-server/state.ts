@@ -62,6 +62,9 @@ export type Course = {
    * teacher, e.g. those an administrator's merge brought in, NAS-KOLEGIJ-SRV).
    */
   teacherIds?: string[];
+  /** FAK-15-SRV: the faculty (unit) that runs the course; absent with runByUniversity absent: undecided. */
+  unitId?: string;
+  runByUniversity?: boolean;
   codes: EnrollmentCode[];
   /** Removed students, refused by a code until a teacher lets them back. */
   removed: string[];

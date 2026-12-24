@@ -196,6 +196,8 @@ export const WORK_IDENTITY = {
     "institution.admin-actions.page.get",
     "institution.admin-appointment.post",
     "institution.admin-course-handover.post",
+    "institution.admin-course-unit.put",
+    "institution.admin-course-units.get",
     "institution.admin-courses.get",
     "institution.admin-courses.post",
     "institution.admin-year-opening-preview.post",

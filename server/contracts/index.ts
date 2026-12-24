@@ -94,6 +94,7 @@ import {
   assignmentCopyRoutes,
   courseCopyRoutes,
   courseOpeningRoutes,
+  courseUnitRoutes,
   merlinRosterRoutes,
   rosterImportRoutes,
   isvuCoursesGet,
@@ -1063,6 +1064,7 @@ export { SIGN_IN_FAILURE, type SignInFailureCode } from "./routes/index.ts";
 export { DOCUMENT_FORMAT_V5, type DocumentFormatV5 } from "./routes/index.ts";
 export { STAFF_AFFILIATION_SOURCES } from "./routes/index.ts";
 export { ProblemReportInput, problemReportsPost } from "./routes/index.ts";
+export { adminCourseUnitPut, adminCourseUnitsGet, CourseUnitInput } from "./routes/index.ts";
 export {
   adminCourseHandoverPost,
   adminCourseOpeningResolutionPost,
@@ -1317,6 +1319,7 @@ export const ROUTES: readonly RouteContract[] = [
   ...assignmentCopyRoutes,
   ...courseCopyRoutes,
   ...courseOpeningRoutes,
+  ...courseUnitRoutes,
   ...merlinRosterRoutes,
   ...rosterImportRoutes,
   ...isvuSourceRoutes,

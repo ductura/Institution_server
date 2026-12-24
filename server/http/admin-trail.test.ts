@@ -221,6 +221,17 @@ describe("withAdminTrail", () => {
     });
   });
 
+  it("FAK-15-SRV: records the unit of a course as manage_courses_and_members", async () => {
+    const { call, records } = await serve({
+      id: "institution.admin-course-unit.put",
+      status: 200,
+    });
+    expect((await call(COOKIE)).status).toBe(200);
+    expect(records()[0]).toMatchObject({
+      fields: { action: "manage_courses_and_members", outcome: "succeeded" },
+    });
+  });
+
   it.each([
     "institution.admin-appointment.post",
     "institution.network-engineer-appointment.post",

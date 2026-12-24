@@ -2929,6 +2929,15 @@ export const SERVER_SOURCES: Readonly<
     methods: ["POST"],
     source: "ductura/.github#232",
   },
+  // FAK-15-SRV: an administrator reads and sets which faculty (unit) runs a course.
+  "app/api/institution/admin/course-units/route.ts": {
+    methods: ["GET"],
+    source: "danielrisavi77-create/Ductus#2080",
+  },
+  "app/api/institution/admin/courses/[courseId]/unit/route.ts": {
+    methods: ["PUT"],
+    source: "danielrisavi77-create/Ductus#2080",
+  },
   // SRV-1109 (Val 11, N-18, C-16, D-286): the Merlin roster and its CSV; Ductus has no such route.
   "app/api/teacher/assignments/[assignmentId]/merlin/roster/route.ts": {
     methods: ["GET"],
