@@ -28,12 +28,6 @@
               "state": "in_line",
               "measuredPercent": 10,
               "thresholdPercent": 15
-            },
-            {
-              "origin": "unknown_input",
-              "state": "exceeded",
-              "measuredPercent": 25,
-              "thresholdPercent": 20
             }
           ]
         }

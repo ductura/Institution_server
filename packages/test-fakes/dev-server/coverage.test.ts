@@ -4464,7 +4464,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "institution.origin-thresholds-second.get": {
     before: [
       {
-        path: "/api/v1/institution/origin-thresholds-v2/unknown_input",
+        path: "/api/v1/institution/origin-thresholds-v2/pasted_unknown",
         method: "PUT",
         as: "administrator",
         headers: ORIGIN,
@@ -4475,7 +4475,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   },
   "institution.origin-threshold-second.put": {
     request: {
-      path: "/api/v1/institution/origin-thresholds-v2/unknown_input",
+      path: "/api/v1/institution/origin-thresholds-v2/pasted_unknown",
       method: "PUT",
       as: "administrator",
       headers: ORIGIN,
@@ -4485,7 +4485,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "institution.origin-threshold-second.delete": {
     before: [
       {
-        path: "/api/v1/institution/origin-thresholds-v2/unknown_input",
+        path: "/api/v1/institution/origin-thresholds-v2/pasted_unknown",
         method: "PUT",
         as: "administrator",
         headers: ORIGIN,
@@ -4493,7 +4493,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
       },
     ],
     request: {
-      path: "/api/v1/institution/origin-thresholds-v2/unknown_input",
+      path: "/api/v1/institution/origin-thresholds-v2/pasted_unknown",
       method: "DELETE",
       as: "administrator",
       headers: ORIGIN,
@@ -4502,7 +4502,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
   "work.origin-thresholds-second.get": {
     before: [
       {
-        path: "/api/v1/institution/origin-thresholds-v2/unknown_input",
+        path: "/api/v1/institution/origin-thresholds-v2/pasted_unknown",
         method: "PUT",
         as: "administrator",
         headers: ORIGIN,
@@ -4512,7 +4512,7 @@ const SCENARIOS: Record<RouteId, Scenario> = {
         path: `/api/v1/works/${IDS.document}/origin-changes`,
         as: "student",
         headers: ORIGIN,
-        body: { kind: "unknown_input", characters: 30 },
+        body: { kind: "pasted_unknown", characters: 30 },
       },
     ],
     request: { path: `/api/v1/works/${IDS.document}/origin-thresholds/v2`, as: "nastavnik" },
