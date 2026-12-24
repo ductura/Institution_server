@@ -23,9 +23,18 @@ function checkSource(source: Source): void {
   }
 }
 
+/**
+ * A page word the student typed before a number. The style prints its own ("str.", "p." or none), so
+ * "str. 12" must not become "str. str. 12". A letter joined to the number ("S12", a page of a
+ * supplement) is part of the page and stays.
+ */
+const PAGE_WORD =
+  /(^|[,;\-‐‑‒–—−]\s*)(?:(?:str|pp?|s)(?:\.\s*|\s+)|(?:stranic[aeu]|pages?)\s+)(?=\d|[ivxlcdm]+(?![\p{L}.]))/giu;
+
 /** Page or page range; a hyphen or minus between numbers becomes the style's range dash. */
 export function normalizePages(pages: string, style: CitationStyle): string {
   return required(pages, "pages")
+    .replace(PAGE_WORD, "$1")
     .replace(/\s*[-‐‑‒—−]\s*/g, style.rangeDash)
     .replace(/\s*–\s*/g, style.rangeDash);
 }

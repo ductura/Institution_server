@@ -6,6 +6,7 @@ import {
   CitationStyleError,
   formatBibliographyEntry,
   formatInText,
+  normalizePages,
   parseCitationStyle,
   sortBibliography,
   type BookSource,
@@ -220,5 +221,43 @@ describe("style config", () => {
     );
     expect(() => parseCitationStyle({ ...fpzgConfig, rangeDash: "" })).toThrow(CitationStyleError);
     expect(() => parseCitationStyle(null)).toThrow(CitationStyleError);
+  });
+});
+
+describe("a page typed with its own word", () => {
+  it.each([
+    ["str. 12", "12"],
+    ["Str.12-13", "12–13"],
+    ["str 12", "12"],
+    ["stranica 12", "12"],
+    ["stranice 12 – 13", "12–13"],
+    ["s. 12", "12"],
+    ["p. 12", "12"],
+    ["pp. 12-13", "12–13"],
+    ["str. 12 - str. 15", "12–15"],
+    ["str. 3, str. 9", "3, 9"],
+    ["str. xii", "xii"],
+  ])("the word is the style's own: %s", (typed, shown) => {
+    expect(normalizePages(typed, style)).toBe(shown);
+  });
+
+  // "S12" is a page of a supplement; the rest names something other than a page.
+  it.each([
+    "12",
+    "S12",
+    "p12",
+    "xii",
+    "pogl. 3",
+    "stupac 4",
+    "str. nepoznato",
+    "s. v. rad",
+    "t. 12",
+  ])("stays as typed: %s", (typed) => {
+    expect(normalizePages(typed, style)).toBe(typed);
+  });
+
+  it("prints no word where the style has none", () => {
+    const source = book([person("Horvat", "Ana")], 2010);
+    expect(formatInText(source, style, "str. 12")).toBe("(Horvat, 2010: 12)");
   });
 });

@@ -185,7 +185,7 @@ describe("deriveBibliography (DAN-619 c)", () => {
     const blank = ["(Prezime, 2020:  )", "(Prezime, 2020: \u2028)", "(Prezime, 2020: \u2029)"];
     expect(shown).toEqual([
       "(Prezime, 2020)",
-      "(Prezime, 2020: str. 12)",
+      "(Prezime, 2020: 12)",
       "(Prezime, 2020: 9–12)",
       ...blank,
     ]);
