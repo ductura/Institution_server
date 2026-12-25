@@ -582,4 +582,3 @@ describe("discoveredIssuer and jwks", () => {
     await expect(client.jwks()).rejects.toBeInstanceOf(Error);
   });
 });
-
