@@ -200,6 +200,12 @@ jobs:
       - name: Zaštita od lomljenja ugovora
         if: github.event_name == 'pull_request' && matrix.leg == 'provjere'
         run: pnpm contracts:breaking --merge-parent
+      # The web refuses a field it does not know, which the step above allows.
+      # Its comparison runs here from the web's public main, with no secret and
+      # no write access (scripts/ci/web-contract.ts); only a new break fails.
+      - name: Web prihvaća ugovor
+        if: github.event_name == 'pull_request' && matrix.leg == 'provjere'
+        run: node scripts/ci/web-contract.ts
       # DAN-893: the image of the web process (infra/web), built and started as a
       # deployment would, with an invented database URL on an .invalid host. In
       # checks, not a job of its own: ci-ok runs from main and refuses an

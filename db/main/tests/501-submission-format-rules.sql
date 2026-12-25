@@ -126,7 +126,7 @@ SELECT is(
      FROM pg_proc p WHERE p.oid = f.name::regprocedure), f.said, f.name)
   FROM (VALUES ('app.my_submitted_rules(uuid)', 't t ductus_identity t t f f'),
                ('app.work_submitted_rules(text)', 't t ductus_identity t t f f'),
-               ('app.work_rules_profile(uuid,uuid,uuid)', 't t ductus_identity f t t f'),
+               ('app.work_rules_at(uuid,uuid,uuid)', 't t ductus_identity f t t f'),
                ('app.live_submission_rules(uuid,uuid,uuid)', 't t ductus_evidence f t t f'),
                ('evidence.pin_format_rules()', 'f t ductus_evidence f f t f')) AS f (name, said);
 
