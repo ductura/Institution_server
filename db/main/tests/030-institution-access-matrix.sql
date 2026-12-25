@@ -6322,6 +6322,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.read_work_milestone_plan(text)'), ('app.read_work_milestone_states(text)'),
   ('app.read_work_milestones(text)'), ('app.read_work_revision_due(text)'), ('app.read_work_template(text)'),
   ('app.mentorship_transfer_preview(uuid)'), ('app.transfer_mentorships(uuid,uuid)'),
+  -- IP-6: every actor and case is in 506-team-document-changes-since.sql.
+  ('app.team_document_changes_since(text,bigint,integer)'),
   -- PRISTUP-ODLAZAK-SRV: every actor and case is in 396-person-offboarding.sql.
   ('app.offboard_person(uuid,text)'),
   -- PRISTUP-ROK-SRV: every actor and case is in 397-role-expiry.sql.

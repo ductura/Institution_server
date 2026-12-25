@@ -46,6 +46,10 @@ Ništa izravno. Čita i piše samo kroz portove `database` (red potvrda, ključe
 
 `createReconstructionWorker` (uz `DEFAULT_RECONSTRUCTION_WORKER_CONFIG`, imena događaja i tipove), `createReceiptSigningWorker`, `DEFAULT_RECEIPT_SIGNING_CONFIG`, granice konfiguracije, imena događaja zapisa (`RECEIPT_SIGNING_PASS_EVENT`, `RECEIPT_SIGNING_FAILED_EVENT`), `passFields` i tipove. Iz `chain-check/`: `createChainCheckWorker`, `chainCheckSlot`, granice intervala, imena događaja (`CHAIN_CHECK_PASS_EVENT`, `CHAIN_CHECK_ALARM_EVENT`, `CHAIN_CHECK_UNAVAILABLE_EVENT`, `CHAIN_CHECK_STALLED_EVENT`), granice `stallAfter` i tipove portova. Iz `retention/`: `createRetentionWorker` (uz neobavezni `eventPrefix` za drugog izvođača zakazanih poslova), `retentionSlot`, granice, imena događaja (`RETENTION_RUN_EVENT`, `RETENTION_FAILED_EVENT`, `RETENTION_STALLED_EVENT`, `RETENTION_NOT_CONFIGURED_EVENT`, `RETENTION_EVENT_PREFIX`), posao ključeva zahtjeva (`purgeRequestKeysJob`, `requestKeysCut`, `PURGE_REQUEST_KEYS_JOB`, `PURGE_REQUEST_KEYS_EVERY_MS`, `REQUEST_KEY_RETENTION_HOURS`) i tipove (`RetentionJob`, `RequestKeysPort`). Iz `nightly-chain-check/`: `createNightlyChainReader`, `MAX_NIGHTLY_CHAIN_BYTES`, `createNightlyChainCheckWorker`, imena događaja (`NIGHTLY_CHAIN_CHECK_RUN_EVENT`, `NIGHTLY_CHAIN_CHECK_FAILED_EVENT`, `NIGHTLY_CHAIN_CHECK_STALLED_EVENT`) i tipove.
 
+## Poznate granice
+
+Granica od najviše 32 istodobna čitanja (`EVIDENCE_READ_AHEAD`) vrijedi za jedan lanac, odnosno jedan zahtjev. Zajedničke granice za cijeli proces još nema, pa se čitanja istodobnih zahtjeva zbrajaju. Svako čitanje ima vlastiti rok.
+
 ## Što ne smije uvoziti
 
 Ništa osim `log`, `database`, `evidence` i `external/storage` (port žiga `external/tsa` predaje sastavljač) (docs/server-map.md §2), i to samo tipove iz `external/storage`. Ključ potpisa ne čita iz okoline ni datoteke: dobiva ga kao port potpisa, u testovima uvijek lažni.

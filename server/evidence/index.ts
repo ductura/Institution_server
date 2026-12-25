@@ -235,10 +235,14 @@ export {
 // NF-S-TIM-DOK-SRV-2: a team's shared document, one chain with the author of each segment.
 export {
   attributeChain,
+  boundedPayloadReads,
+  readTeamChangesPage,
   TEAM_DOCUMENT_NOTICE,
+  type TeamChangesPage,
+  type TeamChangesResult,
+  type TeamContributionInput,
   teamDocumentParts,
   teamDocumentRecord,
-  type TeamContributionInput,
   type TeamDocumentRecord,
   type TeamDocumentRow,
 } from "./team-document/index.ts";
