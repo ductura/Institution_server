@@ -1,0 +1,110 @@
+// LEKTA-IZVOZ-STIL (DAN-1678; attack plan Ductus#2090, scenarios 21 and 22): over the real
+// database, a file of the Merlin package and the repository package print the citations in the
+// style of the submission whose text they carry, also after the institution chose another style.
+// Invented people and works only.
+import { readFileSync } from "node:fs";
+
+import { afterEach, beforeEach, expect, it } from "vitest";
+
+import { createTestDatabase, type TestDatabase } from "../../../test-support/database/index.ts";
+import type { WithActor } from "../index.ts";
+import { createRepositoryPackageReader } from "../repository-package/index.ts";
+import { readSubmittedRevisionStyles } from "../settings/index.ts";
+
+const FIXTURES = new URL("../../../db/main/tests/fixtures/", import.meta.url);
+
+let db: TestDatabase;
+beforeEach(async () => {
+  db = await createTestDatabase("main", { authority: true });
+  for (const file of ["institution", "mentorship", "work-reach", "citation-style"])
+    await db.exec(readFileSync(new URL(`${file}.inc`, FIXTURES), "utf8"));
+});
+afterEach(async () => {
+  await db.close();
+});
+
+const withActor: WithActor = async (token, run) => {
+  await db.query("SELECT set_config('app.session_token', $1, true)", [token]);
+  await db.exec("SET LOCAL ROLE ductus_app");
+  try {
+    return await run({
+      async query<Row>(sql: string, args?: readonly unknown[]) {
+        const { rows } = await db.query<Row>(sql, [...(args ?? [])]);
+        return { rows, rowCount: rows.length };
+      },
+    });
+  } finally {
+    await db.exec("RESET ROLE");
+  }
+};
+const one = async (sql: string, args: unknown[]) =>
+  (await db.query<{ value: string }>(sql, args)).rows[0]!.value;
+const tokenOf = (name: string) => one("SELECT token AS value FROM tok WHERE name = $1", [name]);
+const valueOf = (name: string) => one("SELECT val AS value FROM ref WHERE name = $1", [name]);
+const change = (from: string | null, to: string, ago: string) =>
+  db.exec(
+    `SELECT pg_temp.style('fak_a', 'iva', ${from === null ? "NULL" : `'"${from}"'`}, '"${to}"', '${ago}')`,
+  );
+const submit = (attempt: number, ago: string, revision = 1) =>
+  db.exec(`SELECT pg_temp.submit('ana', ${attempt}, '${ago}', ${revision})`);
+
+/** The styles `name` reads for the text of Ana's `revision`. */
+async function stylesFor(name: string, revision = 1) {
+  const [studentId, documentId, assignmentId] = await Promise.all([
+    valueOf("ana"),
+    valueOf("doc_ana"),
+    valueOf("z1"),
+  ]);
+  const read = await withActor(await tokenOf(name), (tx) =>
+    readSubmittedRevisionStyles(tx, assignmentId, [{ studentId, documentId, revision }]),
+  );
+  return [...read.values()];
+}
+
+it("gives the style of the submission of the printed revision, and none once another one holds", async () => {
+  await db.exec("SELECT pg_temp.add_work('ana', 'fak_a', 'z1'); SELECT pg_temp.tick();");
+  expect(await stylesFor("vesna")).toEqual([]);
+  await change(null, "apa", "3 hours");
+  await submit(1, "2 hours");
+  await change("apa", "ieee", "1 hour");
+  const first = await stylesFor("vesna");
+  expect(first).toEqual([{ requestedMinute: expect.any(String), citationStyle: "apa" }]);
+  expect(first[0]!.requestedMinute).toMatch(/:00\.000Z$/u);
+  // Neither another teacher nor the student reads the list of the class.
+  expect(await stylesFor("marko")).toEqual([]);
+  expect(await stylesFor("ana")).toEqual([]);
+
+  // Returned: nothing holds. The same revision again: its own style and minute.
+  await db.exec("SELECT pg_temp.return_work('ana', 'vesna')");
+  expect(await stylesFor("vesna")).toEqual([]);
+  await submit(2, "30 minutes");
+  const again = await stylesFor("vesna");
+  expect(again).toMatchObject([{ citationStyle: "ieee" }]);
+  expect(again[0]!.requestedMinute).not.toBe(first[0]!.requestedMinute);
+  expect(await stylesFor("vesna", 2)).toEqual([]);
+});
+
+it("prints the package of a defended thesis in the style it was submitted in", async () => {
+  await db.exec(`SELECT pg_temp.add_work('ana', 'fak_a', 'zm1'); SELECT pg_temp.tick();
+    INSERT INTO identity.person_name (user_id, institution_id, given_name, family_name)
+    VALUES (pg_temp.id('ana'), pg_temp.id('fak_a'), 'Ana', 'Ogledna');
+    SET LOCAL ROLE ductus_evidence;
+    INSERT INTO evidence.document_checkpoint (document_id, institution_id, revision, body, content_hash, created_at)
+    VALUES (pg_temp.val('doc_ana'), pg_temp.id('fak_a'), 1, 'Prvi odlomak.', pg_temp.text_hash(), now());
+    RESET ROLE;`);
+  await change(null, "vancouver", "3 hours");
+  await submit(1, "2 hours");
+  const work = await valueOf("doc_ana");
+  await withActor(await tokenOf("marko"), (tx) =>
+    tx.query("SELECT * FROM app.set_work_thesis_stage($1, 'defended', '2026-12-01T09:00:00Z')", [
+      work,
+    ]),
+  );
+  await change("vancouver", "apa", "1 hour");
+  const read = createRepositoryPackageReader(withActor);
+  expect(await read(await tokenOf("ana"), work)).toMatchObject({
+    status: "found",
+    revision: 1,
+    citationStyle: "vancouver",
+  });
+});

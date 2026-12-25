@@ -25,7 +25,13 @@ describe("sourceOf", () => {
       studentId: S,
       givenName: "Demo",
       familyName: "Anić",
-      work: { documentId: "rad-izmisljeni-1", submitted: true, revision: 7, body: "{}" },
+      work: {
+        documentId: "rad-izmisljeni-1",
+        submitted: true,
+        revision: 7,
+        body: "{}",
+        submission: null,
+      },
     });
     expect(
       sourceOf({ ...row, document_id: null, submitted: null, revision: null, body: null }),
@@ -58,8 +64,21 @@ describe("createSubmittedWorksReader", () => {
       body: "{}",
     },
   ];
-  const actor: WithActor = (_token, run) =>
-    run({ query: (async () => ({ rows })) as unknown as ActorTransaction["query"] });
+  const style = {
+    studentId: S,
+    requestedMinute: new Date("2026-12-20T21:14:00.000Z"),
+    submissionId: "00000000-0000-4000-8000-0000000000d1",
+    style: "apa",
+  };
+  const actorWith =
+    (styles: object[]): WithActor =>
+    (_token, run) =>
+      run({
+        query: (async (sql: string) => ({
+          rows: sql.includes("app.fast_path_works") ? rows : styles,
+        })) as unknown as ActorTransaction["query"],
+      });
+  const actor = actorWith([style]);
 
   it("hands over the names and the ids of an assignment that hides nobody", async () => {
     const read = await createSubmittedWorksReader(withRefs(actor))("izmisljeni-token", A);
@@ -83,5 +102,36 @@ describe("createSubmittedWorksReader", () => {
   it("fails when the names are withheld and a student has no label", async () => {
     const read = createSubmittedWorksReader(withRefs(actor, {}, true));
     await expect(read("izmisljeni-token", A)).rejects.toThrow("without a shown id");
+  });
+
+  const submissionFor = async (styles: object[]) => {
+    const read = await createSubmittedWorksReader(withRefs(actorWith(styles)))(
+      "izmisljeni-token",
+      A,
+    );
+    return read.status === "read" ? read.students[0]!.work!.submission : read;
+  };
+
+  it("hands over the minute and the citation style of the submission of the text (DAN-1678)", async () => {
+    const requestedMinute = "2026-12-20T21:14:00.000Z";
+    expect(await submissionFor([style])).toEqual({ requestedMinute, citationStyle: "apa" });
+    // A style this code cannot print is FPZG, as in the other exports.
+    expect(await submissionFor([{ ...style, style: "buduci-stil" }])).toEqual({
+      requestedMinute,
+      citationStyle: "fpzg",
+    });
+  });
+
+  it("hands over no submission once another revision is the submitted one", async () => {
+    expect(await submissionFor([])).toBeNull();
+  });
+
+  it.each([
+    ["a submission without a style", [{ ...style, style: null }]],
+    ["no submission named", [{ ...style, submissionId: null }]],
+    ["no minute", [{ ...style, requestedMinute: null }]],
+    ["two styles for one student", [style, style]],
+  ])("throws on %s", async (_, styles) => {
+    await expect(submissionFor(styles)).rejects.toThrow();
   });
 });

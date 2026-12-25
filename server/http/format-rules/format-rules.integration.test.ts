@@ -426,6 +426,13 @@ describe("the faculty's rules of a submitted work", () => {
       expect(await ask("/v3", [{ release, profileId: null }])).toEqual([200, undefined]);
   });
 
+  // FAK-3-SRV (attack plan Ductus#2098, 9.19): a server of before recorded its release with a
+  // profile that this release did not have yet.
+  it("shows no rules for a profile the recorded release did not have", async () => {
+    const recordedLater = [{ release: "aaaaaaaaaaaa", profileId: "drugi-profil" }];
+    expect(await ask("/v3", recordedLater, profile(PROFILE))).toEqual([200, undefined]);
+  });
+
   it("is 503 for a release the server never had, never other rules", async () => {
     const unknown = [{ release: "ffffffffffff", profileId: PROFILE }];
     expect(await ask("/v3", unknown)).toEqual([503, undefined]);

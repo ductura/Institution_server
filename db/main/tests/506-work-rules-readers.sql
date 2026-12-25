@@ -1,6 +1,6 @@
 -- FAK-3-SRV, part 2b (20261227830000; attack plan Ductus#2098): everybody who asks which guidelines
 -- a work follows gets one answer: the student (app.my_work_rules), the title page, the export of
--- the student and of the teacher, and the record of a submission (app.work_rules_profile). The
+-- the student and of the teacher, and the record of a submission (app.work_rules_at). The
 -- choice of a team's document is its holder's, for every member. Only the student learns where the
 -- guidelines come from. doc-a is Ana's work on Z1 of K1 (Vesna); Dora is in her team, Boris is a
 -- student of the course outside it. People, faculties and profiles are invented.
@@ -42,7 +42,7 @@ CREATE FUNCTION pg_temp.mine(p_actor text, p_what text DEFAULT 'coalesce(profile
 -- What each reader names for the work of Ana, as one word when they agree.
 CREATE FUNCTION pg_temp.agreed(p_students text[] DEFAULT '{ana}') RETURNS text LANGUAGE sql AS $$
   SELECT string_agg(DISTINCT said, ' <> ') FROM (
-    SELECT coalesce(app.work_rules_profile(pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('ana')), '-')
+    SELECT coalesce((SELECT profile_id FROM app.work_rules_at(pg_temp.id('fak_a'), pg_temp.id('z1'), pg_temp.id('ana'))), '-')
     UNION ALL SELECT coalesce(nullif(split_part(pg_temp.export('vesna'), ':', 3), ''), '-')
     UNION ALL SELECT r.said FROM unnest(p_students) s CROSS JOIN LATERAL (VALUES
       (pg_temp.mine(s)), (coalesce(nullif(split_part(pg_temp.export(s), ':', 3), ''), '-')),

@@ -39,6 +39,8 @@ export const merlinHr = {
       workCited: "nav. dj.",
       pages: "str.",
     },
+    // Over the notes at the end of the PDF of the Merlin package, which has no footnotes on a page.
+    notes: "Bilješke",
     // The list of literature at the end of an export. A work whose last heading is one of
     // `ownHeadings` already has the title, so the list goes under it.
     literature: {

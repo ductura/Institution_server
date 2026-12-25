@@ -27,12 +27,14 @@ export {
   readAssignmentSubmittedCitationStyle,
   readExportCitationStyle,
   readMySubmittedCitationStyle,
+  readSubmittedRevisionStyles,
   readWorkCitationStyle,
   readWorkSubmissionCitationStyles,
   readWorkSubmittedCitationStyle,
   type CitationStyleOutcome,
   type SubmissionCitationStyle,
   type SubmissionCitationStylesOutcome,
+  type SubmittedRevisionStyle,
 } from "./citation-style.ts";
 export { readTextCheckConfig, type TextCheckConfig } from "./text-check-config.ts";
 export {

@@ -3456,7 +3456,7 @@ FROM (VALUES
 
 -- 1f-septies. VR-2b: the same marks for the process summary, only through
 -- app.read_process_summary_restores; the owner, the teacher, a stranger, the
--- cut and the access log are in 507-process-summary-restores.sql.
+-- cut and the access log are in 509-process-summary-restores.sql.
 SELECT is_empty(
   $$ SELECT r.rolname || ' may execute the read'
      FROM (SELECT rolname::text FROM pg_roles
@@ -6261,6 +6261,8 @@ INSERT INTO rpc_elsewhere VALUES
   -- LEKTA-PRAVILA-PRI-PREDAJI: every actor and case is in 501-submission-format-rules.sql.
   -- FAK-3-SRV: every actor and case is in 506-work-rules-readers.sql.
   ('app.my_work_rules(uuid)'),
+  -- FAK-3-SRV: every actor and case is in 507-submission-rules-origin.sql.
+  ('app.my_submitted_rules_origin(uuid)'),
   ('app.my_submitted_rules(uuid)'), ('app.work_submitted_rules(text)'), ('app.work_export_rules(text,bigint)'),
   ('app.work_export_rules_state(text,bigint)'),
   -- IZVJ-UKLONI-IZVOR-SRV: every actor and case is in 420-report-exclusion.sql.
@@ -6384,6 +6386,8 @@ INSERT INTO rpc_elsewhere VALUES
   ('app.work_origin_segments_record_lekta(text,bigint,jsonb,integer,integer,jsonb)'), ('app.work_lekta_edits(text,bigint)'),
   -- PODRIJETLO-LEKTA-PROVJERA-BEFORE-SRV: called in 409-lekta-revision-texts.sql.
   ('app.work_lekta_revision_texts(text,bigint)'),
+  -- ORIG-UPIS: called in 508-origin-shares.sql.
+  ('app.work_origin_segments_record_text(text,bigint,jsonb,integer,integer,jsonb,jsonb)'), ('app.work_origin_shares(text,bigint)'),
   ('app.work_origin_threshold_status(text)'),
   ('app.work_submitted(uuid)'), ('assistant.begin_request(uuid,uuid,uuid,integer,text,text,text,text,text,text[])'),
   ('assistant.begin_tool_step(uuid,integer,text,text,text,boolean,text[])'),

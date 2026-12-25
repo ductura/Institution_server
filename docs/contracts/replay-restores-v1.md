@@ -59,13 +59,13 @@ Implementacija je u migraciji `20261223880000_restore_exact_revision.sql`, dvama
 
 Regresije su u `db/main/tests/227-revision-restore.sql`, matrici `030-institution-access-matrix.sql`, testovima priključka baze i HTTP rute. Obuhvaćaju odbijanje nepotpisanog cilja bez upisa oznake, potpisane potvrde pogrešne revizije ili rada, uspjeh nakon potpisivanja točnog cilja i nakon novijeg pisanja, ponavljanje istog para, postojeću drugačiju oznaku, pogrešan hash, pristup druge uloge ili ustanove te nevaljane brojeve.
 
-## Vraćanja po sesiji u sažetku procesa, API 1.453.0 (VR-2b)
+## Vraćanja po sesiji u sažetku procesa, API 1.455.0 (VR-2b)
 
 Plan napada: Ductus#2104. `projection.process-summary-details.post` uz `sessionWords` šalje i `sessionRestores`: po jednu stavku za svaku sesiju iz `summary.sessions.items`, istim redom i s istim rasponom, `{from, to, restored}`. `restored: true` znači da je u toj sesiji vraćena ranija verzija, pa se iz njezinih riječi ne smije izvesti tempo pisanja.
 
 - Vrijede ista pravila kao u reprodukciji: potrebna je zabilježena oznaka **i** oblik vraćanja (`restoreShaped`). Ručno upisan jednak tekst nije vraćanje.
 - `null` znači da se oznake nisu mogle pročitati, što nije isto što i „nema vraćanja”; ostatak odgovora se šalje. Polja nema samo kod starijeg poslužitelja.
 - Oznake se čitaju pri svakom zahtjevu i ne spremaju se uz broj riječi: vraćanje se bilježi nakon potvrde revizije i ne mijenja zadnji segment zapisa.
-- `app.read_process_summary_restores` (migracija `20261227850000`, pgTAP `507`) ima iste čitatelje i isti presjek predaje, a nastavnikovo čitanje bilježi kao `process_summary`, nikad kao `replay`.
+- `app.read_process_summary_restores` (migracija `20261227860000`, pgTAP `509`) ima iste čitatelje i isti presjek predaje, a nastavnikovo čitanje bilježi kao `process_summary`, nikad kao `replay`.
 - Potpisani sažetak se ne mijenja, a `deletionCount` i dalje broji vraćanje kao jedan događaj.
 - Granica: sažetak i oznake čitaju se u dvije transakcije. Ako predaja ili vraćanje uđe točno između njih, taj jedan odgovor može biti bez nove oznake; sljedeći je točan.
