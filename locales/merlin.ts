@@ -41,6 +41,9 @@ export const merlinHr = {
     },
     // Over the notes at the end of the PDF of the Merlin package, which has no footnotes on a page.
     notes: "Bilješke",
+    // The files of a work submitted under a version of the printing the server does not know (DAN-1684).
+    notPrinted:
+      "Rad je predan i sačuvan, ali ga trenutačno nije moguće ispisati, pa ova datoteka ne sadrži tekst rada. Zatražite datoteke ponovno kasnije.",
     // The list of literature at the end of an export. A work whose last heading is one of
     // `ownHeadings` already has the title, so the list goes under it.
     literature: {

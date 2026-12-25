@@ -115067,7 +115067,7 @@
       "body": {
         "status": "ok",
         "state": "ok",
-        "apiVersion": "1.455.0",
+        "apiVersion": "1.457.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -115083,7 +115083,7 @@
       "body": {
         "status": "ok",
         "state": "degraded",
-        "apiVersion": "1.455.0",
+        "apiVersion": "1.457.0",
         "serverVersion": "0.1.0",
         "minClientVersion": "1.0.0"
       }
@@ -174577,7 +174577,18 @@
       },
       "body": {
         "mode": "unit",
-        "profileId": null
+        "profileId": null,
+        "inForce": {
+          "profileId": "efzg-zavrsni",
+          "source": "faculty",
+          "reason": null,
+          "confirmed": true,
+          "offered": [
+            "efzg-zavrsni"
+          ]
+        },
+        "submitted": null,
+        "mayChoose": true
       }
     }
   },
@@ -174600,7 +174611,19 @@
       },
       "body": {
         "mode": "other",
-        "profileId": "efzg-zavrsni"
+        "profileId": "efzg-zavrsni",
+        "inForce": {
+          "profileId": "efzg-zavrsni",
+          "source": "student",
+          "reason": null,
+          "confirmed": true,
+          "offered": []
+        },
+        "submitted": {
+          "source": "student",
+          "reason": null
+        },
+        "mayChoose": true
       }
     }
   },

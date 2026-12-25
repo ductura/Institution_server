@@ -10,7 +10,7 @@ import { expect, it } from "vitest";
 
 import { unzipStored } from "../../../test-support/portable-record/index.ts";
 import { createTestDatabase } from "../../../test-support/database/index.ts";
-import type { WithActor } from "../../database/index.ts";
+import { createEvidenceExportReader, type WithActor } from "../../database/index.ts";
 import { verifyEvidenceExport } from "../../evidence/index.ts";
 import { createDatabases, createLayers, startServer } from "../index.ts";
 
@@ -100,6 +100,125 @@ it("gives the owner the confirmed record only, and everyone else the 404 of a mi
     expect((await get(null)).status).toBe(401);
   } finally {
     await close?.();
+    await db.close();
+  }
+});
+
+/** Every node of an EXPLAIN (FORMAT JSON) plan that reads `relation`. */
+type PlanNode = {
+  readonly "Relation Name"?: string;
+  readonly "Index Name"?: string;
+  readonly "Index Cond"?: string;
+  readonly "Actual Loops": number;
+  readonly "Rows Removed by Filter"?: number;
+} & { readonly [key in "Plans"]?: readonly PlanNode[] };
+const readsOf = (node: PlanNode, relation: string): PlanNode[] => [
+  ...(node["Relation Name"] === relation ? [node] : []),
+  ...(node.Plans ?? []).flatMap((child) => readsOf(child, relation)),
+];
+
+it("reads the receipts of a long work by segment, not all of them for each segment", async () => {
+  const SEGMENTS = 2_000;
+  const db = await createTestDatabase("main", { authority: true });
+  try {
+    await db.exec(readFileSync(new URL("institution.inc", FIXTURES), "utf8"));
+    await db.exec(
+      readFileSync(new URL("evidence-acceptance.inc", FIXTURES), "utf8").replace(
+        /^\\ir institution\.inc\r?\n/mu,
+        "",
+      ),
+    );
+    await db.query(
+      `SELECT pg_temp.call('ana', 'pkg-a', 'request-1', pg_temp.descriptor(),
+         0, repeat('a',64), repeat('d',64), repeat('b',64))`,
+    );
+    // A long invented work: the accepted segment and its receipt, repeated. Every
+    // segment has a pending receipt and two signed ones, the later one written first.
+    await db.exec(`
+      ALTER TABLE evidence.segment DISABLE TRIGGER USER;
+      ALTER TABLE evidence.receipt DISABLE TRIGGER USER;
+      INSERT INTO evidence.segment
+        SELECT (jsonb_populate_record(s, jsonb_build_object(
+                  'id', 'long-' || n, 'sequence_from', n, 'sequence_to', n,
+                  'event_count', 1))).*
+          FROM evidence.segment s, generate_series(2, ${SEGMENTS}) n
+         WHERE s.evidence_package_id = 'pkg-a';
+      INSERT INTO evidence.receipt
+        SELECT (jsonb_populate_record(r, jsonb_build_object(
+                  'id', gen_random_uuid(), 'segment_id', s.id,
+                  'client_request_id', s.sequence_from || '-' || v.place,
+                  'receipt_payload', s.sequence_from || '-' || v.place,
+                  'status', v.status, 'key_id', v.key_id, 'signature', v.signature,
+                  'created_at', r.created_at + v.place * interval '1 second'))).*
+          FROM evidence.receipt r, evidence.segment s,
+               (VALUES (0, 'pending_signature', NULL, NULL), (2, 'signed', 'key-a', '{}'::jsonb),
+                       (1, 'signed', 'key-a', '{}'::jsonb)) AS v (place, status, key_id, signature)
+         WHERE r.evidence_package_id = 'pkg-a' AND s.evidence_package_id = 'pkg-a';
+      ALTER TABLE evidence.segment ENABLE TRIGGER USER;
+      ALTER TABLE evidence.receipt ENABLE TRIGGER USER;
+      ANALYZE evidence.segment;
+      ANALYZE evidence.receipt;
+    `);
+
+    // The query of the export itself, planned and run as its role and under its row policies.
+    let plan: PlanNode | undefined;
+    let payloads: readonly unknown[] = [];
+    const withActor: WithActor = async (token, run) => {
+      await db.query("SELECT set_config('app.session_token', $1, true)", [token ?? ""]);
+      await db.exec("SET LOCAL ROLE ductus_app");
+      try {
+        return await run({
+          async query<Row>(sql: string, args?: readonly unknown[]) {
+            const { rows } = await db.query<Row>(sql, [...(args ?? [])]);
+            if (sql.includes("evidence.receipt")) {
+              payloads = rows.map((row) => (row as { payload: unknown }).payload);
+              const explained = await db.query<{ "QUERY PLAN": [Record<"Plan", PlanNode>] }>(
+                `EXPLAIN (ANALYZE, FORMAT JSON) ${sql}`,
+                [...(args ?? [])],
+              );
+              plan = explained.rows[0]!["QUERY PLAN"][0].Plan;
+            }
+            return { rows, rowCount: rows.length };
+          },
+        });
+      } finally {
+        await db.exec("RESET ROLE");
+      }
+    };
+    await createEvidenceExportReader(withActor)(STUDENT, DOCUMENT);
+    // The earliest signed receipt of each segment, in chain order.
+    expect(payloads).toEqual(Array.from({ length: SEGMENTS }, (_, at) => `${at + 1}-1`));
+    const reads = readsOf(plan!, "receipt");
+    expect(reads).toHaveLength(1);
+    expect(reads[0]).toMatchObject({
+      "Index Name": "evidence_receipt_segment_idx",
+      "Actual Loops": SEGMENTS,
+    });
+    expect(reads[0]!["Index Cond"]).toContain("segment_id = s.id");
+    expect(reads[0]!["Rows Removed by Filter"] ?? 0).toBeLessThanOrEqual(2);
+
+    // The nightly chain read runs inside a function, so its rows are counted instead.
+    const rowsRead = async () => {
+      const { rows } = await db.query<{ read: number }>(
+        `SELECT (seq_tup_read + idx_tup_fetch)::int AS read
+           FROM pg_stat_xact_user_tables WHERE relid = 'evidence.receipt'::regclass`,
+      );
+      return rows[0]!.read;
+    };
+    const domain = await db.query<{ id: string }>(
+      "SELECT evidence_domain_id::text AS id FROM evidence.package WHERE id = 'pkg-a'",
+    );
+    const before = await rowsRead();
+    await db.exec("SET LOCAL ROLE ductus_worker");
+    const chain = await db.query<{ payload: string }>(
+      `SELECT receipt_payload AS payload FROM app.worker_package_signed_chain($1::uuid, 'pkg-a')
+        ORDER BY chain_position`,
+      [domain.rows[0]!.id],
+    );
+    await db.exec("RESET ROLE");
+    expect(chain.rows.map((row) => row.payload)).toEqual(payloads);
+    expect((await rowsRead()) - before).toBeLessThanOrEqual(3 * SEGMENTS);
+  } finally {
     await db.close();
   }
 });
