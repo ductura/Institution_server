@@ -5,7 +5,7 @@ import { jobsFor, type Profile } from "./scope.ts";
 
 /** Text for every error code, printed in the CI log. */
 export const CI_OK_MESSAGES = Object.freeze({
-  profileInvalid: "Profil CI-ja nije „docs”, „nodb” ni „full”.",
+  profileInvalid: "Profil CI-ja nije „docs”, „nodb” ni „full”, a na pushu ni „tested”.",
   needsInvalid: "Rezultati poslova nisu ispravan JSON objekt poslova.",
   jobMissing: "Potrebni posao nema rezultat.",
   jobUnexpected: "Nepoznat posao u rezultatima; ci-ok ga mora izričito poznavati.",
@@ -16,7 +16,7 @@ export type CiOkCode = keyof typeof CI_OK_MESSAGES;
 export type CiOkError = { code: CiOkCode; job?: string; result?: string };
 export type CiOkVerdict = { ok: true } | { ok: false; error: CiOkError };
 
-const PROFILES: ReadonlySet<string> = new Set<Profile>(["docs", "nodb", "full"]);
+const PROFILES: ReadonlySet<string> = new Set<Profile>(["docs", "nodb", "tested", "full"]);
 const ALL_JOBS = ["scope", ...jobsFor("full")];
 
 function fail(code: CiOkCode, job?: string, result?: string): CiOkVerdict {
@@ -47,10 +47,11 @@ function parseResults(needsJson: string): Map<string, string> | null {
 /**
  * The verdict of the aggregate `ci-ok` job from `toJSON(needs)`. Every job must
  * be known and successful; only `database` may be skipped, and only when scope
- * left it out by name (docs or nodb). A missing or unknown profile requires all.
+ * left it out by name (docs, nodb, or tested on a push). A missing or unknown profile requires all.
  */
-export function evaluateCiOk(profile: unknown, needsJson: string): CiOkVerdict {
+export function evaluateCiOk(profile: unknown, needsJson: string, event?: string): CiOkVerdict {
   if (typeof profile !== "string" || !PROFILES.has(profile)) return fail("profileInvalid");
+  if (profile === "tested" && event !== "push") return fail("profileInvalid");
   const results = parseResults(needsJson);
   if (!results) return fail("needsInvalid");
   for (const job of results.keys()) {
@@ -69,7 +70,11 @@ export function evaluateCiOk(profile: unknown, needsJson: string): CiOkVerdict {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const verdict = evaluateCiOk(process.env["PROFILE"], readFileSync(0, "utf8"));
+  const verdict = evaluateCiOk(
+    process.env["PROFILE"],
+    readFileSync(0, "utf8"),
+    process.env["EVENT"],
+  );
   if (!verdict.ok) {
     const { code, job, result } = verdict.error;
     process.stderr.write(`ci-ok: ${CI_OK_MESSAGES[code]} (${code} ${job ?? ""} ${result ?? ""})\n`);
