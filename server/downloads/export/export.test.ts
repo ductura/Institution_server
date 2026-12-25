@@ -125,27 +125,27 @@ describe("list levels (contract v4 §2.3)", () => {
     ],
   };
 
-  it("numbers each level as Word's multilevel list and restarts the deeper levels", () => {
+  it("numbers each level as the editor does and restarts the deeper levels", () => {
     const markers = buildExportModel(levels, LABELS, { kind: "legacy" }).blocks.map((block) =>
       block.kind === "ordered" || block.kind === "bullet" ? `${block.level}:${block.marker}` : "",
     );
     expect(markers).toEqual([
       "0:1.",
-      "1:a.",
-      "1:b.",
+      "1:a)",
+      "1:b)",
       "2:i.",
       "0:2.",
-      "1:a.",
+      "1:a)",
       "0:•",
       "1:◦",
       "2:▪",
       // A bullet broke the numbered run: the next item starts again.
-      "1:a.",
+      "1:a)",
     ]);
   });
 
   it("counts letters and roman numerals past the first few", () => {
-    expect([1, 26, 27, 28].map((n) => orderedMarker(1, n))).toEqual(["a.", "z.", "aa.", "bb."]);
+    expect([1, 26, 27, 28].map((n) => orderedMarker(1, n))).toEqual(["a)", "z)", "aa)", "bb)"]);
     expect([1, 4, 9, 14, 40].map((n) => orderedMarker(2, n))).toEqual([
       "i.",
       "iv.",
@@ -348,6 +348,10 @@ describe("stored DOCX v5", () => {
       '<w:lvl w:ilvl="8"><w:start w:val="1"/><w:numFmt w:val="lowerRoman"/><w:lvlText w:val="%9."/>',
     );
     expect(numbering).toContain('<w:lvlText w:val="▪"/>');
+    // The editor writes "1.", "a)" and "i.", and starts over at the fourth level.
+    expect(
+      Array.from(numbering.matchAll(/<w:lvlText w:val="(%[^"]+)"/gu), ([, text]) => text),
+    ).toEqual(["%1.", "%2)", "%3.", "%4.", "%5)", "%6.", "%7.", "%8)", "%9."]);
     expect(numbering).toContain('<w:ind w:left="3447" w:hanging="283"/>');
     expect(xml).not.toContain("1. </w:t>");
   });

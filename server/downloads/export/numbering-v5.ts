@@ -6,7 +6,7 @@ type Item = Extract<ExportBlock, { kind: "bullet" | "ordered" }>;
 function definition(bullet: boolean): string {
   const levels = Array.from({ length: LIST_LEVELS }, (_, i) => {
     const format = bullet ? "bullet" : ["decimal", "lowerLetter", "lowerRoman"][i % 3];
-    const marker = bullet ? ["•", "◦", "▪"][i % 3] : `%${i + 1}.`;
+    const marker = bullet ? ["•", "◦", "▪"][i % 3] : `%${i + 1}${i % 3 === 1 ? ")" : "."}`;
     const left = 567 + 360 * i;
     return `<w:lvl w:ilvl="${i}"><w:start w:val="1"/><w:numFmt w:val="${format}"/><w:lvlText w:val="${marker}"/><w:lvlJc w:val="left"/><w:pPr><w:tabs><w:tab w:val="num" w:pos="${left}"/></w:tabs><w:ind w:left="${left}" w:hanging="283"/></w:pPr></w:lvl>`;
   });
