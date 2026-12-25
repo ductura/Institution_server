@@ -181,7 +181,6 @@ export const DECODER_ALLOWED: Readonly<Record<string, readonly string[]>> = {
   // Croatian collation of the Ductus copy (Intl.Collator("hr")): it orders text and
   // gives none, and the sentinel of revision input is a private-use code point,
   // not text (orchestrator decision Ductus#2028 c.7030643662).
-  "server/domain/citation/format.ts": ["Intl"],
   "server/institution/institution-courses.ts": ["Intl"],
   "server/institution/student-workspace.ts": ["Intl"],
   "server/institution/teacher-courses.ts": ["Intl"],

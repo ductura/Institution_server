@@ -17,6 +17,8 @@ export {
   type WorkDocx,
   type WorkDocxInput,
 } from "./work-docx.ts";
+// The columns and the stripes of a table, for the PDF of the Merlin package.
+export { gridOf, STRIPE_FILL } from "./docx-table.ts";
 // ED-PAPIR-WORD-SRV: the page of the faculty's rules for the DOCX and ODT of a work.
 export { pageSetupOf } from "./faculty-page.ts";
 export { renderOdt, ODT_TYPE } from "./odt.ts";

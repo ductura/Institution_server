@@ -198,7 +198,9 @@ export type EvidenceChainVerificationV2 =
  * with the wrong count, zero or negative included, is not a bug of that kind:
  * it never equals a computed head and is answered as `head_mismatch`.
  */
-function assertChainHead(head: unknown): asserts head is EvidenceChainHeadV2 | null {
+export function assertEvidenceChainHeadV2(
+  head: unknown,
+): asserts head is EvidenceChainHeadV2 | null {
   if (head === null) return;
   const candidate = typeof head === "object" ? (head as Partial<EvidenceChainHeadV2>) : {};
   if (
@@ -208,6 +210,74 @@ function assertChainHead(head: unknown): asserts head is EvidenceChainHeadV2 | n
   ) {
     throw new Error("evidence-v2: expectedHead is not a chain head");
   }
+}
+
+/** Whether a computed head and a recorded one are the same, two empty ones included. */
+export function sameEvidenceChainHeadV2(
+  left: EvidenceChainHeadV2 | null,
+  right: EvidenceChainHeadV2 | null,
+): boolean {
+  return left?.segmentHash === right?.segmentHash && left?.segmentCount === right?.segmentCount;
+}
+
+/**
+ * Where a chain stands after a segment: what the next segment is checked
+ * against. It is also the head of the chain up to that segment.
+ */
+export type EvidenceChainPositionV2 = EvidenceChainHeadV2 & {
+  documentId: string;
+  sequenceTo: number;
+  finalDocumentHash: string;
+};
+
+export type EvidenceChainLinkV2 =
+  | {
+      ok: true;
+      verified: VerifiedEvidencePayloadV2;
+      position: EvidenceChainPositionV2;
+      discontinuity: EvidenceChainDiscontinuityV2 | null;
+    }
+  | { ok: false; reason: Exclude<EvidenceChainFailureV2, "head_mismatch">; index: number };
+
+/**
+ * Verifies the segment that follows `previous` (`null`: the first of the
+ * chain): canonical, naming the hash of the segment before it and of the same
+ * document. A chain read in parts is checked by passing the last position of
+ * one part to the first segment of the next, so the seam between two parts is
+ * checked as every other pair is.
+ */
+export async function verifyEvidenceChainLinkV2(
+  previous: EvidenceChainPositionV2 | null,
+  payload: unknown,
+): Promise<EvidenceChainLinkV2> {
+  const index = previous?.segmentCount ?? 0;
+  const checked = await verifyCanonicalEvidencePayloadV2(payload);
+  if (!checked.ok) {
+    return {
+      ok: false,
+      reason: checked.reason === "too_large" ? "too_large" : "invalid_segment",
+      index,
+    };
+  }
+  const { segment, sha256, byteLength } = checked;
+  if (segment.predecessorSegmentHash !== (previous?.segmentHash ?? null)) {
+    return { ok: false, reason: "predecessor_mismatch", index };
+  }
+  if (previous !== null && segment.documentId !== previous.documentId) {
+    return { ok: false, reason: "document_mismatch", index };
+  }
+  return {
+    ok: true,
+    verified: { segment, sha256, byteLength },
+    position: {
+      segmentHash: sha256,
+      segmentCount: index + 1,
+      documentId: segment.documentId,
+      sequenceTo: segment.sequenceTo,
+      finalDocumentHash: segment.finalDocumentHash,
+    },
+    discontinuity: previous === null ? null : findEvidenceBreakV2(index, previous, segment),
+  };
 }
 
 /**
@@ -233,42 +303,23 @@ export async function verifyEvidenceChainV2(
   payloads: readonly unknown[],
   expectedHead: EvidenceChainHeadV2 | null,
 ): Promise<EvidenceChainVerificationV2> {
-  assertChainHead(expectedHead);
-  let previousHash: string | null = null;
-  let previous: EvidenceSegment | null = null;
+  assertEvidenceChainHeadV2(expectedHead);
+  let position: EvidenceChainPositionV2 | null = null;
   const discontinuities: EvidenceChainDiscontinuityV2[] = [];
 
-  for (let index = 0; index < payloads.length; index++) {
-    const verified = await verifyCanonicalEvidencePayloadV2(payloads[index]);
-    if (!verified.ok) {
-      return {
-        ok: false,
-        reason: verified.reason === "too_large" ? "too_large" : "invalid_segment",
-        index,
-      };
-    }
-    const segment = verified.segment;
-    if (segment.predecessorSegmentHash !== previousHash) {
-      return { ok: false, reason: "predecessor_mismatch", index };
-    }
-    if (previous !== null) {
-      if (segment.documentId !== previous.documentId) {
-        return { ok: false, reason: "document_mismatch", index };
-      }
-      const discontinuity = findEvidenceBreakV2(index, previous, segment);
-      if (discontinuity !== null) discontinuities.push(discontinuity);
-    }
-    previous = segment;
-    previousHash = verified.sha256;
+  for (const payload of payloads) {
+    const link: EvidenceChainLinkV2 = await verifyEvidenceChainLinkV2(position, payload);
+    if (!link.ok) return { ok: false, reason: link.reason, index: link.index };
+    if (link.discontinuity !== null) discontinuities.push(link.discontinuity);
+    position = link.position;
   }
 
   const head: EvidenceChainHeadV2 | null =
-    previousHash === null ? null : { segmentHash: previousHash, segmentCount: payloads.length };
+    position === null
+      ? null
+      : { segmentHash: position.segmentHash, segmentCount: position.segmentCount };
 
-  if (
-    head?.segmentHash !== expectedHead?.segmentHash ||
-    head?.segmentCount !== expectedHead?.segmentCount
-  ) {
+  if (!sameEvidenceChainHeadV2(head, expectedHead)) {
     return { ok: false, reason: "head_mismatch", index: null };
   }
   return { ok: true, head, discontinuities };
