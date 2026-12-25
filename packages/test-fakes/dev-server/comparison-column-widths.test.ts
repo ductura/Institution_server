@@ -62,6 +62,8 @@ describe("structured comparison of column widths", () => {
       align: "center",
       rowHeights: [24],
       columnAligns: ["left", "right"],
+      verticalAlign: "center",
+      cellAligns: [{ row: 0, column: 1, horizontal: "center", vertical: "top" }],
     };
     const other = JSON.parse(version()) as { nodes: object[] };
     other.nodes[0] = { ...other.nodes[0], ...look };

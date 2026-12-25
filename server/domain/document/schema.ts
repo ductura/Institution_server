@@ -743,11 +743,24 @@ export const TABLE_ALIGNS = ["center", "right"] as const;
 export const MAX_ROW_HEIGHT_PT = 400;
 export const COLUMN_ALIGNS = ["left", "center", "right"] as const;
 export const TABLE_LOOK_FIELDS = ["align", "columnAligns", "rowHeights", "widthPercent"] as const;
+/** Where the text of a cell stands (§2.12, §2.13): the whole table, and the cells that differ from it or their column. */
+export const CELL_VERTICAL_ALIGNS = ["top", "center", "bottom"] as const;
+export const TABLE_VERTICAL_ALIGNS = ["center", "bottom"] as const;
+export const TABLE_CELL_ALIGN_FIELDS = ["cellAligns", "verticalAlign"] as const;
+/** At least one of `horizontal` and `vertical`; the absent one follows the column or the table. */
+export type TableCellAlign = {
+  row: number;
+  column: number;
+  horizontal?: (typeof COLUMN_ALIGNS)[number];
+  vertical?: (typeof CELL_VERTICAL_ALIGNS)[number];
+};
 export type TableLook = {
   widthPercent?: number;
   align?: (typeof TABLE_ALIGNS)[number];
   rowHeights?: number[];
   columnAligns?: (typeof COLUMN_ALIGNS)[number][];
+  verticalAlign?: (typeof TABLE_VERTICAL_ALIGNS)[number];
+  cellAligns?: TableCellAlign[];
 };
 
 /** The chart kinds of an image made from a table (v5 §2.7). */
@@ -761,7 +774,7 @@ export type ChartKind = (typeof CHART_KINDS)[number];
  */
 export type ChartSource = { kind: ChartKind; tableId: NodeId; tableSha256: string };
 
-/** The table of v5: that of v4, also with `columnWidths` (§2.5) and its look (§2.8 to §2.11). */
+/** The table of v5: that of v4, also with `columnWidths` (§2.5) and its look (§2.8 to §2.13). */
 export type TableNodeV5 = TableNode & { columnWidths?: number[] } & TableLook;
 /** The image of v5: that of v4, also with `alt`, `wrap` and `chartSource` (§2.4, §2.6, §2.7). */
 export type ImageNodeV5 = ImageNode & { alt?: string; wrap?: true; chartSource?: ChartSource };

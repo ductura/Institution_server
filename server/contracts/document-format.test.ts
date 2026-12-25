@@ -27,6 +27,7 @@ describe("document/format-v5.json", () => {
       tableAlignments: ["center", "right"],
       maxRowHeightPt: 400,
       columnAlignments: ["left", "center", "right"],
+      cellVerticalAlignments: ["top", "center", "bottom"],
       chartKinds: ["bar", "line"],
       markOrder: [
         "bold",

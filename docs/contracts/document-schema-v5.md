@@ -20,7 +20,7 @@ Kao u ugovoru v4: dokument v5 je jedan JCS (RFC 8785) objekt čiji SHA-256 pokri
 - `schemaVersion` je JSON broj `5`; ključevi, `sources`, `cover` i granica od 2 MiB kao u v4.
 - `DOCUMENT_BLOCK_TYPES_BY_VERSION` dobiva `5` s istim skupom blokova kao `4`. Taj `Map` ostaje jedini popis prihvaćenih verzija.
 - `validateVersionedDocument` i `verifyVersionedDocumentSnapshot` čitaju dokument po njegovoj verziji: `4` po ugovoru v4, `5` po ovom ugovoru. Jedan validator (`validateRichDocument(doc, version)`) služi obje verzije, pa se pravila v4 ne mogu razići. `validateDocument` i dalje prima samo v1.
-- Nove šifre dodane su na kraj popisa (`VALIDATION_ERROR_CODES`): `PARAGRAPH_ALIGN_INVALID`, `PARAGRAPH_INDENT_INVALID`, a za odjeljke 2.4 do 2.7 `IMAGE_ALT_INVALID`, `TABLE_COLUMN_WIDTHS_INVALID`, `IMAGE_WRAP_INVALID`, `IMAGE_CHART_SOURCE_INVALID`, a za 2.8 do 2.11 `TABLE_WIDTH_INVALID`, `TABLE_ALIGN_INVALID`, `TABLE_ROW_HEIGHTS_INVALID`, `TABLE_COLUMN_ALIGNS_INVALID`.
+- Nove šifre dodane su na kraj popisa (`VALIDATION_ERROR_CODES`): `PARAGRAPH_ALIGN_INVALID`, `PARAGRAPH_INDENT_INVALID`, a za odjeljke 2.4 do 2.7 `IMAGE_ALT_INVALID`, `TABLE_COLUMN_WIDTHS_INVALID`, `IMAGE_WRAP_INVALID`, `IMAGE_CHART_SOURCE_INVALID`, a za 2.8 do 2.11 `TABLE_WIDTH_INVALID`, `TABLE_ALIGN_INVALID`, `TABLE_ROW_HEIGHTS_INVALID`, `TABLE_COLUMN_ALIGNS_INVALID`, a za 2.12 i 2.13 `TABLE_VERTICAL_ALIGN_INVALID`, `TABLE_CELL_ALIGNS_INVALID`.
 - Polja iz odjeljaka 2.4 do 2.7 dodana su u v5 naknadno, bez nove verzije sheme: sva su neobavezna, pa svaki ranije valjan dokument v5 ostaje valjan s istim bajtovima i hashem.
 
 ## 2. Nova polja
@@ -155,7 +155,33 @@ Polje iz ugovora v4, odjeljak 2.3, s proširenim rasponom: JSON cijeli broj od `
 - Neobavezno polje na `table`: točno jedna od vrijednosti `left`, `center` ili `right` po stupcu, i za zaglavlje. Spojena ćelija uzima poravnanje svojeg prvog stupca. Niz samih `left` ne zapisuje se i odbija se.
 - Sve drugo daje `TABLE_COLUMN_ALIGNS_INVALID`.
 
-Za 2.8 do 2.11 vrijedi: kad je `rows` nevaljan, polja se ne provjeravaju; dodavanje, brisanje ili premještanje retka ili stupca mijenja `rows` i pripadni niz u istom koraku, inače se korak odbija. Ako fakultet propisuje položaj ili poravnanje, to javlja provjera rada; dokument se zbog toga ne mijenja sam.
+### 2.12 Okomiti položaj teksta (`verticalAlign`)
+
+- Neobavezno polje na `table`: `center` ili `bottom`, za sve ćelije. Odsutno znači gore; `top` se ne zapisuje i odbija se.
+- Sve drugo daje `TABLE_VERTICAL_ALIGN_INVALID`.
+
+### 2.13 Poravnanje pojedine ćelije (`cellAligns`)
+
+```json
+{ "cellAligns": [{ "column": 1, "horizontal": "center", "row": 0, "vertical": "bottom" }] }
+```
+
+- Neobavezno polje na `table`: neprazan popis iznimaka, strogo uzlazno po (`row`, `column`), kao `cellFills`. Svaka ima `row`, `column` i barem jedno od `horizontal` (`left`, `center`, `right`) i `vertical` (`top`, `center`, `bottom`).
+- Vrijedi redom: ćelija, pa stupac (2.11) odnosno tablica (2.12), pa zadano (lijevo, gore). Izostavljeno poravnanje prati stupac ili tablicu.
+- **Iznimka od pravila „jedan izgled, jedan zapis”:** ćelija smije navesti i ono što već kažu njezin stupac ili tablica. To znači da ih više ne prati, pa promjena stupca ili tablice nikad ne ruši korak. Isti izgled tako može imati dva zapisa i dva hasha; usporedba verzija gleda zapis, ne izgled.
+- Ćelija izvan tablice, pokrivena spajanjem, navedena dvaput ili bez reda, bez ijednog poravnanja i s nepoznatom vrijednošću (i `null`) daje `TABLE_CELL_ALIGNS_INVALID`; višak ključa daje `UNKNOWN_FIELD`.
+
+Klijent iznimku vodi sa svojom ćelijom, u istom koraku u kojem mijenja tablicu. Poslužitelj ne može vidjeti da je iznimka ostala na staroj koordinati, pa ovo ispunjava klijent:
+
+- **Spajanje:** ostaje iznimka gornje lijeve ćelije; iznimke ćelija koje spajanje pokrije brišu se.
+- **Razdvajanje:** iznimka ostaje gornjoj lijevoj ćeliji, ostale prate stupac i tablicu.
+- **Brisanje prvog retka ili stupca spojene ćelije:** iznimka prelazi na novu gornju lijevu ćeliju, kao tekst i ispuna. Spojena ćelija bez iznimke uzima poravnanje svojeg novog prvog stupca (2.11); ta je promjena izgleda namjerna.
+- **Umetanje:** novi redak ili stupac preuzima iznimke retka ili stupca uz koji je umetnut; ispred prvog od dosadašnjeg prvog, iza zadnjeg od zadnjeg. Redak umetnut ispod zaglavlja preuzima ih od prvog retka ispod zaglavlja, a kad takvog nema, nema iznimaka. Kad je susjedna ćelija pokrivena, vrijedi iznimka ćelije koja je pokriva. Nova ćelija koju spajanje pokriva (umetanje unutar spojene ćelije samo je širi) ne dobiva iznimku. Novi stupac dobiva i svoj član u `columnAligns`.
+- **Premještanje i brisanje:** iznimka ide sa svojim retkom ili stupcem, odnosno nestaje s njim.
+- **Zadnja iznimka:** kad nestane, nestaje i polje; prazan popis se odbija.
+- **Cijela tablica:** poravnanje svih ćelija zapisuje se u `verticalAlign` i `columnAligns`, a iznimke koje time postaju suvišne brišu se.
+
+Za 2.8 do 2.13 vrijedi: kad je `rows` nevaljan, polja se ne provjeravaju; dodavanje, brisanje ili premještanje retka ili stupca mijenja `rows` i pripadni niz u istom koraku, inače se korak odbija. Ako fakultet propisuje položaj ili poravnanje, to javlja provjera rada; dokument se zbog toga ne mijenja sam.
 
 ## 3. Oznaka precrtanog teksta (`strike`)
 
@@ -191,7 +217,7 @@ Izvoz u Word i PDF i datoteke za Merlin pišu v5 (V5-IZVOZ). I dalje odbijaju, k
 
 **Polja iz odjeljaka 2.4 do 2.7.** Tekst, broj riječi i podjela na blokove ih ne čitaju. Replay v5 zna sva četiri polja (odjeljak 11.1). Izvoz u Word već piše širine stupaca i opis slike; ostalo u izvozu (Word i ODT) ide zasebnim zadacima (ED-POB-65-SRV, ED-POB-66-SRV). Usporedba verzija (`server/evidence/compare/blocks.ts`) tablicu prenosi sa svim poljima, pa je tablica kojoj su se promijenile samo širine promijenjena tablica (stara uklonjena, nova dodana, `changed` u `moves`). Odgovor rute `work.changes-since-review-structured.get` nosi neobavezno `columnWidths` tablice (cijeli brojevi od `10`, barem jedan; ugovor API-ja 1.431.0); odsutno znači jednake širine.
 
-**Izgled tablice (2.8 do 2.11).** Tekst, broj riječi i podjela na blokove ga ne čitaju. Replay v5 zna sva četiri polja. Usporedba verzija ih prenosi, a odgovor rute `work.changes-since-review-structured.get` nosi ih kao neobavezna polja (ugovor API-ja 1.460.0). Izvoz ih još ne piše; to je zaseban zadatak i mora ući prije nego što se otvori prvi rad v5.
+**Izgled tablice (2.8 do 2.13).** Tekst, broj riječi, podjela na blokove i hash tablice iza grafikona (2.7) ga ne čitaju. Replay v5 zna svih šest polja. Usporedba verzija ih prenosi, a odgovor rute `work.changes-since-review-structured.get` nosi ih kao neobavezna polja (ugovor API-ja 1.460.0, a `verticalAlign` i `cellAligns` 1.463.0). Izvoz ih još ne piše; to je zaseban zadatak i mora ući prije nego što se otvori prvi rad v5.
 
 ## 9. Format koraka `ductus-edit-steps-v5`
 
@@ -231,6 +257,7 @@ Struktura kao u v4, uz `schemaVersion: 5`:
 3. **ED-POB-64-USPOREDBA-SRV:** odgovor usporedbe verzija poznaje `columnWidths` (odjeljak 8).
 4. **ED-POB-64 (WEB)** i slanje opisa slike kreću tek kad su koraci 2 i 3 spojeni. Klijent prije toga ne šalje nijedno od četiri polja.
 5. **TABLICA-POLJA-V5:** izgled tablice (2.8 do 2.11): validator, čitač koraka, replay, usporedba verzija, konstante, zlatni vektori i ovaj tekst. U shemu klijenta sva četiri polja ulaze odjednom: replay prima uklonjeni raspon potpisan bez njih samo ako nedostaju sva četiri.
+6. **TABLICA-PORAVNANJE-V5:** poravnanje ćelija (2.12 i 2.13), isti dijelovi. U shemu klijenta oba polja ulaze odjednom. Prvo ih mora primati poslužitelj, zatim ih klijent smije slati. Klijent koji u dokumentu v5 naiđe na polje koje ne poznaje ne otvara rad za uređivanje i ne ispušta to polje; isto vrijedi za svako buduće polje v5. Radnje nad tablicom (retci, stupci, spajanje, zalijepljeno) ulaze u klijenta zajedno s poljima, ne poslije.
 
 ## 12. Klase ulaza i obavezni testovi
 
@@ -256,12 +283,17 @@ Klase 1 do 67 iz ugovora v2 do v4 vrijede i za v5, uz zamjenu verzije (zlatni ve
 | 83    | `align` `center` i `right` uz širinu; `left`, bez širine, druga vrijednost                                                                               | prihvat; `TABLE_ALIGN_INVALID`                                                                                   |
 | 84    | `rowHeights` i `columnAligns` uz dodan, obrisan i premješten redak i stupac te spojene ćelije; krivi broj članova; same nule, sami `left`; izvan raspona | prihvat; `TABLE_ROW_HEIGHTS_INVALID`, `TABLE_COLUMN_ALIGNS_INVALID`                                              |
 | 85    | polja 2.8 do 2.11 u v4; u koraku v5 s vrijednosti, s `null`, na slici; raspon potpisan shemom bez njih                                                   | `UNKNOWN_FIELD`; prihvat, `invalid_value`, `unknown_field`; prihvat                                              |
+| 86    | `verticalAlign` `center` i `bottom`; `top`, `null`, druga vrijednost                                                                                     | prihvat; `TABLE_VERTICAL_ALIGN_INVALID`                                                                          |
+| 87    | `cellAligns` s jednim i s oba poravnanja, jednak stupcu ili tablici, na prvoj ćeliji spajanja, na svih 3000 ćelija                                       | prihvat                                                                                                          |
+| 88    | `cellAligns` prazan, izvan tablice, dvaput, bez reda, na pokrivenoj ćeliji, bez poravnanja, `null`; višak ključa                                         | `TABLE_CELL_ALIGNS_INVALID`; `UNKNOWN_FIELD`                                                                     |
+| 89    | promjena stupca ili cijele tablice uz iznimku ćelije                                                                                                     | prihvat, iznimka ostaje                                                                                          |
+| 90    | polja 2.12 i 2.13 u v4; u koraku v5 s vrijednosti, s `null`; raspon potpisan shemom bez njih                                                             | `UNKNOWN_FIELD`; prihvat, `invalid_value`; prihvat                                                               |
 
 Uz to fast-check svojstva: valjan dokument v4 preimenovan u 5 je valjan dokument v5 s istim bajtovima; provjera je idempotentna; dokument v4 s poljem ili oznakom iz ovog ugovora v4 odbija točnom šifrom, a isti preimenovan u 5 prihvaća; nad pokvarenim dokumentom v4 obje verzije daju iste pogreške. Generatori i vektori koriste samo izmišljene podatke.
 
 ## Za klijenta
 
-- Konstante v5 objavljene su kao `@ductura/contracts/document/format-v5.json` (izvor `server/contracts/routes/document-format-v5.json`, čitač `readDocumentFormatV5`): `format` `ductura-document-format-v5`, `schemaVersion`, `stepFormat`, `paragraphAlignments`, `maxParagraphIndent`, `listLevels`, `maxImageAltCodePoints`, `columnWidthUnit`, `minColumnWidth`, `minTableWidthPercent`, `minTableColumnPercent`, `tableAlignments`, `maxRowHeightPt`, `columnAlignments`, `chartKinds` i `markOrder`. Test ih veže za konstante domene, pa se ne mogu razići. Novi izvoz paketa je manja promjena paketa; ugovori ruta i `API_VERSION` se ne mijenjaju.
+- Konstante v5 objavljene su kao `@ductura/contracts/document/format-v5.json` (izvor `server/contracts/routes/document-format-v5.json`, čitač `readDocumentFormatV5`): `format` `ductura-document-format-v5`, `schemaVersion`, `stepFormat`, `paragraphAlignments`, `maxParagraphIndent`, `listLevels`, `maxImageAltCodePoints`, `columnWidthUnit`, `minColumnWidth`, `minTableWidthPercent`, `minTableColumnPercent`, `tableAlignments`, `maxRowHeightPt`, `columnAlignments`, `cellVerticalAlignments`, `chartKinds` i `markOrder`. Test ih veže za konstante domene, pa se ne mogu razići. Novi izvoz paketa je manja promjena paketa; ugovori ruta i `API_VERSION` se ne mijenjaju.
 - Editor v5 zadanu vrijednost ne piše: lijevo poravnanje, uvlaka 0 i razina 0 šalju se kao `null` (odsutno). Tab i Shift+Tab mijenjaju razinu od 0 do 8.
 - Zadano stanje tablice i slike isto se ne piše: jednake širine, slika bez teksta sa strane i prazan opis znače da polja nema. Na atomu se odsutno polje izostavlja, ne šalje se kao `null` (odjeljak 9, točka 5).
 - Dok rad nije v5 (odjeljak 10), klijent šalje dokument i korake verzije revizije nula rada, a polja i oznaku iz ovog ugovora ne šalje.

@@ -28,12 +28,15 @@ export type DocumentFormatV5 = {
   /** The largest of `rowHeights`, in points. */
   readonly maxRowHeightPt: number;
   readonly columnAlignments: readonly string[];
+  /** Where the text of a cell stands; the whole table takes any but the first, which is what absence means. */
+  readonly cellVerticalAlignments: readonly string[];
   /** The `kind` of an image's `chartSource`. */
   readonly chartKinds: readonly string[];
   readonly markOrder: readonly string[];
 };
 
 const KEYS = [
+  "cellVerticalAlignments",
   "chartKinds",
   "columnAlignments",
   "columnWidthUnit",
@@ -92,6 +95,7 @@ export function readDocumentFormatV5(raw: unknown): DocumentFormatV5 {
     tableAlignments: words("tableAlignments"),
     maxRowHeightPt: count("maxRowHeightPt", 1),
     columnAlignments: words("columnAlignments"),
+    cellVerticalAlignments: words("cellVerticalAlignments"),
     chartKinds: words("chartKinds"),
     markOrder: words("markOrder"),
   });

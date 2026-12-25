@@ -138,6 +138,9 @@ export const VALIDATION_ERROR_CODES = [
   "TABLE_ALIGN_INVALID",
   "TABLE_ROW_HEIGHTS_INVALID",
   "TABLE_COLUMN_ALIGNS_INVALID",
+  // Where the text of a cell stands (§2.12, §2.13), appended likewise.
+  "TABLE_VERTICAL_ALIGN_INVALID",
+  "TABLE_CELL_ALIGNS_INVALID",
 ] as const;
 
 export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];
