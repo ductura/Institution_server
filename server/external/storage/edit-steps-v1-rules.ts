@@ -13,6 +13,7 @@ import { isMark, isPlainBlockType } from "../../domain/document/schema.ts";
 import { EvidenceContentNotSupportedV2 } from "../../domain/forensics/evidence-replay-v2.ts";
 import type { EvidenceEventV3 } from "../../domain/forensics/evidence-segment-v2.ts";
 import { canonicalizeJcs, type JcsJsonValue } from "../../domain/forensics/jcs.ts";
+import { settleBlocks } from "./edit-steps-block-cache.ts";
 import { canonicalToTiptap, tiptapToCanonical, createEditorExtensions } from "./editor/index.ts";
 
 /**
@@ -241,8 +242,7 @@ function* applyStep(
   if (result.doc.eq(document)) {
     refuse("step_changes_nothing");
   }
-  result.doc.check();
-  return result.doc;
+  return settleBlocks(result.doc);
 }
 
 /** Every node and mark type this replayer knows, in any position. */

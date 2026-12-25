@@ -10,6 +10,7 @@ import type { EvidenceStepReplayerV2 } from "../../domain/forensics/evidence-rep
 import type { EvidenceEventV3 } from "../../domain/forensics/evidence-segment-v2.ts";
 import { canonicalizeJcs, type JcsJsonValue } from "../../domain/forensics/jcs.ts";
 
+import { blockwiseDigest } from "./edit-steps-digest.ts";
 import { refuse } from "./edit-steps-v1-rules.ts";
 import {
   editStepsCanonical,
@@ -39,6 +40,15 @@ const sha256Hex = (text: string) => createHash("sha256").update(text, "utf8").di
 export function sourceRecordSha256(source: DocumentSource): string {
   return sha256Hex(canonicalizeJcs(source as unknown as JcsJsonValue));
 }
+
+const digestOf = (version: EditStepsVersion) =>
+  blockwiseDigest<EditStepsV2Document>({
+    toCanonical: (state) => editStepsCanonical(version, state),
+    documentOf: (state) => state.doc,
+    withDocument: (state, doc) => ({ ...state, doc }),
+    bare: (doc) => ({ doc, sources: [] }),
+  });
+const digests = { 2: digestOf(2), 3: digestOf(3) } as const;
 
 /** Replayer of `ductus-edit-steps-v2` for `replayEvidenceSegmentsV2`. */
 export function createEditStepsV2Replayer(): EvidenceStepReplayerV2<EditStepsV2Document> {
@@ -81,5 +91,6 @@ function createReplayer(
       }
     },
     toCanonical: (state) => editStepsCanonical(version, state),
+    digest: digests[version],
   };
 }
