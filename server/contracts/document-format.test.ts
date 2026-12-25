@@ -22,6 +22,11 @@ describe("document/format-v5.json", () => {
       maxImageAltCodePoints: 500,
       columnWidthUnit: 100,
       minColumnWidth: 10,
+      minTableWidthPercent: 20,
+      minTableColumnPercent: 5,
+      tableAlignments: ["center", "right"],
+      maxRowHeightPt: 400,
+      columnAlignments: ["left", "center", "right"],
       chartKinds: ["bar", "line"],
       markOrder: [
         "bold",
