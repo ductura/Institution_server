@@ -19,6 +19,7 @@ const FACULTY: NonNullable<Format["faculty"]> = {
   titlePageTemplateId: null,
   declarationId: null,
   tableLines: "grid",
+  tableWhole: null,
   rules: [],
 };
 
