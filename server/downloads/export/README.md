@@ -12,7 +12,7 @@ ED-PAPIR-WORD-SRV: DOCX i ODT rada (`work.export.get`, `work.export-odt.get`) uz
 
 `renderOdt` (IZVOZ-ODT-SRV) isti model piše kao OpenDocument Text 1.2 (naslovnica, naslovi, popisi, citati, ispisi koda, okviri, formule, tablice sa spajanjem ćelija, zaglavljem i prugama, slike s obrezivanjem, fusnote kao `text:note`, poveznice, vodoravni odjeljci kao zaseban stil stranice); `renderWorkOdt` smrzava isti izvozni zapis kao DOCX, pa ista verzija daje isti `X-Export-Snapshot-Sha256` u oba oblika. ODT se piše izravno kao ODF XML u istom determinističkom ZIP-u (prvi zapis `mimetype`, nepakiran), bez nove ovisnosti; otvara ga LibreOffice. Ruta je `work.export-odt.get` (`server/http/work-export/odt.ts`), jer bi novi `format` na `work.export.get` lomio ugovor.
 
-Crte tablice (TABLICA-WORD-SRV, `server/domain/lekta/table-lines.ts`): tablica ima crte svih redaka i stupaca. Tri crte bez okomitih (iznad, ispod zaglavlja i na dnu) dobivaju samo profili čije službene upute to traže:
+Crte tablice (TABLICA-WORD-SRV, `server/domain/lekta/table-lines.ts`): tablica ima crte svih redaka i stupaca, crne kao tekst, kao na studentovom listu. Tri crte bez okomitih (iznad, ispod zaglavlja i na dnu) dobivaju samo profili čije službene upute to traže:
 
 | Profil                                                     | Izvor u Lekti (`data/sources`)                                                     | Što piše                                                                                                                                                    |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -24,7 +24,7 @@ Crte tablice (TABLICA-WORD-SRV, `server/domain/lekta/table-lines.ts`): tablica i
 | `unizd-psihologija-diplomski`, `unizd-psihologija-zavrsni` | `unizd/unizd-psihologija-upute-diplomski.pdf`, `unizd/unizd-psihologija-upute.pdf` | isto pravilo kao psihologija na FFZG-u                                                                                                                      |
 | `unizd-sociologija-diplomski`                              | `unizd/unizd-sociologija-upute-dipr-2014.pdf`                                      | isto pravilo                                                                                                                                                |
 
-Punu mrežu zadržavaju i profili koji tri crte samo preporučuju ili opisuju (specijalistički rad na EFST-u, FHS). BAK izrijekom traži okomite crte.
+Punu mrežu zadržavaju i profili koji tri crte samo preporučuju ili opisuju (specijalistički rad na EFST-u, MEFST, FHS). BAK izrijekom traži okomite crte.
 
 `renderWorkText` (LEKTA-IZVOZ-VERZIJE) daje spremljeni tekst verzije bez pravila oblikovanja: ZIP s `rad.json` (točni bajtovi, SHA-256 u `X-Text-SHA256`) i `rad.txt` (čitljiv prikaz; slike su označene, tablice i formule ispisane, navodi upućuju brojem na popis izvora). Ruta je `work.export-text.get` (`server/http/work-export/text.ts`).
 

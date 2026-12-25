@@ -192,7 +192,7 @@ function tableCell(
   ];
   const border =
     drawn === "grid"
-      ? ' fo:border="0.5pt solid #808080"'
+      ? ' fo:border="0.5pt solid #000000"'
       : ` fo:border="none"${lines.map((side) => ` fo:border-${side}="0.5pt solid #000000"`).join("")}`;
   const style = ctx.cells.get(
     `${fill ?? ""}${border}`,
