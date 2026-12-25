@@ -7,7 +7,9 @@ import {
   decideEvidenceRetry,
   exceedsEvidenceSegmentLimit,
   MAX_EVIDENCE_SEGMENT_BYTES,
+  sameEvidenceChainHeadV2,
   verifyCanonicalEvidencePayloadV2,
+  verifyEvidenceChainLinkV2,
   verifyEvidenceChainV2,
 } from "./evidence-chain-v2.ts";
 import {
@@ -229,5 +231,71 @@ describe("evidence payload and chain edge cases", () => {
         reason: "invalid",
       });
     }
+  });
+});
+
+describe("one segment after a position in the chain", () => {
+  const canonical = canonicalFixture("a");
+
+  it("names where the chain stands, which is also its head", async () => {
+    const link = await verifyEvidenceChainLinkV2(null, canonical);
+    expect(link).toMatchObject({
+      ok: true,
+      discontinuity: null,
+      position: {
+        segmentHash: await sha256WebCrypto(canonical),
+        segmentCount: 1,
+        documentId: "doc-fixture",
+        sequenceTo: 1,
+        finalDocumentHash: B,
+      },
+    });
+    if (!link.ok) throw new Error("the fixture must verify");
+    expect(await verifyEvidenceChainV2([canonical], link.position)).toMatchObject({ ok: true });
+  });
+
+  it("refuses at the index after the position it is given", async () => {
+    const previous = {
+      segmentHash: A,
+      segmentCount: 41,
+      documentId: "doc-fixture",
+      sequenceTo: 41,
+      finalDocumentHash: A,
+    };
+    const next = canonical.replace(
+      '"predecessorSegmentHash":null',
+      `"predecessorSegmentHash":"${A}"`,
+    );
+    expect(next).not.toBe(canonical);
+    expect(await verifyEvidenceChainLinkV2(previous, canonical)).toEqual({
+      ok: false,
+      reason: "predecessor_mismatch",
+      index: 41,
+    });
+    expect(await verifyEvidenceChainLinkV2({ ...previous, documentId: "drugi" }, next)).toEqual({
+      ok: false,
+      reason: "document_mismatch",
+      index: 41,
+    });
+    expect(await verifyEvidenceChainLinkV2(previous, "{}")).toEqual({
+      ok: false,
+      reason: "invalid_segment",
+      index: 41,
+    });
+    // The sequence does not go on from 41: linked, but with a break in the record.
+    expect(await verifyEvidenceChainLinkV2(previous, next)).toMatchObject({
+      ok: true,
+      position: { segmentCount: 42 },
+      discontinuity: { index: 41, sequenceFrom: 1 },
+    });
+  });
+
+  it("compares heads by hash and count, two empty ones included", () => {
+    const head = { segmentHash: A, segmentCount: 1 };
+    expect(sameEvidenceChainHeadV2(null, null)).toBe(true);
+    expect(sameEvidenceChainHeadV2(head, { ...head })).toBe(true);
+    expect(sameEvidenceChainHeadV2(head, null)).toBe(false);
+    expect(sameEvidenceChainHeadV2(head, { ...head, segmentCount: 2 })).toBe(false);
+    expect(sameEvidenceChainHeadV2(head, { ...head, segmentHash: B })).toBe(false);
   });
 });

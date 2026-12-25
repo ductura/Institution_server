@@ -85,7 +85,7 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
   });
 
   it("appends its codes at the end of the list, after every earlier code", () => {
-    expect(VALIDATION_ERROR_CODES.slice(-7)).toEqual([
+    expect(VALIDATION_ERROR_CODES.slice(-11)).toEqual([
       "FOOTNOTE_TEXT_MISMATCH",
       "PARAGRAPH_ALIGN_INVALID",
       "PARAGRAPH_INDENT_INVALID",
@@ -93,6 +93,10 @@ describe("every class of v4 holds in v5 (contract v5 §1)", () => {
       "TABLE_COLUMN_WIDTHS_INVALID",
       "IMAGE_WRAP_INVALID",
       "IMAGE_CHART_SOURCE_INVALID",
+      "TABLE_WIDTH_INVALID",
+      "TABLE_ALIGN_INVALID",
+      "TABLE_ROW_HEIGHTS_INVALID",
+      "TABLE_COLUMN_ALIGNS_INVALID",
     ]);
   });
 });
@@ -406,10 +410,150 @@ describe("image chartSource (§2.7)", () => {
   });
 });
 
-describe("the four fields together (§2.4 to §2.7)", () => {
+describe("the look of a table (§2.8 to §2.11)", () => {
+  const two = { rows: [["Grad"], ["Osijek"]] };
+  const refuses = (node: object, field: string, code: string) =>
+    expect(errorsOf(doc(node))).toEqual([[`$.nodes[0].${field}`, code]]);
+
+  it("accepts a narrower table, its place, the least row heights and the column alignments", () => {
+    accepts(doc(table(3, { widthPercent: 20 })));
+    accepts(doc(table(3, { widthPercent: 99, align: "right" })));
+    accepts(doc(table(1, { ...two, rowHeights: [0, 400] })));
+    accepts(doc(table(3, { columnAligns: ["left", "center", "right"] })));
+  });
+
+  it("refuses every other value, the default written out among them", () => {
+    for (const widthPercent of [100, 19, 0, -20, 50.5, "50", null, [50], Number.NaN]) {
+      refuses(table(1, { widthPercent }), "widthPercent", "TABLE_WIDTH_INVALID");
+    }
+    for (const align of ["left", "justify", "", null, 1]) {
+      refuses(table(1, { align, widthPercent: 50 }), "align", "TABLE_ALIGN_INVALID");
+    }
+    refuses(table(1, { align: "center" }), "align", "TABLE_ALIGN_INVALID");
+    const sparse = [1, 1];
+    delete sparse[1];
+    for (const rowHeights of [
+      [0, 0],
+      [1],
+      [1, 1, 1],
+      [-1, 1],
+      [-0, 1],
+      [401, 1],
+      [1.5, 1],
+      sparse,
+      1,
+      null,
+    ]) {
+      refuses(table(1, { ...two, rowHeights }), "rowHeights", "TABLE_ROW_HEIGHTS_INVALID");
+    }
+    for (const columnAligns of [
+      ["left", "left"],
+      ["right"],
+      ["right", "justify"],
+      ["right", null],
+      "right",
+      null,
+    ]) {
+      refuses(table(2, { columnAligns }), "columnAligns", "TABLE_COLUMN_ALIGNS_INVALID");
+    }
+  });
+
+  it("keeps every column at 5 % of the text, both widths taken together", () => {
+    accepts(doc(table(10, { widthPercent: 50 })));
+    refuses(table(10, { widthPercent: 49 }), "widthPercent", "TABLE_WIDTH_INVALID");
+    accepts(doc(table(2, { widthPercent: 50, columnWidths: [20, 180] })));
+    refuses(
+      table(2, { widthPercent: 49, columnWidths: [20, 180] }),
+      "widthPercent",
+      "TABLE_WIDTH_INVALID",
+    );
+    // As wide as the text, only the bound of the column widths themselves holds.
+    accepts(doc(table(2, { columnWidths: [10, 190] })));
+  });
+
+  /** A row or column added, removed or moved: its member goes with it in the same change, merged cells or not. */
+  it.each([
+    [
+      "a row added",
+      {
+        rows: [
+          ["a", "b"],
+          ["", ""],
+          ["c", "d"],
+        ],
+        rowHeights: [24, 0, 40],
+      },
+    ],
+    ["a row removed", { rows: [["c", "d"]], rowHeights: [40] }],
+    [
+      "rows moved",
+      {
+        rows: [
+          ["c", "d"],
+          ["a", "b"],
+        ],
+        rowHeights: [40, 24],
+      },
+    ],
+    [
+      "a column added",
+      {
+        rows: [
+          ["a", "", "b"],
+          ["c", "", "d"],
+        ],
+        columnAligns: ["left", "left", "right"],
+      },
+    ],
+    ["a column removed", { rows: [["b"], ["d"]], columnAligns: ["right"] }],
+    [
+      "columns moved",
+      {
+        rows: [
+          ["b", "a"],
+          ["d", "c"],
+        ],
+        columnAligns: ["right", "left"],
+      },
+    ],
+    [
+      "a merged area",
+      {
+        rows: [
+          ["a", ""],
+          ["", ""],
+        ],
+        merges: [{ row: 0, column: 0, rowSpan: 2, columnSpan: 2 }],
+        rowHeights: [24, 40],
+        columnAligns: ["right", "left"],
+      },
+    ],
+  ])("takes %s with its member, and refuses it without", (_name, look) => {
+    accepts(doc(table(2, look)));
+    for (const [field, code] of [
+      ["rowHeights", "TABLE_ROW_HEIGHTS_INVALID"],
+      ["columnAligns", "TABLE_COLUMN_ALIGNS_INVALID"],
+    ] as const) {
+      const members = (look as Record<string, unknown[] | undefined>)[field];
+      if (members) refuses(table(2, { ...look, [field]: [...members, members[0]] }), field, code);
+    }
+  });
+
+  it("is not judged against rows that are themselves invalid", () => {
+    const look = { widthPercent: 1, align: "x", rowHeights: 1, columnAligns: 1 };
+    expect(errorsOf(doc(table(3, { rows: [], ...look })))).toEqual([
+      ["$.nodes[0].rows", "TABLE_ROWS_INVALID"],
+    ]);
+  });
+});
+
+describe("the optional fields together (§2.4 to §2.11)", () => {
   const ADDED: [object, string][] = [
     [image({ alt: "Graf" }), "alt"],
     [table(1, { columnWidths: [100] }), "columnWidths"],
+    [table(1, { widthPercent: 50 }), "widthPercent"],
+    [table(1, { rowHeights: [24] }), "rowHeights"],
+    [table(1, { columnAligns: ["right"] }), "columnAligns"],
     [image({ wrap: true }), "wrap"],
     [image({ chartSource: chart }), "chartSource"],
   ];

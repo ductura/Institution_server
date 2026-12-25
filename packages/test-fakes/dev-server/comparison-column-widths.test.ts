@@ -56,6 +56,21 @@ describe("structured comparison of column widths", () => {
     expect([...Value.Errors(response, bodyOf(result.blocks, result.moves))]).toStrictEqual([]);
   });
 
+  it("shows another look of a table with every field the contract accepts", () => {
+    const look = {
+      widthPercent: 60,
+      align: "center",
+      rowHeights: [24],
+      columnAligns: ["left", "right"],
+    };
+    const other = JSON.parse(version()) as { nodes: object[] };
+    other.nodes[0] = { ...other.nodes[0], ...look };
+    const result = compareStructuredSnapshots(version(), JSON.stringify(other), 2, 5);
+    if (result.status !== "ok") throw new Error(result.status);
+    expect(result.blocks[1]).toMatchObject({ change: "added", ...look });
+    expect([...Value.Errors(response, bodyOf(result.blocks, result.moves))]).toStrictEqual([]);
+  });
+
   it("leaves a table with the same widths unchanged", () => {
     const result = compareStructuredSnapshots(version([40, 160]), version([40, 160]), 2, 5);
     expect(result).toMatchObject({ status: "ok", blocks: [{ change: "unchanged" }], moves: [] });

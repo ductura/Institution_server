@@ -1,0 +1,84 @@
+/**
+ * How a table of document v5 stands on the page (docs/contracts/
+ * document-schema-v5.md §2.8 to §2.11): its width and place, the least height
+ * of its rows and the alignment of its columns. One look has one writing: a
+ * value that says nothing more than its absence is refused, never dropped.
+ */
+import {
+  COLUMN_ALIGNS,
+  COLUMN_WIDTH_UNIT,
+  MAX_ROW_HEIGHT_PT,
+  MIN_TABLE_COLUMN_PERCENT,
+  MIN_TABLE_WIDTH_PERCENT,
+  TABLE_ALIGNS,
+  type TableLook,
+} from "./schema.ts";
+import { isInteger, type Raw } from "./validate-table-v4.ts";
+import type { ValidationError, ValidationErrorCode } from "./validate.ts";
+
+/** Checked only against valid rows; `columnWidths` is undefined when absent or itself refused. */
+export function validateTableLook(
+  raw: Raw,
+  path: string,
+  rows: readonly (readonly string[])[],
+  columnWidths: readonly number[] | undefined,
+  errors: ValidationError[],
+): TableLook {
+  const look: TableLook = {};
+  const read = <K extends keyof TableLook>(
+    key: K,
+    code: ValidationErrorCode,
+    value: (own: unknown) => TableLook[K] | undefined,
+  ) => {
+    if (!Object.hasOwn(raw, key)) return;
+    const valid = value(raw[key]);
+    if (valid === undefined) errors.push({ path: `${path}.${key}`, code });
+    else look[key] = valid;
+  };
+  const columns = rows[0]!.length;
+  read("widthPercent", "TABLE_WIDTH_INVALID", (own) =>
+    isInteger(own, MIN_TABLE_WIDTH_PERCENT, 99) && readable(own, columns, columnWidths)
+      ? own
+      : undefined,
+  );
+  // A table as wide as the text has no other place to stand.
+  read("align", "TABLE_ALIGN_INVALID", (own) =>
+    Object.hasOwn(raw, "widthPercent") ? oneOf(TABLE_ALIGNS, own) : undefined,
+  );
+  read("rowHeights", "TABLE_ROW_HEIGHTS_INVALID", (own) =>
+    listOf(own, rows.length, 0, (height) =>
+      isInteger(height, 0, MAX_ROW_HEIGHT_PT) ? height : undefined,
+    ),
+  );
+  read("columnAligns", "TABLE_COLUMN_ALIGNS_INVALID", (own) =>
+    listOf(own, columns, "left", (align) => oneOf(COLUMN_ALIGNS, align)),
+  );
+  return look;
+}
+
+/** Every column keeps `MIN_TABLE_COLUMN_PERCENT` of the text, its own width and that of the table together. */
+function readable(width: number, columns: number, widths: readonly number[] | undefined): boolean {
+  let narrowest = COLUMN_WIDTH_UNIT;
+  for (const own of widths ?? []) narrowest = Math.min(narrowest, own);
+  return narrowest * width >= MIN_TABLE_COLUMN_PERCENT * COLUMN_WIDTH_UNIT * columns;
+}
+
+const oneOf = <T extends string>(allowed: readonly T[], value: unknown): T | undefined =>
+  allowed.find((own) => own === value);
+
+/** Exactly `length` valid members, at least one of them other than the one absence means. */
+function listOf<T>(
+  value: unknown,
+  length: number,
+  absent: T,
+  member: (own: unknown) => T | undefined,
+): T[] | undefined {
+  if (!Array.isArray(value) || value.length !== length) return undefined;
+  const list: T[] = [];
+  for (const own of Array.from(value as unknown[])) {
+    const valid = member(own);
+    if (valid === undefined) return undefined;
+    list.push(valid);
+  }
+  return list.some((own) => own !== absent) ? list : undefined;
+}

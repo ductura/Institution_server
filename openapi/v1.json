@@ -365412,6 +365412,52 @@
                                   "type": "integer"
                                 }
                               },
+                              "widthPercent": {
+                                "minimum": 20,
+                                "maximum": 99,
+                                "type": "integer"
+                              },
+                              "align": {
+                                "anyOf": [
+                                  {
+                                    "const": "center",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "const": "right",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "rowHeights": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "minimum": 0,
+                                  "maximum": 400,
+                                  "type": "integer"
+                                }
+                              },
+                              "columnAligns": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "const": "left",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "center",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "right",
+                                      "type": "string"
+                                    }
+                                  ]
+                                }
+                              },
                               "cellFills": {
                                 "type": "array",
                                 "items": {
