@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ductura API",
-    "version": "1.462.1",
+    "version": "1.462.0",
     "x-inventory-source": "danielrisavi77-create/Ductus@d52a92c:docs/backend/server-route-inventory.md",
     "description": "Shared errors: any route may answer these besides the errors listed under it.\n- 500 internal: problem body {error, code, messageKey: \"errors.internal\", status, requestId}.\n- 429 too_many_requests: problem body {error, code, messageKey: \"errors.tooManyRequests\", status, requestId}; header retry-after in whole seconds.\n- 401 session_idle_expired: problem body {error, code, messageKey: \"errors.sessionIdleExpired\", status, requestId}.\n- 410 route_retired: problem body {error, code, messageKey: \"errors.routeRetired\", status, requestId}."
   },
@@ -180216,7 +180216,7 @@
     "/api/v1/student/assignments/{assignmentId}/plan/suggestion": {
       "get": {
         "operationId": "student.assignment-plan-suggestion.get",
-        "summary": "An automatic plan worked backwards from the caller's deadline (an extension when there is one) and a word goal: {status, today, deadlineDay, wordGoal, steps}. wordGoal is the query value (an integer 1 to 1000000); without it the assignment's word range is the goal (its minimum, else its maximum). planned: at most 10 steps in day order, evenly spread over the days from today to the deadline day (both included), the last on the deadline day, each {day, words} with words the total of the work by the end of that day, rising to the goal. deadline_passed: the deadline day is before today, no steps. no_goal: no word goal given and none in the assignment. Days are Europe/Zagreb calendar days. Nothing is written: the student keeps the steps they choose with the plan route. Any query other than wordGoal=1..1000000 is 422 invalid_input. Only the caller's own plan of an assignment of an open student membership, or of the caller's active mentorship as its student: a teacher, a mentor, another student, a student of another course, another institution, an unknown and a malformed assignment id all read the same 404.",
+        "summary": "An automatic plan worked backwards from the caller's deadline (an extension when there is one) and a word goal: {status, today, deadlineDay, wordGoal, steps}. wordGoal is the query value (an integer 1 to 1000000); without it the assignment's word range is the goal (its minimum, else its maximum). planned: at most 10 steps in day order, evenly spread over the days from today to the deadline day (both included), the last on the deadline day, each {day, words} with words the total of the work by the end of that day, rising to the goal. deadline_passed: the deadline day is before today, no steps. no_goal: no word goal given and none in the assignment. Days are Europe/Zagreb calendar days. Nothing is written: the student keeps the steps they choose with the plan route. Any query other than wordGoal=1..1000000 is 422 invalid_input. Only the caller's own plan of an assignment of an open student membership: a teacher, a student of another course, another institution, an unknown and a malformed assignment id all read the same 404.",
         "x-access": "student_enrolled",
         "x-inventory": "app/api/student/assignments/[assignmentId]/plan/suggestion/route.ts",
         "parameters": [
@@ -180544,7 +180544,7 @@
     "/api/v1/student/assignments/{assignmentId}/plan": {
       "get": {
         "operationId": "student.assignment-plan.get",
-        "summary": "The caller's own plan of steps for an assignment: {steps, stateVersion}. A step is {id, text, done, day?}: day is the Europe/Zagreb calendar day the student plans to work on it and never moves the deadline. At most 20 steps in the student's order; a plan never written is {steps: [], stateVersion: \"0\"}. stateVersion is a decimal string raised by one with every accepted write. Only the caller's own plan of an assignment of an open student membership, or of the caller's active mentorship as its student: a teacher, a mentor, another student, a student of another course, another institution, an unknown and a malformed assignment id all read the same 404.",
+        "summary": "The caller's own plan of steps for an assignment: {steps, stateVersion}. A step is {id, text, done, day?}: day is the Europe/Zagreb calendar day the student plans to work on it and never moves the deadline. At most 20 steps in the student's order; a plan never written is {steps: [], stateVersion: \"0\"}. stateVersion is a decimal string raised by one with every accepted write. Only the caller's own plan of an assignment of an open student membership: a teacher, a student of another course, another institution, an unknown and a malformed assignment id all read the same 404.",
         "x-access": "student_enrolled",
         "x-inventory": "app/api/student/assignments/[assignmentId]/plan/route.ts",
         "parameters": [
@@ -180772,7 +180772,7 @@
       },
       "put": {
         "operationId": "student.assignment-plan.put",
-        "summary": "Replaces the whole plan with {expectedStateVersion, steps} (at most 20 steps, so an edit, a removal and an emptied plan are one call). Accepted only when the plan is still at expectedStateVersion (\"0\" for a plan never written); then the version is raised by one. Otherwise 409 conflict with nothing written: read the plan again. A step text is 1 to 120 characters of plain text, not only white space, without control or bidirectional characters; step ids are unique; a day must be a real calendar day. Any other shape is 422 invalid_input. Answers the plan as kept. Only the caller's own plan of an assignment of an open student membership, or of the caller's active mentorship as its student: a teacher, a mentor, another student, a student of another course, another institution, an unknown and a malformed assignment id all read the same 404.",
+        "summary": "Replaces the whole plan with {expectedStateVersion, steps} (at most 20 steps, so an edit, a removal and an emptied plan are one call). Accepted only when the plan is still at expectedStateVersion (\"0\" for a plan never written); then the version is raised by one. Otherwise 409 conflict with nothing written: read the plan again. A step text is 1 to 120 characters of plain text, not only white space, without control or bidirectional characters; step ids are unique; a day must be a real calendar day. Any other shape is 422 invalid_input. Answers the plan as kept. Only the caller's own plan of an assignment of an open student membership: a teacher, a student of another course, another institution, an unknown and a malformed assignment id all read the same 404.",
         "x-access": "student_enrolled",
         "x-inventory": "app/api/student/assignments/[assignmentId]/plan/route.ts",
         "parameters": [

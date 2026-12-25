@@ -73,6 +73,12 @@ SELECT is(pg_temp.plan_of('boris', '{zm3}'), '0@0', 'the plan is the student''s 
 
 -- 3. Everybody else: no row from any of the three calls.
 INSERT INTO institution.mentor_substitution (institution_id, mentorship_id, mentor_id, substitute_id, starts_at, ends_at,
+                                             proposed_at, decision, decided_at, decided_by)
+VALUES (pg_temp.id('fak_a'), pg_temp.id('ms1'), pg_temp.id('marko'), pg_temp.id('vesna'),
+        now() - interval '9 days', now() - interval '3 days', now() - interval '10 days', 'confirmed', now() - interval '9 days', pg_temp.id('iva'));
+SELECT is(pg_temp.plan_of('vesna', '{zm1}') || ', ' || pg_temp.write_of('vesna', '{zm1}', 0) || ', ' || pg_temp.basis_of('vesna', '{zm1}'),
+          'no row, no row, no row', 'a former substitute of the mentor');
+INSERT INTO institution.mentor_substitution (institution_id, mentorship_id, mentor_id, substitute_id, starts_at, ends_at,
                                              decision, decided_at, decided_by)
 VALUES (pg_temp.id('fak_a'), pg_temp.id('ms1'), pg_temp.id('marko'), pg_temp.id('vesna'),
         now() - interval '1 hour', now() + interval '2 days', 'confirmed', now(), pg_temp.id('iva'));

@@ -64,8 +64,10 @@ export const TaskPlanSuggestion = Type.Union([
 ]);
 export type TaskPlanSuggestion = Static<typeof TaskPlanSuggestion>;
 
+// The text of a published route stays as it is (contracts:breaking); the student of an active
+// mentorship may too, docs/contracts/student-task-plan-v1.md.
 const OWN =
-  "Only the caller's own plan of an assignment of an open student membership, or of the caller's active mentorship as its student: a teacher, a mentor, another student, a student of another course, another institution, an unknown and a malformed assignment id all read the same 404.";
+  "Only the caller's own plan of an assignment of an open student membership: a teacher, a student of another course, another institution, an unknown and a malformed assignment id all read the same 404.";
 const PARAMS = closed({ assignmentId: Type.String({ pattern: UUID }) });
 const INVENTORY = "app/api/student/assignments/[assignmentId]/plan/route.ts";
 
