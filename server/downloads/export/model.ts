@@ -383,7 +383,9 @@ export function buildExportModel(
   let titleSeen = false;
   const blocks: ExportBlock[] = [];
   for (const node of doc.nodes) {
-    if (node.type !== "orderedItem") orderedRun.fill(0);
+    // As the editor counts: a bullet ends the runs of its own level and deeper, another block all.
+    if (node.type === "bulletItem") orderedRun.fill(0, node.level ?? 0);
+    else if (node.type !== "orderedItem") orderedRun.fill(0);
     switch (node.type) {
       case "heading": {
         counters[node.level - 1] = (counters[node.level - 1] ?? 0) + 1;
