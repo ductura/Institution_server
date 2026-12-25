@@ -56,7 +56,9 @@ const squeezed = (text: string) => text.replace(/\s+/gu, "");
 /** The marker and the word of every item, in the order of the text. */
 const found = (text: string) =>
   Array.from(squeezed(text).matchAll(/(\d\.|[a-z]\)|[•◦▪])?stavka\d\d/gu), ([all]) => all);
-const plain = (xml: string) => xml.replace(/<[^>]*>/gu, "");
+/** The text of the elements, in order: what stands between the end of one tag and the next. */
+const plain = (xml: string) =>
+  Array.from(xml.matchAll(/>([^<>]+)</gu), ([, text]) => text).join("");
 const bytesOf = (file: { status: string; bytes?: Uint8Array }) => {
   if (file.bytes === undefined) throw new Error(file.status);
   return Buffer.from(file.bytes).toString("utf8");
