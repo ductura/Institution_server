@@ -533,6 +533,33 @@ describe("stored DOCX v5", () => {
       expect(lines.find((line) => line.startsWith("Poglavlje: "))).toBe(`Poglavlje: ${reference}`);
     },
   );
+  it("gives an ODT reference the number the ODT prints on the heading, also under a layout", () => {
+    const heading = (n: number, title: string) => ({
+      type: "heading",
+      id: id(n),
+      level: 1,
+      children: [t(title)],
+    });
+    const result = renderWorkOdt({
+      ...input([
+        heading(2, "Sažetak"),
+        heading(3, "Uvod"),
+        { ...paragraph, children: [t("Vidi "), { type: "crossReference", targetId: id(3) }] },
+      ]),
+      pageSetup: {
+        ...A4_PAGE,
+        layout: { numberStart: "intro", numberPosition: "right", romanFront: false },
+      },
+    });
+    if (result.status !== "rendered") throw new Error(result.reason);
+    const lines = entries(result.bytes)
+      .get("content.xml")!
+      .split(/<\/text:[hp]>/u)
+      .map((line) => line.replace(/<[^>]*>/gu, ""));
+    const number = lines.find((line) => line.endsWith("Uvod"))?.replace(/\s*Uvod$/u, "");
+    expect(number).toMatch(/^\d/u);
+    expect(lines).toContain(`Vidi ${number}`);
+  });
   it("rejects invalid v5 values and v5-only fields in v4", () => {
     for (const work of [
       input([{ ...paragraph, indent: 6 }]),

@@ -19,7 +19,7 @@ export function renderWorkOdt(input: WorkDocxInput): WorkOdt {
     snapshot.document as RichDocument,
     input.labels,
     citationsOf(snapshot),
-    snapshot.pageSetup.layout,
+    // No layout: the ODT numbers every heading, so a reference to one has to count them all too.
   );
   return {
     status: "rendered",
