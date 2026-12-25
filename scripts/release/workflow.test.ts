@@ -670,7 +670,7 @@ describe("publish.yml attach step", () => {
 
 describe("ci.yml", () => {
   it("runs the publish path without the upload and without a token on every PR", () => {
-    const doc = parse(CI) as { jobs: { checks: { steps: Node[] } } };
+    const doc = parse(CI) as { jobs: { checks: { steps: Node[] }; scope: Node } };
     const step = doc.jobs.checks.steps.find((s) => s.name === "Probna objava");
     expect(step?.run).toBe(
       [
@@ -686,6 +686,8 @@ describe("ci.yml", () => {
     const tokens = strings(doc).filter(([, value]) =>
       /secrets\.|github\.token|NODE_AUTH/u.test(value),
     );
-    expect(tokens).toEqual([]);
+    // Only the read-only token of the job scope (scripts/ci/tested.ts), which publishes nothing.
+    expect(tokens.map(([, value]) => value)).toEqual(["${{ github.token }}"]);
+    expect(strings(doc.jobs.scope)).toContainEqual(["steps.3.env.GH_TOKEN", tokens[0]![1]]);
   });
 });
