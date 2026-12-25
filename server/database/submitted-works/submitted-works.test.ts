@@ -69,6 +69,7 @@ describe("createSubmittedWorksReader", () => {
     requestedMinute: new Date("2026-12-20T21:14:00.000Z"),
     submissionId: "00000000-0000-4000-8000-0000000000d1",
     style: "apa",
+    printVersion: 1,
   };
   const actorWith =
     (styles: object[]): WithActor =>
@@ -114,11 +115,20 @@ describe("createSubmittedWorksReader", () => {
 
   it("hands over the minute and the citation style of the submission of the text (DAN-1678)", async () => {
     const requestedMinute = "2026-12-20T21:14:00.000Z";
-    expect(await submissionFor([style])).toEqual({ requestedMinute, citationStyle: "apa" });
+    expect(await submissionFor([style])).toEqual({
+      requestedMinute,
+      citationStyle: "apa",
+      printVersion: 1,
+    });
     // A style this code cannot print is FPZG, as in the other exports.
     expect(await submissionFor([{ ...style, style: "buduci-stil" }])).toEqual({
       requestedMinute,
       citationStyle: "fpzg",
+      printVersion: 1,
+    });
+    // 0: no version was recorded. The style of the others is not lost with it (DAN-1684).
+    expect(await submissionFor([{ ...style, printVersion: 0 }])).toMatchObject({
+      printVersion: null,
     });
   });
 
@@ -129,6 +139,7 @@ describe("createSubmittedWorksReader", () => {
   it.each([
     ["a submission without a style", [{ ...style, style: null }]],
     ["no submission named", [{ ...style, submissionId: null }]],
+    ["no print version read", [{ ...style, printVersion: null }]],
     ["no minute", [{ ...style, requestedMinute: null }]],
     ["two styles for one student", [style, style]],
   ])("throws on %s", async (_, styles) => {

@@ -1,0 +1,563 @@
+{
+  "route": "work.origin-shares.get",
+  "vectors": [
+    {
+      "name": "complete",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "shownRevision": 7,
+          "revision": 7,
+          "state": "complete",
+          "basisCharacters": 1000,
+          "textCharacters": 1000,
+          "parts": [
+            {
+              "kind": "typed",
+              "percent": 70.0,
+              "characters": 700
+            },
+            {
+              "kind": "assistant_inserted",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "assistant_match",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "imported_file",
+              "percent": 20.0,
+              "characters": 200
+            },
+            {
+              "kind": "pasted_known",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "pasted_unknown",
+              "percent": 10.0,
+              "characters": 100
+            },
+            {
+              "kind": "unknown_input",
+              "percent": 0.0,
+              "characters": 0
+            }
+          ],
+          "comparedWithSignedRecord": false
+        }
+      }
+    },
+    {
+      "name": "partial",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "shownRevision": 7,
+          "revision": 7,
+          "state": "partial",
+          "basisCharacters": 1000,
+          "textCharacters": 1000,
+          "parts": [
+            {
+              "kind": "typed",
+              "percent": 70.0,
+              "characters": 700
+            },
+            {
+              "kind": "assistant_inserted",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "assistant_match",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "imported_file",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "pasted_known",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "pasted_unknown",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "unknown_input",
+              "percent": 5.0,
+              "characters": 50
+            }
+          ],
+          "comparedWithSignedRecord": false
+        }
+      }
+    },
+    {
+      "name": "older-revision",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "query": {
+          "revision": "9"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "shownRevision": 9,
+          "revision": 7,
+          "state": "older_revision",
+          "basisCharacters": 700,
+          "textCharacters": null,
+          "parts": [
+            {
+              "kind": "typed",
+              "percent": 100.0,
+              "characters": 700
+            },
+            {
+              "kind": "assistant_inserted",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "assistant_match",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "imported_file",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "pasted_known",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "pasted_unknown",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "unknown_input",
+              "percent": 0.0,
+              "characters": 0
+            }
+          ],
+          "comparedWithSignedRecord": false
+        }
+      }
+    },
+    {
+      "name": "unknown-length",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "query": {
+          "revision": "4"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "shownRevision": 4,
+          "revision": 4,
+          "state": "unknown_length",
+          "basisCharacters": 400,
+          "textCharacters": null,
+          "parts": [
+            {
+              "kind": "typed",
+              "percent": 75.0,
+              "characters": 300
+            },
+            {
+              "kind": "assistant_inserted",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "assistant_match",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "imported_file",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "pasted_known",
+              "percent": 25.0,
+              "characters": 100
+            },
+            {
+              "kind": "pasted_unknown",
+              "percent": 0.0,
+              "characters": 0
+            },
+            {
+              "kind": "unknown_input",
+              "percent": 0.0,
+              "characters": 0
+            }
+          ],
+          "comparedWithSignedRecord": false
+        }
+      }
+    },
+    {
+      "name": "mismatch",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "query": {
+          "revision": "5"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "shownRevision": 5,
+          "revision": 5,
+          "state": "mismatch",
+          "basisCharacters": 0,
+          "textCharacters": 700,
+          "parts": [
+            {
+              "kind": "typed",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "assistant_inserted",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "assistant_match",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "imported_file",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "pasted_known",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "pasted_unknown",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "unknown_input",
+              "percent": 0,
+              "characters": 0
+            }
+          ],
+          "comparedWithSignedRecord": false
+        }
+      }
+    },
+    {
+      "name": "shared-work",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "shownRevision": 7,
+          "revision": null,
+          "state": "shared_work",
+          "basisCharacters": 0,
+          "textCharacters": 900,
+          "parts": [
+            {
+              "kind": "typed",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "assistant_inserted",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "assistant_match",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "imported_file",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "pasted_known",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "pasted_unknown",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "unknown_input",
+              "percent": 0,
+              "characters": 0
+            }
+          ],
+          "comparedWithSignedRecord": false
+        }
+      }
+    },
+    {
+      "name": "nothing-recorded",
+      "kind": "success",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": {
+          "shownRevision": 1,
+          "revision": null,
+          "state": "none",
+          "basisCharacters": 0,
+          "textCharacters": null,
+          "parts": [
+            {
+              "kind": "typed",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "assistant_inserted",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "assistant_match",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "imported_file",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "pasted_known",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "pasted_unknown",
+              "percent": 0,
+              "characters": 0
+            },
+            {
+              "kind": "unknown_input",
+              "percent": 0,
+              "characters": 0
+            }
+          ],
+          "comparedWithSignedRecord": false
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "kind": "error",
+      "code": "unauthorized",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json",
+        "body": {
+          "error": "unauthorized",
+          "code": "unauthorized",
+          "messageKey": "errors.unauthorized",
+          "status": 401,
+          "requestId": "00000000-0000-4000-8000-000082000001"
+        }
+      }
+    },
+    {
+      "name": "not-found",
+      "kind": "error",
+      "code": "not_found",
+      "request": {
+        "params": {
+          "documentId": "nepoznati-rad"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json",
+        "body": {
+          "error": "not_found",
+          "code": "not_found",
+          "messageKey": "errors.notFound",
+          "status": 404,
+          "requestId": "00000000-0000-4000-8000-000082000002"
+        }
+      }
+    },
+    {
+      "name": "invalid-input",
+      "kind": "error",
+      "code": "invalid_input",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "query": {
+          "revision": "9999999999999999"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json",
+        "body": {
+          "error": "invalid_input",
+          "code": "invalid_input",
+          "messageKey": "errors.invalidInput",
+          "status": 422,
+          "requestId": "00000000-0000-4000-8000-000082000003"
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "kind": "error",
+      "code": "unavailable",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 503,
+        "contentType": "application/json",
+        "body": {
+          "error": "unavailable",
+          "code": "unavailable",
+          "messageKey": "errors.unavailable",
+          "status": 503,
+          "requestId": "00000000-0000-4000-8000-000082000004"
+        }
+      }
+    },
+    {
+      "name": "second-factor-required",
+      "kind": "error",
+      "code": "forbidden",
+      "request": {
+        "params": {
+          "documentId": "izmisljeni-rad-0001"
+        },
+        "headers": {
+          "cookie": "__Host-ductus_session=izmisljeni-token-rada-000000000000000000001"
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json",
+        "body": {
+          "error": "forbidden",
+          "code": "forbidden",
+          "messageKey": "errors.forbidden",
+          "status": 403,
+          "requestId": "00000000-0000-4000-8000-0000009f3820",
+          "reason": "second_factor_required",
+          "reasonKey": "adminSettings.secondFactorRequired"
+        }
+      }
+    }
+  ]
+}

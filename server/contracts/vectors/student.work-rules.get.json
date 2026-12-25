@@ -20,7 +20,16 @@
         },
         "body": {
           "mode": "unit",
-          "profileId": null
+          "profileId": null,
+          "inForce": {
+            "profileId": "efzg-zavrsni",
+            "source": "faculty",
+            "reason": null,
+            "confirmed": true,
+            "offered": ["efzg-zavrsni"]
+          },
+          "submitted": null,
+          "mayChoose": true
         }
       }
     },
@@ -43,7 +52,19 @@
         },
         "body": {
           "mode": "other",
-          "profileId": "efzg-zavrsni"
+          "profileId": "efzg-zavrsni",
+          "inForce": {
+            "profileId": "efzg-zavrsni",
+            "source": "student",
+            "reason": null,
+            "confirmed": true,
+            "offered": []
+          },
+          "submitted": {
+            "source": "student",
+            "reason": null
+          },
+          "mayChoose": true
         }
       }
     },

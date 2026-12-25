@@ -17,6 +17,7 @@ import { parse, stringify } from "yaml";
 import { DATABASES } from "../db/index.ts";
 import { DEFAULT_PORTS, EPHEMERAL_PORTS } from "../stack/index.ts";
 import { jobsFor, POSTGRES_MAJOR } from "./index.ts";
+import { LEFT_OUT, RECORD } from "./tested.ts";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const CI = readFileSync(resolve(ROOT, ".github/workflows/ci.yml"), "utf8");
@@ -37,8 +38,10 @@ const TEST_LEGS = ["1/4", "2/4", "3/4", "4/4"];
 const DOCS_LEG = "dokumenti";
 // CI-NACRT-BRZO: a draft pull request runs one leg, provjere, and its ci-ok is always red.
 const DRAFT_LEGS = [STATIC_LEG];
+// CI-ISTI-SADRZAJ: a push to main with the tree its pull request passed on leaves out the test legs.
+const TESTED_LEGS = [STATIC_LEG, PROPERTY_LEG];
 const FULL_LEGS = [STATIC_LEG, PROPERTY_LEG, ...TEST_LEGS];
-const CHECKS_MATRIX = `\n      fail-fast: false\n      matrix:\n        leg: \${{ fromJSON(needs.scope.outputs.profile == 'docs' && '${JSON.stringify([DOCS_LEG])}' || github.event.pull_request.draft && '${JSON.stringify(DRAFT_LEGS)}' || '${JSON.stringify(FULL_LEGS).replaceAll(",", ", ")}') }}\n`;
+const CHECKS_MATRIX = `\n      fail-fast: false\n      matrix:\n        leg: \${{ fromJSON(needs.scope.outputs.profile == 'docs' && '${JSON.stringify([DOCS_LEG])}' || needs.scope.outputs.profile == 'tested' && '${JSON.stringify(TESTED_LEGS).replaceAll(",", ", ")}' || github.event.pull_request.draft && '${JSON.stringify(DRAFT_LEGS)}' || '${JSON.stringify(FULL_LEGS).replaceAll(",", ", ")}') }}\n`;
 const CHECKS_SHARD_ENV = "\n          SHARD: ${{ matrix.leg }}\n";
 const CHECKS_LEG_NAME = /^ {4}name: Provjere i testovi \(\$\{\{ matrix\.leg \}\}\)$/;
 // pnpm test:database as its two vitest runs, each with the files the time-based plan
@@ -115,9 +118,9 @@ describe("migrations-main.yml", () => {
   });
 
   it("runs every command of ci.yml that compares with the commit before the push, unchanged", () => {
-    const ci = parse(CI) as { jobs: Record<string, { steps: Step[] }>; defaults: unknown };
+    const ci = parse(CI) as { jobs: Record<string, { steps?: Step[] }>; defaults: unknown };
     const comparing = Object.values(ci.jobs)
-      .flatMap((entry) => entry.steps)
+      .flatMap((entry) => entry.steps ?? [])
       .filter((step) => JSON.stringify(step).includes("github.event.before"))
       .map(({ if: _leg, ...step }) => ({
         ...step,
@@ -499,11 +502,46 @@ describe("verapdf.yml", () => {
 });
 
 describe("ci.yml", () => {
-  it("has exactly the jobs ci-ok knows, plus ci-ok", () => {
+  it("has exactly the jobs ci-ok knows, plus ci-ok and the record that never runs", () => {
     const jobs = [...CI.split("\njobs:\n")[1]!.matchAll(/^ {2}([a-z][a-z0-9-]*):$/gm)].map(
       (match) => match[1],
     );
-    expect(jobs).toEqual([...ALL_JOBS, "ci-ok"]);
+    expect(jobs).toEqual(["scope", "record", ...jobsFor("full"), "ci-ok"]);
+    expect((parse(CI) as { jobs: Record<string, unknown> }).jobs["record"]).toEqual({
+      if: false,
+      permissions: {},
+      uses: `./${RECORD}`,
+    });
+    expect(existsSync(resolve(ROOT, RECORD))).toBe(true);
+  });
+
+  describe("a push to main with the tree its pull request passed on", () => {
+    type Step = { id?: string; if?: string; run?: string; env?: Record<string, string> };
+    const scope = (
+      parse(CI) as { jobs: Record<string, { outputs?: Record<string, string>; steps: Step[] }> }
+    ).jobs["scope"]!;
+    const step = scope.steps.find((entry) => entry.id === "tested")!;
+
+    it("is asked about only there, and only on the first attempt", () => {
+      expect(step.if).toBe(
+        "github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1",
+      );
+      expect(step.env?.["SHA"]).toBe("${{ github.sha }}");
+      expect(step.run).toContain('node scripts/ci/tested.ts >> "$GITHUB_OUTPUT"');
+      expect(scope.outputs).toEqual({
+        profile: "${{ steps.tested.outputs.profile || steps.classify.outputs.profile }}",
+      });
+    });
+
+    it("leaves out exactly the test legs and the database job, by the names GitHub shows", () => {
+      const legs = FULL_LEGS.filter((leg) => !TESTED_LEGS.includes(leg));
+      const shards = LEGS["database"]!.split(", ");
+      expect(LEFT_OUT).toEqual([
+        ...legs.map((leg) => `Provjere i testovi (${leg})`),
+        ...shards.map((shard) => `PostgreSQL i pgTAP (${shard}/${shards.length})`),
+      ]);
+      expect(jobsFor("tested")).toEqual(["checks"]);
+    });
   });
 
   it("uses no runner context in expressions (not available in job env)", () => {
@@ -513,12 +551,17 @@ describe("ci.yml", () => {
   it("pins every action to a full commit SHA", () => {
     const uses = [...CI.matchAll(/^\s*-?\s*uses:\s*(\S+)/gm)].map((match) => match[1]);
     expect(uses.length).toBeGreaterThan(0);
-    for (const action of uses) expect(action).toMatch(/^[a-z0-9-]+\/[a-z0-9-]+@[0-9a-f]{40}$/);
+    for (const action of uses.filter((name) => name !== `./${RECORD}`))
+      expect(action).toMatch(/^[a-z0-9-]+\/[a-z0-9-]+@[0-9a-f]{40}$/);
   });
 
   it("reads only, and never runs on pull_request_target", () => {
     expect(CI).not.toMatch(/pull_request_target|workflow_run|write-all|: write\b/);
-    expect([...CI.matchAll(/permissions:/g)]).toHaveLength(1);
+    expect([...CI.matchAll(/permissions:/g)]).toHaveLength(3);
+    expect(job("scope")).toContain(
+      "\n    permissions:\n      contents: read\n      actions: read\n      pull-requests: read\n    outputs:",
+    );
+    expect(job("record")).toContain("\n    permissions: {}\n");
     expect(CI).toMatch(/^permissions:\n {2}contents: read\n(?! )/m);
     expect([...CI.matchAll(/persist-credentials: false/g)]).toHaveLength(4);
   });
@@ -880,23 +923,28 @@ describe("ci.yml", () => {
   it("only the docs profile gives the docs leg, only a draft the quick leg", () => {
     const expression = /\n {8}leg: \$\{\{ fromJSON\((.+)\) \}\}\n/.exec(job("checks"))?.[1];
     expect(expression).toBeDefined();
-    const [, docsArray, draftArray, fullArray] =
-      /^needs\.scope\.outputs\.profile == 'docs' && '(\[[^']*\])' \|\| github\.event\.pull_request\.draft && '(\[[^']*\])' \|\| '(\[[^']*\])'$/.exec(
+    const [, docsArray, testedArray, draftArray, fullArray] =
+      /^needs\.scope\.outputs\.profile == 'docs' && '(\[[^']*\])' \|\| needs\.scope\.outputs\.profile == 'tested' && '(\[[^']*\])' \|\| github\.event\.pull_request\.draft && '(\[[^']*\])' \|\| '(\[[^']*\])'$/.exec(
         expression!,
       ) ?? [];
     expect(JSON.parse(docsArray!)).toEqual([DOCS_LEG]);
+    expect(JSON.parse(testedArray!)).toEqual(TESTED_LEGS);
     expect(JSON.parse(draftArray!)).toEqual(DRAFT_LEGS);
     expect(JSON.parse(fullArray!)).toEqual(FULL_LEGS);
     const legs = (profile: string, draft: boolean | null = false) =>
       JSON.parse(
-        (profile === "docs" && docsArray) || (draft && draftArray) || fullArray!,
+        (profile === "docs" && docsArray) ||
+          (profile === "tested" && testedArray) ||
+          (draft && draftArray) ||
+          fullArray!,
       ) as string[];
-    for (const profile of ["full", "", "Docs", "docs ", "unknown"]) {
+    for (const profile of ["full", "", "Docs", "docs ", "Tested", "unknown"]) {
       expect(legs(profile), profile).toEqual(FULL_LEGS);
       expect(legs(profile, null), profile).toEqual(FULL_LEGS);
       expect(legs(profile, true), profile).toEqual(DRAFT_LEGS);
     }
     expect(legs("docs")).toEqual([DOCS_LEG]);
+    expect(legs("tested", null)).toEqual(TESTED_LEGS);
     expect(legs("docs", true)).toEqual([DOCS_LEG]);
   });
 

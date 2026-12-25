@@ -326,7 +326,11 @@ describe("the whole way over the real service", () => {
             submitted: true,
             revision: 3,
             body: document,
-            submission: { requestedMinute: "2026-12-20T21:14:00.000Z", citationStyle: "fpzg" },
+            submission: {
+              requestedMinute: "2026-12-20T21:14:00.000Z",
+              citationStyle: "fpzg",
+              printVersion: 1,
+            },
           },
         },
       ],

@@ -34,6 +34,7 @@ import {
   type RichSchemaVersion,
 } from "../../domain/index.ts";
 
+import { settleBlocks } from "./edit-steps-block-cache.ts";
 import { refuse, removedRangeCanonical, type RemovedRangeClaim } from "./edit-steps-v1-rules.ts";
 
 /**
@@ -546,7 +547,7 @@ function* checkStep(document: PmNode, step: ContentStep): Generator<RemovedRange
   }
 }
 
-/** The document with the marks taken off every inline atom (v2 and v3 §3.1). */
+/** The block with the marks taken off every inline atom (v2 and v3 §3.1). */
 function unmarkAtoms(node: PmNode): PmNode {
   if (node.isInline) {
     return !node.isText && node.marks.length > 0 ? node.mark([]) : node;
@@ -619,9 +620,7 @@ function* applyContentStep(
   if (result.doc.eq(document)) {
     refuse("step_changes_nothing");
   }
-  const next = unmarkAtoms(result.doc);
-  next.check();
-  return next;
+  return settleBlocks(result.doc, unmarkAtoms);
 }
 
 function* applySourceStep(

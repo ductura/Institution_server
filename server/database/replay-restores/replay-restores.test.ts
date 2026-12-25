@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { withRefs } from "../../../test-support/work-ref/index.ts";
 import type { ActorTransaction, WithActor } from "../index.ts";
 
-import { createReplayRestoreReader, restoresResult } from "./index.ts";
+import { createReplayRestoreReader, createSummaryRestoreReader, restoresResult } from "./index.ts";
 
 const TOKEN = "izmisljeni-token-citatelja-0000000000000001";
 const DOCUMENT = "izmisljeni-rad-0001";
@@ -26,7 +26,11 @@ function fake(answer: unknown[] | Error) {
         return { rows: answer };
       },
     } as unknown as ActorTransaction)) as WithActor;
-  return { reader: createReplayRestoreReader(withRefs(withActor), TOKEN), seen };
+  return {
+    reader: createReplayRestoreReader(withRefs(withActor), TOKEN),
+    summary: createSummaryRestoreReader(withRefs(withActor), TOKEN),
+    seen,
+  };
 }
 
 describe("createReplayRestoreReader", () => {
@@ -68,6 +72,19 @@ describe("createReplayRestoreReader", () => {
       status: "unauthenticated",
     });
     await expect(fake(coded("57P01")).reader.readRestores(DOCUMENT)).rejects.toThrow("izmišljeno");
+  });
+});
+
+describe("createSummaryRestoreReader", () => {
+  it("reads the same rows through the function of the process summary, never the replay's", async () => {
+    const { summary, seen } = fake([{ segment_hash: HASH, revision: "3", [FROM]: "1" }]);
+    expect(await summary.readRestores(DOCUMENT)).toStrictEqual({
+      status: "found",
+      marks: [{ segmentHash: HASH, revision: 3, restoredFromRevision: 1 }],
+    });
+    expect(seen.map(({ sql }) => sql)).toStrictEqual([
+      expect.stringContaining("FROM app.read_process_summary_restores($1)"),
+    ]);
   });
 });
 

@@ -4461,6 +4461,10 @@ const SCENARIOS: Record<RouteId, Scenario> = {
     ],
     request: { path: `/api/v1/works/${IDS.document}/origin-composition/v2`, as: "nastavnik" },
   },
+  // ORIG-UPIS: the shares from the ranges of the invented revision.
+  "work.origin-shares.get": {
+    request: { path: `/api/v1/works/${IDS.document}/origin-shares`, as: "nastavnik" },
+  },
   "work.origin-changes.post": {
     request: {
       path: `/api/v1/works/${IDS.document}/origin-changes`,

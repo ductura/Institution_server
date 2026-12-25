@@ -33,14 +33,14 @@ Odsječak je u prosjeku imao oko 1.512 bajtova.
 
 Dok predaja stoji, popis se reže na predanoj reviziji. Prvi oblik upita tražio je tu reviziju kroz sve potvrde rada i za svaku otvarao zapis potvrde. Novi najprije nađe odsječak, a zatim samo njegovu potvrdu. Ako odsječka nema, vrijedi stari put, pa je ishod isti.
 
-Rad ima 15.000 odsječaka, a predaja stoji na reviziji 14.990. U zagradi je broj ponavljanja.
+Rad ima 15.000 odsječaka, a predaja stoji na reviziji 14.990. U zagradi je broj ponavljanja. Oba su oblika mjerena s indeksom potvrda po odsječku (`20261227880000`, IP-17).
 
 | Stanje                     | Prije, p50 / p95 / najviše   | Poslije, p50 / p95 / najviše |
 | -------------------------- | ---------------------------- | ---------------------------- |
-| bez statistike tablica     | 498,8 / 694,2 / 694,2 ms (3) | 33,0 / 38,4 / 45,6 ms (200)  |
-| sa statistikom (`ANALYZE`) | 65,1 / 73,5 / 74,2 ms (30)   | 16,9 / 19,4 / 23,1 ms (200)  |
+| bez statistike tablica     | 420,6 / 469,5 / 469,5 ms (3) | 33,0 / 45,4 / 48,8 ms (200)  |
+| sa statistikom (`ANALYZE`) | 44,0 / 56,1 / 72,6 ms (30)   | 8,2 / 10,1 / 10,7 ms (200)   |
 
-U sva četiri slučaja vraćene su iste promjene i ista glava. Na ranijem, većem skupu s više timova prvi je oblik bez statistike trajao 8,9–11,9 s; taj skup s novim oblikom nije ponovljen. Preostali trošak je prolaz kroz potvrde rada po oznaci odsječka, jer `evidence.receipt` nema indeks na `segment_id`. Indeks nije dodan: usporio bi svako spremanje radi čitanja koje traje nekoliko milisekundi.
+U sva četiri slučaja vraćene su iste promjene i ista glava. Na ranijem, većem skupu s više timova prvi je oblik bez statistike trajao 8,9–11,9 s; taj skup s novim oblikom nije ponovljen. Potvrda odsječka traži se kroz indeks `evidence_receipt_segment_idx`, koji je dodan uz IP-17. Prije njega je novi oblik sa statistikom trajao 16,9 ms (p50), a sada 8,2 ms; bez statistike razlike nema. Ovaj rad ne dodaje svoj indeks.
 
 ## Red pred bazom
 
