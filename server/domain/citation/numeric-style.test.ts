@@ -97,5 +97,6 @@ describe("numeric citation styles", () => {
   it("shows a whitespace-only locator as stored instead of throwing", () => {
     const style = parseCitationStyle(numericConfig("bracket"));
     expect(formatNumericCitation(1, style, " ")).toBe("[1, str.  ]");
+    expect(formatNumericCitation(1, style, "str. 12")).toBe("[1, str. 12]");
   });
 });
