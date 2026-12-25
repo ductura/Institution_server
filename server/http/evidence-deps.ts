@@ -15,7 +15,11 @@
 import { KMSClient } from "@aws-sdk/client-kms";
 
 import { createEvidenceCommitHistory, createEvidenceCommitter } from "../database/index.ts";
-import { createEvidenceService, type EvidenceCommitDependencies } from "../evidence/index.ts";
+import {
+  boundedPayloadReads,
+  createEvidenceService,
+  type EvidenceCommitDependencies,
+} from "../evidence/index.ts";
 import {
   createEditStepsV1OnV2Replayer,
   createEditStepsV1Replayer,
@@ -42,6 +46,8 @@ import type { Databases } from "./databases.ts";
 import { createEvidenceCommitRoute } from "./evidence-commit.ts";
 import { createEvidenceReplayRoute } from "./evidence-replay.ts";
 import type { Route } from "./router.ts";
+import { createTeamChangesGate } from "./team-changes-gate.ts";
+import { createTeamChangesRoute } from "./team-changes.ts";
 
 type Env = Readonly<Record<string, string | undefined>>;
 /** The storage of every institution: written by commit, read by replay (DAN-818). */
@@ -229,5 +235,22 @@ export function createEvidenceReplayRouteFor(
     actorReader: main.actorReader,
     withActor: main.withActor,
     payloads: deps.payloads,
+  });
+}
+
+/**
+ * IP-6: the changes of a team's shared document over the main database and this
+ * process's storage. Called once per server: its storage reads share one bound,
+ * and its database reads one gate that no other route enters.
+ */
+export function createTeamChangesRouteFor(
+  main: Databases["main"],
+  deps: Pick<EvidenceIngestDependencies, "payloads">,
+): Route {
+  return createTeamChangesRoute({
+    actorReader: main.actorReader,
+    withActor: main.withActor,
+    gate: createTeamChangesGate(),
+    payloads: boundedPayloadReads(deps.payloads),
   });
 }

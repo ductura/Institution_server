@@ -680,6 +680,18 @@ export const VALIDATORS: Readonly<Record<string, (value: Record<string, unknown>
     )
   }
   })(),
+  "evidence.team-changes.post:body": (() => {
+  const local0 = /^(?:0|[1-9][0-9]{0,15})$/;
+  return function check(value: Record<string, unknown>): boolean {
+    return (
+      (typeof value === 'object' && value !== null && !Array.isArray(value)) &&
+      (typeof value['documentId'] === 'string') &&
+      (typeof value['fromRevision'] === 'string') &&
+      local0.test(value['fromRevision']) &&
+      Object.getOwnPropertyNames(value).length === 2
+    )
+  }
+  })(),
   "gdocs.connect.post:body": (() => {
   const local0 = /^\/(?![/\\])[A-Za-z0-9._~!$&'()*+,;=:@%/?-]{0,511}(?![\s\S])/;
   return function check(value: Record<string, unknown>): boolean {

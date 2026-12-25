@@ -14,6 +14,7 @@ export const WORK_IDENTITY = {
     "evidence.commit-paste.post",
     "evidence.commit.post",
     "evidence.open.post",
+    "evidence.team-changes.post",
     "live.document.put",
     "notifications.retention-warnings.list.get",
     "notifications.returned-for-revision.list.get",
