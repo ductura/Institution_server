@@ -14,7 +14,12 @@ import {
   MARK_V5_ORDER,
   MAX_IMAGE_ALT_CODE_POINTS,
   MAX_PARAGRAPH_INDENT,
+  COLUMN_ALIGNS,
+  MAX_ROW_HEIGHT_PT,
   MIN_COLUMN_WIDTH,
+  MIN_TABLE_COLUMN_PERCENT,
+  MIN_TABLE_WIDTH_PERCENT,
+  TABLE_ALIGNS,
   PARAGRAPH_ALIGNMENTS,
   validateDocumentV5,
 } from "../../server/domain/index.ts";
@@ -29,6 +34,11 @@ describe("document/format-v5.json and the domain", () => {
     expect(DOCUMENT_FORMAT_V5.maxImageAltCodePoints).toBe(MAX_IMAGE_ALT_CODE_POINTS);
     expect(DOCUMENT_FORMAT_V5.columnWidthUnit).toBe(COLUMN_WIDTH_UNIT);
     expect(DOCUMENT_FORMAT_V5.minColumnWidth).toBe(MIN_COLUMN_WIDTH);
+    expect(DOCUMENT_FORMAT_V5.minTableWidthPercent).toBe(MIN_TABLE_WIDTH_PERCENT);
+    expect(DOCUMENT_FORMAT_V5.minTableColumnPercent).toBe(MIN_TABLE_COLUMN_PERCENT);
+    expect(DOCUMENT_FORMAT_V5.tableAlignments).toEqual(TABLE_ALIGNS);
+    expect(DOCUMENT_FORMAT_V5.maxRowHeightPt).toBe(MAX_ROW_HEIGHT_PT);
+    expect(DOCUMENT_FORMAT_V5.columnAlignments).toEqual(COLUMN_ALIGNS);
     expect(DOCUMENT_FORMAT_V5.chartKinds).toEqual(CHART_KINDS);
     expect(DOCUMENT_FORMAT_V5.markOrder).toEqual(MARK_V5_ORDER);
   });
