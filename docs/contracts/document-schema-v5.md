@@ -231,6 +231,7 @@ Struktura kao u v4, uz `schemaVersion: 5`:
 3. **ED-POB-64-USPOREDBA-SRV:** odgovor usporedbe verzija poznaje `columnWidths` (odjeljak 8).
 4. **ED-POB-64 (WEB)** i slanje opisa slike kreću tek kad su koraci 2 i 3 spojeni. Klijent prije toga ne šalje nijedno od četiri polja.
 5. **TABLICA-POLJA-V5:** izgled tablice (2.8 do 2.11): validator, čitač koraka, replay, usporedba verzija, konstante, zlatni vektori i ovaj tekst. U shemu klijenta sva četiri polja ulaze odjednom: replay prima uklonjeni raspon potpisan bez njih samo ako nedostaju sva četiri.
+6. **Fusnota.** Shema klijenta nema `content` fusnote, pa replay prima i raspon potpisan bez njega, po pravilu iz ugovora v4, odjeljak 9, točka 4. `level` stavke popisa klijent v5 zna, pa raspon bez njega u v5 nije valjan.
 
 ## 12. Klase ulaza i obavezni testovi
 

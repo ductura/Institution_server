@@ -49,7 +49,7 @@ export function createEditStepsV4Replayer(): EvidenceStepReplayerV2<EditStepsV4D
     transactionFormat: EDIT_STEP_FORMAT_V4,
     load: loadEditStepsV4Document,
     apply(state, event: EvidenceEventV3) {
-      return applyRun(runEditStepsV4(state, event));
+      return applyRun(4, runEditStepsV4(state, event));
     },
     toCanonical: editStepsV4Canonical,
     digest: digestV4,
@@ -66,18 +66,18 @@ export function createEditStepsV5Replayer(): EvidenceStepReplayerV2<EditStepsV4D
     transactionFormat: EDIT_STEP_FORMAT_V5,
     load: loadEditStepsV5Document,
     apply(state, event: EvidenceEventV3) {
-      if (!browserParagraphDefaults(event)) return applyRun(runEditStepsV5(state, event));
+      if (!browserParagraphDefaults(event)) return applyRun(5, runEditStepsV5(state, event));
       // Browser v5 writes indent:0 even on an unindented paragraph. Apply
       // its exact PM defaults for boundary checks and removed-range hashes.
       // Keep the older explicit-zero spelling when that is the signed result.
       try {
         const entered = mapIndent(state, null, 0);
-        const result = mapIndent(applyRun(runEditStepsV5(entered, event)), 0, null);
+        const result = mapIndent(applyRun(5, runEditStepsV5(entered, event)), 0, null);
         if (digestV5(result).sha256 === event.afterDocumentHash) return result;
       } catch {
         // The original reader below still checks every step and removal.
       }
-      return applyRun(runEditStepsV5(state, event));
+      return applyRun(5, runEditStepsV5(state, event));
     },
     toCanonical: editStepsV5Canonical,
     digest: digestV5,
@@ -85,12 +85,12 @@ export function createEditStepsV5Replayer(): EvidenceStepReplayerV2<EditStepsV4D
 }
 
 /** Runs one event, checking each claim's hash at the point the rules ask for it. */
-function applyRun(run: EditStepsV4Run): EditStepsV4Document {
+function applyRun(version: 4 | 5, run: EditStepsV4Run): EditStepsV4Document {
   for (let next = run.next(); ; next = run.next()) {
     if (next.done) {
       return next.value;
     }
-    if (!claimHolds(next.value)) {
+    if (!claimHolds(version, next.value)) {
       refuse("removed_range_hash");
     }
   }
@@ -98,12 +98,12 @@ function applyRun(run: EditStepsV4Run): EditStepsV4Document {
 
 /**
  * The recorded hash is that of the claim, or of the same range as a client
- * whose schema had fewer optional atom fields wrote it. A missing or another
+ * whose schema has fewer optional fields wrote it. A missing or another
  * hash never holds.
  */
-function claimHolds({ canonical, recorded }: RemovedRangeClaim): boolean {
+function claimHolds(version: 4 | 5, { canonical, recorded }: RemovedRangeClaim): boolean {
   if (sha256Hex(canonical) === recorded) return true;
-  for (const form of olderRemovedRangeForms(canonical)) {
+  for (const form of olderRemovedRangeForms(version, canonical)) {
     if (sha256Hex(form) === recorded) return true;
   }
   return false;
