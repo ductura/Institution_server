@@ -88,6 +88,17 @@ const processSummaryDetailsPost = defineRoute({
             }),
           ),
         ),
+        // VR-2b (Ductus#2104): one item per session, in the order and with the span of
+        // `summary.sessions.items`: whether an earlier version was restored in it. The
+        // words of such a session are not typed ones, so no pace follows from them.
+        // This server always sends the field; null says that the marks could not be
+        // read, which is not "no restore". Recorded restores only, never a guess.
+        sessionRestores: Type.Optional(
+          Type.Union([
+            Type.Array(closed({ from: Minute, to: Minute, restored: Type.Boolean() })),
+            Type.Null(),
+          ]),
+        ),
       }),
     },
   ],
