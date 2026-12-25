@@ -47,6 +47,22 @@ describe("evaluateCiOk", () => {
     });
   });
 
+  // CI-ISTI-SADRZAJ: only a push to main may rest on what its pull request passed.
+  it("passes tested with the database job skipped only on a push", () => {
+    const skipped = needs({ ...ALL, database: "skipped" });
+    expect(evaluateCiOk("tested", skipped, "push")).toEqual({ ok: true });
+    for (const event of ["pull_request", "workflow_dispatch", "", undefined]) {
+      expect(evaluateCiOk("tested", skipped, event), event).toMatchObject({
+        error: { code: "profileInvalid" },
+      });
+    }
+    for (const job of ["scope", "checks", "database"]) {
+      expect(evaluateCiOk("tested", needs({ ...ALL, [job]: "failure" }), "push").ok, job).toBe(
+        false,
+      );
+    }
+  });
+
   it("a skipped database job without a profile that left it out fails ci-ok", () => {
     for (const profile of ["full", "", "NODB", "nodb ", "no-db", "db", undefined]) {
       expect(

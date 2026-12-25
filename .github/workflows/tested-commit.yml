@@ -1,0 +1,15 @@
+# Never runs. ci.yml names this workflow so that GitHub itself records, in
+# referenced_workflows of every CI run, the commit the run started on: for a
+# pull request the merge commit it tested. scripts/ci/tested.ts reads it there.
+name: Zapis ispitanog commita
+on: workflow_call
+permissions: {}
+defaults:
+  run:
+    shell: bash
+jobs:
+  record:
+    name: Zapis
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
