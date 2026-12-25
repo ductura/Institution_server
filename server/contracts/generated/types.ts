@@ -3519,7 +3519,7 @@ export type Operations = {
     params: { "assignmentId": string };
     query: undefined;
     body: undefined;
-    success: { status: 200; body: { "mode": "unit" | "other" | "free"; "profileId": string | null }; headers: { "cache-control"?: string } };
+    success: { status: 200; body: { "mode": "unit" | "other" | "free"; "profileId": string | null; "inForce"?: { "profileId": string | null; "source": "student" | "institution" | "faculty" | "none"; "reason": "free" | "unavailable" | "university" | "no_unit" | "no_profile" | "offered" | "study" | null; "confirmed": boolean | null; "offered": (string)[] }; "mayChoose"?: boolean; "submitted"?: { "source": "student" | "institution" | "faculty" | "none" | null; "reason": "free" | "unavailable" | "university" | "no_unit" | "no_profile" | "offered" | "study" | "not_computed" | null } | null }; headers: { "cache-control"?: string } };
     errorCode: "unauthorized" | "not_found" | "unavailable";
   };
   "student.work-rules.put": {

@@ -30,8 +30,10 @@ it("lays out every profile of the first release as it did when works were submit
       ...LEKTA_HISTORY.flatMap((entry) => Object.keys(entry.profiles)),
     ]),
   ].sort();
-  // The lines of tables came later (TABLICA-WORD-SRV), before version 1 of the printing was locked;
-  // they change only the profiles listed under them, and nothing else of their page.
+  // Named exception, decided 2026-12-25 (TABLICA-WORD-SRV): the works of the profiles in THREE_LINES
+  // get three table lines, because their faculties ask for them and no real work was submitted yet.
+  // Nothing else of a page changes. After version 1 of the printing is locked (DAN-1684) such a
+  // change needs a new version.
   const three = new Set<string>();
   const all = ids.flatMap((id) => {
     const page = pages(id);
