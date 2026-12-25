@@ -45,6 +45,7 @@ it("counts over the segments in the chain's order when reads end in reverse", as
       return { status: "ok", body: JSON.stringify(SUMMARY) };
     },
     { readImmutable: reads.read },
+    async () => ({ status: "found", marks: [] }),
     { count },
   );
 
