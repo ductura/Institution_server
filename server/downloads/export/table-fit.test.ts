@@ -34,6 +34,29 @@ describe("which tables surely fit a page (TABLICA-CIJELA)", () => {
     expect(fit(rows, 1300)).toEqual({ rows: false, table: false });
   });
 
+  it("ends a line after a hyphen and holds only whole characters on it", () => {
+    const tall = Array.from({ length: 12 }, () => "visoko").join(" ");
+    const hyphens = Array.from({ length: 24 }, () => "samostalno").join("-");
+    expect(
+      fit(
+        [
+          [tall, "B"],
+          [hyphens, "1"],
+        ],
+        1296,
+      ).rows,
+    ).toBe(false);
+    expect(
+      fit(
+        [
+          ["A", "B"],
+          ["o".repeat(60), "1"],
+        ],
+        380,
+      ).rows,
+    ).toBe(false);
+  });
+
   it("takes the size and the spacing of the faculty", () => {
     const rows = [
       ["A", "B"],

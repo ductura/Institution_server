@@ -14,8 +14,8 @@ type ImageBlock = Extract<ExportBlock, { kind: "image" }>;
 export const STRIPE_FILL = "#f2f2f2";
 const EMU_PER_TWIP = 635;
 
-const cellPara = (text: string, bold: boolean, keepNext: boolean): string =>
-  `<w:p>${keepNext ? "<w:pPr><w:keepNext/></w:pPr>" : ""}<w:r>${bold ? "<w:rPr><w:b/></w:rPr>" : ""}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
+const cellPara = (text: string, bold: boolean, keep: string): string =>
+  `<w:p>${keep && `<w:pPr>${keep}</w:pPr>`}<w:r>${bold ? "<w:rPr><w:b/></w:rPr>" : ""}<w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
 
 /** `keepNext`: something of the same block follows the caption, on the same page. */
 const captionPara = (b: TableBlock | ImageBlock, keepNext: boolean): string =>
@@ -61,9 +61,9 @@ export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup)
   const columns = b.rows[0]?.length ?? 1;
   const grid = gridOf(b, columns, textWidthTwips);
   const fit = tableFitOf(b, grid, page);
-  // Above a merged area taller than a page LibreOffice can lose text for the sake of a repeated
-  // heading row, so there the heading stands once.
-  const repeats = fit.rows || b.merges.every((m) => m.rowSpan === 1);
+  // With an area merged over rows, LibreOffice can lose text for the sake of a repeated heading row,
+  // so there the heading stands once.
+  const repeats = b.merges.every((m) => m.rowSpan === 1);
   const tops = new Map(b.merges.map((m) => [`${m.row},${m.column}`, m]));
   const covered = (r: number, c: number) =>
     b.merges.find(
@@ -78,6 +78,10 @@ export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup)
       // lets go of a table taller than a page, which then goes on between its rows.
       const last = r === b.rows.length - 1;
       const keepNext = last ? captionBelow || (whole && b.source !== undefined) : whole;
+      // The first row is never marked as whole: under a caption that stays with it LibreOffice can
+      // leave out the row after it. Its paragraphs keep their lines together instead.
+      const keep =
+        (keepNext ? "<w:keepNext/>" : "") + (fit.rows && r === 0 ? "<w:keepLines/>" : "");
       const cells: string[] = [];
       for (let c = 0; c < columns; c += 1) {
         const merge = covered(r, c);
@@ -102,10 +106,10 @@ export function tableXml(b: TableBlock, textWidthTwips: number, page: PageSetup)
           (isHeader && lines === "three" ? `<w:tcBorders>${line("bottom")}</w:tcBorders>` : "") +
           (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill.slice(1)}"/>` : "");
         const text = top !== undefined || merge === undefined ? (row[c] ?? "") : "";
-        cells.push(`<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader, keepNext)}</w:tc>`);
+        cells.push(`<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader, keep)}</w:tc>`);
       }
       const props =
-        (fit.rows ? "<w:cantSplit/>" : "") + (isHeader && repeats ? "<w:tblHeader/>" : "");
+        (fit.rows && r > 0 ? "<w:cantSplit/>" : "") + (isHeader && repeats ? "<w:tblHeader/>" : "");
       return `<w:tr>${props && `<w:trPr>${props}</w:trPr>`}${cells.join("")}</w:tr>`;
     })
     .join("");

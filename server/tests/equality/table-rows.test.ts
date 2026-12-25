@@ -1,8 +1,7 @@
 // TABLICA-CIJELA: no word of a table is lost in the PDF made from the DOCX. LibreOffice can cut off
-// the last lines of a row that is taller than a page and marked as one that must not be divided, and
-// the DOCX itself does not show it. So the words are counted in the PDF: rows from a fifth of a page
-// to over two pages, most of them near one page, in different fonts and with merged areas. CI makes
-// the PDF with the pinned converter (verapdf.yml); on a computer with LibreOffice, SOFFICE=soffice.
+// or leave out a row that must not be divided, and the DOCX itself does not show it. So the words are
+// counted in the PDF: rows of many heights, in different fonts and with merged areas. CI makes the
+// PDF with the pinned converter (verapdf.yml); on a computer with LibreOffice, SOFFICE=soffice.
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -46,43 +45,46 @@ const LABELS: ExportLabels = {
     proof: "Dokaz",
   },
 };
-const TABLES = 60;
+const TABLES = 120;
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const words = (tag: string, count: number) =>
-  Array.from({ length: count }, (_, i) => `${tag}w${i}`).join(" ");
+const words = (count: number, word: (i: number) => string) =>
+  Array.from({ length: count }, (_, i) => word(i)).join(" ");
 
-/** Tables whose third row is a line or so taller each time, and starts a little lower on its page.
- * A cell holds at most 1000 characters, so only narrow columns, one word wide, fill a page. */
-function rowsAround(first: number, merged: boolean, landscape: boolean) {
-  const all: string[] = [];
+/** Tables with a row that is a line taller each time, from a quarter of a page to over two, under a
+ * first row of one to twelve lines, a little lower on the page each time. A cell holds at most 1000
+ * characters, so only narrow columns, one word wide, fill a page. Each word ends with a letter that
+ * no other text of the page has, so words divided between two pages count too. */
+function rowsAround(merged: boolean, landscape: boolean) {
+  let count = 0;
   const nodes = Array.from({ length: TABLES }, (_, k) => {
-    const text = words(`k${k}`, first + k);
-    all.push(...text.split(" "));
+    // The first half one after another, each of whose rows fits a page; then the taller ones.
+    const short = k < TABLES / 2;
+    const tall = 8 + (short ? k % 25 : (k * 7) % 60);
+    count += tall;
     return [
-      ...Array.from({ length: k % 7 }, (_none, j) => ({
+      ...Array.from({ length: short ? 0 : k % 4 }, (_none, j) => ({
         type: "paragraph",
         id: id(1000 + k * 10 + j),
-        children: [{ type: "text", text: "Izmišljeni odlomak.", marks: [] }],
+        children: [{ type: "text", text: "Kratak odlomak.", marks: [] }],
       })),
       {
         type: "table",
         id: id(k + 1),
-        header: k % 2 === 0,
+        header: short || k % 3 !== 0,
         stripes: false,
         landscape,
         rows: [
-          ["Red", "Opis", "1.", "2.", "3.", "4."],
-          ["mali", "mali", "", "", "", ""],
-          ["visok", text, "", "", "", ""],
-          ["zadnji", merged ? "" : "kraj", "", "", "", ""],
+          ["Red", words(1 + (k % 12), () => "visoko"), "", "", "", ""],
+          ["tekst", words(tall, (i) => `red${k}w${i}q`), "", "", "", ""],
+          ["kraj", merged ? "" : "kraj", "", "", "", ""],
         ],
-        ...(merged ? { merges: [{ row: 2, column: 1, rowSpan: 2, columnSpan: 1 }] } : {}),
+        ...(merged ? { merges: [{ row: 1, column: 1, rowSpan: 2, columnSpan: 1 }] } : {}),
       },
     ];
   }).flat();
   const checked = validateVersionedDocument({ schemaVersion: 4, nodes, sources: [] });
   if (!checked.ok) throw new Error(JSON.stringify(checked.errors));
-  return { document: checked.doc as CanonicalDocumentV4, all };
+  return { document: checked.doc as CanonicalDocumentV4, count };
 }
 
 async function pdfOf(docx: Uint8Array): Promise<Buffer> {
@@ -103,28 +105,27 @@ async function pdfOf(docx: Uint8Array): Promise<Buffer> {
 }
 
 const TEXT = { font: "Times New Roman", halfPoints: 24, line: 360 };
-const PAGES: readonly (readonly [string, PageSetup, number])[] = [
-  ["no rules of a faculty", A4_PAGE, 25],
-  ["Times New Roman, 1.5", { ...A4_PAGE, text: TEXT }, 12],
+const PAGES: readonly (readonly [string, PageSetup])[] = [
+  ["no rules of a faculty", A4_PAGE],
+  ["Times New Roman, 1.5", { ...A4_PAGE, text: TEXT }],
   [
     "Arial 11, whole tables",
     { ...A4_PAGE, text: { ...TEXT, font: "Arial", halfPoints: 22 }, tableWhole: true },
-    12,
   ],
 ];
 
 if (process.env.PDF_EXPORT_CI === "1" || process.env.SOFFICE !== undefined) {
   describe("the words of tall rows in the PDF (TABLICA-CIJELA)", () => {
     it.each(
-      PAGES.flatMap(([name, ...rest]) =>
+      PAGES.flatMap(([name, page]) =>
         [false, true].flatMap((merged) =>
-          [false, true].map((landscape) => ({ name, merged, landscape, rest })),
+          [false, true].map((landscape) => ({ name, merged, landscape, page })),
         ),
       ),
     )(
       "are all there: $name, merged areas: $merged, landscape: $landscape",
-      async ({ merged, landscape, rest: [page, first] }) => {
-        const { document, all } = rowsAround(first, merged, landscape);
+      async ({ merged, landscape, page }) => {
+        const { document, count } = rowsAround(merged, landscape);
         const model = buildExportModel(document, LABELS, { kind: "styled", style: "apa" });
         const pdf = await pdfOf(renderDocx(model, COVER, page));
         const text = spawnSync("pdftotext", ["-enc", "UTF-8", "-raw", "-", "-"], {
@@ -133,8 +134,7 @@ if (process.env.PDF_EXPORT_CI === "1" || process.env.SOFFICE !== undefined) {
           maxBuffer: 64 * 1024 * 1024,
         });
         expect(text.status, text.stderr).toBe(0);
-        const shown = new Set(text.stdout.match(/k\d+w\d+/gu));
-        expect(all.filter((word) => !shown.has(word))).toEqual([]);
+        expect(text.stdout.split("q").length - 1).toBe(count);
       },
       180_000,
     );

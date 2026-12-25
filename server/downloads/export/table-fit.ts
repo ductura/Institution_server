@@ -27,21 +27,30 @@ const PARAGRAPH_AFTER = 120;
 /** What the page keeps free of the estimate, for the caption and the source of a whole table. */
 const AROUND = 1600;
 
-function linesOf(text: string, room: number): number {
+/** Lines of a text that divides after each match of `after`; a longer piece divides anywhere. */
+function linesWith(text: string, after: RegExp, room: number): number {
   let lines = 1;
   let used = 0;
-  const space = shareOf(" ");
-  for (const word of text.split(" ")) {
-    const width = [...word].reduce((all, char) => all + shareOf(char), 0);
-    if (used > 0 && used + space + width > room) {
-      lines += 1;
-      used = 0;
+  const next = (): void => {
+    lines += 1;
+    used = 0;
+  };
+  for (const piece of text.split(after)) {
+    const width = [...piece.trimEnd()].reduce((all, char) => all + shareOf(char), 0);
+    if (used > 0 && used + width > room) next();
+    for (const char of piece) {
+      // Only whole characters stand on a line, and at least one.
+      if (width > room && used > 0 && used + shareOf(char) > room) next();
+      used += shareOf(char);
     }
-    if (width > room) lines += Math.ceil(width / room) - 1;
-    used += (used > 0 ? space : 0) + (width > room ? room : width);
   }
   return lines;
 }
+
+/** Word and LibreOffice also divide after a hyphen and some other signs, which can leave more of a
+ * line empty. */
+const linesOf = (text: string, room: number): number =>
+  Math.max(linesWith(text, /(?<= )/u, room), linesWith(text, /(?<=[^\p{L}\p{N}\p{M}])/u, room));
 
 export type TableFit = {
   /** Each row fits a page under the heading row. */
