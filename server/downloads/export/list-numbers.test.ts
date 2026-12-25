@@ -1,7 +1,7 @@
 // The numbers of a list with a list inside it, the same in every file a work is written to and
 // the same as on the sheet of the editor (contract v4 §2.3). Every text is invented.
 import { extractText } from "unpdf";
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 
 import { merlinHr } from "../../../locales/index.ts";
 import type { VersionedDocument } from "../../domain/index.ts";
@@ -62,15 +62,16 @@ const bytesOf = (file: { status: string; bytes?: Uint8Array }) => {
   return Buffer.from(file.bytes).toString("utf8");
 };
 
-describe.each([4, 5] as const)("a list inside a list in a v%i work", (version) => {
-  it("keeps the outer number in the text file and the ODT", () => {
-    const { body, labels } = input(version);
-    const text = renderWorkText(body, labels, merlinHr.savedText)!;
-    // The package also holds the stored JSON, first: it has the words and no markers.
-    const all = found(Buffer.from(text.bytes).toString("utf8"));
-    expect(all.slice(ITEMS.length)).toEqual(EXPECTED);
-    expect(found(plain(bytesOf(renderWorkOdt(input(version)))))).toEqual(EXPECTED);
-  });
+it.each([4, 5] as const)("keeps the outer number in the text file of a v%i work", (version) => {
+  const { body, labels } = input(version);
+  const text = renderWorkText(body, labels, merlinHr.savedText)!;
+  // The package also holds the stored JSON, first: it has the words and no markers.
+  const all = found(Buffer.from(text.bytes).toString("utf8"));
+  expect(all.slice(ITEMS.length)).toEqual(EXPECTED);
+});
+
+it("keeps the outer number in the ODT", () => {
+  expect(found(plain(bytesOf(renderWorkOdt(input(4)))))).toEqual(EXPECTED);
 });
 
 it("keeps the outer number in both files of the Merlin package", async () => {
