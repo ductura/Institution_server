@@ -12,6 +12,7 @@
 // owner and teacher get the same answer (PRODUCT §5 rule 5).
 import type { ReplaySource } from "../../database/index.ts";
 import {
+  orderedReads,
   EDIT_STEP_FORMAT_V1,
   EDIT_STEP_FORMAT_V3,
   EDIT_STEP_FORMAT_V4,
@@ -237,14 +238,19 @@ async function readComparison<TV1, TV3, TV2, TV4, TV5>(
   // The segments name the work by its real id, never by the label the request may hold.
   const { institutionId, evidencePackageId, documentId: recordedId } = source;
   let readBytes = 0;
-  const next: NextSegment = async (index) => {
-    let stored;
-    try {
-      stored = await deps.payloads.readImmutable({
+  const take = orderedReads({
+    to,
+    read: (index) =>
+      deps.payloads.readImmutable({
         institutionId,
         evidencePackageId,
         segmentHash: hashes[index] as string,
-      });
+      }),
+  });
+  const next: NextSegment = async (index) => {
+    let stored;
+    try {
+      stored = await take(index);
     } catch {
       return "payload_unavailable";
     }

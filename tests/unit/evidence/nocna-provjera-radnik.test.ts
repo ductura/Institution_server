@@ -177,7 +177,7 @@ function chainRows(
         ? null
         : (change.receipt?.(index, receiptTexts[index]!) ?? receiptTexts[index]),
       receiptSignature: pending ? null : signatures[index],
-      initialDocument: change.initialDocument ?? revisionZero,
+      initialDocument: index === 0 ? (change.initialDocument ?? revisionZero) : null,
     };
   });
 }

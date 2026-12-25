@@ -259,6 +259,8 @@ SELECT x.reason, e[1] AS name, coalesce(e[2]::int, 1) AS overloads FROM (VALUES
     form and when, never the work, the student or the new value', $$ app.admin_action_log $$),
   ('asks institution.actor_assignment_role for the caller as the student of the assignment; returns only the name of a citation style, never a work or a person',
    $$ app.my_citation_style $$),
+  ('asks institution.work_relation for the caller as the student of the assignment, and for the present membership of the team whose
+    document it is (506 refuses everyone else)', $$ app.team_document_changes_since $$),
   ('the operator''s counts and settings, no person named', $$
     app.institution_exit_sources app.institution_usage app.institution_usage_active app.institution_usage_flows
     app.operator_create_institution app.operator_institution_exit_rows app.operator_institutions app.operator_live_session_counts

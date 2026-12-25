@@ -17,6 +17,7 @@ import {
   NOTICE,
   signedRecord,
 } from "../../../test-support/evidence-export/index.ts";
+import { reversedReads } from "../../../test-support/reversed-reads/index.ts";
 import { canonicalizeJcs, verifyCanonicalEvidencePayloadV2 } from "../../domain/index.ts";
 
 import { buildEvidenceExport, type EvidenceExportInput } from "./build.ts";
@@ -305,6 +306,41 @@ describe("readEvidenceExport", () => {
     };
     return { value, asked, record };
   }
+
+  it("builds the same export when reads end in reverse order", async () => {
+    const { value, record } = await deps();
+    const reads = reversedReads(value.payloads.readImmutable, ({ segmentHash }) => segmentHash);
+    const direct = await readEvidenceExport(value, "t".repeat(43), record.documentId);
+    const reversed = await readEvidenceExport(
+      { ...value, payloads: { readImmutable: reads.read } },
+      "t".repeat(43),
+      record.documentId,
+    );
+    expect(reversed.status).toBe("built");
+    expect(reversed).toEqual(direct);
+    expect(reads.seen.peak).toBeGreaterThan(1);
+  });
+
+  it("stops at the earliest segment that cannot be read, with its reason", async () => {
+    const { value, record } = await deps();
+    let asked = 0;
+    const reads = reversedReads(
+      async (answer: number) =>
+        answer === 0
+          ? ({ status: "found", bytes: record.segments[0]! } as const)
+          : answer === 1
+            ? ({ status: "not_found" } as const)
+            : ({ status: "unavailable", reason: "timeout" } as const),
+      String,
+    );
+    const result = await readEvidenceExport(
+      { ...value, payloads: { readImmutable: () => reads.read(asked++) } },
+      "t".repeat(43),
+      record.documentId,
+    );
+    expect(record.segments.length).toBeGreaterThan(2);
+    expect(result).toEqual({ status: "unavailable", reason: "storage_not_found" });
+  });
 
   it("ends at the last segment whose receipt is signed (the last confirmed revision)", async () => {
     const length = (await signedRecord()).segments.length;

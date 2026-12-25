@@ -148,6 +148,8 @@ export const DECODER_ALLOWED: Readonly<Record<string, readonly string[]>> = {
   "server/evidence/service.ts": ["TextDecoder"],
   // The verified stored segment bytes as the text of a replay page (DAN-818).
   "server/evidence/replay.ts": ["TextDecoder"],
+  // The verified stored segment bytes as the text of a page of team changes (IP-6).
+  "server/evidence/team-document/changes-page.ts": ["TextDecoder"],
   "server/session/return-to.ts": ["decodeURIComponent"],
   "server/contracts/work-id.ts": ["decodeURIComponent"],
   "server/source-lookup/identifier.ts": ["decodeURIComponent"],

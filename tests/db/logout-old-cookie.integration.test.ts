@@ -82,6 +82,7 @@ import {
   createEvidenceCommitRouteFor,
   createEvidenceOpenRoute,
   createEvidenceReplayRouteFor,
+  createTeamChangesRouteFor,
   createSubmissionRouteFor,
   createProcessSummaryRouteFor,
   createProcessSummaryDetailsRouteFor,
@@ -477,6 +478,11 @@ const SESSION_ROUTES = {
   "evidence.replay.post": {
     path: "/api/v1/evidence/replay",
     body: () => ({ documentId: randomUUID(), from: 0 }),
+    live: 404,
+  },
+  "evidence.team-changes.post": {
+    path: "/api/v1/evidence/team-changes",
+    body: () => ({ documentId: randomUUID(), fromRevision: "0" }),
     live: 404,
   },
   "collaboration.comments.post": {
@@ -6481,6 +6487,7 @@ const FACTORIES = [
   // PASTE-IZVOR-SRV: and once more, for evidence.commit-paste.post.
   "createEvidenceCommitRouteFor",
   "createEvidenceReplayRouteFor",
+  "createTeamChangesRouteFor",
   "createWorkVersionsRouteFor",
   "createWorkVersionsSecondRouteFor",
   "createWorkExportRouteFor",
@@ -6842,6 +6849,7 @@ const MOUNTED = [
   createEvidenceCommitRouteFor(databases.main, evidenceDeps, true),
   createEvidenceCommitRouteFor(databases.main, evidenceDeps, true, true),
   createEvidenceReplayRouteFor(databases.main, evidenceDeps),
+  createTeamChangesRouteFor(databases.main, evidenceDeps),
   createWorkVersionsRouteFor(databases.main),
   createWorkVersionsSecondRouteFor(databases.main),
   createRevisionRestoreRouteFor(databases.main),
