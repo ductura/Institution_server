@@ -8,7 +8,20 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { SERVER_CHAIN_REPLAYERS } from "../../../scripts/evidence-verify/index.ts";
 import {
   canonicalEvidenceSegment,
+  canonicalEvidenceSegmentV2,
+  canonicalizeJcs,
   digestEvidenceReceiptPayloadV2,
+  EDIT_STEP_FORMAT_V1,
+  EDIT_STEP_FORMAT_V3,
+  EDIT_STEP_FORMAT_V4,
+  EDIT_STEP_FORMAT_V5,
+  EVIDENCE_CANONICALIZATION_V2,
+  EVIDENCE_HASH_ALGORITHM_V2,
+  EVIDENCE_SEGMENT_SCHEMA_V2,
+  REVISION_ZERO_JCS,
+  REVISION_ZERO_V2_JCS,
+  REVISION_ZERO_V3_JCS,
+  REVISION_ZERO_V5_JCS,
   sha256WebCrypto,
   verifyCanonicalEvidencePayloadV2,
   type EvidenceChainHeadV2,
@@ -19,10 +32,19 @@ import {
 } from "../../../server/domain/index.ts";
 import {
   verifyEvidenceChainInParts,
+  verifyEvidenceChainPart,
   verifyEvidenceChainSource,
+  type ChainPartResult,
+  type ChainPartSource,
   type ChainPartsSource,
   type ChainRead,
 } from "../../../server/evidence/chain-verify/index.ts";
+import {
+  createEditStepsV1OnV2Replayer,
+  createEditStepsV1Replayer,
+  createEditStepsV3Replayer,
+  createEditStepsV5Replayer,
+} from "../../../server/external/storage/index.ts";
 import { buildV4Work } from "../../../test-support/v4-work/index.ts";
 
 const TEXTS = ["Izmisljeni ", "rad ", "od ", "osam ", "odsjecaka ", "za ", "ovu ", "provjeru."];
@@ -510,5 +532,278 @@ describe("a work checked in parts (IP-17)", () => {
       ok: false,
       problem: "file_unreadable",
     });
+  });
+});
+
+/** Segments `from` to `to` (0-based, end excluded) as a check of that part alone reads them. */
+async function partAt(
+  work: Work,
+  from: number,
+  to: number,
+  document: string,
+): Promise<ChainPartSource> {
+  const last = to >= work.segments.length;
+  const seam = from === 0 ? null : work.segments[from - 1]!;
+  return {
+    start:
+      seam === null
+        ? null
+        : {
+            position: from,
+            segment: seam,
+            segmentHash: (await receiptOf(work, from - 1)).payload.segmentHash,
+            receipt: await receiptOf(work, from - 1),
+            document,
+          },
+    segments: work.segments.slice(from, to),
+    endSegmentHash: last
+      ? (work.head?.segmentHash ?? null)
+      : await sha256WebCrypto(new TextDecoder().decode(work.segments[to - 1]!)),
+    receiptCount: last ? work.receiptCount - from : to - from,
+    receipt: (index) => work.receipts[from + index]!(),
+    initialDocument: async () => work.initial,
+    keys: [KEY],
+  };
+}
+
+const checkPart = (source: ChainPartSource) =>
+  verifyEvidenceChainPart(source, SERVER_CHAIN_REPLAYERS);
+
+/** Every part on its own, one after another, each from what the one before it left. */
+async function oneByOne(work: Work, size: number): Promise<ChainPartResult> {
+  let document = "";
+  for (let from = 0; ; from += size) {
+    const result = await checkPart(await partAt(work, from, from + size, document));
+    if (!result.ok || from + size >= work.segments.length) return result;
+    ({ document } = result);
+  }
+}
+
+const FORMATS = [
+  [EDIT_STEP_FORMAT_V1, REVISION_ZERO_JCS, createEditStepsV1Replayer],
+  [EDIT_STEP_FORMAT_V1, REVISION_ZERO_V2_JCS, createEditStepsV1OnV2Replayer],
+  [EDIT_STEP_FORMAT_V3, REVISION_ZERO_V3_JCS, createEditStepsV3Replayer],
+  [EDIT_STEP_FORMAT_V5, REVISION_ZERO_V5_JCS, createEditStepsV5Replayer],
+] as const;
+const VERSIONS = [
+  ["v1", 0],
+  ["v2", 1],
+  ["v3", 2],
+  ["v5", 3],
+] as const;
+
+/** The same texts typed one per segment, recorded in another format. */
+async function segmentsOf(kind: number): Promise<EvidenceSegment[]> {
+  const [format, zero, create] = FORMATS[kind]!;
+  const replayer = create();
+  let document = replayer.load(JSON.parse(zero) as JcsJsonValue);
+  let before = await sha256WebCrypto(zero);
+  let at = 1;
+  const segments: EvidenceSegment[] = [];
+  for (const [index, text] of TEXTS.entries()) {
+    const sequence = index + 1;
+    const steps = [
+      { stepType: "replace", from: at, to: at, slice: { content: [{ type: "text", text }] } },
+    ];
+    const event = { sequence, source: "editor" as const, steps };
+    const hashes = { beforeDocumentHash: before, afterDocumentHash: "" };
+    document = replayer.apply(document as never, { ...event, ...hashes } as never);
+    const after = await sha256WebCrypto(canonicalizeJcs(replayer.toCanonical(document as never)));
+    const segment = {
+      evidenceSchema: EVIDENCE_SEGMENT_SCHEMA_V2,
+      canonicalization: EVIDENCE_CANONICALIZATION_V2,
+      hashAlgorithm: EVIDENCE_HASH_ALGORITHM_V2,
+      documentId: "dokument-izmisljeni-oblici",
+      sessionId: "sesija-izmisljena-oblici",
+      segmentId: `odsjecak-izmisljeni-oblici-${sequence}`,
+      sequenceFrom: sequence,
+      sequenceTo: sequence,
+      observedStartedAt: "2026-11-20T10:00:00.000Z",
+      observedEndedAt: "2026-11-20T10:00:00.000Z",
+      initialDocumentHash: before,
+      finalDocumentHash: after,
+      predecessorSegmentHash: null,
+      events: [{ ...event, beforeDocumentHash: before, afterDocumentHash: after }],
+      captureContext: { editorModel: "prosemirror", transactionFormat: format },
+      evidenceProfileId: "standard-v1",
+    } as EvidenceSegment;
+    segments.push(JSON.parse(canonicalEvidenceSegmentV2(segment as never)) as EvidenceSegment);
+    before = after;
+    at += [...text].length;
+  }
+  return segments;
+}
+
+const recordedAs = (kind: number, edit: (segments: EvidenceSegment[]) => void = () => {}) =>
+  segmentsOf(kind).then((segments) =>
+    workWith([
+      {
+        name: "oblik",
+        step: 0,
+        segment: null,
+        problem: "",
+        content: (edited) => {
+          edit(segments);
+          edited.splice(0, edited.length, ...segments);
+        },
+      },
+    ]),
+  );
+
+/** The answer of the single pass, which both checks in parts must give for every size. */
+async function everyAnswer(work: Work, sizes: readonly number[]): Promise<unknown> {
+  const single = await whole(work);
+  for (const size of sizes) {
+    expect(await inParts(work, partsOf(work.segments, size)), `by ${size}`).toEqual(single);
+    const alone = await oneByOne(work, size);
+    if (single.ok) expect(alone.ok, `alone, by ${size}`).toBe(true);
+    else expect(alone, `alone, by ${size}`).toEqual(single);
+  }
+  return single;
+}
+
+describe("a part checked on its own (IP-17)", () => {
+  it("hands on what the next part starts from, up to the document of a single pass", async () => {
+    const work = await workWith([]);
+    const single = await whole(work);
+    if (!single.ok) throw new Error("test work is not valid");
+    for (const size of EVERY_SIZE) {
+      const last = await oneByOne(work, size);
+      const inLast = COUNT % size === 0 ? size : COUNT % size;
+      const digest = (await receiptOf(work, COUNT - 1)).payloadDigestSha256;
+      expect(last, `by ${size}`).toMatchObject({
+        ok: true,
+        lastReceiptDigest: digest,
+        summary: { ...single.summary, receipts: inLast, receiptKeyIds: Array(inLast).fill(KEY_ID) },
+      });
+      if (last.ok) {
+        expect(await sha256WebCrypto(last.document)).toBe(single.summary.finalDocumentSha256);
+      }
+    }
+  });
+
+  it.each(EVERY_INDEX)("names the break of a single pass at segment index %i", async (index) => {
+    for (const one of breaksAt(index)) {
+      const work = await workWith([one]);
+      const single = await whole(work);
+      expect(single, one.name).toMatchObject({ ok: false, problem: one.problem });
+      for (const size of EVERY_SIZE) {
+        expect(await oneByOne(work, size), `${one.name}, by ${size}`).toEqual(single);
+      }
+    }
+  });
+
+  it("checks the segment before it again", async () => {
+    const work = await workWith([]);
+    const first = await checkPart(await partAt(work, 0, 4, ""));
+    if (!first.ok) throw new Error("test part is not valid");
+    const part = await partAt(work, 4, COUNT, first.document);
+    const start = part.start!;
+    const from = (edit: Partial<typeof start>) =>
+      checkPart({ ...part, start: { ...start, ...edit } });
+
+    expect(await from({})).toMatchObject({ ok: true });
+    const spaced = utf8.encode(`${new TextDecoder().decode(start.segment)} `);
+    expect(await from({ segment: spaced })).toMatchObject({
+      ok: false,
+      problem: "invalid_segment",
+      at: { segment: 4 },
+    });
+    expect(await from({ segment: work.segments[2]! })).toMatchObject({
+      ok: false,
+      problem: "predecessor_mismatch",
+      at: { segment: 5 },
+    });
+    expect(await from({ receipt: null })).toMatchObject({
+      ok: false,
+      problem: "receipt_malformed",
+      at: { segment: 4 },
+    });
+    expect(await from({ receipt: await receiptOf(work, 2) })).toMatchObject({
+      ok: false,
+      problem: "receipt_segment_mismatch",
+      at: { segment: 4 },
+    });
+    const { payload } = await receiptOf(work, 3);
+    const other = await signedReceipt({ ...payload, receiptId: "dijelovi-potvrda-druga" });
+    expect(await from({ receipt: other })).toMatchObject({
+      ok: false,
+      problem: "receipt_segment_mismatch",
+      at: { segment: 5, detail: "previousReceiptId" },
+    });
+  });
+
+  it("says nothing about the chain when the saved document does not fit", async () => {
+    const work = await workWith([]);
+    const first = await checkPart(await partAt(work, 0, 3, ""));
+    if (!first.ok) throw new Error("test part is not valid");
+    for (const document of [first.document, REVISION_ZERO_JCS, "nije JSON", ""]) {
+      expect(await checkPart(await partAt(work, 4, COUNT, document))).toEqual({
+        ok: false,
+        problem: "start_document_invalid",
+        at: null,
+      });
+    }
+  });
+
+  it("refuses the end another segment has and a key that is no longer valid", async () => {
+    const work = await workWith([]);
+    const first = await checkPart(await partAt(work, 0, 4, ""));
+    if (!first.ok) throw new Error("test part is not valid");
+    const part = await partAt(work, 4, 6, first.document);
+    expect(await checkPart({ ...part, endSegmentHash: otherHash })).toMatchObject({
+      ok: false,
+      problem: "head_mismatch",
+    });
+    const revoked = { ...KEY, revokedAt: "2026-12-02T00:00:00.000Z" } as EvidenceDomainKey;
+    expect(await checkPart({ ...part, keys: [revoked] })).toMatchObject({
+      ok: false,
+      problem: "receipt_refused",
+      at: { segment: 4 },
+    });
+  });
+
+  it.each(VERSIONS)("is valid cut anywhere in a work of %s", async (_name, kind) => {
+    const single = await everyAnswer(await recordedAs(kind), EVERY_SIZE);
+    expect(single).toMatchObject({
+      ok: true,
+      summary: { segments: COUNT, transactionFormat: FORMATS[kind]![0] },
+    });
+  });
+
+  it.each(VERSIONS)("names a change exactly at a seam in a work of %s", async (_name, kind) => {
+    for (const index of [1, 4, 7]) {
+      const sizes = [index, COUNT];
+      const at = { segment: index + 1 };
+      const format = await recordedAs(kind, (segments) => {
+        const segment = segments[index]!;
+        const captureContext = {
+          ...segment.captureContext,
+          transactionFormat: EDIT_STEP_FORMAT_V4,
+        };
+        segments[index] = { ...segment, captureContext } as EvidenceSegment;
+      });
+      expect(await everyAnswer(format, sizes)).toMatchObject({
+        ok: false,
+        problem: "unsupported_format",
+        at,
+      });
+      const text = await recordedAs(kind, (segments) => {
+        segments[index] = withBefore(segments[index]!, otherHash);
+      });
+      expect(await everyAnswer(text, sizes)).toMatchObject({
+        ok: false,
+        problem: "record_break",
+        at,
+      });
+      const named = await recordedAs(kind, (segments) => {
+        segments[index] = { ...segments[index]!, documentId: "dokument-izmisljeni-drugi" };
+      });
+      expect(await everyAnswer(named, sizes)).toMatchObject({
+        ok: false,
+        problem: "document_mismatch",
+        at,
+      });
+    }
   });
 });
