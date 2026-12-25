@@ -35,10 +35,22 @@ describe("authorsResult (IP-13)", () => {
     expect(authorsResult([])).toEqual({ status: "found", segments: [] });
   });
 
+  it("keeps the segment of an account without a name, both names null", () => {
+    const nameless = row([
+      ["given_name", null],
+      ["family_name", null],
+    ]);
+    expect(authorsResult([nameless])).toMatchObject({
+      status: "found",
+      segments: [{ authorId: PERSON, givenName: null, familyName: null }],
+    });
+  });
+
   it.each([
     ["no author", "author_id", null],
     ["an author that is no account", "author_id", "osoba"],
-    ["no given name", "given_name", null],
+    ["a family name alone", "given_name", null],
+    ["a given name alone", "family_name", null],
     ["an empty family name", "family_name", ""],
     ["a malformed session", "session_id", ""],
     ["a time with seconds", "accepted_at", "2026-10-12T08:03:07.000Z"],

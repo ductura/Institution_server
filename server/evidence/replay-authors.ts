@@ -7,7 +7,12 @@
  * duration or rank of a person is computed, and people stand in alphabetical
  * order.
  */
-import type { ReplayAuthorReader, ReplayHead, ReplaySegmentAuthor } from "../database/index.ts";
+import type {
+  ReplayAuthorName,
+  ReplayAuthorReader,
+  ReplayHead,
+  ReplaySegmentAuthor,
+} from "../database/index.ts";
 import { canonicalizeJcs, sha256WebCrypto } from "../domain/index.ts";
 import {
   holds,
@@ -24,8 +29,11 @@ const REPLAY_AUTHORS_FORMAT = "ductura.replay-authors.v1";
 const PERSON_DOMAIN = "ductura.replay.person.v1";
 const PERSON_LABEL_LENGTH = 16;
 
-/** One person of this record. `person` is a label of this work only, also telling namesakes apart. */
-export type ReplayPerson = { person: string; givenName: string; familyName: string };
+/**
+ * One person of this record. `person` is a label of this work only, also telling
+ * apart namesakes and people whose account has no name.
+ */
+export type ReplayPerson = ReplayAuthorName & { person: string };
 
 /**
  * One client session of one person. Sessions of people writing at the same
@@ -53,10 +61,17 @@ async function personLabel(recordedId: string, authorId: string): Promise<string
   return digest.slice(0, PERSON_LABEL_LENGTH);
 }
 
-const byName = (a: ReplayPerson, b: ReplayPerson): number =>
-  a.familyName.localeCompare(b.familyName, "hr") ||
-  a.givenName.localeCompare(b.givenName, "hr") ||
-  (a.person < b.person ? -1 : 1);
+/** Alphabetical, people without a name last; the label settles a tie. */
+function byName(a: ReplayPerson, b: ReplayPerson): number {
+  const byLabel = a.person < b.person ? -1 : 1;
+  if (a.familyName === null) return b.familyName === null ? byLabel : 1;
+  if (b.familyName === null) return -1;
+  return (
+    a.familyName.localeCompare(b.familyName, "hr") ||
+    a.givenName.localeCompare(b.givenName, "hr") ||
+    byLabel
+  );
+}
 
 /**
  * The people and sessions of the whole listed record, `authors` for every
@@ -82,7 +97,10 @@ export async function attributeRecord(
       const label = await personLabel(recordedId, row.authorId);
       if (labels.has(label)) return null;
       labels.add(label);
-      person = { person: label, givenName: row.givenName, familyName: row.familyName };
+      person =
+        row.familyName === null
+          ? { person: label, givenName: null, familyName: null }
+          : { person: label, givenName: row.givenName, familyName: row.familyName };
       people.set(row.authorId, person);
     }
     // The client names its session, so the same name from two people is two sessions.

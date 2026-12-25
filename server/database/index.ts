@@ -267,6 +267,7 @@ export type {
   ReceiptKeysRead,
 } from "./pending-receipt-signing.ts";
 export type {
+  ReplayAuthorName,
   ReplayAuthorReader,
   ReplayAuthorsResult,
   ReplaySegmentAuthor,

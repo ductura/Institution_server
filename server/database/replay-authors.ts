@@ -9,13 +9,16 @@ import { withWork } from "./work-ref/index.ts";
 
 type Row = Record<string, unknown>;
 
+/** Both null when the account has no name pair, never a stand-in. */
+export type ReplayAuthorName =
+  { givenName: string; familyName: string } | { givenName: null; familyName: null };
+
 /** One segment with its session, its minute, and the person who sent it. */
-export type ReplaySegmentAuthor = ReplaySegmentSession & {
-  /** The account of the author. It never leaves the server; a page carries a label instead. */
-  authorId: string;
-  givenName: string;
-  familyName: string;
-};
+export type ReplaySegmentAuthor = ReplaySegmentSession &
+  ReplayAuthorName & {
+    /** The account of the author. It never leaves the server; a page carries a label instead. */
+    authorId: string;
+  };
 
 export type ReplayAuthorsResult =
   | { status: "found"; segments: readonly ReplaySegmentAuthor[] }
@@ -37,7 +40,15 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 const isName = (value: unknown): value is string => typeof value === "string" && value !== "";
 
-/** The rows of app.read_replay_authors; a segment without a named author refuses the whole list. */
+function authorName(givenName: unknown, familyName: unknown): ReplayAuthorName | null {
+  if (givenName === null && familyName === null) return { givenName, familyName };
+  return isName(givenName) && isName(familyName) ? { givenName, familyName } : null;
+}
+
+/**
+ * The rows of app.read_replay_authors. A segment without an author, or with half
+ * a name, refuses the whole list; an account without a name keeps its segments.
+ */
 export function authorsResult(rows: readonly Row[]): ReplayAuthorsResult {
   const malformed = { status: "unavailable", reason: "authors_malformed" } as const;
   const sessions = sessionsResult(rows);
@@ -46,11 +57,10 @@ export function authorsResult(rows: readonly Row[]): ReplayAuthorsResult {
   for (const [index, segment] of sessions.segments.entries()) {
     const row = rows[index];
     const authorId = row?.author_id;
-    const givenName = row?.given_name;
-    const familyName = row?.family_name;
+    const name = authorName(row?.given_name, row?.family_name);
     if (typeof authorId !== "string" || !UUID.test(authorId)) return malformed;
-    if (!isName(givenName) || !isName(familyName)) return malformed;
-    segments.push({ ...segment, authorId, givenName, familyName });
+    if (name === null) return malformed;
+    segments.push({ ...segment, ...name, authorId });
   }
   return { status: "found", segments };
 }

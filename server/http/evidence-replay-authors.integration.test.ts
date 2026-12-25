@@ -52,14 +52,20 @@ const found = (hashes: string[]): Row =>
     ["evidence_package_id", PACKAGE],
     ["segment_hashes", hashes],
   ]);
-const authorRow = (hash: string, session: string, author: unknown, given: unknown): Row =>
+const authorRow = (
+  hash: string,
+  session: string,
+  author: unknown,
+  given: unknown,
+  family: unknown = "Studentica",
+): Row =>
   Object.fromEntries([
     ["segment_hash", hash],
     ["session_id", session],
     ["accepted_at", "2026-10-12T08:03:00.000Z"],
     ["author_id", author],
     ["given_name", given],
-    ["family_name", "Studentica"],
+    ["family_name", family],
   ]);
 const SOURCES: Record<string, Row> = {
   [DOC]: found([HASH]),
@@ -194,8 +200,8 @@ type Page = {
 };
 
 describe("the authors are the database's, whole or not at all", () => {
-  it("one session name from two people is two people and two sessions", async () => {
-    // The record lists two different segments, so both are stored.
+  /** The work with two stored segments; `rows` gets the hash of the second. */
+  async function askTwo(rows: (second: string) => Row[]) {
     const second = SEGMENT.replace(
       '"predecessorSegmentHash":null',
       `"predecessorSegmentHash":"${HASH}"`,
@@ -209,13 +215,17 @@ describe("the authors are the database's, whole or not at all", () => {
     });
     // Both segments name the work they were written in, so the record is of that work.
     SOURCES[DOC] = found([HASH, hash]);
-    authors[DOC] = [
-      authorRow(HASH, "ista-oznaka", ANA, "Izmišljena"),
-      authorRow(hash, "ista-oznaka", DORA, "Izmišljena"),
-    ];
-    const answer = await ask(DOC).finally(() => {
+    authors[DOC] = rows(hash);
+    return ask(DOC).finally(() => {
       SOURCES[DOC] = found([HASH]);
     });
+  }
+
+  it("one session name from two people is two people and two sessions", async () => {
+    const answer = await askTwo((hash) => [
+      authorRow(HASH, "ista-oznaka", ANA, "Izmišljena"),
+      authorRow(hash, "ista-oznaka", DORA, "Izmišljena"),
+    ]);
     expect(answer.status).toBe(200);
     const read = JSON.parse(answer.body) as Page;
     expect(new Set(read.persons.map((p) => p.person)).size).toBe(2);
@@ -229,10 +239,37 @@ describe("the authors are the database's, whole or not at all", () => {
     for (const hidden of [ANA, DORA, "ista-oznaka"]) expect(answer.body).not.toContain(hidden);
   });
 
+  it("an account without a name keeps its segments, without a name and after the named", async () => {
+    const answer = await askTwo((hash) => [
+      authorRow(HASH, "s", ANA, null, null),
+      authorRow(hash, "s", DORA, "Izmišljena"),
+    ]);
+    expect(answer.status).toBe(200);
+    const read = JSON.parse(answer.body) as Page;
+    expect(read.persons).toEqual([
+      { person: read.authors[1]!.person, givenName: "Izmišljena", familyName: "Studentica" },
+      { person: read.authors[0]!.person, givenName: null, familyName: null },
+    ]);
+  });
+
+  it("two accounts without a name stay two people", async () => {
+    const answer = await askTwo((hash) => [
+      authorRow(HASH, "s", ANA, null, null),
+      authorRow(hash, "s", DORA, null, null),
+    ]);
+    expect(answer.status).toBe(200);
+    const read = JSON.parse(answer.body) as Page;
+    const labels = read.authors.map((a) => a.person);
+    expect(new Set(labels).size).toBe(2);
+    expect(read.persons).toEqual(
+      [...labels].sort().map((person) => ({ person, givenName: null, familyName: null })),
+    );
+  });
+
   it.each<[string, Row[] | Error]>([
     ["no author row", []],
     ["another segment's author", [authorRow("d".repeat(64), "s", ANA, "Izmišljena")]],
-    ["an author without a name", [authorRow(HASH, "s", ANA, null)]],
+    ["half a name", [authorRow(HASH, "s", ANA, null)]],
     ["an empty name", [authorRow(HASH, "s", ANA, "")]],
     ["no person", [authorRow(HASH, "s", null, "Izmišljena")]],
     ["a throw", new Error("tajna-poruka-baze")],

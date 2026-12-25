@@ -864,16 +864,24 @@ export const replayAuthors = defineRoute({
         restores: ReplayRestores,
         suggestions: ReplaySuggestions,
         persons: Type.Array(
-          closed({
-            person: ReplayPersonLabel,
-            givenName: Type.String({ minLength: 1 }),
-            familyName: Type.String({ minLength: 1 }),
-          }),
+          Type.Union([
+            closed({
+              person: ReplayPersonLabel,
+              givenName: Type.String({ minLength: 1 }),
+              familyName: Type.String({ minLength: 1 }),
+            }),
+            closed({
+              person: ReplayPersonLabel,
+              givenName: Type.Null(),
+              familyName: Type.Null(),
+            }),
+          ]),
           {
             description:
               "Everyone who sent a segment of the record up to `head`, the same on every page, in " +
-              "alphabetical order. `person` tells apart two people of the same name; it means " +
-              "nothing outside this record.",
+              "alphabetical order. Both names are null when the account has no stored name; such " +
+              "people stand last. `person` tells apart two people of the same name or without " +
+              "one; it means nothing outside this record.",
           },
         ),
         authors: Type.Array(closed({ person: ReplayPersonLabel, session: Positive }), {

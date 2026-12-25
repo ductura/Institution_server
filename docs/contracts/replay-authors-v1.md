@@ -35,8 +35,8 @@ Kod:
 - `authors`: jedan zapis po segmentu stranice, redom polja `segments`: osoba i `number` njezine sesije.
 - Autor je osoba čija je sesija poslala segment, kako ju je poslužitelj zapisao pri prihvaćanju. Tvrdnja uređaja se ne koristi. Segment nastao prije tima poslao je vlasnik zapisa. Bivši član ostaje autor svojih segmenata.
 - Segment napisan bez veze ima autora koji ga je poslao, a oznaka u bajtovima segmenta ostaje. Kad student prihvati prijedlog ili izravnu izmjenu nastavnika, autor segmenta je pošiljatelj; izvor izmjene i dalje nosi `suggestions`.
-- `persons`: svi koji su poslali barem jedan segment do `head`, isti popis na svakoj stranici, abecedno (prezime, ime). Redoslijed ne ovisi o količini ni vremenu rada.
-- `person`: oznaka osobe unutar ovog zapisa. Razlikuje dvije osobe istog imena, a izvan zapisa ne znači ništa: ista osoba u drugom radu ima drugu oznaku. Osoba koja je promijenila ime ostaje jedna osoba, s današnjim imenom.
+- `persons`: svi koji su poslali barem jedan segment do `head`, isti popis na svakoj stranici, abecedno (prezime, ime). Osoba čiji račun nema spremljeno ime ostaje na popisu: `givenName` i `familyName` su oba `null`, a stoji iza imenovanih. Zaslon tada ispisuje neutralan tekst, nikad izmišljeno ime. Redoslijed ne ovisi o količini ni vremenu rada.
+- `person`: oznaka osobe unutar ovog zapisa. Razlikuje dvije osobe istog imena i dvije osobe bez imena, a izvan zapisa ne znači ništa: ista osoba u drugom radu ima drugu oznaku. Osoba koja je promijenila ime ostaje jedna osoba, s današnjim imenom.
 - `sessions`: segmenti koje je jedna osoba poslala u jednom otvaranju rada. Naizmjenično pisanje dvoje ljudi ne otvara novu sesiju, pa se sesije mogu preklapati: `firstIndex` i `lastIndex` su prvi i zadnji segment sesije, ali segmenti između njih mogu pripadati drugoj sesiji. Točna pripadnost je u `authors`. Dva uređaja iste osobe su dvije sesije.
 - `startedAt` i `endedAt` su cijela UTC minuta u kojoj je **poslužitelj** prihvatio prvi, odnosno zadnji segment sesije. Popis sesija šalje se samo na prvoj stranici (`from: 0`); kasnije stranice imaju `sessions: []`.
 - `sessionId` klijenta ne izlazi kroz nova polja (ostaje samo u bajtovima segmenta).
@@ -47,7 +47,7 @@ Kod:
 - Iste osobe i isti presjek predaje kao postojeća reprodukcija; svi ostali dobivaju isto što i za nepostojeći rad (404). Svi kojima je rad otvoren dobivaju isti sadržaj.
 - Dok zadatak skriva imena, nastavniku je i ova ruta 404, kao i postojeća. Ruta tada ne daje ni zamjenske oznake. Nakon otkrivanja imena radi uobičajeno.
 - Čitanje se upisuje u `audit.access_log` kao `replay`, po istom pravilu kao postojeća reprodukcija; jedno čitanje ne stvara dvije različite vrste zapisa.
-- Ako autor bilo kojeg segmenta do `head` nedostaje ili je neispravan, cijeli odgovor je 503. Nema pogađanja, praznog autora ni djelomične stranice.
+- Ako autor bilo kojeg segmenta do `head` nedostaje ili je neispravan, cijeli odgovor je 503. Isto vrijedi za pola imena i za prazno ime. Nema pogađanja ni djelomične stranice. Račun bez spremljenog imena nije takav slučaj: autor je poznat, samo bez imena.
 - Zapis koji više ne drži `head` daje 409 `record_changed`, kao postojeća reprodukcija.
 - Vrijedi ista granica usporednog čitanja segmenata kao u postojećoj reprodukciji.
 - `app.replay_segment_authors` izvršava samo `ductus_identity`, `app.read_replay_authors` samo `ductus_app`; ustanova dolazi iz sesije, nikad iz parametra. Nijedna tablica ni pravo na tablici se ne mijenja.

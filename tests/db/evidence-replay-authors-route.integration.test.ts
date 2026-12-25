@@ -584,17 +584,24 @@ describe("evidence/replay-authors through a real server over real PostgreSQL", (
     expect((await withAuthors(documentId, teacher.token)).text).toBe(whole.text);
   });
 
-  it("an author without a stored name closes the whole answer, not one row of it", async () => {
+  it("an author without a stored name keeps the segments, the label and no name", async () => {
     const kept = await admin.query<{ author: string }>(
       "SELECT author_id AS author FROM evidence.segment_author WHERE document_id = $1 AND revision = 2",
       [documentId],
     );
     expect(kept.rows).toEqual([{ author: member.id }]);
+    const before = (await withAuthors(documentId, holder.token)).body as Page;
+    const [first, second] = labels(before);
     await admin.query("DELETE FROM identity.person_name WHERE user_id = $1", [member.id]);
     try {
       const answer = await withAuthors(documentId, holder.token);
-      expect(answer.status).toBe(503);
-      expect(answer.text).not.toContain(nameOf(holder));
+      expect(answer.status).toBe(200);
+      const page = answer.body as Page;
+      expect(page.persons).toEqual([
+        { person: first, givenName: nameOf(holder), familyName: "Probna" },
+        { person: second, givenName: null, familyName: null },
+      ]);
+      expect({ ...page, persons: null }).toEqual({ ...before, persons: null });
       expect((await replay(documentId, holder.token)).status).toBe(200);
     } finally {
       await admin.query(
