@@ -161,7 +161,7 @@ Blokovi koda, okviri, formule, unakrsne poveznice i naslovnica pišu se kao u ug
 | `consumers-v4.ts`                | kao v4; kanonske oznake po `MARK_V5_ORDER`, pa se `strike` ne gubi                                                                           |
 | prijedlozi suradnje (`apply.ts`) | čista funkcija: izmjenu primjenjuje na dokument iste verzije i ponovno ga provjerava po toj verziji; od PR-a 2 i ruta prima živi dokument v5 |
 
-Od PR-a 2 (odjeljak 11) rad v5 čitaju kao rad v4: replay (`ductus-edit-steps-v5`, revizija nula v5) i rekonstrukcija, provjera lanca i noćna provjera, usporedba verzija, komentari, zapis predaje, riječi po sesiji, otvaranje evidencije (`workSchemaVersion: 5`, bez zaglavlja podcrtanog, kao v4), prihvat uživo, prijedlog i prihvaćanje prijedloga nad živim dokumentom v5, brzi put nastavnika i dodavanje uvezenog dokumenta v4 na kraj rada v5 (rad ostaje v5). Verzija se i dalje uzima iz rada.
+Od PR-a 2 (odjeljak 11) rad v5 čitaju kao rad v4: replay (`ductus-edit-steps-v5`, revizija nula v5) i rekonstrukcija, provjera lanca i noćna provjera, usporedba verzija, komentari, zapis predaje, riječi po sesiji, otvaranje evidencije (`workSchemaVersion: 5`; rad koji se smije uređivati nosi isto zaglavlje `ductura-underline: v4` kao rad v4), prihvat uživo, prijedlog i prihvaćanje prijedloga nad živim dokumentom v5, brzi put nastavnika i dodavanje uvezenog dokumenta v4 na kraj rada v5 (rad ostaje v5). Verzija se i dalje uzima iz rada.
 
 I dalje odbijaju, kao prije: izvoz DOCX-a i PDF-a i Merlin (PR 3), dijeljenje podrijetla (`unsupported_format`, kao v4) i uvoz, koji gradi samo v4. Nijedan od njih v5 ne skraćuje tiho na v4.
 
