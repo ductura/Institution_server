@@ -169,6 +169,11 @@ export const SERVER_SOURCES: Readonly<
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7660234914",
   },
+  // IP-6: the changes of a team's shared document since a revision.
+  "app/api/evidence/team-changes/route.ts": {
+    methods: ["POST"],
+    source: "danielrisavi77-create/Ductus#2083:issuecomment-8047052966",
+  },
   "app/api/teacher/assignments/[assignmentId]/teams/[teamId]/document/route.ts": {
     methods: ["GET"],
     source: "danielrisavi77-create/Ductus#2071:issuecomment-7660234914",
