@@ -229,6 +229,40 @@ describe("buildMerlinRoster", () => {
     },
   );
 
+  it("fails on a text that is not a document, and names the reason", async () => {
+    const first = STUDENTS[0]!;
+    const broken = { ...first, work: { ...first.work!, body: '{"schemaVersion":5,"nodes":[{}]}' } };
+    await expect(
+      buildMerlinRoster(SUBMISSIONS, [broken, ...STUDENTS.slice(1)], MERLIN_EXPORT_LABELS, false),
+    ).rejects.toThrow("submitted document invalid");
+  });
+
+  it("carries a work in document v5, with its struck text, instead of refusing the list", async () => {
+    const v5 = canonicalizeJcs({
+      schemaVersion: 5,
+      sources: [],
+      nodes: [
+        {
+          type: "paragraph",
+          id: "00000000-0000-4000-8000-000000000001",
+          align: "right",
+          children: [{ type: "text", text: "Izmišljeno", marks: ["strike"] }],
+        },
+      ],
+    });
+    const first = STUDENTS[0]!;
+    const { files } = await buildMerlinRoster(
+      SUBMISSIONS,
+      [{ ...first, work: { ...first.work!, body: v5 } }, ...STUDENTS.slice(1)],
+      MERLIN_EXPORT_LABELS,
+      false,
+    );
+    const struck = files.filter((file) =>
+      Buffer.from(file.bytes).toString("utf8").includes("<w:strike/>"),
+    );
+    expect(struck).toHaveLength(1);
+  });
+
   it.each([
     ["a student missing from the documents", SUBMISSIONS, STUDENTS.slice(1)],
     ["a student missing from the submissions", SUBMISSIONS.slice(1), STUDENTS],
