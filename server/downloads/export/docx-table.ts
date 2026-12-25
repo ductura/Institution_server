@@ -3,6 +3,7 @@
 import type { ExportBlock } from "./model.ts";
 import { verifyImage, type ExportImages, type VerifiedImage } from "./image.ts";
 import { xmlEscape } from "./xml.ts";
+import type { TableLines } from "../../domain/index.ts";
 import { numberedText, type Sequence } from "./docx-fields.ts";
 
 type TableBlock = Extract<ExportBlock, { kind: "table" }>;
@@ -41,8 +42,16 @@ export function gridOf(b: TableBlock, columns: number, textWidthTwips: number): 
   });
 }
 
-/** Table: caption above, grid of the columns, merged areas, fills and stripes, source below. */
-export function tableXml(b: TableBlock, textWidthTwips: number): string {
+/** TABLICA-WORD-SRV: every line is as strong as the text, as on the student's sheet. */
+const line = (side: string): string =>
+  `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`;
+
+/** Table: caption above, columns, merged areas, fills and stripes, the lines, source below. */
+export function tableXml(
+  b: TableBlock,
+  textWidthTwips: number,
+  lines: TableLines = "grid",
+): string {
   const columns = b.rows[0]?.length ?? 1;
   const grid = gridOf(b, columns, textWidthTwips);
   const tops = new Map(b.merges.map((m) => [`${m.row},${m.column}`, m]));
@@ -76,6 +85,7 @@ export function tableXml(b: TableBlock, textWidthTwips: number): string {
           (b.columnWidths ? `<w:tcW w:w="${sum(grid.slice(c, c + span))}" w:type="dxa"/>` : "") +
           (span > 1 ? `<w:gridSpan w:val="${span}"/>` : "") +
           vMerge +
+          (isHeader && lines === "three" ? `<w:tcBorders>${line("bottom")}</w:tcBorders>` : "") +
           (fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill.slice(1)}"/>` : "");
         const text = top !== undefined || merge === undefined ? (row[c] ?? "") : "";
         cells.push(`<w:tc><w:tcPr>${props}</w:tcPr>${cellPara(text, isHeader)}</w:tc>`);
@@ -84,12 +94,13 @@ export function tableXml(b: TableBlock, textWidthTwips: number): string {
     })
     .join("");
   const gridCols = grid.map((width) => `<w:gridCol w:w="${width}"/>`).join("");
-  const border = (side: string) =>
-    `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="808080"/>`;
-  const borders = ["top", "left", "bottom", "right", "insideH", "insideV"].map(border).join("");
+  const sides =
+    lines === "three"
+      ? ["top", "bottom"]
+      : ["top", "left", "bottom", "right", "insideH", "insideV"];
   return (
     captionPara(b.caption, b.seq, b.anchor) +
-    `<w:tbl><w:tblPr><w:tblW w:w="${sum(grid)}" w:type="dxa"/><w:tblBorders>${borders}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${gridCols}</w:tblGrid>${rows}</w:tbl>` +
+    `<w:tbl><w:tblPr><w:tblW w:w="${sum(grid)}" w:type="dxa"/><w:tblBorders>${sides.map(line).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${gridCols}</w:tblGrid>${rows}</w:tbl>` +
     (b.source ? sourcePara(b.source) : "<w:p></w:p>")
   );
 }

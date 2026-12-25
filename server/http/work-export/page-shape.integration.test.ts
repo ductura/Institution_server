@@ -18,6 +18,7 @@ const FACULTY: NonNullable<Format["faculty"]> = {
   citationStyle: null,
   titlePageTemplateId: null,
   declarationId: null,
+  tableLines: "grid",
   rules: [],
 };
 

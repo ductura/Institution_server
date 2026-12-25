@@ -58,15 +58,16 @@ const options: OwnWorksPackageOptions = {
 };
 const fakePdf = async () => Buffer.from("%PDF-izmisljeni");
 
-async function contents(): Promise<OwnWorksPackageContents> {
+/** `submitted` is the text of the one submission, of WORK_A. */
+async function contents(submitted = BODY): Promise<OwnWorksPackageContents> {
   const digest = await digestSubmissionReceiptPayloadV2({
     ...PAYLOAD,
     documentId: WORK_A,
-    artifactSha256: sha(new TextEncoder().encode(BODY)),
+    artifactSha256: sha(new TextEncoder().encode(submitted)),
   });
   const source = await sourceOf(
-    { ...PAYLOAD, documentId: WORK_A, artifactSha256: sha(new TextEncoder().encode(BODY)) },
-    BODY,
+    { ...PAYLOAD, documentId: WORK_A, artifactSha256: sha(new TextEncoder().encode(submitted)) },
+    submitted,
   );
   expect(source.payloadDigestSha256).toBe(digest.sha256);
   return {
@@ -115,8 +116,8 @@ async function contents(): Promise<OwnWorksPackageContents> {
         assignmentId: PAYLOAD.assignmentId,
         revision: PAYLOAD.revision,
         requestedAt: REQUESTED_AT,
-        artifactSha256: sha(new TextEncoder().encode(BODY)),
-        body: BODY,
+        artifactSha256: sha(new TextEncoder().encode(submitted)),
+        body: submitted,
         receipt: {
           payload: source.receiptPayload,
           payloadDigestSha256: source.payloadDigestSha256,
@@ -192,6 +193,21 @@ describe("buildOwnWorksPackage", () => {
     );
     // The stored text still holds every citation.
     expect(decoder.decode(files.get(`${marked[0]!.folder}/zadnja-verzija.json`)!)).toBe(CITING);
+  });
+
+  it("says it for a submission too, on that submission and once in the notice", async () => {
+    const files = unzipStored((await built(await contents(CITING))).bytes);
+    const manifest = manifestOf(files);
+    const [submitted, other] = [WORK_A, WORK_B].map((id) =>
+      manifest.works.find((work) => work.workId === id)!,
+    );
+    expect(submitted!.submissions.map((s) => s.gaps.includes("citations_not_printed"))).toEqual([
+      true,
+    ]);
+    expect(other!.gaps).not.toContain("citations_not_printed");
+    expect(decoder.decode(files.get("procitaj-me.txt")!)).toBe(
+      `${options.readme}\n\n${submitted!.folder}: ${options.citationsNotPrinted}\n`,
+    );
   });
 
   it("holds the expected names, the same portable record bytes and a verifying signature", async () => {
