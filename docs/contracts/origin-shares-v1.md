@@ -50,12 +50,12 @@ O tome čiji je tekst odlučuje revizija koja se gleda, a ne današnji tim. Revi
 
 ## Pohrana
 
-Migracija `20261227820000_origin_shares.sql`:
+Migracija `20261227850000_origin_shares.sql`:
 
 - `evidence.origin_segment` dobiva stupce `text_characters` i `fits_text`, isti u svim retcima jedne snimke, `NULL` za sve prijašnje zapise. Nema nove tablice; RLS, prava i pravilo „samo dodavanje” ostaju.
 - Duljine blokova broji poslužitelj iz spremljenog teksta revizije, a ne iz zahtjeva. Bez spremljenog teksta duljina ostaje nepoznata i rasponi se zapisuju kao i prije.
 - `app.work_origin_shares(document, revision)`: `STABLE`, vlasnik i čitatelji rada; ZD403 za sve ostale, ZD401 bez sesije, ZD422 za reviziju koje rad nema.
-- pgTAP: `db/main/tests/506-origin-shares.sql`, retci u `030-institution-access-matrix.sql`.
+- pgTAP: `db/main/tests/508-origin-shares.sql`, retci u `030-institution-access-matrix.sql`.
 
 ## Poznate granice
 

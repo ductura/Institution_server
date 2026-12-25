@@ -39,9 +39,9 @@ const sqlError = (code: string) => Object.assign(new Error("izmisljena greska"),
 /** The paragraph of the saved bodies: the BLOCK of the ranges below. */
 const PARAGRAPH = "1b0c2d3e-4f50-4a61-8b72-0c1d2e3f4a51";
 /** A saved v1 body with that one paragraph. */
-const bodyOf = (text: string) =>
+const bodyOf = (text: string, id = PARAGRAPH) =>
   JSON.stringify({
-    nodes: [{ children: [{ marks: [], text, type: "text" }], id: PARAGRAPH, type: "paragraph" }],
+    nodes: [{ children: [{ marks: [], text, type: "text" }], id, type: "paragraph" }],
     schemaVersion: 1,
   });
 /**
@@ -508,6 +508,18 @@ describe("origin composition port", () => {
       expect(seen[0]!.values).toEqual(["izmisljeni-rad-0001", "7"]);
       // Code points, as the ranges: the emoji is one.
       expect(seen[1]!.values![6]).toBe(JSON.stringify({ [PARAGRAPH]: 7 }));
+    });
+
+    it("names a block of the saved text in lower case, as the ranges are recorded", async () => {
+      const { seen, outcome } = record(
+        (text: string) =>
+          text.includes("app.work_lekta_revision_texts")
+            ? [{ revision: "7", body: bodyOf("Kuća.", PARAGRAPH.toUpperCase()) }]
+            : [{ recorded: 1 }],
+        [],
+      );
+      expect(await outcome).toEqual({ status: "ok", recorded: 1 });
+      expect(seen[1]!.values![6]).toBe(JSON.stringify({ [PARAGRAPH]: 5 }));
     });
 
     it.each([

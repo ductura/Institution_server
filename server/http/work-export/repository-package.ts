@@ -70,8 +70,7 @@ export function createRepositoryPackageRoute(
           body: source.body,
           kind: source.kind,
           expiresAt: new Date(Date.parse(source.savedAt) + DAY_MS).toISOString(),
-          // The style of the submission comes with the other packages (DAN-1678).
-          citations: { kind: "legacy" },
+          citations: { kind: "styled", style: source.citationStyle },
           cover: {
             institution: source.institution,
             unit: "",

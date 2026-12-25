@@ -1,4 +1,4 @@
--- ORIG-UPIS, OU-1a (attack plan Ductus#2106; 20261227820000): the shares of origin of a work from the
+-- ORIG-UPIS, OU-1a (attack plan Ductus#2106; 20261227850000): the shares of origin of a work from the
 -- ranges recorded with a revision, and how far they cover its text. The student owner and the readers
 -- of the work read the same answer; the rest get ZD403 or ZD401. The numbers in the names are those of
 -- the attack plan. All people and texts are the invented ones of the shared fixture.
@@ -157,6 +157,22 @@ SELECT is(pg_temp.read(x.name), 'complete 1/1 100/100: typed=60/60.0,imported_fi
   'R1: ' || x.name || ' reads the submitted revision, whatever was written or deleted after it') FROM (VALUES ('ana'), ('vesna')) AS x (name);
 SELECT is(pg_temp.read('ana', '12'), 'older_revision 12/10 10/-: pasted_known=10/100.0', 'a later revision only when it is asked for');
 SELECT is(pg_temp.read('ana', 'NULL', 'doc-a2'), 'complete 2/2 7/7: imported_file=7/100.0', 'I10: the submission of one work does not move the other');
+-- Of two submissions in force the later one counts, not the one of the higher revision.
+SET LOCAL session_replication_role = replica;
+INSERT INTO evidence.submission_request (id, institution_id, assignment_id, assignment_version, project_id, document_id, principal_id,
+  revision, content_hash, requested_at, attempt)
+VALUES ('00000000-0000-4000-8000-000000050605', pg_temp.id('fak_a'), pg_temp.id('z1'), 1, 'project-a', 'doc-a', pg_temp.id('ana'), 3, pg_temp.h('f'), now() - interval '1 hour', 2);
+INSERT INTO evidence.submission (id, submission_request_id, institution_id, principal_id, assignment_id, assignment_version, revision,
+  artifact_hash, requested_at, due_at, recorded_at)
+VALUES ('00000000-0000-4000-8000-000000050606', '00000000-0000-4000-8000-000000050605', pg_temp.id('fak_a'), pg_temp.id('ana'), pg_temp.id('z1'), 1, 3,
+  pg_temp.h('f'), now() - interval '1 hour', now() + interval '1 day', now() + interval '1 minute');
+SELECT is(pg_temp.read('ana'), 'complete 3/3 50/50: typed=50/100.0', 'R3: of two submissions the later one is shown');
+UPDATE evidence.submission SET recorded_at = now() - interval '1 minute' WHERE id = '00000000-0000-4000-8000-000000050606';
+SELECT is(pg_temp.read('ana'), 'complete 1/1 100/100: typed=60/60.0,imported_file=20/20.0,pasted_unknown=20/20.0',
+  'R3: also when it has the lower revision');
+DELETE FROM evidence.submission WHERE id = '00000000-0000-4000-8000-000000050606';
+DELETE FROM evidence.submission_request WHERE id = '00000000-0000-4000-8000-000000050605';
+SET LOCAL session_replication_role = origin;
 SET LOCAL session_replication_role = replica;
 INSERT INTO evidence.submission_withdrawal (id, submission_id, institution_id, principal_id, assignment_id, withdrawn_at, due_at, key_id,
   key_version, signed_at, receipt_payload, payload_digest_sha256)

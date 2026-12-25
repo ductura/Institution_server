@@ -312,7 +312,7 @@ export const originCompositionSecondGet = defineRoute({
 // answer is of one revision and says which, how far the ranges cover its text
 // and that they were not compared with the signed record, so a share is never
 // read as more than what was recorded. docs/contracts/origin-shares-v1.md.
-// Database: app.work_origin_shares (20261227820000).
+// Database: app.work_origin_shares (20261227850000).
 
 /** How far the ranges cover the text of the revision shown. */
 export const ORIGIN_SHARE_STATES = [

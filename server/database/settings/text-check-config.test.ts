@@ -14,7 +14,8 @@ import { readTextCheckConfig } from "./text-check-config.ts";
 
 const ASSIGNMENT = "00000000-0000-4000-8000-0000000000a1";
 
-type Row = { key: string | null; value: unknown };
+/** A row of app.my_work_rules. */
+type Row = { profileId: unknown };
 
 function withSettings(rows: Row[], style: unknown, inWorkspace = true) {
   return (async (_token: string, fn: (tx: unknown) => Promise<unknown>) =>
@@ -41,11 +42,8 @@ describe("readTextCheckConfig citationStyle", () => {
     for (const style of catalogueStyles()) expect((await read(style))?.citationStyle).toBe(style);
   });
 
-  it("follows the database's answer, not the stored setting of the institution", async () => {
-    const config = await read("apa", [
-      { key: "lekta.profile", value: "agr-diplomski" },
-      { key: "citation.style", value: "ieee" },
-    ]);
+  it("follows the database's answer for the profile and for the style", async () => {
+    const config = await read("apa", [{ profileId: "agr-diplomski" }]);
     expect(config).toMatchObject({ lektaProfileId: "agr-diplomski", citationStyle: "apa" });
   });
 

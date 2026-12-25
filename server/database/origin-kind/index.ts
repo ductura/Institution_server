@@ -19,7 +19,7 @@
 // recorded as unknown_input.
 //
 // ORIG-UPIS (attack plan Ductus#2106, OU-1a): the shares of one revision from its
-// ranges (20261227820000, app.work_origin_shares). The ranges are recorded with
+// ranges (20261227850000, app.work_origin_shares). The ranges are recorded with
 // the length of each block of the saved text, counted here from the text the
 // server holds and never from the request; without that text the length stays
 // unknown and the ranges are recorded as before.
